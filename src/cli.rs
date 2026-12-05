@@ -114,7 +114,7 @@ fn stdin_json() -> Result<Value> {
 }
 pub fn execute(mut raw: Vec<String>) -> Result<()> {
     if raw.is_empty() || raw[0] == "--help" || raw[0] == "help" {
-        println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|W1,W2 --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
+        println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
         return Ok(());
     }
     let command = raw.remove(0);
@@ -594,8 +594,8 @@ fn paper_pipeline_cli_with_readback(
             exe: std::env::current_exe()?,
             backend,
             agent_binary: PathBuf::from(a.optional("agent-binary").unwrap_or(default_binary)),
-            producer: model("producer-model", "opus"),
-            auditor: model("auditor-model", "opus"),
+            producer: model("producer-model", "sonnet"),
+            auditor: model("auditor-model", "sonnet"),
             reader: model("reader-model", "sonnet"),
             budget: a
                 .optional("budget")
@@ -609,10 +609,18 @@ fn paper_pipeline_cli_with_readback(
             },
             redo: false,
         };
-        let names: Vec<String> = match a.get("works")? {
+        let mut names: Vec<String> = match a.get("works")? {
             "all" => direct::works(&cfg.catalog)?.into_keys().collect(),
+            "pending" => direct::pending(&cfg.catalog)?,
             list => list.split(',').map(str::to_owned).collect(),
         };
+        if let Some(limit) = a.optional("limit") {
+            names.truncate(
+                limit
+                    .parse()
+                    .map_err(|_| Error::Invalid("invalid --limit".into()))?,
+            );
+        }
         let stages = Stage::parse(a.optional("stages").unwrap_or("prepare,reading,export"))?;
         let parallel = a
             .optional("parallel")

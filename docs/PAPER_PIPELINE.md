@@ -882,6 +882,13 @@ MATHESIS_PROOF_HARNESS_BINARY=... mathesis-catalog-control paper-pipeline direct
   [--reader-model M] [--budget USD] [--repair on|off]
 ```
 
+`--works pending` selects works whose bank is absent or bound to another
+version or archive; `--limit N` bounds one run. The producer, auditor and
+reader default to Sonnet. `scripts/direct-batch-cloud.sh` is the scheduled
+cloud entry: it installs the pinned Lean toolchain and Mathlib cache when
+absent, builds the harness and this binary, merges `works.json` from `main`,
+runs `--works pending` and pushes the changed banks to its branch.
+
 The bank is reviewed content: commit the changed `prepared-batch/` files
 through the ordinary branch review. The run reads no ledger and publishes
 nothing.

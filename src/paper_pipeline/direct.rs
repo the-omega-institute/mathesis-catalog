@@ -110,6 +110,22 @@ pub fn works(catalog: &Path) -> Result<BTreeMap<String, Value>> {
     Ok(out)
 }
 
+/// Works whose bank is absent or bound to another version or archive than
+/// the current edition: the backlog of an automatic run.
+pub fn pending(catalog: &Path) -> Result<Vec<String>> {
+    use crate::paper_pipeline::whole::publication::bank;
+    let mut out = Vec::new();
+    for (work, w) in works(catalog)? {
+        let current = read(&catalog.join(bank::DIR).join(format!("{work}.json"))).is_ok_and(|b| {
+            b["version"] == w["current_version"] && b["archive_sha256"] == w["source"]["sha256"]
+        });
+        if !current {
+            out.push(work);
+        }
+    }
+    Ok(out)
+}
+
 pub fn work_dir(cfg: &Config, work: &str) -> Result<PathBuf> {
     safe_path(work)?;
     Ok(cfg.state.join("work").join(work))
@@ -686,7 +702,7 @@ pub fn batch(cfg: &Config, names: &[String], stages: &[Stage], parallel: usize) 
         ensure(all.contains_key(n), format!("unknown work {n}"))?;
     }
     fs::create_dir_all(&cfg.state)?;
-    if stages.contains(&Stage::Prepare) {
+    if stages.contains(&Stage::Prepare) && !names.is_empty() {
         // A cold Mathlib build would refuse every statement at the deadline.
         lean_check::canary(&lean_check::workspace(&cfg.workspace)?, &cfg.harness)?;
     }

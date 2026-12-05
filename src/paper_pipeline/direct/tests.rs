@@ -369,3 +369,24 @@ fn a_new_accepted_version_supersedes_the_old_preparation() {
     let kept: Vec<_> = fs::read_dir(state.join("superseded")).unwrap().collect();
     assert_eq!(kept.len(), 1);
 }
+
+#[test]
+fn pending_works_lack_a_bank_for_their_current_edition() {
+    let tmp = tempfile::tempdir().unwrap();
+    let catalog = tmp.path();
+    let work = |id: &str, v: u64| json!({"work":id,"current_version":v,"source":{"sha256":"a"}});
+    save(
+        &catalog.join("works.json"),
+        &json!({"works":[work("fresh",1),work("current",2),work("revised",3)]}),
+    )
+    .unwrap();
+    save(
+        &catalog.join("repositories.json"),
+        &json!({"fresh":"r1","current":"r2","revised":"r3"}),
+    )
+    .unwrap();
+    let bank = |v: u64| json!({"version":v,"archive_sha256":"a"});
+    save(&catalog.join("prepared-batch/current.json"), &bank(2)).unwrap();
+    save(&catalog.join("prepared-batch/revised.json"), &bank(2)).unwrap();
+    assert_eq!(pending(catalog).unwrap(), ["fresh", "revised"]);
+}
