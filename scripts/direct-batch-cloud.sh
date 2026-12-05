@@ -53,7 +53,8 @@ export MATHESIS_PROOF_HARNESS_BINARY="$WORK/target/release/mathesis-proof-harnes
 
 step "merging the latest catalog"
 cd "$CATALOG"
-retry git fetch -q origin main "$BRANCH"
+retry git fetch -q origin "+refs/heads/main:refs/remotes/origin/main" \
+  "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
 git checkout -q -B "$BRANCH" "origin/$BRANCH"
 git merge -q --no-edit origin/main
 
@@ -69,7 +70,7 @@ if ! git diff --cached --quiet; then
 fi
 push() {
   git push -q origin "HEAD:$BRANCH" && return 0
-  git fetch -q origin "$BRANCH" && git merge -q --no-edit "origin/$BRANCH"
+  git fetch -q origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" && git merge -q --no-edit "origin/$BRANCH"
   return 1
 }
 retry push
