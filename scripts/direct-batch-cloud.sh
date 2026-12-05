@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Scheduled cloud run of the direct preparation pipeline.
 #
-# Bootstraps the pinned Lean toolchain and Mathlib cache when absent, builds
+# Clones the public Core and formalization repositories beside the catalog
+# when absent, bootstraps the pinned Lean toolchain and Mathlib cache when absent, builds
 # the proof harness and this control binary, merges the latest catalog
 # (works.json) from main, prepares every accepted paper whose bank is absent
 # or bound to an older edition (`--works pending`), and pushes the changed
@@ -24,6 +25,17 @@ TOOLCHAIN=${TOOLCHAIN:-$HOME/.elan/toolchains/leanprover--lean4---$LEAN}
 step() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; }
 retry() { local n; for n in 1 2 3 4; do "$@" && return 0; sleep $((n * 10)); done; return 1; }
 mkdir -p "$WORK"
+
+# The public Core and formalization repositories are read only: clone them
+# anonymously beside the catalog when absent, otherwise bring them current.
+for repo in "$CORE" "$FORMALIZATION"; do
+  if [ -d "$repo/.git" ]; then
+    git -C "$repo" pull -q --ff-only || step "could not update $repo; using it as is"
+  else
+    step "cloning $(basename "$repo")"
+    retry git clone -q --depth 1 "https://github.com/the-omega-institute/$(basename "$repo")" "$repo"
+  fi
+done
 
 if [ ! -x "$TOOLCHAIN/bin/lean" ]; then
   step "installing Lean $LEAN"
