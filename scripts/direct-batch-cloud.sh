@@ -27,7 +27,7 @@ mkdir -p "$WORK"
 
 if [ ! -x "$TOOLCHAIN/bin/lean" ]; then
   step "installing Lean $LEAN"
-  command -v zstd >/dev/null || apt-get install -y -q zstd >/dev/null
+  command -v zstd >/dev/null || { apt-get update -q >/dev/null && apt-get install -y -q zstd >/dev/null; }
   mkdir -p "$(dirname "$TOOLCHAIN")"
   retry curl -sSfL -o "$WORK/lean.tar.zst" \
     "https://github.com/leanprover/lean4/releases/download/$LEAN/lean-${LEAN#v}-linux.tar.zst"
