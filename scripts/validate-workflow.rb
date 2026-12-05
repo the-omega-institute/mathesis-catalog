@@ -193,7 +193,12 @@ whole_policy = production.fetch('whole_paper')
 new_admissions = whole_policy.fetch('new_admissions')
 raise 'whole-paper policy requires a boolean admission flag, enabled recovery and prepared publication, and the CMA backend' unless
   [true, false].include?(new_admissions) &&
-  whole_policy == {'enabled' => true, 'new_admissions' => new_admissions, 'prepared_publication' => true, 'backend' => 'cma'}
+  whole_policy.slice('enabled', 'new_admissions', 'prepared_publication', 'backend') ==
+    {'enabled' => true, 'new_admissions' => new_admissions, 'prepared_publication' => true, 'backend' => 'cma'} &&
+  (whole_policy.keys - %w[enabled new_admissions prepared_publication backend lane source_concurrency template_projection]).empty? &&
+  [nil, 'collection', 'external'].include?(whole_policy['lane']) &&
+  (whole_policy['source_concurrency'].nil? || (1..32).cover?(whole_policy['source_concurrency'])) &&
+  [nil, true, false].include?(whole_policy['template_projection'])
 delivery_mint_index = publisher_steps.index { |step| step['id'] == 'lean4human_app' }
 delivery = publisher_steps.fetch(delivery_mint_index + 1)
 delivery_mint = publisher_steps.fetch(delivery_mint_index)
@@ -210,14 +215,24 @@ raise 'Lean4Human delivery requires fresh state-only authority and opt-in' unles
 curation_checkout = publisher_steps.find { |step| step['name'] == 'Read protected contribution sources' }
 curation_mint = publisher_steps.find { |step| step['id'] == 'curation_app' }
 curation = publisher_steps.find { |step| step['name'] == 'Prepare the whole canonical queue and resume target operations' }
-raise 'legacy PR-writing curation must be explicitly disabled, retain its original command and never borrow paper authority' unless
-  [curation_checkout, curation_mint, curation].all? { |step| step['if'] == '${{ false }}' } &&
+# Upstream curation is enabled with the material opt-in, a fresh two-repository
+# contents-only Core token and a read-only contribution checkout. Downstream
+# maintenance PRs (--maintenance) are never requested by the production caller.
+core_curation_mint = core_token_inputs.merge(
+  'repositories' => "mathesis-formalization\nmathesis-production-state\n", 'permission-contents' => 'write'
+)
+curation_gate = "${{ !cancelled() && !inputs.dry_run && vars.MATHESIS_MATERIALS_AUTOMATION == 'enabled' }}"
+raise 'upstream curation must run without downstream PR authority and never borrow paper authority' unless
+  [curation_checkout, curation_mint, curation].all? { |step| step['if'] == curation_gate } &&
+  publisher_steps.index(curation_mint) > readback_index &&
   curation_checkout.dig('with', 'repository') == 'the-omega-institute/mathesis-contribute' &&
   curation_checkout.dig('with', 'ref') == 'main' &&
-  curation_mint['uses'] == source_mint['uses'] && curation_mint['with'] == core_publisher_mint &&
+  curation_checkout.dig('with', 'persist-credentials') == false &&
+  curation_mint['uses'] == source_mint['uses'] && curation_mint['with'] == core_curation_mint &&
   curation['run'].include?('scripts/catalog-control curate-targets --contribute') &&
+  !curation['run'].include?('--maintenance') &&
   !curation.fetch('env').key?('PUBLISHER_TOKEN') &&
-  core_env('curation_app', 'publisher').all? { |key, value| curation.fetch('env')[key] == value }
+  core_env('curation_app', 'curation').all? { |key, value| curation.fetch('env')[key] == value }
 reconcile_index = publisher_steps.index { |step| step['id'] == 'reconcile_app' }
 reconcile_mint = publisher_steps.fetch(reconcile_index)
 reconcile_core_mint = publisher_steps.fetch(reconcile_index + 1)
@@ -298,7 +313,7 @@ core_callers = {
   projection => core_env('core_app', 'publisher'),
   delivery => core_env('lean4human_app', 'state'),
   whole => core_env('whole_core_app', 'state', true),
-  curation => core_env('curation_app', 'publisher'),
+  curation => core_env('curation_app', 'curation'),
   materials => core_env('reconcile_core_app', 'material'),
   material_publish => core_env('material_core_app', 'material'),
   material_attention => core_env('material_core_app', 'state').reject { |name, _| name == 'PUBLISHER_CORE_TOKEN' }
@@ -338,6 +353,18 @@ receipt_upload=publisher_steps.find { |step|step['name']=='Keep the checked inve
 archive_receipts=%w[mathesis-accepted-archives.json mathesis-accepted-archives.summary.json mathesis-publisher/archive-publications-original.json mathesis-publisher/archive-publications-original-summary.json mathesis-publisher/archive-publications.json mathesis-publisher/archive-publications-summary.json]
 raise 'original and revalidated archive outcomes must survive failure in the existing receipt artifact' unless
   receipt_upload['if']=='always()' && archive_receipts.all? { |path|receipt_upload.dig('with','path').lines.map(&:strip).include?("${{ runner.temp }}/#{path}") }
+check_job = workflow.fetch('jobs').fetch('prepared-lean-check')
+check_steps = check_job.fetch('steps')
+check_mints = check_steps.select { |step| step.fetch('uses', '').include?('create-github-app-token') }
+check_caller = check_steps.last
+raise 'prepared Lean check must follow publication, stay opt-in and use one state-only token' unless
+  check_job['needs'] == 'publish' &&
+  check_job['if'] == "${{ !cancelled() && !inputs.probe_only && !inputs.dry_run && !inputs.material_key && vars.MATHESIS_PREPARED_LEAN_CHECK != 'disabled' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}" &&
+  check_mints.map { |step| step['id'] } == ['check_core_app'] && check_mints.first['with'] == core_state_mint &&
+  check_steps.select { |step| step['uses'].to_s.start_with?('actions/checkout') }.all? { |step| step.dig('with', 'persist-credentials') == false } &&
+  check_caller.fetch('env') == core_env('check_core_app', 'state') &&
+  check_caller['run'].include?('scripts/catalog-control paper-pipeline check-prepared --workspace "$RUNNER_TEMP/lean-workspace"') &&
+  check_steps.none? { |step| step.fetch('env', {}).keys.any? { |key| key.start_with?('CMA_', 'PUBLISHER_TOKEN', 'MATHESIS_PAPER_SOURCE_') } }
 engineering = YAML.load_file('.github/workflows/paper-engineering.yml')
 engineering_triggers = engineering['on'] || engineering[true]
 raise 'engineering must be explicitly selected and serialized' unless

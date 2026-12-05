@@ -114,7 +114,7 @@ fn stdin_json() -> Result<Value> {
 }
 pub fn execute(mut raw: Vec<String>) -> Result<()> {
     if raw.is_empty() || raw[0] == "--help" || raw[0] == "help" {
-        println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit.");
+        println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
         return Ok(());
     }
     let command = raw.remove(0);
@@ -501,6 +501,161 @@ fn paper_pipeline_cli_with_readback(
     )?;
     if action == "reconcile" {
         return whole_reconcile_cli(a);
+    }
+    if action == "lean-workspace" {
+        // The pinned harness profile is the one environment prepared targets
+        // name; Mathlib's build cache is fetched separately by `lake`.
+        let profile =
+            crate::common::preparation("paper-preparation-profile", json!({"profile":"mathlib"}))?;
+        let output = a.path("output")?;
+        ensure(!output.exists(), "use a new Lean workspace directory")?;
+        fs::create_dir_all(&output)?;
+        let files = profile["files"]
+            .as_object()
+            .ok_or_else(|| Error::Invalid("harness profile lacks files".into()))?;
+        for name in ["lean-toolchain", "lakefile.toml", "lake-manifest.json"] {
+            let text = files
+                .get(name)
+                .and_then(Value::as_str)
+                .ok_or_else(|| Error::Invalid(format!("harness profile lacks {name}")))?;
+            ensure(
+                profile["file_sha256"][name] == sha(text.as_bytes()),
+                "harness profile file digest differs",
+            )?;
+            fs::write(output.join(name), text)?;
+        }
+        return print(&json!({"workspace":output,"environment":profile["environment"]}));
+    }
+    if action == "check-target" {
+        // Statement-only pinned elaboration of one local Target.lean file; no
+        // ledger, network, proof, admission or credit.
+        use whole::publication::lean_check;
+        let harness = crate::paper_targets::harness()?;
+        let workspace = lean_check::workspace(&a.path("workspace")?)?;
+        let lean = fs::read_to_string(a.path("target")?)?;
+        let target_sha256 = crate::common::sha(lean.as_bytes());
+        let statement = lean_check::Statement {
+            key: lean_check::key(&target_sha256, &workspace.environment),
+            target_sha256: target_sha256.clone(),
+            lean,
+            environment: workspace.environment.clone(),
+        };
+        return print(
+            &match lean_check::elaborate(&statement, &workspace, &harness)? {
+                lean_check::Checked::Passed(receipt) => json!({"state":"passed",
+                "target_sha256":target_sha256,"environment":statement.environment,
+                "closed_prop_guard":true,"checked_at":receipt["checked_at"]}),
+                lean_check::Checked::Failed(log) => json!({"state":"failed",
+                "target_sha256":target_sha256,"environment":statement.environment,"log":log}),
+            },
+        );
+    }
+    if action == "direct-leancheck" {
+        // The agents' tool: the same pinned check and Lean slots as the
+        // orchestrator, configured by the environment it set for the agent.
+        let var = |name: &str| {
+            std::env::var_os(name)
+                .map(PathBuf::from)
+                .ok_or_else(|| Error::Dependency(format!("{name} is not set")))
+        };
+        return print(&paper_pipeline::direct::leancheck(
+            &var("MATHESIS_DIRECT_SLOTS")?,
+            &var("MATHESIS_DIRECT_WORKSPACE")?,
+            &crate::paper_targets::harness()?,
+            &a.path("target")?,
+        )?);
+    }
+    if action == "direct-selfcheck" {
+        let problems = paper_pipeline::direct::validate::validate(&std::env::current_dir()?)?;
+        return print(&if problems.is_empty() {
+            json!({"ok": true})
+        } else {
+            json!(problems)
+        });
+    }
+    if action == "direct-run" {
+        use paper_pipeline::direct::{self, Backend, Stage};
+        let backend = Backend::parse(a.optional("agent").unwrap_or("claude"))?;
+        let default_binary = match backend {
+            Backend::Claude => "claude",
+            Backend::Codex => "codex",
+        };
+        let model = |name: &str, default: &str| a.optional(name).unwrap_or(default).to_owned();
+        let cfg = direct::Config {
+            catalog: a.root()?,
+            state: a.path("state")?,
+            registry: a.path("registry")?,
+            papers_origin: a
+                .optional("papers-origin")
+                .unwrap_or("https://github.com/mathesis-papers")
+                .to_owned(),
+            workspace: a.path("workspace")?,
+            harness: crate::paper_targets::harness()?,
+            exe: std::env::current_exe()?,
+            backend,
+            agent_binary: PathBuf::from(a.optional("agent-binary").unwrap_or(default_binary)),
+            producer: model("producer-model", "sonnet"),
+            auditor: model("auditor-model", "sonnet"),
+            reader: model("reader-model", "sonnet"),
+            budget: a
+                .optional("budget")
+                .unwrap_or("15")
+                .parse()
+                .map_err(|_| Error::Invalid("invalid --budget".into()))?,
+            repair: match a.optional("repair").unwrap_or("on") {
+                "on" => true,
+                "off" => false,
+                _ => return Err(Error::Invalid("--repair is on or off".into())),
+            },
+            redo: false,
+        };
+        let mut names: Vec<String> = match a.get("works")? {
+            "all" => direct::works(&cfg.catalog)?.into_keys().collect(),
+            "pending" => direct::pending(&cfg.catalog)?,
+            list => list.split(',').map(str::to_owned).collect(),
+        };
+        if let Some(limit) = a.optional("limit") {
+            names.truncate(
+                limit
+                    .parse()
+                    .map_err(|_| Error::Invalid("invalid --limit".into()))?,
+            );
+        }
+        let stages = Stage::parse(a.optional("stages").unwrap_or("prepare,reading,export"))?;
+        let parallel = a
+            .optional("parallel")
+            .unwrap_or("3")
+            .parse()
+            .map_err(|_| Error::Invalid("invalid --parallel".into()))?;
+        return print(&direct::batch(&cfg, &names, &stages, parallel)?);
+    }
+    if action == "check-prepared" {
+        // Statement-only pinned elaboration of saved prepared targets. Reads
+        // the private ledger; writes only prepared-checks/ records with --apply.
+        let number = |name: &str, default: &str| -> Result<usize> {
+            a.optional(name)
+                .unwrap_or(default)
+                .parse()
+                .map_err(|_| Error::Invalid(format!("invalid --{name}")))
+        };
+        let config = read(&a.root()?.join("production.json"))?;
+        let harness = crate::paper_targets::harness()?;
+        let workspace = a.path("workspace")?;
+        let mut api = Github::environment()?;
+        let mut ledger = Ledger::new(&mut api, s(&config["state_repository"]))?;
+        return print(&whole::publication::lean_check::run(
+            &mut ledger,
+            &whole::publication::lean_check::Lane {
+                workspace: &workspace,
+                harness: &harness,
+                limit: number("limit", "40")?,
+                parallel: number("parallel", "2")?,
+                apply: a.flag("apply"),
+                extra: whole::publication::bank::statements(&whole::publication::bank::load(
+                    &a.root()?,
+                )?)?,
+            },
+        )?);
     }
     let whole_requested = a.flag("whole-paper") || a.optional("input").is_some();
     ensure(
@@ -1121,9 +1276,13 @@ fn whole_reconcile_cli(a: &Args) -> Result<()> {
     // Missing/unsupported saved execution is reported by the caller as an
     // actionable wait. Never substitute local Codex or change its workspace.
     let mut cma = Cma::environment().ok();
+    // New sources use the configured lane; saved runs keep their own pins.
+    // Paper preparation can then run beside media jobs instead of waiting for
+    // the material lane's capacity.
+    let lane = paper_pipeline::reconcile::preparation_lane(&config)?;
     let workspace = hosted::workspaces()
         .ok()
-        .and_then(|m| m.get("collection").cloned())
+        .and_then(|m| m.get(lane).cloned())
         .unwrap_or_default();
     let feed = crate::paper_targets::feed::read(
         &stage.join("output/site").join(crate::paper_targets::FEED),
@@ -1209,6 +1368,7 @@ fn request_cli(a: &Args) -> Result<()> {
 }
 fn curate_cli(a: &Args) -> Result<()> {
     let root = a.root()?;
+    let maintenance = a.flag("maintenance");
     let contribute = a.path("contribute")?;
     let out = a.path("output")?;
     let (issues, observation) = if let Some(path) = a.optional("issues") {
@@ -1346,15 +1506,26 @@ fn curate_cli(a: &Args) -> Result<()> {
             }
         }
         ensure(p["environment_files"] == locks, "dependency lock changed")?;
+        // The same host source/proposal/audit fences apply with or without the
+        // downstream maintenance handoff; only the PR files are optional.
         let proposed = curation::maintenance_files(r, p, &state["output"], &sources, &registry)?;
-        registry = serde_json::from_slice(&proposed["targets.json"])?;
-        files.extend(proposed);
+        if maintenance {
+            registry = serde_json::from_slice(&proposed["targets.json"])?;
+            files.extend(proposed);
+        }
         curation::apply_reading(r, p)?;
         r["basis"] = json!("separately_audited_proposal_pending_admission");
     }
     curation::write_inventory(&records, &out)?;
     result["inventory_publication"] = curation::publish_inventory(ledger.api, &out)?;
-    result["maintenance_pr"] = curation::propose_maintenance(ledger.api, &files)?;
+    // Upstream preparation and inventory publication are Mathesis-owned.
+    // Downstream contribution PRs need separately authorized pull-request
+    // write and are opt-in; the default run never touches mathesis-contribute.
+    result["maintenance_pr"] = if maintenance {
+        curation::propose_maintenance(ledger.api, &files)?
+    } else {
+        json!({"state":"disabled","reason":"upstream-only preparation; downstream maintenance requires --maintenance"})
+    };
     print(&result)
 }
 fn hosted_cli(a: &Args) -> Result<()> {

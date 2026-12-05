@@ -551,7 +551,10 @@ The existing serialized hourly/manual publisher now invokes one owned Rust
 consumer, `paper-pipeline reconcile --stage STAGE --workspace WORKSPACE`. It
 enumerates production Ledger records first, resumes original children and whole
 parents using saved plan/source/policy/backend/workspace/handles, and then selects
-at most one genuinely new published source. Completed valid child packets use
+genuinely new published sources while fewer than `whole_paper.source_concurrency`
+(1..=32, default 1) source-first parents are active. The reserve step re-counts
+active sources under the Ledger fence, so concurrent callers cannot exceed it.
+Every paid stage still requires the shared atomic workspace capacity. Completed valid child packets use
 the existing bundle/draft owner-PR interfaces. The ordinary sealed publisher on
 the next invocation discovers actual owner admission and pinned elaboration;
 the caller consumes its exact feed and public API readback before continuing
@@ -565,7 +568,7 @@ capabilities and `--apply`. Disabled/dry-run returns an explicit skip before
 credentials, Ledger, source acquisition or provider calls. With the workflow
 opt-in and `--apply`, recovery enumerates the original production jobs, preserves
 their handles and receipts, and observes existing completed work. Fresh sources
-still require the free source slot, exact current public edition and shared
+still require a free source slot, exact current public edition and shared
 atomic workspace capacity. Operators may set `new_admissions=false` for recovery
 only: new sources then report `skipped_new_admissions_disabled`, and delayed new
 paid stages of retained parents are also fenced. Saved paid intents remain on
@@ -774,6 +777,11 @@ claims need the actual supporting passage within their entry.
 
 ## Prepared target publication
 
+Within one source-first parent, every candidate child is advanced on each
+invocation; the first child that is not yet prepared becomes `active_child` and
+determines the parent's phase. Children therefore progress concurrently, subject
+to the shared capacity.
+
 The ordinary publisher projects completed source-first preparations to
 `prepared-paper-targets-index.json` and `prepared-paper-targets/<digest>.json`
 in the Catalog and paper site. It matches the selected public edition against
@@ -786,6 +794,136 @@ archive, member, Lean and package digests. The index includes mathematical
 reading, priority band, dependency links and provenance digests. The repository
 revision and immutable GitHub source link are retained. Operation requests,
 raw audits, private review and provider logs remain in the private ledger.
+
+A parent that is not yet complete publishes each child whose own preparation
+is complete; the complete handoff check still applies once the parent is
+`prepared`. A run whose projection fails validation is withheld with a logged
+reason without suppressing other papers' rows; duplicate identities remain a
+hard failure.
+
+### Unified target template and statement check
+
+With `whole_paper.template_projection=true`, each prepared row also carries
+`template` (`mathesis.formalization-target-template.v1`). It is built only from
+the audited handoff, with no model call:
+
+- `role` comes from the inventory entry;
+- `status` is `awaiting_formalization` for a written result and `open` for an
+  open question;
+- `fields` holds the eight audited brief facets (definitions, domains,
+  quantifiers, assumptions, conclusions, boundaries, nonvacuity, why_useful)
+  plus the entry's prerequisites;
+- `coverage` states the actual comparison scope: new relative to the paper
+  repository's own targets, with external libraries `not_checked`;
+- `lean_check` is the saved statement check.
+
+Enable the flag only after the consuming Mathesis deployment accepts
+`template`, because its index parser rejects unknown fields.
+
+### Directly prepared bank
+
+`prepared-batch/<work>.json` (`mathesis.direct-prepared-batch.v1`) holds
+targets prepared directly from a paper's public repository, outside the
+ledger: a producer with the pinned statement check in its loop, an
+independent auditor, one repair round on blocking issues and a separate
+bilingual reading. Only entries whose local statement check passed, whose
+audit matched and whose reading validated are written; the rest are listed
+under `withheld` with reasons, and author claims not made targets under
+`excluded`.
+
+The publisher projects bank entries into the same prepared rows as ledger
+children. It trusts nothing in the file for the source binding: the work must
+be the current public edition and archive, the repository must be the mapped
+public paper repository, and the source member is fetched at the pinned
+revision and every quoted byte span re-hashed. The statement check is the
+independent `prepared-checks/` record: `check-prepared` elaborates bank
+statements with the ledger's, a failed record withholds the row and a missing
+one publishes it as `pending`. One paper's stale or inconsistent bank withholds
+only that paper.
+
+`paper-pipeline direct-run` produces the bank. It runs these stages for each
+work in its own directory under `--state DIR/work/<work>/`:
+
+- **input**: the public paper repository is cloned (or reused when its archive
+  is the current edition, found at the root, under `versions/vN/` or under
+  `versions/vN/publication/`); its manuscript text members, the author-confirmed
+  claims of `formalization/nodes.json` and the work's existing registry targets
+  are copied.
+- **produce**: a producer agent writes candidates with the nine template
+  fields, exact source quotes and one `Target.lean` each. It runs
+  `direct-leancheck` (the pinned statement check) and `direct-selfcheck` (the
+  mechanical checks below) in its loop.
+- **fix**: when the mechanical checks still fail, one correction round.
+- **check**: the orchestrator's own pinned check of every exact Lean file.
+- **audit**: an independent agent reads the whole manuscript and compares each
+  statement, the exclusions and omissions.
+- **repair**: one producer repair round and a fresh audit, only for a
+  candidate gap, a blocking omission or an exclusion gap.
+- **reading**: a separate bilingual reading with priority and dependencies.
+- **export**: the bank file, re-derived from the exact source bytes.
+
+Every claim must become a target or be excluded with a reason. The mechanical
+checks are exact source quotes, the target shape (`import Mathlib`, a closed
+`def wishpool_target_prop : Prop`, no forbidden tokens) and claim coverage.
+They run in the agents' tool and again at acceptance. Each stage leaves its own
+file and is skipped when present, so a rerun resumes; a per-work lock keeps
+runs apart and a failure is saved in `error.json` without stopping other
+works. When the accepted version changes, the old work directory moves
+under `DIR/superseded/` and the new version is prepared afresh. Claude Code (`--agent claude`, default) and Codex (`--agent codex`)
+receive identical prompts and tools; nothing an agent reports is accepted
+except through these checks. At most three Lean elaborations run at once per
+state directory, and a canary elaboration first refuses a cold Mathlib cache.
+
+```sh
+MATHESIS_PROOF_HARNESS_BINARY=... mathesis-catalog-control paper-pipeline direct-run \
+  --root CATALOG --state DIR --registry FORMALIZATION/index/paper-targets.json \
+  --workspace LEAN_WORKSPACE --works all [--stages prepare,reading,export] \
+  [--parallel 6] [--agent claude|codex] [--producer-model M] [--auditor-model M] \
+  [--reader-model M] [--budget USD] [--repair on|off]
+```
+
+`--works pending` selects works whose bank is absent or bound to another
+version or archive; `--limit N` bounds one run. The producer, auditor and
+reader default to Sonnet. `scripts/direct-batch-cloud.sh` is the scheduled
+cloud entry: it installs the pinned Lean toolchain and Mathlib cache when
+absent, builds the harness and this binary, merges `works.json` from `main`,
+runs `--works pending`, pushes the changed banks to its branch and opens a
+pull request to `main`. A delivery that changes only `prepared-batch/` is
+merged at once (the publisher re-verifies every bank); one that changes code
+waits for its CI and a manual merge.
+
+The bank is reviewed content: commit the changed `prepared-batch/` files
+through the ordinary branch review. The run reads no ledger and publishes
+nothing.
+
+`paper-pipeline lean-workspace --output DIR` writes the pinned harness Mathlib
+profile. `paper-pipeline check-prepared --workspace DIR [--limit N] [--parallel N]
+--apply` then reads prepared children from the private ledger and elaborates
+each exact `Target.lean` once with `mathesis-proof-harness elaborate`. That run
+applies the closed-`Prop` guard and checks the receipt's target and workspace
+digests. It saves one record per target digest and environment under
+`prepared-checks/`, outside `jobs/`, so a record never occupies provider
+capacity.
+
+- A statement refused by Lean, by the target format or by its deadline is
+  recorded as `failed`, and its row is withheld from the public index.
+- Infrastructure failures are reported and never recorded, so the next run
+  retries them.
+- A row without a record is published as `pending`.
+
+`paper-pipeline check-target --workspace DIR --target FILE` runs the same
+check on one local `Target.lean` and prints `passed` or the Lean refusal. It
+reads no ledger and records nothing; preparation tools use it to iterate on a
+statement before it is saved.
+
+Load the workspace's Mathlib `.olean` files into the page cache before a batch
+(for example by reading them once). On a slow disk the first `import Mathlib`
+can exceed the per-statement deadline and be refused; once cached, a statement
+check takes seconds.
+
+The `prepared-lean-check` job runs after each publication in the same
+serialized workflow unless `MATHESIS_PREPARED_LEAN_CHECK=disabled`. A passed statement
+check is not a proof, owner admission, receipt or credit.
 
 The prepared index lists active preparation opportunities. During the same
 publisher pass, the existing sealed paper-target discovery may establish that a

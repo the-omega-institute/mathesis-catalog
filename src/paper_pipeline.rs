@@ -23,6 +23,7 @@ mod maintenance;
 pub(crate) use maintenance::engineering;
 mod source_owner;
 pub use source_owner::OwnerBase;
+pub mod direct;
 pub mod reconcile;
 pub mod revision;
 #[cfg(test)]
@@ -326,6 +327,16 @@ pub trait Checkpoints {
     fn save(&mut self, state: &Value) -> Result<()>;
     fn bytes(&mut self, path: &str) -> Result<Option<Vec<u8>>>;
     fn preserve(&mut self, state: &Value, path: &str, bytes: &[u8]) -> Result<()>;
+    /// Saved statement-only Lean check of a prepared target, outside `jobs/`.
+    /// Stores without this record report none, so rows stay `pending`.
+    fn prepared_check(&mut self, _key: &str) -> Result<Option<Value>> {
+        Ok(None)
+    }
+    fn save_prepared_check(&mut self, _key: &str, _state: &Value) -> Result<()> {
+        Err(Error::Dependency(
+            "checkpoint store lacks prepared statement checks".into(),
+        ))
+    }
 }
 impl Checkpoints for Ledger<'_> {
     fn get(&mut self, key: &str) -> Result<Option<Value>> {
@@ -355,6 +366,12 @@ impl Checkpoints for Ledger<'_> {
     }
     fn preserve(&mut self, state: &Value, path: &str, bytes: &[u8]) -> Result<()> {
         self.put(state, BTreeMap::from([(path.into(), bytes.to_vec())]))
+    }
+    fn prepared_check(&mut self, key: &str) -> Result<Option<Value>> {
+        Ledger::prepared_check(self, key)
+    }
+    fn save_prepared_check(&mut self, key: &str, state: &Value) -> Result<()> {
+        Ledger::save_prepared_check(self, key, state)
     }
 }
 
