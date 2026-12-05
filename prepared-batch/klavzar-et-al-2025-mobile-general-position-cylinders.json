@@ -1,0 +1,193 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "klavzar-et-al-2025-mobile-general-position-cylinders",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24860635-five-robot-reachability-on-seven-and-ten-cycle-cylinders-an-alternative-to",
+  "revision": "1affaacec19a80e76790dd2e0a964a50d36c5d64",
+  "tree": "9e3cc7f0c49206a11e75f1a8fff0b5b6f90bdd93"
+ },
+ "archive_sha256": "7b1d2f85f9f197530f9161e59ce65c11a9d8e7dbc317c2af784e83906dfd2dbd",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24860635\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.24860636\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8084, \"sha256\": \"7b1d2f85f9f197530f9161e59ce65c11a9d8e7dbc317c2af784e83906dfd2dbd\", \"url\": \"/api/v1/collected-papers/klavzar-et-al-2025-mobile-general-position-cylinders/files/source?version=2\"}, \"work\": \"klavzar-et-al-2025-mobile-general-position-cylinders\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "entries": [
+  {
+   "id": "direct-7287634e6a78776d91728cee",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "90d54d016361c3d241900e0f228fad805841cf1a2a2d6e06d8bf5db20f517b9f",
+    "bytes": 12119,
+    "locator": "quote_1: bytes 3320..3365 sha256 31109ab005d5588fbd72dcb960792c7528a8b458c94ab335ab3f73f4105221de; quote_2: bytes 3366..3407 sha256 259255af6e299a08c89e46a632d78a61edc43c9639718fbfd8992302fcd3aefd"
+   },
+   "lean": "import Mathlib\n\n-- General position: no vertex of S lies on a shortest path between two others\n-- (note.tex: \"no vertex of the set lies on a shortest path between two others\").\ndef gpSet {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=\n  ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, a ≠ b → b ≠ c → a ≠ c →\n    G.dist a c ≠ G.dist a b + G.dist b c\n\n-- Legal move: one robot shifts to an adjacent unoccupied vertex, keeping general position.\ndef gpMove {V : Type} [DecidableEq V] (G : SimpleGraph V) (S T : Finset V) : Prop :=\n  ∃ u ∈ S, ∃ w, w ∉ S ∧ G.Adj u w ∧ T = insert w (S.erase u) ∧ gpSet G T\n\n-- k robots can start in general position and visit every vertex (initial positions count).\ndef mobileOK {V : Type} [DecidableEq V] (G : SimpleGraph V) (k : ℕ) : Prop :=\n  ∃ S0 : Finset V, S0.card = k ∧ gpSet G S0 ∧\n    ∀ v : V, ∃ T, Relation.ReflTransGen (gpMove G) S0 T ∧ v ∈ T\n\n-- Mobgp(G) = 4: four robots suffice, and no k ≥ 5 robots do.\ndef wishpool_target_prop : Prop :=\n  ∀ r ∈ ({7, 10} : Set ℕ), ∀ s : ℕ, 5 ≤ s →\n    mobileOK (SimpleGraph.cycleGraph r □ SimpleGraph.pathGraph s) 4 ∧\n    ∀ k : ℕ, 5 ≤ k → ¬ mobileOK (SimpleGraph.cycleGraph r □ SimpleGraph.pathGraph s) k\n",
+   "target_sha256": "0993c537cd17b4639747901f356cf29e92db4dbd9fb3f8fa883e5b47c07acc36",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0993c537cd17b4639747901f356cf29e92db4dbd9fb3f8fa883e5b47c07acc36",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:27:46.139749980Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C_r is the cycle on r vertices, P_s the path on s vertices, C_r □ P_s their Cartesian product (cylinder). A set of vertices is in general position if no vertex of the set lies on a shortest path between two others. A legal move shifts one robot to an adjacent, unoccupied vertex and preserves general position. Mobgp(G) is the largest number of robots having a starting general-position placement from which a sequence of legal moves visits every vertex, counting the initial positions.",
+     "domains": "r ∈ {7,10}; s an integer with s ≥ 5; robots occupy distinct vertices of C_r □ P_s.",
+     "quantifiers": "For all r ∈ {7,10} and all s ≥ 5: there is a 4-robot general-position start from which all vertices can be visited, and for every k ≥ 5 no k-robot start does.",
+     "assumptions": "r ∈ {7,10}, s ≥ 5 integer. Nothing else.",
+     "conclusions": "Mobgp(C_r □ P_s) = 4, i.e. four robots can visit every vertex and no number k ≥ 5 of robots can.",
+     "boundaries": "s = 5 is included; s ≤ 4 is the separate corollary. Initial positions count as visited.",
+     "nonvacuity": "The source gives an explicit four-robot traversal (tables of cycle words) for each r, and explicit five-robot general-position placements exist (admissible words (0,2,4,6,1) for r=7, (0,3,6,9,2) for r=10, with distinct rows), so both sides are meaningful.",
+     "why_useful": "Settles the conjecture of Klavžar et al. for the exceptional circumferences 7 and 10, completing the cylinder classification of Mobgp.",
+     "prerequisites": "Distance formula in a Cartesian product; finite enumeration of admissible cycle words for r=7,10 (Table 1); the four-robot cycle-word sequences (Table 2)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Mobile general position number of the 7- and 10-cycle cylinders is 4",
+     "statement": "Let $C_r$ be the cycle on $r$ vertices, $P_s$ the path on $s$ vertices, and $C_r\\square P_s$ their Cartesian product (the cylinder). A vertex set is in general position if no vertex of the set lies on a shortest path between two other vertices of the set. A legal move shifts one robot to an adjacent unoccupied vertex so that the new placement is still in general position. $\\operatorname{Mobgp}(G)$ is the largest number of robots admitting a general-position starting placement from which a sequence of legal moves visits every vertex (initial positions count as visited). Claim: for every $r\\in\\{7,10\\}$ and every integer $s\\ge 5$, $\\operatorname{Mobgp}(C_r\\square P_s)=4$. That is, some 4-robot general-position start visits all vertices, and for every $k\\ge5$ no $k$-robot general-position start does.",
+     "motivation": "Mobile general position asks how many robots can keep a no-three-on-a-geodesic configuration while still roaming the whole graph. The cylinders $C_r\\square P_s$ were being classified, and the circumferences 7 and 10 were the remaining exceptional cases, left as a conjecture in the work of Klavžar et al.",
+     "credit": "The proof is by Haobo Ma and Wenlin Zhang. The statement was conjectured by Klavžar et al. (after their Proposition 3.7) and was proved independently by Shallcross, Tuite and Vesel (Proposition 2.3). The note builds on the static general position results of Klavžar, Patkós, Rus and Yero.",
+     "contribution": "The upper bound classifies all five-robot general-position placements: the robots lie in distinct rows and the cycle coordinates form an arithmetic progression with step 2 (for $r=7$) or 3 (for $r=10$). It then shows no legal move changes a column, so only $5(s-4)$ vertices are ever visited, which is fewer than all of them. The lower bound is an explicit four-robot traversal, given as tables of cycle words, that visits every vertex."
+    },
+    "zh": {
+     "title": "7-圈与10-圈柱面的移动一般位置数等于4",
+     "statement": "设 $C_r$ 为 $r$ 个顶点的圈,$P_s$ 为 $s$ 个顶点的路,$C_r\\square P_s$ 为二者的笛卡尔积(柱面)。若顶点集中没有任何顶点位于该集合中另外两个顶点之间的最短路上,则称该集合处于一般位置。一次合法移动是将一个机器人移到相邻的未被占据的顶点,且移动后的布局仍处于一般位置。$\\operatorname{Mobgp}(G)$ 是这样的最大机器人数:存在一般位置的初始布局,经过一系列合法移动可访问所有顶点(初始位置计为已访问)。命题:对每个 $r\\in\\{7,10\\}$ 和每个整数 $s\\ge 5$,$\\operatorname{Mobgp}(C_r\\square P_s)=4$。即存在某个4个机器人的一般位置初始布局可访问所有顶点,而对每个 $k\\ge5$,任何 $k$ 个机器人的一般位置初始布局都不能做到。",
+     "motivation": "移动一般位置问题研究:有多少机器人在保持任意三点不共测地线的同时,仍能遍历整个图。柱面 $C_r\\square P_s$ 的分类中,周长为7和10是仅剩的例外情形,在 Klavžar 等人的工作中作为猜想留下。",
+     "credit": "证明由 Haobo Ma 和 Wenlin Zhang 给出。该命题由 Klavžar 等人(在其命题 3.7 之后)提出为猜想,并由 Shallcross、Tuite 和 Vesel 独立证明(命题 2.3)。本文建立在 Klavžar、Patkós、Rus 和 Yero 关于静态一般位置的结果之上。",
+     "contribution": "上界部分对所有5个机器人的一般位置布局进行分类:机器人位于互不相同的行,圈坐标构成公差为2($r=7$)或3($r=10$)的等差数列。随后证明任何合法移动都不会改变列,因此只能访问 $5(s-4)$ 个顶点,少于全部顶点。下界由一个显式的4个机器人遍历给出(以圈字表的形式),它访问所有顶点。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It combines the five-robot obstruction with an explicit four-robot traversal for both circumferences, so it is the largest target and builds on c2.",
+     "zh": "它把5个机器人的阻碍与两种周长下显式的4个机器人遍历结合起来,是最大的目标,并依赖 c2。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-2ef28ebb08d1d72aac5236ef"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The graph cycleGraph r □ pathGraph s on Fin r × Fin s is the cylinder and is connected, so dist is genuine. gpSet forbids dist a c = dist a b + dist b c over all distinct triples, which is the source's 'no vertex lies on a shortest path between two others'. gpMove moves one robot to an adjacent unoccupied vertex and requires general position afterwards. mobileOK starts in general position and visits via ReflTransGen, so initial positions count. The quantifiers r ∈ {7,10} and s ≥ 5 match the theorem, with s = 5 included."
+   },
+   "provenance": {
+    "whole_key": "ce021900be53bad0c576fa8076cb17882e0632c82eb76ce2649339da6bcef889",
+    "child_key": "94bee6d4f37f6ab60d657ccc1480b6415af722358825f5ecbc27d82eb191e4a9",
+    "whole_proposal_sha256": "aca1a111a3d0c581dff53f6babaf53008c0dff85405221dc8057cc63198c8b1e",
+    "whole_audit_sha256": "6fd6186c50c0ccb26f12d9e79b3595661ce857273c0e19794fe6be4d96ce1572",
+    "proposal_sha256": "522c7252939446d56c7cf04faf12270ccb641c9476240a6503f0bec8f0c1a6fe",
+    "audit_sha256": "68a9cb48221d89e0083c60b5c1a6e1234bd5d3a5dcac5bddaea5010caf26d80e"
+   }
+  },
+  {
+   "id": "direct-2ef28ebb08d1d72aac5236ef",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "90d54d016361c3d241900e0f228fad805841cf1a2a2d6e06d8bf5db20f517b9f",
+    "bytes": 12119,
+    "locator": "quote_1: bytes 8817..8996 sha256 106191a028a81f868b0be0fa4570fcf20760a655a86e7d7535dfb33b321976d2; quote_2: bytes 9000..9042 sha256 7f629b56020d48872dac1f8aaab786d672cb821062f88138605230495d066445"
+   },
+   "lean": "import Mathlib\n\n-- General position: no vertex of S lies on a shortest path between two others.\ndef gpSet {V : Type} (G : SimpleGraph V) (S : Finset V) : Prop :=\n  ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, a ≠ b → b ≠ c → a ≠ c →\n    G.dist a c ≠ G.dist a b + G.dist b c\n\n-- Legal move: one robot shifts to an adjacent unoccupied vertex, keeping general position.\ndef gpMove {V : Type} [DecidableEq V] (G : SimpleGraph V) (S T : Finset V) : Prop :=\n  ∃ u ∈ S, ∃ w, w ∉ S ∧ G.Adj u w ∧ T = insert w (S.erase u) ∧ gpSet G T\n\n-- Vertices (column x, row y) of C_r □ P_s. Rows of the five robots are indexed increasingly.\ndef wishpool_target_prop : Prop :=\n  ∀ r ∈ ({7, 10} : Set ℕ), ∀ s : ℕ, 5 ≤ s →\n    ∀ S : Finset (Fin r × Fin s),\n      S.card = 5 → gpSet (SimpleGraph.cycleGraph r □ SimpleGraph.pathGraph s) S →\n      ∃ f : Fin 5 → Fin r × Fin s,\n        Finset.univ.image f = S ∧ StrictMono (fun i => (f i).2) ∧\n        {v : Fin r × Fin s | ∃ T, Relation.ReflTransGen\n            (gpMove (SimpleGraph.cycleGraph r □ SimpleGraph.pathGraph s)) S T ∧ v ∈ T}\n          = {v | ∃ i : Fin 5, v.1 = (f i).1 ∧ (i : ℕ) ≤ (v.2 : ℕ) ∧ (v.2 : ℕ) + 5 ≤ s + i} ∧\n        -- one single sequence of legal moves visits all of these vertices\n        ∃ (n : ℕ) (P : ℕ → Finset (Fin r × Fin s)), P 0 = S ∧\n          (∀ k, k < n → gpMove (SimpleGraph.cycleGraph r □ SimpleGraph.pathGraph s) (P k) (P (k + 1))) ∧\n          {v : Fin r × Fin s | ∃ k, k ≤ n ∧ v ∈ P k}\n            = {v | ∃ i : Fin 5, v.1 = (f i).1 ∧ (i : ℕ) ≤ (v.2 : ℕ) ∧ (v.2 : ℕ) + 5 ≤ s + i}\n",
+   "target_sha256": "e1e49700dbcf82e84238871e22598db7fd79267955bbeda37cb17be6e3aae9aa",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e1e49700dbcf82e84238871e22598db7fd79267955bbeda37cb17be6e3aae9aa",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:28:53.651806137Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the main theorem: general position, legal move. Vertices are (x,y) with column x ∈ Z/rZ and row y ∈ {0..s-1}. 'Visited from a placement' means belonging to the robot set at some moment of some sequence of legal moves starting from it (initial positions included).",
+     "domains": "r ∈ {7,10}, s ≥ 5; placement a 5-element set of vertices; columns x_i and rows indexed i=0..4.",
+     "quantifiers": "For all r, s, and all five-robot general-position placements: the rows are pairwise distinct (so indexing by increasing row is well defined) and the set of ever-visited vertices equals {(x_i,y): 0 ≤ i ≤ 4, i ≤ y ≤ s-5+i}.",
+     "assumptions": "r ∈ {7,10}, s ≥ 5, the placement has five robots in general position.",
+     "conclusions": "Visited vertex set = {(x_i,y) : 0≤i≤4, i≤y≤s-5+i}, which has exactly 5(s-4) elements, and one move sequence visits all of them.",
+     "boundaries": "s = 5 gives each robot only its own row (5 vertices). Column coordinates never change.",
+     "nonvacuity": "Five-robot general-position placements exist (e.g. columns (0,2,4,6,1) in rows 0..4 for r=7), as classified in the proof.",
+     "why_useful": "Gives the exact picture of why five robots fail: columns are frozen and each robot sweeps exactly s-4 consecutive rows.",
+     "prerequisites": "Classification of five-robot states (distinct rows, columns an arithmetic progression with step ±2 resp. ±3), impossibility of horizontal moves; row-sweep argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exactly which vertices five robots can visit on the 7- and 10-cycle cylinders",
+     "statement": "Let $r\\in\\{7,10\\}$ and $s\\ge5$. Vertices of $C_r\\square P_s$ are $(x,y)$ with column $x\\in\\mathbb Z/r\\mathbb Z$ and row $y\\in\\{0,\\dots,s-1\\}$. General position and legal moves are as in the main result. Take any five-robot general-position placement. Its robots lie in pairwise distinct rows, so index their columns $x_0,\\dots,x_4$ by increasing robot row. Then the set of vertices visited by some sequence of legal moves from this placement (initial positions included) is exactly $\\{(x_i,y):0\\le i\\le4,\\ i\\le y\\le s-5+i\\}$. This set has $5(s-4)$ elements, and a single sequence of legal moves visits all of them.",
+     "motivation": "It shows why five robots fail. The columns are frozen, and each robot sweeps exactly $s-4$ consecutive rows. So the five-robot obstruction in the main theorem is exact rather than a mere counting bound.",
+     "credit": "Haobo Ma and Wenlin Zhang. The result relies on their classification of five-robot placements in the proof of the main theorem, which answers the conjecture of Klavžar et al. (also proved by Shallcross, Tuite and Vesel).",
+     "contribution": "The proof first classifies five-robot general-position placements: rows are distinct and the columns, read in row order, form an arithmetic progression with step $\\pm2$ (for $r=7$) or $\\pm3$ (for $r=10$). It then shows that no horizontal move is legal, so each column stays fixed. A row-sweep argument shows that robot $i$ can occupy exactly rows $i,\\dots,s-5+i$ and that one move sequence reaches all of these."
+    },
+    "zh": {
+     "title": "五个机器人在7-圈与10-圈柱面上恰能访问的顶点",
+     "statement": "设 $r\\in\\{7,10\\}$,$s\\ge5$。$C_r\\square P_s$ 的顶点为 $(x,y)$,其中列 $x\\in\\mathbb Z/r\\mathbb Z$,行 $y\\in\\{0,\\dots,s-1\\}$。一般位置与合法移动的定义同主结果。取任意5个机器人的一般位置布局。其机器人位于两两不同的行,故可按机器人所在行从小到大将其列坐标记为 $x_0,\\dots,x_4$。则从该布局出发,经某个合法移动序列所访问的顶点集(含初始位置)恰为 $\\{(x_i,y):0\\le i\\le4,\\ i\\le y\\le s-5+i\\}$。该集合恰有 $5(s-4)$ 个元素,且存在单个合法移动序列访问其中所有顶点。",
+     "motivation": "它说明了五个机器人为何失败:列被冻结,每个机器人恰好扫过连续的 $s-4$ 行。因此主定理中五个机器人的阻碍是精确的,而不只是计数上界。",
+     "credit": "Haobo Ma 和 Wenlin Zhang。该结果依赖于他们在主定理证明中对5个机器人布局的分类,该主定理回答了 Klavžar 等人的猜想(Shallcross、Tuite 和 Vesel 亦证明过)。",
+     "contribution": "证明首先对5个机器人的一般位置布局分类:各行互不相同,按行序排列的列坐标构成公差为 $\\pm2$($r=7$)或 $\\pm3$($r=10$)的等差数列。随后证明任何水平移动都不合法,因此每一列保持不变。再由逐行扫描论证得到:第 $i$ 个机器人恰能占据第 $i,\\dots,s-5+i$ 行,并且存在一个移动序列到达所有这些顶点。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained finite-structure statement about one placement, with no traversal construction needed, and the main result uses it.",
+     "zh": "它是关于单个布局的自足的有限结构命题,无需构造遍历,且主结果会用到它。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The earlier gap is repaired: the Lean statement now has a second conjunct giving n and a sequence P with P 0 = S, legal moves for k < n, and the union of the P k equal to the target set. That is exactly 'one sequence visits all 5(s-4) vertices'. The reachable-set equality uses a strictly row-monotone enumeration f, which is the source's 'index by increasing row'. The interval is written in ℕ as i ≤ y ∧ y+5 ≤ s+i, avoiding truncated subtraction. The hypotheses (five-element general-position set, r ∈ {7,10}, s ≥ 5) are satisfiable, e.g. columns (0,2,4,6,1) in rows 0..4 for r = 7."
+   },
+   "provenance": {
+    "whole_key": "ce021900be53bad0c576fa8076cb17882e0632c82eb76ce2649339da6bcef889",
+    "child_key": "f3f11ae19f6867e2ba2e48f995dea8354f7c6d96c644c20df94c752fb4e50097",
+    "whole_proposal_sha256": "aca1a111a3d0c581dff53f6babaf53008c0dff85405221dc8057cc63198c8b1e",
+    "whole_audit_sha256": "6fd6186c50c0ccb26f12d9e79b3595661ce857273c0e19794fe6be4d96ce1572",
+    "proposal_sha256": "7e39003d7e9ec3e3c36193ae7dd9fbb8f5b14c525bbc1dcbf785838fc6bc07f7",
+    "audit_sha256": "6454ce5f5d2787a1a2f7dfd48f6f682b5ea3dc2a85748cf6fb9c2247d2252e27"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s2"
+   ],
+   "title": "Small heights 2 ≤ s ≤ 4",
+   "reason": "known_cited_result: the paper states these heights are already determined by Klavžar et al. (§3, p. 776); the corollary's proof is only a remark."
+  }
+ ]
+}

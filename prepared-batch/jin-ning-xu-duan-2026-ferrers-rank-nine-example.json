@@ -1,0 +1,110 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "jin-ning-xu-duan-2026-ferrers-rank-nine-example",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24766671-the-rank-nine-ferrers-question-of-jin-ning-xu-and-duan-two-families-at-all",
+  "revision": "04e382a5cc9beb869a116b52af3131b40b2d09c1",
+  "tree": "db7017dff04673c86b40b37b83b833f84b217231"
+ },
+ "archive_sha256": "363848cce3a0cdd7b482bfaab94ddc2bf63841e1696dea849f17eb6fc71790ff",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24766671\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.24766672\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11461, \"sha256\": \"363848cce3a0cdd7b482bfaab94ddc2bf63841e1696dea849f17eb6fc71790ff\", \"url\": \"/api/v1/collected-papers/jin-ning-xu-duan-2026-ferrers-rank-nine-example/files/source?version=3\"}, \"work\": \"jin-ning-xu-duan-2026-ferrers-rank-nine-example\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "entries": [
+  {
+   "id": "direct-bea254f787db3c10131bb2c4",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "4e37f91a5583ad5b64a80c740a19f4e2faef3451ba69ed84f913f3a1eb45b3a6",
+    "bytes": 11229,
+    "locator": "quote_1: bytes 3168..3794 sha256 a6f3326989aef4295ba02cd6ab17c49d6a0077b38ce4cd4e71443d2f5a3c1336"
+   },
+   "lean": "import Mathlib\n\n-- Height (in block units) of the i-th block, 0-indexed: the first s blocks are the short\n-- ones with heights h 0 ≤ ... ≤ h (s-1) < m; every later block has height m.\ndef fer_H (m s : ℕ) (h : ℕ → ℕ) (i : ℕ) : ℕ := if i < s then h i else m\n\n-- N_j: number of dots in the first j columns of [[h_1,...,h_m]]_e (column c lies in block c / e\n-- and has e * h_{block} dots).\ndef fer_N (m e s : ℕ) (h : ℕ → ℕ) (j : ℕ) : ℕ :=\n  ∑ c ∈ Finset.range j, e * fer_H m s h (c / e)\n\n-- A (m e) × (m e) matrix is supported on the diagram: entries in rows ≥ column height vanish.\ndef fer_Supp (F : Type) [Field F] (m e s : ℕ) (h : ℕ → ℕ)\n    (M : Matrix (Fin (m * e)) (Fin (m * e)) F) : Prop :=\n  ∀ i c : Fin (m * e), e * fer_H m s h (c.val / e) ≤ i.val → M i c = 0\n\n-- Optimal nested family of F-linear codes supported on the diagram, one for every distance\n-- 1 ≤ d ≤ m e (k = m e - d + 1), of dimension N_k and minimum rank distance exactly d,\n-- nested as k increases, with projection to the first k columns bijective onto allowed entries.\ndef fer_Good (F : Type) [Field F] [Fintype F] (m e s : ℕ) (h : ℕ → ℕ) : Prop :=\n  ∃ C : ℕ → Submodule F (Matrix (Fin (m * e)) (Fin (m * e)) F),\n    (∀ d, 1 ≤ d → d ≤ m * e →\n      (∀ M ∈ C d, fer_Supp F m e s h M) ∧\n      Module.finrank F (C d) = fer_N m e s h (m * e - d + 1) ∧\n      (∀ M ∈ C d, M ≠ 0 → d ≤ M.rank) ∧\n      (∃ M ∈ C d, M ≠ 0 ∧ M.rank = d) ∧\n      (∀ N : Matrix (Fin (m * e)) (Fin (m * e)) F, fer_Supp F m e s h N →\n        ∃! M : Matrix (Fin (m * e)) (Fin (m * e)) F, M ∈ C d ∧\n          ∀ i c : Fin (m * e), c.val < m * e - d + 1 → M i c = N i c)) ∧\n    (∀ d, 2 ≤ d → d ≤ m * e → C d ≤ C (d - 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (m s : ℕ) (h : ℕ → ℕ),\n    (∀ i, i < s → 1 ≤ h i ∧ h i < m) →\n    (∀ i j, i ≤ j → j < s → h i ≤ h j) →\n    ((((s = 2 ∧ ∃ l t : ℕ, l ∣ m ∧ 1 < l ∧ h 0 ≤ l * t ∧ l * t ≤ h 1) ∨\n       (∃ l : ℕ, l ∣ m ∧ s ≤ l ∧ ∀ i, i + 1 < s → l ∣ h i)) →\n      ∀ (F : Type) [Field F] [Fintype F] (e : ℕ), 1 ≤ e → fer_Good F m e s h) ∧\n     ((s = 2 ∧ h 0 < h 1) → ∀ (F : Type) [Field F] [Fintype F], fer_Good F m 1 s h))\n",
+   "target_sha256": "30e34646b5c24815b73b67dea14215a2448ed9945f7ee56499e291f69b58f94c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "30e34646b5c24815b73b67dea14215a2448ed9945f7ee56499e291f69b58f94c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:27:02.513142225Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fix e>=1. The diagram [[h_1,...,h_m]]_e has me rows and m blocks of e consecutive columns, the i-th block having height e*h_i (entries below the column height are zero, i.e. a code is a set of me x me matrices over F_q supported on the dots). 1<=h_1<=...<=h_s<m are the short heights (block units) and h_i=m for i>s. For 1<=d<=me, k=me-d+1, and N_j = number of dots in the first j columns (N_0=0). Rank distance = minimum rank of a nonzero codeword. In Lean, blocks are 0-indexed, fer_H gives block heights, fer_N gives N_j, fer_Supp is the support condition.",
+     "domains": "m,s,e natural numbers (e>=1); h_i positive integers; q a prime power (Lean: an arbitrary finite field F, which is the same as F_q); d integer in [1,me]; codes are F-subspaces of Matrix (me x me) over F.",
+     "quantifiers": "For all m, s, heights h_1<=...<=h_s<m satisfying (1) or (2) [resp. the e=1 clause], for every finite field F_q, every e>=1, there exist (for each d in [1,me]) codes C_d, such that for every d: supported on the diagram, dim = N_k, minimum rank distance exactly d, projection to first k columns bijective onto allowed entries; and the C_d are nested (C_d subset C_{d-1}, i.e. nested as k grows).",
+     "assumptions": "1<=h_1<=...<=h_s<m (h_i=m for i>s) and either (1) s=2 and some multiple of a divisor l>1 of m lies in [h_1,h_2]; or (2) a divisor l of m with s<=l and l | h_i for all i<s. Separate clause: at e=1, s=2 and h_1<h_2 (no divisor hypothesis).",
+     "conclusions": "For every d in [1,me] the diagram supports an F_q-linear code of dimension N_k with minimum rank distance exactly d (hence optimal); for fixed q, e and diagram the codes can be chosen nested as k increases; projection to the first k columns is an isomorphism onto all allowed entries there. Same conclusion at e=1 when s=2, h_1<h_2.",
+     "boundaries": "d=1 (k=me, full space of the diagram) and d=me (k=1) included. s=0 (full rectangle) is allowed by the Lean encoding with l=1 in case (2); it is the Gabidulin case. The e=1 clause requires h_1<h_2 strictly. In case (2), s=1 is allowed (no divisibility condition on h_i, vacuous).",
+     "nonvacuity": "Corollary 2: m=4, (h_1,h_2)=(2,3), s=2, l=2 satisfy (2) (s<=2, 2|2); the diagram [[2,3,4,4]]_e. Also [[3,4,6,6,6,6]]_e (cases 1 and 2) and [[3,6,7,9,9,9,9,9,9]]_e (case 2 with l=3) are given in the source.",
+     "why_useful": "Gives optimal (Etzion–Silberstein bound attaining) Ferrers-diagram rank-metric codes over every finite field and every block size at all distances for these families, in particular answering the rank-nine example of Problem 1 of Jin–Ning–Xu–Duan (dimension 6+6+6+9=27 for [[2,3,4,4]]_3, d=9) over all finite fields.",
+     "prerequisites": "Etzion–Silberstein upper bound dim<=N_k (projection injectivity); Gabidulin's rank lower bound for linearized polynomials of q-degree <=k-1; basic finite-field linear algebra (independence of u_i^{q^r} over K, surjection of interpolation)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Optimal nested Ferrers-diagram rank-metric codes at every distance for two families of block diagrams",
+     "statement": "Fix $m,e\\ge 1$ and heights $1\\le h_1\\le\\dots\\le h_s<m$ (with $h_i=m$ for $i>s$). The diagram $[[h_1,\\dots,h_m]]_e$ has $me$ rows and $m$ blocks of $e$ consecutive columns, where the columns of the $i$-th block have height $eh_i$ (entries below the column height are forced to be zero). A code is an $\\mathbb F_q$-subspace of $me\\times me$ matrices supported on this diagram; its distance is the minimum rank of a nonzero codeword. For $1\\le d\\le me$ put $k=me-d+1$ and let $N_j$ be the number of dots in the first $j$ columns. Suppose either (1) $s=2$ and $[h_1,h_2]$ contains a multiple of some divisor $\\ell>1$ of $m$; or (2) there is a divisor $\\ell$ of $m$ with $s\\le \\ell$ and $\\ell\\mid h_i$ for all $i<s$. Then for every prime power $q$, every $e\\ge1$ and every $1\\le d\\le me$ the diagram supports an $\\mathbb F_q$-linear code of dimension exactly $N_k$ and minimum rank distance exactly $d$, such that projection onto the first $k$ columns is a bijection onto all allowed entries there. For fixed $q,e$ and diagram the codes can be chosen nested (the code for $d$ contains the code for $d+1$, i.e. nested as $k$ increases). The same conclusion holds at $e=1$ whenever $s=2$ and $h_1<h_2$, with no divisor hypothesis.",
+     "motivation": "By the Etzion–Silberstein bound a code on a Ferrers diagram with distance $d$ has dimension at most $N_k$, so the question is whether this bound is attained. Jin, Ning, Xu and Duan asked this for the rank-nine example $[[2,3,4,4]]_3$ (d=9, target dimension 27) over fields of odd order greater than 3. This result settles it over every finite field and gives optimal codes at all distances for whole families of diagrams.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It answers the rank-nine example in Problem 1 of Jin, Ning, Xu and Duan (arXiv:2611.19070v1, §4, p. 18), and uses the Etzion–Silberstein upper bound and Gabidulin's rank lower bound for linearized polynomials.",
+     "contribution": "The proof builds codes by grouped Frobenius (linearized-polynomial) interpolation, treating separately each residue class of exponents modulo the divisor $\\ell$. Independence of the relevant Frobenius powers over the subfield gives surjectivity of the interpolation onto the allowed entries of the first $k$ columns, which yields dimension $N_k$ and the projection isomorphism. Gabidulin's bound for linearized polynomials of $q$-degree at most $k-1$ gives rank at least $d$, and a word of rank exactly $d$ is exhibited. Nesting follows because the construction is compatible as $k$ increases. The $[[2,3,4,4]]_e$ case (dimension 27 at $e=3$, $d=9$) is the special case $m=4$, $\\ell=2$, $s=2$ of clause (2)."
+    },
+    "zh": {
+     "title": "两类分块 Ferrers 图在所有距离下的最优嵌套秩度量码",
+     "statement": "固定 $m,e\\ge 1$ 及高度 $1\\le h_1\\le\\dots\\le h_s<m$(当 $i>s$ 时 $h_i=m$)。图 $[[h_1,\\dots,h_m]]_e$ 有 $me$ 行和 $m$ 个块,每块含 $e$ 个连续的列,第 $i$ 块的列高为 $eh_i$(列高以下的元素必须为零)。码是由支撑在该图上的 $me\\times me$ 矩阵构成的 $\\mathbb F_q$-子空间,其距离为非零码字的最小秩。对 $1\\le d\\le me$,令 $k=me-d+1$,并令 $N_j$ 为前 $j$ 列中的点数。假设 (1) $s=2$,且 $[h_1,h_2]$ 含有 $m$ 的某个大于 1 的因子 $\\ell$ 的倍数;或 (2) 存在 $m$ 的因子 $\\ell$ 使得 $s\\le \\ell$ 且对所有 $i<s$ 有 $\\ell\\mid h_i$。则对每个素数幂 $q$、每个 $e\\ge1$ 及每个 $1\\le d\\le me$,该图支撑一个 $\\mathbb F_q$-线性码,其维数恰为 $N_k$,最小秩距离恰为 $d$,且向前 $k$ 列的投影是到那里所有允许元素上的双射。对固定的 $q,e$ 和该图,这些码可取为嵌套的(距离 $d$ 的码包含距离 $d+1$ 的码,即随 $k$ 增大而嵌套)。当 $e=1$、$s=2$ 且 $h_1<h_2$ 时,同样的结论成立,无需因子条件。",
+     "motivation": "由 Etzion–Silberstein 界,Ferrers 图上距离为 $d$ 的码维数至多为 $N_k$,因此问题是该界能否达到。Jin、Ning、Xu 和 Duan 针对阶数大于 3 的奇数阶域上的 rank-nine 例子 $[[2,3,4,4]]_3$($d=9$,目标维数 27)提出了此问题。本结果在所有有限域上解决了它,并对整个图族给出所有距离下的最优码。",
+     "credit": "由本文作者 Haobo Ma 和 Wenlin Zhang 证明。它回答了 Jin、Ning、Xu 和 Duan(arXiv:2611.19070v1,§4,第 18 页)问题 1 中的 rank-nine 例子,并使用了 Etzion–Silberstein 上界和 Gabidulin 关于线性化多项式的秩下界。",
+     "contribution": "证明通过分组 Frobenius(线性化多项式)插值构造码,对模因子 $\\ell$ 的每个指数剩余类分别处理。相关 Frobenius 幂在子域上的线性无关性使插值映到前 $k$ 列允许元素上的满射,从而得到维数 $N_k$ 及投影同构。Gabidulin 对 $q$-次数至多为 $k-1$ 的线性化多项式的界给出秩至少为 $d$,并构造出秩恰为 $d$ 的码字。由于构造随 $k$ 增大相容,故得到嵌套性。$[[2,3,4,4]]_e$ 的情形($e=3$,$d=9$ 时维数 27)是条件 (2) 在 $m=4$、$\\ell=2$、$s=2$ 时的特例。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the paper's only target and carries the main result, including the answer to the rank-nine question.",
+     "zh": "这是本文唯一的目标,承载主要结果,包括对 rank-nine 问题的回答。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions follow the source. `fer_H` gives block heights, with h_i for the first s blocks and m afterwards. `fer_N` sums e*H(c/e) over the first j columns, which is N_j. `fer_Supp` zeroes entries in rows >= the column height. The distance conditions (`d ≤ rank` for nonzero words, plus a word of rank exactly d), dimension N_k with k = me-d+1, and the unique-lift condition for the projection onto the first k columns all match 'minimum rank distance exactly d' and 'projection is an isomorphism onto all allowed entries'. The hypotheses are encoded faithfully. Case (1) is s=2 with a multiple l*t in [h_1,h_2] and l | m, l>1. Case (2) is l | m, s<=l and l | h_i for i<s, with the index shift handled correctly by `i+1<s`. The e=1 clause (s=2, h_1<h_2) is a separate conjunct with no divisibility requirement, as the proof treats it. Nesting `C d ≤ C (d-1)` matches 'nested as k increases', since d-1 gives k+1. The quantifier order (every finite field and e, then a family C over all d) matches the source, and the statement is non-vacuous, for example m=4, h=(2,3), l=2."
+   },
+   "provenance": {
+    "whole_key": "be2b949c14655d7da4be2a970d037aa406a506d448f04624d61470f4616cf9bd",
+    "child_key": "2470f4bf6823dd6f8cede743c622f56e147cae3abe38e3ef2edcbaf6e9004afb",
+    "whole_proposal_sha256": "b8eb682a2fbae3def2413c7b2751fe160eb2de17c5c0bca1ff77436ad975ca8b",
+    "whole_audit_sha256": "62baa6ca28d219fb1c79ba6a21eb8d9af5e9cc3741afaf6e3190122bb460fb4d",
+    "proposal_sha256": "adbc37d21fb671ca2ef5cb15170381085a533dfa8898ba430e47f4768a767a39",
+    "audit_sha256": "a50000fcf8002dbddf531def88f2d82ec6655b1381fa441f9eb6dc2f877f2fe6"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s2"
+   ],
+   "title": "Corollary: [[2,3,4,4]]_e optimal codes, dimension 27 at e=3, d=9",
+   "reason": "trivial_specialization_of:c1 (case (2) with m=4, l=2, s=2, as the source's two-line proof states)"
+  }
+ ]
+}

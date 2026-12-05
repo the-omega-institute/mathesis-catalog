@@ -1,0 +1,188 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "chervov-2026-cayleypy4-conjecture-sixteen-refutation",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24763681-counterexamples-to-chervov-et-al-s-conjecture-16-on-consecutive-cycle",
+  "revision": "2e133dc8b4ab8458d8c87b5ccf42fc79998e2658",
+  "tree": "4978a44690fc01e65e4c195d905f9aed11ebecaa"
+ },
+ "archive_sha256": "65706c9ea978d23fac105e05fe093f49f0227739ab4e420fd1426242ba431f3a",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24763681\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.24763682\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8395, \"sha256\": \"65706c9ea978d23fac105e05fe093f49f0227739ab4e420fd1426242ba431f3a\", \"url\": \"/api/v1/collected-papers/chervov-2026-cayleypy4-conjecture-sixteen-refutation/files/source?version=3\"}, \"work\": \"chervov-2026-cayleypy4-conjecture-sixteen-refutation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "entries": [
+  {
+   "id": "direct-5ced88478e6980b77b22c081",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e6bc203c083b2e5ad423d46b0fd70941a475f0227b0550701a2f125ceafad278",
+    "bytes": 11668,
+    "locator": "quote_1: bytes 4893..5043 sha256 dc9eeaf35d54fb3d3474e74382f249fd1ac411f8c15a741d5cd67fdbf4c93458"
+   },
+   "lean": "import Mathlib\n\n-- Source: definition of G_k(L,N): vertices are binary words of length N; a move rotates a\n-- consecutive block of k positions (non-wrapping) by one place left or right. Words are\n-- Fin N → Bool with `false` = 0. Moves preserve the number of zeros, so the graph on all\n-- words restricts to G_k(L,N) on each weight class.\ndef rotL (k s N : ℕ) (w : Fin N → Bool) : Fin N → Bool := fun i =>\n  if s ≤ i.val ∧ i.val < s + k then\n    (if h : s + (i.val - s + 1) % k < N then w ⟨s + (i.val - s + 1) % k, h⟩ else w i)\n  else w i\n\ndef rotR (k s N : ℕ) (w : Fin N → Bool) : Fin N → Bool := fun i =>\n  if s ≤ i.val ∧ i.val < s + k then\n    (if h : s + (i.val - s + (k - 1)) % k < N then w ⟨s + (i.val - s + (k - 1)) % k, h⟩ else w i)\n  else w i\n\ndef moveRel (k N : ℕ) (v w : Fin N → Bool) : Prop :=\n  ∃ s, s + k ≤ N ∧ (w = rotL k s N v ∨ w = rotR k s N v)\n\n-- loops discarded, symmetrized (the inverse of a left rotation is a right rotation)\ndef cycGraph (k N : ℕ) : SimpleGraph (Fin N → Bool) := SimpleGraph.fromRel (moveRel k N)\n\ndef zeroCount {N : ℕ} (w : Fin N → Bool) : ℕ := (Finset.univ.filter (fun i => w i = false)).card\n\n-- sorted word 0^L 1^(N-L)\ndef sortedWord (L N : ℕ) : Fin N → Bool := fun i => decide (L ≤ i.val)\n\n-- e_k(L,N) = e : largest distance from the sorted word (all vertices reachable) equals e\ndef IsEcc (k L N e : ℕ) : Prop :=\n  (∀ w : Fin N → Bool, zeroCount w = L →\n      (cycGraph k N).Reachable (sortedWord L N) w ∧ (cycGraph k N).dist (sortedWord L N) w ≤ e) ∧\n  ∃ w : Fin N → Bool, zeroCount w = L ∧ (cycGraph k N).dist (sortedWord L N) w = e\n\n-- d_k(L,N) = e : largest distance between any two vertices equals e\ndef IsDiam (k L N e : ℕ) : Prop :=\n  (∀ u v : Fin N → Bool, zeroCount u = L → zeroCount v = L →\n      (cycGraph k N).Reachable u v ∧ (cycGraph k N).dist u v ≤ e) ∧\n  ∃ u v : Fin N → Bool, zeroCount u = L ∧ zeroCount v = L ∧ (cycGraph k N).dist u v = e\n\ndef wishpool_target_prop : Prop :=\n  ∀ t : ℕ, 1 ≤ t →\n    IsEcc 4 2 (3 * t + 2) (2 * t + 1) ∧ IsDiam 4 2 (3 * t + 2) (2 * t + 1) ∧\n    (2 * (3 * t + 2) - 1 = 3 * (2 * t + 1)) ∧\n    -- conjectured four-cycle value (3 ∤ 2): ⌊(L(N-L)+2)/3⌋ = 2t\n    ((2 * ((3 * t + 2) - 2) + 2) / 3 = 2 * t)\n",
+   "target_sha256": "3c4f75646e795b11738588d2fe666d3505a8da2fe97511c30fe2a62288c0d2d1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3c4f75646e795b11738588d2fe666d3505a8da2fe97511c30fe2a62288c0d2d1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:18.799055371Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G_k(L,N): vertices are binary words of length N with exactly L zeros; a move rotates a consecutive block of k positions by one place left or right, without wrapping around the word; loops discarded. e_k(L,N) is the largest distance from the sorted word 0^L 1^(N-L); d_k(L,N) the largest distance between any two vertices. The four-cycle clause of Conjecture 16 predicts L(N-L)/3 if 3 | L and floor((L(N-L)+2)/3) otherwise.",
+     "domains": "t is a natural number >= 1; N = 3t+2; L = 2; k = 4; words in {0,1}^N.",
+     "quantifiers": "For all integers t >= 1, with N=3t+2: e_4(2,N) = d_4(2,N) = 2t+1.",
+     "assumptions": "t >= 1 (so N >= 5).",
+     "conclusions": "e_4(2,N) = d_4(2,N) = 2t+1 = (2N-1)/3 (graph connected), while the conjectured value floor((2(N-2)+2)/3) equals 2t, so the conjecture fails for every such N. The case t=1 (N=5, distance 00111 to 11010 equals 3) is included.",
+     "boundaries": "t=1 gives N=5, value 3 vs predicted 2 (consistent with Table 2 D_4(5)=3). t=0 excluded.",
+     "nonvacuity": "Explicit instance G_4(2,5): 10 vertices, verified by Table 1 of the note and by verify.py for N=5,8,...,29.",
+     "why_useful": "Refutes the four-cycle clause of Conjecture 16 on an infinite family, for both statistics.",
+     "prerequisites": "Elementary: sum-of-zero-positions argument with residues mod 3 for the lower bound; induction on t with the base case G_4(2,5) for the upper bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Two-zero four-cycle graphs have diameter and eccentricity (2N-1)/3 when N ≡ 2 mod 3",
+     "statement": "Let $G_k(L,N)$ be the graph whose vertices are binary words of length $N$ with exactly $L$ zeros; a move rotates a consecutive block of $k$ positions (not wrapping around the word) by one place to the left or right, and loops are discarded. Let $e_k(L,N)$ be the largest distance from the sorted word $0^L1^{N-L}$ and $d_k(L,N)$ the diameter (largest distance between any two vertices). Claim: for every integer $t\\ge1$ and $N=3t+2$, the graph $G_4(2,N)$ is connected and $e_4(2,N)=d_4(2,N)=2t+1=\\frac{2N-1}{3}$. The four-cycle clause of Conjecture 16 predicts $L(N-L)/3$ if $3\\mid L$ and $\\lfloor (L(N-L)+2)/3\\rfloor$ otherwise, which for $L=2$ gives $\\lfloor(2(N-2)+2)/3\\rfloor=2t$, one less than the true value.",
+     "motivation": "Chervov et al. conjectured closed formulas for the diameter and sorted-word eccentricity of these Schreier graphs. At length five the four-cycle formula already conflicts with the source's own Table 2 (value 3 versus predicted 2), and this result shows the failure persists on an infinite family.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It refutes the four-cycle clause of Conjecture 16 of Chervov et al. (arXiv:2603.22195v1, Section 8.8).",
+     "contribution": "The lower bound comes from a sum-of-zero-positions argument that tracks residues mod 3, which forces the distance from the sorted word to some word to be at least $2t+1$. The upper bound is by induction on $t$ with base case $G_4(2,5)$ (10 vertices, distance 3 between 00111 and 11010). Together they give equality of both statistics. The note also checks the formula by computer for $N=5,8,\\dots,29$."
+    },
+    "zh": {
+     "title": "两个零的四循环图:当 N ≡ 2 (mod 3) 时直径与离心率均为 (2N-1)/3",
+     "statement": "设 $G_k(L,N)$ 为如下的图:顶点是长度为 $N$、恰含 $L$ 个 0 的二进制字;一次移动把连续 $k$ 个位置构成的块(不绕回整个字)向左或向右循环移动一位,忽略自环。$e_k(L,N)$ 表示到排序字 $0^L1^{N-L}$ 的最大距离,$d_k(L,N)$ 为直径(任意两顶点间的最大距离)。命题:对每个整数 $t\\ge1$,取 $N=3t+2$,则图 $G_4(2,N)$ 连通,且 $e_4(2,N)=d_4(2,N)=2t+1=\\frac{2N-1}{3}$。猜想 16 的四循环条款预测:当 $3\\mid L$ 时为 $L(N-L)/3$,否则为 $\\lfloor (L(N-L)+2)/3\\rfloor$;对 $L=2$ 得 $\\lfloor(2(N-2)+2)/3\\rfloor=2t$,比真实值小 1。",
+     "motivation": "Chervov 等人猜想了这些 Schreier 图的直径与排序字离心率的闭式公式。在长度为 5 时,四循环公式已与原文自己的表 2 矛盾(值 3 对预测 2),本结果表明该失效在一个无穷族上持续存在。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,驳斥了 Chervov 等人(arXiv:2603.22195v1,第 8.8 节)猜想 16 的四循环条款。",
+     "contribution": "下界来自对零的位置求和并追踪模 3 余数的论证,迫使排序字到某个字的距离至少为 $2t+1$。上界对 $t$ 归纳,基础情形为 $G_4(2,5)$(10 个顶点,00111 到 11010 的距离为 3)。两者合起来给出两个统计量相等。文中还对 $N=5,8,\\dots,29$ 做了计算机验证。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained and elementary (residues mod 3 plus induction), with a concrete small base case G_4(2,5) that can be checked by hand.",
+     "zh": "自成一体且初等(模 3 余数加归纳),基础情形 $G_4(2,5)$ 具体,可手算验证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The graph is built from non-wrapping block rotations (s+k<=N, rotL/rotR as cyclic shifts of the block) via SimpleGraph.fromRel, which symmetrizes and drops loops, and zero-count is preserved, so distances between weight-2 words agree with G_4(2,N). IsEcc/IsDiam assert reachability, an upper bound for all weight-2 words, and attainment, which is exactly 'e_4 = d_4 = 2t+1' for all t>=1 with N=3t+2; the ranges and quantifier match the source theorem, and the statement is non-vacuous and not trivially true."
+   },
+   "provenance": {
+    "whole_key": "43beaf3d346f7b345ddc460d018fcda139735f74296f2542f1be0981fabc5795",
+    "child_key": "1a8cdc8dd413d5985726d7a12e300702850e93d5a03aaef863de02f9012e38db",
+    "whole_proposal_sha256": "75f4835fda58f012c4d6459a46bfd10b4d31f62bebbb6e0356432504febd0b85",
+    "whole_audit_sha256": "e6eb6f7ea302d612affd16ae7b6bed3cdd1b983922630f79f9476ed51c4c3883",
+    "proposal_sha256": "009cd2477440cd6dc5e2bc115e2faa3268828df5153d27c01c38a31279ef5314",
+    "audit_sha256": "603dc795d61724003dd56a9f7f94f215cee22db54a93eec65ee2653ea120aaee"
+   }
+  },
+  {
+   "id": "direct-b1553ceaefe1d7faadd6751c",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e6bc203c083b2e5ad423d46b0fd70941a475f0227b0550701a2f125ceafad278",
+    "bytes": 11668,
+    "locator": "quote_1: bytes 8260..8571 sha256 c5792bc243cc210de3637f9dc9e4c4e0bffa672f8c98998663c758f8b594e355; quote_2: bytes 8572..8912 sha256 0fb4bb66b21d9bea1b2c5d7eed25c2fcb1c2f860815c8fb1f41a8445892d2234"
+   },
+   "lean": "import Mathlib\n\n-- Source: definition of G_k(L,N): vertices are binary words of length N; a move rotates a\n-- consecutive block of k positions (non-wrapping) by one place left or right. Words are\n-- Fin N → Bool with `false` = 0. Moves preserve the number of zeros, so the graph on all\n-- words restricts to G_k(L,N) on each weight class.\ndef rotL (k s N : ℕ) (w : Fin N → Bool) : Fin N → Bool := fun i =>\n  if s ≤ i.val ∧ i.val < s + k then\n    (if h : s + (i.val - s + 1) % k < N then w ⟨s + (i.val - s + 1) % k, h⟩ else w i)\n  else w i\n\ndef rotR (k s N : ℕ) (w : Fin N → Bool) : Fin N → Bool := fun i =>\n  if s ≤ i.val ∧ i.val < s + k then\n    (if h : s + (i.val - s + (k - 1)) % k < N then w ⟨s + (i.val - s + (k - 1)) % k, h⟩ else w i)\n  else w i\n\ndef moveRel (k N : ℕ) (v w : Fin N → Bool) : Prop :=\n  ∃ s, s + k ≤ N ∧ (w = rotL k s N v ∨ w = rotR k s N v)\n\n-- loops discarded, symmetrized (the inverse of a left rotation is a right rotation)\ndef cycGraph (k N : ℕ) : SimpleGraph (Fin N → Bool) := SimpleGraph.fromRel (moveRel k N)\n\ndef zeroCount {N : ℕ} (w : Fin N → Bool) : ℕ := (Finset.univ.filter (fun i => w i = false)).card\n\n-- sorted word 0^L 1^(N-L)\ndef sortedWord (L N : ℕ) : Fin N → Bool := fun i => decide (L ≤ i.val)\n\n-- e_k(L,N) = e : largest distance from the sorted word (all vertices reachable) equals e\ndef IsEcc (k L N e : ℕ) : Prop :=\n  (∀ w : Fin N → Bool, zeroCount w = L →\n      (cycGraph k N).Reachable (sortedWord L N) w ∧ (cycGraph k N).dist (sortedWord L N) w ≤ e) ∧\n  ∃ w : Fin N → Bool, zeroCount w = L ∧ (cycGraph k N).dist (sortedWord L N) w = e\n\n-- d_k(L,N) = e : largest distance between any two vertices equals e\ndef IsDiam (k L N e : ℕ) : Prop :=\n  (∀ u v : Fin N → Bool, zeroCount u = L → zeroCount v = L →\n      (cycGraph k N).Reachable u v ∧ (cycGraph k N).dist u v ≤ e) ∧\n  ∃ u v : Fin N → Bool, zeroCount u = L ∧ zeroCount v = L ∧ (cycGraph k N).dist u v = e\n\n-- Source: five-cycle formula F(L,N) of Conjecture 16, as an integer (floors of nonneg naturals)\ndef Fconj (L N : ℕ) : ℤ :=\n  (((L * N + 2) / 4 : ℕ) : ℤ) - 2 * ((L ^ 2 / 8 : ℕ) : ℤ)\n    - (if L % 4 = 2 ∧ N % 4 = 2 then 1 else 0)\n\n-- the table of Theorem (rows N mod 4, columns L mod 4)\ndef tableDiff (n l : ℕ) : ℤ :=\n  match n % 4, l % 4 with\n  | 1, 2 => 1\n  | 1, 3 => -1\n  | 3, 1 => -1\n  | 3, 2 => 1\n  | _, _ => 0\n\ndef wishpool_target_prop : Prop :=\n  (∀ N : ℕ, 5 < N → ∀ L : ℕ, L ≤ N → Fconj L N - Fconj (N - L) N = tableDiff N L) ∧\n  (∀ N : ℕ, 5 < N → N % 2 = 1 →\n    ((Finset.range (N + 1)).filter (fun L => 2 * L < N ∧ Fconj L N ≠ Fconj (N - L) N)).card\n      = (N + 1) / 4) ∧\n  (∀ N : ℕ, 5 < N → N % 2 = 0 → ∀ L : ℕ, L ≤ N → Fconj L N = Fconj (N - L) N) ∧\n  (∀ N : ℕ, 5 < N → ∀ L : ℕ, L ≤ N → Fconj L N ≠ Fconj (N - L) N →\n    ((∃ e : ℕ, (e : ℤ) = Fconj L N ∧ ¬ IsEcc 5 L N e) ∨\n       (∃ e : ℕ, (e : ℤ) = Fconj (N - L) N ∧ ¬ IsEcc 5 (N - L) N e)) ∧\n    ((∃ e : ℕ, (e : ℤ) = Fconj L N ∧ ¬ IsDiam 5 L N e) ∨\n       (∃ e : ℕ, (e : ℤ) = Fconj (N - L) N ∧ ¬ IsDiam 5 (N - L) N e))) ∧\n  (∀ M : ℕ, ∃ N L : ℕ, M < N ∧ M < L ∧ M < N - L ∧ L ≤ N ∧\n    ∃ e : ℕ, (e : ℤ) = Fconj L N ∧ ¬ IsEcc 5 L N e) ∧\n  (∀ M : ℕ, ∃ N L : ℕ, M < N ∧ M < L ∧ M < N - L ∧ L ≤ N ∧\n    ∃ e : ℕ, (e : ℤ) = Fconj L N ∧ ¬ IsDiam 5 L N e)\n",
+   "target_sha256": "aa6ff212d50e0d11f0aa7980063644939ae27e5f714a82af5a11d64a74915a06",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "aa6ff212d50e0d11f0aa7980063644939ae27e5f714a82af5a11d64a74915a06",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:26.569382792Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G_5(L,N): binary words of length N with L zeros, moves rotate a consecutive (non-wrapping) block of 5 positions by one place left or right; e_5(L,N) = largest distance from sorted word 0^L 1^(N-L), d_5(L,N) = diameter. F(L,N) = floor((LN+2)/4) - 2 floor(L^2/8) - 1_{L≡2 mod 4} 1_{N≡2 mod 4}, the five-cycle formula of Conjecture 16.",
+     "domains": "N, L natural numbers with N>5 and 0<=L<=N; M a natural number bound.",
+     "quantifiers": "For all N>5 and all 0<=L<=N: F(L,N)-F(N-L,N) = table entry (N mod 4, L mod 4). Counting: for odd N, #{L: 2L<N, F(L,N)≠F(N-L,N)} = floor((N+1)/4); for even N none. For every N>5, L<=N with F(L,N)≠F(N-L,N), each statistic (e_5, d_5) differs from F at L or at N-L. For every M there are N,L with N,L,N-L>M at which e_5 (resp. d_5) differs from F.",
+     "assumptions": "N>5, 0<=L<=N.",
+     "conclusions": "The mod-4 table of F(L,N)-F(N-L,N) (rows N mod 4, columns L mod 4: row0 all 0; row1: 0,0,1,-1; row2 all 0; row3: 0,-1,1,0); the pair counts; and that both statistics violate the predicted formula at arbitrarily large N,L,N-L (using that both statistics are invariant under L <-> N-L).",
+     "boundaries": "L=0 and L=N included in the table (entries 0 there). N<=5 excluded. Pairs are counted with L<N-L (odd N has no self-complementary weight).",
+     "nonvacuity": "E.g. N=8t+3 with complementary weights 4t+1 and 4t+2 give F values 4t^2+3t+1 and 4t^2+3t+2 (checked in verify.py for t<=100).",
+     "why_useful": "Refutes the five-cycle clause of Conjecture 16 for both statistics at unboundedly large parameters, and quantifies exactly where the formula is inconsistent with symmetry.",
+     "prerequisites": "Complement isomorphism G_5(L,N)≅G_5(N-L,N) preserving diameter; reverse-complement isomorphism preserving sorted-word eccentricity; elementary mod-4/mod-8 computation of the floors."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The five-cycle formula is asymmetric under exchanging zeros and ones",
+     "statement": "Let $G_5(L,N)$ be the graph on binary words of length $N$ with exactly $L$ zeros, where a move rotates a consecutive (non-wrapping) block of 5 positions by one place left or right, loops discarded; $e_5(L,N)$ is the largest distance from the sorted word $0^L1^{N-L}$ and $d_5(L,N)$ the diameter. Let $F(L,N)=\\lfloor (LN+2)/4\\rfloor-2\\lfloor L^2/8\\rfloor-\\mathbf 1_{L\\equiv2 (4)}\\mathbf 1_{N\\equiv2 (4)}$, the five-cycle formula of Conjecture 16. Claim: for $N>5$ and $0\\le L\\le N$, $F(L,N)-F(N-L,N)$ depends only on $(N \\bmod 4, L\\bmod 4)$: it is $0$ for $N\\equiv0,2$; for $N\\equiv1$ it is $0,0,1,-1$ for $L\\equiv0,1,2,3$; for $N\\equiv3$ it is $0,-1,1,0$ for $L\\equiv0,1,2,3$. Hence for odd $N$ exactly $\\lfloor (N+1)/4\\rfloor$ values $L$ with $2L<N$ have $F(L,N)\\ne F(N-L,N)$, and for even $N$ there are none. Whenever $F(L,N)\\neq F(N-L,N)$, each of $e_5$ and $d_5$ differs from $F$ at $L$ or at $N-L$ (or both). Consequently, for each of $e_5$ and $d_5$ and every $M$, there are $N,L$ with $N,L,N-L>M$ at which that statistic differs from $F$.",
+     "motivation": "Both statistics are invariant under exchanging the numbers of zeros and ones, so any correct closed formula must be symmetric under $L\\leftrightarrow N-L$. This gives a clean test of the proposed five-cycle formula without heavy computation.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It refutes the five-cycle clause of Conjecture 16 of Chervov et al. (arXiv:2603.22195v1, p. 75).",
+     "contribution": "The proof uses the complement isomorphism $G_5(L,N)\\cong G_5(N-L,N)$, which preserves the diameter, and the reverse-complement isomorphism, which preserves the sorted-word eccentricity, so both statistics are symmetric in $L\\leftrightarrow N-L$. It then computes $F(L,N)-F(N-L,N)$ by an elementary case analysis of the floors modulo 4 and 8. Counting the nonzero table entries gives the number of discordant pairs; for example $N=8t+3$ with $L=4t+1,4t+2$ gives $F$-values $4t^2+3t+1$ and $4t^2+3t+2$, producing violations at unbounded parameters."
+    },
+    "zh": {
+     "title": "五循环公式在零与一互换下不对称",
+     "statement": "设 $G_5(L,N)$ 为长度为 $N$、恰含 $L$ 个 0 的二进制字上的图,一次移动把连续(不绕回)的 5 个位置构成的块向左或向右循环移动一位,忽略自环;$e_5(L,N)$ 为到排序字 $0^L1^{N-L}$ 的最大距离,$d_5(L,N)$ 为直径。设 $F(L,N)=\\lfloor (LN+2)/4\\rfloor-2\\lfloor L^2/8\\rfloor-\\mathbf 1_{L\\equiv2 (4)}\\mathbf 1_{N\\equiv2 (4)}$,即猜想 16 的五循环公式。命题:对 $N>5$ 及 $0\\le L\\le N$,差 $F(L,N)-F(N-L,N)$ 只依赖于 $(N \\bmod 4, L\\bmod 4)$:当 $N\\equiv0,2$ 时为 $0$;当 $N\\equiv1$ 时,$L\\equiv0,1,2,3$ 分别为 $0,0,1,-1$;当 $N\\equiv3$ 时,$L\\equiv0,1,2,3$ 分别为 $0,-1,1,0$。因此对奇数 $N$,满足 $2L<N$ 且 $F(L,N)\\ne F(N-L,N)$ 的 $L$ 恰有 $\\lfloor (N+1)/4\\rfloor$ 个;对偶数 $N$ 则没有。只要 $F(L,N)\\neq F(N-L,N)$,则 $e_5$ 与 $d_5$ 各自在 $L$ 处或 $N-L$ 处(或两处)与 $F$ 不同。因此,对 $e_5$ 与 $d_5$ 中的每一个以及任意 $M$,都存在 $N,L$ 满足 $N,L,N-L>M$,且该统计量在此处与 $F$ 不同。",
+     "motivation": "两个统计量在零与一的个数互换下不变,因此任何正确的闭式公式都必须在 $L\\leftrightarrow N-L$ 下对称。这为检验所提出的五循环公式提供了无需大量计算的简洁判据。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,驳斥了 Chervov 等人(arXiv:2603.22195v1,第 75 页)猜想 16 的五循环条款。",
+     "contribution": "证明利用保持直径的补同构 $G_5(L,N)\\cong G_5(N-L,N)$,以及保持排序字离心率的反转补同构,从而两个统计量关于 $L\\leftrightarrow N-L$ 对称。随后通过对取整函数按模 4 与模 8 的初等分情形计算 $F(L,N)-F(N-L,N)$。统计表中非零项即给出不一致对的个数;例如 $N=8t+3$、$L=4t+1,4t+2$ 时 $F$ 的值分别为 $4t^2+3t+1$ 与 $4t^2+3t+2$,从而在无界参数处产生违例。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Needs the two graph isomorphisms and a careful mod-4/mod-8 floor computation; more bookkeeping than c2 but still elementary.",
+     "zh": "需要两个图同构以及细致的模 4/模 8 取整计算;比 c2 繁琐,但仍属初等。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Fconj matches F(L,N) exactly (floors of nonnegative naturals, integer subtraction, indicator for L≡N≡2 mod 4), and tableDiff reproduces the source table (N≡1: L≡2 ->1, L≡3 -> -1; N≡3: L≡1 -> -1, L≡2 -> 1; zero elsewhere) over N>5, 0<=L<=N with N-L not truncating. The counting statements (odd N: exactly (N+1)/4 L with 2L<N and unequal values; even N: none) and the 'at one or both weights' clause (for both IsEcc and IsDiam, with e the predicted value) and the two unboundedness statements faithfully encode the source theorem; IsEcc/IsDiam say the statistic equals e, so their negation is a genuine disagreement."
+   },
+   "provenance": {
+    "whole_key": "43beaf3d346f7b345ddc460d018fcda139735f74296f2542f1be0981fabc5795",
+    "child_key": "452df2e1fbcf5c35a4fff38bcbdbb700927bd0ffd7b8d42ae46369f6fc4f7e88",
+    "whole_proposal_sha256": "75f4835fda58f012c4d6459a46bfd10b4d31f62bebbb6e0356432504febd0b85",
+    "whole_audit_sha256": "e6eb6f7ea302d612affd16ae7b6bed3cdd1b983922630f79f9476ed51c4c3883",
+    "proposal_sha256": "209b72ad2c9b4277bfe24890ef4bcf6f79ed1a8101510d9fa0a5e464a33a76a2",
+    "audit_sha256": "dc332f5d698579d49d4ba8b3ed2fa52d057a9e712d4f253b1c510dfa055cfc71"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s1"
+   ],
+   "title": "G_4(2,5): distance 3 and e_4=d_4=3",
+   "reason": "trivial_specialization_of:c2"
+  }
+ ]
+}

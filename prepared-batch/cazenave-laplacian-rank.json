@@ -1,0 +1,346 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "cazenave-laplacian-rank",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24764901-an-alternative-proof-of-cazenave-s-laplacian-rank-conjecture",
+  "revision": "a6abe56d7a2cf2d1f4a164a7737107ab3c10fedc",
+  "tree": "2a7862d48c19ad0566fee3ae5bb81afb559a04b3"
+ },
+ "archive_sha256": "61004c38deb3cf5e0156d667d2182ec43480e7d992ab9291000586a1047f4d10",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24764901\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.24764902\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9238, \"sha256\": \"61004c38deb3cf5e0156d667d2182ec43480e7d992ab9291000586a1047f4d10\", \"url\": \"/api/v1/collected-papers/cazenave-laplacian-rank/files/source?version=3\"}, \"work\": \"cazenave-laplacian-rank\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "entries": [
+  {
+   "id": "direct-f4dc3ad8cca4f02dbe9213e3",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "842e0a25b7dc6fd94ced5d4d822c993dfe00730cd0122164d068369187d85a1f",
+    "bytes": 12552,
+    "locator": "quote_1: bytes 2419..2596 sha256 ead98f702b2706798f3e61dae84dc6348714b8cd7d63075c014eb3d91f19af6e"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: eigenvalues `μ_1 ≥ μ_2 ≥ … ≥ μ_n` of the Laplacian `L = D - A`, with multiplicity\n(Mathlib's `eigenvalues₀` is the antitone enumeration). `lapEig G i` is `μ_{i+1}` (0-indexed). -/\nnoncomputable def lapEig {n : ℕ} (G : SimpleGraph (Fin n)) (i : ℕ) : ℝ :=\n  if h : i < n then\n    (Matrix.isHermitian_iff_isSymm.mpr (SimpleGraph.isSymm_lapMatrix (R := ℝ) G)).eigenvalues₀\n      ⟨i, by simpa using h⟩\n  else 0\n\nopen Classical in\n/-- Source: `r`, the rank of the adjacency matrix over `ℝ`. -/\nnoncomputable def adjRank {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ := (G.adjMatrix ℝ).rank\n\n/-- Source: number `m` of edges. -/\nnoncomputable def edgeCount {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ := Nat.card G.edgeSet\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 2 ≤ n → G.Connected →\n    (lapEig G 1 + (adjRank G : ℝ) ≤ 2 * (edgeCount G : ℝ)) ∧\n    (lapEig G 1 + (adjRank G : ℝ) = 2 * (edgeCount G : ℝ) ↔\n      (Nonempty (G ≃g (⊤ : SimpleGraph (Fin 2))) ∨ Nonempty (G ≃g (⊤ : SimpleGraph (Fin 3))) ∨\n        Nonempty (G ≃g SimpleGraph.pathGraph 4)))\n",
+   "target_sha256": "e5facda0cf0b9ab5d2b0834837bb1e4995330ade52bf1fa7176263f71591d13b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e5facda0cf0b9ab5d2b0834837bb1e4995330ade52bf1fa7176263f71591d13b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:40.601770432Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A is the adjacency matrix, D the degree matrix, L=D-A the Laplacian, mu_1>=...>=mu_n the eigenvalues of L with multiplicity, r the rank of A over R, m the number of edges. K_2, K_3 complete graphs, P_4 the path on 4 vertices.",
+     "domains": "n a natural number with n>=2; G a simple undirected graph on n vertices; mu_i real; r, m natural numbers.",
+     "quantifiers": "For all n>=2 and all connected simple graphs G on n vertices: mu_2(G)+r(G) <= 2m(G), and equality iff G is isomorphic to K_2, K_3 or P_4.",
+     "assumptions": "G connected, simple, undirected, n>=2.",
+     "conclusions": "mu_2+r<=2m; and mu_2+r=2m iff G is isomorphic to K_2, K_3 or P_4.",
+     "boundaries": "n=2 (K_2) included and attains equality: mu_2=0, r=2, m=1. Trees and non-trees both covered.",
+     "nonvacuity": "K_2, K_3, P_4 are connected, satisfy the hypotheses, and attain equality (verified in the proof: K_3 spectrum 3,3,0, r=3, m=3; P_4: mu_2=2, r=4, m=3).",
+     "why_useful": "Settles Cazenave's Conjecture 5 (#239534) and classifies equality.",
+     "prerequisites": "Trace of L equals 2m; Laplacian interlacing under bridge deletion; mu_1<=order with strictness unless complement disconnected; Zhang-Li tree bound (alternative route)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Laplacian–rank inequality $\\mu_2+r\\le 2m$ with equality only for $K_2$, $K_3$, $P_4$",
+     "statement": "Let $A$ be the adjacency matrix, $D$ the degree matrix and $L=D-A$ the Laplacian of a graph $G$; $\\mu_1\\ge\\mu_2\\ge\\cdots\\ge\\mu_n$ are the eigenvalues of $L$ counted with multiplicity, $r$ is the rank of $A$ over $\\mathbb R$, and $m$ is the number of edges. For every $n\\ge2$ and every connected simple undirected graph $G$ on $n$ vertices, $\\mu_2(G)+r(G)\\le 2m(G)$. Moreover equality holds if and only if $G$ is isomorphic to $K_2$, $K_3$ or $P_4$ (the complete graphs on 2 and 3 vertices and the path on 4 vertices).",
+     "motivation": "This is Conjecture 5 (#239534) in §7 of Cazenave's Lemmas and Conjectures in Spectral Graph Theory, which relates a spectral quantity ($\\mu_2$) to an algebraic one (the adjacency rank) via the edge count. Cazenave listed $K_2$, $K_3$, $P_4$ as equality examples; the question is whether the bound always holds and whether these are the only extremal graphs.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering Cazenave's Conjecture 5 (arXiv:2611.03879v1). The note says the inequality also follows from Zhang and Li's earlier tree bound together with elementary trace and rank estimates, and that Chen gives an explicit proof of the inequality using a complement bound for non-trees and cuts for trees. The classification of equality cases is shown in this note.",
+     "contribution": "For non-trees ($m\\ge n$) the trace identity $\\operatorname{tr}L=2m$ gives $\\mu_2\\le m$, and with $r\\le n$ this yields the bound, with equality forcing $K_3$. For trees with $r\\le n-1$ the bound is immediate and strict for $n\\ge4$. For full-rank trees (even order, not a star) an internal bridge is deleted and Laplacian interlacing gives $\\mu_2\\le n-2$, strict except for $P_4$. Direct computation checks the three equality cases."
+    },
+    "zh": {
+     "title": "Laplace–秩不等式 $\\mu_2+r\\le 2m$,等号仅当 $K_2$、$K_3$、$P_4$",
+     "statement": "设 $A$ 为图 $G$ 的邻接矩阵,$D$ 为度矩阵,$L=D-A$ 为 Laplace 矩阵;$\\mu_1\\ge\\mu_2\\ge\\cdots\\ge\\mu_n$ 为 $L$ 的特征值(计重数),$r$ 为 $A$ 在 $\\mathbb R$ 上的秩,$m$ 为边数。对任意 $n\\ge2$ 及任意 $n$ 个顶点的连通简单无向图 $G$,有 $\\mu_2(G)+r(G)\\le 2m(G)$。并且等号成立当且仅当 $G$ 同构于 $K_2$、$K_3$ 或 $P_4$(2 个、3 个顶点的完全图以及 4 个顶点的路)。",
+     "motivation": "这是 Cazenave 的 Lemmas and Conjectures in Spectral Graph Theory 第 7 节的猜想 5(#239534),它通过边数把谱量($\\mu_2$)与代数量(邻接矩阵的秩)联系起来。Cazenave 列出了 $K_2$、$K_3$、$P_4$ 作为等号例子;问题是该界是否总成立,以及这些是否是仅有的极图。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回答了 Cazenave 的猜想 5(arXiv:2611.03879v1)。文中指出,该不等式也可由 Zhang 与 Li 早先的树的界加上初等的迹与秩估计得出,且 Chen 利用非树图的补图估计与树的割给出了该不等式的显式证明。等号情形的分类由本文给出。",
+     "contribution": "对非树图($m\\ge n$),迹等式 $\\operatorname{tr}L=2m$ 给出 $\\mu_2\\le m$,再结合 $r\\le n$ 得到不等式,等号迫使图为 $K_3$。对 $r\\le n-1$ 的树,不等式显然成立,且当 $n\\ge4$ 时严格。对满秩树(偶数阶、非星图),删去一条内部桥并用 Laplace 交错性得 $\\mu_2\\le n-2$,除 $P_4$ 外均严格。三种等号情形通过直接计算验证。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The headline theorem; its proof is short but needs the bridge-interlacing argument for full-rank trees, so it is best tackled after the rank-free variant.",
+     "zh": "这是主要定理;证明较短,但满秩树情形需要桥交错论证,宜在无秩变体之后处理。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over all n≥2 and connected SimpleGraph (Fin n), with mu_2 as the index-1 entry of Mathlib's antitone eigenvalues₀ of lapMatrix ℝ (so multiplicity and decreasing order match the source), r = rank of adjMatrix ℝ, and m = Nat.card edgeSet. The conclusion is the inequality together with the iff on isomorphism to ⊤ on Fin 2, ⊤ on Fin 3 or pathGraph 4, exactly as in Theorem 1; there is no truncated arithmetic since everything is cast to ℝ. The hypotheses are satisfiable (K_2, K_3, P_4 attain equality), so the statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "09ee959e53707053e67b98c62d21830ff38599d6abc43302bc18514b244c9cfb",
+    "child_key": "4e0297a76cbc2b1aafbab92dc0552e56eeb72c1b033f584e0d875958a2da1719",
+    "whole_proposal_sha256": "c970849a446da7c2c8a7a9a35a35debd90554a0eafafae496245591e8f46da50",
+    "whole_audit_sha256": "ffc15597832fca1ebf96e52230ce4ae776cf1aded420708285acba22e45d92ce",
+    "proposal_sha256": "3f707813e5f854388a6a5b6b2bfdb4ec395daa73ff0ba81459067c407024966d",
+    "audit_sha256": "539feb4569550c3be22153207a80426f7b84f818b0eb4bd28d2cac9c086778e3"
+   }
+  },
+  {
+   "id": "direct-fccfccb1d480b79cddeafb76",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "842e0a25b7dc6fd94ced5d4d822c993dfe00730cd0122164d068369187d85a1f",
+    "bytes": 12552,
+    "locator": "quote_1: bytes 6707..6837 sha256 754b2ee2a20bf1d8edc2bf99c2fc3937cdf2e218b4ab9fe6d01cfe6a4b025f52"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: eigenvalues `μ_1 ≥ μ_2 ≥ … ≥ μ_n` of the Laplacian `L = D - A`, with multiplicity\n(Mathlib's `eigenvalues₀` is the antitone enumeration). `lapEig G i` is `μ_{i+1}` (0-indexed). -/\nnoncomputable def lapEig {n : ℕ} (G : SimpleGraph (Fin n)) (i : ℕ) : ℝ :=\n  if h : i < n then\n    (Matrix.isHermitian_iff_isSymm.mpr (SimpleGraph.isSymm_lapMatrix (R := ℝ) G)).eigenvalues₀\n      ⟨i, by simpa using h⟩\n  else 0\n\n/-- Source: matching number `ν` = maximum size of a set of pairwise vertex-disjoint edges. -/\nnoncomputable def matchingNum {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  sSup {k : ℕ | ∃ s : Finset (Sym2 (Fin n)), s.card = k ∧ (∀ e ∈ s, e ∈ G.edgeSet) ∧\n    ∀ e ∈ s, ∀ f ∈ s, e ≠ f → ∀ v, v ∈ e → v ∉ f}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (T : SimpleGraph (Fin n)), 2 ≤ n → T.IsTree →\n    (2 * (matchingNum T : ℝ) + lapEig T 1 ≤ 2 * (n : ℝ) - 2) ∧\n    (2 * (matchingNum T : ℝ) + lapEig T 1 = 2 * (n : ℝ) - 2 ↔\n      (Nonempty (T ≃g (⊤ : SimpleGraph (Fin 2))) ∨ Nonempty (T ≃g SimpleGraph.pathGraph 4)))\n",
+   "target_sha256": "236706aa7141a660fe5528e3f842d8b8dfa8d94187bd0d064e50b30a11d95dc8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "236706aa7141a660fe5528e3f842d8b8dfa8d94187bd0d064e50b30a11d95dc8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:48.652359396Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Matching number nu: the maximum number of pairwise vertex-disjoint edges of T. mu_2: second largest Laplacian eigenvalue with multiplicity.",
+     "domains": "n>=2 natural; T a tree on Fin n; nu natural; mu_2 real.",
+     "quantifiers": "For all n>=2 and all trees T on n vertices: 2 nu(T)+mu_2(T) <= 2n-2, with equality iff T is K_2 or P_4.",
+     "assumptions": "T is a tree (connected acyclic simple graph) with n>=2 vertices.",
+     "conclusions": "2nu+mu_2<=2n-2; equality exactly for K_2 and P_4.",
+     "boundaries": "n=2: T=K_2, nu=1, mu_2=0, 2=2 equality. Stars (nu=1) included.",
+     "nonvacuity": "K_2 and P_4 are trees attaining equality (P_4: nu=2, mu_2=2, 2*2+2=6=2*4-2).",
+     "why_useful": "Gives the tree form of Conjecture 5 in terms of matching number, using rank(A(T))=2nu.",
+     "prerequisites": "rank of adjacency matrix of a tree equals 2*nu (determinant expansion); the main theorem with m=n-1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Tree form: $2\\nu+\\mu_2\\le 2n-2$ with matching number $\\nu$",
+     "statement": "Let $T$ be a tree on $n\\ge2$ vertices, $\\nu$ its matching number (the maximum number of pairwise vertex-disjoint edges) and $\\mu_2$ the second largest Laplacian eigenvalue of $T$ (with multiplicity). Then $2\\nu+\\mu_2(T)\\le 2n-2$, with equality if and only if $T$ is $K_2$ or $P_4$.",
+     "motivation": "For trees the adjacency rank equals $2\\nu$, so Cazenave's inequality takes a purely combinatorial form in terms of the matching number; this is the tree form stated in Conjecture 5.",
+     "credit": "Ma and Zhang, as a corollary of their main theorem (the tree form of Cazenave's Conjecture 5).",
+     "contribution": "In the determinant expansion of $tI-A(T)$ only products of fixed points and disjoint edge transpositions contribute, since a longer cycle would give a cycle in the tree. So the coefficient of $t^{n-2j}$ counts $j$-edge matchings, zero has multiplicity $n-2\\nu$, and the rank is $2\\nu$. Applying the main theorem with $m=n-1$ gives the inequality and the equality cases $K_2$, $P_4$."
+    },
+    "zh": {
+     "title": "树的形式:$2\\nu+\\mu_2\\le 2n-2$($\\nu$ 为匹配数)",
+     "statement": "设 $T$ 为 $n\\ge2$ 个顶点的树,$\\nu$ 为其匹配数(两两不相交的边的最大个数),$\\mu_2$ 为 $T$ 的第二大 Laplace 特征值(计重数)。则 $2\\nu+\\mu_2(T)\\le 2n-2$,等号成立当且仅当 $T$ 为 $K_2$ 或 $P_4$。",
+     "motivation": "对树而言邻接矩阵的秩等于 $2\\nu$,因此 Cazenave 的不等式化为用匹配数表达的纯组合形式;这就是猜想 5 中所述的树的形式。",
+     "credit": "Ma 与 Zhang,作为其主要定理的推论(Cazenave 猜想 5 的树形式)。",
+     "contribution": "在 $tI-A(T)$ 的行列式展开中,只有不动点与不相交对换边的乘积有非零贡献,因为更长的轮换会在树中产生圈。于是 $t^{n-2j}$ 的系数计数 $j$ 条边的匹配,零的重数为 $n-2\\nu$,秩为 $2\\nu$。取 $m=n-1$ 应用主定理即得不等式及等号情形 $K_2$、$P_4$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the main theorem is available, plus a rank–matching computation.",
+     "zh": "在主定理之后只是一个简短推论,外加秩与匹配数的计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-f4dc3ad8cca4f02dbe9213e3"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Trees are encoded as IsTree on Fin n with n≥2, and the matching number is the sSup of sizes of finsets of pairwise vertex-disjoint edges. That set is bounded and contains 0, so sSup is the true maximum. The inequality 2ν+μ_2 ≤ 2n−2 is stated in ℝ, which avoids ℕ subtraction. Equality is characterised by K_2 or P_4, matching Corollary 2."
+   },
+   "provenance": {
+    "whole_key": "09ee959e53707053e67b98c62d21830ff38599d6abc43302bc18514b244c9cfb",
+    "child_key": "ab56812b00b2cedb7e7365e59f34d7fc58ec2b919bed6d088cbb31eac6c56418",
+    "whole_proposal_sha256": "c970849a446da7c2c8a7a9a35a35debd90554a0eafafae496245591e8f46da50",
+    "whole_audit_sha256": "ffc15597832fca1ebf96e52230ce4ae776cf1aded420708285acba22e45d92ce",
+    "proposal_sha256": "9c2dfffca0330be7ca88b433371ef6d7efc5f905fa60480e75ce83eee7c70dae",
+    "audit_sha256": "ab237d23257402864a244a398cd818b63ee69e9f019862d967ecefb932d1503d"
+   }
+  },
+  {
+   "id": "direct-50af2fe70e88323cc40f2222",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "842e0a25b7dc6fd94ced5d4d822c993dfe00730cd0122164d068369187d85a1f",
+    "bytes": 12552,
+    "locator": "quote_1: bytes 7340..7473 sha256 9317ae634b2adba9708665e647c84171ddd792feacd4304a7e3657dfa60f32b3"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: eigenvalues `μ_1 ≥ μ_2 ≥ … ≥ μ_n` of the Laplacian `L = D - A`, with multiplicity\n(Mathlib's `eigenvalues₀` is the antitone enumeration). `lapEig G i` is `μ_{i+1}` (0-indexed). -/\nnoncomputable def lapEig {n : ℕ} (G : SimpleGraph (Fin n)) (i : ℕ) : ℝ :=\n  if h : i < n then\n    (Matrix.isHermitian_iff_isSymm.mpr (SimpleGraph.isSymm_lapMatrix (R := ℝ) G)).eigenvalues₀\n      ⟨i, by simpa using h⟩\n  else 0\n\n/-- Source: number `m` of edges. -/\nnoncomputable def edgeCount {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ := Nat.card G.edgeSet\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 2 ≤ n → G.Connected →\n    (lapEig G 1 + (n : ℝ) ≤ 2 * (edgeCount G : ℝ)) ∧\n    (lapEig G 1 + (n : ℝ) = 2 * (edgeCount G : ℝ) ↔\n      (Nonempty (G ≃g (⊤ : SimpleGraph (Fin 2))) ∨ Nonempty (G ≃g (⊤ : SimpleGraph (Fin 3))) ∨\n        Nonempty (G ≃g SimpleGraph.pathGraph 3) ∨ Nonempty (G ≃g SimpleGraph.pathGraph 4)))\n",
+   "target_sha256": "8e9b8d39f33871b15c62e6c27b9de8833c8b874d5cf3213bdee8bd3cc3a8f98e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8e9b8d39f33871b15c62e6c27b9de8833c8b874d5cf3213bdee8bd3cc3a8f98e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:56.498795004Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "mu_2 second largest Laplacian eigenvalue with multiplicity; m edge count; P_3,P_4 paths on 3, 4 vertices.",
+     "domains": "n>=2 natural; G simple graph on Fin n; reals for mu_2.",
+     "quantifiers": "For all n>=2 and all connected simple G on n vertices: mu_2+n<=2m, with equality iff G is K_2, K_3, P_3 or P_4.",
+     "assumptions": "G finite, connected, simple, n>=2.",
+     "conclusions": "mu_2+n<=2m; equality exactly for K_2,K_3,P_3,P_4.",
+     "boundaries": "n=2,3,4 equality cases included; star P_3 has mu_2=1, 1+3=4=2*2.",
+     "nonvacuity": "K_2 (0+2=2), K_3 (3+3=6), P_3 (1+3=4), P_4 (2+4=6) are explicit equality instances.",
+     "why_useful": "A rank-free strengthening-type companion of the main bound (n>=r) with full equality classification.",
+     "prerequisites": "mu_2<=m; internal-bridge bound; Zhang-Li bound mu_2<=ceil(n/2) for trees."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rank-free bound $\\mu_2+n\\le 2m$ for connected graphs",
+     "statement": "Let $G$ be a connected simple graph on $n\\ge2$ vertices with $m$ edges and $\\mu_2$ its second largest Laplacian eigenvalue (with multiplicity). Then $\\mu_2+n\\le 2m$, with equality if and only if $G$ is isomorphic to $K_2$, $K_3$, $P_3$ or $P_4$.",
+     "motivation": "Since $r\\le n$, this rank-free bound is a companion of Cazenave's inequality that uses only the order of the graph, with a full classification of equality.",
+     "credit": "Ma and Zhang, as a corollary in the note; the argument uses the Zhang–Li tree bound $\\mu_2\\le\\lceil n/2\\rceil$ as cited there.",
+     "contribution": "For $m\\ge n$, $\\mu_2\\le m$ from the trace gives the bound, with equality only for $K_3$. For trees, $K_2$ and $P_3$ give equality by their spectra; stars with $n\\ge4$ have $\\mu_2=1$, and non-stars satisfy $\\mu_2\\le n-2$ by deleting an internal bridge, strictly for $n\\ge6$ via the Zhang–Li bound. Order five is handled by a direct eigenvector argument on the $P_3$/$K_2$ split, and order four gives equality for $P_4$."
+    },
+    "zh": {
+     "title": "连通图的无秩界 $\\mu_2+n\\le 2m$",
+     "statement": "设 $G$ 为 $n\\ge2$ 个顶点、$m$ 条边的连通简单图,$\\mu_2$ 为其第二大 Laplace 特征值(计重数)。则 $\\mu_2+n\\le 2m$,等号成立当且仅当 $G$ 同构于 $K_2$、$K_3$、$P_3$ 或 $P_4$。",
+     "motivation": "由于 $r\\le n$,该无秩界是 Cazenave 不等式的伴随结果,只用图的阶数,并给出等号情形的完整分类。",
+     "credit": "Ma 与 Zhang,文中的推论;论证使用了文中所引的 Zhang–Li 树的界 $\\mu_2\\le\\lceil n/2\\rceil$。",
+     "contribution": "当 $m\\ge n$ 时,由迹得 $\\mu_2\\le m$ 即得不等式,等号仅当 $K_3$。对树,$K_2$ 与 $P_3$ 由其谱给出等号;$n\\ge4$ 的星图有 $\\mu_2=1$,非星图通过删去内部桥得 $\\mu_2\\le n-2$,当 $n\\ge6$ 时借助 Zhang–Li 界严格成立。5 阶情形对 $P_3$/$K_2$ 分裂做直接的特征向量论证,4 阶时 $P_4$ 取等号。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained, uses no rank computation and has elementary case analysis, so it is the most approachable entry point.",
+     "zh": "自成一体,不涉及秩的计算,仅需初等的情形分析,是最易上手的入口。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement gives mu_2 + n ≤ 2m for connected graphs with n≥2, with the equality iff the graph is isomorphic to K_2, K_3, P_3 or P_4. This is the source's rank-free corollary with n cast to ℝ. The definitions are the same as in c1, and the equality instances are nonvacuous."
+   },
+   "provenance": {
+    "whole_key": "09ee959e53707053e67b98c62d21830ff38599d6abc43302bc18514b244c9cfb",
+    "child_key": "600ab48e2a0cc994b9eba2b21926f99c6d4f2a3c3e87ec304d964fbd47af77d7",
+    "whole_proposal_sha256": "c970849a446da7c2c8a7a9a35a35debd90554a0eafafae496245591e8f46da50",
+    "whole_audit_sha256": "ffc15597832fca1ebf96e52230ce4ae776cf1aded420708285acba22e45d92ce",
+    "proposal_sha256": "982fee2dd6c4c44d8c1f487ad1911c4dd5589e5ead38afc1c6dc0c7b28d86909",
+    "audit_sha256": "8809dc6734f34e773da33a7978210ead98d552b9690989283034f3d161f529c7"
+   }
+  },
+  {
+   "id": "direct-1c93ee23a620a15afa7cfe52",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "842e0a25b7dc6fd94ced5d4d822c993dfe00730cd0122164d068369187d85a1f",
+    "bytes": 12552,
+    "locator": "quote_1: bytes 8207..8645 sha256 73bd80db1b4c5b98dec3e7a20e48f88750cd51703ac1a65a684338216751dc8b"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: eigenvalues `μ_1 ≥ μ_2 ≥ … ≥ μ_n` of the Laplacian `L = D - A`, with multiplicity\n(Mathlib's `eigenvalues₀` is the antitone enumeration). `lapEig G i` is `μ_{i+1}` (0-indexed). -/\nnoncomputable def lapEig {n : ℕ} (G : SimpleGraph (Fin n)) (i : ℕ) : ℝ :=\n  if h : i < n then\n    (Matrix.isHermitian_iff_isSymm.mpr (SimpleGraph.isSymm_lapMatrix (R := ℝ) G)).eigenvalues₀\n      ⟨i, by simpa using h⟩\n  else 0\n\nopen Classical in\n/-- Source: `r`, the rank of the adjacency matrix over `ℝ`. -/\nnoncomputable def adjRank {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ := (G.adjMatrix ℝ).rank\n\n/-- Source: number `m` of edges. -/\nnoncomputable def edgeCount {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ := Nat.card G.edgeSet\n\n/-- Component `c` of `G` is isomorphic (as an induced subgraph) to `H`. -/\ndef compIso {n k : ℕ} (G : SimpleGraph (Fin n)) (c : G.ConnectedComponent)\n    (H : SimpleGraph (Fin k)) : Prop :=\n  Nonempty (G.induce c.supp ≃g H)\n\n/-- Nontrivial component: at least two vertices. -/\ndef compNontriv {n : ℕ} (G : SimpleGraph (Fin n)) (c : G.ConnectedComponent) : Prop :=\n  2 ≤ c.supp.ncard\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), 2 ≤ n →\n    (¬ (lapEig G 1 + (adjRank G : ℝ) ≤ 2 * (edgeCount G : ℝ)) ↔\n      ((∀ v w₁ w₂, G.Adj v w₁ → G.Adj v w₂ → w₁ = w₂) ∧ 2 ≤ edgeCount G)) ∧\n    (lapEig G 1 + (adjRank G : ℝ) = 2 * (edgeCount G : ℝ) ↔\n      (edgeCount G ≤ 1 ∨\n       (∃ c : G.ConnectedComponent,\n          (compIso G c (⊤ : SimpleGraph (Fin 3)) ∨ compIso G c (SimpleGraph.pathGraph 4)) ∧\n          ∀ d : G.ConnectedComponent, d ≠ c → compNontriv G d →\n            compIso G d (⊤ : SimpleGraph (Fin 2))) ∨\n       (∃ c : G.ConnectedComponent, compIso G c (SimpleGraph.pathGraph 3) ∧\n          (∃ d : G.ConnectedComponent, compIso G d (⊤ : SimpleGraph (Fin 2))) ∧\n          ∀ d : G.ConnectedComponent, d ≠ c → compNontriv G d →\n            compIso G d (⊤ : SimpleGraph (Fin 2)))))\n",
+   "target_sha256": "cc6f943a55561a2951a1277f4506da63ee1c8899bedda480e84b4dcde4497f6c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cc6f943a55561a2951a1277f4506da63ee1c8899bedda480e84b4dcde4497f6c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:25:04.856047308Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "mu_2, r, m as in the main theorem for arbitrary (possibly disconnected) G. A nontrivial component has at least two vertices. 'Edges form a matching' means every vertex has degree at most 1.",
+     "domains": "n>=2; G any simple graph on n vertices.",
+     "quantifiers": "For all n>=2 and all simple graphs G on n vertices: (a) the inequality fails iff max degree<=1 and m>=2; (b) equality holds iff (i) m<=1, or (ii) some component is K_3 or P_4 and every other nontrivial component is K_2, or (iii) some component is P_3, some component is K_2, and every other nontrivial component is K_2.",
+     "assumptions": "G simple, n>=2; no connectedness.",
+     "conclusions": "Exact characterization of failure and of equality as stated.",
+     "boundaries": "Empty graph and single edge (m<=1) give equality 0=0 and 2=2; isolated vertices allowed. In (iii) the other nontrivial components must be K_2 (the source's 'no other nontrivial components' counts the K_2 components as the 'at least one is K_2' ones).",
+     "nonvacuity": "Two disjoint edges (n=4): mu_2=2, r=4, 2m=4, so mu_2+r=6>4, a failure; K_3 plus K_2 (n=5): mu_2=3, r=5, m=4, 8=8, an equality case.",
+     "why_useful": "Shows connectedness is essentially needed and completely describes the disconnected case.",
+     "prerequisites": "Main theorem (c1); per-component deficit d(H)=2|E(H)|-rank A(H) >= 2 for order >=3; strict bound mu_1(H)<d(H)+2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Without connectedness: exact failures and equality cases",
+     "statement": "Let $G$ be any finite simple graph on $n\\ge2$ vertices, with $\\mu_2$, $r$, $m$ as above (a component is nontrivial if it has at least two vertices). Then (a) $\\mu_2(G)+r\\le 2m$ fails exactly when the edges of $G$ form a matching (every vertex has degree at most 1) of size $m\\ge2$. (b) Equality holds exactly when (i) $m\\le1$; or (ii) some component is $K_3$ or $P_4$ and every other nontrivial component is $K_2$; or (iii) some component is $P_3$, at least one component is $K_2$, and every other nontrivial component is $K_2$. Isolated vertices are allowed in all cases.",
+     "motivation": "Cazenave's inequality is posed for connected graphs; this result shows connectedness is essentially necessary and describes completely what happens for disconnected graphs.",
+     "credit": "Ma and Zhang, as a corollary of their main theorem.",
+     "contribution": "For each component $H$ put $d(H)=2|E(H)|-\\operatorname{rank}A(H)$; these sum to $2m-r$ and vanish on isolated vertices and single edges. By connectedness and the rank bound, $d(H)\\ge2$ for every component of order at least 3, and the main theorem controls the contribution of the largest component to $\\mu_2$. Comparing $\\mu_2$ with the deficits yields exactly the failing matchings and the stated equality families. Clause (iii) of the source is read as: every non-$P_3$ nontrivial component is $K_2$, with at least one present."
+    },
+    "zh": {
+     "title": "去掉连通性:失效与等号情形的精确刻画",
+     "statement": "设 $G$ 为 $n\\ge2$ 个顶点的任意有限简单图,$\\mu_2$、$r$、$m$ 如上(至少有两个顶点的连通分支称为非平凡分支)。则 (a) $\\mu_2(G)+r\\le 2m$ 失效当且仅当 $G$ 的边构成大小 $m\\ge2$ 的匹配(每个顶点度至多为 1)。(b) 等号成立当且仅当:(i) $m\\le1$;或 (ii) 某个分支为 $K_3$ 或 $P_4$,且其余每个非平凡分支都是 $K_2$;或 (iii) 某个分支为 $P_3$,至少有一个分支为 $K_2$,且其余每个非平凡分支都是 $K_2$。以上各情形均允许有孤立点。",
+     "motivation": "Cazenave 的不等式是针对连通图提出的;该结果表明连通性基本上是必要的,并完整描述了非连通图的情形。",
+     "credit": "Ma 与 Zhang,作为其主要定理的推论。",
+     "contribution": "对每个分支 $H$ 令 $d(H)=2|E(H)|-\\operatorname{rank}A(H)$,它们之和为 $2m-r$,在孤立点与单边上为零。由连通性与秩的界,阶数至少为 3 的分支都有 $d(H)\\ge2$,主定理控制最大分支对 $\\mu_2$ 的贡献。比较 $\\mu_2$ 与亏量即得恰好失效的匹配以及所述的等号族。原文条款 (iii) 理解为:除 $P_3$ 外的每个非平凡分支都是 $K_2$,且至少有一个。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the main theorem and a component-by-component deficit analysis with many equality subcases.",
+     "zh": "依赖主定理,并需逐分支的亏量分析及众多等号子情形。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-f4dc3ad8cca4f02dbe9213e3"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Failure is encoded as ¬ineq ↔ (all degrees ≤1 ∧ m≥2), which says the edges form a matching of size at least two. Equality is encoded as m≤1, or a component K_3/P_4 with every other nontrivial component K_2, or a P_3 component with some K_2 component and every other nontrivial component K_2. Components are taken as induced subgraphs on c.supp, and nontriviality means support size at least 2, so isolated vertices are allowed. I checked the cases K_3+K_2, P_4+K_2 and P_3+K_2 by hand and they give equality, and 2K_2 is a failure, so the statement is consistent with the source."
+   },
+   "provenance": {
+    "whole_key": "09ee959e53707053e67b98c62d21830ff38599d6abc43302bc18514b244c9cfb",
+    "child_key": "d52409e6df56e9a486d3e57af220538c41eb267bd57b3deea1d7c70029934bab",
+    "whole_proposal_sha256": "c970849a446da7c2c8a7a9a35a35debd90554a0eafafae496245591e8f46da50",
+    "whole_audit_sha256": "ffc15597832fca1ebf96e52230ce4ae776cf1aded420708285acba22e45d92ce",
+    "proposal_sha256": "5092280e893d460ed4f1a3d7750ff34c30b3313461f5a1217c04cb097a83a064",
+    "audit_sha256": "0163b4b7799ef2e2118dca07be51ff852dabbfca25d0ed4b35acad939e1a3485"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

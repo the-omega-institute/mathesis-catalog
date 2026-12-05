@@ -1,0 +1,355 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "greathouse-a359506",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24763401-shortest-zero-xor-witnesses-for-greathouse-s-bound-refining-agchua-s-exact",
+  "revision": "96918b3660ea1913a935422317e2993ad49cf315",
+  "tree": "288ac4e14d28494340851274f3db3582b02b4e12"
+ },
+ "archive_sha256": "07de14d951ecef8bcd5b528e26a2ac7e3c26721d61192812088a12d5e8e3a951",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24763401\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.24763402\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8685, \"sha256\": \"07de14d951ecef8bcd5b528e26a2ac7e3c26721d61192812088a12d5e8e3a951\", \"url\": \"/api/v1/collected-papers/greathouse-a359506/files/source?version=2\"}, \"work\": \"greathouse-a359506\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "entries": [
+  {
+   "id": "direct-0e39ef110f0106608a7e07ba",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3f946332e0de00d4cca1ea3a70399e2fd4cf1ae51c99e268044565198c6d0ca2",
+    "bytes": 13845,
+    "locator": "quote_1: bytes 2994..3112 sha256 f1ded946c1fac604d1ca071138d053b418fba199df011858596c2ada7b47f20f; quote_2: bytes 3135..3169 sha256 09d13e172657a274322cdd91622e63247fc4d568a06972e307e758872e9cac1c; quote_3: bytes 3185..3282 sha256 2908ec6a2cd7ecf3195929cd9db706994bb8c3da41ab3604ece242fd794aeb58"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(n) is the least last term of a nonempty finite list n=b_1<...<b_t with XOR zero.\ndef ZValid (n m : ℕ) (l : List ℕ) : Prop :=\n  l.Pairwise (· < ·) ∧ l.head? = some n ∧ l.getLast? = some m ∧ l.foldr (fun x y => x ^^^ y) 0 = 0\n\ndef ZEnds (n : ℕ) : Set ℕ := {m | ∃ l : List ℕ, ZValid n m l}\n\ndef wishpool_target_prop : Prop :=\n  IsLeast (ZEnds 0) 0 ∧ (∀ m, IsLeast (ZEnds 0) m → m = 0) ∧\n  ∀ n : ℕ, 0 < n → ∀ s u : ℕ, Odd u → n + 1 = 2 ^ s * u →\n    IsLeast (ZEnds n) (if u = 1 then 3 * 2 ^ s / 2 else 2 ^ s * (u + 2)) ∧\n    (∀ m, IsLeast (ZEnds n) m → 3 * m ≤ 5 * (n + 1) ∧ (3 * m = 5 * (n + 1) ↔ u = 3))\n",
+   "target_sha256": "d35e417382378b86db9d4d6b087a17a879c9a362dfd4bbb6abce9e07b432803a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d35e417382378b86db9d4d6b087a17a879c9a362dfd4bbb6abce9e07b432803a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:34.867638766Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a(n) is the least last term b_t of a nonempty finite list n=b_1<b_2<...<b_t of nonnegative integers with b_1 XOR ... XOR b_t = 0 (bitwise XOR). For n>0, n+1=q*u with q=2^s and u odd.",
+     "domains": "n, s, u, q natural numbers; list entries natural numbers.",
+     "quantifiers": "For every n>=0 the minimum exists; for every n>0 and its decomposition n+1=2^s*u (u odd), a(n) is given by the formula; the bound holds for every such n.",
+     "assumptions": "n>0 for the formula; u odd, n+1=2^s u.",
+     "conclusions": "a(0)=0 (only attained by list (0)); for n>0, a(n)=q(u+2) if u>=3 and a(n)=3q/2 if u=1; hence 3a(n)<=5(n+1), with equality iff u=3 (i.e. n+1=3*2^s, n=3*2^s-1).",
+     "boundaries": "n=0 handled separately. When u=1, n>0 forces q>=2 so 3q/2 is an exact integer. Equality case u=3 includes n=2 (s=0).",
+     "nonvacuity": "Explicit lists given in the proof: (qu-1, q(u+1)-1, q(u+1), q(u+2)) for u>=3 and (2h-1,3h-1,3h) for u=1; finite checks for n up to 512.",
+     "why_useful": "Settles Greathouse's conjecture 3a(n)<=5(n+1) in A359506 and gives a closed form for the sequence.",
+     "prerequisites": "Compatibility of floor division by a power of two with XOR; parity of u XOR (u+1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact least zero-XOR endpoint and Greathouse's bound",
+     "statement": "For $n\\ge0$ let $a(n)$ be the least last term $b_t$ of a nonempty finite list $n=b_1<b_2<\\dots<b_t$ of nonnegative integers whose bitwise XOR $b_1\\oplus\\dots\\oplus b_t$ is $0$. The minimum exists for every $n$, and $a(0)=0$ (attained only by the list $(0)$). For $n>0$ write $n+1=qu$ with $q=2^s$ and $u$ odd. Then $a(n)=q(u+2)$ if $u\\ge3$, and $a(n)=3q/2$ if $u=1$ (here $q\\ge2$, so this is an integer). Consequently $3a(n)\\le5(n+1)$ for all $n>0$, with equality if and only if $u=3$, i.e. $n=3\\cdot2^s-1$.",
+     "motivation": "OEIS A359506 tabulates $a(n)$, and Greathouse conjectured the linear bound $3a(n)\\le 5(n+1)$. A closed form for the sequence settles the conjecture and identifies exactly when the bound is sharp.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It refines agchua's exact endpoint formula and relates to Gomez Calderon's formula for A359508. The bound $3a(n)\\le5(n+1)$ is Charles R. Greathouse IV's conjecture in the Formula section of A359506.",
+     "contribution": "The proof projects onto the high binary digits, using that floor division by a power of two is compatible with XOR, together with the parity of $u\\oplus(u+1)$, to get lower bounds. Matching upper bounds come from explicit lists: $(qu-1,\\,q(u+1)-1,\\,q(u+1),\\,q(u+2))$ for $u\\ge3$ and $(2h-1,3h-1,3h)$ with $h=q/2$ for $u=1$. The bound and its equality cases follow by direct comparison, and the formula was also checked numerically for small $n$."
+    },
+    "zh": {
+     "title": "最小零异或终点的精确公式与 Greathouse 不等式",
+     "statement": "对 $n\\ge0$,令 $a(n)$ 为满足下述条件的最小末项 $b_t$:非负整数的非空有限严格递增列 $n=b_1<b_2<\\dots<b_t$,其按位异或 $b_1\\oplus\\dots\\oplus b_t$ 等于 $0$。对每个 $n$ 该最小值存在,且 $a(0)=0$(仅由列 $(0)$ 达到)。对 $n>0$,记 $n+1=qu$,其中 $q=2^s$,$u$ 为奇数。则当 $u\\ge3$ 时 $a(n)=q(u+2)$;当 $u=1$ 时 $a(n)=3q/2$(此时 $q\\ge2$,故为整数)。因此对所有 $n>0$ 有 $3a(n)\\le5(n+1)$,且等号成立当且仅当 $u=3$,即 $n=3\\cdot2^s-1$。",
+     "motivation": "OEIS A359506 列出了 $a(n)$,Greathouse 猜想线性界 $3a(n)\\le 5(n+1)$。给出该数列的闭式即可解决此猜想,并确定该界何时取到。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该结果改进了 agchua 的精确终点公式,并与 Gomez Calderon 关于 A359508 的公式相关。不等式 $3a(n)\\le5(n+1)$ 是 Charles R. Greathouse IV 在 A359506 公式部分提出的猜想。",
+     "contribution": "证明通过投影到二进制高位,利用二的幂的整除(取整)与异或相容以及 $u\\oplus(u+1)$ 的奇偶性得到下界。上界由显式列给出:$u\\ge3$ 时为 $(qu-1,\\,q(u+1)-1,\\,q(u+1),\\,q(u+2))$,$u=1$ 时取 $h=q/2$ 的 $(2h-1,3h-1,3h)$。不等式及等号情形由直接比较得出,公式也对小的 $n$ 做过数值验证。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The main self-contained closed form that the other results build on; a newcomer can start by checking small cases against the explicit witness lists.",
+     "zh": "这是其余结果所依赖的自包含的主要闭式;新手可先用显式见证列核对小的情形。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "ZValid/ZEnds encode exactly the source definition (strictly increasing nonempty list, head n, last m, XOR 0), and IsLeast (ZEnds n) v packages both existence of the minimum and its value. The decomposition n+1 = 2^s*u with Odd u is quantified universally, the if-branch gives q(u+2) for u≠1 (u odd so u≥3) and 3q/2 for u=1 (natural division exact since n>0 forces s≥1), and the bound plus the equality iff u=3 are stated for any least element, as in the source. The n=0 case (a(0)=0, uniquely) is also covered."
+   },
+   "provenance": {
+    "whole_key": "65dd5a7eb05d6bc0b0526f01cd6e7a0247e8d2fe5dac2a706111183aed717a59",
+    "child_key": "c91d83ca18f1908d01d2a526c70307935f03d3e0e82a859d1d6990d46a2ab0b6",
+    "whole_proposal_sha256": "2669b8c8fdc77d60c947aa6de3c017098dcc3dcc04d500489b86b9be2e1c5059",
+    "whole_audit_sha256": "8e6e9f090e648eddf2d6e99ee572863e56a63120d6ba8dac3fdf615d3adbacbc",
+    "proposal_sha256": "1ed66eed3ca8d381938eb7621b7c78965c79e808e5d542e2752bc3822d3a9a1e",
+    "audit_sha256": "ece2ddb6e051553d07d6846f8952a8a4a73998c254e42cb2dbbf29d91d861ca5"
+   }
+  },
+  {
+   "id": "direct-30822e8cdff26818b40b6f4d",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3f946332e0de00d4cca1ea3a70399e2fd4cf1ae51c99e268044565198c6d0ca2",
+    "bytes": 13845,
+    "locator": "quote_1: bytes 4700..5034 sha256 e318ad3bff69b5aaeb35d0c808722e143d7e2a69414a9d2d38278953d60a346b; quote_2: bytes 5038..5105 sha256 aa4bd055d7edf9c852a705c23227b2c100af1fc8c98055f6016935212e2e57d7"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(n) is the least last term of a nonempty finite list n=b_1<...<b_t with XOR zero.\ndef ZValid (n m : ℕ) (l : List ℕ) : Prop :=\n  l.Pairwise (· < ·) ∧ l.head? = some n ∧ l.getLast? = some m ∧ l.foldr (fun x y => x ^^^ y) 0 = 0\n\ndef wishpool_target_prop : Prop :=\n  (∀ l : List ℕ, ZValid 0 0 l → l = [0]) ∧\n  ∀ n : ℕ, 0 < n → ∀ s u : ℕ, Odd u → n + 1 = 2 ^ s * u →\n    (u = 1 →\n      ∀ h : ℕ, 2 * h = 2 ^ s →\n        ZValid n (3 * h) [2 * h - 1, 3 * h - 1, 3 * h] ∧\n        ∀ l : List ℕ, ZValid n (3 * h) l →\n          Odd l.length ∧ 3 ≤ l.length ∧ (l.length = 3 → l = [2 * h - 1, 3 * h - 1, 3 * h])) ∧\n    (3 ≤ u →\n      (∀ r : ℕ, r < 2 ^ s →\n        ZValid n (2 ^ s * (u + 2))\n          [2 ^ s * u - 1, 2 ^ s * u + r, 2 ^ s * (u + 1) + (2 ^ s - 1 - r), 2 ^ s * (u + 2)]) ∧\n      ∀ l : List ℕ, ZValid n (2 ^ s * (u + 2)) l →\n        Even l.length ∧ 4 ≤ l.length ∧\n        (l.length = 4 → ∃ r : ℕ, r < 2 ^ s ∧\n          l = [2 ^ s * u - 1, 2 ^ s * u + r, 2 ^ s * (u + 1) + (2 ^ s - 1 - r), 2 ^ s * (u + 2)]))\n",
+   "target_sha256": "ed0d1e08a19c5614396ff75054deed92af2dd6040675fd32ab2f2c98b3737eef",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ed0d1e08a19c5614396ff75054deed92af2dd6040675fd32ab2f2c98b3737eef",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:43.282095990Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A list attaining a(n) is a strictly increasing list starting at n, with XOR zero, and last term a(n) (as in the main theorem).",
+     "domains": "Lists of natural numbers; n,s,u,h,r natural numbers.",
+     "quantifiers": "For all n>0 and decomposition n+1=2^s u, u odd; for all lists attaining a(n); r ranges over 0<=r<q.",
+     "assumptions": "n>0; u=1 with h=q/2, or u>=3.",
+     "conclusions": "(0) is the only list attaining a(0). If u=1: every list attaining a(n) has odd length, the triple (2h-1,3h-1,3h) attains it, and is the unique list of length 3 (shortest). If u>=3: every attaining list has even length (hence >=4) and the lists of length 4 are exactly the q quadruples (qu-1, qu+r, q(u+1)+(q-1-r), q(u+2)), 0<=r<q.",
+     "boundaries": "q=1 gives a single quadruple (r=0). u=1 requires q>=2 since n>0.",
+     "nonvacuity": "The explicit triple/quadruples are valid witnesses by Theorem 1; checked numerically for n<=512.",
+     "why_useful": "Describes exactly which lists realize the least endpoint, giving the count 2^{nu_2(n+1)} of shortest quadruples.",
+     "prerequisites": "Main theorem (endpoint formula) and the quotient-block XOR analysis."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "All shortest witness lists for the least zero-XOR endpoint",
+     "statement": "Call a list attaining $a(n)$ a strictly increasing list starting at $n$, with XOR $0$ and last term $a(n)$. For $n=0$ the only such list is $(0)$. For $n>0$ write $n+1=qu$ with $q=2^s$, $u$ odd. If $u=1$ and $h=q/2$, every list attaining $a(n)$ has odd length, and the unique shortest one (length 3) is $(2h-1,3h-1,3h)$. If $u\\ge3$, every list attaining $a(n)$ has even length (so at least 4), and the shortest ones (length 4) are exactly the $q$ quadruples $(qu-1,\\;qu+r,\\;q(u+1)+(q-1-r),\\;q(u+2))$ for $0\\le r<q$.",
+     "motivation": "Once $a(n)$ is known, one wants to know which lists realize it. This describes them completely at minimal length and yields the count $2^{\\nu_2(n+1)}$ of shortest quadruples when $n+1$ is not a power of two.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a refinement of the endpoint theorem, which in turn refines agchua's exact endpoint formula.",
+     "contribution": "The proof analyses the XOR of the blocks obtained by dividing by $q$ (the quotient-block analysis behind the endpoint theorem) to show the parity of the length is forced by the case $u=1$ or $u\\ge3$. It then shows that a list of minimal length must have the displayed shape. Conversely, each displayed list is checked to be a valid witness using the endpoint theorem."
+    },
+    "zh": {
+     "title": "达到最小零异或终点的全部最短见证列",
+     "statement": "称达到 $a(n)$ 的列为:以 $n$ 开头、严格递增、异或为 $0$、末项为 $a(n)$ 的列。当 $n=0$ 时,这样的列只有 $(0)$。对 $n>0$,记 $n+1=qu$,$q=2^s$,$u$ 为奇数。若 $u=1$ 且 $h=q/2$,则每个达到 $a(n)$ 的列长度为奇数,且唯一的最短列(长度 3)为 $(2h-1,3h-1,3h)$。若 $u\\ge3$,则每个达到 $a(n)$ 的列长度为偶数(故至少为 4),最短列(长度 4)恰为 $q$ 个四元组 $(qu-1,\\;qu+r,\\;q(u+1)+(q-1-r),\\;q(u+2))$,$0\\le r<q$。",
+     "motivation": "在得到 $a(n)$ 之后,自然要问哪些列能达到它。本结果在最短长度下完整刻画这些列,并在 $n+1$ 不是 2 的幂时给出最短四元组的个数 $2^{\\nu_2(n+1)}$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,是对终点定理的细化;终点定理本身改进了 agchua 的精确终点公式。",
+     "contribution": "证明分析除以 $q$ 后各块的异或(即终点定理背后的商块分析),说明列长的奇偶性由 $u=1$ 或 $u\\ge3$ 决定。随后证明最短长度的列必为所述形状。反过来,利用终点定理验证每个所列的列都是有效见证。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Builds directly on the endpoint formula, with a combinatorial classification of witness lists.",
+     "zh": "直接建立在终点公式之上,是对见证列的组合分类。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-0e39ef110f0106608a7e07ba"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For n=0 the statement says any list from 0 ending at 0 is [0]. For u=1 with 2h=2^s it shows the triple [2h-1,3h-1,3h] attains a(n)=3h, every attaining list has odd length ≥3, and length 3 forces the triple, i.e. the unique shortest list. For u≥3 it shows each of the 2^s quadruples (r<2^s) attains a(n)=q(u+2), every attaining list has even length ≥4, and any length-4 list is one of those quadruples; ℕ subtractions (2h-1, 2^s-1-r, 3h-1, 2^s*u-1) are safe, so this is exactly the source corollary."
+   },
+   "provenance": {
+    "whole_key": "65dd5a7eb05d6bc0b0526f01cd6e7a0247e8d2fe5dac2a706111183aed717a59",
+    "child_key": "d9b95334d60fac554171aaa9c211db7851899514191e691d72ca52e04c9a5097",
+    "whole_proposal_sha256": "2669b8c8fdc77d60c947aa6de3c017098dcc3dcc04d500489b86b9be2e1c5059",
+    "whole_audit_sha256": "8e6e9f090e648eddf2d6e99ee572863e56a63120d6ba8dac3fdf615d3adbacbc",
+    "proposal_sha256": "04ea977ff29b3f4b7478154fdddfd5b0c307d5d058e54e168e474409cd715671",
+    "audit_sha256": "ee7c29c551bb4851a7c939390718a34f81132109a25f5df59a6f9591ca072b29"
+   }
+  },
+  {
+   "id": "direct-6882172317faffb6016da51b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3f946332e0de00d4cca1ea3a70399e2fd4cf1ae51c99e268044565198c6d0ca2",
+    "bytes": 13845,
+    "locator": "quote_1: bytes 6300..6600 sha256 7ece886f4024191fbb62ecf7fce80bbdde4da0625da05e63a4dac807015d5afa"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(n) is the least last term of a nonempty finite list n=b_1<...<b_t with XOR zero.\ndef ZValid (n m : ℕ) (l : List ℕ) : Prop :=\n  l.Pairwise (· < ·) ∧ l.head? = some n ∧ l.getLast? = some m ∧ l.foldr (fun x y => x ^^^ y) 0 = 0\n\ndef ZEnds (n : ℕ) : Set ℕ := {m | ∃ l : List ℕ, ZValid n m l}\n\n-- Source Corollary (gap): exponent E(n), n>0.\ndef ZE (n : ℕ) : ℕ :=\n  if n + 1 = 2 ^ (padicValNat 2 (n + 1)) then padicValNat 2 (n + 1) - 1 else padicValNat 2 (n + 1) + 1\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 0 < n → ∀ m, IsLeast (ZEnds n) m → m = n + (2 ^ ZE n + 1)) ∧\n  ∀ k : ℕ, 0 < k →\n    ZE (4 * k) = 1 ∧ ZE (4 * k + 2) = 1 ∧ ZE (4 * k + 1) = 2 ∧ ZE (4 * k + 3) = ZE k + 2\n",
+   "target_sha256": "df4c21f0fe66a56465f979453e3c1014f6e548e9d1b1469442baaf43cf892e5a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "df4c21f0fe66a56465f979453e3c1014f6e548e9d1b1469442baaf43cf892e5a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:51.366915052Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "E(n)=nu_2(n+1)+1 if n+1 is not a power of two, nu_2(n+1)-1 if it is; nu_2 is the 2-adic valuation; a(n) as in the main theorem.",
+     "domains": "n,k natural numbers; E(n) natural number.",
+     "quantifiers": "For all n>0, a(n)-n=2^{E(n)}+1; for all k>0 the four recurrences.",
+     "assumptions": "n>0, k>0.",
+     "conclusions": "a(n)=n+2^{E(n)}+1 and E(4k)=E(4k+2)=1, E(4k+1)=2, E(4k+3)=E(k)+2.",
+     "boundaries": "Positive indices only (a(0)=0). For power-of-two n+1>=2, nu_2(n+1)>=1 so the subtraction is natural.",
+     "nonvacuity": "E(1)=0,E(2)=1,E(3)=1; e.g. n=3: n+1=4, q=4, u=1 gives a(3)=6=3+2^1+1.",
+     "why_useful": "Proves the conjectures of A359507 and the recurrences conjectured in A359508.",
+     "prerequisites": "Main theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Gap formula $a(n)-n=2^{E(n)}+1$ and recurrences for $E$",
+     "statement": "For a positive integer $x$ let $\\nu_2(x)$ be the exponent of $2$ in $x$. For $n>0$ define $E(n)=\\nu_2(n+1)+1$ if $n+1$ is not a power of two, and $E(n)=\\nu_2(n+1)-1$ if $n+1$ is a power of two. Then $a(n)-n=2^{E(n)}+1$ for all $n>0$. Moreover, for $k>0$: $E(4k)=E(4k+2)=1$, $E(4k+1)=2$, and $E(4k+3)=E(k)+2$.",
+     "motivation": "The gap $a(n)-n$ is a natural quantity attached to the endpoint sequence; its exponent obeys simple recurrences that were conjectured in the OEIS entries related to A359506.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang from the endpoint formula. The statements correspond to conjectures on A359507 and the recurrences conjectured in A359508 (credited to Kagey).",
+     "contribution": "Subtracting $n$ from the endpoint formula, with the cases $u=1$ and $u\\ge3$, gives the gap $2^{E(n)}+1$ directly. The recurrences follow from how the 2-adic valuation of $n+1$ behaves when $n$ is replaced by $4k$, $4k+1$, $4k+2$, $4k+3$, treating separately whether $n+1$ is a power of two."
+    },
+    "zh": {
+     "title": "间隙公式 $a(n)-n=2^{E(n)}+1$ 及 $E$ 的递推",
+     "statement": "对正整数 $x$,记 $\\nu_2(x)$ 为 $x$ 中 $2$ 的指数。对 $n>0$ 定义:若 $n+1$ 不是 2 的幂,则 $E(n)=\\nu_2(n+1)+1$;若 $n+1$ 是 2 的幂,则 $E(n)=\\nu_2(n+1)-1$。则对所有 $n>0$ 有 $a(n)-n=2^{E(n)}+1$。此外,对 $k>0$:$E(4k)=E(4k+2)=1$,$E(4k+1)=2$,$E(4k+3)=E(k)+2$。",
+     "motivation": "间隙 $a(n)-n$ 是终点数列的自然量,其指数满足简单的递推,这些递推曾在与 A359506 相关的 OEIS 条目中被猜想。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 从终点公式证明。这些结论对应 A359507 上的猜想以及 A359508 中猜想的递推(归于 Kagey)。",
+     "contribution": "在终点公式中减去 $n$,分 $u=1$ 与 $u\\ge3$ 两种情形,直接得到间隙 $2^{E(n)}+1$。递推则来自 $n$ 取 $4k,4k+1,4k+2,4k+3$ 时 $n+1$ 的 2-adic 赋值的变化,并分别处理 $n+1$ 是否为 2 的幂。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the endpoint formula plus 2-adic valuation case analysis.",
+     "zh": "是终点公式加上 2-adic 赋值分情形讨论的简短推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-0e39ef110f0106608a7e07ba"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "ZE n is defined by the source's case split (power of two test via n+1 = 2^(ν2(n+1)), then ν2-1, else ν2+1; the ℕ subtraction is safe since power of two n+1≥2 has ν2≥1 for n>0). The gap form m = n + (2^E+1) is equivalent to a(n)-n = 2^E+1, and the four recurrences are stated for k>0 exactly as in the source, with ZE(4k+3) = ZE k + 2."
+   },
+   "provenance": {
+    "whole_key": "65dd5a7eb05d6bc0b0526f01cd6e7a0247e8d2fe5dac2a706111183aed717a59",
+    "child_key": "b045c23d3021121748f55e6650564596899e85238e526f2f2710d30be3cee349",
+    "whole_proposal_sha256": "2669b8c8fdc77d60c947aa6de3c017098dcc3dcc04d500489b86b9be2e1c5059",
+    "whole_audit_sha256": "8e6e9f090e648eddf2d6e99ee572863e56a63120d6ba8dac3fdf615d3adbacbc",
+    "proposal_sha256": "801b183134aea5d824cee872df2f90561c34e190d483f2858c01687791bd0ccd",
+    "audit_sha256": "1fc01dfc9865130ff067bfded4955d8cbd1da4294143e6a363ab8323f83b7661"
+   }
+  },
+  {
+   "id": "direct-3e86ea35b0e54a741b9d1c31",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3f946332e0de00d4cca1ea3a70399e2fd4cf1ae51c99e268044565198c6d0ca2",
+    "bytes": 13845,
+    "locator": "quote_1: bytes 7149..7346 sha256 55967fd3dfcefe2da07e9552a57b7b4447910901ed9908cd4f37a24aa521a738"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(n) is the least last term of a nonempty finite list n=b_1<...<b_t with XOR zero.\ndef ZValid (n m : ℕ) (l : List ℕ) : Prop :=\n  l.Pairwise (· < ·) ∧ l.head? = some n ∧ l.getLast? = some m ∧ l.foldr (fun x y => x ^^^ y) 0 = 0\n\ndef ZEnds (n : ℕ) : Set ℕ := {m | ∃ l : List ℕ, ZValid n m l}\n\n-- Source Corollary (gap): exponent E(n), n>0.\ndef ZE (n : ℕ) : ℕ :=\n  if n + 1 = 2 ^ (padicValNat 2 (n + 1)) then padicValNat 2 (n + 1) - 1 else padicValNat 2 (n + 1) + 1\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 0 < n → ∀ m, IsLeast (ZEnds n) m →\n    ((Finset.Icc n m).powerset.filter\n      (fun S => n ∈ S ∧ (S.sort (· ≤ ·)).foldr (fun x y => x ^^^ y) 0 = 0)).card\n        = 2 ^ (2 ^ ZE n - ZE n - 1)) ∧\n  ∀ m, IsLeast (ZEnds 0) m →\n    ((Finset.Icc 0 m).powerset.filter\n      (fun S => 0 ∈ S ∧ (S.sort (· ≤ ·)).foldr (fun x y => x ^^^ y) 0 = 0)).card = 1\n",
+   "target_sha256": "c797f63bcb6efd49e8d4cb326437e75584626a2757de2e89ce1eb09f865f8a93",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c797f63bcb6efd49e8d4cb326437e75584626a2757de2e89ce1eb09f865f8a93",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-05T17:24:59.176570019Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "E(n) as in the gap corollary; a(n) as in the main theorem; XOR of a subset is the bitwise XOR of its elements.",
+     "domains": "n natural number; subsets of the integer interval [n,a(n)].",
+     "quantifiers": "For every n>0, count of subsets S of [n,a(n)] with n in S and XOR(S)=0.",
+     "assumptions": "n>0 (separate statement at n=0).",
+     "conclusions": "The count equals 2^(2^{E(n)}-E(n)-1); at n=0 the count is 1.",
+     "boundaries": "n=0: interval [0,0], only subset {0}. Exponent 2^E-E-1>=0 always.",
+     "nonvacuity": "Subsets exist (the witness lists); e.g. n=1: E=0 gives 2^0=1 subset {1,2,3}.",
+     "why_useful": "Proves the conjecture in A359509 counting witness subsets.",
+     "prerequisites": "Main theorem; linear algebra over GF(2) rank computation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counting zero-XOR subsets of $[n,a(n)]$ containing $n$",
+     "statement": "For $n>0$, the number of subsets of the integer interval $[n,a(n)]$ that contain $n$ and have bitwise XOR $0$ equals $2^{\\,2^{E(n)}-E(n)-1}$, where $E(n)$ is as in the gap formula ($E(n)=\\nu_2(n+1)+1$ if $n+1$ is not a power of two, $\\nu_2(n+1)-1$ otherwise). For $n=0$ the count is $1$.",
+     "motivation": "Strictly increasing lists with zero XOR correspond to subsets of an interval, so counting them measures how many witnesses exist inside the shortest possible range. A count was conjectured in OEIS A359509.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, confirming the conjecture in A359509.",
+     "contribution": "Using the endpoint formula, the interval $[n,a(n)]$ is analysed over GF(2): subsets with XOR zero form an affine solution set of a linear system, and the count is $2^{\\text{(number of elements)}-\\text{rank}}$. Computing the rank gives the exponent $2^{E(n)}-E(n)-1$."
+    },
+    "zh": {
+     "title": "区间 $[n,a(n)]$ 中含 $n$ 的零异或子集计数",
+     "statement": "对 $n>0$,整数区间 $[n,a(n)]$ 中包含 $n$ 且按位异或为 $0$ 的子集个数等于 $2^{\\,2^{E(n)}-E(n)-1}$,其中 $E(n)$ 同间隙公式($n+1$ 不是 2 的幂时 $E(n)=\\nu_2(n+1)+1$,否则为 $\\nu_2(n+1)-1$)。当 $n=0$ 时个数为 $1$。",
+     "motivation": "严格递增的零异或列对应区间的子集,因此计数衡量了在最短可能范围内见证的数量。OEIS A359509 曾猜想过这一计数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,证实了 A359509 中的猜想。",
+     "contribution": "利用终点公式,在 GF(2) 上分析区间 $[n,a(n)]$:异或为零的子集构成一个线性方程组的仿射解集,个数为 $2^{\\text{(元素个数)}-\\text{秩}}$。计算秩即得指数 $2^{E(n)}-E(n)-1$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the endpoint formula, the exponent $E(n)$, and a GF(2) rank computation, making it the hardest.",
+     "zh": "需要终点公式、指数 $E(n)$ 以及 GF(2) 上的秩计算,是最困难的。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-0e39ef110f0106608a7e07ba"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-6882172317faffb6016da51b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The count is over subsets S of Finset.Icc n m (m the least endpoint) with n ∈ S and XOR zero, computed via the sorted list; since XOR is commutative/associative the sorted-list fold equals the subset XOR. The count equals 2^(2^ZE n - ZE n - 1) for n>0 (exponent is nonnegative so truncated subtraction is harmless) and equals 1 for n=0 where m=0, exactly matching the corollary including its n=0 remark."
+   },
+   "provenance": {
+    "whole_key": "65dd5a7eb05d6bc0b0526f01cd6e7a0247e8d2fe5dac2a706111183aed717a59",
+    "child_key": "12eccbdb8699219cd35ae7a5759e3bdaa8d1799227a29d92dd8b9e1032e18eed",
+    "whole_proposal_sha256": "2669b8c8fdc77d60c947aa6de3c017098dcc3dcc04d500489b86b9be2e1c5059",
+    "whole_audit_sha256": "8e6e9f090e648eddf2d6e99ee572863e56a63120d6ba8dac3fdf615d3adbacbc",
+    "proposal_sha256": "fce039c6442413f3c31d999186b2c2fb96fe38b2fceb42002353cc450591b065",
+    "audit_sha256": "6df6711a2c9c18293d672e9ae1d06ce72d325f9145188daed393bc68a518c9bf"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
