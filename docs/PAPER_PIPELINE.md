@@ -887,7 +887,10 @@ version or archive; `--limit N` bounds one run. The producer, auditor and
 reader default to Sonnet. `scripts/direct-batch-cloud.sh` is the scheduled
 cloud entry: it installs the pinned Lean toolchain and Mathlib cache when
 absent, builds the harness and this binary, merges `works.json` from `main`,
-runs `--works pending` and pushes the changed banks to its branch.
+runs `--works pending`, pushes the changed banks to its branch and opens a
+pull request to `main`. A delivery that changes only `prepared-batch/` is
+merged at once (the publisher re-verifies every bank); one that changes code
+waits for its CI and a manual merge.
 
 The bank is reviewed content: commit the changed `prepared-batch/` files
 through the ordinary branch review. The run reads no ledger and publishes

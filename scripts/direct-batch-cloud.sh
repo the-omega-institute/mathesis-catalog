@@ -74,4 +74,28 @@ push() {
   return 1
 }
 retry push
+
+# Deliver the banks to main through a pull request. A delivery that changes
+# only prepared-batch/ is data the publisher re-verifies and no CI covers, so
+# it is merged at once; anything else waits for its CI and a manual merge.
+REPO=${REPO:-the-omega-institute/mathesis-catalog}
+retry git fetch -q origin "+refs/heads/main:refs/remotes/origin/main"
+changed=$(git diff --name-only origin/main...HEAD)
+if [ -n "$changed" ]; then
+  pr=$(gh api "repos/$REPO/pulls?head=${REPO%%/*}:$BRANCH&base=main&state=open" --jq '.[0].number // empty')
+  if [ -z "$pr" ]; then
+    pr=$(gh api "repos/$REPO/pulls" -f title="Prepare newly accepted papers into the direct bank" \
+      -f head="$BRANCH" -f base=main --jq .number -f body="Banks of newly accepted or revised papers from the scheduled direct preparation run (\`direct-run --works pending\`).
+
+$(printf '%s\n' "$changed" | sed 's/^/- /')
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)")
+  fi
+  if ! printf '%s\n' "$changed" | grep -qv '^prepared-batch/'; then
+    retry gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=merge >/dev/null
+    step "merged pull request #$pr"
+  else
+    step "pull request #$pr changes code; it waits for CI and a manual merge"
+  fi
+fi
 step "done: $(git log --oneline -1)"
