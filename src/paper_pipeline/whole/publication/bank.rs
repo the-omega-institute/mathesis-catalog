@@ -202,6 +202,15 @@ pub fn project_bank(
                 bytes.len() <= MAX_SOURCE,
                 "prepared bank source exceeds bound",
             )?;
+            ensure(
+                crate::source_members::published_member_matches(
+                    archive,
+                    path,
+                    bank["version"].as_u64().unwrap_or(0),
+                    &sha(&bytes),
+                )?,
+                "prepared bank Git member differs from the exact published archive member",
+            )?;
             sources.insert(
                 path.to_owned(),
                 String::from_utf8(bytes)
@@ -419,7 +428,11 @@ mod tests {
     const LEAN: &str = "import Mathlib\ndef wishpool_target_prop : Prop := ∀ n : ℕ, n + 0 = n\n";
 
     fn fixture() -> (Value, Value, Vec<u8>) {
-        let archive = b"archive bytes".to_vec();
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        zip.start_file("note.tex", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        std::io::Write::write_all(&mut zip, SOURCE.as_bytes()).unwrap();
+        let archive = zip.finish().unwrap().into_inner();
         let quote = "For every $n$, $n+0=n$.";
         let start = SOURCE.find(quote).unwrap();
         let locator = format!(
@@ -460,6 +473,29 @@ mod tests {
         let work = json!({"work":"fixture-work","current_version":2,"authors":[{"name":"A. Author"}],
             "source":{"sha256":sha(&archive)}});
         (bank, work, archive)
+    }
+
+    #[test]
+    fn matching_git_and_version_metadata_cannot_replace_the_actual_archive_member() {
+        let (mut bank, mut work, _) = fixture();
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        zip.start_file("note.tex", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        std::io::Write::write_all(&mut zip, b"Different published source edition").unwrap();
+        let archive = zip.finish().unwrap().into_inner();
+        bank["archive_sha256"] = json!(sha(&archive));
+        work["source"]["sha256"] = json!(sha(&archive));
+        assert!(project_bank(
+            &bank,
+            &work,
+            &json!({"fixture-work":"fixture-paper"}),
+            "collected",
+            &archive,
+            &Repo(SOURCE),
+            &mut Checks(None),
+            true
+        )
+        .is_err());
     }
 
     #[test]
