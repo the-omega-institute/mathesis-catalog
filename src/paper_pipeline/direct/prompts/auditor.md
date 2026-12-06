@@ -11,7 +11,7 @@ Inputs (read-only):
   (elaboration only proves the statement type-checks, NOT that it is faithful).
 
 Read the WHOLE manuscript independently first. Then, for every candidate,
-compare the Lean statement and the nine fields against the source:
+compare the Lean statement and the template fields against the source:
 
 1. definitions: every Lean `def`/notion matches the source definition exactly
    (OEIS/recursive objects defined from the source, not from the claimed
@@ -33,20 +33,7 @@ useful result or explicit open question omitted entirely, and any claim of
 
 Write `out/audit.json`:
 
-```json
-{
-  "schema": "mathesis.direct-batch-audit.v1",
-  "work": "<work id>",
-  "candidates": [
-    {"id": "c1", "verdict": "matches | gap",
-     "issues": [{"aspect": "definitions|domains|quantifiers|assumptions|conclusion|boundaries|nonvacuity|role|fields|source",
-                 "severity": "blocking | minor", "detail": "concrete, with the exact Lean fragment and source text"}],
-     "argument": "at least two sentences on why the Lean statement is or is not faithful"}
-  ],
-  "exclusions": [{"claims": ["s5"], "verdict": "ok | gap", "detail": "..."}],
-  "omissions": [{"severity": "blocking | minor", "detail": "result or open question missing, with source anchor"}]
-}
-```
+{{AUDIT_FORMAT}}
 
 An omission is `blocking` only for a useful proved result or an explicit open
 question of the paper; illustrative examples and cited material are `minor`.

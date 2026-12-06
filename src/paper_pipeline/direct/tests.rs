@@ -390,3 +390,139 @@ fn pending_works_lack_a_bank_for_their_current_edition() {
     save(&catalog.join("prepared-batch/revised.json"), &bank(2)).unwrap();
     assert_eq!(pending(catalog).unwrap(), ["fresh", "revised"]);
 }
+
+mod template_tests {
+    use super::*;
+    use crate::paper_pipeline::direct::template;
+
+    const SOURCES: [(&str, &str); 3] = [
+        ("producer", PRODUCER),
+        ("auditor", AUDITOR),
+        ("reading", READING),
+    ];
+
+    fn rendered(template: &str) -> String {
+        agent::prompt(template, Path::new("/opt/mathesis"))
+    }
+
+    #[test]
+    fn rendered_prompts_name_every_template_item_and_leave_no_placeholder() {
+        for (name, src) in SOURCES {
+            let text = rendered(src);
+            assert!(!text.contains("{{"), "{name} has an unreplaced placeholder");
+        }
+        let producer = rendered(PRODUCER);
+        for item in template::FIELDS.iter() {
+            assert!(
+                producer.contains(&format!("\"{}\": \"...\"", item.name)),
+                "{}",
+                item.name
+            );
+            assert!(producer.contains(&format!("- `{}`: {}", item.name, item.meaning)));
+        }
+        for role in template::ROLES {
+            assert!(producer.contains(role), "{role}");
+        }
+        assert!(producer.contains(template::CANDIDATES_SCHEMA));
+        let auditor = rendered(AUDITOR);
+        for aspect in template::AUDIT_ASPECTS {
+            assert!(auditor.contains(aspect), "{aspect}");
+        }
+        assert!(auditor.contains(template::AUDIT_SCHEMA));
+        let reading = rendered(READING);
+        for item in template::READING_FIELDS.iter() {
+            assert!(reading.contains(&format!("\"{}\": \"...\"", item.name)));
+            assert!(reading.contains(&format!("- `{}`: {}", item.name, item.meaning)));
+        }
+        for p in template::PRIORITIES {
+            assert!(reading.contains(p), "{p}");
+        }
+        assert!(reading.contains(template::READING_SCHEMA));
+        // The lean tool commands are still bound.
+        assert!(producer.contains("/opt/mathesis paper-pipeline direct-leancheck"));
+        assert!(producer.contains("/opt/mathesis paper-pipeline direct-selfcheck"));
+    }
+
+    #[test]
+    fn prompt_sources_do_not_hard_code_the_template_format() {
+        for (name, src) in SOURCES {
+            for field in template::FIELD_NAMES
+                .iter()
+                .chain(template::READING_NAMES.iter())
+            {
+                assert!(
+                    !src.contains(&format!("\"{field}\"")),
+                    "{name} hard-codes a JSON key {field}"
+                );
+            }
+            assert!(!src.contains("```json"), "{name} carries a JSON example");
+            assert!(
+                !src.contains("mathesis.direct-batch-"),
+                "{name} names a schema"
+            );
+        }
+        assert!(PRODUCER.contains("{{CANDIDATE_FORMAT}}"));
+        assert!(AUDITOR.contains("{{AUDIT_FORMAT}}"));
+        assert!(READING.contains("{{READING_FORMAT}}"));
+    }
+
+    #[test]
+    fn validation_and_projection_share_the_template_constants() {
+        assert_eq!(validate::FIELDS, template::FIELD_NAMES);
+        assert_eq!(validate::ROLES, template::ROLES);
+        assert_eq!(validate::READING_FIELDS, template::READING_NAMES);
+        assert_eq!(validate::PRIORITIES, template::PRIORITIES);
+        // Every field is checked: a candidate missing any one is reported.
+        for f in template::FIELD_NAMES {
+            let dir = tempfile::tempdir().unwrap();
+            work_dir(dir.path());
+            let path = dir.path().join("out/candidates.json");
+            let mut out = read(&path).unwrap();
+            out["candidates"][0]["fields"]
+                .as_object_mut()
+                .unwrap()
+                .remove(f);
+            save(&path, &out).unwrap();
+            let problems = validate::validate(dir.path()).unwrap();
+            assert!(
+                problems
+                    .values()
+                    .flatten()
+                    .any(|m| m == &format!("field {f} missing/oversized")),
+                "{f}"
+            );
+        }
+    }
+
+    #[test]
+    fn every_prepared_bank_entry_still_follows_the_template() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("prepared-batch");
+        let mut checked = 0;
+        for file in fs::read_dir(dir).unwrap() {
+            let bank = read(&file.unwrap().path()).unwrap();
+            assert_eq!(bank["schema"], bank::SCHEMA);
+            for e in arr(&bank["entries"]) {
+                let t = &e["template"];
+                let (kind, status) = template::kind_status(s(&t["role"])).unwrap();
+                assert_eq!((s(&e["kind"]), s(&t["status"])), (kind, status));
+                for f in template::FIELD_NAMES {
+                    let v = s(&t["fields"][f]);
+                    assert!(!v.trim().is_empty() && v.chars().count() <= template::MAX_FIELD);
+                }
+                for lang in ["en", "zh"] {
+                    for f in template::READING_NAMES {
+                        assert!(!s(&e["reading"][lang][f]).trim().is_empty());
+                    }
+                }
+                assert!(template::PRIORITIES.contains(&s(&e["selection"]["priority"])));
+                checked += 1;
+            }
+        }
+        assert!(
+            checked > 0
+                || !Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("prepared-batch")
+                    .exists()
+        );
+    }
+}

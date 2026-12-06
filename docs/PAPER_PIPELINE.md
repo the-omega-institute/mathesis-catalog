@@ -820,6 +820,16 @@ the audited handoff, with no model call:
 Enable the flag only after the consuming Mathesis deployment accepts
 `template`, because its index parser rejects unknown fields.
 
+The template is defined once, in `src/paper_pipeline/direct/template.rs`: the
+roles, the nine fields with their meanings, the reading fields, priorities and
+size bounds. The mechanical checks, the bank projection, the ledger projection
+and the agents' prompts all read it. The prompts under
+`direct/prompts/*.md` carry only semantic guidance (what to select, how to
+judge) and the placeholders `{{CANDIDATE_FORMAT}}`, `{{AUDIT_FORMAT}}` and
+`{{READING_FORMAT}}`; `agent::prompt` substitutes the generated output format
+and field rules, identically for Claude and Codex. Stage files record no prompt
+digest, so a prompt change does not invalidate completed work directories.
+
 ### Directly prepared bank
 
 `prepared-batch/<work>.json` (`mathesis.direct-prepared-batch.v1`) holds

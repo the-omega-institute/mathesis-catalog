@@ -7,22 +7,9 @@ use super::*;
 use regex::Regex;
 use std::sync::LazyLock;
 
-pub const ROLES: [&str; 4] = ["main_result", "key_lemma", "other_result", "open_question"];
-pub const FIELDS: [&str; 9] = [
-    "definitions",
-    "domains",
-    "quantifiers",
-    "assumptions",
-    "conclusions",
-    "boundaries",
-    "nonvacuity",
-    "why_useful",
-    "prerequisites",
-];
-pub const READING_FIELDS: [&str; 5] =
-    ["title", "statement", "motivation", "credit", "contribution"];
-pub const PRIORITIES: [&str; 3] = ["start_here", "next", "deep"];
-const MAX_FIELD: usize = 20_000;
+pub use super::template::{
+    FIELD_NAMES as FIELDS, MAX_FIELD, MAX_TITLE, PRIORITIES, READING_NAMES as READING_FIELDS, ROLES,
+};
 
 static FORBIDDEN: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
@@ -150,7 +137,7 @@ pub fn validate_reading(dir: &Path) -> Result<Vec<String>> {
     for (id, e) in entries {
         for lang in ["en", "zh"] {
             for k in READING_FIELDS {
-                let limit = if k == "title" { 2000 } else { MAX_FIELD };
+                let limit = if k == "title" { MAX_TITLE } else { MAX_FIELD };
                 if !text(&e["reading"][lang][k]).is_some_and(|v| v.chars().count() <= limit) {
                     problems.push(format!("{id} reading.{lang}.{k} missing/oversized"));
                 }

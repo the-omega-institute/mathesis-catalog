@@ -3,6 +3,7 @@
 use super::*;
 use crate::doi::Fetch;
 use crate::github::{Http, APP};
+use crate::paper_pipeline::direct::template;
 mod adoption;
 pub mod bank;
 mod credit;
@@ -523,11 +524,8 @@ fn template(
         .find(|entry| entry.id == candidate.entry_id)
         .ok_or_else(|| Error::Invalid("prepared template entry absent from inventory".into()))?;
     let role = serde_json::to_value(entry.role)?;
-    let status = match (s(&input["kind"]), s(&role)) {
-        ("open-question", "open_question") => "open",
-        ("written-result", "main_result" | "key_lemma" | "other_result") => {
-            "awaiting_formalization"
-        }
+    let status = match template::kind_status(s(&role)) {
+        Some((kind, status)) if kind == s(&input["kind"]) => status,
         _ => {
             return Err(Error::Invalid(
                 "prepared template role differs from target kind".into(),
@@ -539,23 +537,22 @@ fn template(
         "only new candidates enter the prepared template",
     )?;
     let mut fields = serde_json::Map::new();
-    for name in [
-        "definitions",
-        "domains",
-        "quantifiers",
-        "assumptions",
-        "conclusions",
-        "boundaries",
-        "nonvacuity",
-        "why_useful",
-    ] {
-        fields.insert(name.into(), input["brief"][name].clone());
+    for name in template::FIELD_NAMES
+        .iter()
+        .filter(|name| **name != template::PREREQUISITES)
+    {
+        fields.insert((*name).into(), input["brief"][*name].clone());
     }
-    fields.insert("prerequisites".into(), json!(candidate.prerequisites.text));
+    fields.insert(
+        template::PREREQUISITES.into(),
+        json!(candidate.prerequisites.text),
+    );
     ensure(
-        fields
-            .values()
-            .all(|value| value.as_str().is_some_and(|text| public_text(text, 20_000))),
+        fields.values().all(|value| {
+            value
+                .as_str()
+                .is_some_and(|text| public_text(text, template::MAX_FIELD))
+        }),
         "prepared template field exceeds public projection bounds",
     )?;
     let digest = s(&target["sha256"]);
@@ -564,7 +561,7 @@ fn template(
         return Ok(None);
     };
     Ok(Some(
-        json!({"schema":"mathesis.formalization-target-template.v1","role":role,"status":status,
+        json!({"schema":template::SCHEMA,"role":role,"status":status,
         "fields":fields,"coverage":{"state":"new","checked":["paper_repository_targets"],"external":"not_checked"},
         "lean_check":check}),
     ))

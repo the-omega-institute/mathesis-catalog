@@ -48,6 +48,9 @@ pub fn prompt(template: &str, exe: &Path) -> String {
     template
         .replace("{{LEANCHECK}}", &lean)
         .replace("{{SELFCHECK}}", &selfcheck)
+        .replace("{{CANDIDATE_FORMAT}}", &template::render_candidates())
+        .replace("{{AUDIT_FORMAT}}", &template::render_audit())
+        .replace("{{READING_FORMAT}}", &template::render_reading())
 }
 
 fn command(cfg: &Config, dir: &Path, step: &Step<'_>) -> Command {
