@@ -61,6 +61,7 @@ pub fn validate(dir: &Path) -> Result<BTreeMap<String, Vec<String>>> {
     let mut problems: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut ids = BTreeSet::new();
     let mut seen = BTreeSet::new();
+    let mut repeated = BTreeSet::new();
     let mut members: BTreeMap<PathBuf, String> = BTreeMap::new();
     for cand in arr(&out["candidates"]) {
         let id = s(&cand["id"]).to_owned();
@@ -87,7 +88,12 @@ pub fn validate(dir: &Path) -> Result<BTreeMap<String, Vec<String>>> {
                 Some(file) => {
                     if !members.contains_key(&file) {
                         let data = fs::read(&file)?;
-                        members.insert(file.clone(), String::from_utf8_lossy(&data).into_owned());
+                        members.insert(
+                            file.clone(),
+                            String::from_utf8(data).map_err(|_| {
+                                Error::Invalid("manuscript member is not UTF-8".into())
+                            })?,
+                        );
                     }
                     let quote = s(&q["quote"]);
                     if quote.is_empty() || !members[&file].contains(quote) {
@@ -101,13 +107,27 @@ pub fn validate(dir: &Path) -> Result<BTreeMap<String, Vec<String>>> {
             None => p.push("lean file absent".to_owned()),
             Some(file) => p.extend(lean_problems(&fs::read_to_string(file)?)),
         }
-        seen.extend(arr(&cand["claims"]).iter().map(|c| s(c).to_owned()));
+        for claim in arr(&cand["claims"]) {
+            if !seen.insert(s(claim).to_owned()) {
+                repeated.insert(s(claim).to_owned());
+            }
+        }
         if !p.is_empty() {
             problems.entry(id).or_default().extend(p);
         }
     }
     for e in arr(&out["excluded"]) {
-        seen.extend(arr(&e["claims"]).iter().map(|c| s(c).to_owned()));
+        for claim in arr(&e["claims"]) {
+            if !seen.insert(s(claim).to_owned()) {
+                repeated.insert(s(claim).to_owned());
+            }
+        }
+        if !text(&e["reason"]).is_some_and(|t| t.chars().count() <= MAX_FIELD) {
+            problems
+                .entry("_coverage".into())
+                .or_default()
+                .push("excluded claim needs a bounded concrete reason".into());
+        }
     }
     let missing: Vec<_> = claims.difference(&seen).collect();
     if !missing.is_empty() {
@@ -116,7 +136,61 @@ pub fn validate(dir: &Path) -> Result<BTreeMap<String, Vec<String>>> {
             .or_default()
             .push(format!("claims neither covered nor excluded: {missing:?}"));
     }
+    let unknown: Vec<_> = seen.difference(&claims).collect();
+    if !unknown.is_empty() || !repeated.is_empty() {
+        problems
+            .entry("_coverage".into())
+            .or_default()
+            .push(format!(
+                "unknown claims {unknown:?}; multiply assigned claims {repeated:?}"
+            ));
+    }
     Ok(problems)
+}
+
+/// Whole-paper completeness is separate from the quality of each available
+/// target. A repair budget ending never discharges an omission or exclusion.
+pub fn completion(dir: &Path) -> Result<Value> {
+    let problems = validate(dir)?;
+    let audit = read(&dir.join("out/audit.json"))?;
+    let mut gaps = problems.get("_coverage").cloned().unwrap_or_default();
+    for omission in arr(&audit["omissions"]) {
+        if omission["severity"] != "minor" {
+            gaps.push(format!("unresolved omission: {}", s(&omission["detail"])));
+        }
+    }
+    for exclusion in arr(&audit["exclusions"]) {
+        if exclusion["verdict"] != "ok" {
+            gaps.push(format!("unresolved exclusion: {}", s(&exclusion["detail"])));
+        }
+    }
+    if let Ok(manifest) = read(&dir.join("input/source-manifest.json")) {
+        for gap in arr(&manifest["gaps"]) {
+            gaps.push(format!("source gap: {}", s(gap)));
+        }
+    }
+    let proposal = read(&dir.join("out/candidates.json"))?;
+    let expected: BTreeSet<_> = arr(&proposal["candidates"])
+        .iter()
+        .map(|c| s(&c["id"]))
+        .collect();
+    let actual: Vec<_> = arr(&audit["candidates"])
+        .iter()
+        .map(|c| s(&c["id"]))
+        .collect();
+    if expected != actual.iter().copied().collect() || actual.len() != expected.len() {
+        gaps.push("audit must account for every candidate exactly once".into());
+    }
+    for candidate in arr(&audit["candidates"]) {
+        if candidate["verdict"] != "matches"
+            || arr(&candidate["issues"])
+                .iter()
+                .any(|i| i["severity"] == "blocking")
+        {
+            gaps.push(format!("unresolved candidate: {}", s(&candidate["id"])));
+        }
+    }
+    Ok(json!({"state":if gaps.is_empty() {"complete"} else {"partial"},"gaps":gaps}))
 }
 
 /// Problems of `out/reading.json`; empty when clean.

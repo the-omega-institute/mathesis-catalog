@@ -25,16 +25,57 @@ pub fn load(root: &Path) -> Result<Vec<Value>> {
         .collect::<std::io::Result<_>>()?;
     names.sort();
     let mut banks = Vec::new();
+    let evidence = if root.join("knowledge-searches-index.json").is_file() {
+        let index = read(&root.join("knowledge-searches-index.json"))?;
+        ensure(
+            index["schema"] == "mathesis.preparation-knowledge-search-index.v1",
+            "knowledge search index schema",
+        )?;
+        index["entries"].clone()
+    } else {
+        json!({})
+    };
     for path in names {
         if path.extension().is_none_or(|ext| ext != "json") {
             continue;
         }
-        let bank = read(&path)?;
+        let mut bank = read(&path)?;
         ensure(
             bank["schema"] == SCHEMA
                 && path.file_stem().and_then(|s| s.to_str()) == Some(s(&bank["work"])),
             "prepared bank file differs from its schema or work",
         )?;
+        let mut searches = serde_json::Map::new();
+        for entry in arr(&bank["entries"]) {
+            let key = format!("{}/{}", s(&bank["work"]), s(&entry["id"]));
+            if let Some(link) = evidence.get(&key) {
+                // A changed target/version cannot inherit another search.
+                if link["version"] != bank["version"]
+                    || link["target_sha256"] != entry["target_sha256"]
+                {
+                    continue;
+                }
+                let path = s(&link["path"]);
+                ensure(
+                    matches(r"^knowledge-searches/[a-f0-9]{64}\.json$", path),
+                    "knowledge search path",
+                )?;
+                let bytes = fs::read(root.join(path))?;
+                ensure(
+                    bytes.len() <= 256 * 1024 && sha(&bytes) == link["sha256"],
+                    "knowledge search receipt digest",
+                )?;
+                let receipt: Value = serde_json::from_slice(&bytes)?;
+                ensure(
+                    receipt["schema"] == "mathesis.preparation-knowledge-search.v1"
+                        && receipt["target_sha256"] == entry["target_sha256"]
+                        && receipt["coverage"] == "unassessed",
+                    "knowledge discovery cannot assert semantic coverage",
+                )?;
+                searches.insert(s(&entry["id"]).into(), receipt);
+            }
+        }
+        bank["knowledge_searches"] = Value::Object(searches);
         banks.push(bank);
     }
     Ok(banks)
@@ -212,7 +253,7 @@ pub fn project_bank(
             .iter()
             .map(|d| {
                 json!({"entry_id":d["entry_id"],
-                "target_identity":format!("{repository}/{}", s(&d["target_identity"]))})
+                "target_identity":d["target_identity"].as_str().map(|id| format!("{repository}/{id}"))})
             })
             .collect();
         let provenance = &entry["provenance"];
@@ -272,11 +313,13 @@ pub fn project_bank(
                 "lean_check":check});
         }
         let path = format!("{PACKAGE_PREFIX}{}.json", sha(identity.as_bytes()));
-        let bytes = packed(
-            &json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":row["identity"],"work":row["work"],
+        let mut package = json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":row["identity"],"work":row["work"],
             "version":row["version"],"archive_sha256":row["archive_sha256"],"repository":row["repository"],
-            "source":row["source"],"target":row["target"],"source_utf8":source_utf8}),
-        );
+            "source":row["source"],"target":row["target"],"source_utf8":source_utf8});
+        if let Some(evidence) = bank["knowledge_searches"].get(target_id) {
+            package["knowledge_search"] = evidence.clone();
+        }
+        let bytes = packed(&package);
         ensure(
             bytes.len() <= MAX_BYTES,
             "prepared public source package exceeds bound",

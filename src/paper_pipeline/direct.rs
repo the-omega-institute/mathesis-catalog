@@ -188,8 +188,15 @@ pub fn build_input(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
     let src = fetch(cfg, w)?;
     let _ = fs::remove_dir_all(&input);
     fs::create_dir_all(input.join("manuscript"))?;
-    let base = src.join("manuscript");
+    let edition = src.join(format!("versions/v{}", w["current_version"]));
+    let base = if edition.join("manuscript").is_dir() {
+        edition.join("manuscript")
+    } else {
+        src.join("manuscript")
+    };
     let mut tex = false;
+    let mut inventory = Vec::new();
+    let mut gaps = Vec::new();
     let mut paths: Vec<_> = walkdir::WalkDir::new(&base)
         .follow_links(false)
         .into_iter()
@@ -203,23 +210,45 @@ pub fn build_input(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
             .and_then(|e| e.to_str())
             .map(str::to_ascii_lowercase)
             .unwrap_or_default();
-        if !entry.file_type().is_file()
-            || !TEXT_EXT.contains(&ext.as_str())
-            || entry
-                .metadata()
-                .map_err(|e| Error::Invalid(e.to_string()))?
-                .len()
-                >= MAX_MEMBER
-        {
+        if entry.file_type().is_dir() {
             continue;
         }
         let rel = entry.path().strip_prefix(&base).expect("walked under base");
+        let readable = entry.file_type().is_file()
+            && TEXT_EXT.contains(&ext.as_str())
+            && entry
+                .metadata()
+                .map_err(|e| Error::Invalid(e.to_string()))?
+                .len()
+                < MAX_MEMBER;
+        if !readable {
+            gaps.push(format!(
+                "{} not read: unsupported, symlink or exceeds member limit",
+                rel.display()
+            ));
+            inventory.push(json!({"path":rel.to_string_lossy(),"state":"not_read"}));
+            continue;
+        }
+        let bytes = fs::read(entry.path())?;
+        if std::str::from_utf8(&bytes).is_err() {
+            gaps.push(format!("{} not read: not UTF-8", rel.display()));
+            inventory.push(
+                json!({"path":rel.to_string_lossy(),"state":"not_read","sha256":sha(&bytes)}),
+            );
+            continue;
+        }
+        inventory.push(json!({"path":rel.to_string_lossy(),"state":"read","bytes":bytes.len(),"sha256":sha(&bytes)}));
         let target = input.join("manuscript").join(rel);
         fs::create_dir_all(target.parent().expect("member parent"))?;
         fs::copy(entry.path(), &target)?;
         tex |= ext == "tex";
     }
     ensure(tex, "no LaTeX manuscript member")?;
+    save(
+        &input.join("source-manifest.json"),
+        &json!({"schema":"mathesis.preparation-source-manifest.v1",
+        "work":w["work"],"version":w["current_version"],"members":inventory,"gaps":gaps}),
+    )?;
     let claims: Vec<Value> = arr(&read(&src.join("formalization/nodes.json"))?["nodes"])
         .iter()
         .map(|n| {
@@ -305,6 +334,8 @@ pub fn check(cfg: &Config, dir: &Path) -> Result<Value> {
         json!({})
     };
     let mut res = serde_json::Map::new();
+    let workspace = lean_check::workspace(&cfg.workspace)?;
+    let checker_sha256 = sha(&fs::read(&cfg.harness)?);
     for cand in arr(&out["candidates"]) {
         let id = s(&cand["id"]).to_owned();
         let file = dir.join(s(&cand["lean_file"]));
@@ -313,16 +344,20 @@ pub fn check(cfg: &Config, dir: &Path) -> Result<Value> {
             continue;
         }
         let digest = sha(&fs::read(&file)?);
-        if old[&id]["target_sha256"] == digest.as_str() {
+        if old[&id]["target_sha256"] == digest.as_str()
+            && old[&id]["environment"] == workspace.environment
+            && old[&id]["checker_sha256"] == checker_sha256
+        {
             res.insert(id.clone(), old[&id].clone());
             continue;
         }
-        let checked = leancheck(
+        let mut checked = leancheck(
             &cfg.state.join("lean-slots"),
             &cfg.workspace,
             &cfg.harness,
             &file,
         )?;
+        checked["checker_sha256"] = json!(checker_sha256);
         res.insert(id, checked);
     }
     let res = Value::Object(res);
@@ -641,6 +676,29 @@ fn supersede_stale(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
     Ok(())
 }
 
+fn bind_execution_contract(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
+    let path = dir.join("execution-contract.json");
+    let contract = json!({"schema":"mathesis.preparation-execution.v1",
+        "work":w["work"],"version":w["current_version"],"archive_sha256":w["source"]["sha256"],
+        "template":template::SCHEMA,"producer_sha256":sha(PRODUCER.as_bytes()),
+        "auditor_sha256":sha(AUDITOR.as_bytes()),"reader_sha256":sha(READING.as_bytes()),
+        "formats_sha256":sha(format!("{}{}{}",template::render_candidates(),template::render_audit(),template::render_reading()).as_bytes()),
+        "workspace":lean_check::workspace(&cfg.workspace)?.environment,
+        "backend":format!("{:?}",cfg.backend),
+        "models":{"producer":cfg.producer,"auditor":cfg.auditor,"reader":cfg.reader}});
+    if path.exists() {
+        ensure(read(&path)? == contract,
+            "saved preparation uses another source, prompt or environment; retain it and explicitly prepare a new execution")?;
+    } else if dir.join("result.json").exists() || dir.join("out/candidates.json").exists() {
+        // Historical work did not pin prompts. Do not assign today's identity
+        // retrospectively or repeat its paid operations automatically.
+        return Err(Error::Conflict("legacy preparation has no execution contract; export its original evidence or use a fresh state directory".into()));
+    } else {
+        save(&path, &contract)?;
+    }
+    Ok(())
+}
+
 pub fn run_work(cfg: &Config, w: &Value, stages: &[Stage]) -> Result<Value> {
     let work = s(&w["work"]).to_owned();
     let dir = work_dir(cfg, &work)?;
@@ -661,6 +719,7 @@ pub fn run_work(cfg: &Config, w: &Value, stages: &[Stage]) -> Result<Value> {
     let outcome = (|| -> Result<Value> {
         let mut report = json!({"work": work});
         if stages.contains(&Stage::Prepare) {
+            bind_execution_contract(cfg, w, &dir)?;
             if cfg.redo {
                 let _ = fs::remove_file(dir.join("result.json"));
             }

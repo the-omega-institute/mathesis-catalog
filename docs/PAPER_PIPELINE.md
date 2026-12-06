@@ -995,3 +995,58 @@ keys to the private production Ledger. An identical repeat is idempotent. A
 competing edition reservation or any different existing byte aborts the update.
 The original backend, operation identities and cleanup receipts are preserved.
 The ordinary prepared publication path then revalidates the adopted records.
+
+### Preparation completeness and source searches
+
+New direct executions bind the source version/archive, generated template formats,
+producer/auditor/reader prompt digests, backend/model names and pinned environment
+in `execution-contract.json`. Changed contracts refuse reuse of stage files;
+legacy unpinned work remains exportable from original evidence and is never given
+new prompt provenance retrospectively. A statement check is reused only for the
+same Lean bytes, pinned environment and checker executable digest.
+
+`input/source-manifest.json` records all manuscript members actually read, their
+hashes and byte sizes, plus unsupported, oversized, symlink and encoding gaps.
+`completion` in newly exported banks distinguishes complete from partial paper
+preparation. Missing/duplicate/unknown claim assignments, unresolved omissions,
+exclusion gaps and contradictory blocking audit issues remain gaps after repair.
+Individually valid targets can still be delivered. A withheld prerequisite remains
+an explicit dependency with null target identity rather than silently disappearing.
+Local producer processes receive runtime/model identity only; publisher credentials
+are removed by the existing environment boundary.
+
+```sh
+mathesis-catalog-control paper-pipeline scan-knowledge --root CATALOG --sources sources.json
+```
+
+`sources.json` is a bounded array of `{name, root, repository, revision, source_url,
+license}`. Each root is a local Git library with the exact 40-character commit
+available. The command reads source blobs at that commit, independently of dirty
+working files; it executes no library code, Lean, model or upstream mutation.
+Producer-supplied `search_terms`, when present, take precedence over explicitly
+limited title-token queries. Fixed-string, case-insensitive searches return at
+most six modules per source with an 8,000-byte source window, original source
+hash/size, exact Git URL, license and explicit clipping/omission information.
+
+The native runner saves each target/query/source intent before executing it,
+retains exact response bytes and reuses them on retry. `knowledge-searches-index.json`
+checksums the responses under `knowledge-searches/`. The publisher verifies the
+index, target/version binding and saved response digest before adding the source
+search to the downloadable target package. These are discovery receipts;
+`coverage` stays `unassessed`, and the public template's external comparison remains
+`not_checked` until an independent mathematical comparison is actually available.
+A source at a release commit does not establish declaration membership in a verified
+publication. A lexical match is not entailment, and a scoped miss is not global novelty.
+
+Curated original-problem status updates live under `problem-curation/` as ordinary
+predecessor-fenced `mathesis.collected-problem.v1` envelopes. Apply them through the
+existing authenticated `/collected-problems` API after the deployed schema supports
+the recorded status. This preserves original problem identity, poser credit,
+source evidence and historical versions; no proof credit or verifier receipt is created.
+
+Independent audit and reading operations may write their designated result only:
+the host fingerprints the source, candidate and host-check files before and after
+the operation. Producer repair may edit candidates but cannot rewrite source or
+host-check evidence. Unexpected changes or a nonzero client exit refuse the result
+and retain the original run for inspection. Exact-edition manuscript directories
+are preferred over a repository's mutable current manuscript.

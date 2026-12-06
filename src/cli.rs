@@ -592,6 +592,12 @@ fn paper_pipeline_cli_with_readback(
             json!(problems)
         });
     }
+    if action == "scan-knowledge" {
+        return print(&paper_pipeline::knowledge_scan::scan(
+            &a.root()?,
+            &a.path("sources")?,
+        )?);
+    }
     if action == "direct-run" {
         use paper_pipeline::direct::{self, Backend, Stage};
         let backend = Backend::parse(a.optional("agent").unwrap_or("claude"))?;
