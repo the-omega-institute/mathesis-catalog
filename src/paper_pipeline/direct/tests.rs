@@ -214,7 +214,11 @@ fn export_binds_checked_audited_entries_to_the_paper_and_the_bank_accepts_them()
     let state = tmp.path().join("state");
     let dir = state.join("work/fixture-work");
     work_dir(&dir);
-    let archive = b"archive bytes".to_vec();
+    let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    zip.start_file("note.tex", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    std::io::Write::write_all(&mut zip, SOURCE.as_bytes()).unwrap();
+    let archive = zip.finish().unwrap().into_inner();
     let repo = state.join("papers/fixture-paper");
     put(&repo.join("source.archive"), &archive);
     put(&repo.join("manuscript/note.tex"), SOURCE.as_bytes());
