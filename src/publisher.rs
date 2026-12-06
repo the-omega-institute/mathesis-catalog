@@ -1999,6 +1999,17 @@ pub fn carry_collection_history(
 }
 
 pub fn verify(stage: &Path, fetch: &dyn doi::Fetch) -> Result<Value> {
+    verify_after(stage, fetch, false)
+}
+/// `prepared_already_ok` skips refetching every prepared package once an
+/// earlier attempt of the same readback matched all of them; the bytes are
+/// immutable within one sealed stage, so a repeat attempt only needs the
+/// checks that have not yet passed.
+pub fn verify_after(
+    stage: &Path,
+    fetch: &dyn doi::Fetch,
+    prepared_already_ok: bool,
+) -> Result<Value> {
     let plan = read(&stage.join("plan.json"))?;
     let target_feed = stage.join("output/site").join(crate::paper_targets::FEED);
     let target_feed_ok = if target_feed.is_file() {
@@ -2013,18 +2024,26 @@ pub fn verify(stage: &Path, fetch: &dyn doi::Fetch) -> Result<Value> {
         true
     };
     let prepared = stage.join("applied-prepared-targets.json");
+    let mut prepared_mismatch = None;
     let prepared_targets_feed_ok = prepared
         .is_file()
         .then(|| {
             read(&prepared).ok().and_then(|receipt| {
                 receipt.as_object().map(|checks| {
-                    checks.contains_key(crate::paper_pipeline::whole::publication::FEED)
-                        && checks.iter().all(|(name, expected)| {
-                            crate::paper_pipeline::whole::publication::managed(name)
-                                && fetch
-                                    .fetch(&format!("{SITE}/{name}"), 8 * 1024 * 1024)
-                                    .is_ok_and(|actual| *expected == sha(&actual))
-                        })
+                    if !checks.contains_key(crate::paper_pipeline::whole::publication::FEED) {
+                        return false;
+                    }
+                    if prepared_already_ok {
+                        return true;
+                    }
+                    let failed = checks.iter().find(|(name, expected)| {
+                        !(crate::paper_pipeline::whole::publication::managed(name)
+                            && fetch
+                                .fetch(&format!("{SITE}/{name}"), 8 * 1024 * 1024)
+                                .is_ok_and(|actual| **expected == sha(&actual)))
+                    });
+                    prepared_mismatch = failed.map(|(name, _)| name.clone());
+                    failed.is_none()
                 })
             })
         })
@@ -2063,7 +2082,7 @@ pub fn verify(stage: &Path, fetch: &dyn doi::Fetch) -> Result<Value> {
         rows.push(r)
     }
     Ok(
-        json!({"schema":"mathesis.paper-factory-verification.v1","snapshot_time":inventory["snapshot_time"],"papers":rows.len(),"passed":rows.iter().filter(|r|r["ok"]==true).count(),"paper_targets_feed_ok":target_feed_ok,"prepared_targets_feed_ok":prepared_targets_feed_ok,"entries":rows}),
+        json!({"schema":"mathesis.paper-factory-verification.v1","snapshot_time":inventory["snapshot_time"],"papers":rows.len(),"passed":rows.iter().filter(|r|r["ok"]==true).count(),"paper_targets_feed_ok":target_feed_ok,"prepared_targets_feed_ok":prepared_targets_feed_ok,"prepared_first_mismatch":prepared_mismatch,"entries":rows}),
     )
 }
 pub fn verification_complete(report: &Value, prepared_required: bool) -> bool {
@@ -2102,6 +2121,33 @@ fn prepared_readback_is_required_when_publication_is_enabled() {
     write(&receipt, &json!({(feed):sha(bytes)})).unwrap();
     let report = verify(stage, &network).unwrap();
     assert!(verification_complete(&report, true));
+    // A stale public package is named, and a later attempt that already saw
+    // every package match does not refetch them, but still needs the feed.
+    struct Unreachable;
+    impl doi::Fetch for Unreachable {
+        fn fetch(&self, url: &str, _: usize) -> Result<Vec<u8>> {
+            panic!("unexpected fetch of {url}")
+        }
+    }
+    let package = format!("prepared-paper-targets/{}.json", "a".repeat(64));
+    let package = package.as_str();
+    write(
+        &receipt,
+        &json!({(feed):sha(bytes),(package):sha(b"other")}),
+    )
+    .unwrap();
+    let report = verify(stage, &network).unwrap();
+    assert!(!verification_complete(&report, true));
+    assert_eq!(report["prepared_first_mismatch"], package);
+    assert!(verification_complete(
+        &verify_after(stage, &Unreachable, true).unwrap(),
+        true
+    ));
+    write(&receipt, &json!({(package):sha(b"other")})).unwrap();
+    assert!(!verification_complete(
+        &verify_after(stage, &Unreachable, true).unwrap(),
+        true
+    ));
 }
 
 fn verify_row(stage: &Path, plan: &Value, row: &Value, fetch: &dyn doi::Fetch) -> Result<Value> {

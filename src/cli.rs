@@ -357,9 +357,28 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             let prepared_required = production_path.try_exists()?
                 && read(&production_path)?["whole_paper"]["prepared_publication"] == true;
             let http = Http::new()?;
+            let started = std::time::Instant::now();
+            let mut prepared_ok = false;
             for n in 0..attempts {
-                let r = publisher::verify(&stage, &http)?;
+                let r = publisher::verify_after(&stage, &http, prepared_ok)?;
                 write(&report, &r)?;
+                prepared_ok = r["prepared_targets_feed_ok"] == true;
+                // One line per attempt, so a readback that never completes
+                // shows which public checks were still failing.
+                eprintln!(
+                    "readback attempt {}/{attempts} after {}s: {}/{} papers, paper targets feed {}, prepared feed {}, first prepared mismatch {}, first failing paper {}",
+                    n + 1,
+                    started.elapsed().as_secs(),
+                    r["passed"],
+                    r["papers"],
+                    r["paper_targets_feed_ok"],
+                    r["prepared_targets_feed_ok"],
+                    r["prepared_first_mismatch"],
+                    r["entries"]
+                        .as_array()
+                        .and_then(|rows| rows.iter().find(|row| row["ok"] != true))
+                        .map_or_else(|| "none".to_owned(), |row| format!("{} ({})", row["work"], row["error"])),
+                );
                 if publisher::verification_complete(&r, prepared_required) {
                     return print(&r);
                 }
