@@ -1122,6 +1122,9 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
                 &source_reader,
                 production["whole_paper"]["template_projection"] == true,
                 &prepared::bank::load(&source)?,
+                production["whole_paper"]["prepared_feed_max_bytes"]
+                    .as_u64()
+                    .map_or(8 * 1024 * 1024, |b| b as usize),
             )?;
             crate::paper_targets::prepared_lifecycle::filter(
                 &mut files,
