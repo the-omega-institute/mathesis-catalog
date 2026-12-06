@@ -20,6 +20,8 @@ const ENTRIES: usize = 256;
 const EXPANDED: usize = crate::whole_paper::SOURCE_LIMIT;
 pub(crate) const TEX_MEMBER: &str = "main.tex";
 pub(crate) const LEGACY_TEX_MEMBER: &str = "manuscript.tex";
+mod published;
+pub(crate) use published::matches as published_member_matches;
 
 pub fn report_path(version: u64) -> String {
     format!("versions/v{version}/{REPORT}")

@@ -1078,6 +1078,12 @@ Both destinations refresh their write boundary after projection. Pages accepts
 only descendant commits with an unchanged prepared-file inventory, retaining
 all unrelated site changes; a changed index, package, mode or branch remains
 a conflict. The final ref update is still non-forced and can refuse a later race.
+Direct bank publication also joins each selected Git source member to the
+actual ZIP, tar(.gz) or raw TeX of that published edition. Matching version and
+archive metadata alone is insufficient. Paths, member bytes and hashes must
+agree; other binary members need not be mathematical reading inputs. Unsafe
+archives or stale Git members withhold that paper without weakening Mathesis's
+independent archive-member check.
 
 `paper-pipeline audit-knowledge --root CATALOG --sources sources.json --state STATE
 --works WORK1,WORK2 --agent claude|codex` runs a separate mathematical comparison
