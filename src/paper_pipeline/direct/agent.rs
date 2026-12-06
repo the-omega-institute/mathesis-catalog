@@ -112,6 +112,16 @@ fn protected_files(dir: &Path, step: &Step<'_>) -> Result<BTreeMap<PathBuf, Stri
         "out/reading.json"
     };
     let mut files = BTreeMap::new();
+    for name in ["execution-contract.json", "knowledge-repair.json"] {
+        let path = dir.join(name);
+        if path.exists() {
+            ensure(
+                path.is_file() && !path.is_symlink(),
+                "preparation control became a link",
+            )?;
+            files.insert(PathBuf::from(name), sha(&fs::read(path)?));
+        }
+    }
     for root in ["input", "out"] {
         let path = dir.join(root);
         if !path.exists() {
@@ -247,5 +257,17 @@ mod tests {
         assert!(protected_files(dir.path(), &producer)
             .unwrap()
             .contains_key(Path::new("out/checks.json")));
+        fs::write(
+            dir.path().join("knowledge-repair.json"),
+            "original repair intent",
+        )
+        .unwrap();
+        let before = protected_files(dir.path(), &producer).unwrap();
+        fs::write(
+            dir.path().join("knowledge-repair.json"),
+            "reset retry budget",
+        )
+        .unwrap();
+        assert_ne!(before, protected_files(dir.path(), &producer).unwrap());
     }
 }
