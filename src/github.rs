@@ -1204,6 +1204,7 @@ pub struct Ledger<'a> {
     // One held-value baseline per path: first enumeration, explicit read, or
     // successful write. An incidental listing never supersedes that baseline.
     expected: BTreeMap<String, Option<String>>,
+    prepared_read_snapshot: Option<(String, BTreeMap<String, Value>)>,
 }
 impl<'a> Ledger<'a> {
     pub fn new(api: &'a mut dyn Api, repository: &str) -> Result<Self> {
@@ -1218,7 +1219,25 @@ impl<'a> Ledger<'a> {
         Ok(Self {
             api,
             expected: BTreeMap::new(),
+            prepared_read_snapshot: None,
         })
+    }
+    /// One immutable compilation-evidence view for a read-only publication.
+    /// New checks are observed by the next publication; ordinary job and
+    /// statement-check writers keep their existing fresh reads and fences.
+    pub(crate) fn pin_prepared_checks(&mut self) -> Result<String> {
+        if let Some((revision, _)) = &self.prepared_read_snapshot {
+            return Ok(revision.clone());
+        }
+        let state = self.api.state("production-state")?;
+        let revision = state.parent;
+        let entries = state
+            .entries
+            .into_iter()
+            .filter(|(path, _)| path.starts_with("prepared-checks/") && path.ends_with(".json"))
+            .collect();
+        self.prepared_read_snapshot = Some((revision.clone(), entries));
+        Ok(revision)
     }
     /// Explicit read/refresh: callers must replace their held value with these
     /// bytes before updating it. Unlike enumeration, this replaces its fence.
@@ -1319,12 +1338,25 @@ impl<'a> Ledger<'a> {
             matches(r"^[a-f0-9]{64}$", key),
             "invalid prepared check key",
         )?;
-        self.get_bytes(&format!("prepared-checks/{key}.json"))?
+        let path = format!("prepared-checks/{key}.json");
+        let bytes = if let Some((_, entries)) = &self.prepared_read_snapshot {
+            entries
+                .get(&path)
+                .map(|row| self.api.blob("production-state", row))
+                .transpose()?
+        } else {
+            self.get_bytes(&path)?
+        };
+        bytes
             .map(|bytes| Ok(serde_json::from_slice(&bytes)?))
             .transpose()
     }
     /// Create or replace one statement check after reading it in this run.
     pub(crate) fn save_prepared_check(&mut self, key: &str, state: &Value) -> Result<()> {
+        ensure(
+            self.prepared_read_snapshot.is_none(),
+            "publication compilation-evidence snapshot is read-only",
+        )?;
         ensure(
             matches(r"^[a-f0-9]{64}$", key) && state["key"] == key,
             "prepared check identity differs",

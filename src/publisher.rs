@@ -1115,6 +1115,7 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
                 .filter(|(_, work)| work["source"].is_object())
                 .collect();
             let mut ledger = crate::github::Ledger::new(api, s(&production["state_repository"]))?;
+            receipts["prepared_statement_checks_revision"] = json!(ledger.pin_prepared_checks()?);
             let mut files = prepared::project_with(
                 &mut ledger,
                 &public_works,
