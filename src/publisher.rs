@@ -14,6 +14,7 @@ use std::{
 mod catalog_state;
 mod citation;
 mod naming;
+mod prepared_data;
 pub use citation::prepare_publication_citations;
 #[cfg(test)]
 pub(crate) use citation::test_collection_citation_alias;
@@ -21,6 +22,7 @@ pub(crate) use citation::{
     publication_metadata as citation_publication_metadata, verify_collection_citation,
 };
 pub use naming::split_doi_publications;
+pub use prepared_data::apply as apply_prepared;
 pub fn formalization_managed(p: &str) -> bool {
     [
         "README.md",
@@ -1061,11 +1063,7 @@ fn merge_book_guidance_marker(
 #[path = "publisher/guidance_tests.rs"]
 mod guidance_tests;
 
-pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Value) -> Result<()> {
-    use crate::paper_pipeline::whole::publication as prepared;
-    let mut native_runtime = crate::book_runtime::Runtime::default();
-    let mut pages_control = crate::control_pin::Retention::default();
-    let source_reader = Http::new()?.paper_source_reader()?;
+fn checked_stage_plan(source: &Path, stage: &Path) -> Result<Value> {
     ensure(
         read(&stage.join("seal.json"))? == seal_files(stage)?,
         "staged bytes changed after validation",
@@ -1077,6 +1075,15 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
             && plan["config"] == read(&source.join("publisher.json"))?,
         "publisher controls or pins changed since prepare",
     )?;
+    Ok(plan)
+}
+
+pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Value) -> Result<()> {
+    use crate::paper_pipeline::whole::publication as prepared;
+    let mut native_runtime = crate::book_runtime::Runtime::default();
+    let mut pages_control = crate::control_pin::Retention::default();
+    let source_reader = Http::new()?.paper_source_reader()?;
+    let plan = checked_stage_plan(source, stage)?;
     let bootstraps = crate::paper_harness::checked_new(stage, &plan)?;
     let publisher_actor = if bootstraps.is_empty() {
         None
@@ -1105,35 +1112,15 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
     };
     let prepared_enabled = production["whole_paper"]["prepared_publication"] == true;
     let prepared_projection = if prepared_enabled {
-        let projected: Result<BTreeMap<String, Vec<u8>>> = (|| {
-            let works = read(&output.join("catalog/works.json"))?;
-            let (works, eligible) =
-                select_works(&plan["config"], &plan["allow_list"], &works["works"])?;
-            let public_works = eligible
-                .into_iter()
-                .filter_map(|key| works.get(&key).cloned().map(|work| (key, work)))
-                .filter(|(_, work)| work["source"].is_object())
-                .collect();
-            let mut ledger = crate::github::Ledger::new(api, s(&production["state_repository"]))?;
-            receipts["prepared_statement_checks_revision"] = json!(ledger.pin_prepared_checks()?);
-            let mut files = prepared::project_with(
-                &mut ledger,
-                &public_works,
-                &plan["mapping"],
-                &source_reader,
-                production["whole_paper"]["template_projection"] == true,
-                &prepared::bank::load(&source)?,
-                production["whole_paper"]["prepared_feed_max_bytes"]
-                    .as_u64()
-                    .map_or(8 * 1024 * 1024, |b| b as usize),
-            )?;
-            crate::paper_targets::prepared_lifecycle::filter(
-                &mut files,
-                &output.join("catalog").join(crate::paper_targets::FEED),
-                &source_reader,
-            )?;
-            Ok(files)
-        })();
+        let projected = prepared_data::project(
+            api,
+            source,
+            &output,
+            &plan,
+            &production,
+            &source_reader,
+            receipts,
+        );
         match projected {
             Ok(files) => Some(files),
             Err(error) => {

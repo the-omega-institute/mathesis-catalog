@@ -268,7 +268,7 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                     &stage,
                     args.optional("archive-report").map(Path::new),
                 ),
-                "apply" => {
+                "apply" | "apply-prepared" => {
                     let report = args
                         .optional("report")
                         .map(PathBuf::from)
@@ -285,7 +285,11 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                     )?;
                     let mut api = Github::environment()?;
                     let mut receipts = json!({});
-                    let result = publisher::apply(&mut api, &source, &stage, &mut receipts);
+                    let result = if args.action()? == "apply-prepared" {
+                        publisher::apply_prepared(&mut api, &source, &stage, &mut receipts)
+                    } else {
+                        publisher::apply(&mut api, &source, &stage, &mut receipts)
+                    };
                     write(
                         &report,
                         &json!({"schema":"mathesis.paper-factory-publication.v1","completed":result.is_ok(),"repositories":receipts,"error":result.as_ref().err().map(ToString::to_string)}),
@@ -293,7 +297,7 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                     result
                 }
                 _ => Err(Error::Invalid(
-                    "publish action must be prepare/apply".into(),
+                    "publish action must be prepare/apply/apply-prepared".into(),
                 )),
             }
         }
