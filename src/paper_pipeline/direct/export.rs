@@ -86,6 +86,13 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
         if audit.get(id).map(|a| &a["verdict"]) != Some(&json!("matches")) {
             reasons.push("audit_gap".to_owned());
         }
+        if audit.get(id).is_some_and(|a| {
+            arr(&a["issues"])
+                .iter()
+                .any(|i| i["severity"] == "blocking")
+        }) {
+            reasons.push("blocking_audit_issue".to_owned());
+        }
         if let Some(p) = problems.get(id).filter(|p| !p.is_empty()) {
             reasons.push(format!("mechanical:{}", p.join("; ")));
         }
@@ -187,10 +194,7 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
     for e in &mut entries {
         let deps: Vec<Value> = arr(&e["selection"]["dependencies"])
             .iter()
-            .filter_map(|d| {
-                ids.get(s(d))
-                    .map(|t| json!({"entry_id": s(d), "target_identity": t}))
-            })
+            .map(|d| json!({"entry_id": s(d), "target_identity": ids.get(s(d))}))
             .collect();
         e["selection"]["dependencies"] = json!(deps);
     }
@@ -222,6 +226,7 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
         "producer": {"method": "direct batch: producer with in-loop pinned Lean check, independent \
             auditor, one repair round on blocking issues, separate bilingual reading",
             "statement_check": CHECKER},
+        "completion": validate::completion(dir)?,
         "entries": entries,
         "withheld": withheld,
         "excluded": result.get("excluded").cloned().unwrap_or(json!([])),

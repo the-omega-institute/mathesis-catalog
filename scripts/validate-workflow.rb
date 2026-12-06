@@ -195,10 +195,12 @@ raise 'whole-paper policy requires a boolean admission flag, enabled recovery an
   [true, false].include?(new_admissions) &&
   whole_policy.slice('enabled', 'new_admissions', 'prepared_publication', 'backend') ==
     {'enabled' => true, 'new_admissions' => new_admissions, 'prepared_publication' => true, 'backend' => 'cma'} &&
-  (whole_policy.keys - %w[enabled new_admissions prepared_publication backend lane source_concurrency template_projection]).empty? &&
+  (whole_policy.keys - %w[enabled new_admissions prepared_publication backend lane source_concurrency template_projection prepared_feed_max_bytes]).empty? &&
   [nil, 'collection', 'external'].include?(whole_policy['lane']) &&
   (whole_policy['source_concurrency'].nil? || (1..32).cover?(whole_policy['source_concurrency'])) &&
-  [nil, true, false].include?(whole_policy['template_projection'])
+  [nil, true, false].include?(whole_policy['template_projection']) &&
+  (whole_policy['prepared_feed_max_bytes'].nil? ||
+    (whole_policy['prepared_feed_max_bytes'].is_a?(Integer) && (1..(32 * 1024 * 1024)).cover?(whole_policy['prepared_feed_max_bytes'])))
 delivery_mint_index = publisher_steps.index { |step| step['id'] == 'lean4human_app' }
 delivery = publisher_steps.fetch(delivery_mint_index + 1)
 delivery_mint = publisher_steps.fetch(delivery_mint_index)

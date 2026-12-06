@@ -282,8 +282,11 @@ fn export_binds_checked_audited_entries_to_the_paper_and_the_bank_accepts_them()
     assert!(s(&doc["withheld"][0]["reasons"][0]).starts_with("mechanical:quote not an exact"));
     let entry = &doc["entries"][0];
     assert_eq!(entry["source"]["path"], "versions/v2/manuscript/note.tex");
-    // c2 was withheld, so c1's dependency on it is dropped.
-    assert_eq!(entry["selection"]["dependencies"], json!([]));
+    // A withheld prerequisite remains an explicit unresolved dependency.
+    assert_eq!(
+        entry["selection"]["dependencies"],
+        json!([{"entry_id":"c2","target_identity":null}])
+    );
     assert_eq!(doc["excluded"][0]["claims"], json!(["s3"]));
 
     let rows = bank::project_bank(
@@ -314,6 +317,42 @@ fn export_binds_checked_audited_entries_to_the_paper_and_the_bank_accepts_them()
     assert!(arr(&doc["withheld"][0]["reasons"])
         .iter()
         .any(|r| r == "lean_changed_after_check"));
+}
+
+#[test]
+fn completion_keeps_global_gaps_after_a_repair_budget_and_duplicate_claims_are_refused() {
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = tmp.path();
+    work_dir(dir);
+    save(
+        &dir.join("out/audit.json"),
+        &json!({"candidates":[
+        {"id":"c1","verdict":"matches"},{"id":"c2","verdict":"matches"}],
+        "omissions":[{"severity":"blocking","detail":"An appendix theorem is missing"}],
+        "exclusions":[{"verdict":"gap","detail":"The reason does not justify exclusion"}]}),
+    )
+    .unwrap();
+    let result = validate::completion(dir).unwrap();
+    assert_eq!(result["state"], "partial");
+    assert_eq!(arr(&result["gaps"]).len(), 3);
+    let mut proposal = read(&dir.join("out/candidates.json")).unwrap();
+    proposal["candidates"][1]["claims"] = json!(["s1", "invented"]);
+    save(&dir.join("out/candidates.json"), &proposal).unwrap();
+    let problems = validate::validate(dir).unwrap();
+    assert!(problems["_coverage"]
+        .iter()
+        .any(|p| p.contains("multiply assigned claims") && p.contains("invented")));
+    // A contradictory matches verdict does not discharge its blocking issue.
+    save(
+        &dir.join("out/audit.json"),
+        &json!({"candidates":[
+        {"id":"c1","verdict":"matches","issues":[{"severity":"blocking","detail":"wrong domain"}]},
+        {"id":"c2","verdict":"matches"}]}),
+    )
+    .unwrap();
+    assert!(arr(&validate::completion(dir).unwrap()["gaps"])
+        .iter()
+        .any(|p| s(p).contains("unresolved candidate: c1")));
 }
 
 #[test]

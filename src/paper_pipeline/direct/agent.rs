@@ -86,6 +86,18 @@ fn command(cfg: &Config, dir: &Path, step: &Step<'_>) -> Command {
             c
         }
     };
+    super::super::local_codex_environment(&mut c);
+    // The Claude client needs its own model identity, never publisher tokens.
+    for name in [
+        "CLAUDE_CONFIG_DIR",
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "ANTHROPIC_BASE_URL",
+    ] {
+        if let Some(value) = std::env::var_os(name) {
+            c.env(name, value);
+        }
+    }
     c.current_dir(dir)
         .env("MATHESIS_DIRECT_WORKSPACE", &cfg.workspace)
         .env("MATHESIS_DIRECT_SLOTS", cfg.state.join("lean-slots"))
@@ -93,8 +105,45 @@ fn command(cfg: &Config, dir: &Path, step: &Step<'_>) -> Command {
     c
 }
 
+fn protected_files(dir: &Path, step: &Step<'_>) -> Result<BTreeMap<PathBuf, String>> {
+    let output = if step.tag.starts_with("audit") {
+        "out/audit.json"
+    } else {
+        "out/reading.json"
+    };
+    let mut files = BTreeMap::new();
+    for root in ["input", "out"] {
+        let path = dir.join(root);
+        if !path.exists() {
+            continue;
+        }
+        for entry in walkdir::WalkDir::new(&path).follow_links(false) {
+            let entry = entry.map_err(|e| Error::Invalid(e.to_string()))?;
+            if entry.file_type().is_dir() {
+                continue;
+            }
+            let rel = entry
+                .path()
+                .strip_prefix(dir)
+                .expect("under work directory");
+            let protected = root == "input"
+                || rel == Path::new("out/checks.json")
+                || (!step.tools && rel != Path::new(output));
+            if protected {
+                ensure(
+                    entry.file_type().is_file(),
+                    "protected preparation input became a link",
+                )?;
+                files.insert(rel.to_owned(), sha(&fs::read(entry.path())?));
+            }
+        }
+    }
+    Ok(files)
+}
+
 /// Run one agent step to completion and append its usage record.
 pub fn run(cfg: &Config, dir: &Path, step: &Step<'_>) -> Result<Value> {
+    let protected = protected_files(dir, step)?;
     let logs = dir.join("logs");
     fs::create_dir_all(&logs)?;
     let stdout_path = logs.join(format!("{}.stdout.json", step.tag));
@@ -150,6 +199,12 @@ pub fn run(cfg: &Config, dir: &Path, step: &Step<'_>) -> Result<Value> {
         .ok_or_else(|| Error::Invalid("usage.json is not a list".into()))?
         .push(record.clone());
     save(&usage_path, &usage)?;
+    ensure(protected_files(dir,step)? == protected,
+        "agent changed protected source, candidate, audit or host-check bytes; original run retained and output refused")?;
+    ensure(
+        status.success(),
+        format!("agent step {} exited with {}", step.tag, status),
+    )?;
     Ok(record)
 }
 
@@ -160,4 +215,37 @@ fn head_chars(t: &str, n: usize) -> String {
 fn tail_chars(t: &str, n: usize) -> String {
     let count = t.chars().count();
     t.chars().skip(count.saturating_sub(n)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn independent_readers_cannot_rewrite_the_target_or_host_checks() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join("input")).unwrap();
+        fs::create_dir_all(dir.path().join("out")).unwrap();
+        fs::write(dir.path().join("input/source.tex"), "source").unwrap();
+        fs::write(dir.path().join("out/checks.json"), "host receipt").unwrap();
+        let audit = Step {
+            tag: "audit",
+            prompt: String::new(),
+            model: "fixture",
+            budget: 0.0,
+            tools: false,
+        };
+        let initial = protected_files(dir.path(), &audit).unwrap();
+        fs::write(dir.path().join("out/audit.json"), "audit output").unwrap();
+        assert_eq!(initial, protected_files(dir.path(), &audit).unwrap());
+        fs::write(dir.path().join("out/checks.json"), "invented success").unwrap();
+        assert_ne!(initial, protected_files(dir.path(), &audit).unwrap());
+        let producer = Step {
+            tag: "repair",
+            tools: true,
+            ..audit
+        };
+        assert!(protected_files(dir.path(), &producer)
+            .unwrap()
+            .contains_key(Path::new("out/checks.json")));
+    }
 }

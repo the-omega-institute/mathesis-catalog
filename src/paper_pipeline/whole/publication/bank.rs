@@ -25,16 +25,57 @@ pub fn load(root: &Path) -> Result<Vec<Value>> {
         .collect::<std::io::Result<_>>()?;
     names.sort();
     let mut banks = Vec::new();
+    let evidence = if root.join("knowledge-searches-index.json").is_file() {
+        let index = read(&root.join("knowledge-searches-index.json"))?;
+        ensure(
+            index["schema"] == "mathesis.preparation-knowledge-search-index.v1",
+            "knowledge search index schema",
+        )?;
+        index["entries"].clone()
+    } else {
+        json!({})
+    };
     for path in names {
         if path.extension().is_none_or(|ext| ext != "json") {
             continue;
         }
-        let bank = read(&path)?;
+        let mut bank = read(&path)?;
         ensure(
             bank["schema"] == SCHEMA
                 && path.file_stem().and_then(|s| s.to_str()) == Some(s(&bank["work"])),
             "prepared bank file differs from its schema or work",
         )?;
+        let mut searches = serde_json::Map::new();
+        for entry in arr(&bank["entries"]) {
+            let key = format!("{}/{}", s(&bank["work"]), s(&entry["id"]));
+            if let Some(link) = evidence.get(&key) {
+                // A changed target/version cannot inherit another search.
+                if link["version"] != bank["version"]
+                    || link["target_sha256"] != entry["target_sha256"]
+                {
+                    continue;
+                }
+                let path = s(&link["path"]);
+                ensure(
+                    matches(r"^knowledge-searches/[a-f0-9]{64}\.json$", path),
+                    "knowledge search path",
+                )?;
+                let bytes = fs::read(root.join(path))?;
+                ensure(
+                    bytes.len() <= 256 * 1024 && sha(&bytes) == link["sha256"],
+                    "knowledge search receipt digest",
+                )?;
+                let receipt: Value = serde_json::from_slice(&bytes)?;
+                ensure(
+                    receipt["schema"] == "mathesis.preparation-knowledge-search.v1"
+                        && receipt["target_sha256"] == entry["target_sha256"]
+                        && receipt["coverage"] == "unassessed",
+                    "knowledge discovery cannot assert semantic coverage",
+                )?;
+                searches.insert(s(&entry["id"]).into(), receipt);
+            }
+        }
+        bank["knowledge_searches"] = Value::Object(searches);
         banks.push(bank);
     }
     Ok(banks)
@@ -212,7 +253,7 @@ pub fn project_bank(
             .iter()
             .map(|d| {
                 json!({"entry_id":d["entry_id"],
-                "target_identity":format!("{repository}/{}", s(&d["target_identity"]))})
+                "target_identity":d["target_identity"].as_str().map(|id| format!("{repository}/{id}"))})
             })
             .collect();
         let provenance = &entry["provenance"];
@@ -270,13 +311,55 @@ pub fn project_bank(
                 "status":status,"fields":fields,
                 "coverage":{"state":"new","checked":["paper_repository_targets"],"external":"not_checked"},
                 "lean_check":check});
+            if let Some(comparison) = entry.get("coverage_comparison") {
+                if let Some(receipt) = bank["knowledge_searches"].get(target_id) {
+                    ensure(
+                        comparison["query_receipt_sha256"] == sha(&packed(receipt))
+                            && comparison["sources"] == receipt["intent"]["sources"]
+                            && ["covered", "partial", "not_found_in_scope", "undetermined"]
+                                .contains(&s(&comparison["relation"]))
+                            && matches(r"^[a-f0-9]{64}$", s(&comparison["review_sha256"]))
+                            && chrono::DateTime::parse_from_rfc3339(s(&comparison["checked_at"]))
+                                .is_ok()
+                            && !arr(&comparison["limits"]).is_empty(),
+                        "coverage comparison lost its original query binding",
+                    )?;
+                    for declaration in arr(&comparison["declarations"]) {
+                        ensure(
+                            arr(&receipt["sources"])
+                                .iter()
+                                .flat_map(|l| arr(&l["returned_modules"]))
+                                .any(|m| {
+                                    m["url"] == declaration["url"]
+                                        && m["source_sha256"] == declaration["source_sha256"]
+                                        && s(&m["excerpt"]).contains(
+                                            s(&declaration["name"])
+                                                .rsplit('.')
+                                                .next()
+                                                .unwrap_or(""),
+                                        )
+                                }),
+                            "coverage comparison cites an unreturned declaration",
+                        )?;
+                    }
+                    ensure(
+                        !["covered", "partial"].contains(&s(&comparison["relation"]))
+                            || !arr(&comparison["declarations"]).is_empty(),
+                        "coverage relation has no source declarations",
+                    )?;
+                    row["template"]["coverage"]["external"] = json!("checked");
+                    row["template"]["coverage"]["comparison"] = comparison.clone();
+                }
+            }
         }
         let path = format!("{PACKAGE_PREFIX}{}.json", sha(identity.as_bytes()));
-        let bytes = packed(
-            &json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":row["identity"],"work":row["work"],
+        let mut package = json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":row["identity"],"work":row["work"],
             "version":row["version"],"archive_sha256":row["archive_sha256"],"repository":row["repository"],
-            "source":row["source"],"target":row["target"],"source_utf8":source_utf8}),
-        );
+            "source":row["source"],"target":row["target"],"source_utf8":source_utf8});
+        if let Some(evidence) = bank["knowledge_searches"].get(target_id) {
+            package["knowledge_search"] = evidence.clone();
+        }
+        let bytes = packed(&package);
         ensure(
             bytes.len() <= MAX_BYTES,
             "prepared public source package exceeds bound",
@@ -478,6 +561,59 @@ mod tests {
         let found = statements(&[bank.clone(), bank]).unwrap();
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].target_sha256, sha(LEAN.as_bytes()));
+    }
+
+    #[test]
+    fn coverage_projection_requires_the_original_query_and_returned_declarations() {
+        let (mut bank, work, archive) = fixture();
+        let mapping = json!({"fixture-work":"fixture-paper"});
+        let id = s(&bank["entries"][0]["id"]).to_owned();
+        let url = format!(
+            "https://github.com/fixture/library/blob/{}/Number.lean",
+            "a".repeat(40)
+        );
+        let pins = json!([{"name":"fixture","repository":"fixture/library","revision":"a".repeat(40),
+            "source_url":"https://github.com/fixture/library","license":"Apache-2.0"}]);
+        let receipt = json!({"intent":{"sources":pins},"sources":[{"returned_modules":[{
+            "url":url,"source_sha256":"b".repeat(64),"excerpt":"theorem plus_zero (n : Nat) : n + 0 = n"}]}]});
+        bank["knowledge_searches"][&id] = receipt.clone();
+        bank["entries"][0]["coverage_comparison"] = json!({"relation":"covered",
+            "query_receipt_sha256":sha(&packed(&receipt)),"review_sha256":"c".repeat(64),
+            "checked_at":"2026-12-06T00:00:00Z","sources":pins,
+            "declarations":[{"name":"plus_zero","url":url,"source_sha256":"b".repeat(64)}],
+            "limits":["Bounded source comparison, not a proof receipt."]});
+        let project = |value: &Value| {
+            project_bank(
+                value,
+                &work,
+                &mapping,
+                "collected",
+                &archive,
+                &Repo(SOURCE),
+                &mut Checks(None),
+                true,
+            )
+        };
+        let rows = project(&bank).unwrap();
+        assert_eq!(rows[0].0["template"]["coverage"]["external"], "checked");
+        assert_eq!(
+            rows[0].0["template"]["coverage"]["comparison"]["relation"],
+            "covered"
+        );
+        assert_eq!(rows[0].0["template"]["lean_check"]["state"], "pending");
+        for key in ["query_receipt_sha256", "declarations"] {
+            let mut invalid = bank.clone();
+            invalid["entries"][0]["coverage_comparison"][key] = if key == "declarations" {
+                json!([{"name":"invented","url":url,"source_sha256":"b".repeat(64)}])
+            } else {
+                json!("d".repeat(64))
+            };
+            assert!(project(&invalid).is_err(), "{key}");
+        }
+        bank["knowledge_searches"] = json!({});
+        assert!(project(&bank).unwrap()[0].0["template"]["coverage"]
+            .get("comparison")
+            .is_none());
     }
 }
 

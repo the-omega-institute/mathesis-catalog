@@ -19,6 +19,7 @@ use std::{
 };
 use wait_timeout::ChildExt;
 
+pub mod knowledge_scan;
 mod maintenance;
 pub(crate) use maintenance::engineering;
 mod source_owner;

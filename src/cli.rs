@@ -592,6 +592,65 @@ fn paper_pipeline_cli_with_readback(
             json!(problems)
         });
     }
+    if action == "scan-knowledge" {
+        let works: Vec<String> = a
+            .optional("works")
+            .unwrap_or("")
+            .split(',')
+            .filter(|w| !w.is_empty())
+            .map(str::to_owned)
+            .collect();
+        return print(&paper_pipeline::knowledge_scan::scan_selected(
+            &a.root()?,
+            &a.path("sources")?,
+            &works,
+        )?);
+    }
+    if action == "audit-knowledge" {
+        use paper_pipeline::direct::{Backend, Config};
+        let backend = Backend::parse(a.optional("agent").unwrap_or("claude"))?;
+        let binary = a.optional("agent-binary").unwrap_or(match backend {
+            Backend::Claude => "claude",
+            Backend::Codex => "codex",
+        });
+        let budget: f64 = a
+            .optional("budget")
+            .unwrap_or("5")
+            .parse()
+            .map_err(|_| Error::Invalid("invalid knowledge audit budget".into()))?;
+        ensure(
+            budget.is_finite() && budget > 0.0 && budget <= 50.0,
+            "knowledge audit budget must be in (0,50]",
+        )?;
+        let cfg = Config {
+            catalog: a.root()?,
+            state: a.path("state")?,
+            registry: PathBuf::new(),
+            papers_origin: String::new(),
+            workspace: PathBuf::new(),
+            harness: PathBuf::new(),
+            exe: std::env::current_exe()?,
+            backend,
+            agent_binary: PathBuf::from(binary),
+            producer: String::new(),
+            auditor: a.optional("model").unwrap_or("sonnet").to_owned(),
+            reader: String::new(),
+            budget,
+            repair: false,
+            redo: false,
+        };
+        let works = a
+            .get("works")?
+            .split(',')
+            .map(str::to_owned)
+            .collect::<Vec<_>>();
+        return print(&paper_pipeline::knowledge_scan::audit(
+            &cfg.catalog,
+            &a.path("sources")?,
+            &cfg,
+            &works,
+        )?);
+    }
     if action == "direct-run" {
         use paper_pipeline::direct::{self, Backend, Stage};
         let backend = Backend::parse(a.optional("agent").unwrap_or("claude"))?;
