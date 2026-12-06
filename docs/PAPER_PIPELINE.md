@@ -1055,6 +1055,10 @@ target must appear exactly once with matching target/query digests, an explicit
 joint-premise comparison, hypothesis discharge and scope limits. Declaration
 quotes must occur in actual returned source windows; covered/partial requires
 declarations. Valid output is reused on retry without another model call.
+Targets and returned Lean source windows are staged as ordinary immutable `.lean`
+inputs referenced by the manifest, so an agent's JSON line limits cannot truncate
+their text. A malformed JSON output or empty required argument receives one
+recorded repair after retaining the rejected bytes; further invalid output fails.
 Validated public summaries are added to the matching bank entries only after
 checking their source version, archive and exact target. The publisher joins the
 original checksummed search receipt again before exposing `coverage.comparison`;
