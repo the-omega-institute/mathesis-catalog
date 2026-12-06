@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-06T16:06:24.892414358Z`.
+Snapshot: `2026-12-06T18:50:33.822063217Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -196,7 +196,7 @@ Snapshot: `2026-12-06T16:06:24.892414358Z`.
 | [Three-leaf counterexamples to Mukherjee and Ray's connected-forcing crossing question](https://github.com/mathesis-papers/10.5281-zenodo.24477546-three-leaf-counterexamples-to-mukherjee-and-ray-s-connected-forcing) | 2 | [DOI](https://doi.org/10.5281/zenodo.24477547) |  | 0 / 0 / 0 | 6 no target yet |
 | [Exact support for Petrov–Scott, §8.5, Conjecture 8.22 and Problem 8.23: an application and alternative proof of Flajolet (1980)](https://github.com/mathesis-papers/10.5281-zenodo.24407821-exact-support-for-petrov-scott-8-5-conjecture-8-22-and-problem-8-23-an) | 3 | [DOI](https://doi.org/10.5281/zenodo.24407822) |  | 0 / 0 / 0 | 10 no target yet |
 | [Four-level closure separation at Narasimhachar–Gour's Conjecture 1 (Supplementary Sec. S2 F, p. S11): beyond Maestro's exact qutrit separation (2026), using Dykema–Juschenko (2009)](https://github.com/mathesis-papers/10.5281-zenodo.24209469-four-level-closure-separation-at-narasimhachar-gour-s-conjecture-1) | [3](https://github.com/mathesis-papers/10.5281-zenodo.24209469-four-level-closure-separation-at-narasimhachar-gour-s-conjecture-1/tree/main/versions/v3/publication/) | [DOI](https://doi.org/10.5281/zenodo.24209470) | en, zh | 2 / 1 / 0 | 10 no target yet |
-| [Proofs of Nath–Fasfous–Das–Shang's commuting and surface conjectures, and a sharp form of Tak–Dutta–Nath's clique theorem](https://github.com/mathesis-papers/10.5281-zenodo.24398995-proofs-of-nath-fasfous-das-shang-s-commuting-and-surface-conjectures-and-a) | 2 | [DOI](https://doi.org/10.5281/zenodo.24398996) |  | 0 / 0 / 0 | 7 no target yet |
+| [Sharp centralizer bounds and proofs of Nath–Fasfous–Das–Shang's CN-energy conjectures](https://github.com/mathesis-papers/10.5281-zenodo.24398995-proofs-of-nath-fasfous-das-shang-s-commuting-and-surface-conjectures-and-a) | 3 | Awaiting DOI |  | 0 / 0 / 0 | 11 no target yet |
 | [Hamming extensions and a short proof from Mináč et al.'s cycle answering Nguyen and Tân's primeness question](https://github.com/mathesis-papers/10.5281-zenodo.24488697-hamming-extensions-and-a-short-proof-from-minac-et-al-s-cycle-answering) | 2 | [DOI](https://doi.org/10.5281/zenodo.24488698) |  | 0 / 0 / 0 | 5 no target yet |
 | [Exact counts and sharp growth for OEIS A222759, first comment (12 March 2013): extending Glaisher (1900)](https://github.com/mathesis-papers/10.5281-zenodo.24405794-exact-counts-and-sharp-growth-for-oeis-a222759-first-comment-12-march-2013) | [2](https://github.com/mathesis-papers/10.5281-zenodo.24405794-exact-counts-and-sharp-growth-for-oeis-a222759-first-comment-12-march-2013/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.24405795) | en, zh | 1 / 1 / 0 | 6 no target yet |
 | [Beri and Zelinsky's questions on the Norton and Kalita–Saikia thresholds](https://github.com/mathesis-papers/10.5281-zenodo.24673854-beri-and-zelinsky-s-questions-on-the-norton-and-kalita-saikia-thresholds) | 2 | [DOI](https://doi.org/10.5281/zenodo.24673855) |  | 0 / 0 / 0 | 3 no target yet |
