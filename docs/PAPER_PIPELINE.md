@@ -827,8 +827,10 @@ and the agents' prompts all read it. The prompts under
 `direct/prompts/*.md` carry only semantic guidance (what to select, how to
 judge) and the placeholders `{{CANDIDATE_FORMAT}}`, `{{AUDIT_FORMAT}}` and
 `{{READING_FORMAT}}`; `agent::prompt` substitutes the generated output format
-and field rules, identically for Claude and Codex. Stage files record no prompt
-digest, so a prompt change does not invalidate completed work directories.
+and field rules, identically for Claude and Codex. New runs pin the rendered
+formats and prompt digests in their execution contract. Completed legacy runs
+without those pins retain their original evidence; they are never assigned
+current prompt provenance retrospectively.
 
 ### Directly prepared bank
 
@@ -1037,6 +1039,19 @@ search to the downloadable target package. These are discovery receipts;
 `not_checked` until an independent mathematical comparison is actually available.
 A source at a release commit does not establish declaration membership in a verified
 publication. A lexical match is not entailment, and a scoped miss is not global novelty.
+
+`paper-pipeline audit-knowledge --root CATALOG --sources sources.json --state STATE
+--works WORK1,WORK2 --agent claude|codex` runs a separate mathematical comparison
+against the saved searches, exact Lean targets and templates. The original input,
+model output, client result and usage stay in the private state directory. Every
+target must appear exactly once with matching target/query digests, an explicit
+joint-premise comparison, hypothesis discharge and scope limits. Declaration
+quotes must occur in actual returned source windows; covered/partial requires
+declarations. Valid output is reused on retry without another model call.
+Validated public summaries are added to the matching bank entries only after
+checking their source version, archive and exact target. The publisher joins the
+original checksummed search receipt again before exposing `coverage.comparison`;
+raw mathematical arguments and provider logs are not part of that projection.
 
 Curated original-problem status updates live under `problem-curation/` as ordinary
 predecessor-fenced `mathesis.collected-problem.v1` envelopes. Apply them through the
