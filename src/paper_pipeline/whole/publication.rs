@@ -13,6 +13,10 @@ pub const FEED: &str = "prepared-paper-targets-index.json";
 pub const PACKAGE_PREFIX: &str = "prepared-paper-targets/";
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 const MAX_ROWS: usize = 10_000;
+/// The largest prepared index a deployment may opt into with
+/// `whole_paper.prepared_feed_max_bytes`; the default is `MAX_BYTES`, the bound
+/// the consuming Mathesis parser has always accepted.
+pub const MAX_FEED_BUDGET: usize = 32 * 1024 * 1024;
 
 pub fn managed(path: &str) -> bool {
     path == FEED
@@ -572,11 +576,60 @@ pub fn project(
     mapping: &Value,
     http: &Http,
 ) -> Result<BTreeMap<String, Vec<u8>>> {
-    project_with(store, works, mapping, http, false, &[])
+    project_with(store, works, mapping, http, false, &[], MAX_BYTES)
+}
+
+/// The prepared index of `rows`.
+fn feed_bytes(rows: &BTreeMap<String, Value>) -> Vec<u8> {
+    packed(
+        &json!({"schema":"mathesis.prepared-paper-targets-index.v1","generated_at":now(),"targets":rows.values().collect::<Vec<_>>()}),
+    )
+}
+
+/// Admit whole banks, in order, while the index stays within `budget` bytes
+/// and `MAX_ROWS` rows; once one bank does not fit, it and every later bank
+/// are withheld, so the admitted set never depends on later papers. Returns
+/// the withheld works.
+fn admit_within_budget(
+    rows: &mut BTreeMap<String, Value>,
+    files: &mut BTreeMap<String, Vec<u8>>,
+    banks: Vec<(String, Vec<(Value, String, Vec<u8>)>)>,
+    budget: usize,
+) -> Result<Vec<String>> {
+    let mut used = feed_bytes(rows).len();
+    let mut withheld = Vec::new();
+    for (work, projected) in banks {
+        // Each row adds its own pretty-printed bytes, nested two levels
+        // deeper in the index, plus a separator.
+        let added: usize = projected
+            .iter()
+            .map(|(row, _, _)| {
+                let own = packed(row);
+                own.len() + 4 * own.iter().filter(|b| **b == b'\n').count() + 2
+            })
+            .sum();
+        if !withheld.is_empty() || used + added > budget || rows.len() + projected.len() > MAX_ROWS
+        {
+            withheld.push(work);
+            continue;
+        }
+        used += added;
+        for (row, path, bytes) in projected {
+            ensure(
+                rows.insert(s(&row["identity"]).to_owned(), row).is_none()
+                    && files.insert(path, bytes).is_none(),
+                "duplicate prepared target identity",
+            )?;
+        }
+    }
+    Ok(withheld)
 }
 
 /// `with_template` adds the unified template block; enable it only after the
 /// consuming Mathesis deployment accepts it (its index parser is strict).
+/// `feed_budget` bounds the index in bytes: ledger rows always come first and
+/// directly prepared banks follow whole, oldest accepted paper first, until
+/// the next bank would not fit; the rest are withheld with a logged reason.
 pub fn project_with(
     store: &mut dyn Checkpoints,
     works: &BTreeMap<String, Value>,
@@ -584,7 +637,9 @@ pub fn project_with(
     http: &Http,
     with_template: bool,
     banks: &[Value],
+    feed_budget: usize,
 ) -> Result<BTreeMap<String, Vec<u8>>> {
+    let feed_budget = feed_budget.min(MAX_FEED_BUDGET);
     let credit_corrections = credit::load()?;
     let mut rows = BTreeMap::new();
     let mut files = BTreeMap::new();
@@ -645,11 +700,17 @@ pub fn project_with(
         }
     }
     // Directly prepared bank entries: one paper's stale or inconsistent bank
-    // withholds only that paper.
-    for bank_file in banks {
-        let Some(work) = works.get(s(&bank_file["work"])) else {
-            continue;
-        };
+    // withholds only that paper. Older accepted papers come first, so a paper
+    // accepted later never displaces one already shown.
+    let mut ordered: Vec<(&Value, &Value)> = banks
+        .iter()
+        .filter_map(|bank| works.get(s(&bank["work"])).map(|work| (bank, work)))
+        .collect();
+    ordered.sort_by(|(a, wa), (b, wb)| {
+        (s(&wa["published_on"]), s(&a["work"])).cmp(&(s(&wb["published_on"]), s(&b["work"])))
+    });
+    let mut projected_banks = Vec::new();
+    for (bank_file, work) in ordered {
         let projected = (|| -> Result<Vec<(Value, String, Vec<u8>)>> {
             let Some((kind, archive)) = current_archive(work, http)? else {
                 return Ok(Vec::new());
@@ -666,26 +727,24 @@ pub fn project_with(
             )
         })();
         match projected {
-            Ok(projected) => {
-                for (row, path, bytes) in projected {
-                    ensure(
-                        rows.insert(s(&row["identity"]).to_owned(), row).is_none()
-                            && files.insert(path, bytes).is_none(),
-                        "duplicate prepared target identity",
-                    )?;
-                }
-            }
+            Ok(projected) => projected_banks.push((s(&bank_file["work"]).to_owned(), projected)),
             Err(error) => eprintln!(
                 "prepared bank withheld for work {}: {error}",
                 s(&bank_file["work"])
             ),
         }
     }
-    let feed = packed(
-        &json!({"schema":"mathesis.prepared-paper-targets-index.v1","generated_at":now(),"targets":rows.values().collect::<Vec<_>>()}),
-    );
+    let over_budget = admit_within_budget(&mut rows, &mut files, projected_banks, feed_budget)?;
+    if !over_budget.is_empty() {
+        eprintln!(
+            "prepared banks withheld beyond the {feed_budget}-byte index budget: {} papers, from {}",
+            over_budget.len(),
+            over_budget[0]
+        );
+    }
+    let feed = feed_bytes(&rows);
     ensure(
-        rows.len() <= MAX_ROWS && feed.len() <= MAX_BYTES,
+        rows.len() <= MAX_ROWS && feed.len() <= feed_budget,
         "prepared paper target index exceeds feed bounds",
     )?;
     files.insert(FEED.into(), feed);
@@ -812,6 +871,36 @@ mod tests {
         let feed: Value = serde_json::from_slice(&files[FEED]).unwrap();
         assert_eq!(feed["schema"], "mathesis.prepared-paper-targets-index.v1");
         assert_eq!(feed["targets"], json!([]));
+    }
+
+    #[test]
+    fn banks_beyond_the_index_budget_are_withheld_whole_and_in_order() {
+        let bank = |work: &str, n: usize| {
+            let rows = (0..n)
+                .map(|i| {
+                    let identity = format!("{work}/{i}");
+                    let row = json!({"identity":identity,"target":{"lean":"x".repeat(1000)}});
+                    (row, format!("{PACKAGE_PREFIX}{identity}.json"), vec![0u8])
+                })
+                .collect();
+            (work.to_owned(), rows)
+        };
+        let banks = || vec![bank("first", 2), bank("second", 3), bank("third", 1)];
+        // Ample budget: everything is admitted and the index fits it.
+        let (mut rows, mut files) = (BTreeMap::new(), BTreeMap::new());
+        assert!(
+            admit_within_budget(&mut rows, &mut files, banks(), MAX_BYTES)
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!((rows.len(), files.len()), (6, 6));
+        // A budget that holds the first bank only: the second does not fit,
+        // and the third, though small, is withheld too.
+        let (mut rows, mut files) = (BTreeMap::new(), BTreeMap::new());
+        let withheld = admit_within_budget(&mut rows, &mut files, banks(), 3_500).unwrap();
+        assert_eq!(withheld, ["second", "third"]);
+        assert_eq!(rows.len(), 2);
+        assert!(feed_bytes(&rows).len() <= 3_500);
     }
 
     #[test]
