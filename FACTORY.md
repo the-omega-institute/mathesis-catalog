@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-06T06:13:19.257159388Z`.
+Snapshot: `2026-12-06T12:47:32.312797137Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -39,7 +39,7 @@ Snapshot: `2026-12-06T06:13:19.257159388Z`.
 | [Proof of Barker's tea-tiling conjectures: OEIS A299285–A299286, FORMULA (February 11, 2018)](https://github.com/mathesis-papers/10.5281-zenodo.24409049-proof-of-barker-s-tea-tiling-conjectures-oeis-a299285-a299286-formula) | 2 | [DOI](https://doi.org/10.5281/zenodo.24409050) |  | 0 / 0 / 0 | 6 no target yet |
 | [A proof of the Bengtsson–Grassl conjecture on almost-flat SIC fiducials](https://github.com/mathesis-papers/10.5281-zenodo.24645676-a-proof-of-the-bengtsson-grassl-conjecture-on-almost-flat-sic-fiducials) | 2 | [DOI](https://doi.org/10.5281/zenodo.24645677) |  | 0 / 0 / 0 | 3 no target yet |
 | [Examples answering Bergman's Question 15 by extending a partition of von zur Gathen and Roche](https://github.com/mathesis-papers/10.5281-zenodo.24213299-examples-answering-bergman-s-question-15-by-extending-a-partition-of-von) | 5 | [DOI](https://doi.org/10.5281/zenodo.24375698) |  | 0 / 0 / 0 | 7 no target yet |
-| [Bounded-error asymptotics for Bernáth's conjecture: OEIS A400645, revision 21, COMMENTS, and its rounded-norm siblings](https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21) | 2 | [DOI](https://doi.org/10.5281/zenodo.24369110) | en, zh | 0 / 0 / 0 | 9 no target yet |
+| [Bernáth's rounded recurrences: exponential rates for power norms](https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21) | 7 | Awaiting DOI |  | 0 / 0 / 0 | 18 no target yet |
 | [Resolving the double-root conjecture in Ballot–Kimberling–Moses (2017), Section 5, Table 5, p. 23](https://github.com/mathesis-papers/10.5281-zenodo.23964154-resolving-the-double-root-conjecture-in-ballot-kimberling-moses-2017) | 2 | [DOI](https://doi.org/10.5281/zenodo.23964155) |  | 0 / 0 / 0 | 5 no target yet |
 | [Modular recurrences and alternative proofs of Blitvić, Kammoun and Steingrímsson's 14325 packing congruences](https://github.com/mathesis-papers/10.5281-zenodo.24445657-modular-recurrences-and-alternative-proofs-of-blitvic-kammoun-and) | 2 | [DOI](https://doi.org/10.5281/zenodo.24445658) |  | 0 / 0 / 0 | 7 no target yet |
 | [Resolving Bohac's plus-count sufficiency question for exact-weight QRAM discrimination](https://github.com/mathesis-papers/10.5281-zenodo.24695147-resolving-bohac-s-plus-count-sufficiency-question-for-exact-weight-qram) | 3 | [DOI](https://doi.org/10.5281/zenodo.24695148) |  | 0 / 0 / 0 | 2 no target yet |
