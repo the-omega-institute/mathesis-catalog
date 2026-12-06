@@ -61,7 +61,7 @@ fn sync_projection(
         let state = if repo == "catalog" {
             Some(catalog_state::refresh(api, states.remove(repo))?)
         } else {
-            states.remove(repo)
+            Some(refresh_pages(api, states.remove(repo))?)
         };
         receipts[repo] = api.sync(
             repo,
@@ -73,6 +73,56 @@ fn sync_projection(
         )?;
     }
     Ok(())
+}
+
+fn refresh_pages(api: &mut dyn Api, original: Option<State>) -> Result<State> {
+    let original =
+        original.ok_or_else(|| Error::Conflict("prepared Pages preflight missing".into()))?;
+    let current = api.state("mathesis-papers.github.io")?;
+    ensure(
+        current.branch == original.branch,
+        "Pages default branch changed",
+    )?;
+    full_sha(&original.parent)?;
+    full_sha(&current.parent)?;
+    let protected = |state: &State| -> BTreeMap<String, Value> {
+        state
+            .entries
+            .iter()
+            .filter(|(path, _)| prepared::managed(path))
+            .map(|(path, row)| (path.clone(), json!([row["type"], row["mode"], row["sha"]])))
+            .collect()
+    };
+    ensure(
+        protected(&current) == protected(&original),
+        "Pages prepared data changed during projection; reconcile the original publication",
+    )?;
+    if current.parent == original.parent {
+        ensure(
+            current.tree == original.tree && current.entries == original.entries,
+            "Pages tree changed at the same immutable commit",
+        )?;
+    } else {
+        let comparison = api
+            .call(
+                "GET",
+                &format!(
+                    "/repos/{ORG}/mathesis-papers.github.io/compare/{}...{}",
+                    original.parent, current.parent
+                ),
+                None,
+                false,
+            )?
+            .ok_or_else(|| Error::Conflict("Pages ancestry unavailable".into()))?;
+        ensure(
+            comparison["status"] == "ahead"
+                && comparison["ahead_by"].as_u64().is_some_and(|n| n > 0)
+                && comparison["base_commit"]["sha"] == original.parent
+                && comparison["merge_base_commit"]["sha"] == original.parent,
+            "Pages publication base is not an ancestor of the current branch",
+        )?;
+    }
+    Ok(current)
 }
 
 pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Value) -> Result<()> {
@@ -154,7 +204,7 @@ mod tests {
             panic!("data publication must not configure repositories or downstream tasks")
         }
         fn state(&mut self, name: &str) -> Result<State> {
-            assert_eq!(name, "catalog");
+            assert!(["catalog", "mathesis-papers.github.io"].contains(&name));
             Ok(state())
         }
         fn sync(
@@ -215,6 +265,89 @@ mod tests {
         files.clear();
         assert!(sync_projection(&mut api, &files, destinations(), &mut json!({})).is_err());
         assert!(api.0.is_empty());
+    }
+
+    struct MovingPages {
+        current: State,
+        descendant: bool,
+        comparisons: usize,
+    }
+    impl Api for MovingPages {
+        fn state(&mut self, name: &str) -> Result<State> {
+            assert_eq!(name, "mathesis-papers.github.io");
+            Ok(self.current.clone())
+        }
+        fn call(
+            &mut self,
+            method: &str,
+            path: &str,
+            body: Option<&Value>,
+            _: bool,
+        ) -> Result<Option<Value>> {
+            assert_eq!(method, "GET");
+            assert!(path.starts_with(&format!("/repos/{ORG}/mathesis-papers.github.io/compare/")));
+            assert!(body.is_none());
+            self.comparisons += 1;
+            Ok(Some(
+                json!({"status":if self.descendant {"ahead"} else {"diverged"},
+                "ahead_by":1,"base_commit":{"sha":"a".repeat(40)},
+                "merge_base_commit":{"sha":"a".repeat(40)}}),
+            ))
+        }
+    }
+    #[test]
+    fn pages_refresh_preserves_unrelated_publication_and_requires_ancestry() {
+        let original = state();
+        let mut current = original.clone();
+        current.parent = "b".repeat(40);
+        current.tree = "c".repeat(40);
+        current.entries.insert(
+            "index.html".into(),
+            json!({"type":"blob","mode":"100644","sha":"d".repeat(40)}),
+        );
+        let mut api = MovingPages {
+            current: current.clone(),
+            descendant: true,
+            comparisons: 0,
+        };
+        let refreshed = refresh_pages(&mut api, Some(original.clone())).unwrap();
+        assert_eq!(refreshed.entries, current.entries);
+        assert_eq!(refreshed.parent, current.parent);
+        assert_eq!(api.comparisons, 1);
+        api.descendant = false;
+        assert!(refresh_pages(&mut api, Some(original)).is_err());
+    }
+    #[test]
+    fn pages_refresh_refuses_prepared_changes_before_ancestry_or_writes() {
+        let package = format!("prepared-paper-targets/{}.json", "a".repeat(64));
+        for path in [prepared::FEED.to_owned(), package] {
+            for change in 0..4 {
+                let mut original = state();
+                original.entries.insert(
+                    path.clone(),
+                    json!({"type":"blob","mode":"100644","sha":"d".repeat(40)}),
+                );
+                let mut current = original.clone();
+                current.parent = "b".repeat(40);
+                match change {
+                    0 => current.entries.get_mut(&path).unwrap()["sha"] = json!("e".repeat(40)),
+                    1 => current.entries.get_mut(&path).unwrap()["mode"] = json!("100755"),
+                    2 => {
+                        current.entries.remove(&path);
+                    }
+                    _ => {
+                        original.entries.remove(&path);
+                    }
+                }
+                let mut api = MovingPages {
+                    current,
+                    descendant: true,
+                    comparisons: 0,
+                };
+                assert!(refresh_pages(&mut api, Some(original)).is_err());
+                assert_eq!(api.comparisons, 0);
+            }
+        }
     }
     #[test]
     fn changed_stage_or_controls_refuse_before_provider_access() {

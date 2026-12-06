@@ -1074,6 +1074,10 @@ the stage's `applied-prepared-targets.json` retains the exact projected file
 digests for readback. A partial write can be retried from the original sealed
 stage after inspecting its receipts. This command does not create downstream
 proof pull requests or configure paper repositories.
+Both destinations refresh their write boundary after projection. Pages accepts
+only descendant commits with an unchanged prepared-file inventory, retaining
+all unrelated site changes; a changed index, package, mode or branch remains
+a conflict. The final ref update is still non-forced and can refuse a later race.
 
 `paper-pipeline audit-knowledge --root CATALOG --sources sources.json --state STATE
 --works WORK1,WORK2 --agent claude|codex` runs a separate mathematical comparison
