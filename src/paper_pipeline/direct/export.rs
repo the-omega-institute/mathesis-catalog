@@ -148,6 +148,8 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
         );
         let r = &reading[id];
         let role = s(&c["role"]);
+        let kind_status =
+            template::kind_status(role).unwrap_or(("written-result", "awaiting_formalization"));
         let fields: serde_json::Map<String, Value> = validate::FIELDS
             .iter()
             .map(|k| ((*k).to_owned(), c["fields"][*k].clone()))
@@ -155,7 +157,7 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
         let a = audit[id];
         entries.push(json!({
             "id": tid, "candidate": id, "claims": c.get("claims").cloned().unwrap_or(json!([])),
-            "kind": if role == "open_question" { "open-question" } else { "written-result" },
+            "kind": kind_status.0,
             "source": {"path": path.to_string_lossy(), "sha256": sha(&data), "bytes": data.len(),
                 "locator": spans.join("; ")},
             "lean": lean, "target_sha256": target_sha,
@@ -163,7 +165,7 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
             "lean_check": {"state": "passed", "checker": CHECKER, "target_sha256": target_sha,
                 "closed_prop_guard": true, "checked_at": check["checked_at"]},
             "template": {"role": role,
-                "status": if role == "open_question" { "open" } else { "awaiting_formalization" },
+                "status": kind_status.1,
                 "fields": fields},
             "reading": r["reading"],
             "selection": {"priority": r["priority"], "reason": r["reason"],

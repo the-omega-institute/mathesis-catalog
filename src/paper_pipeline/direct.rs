@@ -31,6 +31,7 @@ use std::{
 
 pub mod agent;
 pub mod export;
+pub mod template;
 #[cfg(test)]
 mod tests;
 pub mod validate;

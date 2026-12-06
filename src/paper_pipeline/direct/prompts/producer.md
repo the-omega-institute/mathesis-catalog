@@ -39,48 +39,9 @@ the paper gives is a written result (state the refutation as the proposition).
 
 ## Output 1: `out/candidates.json`
 
-```json
-{
-  "schema": "mathesis.direct-batch-candidates.v1",
-  "work": "<work id from paper.json>",
-  "story": "2-5 sentences: the concrete question, the answer, why it matters",
-  "candidates": [
-    {
-      "id": "c1",
-      "title": "short descriptive title",
-      "role": "main_result | key_lemma | other_result | open_question",
-      "claims": ["s1"],
-      "source": [{"member": "input/manuscript/<file>", "quote": "exact substring"}],
-      "fields": {
-        "definitions": "...", "domains": "...", "quantifiers": "...",
-        "assumptions": "...", "conclusions": "...", "boundaries": "...",
-        "nonvacuity": "...", "why_useful": "...", "prerequisites": "..."
-      },
-      "credit": "who proved it (paper authors) and which prior results it builds on, as the source says",
-      "existing": [{"target": "<id>", "relation": "distinct | same_or_subsumed | uncertain", "argument": "..."}],
-      "lean_file": "out/lean/c1.lean",
-      "lean_notes": "how each definition/hypothesis/conclusion is encoded; every deliberate deviation from the source and why it is equivalent"
-    }
-  ],
-  "excluded": [{"claims": ["s5"], "title": "...", "reason": "..."}]
-}
-```
+{{CANDIDATE_FORMAT}}
 
-Field rules (plain mathematical prose; LaTeX `$...$` allowed; each ≤ 3000 chars):
-- `definitions`: every notion the statement uses that is not standard Mathlib
-  vocabulary, defined exactly as the source defines it. If none is needed, say
-  why.
-- `domains`, `quantifiers`: types/ranges of every variable and the exact
-  quantifier order.
-- `assumptions`: every hypothesis. Never add a hypothesis the source does not
-  make, and never assume a lemma's conclusion to weaken a theorem.
-- `conclusions`: exactly what is asserted (for `open_question`: the exact
-  question, stated as a proposition whose truth is unknown).
-- `boundaries`: zero/empty/endpoint/equality cases and whether included.
-- `nonvacuity`: why the hypotheses are satisfiable, citing the source (an
-  explicit instance), so the target is not vacuously true.
-- `why_useful`: what the result gives, from the source.
-- `prerequisites`: earlier results in the paper or literature the proof uses.
+Additional rules:
 - `source` quotes MUST be exact substrings of the named member (copy bytes,
   including LaTeX backslashes); quote the full statement, not only its label.
 

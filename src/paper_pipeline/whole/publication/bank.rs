@@ -7,6 +7,7 @@
 //! byte span are re-read and re-hashed here, and the statement check comes only
 //! from the independent `prepared-checks/` record of the Lean check lane.
 use super::*;
+use crate::paper_pipeline::direct::template;
 use std::path::Path;
 
 pub const DIR: &str = "prepared-batch";
@@ -248,11 +249,8 @@ pub fn project_bank(
             "provenance":provenance});
         if with_template {
             let role = s(&entry["template"]["role"]);
-            let status = match (s(&entry["kind"]), role) {
-                ("open-question", "open_question") => "open",
-                ("written-result", "main_result" | "key_lemma" | "other_result") => {
-                    "awaiting_formalization"
-                }
+            let status = match template::kind_status(role) {
+                Some((kind, status)) if kind == s(&entry["kind"]) => status,
                 _ => {
                     return Err(Error::Invalid(
                         "prepared bank role differs from target kind".into(),
@@ -260,22 +258,15 @@ pub fn project_bank(
                 }
             };
             let mut fields = serde_json::Map::new();
-            for name in [
-                "definitions",
-                "domains",
-                "quantifiers",
-                "assumptions",
-                "conclusions",
-                "boundaries",
-                "nonvacuity",
-                "why_useful",
-                "prerequisites",
-            ] {
+            for name in template::FIELD_NAMES {
                 let value = s(&entry["template"]["fields"][name]);
-                ensure(public_text(value, 20_000), "prepared bank template field")?;
+                ensure(
+                    public_text(value, template::MAX_FIELD),
+                    "prepared bank template field",
+                )?;
                 fields.insert(name.into(), json!(value));
             }
-            row["template"] = json!({"schema":"mathesis.formalization-target-template.v1","role":role,
+            row["template"] = json!({"schema":template::SCHEMA,"role":role,
                 "status":status,"fields":fields,
                 "coverage":{"state":"new","checked":["paper_repository_targets"],"external":"not_checked"},
                 "lean_check":check});
@@ -416,6 +407,18 @@ mod tests {
         );
         assert_eq!(row["template"]["lean_check"], json!({"state":"pending"}));
         assert_eq!(row["template"]["status"], "awaiting_formalization");
+        assert_eq!(row["template"]["schema"], template::SCHEMA);
+        let keys: Vec<&str> = row["template"]["fields"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(
+            keys,
+            template::FIELD_NAMES,
+            "projection follows the shared template"
+        );
         assert_eq!(
             path,
             &format!(
