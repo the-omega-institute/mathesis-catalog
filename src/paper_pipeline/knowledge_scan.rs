@@ -105,6 +105,30 @@ pub fn search(entry: &Value, sources: &[Library]) -> Result<Value> {
         let mut omitted = Vec::new();
         let mut hits = Vec::new();
         let mut names = Vec::new();
+        let mut dossier = Value::Null;
+        let work = s(&entry["work"]);
+        if matches(r"^[a-z0-9-]{1,200}$", work) {
+            let path = format!("Problems/{work}.md");
+            let output = Command::new("git")
+                .arg("-C")
+                .arg(&source.root)
+                .args(["show", &format!("{}:{path}", source.revision)])
+                .output()?;
+            if output.status.success() && output.stdout.len() <= 256 * 1024 {
+                if let Ok(text) = std::str::from_utf8(&output.stdout) {
+                    let re = regex::Regex::new(r"(?:\.\./)?([A-Za-z0-9_/-]+\.lean)").unwrap();
+                    for capture in re.captures_iter(text).take(64) {
+                        let module = capture[1].to_owned();
+                        if !names.contains(&module) {
+                            names.push(module);
+                        }
+                    }
+                    dossier = json!({"path":path,"sha256":sha(&output.stdout),
+                        "bytes":output.stdout.len(),"url":format!("https://github.com/{}/blob/{}/{path}",source.repository,source.revision),
+                        "scope":"Exact work-slug source dossier; its explicit Lean links are discovery candidates, not equivalence or verification receipts."});
+                }
+            }
+        }
         if !query.is_empty() {
             let mut command = Command::new("git");
             command.arg("-C").arg(&source.root).args([
@@ -137,14 +161,18 @@ pub fn search(entry: &Value, sources: &[Library]) -> Result<Value> {
                 .split('\0')
                 .filter(|s| !s.is_empty())
             {
-                names.push(
-                    line.strip_prefix(&prefix)
-                        .ok_or_else(|| Error::Invalid("knowledge path lost its pin".into()))?
-                        .to_owned(),
-                );
+                let path = line
+                    .strip_prefix(&prefix)
+                    .ok_or_else(|| Error::Invalid("knowledge path lost its pin".into()))?
+                    .to_owned();
+                if !names.contains(&path) {
+                    names.push(path);
+                }
             }
         }
-        for path in names.iter().take(6) {
+        let max_modules = if dossier.is_null() { 6 } else { 3 };
+        let full_bound = 192 * 1024 / sources.len().max(1) / 3;
+        for path in names.iter().take(max_modules) {
             safe_path(path)?;
             let object = format!("{}:{path}", source.revision);
             let output = Command::new("git")
@@ -152,7 +180,12 @@ pub fn search(entry: &Value, sources: &[Library]) -> Result<Value> {
                 .arg(&source.root)
                 .args(["show", &object])
                 .output()?;
-            ensure(output.status.success(), "knowledge blob unavailable")?;
+            if !output.status.success() {
+                omitted.push(format!(
+                    "{path}: linked module unavailable at selected commit"
+                ));
+                continue;
+            }
             if output.stdout.len() > 2 * 1024 * 1024 {
                 omitted.push(format!("{path}: source exceeds 2 MiB"));
                 continue;
@@ -171,6 +204,12 @@ pub fn search(entry: &Value, sources: &[Library]) -> Result<Value> {
                 start -= 1;
             }
             let mut end = (start + 8000).min(text.len());
+            // Linked source modules are often short enough to read completely,
+            // including their definitions and terminal theorem declarations.
+            if !dossier.is_null() && text.len() <= full_bound {
+                start = 0;
+                end = text.len();
+            }
             while !text.is_char_boundary(end) {
                 end -= 1;
             }
@@ -180,9 +219,10 @@ pub fn search(entry: &Value, sources: &[Library]) -> Result<Value> {
                 "excerpt_truncated":excerpt.len()<bytes.len(),"excerpt":excerpt,
                 "url":format!("https://github.com/{}/blob/{}/{path}",source.repository,source.revision)}));
         }
+        let returned = hits.len();
         readings.push(json!({"library":source.name,"repository":source.repository,"revision":source.revision,
-            "source_url":source.source_url,"license":source.license,"query_terms":query,
-            "matched_modules":names.len(),"returned_modules":hits,"omitted_modules":names.len().saturating_sub(6),
+            "source_url":source.source_url,"license":source.license,"query_terms":query,"dossier":dossier,
+            "matched_modules":names.len(),"returned_modules":hits,"omitted_modules":names.len().saturating_sub(returned),
             "omissions":omitted,"scope":"case-insensitive fixed-string search of Lean source at this exact Git commit; bounded source windows only"}));
     }
     Ok(
@@ -195,10 +235,24 @@ pub fn search(entry: &Value, sources: &[Library]) -> Result<Value> {
 /// Exact target/query/source intents are reused on retry, including interrupted
 /// batches. Original response bytes precede index publication and consumption.
 pub fn scan(catalog: &Path, config: &Path) -> Result<Value> {
+    scan_selected(catalog, config, &[])
+}
+
+pub fn scan_selected(catalog: &Path, config: &Path, works: &[String]) -> Result<Value> {
     let sources = libraries(config)?;
-    let mut index = BTreeMap::new();
+    let mut index: BTreeMap<String, Value> =
+        if !works.is_empty() && catalog.join("knowledge-searches-index.json").is_file() {
+            serde_json::from_value(
+                read(&catalog.join("knowledge-searches-index.json"))?["entries"].clone(),
+            )?
+        } else {
+            BTreeMap::new()
+        };
     fs::create_dir_all(catalog.join("knowledge-searches"))?;
     for bank in super::whole::publication::bank::load(catalog)? {
+        if !works.is_empty() && !works.iter().any(|w| bank["work"] == w.as_str()) {
+            continue;
+        }
         for entry in arr(&bank["entries"]) {
             let pins: Vec<_> = sources
                 .iter()
@@ -208,6 +262,7 @@ pub fn scan(catalog: &Path, config: &Path) -> Result<Value> {
                 })
                 .collect();
             let intent = json!({"schema":"mathesis.preparation-knowledge-search-intent.v1",
+                "search_contract":"mathesis.source-dossier-links.v2","work":bank["work"],
                 "target_sha256":entry["target_sha256"],"terms":terms(entry),"sources":pins});
             let key = sha(&packed(&intent));
             let path = format!("knowledge-searches/{key}.json");
@@ -217,7 +272,9 @@ pub fn scan(catalog: &Path, config: &Path) -> Result<Value> {
                     &catalog.join(format!("knowledge-searches/{key}.intent.json")),
                     &packed(&intent),
                 )?;
-                let mut receipt = search(entry, &sources)?;
+                let mut query = entry.clone();
+                query["work"] = bank["work"].clone();
+                let mut receipt = search(&query, &sources)?;
                 receipt["intent"] = intent.clone();
                 receipt["checked_at"] = json!(now());
                 atomic(&full, &packed(&receipt))?;
@@ -285,6 +342,7 @@ pub fn audit(
         let mut packets = Vec::new();
         for entry in arr(&bank["entries"]) {
             let intent = json!({"schema":"mathesis.preparation-knowledge-search-intent.v1",
+                "search_contract":"mathesis.source-dossier-links.v2","work":bank["work"],
                 "target_sha256":entry["target_sha256"],"terms":terms(entry),"sources":pins});
             let path = catalog.join(format!("knowledge-searches/{}.json", sha(&packed(&intent))));
             let bytes = fs::read(&path).map_err(|_| {
@@ -509,7 +567,13 @@ mod tests {
             "-- synthetic source\ntheorem plus_zero (n : Nat) : n + 0 = n := Nat.add_zero n\n",
         )
         .unwrap();
-        git(root, &["add", "Number.lean"]);
+        fs::create_dir(root.join("Problems")).unwrap();
+        fs::write(
+            root.join("Problems/work.md"),
+            "Source module: [Number](../Number.lean).\n",
+        )
+        .unwrap();
+        git(root, &["add", "Number.lean", "Problems/work.md"]);
         git(root, &["commit", "-qm", "source"]);
         let revision = git(root, &["rev-parse", "HEAD"]);
         let source = Library {
@@ -531,6 +595,21 @@ mod tests {
         assert_eq!(result["coverage"], "unassessed");
         assert!(s(&result["sources"][0]["returned_modules"][0]["excerpt"])
             .contains("theorem plus_zero"));
+        let linked = search(
+            &json!({"work":"work","search_terms":["unrelatedterm"],
+            "target_sha256":"a".repeat(64)}),
+            std::slice::from_ref(&source),
+        )
+        .unwrap();
+        assert_eq!(linked["sources"][0]["dossier"]["path"], "Problems/work.md");
+        assert_eq!(
+            linked["sources"][0]["returned_modules"][0]["path"],
+            "Number.lean"
+        );
+        assert_eq!(
+            linked["sources"][0]["returned_modules"][0]["excerpt_truncated"],
+            false
+        );
         fs::create_dir(root.join("prepared-batch")).unwrap();
         atomic(
             &root.join("prepared-batch/work.json"),

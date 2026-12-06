@@ -593,9 +593,17 @@ fn paper_pipeline_cli_with_readback(
         });
     }
     if action == "scan-knowledge" {
-        return print(&paper_pipeline::knowledge_scan::scan(
+        let works: Vec<String> = a
+            .optional("works")
+            .unwrap_or("")
+            .split(',')
+            .filter(|w| !w.is_empty())
+            .map(str::to_owned)
+            .collect();
+        return print(&paper_pipeline::knowledge_scan::scan_selected(
             &a.root()?,
             &a.path("sources")?,
+            &works,
         )?);
     }
     if action == "audit-knowledge" {

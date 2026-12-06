@@ -1029,6 +1029,13 @@ Producer-supplied `search_terms`, when present, take precedence over explicitly
 limited title-token queries. Fixed-string, case-insensitive searches return at
 most six modules per source with an 8,000-byte source window, original source
 hash/size, exact Git URL, license and explicit clipping/omission information.
+Contract `mathesis.source-dossier-links.v2` first reads `Problems/<work>.md` at
+the same fixed commit when present. Its explicit Lean links take priority over
+lexical hits. Such sources return at most three modules, reading short modules
+in full within a shared 192 KiB content budget. Longer modules retain bounded
+windows. The dossier hash and URL remain discovery evidence. `--works` selects
+specific banks and preserves the other saved index links; changed search
+contracts create fresh intents and receipts without rewriting original searches.
 
 The native runner saves each target/query/source intent before executing it,
 retains exact response bytes and reuses them on retry. `knowledge-searches-index.json`
