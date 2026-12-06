@@ -726,6 +726,13 @@ pub trait Api {
             if old["sha"] == expected_sha && old["mode"] == mode {
                 continue;
             }
+            if let Some(text) = inline_prepared_json(name, path, data) {
+                // Keep the expected SHA locally for exact tree readback. The
+                // provider receives content instead of a separate blob upload.
+                changes.push(json!({"path":path,"mode":mode,"type":"blob",
+                    "sha":expected_sha,"content":text}));
+                continue;
+            }
             let blob = post_git_object(
                 self,
                 &format!("{prefix}/blobs"),
@@ -749,7 +756,9 @@ pub trait Api {
         if changes.is_empty() {
             return Ok(json!({"before":state.parent,"after":state.parent,"changed_paths":0}));
         }
-        let tree = if name == "mathesis-papers.github.io" && changes.len() > PAGES_TREE_BATCH {
+        let tree = if (name == "mathesis-papers.github.io" && changes.len() > PAGES_TREE_BATCH)
+            || changes.iter().any(|row| row.get("content").is_some())
+        {
             create_pages_tree(self, name, &state, &changes, &uploaded)?
         } else {
             create_tree(
@@ -780,6 +789,18 @@ pub trait Api {
 
 const GIT_OBJECT_RETRY_DELAYS: [u64; 3] = [1, 2, 4];
 const PAGES_TREE_BATCH: usize = 128;
+
+fn inline_prepared_json<'a>(repo: &str, path: &str, bytes: &'a [u8]) -> Option<&'a str> {
+    if !matches!(
+        repo,
+        "catalog" | "mathesis-catalog" | "mathesis-papers.github.io"
+    ) || bytes.len() > 256 * 1024
+        || !matches(r"^prepared-paper-targets/[a-f0-9]{64}\.json$", path)
+    {
+        return None;
+    }
+    std::str::from_utf8(bytes).ok()
+}
 
 fn create_pages_tree<A: Api + ?Sized>(
     api: &mut A,
@@ -918,8 +939,16 @@ fn create_tree<A: Api + ?Sized>(
     wait: impl Fn(Duration),
 ) -> Result<Value> {
     let path = format!("/repos/{ORG}/{repo}/git/trees");
+    let mut request = request.clone();
+    if let Some(rows) = request["tree"].as_array_mut() {
+        for row in rows {
+            if row.get("content").is_some() {
+                row.as_object_mut().expect("tree row").remove("sha");
+            }
+        }
+    }
     let mut retries = GIT_OBJECT_RETRY_DELAYS.into_iter();
-    let mut post_tree = |api: &mut A| post_git_object(api, &path, request, &mut retries, &wait);
+    let mut post_tree = |api: &mut A| post_git_object(api, &path, &request, &mut retries, &wait);
     let mut refusal = match post_tree(api) {
         Ok(tree) => return Ok(tree),
         Err(error) => error,

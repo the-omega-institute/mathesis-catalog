@@ -188,6 +188,102 @@ fn pages_composition_rejects_duplicate_paths_and_leaf_prefix_conflicts() {
     }
 }
 
+#[test]
+fn prepared_json_uses_bounded_inline_trees_with_exact_unicode_bytes_and_no_blob_posts() {
+    struct InlineGit {
+        inner: PagesGit,
+    }
+    impl Api for InlineGit {
+        fn call(
+            &mut self,
+            method: &str,
+            path: &str,
+            data: Option<&Value>,
+            missing: bool,
+        ) -> Result<Option<Value>> {
+            let tree_path = format!("/repos/{ORG}/{PAGES}/git/trees");
+            assert!(
+                !(method == "POST" && path.ends_with("/git/blobs")),
+                "prepared text must not upload one blob per file"
+            );
+            if method == "POST" && path == tree_path {
+                let body = data.unwrap();
+                assert_eq!(body["base_tree"], self.inner.oid());
+                let rows = body["tree"].as_array().unwrap();
+                assert!(rows.len() <= PAGES_TREE_BATCH);
+                assert_eq!(self.inner.objects, self.inner.reads);
+                for row in rows {
+                    assert!(
+                        row.get("sha").is_none(),
+                        "Git API accepts content or SHA, not both"
+                    );
+                    let content = row["content"].as_str().unwrap();
+                    let path = s(&row["path"]);
+                    self.inner.entries.insert(
+                        path.into(),
+                        json!({"path":path,"mode":row["mode"],
+                        "type":"blob","sha":blob_sha(content.as_bytes())}),
+                    );
+                }
+                self.inner.objects += 1;
+                return Ok(Some(json!({"sha":self.inner.oid()})));
+            }
+            self.inner.call(method, path, data, missing)
+        }
+    }
+    let files: BTreeMap<_, _> = (0..PAGES_TREE_BATCH * 2 + 1)
+        .map(|n| {
+            (
+                format!("prepared-paper-targets/{n:064x}.json"),
+                packed(
+                    &json!({"statement":"命题 α ≤ β; \\\\ and \"quotes\"\nnext line", "index":n}),
+                ),
+            )
+        })
+        .collect();
+    for corrupt in [false, true] {
+        let mut api = InlineGit {
+            inner: PagesGit::new(corrupt),
+        };
+        let baseline = api.inner.baseline.clone();
+        let result = api.sync(
+            PAGES,
+            &files,
+            &|path| path.starts_with("prepared-paper-targets/"),
+            "publish prepared data",
+            Some(baseline.clone()),
+            &BTreeMap::new(),
+        );
+        if corrupt {
+            assert!(result.is_err());
+            assert_eq!((api.inner.commits, api.inner.refs), (0, 0));
+        } else {
+            assert_eq!(result.unwrap()["changed_paths"], files.len());
+            assert_eq!(
+                (
+                    api.inner.objects,
+                    api.inner.reads,
+                    api.inner.commits,
+                    api.inner.refs
+                ),
+                (3, 3, 1, 1)
+            );
+            for (path, bytes) in &files {
+                assert_eq!(api.inner.entries[path]["sha"], blob_sha(bytes));
+            }
+            for (path, row) in baseline.entries {
+                assert_eq!(api.inner.entries[&path], row);
+            }
+        }
+    }
+    let path = format!("prepared-paper-targets/{}.json", "a".repeat(64));
+    assert_eq!(inline_prepared_json("catalog", &path, b"{}"), Some("{}"));
+    assert!(inline_prepared_json("production-state", &path, b"{}").is_none());
+    assert!(inline_prepared_json(PAGES, "unmanaged.json", b"{}").is_none());
+    assert!(inline_prepared_json(PAGES, &path, &[0xff]).is_none());
+    assert!(inline_prepared_json(PAGES, &path, &vec![b'x'; 256 * 1024 + 1]).is_none());
+}
+
 fn unavailable(sha: String) -> Error {
     Error::GitTreeBlobUnavailable {
         path: PATH.into(),

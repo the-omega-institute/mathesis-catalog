@@ -1054,6 +1054,12 @@ checks stay pending until a later publication; this view cannot write checks.
 Ordinary check/job writers retain their current-state reads and revision fences.
 Source archives, visibility, consent and target/source hashes keep their existing
 guards. This bounds index retrieval independently of the proposition count.
+For the Catalog and Pages destinations, UTF-8 prepared-package JSON of at most
+256 KiB uses Git's inline tree content in batches of at most 128 files. Every
+resulting tree is read back and compared with the complete expected path, mode
+and blob-SHA inventory before the existing non-force ref update. Larger or
+non-UTF-8 files use the ordinary verified blob path. Other repository/file
+publication paths keep their existing transport.
 
 `paper-pipeline audit-knowledge --root CATALOG --sources sources.json --state STATE
 --works WORK1,WORK2 --agent claude|codex` runs a separate mathematical comparison
