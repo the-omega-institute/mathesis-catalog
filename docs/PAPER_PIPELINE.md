@@ -1047,6 +1047,14 @@ search to the downloadable target package. These are discovery receipts;
 A source at a release commit does not establish declaration membership in a verified
 publication. A lexical match is not entailment, and a scoped miss is not global novelty.
 
+One publication pins the private compilation-check index to a single immutable
+Git revision, recorded as `prepared_statement_checks_revision` in its publication
+receipt. Individual checks are read by their exact blob identities. Missing
+checks stay pending until a later publication; this view cannot write checks.
+Ordinary check/job writers retain their current-state reads and revision fences.
+Source archives, visibility, consent and target/source hashes keep their existing
+guards. This bounds index retrieval independently of the proposition count.
+
 `paper-pipeline audit-knowledge --root CATALOG --sources sources.json --state STATE
 --works WORK1,WORK2 --agent claude|codex` runs a separate mathematical comparison
 against the saved searches, exact Lean targets and templates. The original input,

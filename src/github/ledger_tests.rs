@@ -81,6 +81,59 @@ impl Git {
 fn prefix() -> String {
     format!("/repos/{ORG}/production-state/git")
 }
+
+#[test]
+fn publication_check_snapshot_is_fixed_bounded_and_cannot_write_checks() {
+    struct Counted {
+        git: Git,
+        trees: usize,
+    }
+    impl Api for Counted {
+        fn call(
+            &mut self,
+            method: &str,
+            path: &str,
+            body: Option<&Value>,
+            missing: bool,
+        ) -> Result<Option<Value>> {
+            if method == "GET" && path.contains("?recursive=1") {
+                self.trees += 1;
+            }
+            self.git.call(method, path, body, missing)
+        }
+    }
+    let a = "a".repeat(64);
+    let b = "b".repeat(64);
+    let old = json!({"key":a,"state":"passed","target_sha256":"c".repeat(64)});
+    let git = Git::new(&BTreeMap::from([(
+        format!("prepared-checks/{a}.json"),
+        packed(&old),
+    )]));
+    let mut peer = git.peer();
+    let mut api = Counted { git, trees: 0 };
+    let mut reader = Ledger::new(&mut api, "production-state").unwrap();
+    let pin = reader.pin_prepared_checks().unwrap();
+    assert_eq!(reader.prepared_check(&a).unwrap(), Some(old.clone()));
+    for n in 0..1000 {
+        assert!(reader
+            .prepared_check(&format!("{n:064x}"))
+            .unwrap()
+            .is_none());
+    }
+    let mut writer = Ledger::new(&mut peer, "production-state").unwrap();
+    assert!(writer.prepared_check(&b).unwrap().is_none());
+    let new = json!({"key":b,"state":"passed"});
+    writer.save_prepared_check(&b, &new).unwrap();
+    assert_eq!(reader.pin_prepared_checks().unwrap(), pin);
+    assert!(reader.prepared_check(&b).unwrap().is_none());
+    assert_eq!(reader.prepared_check(&a).unwrap(), Some(old.clone()));
+    assert!(reader.save_prepared_check(&a, &old).is_err());
+    drop(reader);
+    assert_eq!(api.trees, 1, "one index read for the entire publication");
+    let mut fresh = Ledger::new(&mut api, "production-state").unwrap();
+    assert_eq!(fresh.prepared_check(&b).unwrap(), Some(new));
+}
+
 impl Api for Git {
     fn call(
         &mut self,
