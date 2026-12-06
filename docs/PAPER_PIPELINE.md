@@ -1061,6 +1061,20 @@ and blob-SHA inventory before the existing non-force ref update. Larger or
 non-UTF-8 files use the ordinary verified blob path. Other repository/file
 publication paths keep their existing transport.
 
+For a data-only refresh of already published papers, run the same sealed
+`publish prepare`, then `publish apply-prepared --root CATALOG --stage STAGE
+--report REPORT`. This Rust entry point uses the ordinary prepared projection,
+source/archive and lifecycle guards, compilation-check snapshot and verified
+Git transport. It updates only `prepared-paper-targets-index.json` and the
+content-addressed packages in Catalog and Pages; unrelated files remain outside
+its ownership. It refuses new manuscript mappings, disabled prepared publication,
+changed sealed bytes or local/remote publication controls. The report retains
+each completed repository write, the compilation snapshot and index digest;
+the stage's `applied-prepared-targets.json` retains the exact projected file
+digests for readback. A partial write can be retried from the original sealed
+stage after inspecting its receipts. This command does not create downstream
+proof pull requests or configure paper repositories.
+
 `paper-pipeline audit-knowledge --root CATALOG --sources sources.json --state STATE
 --works WORK1,WORK2 --agent claude|codex` runs a separate mathematical comparison
 against the saved searches, exact Lean targets and templates. The original input,
