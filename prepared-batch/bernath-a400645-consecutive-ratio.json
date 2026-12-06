@@ -1,38 +1,38 @@
 {
  "schema": "mathesis.direct-prepared-batch.v1",
  "work": "bernath-a400645-consecutive-ratio",
- "version": 2,
+ "version": 7,
  "repository": {
   "name": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
-  "revision": "2799995dd4d4ddce421b178007c9bf35801ba5c0",
-  "tree": "e78e36417dcc0de45d68e14ecbfed7613fc5ff91"
+  "revision": "23de23a646ef87f6cc28494851b6c56a6d3b64a3",
+  "tree": "d30d36b91d9a48ec308833ef0dd35cbc02295ca7"
  },
- "archive_sha256": "bb986e83deca047e90fd9cfcff9748793e775e7d148ad89790862c2beb391c88",
+ "archive_sha256": "f9e112e65ec8dcd06889bfcba61cce3b73e453e3a9fb1a2f4731b18a19083dae",
  "authors": [
   "Haobo Ma",
   "Wenlin Zhang"
  ],
- "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24369109\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.24369110\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 16091, \"sha256\": \"bb986e83deca047e90fd9cfcff9748793e775e7d148ad89790862c2beb391c88\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=2\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 7, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 38606, \"sha256\": \"f9e112e65ec8dcd06889bfcba61cce3b73e453e3a9fb1a2f4731b18a19083dae\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=7\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
  "producer": {
   "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
   "statement_check": "mathesis.target-elaboration.v1"
  },
  "entries": [
   {
-   "id": "direct-ed203a896c7c3403a24a0412",
+   "id": "direct-9120ea35b967d4b68cf7fb67",
    "candidate": "c1",
    "claims": [
     "s1"
    ],
    "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "39770e15325df5e7945df223a9220155f66733074ba379e1080e4228026a21a8",
-    "bytes": 22073,
-    "locator": "quote_1: bytes 1649..1783 sha256 22e5e1b50d5568f6b42d8a75086acb37e6c6be8312d657ec4792a2bfd6e5823f; quote_2: bytes 2279..2375 sha256 b148ebe0ae255cd68d72efe9cad1e15bde57b71c6a674bd9de150f260014382f; quote_3: bytes 3183..3519 sha256 95c4753e820229df60781010b50c25fd106f966c095af7ffc753dc4a7d2e1e7b"
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 4998..5184 sha256 2c1bac573d9f9505554fb112437a7fac6dc28f350f9fd860cf2f9a5e31cfbb73"
    },
-   "lean": "import Mathlib\n\nopen Filter Topology Asymptotics\n\n-- r = (1 + √13 + √(2√13 - 2)) / 4 and λ = √r, as displayed in Section 1 of the note.\nnoncomputable def bernathR : ℝ := (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\nnoncomputable def bernathLam : ℝ := Real.sqrt bernathR\n\n-- Bernáth's recurrence (eq:rec), positive indexing (index 0 is unused):\n-- a_1 = a_2 = a_3 = 0, a_4 = 1, a_{n+1} = round √(a_n^2 + a_{n-1}^2 + a_{n-2}^2 - a_{n-3}^2), n ≥ 4.\n-- Written with the shift n = k + 4.\ndef IsBernath (a : ℕ → ℤ) : Prop :=\n  a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 1 ∧\n  ∀ k : ℕ, a (k + 5) =\n    round (Real.sqrt (((a (k + 4) : ℝ)) ^ 2 + ((a (k + 3) : ℝ)) ^ 2 + ((a (k + 2) : ℝ)) ^ 2\n      - ((a (k + 1) : ℝ)) ^ 2))\n\ndef wishpool_target_prop : Prop :=\n  (∃ a : ℕ → ℤ, IsBernath a) ∧\n  (∀ a b : ℕ → ℤ, IsBernath a → IsBernath b → ∀ n : ℕ, 1 ≤ n → a n = b n) ∧\n  (∀ a : ℕ → ℤ, IsBernath a →\n    (∀ n : ℕ, 1 ≤ n → 0 ≤ a n) ∧\n    (∀ n : ℕ, 1 ≤ n → a n ≤ a (n + 1)) ∧\n    (∀ n : ℕ, 4 ≤ n → 0 < a n) ∧\n    (∃ c : ℝ, 0 < c ∧ IsEquivalent atTop (fun n : ℕ => ((a n : ℤ) : ℝ)) (fun n => c * bernathLam ^ n)) ∧\n    Tendsto (fun n : ℕ => ((a (n + 1) : ℤ) : ℝ) / ((a n : ℤ) : ℝ)) atTop (𝓝 bernathLam)) ∧\n  (bernathLam ^ 8 - bernathLam ^ 6 - bernathLam ^ 4 - bernathLam ^ 2 + 1 = 0 ∧\n    ∀ x : ℝ, x ^ 8 - x ^ 6 - x ^ 4 - x ^ 2 + 1 = 0 → x ≤ bernathLam)\n",
-   "target_sha256": "886f4997964998f5a35908c6850c3e83a8be824c395b5eb20737b33bd7b31915",
+   "lean": "import Mathlib\n\n-- rounding rule: q = 0 floor, q = 1 nearest integer, q = 2 ceiling (source eq:rounded)\nnoncomputable def rnd (q : ℕ) (z : ℝ) : ℤ := if q = 0 then ⌊z⌋ else if q = 1 then round z else ⌈z⌉\n\n-- coefficient pattern: family A (fam = false) all +1; family B (fam = true) first term -1\nnoncomputable def sgn (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\n-- F_{A,k} and F_{B,k} of the source (eq:A, eq:B) applied to the window x_n..x_{n+m-1}\nnoncomputable def powF (fam : Bool) (m k : ℕ) (x : ℕ → ℝ) (n : ℕ) : ℝ :=\n  (∑ i : Fin m, sgn fam i * x (n + i) ^ k) ^ ((1 : ℝ) / k)\n\n-- p_{A,m}, p_{B,m} of the source (eq:polynomials): t^m - sum a_i t^i\nnoncomputable def charPoly (fam : Bool) (m : ℕ) (t : ℝ) : ℝ :=\n  t ^ m - ∑ i ∈ Finset.range m, sgn fam i * t ^ i\n\ndef wishpool_target_prop : Prop :=\n  ∀ (fam : Bool) (m k : ℕ), 1 ≤ k → (fam = false → 2 ≤ m) → (fam = true → 4 ≤ m) →\n  ∀ R : ℝ, 1 < R → charPoly fam m R = 0 →\n    -- part 1: unrounded recurrence from nonzero real data\n    (∀ x : ℕ → ℝ, (∀ i < m, 0 ≤ x i) → (∀ i, i + 1 < m → x i ≤ x (i + 1)) →\n      (∃ i < m, x i ≠ 0) → (∀ n, x (n + m) = powF fam m k x n) →\n        Monotone x ∧ ∃ C : ℝ, 0 < C ∧ ∃ K : ℝ, ∀ n : ℕ,\n          |x n - C * (R ^ ((1 : ℝ) / k)) ^ n| ≤ K) ∧\n    -- part 2: rounded recurrence from nondecreasing nonnegative integer data\n    (∀ q : ℕ, q ≤ 2 → ∀ x : ℕ → ℕ, (∀ i, i + 1 < m → x i ≤ x (i + 1)) →\n      (∀ n, ((x (n + m) : ℕ) : ℤ) = rnd q (powF fam m k (fun j => (x j : ℝ)) n)) →\n        Monotone x ∧\n        (BddAbove (Set.range x) → ∃ N c : ℕ, ∀ n ≥ N, x n = c) ∧\n        (¬ BddAbove (Set.range x) → ∃ C : ℝ, 0 < C ∧\n          (∃ K : ℝ, ∀ n : ℕ, |(x n : ℝ) - C * (R ^ ((1 : ℝ) / k)) ^ n| ≤ K) ∧\n          (∃ K : ℝ, ∀ n : ℕ, 0 < x n →\n            |(x (n + 1) : ℝ) / x n - R ^ ((1 : ℝ) / k)| ≤ K * ((R ^ ((1 : ℝ) / k))⁻¹) ^ n)))\n",
+   "target_sha256": "809acb7e71fb5d5e180d41146f36fa9363dda9c040dbed2f0d15375a3f4d7a7e",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -40,82 +40,90 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "886f4997964998f5a35908c6850c3e83a8be824c395b5eb20737b33bd7b31915",
+    "target_sha256": "809acb7e71fb5d5e180d41146f36fa9363dda9c040dbed2f0d15375a3f4d7a7e",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T08:31:12.190547968Z"
+    "checked_at": "2026-12-06T18:58:03.053034680Z"
    },
    "template": {
     "role": "main_result",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "Bernáth's sequence (eq:rec), positive indexing: $a_1=a_2=a_3=0$, $a_4=1$, $a_{n+1}=\\operatorname{round}\\sqrt{s_n}$ with $s_n=a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2$ for $n\\ge4$; round = nearest integer (ties cannot occur for integer radicands). $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$, $\\lambda=\\sqrt r\\approx1.3122819079$. $a_n\\sim c\\lambda^n$ means $a_n/(c\\lambda^n)\\to1$.",
-     "domains": "$a:\\mathbb{Z}_{\\ge1}\\to\\mathbb{Z}$ (integer-valued sequence), $c\\in\\mathbb{R}$, $x\\in\\mathbb{R}$, indices $n\\in\\mathbb{N}$.",
-     "quantifiers": "There exists a sequence satisfying (eq:rec); any two such agree for all $n\\ge1$; for every such sequence: for all $n\\ge1$, $a_n\\ge0$ and $a_n\\le a_{n+1}$; for all $n\\ge4$, $a_n>0$; there exists $c>0$ with $a_n\\sim c\\lambda^n$; $a_{n+1}/a_n\\to\\lambda$. Separately: $\\lambda$ is a root of $x^8-x^6-x^4-x^2+1$ and every real root $x$ satisfies $x\\le\\lambda$.",
-     "assumptions": "Only the initial values and the recurrence (eq:rec).",
-     "conclusions": "Unique existence of a nonnegative integer sequence; nondecreasing; positive from index 4; $a_n\\sim c\\lambda^n$ for some $c>0$; $\\lim a_{n+1}/a_n=\\lambda$; $\\lambda$ is the largest real root of $x^8-x^6-x^4-x^2+1$.",
-     "boundaries": "Indices $n=1,2,3$ have $a_n=0$ (nonnegativity and monotonicity include them; positivity only from $n=4$). The ratio for $n\\le3$ is $0/0$ but the limit is asymptotic so irrelevant.",
-     "nonvacuity": "The sequence exists (it is computed explicitly in the note's table up to $a_{26}=324$); the octic has the real root $\\lambda$ by the factorization $Q(y)=(y^2-\\beta y+1)(y^2+(\\beta-1)y+1)$.",
-     "why_useful": "Proves Bernáth's ratio conjecture in OEIS A400645 rev. 21 COMMENTS, including existence and positivity of the leading exponential coefficient.",
-     "prerequisites": "Rounding estimate (eq:error), growth bound (eq:growth), projection identity $P_{j+1}=rP_j+e_j$ from $Q(r)=0$, finite seed $a_{26}=324$ giving $U>73872/17$, contraction $M_{j+1}\\le\\frac9{10}M_j+|f_j|$; factorization of $Q$ (Kotesovec's radical, Vepstas's characterization in A289917)."
+     "definitions": "Family A: F_{A,k}(u_0..u_{m-1}) = (sum u_i^k)^{1/k}; family B: F_{B,k} = (sum_{i>=1} u_i^k - u_0^k)^{1/k}. Rounded recurrence x_{n+m}=Q(F(x_n..x_{n+m-1})) with Q floor, nearest integer or ceiling. p_{A,m}(t)=t^m - sum_{i<m} t^i, p_{B,m}(t)=t^m - sum_{i=1}^{m-1} t^i + 1. R is the root >1 of the polynomial. Lambda=R^{1/k}.",
+     "domains": "Family A with m>=2 or family B with m>=4 (m natural), k a positive integer, rounding rule in {floor, nint, ceil}. Part 1: real data. Part 2: natural-number data.",
+     "quantifiers": "For all family, m, k, R>1 a root of the polynomial: (1) for every real nondecreasing nonnegative nonzero data and sequence satisfying the unrounded recurrence, it is monotone and there exist C>0 and K with |x_n - C R^{n/k}| <= K for all n; (2) for every rounding rule and every nondecreasing natural data and sequence satisfying the rounded recurrence, it is monotone, bounded orbits are eventually constant, and for unbounded orbits there are C>0 and constants with |x_n - C Lambda^n|<=K and |x_{n+1}/x_n - Lambda| <= K' Lambda^{-n} whenever x_n>0.",
+     "assumptions": "Initial data nondecreasing and nonnegative; nonzero in part 1; the sequence satisfies the recurrence for all n. R is any root >1 of the characteristic polynomial (the paper shows it is unique and lies in (1,2)).",
+     "conclusions": "Existence/monotonicity, eventual constancy of bounded rounded orbits, and the asymptotics x_n = C Lambda^n + O(1) and x_{n+1}/x_n = Lambda + O(Lambda^{-n}) with C>0 for unbounded rounded orbits; x_n = C R^{n/k} + O(1) for unrounded.",
+     "boundaries": "Memory m=2,3 for family B and m=1 for A are excluded (no root >1 for B,m=3). k=1 is included (no rounding error). Constant (bounded) orbits are handled by the eventual-constancy clause; the ratio statement only where the denominator is positive.",
+     "nonvacuity": "Source examples: A063827 (A, m=2, k=2, seed (1,2)), A400644, and A400645 (B, m=4, k=2, seed (0,0,0,1)) are divergent instances; the unique root R exists by the paper's root lemma (R=(1+sqrt5)/2 for A,m=2).",
+     "why_useful": "Proves Bernáth's consecutive-ratio conjecture for A400645 and its relatives in a uniform, bounded-error form and shows rounding does not alter the exponential rate.",
+     "prerequisites": "Root structure of p_{A,m}, p_{B,m}; scalar projection lemma; linear forcing lemma; comparison of the projection with the window maximum."
     }
    },
    "reading": {
     "en": {
-     "title": "Bernáth's rounded square-root recurrence A400645: growth rate and ratio limit",
-     "statement": "Let $a_1=a_2=a_3=0$, $a_4=1$ and, for $n\\ge4$, $a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$, where round is the nearest integer. Let $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$ and $\\lambda=\\sqrt r\\approx1.3122819079$. Then there is a unique nonnegative integer sequence satisfying this; it is nondecreasing, positive from index 4, and there is $c>0$ with $a_n/(c\\lambda^n)\\to1$, so $a_{n+1}/a_n\\to\\lambda$. Moreover $\\lambda$ is a root of $x^8-x^6-x^4-x^2+1$ and every real root of this polynomial is $\\le\\lambda$.",
-     "motivation": "The OEIS entry A400645 (revision 21, COMMENTS) conjectures that consecutive ratios of this rounded recurrence converge to the largest real root of $x^8-x^6-x^4-x^2+1$.",
-     "credit": "Proved by Haobo Ma and Wenlin Zhang. The conjecture is due to B. Bernáth (OEIS A400645); the closed form of $r$ was recorded by V. Kotesovec (2021) and the largest-root characterization by L. Vepstas (2024) in A289917.",
-     "contribution": "The squares $a_n^2$ form a perturbed linear recurrence with characteristic polynomial $Q(y)=y^4-y^3-y^2-y+1$, with rounding error controlled by the growth of the sequence. A finite seed (up to $a_{26}=324$) bounds the whole normalized error tail and gives a positive leading coefficient, and a three-coordinate contraction yields the exponential asymptotic."
+     "title": "Exponential rate with bounded error for rounded power-norm recurrences",
+     "statement": "Fix an integer $k\\ge 1$, a memory $m$, and a family. Family A: $F_{A,k}(u_0,\\dots,u_{m-1})=(\\sum_{i} u_i^k)^{1/k}$ with $m\\ge 2$. Family B: $F_{B,k}(u_0,\\dots,u_{m-1})=(\\sum_{i\\ge1}u_i^k-u_0^k)^{1/k}$ with $m\\ge 4$. Let $p_{A,m}(t)=t^m-\\sum_{i<m}t^i$ and $p_{B,m}(t)=t^m-\\sum_{i=1}^{m-1}t^i+1$, let $R>1$ be a root of the corresponding polynomial (the paper shows it is unique and lies in $(1,2)$), and put $\\Lambda=R^{1/k}$. (1) Unrounded: for every nondecreasing, nonnegative, nonzero real initial tuple, the sequence with $x_{n+m}=F(x_n,\\dots,x_{n+m-1})$ is monotone and there are $C>0$ and $K$ with $|x_n-CR^{n/k}|\\le K$ for all $n$. (2) Rounded: let $Q$ be floor, nearest integer or ceiling. For every nondecreasing natural-number initial tuple and every sequence with $x_{n+m}=Q(F(x_n,\\dots,x_{n+m-1}))$, the sequence is monotone; if it is bounded it is eventually constant; if it is unbounded there are $C>0$, $K$, $K'$ with $|x_n-C\\Lambda^n|\\le K$ for all $n$ and $|x_{n+1}/x_n-\\Lambda|\\le K'\\Lambda^{-n}$ whenever $x_n>0$.",
+     "motivation": "OEIS A400645 is defined by rounding the square root of a signed sum of squares of the last four terms, and Bernáth conjectured that its consecutive ratios converge. Rounding adds noise at every step, so it is not obvious that the exponential growth rate of the linear (unrounded) model survives. This theorem shows it does, for a whole class of power-norm recurrences, with only bounded error.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It proves Bernáth's consecutive-ratio conjecture for A400645 and its relatives. The paper builds on the Akiyama–Evertse–Pethő theory of nearly linear recurrences with bounded residual and on Birken's analysis of inexact fixed-point iteration, as cited; the root lemma is proved directly (compare Sirvent).",
+     "contribution": "The proof first shows that the polynomials have a unique simple root $R>1$ with every other root of modulus at most one. It then projects the $k$-th power orbit $x_n^k$ onto the dominant eigendirection and shows that this scalar projection obeys $P_{n+1}=RP_n+e_n$ with $|e_n|\\le DP_n^{1-1/k}$. A scalar lemma gives $P_n/R^n\\to U>0$. A linear forcing lemma then converts the rounding noise into $x_n=C\\Lambda^n+O(1)$. Comparing the projection with the window maximum controls the ratios."
     },
     "zh": {
-     "title": "Bernáth 的取整平方根递推 A400645:增长率与比值极限",
-     "statement": "设 $a_1=a_2=a_3=0$,$a_4=1$,且对 $n\\ge4$ 有 $a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$,其中 round 为最近整数。令 $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$,$\\lambda=\\sqrt r\\approx1.3122819079$。则满足该递推的非负整数序列存在且唯一;它单调不减,从下标 4 起为正,并且存在 $c>0$ 使 $a_n/(c\\lambda^n)\\to1$,从而 $a_{n+1}/a_n\\to\\lambda$。此外 $\\lambda$ 是 $x^8-x^6-x^4-x^2+1$ 的根,且该多项式的每个实根都 $\\le\\lambda$。",
-     "motivation": "OEIS 条目 A400645(第 21 版,COMMENTS)猜想这一取整递推的相邻项之比收敛到 $x^8-x^6-x^4-x^2+1$ 的最大实根。",
-     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该猜想由 B. Bernáth 提出(OEIS A400645);$r$ 的根式表达由 V. Kotesovec(2021)记录,最大根的刻画由 L. Vepstas(2024)在 A289917 中给出。",
-     "contribution": "平方项 $a_n^2$ 构成以 $Q(y)=y^4-y^3-y^2-y+1$ 为特征多项式的受扰线性递推,取整误差由序列增长控制。有限种子(至 $a_{26}=324$)界定整个归一化误差尾部并保证首项系数为正,再用三坐标压缩得到指数渐近。"
+     "title": "取整幂范数递推的指数增长率与有界误差",
+     "statement": "固定整数 $k\\ge 1$、记忆长度 $m$ 以及族类。A 族：$F_{A,k}(u_0,\\dots,u_{m-1})=(\\sum_{i} u_i^k)^{1/k}$，$m\\ge 2$。B 族：$F_{B,k}(u_0,\\dots,u_{m-1})=(\\sum_{i\\ge1}u_i^k-u_0^k)^{1/k}$，$m\\ge 4$。令 $p_{A,m}(t)=t^m-\\sum_{i<m}t^i$，$p_{B,m}(t)=t^m-\\sum_{i=1}^{m-1}t^i+1$，$R>1$ 为相应多项式的一个根（论文证明其唯一且位于 $(1,2)$ 内），并令 $\\Lambda=R^{1/k}$。(1) 不取整情形：对任意非降、非负、非零的实初值，满足 $x_{n+m}=F(x_n,\\dots,x_{n+m-1})$ 的序列单调，且存在 $C>0$ 与 $K$ 使得对所有 $n$ 有 $|x_n-CR^{n/k}|\\le K$。(2) 取整情形：设 $Q$ 为向下取整、四舍五入或向上取整。对任意非降自然数初值及满足 $x_{n+m}=Q(F(x_n,\\dots,x_{n+m-1}))$ 的序列，该序列单调；若有界则最终为常数；若无界，则存在 $C>0$、$K$、$K'$，使得对所有 $n$ 有 $|x_n-C\\Lambda^n|\\le K$，且当 $x_n>0$ 时 $|x_{n+1}/x_n-\\Lambda|\\le K'\\Lambda^{-n}$。",
+     "motivation": "OEIS A400645 由对最后四项带符号平方和开方取整定义，Bernáth 猜想其相邻项之比收敛。取整在每一步都引入噪声，线性（不取整）模型的指数增长率是否保留并不显然。本定理表明，对一整类幂范数递推，该增长率保持不变，且误差有界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它证明了 Bernáth 关于 A400645 及其相关序列相邻项比值收敛的猜想。论文依据所引用的 Akiyama–Evertse–Pethő 有界残差近线性递推理论和 Birken 的不精确不动点分析；根的引理由论文直接证明（参见 Sirvent）。",
+     "contribution": "证明首先说明这些多项式有唯一的单根 $R>1$，其余根的模至多为 1。然后把 $k$ 次幂轨道 $x_n^k$ 投影到主特征方向上，证明该标量投影满足 $P_{n+1}=RP_n+e_n$，其中 $|e_n|\\le DP_n^{1-1/k}$。标量引理给出 $P_n/R^n\\to U>0$。线性强迫引理再把取整噪声转化为 $x_n=C\\Lambda^n+O(1)$。把投影与窗口最大值比较，即可控制相邻项之比。"
     }
    },
    "selection": {
     "priority": "deep",
     "reason": {
-     "en": "This is the paper's central theorem and needs the full seed-plus-contraction argument.",
-     "zh": "这是本文的核心定理,需要完整的种子加压缩论证。"
+     "en": "This is the paper's central theorem and uses the root structure, the scalar lemma and the forcing lemma together, so it is the hardest target.",
+     "zh": "这是论文的核心定理，同时用到根结构、标量引理与强迫引理，难度最高。"
     },
     "dependencies": [
      {
       "entry_id": "c2",
-      "target_identity": "direct-aa18cb239ced95329cb89e41"
+      "target_identity": "direct-a15dd03a10163d5e5f5be802"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-090800f1b898e22446fdee0d"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-fe9fa4dc7daad6b28b4c19cb"
      }
     ]
    },
    "audit": {
     "verdict": "matches",
-    "argument": "IsBernath encodes (eq:rec) exactly: a 1 = a 2 = a 3 = 0, a 4 = 1, and `a (k+5) = round (Real.sqrt (a(k+4)^2 + a(k+3)^2 + a(k+2)^2 - a(k+1)^2))` is the source recurrence a_{n+1}=round sqrt(s_n) with n=k+4≥4, computed in ℝ with no ℕ subtraction. Mathlib's Real.sqrt sends negative inputs to 0 and `round` rounds ties up, but the source shows s_n ≥ a_n^2 ≥ 0 and that ties cannot occur, so this defines the same sequence. Index 0 is unused, which is why uniqueness is stated for n ≥ 1. The conclusion bundles existence, uniqueness, nonnegativity, nondecreasingness, positivity from index 4, `IsEquivalent atTop a (c*λ^n)` with c>0, and the ratio limit. It also states that λ=√r is a root of x^8-x^6-x^4-x^2+1 and bounds every real root above. Together these are exactly Theorem 1, including the 'largest real root' identification. The constants r and λ are the radical of (eq:constant). The hypotheses are satisfiable because the sequence exists (see the table up to a_26=324)."
+    "argument": "powF/sgn/charPoly encode F_{A,k}, F_{B,k} and p_{A,m}, p_{B,m} (a_0=-1 for B gives t^m - sum_{i>=1} t^i + 1) with m>=2 (A), m>=4 (B), k>=1, and R any root >1 (unique by the paper). Part 1 (nonzero nondecreasing real data: Monotone and |x n - C(R^{1/k})^n|<=K) and part 2 (nondecreasing ℕ data, three rounding rules, monotone, bounded implies eventually constant, unbounded gives the O(1) bound and the ratio bound K*Λ^{-n} when x n>0) match Theorem 1 exactly. Non-vacuous (A063827 etc.)."
    },
    "provenance": {
-    "whole_key": "9ee96c0057e2ce3639f6e4d0eb65c783466837e9edfc189ad3a7e937ebb2f62a",
-    "child_key": "17872ce29c5ffb84adc219d2c7e86b91f1c3b4ef3bb220dbd535b2280c1535cf",
-    "whole_proposal_sha256": "dac0e32b760235dcb80402bdea509c0d12f9ca7204a613849b087c87e7fbd820",
-    "whole_audit_sha256": "226394b3c1bed7f3e807a13edf70aadfd836db7864e528c312e7d76997fe2d4f",
-    "proposal_sha256": "438b715d697330c612ee7c8941d7c4df388d338029a601eedc2b40dcbdfec598",
-    "audit_sha256": "c45dbc02e2dab1ad69929ac70eca76d78375b5a51795636fe28ed7aa8c9d9866"
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "9c7ef6eb1ce2ef8b06741912b8497ca6154751b92472dc6e8bf6473ac7cb8a21",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "46f55c69f75532cc6055e74e9a92f536d12e12c1dada3dd87134ef5ad824b376",
+    "audit_sha256": "eb0983cebed543634bfedf9e5f57af9b843ef2e1400938bd05c3467d56443733"
    }
   },
   {
-   "id": "direct-aa18cb239ced95329cb89e41",
+   "id": "direct-a15dd03a10163d5e5f5be802",
    "candidate": "c2",
    "claims": [
     "s2"
    ],
    "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "39770e15325df5e7945df223a9220155f66733074ba379e1080e4228026a21a8",
-    "bytes": 22073,
-    "locator": "quote_1: bytes 8122..8519 sha256 6a56fa271d1ea5d9764617b9411a4b8e6eaaab6b7768d926305fd2dd30cde2b3"
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 6245..6542 sha256 97d157a5dcf03ec5fa0cbbe81829d91a2fe15b19b19f2017d98f6091be1f34c8"
    },
-   "lean": "import Mathlib\n\nopen Filter Topology Asymptotics Polynomial\n\n-- Lemma (lem:forcing).  p monic real with distinct complex roots, a real root R > 1, all other\n-- complex roots of modulus ≤ 1.  The additive error of b for the recurrence with characteristic\n-- polynomial p is e_j = Σ_{i=0}^{deg p} coeff_i(p) b_{j+i}.\ndef wishpool_target_prop : Prop :=\n  ∀ p : ℝ[X], p.Monic → (p.map (algebraMap ℝ ℂ)).roots.Nodup →\n  ∀ R : ℝ, 1 < R → p.IsRoot R →\n  (∀ z ∈ (p.map (algebraMap ℝ ℂ)).roots, z ≠ (R : ℂ) → ‖z‖ ≤ 1) →\n  ∀ b : ℕ → ℝ, ∀ q : ℝ, 1 < q → q < R →\n  (fun j : ℕ => ∑ i ∈ Finset.range (p.natDegree + 1), p.coeff i * b (j + i)) =O[atTop]\n      (fun j : ℕ => q ^ j) →\n  (∃ L : ℝ, (fun j : ℕ => b j - L * R ^ j) =O[atTop] (fun j : ℕ => q ^ j)) ∧\n  (∀ L : ℝ, 0 < L → IsEquivalent atTop b (fun j : ℕ => L * R ^ j) →\n    (fun j : ℕ => ∑ i ∈ Finset.range (p.natDegree + 1), p.coeff i * b (j + i)) =O[atTop]\n        (fun j : ℕ => Real.sqrt (b j)) →\n    (fun j : ℕ => b j - L * R ^ j) =O[atTop] (fun j : ℕ => Real.sqrt R ^ j))\n",
-   "target_sha256": "77e544d36349f941ee287685fae94905a5829e5e34767dab1b16b83b19d7cdb8",
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- coefficient pattern: family A (fam = false) all +1; family B (fam = true): a_0 = -1, a_i = 1 (i ≥ 1)\nnoncomputable def sgn (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\n-- p_{A,m}(t) = t^m - sum_{i<m} t^i and p_{B,m}(t) = t^m - sum_{i=1}^{m-1} t^i + 1 (source eq:polynomials),\n-- written uniformly as t^m - sum a_i t^i\nnoncomputable def pPoly (fam : Bool) (m : ℕ) : ℝ[X] :=\n  X ^ m - ∑ i ∈ Finset.range m, C (sgn fam i) * X ^ i\n\ndef wishpool_target_prop : Prop :=\n  (∀ m : ℕ, 2 ≤ m → ∃ R : ℝ, 1 < R ∧ R < 2 ∧ (pPoly false m).IsRoot R ∧\n      (pPoly false m).rootMultiplicity R = 1 ∧\n      (∀ z : ℂ, aeval z (pPoly false m) = 0 → z ≠ (R : ℂ) → ‖z‖ < 1) ∧\n      ((pPoly false m).map (algebraMap ℝ ℂ)).roots.Nodup) ∧\n  (∀ m : ℕ, 4 ≤ m → ∃ R : ℝ, 1 < R ∧ R < 2 ∧ (pPoly true m).IsRoot R ∧\n      (pPoly true m).IsRoot R⁻¹ ∧\n      (pPoly true m).rootMultiplicity R = 1 ∧ (pPoly true m).rootMultiplicity R⁻¹ = 1 ∧\n      ((pPoly true m).map (algebraMap ℝ ℂ)).roots.Nodup ∧\n      ∃ S : Finset ℂ, S.card = m - 2 ∧ (∀ z ∈ S, ‖z‖ = 1) ∧\n        ∀ z : ℂ, aeval z (pPoly true m) = 0 ↔ (z = (R : ℂ) ∨ z = ((R⁻¹ : ℝ) : ℂ) ∨ z ∈ S))\n",
+   "target_sha256": "3bc30f0033999db99ecb185406b4ccc45a53cd3ce969d77bd424af223c7b7411",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -123,77 +131,77 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "77e544d36349f941ee287685fae94905a5829e5e34767dab1b16b83b19d7cdb8",
+    "target_sha256": "3bc30f0033999db99ecb185406b4ccc45a53cd3ce969d77bd424af223c7b7411",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T08:31:21.363567299Z"
+    "checked_at": "2026-12-06T18:58:12.543019440Z"
    },
    "template": {
     "role": "key_lemma",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "For $p=\\sum_{i=0}^d p_iy^i$ monic of degree $d$ and a real sequence $b$, the additive error is $e_j=\\sum_{i=0}^{d}p_ib_{j+i}$, i.e. $b_{j+d}=-\\sum_{i<d}p_ib_{j+i}+e_j$ ('obeys the recurrence with characteristic polynomial $p$ with additive error $e_j$'). Distinct roots means the complex roots are pairwise distinct.",
-     "domains": "$p\\in\\mathbb{R}[y]$ monic; $R,q,L\\in\\mathbb{R}$; $b:\\mathbb{N}\\to\\mathbb{R}$; $j\\in\\mathbb{N}$.",
-     "quantifiers": "For all monic $p$ with distinct complex roots, all real roots $R>1$ of $p$ such that every other complex root has modulus $\\le1$, all $b$, all $q$ with $1<q<R$: if $e_j=O(q^j)$ then (i) there exists real $L$ with $b_j-LR^j=O(q^j)$; and (ii) for all $L>0$, if $b_j\\sim LR^j$ and $e_j=O(b_j^{1/2})$ then $b_j-LR^j=O(R^{j/2})$.",
-     "assumptions": "$p$ monic real, distinct roots, real root $R>1$, all other roots of modulus at most one; $e_j=O(q^j)$ with $1<q<R$; for part (ii) additionally $b_j\\sim LR^j$, $L>0$, and $e_j=O(b_j^{1/2})$.",
-     "conclusions": "(i) $b_j=LR^j+O(q^j)$ for some real $L$. (ii) $b_j=LR^j+O(R^{j/2})$.",
-     "boundaries": "Other roots may lie on the unit circle (modulus exactly one allowed). $q$ strictly between 1 and $R$.",
-     "nonvacuity": "Applied in the note to $p=Q$ (roots $r,r^{-1}$ and two unimodular conjugates, all distinct) with $b_j=a_{j+23}^2$, and to $p_2,p_3$ in Corollary (cor:norm).",
-     "why_useful": "Converts a rounding error of size $O(\\sqrt{b_j})$ in the squared recurrence into the bounded-error asymptotic $a_n=c\\lambda^n+O(1)$ and the rounded-norm results.",
-     "prerequisites": "Diagonalizability of the companion matrix with distinct roots (Vandermonde), variation of constants for each eigencoordinate, convergence of $\\sum e_k/R^{k+1}$."
+     "definitions": "p_{A,m}(t)=t^m - sum_{i=0}^{m-1} t^i and p_{B,m}(t)=t^m - sum_{i=1}^{m-1} t^i + 1, as real polynomials viewed over C.",
+     "domains": "m natural, m>=2 for A and m>=4 for B; roots complex.",
+     "quantifiers": "For all m, there exists a real R in (1,2) that is a simple root and such that every other complex root has modulus <1 (A); for B, there exist R and a finite set S of m-2 unit-modulus complex numbers such that the complex roots are exactly R, R^{-1} and S, all simple.",
+     "assumptions": "m>=2 (A), m>=4 (B).",
+     "conclusions": "Simple dominant root in (1,2), all other roots strictly inside the unit disk (A); roots R, R^{-1} positive and simple with 1<R<2 plus m-2 distinct unit-circle roots (B); all roots simple.",
+     "boundaries": "m=2,3 for B excluded (p_{B,3}=(t-1)^2(t+1) has a double root). Unit circle roots in B include -1 when m is odd.",
+     "nonvacuity": "A, m=2: t^2-t-1 has R=(1+sqrt5)/2 and -1/R. B, m=4: Q(y)=y^4-y^3-y^2-y+1 with roots r, 1/r and two unit-circle conjugates.",
+     "why_useful": "Gives the linear algebra (dominant root, diagonalizability) required for the exponential asymptotics.",
+     "prerequisites": "Descartes' rule of signs, Rouché's theorem, reciprocity and intermediate value theorem."
     }
    },
    "reading": {
     "en": {
-     "title": "Perturbed linear recurrences with one dominant simple root",
-     "statement": "Let $p$ be a monic real polynomial of degree $d$ with distinct complex roots, a real root $R>1$, and all other roots of modulus $\\le1$. Let $b$ be a real sequence whose additive error $e_j=\\sum_{i=0}^{d}p_ib_{j+i}$ satisfies $e_j=O(q^j)$ for some $1<q<R$. Then (i) $b_j=LR^j+O(q^j)$ for some real $L$; (ii) if moreover $L>0$, $b_j\\sim LR^j$ and $e_j=O(b_j^{1/2})$, then $b_j=LR^j+O(R^{j/2})$.",
-     "motivation": "Rounding turns the squared sequence into a linear recurrence with a small additive error; this lemma converts such an error bound into an asymptotic.",
-     "credit": "Stated and proved by Haobo Ma and Wenlin Zhang as a standard perturbation argument for linear recurrences.",
-     "contribution": "Diagonalize the companion matrix (distinct roots), solve each eigencoordinate by variation of constants, and use convergence of $\\sum e_k/R^{k+1}$ to get the leading term $LR^j$ and the error bounds."
+     "title": "Root structure of the power-recurrence polynomials",
+     "statement": "Let $p_{A,m}(t)=t^m-\\sum_{i=0}^{m-1}t^i$ and $p_{B,m}(t)=t^m-\\sum_{i=1}^{m-1}t^i+1$, viewed as real polynomials with complex roots. For $m\\ge2$, $p_{A,m}$ has a simple real root $R\\in(1,2)$, and every other complex root has modulus $<1$. For $m\\ge4$, the complex roots of $p_{B,m}$ are exactly $R$, $R^{-1}$ and a set $S$ of $m-2$ distinct complex numbers of modulus $1$, where $1<R<2$. All roots of both polynomials are simple.",
+     "motivation": "Diagonalising the companion matrix and extracting the exponential asymptotics need a dominant simple root and simple remaining roots. The smaller cases are excluded: $p_{B,3}=(t-1)^2(t+1)$ has a double root and no root above 1.",
+     "credit": "Proved directly by Haobo Ma and Wenlin Zhang, for the signed polynomials related to the Sirvent family. The proof uses Descartes' rule of signs, Rouché's theorem and reciprocity.",
+     "contribution": "Descartes' rule and the intermediate value theorem give a unique root $R>1$ in $(1,2)$. Rouché's theorem on the unit circle locates the remaining roots in the A case. For B the polynomial is palindromic, so $R^{-1}$ is also a root, and the remaining $m-2$ roots are shown to lie on the unit circle. Simplicity follows from the root count."
     },
     "zh": {
-     "title": "具有单一主导单根的受扰线性递推",
-     "statement": "设 $p$ 为 $d$ 次首一实多项式,复根互不相同,有实根 $R>1$,其余根模均 $\\le1$。设实序列 $b$ 的加性误差 $e_j=\\sum_{i=0}^{d}p_ib_{j+i}$ 对某个 $1<q<R$ 满足 $e_j=O(q^j)$。则 (i) 存在实数 $L$ 使 $b_j=LR^j+O(q^j)$;(ii) 若进一步 $L>0$,$b_j\\sim LR^j$ 且 $e_j=O(b_j^{1/2})$,则 $b_j=LR^j+O(R^{j/2})$。",
-     "motivation": "取整把平方序列变成带小加性误差的线性递推;本引理把这种误差界转化为渐近式。",
-     "credit": "由 Haobo Ma 与 Wenlin Zhang 陈述并证明(线性递推的标准扰动论证)。",
-     "contribution": "对伴随矩阵对角化(根互异),对每个特征坐标用常数变易法求解,并利用 $\\sum e_k/R^{k+1}$ 的收敛性得到主项 $LR^j$ 及误差界。"
+     "title": "幂递推多项式的根结构",
+     "statement": "令 $p_{A,m}(t)=t^m-\\sum_{i=0}^{m-1}t^i$，$p_{B,m}(t)=t^m-\\sum_{i=1}^{m-1}t^i+1$，视为实系数多项式并考虑其复根。当 $m\\ge2$ 时，$p_{A,m}$ 有一个单实根 $R\\in(1,2)$，其余复根的模均 $<1$。当 $m\\ge4$ 时，$p_{B,m}$ 的复根恰为 $R$、$R^{-1}$ 以及由 $m-2$ 个互异的模为 $1$ 的复数构成的集合 $S$，其中 $1<R<2$。两个多项式的所有根都是单根。",
+     "motivation": "对伴随矩阵对角化并提取指数渐近，需要主根为单根且其余根也为单根。较小的情形被排除：$p_{B,3}=(t-1)^2(t+1)$ 有重根且没有大于 1 的根。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 直接证明，针对与 Sirvent 族相关的带符号多项式。证明用到 Descartes 符号法则、Rouché 定理与互反性。",
+     "contribution": "Descartes 法则与介值定理给出 $(1,2)$ 内唯一的根 $R>1$。在 A 情形，用单位圆上的 Rouché 定理确定其余根的位置。对 B，多项式是回文的，因此 $R^{-1}$ 也是根，其余 $m-2$ 个根被证明落在单位圆上。单根性由根的个数得出。"
     }
    },
    "selection": {
     "priority": "next",
     "reason": {
-     "en": "A clean, self-contained analytic lemma, but it is a tool for the main results rather than a goal on its own.",
-     "zh": "这是一个独立的分析引理,但它是主要结果的工具而非独立目标。"
+     "en": "A self-contained statement about explicit polynomials, but the B case needs a careful unit-circle argument.",
+     "zh": "这是关于显式多项式的独立命题，但 B 情形需要仔细的单位圆论证。"
     },
     "dependencies": []
    },
    "audit": {
     "verdict": "matches",
-    "argument": "The Lean statement quantifies over monic real p. Distinct roots is encoded as Nodup of the complex roots multiset; ℂ is algebraically closed, so that multiset counts multiplicity. It takes a real root R>1 and requires every other complex root to satisfy ‖z‖≤1, so the unit circle is allowed, as in the source. The additive error is e_j = Σ_{i≤deg} coeff_i·b(j+i), which is the standard meaning of 'obeys the recurrence with characteristic polynomial p with additive error e_j'. Part (i) concludes ∃L, b_j - L R^j = O(q^j). The universally quantified q in hypothesis position matches 'for some 1<q<R'. Part (ii) keeps the e=O(q^j) hypothesis, matching the source's 'the error also satisfies'. It adds b_j ~ L R^j with L>0 and e_j = O(√b_j), and concludes b_j - L R^j = O((√R)^j). That is exactly O(R^{j/2}) with the same L, as in the source. Nothing is dropped or strengthened, and the hypotheses are satisfiable, for example by p=Q and b_j=a_{j+23}^2."
+    "argument": "pPoly encodes p_{A,m} and p_{B,m}. The A clause gives simple R in (1,2) with all other complex roots of norm <1 and Nodup roots; the B clause gives simple R, R^{-1} with R in (1,2), Nodup roots, and a Finset S of m-2 unit-modulus roots with the iff pinning down the complete root set. This is exactly Lemma 2 with m>=2 / m>=4."
    },
    "provenance": {
-    "whole_key": "9ee96c0057e2ce3639f6e4d0eb65c783466837e9edfc189ad3a7e937ebb2f62a",
-    "child_key": "edca5265505fadfd5fb24938569f6e96aa525947e00e70a439743cfb94d98185",
-    "whole_proposal_sha256": "dac0e32b760235dcb80402bdea509c0d12f9ca7204a613849b087c87e7fbd820",
-    "whole_audit_sha256": "226394b3c1bed7f3e807a13edf70aadfd836db7864e528c312e7d76997fe2d4f",
-    "proposal_sha256": "4eed1f8156d45f219c9b525ef2175bd60fb9f9dcfd138580ad3a91b5e89be951",
-    "audit_sha256": "9faf7875e6726d3e62426282d025ba0c0734851a94d872453e5999a2147bd78e"
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "635d06bc28689ece5fa24fb19b93ae7d068fc9511b87df17730eb5a2e8ea1f7d",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "2ac8ed14f74621653956d4cf772a21bfa86ed2f69eb3985b727d52d2e78f4b9d",
+    "audit_sha256": "9aed239050e6ca72bef81b3cf304b54dfb78396298f2e7bbfc98fe574f5996f5"
    }
   },
   {
-   "id": "direct-89c7f0a19fbf8d8741349882",
+   "id": "direct-090800f1b898e22446fdee0d",
    "candidate": "c3",
    "claims": [
     "s3"
    ],
    "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "39770e15325df5e7945df223a9220155f66733074ba379e1080e4228026a21a8",
-    "bytes": 22073,
-    "locator": "quote_1: bytes 9311..9420 sha256 59d99ad667d12571451a4c6ea8fe42b42e8f56d4087fd113ec479bbe10201cec; quote_2: bytes 1649..1783 sha256 22e5e1b50d5568f6b42d8a75086acb37e6c6be8312d657ec4792a2bfd6e5823f"
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 9341..9522 sha256 ce96b8db961b60ac8248832ce541441f361abe091f90ebf4a60b9a66ecf98e15"
    },
-   "lean": "import Mathlib\n\nopen Filter Topology Asymptotics\n\n-- r = (1 + √13 + √(2√13 - 2)) / 4 and λ = √r, as displayed in Section 1 of the note.\nnoncomputable def bernathR : ℝ := (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\nnoncomputable def bernathLam : ℝ := Real.sqrt bernathR\n\n-- Bernáth's recurrence (eq:rec), positive indexing (index 0 is unused):\n-- a_1 = a_2 = a_3 = 0, a_4 = 1, a_{n+1} = round √(a_n^2 + a_{n-1}^2 + a_{n-2}^2 - a_{n-3}^2), n ≥ 4.\ndef IsBernath (a : ℕ → ℤ) : Prop :=\n  a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 1 ∧\n  ∀ k : ℕ, a (k + 5) =\n    round (Real.sqrt (((a (k + 4) : ℝ)) ^ 2 + ((a (k + 3) : ℝ)) ^ 2 + ((a (k + 2) : ℝ)) ^ 2\n      - ((a (k + 1) : ℝ)) ^ 2))\n\n-- Corollary (cor:bounded): a_n = c λ^n + O(1) and a_{n+1}/a_n = λ + O(λ^{-n}).\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℕ → ℤ, IsBernath a →\n    ∃ c : ℝ, 0 < c ∧\n      (fun n : ℕ => ((a n : ℤ) : ℝ) - c * bernathLam ^ n) =O[atTop] (fun _ : ℕ => (1 : ℝ)) ∧\n      (fun n : ℕ => ((a (n + 1) : ℤ) : ℝ) / ((a n : ℤ) : ℝ) - bernathLam) =O[atTop]\n        (fun n : ℕ => bernathLam⁻¹ ^ n)\n",
-   "target_sha256": "27604b1f2ea7d3b864e2705ce3336cf0022180011a087a9686c82c1fb1574d67",
+   "lean": "import Mathlib\n\nopen Filter Asymptotics Topology\n\ndef wishpool_target_prop : Prop :=\n  ∀ (R : ℝ) (k : ℕ) (P e : ℕ → ℝ), 1 < R → 2 ≤ k → (∀ n, 0 < P n) →\n    Tendsto P atTop atTop →\n    (∃ D : ℝ, ∀ᶠ n in atTop,\n        P (n + 1) = R * P n + e n ∧ |e n| ≤ D * P n ^ (1 - 1 / (k : ℝ))) →\n    (∃ U : ℝ, 0 < U ∧ Tendsto (fun n : ℕ => P n / R ^ n) atTop (𝓝 U)) ∧\n    e =O[atTop] (fun n : ℕ => R ^ ((1 - 1 / (k : ℝ)) * n))\n",
+   "target_sha256": "9cf20910e7f943166968930b19c70c66e0e1ad795ca61cc00451d96992e3dbb1",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -201,86 +209,78 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "27604b1f2ea7d3b864e2705ce3336cf0022180011a087a9686c82c1fb1574d67",
+    "target_sha256": "9cf20910e7f943166968930b19c70c66e0e1ad795ca61cc00451d96992e3dbb1",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T08:31:30.232427101Z"
+    "checked_at": "2026-12-06T18:58:21.171581320Z"
    },
    "template": {
-    "role": "main_result",
+    "role": "key_lemma",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "Bernáth's sequence as in (eq:rec) (see c1); $\\lambda=\\sqrt r$, $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$. $f=O(g)$ is the usual eventual big-O.",
-     "domains": "$a:\\mathbb{Z}_{\\ge1}\\to\\mathbb{Z}$, $c\\in\\mathbb{R}$, $n\\in\\mathbb{N}$.",
-     "quantifiers": "For every sequence satisfying (eq:rec) there exists $c>0$ such that $a_n-c\\lambda^n=O(1)$ and $a_{n+1}/a_n-\\lambda=O(\\lambda^{-n})$ as $n\\to\\infty$.",
-     "assumptions": "Initial values and recurrence (eq:rec) only.",
-     "conclusions": "$a_n=c\\lambda^n+O(1)$ with $c>0$ (the $c$ of Theorem 1), and $a_{n+1}/a_n=\\lambda+O(\\lambda^{-n})$.",
-     "boundaries": "Asymptotic statement; small indices with $a_n=0$ irrelevant.",
-     "nonvacuity": "The sequence exists (table in the note).",
-     "why_useful": "Strengthens Bernáth's ratio conjecture to bounded absolute error and exponential ratio convergence (coverage table: 'Not posed; proved').",
-     "prerequisites": "Theorem 1 (c1), rounding bound (eq:error), Lemma (lem:forcing) (c2), factorization of $Q$."
+     "definitions": "No new notions; P_n and e_n real sequences.",
+     "domains": "R real >1, k natural >=2, P,e: ℕ→ℝ, D real.",
+     "quantifiers": "For all R,k,P,e with the hypotheses, if there exists D such that eventually P_{n+1}=R P_n+e_n and |e_n|<=D P_n^{1-1/k}, then there exists U>0 with P_n/R^n→U and e_n=O(R^{(1-1/k)n}).",
+     "assumptions": "R>1, k>=2, P_n>0 for all n, P_n→∞, and the recurrence with the bound holds eventually.",
+     "conclusions": "P_n/R^n converges to a strictly positive U; e_n is O(R^{(1-1/k)n}).",
+     "boundaries": "k=1 excluded (error bound would be a constant multiple of P_n). The positivity of the limit U is the key point.",
+     "nonvacuity": "Satisfied e.g. by P_n=R^n with e_n=0 (any k), and by the projections P_n of the rounded orbits in the paper's main theorem.",
+     "why_useful": "It shows the leading exponential coefficient of the projection survives rounding noise.",
+     "prerequisites": "Convergence of infinite products with summable perturbations."
     }
    },
    "reading": {
     "en": {
-     "title": "Bounded error for A400645: $a_n=c\\lambda^n+O(1)$",
-     "statement": "For Bernáth's sequence of c1 (with $\\lambda=\\sqrt r$, $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$) there is $c>0$ such that $a_n-c\\lambda^n=O(1)$ and $a_{n+1}/a_n-\\lambda=O(\\lambda^{-n})$ as $n\\to\\infty$.",
-     "motivation": "The conjecture only asks for the ratio limit; a bounded absolute error and exponential ratio convergence are a much sharper description of the sequence.",
-     "credit": "Proved by Haobo Ma and Wenlin Zhang; the paper notes this strengthening is not posed in the OEIS entry.",
-     "contribution": "The rounding error in $a_{n+1}^2$ is $O(a_{n+1})$, so the squared sequence has error $O(b_j^{1/2})$; the lemma in c2 then gives $a_n^2=c^2\\lambda^{2n}+O(\\lambda^n)$, and taking square roots yields bounded error for $a_n$."
+     "title": "Scalar recurrence with sublinear error converges after exponential normalization",
+     "statement": "Let $R>1$ be real, $k\\ge2$ an integer, and $P_n>0$ real with $P_n\\to\\infty$. Suppose there is $D$ such that, for all large $n$, $P_{n+1}=RP_n+e_n$ with $|e_n|\\le DP_n^{1-1/k}$. Then $P_n/R^n$ converges to some $U>0$, and $e_n=O(R^{(1-1/k)n})$.",
+     "motivation": "After projecting a rounded orbit onto its dominant direction, the rounding error is only sublinear in the size of the projection. The lemma shows that such noise cannot destroy or kill the leading exponential coefficient, in particular that $U>0$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The paper notes it can alternatively be derived from Akiyama–Evertse–Pethő, Theorem 1.1(i), after taking $k$-th roots.",
+     "contribution": "Since $P_n\\to\\infty$, the error is eventually a small fraction of $P_n$. Hence $P_{n+1}=RP_n(1+\\delta_n)$ with $|\\delta_n|\\le (D/R)P_n^{-1/k}$, which writes $P_n/R^n$ as an infinite product with perturbations $\\delta_n$. A bootstrap shows $P_n\\gg R^n$, so the perturbations are geometrically summable, the product converges to a positive limit, and the bound on $e_n$ follows."
     },
     "zh": {
-     "title": "A400645 的有界误差:$a_n=c\\lambda^n+O(1)$",
-     "statement": "对 c1 中的 Bernáth 序列(其中 $\\lambda=\\sqrt r$,$r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$),存在 $c>0$ 使得当 $n\\to\\infty$ 时 $a_n-c\\lambda^n=O(1)$ 且 $a_{n+1}/a_n-\\lambda=O(\\lambda^{-n})$。",
-     "motivation": "猜想只要求比值极限;有界绝对误差与比值的指数收敛是对该序列更精细的刻画。",
-     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;文中指出该加强形式并未在 OEIS 条目中提出。",
-     "contribution": "$a_{n+1}^2$ 的取整误差为 $O(a_{n+1})$,故平方序列的误差为 $O(b_j^{1/2})$;由 c2 的引理得 $a_n^2=c^2\\lambda^{2n}+O(\\lambda^n)$,再开方得到 $a_n$ 的有界误差。"
+     "title": "带次线性误差的标量递推在指数归一化后收敛",
+     "statement": "设 $R>1$ 为实数，$k\\ge2$ 为整数，$P_n>0$ 为实数列且 $P_n\\to\\infty$。假设存在 $D$，使得对所有充分大的 $n$，有 $P_{n+1}=RP_n+e_n$ 且 $|e_n|\\le DP_n^{1-1/k}$。则 $P_n/R^n$ 收敛到某个 $U>0$，并且 $e_n=O(R^{(1-1/k)n})$。",
+     "motivation": "把取整轨道投影到主方向后，取整误差相对于投影大小只是次线性的。该引理说明这样的噪声不会破坏或抹去首项指数系数，特别是保证 $U>0$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。论文指出，也可在开 $k$ 次方后由 Akiyama–Evertse–Pethő 的定理 1.1(i) 推出。",
+     "contribution": "由于 $P_n\\to\\infty$，误差最终只占 $P_n$ 的很小一部分。因此 $P_n/R^n$ 可写成带可和扰动的无穷乘积。通过自举论证得到 $P_n\\gg R^n$，于是扰动按几何级数可和，乘积收敛到正的极限，并得到 $e_n$ 的界。"
     }
    },
    "selection": {
     "priority": "next",
     "reason": {
-     "en": "A sharpening of c1 that follows once the main theorem and lemma are in hand.",
-     "zh": "这是 c1 的加强,在主定理与引理就绪后即可得到。"
+     "en": "A clean real-analysis lemma with no definitions beyond sequences, approachable after the easy targets.",
+     "zh": "这是一个干净的实分析引理，只涉及数列，在简单目标之后可着手。"
     },
-    "dependencies": [
-     {
-      "entry_id": "c1",
-      "target_identity": "direct-ed203a896c7c3403a24a0412"
-     },
-     {
-      "entry_id": "c2",
-      "target_identity": "direct-aa18cb239ced95329cb89e41"
-     }
-    ]
+    "dependencies": []
    },
    "audit": {
     "verdict": "matches",
-    "argument": "The statement uses the same faithful encoding of (eq:rec) as c1. It asserts, for every Bernáth sequence, some c>0 with a_n - cλ^n = O(1) and a_{n+1}/a_n - λ = O((λ⁻¹)^n). These are exactly the two estimates of Corollary cor:bounded. The source's c is 'the c of Theorem 1', while Lean quantifies c existentially. Because λ>1, a bounded-error representation determines c uniquely, so the two readings are equivalent. Real division at the finitely many zero terms has no effect on an atTop O-statement."
+    "argument": "Hypotheses R>1, k>=2, P_n>0 for all n, P_n→∞, and eventually P_{n+1}=R P_n+e_n with |e_n|<=D P_n^{1-1/k} (D existential, as in the source) match Lemma 3; the conclusions (P_n/R^n→U>0 and e=O(R^{(1-1/k)n})) are the same."
    },
    "provenance": {
-    "whole_key": "9ee96c0057e2ce3639f6e4d0eb65c783466837e9edfc189ad3a7e937ebb2f62a",
-    "child_key": "03a5395b9ecfa9ded4f42c3a4b3aa1f21528847e84206082dca569f222a4c1e2",
-    "whole_proposal_sha256": "dac0e32b760235dcb80402bdea509c0d12f9ca7204a613849b087c87e7fbd820",
-    "whole_audit_sha256": "226394b3c1bed7f3e807a13edf70aadfd836db7864e528c312e7d76997fe2d4f",
-    "proposal_sha256": "4d0b7d7779117b7e4f13eb5310dd68fa8f937d72b20d8adb7db9ea38c995f9e0",
-    "audit_sha256": "607a30d21a667ec6a544031f603438c64128953da98eef77d5e31beec3511a4e"
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "2ed0e5d457752b3912eddf3d22cacd1fcc2319a3593eab2dad5bc2e18050b5d4",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "6aeaa913b862dcb78a623e7c00490124071749ae5dd29319a34938bf237d66f1",
+    "audit_sha256": "5f07c74db8dd3124a35fb677a2d309e23d45879e2c47a4ba223d5bbd8a3646a9"
    }
   },
   {
-   "id": "direct-19a0082081c965c53720d2fb",
+   "id": "direct-fe9fa4dc7daad6b28b4c19cb",
    "candidate": "c4",
    "claims": [
-    "s4"
+    "s4",
+    "s9"
    ],
    "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "39770e15325df5e7945df223a9220155f66733074ba379e1080e4228026a21a8",
-    "bytes": 22073,
-    "locator": "quote_1: bytes 9860..10048 sha256 ecf7fbbf4b74a2645777ee431e62aea79e13831b1ff8d9514ec86b9ca65b4306"
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 10826..11065 sha256 637512151078055a258864a3ef71bd1ac3313445ba8ed12f07707850ba5e93cb; quote_2: bytes 31067..31181 sha256 dbdf44d7b40da48bcb4b393309b597619497841b5692e0defc1820f3d0c5975c"
    },
-   "lean": "import Mathlib\n\nopen Filter Topology Asymptotics\n\n-- r = (1 + √13 + √(2√13 - 2)) / 4 and λ = √r, as displayed in Section 1 of the note.\nnoncomputable def bernathR : ℝ := (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\nnoncomputable def bernathLam : ℝ := Real.sqrt bernathR\n\n-- Corollary (cor:large): any nondecreasing nonnegative integer initial tuple\n-- 0 ≤ a_1 ≤ a_2 ≤ a_3 ≤ a_4 with a_4 ≥ 292, continued by the signed rule\n-- a_{n+1} = round √(a_n^2 + a_{n-1}^2 + a_{n-2}^2 - a_{n-3}^2) (n ≥ 4), satisfies\n-- a_n = c λ^n + O(1) for some c > 0.\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℕ → ℤ,\n    0 ≤ a 1 → a 1 ≤ a 2 → a 2 ≤ a 3 → a 3 ≤ a 4 → 292 ≤ a 4 →\n    (∀ k : ℕ, a (k + 5) =\n      round (Real.sqrt (((a (k + 4) : ℝ)) ^ 2 + ((a (k + 3) : ℝ)) ^ 2 + ((a (k + 2) : ℝ)) ^ 2\n        - ((a (k + 1) : ℝ)) ^ 2))) →\n    ∃ c : ℝ, 0 < c ∧\n      (fun n : ℕ => ((a n : ℤ) : ℝ) - c * bernathLam ^ n) =O[atTop] (fun _ : ℕ => (1 : ℝ))\n",
-   "target_sha256": "e7cabeff9fa96e0fa5e0096deb77f5730deb45d1fba369364ee16f414f656cae",
+   "lean": "import Mathlib\n\nopen Polynomial Filter Asymptotics\n\n-- \"p is a monic real polynomial of degree m ≥ 1 with distinct roots, a real root R > 1,\n-- and all other roots of modulus at most one\"; sequences obey the recurrence with characteristic\n-- polynomial p and additive forcing e: sum_{i ≤ m} p_i b_{j+i} = e_j (p_m = 1).\ndef wishpool_target_prop : Prop :=\n  ∀ (p : ℝ[X]) (m : ℕ) (R : ℝ), p.Monic → p.natDegree = m → 1 ≤ m →\n    (p.map (algebraMap ℝ ℂ)).roots.Nodup → 1 < R → p.IsRoot R →\n    (∀ z : ℂ, aeval z p = 0 → z ≠ (R : ℂ) → ‖z‖ ≤ 1) →\n    ∀ (b e : ℕ → ℝ), (∀ j, ∑ i ∈ Finset.range (m + 1), p.coeff i * b (j + i) = e j) →\n      -- (s4 / s9 first part) forcing O(q^j) with 1 < q < R\n      (∀ q : ℝ, 1 < q → q < R → (e =O[atTop] (fun j : ℕ => q ^ j)) →\n        ∃ L : ℝ, (fun j : ℕ => b j - L * R ^ j) =O[atTop] (fun j : ℕ => q ^ j)) ∧\n      -- (s4) no forcing: error O(1)\n      ((∀ j, e j = 0) → ∃ L : ℝ, (fun j : ℕ => b j - L * R ^ j) =O[atTop] (fun _ : ℕ => (1 : ℝ))) ∧\n      -- (s9 second part) b_j ~ L R^j with L > 0 and e_j = O(sqrt b_j)\n      (∀ L : ℝ, 0 < L → Tendsto (fun j : ℕ => b j / R ^ j) atTop (nhds L) →\n        (e =O[atTop] (fun j : ℕ => Real.sqrt (b j))) →\n        (fun j : ℕ => b j - L * R ^ j) =O[atTop] (fun j : ℕ => Real.sqrt R ^ j))\n",
+   "target_sha256": "88268e75a52f0dd279c019876f539bfb10fbec6cd4ede5d039f82ac1731d793e",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -288,86 +288,77 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "e7cabeff9fa96e0fa5e0096deb77f5730deb45d1fba369364ee16f414f656cae",
+    "target_sha256": "88268e75a52f0dd279c019876f539bfb10fbec6cd4ede5d039f82ac1731d793e",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T08:31:39.956356535Z"
+    "checked_at": "2026-12-06T18:58:30.415308304Z"
    },
    "template": {
-    "role": "other_result",
+    "role": "key_lemma",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "Signed rule: $a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$ for $n\\ge4$; $\\lambda=\\sqrt r$ as in c1.",
-     "domains": "$a:\\mathbb{Z}_{\\ge1}\\to\\mathbb{Z}$, $c\\in\\mathbb{R}$.",
-     "quantifiers": "For every integer sequence with $0\\le a_1\\le a_2\\le a_3\\le a_4$, $a_4\\ge292$, obeying the signed rule for $n\\ge4$, there exists $c>0$ with $a_n-c\\lambda^n=O(1)$.",
-     "assumptions": "$0\\le a_1\\le a_2\\le a_3\\le a_4$ integers, $a_4\\ge292$, recurrence for $n\\ge4$.",
-     "conclusions": "$a_n=c\\lambda^n+O(1)$ for some $c>0$.",
-     "boundaries": "$a_4=292$ included (seed computation $(7/17)292^2-120\\cdot292=1168/17>0$). Without size hypothesis it fails: the all-one sequence is stationary.",
-     "nonvacuity": "E.g. initial tuple $(0,0,0,292)$; the recursion then defines the sequence.",
-     "why_useful": "Shows the asymptotic is robust for all large nondecreasing initial data, while the note shows it fails for the all-one data.",
-     "prerequisites": "(eq:growth), (eq:error), projection (eq:projection), contraction argument, Corollary (cor:bounded)."
+     "definitions": "A sequence obeys the recurrence with characteristic polynomial p=t^m + sum_{i<m} c_i t^i (monic, degree m) and additive error e if b_{j+m}+sum_{i<m} c_i b_{j+i}=e_j, i.e. sum_{i<=m} p_i b_{j+i}=e_j.",
+     "domains": "p real monic of degree m>=1; R real >1; b,e: ℕ→ℝ; q real.",
+     "quantifiers": "For all p,R,b,e satisfying the hypotheses: (i) for every q in (1,R), if e=O(q^j) then there is a real L with b_j - L R^j = O(q^j); (ii) if e=0 there is L with b_j - L R^j=O(1); (iii) for every L>0 with b_j/R^j→L and e_j=O(sqrt(b_j)), b_j - L R^j=O(R^{j/2}).",
+     "assumptions": "p monic, simple (distinct) complex roots, R>1 a root, all other roots of modulus <=1.",
+     "conclusions": "Exact asymptotics of b_j with the stated error orders.",
+     "boundaries": "The q parameter is strictly between 1 and R; in (ii) the error is O(1) (not O(q^j)); roots on the unit circle are allowed.",
+     "nonvacuity": "p=t^2-t-1, R=golden ratio, e=0, b=Fibonacci; the paper's p_{A,m}, p_{B,m} and Q(y)=y^4-y^3-y^2-y+1 satisfy the hypotheses by the root lemma.",
+     "why_useful": "Converts bounded rounding noise into exact exponential asymptotics, and with the sqrt-forcing part yields O(1) error for square roots of squares.",
+     "prerequisites": "Diagonalization of the companion matrix (distinct roots) and geometric series estimates."
     }
    },
    "reading": {
     "en": {
-     "title": "Signed four-term rounded rule from large nondecreasing data",
-     "statement": "Let $0\\le a_1\\le a_2\\le a_3\\le a_4$ be integers with $a_4\\ge292$, and $a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$ for $n\\ge4$. Then there is $c>0$ with $a_n=c\\lambda^n+O(1)$, where $\\lambda=\\sqrt r$ as in c1.",
-     "motivation": "It shows the asymptotic is not special to Bernáth's initial data; some size condition is needed, since the all-one sequence is stationary.",
-     "credit": "Proved by Haobo Ma and Wenlin Zhang; this extension is not posed in the OEIS source.",
-     "contribution": "The bound $a_4\\ge292$ gives a positive seed for the projection onto the dominant eigendirection (e.g. $(7/17)292^2-120\\cdot292=1168/17>0$). The same growth, error and contraction argument as for A400645 then applies."
+     "title": "Linear recurrence with forcing: dominant root asymptotics",
+     "statement": "Let $p(t)=\\sum_{i=0}^{m}p_it^i$ be a monic real polynomial of degree $m\\ge1$ with distinct complex roots, a real root $R>1$, and every other root of modulus at most 1. Say real sequences $b,e$ satisfy the forced recurrence if $\\sum_{i=0}^{m}p_ib_{j+i}=e_j$ for all $j$. (i) For every $q\\in(1,R)$, if $e_j=O(q^j)$ then there is a real $L$ with $b_j-LR^j=O(q^j)$. (ii) If $e=0$ there is $L$ with $b_j-LR^j=O(1)$. (iii) If $L>0$, $b_j/R^j\\to L$ and $e_j=O(\\sqrt{b_j})$, then $b_j-LR^j=O(R^{j/2})$.",
+     "motivation": "Rounding turns a linear recurrence into one with a small additive error. This lemma converts error bounds into precise asymptotics of the solution, and the square-root forcing part is what gives an $O(1)$ error for square roots of sums of squares.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, described as a standard variation-of-parameters argument for linear recurrences.",
+     "contribution": "Distinct roots make the companion matrix diagonalisable, so $b_j$ is a combination of $r^j$ over the roots $r$ plus a convolution of $e$ with the kernels $r^{j-s}$. Geometric series estimates sum the convolution against each root and give the dominant term $LR^j$ with the stated error."
     },
     "zh": {
-     "title": "大的非降初值下带符号的四项取整规则",
-     "statement": "设整数 $0\\le a_1\\le a_2\\le a_3\\le a_4$ 且 $a_4\\ge292$,并对 $n\\ge4$ 有 $a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$。则存在 $c>0$ 使 $a_n=c\\lambda^n+O(1)$,其中 $\\lambda=\\sqrt r$ 同 c1。",
-     "motivation": "这说明该渐近并非 Bernáth 初值所特有;需要某种大小条件,因为全 1 序列是平稳的。",
-     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;该推广在 OEIS 来源中并未提出。",
-     "contribution": "条件 $a_4\\ge292$ 给出向主特征方向投影的正种子(如 $(7/17)292^2-120\\cdot292=1168/17>0$),随后沿用与 A400645 相同的增长、误差与压缩论证。"
+     "title": "带强迫项的线性递推：主根渐近",
+     "statement": "设 $p(t)=\\sum_{i=0}^{m}p_it^i$ 为 $m\\ge1$ 次首一实多项式，复根互异，有一个实根 $R>1$，其余根的模至多为 1。称实数列 $b,e$ 满足强迫递推，若对所有 $j$ 有 $\\sum_{i=0}^{m}p_ib_{j+i}=e_j$。(i) 对任意 $q\\in(1,R)$，若 $e_j=O(q^j)$，则存在实数 $L$ 使 $b_j-LR^j=O(q^j)$。(ii) 若 $e=0$，则存在 $L$ 使 $b_j-LR^j=O(1)$。(iii) 若 $L>0$，$b_j/R^j\\to L$ 且 $e_j=O(\\sqrt{b_j})$，则 $b_j-LR^j=O(R^{j/2})$。",
+     "motivation": "取整把线性递推变成带小的加性误差的递推。该引理把误差界转化为解的精确渐近，其中平方根强迫部分正是使平方和开方情形得到 $O(1)$ 误差的关键。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，论文称其为线性递推的标准常数变易论证。",
+     "contribution": "根互异使伴随矩阵可对角化，因此 $b_j$ 是各根 $r$ 的 $r^j$ 的线性组合，加上 $e$ 与核 $r^{j-s}$ 的卷积。几何级数估计对每个根分别求和，得到主项 $LR^j$ 及所述误差。"
     }
    },
    "selection": {
-    "priority": "deep",
+    "priority": "next",
     "reason": {
-     "en": "Needs the full seed and contraction machinery with general data and explicit thresholds.",
-     "zh": "需要在一般初值与显式阈值下使用完整的种子与压缩机制。"
+     "en": "Standard linear-recurrence technique; self-contained and a good second target.",
+     "zh": "是标准的线性递推技巧，命题自足，适合作为第二个目标。"
     },
-    "dependencies": [
-     {
-      "entry_id": "c2",
-      "target_identity": "direct-aa18cb239ced95329cb89e41"
-     },
-     {
-      "entry_id": "c3",
-      "target_identity": "direct-89c7f0a19fbf8d8741349882"
-     }
-    ]
+    "dependencies": []
    },
    "audit": {
     "verdict": "matches",
-    "argument": "The hypotheses 0 ≤ a1 ≤ a2 ≤ a3 ≤ a4 and 292 ≤ a4 are exactly 'any nondecreasing nonnegative integer tuple with a_4 ≥ 292'. The recurrence is the signed four-term rule for every n=k+4≥4, and the conclusion ∃c>0 with a_n - cλ^n = O(1) is the corollary verbatim. The boundary a_4=292 is included, matching the source's seed computation 1168/17>0. The hypotheses are satisfiable, for example by (0,0,0,292) continued by the rule. The radicand is nonnegative along such sequences, so Real.sqrt's convention for negative inputs is harmless."
+    "argument": "Monic p of degree m with Nodup complex roots, real root R>1 and all other roots of norm <=1 matches both lemma hypotheses; the recurrence sum p_i b_{j+i}=e_j is b_{j+m}-sum a_i b_{j+i}=e_j. The three conclusions (O(q^j) for 1<q<R, O(1) when e=0, O(R^{j/2}) when b_j~L R^j, L>0, e=O(sqrt b_j)) are exactly s4 and s9."
    },
    "provenance": {
-    "whole_key": "9ee96c0057e2ce3639f6e4d0eb65c783466837e9edfc189ad3a7e937ebb2f62a",
-    "child_key": "cb2b8e5adc1a7e86d91df1fb5f6d415ee004fd614a0f6128b30a576072e1981d",
-    "whole_proposal_sha256": "dac0e32b760235dcb80402bdea509c0d12f9ca7204a613849b087c87e7fbd820",
-    "whole_audit_sha256": "226394b3c1bed7f3e807a13edf70aadfd836db7864e528c312e7d76997fe2d4f",
-    "proposal_sha256": "84421656686a178e0a6a5e5584b360ef77dc80c0f18375b7449e9e3b3b014340",
-    "audit_sha256": "beb3027b52131c785cb21d8a3bd91e819980d890025573e56b93012aaebf87b1"
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "e5faad9ee8862dc72b6384c517f86f8546278480c0a3006d3c33f87c4231b029",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "88252e1ff77aa858be96c862080594238e1a8e12e39c0f9bc7066d92a346f745",
+    "audit_sha256": "eab4c0afc69e1074c18fe399267e402285fa8263df84d6038d43301bcbad69d0"
    }
   },
   {
-   "id": "direct-5f982a61290fe66dca13f6c5",
+   "id": "direct-5e46a3847c77126153f39a2f",
    "candidate": "c5",
    "claims": [
     "s5"
    ],
    "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "39770e15325df5e7945df223a9220155f66733074ba379e1080e4228026a21a8",
-    "bytes": 22073,
-    "locator": "quote_1: bytes 10542..10945 sha256 36e18bfdf0af1d57d149a2c54d01844f41281b0d6bb26e7b0908f8dad6ef5487"
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 14632..15188 sha256 f834c9637548fffe61ab1beebeccc9cfc9b2286982098e9de6eeb7117d664aa5"
    },
-   "lean": "import Mathlib\n\nopen Filter Topology Asymptotics\n\n-- Corollary (cor:norm), m = 2 and m = 3.\n-- x_{n+m} = round √(x_n^2 + ... + x_{n+m-1}^2), nondecreasing nonnegative integer initial data,\n-- with x_1 ≥ 2 (m = 2) resp. x_2 ≥ 1 (m = 3).  R_m is the root above one of\n-- y^m - y^{m-1} - ... - y - 1; R_m^{n/2} = (√R_m)^n and R_m^{-n/2} = (√R_m)⁻¹^n.\ndef wishpool_target_prop : Prop :=\n  (∀ x : ℕ → ℤ, 0 ≤ x 0 → x 0 ≤ x 1 → 2 ≤ x 1 →\n    (∀ n : ℕ, x (n + 2) =\n      round (Real.sqrt (((x n : ℝ)) ^ 2 + ((x (n + 1) : ℝ)) ^ 2))) →\n    ∀ R : ℝ, 1 < R → R ^ 2 - R - 1 = 0 →\n    ∃ C : ℝ, 0 < C ∧\n      (fun n : ℕ => ((x n : ℤ) : ℝ) - C * Real.sqrt R ^ n) =O[atTop] (fun _ : ℕ => (1 : ℝ)) ∧\n      (fun n : ℕ => ((x (n + 1) : ℤ) : ℝ) / ((x n : ℤ) : ℝ) - Real.sqrt R) =O[atTop]\n        (fun n : ℕ => (Real.sqrt R)⁻¹ ^ n)) ∧\n  (∀ x : ℕ → ℤ, 0 ≤ x 0 → x 0 ≤ x 1 → x 1 ≤ x 2 → 1 ≤ x 2 →\n    (∀ n : ℕ, x (n + 3) =\n      round (Real.sqrt (((x n : ℝ)) ^ 2 + ((x (n + 1) : ℝ)) ^ 2 + ((x (n + 2) : ℝ)) ^ 2))) →\n    ∀ R : ℝ, 1 < R → R ^ 3 - R ^ 2 - R - 1 = 0 →\n    ∃ C : ℝ, 0 < C ∧\n      (fun n : ℕ => ((x n : ℤ) : ℝ) - C * Real.sqrt R ^ n) =O[atTop] (fun _ : ℕ => (1 : ℝ)) ∧\n      (fun n : ℕ => ((x (n + 1) : ℤ) : ℝ) / ((x n : ℤ) : ℝ) - Real.sqrt R) =O[atTop]\n        (fun n : ℕ => (Real.sqrt R)⁻¹ ^ n))\n",
-   "target_sha256": "b7301b5e56bb0809c739617363bfcf5d028eefa1522942b6b1adc4c23f2f9684",
+   "lean": "import Mathlib\n\n-- rounding rule: q = 0 floor, q = 1 nearest integer, q = 2 ceiling (source eq:rounded)\nnoncomputable def rnd (q : ℕ) (z : ℝ) : ℤ := if q = 0 then ⌊z⌋ else if q = 1 then round z else ⌈z⌉\n\n-- coefficient pattern: family A (fam = false) all +1; family B (fam = true) first term -1\nnoncomputable def sgn (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\n-- F_{A,k}, F_{B,k} (source eq:A, eq:B) on the window x_n .. x_{n+m-1}\nnoncomputable def powF (fam : Bool) (m k : ℕ) (x : ℕ → ℝ) (n : ℕ) : ℝ :=\n  (∑ i : Fin m, sgn fam i * x (n + i) ^ k) ^ ((1 : ℝ) / k)\n\n-- T_Q(d,k) = max { K ∈ ℕ : Q(d^{1/k} K) = K } (source eq:T); the set is finite for d ≥ 2\nnoncomputable def Tq (q d k : ℕ) : ℕ := sSup {K : ℕ | rnd q ((d : ℝ) ^ ((1 : ℝ) / k) * K) = K}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (fam : Bool) (m k : ℕ), 1 ≤ k → (fam = false → 2 ≤ m) → (fam = true → 4 ≤ m) →\n  ∀ q : ℕ, q ≤ 2 → ∀ x : ℕ → ℕ, (∀ i, i + 1 < m → x i ≤ x (i + 1)) →\n    (∀ n, ((x (n + m) : ℕ) : ℤ) = rnd q (powF fam m k (fun j => (x j : ℝ)) n)) →\n    -- (1) family A\n    (fam = false →\n      (BddAbove (Set.range x) ↔ x (m - 1) ≤ Tq q m k) ∧\n      (x (m - 1) ≤ Tq q m k → ∀ n, m - 1 ≤ n → x n = x (m - 1))) ∧\n    -- (2) family B\n    (fam = true →\n      (∀ j, Tq q (m - 2) k < x j → ¬ BddAbove (Set.range x)) ∧\n      (x (m - 1) ≤ Tq q (m - 2) k →\n        (∃ j, j < m + m * (Tq q (m - 2) k - x (m - 1) + 1) ∧ Tq q (m - 2) k < x j) ∨\n        (∃ n, n ≤ m * (Tq q (m - 2) k - x (m - 1) + 1) ∧ (∀ i, i < m → x (n + i) = x n) ∧\n          ∀ j, n ≤ j → x j = x n))) ∧\n    -- sufficient escape condition, with d = m (family A) or m - 2 (family B)\n    ((if fam = true then m - 2 else m) * x (m - 1) ^ k ≥ (x (m - 1) + 1) ^ k →\n      ¬ BddAbove (Set.range x))\n",
+   "target_sha256": "f20266f7928e78fe7ae8641eaaef6d1d28d7e7fd6c6e8a76ec5c1adbf6cae309",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -375,82 +366,160 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "b7301b5e56bb0809c739617363bfcf5d028eefa1522942b6b1adc4c23f2f9684",
+    "target_sha256": "f20266f7928e78fe7ae8641eaaef6d1d28d7e7fd6c6e8a76ec5c1adbf6cae309",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T08:31:49.681005856Z"
+    "checked_at": "2026-12-06T18:58:40.473556512Z"
    },
    "template": {
-    "role": "main_result",
+    "role": "other_result",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "$x_{n+m}=\\operatorname{round}\\sqrt{\\sum_{i=0}^{m-1}x_{n+i}^2}$ (nearest integer). $R_m$: the root $>1$ of $p_m(y)=y^m-y^{m-1}-\\dots-1$ (golden ratio for $m=2$, tribonacci number for $m=3$).",
-     "domains": "$m\\in\\{2,3\\}$; $x:\\mathbb{N}\\to\\mathbb{Z}$; $R,C\\in\\mathbb{R}$; $n\\in\\mathbb{N}$.",
-     "quantifiers": "For $m=2$ and for $m=3$: for every integer sequence with nondecreasing nonnegative initial data satisfying the size condition and the recurrence, and every real $R>1$ with $p_m(R)=0$, there exists $C>0$ with $x_n-CR^{n/2}=O(1)$ and $x_{n+1}/x_n-\\sqrt R=O(R^{-n/2})$.",
-     "assumptions": "$m=2$: $0\\le x_0\\le x_1$, $x_1\\ge2$. $m=3$: $0\\le x_0\\le x_1\\le x_2$, $x_2\\ge1$. Recurrence for all $n\\ge0$.",
-     "conclusions": "$x_n=CR_m^{n/2}+O(1)$ and $x_{n+1}/x_n=\\sqrt{R_m}+O(R_m^{-n/2})$ for some $C>0$. In particular A063827 (data $(1,2)$) has ratio limit $\\sqrt{(1+\\sqrt5)/2}$ and A400644 (data $(0,0,1)$) has ratio limit the square root of the tribonacci number.",
-     "boundaries": "$x_1=2$ ($m=2$) and $x_2=1$ ($m=3$) included; the size conditions are needed: the all-one two-term sequence is stationary.",
-     "nonvacuity": "A063827 starts at $(1,2)$ and A400644 at $(0,0,1)$, which the source notes satisfy the hypotheses; $R_2=(1+\\sqrt5)/2$ and $R_3>\\sqrt3$ exist.",
-     "why_useful": "Proves the ratio assertions in A063827 rev. 12 and A400644 rev. 28 COMMENTS, with bounded error, and extends them to all nondecreasing initial data with the size conditions.",
-     "prerequisites": "Lemma (lem:forcing) (c2); root location of $p_2,p_3$; rounding bound; positive projection $P_j$ with $P_{j+1}=RP_j+e_j$."
+     "definitions": "T_Q(d,k)=max{K in ℕ : Q(d^{1/k}K)=K} for the rounding rule Q; d=m for family A and d=m-2 for family B.",
+     "domains": "m,k naturals (m>=2 for A, m>=4 for B, k>=1), integer orbits with nondecreasing natural initial data, rounding rule in {floor,nint,ceil}.",
+     "quantifiers": "For every family, m, k, rule and orbit: statement (1) for A, statement (2) for B, and the sufficient escape condition.",
+     "assumptions": "Nondecreasing nonnegative integer initial data; K is the last initial entry x_{m-1}.",
+     "conclusions": "(1) A: bounded iff K<=T_Q(m,k), and then x_n=K for n>=m-1. (2) B: any term > T_Q(m-2,k) forces divergence; if K<=T, within m(T-K+1) new terms either some term exceeds T or a constant window appears (which then stays forever). (3) d K^k >= (K+1)^k implies divergence.",
+     "boundaries": "For ceiling rounding T_Q=0. Nearest ties impossible. For B the bound counts only new terms, i.e. indices m..m+m(T-K+1)-1; the constant window may start at n=0 (initial tuple).",
+     "nonvacuity": "A, m=3,k=2,floor: T=1 so seed (0,1,1) stays at 1; the seed (0,0,2) diverges. B, m=4,k=2 floor: T=2; (2,2,2,2) stays constant while (0,2,2,2) escapes (source example).",
+     "why_useful": "Reduces the question of divergence to a finite computation and gives a simple sufficient escape test.",
+     "prerequisites": "Monotonicity and integer rounding comparisons from the main theorem."
     }
    },
    "reading": {
     "en": {
-     "title": "Rounded-norm recurrences A063827 and A400644",
-     "statement": "Let $m\\in\\{2,3\\}$ and let $0\\le x_0\\le\\dots\\le x_{m-1}$ be integers (for $m=2$ assume $x_1\\ge2$; for $m=3$ assume $x_2\\ge1$). Define $x_{n+m}=\\operatorname{round}\\sqrt{\\sum_{i=0}^{m-1}x_{n+i}^2}$. If $R_m>1$ is the root of $y^m-y^{m-1}-\\dots-y-1$, then for some $C>0$: $x_n=CR_m^{n/2}+O(1)$ and $x_{n+1}/x_n=\\sqrt{R_m}+O(R_m^{-n/2})$.",
-     "motivation": "OEIS A063827 and A400644 carry ratio assertions for these rounded Euclidean-norm recurrences; the case $m=2$ gives the golden ratio and $m=3$ the tribonacci number.",
-     "credit": "Proved by Haobo Ma and Wenlin Zhang. The ratio assertions were posed by H. Bottomley (A063827) and B. Bernáth (A400644).",
-     "contribution": "The squared sequence is a perturbed Fibonacci or tribonacci recurrence with error $O(x_n)$. A positive projection $P_j$ with $P_{j+1}=RP_j+e_j$ and the lemma of c2 give the bounded-error asymptotic; the size conditions rule out stationary sequences."
+     "title": "Escape criteria deciding bounded versus divergent integer orbits",
+     "statement": "For a rounding rule $Q$ and $d\\ge2$, let $T_Q(d,k)=\\max\\{K\\in\\mathbb N: Q(d^{1/k}K)=K\\}$. Consider nondecreasing natural-number initial tuples of length $m$ and the rounded recurrence of family A ($m\\ge2$) or B ($m\\ge4$), with $K=x_{m-1}$ the largest initial entry. (1) Family A: the orbit is bounded iff $K\\le T_Q(m,k)$, and then $x_n=K$ for $n\\ge m-1$. (2) Family B: any term exceeding $T=T_Q(m-2,k)$ forces divergence. If $K\\le T$, then within the first $m(T-K+1)$ new terms either some term exceeds $T$ or a constant window of $m$ equal terms appears, after which the orbit stays constant. (3) In either family, if $dK^k\\ge(K+1)^k$ (with $d=m$ for A and $d=m-2$ for B) then the orbit diverges, under all three rounding rules.",
+     "motivation": "Some seeds are trapped at a constant and others escape. These criteria turn the question for a given seed into a finite computation and give a simple sufficient test for escape.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "Monotonicity and integer rounding comparisons show that once the window is at least $K$ with $K\\le T$ the A recurrence returns $K$, so the orbit freezes. Above $T$ the rounded value strictly exceeds the last term, which forces growth. For B, a counting argument over the finitely many nondecreasing windows bounded by $T$ bounds the transient before either escape or a permanent constant tuple."
     },
     "zh": {
-     "title": "取整范数递推 A063827 与 A400644",
-     "statement": "设 $m\\in\\{2,3\\}$,$0\\le x_0\\le\\dots\\le x_{m-1}$ 为整数($m=2$ 时设 $x_1\\ge2$;$m=3$ 时设 $x_2\\ge1$)。定义 $x_{n+m}=\\operatorname{round}\\sqrt{\\sum_{i=0}^{m-1}x_{n+i}^2}$。若 $R_m>1$ 是 $y^m-y^{m-1}-\\dots-y-1$ 的根,则存在 $C>0$ 使 $x_n=CR_m^{n/2}+O(1)$ 且 $x_{n+1}/x_n=\\sqrt{R_m}+O(R_m^{-n/2})$。",
-     "motivation": "OEIS 的 A063827 与 A400644 对这些取整欧氏范数递推给出了比值断言;$m=2$ 对应黄金比,$m=3$ 对应 tribonacci 数。",
-     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。比值断言由 H. Bottomley(A063827)与 B. Bernáth(A400644)提出。",
-     "contribution": "平方序列是误差为 $O(x_n)$ 的受扰 Fibonacci/tribonacci 递推。正的投影量 $P_j$ 满足 $P_{j+1}=RP_j+e_j$,结合 c2 的引理得到有界误差渐近;大小条件排除了平稳序列。"
+     "title": "判定整数轨道有界或发散的逃逸准则",
+     "statement": "对取整规则 $Q$ 与 $d\\ge2$，令 $T_Q(d,k)=\\max\\{K\\in\\mathbb N: Q(d^{1/k}K)=K\\}$。考虑长度为 $m$ 的非降自然数初值，及 A 族（$m\\ge2$）或 B 族（$m\\ge4$）的取整递推，$K=x_{m-1}$ 为最大的初始项。(1) A 族：轨道有界当且仅当 $K\\le T_Q(m,k)$，此时当 $n\\ge m-1$ 时 $x_n=K$。(2) B 族：任何超过 $T=T_Q(m-2,k)$ 的项都保证发散。若 $K\\le T$，则在最初 $m(T-K+1)$ 个新项之内，要么某项超过 $T$，要么出现由 $m$ 个相等项构成的常数窗口，此后轨道保持常数。(3) 在任一族中，若 $dK^k\\ge(K+1)^k$（A 族 $d=m$，B 族 $d=m-2$），则在三种取整规则下轨道都发散。",
+     "motivation": "有些初值被困在常数上，另一些则逃逸。这些准则把给定初值的问题化为有限计算，并给出简单的充分逃逸判据。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "利用单调性与整数取整比较：当窗口不小于 $K$ 且 $K\\le T$ 时，A 递推返回 $K$，轨道冻结。超过 $T$ 后取整值严格大于最后一项，从而保证增长。对 B，对以 $T$ 为界的有限多个非降窗口作计数论证，界定出现逃逸或永久常数元组之前的暂态长度。"
     }
    },
    "selection": {
     "priority": "next",
     "reason": {
-     "en": "Simpler than A400645 (two or three terms, no sign), a good second target once the perturbation lemma is understood.",
-     "zh": "比 A400645 更简单(两到三项、无负号),理解扰动引理后是很好的第二个目标。"
+     "en": "Elementary but case-heavy integer arguments; approachable once the recurrences are understood.",
+     "zh": "是初等但情形较多的整数论证，理解递推后可以着手。"
     },
     "dependencies": [
      {
-      "entry_id": "c2",
-      "target_identity": "direct-aa18cb239ced95329cb89e41"
+      "entry_id": "c1",
+      "target_identity": "direct-9120ea35b967d4b68cf7fb67"
      }
     ]
    },
    "audit": {
     "verdict": "matches",
-    "argument": "For m=2 the Lean hypotheses are 0 ≤ x0 ≤ x1 and 2 ≤ x1 with x(n+2)=round√(x_n^2+x_{n+1}^2). For m=3 they are 0 ≤ x0 ≤ x1 ≤ x2 and 1 ≤ x2 with the three-term rule. Both are 0-indexed, as in the source. R ranges over reals >1 with p_m(R)=0, and that root is unique, so this is the same as naming R_m. The conclusions ∃C>0 with x_n - C(√R)^n = O(1) and x_{n+1}/x_n - √R = O((√R)⁻¹^n) are exactly x_n = C R_m^{n/2}+O(1) and the ratio estimate. Every hypothesis is satisfiable, as the OEIS data shows."
+    "argument": "Tq is the sSup of a finite set containing 0 (d>=2), i.e. the max of eq:T; the ceiling case gives 0. Part (1) for A (bounded iff K<=T, eventual value K), part (2) for B (any term >T forces divergence plus the finite decision bound) and the sufficient escape condition with d=m or m-2 are faithful; ℕ subtraction m-2 and T-K+1 occur only under m>=4 and K<=T guards."
    },
    "provenance": {
-    "whole_key": "9ee96c0057e2ce3639f6e4d0eb65c783466837e9edfc189ad3a7e937ebb2f62a",
-    "child_key": "e8c1b1e78ee5a1b8d56bdbf4664902cc320457d447a381af0a74c930ce864a2f",
-    "whole_proposal_sha256": "dac0e32b760235dcb80402bdea509c0d12f9ca7204a613849b087c87e7fbd820",
-    "whole_audit_sha256": "226394b3c1bed7f3e807a13edf70aadfd836db7864e528c312e7d76997fe2d4f",
-    "proposal_sha256": "462b79b01ccb4bd4c798d6cd9695a522db024f4a3a54e37031a35501f947f66d",
-    "audit_sha256": "0b2139dc04229e25daabd522f2f28aaecf0a1bc0b54a5885e0fdfc836610f685"
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "ed64ed425254d5478aaa4bd885865578ab38dbed6d0a7163d422cc1c46b2781d",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "4aa46053263cc0480b1f97d02d51e61dc3b6490c70c45d23f4f15ce540e53276",
+    "audit_sha256": "ceb6adc828bef67325c6665170620b6142c519158fc4de3e881caa17c33dba0c"
    }
   },
   {
-   "id": "direct-87fa188844f4111530b42492",
+   "id": "direct-6adcd2bf1bcd26c86e3ab4f8",
    "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 17245..17806 sha256 3d133bd381c165363ebb9d91b8f0e8377c3e7ed801e9a14144e75596303aabc1"
+   },
+   "lean": "import Mathlib\n\nopen Filter\n\n-- rounding rule: q = 0 floor, q = 1 nearest integer, q = 2 ceiling (source eq:rounded)\nnoncomputable def rnd (q : ℕ) (z : ℝ) : ℤ := if q = 0 then ⌊z⌋ else if q = 1 then round z else ⌈z⌉\n\n-- family B, memory 3: x_{n+3} = Q((x_{n+1}^k + x_{n+2}^k - x_n^k)^{1/k}) (source eq:B, m = 3)\nnoncomputable def stepB3 (q k : ℕ) (x : ℕ → ℕ) (n : ℕ) : ℤ :=\n  rnd q (((x (n + 1) : ℝ) ^ k + (x (n + 2) : ℝ) ^ k - (x n : ℝ) ^ k) ^ ((1 : ℝ) / k))\n\ndef IsOrbit (q k : ℕ) (x : ℕ → ℕ) : Prop :=\n  x 0 ≤ x 1 ∧ x 1 ≤ x 2 ∧ ∀ n, ((x (n + 3) : ℕ) : ℤ) = stepB3 q k x n\n\ndef wishpool_target_prop : Prop :=\n  (∀ q : ℕ, q ≤ 2 → ∀ k : ℕ, 1 ≤ k → ∀ x : ℕ → ℕ, IsOrbit q k x →\n    -- parity subsequences of increments eventually stabilize\n    (∃ N, ∀ n, N ≤ n → (x (n + 3) : ℤ) - x (n + 2) = (x (n + 1) : ℤ) - x n) ∧\n    -- divergent orbits\n    (¬ BddAbove (Set.range x) → ∃ D : ℕ, 0 < D ∧\n      (∃ K : ℝ, ∀ n : ℕ, |(x n : ℝ) - (D : ℝ) / 2 * n| ≤ K) ∧\n      (∃ K : ℝ, ∃ N : ℕ, ∀ n, N ≤ n → |(x (n + 1) : ℝ) / x n - 1| ≤ K / n))) ∧\n  -- floor rounding, k ≥ 2: every orbit is eventually stationary\n  (∀ k : ℕ, 2 ≤ k → ∀ x : ℕ → ℕ, IsOrbit 0 k x → ∃ N c : ℕ, ∀ n, N ≤ n → x n = c) ∧\n  -- ceiling: the orbit diverges iff the seed is not all equal\n  (∀ k : ℕ, 1 ≤ k → ∀ x : ℕ → ℕ, IsOrbit 2 k x →\n    (¬ BddAbove (Set.range x) ↔ ¬ (x 0 = x 1 ∧ x 1 = x 2))) ∧\n  -- k = 1: increments alternate from the start (x_{n+3} - x_{n+2} = x_{n+1} - x_n) for every rule\n  (∀ q : ℕ, q ≤ 2 → ∀ x : ℕ → ℕ, IsOrbit q 1 x → ∀ n, (x (n + 3) : ℤ) - x (n + 2) = (x (n + 1) : ℤ) - x n) ∧\n  -- nearest rounding with k = 2: both a bounded and a divergent orbit occur\n  ((∃ x : ℕ → ℕ, IsOrbit 1 2 x ∧ BddAbove (Set.range x)) ∧\n   (∃ x : ℕ → ℕ, IsOrbit 1 2 x ∧ ¬ BddAbove (Set.range x)))\n",
+   "target_sha256": "d5d393b256e01ce271a6e7ea34989c201f562165273dcee0c8c84550588dedd9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d5d393b256e01ce271a6e7ea34989c201f562165273dcee0c8c84550588dedd9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-06T18:58:48.464378827Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Family B, m=3: x_{n+3}=Q((x_{n+1}^k+x_{n+2}^k-x_n^k)^{1/k}). Increments d_n=x_{n+1}-x_n.",
+     "domains": "k natural >=1, rounding rule in {floor, nint, ceil}, orbits in ℕ with x_0<=x_1<=x_2.",
+     "quantifiers": "Conjunction of: for all rules, k and orbits, increments d_{n+2}=d_n eventually and divergent orbits have the linear asymptotics with D positive integer; floor with k>=2 gives eventually constant; ceiling: diverges iff seed not all equal; k=1: d_{n+2}=d_n for all n; nearest k=2: both a bounded and a divergent orbit exist.",
+     "assumptions": "Nondecreasing nonnegative integer seed (x_0,x_1,x_2).",
+     "conclusions": "As in the statement: x_n = (D/2) n + O(1), x_{n+1}/x_n = 1+O(1/n) for divergent orbits.",
+     "boundaries": "'Constant seed' means x_0=x_1=x_2. For ceiling the claim covers all k>=1; floor claim needs k>=2; k=1 includes all three rules.",
+     "nonvacuity": "Source gives (0,0,1) (freezes at 1) and (1,1,2) (x_n=1+floor(n/2)) for nearest, k=2.",
+     "why_useful": "Describes the critical case where p_{B,3}=(t-1)^2(t+1) has no root above 1, distinguishing the three rounding rules.",
+     "prerequisites": "Monotone increment comparison via convexity of u->(u+h)^k - u^k."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Critical signed memory-three recurrence: linear growth and parity increments",
+     "statement": "Consider family B with $m=3$: $x_{n+3}=Q\\big((x_{n+1}^k+x_{n+2}^k-x_n^k)^{1/k}\\big)$ with a nondecreasing natural seed $x_0\\le x_1\\le x_2$, $k\\ge1$, and $Q$ floor, nearest or ceiling. Let $d_n=x_{n+1}-x_n$. Then $d_{n+2}=d_n$ for all large $n$ (both parity subsequences of increments are eventually constant). Every divergent orbit satisfies $x_n=\\frac D2n+O(1)$ and $x_{n+1}/x_n=1+O(n^{-1})$ for some integer $D>0$. For floor rounding and $k\\ge2$, every orbit becomes constant. For ceiling, an orbit diverges iff the seed is not constant ($x_0=x_1=x_2$ fails). For $k=1$, $d_{n+2}=d_n$ holds from the start under every rule. For nearest rounding with $k=2$ there are both a bounded and a divergent orbit.",
+     "motivation": "For $m=3$ the signed polynomial is $p_{B,3}=(t-1)^2(t+1)$, which has no root above 1, so the exponential theory does not apply. This is the critical case, and the three rounding rules behave differently.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "Convexity of $u\\mapsto(u+h)^k-u^k$ gives a monotone comparison of consecutive increments, so each parity class of increments is monotone and integer valued, hence eventually constant. Linear growth with slope $D/2$ follows from the two eventual increments, and the explicit seeds $(0,0,1)$ and $(1,1,2)$ give the nearest-rounding bounded and divergent examples."
+    },
+    "zh": {
+     "title": "临界带符号三阶记忆递推：线性增长与奇偶增量",
+     "statement": "考虑 B 族 $m=3$：$x_{n+3}=Q\\big((x_{n+1}^k+x_{n+2}^k-x_n^k)^{1/k}\\big)$，初值为非降自然数 $x_0\\le x_1\\le x_2$，$k\\ge1$，$Q$ 为向下取整、四舍五入或向上取整。令 $d_n=x_{n+1}-x_n$。则对所有充分大的 $n$ 有 $d_{n+2}=d_n$（增量的两个奇偶子列最终为常数）。每个发散轨道满足 $x_n=\\frac D2n+O(1)$ 且 $x_{n+1}/x_n=1+O(n^{-1})$，其中 $D$ 为正整数。对向下取整且 $k\\ge2$，每个轨道最终为常数。对向上取整，轨道发散当且仅当初值不是常数（即 $x_0=x_1=x_2$ 不成立）。对 $k=1$，在任一取整规则下 $d_{n+2}=d_n$ 从一开始就成立。对 $k=2$ 的四舍五入，既有有界轨道也有发散轨道。",
+     "motivation": "当 $m=3$ 时带符号多项式为 $p_{B,3}=(t-1)^2(t+1)$，没有大于 1 的根，因此指数理论不适用。这是临界情形，三种取整规则表现各异。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "函数 $u\\mapsto(u+h)^k-u^k$ 的凸性给出相邻增量的单调比较，因此每个奇偶类的增量单调且取整数值，从而最终为常数。由两个最终增量得到斜率为 $D/2$ 的线性增长，显式初值 $(0,0,1)$ 与 $(1,1,2)$ 给出四舍五入情形的有界与发散例子。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "A multi-part statement with a different mechanism from the exponential case and many rounding-rule cases.",
+     "zh": "这是多部分命题，机制不同于指数情形，且涉及多种取整规则的分情形讨论。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsOrbit encodes family B, m=3 with nondecreasing seed; parity increments eventually constant is d_{n+2}=d_n eventually; divergent orbits give D in ℤ>0 with x_n=D n/2+O(1) and ratio 1+O(1/n) (for n>=N). Floor k>=2 eventually constant, ceiling diverges iff seed not all equal (any k>=1), k=1 gives d_{n+2}=d_n for all n and all rules, and nearest k=2 has both a bounded and a divergent orbit — all the clauses of Proposition 6."
+   },
+   "provenance": {
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "cfd0a72bed62b2301395a377b2683cc9c40f5028f129508a72c455b55dd78a41",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "174e649471e606f6ea23f247090034489c7bb6464eeb21076b501b9c8c28e0da",
+    "audit_sha256": "99c56bd25d8e79f1ff85167632f9a5454613db09db5dd5b9386cc5f71ced90a0"
+   }
+  },
+  {
+   "id": "direct-5056394a460acd9792f01b05",
+   "candidate": "c7",
    "claims": [
     "s7"
    ],
    "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "39770e15325df5e7945df223a9220155f66733074ba379e1080e4228026a21a8",
-    "bytes": 22073,
-    "locator": "quote_1: bytes 13152..13232 sha256 729c34c17e5c3a7682f22ddcb6460eb5226891a98ca39ea03111264b14a5ef39; quote_2: bytes 13893..14060 sha256 97047dcfe3d876ca94b6284f59261ddb3246b794463ffc7c0a494da23d0bec6e"
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 21317..21466 sha256 ae79755bf4e890c3c5c5398d94222649803f8a9de983bcfb800c39166c56a03f"
    },
-   "lean": "import Mathlib\n\n-- A116732 extended to all integers: u_0 = u_1 = u_2 = 0, u_3 = 1,\n-- u_n = u_{n-1} + u_{n-2} + u_{n-3} - u_{n-4} for every integer n.\ndef IsU (u : ℤ → ℤ) : Prop :=\n  u 0 = 0 ∧ u 1 = 0 ∧ u 2 = 0 ∧ u 3 = 1 ∧\n  ∀ n : ℤ, u n = u (n - 1) + u (n - 2) + u (n - 3) - u (n - 4)\n\n-- Corollary (cor:reverse): the extension exists, is unique, and satisfies u_n = -u_{2-n}.\ndef wishpool_target_prop : Prop :=\n  (∃ u : ℤ → ℤ, IsU u) ∧\n  (∀ u v : ℤ → ℤ, IsU u → IsU v → u = v) ∧\n  (∀ u : ℤ → ℤ, IsU u → ∀ n : ℤ, u n = -u (2 - n))\n",
-   "target_sha256": "2e9e93cfb81cfb0e9540ba7283030a50383a32880a0dde66b75d0980cc16f167",
+   "lean": "import Mathlib\n\nopen Filter Topology\n\n-- rounding: q = 0 floor (A114834), q = 2 ceiling (A114833)  (source eq:rms)\nnoncomputable def rnd (q : ℕ) (z : ℝ) : ℤ := if q = 0 then ⌊z⌋ else if q = 1 then round z else ⌈z⌉\n\n-- a_{n+1} = a_n + Q(sqrt((a_n^2 + a_{n-1}^2)/2)) with initial pair (1,2), zero-indexed\ndef IsRmsSeq (q : ℕ) (a : ℕ → ℕ) : Prop :=\n  a 0 = 1 ∧ a 1 = 2 ∧\n    ∀ n, ((a (n + 2) : ℕ) : ℤ) =\n      (a (n + 1) : ℤ) + rnd q (Real.sqrt (((a (n + 1) : ℝ) ^ 2 + (a n : ℝ) ^ 2) / 2))\n\ndef wishpool_target_prop : Prop :=\n  ∃ s : ℝ,\n    (1 < s ∧ s < 2 ∧ s = 1 + Real.sqrt ((1 + s⁻¹ ^ 2) / 2) ∧\n      ∀ t : ℝ, 1 < t → t < 2 → t = 1 + Real.sqrt ((1 + t⁻¹ ^ 2) / 2) → t = s) ∧\n    2 * s ^ 4 - 4 * s ^ 3 + s ^ 2 - 1 = 0 ∧\n    ∀ q : ℕ, (q = 0 ∨ q = 2) → ∀ a : ℕ → ℕ, IsRmsSeq q a →\n      Tendsto (fun n : ℕ => (a (n + 1) : ℝ) / a n) atTop (𝓝 s)\n",
+   "target_sha256": "83681589b00dc919d710c5801f885a0704f4e10edef43b3348e6eea5d475cbd1",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -458,155 +527,77 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "2e9e93cfb81cfb0e9540ba7283030a50383a32880a0dde66b75d0980cc16f167",
+    "target_sha256": "83681589b00dc919d710c5801f885a0704f4e10edef43b3348e6eea5d475cbd1",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T08:32:00.238687930Z"
+    "checked_at": "2026-12-06T18:58:56.488580631Z"
    },
    "template": {
     "role": "other_result",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "A116732: $u_0=u_1=u_2=0$, $u_3=1$, $u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4}$; its extension to all integers is a function $\\mathbb{Z}\\to\\mathbb{Z}$ with these initial values satisfying the recurrence for every integer $n$.",
-     "domains": "$u:\\mathbb{Z}\\to\\mathbb{Z}$, $n\\in\\mathbb{Z}$.",
-     "quantifiers": "There is an extension; any two extensions coincide; for every extension and every integer $n$, $u_n=-u_{2-n}$.",
-     "assumptions": "Initial values and the recurrence at every integer index.",
-     "conclusions": "Existence and uniqueness of the two-sided extension and $u_n=-u_{2-n}$ for all $n\\in\\mathbb{Z}$.",
-     "boundaries": "$n=1$: $u_1=-u_1$ forces $u_1=0$, consistent.",
-     "nonvacuity": "The last coefficient $-1$ is invertible, so the recurrence runs backwards (source: $u_{-1}=-1$).",
-     "why_useful": "Reproves the reversal identity recorded in A116732 FORMULA, reflecting the palindromic characteristic polynomial $Q$.",
-     "prerequisites": "Palindromy of $Q$; uniqueness of solutions of a recurrence with invertible last coefficient."
+     "definitions": "a_{n+1}=a_n+Q(sqrt((a_n^2+a_{n-1}^2)/2)) with Q=ceiling (A114833) or floor (A114834), initial pair (1,2) (the initial zero of A114833 omitted).",
+     "domains": "a:ℕ→ℕ (zero-indexed a_0=1,a_1=2); s real.",
+     "quantifiers": "There is a unique s in (1,2) with s=1+sqrt((1+s^{-2})/2); it satisfies 2s^4-4s^3+s^2-1=0 and for both rounding rules the ratio a_{n+1}/a_n tends to s.",
+     "assumptions": "Initial pair (1,2); rounding floor or ceiling.",
+     "conclusions": "Convergence of consecutive ratios to the fixed point s.",
+     "boundaries": "Nearest rounding is not claimed. Ratio is defined as a_n>=1.",
+     "nonvacuity": "The sequences exist (a_{n+2}>=a_{n+1}+1) and the fixed point lies in (1,2) by the paper's contraction.",
+     "why_useful": "Gives the exact limit conjectured/observed for these OEIS sequences.",
+     "prerequisites": "Perturbed contraction convergence (Birken Theorem 2); g maps [1,2] to itself with |g'|<=1/2."
     }
    },
    "reading": {
     "en": {
-     "title": "Somos reversal identity $u_n=-u_{2-n}$ for A116732",
-     "statement": "Let $u_0=u_1=u_2=0$, $u_3=1$ and $u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4}$. The recurrence extends uniquely to a function $u:\\mathbb Z\\to\\mathbb Z$ satisfying it at every integer $n$, and this extension satisfies $u_n=-u_{2-n}$ for all $n\\in\\mathbb Z$.",
-     "motivation": "The identity was recorded in the OEIS entry A116732 and reflects the palindromic characteristic polynomial $Q$.",
-     "credit": "Identity recorded by Michael Somos (July 25, 2025) in A116732 (revision 33, FORMULA); proved here by Haobo Ma and Wenlin Zhang. The sequence A116732 is due to R. K. Guy.",
-     "contribution": "The last coefficient $-1$ is invertible, so the recurrence runs backwards and the extension is unique. Since $Q$ is palindromic, $n\\mapsto -u_{2-n}$ satisfies the same recurrence with the same initial data, so it equals $u$."
+     "title": "Ratio limit for the RMS-type relatives A114833 and A114834",
+     "statement": "Let $a_0=1$, $a_1=2$ and $a_{n+2}=a_{n+1}+Q\\big(\\sqrt{(a_{n+1}^2+a_n^2)/2}\\big)$, where $Q$ is ceiling (A114833, initial zero omitted) or floor (A114834). There is a unique $s\\in(1,2)$ with $s=1+\\sqrt{(1+s^{-2})/2}$; it satisfies $2s^4-4s^3+s^2-1=0$, and for both rounding rules $a_{n+1}/a_n\\to s$.",
+     "motivation": "These OEIS sequences add a rounded root-mean-square of the last two terms to the previous term. Their growth ratio should be the fixed point of the corresponding unrounded map.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The fixed-point constant already appears in the A114833 FORMULA field (Steinerberger, 2006). The proof uses Birken's inexact fixed-point contraction theorem.",
+     "contribution": "The ratio $\\rho_n=a_{n+1}/a_n$ satisfies $\\rho_{n+1}=g(\\rho_n)+\\varepsilon_n$ with $g(\\rho)=1+\\sqrt{(1+\\rho^{-2})/2}$ and a rounding error $\\varepsilon_n\\to0$. The map $g$ sends $[1,2]$ into itself with $|g'|\\le1/2$, so it is a contraction with fixed point $s$, and the perturbed contraction theorem gives $\\rho_n\\to s$."
     },
     "zh": {
-     "title": "A116732 的 Somos 反射恒等式 $u_n=-u_{2-n}$",
-     "statement": "设 $u_0=u_1=u_2=0$,$u_3=1$,$u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4}$。该递推唯一地延拓为在每个整数 $n$ 处都成立的函数 $u:\\mathbb Z\\to\\mathbb Z$,且该延拓对所有 $n\\in\\mathbb Z$ 满足 $u_n=-u_{2-n}$。",
-     "motivation": "该恒等式记录于 OEIS 条目 A116732,反映了特征多项式 $Q$ 的回文性。",
-     "credit": "恒等式由 Michael Somos(2025 年 7 月 25 日)记录于 A116732(第 33 版,FORMULA);本文由 Haobo Ma 与 Wenlin Zhang 证明。A116732 序列属 R. K. Guy。",
-     "contribution": "末项系数 $-1$ 可逆,故递推可向后进行且延拓唯一。因 $Q$ 回文,$n\\mapsto -u_{2-n}$ 满足同一递推与同样初值,故与 $u$ 相等。"
-    }
-   },
-   "selection": {
-    "priority": "start_here",
-    "reason": {
-     "en": "Fully elementary and self-contained: a linear recurrence and a symmetry argument.",
-     "zh": "完全初等且自足:只涉及线性递推与对称性论证。"
-    },
-    "dependencies": []
-   },
-   "audit": {
-    "verdict": "matches",
-    "argument": "IsU fixes u0..u3 = 0,0,0,1 and imposes the A116732 recurrence at every integer index, using ℤ subtraction with no truncation. This is exactly the source's 'extension of u_n to all integer indices'. The statement asserts existence, uniqueness as function equality, and u n = -u(2-n) for all n, which is the content of 'the unique extension … satisfies u_n=-u_{2-n}'. The boundary checks work: n=0 gives u0=-u2=0, n=3 gives u3=-u(-1)=1, and the source records u_{-1}=-1. Existence makes the statement nonvacuous."
-   },
-   "provenance": {
-    "whole_key": "9ee96c0057e2ce3639f6e4d0eb65c783466837e9edfc189ad3a7e937ebb2f62a",
-    "child_key": "4bfd7b203f4d165f181f4e6f319f22d5f376106678b42b5a1cfcb476080de5b4",
-    "whole_proposal_sha256": "dac0e32b760235dcb80402bdea509c0d12f9ca7204a613849b087c87e7fbd820",
-    "whole_audit_sha256": "226394b3c1bed7f3e807a13edf70aadfd836db7864e528c312e7d76997fe2d4f",
-    "proposal_sha256": "a206716ce87bd3cb4c856cdb17eeebfb30255edd73ca8c52648a3cd197730970",
-    "audit_sha256": "7325f1fdd91ea59eac96db9266b0297e3e19e6ae4a0ec96b6840e4a40c2cc7dc"
-   }
-  },
-  {
-   "id": "direct-3133ea68548b6f954f780138",
-   "candidate": "c7",
-   "claims": [
-    "s8"
-   ],
-   "kind": "written-result",
-   "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "39770e15325df5e7945df223a9220155f66733074ba379e1080e4228026a21a8",
-    "bytes": 22073,
-    "locator": "quote_1: bytes 14398..14674 sha256 d6b752ffe2a7367d68f904c5287966bb303648450fffc3aba59bb0a2ead29c13; quote_2: bytes 14762..14845 sha256 53061f0b3aa2c4d9f470d909e65f251b03aea8d16d577d525107810e69a0870e"
-   },
-   "lean": "import Mathlib\n\nopen Filter Topology Polynomial\n\n-- The number r of the paper's displayed definition: r = (1 + √13 + √(2√13 - 2)) / 4 (the A289917 number).\nnoncomputable def kimberlingR : ℝ := (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\n\n-- Barker's generating function of A289916 as displayed in Corollary (cor:kimberling):\n-- F(z) = (1+z)^2 (1-z+z^2-z^3+z^4-z^5+z^6) / ((1-z+z^2) Q(z)), Q(z) = z^4-z^3-z^2-z+1.\nnoncomputable def kimberlingF : PowerSeries ℚ :=\n  ((((1 + X) ^ 2 * (1 - X + X ^ 2 - X ^ 3 + X ^ 4 - X ^ 5 + X ^ 6) : ℚ[X]) : PowerSeries ℚ)) *\n  ((((1 - X + X ^ 2) * (X ^ 4 - X ^ 3 - X ^ 2 - X + 1) : ℚ[X]) : PowerSeries ℚ))⁻¹\n\n-- v_n = n-th coefficient of F.\nnoncomputable def kimberlingV (n : ℕ) : ℚ := PowerSeries.coeff n kimberlingF\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, kimberlingV n < kimberlingV (n + 1)) ∧\n  (∃ D : ℝ, 0 < D ∧\n    (fun n : ℕ => ((kimberlingV n : ℚ) : ℝ) - D * kimberlingR ^ n) =O[atTop] (fun _ => (1 : ℝ))) ∧\n  Tendsto (fun n : ℕ => ((kimberlingV (n + 1) : ℚ) : ℝ) / ((kimberlingV n : ℚ) : ℝ)) atTop\n    (𝓝 kimberlingR)\n",
-   "target_sha256": "c84aec87df8facce2c530becc3a4a75c6fd6e7266353b1ba1a8fb0265df11c28",
-   "environment": {
-    "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
-   },
-   "lean_check": {
-    "state": "passed",
-    "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "c84aec87df8facce2c530becc3a4a75c6fd6e7266353b1ba1a8fb0265df11c28",
-    "closed_prop_guard": true,
-    "checked_at": "2026-12-05T08:32:09.724794050Z"
-   },
-   "template": {
-    "role": "main_result",
-    "status": "awaiting_formalization",
-    "fields": {
-     "definitions": "$v_n$ is the $n$-th coefficient of $F(z)=\\frac{(1+z)^2(1-z+z^2-z^3+z^4-z^5+z^6)}{(1-z+z^2)Q(z)}$, $Q(z)=z^4-z^3-z^2-z+1$ (Barker's generating function, which the note derives from A289916's NAME). $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$ is the A289917 number.",
-     "domains": "$v:\\mathbb{N}\\to\\mathbb{Q}$ (in fact integers), $D\\in\\mathbb{R}$, $n\\in\\mathbb{N}$.",
-     "quantifiers": "For all $n\\ge0$, $v_n<v_{n+1}$; there exists $D>0$ with $v_n-Dr^n=O(1)$; and $v_{n+1}/v_n\\to r$.",
-     "assumptions": "None beyond the definition of $v_n$.",
-     "conclusions": "Strict increase for all $n\\ge0$ (Kimberling's conjecture 'the sequence is strictly increasing'); $v_n=Dr^n+O(1)$ with $D>0$; consecutive-ratio limit $r$.",
-     "boundaries": "$n=0$ included: $v_1-v_0=2$.",
-     "nonvacuity": "Unconditional statement about an explicit sequence; $F$ is a well-defined power series since the denominator has constant term 1.",
-     "why_useful": "Settles the increasing-sequence conjecture in A289916 rev. 11 COMMENTS and proves the ratio used in A289917's NAME.",
-     "prerequisites": "Barker's formula (2017); identity $(1+z^3)Q(z)=1-z-z^2-z^5-z^6+z^7$; partial fractions with simple poles; $Q'(r)>0$."
-    }
-   },
-   "reading": {
-    "en": {
-     "title": "Kimberling's increasing conjecture for A289916",
-     "statement": "Let $v_n$ be the coefficients of $F(z)=\\dfrac{(1+z)^2(1-z+z^2-z^3+z^4-z^5+z^6)}{(1-z+z^2)\\,Q(z)}$, $Q(z)=z^4-z^3-z^2-z+1$. Then $v_n<v_{n+1}$ for all $n\\ge0$; there is $D>0$ with $v_n=Dr^n+O(1)$ where $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$; and $v_{n+1}/v_n\\to r$.",
-     "motivation": "Kimberling's A289916 (revision 11, COMMENTS) conjectures the sequence is increasing; the ratio limit is the number named in A289917.",
-     "credit": "Conjecture by C. Kimberling (A289916); generating function by C. Barker (2017); proved by Haobo Ma and Wenlin Zhang.",
-     "contribution": "Using $(1+z^3)Q(z)=1-z-z^2-z^5-z^6+z^7$ and partial fractions with simple poles (with $Q'(r)>0$), the dominant pole gives $Dr^n$ plus a bounded remainder, from which strict monotonicity follows."
-    },
-    "zh": {
-     "title": "Kimberling 关于 A289916 的递增猜想",
-     "statement": "设 $v_n$ 为 $F(z)=\\dfrac{(1+z)^2(1-z+z^2-z^3+z^4-z^5+z^6)}{(1-z+z^2)\\,Q(z)}$ 的系数,$Q(z)=z^4-z^3-z^2-z+1$。则对所有 $n\\ge0$ 有 $v_n<v_{n+1}$;存在 $D>0$ 使 $v_n=Dr^n+O(1)$,其中 $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$;且 $v_{n+1}/v_n\\to r$。",
-     "motivation": "Kimberling 的 A289916(第 11 版,COMMENTS)猜想该序列递增;比值极限即 A289917 中所命名的数。",
-     "credit": "猜想由 C. Kimberling 提出(A289916);母函数由 C. Barker(2017)给出;由 Haobo Ma 与 Wenlin Zhang 证明。",
-     "contribution": "利用 $(1+z^3)Q(z)=1-z-z^2-z^5-z^6+z^7$ 及单极点部分分式(且 $Q'(r)>0$),主极点给出 $Dr^n$ 加有界余项,由此得到严格单调性。"
+     "title": "RMS 型相关序列 A114833 与 A114834 的比值极限",
+     "statement": "令 $a_0=1$，$a_1=2$，$a_{n+2}=a_{n+1}+Q\\big(\\sqrt{(a_{n+1}^2+a_n^2)/2}\\big)$，其中 $Q$ 为向上取整（A114833，略去起始的零）或向下取整（A114834）。存在唯一的 $s\\in(1,2)$ 满足 $s=1+\\sqrt{(1+s^{-2})/2}$；它满足 $2s^4-4s^3+s^2-1=0$，并且对两种取整规则都有 $a_{n+1}/a_n\\to s$。",
+     "motivation": "这些 OEIS 序列把最后两项的取整均方根加到前一项上。其增长比应是相应不取整映射的不动点。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该不动点常数已出现在 A114833 的 FORMULA 栏中（Steinerberger，2006）。证明使用 Birken 的不精确不动点压缩定理。",
+     "contribution": "比值 $\\rho_n=a_{n+1}/a_n$ 满足 $\\rho_{n+1}=g(\\rho_n)+\\varepsilon_n$，其中 $g(\\rho)=1+\\sqrt{(1+\\rho^{-2})/2}$，取整误差 $\\varepsilon_n\\to0$。映射 $g$ 把 $[1,2]$ 映入自身且 $|g'|\\le1/2$，故为以 $s$ 为不动点的压缩，扰动压缩定理给出 $\\rho_n\\to s$。"
     }
    },
    "selection": {
     "priority": "next",
     "reason": {
-     "en": "Explicit rational generating function and partial fractions; needs careful bounding for strict monotonicity but no perturbation theory.",
-     "zh": "显式有理母函数与部分分式;严格单调性需要仔细估计,但无需扰动理论。"
+     "en": "Self-contained and elementary (a contraction argument), but needs handling of rounding errors on the ratios.",
+     "zh": "命题自足且初等（压缩论证），但需处理比值上的取整误差。"
     },
     "dependencies": []
    },
    "audit": {
     "verdict": "matches",
-    "argument": "Kimberling's conjecture is encoded as strict increase v_n < v_{n+1} for all n≥0, which includes n=0 (v_1-v_0=2) as the source says. The asymptotic ∃D>0 with v_n - D r^n = O(1) and the ratio limit v_{n+1}/v_n → r make explicit 'their consecutive-ratio limit is the number defined in A289917', with r given by the paper's radical. The power-series inverse is genuine, because the denominator has constant term 1 over the field ℚ, so the definition is not vacuous or degenerate."
+    "argument": "IsRmsSeq is a_{n+1}=a_n+Q(sqrt((a_n^2+a_{n-1}^2)/2)) shifted to zero indexing with seed (1,2), restricted to floor and ceiling. The conclusion gives a unique s in (1,2) with s=1+sqrt((1+s^{-2})/2), the quartic 2s^4-4s^3+s^2-1=0, and ratio convergence to s for both rules, as in Proposition 7."
    },
    "provenance": {
-    "whole_key": "9ee96c0057e2ce3639f6e4d0eb65c783466837e9edfc189ad3a7e937ebb2f62a",
-    "child_key": "c9474043e6317fb73a82328796029d231a25bb57878822330e1f619d7d8ece66",
-    "whole_proposal_sha256": "dac0e32b760235dcb80402bdea509c0d12f9ca7204a613849b087c87e7fbd820",
-    "whole_audit_sha256": "226394b3c1bed7f3e807a13edf70aadfd836db7864e528c312e7d76997fe2d4f",
-    "proposal_sha256": "36787c63a42778573ebf7a11e75a7ad6909fb32bae6fb2e80b3dca3cba7ceaa2",
-    "audit_sha256": "e3c061299f09bb317c555be899a55174c01cde6234808ac3f8a6f541588777e9"
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "1b8b9fe77ad3a70f567464a41f59595bf2c430e53082b4a6f1061b522e69b00d",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "0b37214887f587af749a2a5a6d3c13689bea4eb9959643437872ede1e95d7d2f",
+    "audit_sha256": "d392bdb86e0978bd434f739e7babbc66b0a2cae26832c840d53d8a7c09ba2cd2"
    }
   },
   {
-   "id": "direct-6b76fd8e4bed1a7afd1b996c",
+   "id": "direct-836c4b06143ccff5c45b46c1",
    "candidate": "c8",
    "claims": [
-    "s9"
+    "s8"
    ],
    "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "39770e15325df5e7945df223a9220155f66733074ba379e1080e4228026a21a8",
-    "bytes": 22073,
-    "locator": "quote_1: bytes 16263..16449 sha256 0550072bfebfba421308ec86dc956dde481a5d6eee812f080a60943e7aee7a46"
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 25167..25510 sha256 b9dd018c5f4fb10fc1eff23896ae0eefe5717a5d2efd5be0ac4444800cb752de"
    },
-   "lean": "import Mathlib\n\n-- r = (1 + √13 + √(2√13 - 2)) / 4, as displayed in Section 1 of the note.\nnoncomputable def bernathR : ℝ := (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\n\n-- Left side of Corollary (cor:descartes): (Σ_{i=0}^3 y^{-i})^2 - 3 Σ_{i=0}^3 y^{-2i}.\nnoncomputable def hohnLHS (y : ℝ) : ℝ :=\n  (∑ i ∈ Finset.range 4, y⁻¹ ^ i) ^ 2 - 3 * ∑ i ∈ Finset.range 4, y⁻¹ ^ (2 * i)\n\ndef wishpool_target_prop : Prop :=\n  (∀ y : ℝ, y ≠ 0 →\n    hohnLHS y = -(2 * (y ^ 2 + 1) * (y ^ 4 - y ^ 3 - y ^ 2 - y + 1)) / y ^ 6) ∧\n  IsGreatest {y : ℝ | y ≠ 0 ∧ hohnLHS y = 0} bernathR\n",
-   "target_sha256": "36ff9fcbda5c90872a99620656e09662193fd5ca871378adb93a242302163697",
+   "lean": "import Mathlib\n\nopen Filter Topology\n\n-- r = (1 + sqrt 13 + sqrt(2 sqrt 13 - 2)) / 4 and lambda = sqrt r (source eq:square:eq)\nnoncomputable def rConst : ℝ :=\n  (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\n\nnoncomputable def lam : ℝ := Real.sqrt rConst\n\n-- Bernáth's sequence (source eq:rec), positive indexing, index 0 unused (set to 0):\n-- a_1=a_2=a_3=0, a_4=1, a_{n+1} = round sqrt(a_n^2 + a_{n-1}^2 + a_{n-2}^2 - a_{n-3}^2), n ≥ 4\ndef IsBernath (a : ℕ → ℕ) : Prop :=\n  a 0 = 0 ∧ a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 1 ∧\n    ∀ n, ((a (n + 5) : ℕ) : ℤ) =\n      round (Real.sqrt ((a (n + 4) : ℝ) ^ 2 + (a (n + 3) : ℝ) ^ 2 + (a (n + 2) : ℝ) ^ 2\n        - (a (n + 1) : ℝ) ^ 2))\n\ndef wishpool_target_prop : Prop :=\n  (∃! a : ℕ → ℕ, IsBernath a) ∧\n  (∀ a : ℕ → ℕ, IsBernath a →\n    (∀ n, 1 ≤ n → a n ≤ a (n + 1)) ∧ (∀ n, 4 ≤ n → 0 < a n) ∧\n    (∃ c : ℝ, 0 < c ∧ Tendsto (fun n : ℕ => (a n : ℝ) / (c * lam ^ n)) atTop (𝓝 1)) ∧\n    Tendsto (fun n : ℕ => (a (n + 1) : ℝ) / a n) atTop (𝓝 lam)) ∧\n  IsGreatest {x : ℝ | x ^ 8 - x ^ 6 - x ^ 4 - x ^ 2 + 1 = 0} lam\n",
+   "target_sha256": "651e580e3b11b69258dc2449798bf380998c3fe9577b2483638007f1eb4a9411",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -614,71 +605,710 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "36ff9fcbda5c90872a99620656e09662193fd5ca871378adb93a242302163697",
+    "target_sha256": "651e580e3b11b69258dc2449798bf380998c3fe9577b2483638007f1eb4a9411",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T08:32:18.876384490Z"
+    "checked_at": "2026-12-06T18:59:04.963727356Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "r=(1+sqrt13+sqrt(2sqrt13-2))/4, lambda=sqrt r. a_1=a_2=a_3=0, a_4=1, a_{n+1}=round sqrt(a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2) for n>=4 (nearest integer).",
+     "domains": "a:ℕ→ℕ with index 0 unused; c,lambda real.",
+     "quantifiers": "There is a unique such sequence; for it, monotone from index 1, positive from index 4, there exists c>0 with a_n/(c lambda^n)→1 and a_{n+1}/a_n→lambda; lambda is the greatest real root of x^8-x^6-x^4-x^2+1.",
+     "assumptions": "Seed (0,0,0,1) at indices 1..4, nearest-integer rounding.",
+     "conclusions": "As stated: unique nonnegative integer sequence, a_n ~ c lambda^n, ratio limit lambda, and lambda is the largest real root of the octic.",
+     "boundaries": "Index 0 is a dummy, set to 0 to make the sequence unique. The all-ones seed gives ratio 1 (not covered).",
+     "nonvacuity": "Source table: a_n = 0,0,0,1,1,1,2,2,3,4,5,7,9,12,16,21,28,37,48,63,83,109,143,188,247,324 for n=1..26.",
+     "why_useful": "Settles Bernáth's conjecture in A400645 COMMENTS.",
+     "prerequisites": "Rounding error bound, scalar projection with positive limit via the finite seed a_26=324, contraction argument on normalized squares, factorization of Q."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Bernáth's A400645: existence, positivity, asymptotics and ratio limit",
+     "statement": "Let $a_1=a_2=a_3=0$, $a_4=1$ and $a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$ for $n\\ge4$, with nearest-integer rounding (index $0$ is an unused dummy set to $0$). Then there is a unique nonnegative integer sequence satisfying this. It is nondecreasing from index 1 and positive from index 4. With $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$ and $\\lambda=\\sqrt r$, there is $c>0$ with $a_n/(c\\lambda^n)\\to1$ and $a_{n+1}/a_n\\to\\lambda$. Moreover $\\lambda$ is the largest real root of $x^8-x^6-x^4-x^2+1$.",
+     "motivation": "This is exactly the sequence A400645, whose COMMENTS contain Bernáth's conjecture that the consecutive ratios converge, to the stated constant.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The sequence and the conjecture are due to Bence Bernáth (A400645); the constant $r$ is from Kotesovec and Vepstas in A289917.",
+     "contribution": "The case $m=4$, $k=2$ of family B is applied. The rounding error is bounded, the scalar projection has a positive limit using the finite seed $a_{26}=324$ to start the estimate, and a contraction argument on the normalised squares gives the ratio limit. The root $r$ comes from the factorisation of $y^4-y^3-y^2-y+1$, and $\\lambda=\\sqrt r$ is the largest root of the octic."
+    },
+    "zh": {
+     "title": "Bernáth 的 A400645：存在性、正性、渐近与比值极限",
+     "statement": "令 $a_1=a_2=a_3=0$，$a_4=1$，当 $n\\ge4$ 时 $a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$，采用四舍五入（下标 $0$ 为未使用的占位项，取 $0$）。则满足此式的非负整数序列唯一存在，从下标 1 起非降，从下标 4 起为正。令 $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$，$\\lambda=\\sqrt r$，则存在 $c>0$ 使 $a_n/(c\\lambda^n)\\to1$，且 $a_{n+1}/a_n\\to\\lambda$。并且 $\\lambda$ 是 $x^8-x^6-x^4-x^2+1$ 的最大实根。",
+     "motivation": "这正是序列 A400645，其 COMMENTS 中含有 Bernáth 的猜想：相邻项之比收敛到所述常数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该序列与猜想来自 Bence Bernáth（A400645）；常数 $r$ 来自 A289917 中 Kotesovec 与 Vepstas 的工作。",
+     "contribution": "应用 B 族 $m=4$，$k=2$ 的情形。取整误差有界，标量投影有正的极限（利用有限初段 $a_{26}=324$ 启动估计），对归一化平方的压缩论证给出比值极限。常数 $r$ 来自 $y^4-y^3-y^2-y+1$ 的因式分解，$\\lambda=\\sqrt r$ 是该八次多项式的最大根。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The concrete motivating instance; follows from the general theorem but also needs the explicit constant and the octic.",
+     "zh": "这是促成本文的具体实例；可由一般定理推出，但还需显式常数与八次多项式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9120ea35b967d4b68cf7fb67"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a15dd03a10163d5e5f5be802"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-090800f1b898e22446fdee0d"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-fe9fa4dc7daad6b28b4c19cb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Seed, nearest rounding, r and lambda=sqrt r are as in the source. Statement gives unique existence, monotone from index 1, positive from index 4, a_n/(c lambda^n)→1 with c>0, ratio limit lambda, and lambda greatest real root of x^8-x^6-x^4-x^2+1 (IsGreatest). This is Theorem 8."
+   },
+   "provenance": {
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "d7059c7fe90e67b667d31a5b211881e571c8bc5772f7ba56e864c8d7201ad067",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "8ff54efe1e494446887061a11f8a091bc2792486ff7709b8013b731e88681645",
+    "audit_sha256": "01f8007e2cb290dc9d574821c08dee27e2816bbe9ffdfdd42c5193e212f07497"
+   }
+  },
+  {
+   "id": "direct-a0d9712f5679534338b6cf20",
+   "candidate": "c9",
+   "claims": [
+    "s13"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 36344..36612 sha256 f2314b2d173c4abf8fee8d30ba4a64a6dab2d8d3dcc442245e4d4e170f5f4e8c"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology\n\n-- rounding rule: q = 0 floor, q = 1 nearest integer, q = 2 ceiling\nnoncomputable def rnd (q : ℕ) (z : ℝ) : ℤ := if q = 0 then ⌊z⌋ else if q = 1 then round z else ⌈z⌉\n\n-- coefficient pattern: family A (fam = false) all +1; family B (fam = true) first term -1\nnoncomputable def sgn (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\n-- radicand sum_i sgn_i x_{n+i}^2, square-rooted: the m-term norm (family A, m = 2,3) or the\n-- signed four-term rule x_{n+3}^2 = x_{n+2}^2 + x_{n+1}^2 + x_n^2 - x_{n-1}^2 (family B, m = 4)\nnoncomputable def sqrtF (fam : Bool) (m : ℕ) (x : ℕ → ℝ) (n : ℕ) : ℝ :=\n  Real.sqrt (∑ i : Fin m, sgn fam i * x (n + i) ^ 2)\n\n-- characteristic polynomial: p_m(y) = y^m - y^{m-1} - ... - y - 1 (A), y^4 - y^3 - y^2 - y + 1 (B, m = 4)\nnoncomputable def charPoly (fam : Bool) (m : ℕ) (t : ℝ) : ℝ :=\n  t ^ m - ∑ i ∈ Finset.range m, sgn fam i * t ^ i\n\n-- the table of bounded initial data (source Theorem square:thm:rounding)\ndef boundedData (fam : Bool) (m q : ℕ) (x : ℕ → ℕ) : Prop :=\n  if fam = false ∧ m = 2 then\n    (if q = 0 then x 1 ≤ 2 else if q = 1 then x 1 ≤ 1 else x 0 = 0 ∧ x 1 = 0)\n  else if fam = false ∧ m = 3 then\n    (if q = 0 then x 2 ≤ 1 else x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0)\n  else\n    (if q = 0 then x 3 ≤ 1 ∨ (x 0 = 2 ∧ x 1 = 2 ∧ x 2 = 2 ∧ x 3 = 2)\n     else if q = 1 then (x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0 ∧ x 3 = 0) ∨ (x 0 = 1 ∧ x 1 = 1 ∧ x 2 = 1 ∧ x 3 = 1)\n     else x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0 ∧ x 3 = 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (fam : Bool) (m : ℕ), ((fam = false ∧ (m = 2 ∨ m = 3)) ∨ (fam = true ∧ m = 4)) →\n  ∀ q : ℕ, q ≤ 2 → ∀ R : ℝ, 1 < R → charPoly fam m R = 0 →\n  ∀ x : ℕ → ℕ, (∀ i, i + 1 < m → x i ≤ x (i + 1)) →\n    (∀ n, ((x (n + m) : ℕ) : ℤ) = rnd q (sqrtF fam m (fun j => (x j : ℝ)) n)) →\n    Monotone x ∧\n    (BddAbove (Set.range x) ↔ boundedData fam m q x) ∧\n    (BddAbove (Set.range x) → ∃ N : ℕ, ∀ n, N ≤ n → x n = x (m - 1)) ∧\n    (¬ BddAbove (Set.range x) → ∃ C : ℝ, 0 < C ∧\n      (∃ K : ℝ, ∀ n : ℕ, |(x n : ℝ) - C * Real.sqrt R ^ n| ≤ K) ∧\n      (∃ K : ℝ, ∀ n : ℕ, 0 < x n →\n        |(x (n + 1) : ℝ) / x n - Real.sqrt R| ≤ K * (Real.sqrt R)⁻¹ ^ n))\n",
+   "target_sha256": "0ecb9d9f7397f49f6e801acc0de2fc574b8b770da9004c3cc9950fd1a4ff4f7c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0ecb9d9f7397f49f6e801acc0de2fc574b8b770da9004c3cc9950fd1a4ff4f7c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-06T18:59:14.636065993Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "R is floor, nearest integer or ceiling. Positive m-term rule (m=2,3): x_{n+m}=R(sqrt(sum x_{n+i}^2)); signed rule: a_{n+1}=R(sqrt(a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2)). R_m the root >1 of y^m-y^{m-1}-...-1 and lambda=sqrt r for the signed rule (r root >1 of y^4-y^3-y^2-y+1); Lambda=sqrt(R_m) or lambda.",
+     "domains": "Orbits in ℕ with nondecreasing initial tuples of length 2, 3 or 4.",
+     "quantifiers": "For each rule and rounding, each nondecreasing seed: sequence exists, is nondecreasing; bounded iff the seed is in the table; bounded orbits are eventually the last initial term; unbounded orbits satisfy z_n=C Lambda^n+O(1) and z_{n+1}/z_n=Lambda+O(Lambda^{-n}), C>0.",
+     "assumptions": "Nondecreasing nonnegative integer initial tuple.",
+     "conclusions": "Table of bounded initial data: two-term floor x_1<=2, nint x_1<=1, ceil all zero; three-term floor x_2<=1, nint all zero, ceil all zero; signed floor last term <=1 or (2,2,2,2), nint (0,0,0,0) or (1,1,1,1), ceil all zero. All other seeds are unbounded with the stated asymptotics.",
+     "boundaries": "The table covers equality cases; for nearest rounding no ties; the all-zero seeds are bounded for every rule.",
+     "nonvacuity": "Source seeds: A063827 (1,2), A400644 (0,0,1), A400645 (0,0,0,1); floor makes these eventually constant at 2,1,1 and ceiling makes them diverge.",
+     "why_useful": "Gives a complete characterization of the dichotomy between traps and exponential growth, extending Bernáth's and Roldán's cases and the OEIS floor/ceiling sequences.",
+     "prerequisites": "Escape analysis, scalar projection with positive limit, forcing lemma, root structure of p_m and Q."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact classification of bounded orbits and bounded-error asymptotics for square-root recurrences under all rounding rules",
+     "statement": "Let $\\mathcal R$ be floor, nearest integer or ceiling, and start from a nondecreasing tuple of nonnegative integers. Consider the rules $x_{n+m}=\\mathcal R(\\sqrt{\\sum_{i=0}^{m-1}x_{n+i}^2})$ for $m=2,3$, and the signed four-term rule $a_{n+1}=\\mathcal R(\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2})$. Each orbit exists and is nondecreasing. It is bounded exactly for the following seeds. Two-term rule: floor $x_1\\le2$; nearest $x_1\\le1$; ceiling all zero. Three-term rule: floor $x_2\\le1$; nearest all zero; ceiling all zero. Signed rule: floor last term $\\le1$ or seed $(2,2,2,2)$; nearest $(0,0,0,0)$ or $(1,1,1,1)$; ceiling all zero. Bounded orbits are eventually equal to the last initial term. Every other orbit is unbounded and satisfies $z_n=C\\Lambda^n+O(1)$ and $z_{n+1}/z_n=\\Lambda+O(\\Lambda^{-n})$ with $C>0$, where $\\Lambda=\\sqrt{R_m}$ with $R_m$ the root $>1$ of $y^m-y^{m-1}-\\dots-1$ (for $m=2,3$), and $\\Lambda=\\lambda=\\sqrt r$ with $r$ the root $>1$ of $y^4-y^3-y^2-y+1$ for the signed rule.",
+     "motivation": "The paper's general theorem gives asymptotics for divergent orbits. For the square-root rules one can say exactly which seeds are trapped and which diverge, extending the special cases of Bernáth and Roldán and the OEIS floor and ceiling sequences.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It extends the cases studied by Bernáth and by Roldán, and covers OEIS sequences such as A063827, A400644 and A400645 under all rounding rules.",
+     "contribution": "The square-root rules are the cases $k=2$ of the general theorem, with $m=2,3$ in family A and $m=4$ in family B. The escape criteria reduce the bounded/unbounded question to finite checks on seeds with small last term, which produce the table. For unbounded orbits the general theorem gives the asymptotics with $O(1)$ error."
+    },
+    "zh": {
+     "title": "平方根递推在所有取整规则下有界轨道的精确分类与有界误差渐近",
+     "statement": "设 $\\mathcal R$ 为向下取整、四舍五入或向上取整，从非降非负整数元组出发。考虑规则 $x_{n+m}=\\mathcal R(\\sqrt{\\sum_{i=0}^{m-1}x_{n+i}^2})$（$m=2,3$），以及带符号四项规则 $a_{n+1}=\\mathcal R(\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2})$。每个轨道存在且非降。轨道有界恰对下列初值成立。两项规则：向下取整 $x_1\\le2$；四舍五入 $x_1\\le1$；向上取整全为零。三项规则：向下取整 $x_2\\le1$；四舍五入全为零；向上取整全为零。带符号规则：向下取整最后一项 $\\le1$ 或初值为 $(2,2,2,2)$；四舍五入 $(0,0,0,0)$ 或 $(1,1,1,1)$；向上取整全为零。有界轨道最终等于最后一个初始项。其余轨道均无界，并满足 $z_n=C\\Lambda^n+O(1)$ 与 $z_{n+1}/z_n=\\Lambda+O(\\Lambda^{-n})$，$C>0$。其中对 $m=2,3$，$\\Lambda=\\sqrt{R_m}$，$R_m$ 为 $y^m-y^{m-1}-\\dots-1$ 的大于 1 的根；对带符号规则，$\\Lambda=\\lambda=\\sqrt r$，$r$ 为 $y^4-y^3-y^2-y+1$ 的大于 1 的根。",
+     "motivation": "论文的一般定理给出发散轨道的渐近。对平方根规则，可以精确说明哪些初值被困、哪些发散，推广了 Bernáth 与 Roldán 的特例以及 OEIS 的向下与向上取整序列。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它推广了 Bernáth 与 Roldán 研究的情形，并在所有取整规则下涵盖 A063827、A400644、A400645 等 OEIS 序列。",
+     "contribution": "平方根规则是一般定理 $k=2$ 的情形，对应 A 族 $m=2,3$ 与 B 族 $m=4$。逃逸准则把有界/无界问题化为对最后一项较小的初值的有限检验，得到上述表格。对无界轨道，一般定理给出带 $O(1)$ 误差的渐近。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It combines the general asymptotic theorem, the escape criteria and a full case table across three rounding rules.",
+     "zh": "它综合了一般渐近定理、逃逸准则以及涵盖三种取整规则的完整情形表。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9120ea35b967d4b68cf7fb67"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a15dd03a10163d5e5f5be802"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-fe9fa4dc7daad6b28b4c19cb"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-5e46a3847c77126153f39a2f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Cases (A,m=2), (A,m=3) and (B,m=4 with k=2 via sqrtF) are exactly the two positive norm rules and the signed four-term rule. boundedData matches the table cell by cell (two-term floor x1<=2, nearest x1<=1, ceiling all zero; three-term floor x2<=1, others all zero; signed floor last<=1 or (2,2,2,2), nearest (0,0,0,0)/(1,1,1,1), ceiling all zero). Monotone, bounded-iff-table, eventual constant x(m-1), and the unbounded asymptotics with Λ=sqrt R and ratio bound match Theorem 13."
+   },
+   "provenance": {
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "001dd0f62d9825feeb1d3989ddaadefa2870c67395dbc88cdd5d551b65263124",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "9e7a7d4d27ba3148662653d58a5b6470d0f3bd9caaea9b4a713ae4fb5a075bdf",
+    "audit_sha256": "ae215728cf0fc351acf5a09a67a14d8ee307786c3cfca4fa8d101ef2382a2c48"
+   }
+  },
+  {
+   "id": "direct-a72f16ff5291d1983e087108",
+   "candidate": "c10",
+   "claims": [
+    "s16"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 48640..48807 sha256 97047dcfe3d876ca94b6284f59261ddb3246b794463ffc7c0a494da23d0bec6e"
+   },
+   "lean": "import Mathlib\n\n-- u_0 = u_1 = u_2 = 0, u_3 = 1, u_n = u_{n-1} + u_{n-2} + u_{n-3} - u_{n-4} (A116732),\n-- extended to all integer indices by the same recurrence (invertible last coefficient)\ndef IsExtU (u : ℤ → ℤ) : Prop :=\n  u 0 = 0 ∧ u 1 = 0 ∧ u 2 = 0 ∧ u 3 = 1 ∧\n    ∀ n : ℤ, u n = u (n - 1) + u (n - 2) + u (n - 3) - u (n - 4)\n\ndef wishpool_target_prop : Prop :=\n  (∃! u : ℤ → ℤ, IsExtU u) ∧ ∀ u : ℤ → ℤ, IsExtU u → ∀ n : ℤ, u n = - u (2 - n)\n",
+   "target_sha256": "848b6227c56b0368643a463e711cab6ba91f6f394aa29a176daa74953fbf25e9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "848b6227c56b0368643a463e711cab6ba91f6f394aa29a176daa74953fbf25e9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-06T18:59:24.343788318Z"
    },
    "template": {
     "role": "other_result",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "$Q(y)=y^4-y^3-y^2-y+1$; $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$.",
-     "domains": "$y\\in\\mathbb{R}\\setminus\\{0\\}$.",
-     "quantifiers": "For all real $y\\ne0$ the identity holds; and $r$ is the greatest element of $\\{y\\ne0: \\text{LHS}(y)=0\\}$.",
-     "assumptions": "$y\\ne0$.",
-     "conclusions": "$(\\sum_{i=0}^3y^{-i})^2-3\\sum_{i=0}^3y^{-2i}=-2(y^2+1)Q(y)/y^6$, and the largest real zero of the left side is $r$.",
-     "boundaries": "$y=0$ excluded (left side undefined).",
-     "nonvacuity": "$r\\approx1.722\\ne0$ is a root of $Q$, so the zero set is nonempty.",
-     "why_useful": "Proves the identity recorded by C. L. Hohn (2025) in A289917 FORMULA (a Descartes-type kissing-circle relation).",
-     "prerequisites": "Expansion; factorization of $Q$ showing $r$ is its largest real root."
+     "definitions": "u_0=u_1=u_2=0, u_3=1, u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4} for n>=4, extended to all integers by the same recurrence (valid since the last coefficient is invertible), giving u_{-1}=-1.",
+     "domains": "u:ℤ→ℤ.",
+     "quantifiers": "There is a unique integer-indexed extension, and for every n in ℤ, u_n=-u_{2-n}.",
+     "assumptions": "The four initial values and the recurrence for all integers.",
+     "conclusions": "u_n = -u_{2-n} for all integers n.",
+     "boundaries": "n=1 gives u_1=-u_1 so u_1=0, consistent; n=2 gives u_2=-u_0.",
+     "nonvacuity": "u_{-1}=u_3... computed from the recurrence; the seed (0,0,0,1) is explicit.",
+     "why_useful": "Proves the symmetry recorded in OEIS A116732.",
+     "prerequisites": "Palindromic characteristic polynomial and uniqueness of recurrence solutions."
     }
    },
    "reading": {
     "en": {
-     "title": "Hohn's identity for A289917 and $r$ as the largest real zero",
-     "statement": "For real $y\\ne0$, $\\Big(\\sum_{i=0}^3y^{-i}\\Big)^2-3\\sum_{i=0}^3y^{-2i}=-\\dfrac{2(y^2+1)Q(y)}{y^6}$ with $Q(y)=y^4-y^3-y^2-y+1$. Consequently the largest real $y\\ne0$ at which the left side vanishes is $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$.",
-     "motivation": "This is a Descartes-type kissing-circle relation recorded in the OEIS entry A289917, and it pins down the constant $r$.",
-     "credit": "Identity recorded by Charles L. Hohn (November 13, 2025) in A289917; proved by Haobo Ma and Wenlin Zhang.",
-     "contribution": "Expand both sides to verify the identity. Then the nonzero zeros are the real roots of $Q$ (since $y^2+1>0$), and the factorization of $Q$ shows $r$ is its largest real root."
+     "title": "Reversal identity $u_n=-u_{2-n}$ for A116732",
+     "statement": "Let $u_0=u_1=u_2=0$, $u_3=1$ and $u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4}$ for $n\\ge4$. The recurrence extends uniquely to a sequence $u:\\mathbb Z\\to\\mathbb Z$ satisfying it for all integers $n$ (it can be run backwards because the coefficient of $u_{n-4}$ is invertible), giving for example $u_{-1}=-1$. For this extension, $u_n=-u_{2-n}$ for all $n\\in\\mathbb Z$.",
+     "motivation": "The sequence A116732 is the unrounded linear companion of A400645. A symmetry about index 1 of its two-sided extension reflects the palindromic structure of the characteristic polynomial.",
+     "credit": "The identity was recorded by Michael Somos (July 25, 2025) in A116732, revision 33, FORMULA. The proof in this paper is by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The characteristic polynomial $y^4-y^3-y^2-y+1$ is palindromic. Hence $n\\mapsto-u_{2-n}$ satisfies the same recurrence and the same four initial values, and uniqueness of solutions of the recurrence gives equality."
     },
     "zh": {
-     "title": "A289917 的 Hohn 恒等式与作为最大实零点的 $r$",
-     "statement": "对实数 $y\\ne0$,$\\Big(\\sum_{i=0}^3y^{-i}\\Big)^2-3\\sum_{i=0}^3y^{-2i}=-\\dfrac{2(y^2+1)Q(y)}{y^6}$,其中 $Q(y)=y^4-y^3-y^2-y+1$。因此左端为零的最大实数 $y\\ne0$ 是 $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$。",
-     "motivation": "这是记录于 OEIS 条目 A289917 的 Descartes 型相切圆关系,并确定了常数 $r$。",
-     "credit": "恒等式由 Charles L. Hohn(2025 年 11 月 13 日)记录于 A289917;由 Haobo Ma 与 Wenlin Zhang 证明。",
-     "contribution": "展开两边验证恒等式。由于 $y^2+1>0$,非零零点即 $Q$ 的实根,而 $Q$ 的因式分解表明 $r$ 是其最大实根。"
+     "title": "A116732 的反射恒等式 $u_n=-u_{2-n}$",
+     "statement": "令 $u_0=u_1=u_2=0$，$u_3=1$，当 $n\\ge4$ 时 $u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4}$。该递推唯一地延拓为 $u:\\mathbb Z\\to\\mathbb Z$，对所有整数 $n$ 成立（因 $u_{n-4}$ 的系数可逆，可向后递推），例如得到 $u_{-1}=-1$。对这一延拓，对所有 $n\\in\\mathbb Z$ 有 $u_n=-u_{2-n}$。",
+     "motivation": "序列 A116732 是 A400645 的不取整线性伴随序列。其双向延拓关于下标 1 的对称性反映了特征多项式的回文结构。",
+     "credit": "该恒等式由 Michael Somos 于 2025 年 7 月 25 日记录在 A116732 第 33 版的 FORMULA 栏中。本文中的证明由 Haobo Ma 与 Wenlin Zhang 给出。",
+     "contribution": "特征多项式 $y^4-y^3-y^2-y+1$ 是回文的。因此 $n\\mapsto-u_{2-n}$ 满足同一递推与同样的四个初值，由递推解的唯一性得到相等。"
     }
    },
    "selection": {
     "priority": "start_here",
     "reason": {
-     "en": "A finite algebraic identity plus a factorization; the most approachable target.",
-     "zh": "有限的代数恒等式加因式分解;最容易上手的目标。"
+     "en": "A short, fully elementary identity: check the initial values and use the palindromic recurrence.",
+     "zh": "这是一个简短且完全初等的恒等式：验证初值并利用回文递推即可。"
     },
     "dependencies": []
    },
    "audit": {
     "verdict": "matches",
-    "argument": "hohnLHS is exactly (Σ_{i<4} y^{-i})^2 - 3Σ_{i<4} y^{-2i}. The first conjunct is the displayed identity for y≠0, and I verified by hand that both sides times y^6 equal -2y^6+2y^5+4y^3+2y-2. The second conjunct, IsGreatest of {y ≠ 0 : LHS(y)=0} at r, is 'the largest real solution of the left side equal to zero is r'. The left side is undefined at y=0 in the source, so restricting to y≠0 is the right domain, and the zero set is nonempty because Q(r)=0."
+    "argument": "IsExtU fixes u_0..u_3=0,0,0,1 and imposes the recurrence for every integer n, which forces u_{-1}=-1 and the unique two-sided extension; ∃! encodes 'the unique extension'. The identity u n = -u(2-n) for all n is the corollary."
    },
    "provenance": {
-    "whole_key": "9ee96c0057e2ce3639f6e4d0eb65c783466837e9edfc189ad3a7e937ebb2f62a",
-    "child_key": "4d5f083848de7a1dbad008d38e145f6ca7986858cc41b2bda43b363a3daee7d9",
-    "whole_proposal_sha256": "dac0e32b760235dcb80402bdea509c0d12f9ca7204a613849b087c87e7fbd820",
-    "whole_audit_sha256": "226394b3c1bed7f3e807a13edf70aadfd836db7864e528c312e7d76997fe2d4f",
-    "proposal_sha256": "0a8286c56f6d0ee7a7cdd8f763c49d0c87941411116d1c21097cb74f44a15499",
-    "audit_sha256": "861e26bd20758ff8f9fddff03c7ad99fa8b0f8ff4ffc29f42128935cf64a30b3"
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "6611fe4d2cb9dd6bec290f758607fd184da719e3531f681abf7f6b70fac5acf3",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "217485f235ae5dbf833e532f2c971c6e337fc5d2333384d9d39ee4bde571c8d9",
+    "audit_sha256": "98185643020a12032ab0d25b80b5d1a327a70f828258c1b2a561069f6ad13f1b"
+   }
+  },
+  {
+   "id": "direct-9e4284ac6fa77787154719ae",
+   "candidate": "c11",
+   "claims": [
+    "s17"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 49152..49428 sha256 d6b752ffe2a7367d68f904c5287966bb303648450fffc3aba59bb0a2ead29c13"
+   },
+   "lean": "import Mathlib\n\nopen PowerSeries\n\n-- r = (1 + sqrt 13 + sqrt(2 sqrt 13 - 2)) / 4 (source definition of r)\nnoncomputable def rConst : ℝ :=\n  (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\n\n-- Q(z) = z^4 - z^3 - z^2 - z + 1 as a power series\nnoncomputable def Qs : PowerSeries ℚ := X ^ 4 - X ^ 3 - X ^ 2 - X + 1\n\n-- F(z) = (1+z)^2 (1+z^7) / ((1+z^3) Q(z)) = sum v_n z^n (Barker's formula, A289916)\nnoncomputable def Fs : PowerSeries ℚ :=\n  ((1 + X) ^ 2 * (1 + X ^ 7)) * (((1 + X ^ 3) * Qs)⁻¹)\n\nnoncomputable def vSeq (n : ℕ) : ℚ := coeff n Fs\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, vSeq n < vSeq (n + 1)) ∧\n  ∃ D : ℝ, 0 < D ∧ ∃ K : ℝ, ∀ n : ℕ, |(vSeq n : ℝ) - D * rConst ^ n| ≤ K\n",
+   "target_sha256": "ae36aba00e43b1ceb573687ea651fa82bfc095364ac20622a67fe42e9450daec",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ae36aba00e43b1ceb573687ea651fa82bfc095364ac20622a67fe42e9450daec",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-06T18:59:35.176550861Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "v_n are the coefficients of F(z)=(1+z)^2(1+z^7)/((1+z^3)Q(z)) (Barker's formula, shown by the paper to follow from the NAME of A289916), Q(z)=z^4-z^3-z^2-z+1, r=(1+sqrt13+sqrt(2sqrt13-2))/4.",
+     "domains": "n natural; rational coefficients (in fact integers).",
+     "quantifiers": "For all n>=0, v_n<v_{n+1}; and there exist D>0 and K with |v_n - D r^n|<=K for all n.",
+     "assumptions": "v defined through the power series F.",
+     "conclusions": "Strict monotonicity and v_n = D r^n + O(1) with D>0.",
+     "boundaries": "v_1-v_0=2; strictness for n>=0 includes the first step.",
+     "nonvacuity": "v_0=1, v_1=3, and w_k=round(9(k+1)/7)=1,3,4,5,6,8,9,... gives the series per the source.",
+     "why_useful": "Proves a conjecture of Kimberling in OEIS and identifies the limit ratio.",
+     "prerequisites": "Recurrence for the series 1/((1+z^3)Q(z)), partial fractions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Kimberling's strictly increasing conjecture for A289916 and its growth",
+     "statement": "Let $v_n$ be the coefficients of $F(z)=(1+z)^2(1+z^7)/\\big((1+z^3)Q(z)\\big)$, where $Q(z)=z^4-z^3-z^2-z+1$ (Barker's formula, which the paper shows follows from the definition of A289916), and let $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$. Then $v_n<v_{n+1}$ for all $n\\ge0$, and there are $D>0$ and $K$ with $|v_n-Dr^n|\\le K$ for all $n$. Hence the consecutive-ratio limit of $v_n$ is $r$, the number defined in A289917.",
+     "motivation": "Kimberling conjectured in the COMMENTS of A289916 that the sequence is strictly increasing. It is natural to ask also for its growth rate, which is tied to the constant of A289917.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, resolving the increasing-sequence conjecture of Kimberling in A289916 (revision 11) with the help of Barker's formula.",
+     "contribution": "The series $1/((1+z^3)Q(z))$ satisfies a linear recurrence whose characteristic polynomial has $r$ as dominant root and unit-circle roots otherwise. Partial fractions give $v_n=Dr^n+O(1)$ with $D>0$, and the explicit exponential term dominates the bounded oscillation from some index on. The first steps are checked directly to get strict monotonicity for all $n\\ge0$."
+    },
+    "zh": {
+     "title": "Kimberling 关于 A289916 严格递增的猜想及其增长",
+     "statement": "设 $v_n$ 为 $F(z)=(1+z)^2(1+z^7)/\\big((1+z^3)Q(z)\\big)$ 的系数，其中 $Q(z)=z^4-z^3-z^2-z+1$（Barker 公式，论文证明其可由 A289916 的定义推出），并令 $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$。则对所有 $n\\ge0$ 有 $v_n<v_{n+1}$，且存在 $D>0$ 与 $K$ 使得对所有 $n$ 有 $|v_n-Dr^n|\\le K$。因此 $v_n$ 的相邻项比值极限为 $r$，即 A289917 中定义的那个数。",
+     "motivation": "Kimberling 在 A289916 的 COMMENTS 中猜想该序列严格递增。自然也要问其增长率，它与 A289917 的常数相关。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 借助 Barker 公式证明，解决了 Kimberling 在 A289916（第 11 版）中提出的递增猜想。",
+     "contribution": "级数 $1/((1+z^3)Q(z))$ 满足一个线性递推，其特征多项式以 $r$ 为主根，其余根在单位圆上。部分分式给出 $v_n=Dr^n+O(1)$，$D>0$，且从某个下标起显式指数项压过有界振荡。对最初几步直接验证，从而得到所有 $n\\ge0$ 的严格单调性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Explicit generating-function computation, approachable but needs careful control of the oscillating part.",
+     "zh": "显式的生成函数计算，易于着手，但需仔细控制振荡部分。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a15dd03a10163d5e5f5be802"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Strict increase v_n<v_{n+1} for all n>=0 and v_n=D r^n+O(1) with D>0 are the two substantive assertions, with the correct F, Q and r; the power-series inverse is legitimate (constant coefficient 1). The missing ratio clause is a trivial corollary, so not blocking."
+   },
+   "provenance": {
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "7daba60eaa73194ae7992ef2a56044e55ef24daf9fbf1cc804cb1841f710a143",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "20a9f5ba9de0fdb325a28f6d8361a64f09a493d5c9249ce4d00c2861a42b7dcc",
+    "audit_sha256": "48668b9eb2ad99be98e2f8e9cd943a9b196f1850fe257c10821ec8c99407e9b1"
+   }
+  },
+  {
+   "id": "direct-591f17ba38a2df22050eff48",
+   "candidate": "c12",
+   "claims": [
+    "s18"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 51024..51210 sha256 0550072bfebfba421308ec86dc956dde481a5d6eee812f080a60943e7aee7a46"
+   },
+   "lean": "import Mathlib\n\n-- r = (1 + sqrt 13 + sqrt(2 sqrt 13 - 2)) / 4 and Q(y) = y^4 - y^3 - y^2 - y + 1 (source definition of r)\nnoncomputable def rConst : ℝ :=\n  (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\n\nnoncomputable def lhs (y : ℝ) : ℝ :=\n  (∑ i ∈ Finset.range 4, y⁻¹ ^ i) ^ 2 - 3 * ∑ i ∈ Finset.range 4, y⁻¹ ^ (2 * i)\n\ndef wishpool_target_prop : Prop :=\n  (∀ y : ℝ, y ≠ 0 →\n    lhs y = -(2 * (y ^ 2 + 1) * (y ^ 4 - y ^ 3 - y ^ 2 - y + 1)) / y ^ 6) ∧\n  IsGreatest {y : ℝ | y ≠ 0 ∧ lhs y = 0} rConst\n",
+   "target_sha256": "eab838a0e94d163125020bc21a5bf6ad3cfa87567773dd7184e09dd65e635f16",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "eab838a0e94d163125020bc21a5bf6ad3cfa87567773dd7184e09dd65e635f16",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-06T18:59:47.337263700Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Q(y)=y^4-y^3-y^2-y+1, r=(1+sqrt13+sqrt(2sqrt13-2))/4.",
+     "domains": "y real nonzero.",
+     "quantifiers": "For all y≠0 the identity holds; r is the greatest element of the set of nonzero real y where the left side vanishes.",
+     "assumptions": "y≠0.",
+     "conclusions": "The displayed identity and the characterization of r as the largest real zero.",
+     "boundaries": "y=0 excluded; the zeros are the roots of Q (the factor y^2+1 has none).",
+     "nonvacuity": "r itself is a zero (Q(r)=0).",
+     "why_useful": "Proves the identity recorded by C. Hohn in A289917 and links r to a sum characterization.",
+     "prerequisites": "Factorization Q(y)=(y^2-beta y+1)(y^2+(beta-1)y+1) with beta=(1+sqrt13)/2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Hohn's algebraic identity and the largest root r",
+     "statement": "Let $Q(y)=y^4-y^3-y^2-y+1$ and $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$. For every real $y\\ne0$, $\\big(\\sum_{i=0}^{3}y^{-i}\\big)^2-3\\sum_{i=0}^{3}y^{-2i}=-\\dfrac{2(y^2+1)Q(y)}{y^6}$. Consequently $r$ is the largest nonzero real $y$ for which the left-hand side vanishes.",
+     "motivation": "The identity characterises the growth constant of A400645 as the largest real solution of a natural sum-of-squares equation.",
+     "credit": "The identity was recorded by Charles L. Hohn in A289917. The proof is by Haobo Ma and Wenlin Zhang.",
+     "contribution": "Expanding both sides gives the identity directly. Since $y^2+1$ has no real zeros, the zeros of the left side are the real roots of $Q$. Factoring $Q(y)=(y^2-\\beta y+1)(y^2+(\\beta-1)y+1)$ with $\\beta=(1+\\sqrt{13})/2$ identifies the largest real root as $r$."
+    },
+    "zh": {
+     "title": "Hohn 的代数恒等式与最大根 $r$",
+     "statement": "设 $Q(y)=y^4-y^3-y^2-y+1$，$r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$。对每个实数 $y\\ne0$，有 $\\big(\\sum_{i=0}^{3}y^{-i}\\big)^2-3\\sum_{i=0}^{3}y^{-2i}=-\\dfrac{2(y^2+1)Q(y)}{y^6}$。因此 $r$ 是使左端为零的最大非零实数 $y$。",
+     "motivation": "该恒等式把 A400645 的增长常数刻画为一个自然的平方和方程的最大实解。",
+     "credit": "该恒等式由 Charles L. Hohn 记录于 A289917。证明由 Haobo Ma 与 Wenlin Zhang 给出。",
+     "contribution": "直接展开两边即得恒等式。由于 $y^2+1$ 没有实零点，左端的零点就是 $Q$ 的实根。将 $Q(y)=(y^2-\\beta y+1)(y^2+(\\beta-1)y+1)$（$\\beta=(1+\\sqrt{13})/2$）分解，即可确认最大实根为 $r$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A pure algebra identity plus factorisation of an explicit quartic; no recurrences or analysis needed.",
+     "zh": "纯代数恒等式加一个显式四次多项式的分解，无需递推或分析。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "lhs y=(sum_{i<4} y^{-i})^2-3 sum_{i<4} y^{-2i} written with inverses; I expanded both sides and the identity with -2(y^2+1)Q(y)/y^6 holds for y≠0 exactly as in the source. IsGreatest of {y≠0 | lhs y=0} at r is 'the largest real solution is r'."
+   },
+   "provenance": {
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "1c3e9c88fa457623c897d887a195e9bac9b0e43119627e062aa5b06aa3009e50",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "30326545a0d80697392edac57d9b70da99d9a80e1cbf6cf27e9c0bfe59a76529",
+    "audit_sha256": "68428c76a3afddd916bededd2a449a1296ffdf17074e4988a4a7dc0b668fa3a3"
+   }
+  },
+  {
+   "id": "direct-57b029075cc2822fb229e96d",
+   "candidate": "c14",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 46827..46939 sha256 4574f1c7e03b47351c01bb92411b86ceb756ab88e6799799b055cfc5bb80beb4; quote_2: bytes 47060..47216 sha256 54dc052447a9927fec76314361b30fa9d7374cdf83fcd32e0b84ee38f5ce84d9"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology\n\n-- r = (1 + sqrt 13 + sqrt(2 sqrt 13 - 2)) / 4 (source eq:square:eq)\nnoncomputable def rConst : ℝ :=\n  (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\n\n-- A400645 (source eq:rec), positive indexing, index 0 a dummy set to 0:\n-- a_1=a_2=a_3=0, a_4=1, a_{n+1} = round sqrt(a_n^2 + a_{n-1}^2 + a_{n-2}^2 - a_{n-3}^2), n ≥ 4\ndef IsBernath (a : ℕ → ℕ) : Prop :=\n  a 0 = 0 ∧ a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 1 ∧\n    ∀ n, ((a (n + 5) : ℕ) : ℤ) =\n      round (Real.sqrt ((a (n + 4) : ℝ) ^ 2 + (a (n + 3) : ℝ) ^ 2 + (a (n + 2) : ℝ) ^ 2\n        - (a (n + 1) : ℝ) ^ 2))\n\n-- A400644: x_0=x_1=0, x_2=1, x_{n+3} = round sqrt(x_n^2 + x_{n+1}^2 + x_{n+2}^2) (zero-indexed)\ndef IsA400644 (x : ℕ → ℕ) : Prop :=\n  x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 1 ∧\n    ∀ n, ((x (n + 3) : ℕ) : ℤ) =\n      round (Real.sqrt ((x n : ℝ) ^ 2 + (x (n + 1) : ℝ) ^ 2 + (x (n + 2) : ℝ) ^ 2))\n\n-- Spatial sum S_n = a_n^2 + a_{n-1}^2 + a_{n-2}^2 and defect D_n = S_n - a_{n+1}^2,\n-- evaluated at the shifted index n+2 (so S, D below are S_{n+2}, D_{n+2}).\n-- Source: the parity and quadratic-form interpretation part of the note.\ndef wishpool_target_prop : Prop :=\n  (∀ x : ℕ → ℕ, IsA400644 x →\n    Tendsto (fun n : ℕ =>\n      (((x (n + 2) : ℝ) ^ 2 + (x (n + 1) : ℝ) ^ 2 + (x n : ℝ) ^ 2 - (x (n + 3) : ℝ) ^ 2) /\n        ((x (n + 2) : ℝ) ^ 2 + (x (n + 1) : ℝ) ^ 2 + (x n : ℝ) ^ 2))) atTop (𝓝 0)) ∧\n  (∀ a : ℕ → ℕ, IsBernath a →\n    Tendsto (fun n : ℕ =>\n      (((a (n + 2) : ℝ) ^ 2 + (a (n + 1) : ℝ) ^ 2 + (a n : ℝ) ^ 2 - (a (n + 3) : ℝ) ^ 2) /\n        (a (n + 2) : ℝ) ^ 2)) atTop (𝓝 (rConst⁻¹ ^ 3)) ∧\n    Tendsto (fun n : ℕ =>\n      (((a (n + 2) : ℝ) ^ 2 + (a (n + 1) : ℝ) ^ 2 + (a n : ℝ) ^ 2 - (a (n + 3) : ℝ) ^ 2) /\n        ((a (n + 2) : ℝ) ^ 2 + (a (n + 1) : ℝ) ^ 2 + (a n : ℝ) ^ 2))) atTop\n      (𝓝 (1 / (rConst ^ 4 + 1))) ∧\n    ∃ N : ℕ, ∀ n, N ≤ n →\n      0 < (a (n + 2) : ℝ) ^ 2 + (a (n + 1) : ℝ) ^ 2 + (a n : ℝ) ^ 2 - (a (n + 3) : ℝ) ^ 2)\n",
+   "target_sha256": "3d00be6ce66f22987c6c27193315e9a5ca6a1aa1184edf17b25be769aedf9ac6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3d00be6ce66f22987c6c27193315e9a5ca6a1aa1184edf17b25be769aedf9ac6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-06T19:04:46.151039271Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "S_n=a_n^2+a_{n-1}^2+a_{n-2}^2 and defect D_n=S_n-a_{n+1}^2. A400644: seed (0,0,1), a_{n+3}=round sqrt(a_n^2+a_{n+1}^2+a_{n+2}^2). A400645: a_1..a_4=0,0,0,1, a_{n+1}=round sqrt(a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2). r=(1+sqrt13+sqrt(2sqrt13-2))/4.",
+     "domains": "Integer sequences indexed by naturals; limits in ℝ.",
+     "quantifiers": "For the A400644 sequence, D_n/S_n→0. For the A400645 sequence, D_n/a_n^2→r^{-3}, D_n/S_n→1/(r^4+1), and D_n>0 for all large n.",
+     "assumptions": "Only the defining recurrences and seeds; the asymptotics a_{n-h}/a_n→lambda^{-h} are proved in the paper.",
+     "conclusions": "A400644: D_n/S_n→0. A400645: D_n/a_n^2→r^{-3}>0, D_n/S_n→1/(r^4+1)>0, hence eventually strictly spacelike (D_n>0).",
+     "boundaries": "Formalised at shifted index n+2 so that S has no truncated subtraction; denominators are eventually positive (S_n≥1 for A400644 from the start; a_n>0 from index 4 for A400645).",
+     "nonvacuity": "Both sequences exist and are unbounded (A400644 seed (0,0,1), A400645 seed (0,0,0,1) with explicit terms in the source table).",
+     "why_useful": "Shows the squared-norm vectors approach the null cone for A400644 but stay strictly spacelike for A400645.",
+     "prerequisites": "e_n=O(a_n) rounding error, a_{n-h}/a_n→lambda^{-h}, and r^4-r^3-r^2-r+1=0 (this note's asymptotic theorems)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Quadratic-form defect limits for A400644 and A400645",
+     "statement": "Let $S_n=a_n^2+a_{n-1}^2+a_{n-2}^2$ and $D_n=S_n-a_{n+1}^2$. For A400644 (seed $(0,0,1)$, $a_{n+3}=\\operatorname{round}\\sqrt{a_n^2+a_{n+1}^2+a_{n+2}^2}$), $D_n/S_n\\to0$. For A400645 (seed $(0,0,0,1)$ at indices $1..4$ and $a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$), with $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$ one has $D_n/a_n^2\\to r^{-3}$ and $D_n/S_n\\to 1/(r^4+1)>0$, so $D_n>0$ for all large $n$.",
+     "motivation": "The defect measures how far the squared vector $(a_n,a_{n-1},a_{n-2},a_{n+1})$ is from the light cone. For A400644 it approaches the null cone, while for A400645 it stays strictly spacelike.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, as a consequence of their asymptotic theorems for A400644 and A400645.",
+     "contribution": "Writing $a_{n+1}^2=S_n+e_n$ for A400644 with rounding error $e_n=O(a_n)$ while $S_n$ has order $a_n^2$ gives $D_n/S_n\\to0$. For A400645, $D_n=a_{n-3}^2-e_n$, and $a_{n-h}/a_n\\to\\lambda^{-h}$ gives $D_n/a_n^2\\to\\lambda^{-6}=r^{-3}$. Using $r^4-r^3-r^2-r+1=0$ then gives $r^{-3}/(1+r^{-1}+r^{-2})=1/(r^4+1)$."
+    },
+    "zh": {
+     "title": "A400644 与 A400645 的二次型亏量极限",
+     "statement": "令 $S_n=a_n^2+a_{n-1}^2+a_{n-2}^2$，$D_n=S_n-a_{n+1}^2$。对 A400644（初值 $(0,0,1)$，$a_{n+3}=\\operatorname{round}\\sqrt{a_n^2+a_{n+1}^2+a_{n+2}^2}$）有 $D_n/S_n\\to0$。对 A400645（下标 $1..4$ 处初值 $(0,0,0,1)$，$a_{n+1}=\\operatorname{round}\\sqrt{a_n^2+a_{n-1}^2+a_{n-2}^2-a_{n-3}^2}$），取 $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$，有 $D_n/a_n^2\\to r^{-3}$ 且 $D_n/S_n\\to 1/(r^4+1)>0$，因此对所有充分大的 $n$ 有 $D_n>0$。",
+     "motivation": "亏量衡量平方向量 $(a_n,a_{n-1},a_{n-2},a_{n+1})$ 离光锥的距离。A400644 趋近零锥，而 A400645 始终保持严格类空。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其 A400644 与 A400645 渐近定理的推论证明。",
+     "contribution": "对 A400644，记 $a_{n+1}^2=S_n+e_n$，取整误差 $e_n=O(a_n)$，而 $S_n$ 的量级为 $a_n^2$，故 $D_n/S_n\\to0$。对 A400645，$D_n=a_{n-3}^2-e_n$，由 $a_{n-h}/a_n\\to\\lambda^{-h}$ 得 $D_n/a_n^2\\to\\lambda^{-6}=r^{-3}$。再用 $r^4-r^3-r^2-r+1=0$ 得 $r^{-3}/(1+r^{-1}+r^{-2})=1/(r^4+1)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the asymptotics once those are available, plus a small algebraic simplification.",
+     "zh": "在渐近结果已知的前提下是一个简短推论，外加少量代数化简。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c8",
+      "target_identity": "direct-836c4b06143ccff5c45b46c1"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "S_n and D_n=S_n-a_{n+1}^2 are encoded at shifted index n+2 without ℕ subtraction. A400644 (seed (0,0,1), 3-term sum) gives D/S→0; A400645 gives D/a_n^2→r^{-3}, D/S→1/(r^4+1), and eventual D>0 (spacelike). These match the displayed limits in Section 'Parity and quadratic-form' (and r^{-3}/(1+r^{-1}+r^{-2}) = 1/(r^4+1) via Q(r)=0). Resolves the earlier omission."
+   },
+   "provenance": {
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "39f15a0197846d0c1f36fd0b0a9de456c9d6d54e64c3c73b90a138a4f555387d",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "50f61759d9de3fa403b9c1d3bee81c54b398d4e8dcc285b1d8f7bd58c83267a3",
+    "audit_sha256": "ac73e5bd71ef678ee438267beba3ee9edcfc9a611c44b4cfce2c11bfb30089e9"
+   }
+  },
+  {
+   "id": "direct-44ba2e2d38f8c9ad73ceed8f",
+   "candidate": "c15",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 48122..48205 sha256 b7a396c067b8f3cd86ad1775edc75c90b1c5f645cf5fed7ccec6eacdfffded93"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology\n\n-- r = (1 + sqrt 13 + sqrt(2 sqrt 13 - 2)) / 4 (source eq:square:eq), the root > 1 of\n-- Q(y) = y^4 - y^3 - y^2 - y + 1\nnoncomputable def rConst : ℝ :=\n  (1 + Real.sqrt 13 + Real.sqrt (2 * Real.sqrt 13 - 2)) / 4\n\n-- A116732: u_0=u_1=u_2=0, u_3=1, u_n = u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4} (n ≥ 4)\ndef IsA116732 (u : ℕ → ℤ) : Prop :=\n  u 0 = 0 ∧ u 1 = 0 ∧ u 2 = 0 ∧ u 3 = 1 ∧\n    ∀ n, u (n + 4) = u (n + 3) + u (n + 2) + u (n + 1) - u n\n\n-- Q'(r) = 4r^3 - 3r^2 - 2r - 1\nnoncomputable def Qd : ℝ := 4 * rConst ^ 3 - 3 * rConst ^ 2 - 2 * rConst - 1\n\ndef wishpool_target_prop : Prop :=\n  ∀ u : ℕ → ℤ, IsA116732 u →\n    0 < Qd ∧ (∃ K : ℝ, ∀ n : ℕ, |(u n : ℝ) - rConst ^ n / Qd| ≤ K) ∧\n    Tendsto (fun n : ℕ => (u (n + 1) : ℝ) / u n) atTop (𝓝 rConst)\n",
+   "target_sha256": "d14a375444ffb3cbfa7589b075e4ae62d17da7f731a2973d134bbb36abca549c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d14a375444ffb3cbfa7589b075e4ae62d17da7f731a2973d134bbb36abca549c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-06T19:04:53.272328327Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "u_0=u_1=u_2=0, u_3=1, u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4} for n>=4; Q(y)=y^4-y^3-y^2-y+1; r its root >1 (the number above); Q'(r)=4r^3-3r^2-2r-1.",
+     "domains": "u:ℕ→ℤ; r real.",
+     "quantifiers": "For the unique such u: Q'(r)>0, there is K with |u_n - r^n/Q'(r)|<=K for all n, and u_{n+1}/u_n→r.",
+     "assumptions": "The seed and recurrence only.",
+     "conclusions": "Q'(r)>0, u_n=r^n/Q'(r)+O(1), u_{n+1}/u_n→r.",
+     "boundaries": "Ratio is only asymptotic (u_n>0 eventually); constants in O(1) may be taken to hold for all n.",
+     "nonvacuity": "The sequence is explicit (0,0,0,1,1,1,2,...), r≈1.5 is explicit.",
+     "why_useful": "Gives the exact linear counterpart of A400645 with the same ratio limit r=lambda^2.",
+     "prerequisites": "Partial fractions; the other roots of Q have modulus 1 (source's root analysis)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Asymptotics of the unrounded companion A116732",
+     "statement": "Let $u_0=u_1=u_2=0$, $u_3=1$ and $u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4}$ for $n\\ge4$, let $Q(y)=y^4-y^3-y^2-y+1$ and let $r>1$ be its real root $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$. Then $Q'(r)=4r^3-3r^2-2r-1>0$, there is $K$ with $|u_n-r^n/Q'(r)|\\le K$ for all $n$, and $u_{n+1}/u_n\\to r=\\lambda^2$.",
+     "motivation": "This is the exact linear counterpart of A400645 and has the same ratio limit $r=\\lambda^2$ as the rounded sequence.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the sequence A116732 is from the OEIS.",
+     "contribution": "Partial fractions of the generating function give $u_n=r^n/Q'(r)$ plus terms from the other roots of $Q$, which have modulus 1 by the paper's root analysis. These terms are bounded, so the error is $O(1)$, and the ratio limit follows since $u_n>0$ eventually."
+    },
+    "zh": {
+     "title": "未取整伴随序列 A116732 的渐近",
+     "statement": "设 $u_0=u_1=u_2=0$，$u_3=1$，当 $n\\ge4$ 时 $u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4}$，令 $Q(y)=y^4-y^3-y^2-y+1$，$r>1$ 为其实根 $r=(1+\\sqrt{13}+\\sqrt{2\\sqrt{13}-2})/4$。则 $Q'(r)=4r^3-3r^2-2r-1>0$，存在 $K$ 使得对所有 $n$ 有 $|u_n-r^n/Q'(r)|\\le K$，并且 $u_{n+1}/u_n\\to r=\\lambda^2$。",
+     "motivation": "这是 A400645 的精确线性对应序列，其比值极限与取整序列相同，均为 $r=\\lambda^2$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；序列 A116732 来自 OEIS。",
+     "contribution": "生成函数的部分分式给出 $u_n=r^n/Q'(r)$ 加上 $Q$ 其余根贡献的项，按论文的根分析这些根的模为 1。这些项有界，故误差为 $O(1)$；又因 $u_n$ 最终为正，得到比值极限。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A clean linear-recurrence asymptotic, but it needs the unit-circle fact about the other roots of the quartic.",
+     "zh": "是干净的线性递推渐近，但需要四次多项式其余根在单位圆上这一事实。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a15dd03a10163d5e5f5be802"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-fe9fa4dc7daad6b28b4c19cb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsA116732 is the source recurrence u_0..u_3=0,0,0,1, u_n=u_{n-1}+u_{n-2}+u_{n-3}-u_{n-4}; the conclusion Q'(r)>0, |u_n - r^n/Q'(r)|<=K and u_{n+1}/u_n→r with Q'(r)=4r^3-3r^2-2r-1 is exactly the displayed asymptotic u_n=r^n/Q'(r)+O(1), ratio→r=lambda^2."
+   },
+   "provenance": {
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "76bc875110398e3c73a9fd0b4015146db706a4f47e4493957bf24688e3d680ce",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "26aa670edbb9688666fff774fb569ce8ee500cce179be5ea70508ac205531421",
+    "audit_sha256": "70d9c44cdc1c166626968c38c319389a38635803d3ab10e9c02672c1a9ed18e3"
+   }
+  },
+  {
+   "id": "direct-b14c05053e755b0508ea777a",
+   "candidate": "c16",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v7/manuscript/note.tex",
+    "sha256": "842ec3db60aa47ed4b7d325dabdc9b73e5ba7d86dcfd8e1f3a3569aef7431397",
+    "bytes": 60204,
+    "locator": "quote_1: bytes 42654..42756 sha256 d87f42ae69582efdfb7ebe74cd23dedfdda549bafd03c863246c40f1486224e3"
+   },
+   "lean": "import Mathlib\n\n-- two-term floor norm recurrence z_{n+2} = floor sqrt(z_n^2 + z_{n+1}^2) with initial pair (a, b),\n-- zero-indexed (zero-indexed z j is the source's z_{j+1})\ndef IsFloorNorm2 (a b : ℕ) (z : ℕ → ℕ) : Prop :=\n  z 0 = a ∧ z 1 = b ∧\n    ∀ n, ((z (n + 2) : ℕ) : ℤ) = ⌊Real.sqrt ((z n : ℝ) ^ 2 + (z (n + 1) : ℝ) ^ 2)⌋\n\n-- The A104863 formula z_n = z_{n-2} + z_{n-4} + 1 for all n ≥ 17 (source indexing, seed (10,30))\n-- is false: it fails at n = 17 (z_17 = 935, z_15 + z_13 + 1 = 937).\ndef wishpool_target_prop : Prop :=\n  (∃ z : ℕ → ℕ, IsFloorNorm2 10 30 z) ∧\n  ∀ z : ℕ → ℕ, IsFloorNorm2 10 30 z →\n    ¬ (∀ n : ℕ, (z (n + 16) : ℤ) = (z (n + 14) : ℤ) + (z (n + 12) : ℤ) + 1)\n",
+   "target_sha256": "e1752c98c4f03505f3b0cef71059443f4dd8c9b1ddbc6aefcdc3178bd33310bc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e1752c98c4f03505f3b0cef71059443f4dd8c9b1ddbc6aefcdc3178bd33310bc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-06T19:05:01.456909254Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Two-term floor recurrence z_{n+2}=floor sqrt(z_n^2+z_{n+1}^2) with z_1=10, z_2=30 (A104863).",
+     "domains": "z:ℕ→ℕ.",
+     "quantifiers": "For the (existing) sequence with seed (10,30), the formula does not hold for all n>=17.",
+     "assumptions": "Seed (10,30), floor rounding.",
+     "conclusions": "Not (for all n>=17, z_n=z_{n-2}+z_{n-4}+1); concretely it fails at n=17.",
+     "boundaries": "n=17 is the first index considered and already fails.",
+     "nonvacuity": "The sequence exists (stated as first conjunct); source values z_13=358, z_15=578, z_17=935.",
+     "why_useful": "Corrects the OEIS FORMULA field of A104863.",
+     "prerequisites": "Direct computation of 17 terms."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The A104863 formula $z_n=z_{n-2}+z_{n-4}+1$ is false",
+     "statement": "Let $z_1=10$, $z_2=30$ and $z_{n+2}=\\lfloor\\sqrt{z_n^2+z_{n+1}^2}\\rfloor$ (A104863). It is not true that $z_n=z_{n-2}+z_{n-4}+1$ for all $n\\ge17$: at $n=17$, $z_{17}=935$ while $z_{15}+z_{13}+1=578+358+1=937$.",
+     "motivation": "The OEIS FORMULA field for A104863 asserts this exact relation. Since the true lag-two/lag-four difference is only $O(1)$, one should check whether the displayed unit offset holds.",
+     "credit": "The counterexample is by Haobo Ma and Wenlin Zhang. It corrects the OEIS FORMULA field of A104863.",
+     "contribution": "A direct computation of 17 terms of the sequence gives $z_{13}=358$, $z_{15}=578$ and $z_{17}=935$, so the formula fails already at its first index $n=17$. This does not refute Roldán's different conjecture about $|z_{n+4}-z_{n+2}-z_n|\\le1$."
+    },
+    "zh": {
+     "title": "A104863 的公式 $z_n=z_{n-2}+z_{n-4}+1$ 不成立",
+     "statement": "设 $z_1=10$，$z_2=30$，$z_{n+2}=\\lfloor\\sqrt{z_n^2+z_{n+1}^2}\\rfloor$（A104863）。并非对所有 $n\\ge17$ 都有 $z_n=z_{n-2}+z_{n-4}+1$：在 $n=17$ 处，$z_{17}=935$，而 $z_{15}+z_{13}+1=578+358+1=937$。",
+     "motivation": "A104863 的 OEIS FORMULA 栏声称此精确关系。由于真正的滞后二/滞后四差只是 $O(1)$，需要检验所给的单位偏移是否成立。",
+     "credit": "反例由 Haobo Ma 与 Wenlin Zhang 给出，纠正了 A104863 的 OEIS FORMULA 栏。",
+     "contribution": "直接计算该序列的 17 项，得 $z_{13}=358$，$z_{15}=578$，$z_{17}=935$，因此公式在其首个下标 $n=17$ 处就已失效。这并不否定 Roldán 关于 $|z_{n+4}-z_{n+2}-z_n|\\le1$ 的另一个猜想。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A finite computation of 17 terms that a newcomer can verify directly.",
+     "zh": "只需计算 17 项的有限计算，新手可直接验证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsFloorNorm2 10 30 is the zero-indexed A104863 recurrence; source n>=17 with z_n=z(n-1) becomes z(m+16)=z(m+14)+z(m+12)+1 for all m>=0, which is correctly negated, with sequence existence as a first conjunct. Matches the source's refutation (z_17=935 vs 937)."
+   },
+   "provenance": {
+    "whole_key": "f1986c3d1b20ba2e2c3d9ce18868c50369c3f6f58348f717a4bb58da4c2e2633",
+    "child_key": "d2073a787206508eb535040340893932cfcc7a8ab5906996ffd343cc40a810e0",
+    "whole_proposal_sha256": "9477e69ca19fac2305f3daae70e07d8c7dd482ed9ab0f4b8efd97bccc6832714",
+    "whole_audit_sha256": "0d40a3f4db9f29819864a405e0f2d650b9d1118f3f88b749180f70691b33bc83",
+    "proposal_sha256": "49bd5762f2a3c0b1902ffb56544d39f5ad77565163d636bd5ecb197ce9431d2a",
+    "audit_sha256": "f9da822969dbd84384d8117603dfb081ac2af363ab1982f5f8438eb3a7718b27"
    }
   }
  ],
- "withheld": [],
+ "withheld": [
+  {
+   "candidate": "c13",
+   "title": "Roldán's conjecture: lag-two/lag-four difference eventually at most one",
+   "reasons": [
+    "audit_gap"
+   ]
+  }
+ ],
  "excluded": [
   {
    "claims": [
-    "s6"
+    "s10"
    ],
-   "title": "Fixed-lag ratio a_{n+h}/a_n -> lambda^h and log(a_n)/n -> log lambda",
-   "reason": "trivial_specialization_of:c1 (the source proof: 'Both statements follow directly from $a_n\\sim c\\lambda^n$ with $c>0$')"
+   "title": "Bounded error for A400645",
+   "reason": "trivial_specialization_of:c9"
+  },
+  {
+   "claims": [
+    "s11"
+   ],
+   "title": "Large seeds for the signed rule",
+   "reason": "trivial_specialization_of:c9"
+  },
+  {
+   "claims": [
+    "s12"
+   ],
+   "title": "Two- and three-term nearest-rounding norm sequences",
+   "reason": "trivial_specialization_of:c9"
+  },
+  {
+   "claims": [
+    "s14"
+   ],
+   "title": "A104803, A104863, A104805 asymptotics",
+   "reason": "trivial_specialization_of:c9"
+  },
+  {
+   "claims": [
+    "s15"
+   ],
+   "title": "Fixed-lag and logarithmic limits for A400645",
+   "reason": "trivial_specialization_of:c8"
+  },
+  {
+   "claims": [],
+   "title": "Roldán's consecutive-area limit",
+   "reason": "not_formalizable_now: the prose argument (Heron continuity applied to normalized side lengths tending to (1,sqrt phi,phi)) is a short corollary of the c9 asymptotics, and the source never defines the triangle sequence precisely (which consecutive triples of z_n form the triangles), so no faithful closed statement can be fixed from the text."
+  },
+  {
+   "claims": [],
+   "title": "Finite parity counts for 100000 terms and low-memory examples",
+   "reason": "supporting_only: computational checker output and illustrative examples; the limiting parity frequencies are left open without a precise formulated question (not_formalizable_now as an open question)."
   }
  ]
 }
