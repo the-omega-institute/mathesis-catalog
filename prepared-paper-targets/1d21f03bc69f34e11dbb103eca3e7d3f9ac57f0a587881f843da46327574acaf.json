@@ -1,6 +1,82 @@
 {
   "archive_sha256": "4293f49a214fa1255fdd4e4f989d0b9ff8de24c0ef2208c824b85cbe874eaee2",
   "identity": "mathesis-papers/10.5281-zenodo.24405798-convention-corrections-and-alternative-proofs-for-morken-s-conjectures-in/direct-dc8b2df327f28616201a5953",
+  "knowledge_search": {
+    "checked_at": "2026-12-06T17:42:44.766088Z",
+    "coverage": "unassessed",
+    "intent": {
+      "schema": "mathesis.preparation-knowledge-search-intent.v1",
+      "sources": [
+        {
+          "license": "Apache-2.0",
+          "name": "mathlib",
+          "repository": "leanprover-community/mathlib4",
+          "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0"
+        },
+        {
+          "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication",
+          "name": "trureturing",
+          "repository": "the-omega-institute/trureturing",
+          "revision": "73f1139e9acef2c6aa183f35fc45cc7cfb1021bf",
+          "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-e232e05f14269d47bda3d31f8ec29c97e66a57e2abb79dde0c227d8ee4708b4b"
+        }
+      ],
+      "target_sha256": "a9495b1d772e511e002dd7925e4881cd875f6ae69e99e977f8e26ebbb0a5d5b1",
+      "terms": [
+        "A372700",
+        "plateaux"
+      ]
+    },
+    "limits": "Candidate discovery only. A match is not entailment; no match is not global novelty. No Lean proof was replayed.",
+    "schema": "mathesis.preparation-knowledge-search.v1",
+    "sources": [
+      {
+        "library": "mathlib",
+        "license": "Apache-2.0",
+        "matched_modules": 0,
+        "omissions": [],
+        "omitted_modules": 0,
+        "query_terms": [
+          "A372700",
+          "plateaux"
+        ],
+        "repository": "leanprover-community/mathlib4",
+        "returned_modules": [],
+        "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "scope": "case-insensitive fixed-string search of Lean source at this exact Git commit; bounded source windows only",
+        "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0"
+      },
+      {
+        "library": "trureturing",
+        "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication",
+        "matched_modules": 1,
+        "omissions": [],
+        "omitted_modules": 0,
+        "query_terms": [
+          "A372700",
+          "plateaux"
+        ],
+        "repository": "the-omega-institute/trureturing",
+        "returned_modules": [
+          {
+            "excerpt": "/- GID: D5/S3/Combinatorics/Graph/Walks/Q61Clock/Q61PellClockRate\n   generality: I\n   mirror-B: D5/B/S3/Combinatorics/Graph/Walks/Q61Clock/Q61PellClockRate\n   mirror-E: none(waiver:algebraically-proved)\n   anchors: []\n   utility: none\n   digest: Exact Pell plateaux for the optimal reset gain of the three-state clock. -/\nimport D5.S1.Words.Mechanical.SilverSlopeAbelianPellArithmetic\nimport D5.S3.Combinatorics.Graph.Walks.Q61Clock.Q61DiminishingClock\n\n/-! The exact Pell plateau law for the three-state reset clock.\nStarting from the reset profile, a word of `n` unmarked letters followed by\none mark has physical length `n + 1`. The clock optimum is the running\nminimum of 1 and the distances of the first `n` rotation points to the integers. -/\n\nnamespace Q61PellClockRate\n\nopen D5.S1.Recurrence.PellCompanionGcd (P pell_companion_step companion_odd)\nopen D5.S1.Words.Mechanical (silverSlope silverPell_error_formula silver_best_approximation)\nopen Q61ClosedCircleTransfer (theta theta_bounds)\nopen Q61DiminishingClock\n\nprivate theorem theta_eq_silverSlope : theta = silverSlope := rfl\n\nprivate theorem pell_succ_pos (k : ℕ) : 0 < P (k + 1) := by\n  have hstep := (pell_companion_step k).1\n  obtain ⟨j, hj⟩ := companion_odd k\n  omega\n\nprivate theorem pell_power_le_orbitDistance (k j : ℕ) (hj : 0 < j)\n    (hjP : j < P (k + 2)) :\n    theta ^ (k + 1) ≤ orbitDistance j := by\n  rw [orbitDistance_eq_abs_sub_round, theta_eq_silverSlope]\n  exact silver_best_approximation k j hj hjP (round ((j : ℝ) * silverSlope))\n\nprivate theorem orbitDistance_pell (k : ℕ) (hP : P (k + 1) < P (k + 2)) :\n    orbitDistance (P (k + 1)) = theta ^ (k + 1) := by\n  refine le_antisymm ?_ (pell_power_le_orbitDistance k _ (pell_succ_pos k) hP)\n  rw [orbitDistance_eq_abs_sub_round]\n  calc\n    _ ≤ |(P (k + 1) : ℝ) * theta - ((P k : ℤ) : ℝ)| :=\n      round_le ((P (k + 1) : ℝ) * theta) (P k : ℤ)\n    _ = theta ^ (k + 1) := by\n      rw [Int.cast_natCast, theta_eq_silverSlope, silverPell_error_formula k,\n        ← theta_eq_silverSlope]\n      simp only [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,\n        abs_of_pos theta_bounds.1]\n\nprivate theorem pell_power_le_optimalGain (k n : ℕ) (hn : n < P (k + 2)) :\n    theta ^ (k + 1) ≤ optimalGain n := by\n  induction n with\n  | zero => exact pow_le_one₀ theta_bounds.1.le theta_bounds.2.le\n  | succ n ih =>\n      rw [optimalGain]\n      exact le_min (ih (Nat.lt_of_succ_lt hn))\n        (pell_power_le_orbitDistance k (n + 1) (Nat.succ_pos n) hn)\n\n/-- The exact reset gain on the Pell plateau `[P (k + 1), P (k + 2))`. -/\ntheorem optimalGain_eq_pell_plateau (k n : ℕ)\n    (hn₁ : P (k + 1) ≤ n) (hn₂ : n < P (k + 2)) :\n    optimalGain n = theta ^ (k + 1) := by\n  refine le_antisymm ?_ (pell_power_le_optimalGain k n hn₂)\n  have hanti : Antitone optimalGain :=\n    antitone_nat_of_succ_le fun _ => min_le_left _ _\n  obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero (pell_succ_pos k).ne'\n  calc\n    optimalGain n ≤ optimalGain (P (k + 1)) := hanti hn₁\n    _ ≤ orbitDistance (P (k + 1)) := by rw [hj]; exact min_le_right _ _\n    _ = theta ^ (k + 1) := orbitDistance_pell k (hn₁.trans_lt hn₂)\n\nend Q61PellClockRate\n",
+            "excerpt_sha256": "cdf592fbc05833397a2987c6cd5cb4d87464dd0fc2c3ba27bf23cb29dfa1bd2f",
+            "excerpt_start": 0,
+            "excerpt_truncated": false,
+            "path": "D5/S3/Combinatorics/Graph/Walks/Q61Clock/Q61PellClockRate.lean",
+            "source_bytes": 3197,
+            "source_sha256": "cdf592fbc05833397a2987c6cd5cb4d87464dd0fc2c3ba27bf23cb29dfa1bd2f",
+            "url": "https://github.com/the-omega-institute/trureturing/blob/73f1139e9acef2c6aa183f35fc45cc7cfb1021bf/D5/S3/Combinatorics/Graph/Walks/Q61Clock/Q61PellClockRate.lean"
+          }
+        ],
+        "revision": "73f1139e9acef2c6aa183f35fc45cc7cfb1021bf",
+        "scope": "case-insensitive fixed-string search of Lean source at this exact Git commit; bounded source windows only",
+        "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-e232e05f14269d47bda3d31f8ec29c97e66a57e2abb79dde0c227d8ee4708b4b"
+      }
+    ],
+    "target_sha256": "a9495b1d772e511e002dd7925e4881cd875f6ae69e99e977f8e26ebbb0a5d5b1"
+  },
   "repository": {
     "current": "mathesis-papers/10.5281-zenodo.24405798-convention-corrections-and-alternative-proofs-for-morken-s-conjectures-in",
     "id": 1467493573,

@@ -1,0 +1,260 @@
+{
+  "archive_sha256": "23ef1173be616eb883ac1d02eec4d027fef966d2e1e3c9b48e40c604ab4671af",
+  "identity": "mathesis-papers/10.5281-zenodo.24636935-wu-s-unordered-tree-height-conjectures-and-the-hyatt-remmel-count/direct-f084de957b6478870d69afb4",
+  "knowledge_search": {
+    "checked_at": "2026-12-06T17:44:54.268295Z",
+    "coverage": "unassessed",
+    "intent": {
+      "schema": "mathesis.preparation-knowledge-search-intent.v1",
+      "sources": [
+        {
+          "license": "Apache-2.0",
+          "name": "mathlib",
+          "repository": "leanprover-community/mathlib4",
+          "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+          "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0"
+        },
+        {
+          "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication",
+          "name": "trureturing",
+          "repository": "the-omega-institute/trureturing",
+          "revision": "73f1139e9acef2c6aa183f35fc45cc7cfb1021bf",
+          "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-e232e05f14269d47bda3d31f8ec29c97e66a57e2abb79dde0c227d8ee4708b4b"
+        }
+      ],
+      "target_sha256": "ca77997e0bd70a57547a39bd03fb6c0b26a4367a89513d3582deb7139219c88b",
+      "terms": [
+        "equals",
+        "height",
+        "internal",
+        "number",
+        "their",
+        "trees",
+        "unordered",
+        "vertices"
+      ]
+    },
+    "limits": "Candidate discovery only. A match is not entailment; no match is not global novelty. No Lean proof was replayed.",
+    "schema": "mathesis.preparation-knowledge-search.v1",
+    "sources": [
+      {
+        "library": "mathlib",
+        "license": "Apache-2.0",
+        "matched_modules": 2644,
+        "omissions": [],
+        "omitted_modules": 2638,
+        "query_terms": [
+          "equals",
+          "height",
+          "internal",
+          "number",
+          "their",
+          "trees",
+          "unordered",
+          "vertices"
+        ],
+        "repository": "leanprover-community/mathlib4",
+        "returned_modules": [
+          {
+            "excerpt": "ive.Wiedijk100Theorems.AreaOfACircle\npublic import Archive.Wiedijk100Theorems.AscendingDescendingSequences\npublic import Archive.Wiedijk100Theorems.BallotProblem\npublic import Archive.Wiedijk100Theorems.BirthdayProblem\npublic import Archive.Wiedijk100Theorems.BuffonsNeedle\npublic import Archive.Wiedijk100Theorems.CubingACube\npublic import Archive.Wiedijk100Theorems.FriendshipGraphs\npublic import Archive.Wiedijk100Theorems.HeronsFormula\npublic import Archive.Wiedijk100Theorems.InverseTriangleSum\npublic import Archive.Wiedijk100Theorems.Konigsberg\npublic import Archive.Wiedijk100Theorems.PerfectNumbers\npublic import Archive.Wiedijk100Theorems.SolutionOfCubicQuartic\npublic import Archive.Wiedijk100Theorems.SumOfPrimeReciprocalsDiverges\npublic import Archive.ZagierTwoSquares\n",
+            "excerpt_sha256": "e26805f8d81b4503e400e1602bd58e73b4b9afdc63cf2563fceb5acd563e8d52",
+            "excerpt_start": 2875,
+            "excerpt_truncated": true,
+            "path": "Archive.lean",
+            "source_bytes": 3657,
+            "source_sha256": "3d27aed2a63f5a7f75cf50c1d28d2f685ea76018a825de69e330b18b6027e0ea",
+            "url": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Archive.lean"
+          },
+          {
+            "excerpt": "/-\nCopyright (c) 2023 Lean FRO LLC. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kim Morrison\n-/\nmodule\n\n/-!\n# If normalization\n\nRustan Leino, Stephan Merz, and Natarajan Shankar have recently been discussing challenge problems\nto compare proof assistants.\n(See https://leanprover.zulipchat.com/#narrow/stream/113488-general/topic/Rustan's.20challenge)\n\nTheir first suggestion was \"if-normalization\".\n\nThis file contains a Lean formulation of the problem. See `Result.lean` for a Lean solution.\n-/\n\n@[expose] public section\n\n/-- An if-expression is either Boolean literal, a numbered variable,\nor an if-then-else expression where each subexpression is an if-expression. -/\ninductive IfExpr\n  | lit : Bool → IfExpr\n  | var : Nat → IfExpr\n  | ite : IfExpr → IfExpr → IfExpr → IfExpr\nderiving DecidableEq, Repr\n\nnamespace IfExpr\n\n/--\nAn if-expression has a \"nested if\" if it contains\nan if-then-else where the \"if\" is itself an if-then-else.\n-/\ndef hasNestedIf : IfExpr → Bool\n  | lit _ => false\n  | var _ => false\n  | ite (ite _ _ _) _ _ => true\n  | ite _ t e => t.hasNestedIf || e.hasNestedIf\n\n/--\nAn if-expression has a \"constant if\" if it contains\nan if-then-else where the \"if\" is itself a literal.\n-/\ndef hasConstantIf : IfExpr → Bool\n  | lit _ => false\n  | var _ => false\n  | ite (lit _) _ _ => true\n  | ite i t e => i.hasConstantIf || t.hasConstantIf || e.hasConstantIf\n\n/--\nAn if-expression has a \"redundant if\" if it contains\nan if-then-else where the then and else clauses are identical.\n-/\ndef hasRedundantIf : IfExpr → Bool\n  | lit _ => false\n  | var _ => false\n  | ite i t e => t == e || i.hasRedundantIf || t.hasRedundantIf || e.hasRedundantIf\n\n/--\nAll the variables appearing in an if-expressions, read left to right, without removing duplicates.\n-/\ndef vars : IfExpr → List Nat\n  | lit _ => []\n  | var i => [i]\n  | ite i t e => i.vars ++ t.vars ++ e.vars\n\n/--\nA helper function to specify that two lists are disjoint.\n-/\ndef _root_.List.disjoint {α} [DecidableEq α] : List α → List α → Bool\n  | [], _ => true\n  | x::xs, ys => x ∉ ys && xs.disjoint ys\n\n/--\nAn if expression evaluates each variable at most once if for each if-then-else\nthe variables in the if clause are disjoint from the variables in the then clause, and\nthe variables in the if clause are disjoint from the variables in the else clause.\n-/\ndef disjoint : IfExpr → Bool\n  | lit _ => true\n  | var _ => true\n  | ite i t e =>\n      i.vars.disjoint t.vars && i.vars.disjoint e.vars && i.disjoint && t.disjoint && e.disjoint\n\n/--\nAn if expression is \"normalized\" if it has not nested, constant, or redundant ifs,\nand it evaluates each variable at most once.\n-/\ndef normalized (e : IfExpr) : Bool :=\n  !e.hasNestedIf && !e.hasConstantIf && !e.hasRedundantIf && e.disjoint\n\n/--\nThe evaluation of an if expression at some assignment of variables.\n-/\ndef eval (f : Nat → Bool) : IfExpr → Bool\n  | lit b => b\n  | var i => f i\n  | ite i t e => bif i.eval f then t.eval f else e.eval f\n\nend IfExpr\n\n/--\nThis is the statement of the if normalization problem.\n\nWe require a function from that transforms if expressions to normalized if expressions,\npreserving all evaluations.\n-/\ndef IfNormalization : Type := { Z : IfExpr → IfExpr // ∀ e, (Z e).normalized ∧ (Z e).eval = e.eval }\n",
+            "excerpt_sha256": "e05dd40f9ee1db6fdbdef8d36b18b16cd480933ae2d0c60f2d4125349636fddd",
+            "excerpt_start": 0,
+            "excerpt_truncated": false,
+            "path": "Archive/Examples/IfNormalization/Statement.lean",
+            "source_bytes": 3341,
+            "source_sha256": "e05dd40f9ee1db6fdbdef8d36b18b16cd480933ae2d0c60f2d4125349636fddd",
+            "url": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Archive/Examples/IfNormalization/Statement.lean"
+          },
+          {
+            "excerpt": " 6; norm_num\n  · use 1 / 2; norm_num\n  · use 6; norm_num\n\n/-- The fourteen different operations applied to the `fourteenSet` generate no duplicates. -/\ntheorem nodup_theFourteen_fourteenSet : (theFourteen fourteenSet).Nodup :=\n  nodup_theFourteen_of_nodup_theClosedSix_of_disjoint nodup_theClosedSix_fourteenSet <|\n    Multiset.disjoint_iff_ne.mpr <| by\n      rintro s hc _ ho rfl\n      exact not_eq_univ_of_mem_theClosedSix_fourteenSet hc <| IsClopen.eq_univ\n        ⟨isClosed_of_mem_theClosedSix hc, isOpen_of_mem_theOpenSix ho⟩\n        (nonempty_of_mem_theClosedSix_fourteenSet hc)\n\n/-- The number of distinct sets obtainable from `fourteenSet` is exactly 14. -/\ntheorem ncard_isObtainable_fourteenSet : {t | IsObtainable fourteenSet t}.ncard = 14 := by\n  rw [← card_theFourteen fourteenSet, ← Multiset.toFinset_card_of_nodup\n    nodup_theFourteen_fourteenSet, ← Set.ncard_coe_finset]\n  congr; ext; simp [mem_theFourteen_iff_isObtainable]\n\nend Topology.ClosureCompl\n",
+            "excerpt_sha256": "c4d7041a46a4551329f471966e0018ccd544f98f40c292f4ce628254106a7b81",
+            "excerpt_start": 11293,
+            "excerpt_truncated": true,
+            "path": "Archive/Examples/Kuratowski.lean",
+            "source_bytes": 12274,
+            "source_sha256": "00840f2185a190ba9279d6522681d3360918ed485766e3ccefb1ec8fbc963965",
+            "url": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Archive/Examples/Kuratowski.lean"
+          },
+          {
+            "excerpt": "/-\nCopyright (c) 2020 Kim Morrison. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kim Morrison\n-/\nmodule\n\npublic import Mathlib.NumberTheory.LucasLehmer\n\n/-!\n# Explicit Mersenne primes\n\nWe run some Lucas-Lehmer tests to prove the first Mersenne primes are prime.\n\nSee the discussion at the end of `Mathlib/NumberTheory/LucasLehmer.lean`\nfor ideas about extending this to larger Mersenne primes.\n-/\n\n-- The Lucas-Lehmer test does not apply to `mersenne 2`\nexample : ¬ LucasLehmerTest 2 := by norm_num\n\nexample : (mersenne 2).Prime := by decide\n\nexample : (mersenne 3).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 5).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 7).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : ¬ (mersenne 11).Prime := by\n  intro h\n  have := lucas_lehmer_necessity 11 (by norm_num) h\n  norm_num at this\n\nexample : (mersenne 13).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 17).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 19).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : ¬ (mersenne 23).Prime := by\n  intro h\n  have := lucas_lehmer_necessity 23 (by norm_num) h\n  norm_num at this\n\n/-- 2147483647.Prime, Euler (1772) -/\nexample : (mersenne 31).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\n/-- Pervushin (1883), Seelhoff (1886) -/\nexample : (mersenne 61).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 89).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 107).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\n/-- Édouard Lucas (1876) -/\nexample : (mersenne 127).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\n/-- Lehmer and Robinson using SWAC computer, (1952) -/\nexample : (mersenne 521).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 607).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 1279).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 2203).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 2281).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 3217).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 4253).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\nexample : (mersenne 4423).Prime :=\n  lucas_lehmer_sufficiency _ (by simp) (by norm_num)\n\n/-\n`mersenne 9689` seems to be system dependent:\nlocally it works fine, but in CI it fails with `(kernel) deep recursion detected`\n-/\n-- example : (mersenne 9689).Prime :=\n--   lucas_lehmer_sufficiency _ (by norm_num) (by norm_num)\n\n/-\n`mersenne 9941` seems to be system dependent:\nlocally it works fine, but in CI it fails with `(kernel) deep recursion detected`\n-/\n-- example : (mersenne 9941).Prime :=\n--   lucas_lehmer_sufficiency _ (by norm_num) (by norm_num)\n\n/-\n`mersenne 11213` fails with `(kernel) deep recursion detected` locally as well.\n-/\n-- example : (mersenne 11213).Prime :=\n--   lucas_lehmer_sufficiency _ (by norm_num) (by norm_num)\n",
+            "excerpt_sha256": "40eb904b8675fdc2f44837d8ffcfea9c983d66276b2cc652757b8331f06b0da4",
+            "excerpt_start": 0,
+            "excerpt_truncated": false,
+            "path": "Archive/Examples/MersennePrimes.lean",
+            "source_bytes": 3319,
+            "source_sha256": "40eb904b8675fdc2f44837d8ffcfea9c983d66276b2cc652757b8331f06b0da4",
+            "url": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Archive/Examples/MersennePrimes.lean"
+          },
+          {
+            "excerpt": " `α` is an encodable fintype and for every\n`a : α`, `β a` is encodable, then `W β` is encodable.\n\nAs an example of how this can be used, we show that the type of propositional formulas with\nvariables labeled from an encodable type is encodable.\n\nThe strategy is to define a type of labels corresponding to the constructors.\nFrom the definition (using `sum`, `unit`, and an encodable type), Lean can infer\nthat it is encodable. We then define a map from propositional formulas to the\ncorresponding `Wfin` type, and show that map has a left inverse.\n\nThe auxiliary constructions are private, since their only purpose is to show encodability.\n-/\n\nnamespace PropEncodable\n\n/-- Propositional formulas with labels from `α`. -/\npublic inductive PropForm (α : Type*)\n  | var : α → PropForm α\n  | not : PropForm α → PropForm α\n  | and : PropForm α → PropForm α → PropForm α\n  | or : PropForm α → PropForm α → PropForm α\n\nnamespace PropForm\n\ndef Constructors (α : Type*) :=\n  α ⊕ (Unit ⊕ (Unit ⊕ Unit))\n\nlocal notation \"cvar \" a => Sum.inl a\n\nlocal notation \"cnot\" => Sum.inr (Sum.inl Unit.unit)\n\nlocal notation \"cand\" => Sum.inr (Sum.inr (Sum.inr Unit.unit))\n\nlocal notation \"cor\" => Sum.inr (Sum.inr (Sum.inl Unit.unit))\n\n@[simp]\ndef arity (α : Type*) : Constructors α → Nat\n  | cvar _ => 0\n  | cnot => 1\n  | cand => 2\n  | cor => 2\n\nvariable {α : Type*}\n\ninstance : ∀ c : Unit ⊕ (Unit ⊕ Unit), NeZero (arity α (.inr c))\n  | .inl () => ⟨one_ne_zero⟩\n  | .inr (.inl ()) => ⟨two_ne_zero⟩\n  | .inr (.inr ()) => ⟨two_ne_zero⟩\n\ndef f : PropForm α → WType fun i => Fin (arity α i)\n  | var a => ⟨cvar a, ![]⟩\n  | not p => ⟨cnot, ![f p]⟩\n  | and p q => ⟨cand, ![f p, f q]⟩\n  | or p q => ⟨cor, ![f p, f q]⟩\n\ndef finv : (WType fun i => Fin (arity α i)) → PropForm α\n  | ⟨cvar a, _⟩ => var a\n  | ⟨cnot, fn⟩ => not (finv (fn 0))\n  | ⟨cand, fn⟩ => and (finv (fn 0)) (finv (fn 1))\n  | ⟨cor, fn⟩ => or (finv (fn 0)) (finv (fn 1))\n\n@[no_expose] public instance [Encodable α] : Encodable (PropForm α) :=\n  haveI : Encodable (Constructors α) := inferInstanceAs <| Encodable (α ⊕ Unit ⊕ Unit ⊕ Unit)\n  Encodable.ofLeftInverse f finv (by intro p; induction p <;> simp [f, finv, *])\n\nend PropForm\n\nend PropEncodable\n",
+            "excerpt_sha256": "df5afccf0643ae4934fe661993c2e0a232712acd0b8a338fd90be7e0633134c7",
+            "excerpt_start": 304,
+            "excerpt_truncated": true,
+            "path": "Archive/Examples/PropEncodable.lean",
+            "source_bytes": 2600,
+            "source_sha256": "9d1a0f84be4a3c2102bbefad2ac25d59a094c6e0c75a60a95f28b1b708e8f83c",
+            "url": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Archive/Examples/PropEncodable.lean"
+          },
+          {
+            "excerpt": "/-\nCopyright (c) 2020 Kevin Lacker. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\nAuthors: Kevin Lacker\n-/\nmodule\n\npublic import Mathlib.Tactic.Ring\npublic import Mathlib.Data.Nat.Prime.Basic\n\n/-!\n# IMO 1959 Q1\n\nProve that the fraction `(21n+4)/(14n+3)` is irreducible for every natural number `n`.\n\nSince Lean doesn't have a concept of \"irreducible fractions\" per se, we just formalize this\nas saying the numerator and denominator are relatively prime.\n-/\n\npublic section\n\nopen Nat\n\nnamespace Imo1959Q1\n\ntheorem calculation (n k : ℕ) (h1 : k ∣ 21 * n + 4) (h2 : k ∣ 14 * n + 3) : k ∣ 1 :=\n  have h3 : k ∣ 2 * (21 * n + 4) := h1.mul_left 2\n  have h4 : k ∣ 3 * (14 * n + 3) := h2.mul_left 3\n  have h5 : 3 * (14 * n + 3) = 2 * (21 * n + 4) + 1 := by ring\n  (Nat.dvd_add_right h3).mp (h5 ▸ h4)\n\nend Imo1959Q1\n\nopen Imo1959Q1\n\ntheorem imo1959_q1 : ∀ n : ℕ, Coprime (21 * n + 4) (14 * n + 3) := fun n =>\n  coprime_of_dvd' fun k _ h1 h2 => calculation n k h1 h2\n",
+            "excerpt_sha256": "c959783ebacea7086e169b6885d4a6dcbd99fe838a0784cb2eba95bac44f5daa",
+            "excerpt_start": 0,
+            "excerpt_truncated": false,
+            "path": "Archive/Imo/Imo1959Q1.lean",
+            "source_bytes": 1017,
+            "source_sha256": "c959783ebacea7086e169b6885d4a6dcbd99fe838a0784cb2eba95bac44f5daa",
+            "url": "https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Archive/Imo/Imo1959Q1.lean"
+          }
+        ],
+        "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+        "scope": "case-insensitive fixed-string search of Lean source at this exact Git commit; bounded source windows only",
+        "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0"
+      },
+      {
+        "library": "trureturing",
+        "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication",
+        "matched_modules": 11087,
+        "omissions": [],
+        "omitted_modules": 11081,
+        "query_terms": [
+          "equals",
+          "height",
+          "internal",
+          "number",
+          "their",
+          "trees",
+          "unordered",
+          "vertices"
+        ],
+        "repository": "the-omega-institute/trureturing",
+        "returned_modules": [
+          {
+            "excerpt": "/- GID: D5/S0/Asymptotics/EscapeProbability/FixedPointCountOrder\n   generality: G\n   mirror-B: D5/B/S0/Asymptotics/EscapeProbability/FixedPointCountOrder\n   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)\n   anchors: [mathlib/module/Mathlib.Algebra.Order.GroupWithZero.Basic]\n   digest: Positive-address escape probability strictly reverses fixed-point-count order. -/\n\n/- Library-search audit trail (2026-08-15):\n   * Repository and all-local-ref searches found no theorem comparing two\n     frozen escape probabilities through their fixed-point counts.\n   * Pinned Mathlib provides `pow_lt_pow_iff_left₀`, the exact strict-order\n     equivalence for positive natural powers on nonnegative bases.\n   * Pinned Mathlib provides `div_lt_div_iff_of_pos_right`, the exact bridge\n     comparing the two fixed-point ratios over their common positive denominator.\n-/\n\nimport D5.S0.Asymptotics.EscapeProbability.PoissonDomainLimit\nimport Mathlib.Algebra.Order.GroupWithZero.Basic\nimport Mathlib.Tactic\n\nnamespace D5.S0.Asymptotics.EscapeProbability.FixedPointCountOrder\n\nopen D5.S0.Asymptotics.FixedPointFreeEscapeProbability\nopen D5.S0.Asymptotics.EscapeProbability.PoissonDomainLimit\n\n/-- On every positive finite address set, frozen escape probability strictly\nreverses the fixed-point-count order of twists on the same output alphabet. -/\ntheorem escape_probability_lt_iff_fixed_point_card_gt\n    {Y : Type*} [Fintype Y] [Nonempty Y]\n    (f g : Y -> Y) (A : Nat) (hA : 0 < A) :\n    escapeProbability (A := Fin A) f < escapeProbability (A := Fin A) g <->\n      Nat.card {y : Y // g y = y} < Nat.card {y : Y // f y = y} := by\n  classical\n  rw [escape_probability_closed_form f A, escape_probability_closed_form g A]\n  let kf := Nat.card {y : Y // f y = y}\n  let kg := Nat.card {y : Y // g y = y}\n  let n := Fintype.card Y\n  change (1 - (kf : Real) / (n : Real) ^ A) ^ A <\n      (1 - (kg : Real) / (n : Real) ^ A) ^ A <-> kg < kf\n  have hn : 0 < n := by\n    exact Fintype.card_pos\n  have hkf_le : kf <= n := by\n    dsimp [kf, n]\n    rw [Nat.card_eq_fintype_card]\n    exact Fintype.card_subtype_le _\n  have hkg_le : kg <= n := by\n    dsimp [kg, n]\n    rw [Nat.card_eq_fintype_card]\n    exact Fintype.card_subtype_le _\n  have hn_le_pow : n <= n ^ A :=\n    Nat.le_pow (a := n) (b := A) (by omega)\n  have hkf_pow : kf <= n ^ A := hkf_le.trans hn_le_pow\n  have hkg_pow : kg <= n ^ A := hkg_le.trans hn_le_pow\n  have hden : 0 < (n : Real) ^ A := by positivity\n  have hbasef : 0 <= 1 - (kf : Real) / (n : Real) ^ A := by\n    rw [sub_nonneg, div_le_one hden]\n    exact_mod_cast hkf_pow\n  have hbaseg : 0 <= 1 - (kg : Real) / (n : Real) ^ A := by\n    rw [sub_nonneg, div_le_one hden]\n    exact_mod_cast hkg_pow\n  rw [pow_lt_pow_iff_left₀ hbasef hbaseg hA.ne']\n  constructor\n  · intro h\n    have hdiv : (kg : Real) / (n : Real) ^ A <\n        (kf : Real) / (n : Real) ^ A := by\n      linarith\n    have hcast : (kg : Real) < (kf : Real) :=\n      (div_lt_div_iff_of_pos_right hden).mp hdiv\n    exact_mod_cast hcast\n  · intro h\n    have hcast : (kg : Real) < (kf : Real) := by\n      exact_mod_cast h\n    have hdiv : (kg : Real) / (n : Real) ^ A <\n        (kf : Real) / (n : Real) ^ A :=\n      (div_lt_div_iff_of_pos_right hden).mpr hcast\n    linarith\n\nexample : Bool := false\n\nexample :\n    escapeProbability (A := Fin 2) (id : Bool -> Bool) <\n      escapeProbability (A := Fin 2) Bool.not := by\n  rw [escape_probability_lt_iff_fixed_point_card_gt\n    (id : Bool -> Bool) Bool.not 2 (by norm_num)]\n  simp [Nat.card_eq_fintype_card]\n\n#print axioms escape_probability_lt_iff_fixed_point_card_gt\n\nend D5.S0.Asymptotics.EscapeProbability.FixedPointCountOrder\n",
+            "excerpt_sha256": "570a3a06977b72628865f00f0ec252408dd42447bce24e7564a2dae87850e58d",
+            "excerpt_start": 0,
+            "excerpt_truncated": false,
+            "path": "D5/S0/Asymptotics/EscapeProbability/FixedPointCountOrder.lean",
+            "source_bytes": 3657,
+            "source_sha256": "570a3a06977b72628865f00f0ec252408dd42447bce24e7564a2dae87850e58d",
+            "url": "https://github.com/the-omega-institute/trureturing/blob/73f1139e9acef2c6aa183f35fc45cc7cfb1021bf/D5/S0/Asymptotics/EscapeProbability/FixedPointCountOrder.lean"
+          },
+          {
+            "excerpt": " Real.exp 1 * (phi * T + 2)\n\n/-- The zero-free radius before replacing the finite `+ 2` term asymptotically. -/\ndef braggRadius (T phi coefficient : ℝ) : ℝ :=\n  coefficient / braggDenominator T phi\n\n/-- The local Lipschitz constant produced by the Bernstein estimate. -/\ndef braggSlope (T phi : ℝ) : ℝ :=\n  T * braggDenominator T phi\n\n/-- A linear peak profile showing that the open-disk radius is sharp under only\nthe peak and Lipschitz hypotheses. -/\ndef boundaryPeakModel (T phi coefficient : ℝ) (z : ℂ) : ℂ :=\n  (T * coefficient : ℝ) - (braggSlope T phi : ℝ) * z\n\n/-- A peak of height at least `T * coefficient`, together with the Bernstein\nLipschitz estimate, excludes every zero from the explicit open disk. A linear\nprofile with the same peak and exact Lipschitz constant has a zero on the\nboundary, so no larger uniform open radius follows from these hypotheses. -/\ntheorem bragg_zero_free_disk\n    (P : ℂ -> ℂ) (center : ℂ) (T phi coefficient : ℝ)\n    (hT : 0 < T) (hphi : 0 < phi) (hcoefficient : 0 < coefficient)\n    (hpeak : T * coefficient <= ‖P center‖)\n    (hBernstein : ∀ w, ‖P w - P center‖ <= braggSlope T phi * dist w center) :\n    ((∀ w ∈ Metric.ball center (braggRadius T phi coefficient), P w ≠ 0) ∧\n      center ∈ Metric.ball center (braggRadius T phi coefficient) ∧ P center ≠ 0) ∧\n    ∃ Q : ℂ -> ℂ,\n      ‖Q 0‖ = T * coefficient ∧\n      (∀ w, ‖Q w - Q 0‖ = braggSlope T phi * dist w 0) ∧\n      ∃ boundary,\n        dist boundary 0 = braggRadius T phi coefficient ∧ Q boundary = 0 := by\n  have hscale : 0 < phi * T + 2 := by positivity\n  have hdenominator : 0 < braggDenominator T phi := by\n    exact mul_pos (Real.exp_pos 1) hscale\n  have hradius : 0 < braggRadius T phi coefficient :=\n    div_pos hcoefficient hdenominator\n  have hslope : 0 < braggSlope T phi := mul_pos hT hdenominator\n  have hslope_radius :\n      braggSlope T phi * braggRadius T phi coefficient = T * coefficient := by\n    simp only [braggSlope, braggRadius]\n    field_simp [ne_of_gt hdenominator]\n  constructor\n  · refine ⟨?_, Metric.mem_ball_self hradius, ?_⟩\n    · intro w hw hzero\n      have hdistance : dist w center < braggRadius T phi coefficient := hw\n      have hvariation := hBernstein w\n      rw [hzero, zero_sub, norm_neg] at hvariation\n      have hstrict :\n          braggSlope T phi * dist w center < T * coefficient := by\n        rw [← hslope_radius]\n        exact mul_lt_mul_of_pos_left hdistance hslope\n      exact (not_lt_of_ge (hpeak.trans hvariation)) hstrict\n    · apply norm_ne_zero_iff.mp\n      exact ne_of_gt ((mul_pos hT hcoefficient).trans_le hpeak)\n  · refine ⟨boundaryPeakModel T phi coefficient, ?_, ?_, ?_⟩\n    · simp [boundaryPeakModel, abs_of_pos hT, abs_of_pos hcoefficient]\n    · intro w\n      calc\n        ‖boundaryPeakModel T phi coefficient w -\n            boundaryPeakModel T phi coefficient 0‖ =\n            ‖-(braggSlope T phi : ℂ) * w‖ := by\n              congr 1\n              simp only [boundaryPeakModel, mul_zero, sub_zero]\n              ring\n        _ = braggSlope T phi * dist w 0 := by\n          simp [abs_of_pos hslope]\n    · refine ⟨(braggRadius T phi coefficient : ℂ), ?_, ?_⟩\n      · simp [abs_of_pos hradius]\n      · simp only [boundaryPeakModel]\n        have hcast :\n            (braggSlope T phi : ℂ) * (braggRadius T phi coefficient : ℂ) =\n              (T * coefficient : ℂ) := by\n          norm_cast\n        rw [hcast]\n        norm_cast\n        exact sub_self (T * coefficient)\n\n#print axioms bragg_zero_free_disk\n\nend D5.S0.Asymptotics.Interference.BraggZeroFreeDisk\n",
+            "excerpt_sha256": "fd41def9028bd0c2ef797a9743e414ace2a736e3bfcc9f26feec4c29f50d65b4",
+            "excerpt_start": 1905,
+            "excerpt_truncated": true,
+            "path": "D5/S0/Asymptotics/Interference/BraggZeroFreeDisk.lean",
+            "source_bytes": 5543,
+            "source_sha256": "7f188e5162430daf6fdadc98bf7f98d8e5c7c26d76d3908f11c82c1a5145f2cf",
+            "url": "https://github.com/the-omega-institute/trureturing/blob/73f1139e9acef2c6aa183f35fc45cc7cfb1021bf/D5/S0/Asymptotics/Interference/BraggZeroFreeDisk.lean"
+          },
+          {
+            "excerpt": "/- GID: D5/S0/Asymptotics/MetallicFamily\n   generality: G\n   mirror-B: D5/B/S0/Asymptotics/MetallicFamily\n   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)\n   anchors: []\n   digest: The explicit quadratic-family value has reciprocal equal to its shift by the integer parameter; this closes only that elementary clause of source theorem 5.7. -/\n\nimport Mathlib.NumberTheory.Real.GoldenRatio\n\nnamespace D5.S0.Asymptotics.MetallicFamily\n\nnoncomputable def metallicValue (n : ℕ) : ℝ :=\n  ((n : ℝ) + Real.sqrt (n ^ 2 + 4)) / 2\n\n/- The radical is positive, so the quadratic relation can be used without a\n   hidden sign choice when clearing the reciprocal. -/\ntheorem metallic_family_value (n : ℕ) :\n    metallicValue n = ((n : ℝ) + Real.sqrt (n ^ 2 + 4)) / 2 ∧\n      1 / metallicValue n = metallicValue n - n := by\n  dsimp [metallicValue]\n  constructor\n  · rfl\n  · let r : ℝ := Real.sqrt (n ^ 2 + 4)\n    have hr_nonneg : 0 ≤ r := by\n      dsimp [r]\n      exact Real.sqrt_nonneg _\n    have hrad : r ^ 2 = (n : ℝ) ^ 2 + 4 := by\n      dsimp [r]\n      rw [Real.sq_sqrt]\n      positivity\n    have hpos : 0 < (n : ℝ) + r := by\n      nlinarith\n    dsimp [r] at hrad hpos ⊢\n    field_simp [hpos.ne']\n    nlinarith\n\nend D5.S0.Asymptotics.MetallicFamily\n",
+            "excerpt_sha256": "d68bc2bc4e01ffb945cee06fe830f71fbc37dfa01fde84a98bca642aecf03a26",
+            "excerpt_start": 0,
+            "excerpt_truncated": false,
+            "path": "D5/S0/Asymptotics/MetallicFamily.lean",
+            "source_bytes": 1281,
+            "source_sha256": "d68bc2bc4e01ffb945cee06fe830f71fbc37dfa01fde84a98bca642aecf03a26",
+            "url": "https://github.com/the-omega-institute/trureturing/blob/73f1139e9acef2c6aa183f35fc45cc7cfb1021bf/D5/S0/Asymptotics/MetallicFamily.lean"
+          },
+          {
+            "excerpt": "lies the component APIs\n     already used by the imported frozen owners. No definition is introduced. -/\n\nset_option autoImplicit false\nset_option relaxedAutoImplicit false\n\nnamespace D5.S0.Asymptotics.MetricGeometry.GreenClassBudgetGeometry\n\nopen MeasureTheory\nopen scoped ENNReal\n\nopen D5.S0.Asymptotics.MetricGeometry.GreenClassDiameter\nopen D5.S0.Naming.FirstHoleBound\nopen D5.S0.Naming.GreenClassMeasure\n\nattribute [local instance] PiNat.metricSpace PiNat.boundedSpace\n\nnoncomputable section\n\n/-- For a finite nontrivial alphabet, the uniform-product volume of a Green\nclass depends only on the number of tested coordinates, whereas its exact\nprefix-metric diameter is set by the first untested coordinate. Consequently,\ngapless prefix support is exactly what minimizes drift at a fixed budget. -/\ntheorem green_class_budget_geometry\n    {O : Type*} [Fintype O] [Nonempty O] [MeasurableSpace O]\n    [MeasurableSingletonClass O] [TopologicalSpace O] [DiscreteTopology O]\n    [Nontrivial O] (S : Finset ℕ) (t : ℕ → O) :\n    stringMeasure O (greenClass S t) =\n        ((Fintype.card O : ℝ≥0∞))⁻¹ ^ S.card ∧\n      (∀ U : Finset ℕ, U.card = S.card →\n        stringMeasure O (greenClass U t) = stringMeasure O (greenClass S t)) ∧\n      Metric.diam (greenClass S t) = (1 / 2 : ℝ) ^ firstHole S ∧\n      ((1 / 2 : ℝ) ^ S.card ≤ Metric.diam (greenClass S t) ∧\n        (Metric.diam (greenClass S t) = (1 / 2 : ℝ) ^ S.card ↔\n          S = Finset.range S.card)) := by\n  refine ⟨greenClass_measure S t, ?_, green_class_diameter S t,\n    prefix_support_minimizes_diameter S t⟩\n  intro U sameBudget\n  rw [greenClass_measure U t, greenClass_measure S t, sameBudget]\n\n/-- `Bool` supplies a concrete source carrier satisfying every public instance\npremise of `green_class_budget_geometry`. -/\nexample :\n    letI : MeasurableSpace Bool := ⊤\n    stringMeasure Bool (greenClass {0} (fun _ => false)) =\n        ((Fintype.card Bool : ℝ≥0∞))⁻¹ ^ ({0} : Finset ℕ).card ∧\n      Metric.diam (greenClass {0} (fun _ => false)) =\n        (1 / 2 : ℝ) ^ firstHole ({0} : Finset ℕ) := by\n  letI : MeasurableSpace Bool := ⊤\n  exact ⟨(green_class_budget_geometry ({0} : Finset ℕ) (fun _ => false)).1,\n    (green_class_budget_geometry ({0} : Finset ℕ) (fun _ => false)).2.2.1⟩\n\n#print axioms green_class_budget_geometry\n\nend\n\nend D5.S0.Asymptotics.MetricGeometry.GreenClassBudgetGeometry\n",
+            "excerpt_sha256": "56149507b90e4fa91f179825e6d37d220e3f7da194ecc940ffede15243038127",
+            "excerpt_start": 1152,
+            "excerpt_truncated": true,
+            "path": "D5/S0/Asymptotics/MetricGeometry/GreenClassBudgetGeometry.lean",
+            "source_bytes": 3580,
+            "source_sha256": "70999dcd5e19575ee5f4a80321ff6e47934b3b6e41583794c7e5d0261f1938f3",
+            "url": "https://github.com/the-omega-institute/trureturing/blob/73f1139e9acef2c6aa183f35fc45cc7cfb1021bf/D5/S0/Asymptotics/MetricGeometry/GreenClassBudgetGeometry.lean"
+          },
+          {
+            "excerpt": "_nonneg_left hpow (by positivity)\n            _ = ((A + 1 : Nat) : Real) * 2 * ((2 : Real)⁻¹ ^ (A + 1)) := by\n                  rw [pow_succ]\n                  ring\n  have hdecay :\n      Tendsto (fun A : Nat => (k : Real) * (A : Real) * ((n : Real)⁻¹ ^ A))\n        atTop (nhds 0) := by\n    simpa [mul_assoc, mul_left_comm, mul_comm] using\n      (tendsto_self_mul_const_pow_of_lt_one h_inv_nonneg h_inv_lt_one).const_mul (k : Real)\n  refine ⟨hbounds, hdecay, fun lambda hlambda hlambda_limit => ?_⟩\n  have : lambda = 0 := tendsto_nhds_unique hlambda_limit hdecay\n  linarith\n\n/-- The natural-number domain and the source conditions are simultaneously inhabited. -/\nexample : exists n k : Nat, 2 <= n /\\ k <= n := ⟨2, 1, by decide, by decide⟩\n\nend D5.S0.Asymptotics.PoissonWeightDecay\n",
+            "excerpt_sha256": "084a0e7aec5282cc90cac0c279401229dc9eaf7b0a333620bc0d873657446e1d",
+            "excerpt_start": 3155,
+            "excerpt_truncated": true,
+            "path": "D5/S0/Asymptotics/PoissonWeightDecay.lean",
+            "source_bytes": 3951,
+            "source_sha256": "6fb5459c27855717edeed3edf24dc55819ec3264cec54e60bfce203484bb575b",
+            "url": "https://github.com/the-omega-institute/trureturing/blob/73f1139e9acef2c6aa183f35fc45cc7cfb1021bf/D5/S0/Asymptotics/PoissonWeightDecay.lean"
+          },
+          {
+            "excerpt": "ng atom by its own value times its gap to the distinguished\none, and take the `n`-th moment. The result is the distinguished value times the `(n+1)`-st power\nsum, minus the `(n+2)`-nd power sum.\n\nThe distinguished index carries a vanishing gap, so it contributes nothing and may be summed over\nfreely; that is the whole content. No positivity, ordering, or measure-theoretic hypothesis is used\nor needed here, and none is claimed.\n-/\n\nnamespace D5.S0.Asymptotics.ReducedMomentIdentity\n\nvariable {iota R : Type*} [DecidableEq iota] [CommRing R]\n\n/-- The gap-weighted moment over the deleted index set equals the distinguished value times one\npower sum minus the next power sum. -/\ntheorem reducedMoment_eq (S : Finset iota) (i : iota) (x : iota → R) (n : Nat) :\n    (∑ j ∈ S.erase i, x j * (x i - x j) * x j ^ n) =\n      x i * (∑ j ∈ S.erase i, x j ^ (n + 1)) -\n        ∑ j ∈ S.erase i, x j ^ (n + 2) := by\n  rw [Finset.mul_sum, ← Finset.sum_sub_distrib]\n  refine Finset.sum_congr rfl fun j _ => ?_\n  ring\n\n/-- With the distinguished index present, the same moment is read off the full power sums. -/\ntheorem reducedMoment_eq_of_mem (S : Finset iota) (i : iota) (hi : i ∈ S) (x : iota → R)\n    (n : Nat) :\n    (∑ j ∈ S.erase i, x j * (x i - x j) * x j ^ n) =\n      x i * (∑ j ∈ S, x j ^ (n + 1)) - ∑ j ∈ S, x j ^ (n + 2) := by\n  rw [← Finset.sum_erase_add S _ hi, ← Finset.sum_erase_add S _ hi, reducedMoment_eq]\n  ring\n\nend D5.S0.Asymptotics.ReducedMomentIdentity\n",
+            "excerpt_sha256": "2128e35500173241b60ecbcb990e015c02ecb4fd6d48718617428937ceb97d60",
+            "excerpt_start": 3441,
+            "excerpt_truncated": true,
+            "path": "D5/S0/Asymptotics/ReducedMomentIdentity.lean",
+            "source_bytes": 4941,
+            "source_sha256": "6c08e157dd8d2e56d9a0887dd62ba6d9397271b50a05dc24ae538040ecef7fc1",
+            "url": "https://github.com/the-omega-institute/trureturing/blob/73f1139e9acef2c6aa183f35fc45cc7cfb1021bf/D5/S0/Asymptotics/ReducedMomentIdentity.lean"
+          }
+        ],
+        "revision": "73f1139e9acef2c6aa183f35fc45cc7cfb1021bf",
+        "scope": "case-insensitive fixed-string search of Lean source at this exact Git commit; bounded source windows only",
+        "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-e232e05f14269d47bda3d31f8ec29c97e66a57e2abb79dde0c227d8ee4708b4b"
+      }
+    ],
+    "target_sha256": "ca77997e0bd70a57547a39bd03fb6c0b26a4367a89513d3582deb7139219c88b"
+  },
+  "repository": {
+    "current": "mathesis-papers/10.5281-zenodo.24636935-wu-s-unordered-tree-height-conjectures-and-the-hyatt-remmel-count",
+    "id": 1476842418,
+    "origin": "mathesis-papers/10.5281-zenodo.24636935-wu-s-unordered-tree-height-conjectures-and-the-hyatt-remmel-count",
+    "revision": "000361426c0a8ba539fac419832ab93b4256bc5a",
+    "tree": "e0755ab61d40b09df175c409c37848700b16c07e"
+  },
+  "schema": "mathesis.prepared-paper-target-package.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "bytes": 7306,
+    "kind": "collected",
+    "locator": "quote_1: bytes 1642..1950 sha256 96d5b2055e24585f48170bc42e33219e99de740c2bd3047969a58e42aa41101e; quote_2: bytes 4185..4442 sha256 f60c54c45739c770038a1f811169002545efb409fc5ae65462b1ff0b1d425824",
+    "path": "versions/v2/manuscript/note.tex",
+    "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24636935\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.24636936\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6516, \"sha256\": \"23ef1173be616eb883ac1d02eec4d027fef966d2e1e3c9b48e40c604ab4671af\", \"url\": \"/api/v1/collected-papers/oeis-a358588-ordered-rooted-trees/files/source?version=2\"}, \"work\": \"oeis-a358588-ordered-rooted-trees\"}",
+    "revision": "000361426c0a8ba539fac419832ab93b4256bc5a",
+    "sha256": "b9a14896d7f559675325c3938bba88aafb16ca811ae034d8176f2b8aef7b4f5e",
+    "url": "https://github.com/mathesis-papers/10.5281-zenodo.24636935-wu-s-unordered-tree-height-conjectures-and-the-hyatt-remmel-count/blob/000361426c0a8ba539fac419832ab93b4256bc5a/versions/v2/manuscript/note.tex"
+  },
+  "source_utf8": "\\documentclass[11pt,a4paper]{article}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array}\n\\usepackage[margin=1in]{geometry}\n\\usepackage[colorlinks=true,allcolors=blue]{hyperref}\n\\usepackage{xurl}\n\\hypersetup{pdftitle={Wu's unordered tree-height conjectures and the Hyatt--Remmel count},pdfauthor={Haobo Ma; Wenlin Zhang},pdfsubject={Rooted trees; CC BY 4.0}}\n\n\\newtheorem{theorem}{Theorem}\n\\newtheorem{lemma}[theorem]{Lemma}\n\\newtheorem{proposition}[theorem]{Proposition}\n\\newtheorem{corollary}[theorem]{Corollary}\n\\theoremstyle{definition}\n\\newtheorem{definition}[theorem]{Definition}\n\\newtheorem{conjecture}[theorem]{Conjecture}\n\\newtheorem{example}[theorem]{Example}\n\\theoremstyle{remark}\n\\newtheorem{remark}[theorem]{Remark}\n\n\\title{Wu's unordered tree-height conjectures and the Hyatt--Remmel count}\n\\author{Haobo Ma\\\\\\small ChronoAI Pte Ltd, Singapore\n\\and Wenlin Zhang\\\\\\small National University of Singapore;\\\\\\small ChronoAI Pte Ltd, Singapore}\n\\date{27 November 2026}\n\n\\begin{document}\n\\maketitle\n\\setlength{\\abovedisplayskip}{7pt}\n\\setlength{\\belowdisplayskip}{7pt}\n\n\\begin{abstract}\nFor rooted trees whose height equals their number of internal vertices,\nwe prove Chai Wah Wu's unordered generating-function and recurrence\nconjectures (OEIS A358587, Formula, 15 April 2024, rev.~14 \\cite{unordered})\nand derive his ordered analogues (OEIS A358588, Formula, 14 April 2024,\nrev.~12 \\cite{oeis}) from Hyatt and Remmel's refined count \\cite[Theorem~10]{hr}.\nPruning the leaves gives a path with one extra leaf; in the unordered\ncase, only the bottom fork has interchangeable branches.\n\\end{abstract}\n\nHeight counts \\emph{vertices} on a longest root-to-leaf path. An internal\nvertex is one with a child. Let $a(n)$ count the $n$-vertex rooted trees with\nheight equal to their number of internal vertices and a linear order on each\nlist of children. Let $b(n)$ count them without child order. Set $a(0)=b(0)=0$.\n\n\\begin{theorem}[Ordered case, after Hyatt and Remmel]\\label{thm:main}\nIn $\\mathbb{Z}[[x]]$,\n\\begin{equation}\\label{eq:gf}\n\\sum_{n\\ge 0}a(n)x^n=\\frac{x^5(1-x+x^2)}{(1-x)^3(1-3x+x^2)^2}.\n\\end{equation}\nThe values at $n=1,\\ldots,7$ are $(0,0,0,0,1,8,41)$. For $n>7$,\n\\begin{align*}\na(n)={}&9a(n-1)-32a(n-2)+58a(n-3)-58a(n-4)\\\\\n       &+32a(n-5)-9a(n-6)+a(n-7).\n\\end{align*}\n\\end{theorem}\n\n\\begin{proof}\nHyatt and Remmel \\cite[Theorem~10]{hr} count ordered trees with $r$ edges,\n$j+1$ internal vertices and edge height $j$. Substituting $r=n-1$ and\n$j=m-1$ gives $(2m-5)\\binom{n+m-4}{2m-2}$ for $n$-vertex trees with\n$m\\ge3$ internal vertices. This is also a specialization of\n\\href{https://doi.org/10.1016/0095-8956(83)90019-9}{Kemp's bounded-height count}\n(1983, Theorem~1; see \\cite[Theorem~8]{hr}). For fixed $m$, the binomial series gives weight\n$(2m-5)x^{m+2}/(1-x)^{2m-1}$.\n\nThe singleton has height one and no internal vertices. In a larger tree,\ndelete all leaves in one step. The remaining skeleton $S$ has the $m$\ninternal vertices and height one less than the original: a longest path in\n$S$ extends by a deleted leaf, and every original root-to-leaf path loses\njust its last vertex. Hence $S$ has height $m-1$ on $m$ vertices, with\n$m\\ge3$ since trees on one or two vertices are paths.\n\nA longest path in $S$ omits one vertex, a leaf attached at one of the first\n$m-2$ positions from the root. We use these skeletons again in Corollary~\\ref{cor:unordered}.\n\nWith $u=m-3$ and $z=x/(1-x)^2$, the generating function is therefore\n\\[\n\\frac{x^5}{(1-x)^5}\\sum_{u\\ge 0}(2u+1)z^u\n=\\frac{x^5}{(1-x)^5}\\frac{1+z}{(1-z)^2}.\n\\]\nSince $z(0)=0$ this is a formal series, and simplification gives\n\\eqref{eq:gf}, Wu's quotient with signs normalized. Summing the refined counts gives\n\\begin{equation}\\label{eq:sum}\na(n)=\\sum_{u=0}^{n-5}(2u+1)\\binom{n+u-1}{2u+4}\\quad(n\\ge5),\n\\end{equation}\nwith no trees below size five. This gives $1,8,41$ at degrees five to seven.\n\nThe denominator in \\eqref{eq:gf} expands to\n$1-9x+32x^2-58x^3+58x^4-32x^5+9x^6-x^7$.\nMultiplying by this polynomial and comparing coefficients above degree\nseven, where the numerator vanishes, gives the signed recurrence.\n\\end{proof}\n\n\\begin{corollary}\\label{cor:unordered}\nFor unordered rooted trees,\n\\begin{equation}\\label{eq:unordered}\n\\sum_{n\\ge0}b(n)x^n=\\frac{x^5(1-x+x^2)}{(1-x)^2(1+x)(1-2x)^2}.\n\\end{equation}\nThe values at $n=1,\\ldots,7$ are $(0,0,0,0,1,4,14)$. For $n>7$,\n\\[\nb(n)=5b(n-1)-7b(n-2)-b(n-3)+8b(n-4)-4b(n-5).\n\\]\n\\end{corollary}\n\n\\begin{proof}\nIn an unordered skeleton on $m$ vertices, the first $m-3$ attachment\npositions each give one tree in which the branches have different lengths.\nAt each of those positions, the $m$ vertices have distinct places for the\nleaf multiplicities, with two positive multiplicities at the tips. Each\nskeleton therefore contributes $x^{m+2}/(1-x)^m$. In the bottom fork the\ntwo tips can be exchanged. Their positive multiplicities form a pair\n$1\\le i\\le j$, with total weight $\\sum x^{i+j}=x^2/((1-x)(1-x^2))$,\nsince $i=1+p$ and $j=i+q$ with $p,q\\ge0$. The other $m-2$ multiplicities\nare arbitrary, so this skeleton contributes\n$x^{m+2}/((1-x)^{m-1}(1-x^2))$.\n\nSet $t=x/(1-x)$. Summing the two contributions over $m\\ge3$ gives\n\\[\n\\frac{x^5}{(1-x)^3}\\left(\\frac{t}{(1-t)^2}\n  +\\frac{1}{(1+x)(1-t)}\\right),\n\\]\nwhich simplifies to \\eqref{eq:unordered}. Its denominator expands to\n$1-5x+7x^2+x^3-8x^4+4x^5$. Comparing coefficients gives the initial\nvalues and, above degree seven, the recurrence.\n\\end{proof}\n\n\\paragraph{Proof and finite checks.}\nThe Lean declaration\n\\href{https://github.com/the-omega-institute/trureturing/blob/575613e5379eb87fe3864e153865315d22e76dbf/D5/S3/Combinatorics/OrderedTrees/A358588.lean#L180}{\\texttt{A358588.result}}\nproves that the count is the cardinality of the specified finite set, the\nformal-series identity over $\\mathbb{Z}$, the initial values including $a(0)$,\nand the signed recurrence. The declaration\n\\href{https://github.com/the-omega-institute/trureturing/blob/575613e5379eb87fe3864e153865315d22e76dbf/D5/S3/Combinatorics/OrderedTrees/LeafGapCount.lean#L302}{\\texttt{LeafGapCount.count\\_eq\\_sum}}\ngives the finite sum in gap coordinates. The unordered formulas are proved\nin Corollary~\\ref{cor:unordered}. For both sequences, finite tree counts and\nAndrew Howroyd's tables agree with the formulas \\cite{bfile}.\n\n\\begin{thebibliography}{9}\n\\bibitem{oeis} Gus Wiseman, OEIS A358588, 25 November 2022; Chai Wah Wu's\nFormula conjectures, 14 April 2024, rev.~12. \\url{https://oeis.org/A358588/internal}.\n\\bibitem{unordered} Gus Wiseman, OEIS A358587, 23 November 2022; Chai Wah Wu's\nFormula conjectures, 15 April 2024, rev.~14. \\url{https://oeis.org/A358587/internal}.\n\\bibitem{hr} Matthew Hyatt and Jeffrey Remmel, \\emph{The classification\nof $231$-avoiding permutations by descents and maximum drop},\n\\href{https://arxiv.org/abs/1208.1052v1}{arXiv:1208.1052v1}, 5 August 2012.\n\\bibitem{bfile} Andrew Howroyd, \\emph{Tables through 200 vertices}, OEIS\nA358588 and A358587. \\url{https://oeis.org/A358588/b358588.txt};\n\\url{https://oeis.org/A358587/b358587.txt}.\n\\end{thebibliography}\n\\smallskip\n\\noindent\\small Copyright \\copyright\\ 2026 Haobo Ma and Wenlin Zhang.\nLicensed under \\href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}.\n\\end{document}\n",
+  "target": {
+    "environment": {
+      "lean_toolchain": "leanprover/lean4:v4.35.0",
+      "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+    },
+    "id": "direct-f084de957b6478870d69afb4",
+    "kind": "written-result",
+    "lean": "import Mathlib\n\n/-- Ordered (plane) rooted trees: a vertex with a linearly ordered list of children. -/\ninductive PTree : Type\n  | node : List PTree → PTree\n\n/-- Number of vertices. -/\ndef PTree.size : PTree → ℕ\n  | .node l => 1 + (l.map PTree.size).sum\n\n/-- Height counts *vertices* on a longest root-to-leaf path; a single vertex has height 1. -/\ndef PTree.height : PTree → ℕ\n  | .node l => 1 + (l.map PTree.height).foldr max 0\n\n/-- Number of internal vertices (\"An internal vertex is one with a child\"). -/\ndef PTree.internal : PTree → ℕ\n  | .node l => (if l = [] then 0 else 1) + (l.map PTree.internal).sum\n\n/-- One reordering step: permute the children of the root, or reorder inside one child.\nIts equivalence closure identifies two plane trees exactly when they are the same rooted\ntree \"without child order\" (unordered rooted trees = plane trees up to reordering the\nchildren at every vertex). -/\ninductive PTree.Step : PTree → PTree → Prop\n  | perm {l l' : List PTree} (h : l.Perm l') : PTree.Step (.node l) (.node l')\n  | inside (pre post : List PTree) {t t' : PTree} (h : PTree.Step t t') :\n      PTree.Step (.node (pre ++ t :: post)) (.node (pre ++ t' :: post))\n\n/-- Source: $b(n)$ counts the $n$-vertex rooted trees with height equal to their number of\ninternal vertices, without child order; $b(0)=0$. Encoded as the number of reordering\nclasses of qualifying plane trees (size, height and internal count are invariant under\nreordering). -/\nnoncomputable def unordCount (n : ℕ) : ℕ :=\n  Set.ncard (Quot.mk PTree.Step '' {t : PTree | t.size = n ∧ t.height = t.internal})\n\ndef wishpool_target_prop : Prop :=\n  (PowerSeries.mk (fun n => (unordCount n : ℤ)) *\n      ((1 - PowerSeries.X) ^ 2 * (1 + PowerSeries.X) * (1 - 2 * PowerSeries.X) ^ 2) =\n    PowerSeries.X ^ 5 * (1 - PowerSeries.X + PowerSeries.X ^ 2)) ∧\n  (unordCount 1 = 0 ∧ unordCount 2 = 0 ∧ unordCount 3 = 0 ∧ unordCount 4 = 0 ∧\n    unordCount 5 = 1 ∧ unordCount 6 = 4 ∧ unordCount 7 = 14) ∧\n  (∀ n : ℕ, 7 < n →\n    (unordCount n : ℤ) =\n      5 * unordCount (n - 1) - 7 * unordCount (n - 2) - unordCount (n - 3)\n        + 8 * unordCount (n - 4) - 4 * unordCount (n - 5))\n",
+    "reading": {
+      "en": {
+        "contribution": "Pruning the leaves leaves a path with one extra leaf. In the unordered case only the bottom fork has interchangeable branches, so leaf multiplicities are counted with the two tips of that fork treated as symmetric. Summing the two contributions over $m\\ge3$ with $t=x/(1-x)$ gives the rational generating function, and the recurrence and initial values follow.",
+        "credit": "Proved by Haobo Ma and Wenlin Zhang, reusing the skeleton analysis of the ordered case. The formulas were conjectured by Chai Wah Wu on OEIS A358587 (a sequence by Gus Wiseman).",
+        "motivation": "The counts form OEIS A358587, for which Chai Wah Wu conjectured the generating function and recurrence. This is the unordered analogue of the ordered case.",
+        "statement": "Throughout, height counts vertices on a longest root-to-leaf path (a single vertex has height 1), and an internal vertex is one with at least one child. Let $b(n)$ be the number of $n$-vertex unordered rooted trees (rooted trees up to isomorphism, i.e. with no order on children) whose height equals their number of internal vertices; $b(0)=0$. Then in $\\mathbb{Z}[[x]]$, $\\sum_{n\\ge0}b(n)x^n=\\dfrac{x^5(1-x+x^2)}{(1-x)^2(1+x)(1-2x)^2}$; $b(1),\\dots,b(7)=0,0,0,0,1,4,14$; and for all $n>7$, $b(n)=5b(n-1)-7b(n-2)-b(n-3)+8b(n-4)-4b(n-5)$.",
+        "title": "Wu's conjecture for unordered trees whose height equals their number of internal vertices"
+      },
+      "zh": {
+        "contribution": "剪去叶子后剩下一条路径外加一片叶子。在无序情形下只有最底部的分叉具有可互换的分支,因此计数叶子重数时把该分叉的两个端点视为对称。令 $t=x/(1-x)$,对 $m\\ge3$ 求和两部分贡献,得到有理生成函数,进而推出递推式与初值。",
+        "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,沿用有序情形的骨架分析。这些公式由 Chai Wah Wu 在 OEIS A358587(Gus Wiseman 所列序列)上猜想。",
+        "motivation": "这些计数构成 OEIS A358587,Chai Wah Wu 曾猜想其生成函数与递推式。这是有序情形的无序类比。",
+        "statement": "本文中,高度指最长根到叶路径上的顶点数(单个顶点高度为 1),内部顶点指至少有一个孩子的顶点。设 $b(n)$ 为 $n$ 个顶点的无序有根树(同构意义下的有根树,即孩子无序)中,高度等于内部顶点数的树的个数;$b(0)=0$。则在 $\\mathbb{Z}[[x]]$ 中 $\\sum_{n\\ge0}b(n)x^n=\\dfrac{x^5(1-x+x^2)}{(1-x)^2(1+x)(1-2x)^2}$;$b(1),\\dots,b(7)$ 依次为 $0,0,0,0,1,4,14$;且对所有 $n>7$,$b(n)=5b(n-1)-7b(n-2)-b(n-3)+8b(n-4)-4b(n-5)$。",
+        "title": "高度等于内部顶点数的无序树的 Wu 猜想"
+      }
+    },
+    "sha256": "ca77997e0bd70a57547a39bd03fb6c0b26a4367a89513d3582deb7139219c88b"
+  },
+  "version": 2,
+  "work": "oeis-a358588-ordered-rooted-trees"
+}
