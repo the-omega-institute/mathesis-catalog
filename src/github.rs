@@ -590,8 +590,13 @@ impl Http {
                         std::thread::sleep(Duration::from_secs(attempt + 1));
                         continue;
                     }
+                    // Name the host and path, never the query, so a failed
+                    // public read identifies its source without credentials.
+                    let target = url::Url::parse(url)
+                        .map(|u| format!("{}{}", u.host_str().unwrap_or_default(), u.path()))
+                        .unwrap_or_default();
                     return Err(if method == "GET" {
-                        Error::Retryable(format!("{service} read failed"))
+                        Error::Retryable(format!("{service} read failed: {target}"))
                     } else {
                         Error::Uncertain(format!("{service} {method} transport failed"))
                     });
