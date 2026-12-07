@@ -1,0 +1,355 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mccormack-zelinsky-2023-question-44",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24872674-strong-pseudoperfection-and-the-weighted-totient-condition-on-euler-forms",
+  "revision": "a2c2f41c7e6f88855668489836ca8e4b68ef7f9d",
+  "tree": "37d405c62e7b9d39857f84d949956c6ce000ec3f"
+ },
+ "archive_sha256": "8ac77e7f0d2907afb1389ea831313651448160c8b858a87bc4ed36edbc7b5ecf",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8876, \"sha256\": \"8ac77e7f0d2907afb1389ea831313651448160c8b858a87bc4ed36edbc7b5ecf\", \"url\": \"/api/v1/collected-papers/mccormack-zelinsky-2023-question-44/files/source?version=2\"}, \"work\": \"mccormack-zelinsky-2023-question-44\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-d5da34a48da7508cfee249cf",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "a214259efef43bbc935a2bdac12891e50bfabb4592bfea4d02b28164b502ca7e",
+    "bytes": 13237,
+    "locator": "quote_1: bytes 3696..3721 sha256 1a54c48e7334c85cfb8daf7b21d9fb5cc2ecef7d9905538e482ed29e0e159875; quote_2: bytes 3793..3841 sha256 6b9891075b0597a3f6647ab3b7e2d1622d012ccbb995a90159a94ad8fb5f4554; quote_3: bytes 3899..3967 sha256 55ec66df76a4f30e58a0ad64ae82810fdc92c6caa4d3cfb85d595609f8546153"
+   },
+   "lean": "import Mathlib\n\n-- Euler forms: q^s m^2, q prime, q ≡ s ≡ 1 (mod 4), s,m ≥ 1, q ∤ m (m need not be odd)\ndef isEuler (n : ℕ) : Prop :=\n  ∃ q s m : ℕ, q.Prime ∧ q % 4 = 1 ∧ s % 4 = 1 ∧ 1 ≤ m ∧ ¬ q ∣ m ∧ n = q ^ s * m ^ 2\n\n-- the set 𝒮: S ⊆ 𝒟(n) with sum 2n, closed under d ↦ n/d\ndef inScomp (n : ℕ) : Prop :=\n  ∃ S : Finset ℕ, S ⊆ n.divisors ∧ ∑ d ∈ S, d = 2 * n ∧ ∀ d ∈ S, n / d ∈ S\n\n-- pseudoperfect: a subset of proper divisors sums to n\ndef isPseudo (n : ℕ) : Prop :=\n  ∃ S : Finset ℕ, S ⊆ n.properDivisors ∧ ∑ d ∈ S, d = n\n\n-- D_1: pseudoperfect, with a divisor set S of sum 2n and A(S,n) ≤ C(S,n)\nnoncomputable def inD1 (n : ℕ) : Prop :=\n  isPseudo n ∧ ∃ S : Finset ℕ, S ⊆ n.divisors ∧ ∑ d ∈ S, d = 2 * n ∧\n    (∑ d ∈ S, (d : ℝ) / (2 * n) * Real.log (Nat.totient d)) ≤\n      Real.log (∑ d ∈ S, (Nat.totient (n / d) : ℝ) / (2 * d))\n\n-- F(X) counts the n in F with 1 ≤ n ≤ X, real X\nnoncomputable def cnt (P : ℕ → Prop) (X : ℝ) : ℕ := {n : ℕ | 1 ≤ n ∧ (n : ℝ) ≤ X ∧ P n}.ncard\n\ndef sig (n : ℕ) : ℕ := ∑ d ∈ n.divisors, d\n\ndef wishpool_target_prop : Prop :=\n  ∀ F : ℕ → Prop, (F = inScomp ∨ F = inD1) →\n    (∀ X : ℝ, 1 ≤ X → (cnt (fun n => isEuler n ∧ F n) X : ℝ) ≤ 5 * X ^ ((3 : ℝ) / 4)) ∧\n    (∃ C X0 : ℝ, ∀ X : ℝ, X0 ≤ X →\n      (cnt (fun n => isEuler n ∧ F n) X : ℝ) ≤ C * (X ^ ((3 : ℝ) / 4) / Real.log X)) ∧\n    (∃ C X0 : ℝ, ∀ X : ℝ, X0 ≤ X →\n      (cnt (fun n => isEuler n ∧ F n) X : ℝ) ≤ C * X ^ (-(1 : ℝ) / 4) * (cnt isEuler X : ℝ) ∧\n      (cnt (fun n => isEuler n ∧ F n) X : ℝ) ≤ C * X ^ (-(1 : ℝ) / 4) * (cnt (fun n => isEuler n ∧ n % 2 = 1) X : ℝ)) ∧\n    Filter.Tendsto (fun X : ℝ => (cnt isEuler X : ℝ) / (X / Real.log X)) Filter.atTop (nhds (Real.pi ^ 2 / 12)) ∧\n    Filter.Tendsto (fun X : ℝ => (cnt (fun n => isEuler n ∧ n % 2 = 1) X : ℝ) / (X / Real.log X)) Filter.atTop (nhds (Real.pi ^ 2 / 16))\n",
+   "target_sha256": "da5e7b1d4449e9494d8aef521e4cc3e11bc6a431a1197e6406355f6c78ff47da",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "da5e7b1d4449e9494d8aef521e4cc3e11bc6a431a1197e6406355f6c78ff47da",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:50:28.588096111Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "E: positive integers q^s m^2 with q prime, q ≡ s ≡ 1 (mod 4), s,m ≥ 1, q ∤ m (m need not be odd). E_odd: odd elements of E. F(X)=#{n in F: n ≤ X}. σ = sum of positive divisors. S (script): integers n admitting a set S of positive divisors of n with sum 2n and closed under d ↦ n/d (neither 1 nor n required in S). D_1: pseudoperfect n (some subset of proper divisors sums to n) admitting a set S of divisors with sum 2n (not necessarily closed under complement) and A(S,n) ≤ C(S,n), where A(S,n)=sum_{d in S} (d/(2n)) log φ(d), C(S,n)=log(sum_{d in S} φ(n/d)/(2d)).",
+     "domains": "F is S or D_1; X is real; n, q, s, m natural numbers; implied constants are absolute.",
+     "quantifiers": "For F in {S, D_1}: (for all real X ≥ 1, (E∩F)(X) ≤ 5X^{3/4}); there exist C, X0 such that for X ≥ X0, (E∩F)(X) ≤ C X^{3/4}/log X; E(X) log X / X → π²/12 and E_odd(X) log X / X → π²/16 as X → ∞; there exist C, X0 such that for X ≥ X0, (E∩F)(X) ≤ C X^{-1/4} E(X) and ≤ C X^{-1/4} E_odd(X).",
+     "assumptions": "None beyond F being S or D_1.",
+     "conclusions": "The explicit bound 5X^{3/4} for all X ≥ 1, the O(X^{3/4}/log X) bound, the asymptotics E(X) ~ (π²/12) X/log X and E_odd(X) ~ (π²/16) X/log X, and the proportion bound O(X^{-1/4}) for either denominator E(X) or E_odd(X) (numerator E∩F).",
+     "boundaries": "X ≥ 1 for the explicit bound; the count only includes n ≥ 1 (n = 0 excluded). For exponent s ≥ 5 and m=1 are included in E. The odd denominator is the same numerator E∩F (not E_odd∩F), as the source does not restrict the numerator.",
+     "nonvacuity": "E is nonempty and infinite: e.g. 5·1², 13·4² ∈ E; the paper counts E(X) ~ (π²/12) X/log X. S and D_1 contain Euler-form members according to the cited Wang–Zelinsky infinite families (including odd examples), so the numerator is not trivially empty; the bound is still meaningful regardless.",
+     "why_useful": "Answers McCormack–Zelinsky Questions 44 and 45: strong pseudoperfection and the weighted totient condition each hold only on a proportion O(X^{-1/4}) of Euler forms, and determines the leading constants of the Euler-form counts.",
+     "prerequisites": "The prime obstruction lemma (c2), divisor-sum estimate sum_{m≤T} σ(m²) ≤ 2T³, prime number theorem in arithmetic progressions mod 4, partial summation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counting Euler forms that are strongly pseudoperfect or weighted-totient, and the asymptotics of Euler-form counts",
+     "statement": "Let E be the set of positive integers $q^s m^2$ with $q$ prime, $q\\equiv s\\equiv 1 \\pmod 4$, $s,m\\ge 1$, $q\\nmid m$ ($m$ need not be odd), and let $E_{odd}$ be its odd elements. Write $\\sigma$ for the sum of positive divisors and $F(X)=\\#\\{n\\in F: n\\le X\\}$. Let $\\mathcal S$ be the set of integers $n$ having a set $S$ of positive divisors of $n$ with sum $2n$ that is closed under $d\\mapsto n/d$ (neither 1 nor $n$ is required to lie in $S$). Let $D_1$ be the set of pseudoperfect $n$ (some set of proper divisors sums to $n$) admitting a set $S$ of divisors with sum $2n$ (not necessarily closed under complement) such that $A(S,n)\\le C(S,n)$, where $A(S,n)=\\sum_{d\\in S}\\frac{d}{2n}\\log\\varphi(d)$ and $C(S,n)=\\log\\big(\\sum_{d\\in S}\\frac{\\varphi(n/d)}{2d}\\big)$. Then for $F\\in\\{\\mathcal S, D_1\\}$: (i) $(E\\cap F)(X)\\le 5X^{3/4}$ for all real $X\\ge 1$; (ii) there are $C,X_0$ with $(E\\cap F)(X)\\le C X^{3/4}/\\log X$ for $X\\ge X_0$; (iii) $E(X)\\log X/X\\to \\pi^2/12$ and $E_{odd}(X)\\log X/X\\to\\pi^2/16$; (iv) there are $C,X_0$ with $(E\\cap F)(X)\\le C X^{-1/4}E(X)$ and $(E\\cap F)(X)\\le C X^{-1/4}E_{odd}(X)$ for $X\\ge X_0$. Only $n\\ge1$ are counted; the numerator is $E\\cap F$ in both cases.",
+     "motivation": "McCormack and Zelinsky asked (Questions 44 and 45) whether strong pseudoperfection and a weighted totient condition hold for almost all Euler-form integers or only for a sparse subset. The theorem answers that they hold only on a proportion $O(X^{-1/4})$ of Euler forms, and pins down the leading constants of the Euler-form counts.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It builds on McCormack–Zelinsky Proposition 37 (also Wang–Zelinsky Proposition 4), Mellino's divisor-layer criterion, and the prime number theorem in arithmetic progressions (Kedlaya, Thm 4.12). It answers Questions 44 and 45 of McCormack and Zelinsky.",
+     "contribution": "The prime obstruction lemma (c2) shows that $q^s m^2\\in\\mathcal S\\cup D_1$ forces $q\\le\\sigma(m^2)$. Counting pairs $(q,m)$ with $q\\le\\sigma(m^2)$ using $\\sum_{m\\le T}\\sigma(m^2)\\le 2T^3$ gives the bound $5X^{3/4}$, and a refinement via the prime number theorem in progressions gives $O(X^{3/4}/\\log X)$. The asymptotics of $E(X)$ and $E_{odd}(X)$ come from the prime number theorem mod 4 and partial summation. Dividing gives the proportion $O(X^{-1/4})$."
+    },
+    "zh": {
+     "title": "强伪完全与加权欧拉函数条件的欧拉形整数计数及欧拉形计数的渐近式",
+     "statement": "设 E 为形如 $q^s m^2$ 的正整数集合，其中 $q$ 为素数，$q\\equiv s\\equiv 1 \\pmod 4$，$s,m\\ge 1$，$q\\nmid m$（$m$ 不必为奇数）；$E_{odd}$ 为 E 中的奇数。记 $\\sigma$ 为正因子之和，$F(X)=\\#\\{n\\in F: n\\le X\\}$。设 $\\mathcal S$ 为满足下述条件的整数 $n$ 之集：存在 $n$ 的正因子集合 $S$，其元素之和为 $2n$，且在 $d\\mapsto n/d$ 下封闭（不要求 1 或 $n$ 属于 $S$）。设 $D_1$ 为满足下述条件的伪完全数 $n$（即某些真因子之和等于 $n$）之集：存在因子集合 $S$，其和为 $2n$（不要求对补因子封闭），且 $A(S,n)\\le C(S,n)$，其中 $A(S,n)=\\sum_{d\\in S}\\frac{d}{2n}\\log\\varphi(d)$，$C(S,n)=\\log\\big(\\sum_{d\\in S}\\frac{\\varphi(n/d)}{2d}\\big)$。则对 $F\\in\\{\\mathcal S, D_1\\}$：(i) 对所有实数 $X\\ge 1$，$(E\\cap F)(X)\\le 5X^{3/4}$；(ii) 存在 $C,X_0$，使得 $X\\ge X_0$ 时 $(E\\cap F)(X)\\le C X^{3/4}/\\log X$；(iii) $E(X)\\log X/X\\to \\pi^2/12$，$E_{odd}(X)\\log X/X\\to\\pi^2/16$；(iv) 存在 $C,X_0$，使得 $X\\ge X_0$ 时 $(E\\cap F)(X)\\le C X^{-1/4}E(X)$ 且 $(E\\cap F)(X)\\le C X^{-1/4}E_{odd}(X)$。只计 $n\\ge1$；两种情形下分子均为 $E\\cap F$。",
+     "motivation": "McCormack 与 Zelinsky 提出（问题 44 和 45）：强伪完全性与加权欧拉函数条件是否对几乎所有欧拉形整数成立，还是仅对稀疏子集成立。本定理回答：它们只在占比为 $O(X^{-1/4})$ 的欧拉形整数上成立，并确定了欧拉形计数的主项常数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该结果建立在 McCormack–Zelinsky 命题 37（亦见 Wang–Zelinsky 命题 4）、Mellino 的因子层判据以及算术级数中的素数定理（Kedlaya，定理 4.12）之上，并回答了 McCormack 与 Zelinsky 的问题 44 和 45。",
+     "contribution": "素数障碍引理（c2）表明 $q^s m^2\\in\\mathcal S\\cup D_1$ 蕴含 $q\\le\\sigma(m^2)$。利用 $\\sum_{m\\le T}\\sigma(m^2)\\le 2T^3$ 对满足 $q\\le\\sigma(m^2)$ 的 $(q,m)$ 计数，得到界 $5X^{3/4}$；再借助算术级数中的素数定理加以细化，得到 $O(X^{3/4}/\\log X)$。$E(X)$ 与 $E_{odd}(X)$ 的渐近式来自模 4 的素数定理与分部求和。两者相除即得占比 $O(X^{-1/4})$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem, combining the prime obstruction with analytic number theory (PNT in progressions, partial summation) and several simultaneous estimates.",
+     "zh": "这是主定理，需把素数障碍与解析数论（算术级数素数定理、分部求和）结合，并同时给出多个估计。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-ad330001fcbbdca67aec8693"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "isEuler encodes q^s m^2 with q prime, q%4=1, s%4=1 (which forces s>=1), m>=1 and q not dividing m, as in the source's definition of E. inScomp requires a divisor set of sum 2n closed under d -> n/d, and inD1 requires a pseudoperfect n plus a divisor set of sum 2n with A<=C, with no complement closure. Both match the definitions in the note. The statement quantifies over F in {S, D_1} and gives the 5X^{3/4} bound for every real X>=1, the O(X^{3/4}/log X) bound, the two asymptotics with constants pi^2/12 and pi^2/16, and the X^{-1/4} proportion bound for both denominators. The proportion bound is stated multiplicatively, which is equivalent to the source's O(.). The numerator is E∩F in both cases, as in the source. cnt uses 1<=n<=X, so there is no truncated-subtraction or off-by-one problem."
+   },
+   "provenance": {
+    "whole_key": "5462f24065aca52f34f84bb5911d39820ba4f83c9a4f65c46512e6514452c032",
+    "child_key": "fa4da51187235a43e869a1f840fafd1f7fc9f052bdaf30e9dd9def368aac4ae9",
+    "whole_proposal_sha256": "ac143ce6f91273beeec051d3432e2576334bcb1752be7a4eade5ff35d42d120e",
+    "whole_audit_sha256": "4bd309d3a16d5cf678067bcf4526b10a16022adc52adcf4ecea365813d911fc1",
+    "proposal_sha256": "4cdcd92ee292f2fca6119799f3451517d20e0b0c76f196f74998bdcb3b2181b2",
+    "audit_sha256": "5de48b0a802c555228fa603e5363f1b62e2a598173e7e1946dd63304661c27bd"
+   }
+  },
+  {
+   "id": "direct-ad330001fcbbdca67aec8693",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "a214259efef43bbc935a2bdac12891e50bfabb4592bfea4d02b28164b502ca7e",
+    "bytes": 13237,
+    "locator": "quote_1: bytes 4059..4180 sha256 4f8692c872806bd00de4ed4162e40451499ede60ea38762d0fc7db036047253f"
+   },
+   "lean": "import Mathlib\n\n-- the set 𝒮: S ⊆ 𝒟(n) with sum 2n, closed under d ↦ n/d\ndef inScomp (n : ℕ) : Prop :=\n  ∃ S : Finset ℕ, S ⊆ n.divisors ∧ ∑ d ∈ S, d = 2 * n ∧ ∀ d ∈ S, n / d ∈ S\n\n-- pseudoperfect: a subset of proper divisors sums to n\ndef isPseudo (n : ℕ) : Prop :=\n  ∃ S : Finset ℕ, S ⊆ n.properDivisors ∧ ∑ d ∈ S, d = n\n\n-- D_1: pseudoperfect, with a divisor set S of sum 2n and A(S,n) ≤ C(S,n)\nnoncomputable def inD1 (n : ℕ) : Prop :=\n  isPseudo n ∧ ∃ S : Finset ℕ, S ⊆ n.divisors ∧ ∑ d ∈ S, d = 2 * n ∧\n    (∑ d ∈ S, (d : ℝ) / (2 * n) * Real.log (Nat.totient d)) ≤\n      Real.log (∑ d ∈ S, (Nat.totient (n / d) : ℝ) / (2 * d))\n\n-- σ(n), sum of positive divisors\ndef sig (n : ℕ) : ℕ := ∑ d ∈ n.divisors, d\n\ndef wishpool_target_prop : Prop :=\n  ∀ q r s : ℕ, q.Prime → 1 ≤ r → 1 ≤ s → ¬ q ∣ r →\n    (inScomp (q ^ s * r) ∨ inD1 (q ^ s * r)) → q ≤ sig r\n",
+   "target_sha256": "6052e7f45f078ae3e80de20426412b7a85bb5b382758660812aea49ae453a7ff",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6052e7f45f078ae3e80de20426412b7a85bb5b382758660812aea49ae453a7ff",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:50:34.879037001Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "σ(r)=sum of positive divisors of r. S (script) and D_1 as in the paper: S = integers with a divisor set of sum 2n closed under d ↦ n/d; D_1 = pseudoperfect integers admitting a divisor set S of sum 2n with sum_{d in S}(d/(2n)) log φ(d) ≤ log(sum_{d in S} φ(n/d)/(2d)).",
+     "domains": "q prime natural number; r, s positive integers.",
+     "quantifiers": "For all prime q and integers r, s ≥ 1 with q ∤ r: if q^s r ∈ S or q^s r ∈ D_1 then q ≤ σ(r).",
+     "assumptions": "q prime, r ≥ 1, s ≥ 1, q does not divide r, and q^s r ∈ S ∪ D_1.",
+     "conclusions": "q ≤ σ(r).",
+     "boundaries": "r = 1 allowed (then σ(1)=1, so the hypotheses cannot hold since q ≥ 2: such q^s is not in S or D_1); s = 1 included.",
+     "nonvacuity": "Instances where q^s r ∈ S exist, e.g. strongly pseudoperfect numbers such as 6 = 2·3 (S={1,2,3}... complement-closed sets exist, with q=3, r=2, 3 ≤ σ(2)=3); the lemma is a genuine constraint.",
+     "why_useful": "Gives the shared prime-factor obstruction that bounds the number of Euler-form candidates, and shows the weighted totient inequality gives the same bound without symmetry.",
+     "prerequisites": "Reduction modulo q^s of the sum of divisors of q^s r; identity sum_{e|r} φ(r/e) = r."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Prime obstruction: if $q^s r$ is in $\\mathcal S$ or $D_1$ then $q\\le\\sigma(r)$",
+     "statement": "Let $q$ be a prime and $r,s\\ge1$ integers with $q\\nmid r$. Let $\\mathcal S$ be the set of integers $n$ having a set of positive divisors of sum $2n$ closed under $d\\mapsto n/d$, and $D_1$ the set of pseudoperfect integers $n$ admitting a set $S$ of divisors with sum $2n$ and $\\sum_{d\\in S}\\frac{d}{2n}\\log\\varphi(d)\\le\\log\\big(\\sum_{d\\in S}\\frac{\\varphi(n/d)}{2d}\\big)$. If $q^s r\\in\\mathcal S$ or $q^s r\\in D_1$, then $q\\le\\sigma(r)$, where $\\sigma$ is the sum of positive divisors. (For $r=1$ the hypotheses cannot hold, since $\\sigma(1)=1<q$.)",
+     "motivation": "It gives a single shared prime-factor obstruction that restricts which Euler-form integers can be strongly pseudoperfect or satisfy the weighted totient condition. This is what makes the counting in c1 possible, and the weighted totient inequality yields the same bound without any symmetry assumption.",
+     "credit": "Haobo Ma and Wenlin Zhang. It extends the obstruction of McCormack–Zelinsky Proposition 37 and Wang–Zelinsky Proposition 4.",
+     "contribution": "The proof reduces the divisor-sum conditions modulo $q^s$ and uses the identity $\\sum_{e\\mid r}\\varphi(r/e)=r$. This shows that a divisor set of the required sum cannot exist when $q>\\sigma(r)$. The same argument handles the weighted totient inequality in $D_1$."
+    },
+    "zh": {
+     "title": "素数障碍：若 $q^s r\\in\\mathcal S$ 或 $D_1$，则 $q\\le\\sigma(r)$",
+     "statement": "设 $q$ 为素数，$r,s\\ge1$ 为整数且 $q\\nmid r$。设 $\\mathcal S$ 为满足下述条件的整数 $n$ 之集：存在和为 $2n$、且在 $d\\mapsto n/d$ 下封闭的正因子集合；$D_1$ 为满足下述条件的伪完全数 $n$ 之集：存在和为 $2n$ 的因子集合 $S$，使 $\\sum_{d\\in S}\\frac{d}{2n}\\log\\varphi(d)\\le\\log\\big(\\sum_{d\\in S}\\frac{\\varphi(n/d)}{2d}\\big)$。若 $q^s r\\in\\mathcal S$ 或 $q^s r\\in D_1$，则 $q\\le\\sigma(r)$，其中 $\\sigma$ 为正因子之和。（当 $r=1$ 时假设不可能成立，因为 $\\sigma(1)=1<q$。）",
+     "motivation": "它给出一个共同的素因子障碍，限制了哪些欧拉形整数可能强伪完全或满足加权欧拉函数条件，从而使 c1 中的计数成为可能；加权欧拉函数不等式在无需对称性的情形下也给出同样的界。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。该结果推广了 McCormack–Zelinsky 命题 37 与 Wang–Zelinsky 命题 4 中的障碍。",
+     "contribution": "证明将因子和条件对 $q^s$ 取模，并利用恒等式 $\\sum_{e\\mid r}\\varphi(r/e)=r$，说明当 $q>\\sigma(r)$ 时不存在满足所需和的因子集合。同一论证也处理 $D_1$ 中的加权欧拉函数不等式。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a short, self-contained elementary number-theory lemma that needs only divisor sums and congruences.",
+     "zh": "这是一个简短、自成一体的初等数论引理，只需因子和与同余。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement is ∀ q r s, q.Prime → 1≤r → 1≤s → ¬ q∣r → (inScomp (q^s*r) ∨ inD1 (q^s*r)) → q ≤ sig r. This is exactly the lemma: the hypotheses are the same and the conclusion is the same, with sig the divisor sum in ℕ. The definitions are shared with c1 and are faithful. The statement is non-vacuous and not trivial, since instances such as 6 exist. The r=1 and s=1 boundaries are handled correctly."
+   },
+   "provenance": {
+    "whole_key": "5462f24065aca52f34f84bb5911d39820ba4f83c9a4f65c46512e6514452c032",
+    "child_key": "956fca250b724bfb88c9b887d7650e70bf988165857fbf5b913e9b3875714e8e",
+    "whole_proposal_sha256": "ac143ce6f91273beeec051d3432e2576334bcb1752be7a4eade5ff35d42d120e",
+    "whole_audit_sha256": "4bd309d3a16d5cf678067bcf4526b10a16022adc52adcf4ecea365813d911fc1",
+    "proposal_sha256": "259c403474423a3d0cdced28810e6d854658512bfdf228fcfa58e4eee96bb824",
+    "audit_sha256": "75c21fbb7b901da021b21bc55966b7e12ffce252106c234472ce8dae22f99320"
+   }
+  },
+  {
+   "id": "direct-654f15c71df579b6d9c7b97a",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "a214259efef43bbc935a2bdac12891e50bfabb4592bfea4d02b28164b502ca7e",
+    "bytes": 13237,
+    "locator": "quote_1: bytes 8791..9014 sha256 fa8a4696dd1c13895be202fe836afbca0690a0aa7cb8763fa0a8354c5dc9cd9f"
+   },
+   "lean": "import Mathlib\n\n-- Euler forms: q^s m^2, q prime, q ≡ s ≡ 1 (mod 4), s,m ≥ 1, q ∤ m (m need not be odd)\ndef isEuler (n : ℕ) : Prop :=\n  ∃ q s m : ℕ, q.Prime ∧ q % 4 = 1 ∧ s % 4 = 1 ∧ 1 ≤ m ∧ ¬ q ∣ m ∧ n = q ^ s * m ^ 2\n\n-- F(X) counts the n in F with 1 ≤ n ≤ X, real X\nnoncomputable def cnt (P : ℕ → Prop) (X : ℝ) : ℕ := {n : ℕ | 1 ≤ n ∧ (n : ℝ) ≤ X ∧ P n}.ncard\n\n-- σ(n), sum of positive divisors\ndef sig (n : ℕ) : ℕ := ∑ d ∈ n.divisors, d\n\n-- Euler-form candidates passing the necessary condition q ≤ σ(m^2)\ndef isCand (n : ℕ) : Prop :=\n  ∃ q s m : ℕ, q.Prime ∧ q % 4 = 1 ∧ s % 4 = 1 ∧ 1 ≤ m ∧ ¬ q ∣ m ∧ n = q ^ s * m ^ 2 ∧\n    q ≤ sig (m ^ 2)\n\ndef wishpool_target_prop : Prop :=\n  Filter.Tendsto (fun X : ℝ => (cnt (fun n => isEuler n ∧ n % 2 = 1) X : ℝ) / (cnt isEuler X : ℝ))\n      Filter.atTop (nhds (3 / 4)) ∧\n  ∃ c₁ c₂ X0 : ℝ, 0 < c₁ ∧ 0 < c₂ ∧ ∀ X : ℝ, X0 ≤ X →\n    c₁ * (X ^ ((3 : ℝ) / 4) / Real.log X) ≤ (cnt (fun n => isCand n ∧ n % 2 = 1) X : ℝ) ∧\n    (cnt isCand X : ℝ) ≤ c₂ * (X ^ ((3 : ℝ) / 4) / Real.log X)\n",
+   "target_sha256": "a4c736499b66b9adcbd671c1940f709a688175e5f3a0c0f8c68075d19551bbc4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a4c736499b66b9adcbd671c1940f709a688175e5f3a0c0f8c68075d19551bbc4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:50:41.313171102Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Euler forms n = q^s m^2 as in the paper (q prime, q ≡ s ≡ 1 mod 4, q ∤ m, s,m ≥ 1). A candidate is an Euler form with q ≤ σ(m²), where σ is the divisor sum.",
+     "domains": "X real; n, q, s, m natural numbers.",
+     "quantifiers": "E_odd(X)/E(X) → 3/4 as X → ∞; there exist c1, c2 > 0 and X0 such that for all X ≥ X0, c1 X^{3/4}/log X ≤ (number of odd candidates ≤ X) and (number of all candidates ≤ X) ≤ c2 X^{3/4}/log X.",
+     "assumptions": "None.",
+     "conclusions": "Limiting proportion of odd Euler-form integers is 3/4, and the candidate count passing q ≤ σ(m²) is Θ(X^{3/4}/log X), already for odd candidates (lower bound for odd, upper bound for all candidates, which together give Θ for both).",
+     "boundaries": "All exponents s ≡ 1 mod 4 are counted among candidates; the lower bound uses only s=1. n ≥ 1 only.",
+     "nonvacuity": "The paper's proof exhibits ≫ X^{1/4} odd m and ≫ √X/log X primes q ≡ 1 mod 4 in [√X/8, √X/4], giving the candidates.",
+     "why_useful": "Shows the necessary prime obstruction alone cannot give density zero better than X^{-1/4}, and that the X^{3/4}/log X bound of the main theorem is sharp for the obstruction.",
+     "prerequisites": "Asymptotics of E(X) and E_odd(X) (main theorem), PNT in arithmetic progressions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Odd Euler forms have density 3/4, and prime-obstruction candidates number $\\asymp X^{3/4}/\\log X$",
+     "statement": "With $E$ and $E_{odd}$ as in c1, $E_{odd}(X)/E(X)\\to 3/4$ as $X\\to\\infty$. Call an Euler form $q^s m^2$ (with $q$ prime, $q\\equiv s\\equiv1\\pmod 4$, $q\\nmid m$) a candidate if $q\\le\\sigma(m^2)$. Then there are $c_1,c_2>0$ and $X_0$ such that for all $X\\ge X_0$ the number of odd candidates up to $X$ is at least $c_1X^{3/4}/\\log X$, and the number of all candidates up to $X$ is at most $c_2X^{3/4}/\\log X$. Hence the candidate count is $\\asymp X^{3/4}/\\log X$, even when restricted to odd candidates.",
+     "motivation": "It shows that the prime obstruction alone cannot give a better proportion than $X^{-1/4}$, so the $X^{3/4}/\\log X$ numerator bound of c1 is sharp for that obstruction.",
+     "credit": "Haobo Ma and Wenlin Zhang, as a consequence of the counting theorem; the paper states this as a remark following it.",
+     "contribution": "The 3/4 proportion follows from the asymptotics of $E(X)$ and $E_{odd}(X)$ in c1. For the lower bound the proof takes $s=1$ and exhibits $\\gg X^{1/4}$ odd $m$ and $\\gg\\sqrt X/\\log X$ primes $q\\equiv1\\pmod 4$ in $[\\sqrt X/8,\\sqrt X/4]$ that satisfy the condition. The upper bound is the counting bound of c1, since the terms with $s\\ge5$ are only $O(\\sqrt X)$."
+    },
+    "zh": {
+     "title": "奇欧拉形占比为 3/4，素数障碍候选数的量级为 $\\asymp X^{3/4}/\\log X$",
+     "statement": "沿用 c1 中 $E$ 与 $E_{odd}$ 的记号，当 $X\\to\\infty$ 时 $E_{odd}(X)/E(X)\\to 3/4$。称欧拉形 $q^s m^2$（$q$ 为素数，$q\\equiv s\\equiv1\\pmod 4$，$q\\nmid m$）为候选，若 $q\\le\\sigma(m^2)$。则存在 $c_1,c_2>0$ 与 $X_0$，使得对所有 $X\\ge X_0$，不超过 $X$ 的奇候选数至少为 $c_1X^{3/4}/\\log X$，而不超过 $X$ 的全部候选数至多为 $c_2X^{3/4}/\\log X$。因此候选数的量级为 $\\asymp X^{3/4}/\\log X$，即使限制在奇候选上亦然。",
+     "motivation": "它说明仅凭素数障碍无法得到优于 $X^{-1/4}$ 的占比，因此 c1 中 $X^{3/4}/\\log X$ 的分子界对该障碍是最优的。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，作为计数定理的推论；论文将其作为紧随其后的注记给出。",
+     "contribution": "占比 3/4 来自 c1 中 $E(X)$ 与 $E_{odd}(X)$ 的渐近式。下界取 $s=1$，并给出 $\\gg X^{1/4}$ 个奇数 $m$ 以及 $[\\sqrt X/8,\\sqrt X/4]$ 中 $\\gg\\sqrt X/\\log X$ 个满足条件的素数 $q\\equiv1\\pmod 4$。上界即 c1 的计数界，因为 $s\\ge5$ 的项仅为 $O(\\sqrt X)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a sharpness complement to the main theorem and relies on its asymptotics, so it is best read after c1.",
+     "zh": "这是主定理的最优性补充，依赖其渐近式，宜在 c1 之后阅读。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d5da34a48da7508cfee249cf"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct is the ratio cnt(E odd)/cnt(E) tending to 3/4, which is the source's first assertion, stated as a ratio of the two asymptotic counts. The second is the two-sided bound: odd candidates (Euler forms with q ≤ σ(m^2)) are at least c1 X^{3/4}/log X, and all candidates are at most c2 X^{3/4}/log X. This gives ≍ for both the odd and the full candidate set, matching 'even when restricted to odd candidates'. isCand uses the correct condition q ≤ sig(m^2) with the Euler-form definition. The source proof's upper bound covers all s because the s>=5 terms are O(sqrt X), so counting all exponents is faithful."
+   },
+   "provenance": {
+    "whole_key": "5462f24065aca52f34f84bb5911d39820ba4f83c9a4f65c46512e6514452c032",
+    "child_key": "5015b0bf2b5116f6c31de497f479541d6c4bf616e1a98a5bc6126c19d77fec28",
+    "whole_proposal_sha256": "ac143ce6f91273beeec051d3432e2576334bcb1752be7a4eade5ff35d42d120e",
+    "whole_audit_sha256": "4bd309d3a16d5cf678067bcf4526b10a16022adc52adcf4ecea365813d911fc1",
+    "proposal_sha256": "ff3fe6aaaf2425339a0d9b13e4e8dcc1f69a63ca39dedd7c6603f6f6824fb91c",
+    "audit_sha256": "13da4779e76a18712b9d8cb73859b5c5abc091ddd5005cc4e7998bd4ba87dd89"
+   }
+  },
+  {
+   "id": "direct-3528d8a9a65893f2b23304b0",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "a214259efef43bbc935a2bdac12891e50bfabb4592bfea4d02b28164b502ca7e",
+    "bytes": 13237,
+    "locator": "quote_1: bytes 9705..9819 sha256 45d48c8d02b03ab9664fd270fc208747accef09b62539927a7986840af238d4f"
+   },
+   "lean": "import Mathlib\n\n-- Euler forms: q^s m^2, q prime, q ≡ s ≡ 1 (mod 4), s,m ≥ 1, q ∤ m (m need not be odd)\ndef isEuler (n : ℕ) : Prop :=\n  ∃ q s m : ℕ, q.Prime ∧ q % 4 = 1 ∧ s % 4 = 1 ∧ 1 ≤ m ∧ ¬ q ∣ m ∧ n = q ^ s * m ^ 2\n\n-- F(X) counts the n in F with 1 ≤ n ≤ X, real X\nnoncomputable def cnt (P : ℕ → Prop) (X : ℝ) : ℕ := {n : ℕ | 1 ≤ n ∧ (n : ℝ) ≤ X ∧ P n}.ncard\n\n-- σ(n), sum of positive divisors\ndef sig (n : ℕ) : ℕ := ∑ d ∈ n.divisors, d\n\n-- D_0: nondeficient integers, σ(n) ≥ 2n\ndef wishpool_target_prop : Prop :=\n  ∃ L : ℝ, 0 < L ∧ L < 1 ∧\n    L = 6 / Real.pi ^ 2 * tsum (fun m : ℕ => if 1 ≤ m ∧ 2 * m ^ 2 < sig (m ^ 2) then 1 / ((m : ℝ) ^ 2) else 0) ∧\n    Filter.Tendsto (fun X : ℝ => (cnt (fun n => isEuler n ∧ 2 * n ≤ sig n) X : ℝ) / (cnt isEuler X : ℝ))\n      Filter.atTop (nhds L)\n",
+   "target_sha256": "04fb0de63a9b10f9f772babe33afba963cafd9f5ac24fea350ab25856cb3aaf5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "04fb0de63a9b10f9f772babe33afba963cafd9f5ac24fea350ab25856cb3aaf5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:50:48.333573338Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "D_0 = {n : σ(n) ≥ 2n}. E = Euler forms q^s m² (q prime, q ≡ s ≡ 1 mod 4, q ∤ m, s,m ≥ 1). Relative density = lim_{X→∞} (E∩D_0)(X)/E(X).",
+     "domains": "n, m natural numbers; X real.",
+     "quantifiers": "The limit lim_{X→∞} (E∩D_0)(X)/E(X) exists and equals L = (6/π²) Σ_{m ≥ 1, σ(m²) > 2m²} 1/m², and 0 < L < 1.",
+     "assumptions": "None.",
+     "conclusions": "The relative density of D_0 in E exists, equals the displayed series, and lies strictly between 0 and 1.",
+     "boundaries": "m = 1 is omitted from the sum (σ(1)=1 < 2) and m = 6 is included (σ(36)=91 > 72); equality σ(m²) = 2m² never occurs since σ(m²) is odd.",
+     "nonvacuity": "The sum contains the term m=6 (σ(36)=91>72), so L>0; it omits m=1, so L<1.",
+     "why_useful": "Confirms the strict bounds on the relative density of nondeficient numbers among Euler forms discussed before Question 44 of McCormack–Zelinsky.",
+     "prerequisites": "Asymptotic E(X) ~ (π²/12) X/log X and summable tail bound from the main theorem; oddness of σ(m²); abundancy formula σ(qm²)/(qm²) = (1+1/q)σ(m²)/m²."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Relative density of nondeficient integers among Euler forms",
+     "statement": "Let $D_0=\\{n:\\sigma(n)\\ge2n\\}$ be the nondeficient integers and $E$ the set of Euler forms $q^s m^2$ ($q$ prime, $q\\equiv s\\equiv1\\pmod 4$, $q\\nmid m$, $s,m\\ge1$). The relative density $\\lim_{X\\to\\infty}(E\\cap D_0)(X)/E(X)$ exists and equals $L=\\frac{6}{\\pi^2}\\sum_{m\\ge1,\\ \\sigma(m^2)>2m^2}\\frac1{m^2}$, and $0<L<1$.",
+     "motivation": "It makes precise the density of nondeficient integers inside the Euler forms, confirming strict bounds on this relative density discussed before Question 44 of McCormack and Zelinsky.",
+     "credit": "Haobo Ma and Wenlin Zhang, following the discussion in McCormack–Zelinsky preceding their Question 44.",
+     "contribution": "Since $\\sigma(m^2)$ is odd, $\\sigma(m^2)=2m^2$ never occurs, and the abundancy $\\sigma(qm^2)/(qm^2)=(1+1/q)\\sigma(m^2)/m^2$ shows that for large $q$ the condition depends essentially on $m$ alone. Combining this with the asymptotic of $E(X)$ and the tail bounds from c1 gives the limit as the displayed series. The term $m=6$ ($\\sigma(36)=91>72$) gives $L>0$, and omitting $m=1$ gives $L<1$."
+    },
+    "zh": {
+     "title": "非亏数在欧拉形整数中的相对密度",
+     "statement": "设 $D_0=\\{n:\\sigma(n)\\ge2n\\}$ 为非亏数之集，$E$ 为欧拉形 $q^s m^2$（$q$ 为素数，$q\\equiv s\\equiv1\\pmod 4$，$q\\nmid m$，$s,m\\ge1$）之集。则相对密度 $\\lim_{X\\to\\infty}(E\\cap D_0)(X)/E(X)$ 存在，且等于 $L=\\frac{6}{\\pi^2}\\sum_{m\\ge1,\\ \\sigma(m^2)>2m^2}\\frac1{m^2}$，并且 $0<L<1$。",
+     "motivation": "它精确刻画了非亏数在欧拉形整数中的密度，证实了 McCormack 与 Zelinsky 在问题 44 之前所讨论的该相对密度的严格界。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，沿用 McCormack–Zelinsky 在其问题 44 之前的讨论。",
+     "contribution": "由于 $\\sigma(m^2)$ 为奇数，$\\sigma(m^2)=2m^2$ 不会出现；又由盈度公式 $\\sigma(qm^2)/(qm^2)=(1+1/q)\\sigma(m^2)/m^2$，对大的 $q$ 该条件基本只依赖于 $m$。结合 $E(X)$ 的渐近式与 c1 的尾部估计，得到极限为所示级数。$m=6$（$\\sigma(36)=91>72$）一项给出 $L>0$，而 $m=1$ 不在和中给出 $L<1$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a corollary-style result that uses the asymptotics from c1 together with elementary abundancy facts.",
+     "zh": "这是推论式结果，用到 c1 的渐近式与初等的盈度性质。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d5da34a48da7508cfee249cf"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "D_0 is encoded as 2n ≤ σ(n) in ℕ, with no truncated subtraction. The Lean statement asserts that the limit of cnt(E∩D_0)/cnt(E) exists and equals L = (6/π^2)·Σ_{m≥1, σ(m^2)>2m^2} 1/m^2, and that 0<L<1. This is what the corollary states. The tsum uses an indicator on 1≤m and 2m^2<σ(m^2). The series is summable, so tsum is the genuine sum, and the sum is over m>=1, as in the source. The existential L with equalities pins down the value, so the statement is non-vacuous."
+   },
+   "provenance": {
+    "whole_key": "5462f24065aca52f34f84bb5911d39820ba4f83c9a4f65c46512e6514452c032",
+    "child_key": "def30525bd6cc689229f753e472dc42352dac822ec81303f28f77675bc8640fc",
+    "whole_proposal_sha256": "ac143ce6f91273beeec051d3432e2576334bcb1752be7a4eade5ff35d42d120e",
+    "whole_audit_sha256": "4bd309d3a16d5cf678067bcf4526b10a16022adc52adcf4ecea365813d911fc1",
+    "proposal_sha256": "2fe1ed237d63b8a7eb0b33436687e469510bca68145c7756bca8d7395cbf71ea",
+    "audit_sha256": "7479a6040987146a106d542582455ab64d421ddf385c80a4934d247d949bb70b"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
