@@ -1,38 +1,44 @@
 {
  "schema": "mathesis.direct-prepared-batch.v1",
  "work": "nath2021-commuting-cn-conjecture2",
- "version": 2,
+ "version": 3,
  "repository": {
   "name": "mathesis-papers/10.5281-zenodo.24398995-proofs-of-nath-fasfous-das-shang-s-commuting-and-surface-conjectures-and-a",
-  "revision": "edee20ee5012b442591aeb2a8a78a61c92e647e9",
-  "tree": "3931f9b47cce4fa935253e909af8858152860202"
+  "revision": "353fd57c957b1d7924dbd31c9f6bf807835a4187",
+  "tree": "b55fa6e5a9b0753b659951cdc5481e7330a2c4ae"
  },
- "archive_sha256": "6472b14d589af49564bb5df4d389ed21967357af525d751ec76aeb9dc129e6f7",
+ "archive_sha256": "1cfd9696e2bde381c99b9372cad36045dd354f4c102e418edf2067db144e2db5",
  "authors": [
   "Haobo Ma",
   "Wenlin Zhang"
  ],
- "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24398995\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.24398996\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 96952, \"sha256\": \"6472b14d589af49564bb5df4d389ed21967357af525d751ec76aeb9dc129e6f7\", \"url\": \"/api/v1/collected-papers/nath2021-commuting-cn-conjecture2/files/source?version=2\"}, \"work\": \"nath2021-commuting-cn-conjecture2\"}",
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24398995\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.24899851\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 32609, \"sha256\": \"1cfd9696e2bde381c99b9372cad36045dd354f4c102e418edf2067db144e2db5\", \"url\": \"/api/v1/collected-papers/nath2021-commuting-cn-conjecture2/files/source?version=3\"}, \"work\": \"nath2021-commuting-cn-conjecture2\"}",
  "producer": {
   "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
   "statement_check": "mathesis.target-elaboration.v1"
  },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: CHECKSUMS.sha256 not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
  "entries": [
   {
-   "id": "direct-cef5fb16bfdf117f9e1da713",
+   "id": "direct-6a7897a744fe7f28623d5c42",
    "candidate": "c1",
    "claims": [
     "s1"
    ],
    "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "0369d33f76b36b89544dc28620fd6a03f85b9580fddf7e7c528dfc2358d991b6",
-    "bytes": 16143,
-    "locator": "quote_1: bytes 3171..3304 sha256 8bcb0a6a5a8f535fc1d82746db91d9d25f46f2d8bc3f60b850c8da1e046326e7; quote_2: bytes 2617..2734 sha256 89f4da521c09ab33d55dc7678f9f509d0c70b38420576a10c7b0a7fceb96a64f"
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 4183..4361 sha256 59b334789e3bb4232aebcab8116aa855e2a8209ac42e411146bb56507ea88ab7"
    },
-   "lean": "import Mathlib\n\nopen Classical in\n/-- Common-neighbourhood matrix `CN(H)` (note.tex, Section 1, after Alwardi–Soner–Gutman):\noff-diagonal entry `|N(u) ∩ N(v)|`, diagonal entry `0`. -/\nnoncomputable def cnMatrix {V : Type*} [Fintype V] (H : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of fun u v => if u = v then 0 else\n    ((Finset.univ.filter (fun w => H.Adj u w ∧ H.Adj v w)).card : ℝ)\n\nopen Classical in\n/-- CN-energy `E_CN(H) = ∑ |λ_i(CN(H))|`, eigenvalues with multiplicity. `CN(H)` is real\nsymmetric, so its characteristic polynomial splits over `ℝ` and its real root multiset is\nthe full eigenvalue multiset. -/\nnoncomputable def cnEnergy {V : Type*} [Fintype V] (H : SimpleGraph V) : ℝ :=\n  (((cnMatrix H).charpoly.roots).map (fun x => |x|)).sum\n\nopen Classical in\n/-- Lemma (note.tex, lem:bounds): for a finite simple graph `H` with `m` edges and `r`\nvertices of positive degree, `E_CN(H) ≤ 4m` and\n`E_CN(H) ≤ 2 ∑_v max{d(v) - 1, 0} = 4m - 2r`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (N : ℕ) (H : SimpleGraph (Fin N)),\n    cnEnergy H ≤ 4 * (Nat.card H.edgeSet : ℝ) ∧\n    cnEnergy H ≤ 2 * ∑ v : Fin N, max ((H.degree v : ℝ) - 1) 0 ∧\n    2 * ∑ v : Fin N, max ((H.degree v : ℝ) - 1) 0 =\n      4 * (Nat.card H.edgeSet : ℝ) - 2 * (Nat.card {v : Fin N // ∃ w, H.Adj v w} : ℝ)\n",
-   "target_sha256": "a1449109c0c16c70e3c48017cf616c23712a02dd445723ce8a392a609770c366",
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: CN matrix $\\mathrm{CN}(H)=A^2-D$ and energy $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$\n(eigenvalues of the real symmetric matrix, with multiplicity). -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\nopen Classical in\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Fintype V] (G : SimpleGraph V),\n    cnEnergy G ≤ 4 * (G.edgeFinset.card : ℝ) ∧\n    cnEnergy G ≤ 2 * ∑ v, max ((G.degree v : ℝ) - 1) 0 ∧\n    2 * ∑ v, max ((G.degree v : ℝ) - 1) 0\n      = 4 * (G.edgeFinset.card : ℝ) - 2 * ((Finset.univ.filter (fun v => 0 < G.degree v)).card : ℝ) ∧\n    (cnEnergy G = 4 * (G.edgeFinset.card : ℝ) ↔ G.edgeFinset.card = 0)\n",
+   "target_sha256": "a4be1f612ed5a5d8f27a66d4fa167d722ad376b359efe02ea1f71e25d353ebc9",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -40,572 +46,77 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "a1449109c0c16c70e3c48017cf616c23712a02dd445723ce8a392a609770c366",
+    "target_sha256": "a4be1f612ed5a5d8f27a66d4fa167d722ad376b359efe02ea1f71e25d353ebc9",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T11:36:19.697539452Z"
+    "checked_at": "2026-12-07T00:53:51.131523838Z"
    },
    "template": {
     "role": "key_lemma",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "For a finite simple graph $H$, $\\mathrm{CN}(H)$ is the real matrix indexed by vertices with $\\mathrm{CN}(H)_{uv}=|N_H(u)\\cap N_H(v)|$ for $u\\ne v$ and $0$ on the diagonal. $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, eigenvalues counted with multiplicity. $m$ is the number of edges, $r$ the number of vertices of positive degree, $d_H(v)$ the degree.",
-     "domains": "$H$ ranges over finite simple graphs (vertex set of any finite size $N\\ge0$); $m,r,d_H(v)$ are natural numbers; the energies are real numbers.",
-     "quantifiers": "For every finite simple graph $H$: the two inequalities and the identity hold.",
-     "assumptions": "None besides $H$ being a finite simple graph.",
-     "conclusions": "$E_{CN}(H)\\le 4m$; $E_{CN}(H)\\le 2\\sum_v\\max\\{d_H(v)-1,0\\}$; and $2\\sum_v\\max\\{d_H(v)-1,0\\}=4m-2r$.",
-     "boundaries": "Empty graph and edgeless graphs included (both sides 0). Vertices of degree 0 contribute 0 to the sum.",
-     "nonvacuity": "No hypotheses; e.g. for $K_n$ the bound $4m-2r=2n(n-2)$ compares with $E_{CN}(K_n)=2(n-1)(n-2)$.",
-     "why_useful": "General-purpose spectral estimates; the first (from Jannat-Nath-Das) and the second (new refinement) drive the group/ring bound and the surface theorem.",
-     "prerequisites": "$\\mathrm{CN}(H)=A^2-D$ (Alwardi-Soner-Gutman, Prop. 2.7); positive semidefiniteness of $A^2$ and $D$; triangle inequality for the trace norm (Jannat-Nath-Das, Lemma 4.2); handshake lemma."
+     "definitions": "For a finite simple graph H with adjacency matrix A and diagonal degree matrix D, CN(H)=A^2-D (entries |N(u)∩N(v)| off the diagonal, 0 on the diagonal). E_CN(H)=sum of |λ_i| over all eigenvalues (with multiplicity) of the real symmetric matrix CN(H). d_H(v) is the degree.",
+     "domains": "H is any finite simple graph (vertex type finite, possibly empty or with isolated vertices); m = number of edges, r = number of vertices of positive degree (naturals); E_CN real.",
+     "quantifiers": "For all finite simple graphs H: three inequalities/equalities hold, and E_CN(H)=4m iff m=0.",
+     "assumptions": "None beyond H finite and simple.",
+     "conclusions": "E_CN(H) ≤ 4m; E_CN(H) ≤ 2·Σ_v max(d(v)-1,0); and that sum times 2 equals 4m-2r; E_CN(H)=4m iff m=0.",
+     "boundaries": "m=0 (edgeless graph, incl. empty vertex set): both sides are 0, equality holds. For m>0 the bound 4m is strict.",
+     "nonvacuity": "Any graph works, e.g. K_3 with m=3, r=3 gives E_CN=4 ≤ 6 ≤ 12.",
+     "why_useful": "Gives the degree-sum bound that yields all group/ring bounds, the planar/toroidal theorem and the small-graph lemma.",
+     "prerequisites": "Trace-norm triangle inequality (Jannat–Nath–Das Lemma 4.2), CN(H)=A^2-D, CN(H)=sum_v B_v with B_v = J_d-I_d block."
     }
    },
    "reading": {
     "en": {
-     "title": "Edge bounds for common-neighbourhood energy",
-     "statement": "For a finite simple graph $H$, let $\\mathrm{CN}(H)$ be the matrix indexed by the vertices with $\\mathrm{CN}(H)_{uv}=|N_H(u)\\cap N_H(v)|$ for $u\\ne v$ and $0$ on the diagonal, and let $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$ (eigenvalues with multiplicity). Let $H$ be any finite simple graph with $m$ edges, $r$ vertices of positive degree, and degrees $d_H(v)$. Then $E_{CN}(H)\\le 4m$, $E_{CN}(H)\\le 2\\sum_v\\max\\{d_H(v)-1,0\\}$, and $2\\sum_v\\max\\{d_H(v)-1,0\\}=4m-2r$. There are no other hypotheses (empty and edgeless graphs are allowed).",
-     "motivation": "Spectral upper bounds in terms of the number of edges are the basic tool for deciding whether a graph can exceed the complete-graph benchmark $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$.",
-     "credit": "Haobo Ma and Wenlin Zhang. The first inequality is due to Jannat–Nath–Das (arXiv:2402.15416, Remark 4.7, eq. (6)) and is reproved here using the trace-norm triangle inequality from the same source; the refinement $4m-2r$ is new in this note.",
-     "contribution": "Writing $\\mathrm{CN}(H)=A^2-D$ (Alwardi–Soner–Gutman) with $A$ the adjacency matrix and $D$ the degree matrix, both $A^2$ and $D$ are positive semidefinite, so the trace norm is bounded by the sum of their traces, which gives the refined bound. The identity with $4m-2r$ follows from the handshake lemma."
+     "title": "Spectral bounds on CN energy by edges and positive-degree vertices",
+     "statement": "For a finite simple graph $H$ with adjacency matrix $A$ and degree matrix $D$, the common-neighborhood (CN) matrix is $CN(H)=A^2-D$ (off-diagonal entry $|N(u)\\cap N(v)|$, diagonal $0$), and $E_{CN}(H)$ is the sum of the absolute values of its eigenvalues. Let $H$ be any finite simple graph with $m$ edges and $r$ vertices of positive degree. Then $E_{CN}(H)\\le 4m$ and $E_{CN}(H)\\le 2\\sum_v\\max\\{d_H(v)-1,0\\}=4m-2r$. Moreover $E_{CN}(H)=4m$ if and only if $m=0$.",
+     "motivation": "The CN energy is hard to compute in general; a simple bound in terms of edge and degree data gives a uniform way to compare it with the complete-graph value $2(n-1)(n-2)$. This degree-sum bound is the engine for the group, ring, clique and small-graph results of the note.",
+     "credit": "Proved by Ma and Zhang. The estimate $E_{CN}\\le 4|E|$ is credited to Jannat, Nath and Das (Remark 4.7, eq. (6)); the identity $CN=A^2-D$ is credited to Alwardi, Soner and Gutman.",
+     "contribution": "Writing $CN(H)$ as a sum over vertices of blocks $J_d-I_d$ supported on the neighbourhood of each vertex, the trace-norm triangle inequality bounds the energy by the sum of the block energies, each at most $2\\max\\{d(v)-1,0\\}$. Summing degrees gives $4m-2r$, and strictness of $4m$ for $m>0$ follows by comparison."
     },
     "zh": {
-     "title": "公共邻点能量的边数上界",
-     "statement": "对有限简单图 $H$,令 $\\mathrm{CN}(H)$ 为以顶点为指标的矩阵,当 $u\\ne v$ 时 $\\mathrm{CN}(H)_{uv}=|N_H(u)\\cap N_H(v)|$,对角线为 $0$;令 $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$(特征值计重数)。设 $H$ 为任意有限简单图,有 $m$ 条边、$r$ 个正度顶点,度数为 $d_H(v)$。则 $E_{CN}(H)\\le 4m$,$E_{CN}(H)\\le 2\\sum_v\\max\\{d_H(v)-1,0\\}$,且 $2\\sum_v\\max\\{d_H(v)-1,0\\}=4m-2r$。无其他假设(允许空图与无边图)。",
-     "motivation": "用边数表示的谱上界,是判断一个图能否超过完全图基准 $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$ 的基本工具。",
-     "credit": "Haobo Ma 与 Wenlin Zhang。第一个不等式来自 Jannat–Nath–Das(arXiv:2402.15416,Remark 4.7,式 (6)),本文利用同一文献中的迹范数三角不等式重新证明;改进的 $4m-2r$ 界为本文新结果。",
-     "contribution": "将 $\\mathrm{CN}(H)=A^2-D$(Alwardi–Soner–Gutman)写成邻接矩阵平方减度矩阵,$A^2$ 与 $D$ 均半正定,故迹范数不超过二者迹之和,得到改进界;与 $4m-2r$ 的等式由握手引理得出。"
-    }
-   },
-   "selection": {
-    "priority": "next",
-    "reason": {
-     "en": "A short, fully general lemma, but it is a tool rather than a headline result.",
-     "zh": "这是一个简短而一般的引理,但它是工具而非主要结论。"
-    },
-    "dependencies": []
-   },
-   "audit": {
-    "verdict": "matches",
-    "argument": "`cnMatrix` reproduces the source definition exactly (diagonal 0, off-diagonal |N(u)∩N(v)| counted as reals) and `cnEnergy` sums |roots| of the real characteristic polynomial; since CN(H) is real symmetric the polynomial splits over ℝ, so this is the full eigenvalue multiset with multiplicity, as in the source. The three conjuncts are exactly E_CN ≤ 4m, E_CN ≤ 2∑max{d(v)-1,0}, and the identity with 4m-2r, all in ℝ so no truncated subtraction; m = `Nat.card H.edgeSet` and r = number of vertices with a neighbour match the source, and quantifying over `SimpleGraph (Fin N)` for all N loses no generality."
-   },
-   "provenance": {
-    "whole_key": "12e2bb1e9491a469baf08aa68f4a41d5c17d53968751f095f8d97686a0179a32",
-    "child_key": "5e331620c68bde8a8d7df03a5a39784313aa15455cc8ca97fc7eaf3a6caa33f9",
-    "whole_proposal_sha256": "0a1908410175cb9955e73c5f231aa8ee6576d6097aac995d771023ec43a2356e",
-    "whole_audit_sha256": "5e9020e55f9d1e520cdfc1af182950ca989a4fa4590560b15359d19fa1584c59",
-    "proposal_sha256": "34adb7d6521c9fab933bee09f28efbbf5ed73ff38be5d1f74f6e147b8ed4e8fc",
-    "audit_sha256": "e5d86bffa6000bc77d8f29ff61dbf61134356227dbefce46337b3623d831ec67"
-   }
-  },
-  {
-   "id": "direct-7a228bfc1f330f3caaed4b76",
-   "candidate": "c2",
-   "claims": [
-    "s2"
-   ],
-   "kind": "written-result",
-   "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "0369d33f76b36b89544dc28620fd6a03f85b9580fddf7e7c528dfc2358d991b6",
-    "bytes": 16143,
-    "locator": "quote_1: bytes 4654..4848 sha256 40aa8caf06bc5ce6622f2cfa3958c531c9ff2c8917dfc5131fda09a5723edc3d; quote_2: bytes 4335..4462 sha256 a30b997ba7aba2f0fc4ebf06a4042d08b1524b1293ed815f0ccba027ab5ff91d; quote_3: bytes 2993..3034 sha256 9022f4bce7a7bf3abe3abcc3b9c1638a3d1c14eefed372aee1edf0bd58587d8f"
-   },
-   "lean": "import Mathlib\n\nopen Classical in\n/-- Common-neighbourhood matrix `CN(H)` (note.tex, Section 1, after Alwardi–Soner–Gutman):\noff-diagonal entry `|N(u) ∩ N(v)|`, diagonal entry `0`. -/\nnoncomputable def cnMatrix {V : Type*} [Fintype V] (H : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of fun u v => if u = v then 0 else\n    ((Finset.univ.filter (fun w => H.Adj u w ∧ H.Adj v w)).card : ℝ)\n\nopen Classical in\n/-- CN-energy `E_CN(H) = ∑ |λ_i(CN(H))|`, eigenvalues with multiplicity (real symmetric\nmatrix, so the real root multiset of the characteristic polynomial is the full spectrum). -/\nnoncomputable def cnEnergy {V : Type*} [Fintype V] (H : SimpleGraph V) : ℝ :=\n  (((cnMatrix H).charpoly.roots).map (fun x => |x|)).sum\n\n/-- Benchmark `B(n) = E_CN(K_n) = 2(n-1)(n-2)` (note.tex, Section 1). -/\nnoncomputable def benchB (n : ℕ) : ℝ := 2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)\n\n/-- Noncentral elements `G \\ Z(G)`: `x` is central iff it commutes with every element. -/\nabbrev Noncentral (G : Type*) [Mul G] : Type _ := {x : G // ∃ y : G, x * y ≠ y * x}\n\n/-- Noncentral commuting graph `Γ_c(G)` (note.tex, Section 2): vertices `G \\ Z(G)`,\ndistinct `x, y` adjacent iff `xy = yx`. -/\ndef commGraph (G : Type*) [Mul G] : SimpleGraph (Noncentral G) :=\n  SimpleGraph.fromRel fun x y => x.1 * y.1 = y.1 * x.1\n\nopen Classical in\n/-- Theorem (note.tex, thm:groups). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [Group G] [Fintype G], (∃ a b : G, a * b ≠ b * a) →\n    let z : ℕ := Nat.card {x : G // ∀ y : G, x * y = y * x}\n    let n : ℕ := Nat.card (Noncentral G)\n    1 ≤ z ∧ z + 2 ≤ n ∧ 3 ≤ z + 2 ∧\n    cnEnergy (commGraph G) ≤ (n : ℝ) * ((n : ℝ) - z - 2) ∧\n    (n : ℝ) * ((n : ℝ) - z - 2) < benchB n\n",
-   "target_sha256": "6f20269d4743013e3e2b3def1ade5959ee6427911df18fd33da1e39d5070b691",
-   "environment": {
-    "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
-   },
-   "lean_check": {
-    "state": "passed",
-    "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "6f20269d4743013e3e2b3def1ade5959ee6427911df18fd33da1e39d5070b691",
-    "closed_prop_guard": true,
-    "checked_at": "2026-12-05T11:36:27.968960419Z"
-   },
-   "template": {
-    "role": "main_result",
-    "status": "awaiting_formalization",
-    "fields": {
-     "definitions": "$Z(G)$: center. $\\Gamma_c(G)$: simple graph on $G\\setminus Z(G)$, distinct $x,y$ adjacent iff $xy=yx$. $\\mathrm{CN}$ and $E_{CN}$ as in c1. $B(n)=2(n-1)(n-2)$.",
-     "domains": "$G$ a finite group; $z,n$ natural numbers; energies real.",
-     "quantifiers": "For every finite nonabelian group $G$, with $z=|Z(G)|$, $n=|G\\setminus Z(G)|$: the listed statements hold.",
-     "assumptions": "$G$ finite and nonabelian.",
-     "conclusions": "$z\\ge1$, $n\\ge z+2$, $z+2\\ge3$, $E_{CN}(\\Gamma_c(G))\\le n(n-z-2)$ and $n(n-z-2)<B(n)$. In particular $\\Gamma_c(G)$ is not CN-hyperenergetic (NFDS Conjecture 2).",
-     "boundaries": "Strict inequality against $B(n)$; $z=1$ (centerless groups) included.",
-     "nonvacuity": "$S_3$: $z=1$, $n=5$, bound $5\\cdot2=10<B(5)=24$.",
-     "why_useful": "Settles Conjecture 2 of Nath-Fasfous-Das-Shang for all finite nonabelian groups with a center-dependent sharpening; implies the non-hyperenergetic conclusions of NFDS Theorems 7-17 and Corollaries 4-6.",
-     "prerequisites": "c1 (second inequality, or first plus degree count); $|C_G(x)|\\le|G|/2$ for noncentral $x$ (Lagrange); decomposition $C_G(x)=Z(G)\\sqcup\\{x\\}\\sqcup N(x)$."
-    }
-   },
-   "reading": {
-    "en": {
-     "title": "Noncentral commuting graphs of nonabelian groups are not CN-hyperenergetic",
-     "statement": "Let $\\mathrm{CN}(H)$ and $E_{CN}(H)$ be as in c1 and $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$. For a group $G$ let $\\Gamma_c(G)$ be the graph on $G\\setminus Z(G)$ in which distinct $x,y$ are adjacent iff $xy=yx$. Let $G$ be a finite nonabelian group, $z=|Z(G)|$, $n=|G\\setminus Z(G)|$. Then $z\\ge1$, $n\\ge z+2\\ge3$, and $E_{CN}(\\Gamma_c(G))\\le n(n-z-2)<B(n)$.",
-     "motivation": "Nath, Fasfous, Das and Shang conjectured that noncentral commuting graphs of finite nonabelian groups are never CN-hyperenergetic; this settles it for all such groups, with a center-dependent sharpening.",
-     "credit": "Haobo Ma and Wenlin Zhang; resolves Conjecture 2 of Nath–Fasfous–Das–Shang (Symmetry 13 (2021) 1651), building on the estimate $E_{CN}\\le 4m$ of Jannat–Nath–Das.",
-     "contribution": "A noncentral $x$ has degree $|C_G(x)|-z-1$ in $\\Gamma_c(G)$, and by Lagrange $|C_G(x)|\\le|G|/2$ since $C_G(x)$ is a proper subgroup. Inserting this degree count into the refined edge bound of c1 yields $n(n-z-2)$, which is below $B(n)$."
-    },
-    "zh": {
-     "title": "非交换群的非中心交换图不是 CN-超能量的",
-     "statement": "$\\mathrm{CN}(H)$、$E_{CN}(H)$ 同 c1,$B(n)=E_{CN}(K_n)=2(n-1)(n-2)$。对群 $G$,令 $\\Gamma_c(G)$ 为顶点集 $G\\setminus Z(G)$ 上的图,不同的 $x,y$ 相邻当且仅当 $xy=yx$。设 $G$ 为有限非交换群,$z=|Z(G)|$,$n=|G\\setminus Z(G)|$。则 $z\\ge1$,$n\\ge z+2\\ge3$,且 $E_{CN}(\\Gamma_c(G))\\le n(n-z-2)<B(n)$。",
-     "motivation": "Nath、Fasfous、Das 与 Shang 猜想有限非交换群的非中心交换图永不为 CN-超能量;本结果对所有此类群证明之,并给出依赖于中心大小的加强。",
-     "credit": "Haobo Ma 与 Wenlin Zhang;解决 Nath–Fasfous–Das–Shang(Symmetry 13 (2021) 1651)的猜想 2,依托 Jannat–Nath–Das 的估计 $E_{CN}\\le 4m$。",
-     "contribution": "非中心元 $x$ 在 $\\Gamma_c(G)$ 中的度为 $|C_G(x)|-z-1$,由 Lagrange 定理,真子群 $C_G(x)$ 满足 $|C_G(x)|\\le|G|/2$。将此度数估计代入 c1 的改进边数界,得到 $n(n-z-2)$,它小于 $B(n)$。"
-    }
-   },
-   "selection": {
-    "priority": "next",
-    "reason": {
-     "en": "Natural main result; the proof is short once c1 is available.",
-     "zh": "主要结果之一;有了 c1 之后证明较短。"
-    },
-    "dependencies": [
-     {
-      "entry_id": "c1",
-      "target_identity": "direct-cef5fb16bfdf117f9e1da713"
-     }
-    ]
-   },
-   "audit": {
-    "verdict": "matches",
-    "argument": "Nonabelian is `∃ a b, a*b ≠ b*a`, the center is `{x // ∀ y, x*y = y*x}` and the noncentral vertex set is its complement; `SimpleGraph.fromRel` gives adjacency `x ≠ y ∧ (xy=yx ∨ yx=xy)`, which is exactly the source's Γ_c(G). The conclusion lists every part of the theorem, z ≥ 1, n ≥ z+2, z+2 ≥ 3, E_CN ≤ n(n-z-2) and n(n-z-2) < B(n), with the arithmetic in ℝ, so nothing is weakened or truncated."
-   },
-   "provenance": {
-    "whole_key": "12e2bb1e9491a469baf08aa68f4a41d5c17d53968751f095f8d97686a0179a32",
-    "child_key": "c6dbedc4fecf9eedc1d4f3cc6a8dff2d43770a950b39b81e39262159b14af2f0",
-    "whole_proposal_sha256": "0a1908410175cb9955e73c5f231aa8ee6576d6097aac995d771023ec43a2356e",
-    "whole_audit_sha256": "5e9020e55f9d1e520cdfc1af182950ca989a4fa4590560b15359d19fa1584c59",
-    "proposal_sha256": "b5ae08f9d292f74e08de4ad98800c1c7faa70c84223f62fc0d4b8323d6d56d4f",
-    "audit_sha256": "235f1f8790fe3cd6a43ef70810bc4109d590f1a2c6ba2f8c83c2888e3ef77f28"
-   }
-  },
-  {
-   "id": "direct-c8b72498176672803021b923",
-   "candidate": "c3",
-   "claims": [
-    "s3"
-   ],
-   "kind": "written-result",
-   "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "0369d33f76b36b89544dc28620fd6a03f85b9580fddf7e7c528dfc2358d991b6",
-    "bytes": 16143,
-    "locator": "quote_1: bytes 5551..5698 sha256 7a45a48f566925cac23cb3d03b0a214f4c77ae5f31e6ed1ea49df989dd682267; quote_2: bytes 4516..4618 sha256 a15b6e794a1d29bb6900c5cc49bff4cbda314ebf83141e63b144016b246b0e63"
-   },
-   "lean": "import Mathlib\n\nopen Classical in\n/-- Common-neighbourhood matrix `CN(H)` (note.tex, Section 1, after Alwardi–Soner–Gutman):\noff-diagonal entry `|N(u) ∩ N(v)|`, diagonal entry `0`. -/\nnoncomputable def cnMatrix {V : Type*} [Fintype V] (H : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of fun u v => if u = v then 0 else\n    ((Finset.univ.filter (fun w => H.Adj u w ∧ H.Adj v w)).card : ℝ)\n\nopen Classical in\n/-- CN-energy `E_CN(H) = ∑ |λ_i(CN(H))|`, eigenvalues with multiplicity (real symmetric\nmatrix, so the real root multiset of the characteristic polynomial is the full spectrum). -/\nnoncomputable def cnEnergy {V : Type*} [Fintype V] (H : SimpleGraph V) : ℝ :=\n  (((cnMatrix H).charpoly.roots).map (fun x => |x|)).sum\n\n/-- Benchmark `B(n) = E_CN(K_n) = 2(n-1)(n-2)` (note.tex, Section 1). -/\nnoncomputable def benchB (n : ℕ) : ℝ := 2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)\n\n/-- Noncentral elements `R \\ Z(R)`: `x` is central iff it commutes with every element. -/\nabbrev Noncentral (R : Type*) [Mul R] : Type _ := {x : R // ∃ y : R, x * y ≠ y * x}\n\n/-- Noncentral commuting graph `Γ_c(R)` (note.tex, Section 2): vertices `R \\ Z(R)`,\ndistinct `x, y` adjacent iff `xy = yx`. -/\ndef commGraph (R : Type*) [Mul R] : SimpleGraph (Noncentral R) :=\n  SimpleGraph.fromRel fun x y => x.1 * y.1 = y.1 * x.1\n\nopen Classical in\n/-- Corollary (note.tex, cor:rings): rings are associative with abelian additive group,\nidentity not required, i.e. `NonUnitalRing`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (R : Type) [NonUnitalRing R] [Fintype R], (∃ a b : R, a * b ≠ b * a) →\n    let z : ℕ := Nat.card {x : R // ∀ y : R, x * y = y * x}\n    let n : ℕ := Nat.card (Noncentral R)\n    z + 2 ≤ n ∧ 3 ≤ z + 2 ∧\n    cnEnergy (commGraph R) ≤ (n : ℝ) * ((n : ℝ) - z - 2) ∧\n    (n : ℝ) * ((n : ℝ) - z - 2) < benchB n\n",
-   "target_sha256": "d58aaa72218e38ed375b43624f52161b61fe17b016ed5a48284e0ca9a865d038",
-   "environment": {
-    "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
-   },
-   "lean_check": {
-    "state": "passed",
-    "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "d58aaa72218e38ed375b43624f52161b61fe17b016ed5a48284e0ca9a865d038",
-    "closed_prop_guard": true,
-    "checked_at": "2026-12-05T11:36:37.156069138Z"
-   },
-   "template": {
-    "role": "main_result",
-    "status": "awaiting_formalization",
-    "fields": {
-     "definitions": "Ring = associative ring with abelian additive group, identity not required. $Z(R)=\\{x: xy=yx\\ \\forall y\\}$. $\\Gamma_c(R)$ on $R\\setminus Z(R)$, distinct $x,y$ adjacent iff $xy=yx$. $E_{CN}$, $B(n)$ as in c1/c2.",
-     "domains": "$R$ a finite (not necessarily unital) associative ring; $z,n\\in\\mathbb N$; energies real.",
-     "quantifiers": "For every finite noncommutative ring $R$ with $z=|Z(R)|$, $n=|R\\setminus Z(R)|$.",
-     "assumptions": "$R$ finite, associative, noncommutative.",
-     "conclusions": "$n\\ge z+2$, $z+2\\ge3$, $E_{CN}(\\Gamma_c(R))\\le n(n-z-2)<B(n)$.",
-     "boundaries": "Strict inequality against $B(n)$; rings without identity included.",
-     "nonvacuity": "$M_2(\\mathbb F_2)$ is a finite noncommutative ring (z=2, n=14).",
-     "why_useful": "Removes the CC-ring hypothesis from the Fasfous-Nath conjecture (proved for CC-rings by Tak-Dutta-Nath, Cor. 5.5): all finite noncommutative rings are non-CN-hyperenergetic.",
-     "prerequisites": "c1; additive centralizer $C_R(x)$ is a proper additive subgroup for noncentral $x$, hence $|C_R(x)|\\le|R|/2$; $0\\in Z(R)$."
-    }
-   },
-   "reading": {
-    "en": {
-     "title": "Noncentral commuting graphs of finite noncommutative rings are not CN-hyperenergetic",
-     "statement": "Rings are associative with abelian additive group; an identity is not required. Let $\\mathrm{CN}(H)$, $E_{CN}(H)$ and $B(n)=2(n-1)(n-2)$ be as in c1. Let $R$ be a finite noncommutative ring, $Z(R)=\\{x:xy=yx\\ \\forall y\\}$, $z=|Z(R)|$, $n=|R\\setminus Z(R)|$, and let $\\Gamma_c(R)$ be the graph on $R\\setminus Z(R)$ with distinct $x,y$ adjacent iff $xy=yx$. Then $n\\ge z+2\\ge3$ and $E_{CN}(\\Gamma_c(R))\\le n(n-z-2)<B(n)$.",
-     "motivation": "The ring analogue of the group conjecture (Fasfous–Nath), previously known only for CC-rings.",
-     "credit": "Haobo Ma and Wenlin Zhang; extends the CC-ring result of Tak–Dutta–Nath (Corollary 5.5), toward Fasfous–Nath Conjecture 3.12, to all finite noncommutative rings.",
-     "contribution": "For noncentral $x$ the additive centralizer $C_R(x)$ is a proper additive subgroup of $R$, so $|C_R(x)|\\le|R|/2$ by Lagrange. The same degree count and the edge bound of c1 as in the group case give $n(n-z-2)<B(n)$, with no identity assumption."
-    },
-    "zh": {
-     "title": "有限非交换环的非中心交换图不是 CN-超能量的",
-     "statement": "环指结合环,加法群为阿贝尔群,不要求有单位元。$\\mathrm{CN}(H)$、$E_{CN}(H)$、$B(n)=2(n-1)(n-2)$ 同 c1。设 $R$ 为有限非交换环,$Z(R)=\\{x:xy=yx\\ \\forall y\\}$,$z=|Z(R)|$,$n=|R\\setminus Z(R)|$,$\\Gamma_c(R)$ 为顶点集 $R\\setminus Z(R)$ 上的图,不同的 $x,y$ 相邻当且仅当 $xy=yx$。则 $n\\ge z+2\\ge3$,且 $E_{CN}(\\Gamma_c(R))\\le n(n-z-2)<B(n)$。",
-     "motivation": "群情形猜想在环上的类比(Fasfous–Nath),此前仅对 CC-环已知。",
-     "credit": "Haobo Ma 与 Wenlin Zhang;将 Tak–Dutta–Nath 对 CC-环的结果(Corollary 5.5)推广到所有有限非交换环,对应 Fasfous–Nath 猜想 3.12。",
-     "contribution": "对非中心元 $x$,加法中心化子 $C_R(x)$ 是 $R$ 的真加法子群,由 Lagrange 定理 $|C_R(x)|\\le|R|/2$。与群情形相同的度数计算及 c1 的边数界给出 $n(n-z-2)<B(n)$,无需单位元假设。"
-    }
-   },
-   "selection": {
-    "priority": "next",
-    "reason": {
-     "en": "Same argument as c2 in the ring setting; do c2 first.",
-     "zh": "与 c2 论证相同,只是环的情形;建议先做 c2。"
-    },
-    "dependencies": [
-     {
-      "entry_id": "c1",
-      "target_identity": "direct-cef5fb16bfdf117f9e1da713"
-     }
-    ]
-   },
-   "audit": {
-    "verdict": "matches",
-    "argument": "`NonUnitalRing` is exactly the source's convention: associative, abelian additive group, no identity required. Noncommutativity, center, noncentral set, commuting graph and the conclusions n ≥ z+2 ≥ 3, E_CN ≤ n(n-z-2) < B(n) all match the corollary. Omitting the separate z ≥ 1 is correct, because the source does not state it for rings."
-   },
-   "provenance": {
-    "whole_key": "12e2bb1e9491a469baf08aa68f4a41d5c17d53968751f095f8d97686a0179a32",
-    "child_key": "c84b651b5adf76847e60ccae7290a731726b8fca041a1d5f2649494ec03a740f",
-    "whole_proposal_sha256": "0a1908410175cb9955e73c5f231aa8ee6576d6097aac995d771023ec43a2356e",
-    "whole_audit_sha256": "5e9020e55f9d1e520cdfc1af182950ca989a4fa4590560b15359d19fa1584c59",
-    "proposal_sha256": "14598133ce4f1f7531bc5387deec4832835935a5d64127be67abab4cb789202f",
-    "audit_sha256": "322af1baeb9be77bf746bcaca197ec4b2ac13b8f27dadb912ee00754169bd51e"
-   }
-  },
-  {
-   "id": "direct-2251a9ccfc15d6de5341821f",
-   "candidate": "c4",
-   "claims": [
-    "s4"
-   ],
-   "kind": "written-result",
-   "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "0369d33f76b36b89544dc28620fd6a03f85b9580fddf7e7c528dfc2358d991b6",
-    "bytes": 16143,
-    "locator": "quote_1: bytes 6490..6709 sha256 be28e7389d17e9149731ab74af299a1cadcb808b2448322a0c1b988bf2b81576"
-   },
-   "lean": "import Mathlib\n\nopen Classical in\n/-- Common-neighbourhood matrix `CN(H)` (note.tex, Section 1, after Alwardi–Soner–Gutman):\noff-diagonal entry `|N(u) ∩ N(v)|`, diagonal entry `0`. -/\nnoncomputable def cnMatrix {V : Type*} [Fintype V] (H : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of fun u v => if u = v then 0 else\n    ((Finset.univ.filter (fun w => H.Adj u w ∧ H.Adj v w)).card : ℝ)\n\nopen Classical in\n/-- CN-energy `E_CN(H) = ∑ |λ_i(CN(H))|`, eigenvalues with multiplicity (real symmetric\nmatrix, so the real root multiset of the characteristic polynomial is the full spectrum). -/\nnoncomputable def cnEnergy {V : Type*} [Fintype V] (H : SimpleGraph V) : ℝ :=\n  (((cnMatrix H).charpoly.roots).map (fun x => |x|)).sum\n\n/-- Noncentral elements `S \\ Z(S)`: `x` is central iff it commutes with every element. -/\nabbrev Noncentral (S : Type*) [Mul S] : Type _ := {x : S // ∃ y : S, x * y ≠ y * x}\n\n/-- Noncentral commuting graph `Γ_c(S)` (note.tex, Section 2). -/\ndef commGraph (S : Type*) [Mul S] : SimpleGraph (Noncentral S) :=\n  SimpleGraph.fromRel fun x y => x.1 * y.1 = y.1 * x.1\n\nopen Classical in\n/-- The two bounds of Corollary cor:prime for a finite `S` (with `p` the least prime divisor\nof `|S|`, i.e. `Nat.minFac |S|`, `z = |Z(S)|`, `n = |S \\ Z(S)|`, `C_S(x)` the centralizer). -/\ndef PrimeBounds (S : Type) [Mul S] [Fintype S] : Prop :=\n  let z : ℕ := Nat.card {x : S // ∀ y : S, x * y = y * x}\n  let n : ℕ := Nat.card (Noncentral S)\n  let p : ℕ := Nat.minFac (Fintype.card S)\n  cnEnergy (commGraph S) ≤\n      2 * ∑ x : Noncentral S,\n        max ((Nat.card {y : S // x.1 * y = y * x.1} : ℝ) - z - 2) 0 ∧\n  cnEnergy (commGraph S) ≤ 2 * (n : ℝ) * (((n : ℝ) + z) / p - z - 1)\n\n/-- Corollary (note.tex, cor:prime), for finite nonabelian groups and finite\nnoncommutative (not necessarily unital) rings. -/\ndef wishpool_target_prop : Prop :=\n  (∀ (G : Type) [Group G] [Fintype G], (∃ a b : G, a * b ≠ b * a) → PrimeBounds G) ∧\n  (∀ (R : Type) [NonUnitalRing R] [Fintype R], (∃ a b : R, a * b ≠ b * a) → PrimeBounds R)\n",
-   "target_sha256": "1a1479799307fd1bc60214a73389045a2d7b30adc07e624c107709ac4fba8e39",
-   "environment": {
-    "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
-   },
-   "lean_check": {
-    "state": "passed",
-    "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "1a1479799307fd1bc60214a73389045a2d7b30adc07e624c107709ac4fba8e39",
-    "closed_prop_guard": true,
-    "checked_at": "2026-12-05T11:36:45.420648271Z"
-   },
-   "template": {
-    "role": "other_result",
-    "status": "awaiting_formalization",
-    "fields": {
-     "definitions": "$S$ is a finite nonabelian group $G$ or a finite noncommutative ring $R$ (as in c2/c3). $C_S(x)=\\{y\\in S: xy=yx\\}$. $z=|Z(S)|$, $n=|S\\setminus Z(S)|$, $p$ = least prime divisor of $|S|$. $\\Gamma_c$, $E_{CN}$ as before.",
-     "domains": "$S$ finite group or finite non-unital associative ring; $p$ prime; the right-hand sides are real numbers (division $(n+z)/p$ is real division).",
-     "quantifiers": "For every such $S$ (both the group and ring cases), with $p$ the least prime divisor of $|S|$.",
-     "assumptions": "$S$ finite and noncommutative (nonabelian group or noncommutative ring).",
-     "conclusions": "$E_{CN}(\\Gamma_c(S))\\le 2\\sum_{x\\notin Z(S)}\\max\\{|C_S(x)|-z-2,0\\}$ and $E_{CN}(\\Gamma_c(S))\\le 2n((n+z)/p-z-1)$.",
-     "boundaries": "$|S|\\ge 4$, so $p$ exists; for $p=2$ the second bound recovers c2/c3's $n(n-z-2)$.",
-     "nonvacuity": "Any nonabelian group (e.g. $S_3$, $p=2$) or $M_2(\\mathbb F_2)$; for groups of odd order, e.g. the nonabelian group of order 21 ($p=3$), the bound is sharper.",
-     "why_useful": "Sharper estimates when the least prime divisor of $|S|$ is large or centralizers are small.",
-     "prerequisites": "c1 (second inequality), degree identity $d(x)=|C_S(x)|-z-1$, and Lagrange: index of a proper centralizer divides $|S|$ hence is $\\ge p$."
-    }
-   },
-   "reading": {
-    "en": {
-     "title": "Centralizer-size and least-prime-divisor bounds",
-     "statement": "Let $S$ be a finite nonabelian group or a finite noncommutative ring (as in c2, c3), $C_S(x)=\\{y:xy=yx\\}$, $z=|Z(S)|$, $n=|S\\setminus Z(S)|$, and $p$ the least prime divisor of $|S|$; $\\Gamma_c$ and $E_{CN}$ as before. Then $E_{CN}(\\Gamma_c(S))\\le 2\\sum_{x\\notin Z(S)}\\max\\{|C_S(x)|-z-2,0\\}$ and $E_{CN}(\\Gamma_c(S))\\le 2n\\big(\\tfrac{n+z}{p}-z-1\\big)$ (real division).",
-     "motivation": "These are sharper than $n(n-z-2)$ when centralizers are small or the least prime divisor of $|S|$ is large; for $p=2$ the second bound recovers c2/c3.",
-     "credit": "Haobo Ma and Wenlin Zhang.",
-     "contribution": "A noncentral $x$ has degree $|C_S(x)|-z-1$, so the first bound is c1's second inequality. For the second, a proper centralizer has index dividing $|S|$, hence at least $p$, so $|C_S(x)|\\le|S|/p=(n+z)/p$; summing gives the claim."
-    },
-    "zh": {
-     "title": "中心化子大小与最小素因子型上界",
-     "statement": "设 $S$ 为有限非交换群或有限非交换环(同 c2、c3),$C_S(x)=\\{y:xy=yx\\}$,$z=|Z(S)|$,$n=|S\\setminus Z(S)|$,$p$ 为 $|S|$ 的最小素因子;$\\Gamma_c$、$E_{CN}$ 同前。则 $E_{CN}(\\Gamma_c(S))\\le 2\\sum_{x\\notin Z(S)}\\max\\{|C_S(x)|-z-2,0\\}$,且 $E_{CN}(\\Gamma_c(S))\\le 2n\\big(\\tfrac{n+z}{p}-z-1\\big)$(实数除法)。",
-     "motivation": "当中心化子较小或 $|S|$ 的最小素因子较大时,这些界比 $n(n-z-2)$ 更强;$p=2$ 时第二个界即回到 c2/c3。",
-     "credit": "Haobo Ma 与 Wenlin Zhang。",
-     "contribution": "非中心元 $x$ 的度为 $|C_S(x)|-z-1$,故第一个界即 c1 的第二个不等式。对第二个界,真中心化子的指数整除 $|S|$,因而至少为 $p$,所以 $|C_S(x)|\\le|S|/p=(n+z)/p$;求和即得。"
-    }
-   },
-   "selection": {
-    "priority": "next",
-    "reason": {
-     "en": "A refinement of c2/c3; best read after them.",
-     "zh": "c2/c3 的加强版,宜在其后阅读。"
-    },
-    "dependencies": [
-     {
-      "entry_id": "c1",
-      "target_identity": "direct-cef5fb16bfdf117f9e1da713"
-     }
-    ]
-   },
-   "audit": {
-    "verdict": "matches",
-    "argument": "Both the group case and the ring case are stated, with p = `Nat.minFac |S|`. Since |S| ≥ 2 for a noncommutative S, this is the least prime divisor. The first bound uses the centralizer cardinality `Nat.card {y // x*y = y*x}` and max(|C_S(x)|-z-2, 0) in ℝ, summed over the noncentral elements. The second bound is 2n((n+z)/p - z - 1) with real division. Both are verbatim from the source, with no extra or missing hypotheses."
-   },
-   "provenance": {
-    "whole_key": "12e2bb1e9491a469baf08aa68f4a41d5c17d53968751f095f8d97686a0179a32",
-    "child_key": "7d5a7641c0016bd05e896923edf1692552e04cf0e89080a0260789a1023cbfc2",
-    "whole_proposal_sha256": "0a1908410175cb9955e73c5f231aa8ee6576d6097aac995d771023ec43a2356e",
-    "whole_audit_sha256": "5e9020e55f9d1e520cdfc1af182950ca989a4fa4590560b15359d19fa1584c59",
-    "proposal_sha256": "457d895a3c2cb0f48eb8dd58a79bd8e95935fef5b2eb3c3013593ccb57901f9d",
-    "audit_sha256": "ae3736943b1d428b4cd136cddcb97013f90fcfa970dd754dfc87502a89b93d20"
-   }
-  },
-  {
-   "id": "direct-1a731a669e9f9496480c656d",
-   "candidate": "c5",
-   "claims": [
-    "s5"
-   ],
-   "kind": "written-result",
-   "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "0369d33f76b36b89544dc28620fd6a03f85b9580fddf7e7c528dfc2358d991b6",
-    "bytes": 16143,
-    "locator": "quote_1: bytes 7136..7228 sha256 fe0110488b20f23a40a19ff991835f3b424b2ceb9e9a8edf2ab62cebaa2f7971; quote_2: bytes 3066..3137 sha256 d152de8a68ae38012f10c5d7dc00d87207a2ae3c67182713714383f690c4980e"
-   },
-   "lean": "import Mathlib\n\nopen Classical in\n/-- Common-neighbourhood matrix `CN(H)` (note.tex, Section 1, after Alwardi–Soner–Gutman):\noff-diagonal entry `|N(u) ∩ N(v)|`, diagonal entry `0`. -/\nnoncomputable def cnMatrix {V : Type*} [Fintype V] (H : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of fun u v => if u = v then 0 else\n    ((Finset.univ.filter (fun w => H.Adj u w ∧ H.Adj v w)).card : ℝ)\n\nopen Classical in\n/-- CN-energy `E_CN(H) = ∑ |λ_i(CN(H))|`, eigenvalues with multiplicity (real symmetric\nmatrix, so the real root multiset of the characteristic polynomial is the full spectrum). -/\nnoncomputable def cnEnergy {V : Type*} [Fintype V] (H : SimpleGraph V) : ℝ :=\n  (((cnMatrix H).charpoly.roots).map (fun x => |x|)).sum\n\n/-- Benchmark `B(n) = E_CN(K_n) = 2(n-1)(n-2)` (note.tex, Section 1). -/\nnoncomputable def benchB (n : ℕ) : ℝ := 2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)\n\n/-- Lemma (note.tex, lem:small): every simple graph of order `1 ≤ n ≤ 7` is\nnon-CN-hyperenergetic, i.e. `E_CN(H) ≤ B(n)`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → n ≤ 7 → ∀ H : SimpleGraph (Fin n), cnEnergy H ≤ benchB n\n",
-   "target_sha256": "9eb0639c6b17fa97abba95d83dd12aeea7a9580d666d52d517c519149e263720",
-   "environment": {
-    "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
-   },
-   "lean_check": {
-    "state": "passed",
-    "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "9eb0639c6b17fa97abba95d83dd12aeea7a9580d666d52d517c519149e263720",
-    "closed_prop_guard": true,
-    "checked_at": "2026-12-05T11:37:03.254754241Z"
-   },
-   "template": {
-    "role": "other_result",
-    "status": "awaiting_formalization",
-    "fields": {
-     "definitions": "$H$ of order $n\\ge1$ is CN-hyperenergetic iff $E_{CN}(H)>B(n)=2(n-1)(n-2)$; $E_{CN}$ as in c1.",
-     "domains": "$n\\in\\mathbb N$, $1\\le n\\le7$; $H$ a simple graph on $n$ vertices.",
-     "quantifiers": "For every $n$ with $1\\le n\\le 7$ and every simple graph $H$ on $n$ vertices.",
-     "assumptions": "$1\\le n\\le7$.",
-     "conclusions": "$E_{CN}(H)\\le B(n)$.",
-     "boundaries": "$n=1,2$ included (energy 0, $B=0$); $n=7$ included; $K_n$ attains equality.",
-     "nonvacuity": "Finitely many graphs, e.g. $K_7$, $K_7-e$.",
-     "why_useful": "Base case of the surface theorem; also shows no CN-hyperenergetic graph exists through order seven (partial answer to ASG Open problem 1).",
-     "prerequisites": "c1; quotient-matrix eigenvalue computations; energy $=2\\rho$ for a zero-trace symmetric matrix with one positive eigenvalue; row-sum bound on the spectral radius."
-    }
-   },
-   "reading": {
-    "en": {
-     "title": "Graphs of order at most seven are not CN-hyperenergetic",
-     "statement": "With $E_{CN}$ as in c1 and $B(n)=2(n-1)(n-2)$: a graph $H$ of positive order $n$ is CN-hyperenergetic if $E_{CN}(H)>B(n)$. Every simple graph $H$ on $n$ vertices with $1\\le n\\le7$ satisfies $E_{CN}(H)\\le B(n)$.",
-     "motivation": "Alwardi–Soner–Gutman asked whether CN-hyperenergetic graphs exist (Open problem 1); this rules them out through order seven and is the base case for the surface theorem.",
-     "credit": "Haobo Ma and Wenlin Zhang; a partial answer to Open problem 1 of Alwardi–Soner–Gutman.",
-     "contribution": "The proof combines the edge bounds of c1 with quotient-matrix eigenvalue computations. For a zero-trace symmetric matrix with exactly one positive eigenvalue the energy is twice the spectral radius, which is bounded by a row-sum estimate. This handles all graphs of order at most seven."
-    },
-    "zh": {
-     "title": "阶数不超过 7 的图不是 CN-超能量的",
-     "statement": "$E_{CN}$ 同 c1,$B(n)=2(n-1)(n-2)$:正阶 $n$ 的图 $H$ 若 $E_{CN}(H)>B(n)$ 则称为 CN-超能量的。对每个 $1\\le n\\le7$ 及 $n$ 个顶点的简单图 $H$,有 $E_{CN}(H)\\le B(n)$。",
-     "motivation": "Alwardi–Soner–Gutman 询问是否存在 CN-超能量图(Open problem 1);本结果排除了阶数至 7 的情形,并作为曲面定理的基础情形。",
-     "credit": "Haobo Ma 与 Wenlin Zhang;对 Alwardi–Soner–Gutman 的 Open problem 1 的部分回答。",
-     "contribution": "证明结合 c1 的边数界与商矩阵特征值计算;对迹为零且恰有一个正特征值的对称矩阵,能量等于谱半径的两倍,再用行和估计控制谱半径,由此处理所有不超过 7 阶的图。"
-    }
-   },
-   "selection": {
-    "priority": "next",
-    "reason": {
-     "en": "Finite but case-heavy; needed for c6.",
-     "zh": "情形虽有限但较繁琐;c6 需要用到。"
-    },
-    "dependencies": [
-     {
-      "entry_id": "c1",
-      "target_identity": "direct-cef5fb16bfdf117f9e1da713"
-     }
-    ]
-   },
-   "audit": {
-    "verdict": "matches",
-    "argument": "Non-CN-hyperenergetic for a graph of positive order n means E_CN(H) ≤ B(n), and the statement quantifies over every n with 1 ≤ n ≤ 7 and every simple graph on Fin n, which is exactly 'every simple graph on at most seven vertices and of positive order'. B(n) = 2(n-1)(n-2) is computed in ℝ, so the n = 1 and n = 2 cases give B = 0, as in the source."
-   },
-   "provenance": {
-    "whole_key": "12e2bb1e9491a469baf08aa68f4a41d5c17d53968751f095f8d97686a0179a32",
-    "child_key": "bc5b6c3be2fa26dc2f1c1cfa080c87649502f762b784ed48cdee1d83d928564c",
-    "whole_proposal_sha256": "0a1908410175cb9955e73c5f231aa8ee6576d6097aac995d771023ec43a2356e",
-    "whole_audit_sha256": "5e9020e55f9d1e520cdfc1af182950ca989a4fa4590560b15359d19fa1584c59",
-    "proposal_sha256": "7473a2220a2aa7450db85acb76211d9fea0e17c5e1fbb15298ffe4a989c467c5",
-    "audit_sha256": "e66b4719bddaa6975bb35b2aa19169bedb6144298562a6609f890f7fb8646a2f"
-   }
-  },
-  {
-   "id": "direct-3a911b311fdaad6068e43fd6",
-   "candidate": "c6",
-   "claims": [
-    "s6"
-   ],
-   "kind": "written-result",
-   "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "0369d33f76b36b89544dc28620fd6a03f85b9580fddf7e7c528dfc2358d991b6",
-    "bytes": 16143,
-    "locator": "quote_1: bytes 9722..9819 sha256 c8a20f15d0cbf7cc5156e56e422d933a7da841bf5ad967802f72c4bf173594c7"
-   },
-   "lean": "import Mathlib\n\nopen Classical in\n/-- Common-neighbourhood matrix `CN(H)` (note.tex, Section 1, after Alwardi–Soner–Gutman):\noff-diagonal entry `|N(u) ∩ N(v)|`, diagonal entry `0`. -/\nnoncomputable def cnMatrix {V : Type*} [Fintype V] (H : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of fun u v => if u = v then 0 else\n    ((Finset.univ.filter (fun w => H.Adj u w ∧ H.Adj v w)).card : ℝ)\n\nopen Classical in\n/-- CN-energy `E_CN(H) = ∑ |λ_i(CN(H))|`, eigenvalues with multiplicity (real symmetric\nmatrix, so the real root multiset of the characteristic polynomial is the full spectrum). -/\nnoncomputable def cnEnergy {V : Type*} [Fintype V] (H : SimpleGraph V) : ℝ :=\n  (((cnMatrix H).charpoly.roots).map (fun x => |x|)).sum\n\n/-- Benchmark `B(n) = E_CN(K_n) = 2(n-1)(n-2)` (note.tex, Section 1). -/\nnoncomputable def benchB (n : ℕ) : ℝ := 2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)\n\n/-- Dart reversal `θ` as a permutation of the darts. -/\ndef dartRev {V : Type*} (H : SimpleGraph V) : Equiv.Perm H.Dart :=\n  ⟨SimpleGraph.Dart.symm, SimpleGraph.Dart.symm, fun d => d.symm_symm, fun d => d.symm_symm⟩\n\n/-- \"Planar or toroidal\" = embeddable in the torus (orientable genus ≤ 1; planar graphs\nembed in the torus), encoded combinatorially by the Heffter–Edmonds rotation-system\ncharacterisation: there is a rotation system `σ` (a permutation of darts fixing the tail\nand cyclically permuting all darts at each vertex) whose face permutation `σ ∘ θ` has\n`F` orbits with `∑_{components with edges} (2 - V_i + E_i - F_i) ≤ 2`, i.e.\n`2c' + m ≤ r + F + 2`, where `c'` = number of components containing an edge, `m` = number\nof edges, `r` = number of non-isolated vertices. (Genus is additive over components.) -/\ndef GenusAtMostOne {V : Type*} [Fintype V] (H : SimpleGraph V) : Prop :=\n  ∃ σ : Equiv.Perm H.Dart,\n    (∀ d, (σ d).fst = d.fst) ∧\n    (∀ d e : H.Dart, d.fst = e.fst → σ.SameCycle d e) ∧\n    2 * Nat.card {c : H.ConnectedComponent // ∃ v w, H.connectedComponentMk v = c ∧ H.Adj v w}\n      + Nat.card H.edgeSet ≤\n    Nat.card {v : V // ∃ w, H.Adj v w}\n      + Nat.card (Quotient (Equiv.Perm.SameCycle.setoid (σ * dartRev H)))\n      + 2\n\n/-- Theorem (note.tex, thm:surfaces): every finite simple planar or toroidal graph of\npositive order `n` satisfies `E_CN(H) ≤ B(n)`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ H : SimpleGraph (Fin n), GenusAtMostOne H → cnEnergy H ≤ benchB n\n",
-   "target_sha256": "a4dbfc1d08ebfd75ee106598bb56805e04298d7e464736594187a55d1b0e7f11",
-   "environment": {
-    "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
-   },
-   "lean_check": {
-    "state": "passed",
-    "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "a4dbfc1d08ebfd75ee106598bb56805e04298d7e464736594187a55d1b0e7f11",
-    "closed_prop_guard": true,
-    "checked_at": "2026-12-05T11:37:12.396853459Z"
-   },
-   "template": {
-    "role": "main_result",
-    "status": "awaiting_formalization",
-    "fields": {
-     "definitions": "Planar or toroidal: embeddable in the sphere or the torus, equivalently of orientable genus $\\le1$ (planar graphs embed in the torus). $E_{CN}$, $B(n)$ as before.",
-     "domains": "$n\\ge1$; $H$ a finite simple graph on $n$ vertices.",
-     "quantifiers": "For every $n\\ge1$ and every planar or toroidal simple graph $H$ on $n$ vertices.",
-     "assumptions": "$H$ is planar or toroidal; $n\\ge1$.",
-     "conclusions": "$E_{CN}(H)\\le B(n)$ (Conjecture 1 of NFDS).",
-     "boundaries": "Equality occurs for $K_n$ with $n\\le7$ (all toroidal, $K_n$ planar for $n\\le4$). Disconnected graphs and isolated vertices included.",
-     "nonvacuity": "Every tree, cycle, $K_4$ (planar), $K_7$ (toroidal) satisfies the hypothesis.",
-     "why_useful": "Proves Nath-Fasfous-Das-Shang Conjecture 1.",
-     "prerequisites": "c5 for at most seven non-isolated vertices; Euler's formula on sphere/torus giving $m\\le 3r$; c1 second inequality ($E\\le4m-2r\\le10r<B(r)$ for $r\\ge8$); monotonicity of $B$."
-    }
-   },
-   "reading": {
-    "en": {
-     "title": "Planar and toroidal graphs are not CN-hyperenergetic",
-     "statement": "With $E_{CN}$ as in c1 and $B(n)=2(n-1)(n-2)$: if $H$ is a finite simple planar or toroidal graph (embeddable in the sphere or the torus, i.e. of orientable genus at most $1$) of positive order $n$, then $E_{CN}(H)\\le B(n)$.",
-     "motivation": "Conjecture 1 of Nath–Fasfous–Das–Shang: graphs on surfaces of low genus cannot exceed the complete-graph energy.",
-     "credit": "Haobo Ma and Wenlin Zhang; resolves Conjecture 1 of Nath, Fasfous, Das and Shang.",
-     "contribution": "Euler's formula on the sphere or torus gives $m\\le3r$, where $r$ is the number of non-isolated vertices. If $r\\ge8$, c1 gives $E_{CN}\\le4m-2r\\le10r<B(r)\\le B(n)$; if $r\\le7$, c5 applies. Monotonicity of $B$ and isolated vertices are handled directly."
-    },
-    "zh": {
-     "title": "平面图与环面图不是 CN-超能量的",
-     "statement": "$E_{CN}$ 同 c1,$B(n)=2(n-1)(n-2)$:若 $H$ 为正阶 $n$ 的有限简单平面图或环面图(可嵌入球面或环面,即可定向亏格至多为 $1$),则 $E_{CN}(H)\\le B(n)$。",
-     "motivation": "Nath–Fasfous–Das–Shang 的猜想 1:低亏格曲面上的图不会超过完全图的能量。",
-     "credit": "Haobo Ma 与 Wenlin Zhang;解决 Nath、Fasfous、Das 与 Shang 的猜想 1。",
-     "contribution": "球面或环面上的 Euler 公式给出 $m\\le3r$($r$ 为非孤立顶点数)。若 $r\\ge8$,由 c1 得 $E_{CN}\\le4m-2r\\le10r<B(r)\\le B(n)$;若 $r\\le7$,用 c5。$B$ 的单调性与孤立顶点直接处理。"
-    }
-   },
-   "selection": {
-    "priority": "deep",
-    "reason": {
-     "en": "Combines c1 and c5 with surface topology (genus encoded combinatorially), the most intricate formal statement here.",
-     "zh": "结合 c1、c5 与曲面拓扑(亏格以组合方式编码),是其中形式化最复杂的陈述。"
-    },
-    "dependencies": [
-     {
-      "entry_id": "c1",
-      "target_identity": "direct-cef5fb16bfdf117f9e1da713"
-     },
-     {
-      "entry_id": "c5",
-      "target_identity": "direct-1a731a669e9f9496480c656d"
-     }
-    ]
-   },
-   "audit": {
-    "verdict": "matches",
-    "argument": "The theorem is quantified over every n ≥ 1 and every simple graph on Fin n satisfying the genus-≤-1 predicate, with conclusion E_CN(H) ≤ B(n), exactly as in the source. The combinatorial encoding of 'embeddable in the sphere or torus' is correct: the face count, edge count, count of non-isolated vertices and count of components with an edge all match Euler's formula summed over components, and it is satisfiable, e.g. by any tree (one face per tree component). I found no dropped or added hypotheses."
-   },
-   "provenance": {
-    "whole_key": "12e2bb1e9491a469baf08aa68f4a41d5c17d53968751f095f8d97686a0179a32",
-    "child_key": "d216030f6fac2234005938c5950121994dfe4bcd403e09cda25ef8e92a9b1525",
-    "whole_proposal_sha256": "0a1908410175cb9955e73c5f231aa8ee6576d6097aac995d771023ec43a2356e",
-    "whole_audit_sha256": "5e9020e55f9d1e520cdfc1af182950ca989a4fa4590560b15359d19fa1584c59",
-    "proposal_sha256": "7475472feaba95508b8394c84f0bd5d3e38fad70f7bebf823039700055225612",
-    "audit_sha256": "8f7828d69cca5868e96f03e59884dd59def9255399f14446939b21495640c599"
-   }
-  },
-  {
-   "id": "direct-bdcd473fefe98d04a9d2627d",
-   "candidate": "c7",
-   "claims": [
-    "s7"
-   ],
-   "kind": "written-result",
-   "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "0369d33f76b36b89544dc28620fd6a03f85b9580fddf7e7c528dfc2358d991b6",
-    "bytes": 16143,
-    "locator": "quote_1: bytes 10855..11051 sha256 853c386f9749544de57ffff12bb47b382867f3a239d2a1e6fd446967af34dcea"
-   },
-   "lean": "import Mathlib\n\nopen Classical in\n/-- Common-neighbourhood matrix `CN(H)` (note.tex, Section 1, after Alwardi–Soner–Gutman):\noff-diagonal entry `|N(u) ∩ N(v)|`, diagonal entry `0`. -/\nnoncomputable def cnMatrix {V : Type*} [Fintype V] (H : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of fun u v => if u = v then 0 else\n    ((Finset.univ.filter (fun w => H.Adj u w ∧ H.Adj v w)).card : ℝ)\n\nopen Classical in\n/-- CN-energy `E_CN(H) = ∑ |λ_i(CN(H))|`, eigenvalues with multiplicity (real symmetric\nmatrix, so the real root multiset of the characteristic polynomial is the full spectrum). -/\nnoncomputable def cnEnergy {V : Type*} [Fintype V] (H : SimpleGraph V) : ℝ :=\n  (((cnMatrix H).charpoly.roots).map (fun x => |x|)).sum\n\n/-- Benchmark `B(n) = E_CN(K_n) = 2(n-1)(n-2)` (note.tex, Section 1). -/\nnoncomputable def benchB (n : ℕ) : ℝ := 2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)\n\n/-- Disjoint union of cliques `K_{s_1} ⊔ ⋯ ⊔ K_{s_k}`: vertices `(i, j)` with `j < s_i`,\ndistinct vertices adjacent iff they lie in the same block. -/\ndef cliqueUnion {k : ℕ} (s : Fin k → ℕ) : SimpleGraph (Σ i : Fin k, Fin (s i)) :=\n  SimpleGraph.fromRel fun a b => a.1 = b.1\n\n/-- Proposition (note.tex, prop:cliques). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (k : ℕ) (s : Fin k → ℕ), 1 ≤ k → (∀ i, 1 ≤ s i) →\n    let n : ℕ := ∑ i, s i\n    cnEnergy (cliqueUnion s) = 2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) ∧\n    cnEnergy (cliqueUnion s) ≤ benchB n ∧\n    (cnEnergy (cliqueUnion s) = benchB n ↔ (k = 1 ∨ (k = 2 ∧ ∀ i, s i = 1)))\n",
-   "target_sha256": "28e6077192a170424c94a064dfeab243e7d197ac762be3c445fbe1598f3f2926",
-   "environment": {
-    "lean_toolchain": "leanprover/lean4:v4.35.0",
-    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
-   },
-   "lean_check": {
-    "state": "passed",
-    "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "28e6077192a170424c94a064dfeab243e7d197ac762be3c445fbe1598f3f2926",
-    "closed_prop_guard": true,
-    "checked_at": "2026-12-05T11:37:20.872792560Z"
-   },
-   "template": {
-    "role": "main_result",
-    "status": "awaiting_formalization",
-    "fields": {
-     "definitions": "$K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$: disjoint union of complete graphs; $E_{CN}$, $B(n)$ as before.",
-     "domains": "$k\\ge1$, $s_i\\ge1$ natural numbers; $n=\\sum s_i$.",
-     "quantifiers": "For all $k\\ge1$ and all $s_1,\\dots,s_k\\ge1$.",
-     "assumptions": "$k\\ge1$, every $s_i\\ge1$.",
-     "conclusions": "$E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)$, $E_{CN}(H)\\le B(n)$, and $E_{CN}(H)=B(n)$ iff ($k=1$) or ($k=2$ and $s_1=s_2=1$). In particular the strict inequality claimed by Tak-Dutta-Nath (Thm 5.4) fails for $K_3$ and $2K_1$.",
-     "boundaries": "$s_i=1$ (isolated vertices) included; equality cases characterised exactly.",
-     "nonvacuity": "$K_3$ ($k=1$) and $2K_1$ give equality; $K_2\\sqcup K_1$ gives strict inequality.",
-     "why_useful": "Reproves NFDS Conjecture 3 and corrects the strict form of Tak-Dutta-Nath Theorem 5.4 with the exact exceptions.",
-     "prerequisites": "Block-diagonal additivity of energy; $E_{CN}(K_s)=2(s-1)(s-2)$; identity $f(a+b)-f(a)-f(b)=4(ab-1)$."
-    }
-   },
-   "reading": {
-    "en": {
-     "title": "Disjoint unions of cliques: exact CN-energy and equality cases",
-     "statement": "With $E_{CN}$ as in c1 and $B(n)=2(n-1)(n-2)$: let $H=K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$ with $k\\ge1$, $s_i\\ge1$, $n=\\sum_i s_i$. Then $E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)\\le B(n)$, with equality exactly when $k=1$, or $k=2$ and $s_1=s_2=1$.",
-     "motivation": "Nath–Fasfous–Das–Shang conjectured that unions of cliques are not CN-hyperenergetic; the exact equality cases show that the strict inequality stated by Tak–Dutta–Nath needs exceptions ($K_3$ and $2K_1$).",
-     "credit": "Haobo Ma and Wenlin Zhang; the non-strict inequality (Conjecture 3 of Nath–Fasfous–Das–Shang) was first proved by Tak, Dutta and Nath (arXiv:2605.22160, Theorem 5.4).",
-     "contribution": "$\\mathrm{CN}(H)$ is block diagonal, so the energy is additive over components, and $E_{CN}(K_s)=2(s-1)(s-2)$. With $f(s)=2(s-1)(s-2)$ one has $f(a+b)-f(a)-f(b)=4(ab-1)\\ge0$, which gives the comparison with $B(n)$ and pins down when equality holds."
-    },
-    "zh": {
-     "title": "团的不交并:CN-能量的精确值与等号情形",
-     "statement": "$E_{CN}$ 同 c1,$B(n)=2(n-1)(n-2)$:设 $H=K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$,$k\\ge1$,$s_i\\ge1$,$n=\\sum_i s_i$。则 $E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)\\le B(n)$,且等号成立当且仅当 $k=1$,或 $k=2$ 且 $s_1=s_2=1$。",
-     "motivation": "Nath–Fasfous–Das–Shang 猜想团的不交并不是 CN-超能量的;精确的等号情形表明 Tak–Dutta–Nath 所述的严格不等式需要例外($K_3$ 与 $2K_1$)。",
-     "credit": "Haobo Ma 与 Wenlin Zhang;非严格不等式(Nath–Fasfous–Das–Shang 猜想 3)首先由 Tak、Dutta 与 Nath 证明(arXiv:2605.22160,Theorem 5.4)。",
-     "contribution": "$\\mathrm{CN}(H)$ 为分块对角矩阵,故能量对连通分支可加,且 $E_{CN}(K_s)=2(s-1)(s-2)$。令 $f(s)=2(s-1)(s-2)$,有 $f(a+b)-f(a)-f(b)=4(ab-1)\\ge0$,由此得到与 $B(n)$ 的比较并确定等号情形。"
+     "title": "用边数与正度顶点数给出的 CN 能量谱界",
+     "statement": "对有限简单图 $H$，设 $A$ 为邻接矩阵，$D$ 为度数对角矩阵，共同邻域（CN）矩阵为 $CN(H)=A^2-D$（非对角元为 $|N(u)\\cap N(v)|$，对角元为 $0$），$E_{CN}(H)$ 为其全部特征值绝对值之和。设 $H$ 为任意有限简单图，有 $m$ 条边、$r$ 个正度顶点。则 $E_{CN}(H)\\le 4m$，且 $E_{CN}(H)\\le 2\\sum_v\\max\\{d_H(v)-1,0\\}=4m-2r$。并且 $E_{CN}(H)=4m$ 当且仅当 $m=0$。",
+     "motivation": "CN 能量一般难以计算；用边数与度数给出简单上界，可统一地与完全图的值 $2(n-1)(n-2)$ 作比较。该度数和上界是本文群、环、团和小图结果的核心工具。",
+     "credit": "由 Ma 与 Zhang 证明。估计 $E_{CN}\\le 4|E|$ 归功于 Jannat、Nath 与 Das（Remark 4.7，式(6)）；恒等式 $CN=A^2-D$ 归功于 Alwardi、Soner 与 Gutman。",
+     "contribution": "把 $CN(H)$ 写成各顶点邻域上的块 $J_d-I_d$ 之和，利用迹范数三角不等式，能量不超过各块能量之和，而每块至多为 $2\\max\\{d(v)-1,0\\}$。对度数求和得 $4m-2r$；$m>0$ 时 $4m$ 的严格性由比较得出。"
     }
    },
    "selection": {
     "priority": "start_here",
     "reason": {
-     "en": "Self-contained elementary computation with no dependence on other targets.",
-     "zh": "自成一体的初等计算,不依赖其他目标。"
+     "en": "A self-contained statement about all finite graphs that underlies most other targets; a natural first one to study.",
+     "zh": "这是关于所有有限图的自含命题，也是其他多数结论的基础，适合最先研究。"
     },
     "dependencies": []
    },
    "audit": {
     "verdict": "matches",
-    "argument": "`cliqueUnion s` on `Σ i : Fin k, Fin (s i)` makes distinct vertices adjacent iff they lie in the same block, which is exactly K_{s_1} ⊔ ⋯ ⊔ K_{s_k}. The hypotheses k ≥ 1 and s_i ≥ 1 are kept. All three parts of the conclusion are present: the exact energy formula 2∑(s_i-1)(s_i-2) in ℝ, the bound ≤ B(n), and the iff characterisation 'k = 1 or (k = 2 and s_1 = s_2 = 1)', encoded as `k = 1 ∨ (k = 2 ∧ ∀ i, s i = 1)`. This matches the source exactly."
+    "argument": "cnEnergy sums |eigenvalues| of the Hermitian matrix adjMatrix^2 - degMatrix, which is the source's CN(H)=A^2-D (the dite guard never fires because the matrix is symmetric). The statement quantifies over all finite simple graphs and states exactly the two inequalities, the identity 2Σmax(d-1,0)=4m-2r (via the count of positive-degree vertices), and E_CN=4m iff m=0."
    },
    "provenance": {
-    "whole_key": "12e2bb1e9491a469baf08aa68f4a41d5c17d53968751f095f8d97686a0179a32",
-    "child_key": "b75836045cd1acb48aa9e154aa64e7137bd6bd1cb758bb63c03c8d9899e5ea54",
-    "whole_proposal_sha256": "0a1908410175cb9955e73c5f231aa8ee6576d6097aac995d771023ec43a2356e",
-    "whole_audit_sha256": "5e9020e55f9d1e520cdfc1af182950ca989a4fa4590560b15359d19fa1584c59",
-    "proposal_sha256": "8eeb52f285e92a7e9ea6c62db3b200d36a33e05afa0159b1e94675608fa6fed6",
-    "audit_sha256": "2fdc4144bd4b24e19237d25cafef064fb1e1f02afe569b75139c5b6c31649701"
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "7c291fc6fb889580a6e7e7a18319bd0fd2c054fe422c09a301ba115dc8eb1bc3",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "68ffc51d6de7f47bd2fc5e98338d765b35b07a96152b171590ee5f5ed59a14e4",
+    "audit_sha256": "0b425355499e5ff4f260ba66c622d7197749111e494e3c8b63e65ca8efc1489b"
    }
   },
   {
-   "id": "direct-049d0e6c9ac155e715ec660a",
-   "candidate": "c8",
-   "claims": [],
-   "kind": "open-question",
+   "id": "direct-9d67d90caa3e22d97e7474dd",
+   "candidate": "c2",
+   "claims": [
+    "s9"
+   ],
+   "kind": "written-result",
    "source": {
-    "path": "versions/v2/manuscript/note.tex",
-    "sha256": "0369d33f76b36b89544dc28620fd6a03f85b9580fddf7e7c528dfc2358d991b6",
-    "bytes": 16143,
-    "locator": "quote_1: bytes 12761..12948 sha256 ebbac73d94a3677e9f69ba10b3790ab44e029cd474e674a2c89650422bdd892e"
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 21775..21867 sha256 fe0110488b20f23a40a19ff991835f3b424b2ceb9e9a8edf2ab62cebaa2f7971"
    },
-   "lean": "import Mathlib\n\nopen Classical in\n/-- Common-neighbourhood matrix `CN(H)` (note.tex, Section 1, after Alwardi–Soner–Gutman):\noff-diagonal entry `|N(u) ∩ N(v)|`, diagonal entry `0`. -/\nnoncomputable def cnMatrix {V : Type*} [Fintype V] (H : SimpleGraph V) : Matrix V V ℝ :=\n  Matrix.of fun u v => if u = v then 0 else\n    ((Finset.univ.filter (fun w => H.Adj u w ∧ H.Adj v w)).card : ℝ)\n\nopen Classical in\n/-- CN-energy `E_CN(H) = ∑ |λ_i(CN(H))|`, eigenvalues with multiplicity (real symmetric\nmatrix, so the real root multiset of the characteristic polynomial is the full spectrum). -/\nnoncomputable def cnEnergy {V : Type*} [Fintype V] (H : SimpleGraph V) : ℝ :=\n  (((cnMatrix H).charpoly.roots).map (fun x => |x|)).sum\n\n/-- Benchmark `B(n) = E_CN(K_n) = 2(n-1)(n-2)` (note.tex, Section 1). -/\nnoncomputable def benchB (n : ℕ) : ℝ := 2 * ((n : ℝ) - 1) * ((n : ℝ) - 2)\n\n/-- Open (Alwardi–Soner–Gutman Open problem 1, listed as not covered in note.tex):\ndoes a CN-hyperenergetic graph exist, i.e. a simple graph of positive order `n` with\n`E_CN(H) > B(n)`? -/\ndef wishpool_target_prop : Prop :=\n  ∃ n : ℕ, 1 ≤ n ∧ ∃ H : SimpleGraph (Fin n), benchB n < cnEnergy H\n",
-   "target_sha256": "67bed0e29c4b6a3284c0bdef1a9a4837cd49df1a456f665391c56ceef4b92436",
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Source: $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$; non-CN-hyperenergetic means $E_{CN}(H)\\le B(n)$. -/\nnoncomputable def Bcomp (n : ℝ) : ℝ := 2 * (n - 1) * (n - 2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → n ≤ 7 → ∀ G : SimpleGraph (Fin n), cnEnergy G ≤ Bcomp (n : ℝ)\n",
+   "target_sha256": "26b0cff3258e60582439ab8e46254b7fd24c21b0ff125169da2c74516121c61a",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -613,63 +124,759 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "67bed0e29c4b6a3284c0bdef1a9a4837cd49df1a456f665391c56ceef4b92436",
+    "target_sha256": "26b0cff3258e60582439ab8e46254b7fd24c21b0ff125169da2c74516121c61a",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T11:37:29.409652982Z"
+    "checked_at": "2026-12-07T00:53:57.867032857Z"
    },
    "template": {
-    "role": "open_question",
-    "status": "open",
+    "role": "other_result",
+    "status": "awaiting_formalization",
     "fields": {
-     "definitions": "A graph of positive order $n$ is CN-hyperenergetic when $E_{CN}(H)>B(n)=2(n-1)(n-2)$.",
-     "domains": "$n\\ge1$, $H$ a simple graph on $n$ vertices.",
-     "quantifiers": "There exist $n\\ge1$ and $H$ on $n$ vertices.",
-     "assumptions": "None.",
-     "conclusions": "Open: does there exist a finite simple graph $H$ of order $n\\ge1$ with $E_{CN}(H)>B(n)$?",
-     "boundaries": "By c5 any example has order at least 8; by c6 it is neither planar nor toroidal.",
-     "nonvacuity": "The proposition is a genuine existence question; the note excludes orders $\\le7$ but not larger ones.",
-     "why_useful": "Central question about CN-energy; the note's results narrow where a counterexample could lie.",
-     "prerequisites": "c1, c5, c6 give partial information."
+     "definitions": "E_CN as in the paper (sum of |eigenvalues| of A^2-D). B(n)=E_CN(K_n)=2(n-1)(n-2). A graph of positive order n is CN-hyperenergetic if E_CN>B(n); non-CN-hyperenergetic means E_CN ≤ B(n).",
+     "domains": "n natural with 1 ≤ n ≤ 7; H any simple graph on Fin n.",
+     "quantifiers": "For all n in [1,7], for all simple graphs H on n labelled vertices.",
+     "assumptions": "1 ≤ n ≤ 7 only.",
+     "conclusions": "E_CN(H) ≤ 2(n-1)(n-2).",
+     "boundaries": "n=1,2: B(n)=0 and E_CN=0 (equality). Complete graphs K_3..K_7 attain equality.",
+     "nonvacuity": "Finite nonempty family of graphs, e.g. K_n gives equality.",
+     "why_useful": "Shows there is no CN-hyperenergetic graph through order seven, answering the small-order part of an open problem of Alwardi–Soner–Gutman and handling small cases of the planar/toroidal theorem.",
+     "prerequisites": "Lemma on E_CN ≤ 4m-2r, quotient-matrix computations for K_n-e, K_7 minus two edges, one-positive-eigenvalue argument."
     }
    },
    "reading": {
     "en": {
-     "title": "Do CN-hyperenergetic graphs exist?",
-     "statement": "With $E_{CN}$ as in c1 and $B(n)=2(n-1)(n-2)$: a graph $H$ of positive order $n$ is CN-hyperenergetic if $E_{CN}(H)>B(n)$. Open question: does there exist $n\\ge1$ and a simple graph $H$ on $n$ vertices with $E_{CN}(H)>B(n)$?",
-     "motivation": "Whether the complete graph maximises common-neighbourhood energy among graphs of its order is a central question about this invariant.",
-     "credit": "Posed by Alwardi, Soner and Gutman (Bull. Acad. Serbe Sci. Arts 36 (2011), Open problem 1); the note by Ma and Zhang does not settle it in general.",
-     "contribution": "Known: no CN-hyperenergetic graph has order at most seven (c5), none is planar or toroidal (c6), and none is a union of cliques (c7). Any example must therefore have at least eight vertices and be non-toroidal. The general existence question remains open."
+     "title": "Every simple graph on at most seven vertices is non-CN-hyperenergetic",
+     "statement": "$E_{CN}(H)$ is the sum of absolute eigenvalues of $A^2-D$. Write $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$; a graph of order $n$ is CN-hyperenergetic if $E_{CN}>B(n)$. Statement: for every $n$ with $1\\le n\\le 7$ and every simple graph $H$ on $n$ vertices (isolated vertices allowed), $E_{CN}(H)\\le 2(n-1)(n-2)$.",
+     "motivation": "Alwardi, Soner and Gutman asked about the existence of CN-hyperenergetic graphs; this shows there are none up to order seven and handles the small cases needed for the planar/toroidal theorem.",
+     "credit": "Proved by Ma and Zhang using their spectral bound; it answers the small-order part of an open problem of Alwardi, Soner and Gutman.",
+     "contribution": "The bound $E_{CN}\\le 4m-2r$ settles most graphs directly. The remaining near-complete cases (such as $K_n-e$ and $K_7$ minus two edges) are handled by quotient-matrix eigenvalue computations and a one-positive-eigenvalue argument."
     },
     "zh": {
-     "title": "是否存在 CN-超能量图?",
-     "statement": "$E_{CN}$ 同 c1,$B(n)=2(n-1)(n-2)$:正阶 $n$ 的图 $H$ 若 $E_{CN}(H)>B(n)$ 则称为 CN-超能量的。开放问题:是否存在 $n\\ge1$ 及 $n$ 个顶点的简单图 $H$ 使 $E_{CN}(H)>B(n)$?",
-     "motivation": "完全图是否在同阶图中使公共邻点能量最大,是关于这一不变量的核心问题。",
-     "credit": "由 Alwardi、Soner 与 Gutman 提出(Bull. Acad. Serbe Sci. Arts 36 (2011),Open problem 1);Ma 与 Zhang 的文章未在一般情形下解决。",
-     "contribution": "已知:阶数不超过 7 的图均非 CN-超能量(c5),平面图或环面图均非(c6),团的并也非(c7)。故任何例子至少有 8 个顶点且不是环面图。一般存在性问题仍然开放。"
+     "title": "至多七个顶点的简单图都不是 CN-超能量图",
+     "statement": "$E_{CN}(H)$ 为 $A^2-D$ 的特征值绝对值之和。记 $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$；$n$ 阶图若 $E_{CN}>B(n)$ 则称为 CN-超能量图。命题：对每个 $1\\le n\\le 7$ 及 $n$ 个顶点上的每个简单图 $H$（允许孤立点），有 $E_{CN}(H)\\le 2(n-1)(n-2)$。",
+     "motivation": "Alwardi、Soner 与 Gutman 曾问是否存在 CN-超能量图；本结果表明至阶七不存在，并处理了平面/环面图定理所需的小阶情形。",
+     "credit": "由 Ma 与 Zhang 利用其谱界证明；回答了 Alwardi、Soner 与 Gutman 一个开放问题的小阶部分。",
+     "contribution": "界 $E_{CN}\\le 4m-2r$ 直接解决大多数图；其余接近完全图的情形（如 $K_n-e$ 与去掉两条边的 $K_7$）用商矩阵特征值计算及“仅一个正特征值”的论证处理。"
     }
    },
    "selection": {
-    "priority": "deep",
+    "priority": "next",
     "reason": {
-     "en": "Genuine open problem; the note only narrows where an example could lie.",
-     "zh": "真正的开放问题;本文仅缩小了反例可能所在的范围。"
+     "en": "A finite check built on the spectral lemma; approachable but case-heavy.",
+     "zh": "建立在谱引理之上的有限验证；可入手但情形较多。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-6a7897a744fe7f28623d5c42"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Graphs on Fin n for 1≤n≤7 with E_CN ≤ 2(n-1)(n-2) (real arithmetic, no truncation) is exactly Lemma 'small'. Labelled graphs on Fin n cover all isomorphism classes, and isolated vertices are included as in the source."
+   },
+   "provenance": {
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "facd679d5b1f3117a11b056577a4a242e4a5426daa5cab27286a1c0f298cb3a1",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "26c639d526b04f84e731abb404955fb50e0600efec56373b0fd4e19a8017b894",
+    "audit_sha256": "5440a0139de204e98365477214fbfc68f08ec272d3df7128e692545540290baa"
+   }
+  },
+  {
+   "id": "direct-00e7274c50970e3196bfab7e",
+   "candidate": "c3",
+   "claims": [
+    "s11"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 25494..25690 sha256 853c386f9749544de57ffff12bb47b382867f3a239d2a1e6fd446967af34dcea"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Source: $B(n)=E_{CN}(K_n)=2(n-1)(n-2)$. -/\nnoncomputable def Bcomp (n : ℝ) : ℝ := 2 * (n - 1) * (n - 2)\n\n/-- Disjoint union $K_{s_0}\\sqcup\\cdots\\sqcup K_{s_{k-1}}$: vertices $(i,a)$ with $a<s_i$;\ndistinct vertices are adjacent iff they lie in the same component. -/\ndef cliqueUnion {k : ℕ} (s : Fin k → ℕ) : SimpleGraph (Σ i : Fin k, Fin (s i)) where\n  Adj p q := p.1 = q.1 ∧ p ≠ q\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.2 rfl⟩\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k : ℕ), 1 ≤ k → ∀ s : Fin k → ℕ, (∀ i, 1 ≤ s i) →\n    cnEnergy (cliqueUnion s) = 2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) ∧\n    2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) ≤ Bcomp ((∑ i, s i : ℕ) : ℝ) ∧\n    (2 * ∑ i, ((s i : ℝ) - 1) * ((s i : ℝ) - 2) = Bcomp ((∑ i, s i : ℕ) : ℝ) ↔\n      k = 1 ∨ (k = 2 ∧ ∀ i, s i = 1))\n",
+   "target_sha256": "f2bc55a785d10ad1ac31d1b416e68f45d4289b67c2566803a8eaeaa396fa23f4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f2bc55a785d10ad1ac31d1b416e68f45d4289b67c2566803a8eaeaa396fa23f4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:54:05.455704278Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "cliqueUnion s: graph on vertices (i,a), a<s_i, with (i,a)~(j,b) iff i=j and a≠b. E_CN as in the paper; B(n)=2(n-1)(n-2).",
+     "domains": "k ≥ 1 natural; s_i ≥ 1 natural for i in Fin k; n=Σ s_i.",
+     "quantifiers": "For all k≥1 and all size functions s with s_i≥1.",
+     "assumptions": "k≥1, every s_i≥1.",
+     "conclusions": "E_CN(H)=2Σ(s_i-1)(s_i-2); this is ≤ B(Σ s_i); and equality with B(n) holds iff k=1 or (k=2 and s_1=s_2=1).",
+     "boundaries": "k=1 single clique K_s equality for every s≥1; k=2 with two isolated vertices equality (both 0); k≥3 or larger parts strict.",
+     "nonvacuity": "K_3: E_CN=4=B(3). Two cliques K_2⊔K_2: energy 0 < B(4)=12.",
+     "why_useful": "Gives Conjecture 3 of Nath–Fasfous–Das–Shang with exact equality cases, correcting the strict form in Tak–Dutta–Nath Theorem 5.4.",
+     "prerequisites": "Energy additivity over components, E_CN(K_s)=2(s-1)(s-2), f(a+b)-f(a)-f(b)=4(ab-1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "CN energy of a disjoint union of cliques, with equality cases",
+     "statement": "$E_{CN}(H)$ is the sum of absolute eigenvalues of $A^2-D$, and $B(n)=2(n-1)(n-2)$. Let $H=K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$ with $k\\ge1$, $s_i\\ge1$ and $n=\\sum_i s_i$. Then $E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)\\le B(n)$, with equality exactly when $k=1$, or $k=2$ and $s_1=s_2=1$.",
+     "motivation": "Nath, Fasfous, Das and Shang (Symmetry 13 (2021), 1651) conjectured that disjoint unions of cliques are never CN-hyperenergetic; this gives the exact energy and the precise equality cases.",
+     "credit": "Proved by Ma and Zhang, answering Conjecture 3 of Nath, Fasfous, Das and Shang. The non-strict inequality was previously proved by Tak, Dutta and Nath (Theorem 5.4); the strict form stated there is corrected here.",
+     "contribution": "Energy is additive over components and $E_{CN}(K_s)=2(s-1)(s-2)$. With $f(s)=2(s-1)(s-2)$ one has $f(a+b)-f(a)-f(b)=4(ab-1)\\ge0$, which allows merging cliques and gives the inequality; tracking when $ab=1$ gives the equality cases."
+    },
+    "zh": {
+     "title": "团的不交并的 CN 能量及等号情形",
+     "statement": "$E_{CN}(H)$ 为 $A^2-D$ 的特征值绝对值之和，$B(n)=2(n-1)(n-2)$。设 $H=K_{s_1}\\sqcup\\cdots\\sqcup K_{s_k}$，$k\\ge1$，$s_i\\ge1$，$n=\\sum_i s_i$。则 $E_{CN}(H)=2\\sum_i(s_i-1)(s_i-2)\\le B(n)$，等号成立当且仅当 $k=1$，或 $k=2$ 且 $s_1=s_2=1$。",
+     "motivation": "Nath、Fasfous、Das 与 Shang（Symmetry 13 (2021), 1651）猜想团的不交并永不是 CN-超能量图；本结果给出精确能量及确切的等号情形。",
+     "credit": "由 Ma 与 Zhang 证明，回答了 Nath、Fasfous、Das 与 Shang 的猜想3。非严格不等式此前由 Tak、Dutta 与 Nath 证明（Theorem 5.4）；那里所述的严格形式在此被更正。",
+     "contribution": "能量对连通分支可加，且 $E_{CN}(K_s)=2(s-1)(s-2)$。记 $f(s)=2(s-1)(s-2)$，则 $f(a+b)-f(a)-f(b)=4(ab-1)\\ge0$，据此合并团得到不等式；考察 $ab=1$ 的情形得到等号条件。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Elementary: additivity of energy and a one-line quadratic identity, with no group theory needed.",
+     "zh": "初等：只用能量的可加性和一个简单的二次恒等式，无需群论。"
     },
     "dependencies": []
    },
    "audit": {
     "verdict": "matches",
-    "argument": "The coverage table says explicitly that Alwardi–Soner–Gutman Open problem 1 (existence of CN-hyperenergetic graphs) is 'Not covered in general' and is excluded only through order seven, so labelling it open_question is correct. The Lean proposition `∃ n ≥ 1, ∃ H : SimpleGraph (Fin n), B(n) < E_CN(H)` is exactly the existence question under the paper's definition of CN-hyperenergetic. By c5 it cannot be settled trivially by small cases, and the paper's results (c5, c6) do not decide it."
+    "argument": "cliqueUnion on the sigma type (i,a), a<s_i, with adjacency iff same component and distinct, is the disjoint union of cliques. The Lean states the energy formula, the ≤ B(n) bound and the iff-equality characterization 'k=1 or (k=2 and all s_i=1)', all with real casts so there is no truncated subtraction. This matches Proposition cliques."
    },
    "provenance": {
-    "whole_key": "12e2bb1e9491a469baf08aa68f4a41d5c17d53968751f095f8d97686a0179a32",
-    "child_key": "ff3c9a0c8c3a3f64225f3034c83b2c0cd9f9a9956a4a781538faaf2ce63c0523",
-    "whole_proposal_sha256": "0a1908410175cb9955e73c5f231aa8ee6576d6097aac995d771023ec43a2356e",
-    "whole_audit_sha256": "5e9020e55f9d1e520cdfc1af182950ca989a4fa4590560b15359d19fa1584c59",
-    "proposal_sha256": "bdb7aec6fc5440ac857637d0118a65faaadccedd00b99a2ef154ad87d774f4e5",
-    "audit_sha256": "6505770e37ebbfc62a385693ca1d934fc5a33ea2b230c3648b9ba9031f4d2e26"
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "a6dcae5442309701f144c5c42b1365bfb4a82e193099a0a1f06f6da05f2c6543",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "b3df6df7d4e86b1955fe034d33c59b14fe1266cb4fae0c78d76f8d0c989fb663",
+    "audit_sha256": "580d9816e686b8ab19641754db79510528bb69f27a518ecc6439594f0f9a3533"
+   }
+  },
+  {
+   "id": "direct-c74a757e220a425445a82bdd",
+   "candidate": "c4",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 5776..5970 sha256 40aa8caf06bc5ce6622f2cfa3958c531c9ff2c8917dfc5131fda09a5723edc3d"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Center $Z(S)=\\{x : xy=yx\\ \\forall y\\}$ of a multiplicative structure. -/\ndef cen (S : Type) [Mul S] : Set S := {x | ∀ y, x * y = y * x}\n\n/-- Source: $\\Gamma_c(S)$, vertices $S\\setminus Z(S)$, distinct $x,y$ adjacent iff $xy=yx$. -/\ndef commGraph (S : Type) [Mul S] : SimpleGraph {x : S // x ∉ cen S} where\n  Adj x y := x ≠ y ∧ x.1 * y.1 = y.1 * x.1\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.1 rfl⟩\n\n/-- $E_{CN}(\\Gamma_c(S))$. -/\nnoncomputable def commEnergy (S : Type) [Mul S] [Fintype S] : ℝ := by\n  classical\n  haveI : Fintype {x : S // x ∉ cen S} := Fintype.ofFinite _\n  exact cnEnergy (commGraph S)\n\n/-- $z=|Z(S)|$. -/\nnoncomputable def zc (S : Type) [Mul S] : ℝ := (Nat.card (cen S) : ℝ)\n/-- $n=|S\\setminus Z(S)|$. -/\nnoncomputable def nc (S : Type) [Mul S] : ℝ := (Nat.card {x : S // x ∉ cen S} : ℝ)\n/-- $B_S=n(n-z-2)$. -/\nnoncomputable def cBound (S : Type) [Mul S] : ℝ := nc S * (nc S - zc S - 2)\n/-- $B(n)=2(n-1)(n-2)$, the energy of $K_n$. -/\nnoncomputable def Bcomp (n : ℝ) : ℝ := 2 * (n - 1) * (n - 2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [Group G] [Fintype G], (∃ a b : G, a * b ≠ b * a) →\n    1 ≤ zc G ∧ zc G + 2 ≤ nc G ∧ 3 ≤ zc G + 2 ∧\n    commEnergy G ≤ nc G * (nc G - zc G - 2) ∧ nc G * (nc G - zc G - 2) < Bcomp (nc G)\n",
+   "target_sha256": "c9ea10876633a28e63ae932b37fff440d9a6f9fdb5b1de90b25636f3f0aa8166",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c9ea10876633a28e63ae932b37fff440d9a6f9fdb5b1de90b25636f3f0aa8166",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:54:12.808506928Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Γ_c(G): vertices G∖Z(G), distinct x,y adjacent iff xy=yx. E_CN as in the paper. B(n)=2(n-1)(n-2). z=|Z(G)|, n=|G∖Z(G)|.",
+     "domains": "G a finite group; z,n naturals (compared in ℝ).",
+     "quantifiers": "For all finite nonabelian groups G.",
+     "assumptions": "G finite and nonabelian (some a,b with ab≠ba).",
+     "conclusions": "z≥1, n≥z+2≥3, E_CN(Γ_c(G)) ≤ n(n-z-2) and n(n-z-2) < B(n).",
+     "boundaries": "For D_8 (z=2,n=6), n(n-z-2)=12 with E_CN=0; the inequality E_CN ≤ n(n-z-2) can be an equality only if the graph is edgeless, impossible for groups (shown in the strictness theorem).",
+     "nonvacuity": "D_8: z=2, n=6, E_CN=0 ≤ 12 < B(6)=40; nonabelian groups exist.",
+     "why_useful": "Proves Conjecture 2 of Nath–Fasfous–Das–Shang for all finite nonabelian groups.",
+     "prerequisites": "Spectral lemma E_CN ≤ 2Σ d(x), centralizers are proper subgroups of index ≥2 so 2d(x) ≤ n-z-2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Strict centralizer bound $n(n-z-2)$ for finite nonabelian groups",
+     "statement": "For a finite group $G$ let $Z(G)=\\{x: xy=yx\\ \\forall y\\}$, $z=|Z(G)|$, $n=|G\\setminus Z(G)|$. The noncentral commuting graph $\\Gamma_c(G)$ has vertex set $G\\setminus Z(G)$, with distinct $x,y$ adjacent iff $xy=yx$. $E_{CN}$ is the sum of absolute eigenvalues of $A^2-D$ and $B(n)=2(n-1)(n-2)$. If $G$ is nonabelian, then $z\\ge1$, $n\\ge z+2\\ge3$, and $E_{CN}(\\Gamma_c(G))\\le n(n-z-2)<B(n)$.",
+     "motivation": "Nath, Fasfous, Das and Shang conjectured that noncentral commuting graphs of finite nonabelian groups are never CN-hyperenergetic, i.e. never exceed $B(n)$.",
+     "credit": "Proved by Ma and Zhang using the estimate $E_{CN}\\le 4|E|$ of Jannat, Nath and Das; this proves Conjecture 2 of Nath, Fasfous, Das and Shang.",
+     "contribution": "Apply the degree-sum spectral bound to $\\Gamma_c(G)$: the degree of a noncentral $x$ is $|C_G(x)|-z-1$. Since $C_G(x)$ is a proper subgroup of index at least 2, $2d(x)\\le n-z-2$; summing gives $E_{CN}\\le n(n-z-2)$, which is below $B(n)$ by direct comparison."
+    },
+    "zh": {
+     "title": "有限非交换群的严格中心化子界 $n(n-z-2)$",
+     "statement": "对有限群 $G$，令 $Z(G)=\\{x: xy=yx\\ \\forall y\\}$，$z=|Z(G)|$，$n=|G\\setminus Z(G)|$。非中心交换图 $\\Gamma_c(G)$ 的顶点集为 $G\\setminus Z(G)$，不同的 $x,y$ 相邻当且仅当 $xy=yx$。$E_{CN}$ 为 $A^2-D$ 的特征值绝对值之和，$B(n)=2(n-1)(n-2)$。若 $G$ 非交换，则 $z\\ge1$，$n\\ge z+2\\ge3$，且 $E_{CN}(\\Gamma_c(G))\\le n(n-z-2)<B(n)$。",
+     "motivation": "Nath、Fasfous、Das 与 Shang 猜想有限非交换群的非中心交换图永不是 CN-超能量图，即永不超过 $B(n)$。",
+     "credit": "由 Ma 与 Zhang 利用 Jannat、Nath 与 Das 的估计 $E_{CN}\\le 4|E|$ 证明；由此证明了 Nath、Fasfous、Das 与 Shang 的猜想2。",
+     "contribution": "对 $\\Gamma_c(G)$ 用度数和谱界：非中心元 $x$ 的度为 $|C_G(x)|-z-1$。由于 $C_G(x)$ 是指数至少为2的真子群，$2d(x)\\le n-z-2$，求和得 $E_{CN}\\le n(n-z-2)$，再直接比较知其小于 $B(n)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The main group theorem; the proof is short once the spectral lemma is known.",
+     "zh": "主要的群论定理；有了谱引理后证明较短。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-6a7897a744fe7f28623d5c42"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The center is defined as {x | ∀y, xy=yx}, and Γ_c has vertices outside it, with x≠y adjacent iff they commute. z and n are Nat.card casts to ℝ, and the Lean concludes z≥1, n≥z+2, 3≤z+2, E_CN ≤ n(n-z-2) < 2(n-1)(n-2). This is exactly Theorem groups for every finite nonabelian group."
+   },
+   "provenance": {
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "9736bf7d9506591577e5318bf5d20e062e8e16bb5afb93a0d87ab7758c9f3862",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "0095548a092da3445e6f3f4211546cad5933370c5d1e004807b92c1a11b92b4c",
+    "audit_sha256": "6143dc4fc50300b29ef27c7bde9bda83ab433cd91359988e8c57505398b1070f"
+   }
+  },
+  {
+   "id": "direct-c306941dcb5854a96bbeb034",
+   "candidate": "c5",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 6673..6820 sha256 7a45a48f566925cac23cb3d03b0a214f4c77ae5f31e6ed1ea49df989dd682267"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Center $Z(S)=\\{x : xy=yx\\ \\forall y\\}$ of a multiplicative structure. -/\ndef cen (S : Type) [Mul S] : Set S := {x | ∀ y, x * y = y * x}\n\n/-- Source: $\\Gamma_c(S)$, vertices $S\\setminus Z(S)$, distinct $x,y$ adjacent iff $xy=yx$. -/\ndef commGraph (S : Type) [Mul S] : SimpleGraph {x : S // x ∉ cen S} where\n  Adj x y := x ≠ y ∧ x.1 * y.1 = y.1 * x.1\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.1 rfl⟩\n\n/-- $E_{CN}(\\Gamma_c(S))$. -/\nnoncomputable def commEnergy (S : Type) [Mul S] [Fintype S] : ℝ := by\n  classical\n  haveI : Fintype {x : S // x ∉ cen S} := Fintype.ofFinite _\n  exact cnEnergy (commGraph S)\n\n/-- $z=|Z(S)|$. -/\nnoncomputable def zc (S : Type) [Mul S] : ℝ := (Nat.card (cen S) : ℝ)\n/-- $n=|S\\setminus Z(S)|$. -/\nnoncomputable def nc (S : Type) [Mul S] : ℝ := (Nat.card {x : S // x ∉ cen S} : ℝ)\n/-- $B(n)=2(n-1)(n-2)$, the energy of $K_n$. -/\nnoncomputable def Bcomp (n : ℝ) : ℝ := 2 * (n - 1) * (n - 2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (R : Type) [NonUnitalRing R] [Fintype R], (∃ a b : R, a * b ≠ b * a) →\n    zc R + 2 ≤ nc R ∧ 3 ≤ zc R + 2 ∧\n    commEnergy R ≤ nc R * (nc R - zc R - 2) ∧ nc R * (nc R - zc R - 2) < Bcomp (nc R)\n",
+   "target_sha256": "a3c276f5ebbd9c3b496ab7f157151d4e7600671f864ef5c323fc8e61e25feb1c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a3c276f5ebbd9c3b496ab7f157151d4e7600671f864ef5c323fc8e61e25feb1c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:54:20.311777971Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rings are associative with abelian additive group, identity not required. Z(R)={x: xy=yx ∀y}. Γ_c(R): vertices R∖Z(R), distinct x,y adjacent iff xy=yx. E_CN, B(n)=2(n-1)(n-2) as in the paper.",
+     "domains": "R a finite associative (possibly non-unital) ring; z,n naturals compared in ℝ.",
+     "quantifiers": "For all finite noncommutative rings R.",
+     "assumptions": "R finite, associative, noncommutative.",
+     "conclusions": "n ≥ z+2 ≥ 3, E_CN(Γ_c(R)) ≤ n(n-z-2) < B(n).",
+     "boundaries": "Equality in the first inequality occurs for the order-4 noncommutative rings (z=1, n=3, graph 3K_1).",
+     "nonvacuity": "Upper triangular 2×2 matrices over F_2 (z=2, n=6) or the order-4 ring R_4.",
+     "why_useful": "Extends Tak–Dutta–Nath's CC-ring result (Fasfous–Nath Conjecture 3.12) to all finite noncommutative rings.",
+     "prerequisites": "Spectral lemma; additive centralizer of a noncentral element is a proper additive subgroup."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Centralizer bound $n(n-z-2)$ for all finite noncommutative rings",
+     "statement": "Rings are associative, not necessarily with identity. For a finite ring $R$ let $Z(R)=\\{x: xy=yx\\ \\forall y\\}$, $z=|Z(R)|$, $n=|R\\setminus Z(R)|$; $\\Gamma_c(R)$ has vertex set $R\\setminus Z(R)$ with distinct $x,y$ adjacent iff $xy=yx$. $E_{CN}$ is the sum of absolute eigenvalues of $A^2-D$, $B(n)=2(n-1)(n-2)$. If $R$ is noncommutative, then $n\\ge z+2\\ge3$ and $E_{CN}(\\Gamma_c(R))\\le n(n-z-2)<B(n)$.",
+     "motivation": "Extends the commuting-graph conjecture from groups to rings, including rings without identity.",
+     "credit": "Proved by Ma and Zhang. The case of CC-rings is due to Tak, Dutta and Nath (Corollary 5.5), related to Conjecture 3.12 of Fasfous and Nath.",
+     "contribution": "The argument parallels the group case: the additive centralizer of a noncentral element is a proper additive subgroup of index at least 2, so degrees satisfy $2d(x)\\le n-z-2$, and the spectral degree-sum bound applies."
+    },
+    "zh": {
+     "title": "所有有限非交换环的中心化子界 $n(n-z-2)$",
+     "statement": "环为结合环，不要求有单位元。对有限环 $R$，令 $Z(R)=\\{x: xy=yx\\ \\forall y\\}$，$z=|Z(R)|$，$n=|R\\setminus Z(R)|$；$\\Gamma_c(R)$ 的顶点集为 $R\\setminus Z(R)$，不同的 $x,y$ 相邻当且仅当 $xy=yx$。$E_{CN}$ 为 $A^2-D$ 的特征值绝对值之和，$B(n)=2(n-1)(n-2)$。若 $R$ 非交换，则 $n\\ge z+2\\ge3$，且 $E_{CN}(\\Gamma_c(R))\\le n(n-z-2)<B(n)$。",
+     "motivation": "把交换图猜想从群推广到环，包括无单位元的环。",
+     "credit": "由 Ma 与 Zhang 证明。CC-环的情形由 Tak、Dutta 与 Nath 得到（Corollary 5.5），与 Fasfous 和 Nath 的猜想3.12相关。",
+     "contribution": "论证与群的情形平行：非中心元的加法中心化子是指数至少为2的真加法子群，故 $2d(x)\\le n-z-2$，再用谱的度数和上界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Same proof pattern as the group case, with extra care for non-unital rings.",
+     "zh": "证明模式与群的情形相同，只需额外注意无单位元环。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-6a7897a744fe7f28623d5c42"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-c74a757e220a425445a82bdd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "NonUnitalRing with Fintype and ∃a b, ab≠ba encodes the source's finite associative noncommutative rings without identity. The conclusion n≥z+2≥3, E_CN ≤ n(n-z-2) < B(n) reproduces Corollary rings. Reusing the Mul-based center and commuting graph is correct for rings."
+   },
+   "provenance": {
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "3d5c0a2e80613ccbcb77ab1c169d0c975ff3dc86923865340ef217e0c9e74fc2",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "e452d6e009903e916a370391a239ecd33c275dbdbb8ceb037e67b71b63d1a105",
+    "audit_sha256": "e198110420c6ec793ae8c4f56e13c99579b0a2ebbbe16aa1a55cdf59415db39a"
+   }
+  },
+  {
+   "id": "direct-e51740a29a9021104222c8ce",
+   "candidate": "c6",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 7612..7831 sha256 be28e7389d17e9149731ab74af299a1cadcb808b2448322a0c1b988bf2b81576"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Center $Z(S)=\\{x : xy=yx\\ \\forall y\\}$ of a multiplicative structure. -/\ndef cen (S : Type) [Mul S] : Set S := {x | ∀ y, x * y = y * x}\n\n/-- Source: $\\Gamma_c(S)$, vertices $S\\setminus Z(S)$, distinct $x,y$ adjacent iff $xy=yx$. -/\ndef commGraph (S : Type) [Mul S] : SimpleGraph {x : S // x ∉ cen S} where\n  Adj x y := x ≠ y ∧ x.1 * y.1 = y.1 * x.1\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.1 rfl⟩\n\n/-- $E_{CN}(\\Gamma_c(S))$. -/\nnoncomputable def commEnergy (S : Type) [Mul S] [Fintype S] : ℝ := by\n  classical\n  haveI : Fintype {x : S // x ∉ cen S} := Fintype.ofFinite _\n  exact cnEnergy (commGraph S)\n\n/-- $z=|Z(S)|$. -/\nnoncomputable def zc (S : Type) [Mul S] : ℝ := (Nat.card (cen S) : ℝ)\n/-- $n=|S\\setminus Z(S)|$. -/\nnoncomputable def nc (S : Type) [Mul S] : ℝ := (Nat.card {x : S // x ∉ cen S} : ℝ)\n\n/-- The two bounds of the source corollary for $S$, with $p$ the least prime divisor of $|S|$,\n$|C_S(x)|=|\\{y: yx=xy\\}|$. -/\ndef primeBounds (S : Type) [Mul S] [Fintype S] : Prop :=\n  commEnergy S ≤ 2 * ∑ᶠ x : {x : S // x ∉ cen S},\n      max ((Nat.card {y : S // y * x.1 = x.1 * y} : ℝ) - zc S - 2) 0 ∧\n  commEnergy S ≤ 2 * nc S * ((nc S + zc S) / ((Nat.card S).minFac : ℝ) - zc S - 1)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (G : Type) [Group G] [Fintype G], (∃ a b : G, a * b ≠ b * a) → primeBounds G) ∧\n  (∀ (R : Type) [NonUnitalRing R] [Fintype R], (∃ a b : R, a * b ≠ b * a) → primeBounds R)\n",
+   "target_sha256": "c8d1b8348e161015678ac2517d7414bbe954b8acdf048f25b39f813216ae0baf",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c8d1b8348e161015678ac2517d7414bbe954b8acdf048f25b39f813216ae0baf",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:54:26.869590416Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "S is a finite nonabelian group G or finite noncommutative ring R; C_S(x)={y: xy=yx}; z=|Z(S)|, n=|S∖Z(S)|; p the least prime divisor of |S|; Γ_c(S), E_CN as in the paper.",
+     "domains": "Finite S; centralizer sizes and z,n naturals cast to ℝ.",
+     "quantifiers": "For all finite nonabelian groups G and all finite noncommutative rings R, both inequalities hold.",
+     "assumptions": "S finite, nonabelian/noncommutative.",
+     "conclusions": "E_CN(Γ_c(S)) ≤ 2Σ_{x∉Z(S)} max(|C_S(x)|-z-2,0) and E_CN(Γ_c(S)) ≤ 2n((n+z)/p - z - 1).",
+     "boundaries": "Terms with |C_S(x)|-z-2 < 0 are cut by max with 0 (cannot occur as d(x)≥0 only when |C|≥z+1; value -1 is possible, hence the max).",
+     "nonvacuity": "S_3 (p=2, z=1, n=5) or D_8.",
+     "why_useful": "Sharper centralizer-dependent bounds than n(n-z-2).",
+     "prerequisites": "Spectral lemma (second inequality), degree identity d(x)=|C_S(x)|-z-1, index of proper centralizer ≥ p."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Prime-divisor and centralizer-sum refinements of the bound",
+     "statement": "Let $S$ be a finite nonabelian group or finite noncommutative ring, $Z(S)$ its center, $z=|Z(S)|$, $n=|S\\setminus Z(S)|$, $C_S(x)=\\{y: xy=yx\\}$, $\\Gamma_c(S)$ the noncentral commuting graph (vertices $S\\setminus Z(S)$, distinct elements adjacent iff they commute), and $p$ the least prime divisor of $|S|$. Then $E_{CN}(\\Gamma_c(S))\\le 2\\sum_{x\\notin Z(S)}\\max\\{|C_S(x)|-z-2,0\\}$ and $E_{CN}(\\Gamma_c(S))\\le 2n\\left(\\frac{n+z}{p}-z-1\\right)$.",
+     "motivation": "These give sharper, centralizer-dependent bounds than $n(n-z-2)$.",
+     "credit": "Proved by Ma and Zhang.",
+     "contribution": "The first bound is the degree-sum spectral bound with $d(x)=|C_S(x)|-z-1$. The second uses that a proper centralizer has index at least $p$, so $|C_S(x)|\\le (n+z)/p$, and sums over the $n$ noncentral elements."
+    },
+    "zh": {
+     "title": "素因子与中心化子求和对界的加强",
+     "statement": "设 $S$ 为有限非交换群或有限非交换环，$Z(S)$ 为其中心，$z=|Z(S)|$，$n=|S\\setminus Z(S)|$，$C_S(x)=\\{y: xy=yx\\}$，$\\Gamma_c(S)$ 为非中心交换图（顶点集 $S\\setminus Z(S)$，不同元素相邻当且仅当可交换），$p$ 为 $|S|$ 的最小素因子。则 $E_{CN}(\\Gamma_c(S))\\le 2\\sum_{x\\notin Z(S)}\\max\\{|C_S(x)|-z-2,0\\}$，且 $E_{CN}(\\Gamma_c(S))\\le 2n\\left(\\frac{n+z}{p}-z-1\\right)$。",
+     "motivation": "它们给出比 $n(n-z-2)$ 更强的、依赖中心化子的上界。",
+     "credit": "由 Ma 与 Zhang 证明。",
+     "contribution": "第一个界是度数和谱界，其中 $d(x)=|C_S(x)|-z-1$。第二个利用真中心化子指数至少为 $p$，故 $|C_S(x)|\\le (n+z)/p$，再对 $n$ 个非中心元求和。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct refinement of the main bound; best read after the group and ring theorems.",
+     "zh": "主要界的直接加强；适合在群和环的定理之后阅读。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-6a7897a744fe7f28623d5c42"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-c74a757e220a425445a82bdd"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-c306941dcb5854a96bbeb034"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "primeBounds states both inequalities of Corollary prime with |C_S(x)|=Nat.card{y|yx=xy}, max(.,0), and p=Nat.minFac |S|, which is the least prime divisor because |S|>1. The statement is conjoined over finite nonabelian groups and noncommutative rings, as in the source. Real division and finsum over a finite type are faithful."
+   },
+   "provenance": {
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "54cbb87b30700528a793617879d3f021903e08805067aca70ef6a1b37b840d74",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "30835b7b3d244fe91bfc196b52d1aa2bf9e711a79ded11dced041e21d44d28fb",
+    "audit_sha256": "6e1f0b6d8eab7a1af77572fc96fd32b28c6179e016c661d6df29edaa54ed3718"
+   }
+  },
+  {
+   "id": "direct-f7d4e314bfbb43136dc41fca",
+   "candidate": "c7",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 8597..8807 sha256 97474bb330caf3f3d1025ae322d76ec9bbbb27d6495000d3b4dee8f0b467112a; quote_2: bytes 9549..9740 sha256 e9857a983332142d6ea548d075880a21890cc59fddd4a24ae71ff0ac99966d93"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Center $Z(S)=\\{x : xy=yx\\ \\forall y\\}$ of a multiplicative structure. -/\ndef cen (S : Type) [Mul S] : Set S := {x | ∀ y, x * y = y * x}\n\n/-- Source: $\\Gamma_c(S)$, vertices $S\\setminus Z(S)$, distinct $x,y$ adjacent iff $xy=yx$. -/\ndef commGraph (S : Type) [Mul S] : SimpleGraph {x : S // x ∉ cen S} where\n  Adj x y := x ≠ y ∧ x.1 * y.1 = y.1 * x.1\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.1 rfl⟩\n\n/-- $E_{CN}(\\Gamma_c(S))$. -/\nnoncomputable def commEnergy (S : Type) [Mul S] [Fintype S] : ℝ := by\n  classical\n  haveI : Fintype {x : S // x ∉ cen S} := Fintype.ofFinite _\n  exact cnEnergy (commGraph S)\n\n/-- $z=|Z(S)|$. -/\nnoncomputable def zc (S : Type) [Mul S] : ℝ := (Nat.card (cen S) : ℝ)\n/-- $n=|S\\setminus Z(S)|$. -/\nnoncomputable def nc (S : Type) [Mul S] : ℝ := (Nat.card {x : S // x ∉ cen S} : ℝ)\n/-- $B_S=n(n-z-2)$. -/\nnoncomputable def cBound (S : Type) [Mul S] : ℝ := nc S * (nc S - zc S - 2)\n\n/-- $\\sum_{x\\notin Z(S)} k_x$ with $k_x=|C_S(x)|-z$. -/\nnoncomputable def kSum (S : Type) [Mul S] : ℝ :=\n  ∑ᶠ x : {x : S // x ∉ cen S}, ((Nat.card {y : S // y * x.1 = x.1 * y} : ℝ) - zc S)\n\n/-- $L(S)=2\\sum_x k_x/(n(n-z))$. -/\nnoncomputable def LS (S : Type) [Mul S] : ℝ := 2 * kSum S / (nc S * (nc S - zc S))\n\n/-- Part (3): `Rt t` is the set of ratios $E_{CN}(\\Gamma_c(S\\times T))/B_{S\\times T}$ over the\nadmissible factors $T$ of order $t$. -/\ndef limStmt (S : Type) [Mul S] [Fintype S] (Rt : ℕ → Set ℝ) : Prop :=\n  (∀ ε : ℝ, 0 < ε → ∃ t0 : ℕ, ∀ t ≥ t0, ∀ r ∈ Rt t, |r - LS S| < ε) ∧\n  LS S ≤ 1 ∧\n  (LS S = 1 ↔ ∀ x : {x : S // x ∉ cen S}, 2 * Nat.card {y : S // y * x.1 = x.1 * y} = Nat.card S) ∧\n  (∀ t : ℕ, 2 ≤ t → ∀ r ∈ Rt t,\n    LS S * (1 - 1 / (t : ℝ)) * (1 - 2 / (t : ℝ)) ≤ r ∧ r ≤ LS S ∧ LS S - r ≤ 3 / (t : ℝ))\n\ndef wishpool_target_prop : Prop :=\n  (∀ (G : Type) [Group G] [Fintype G], (∃ a b : G, a * b ≠ b * a) →\n    0 < cBound G ∧ commEnergy G < cBound G) ∧\n  (∀ (R : Type) [NonUnitalRing R] [Fintype R], (∃ a b : R, a * b ≠ b * a) →\n    (commEnergy R = cBound R ↔ Nat.card R = 4)) ∧\n  (∀ (G : Type) [Group G] [Fintype G], (∃ a b : G, a * b ≠ b * a) →\n    limStmt G (fun t => {r | ∃ (T : Type) (_ : CommGroup T) (_ : Fintype T),\n      Fintype.card T = t ∧ r = commEnergy (G × T) / cBound (G × T)})) ∧\n  (∀ (R : Type) [NonUnitalRing R] [Fintype R], (∃ a b : R, a * b ≠ b * a) →\n    limStmt R (fun t => {r | ∃ (T : Type) (_ : NonUnitalCommRing T) (_ : Fintype T),\n      Fintype.card T = t ∧ r = commEnergy (R × T) / cBound (R × T)}))\n",
+   "target_sha256": "40c9fba0044c22b54d39e98512ecc6bfb976a08a1e9c3eeea218d13e70785ec0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "40c9fba0044c22b54d39e98512ecc6bfb976a08a1e9c3eeea218d13e70785ec0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:54:33.197467955Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "B_S=n(n-z-2). k_x=|C_S(x)|-z. L(S)=2Σ_{x∉Z(S)}k_x/(n(n-z)). T_t: any abelian group of order t (for groups) or commutative ring of order t (rings). R_t(S)=E_CN(Γ_c(S×T_t))/B_{S×T_t}. Other notions as in the paper.",
+     "domains": "S finite nonabelian group or finite noncommutative ring; t natural.",
+     "quantifiers": "(1) all finite nonabelian groups; (2) all finite noncommutative rings; (3) for fixed S, limit over t→∞ along arbitrary factors T_t of order t, and for every t≥2 and every T_t the two-sided estimates.",
+     "assumptions": "Finiteness; nonabelian/noncommutative; T_t abelian group or commutative ring (not required unital) of order t.",
+     "conclusions": "(1) B_G>0, E_CN<B_G. (2) E_CN(Γ_c(R))=B_R iff |R|=4. (3) R_t(S)→L(S), L(S)≤1, L(S)=1 iff every noncentral centralizer has index two, and for t≥2: L(1-1/t)(1-2/t) ≤ R_t ≤ L, L-R_t ≤ 3/t independent of S.",
+     "boundaries": "Equality case (2): order-4 noncommutative rings, z=1,n=3, E_CN=B=0. For t≥2 denominator positive. Unital rings never reach equality.",
+     "nonvacuity": "D_8 has all noncentral centralizers of index two, L=1; S_3 gives L=7/10; R_4 gives the ring equality.",
+     "why_useful": "Shows the group bound is strict but asymptotically sharp, exactly characterizes ring equality, and gives a uniform quantitative rate.",
+     "prerequisites": "Spectral lemma; Z(S×T)=Z(S)×T; fibre decomposition with F_t=t^2H^2-2tH-tK+2I; |S:Z(S)|≥4."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Strictness, ring equality case, and uniform limit under commutative enlargement",
+     "statement": "Let $S$ be a finite nonabelian group or finite noncommutative ring with center $Z(S)$, $z=|Z(S)|$, $n=|S\\setminus Z(S)|$, $C_S(x)=\\{y:xy=yx\\}$, and $\\Gamma_c(S)$ the noncentral commuting graph. Put $B_S=n(n-z-2)$, $k_x=|C_S(x)|-z$ and $L(S)=2\\sum_{x\\notin Z(S)}k_x/(n(n-z))$. (1) For every finite nonabelian group $G$: $B_G>0$ and $E_{CN}(\\Gamma_c(G))<B_G$. (2) For every finite noncommutative ring $R$: $E_{CN}(\\Gamma_c(R))=B_R$ if and only if $|R|=4$. (3) Let $T_t$ be an abelian group (resp. commutative ring) of order $t$ and $R_t(S)=E_{CN}(\\Gamma_c(S\\times T_t))/B_{S\\times T_t}$. Then $R_t(S)\\to L(S)$ as $t\\to\\infty$; $L(S)\\le 1$ with equality iff every noncentral centralizer has index two; and for every $t\\ge2$, $L(S)(1-1/t)(1-2/t)\\le R_t(S)\\le L(S)$ and $0\\le L(S)-R_t(S)\\le 3/t$.",
+     "motivation": "It shows the group bound is strict but asymptotically sharp, pins down exactly when the ring bound is attained, and quantifies how enlarging by a commutative factor drives the ratio to its limit.",
+     "credit": "Proved by Ma and Zhang; builds on the exact product formulas of Nath, Fasfous, Das and Shang (AC-groups) and Fasfous and Nath (CC-rings).",
+     "contribution": "Strictness comes from the spectral bound being an equality only for edgeless graphs, which cannot occur for groups. For products, $Z(S\\times T)=Z(S)\\times T$ and the CN matrix decomposes over fibres with block $F_t=t^2H^2-2tH-tK+2I$, whose spectrum yields the two-sided estimates with error at most $3/t$ independent of $S$. The ring equality case reduces to $|S:Z(S)|=4$ and hence $|R|=4$."
+    },
+    "zh": {
+     "title": "严格性、环的等号情形与交换扩大下的一致极限",
+     "statement": "设 $S$ 为有限非交换群或有限非交换环，中心为 $Z(S)$，$z=|Z(S)|$，$n=|S\\setminus Z(S)|$，$C_S(x)=\\{y:xy=yx\\}$，$\\Gamma_c(S)$ 为非中心交换图。记 $B_S=n(n-z-2)$，$k_x=|C_S(x)|-z$，$L(S)=2\\sum_{x\\notin Z(S)}k_x/(n(n-z))$。(1) 对每个有限非交换群 $G$：$B_G>0$ 且 $E_{CN}(\\Gamma_c(G))<B_G$。(2) 对每个有限非交换环 $R$：$E_{CN}(\\Gamma_c(R))=B_R$ 当且仅当 $|R|=4$。(3) 设 $T_t$ 为 $t$ 阶阿贝尔群（或交换环），$R_t(S)=E_{CN}(\\Gamma_c(S\\times T_t))/B_{S\\times T_t}$。则当 $t\\to\\infty$ 时 $R_t(S)\\to L(S)$；$L(S)\\le1$，等号成立当且仅当每个非中心中心化子的指数为2；且对每个 $t\\ge2$：$L(S)(1-1/t)(1-2/t)\\le R_t(S)\\le L(S)$，$0\\le L(S)-R_t(S)\\le 3/t$。",
+     "motivation": "它表明群的界是严格的但渐近最优，精确刻画环中界何时取到，并量化了以交换因子扩大时比值趋于极限的速度。",
+     "credit": "由 Ma 与 Zhang 证明；建立在 Nath、Fasfous、Das 与 Shang（AC-群）及 Fasfous 与 Nath（CC-环）的精确乘积公式之上。",
+     "contribution": "严格性来自谱界仅对无边图取等，而这对群不会发生。对乘积，$Z(S\\times T)=Z(S)\\times T$，CN 矩阵沿纤维分解，块为 $F_t=t^2H^2-2tH-tK+2I$，其谱给出误差至多 $3/t$（与 $S$ 无关）的双边估计。环的等号情形化为 $|S:Z(S)|=4$，从而 $|R|=4$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Combines strictness, an exact ring characterization and a fibre-spectral computation for products; the most technical target.",
+     "zh": "结合了严格性、环的精确刻画与乘积的纤维谱计算，技术性最强。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-6a7897a744fe7f28623d5c42"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-c74a757e220a425445a82bdd"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-c306941dcb5854a96bbeb034"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Parts (1) and (2) are encoded exactly (B_G>0 and E<B_G for groups; E=B_R iff Nat.card R=4 for rings). Part (3) is encoded for both groups (T a CommGroup) and rings (T a NonUnitalCommRing, no identity required) with every T of order t. It gives the limit to L(S), L≤1, L=1 iff every noncentral centralizer has index two (2|C|=|S|), and for t≥2 the two-sided bound and 3/t error. LS is defined from the source's k_x=|C|-z, and the denominators are positive in the ranges stated."
+   },
+   "provenance": {
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "e23ef8f1bc816f28026aa073f688baad966672d3ffc856873369c0c94c4a4169",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "f6e960426dc990ed291540420686cac1b96a3f1e0ababa47479b44bc69770cf6",
+    "audit_sha256": "8a0a0397e6ba559c8d88cb8d53211e3504abf40a40a7bee4842938fcb916ea5a"
+   }
+  },
+  {
+   "id": "direct-484a7ef9b6f1fae6e66d4e43",
+   "candidate": "c8",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 16061..16327 sha256 18e29b35f5b4ee685b74606e33de38054c345bef751a7b469cfd556f6896437b"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Center $Z(S)=\\{x : xy=yx\\ \\forall y\\}$ of a multiplicative structure. -/\ndef cen (S : Type) [Mul S] : Set S := {x | ∀ y, x * y = y * x}\n\n/-- Source: $\\Gamma_c(S)$, vertices $S\\setminus Z(S)$, distinct $x,y$ adjacent iff $xy=yx$. -/\ndef commGraph (S : Type) [Mul S] : SimpleGraph {x : S // x ∉ cen S} where\n  Adj x y := x ≠ y ∧ x.1 * y.1 = y.1 * x.1\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.1 rfl⟩\n\n/-- $E_{CN}(\\Gamma_c(S))$. -/\nnoncomputable def commEnergy (S : Type) [Mul S] [Fintype S] : ℝ := by\n  classical\n  haveI : Fintype {x : S // x ∉ cen S} := Fintype.ofFinite _\n  exact cnEnergy (commGraph S)\n\n/-- $z=|Z(S)|$. -/\nnoncomputable def zc (S : Type) [Mul S] : ℝ := (Nat.card (cen S) : ℝ)\n/-- $n=|S\\setminus Z(S)|$. -/\nnoncomputable def nc (S : Type) [Mul S] : ℝ := (Nat.card {x : S // x ∉ cen S} : ℝ)\n/-- $B_S=n(n-z-2)$. -/\nnoncomputable def cBound (S : Type) [Mul S] : ℝ := nc S * (nc S - zc S - 2)\n\n/-- The formulas of the corollary for a structure $S$. -/\ndef sharpFormulas (S : Type) [Mul S] [Fintype S] : Prop :=\n  commEnergy S = 6 * (zc S - 1) * (zc S - 2) ∧ cBound S = 6 * zc S * (zc S - 1) ∧\n  (1 < zc S → commEnergy S / cBound S = 1 - 2 / zc S)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (G : Type) [Group G] [Fintype G],\n    Nonempty (G ⧸ Subgroup.center G ≃* Multiplicative (ZMod 2 × ZMod 2)) → sharpFormulas G) ∧\n  (∀ (R : Type) [NonUnitalRing R] [Fintype R],\n    Nonempty (R ⧸ (NonUnitalSubring.center R).toAddSubgroup ≃+ (ZMod 2 × ZMod 2)) →\n      sharpFormulas R) ∧\n  (∀ (t : ℕ) [NeZero t],\n    commEnergy (DihedralGroup 4 × Multiplicative (ZMod t)) /\n        cBound (DihedralGroup 4 × Multiplicative (ZMod t)) = 1 - 1 / (t : ℝ) ∧\n    commEnergy (QuaternionGroup 2 × Multiplicative (ZMod t)) /\n        cBound (QuaternionGroup 2 × Multiplicative (ZMod t)) = 1 - 1 / (t : ℝ))\n",
+   "target_sha256": "9f94da036e8c28cc0899cba9e715ecc181db4f0d1f3d1acdc613ca15aa1c82c0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9f94da036e8c28cc0899cba9e715ecc181db4f0d1f3d1acdc613ca15aa1c82c0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:54:39.711545534Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "S a finite group or ring; Z(S) center; z=|Z(S)|; B_S=n(n-z-2); Γ_c, E_CN as in the paper; ratio = E_CN/B_S. D_8 dihedral of order 8, Q_8 quaternion of order 8.",
+     "domains": "G finite group with G/Z(G)≅C_2^2; R finite ring with additive R/Z(R)≅C_2^2; t≥1 natural.",
+     "quantifiers": "For all such G, R; for all t≥1.",
+     "assumptions": "The stated central quotient isomorphism.",
+     "conclusions": "E_CN=6(z-1)(z-2), B_S=6z(z-1), ratio=1-2/z when z>1; E_CN/B_S = 1-1/t for D_8×C_t and Q_8×C_t.",
+     "boundaries": "z=1 gives E_CN=0 and B=0 (no ratio); z=2 gives E_CN=0. t=1 gives ratio 0.",
+     "nonvacuity": "D_8 and Q_8 (z=2, quotient C_2^2), upper triangular matrices over F_2.",
+     "why_useful": "Shows no uniform positive gap below 1 between E_CN and the bound.",
+     "prerequisites": "E_CN(K_s)=2(s-1)(s-2); three central cosets are cliques with no cross edges."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Central quotient $C_2^2$: exact energy, ratio $1-2/z$, and $D_8\\times C_t$, $Q_8\\times C_t$",
+     "statement": "For a finite group $G$ (or ring $R$) with center $Z$, $z=|Z|$, $n=|S\\setminus Z|$, let $\\Gamma_c(S)$ be the noncentral commuting graph and $B_S=n(n-z-2)$. Suppose $G/Z(G)\\cong C_2^2$ (or additively $R/Z(R)\\cong C_2^2$). Then $\\Gamma_c(S)=3K_z$, $E_{CN}(\\Gamma_c(S))=6(z-1)(z-2)$ and $B_S=6z(z-1)$. For $z>1$ the ratio $E_{CN}/B_S$ equals $1-2/z$. Consequently $D_8\\times C_t$ and $Q_8\\times C_t$ both have ratio $1-1/t$ for every $t\\ge1$.",
+     "motivation": "Shows the bound $B_S$ is asymptotically sharp: the ratio approaches 1, so there is no uniform gap below 1.",
+     "credit": "Proved by Ma and Zhang; the energy formulas appear in Nath, Fasfous, Das and Shang and in Fasfous and Nath.",
+     "contribution": "The three nontrivial central cosets are cliques of size $z$ with no edges between them, so $\\Gamma_c(S)=3K_z$ and the energy is $3\\cdot 2(z-1)(z-2)$. Substituting $n=3z$ gives $B_S=6z(z-1)$ and the ratio. For $D_8\\times C_t$ and $Q_8\\times C_t$ one has $z=2t$, giving $1-1/t$."
+    },
+    "zh": {
+     "title": "中心商为 $C_2^2$：精确能量、比值 $1-2/z$，以及 $D_8\\times C_t$、$Q_8\\times C_t$",
+     "statement": "对有限群 $G$（或环 $R$）$S$，设中心为 $Z$，$z=|Z|$，$n=|S\\setminus Z|$，$\\Gamma_c(S)$ 为非中心交换图，$B_S=n(n-z-2)$。设 $G/Z(G)\\cong C_2^2$（或加法商 $R/Z(R)\\cong C_2^2$）。则 $\\Gamma_c(S)=3K_z$，$E_{CN}(\\Gamma_c(S))=6(z-1)(z-2)$，$B_S=6z(z-1)$。当 $z>1$ 时比值 $E_{CN}/B_S=1-2/z$。因此对每个 $t\\ge1$，$D_8\\times C_t$ 与 $Q_8\\times C_t$ 的比值均为 $1-1/t$。",
+     "motivation": "表明界 $B_S$ 渐近最优：比值趋于1，故不存在小于1的一致间隙。",
+     "credit": "由 Ma 与 Zhang 证明；能量公式见于 Nath、Fasfous、Das 与 Shang 以及 Fasfous 与 Nath。",
+     "contribution": "三个非平凡中心陪集是大小为 $z$ 的团且彼此无边，故 $\\Gamma_c(S)=3K_z$，能量为 $3\\cdot 2(z-1)(z-2)$。代入 $n=3z$ 得 $B_S=6z(z-1)$ 及比值。对 $D_8\\times C_t$、$Q_8\\times C_t$，$z=2t$，得 $1-1/t$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "An explicit computation from the clique energy formula; a good second step after the clique-union result.",
+     "zh": "由团能量公式得到的显式计算；适合作为团不交并结果之后的第二步。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-00e7274c50970e3196bfab7e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses G/Z(G) ≃* C_2^2 (and additive R/Z(R) ≃+ C_2^2) are stated faithfully, and the conclusions E=6(z-1)(z-2), B=6z(z-1) and ratio 1-2/z for z>1 match the source. The D_8×C_t and Q_8×C_t ratios 1-1/t use Mathlib DihedralGroup 4 and QuaternionGroup 2, both of order 8, for every t≥1 via NeZero. The omitted pieces are secondary to the quoted formulas."
+   },
+   "provenance": {
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "91c600e907b33ec7adcb739ca59e248579d5eb3d3c20d3645a76a4c09d348126",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "d3151afe8c927b18ec41043d3e7cb3cbed1e96f0c1d79b4bc9029e60ce5ebfde",
+    "audit_sha256": "be8afd3f3209b2c66716e1288984e025f45430b066f53098ebe7f65b9b50086d"
+   }
+  },
+  {
+   "id": "direct-ebadb3247acc75bed19824ce",
+   "candidate": "c9",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 17810..18246 sha256 ea216402a99fdfd20446735d8ec96fca9a0a970bc3fd94b3d3999e07b3d772e2"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Center $Z(S)=\\{x : xy=yx\\ \\forall y\\}$ of a multiplicative structure. -/\ndef cen (S : Type) [Mul S] : Set S := {x | ∀ y, x * y = y * x}\n\n/-- Source: $\\Gamma_c(S)$, vertices $S\\setminus Z(S)$, distinct $x,y$ adjacent iff $xy=yx$. -/\ndef commGraph (S : Type) [Mul S] : SimpleGraph {x : S // x ∉ cen S} where\n  Adj x y := x ≠ y ∧ x.1 * y.1 = y.1 * x.1\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.1 rfl⟩\n\n/-- $E_{CN}(\\Gamma_c(S))$. -/\nnoncomputable def commEnergy (S : Type) [Mul S] [Fintype S] : ℝ := by\n  classical\n  haveI : Fintype {x : S // x ∉ cen S} := Fintype.ofFinite _\n  exact cnEnergy (commGraph S)\n\n/-- $z=|Z(S)|$. -/\nnoncomputable def zc (S : Type) [Mul S] : ℝ := (Nat.card (cen S) : ℝ)\n/-- $n=|S\\setminus Z(S)|$. -/\nnoncomputable def nc (S : Type) [Mul S] : ℝ := (Nat.card {x : S // x ∉ cen S} : ℝ)\n/-- $B_S=n(n-z-2)$. -/\nnoncomputable def cBound (S : Type) [Mul S] : ℝ := nc S * (nc S - zc S - 2)\n\n/-- Source ratio of dihedral group $D_{2m}$ (Mathlib `DihedralGroup m` has order $2m$). -/\nnoncomputable def dihRatio (m : ℕ) : ℝ :=\n  if Odd m then ((m : ℝ) - 3) / (2 * m - 1) else ((m : ℝ) - 4) / (2 * ((m : ℝ) - 1))\n\ndef wishpool_target_prop : Prop :=\n  (∀ (m : ℕ) [NeZero m], 3 ≤ m →\n    commEnergy (DihedralGroup m) / cBound (DihedralGroup m) = dihRatio m ∧ dihRatio m < 1 / 2) ∧\n  (∀ (m : ℕ) [NeZero m], 2 ≤ m →\n    commEnergy (QuaternionGroup m) / cBound (QuaternionGroup m) = ((m : ℝ) - 2) / (2 * m - 1) ∧\n      ((m : ℝ) - 2) / (2 * m - 1) < 1 / 2) ∧\n  (∀ ε : ℝ, 0 < ε → ∃ m0 : ℕ, ∀ (m : ℕ) [NeZero m], m0 ≤ m → 3 ≤ m →\n    |commEnergy (DihedralGroup m) / cBound (DihedralGroup m) - 1 / 2| < ε ∧\n    |commEnergy (QuaternionGroup m) / cBound (QuaternionGroup m) - 1 / 2| < ε)\n",
+   "target_sha256": "91a307b6004ec5198edc21363fe3144b7eae387ad82865d55cf48d7606c67e80",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "91a307b6004ec5198edc21363fe3144b7eae387ad82865d55cf48d7606c67e80",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:54:45.803326388Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Γ_c, E_CN, B_S=n(n-z-2), ratio E_CN/B_S as in the paper. D_{2m}=Mathlib DihedralGroup m, Q_{4m}=Mathlib QuaternionGroup m.",
+     "domains": "m natural, m≥3 for dihedral, m≥2 for quaternion.",
+     "quantifiers": "For all such m: exact ratio formula and strict inequality; for all ε>0 there is m0 beyond which ratios are within ε of 1/2.",
+     "assumptions": "m≥3 (dihedral), m≥2 (quaternion).",
+     "conclusions": "Ratios equal the displayed formulas (parity-dependent for D), are <1/2, and tend to 1/2.",
+     "boundaries": "m=3 (S_3) ratio 0; m=4 dihedral and m=2 quaternion ratio 0 (energies vanish); B_S positive in all cases.",
+     "nonvacuity": "D_10 (m=5): graph K_4⊔5K_1, E_CN=12, B=54, ratio 2/9=(5-3)/9.",
+     "why_useful": "Shows that dihedral/quaternion families have limiting ratio one half, in contrast with abelian enlargements (ratio 1).",
+     "prerequisites": "Graph structures K_{m-1}⊔mK_1, K_{m-2}⊔(m/2)K_2, K_{2m-2}⊔mK_2 and clique energies."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact CN-energy ratios for dihedral and generalized quaternion groups",
+     "statement": "For a finite nonabelian group $S$ let $z=|Z(S)|$, $n=|S\\setminus Z(S)|$, $\\Gamma_c(S)$ be the noncentral commuting graph, $B_S=n(n-z-2)$. Let $D_{2m}$ ($m\\ge3$) be the dihedral group of order $2m$ and $Q_{4m}$ ($m\\ge2$) the generalized quaternion group of order $4m$. Then $E_{CN}(\\Gamma_c(D_{2m}))/B_{D_{2m}}$ equals $(m-3)/(2m-1)$ for $m$ odd and $(m-4)/(2(m-1))$ for $m$ even, and $E_{CN}(\\Gamma_c(Q_{4m}))/B_{Q_{4m}}=(m-2)/(2m-1)$. All these ratios are strictly less than $1/2$ and tend to $1/2$.",
+     "motivation": "These natural families show that for ordinary groups the ratio can stay near one half, in contrast with abelian enlargements, where it tends to 1.",
+     "credit": "Proved by Ma and Zhang; the underlying energy formulas are from Corollary 2(3)-(4) of Nath, Fasfous, Das and Shang.",
+     "contribution": "The commuting graphs are $K_{m-1}\\sqcup mK_1$ (dihedral, $m$ odd), $K_{m-2}\\sqcup (m/2)K_2$ (dihedral, $m$ even) and $K_{2m-2}\\sqcup mK_2$ (quaternion). Clique energies give $E_{CN}$, and dividing by $B_S$ yields the ratios and their limit."
+    },
+    "zh": {
+     "title": "二面体群与广义四元数群的精确 CN 能量比值",
+     "statement": "对有限非交换群 $S$，令 $z=|Z(S)|$，$n=|S\\setminus Z(S)|$，$\\Gamma_c(S)$ 为非中心交换图，$B_S=n(n-z-2)$。设 $D_{2m}$（$m\\ge3$）为 $2m$ 阶二面体群，$Q_{4m}$（$m\\ge2$）为 $4m$ 阶广义四元数群。则 $E_{CN}(\\Gamma_c(D_{2m}))/B_{D_{2m}}$ 在 $m$ 为奇数时等于 $(m-3)/(2m-1)$，$m$ 为偶数时等于 $(m-4)/(2(m-1))$；$E_{CN}(\\Gamma_c(Q_{4m}))/B_{Q_{4m}}=(m-2)/(2m-1)$。所有这些比值严格小于 $1/2$ 且趋于 $1/2$。",
+     "motivation": "这些自然的群族表明，对普通群比值可停留在 $1/2$ 附近，与阿贝尔扩大时比值趋于1形成对比。",
+     "credit": "由 Ma 与 Zhang 证明；其中的能量公式来自 Nath、Fasfous、Das 与 Shang 的 Corollary 2(3)-(4)。",
+     "contribution": "交换图分别为 $K_{m-1}\\sqcup mK_1$（二面体，$m$ 奇）、$K_{m-2}\\sqcup (m/2)K_2$（二面体，$m$ 偶）与 $K_{2m-2}\\sqcup mK_2$（四元数）。由团的能量得到 $E_{CN}$，再除以 $B_S$ 得比值及其极限。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Explicit family computations from clique energies; approachable after the clique-union result.",
+     "zh": "由团能量得到的显式族计算；在团不交并结果之后较易入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-00e7274c50970e3196bfab7e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Mathlib DihedralGroup m has order 2m and QuaternionGroup m has order 4m, matching D_{2m} (m≥3) and Q_{4m} (m≥2). I recomputed the ratios from the source's energies, n and z, and the Lean formulas ((m-3)/(2m-1) for odd m, (m-4)/(2(m-1)) for even m, (m-2)/(2m-1) for Q) agree, with strict <1/2 and an ε–m0 limit for both families."
+   },
+   "provenance": {
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "5af1c5320888fb8df9292420ea6248912f2e00af94fe02c3f80032317c2c48e0",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "7cf7bbe464dc4fbabc3e0f820aece8ed783b6b9ae5d743f28734b96437802e45",
+    "audit_sha256": "2f217254928b8c80e6a1491f14df0790f5454df60cb07f80e96ebebd2cc94cac"
+   }
+  },
+  {
+   "id": "direct-14587b62056efd173110a5fb",
+   "candidate": "c10",
+   "claims": [
+    "s8"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c3c355a622559d989915d5832cfa967a2e090d3c0fd5d3278bcdccece9e9697c",
+    "bytes": 33083,
+    "locator": "quote_1: bytes 19544..19933 sha256 5faf5e26f99bdcf2b02ff1c1de20d5b28127d485169ab2f66c5ac2437e3a24a7"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: $E_{CN}(H)=\\sum_i|\\lambda_i(\\mathrm{CN}(H))|$, $\\mathrm{CN}(H)=A^2-D$. -/\nnoncomputable def cnEnergy {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  if h : ((G.adjMatrix ℝ) ^ 2 - G.degMatrix ℝ).IsHermitian then ∑ i, |h.eigenvalues i| else 0\n\n/-- Center $Z(S)=\\{x : xy=yx\\ \\forall y\\}$ of a multiplicative structure. -/\ndef cen (S : Type) [Mul S] : Set S := {x | ∀ y, x * y = y * x}\n\n/-- Source: $\\Gamma_c(S)$, vertices $S\\setminus Z(S)$, distinct $x,y$ adjacent iff $xy=yx$. -/\ndef commGraph (S : Type) [Mul S] : SimpleGraph {x : S // x ∉ cen S} where\n  Adj x y := x ≠ y ∧ x.1 * y.1 = y.1 * x.1\n  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩\n  loopless := ⟨fun _ h => h.1 rfl⟩\n\n/-- $E_{CN}(\\Gamma_c(S))$. -/\nnoncomputable def commEnergy (S : Type) [Mul S] [Fintype S] : ℝ := by\n  classical\n  haveI : Fintype {x : S // x ∉ cen S} := Fintype.ofFinite _\n  exact cnEnergy (commGraph S)\n\n/-- $z=|Z(S)|$. -/\nnoncomputable def zc (S : Type) [Mul S] : ℝ := (Nat.card (cen S) : ℝ)\n/-- $n=|S\\setminus Z(S)|$. -/\nnoncomputable def nc (S : Type) [Mul S] : ℝ := (Nat.card {x : S // x ∉ cen S} : ℝ)\n/-- $B_S=n(n-z-2)$. -/\nnoncomputable def cBound (S : Type) [Mul S] : ℝ := nc S * (nc S - zc S - 2)\n\n/-- Extraspecial 2-group of order $2^{1+2r}$: $|Z(G)|=2$, $G'=Z(G)$, and $x^2\\in Z(G)$ for all $x$\n(i.e. $\\Phi(G)=G'G^2=Z(G)$ has order 2). -/\ndef IsExtraspecial2 (r : ℕ) (G : Type) [Group G] [Fintype G] : Prop :=\n  Fintype.card G = 2 ^ (1 + 2 * r) ∧ Nat.card (Subgroup.center G) = 2 ∧\n    commutator G = Subgroup.center G ∧ ∀ x : G, x * x ∈ Subgroup.center G\n\ndef wishpool_target_prop : Prop :=\n  (∀ r : ℕ, 1 ≤ r → ∀ (G : Type) [Group G] [Fintype G], IsExtraspecial2 r G →\n    commEnergy G = 2 * (((2 : ℝ) ^ (2 * r) - 3) * ((2 : ℝ) ^ (2 * r) - 4) +\n        (((2 : ℝ) ^ (2 * r) - 2 ^ r - 2) / 2) * (2 * 2 ^ r + 4)) ∧\n    cBound G = 4 * ((2 : ℝ) ^ (2 * r) - 1) * ((2 : ℝ) ^ (2 * r) - 3)) ∧\n  (∀ ε : ℝ, 0 < ε → ∃ r0 : ℕ, ∀ r : ℕ, r0 ≤ r → 1 ≤ r → ∀ (G : Type) [Group G] [Fintype G],\n    IsExtraspecial2 r G → |commEnergy G / cBound G - 1 / 2| < ε) ∧\n  (∀ r : ℕ, 1 ≤ r → ∀ (G : Type) [Group G] [Fintype G], IsExtraspecial2 r G →\n    ∀ ε : ℝ, 0 < ε → ∃ t0 : ℕ, ∀ (t : ℕ) [NeZero t], t0 ≤ t →\n      |commEnergy (G × Multiplicative (ZMod t)) / cBound (G × Multiplicative (ZMod t)) - 1| < ε)\n",
+   "target_sha256": "a36159923d436bd941a63279272a57500d5c16b477dff12ec0cb61983aac8d3e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a36159923d436bd941a63279272a57500d5c16b477dff12ec0cb61983aac8d3e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:54:52.245816534Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Extraspecial 2-group of order 2^{1+2r}: |Z(G)|=2, G'=Z(G), and x^2∈Z(G) for all x (so Φ(G)=Z(G) of order 2). q=2^r, d=q^2-3. Γ_c, E_CN, B_G=n(n-z-2) as in the paper.",
+     "domains": "r≥1 natural; G finite group; t natural.",
+     "quantifiers": "For all r≥1 and all such G: the two formulas; for ε>0 there is r0 with all extraspecial G of rank r≥r0 within ε of 1/2; for fixed r, G and ε>0 there is t0 beyond which the ratio of G×C_t is within ε of 1.",
+     "assumptions": "G extraspecial of order 2^{1+2r}, r≥1.",
+     "conclusions": "E_CN(Γ_c(G))=2(d(d-1)+(q^2-q-2)/2·(2q+4)); B_G=4(q^2-1)(q^2-3); ratio→1/2 as r→∞; ratio of G×C_t→1 as t→∞.",
+     "boundaries": "r=1 (D_8,Q_8): energy 0 and B_G=12. Ratio of the energy to B_G is defined since B_G>0.",
+     "nonvacuity": "Both D_8 and Q_8 (r=1) are extraspecial; rank 2 groups of order 32 exist.",
+     "why_useful": "Shows that increasing extraspecial rank gives a limiting ratio 1/2 while abelian enlargement of a fixed group gives 1.",
+     "prerequisites": "Strongly regular structure of the transversal commuting graph (Pourgholi–Nath), spectral conversion for regular graphs, the enlargement theorem for index-two centralizers."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Extraspecial 2-groups: CN-energy formula, ratio tends to 1/2, enlargement ratio tends to 1",
+     "statement": "Let $G$ be an extraspecial 2-group of order $2^{1+2r}$, $r\\ge1$ (so $|Z(G)|=2$, $G'=Z(G)$ and $x^2\\in Z(G)$ for all $x$). Let $\\Gamma_c(G)$ be its noncentral commuting graph, $n=|G\\setminus Z(G)|$, $z=2$, $B_G=n(n-z-2)$, and put $q=2^r$, $d=q^2-3$. Then $E_{CN}(\\Gamma_c(G))=2\\left(d(d-1)+\\frac{q^2-q-2}{2}(2q+4)\\right)$ and $B_G=4(q^2-1)(q^2-3)$. Hence the ratio $E_{CN}/B_G$ tends to $1/2$ as $r\\to\\infty$, while for any fixed $r$ the ratio for $G\\times C_t$ tends to $1$ as $t\\to\\infty$.",
+     "motivation": "Shows that increasing extraspecial rank gives limiting ratio $1/2$, whereas abelian enlargement of a fixed group gives ratio $1$.",
+     "credit": "Proved by Ma and Zhang, using structure results of Pourgholi and Nath and of Alwardi, Soner and Gutman.",
+     "contribution": "The transversal commuting graph of $G$ is strongly regular (Pourgholi–Nath), which allows an exact spectral computation of the CN energy for regular graphs and gives the displayed formula; asymptotics give $1/2$. The statement for $G\\times C_t$ follows from the enlargement theorem since every noncentral centralizer has index two."
+    },
+    "zh": {
+     "title": "超特殊2-群：CN 能量公式、比值趋于 1/2、扩大后比值趋于 1",
+     "statement": "设 $G$ 为 $2^{1+2r}$ 阶超特殊2-群，$r\\ge1$（即 $|Z(G)|=2$，$G'=Z(G)$，且对所有 $x$ 有 $x^2\\in Z(G)$）。设 $\\Gamma_c(G)$ 为其非中心交换图，$n=|G\\setminus Z(G)|$，$z=2$，$B_G=n(n-z-2)$，并令 $q=2^r$，$d=q^2-3$。则 $E_{CN}(\\Gamma_c(G))=2\\left(d(d-1)+\\frac{q^2-q-2}{2}(2q+4)\\right)$，$B_G=4(q^2-1)(q^2-3)$。因此比值 $E_{CN}/B_G$ 当 $r\\to\\infty$ 时趋于 $1/2$；而对固定的 $r$，$G\\times C_t$ 的比值当 $t\\to\\infty$ 时趋于 $1$。",
+     "motivation": "表明增大超特殊群的秩得到极限比值 $1/2$，而对固定群作阿贝尔扩大则得到比值 $1$。",
+     "credit": "由 Ma 与 Zhang 利用 Pourgholi 与 Nath 以及 Alwardi、Soner 与 Gutman 的结构结果证明。",
+     "contribution": "$G$ 的横截交换图是强正则图（Pourgholi–Nath），由此可对正则图精确计算 CN 能量，得到所给公式，渐近分析给出 $1/2$。$G\\times C_t$ 的结论来自扩大定理，因为每个非中心中心化子的指数均为2。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Relies on strongly regular graph structure and the enlargement theorem; the most dependent target.",
+     "zh": "依赖强正则图结构及扩大定理；是依赖最多的目标。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-00e7274c50970e3196bfab7e"
+     },
+     {
+      "entry_id": "c7",
+      "target_identity": "direct-f7d4e314bfbb43136dc41fca"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsExtraspecial2 (order 2^{1+2r}, |Z|=2, G'=Z, squares central) is the standard extraspecial 2-group condition. The energy formula 2(d(d-1)+((q^2-q-2)/2)(2q+4)) and B_G=4(q^2-1)(q^2-3) are transcribed exactly with q=2^r and d=q^2-3; I verified B_G=n(n-4) with n=2(q^2-1). The limit statements are correctly ε-forms: ratio→1/2 as r→∞ over all such G, and for fixed r and G the ratio of G×C_t→1 as t→∞."
+   },
+   "provenance": {
+    "whole_key": "4c3bc2e16f44c90322d9193267a9004955bb3eb42c726575a93a32996bd239f3",
+    "child_key": "4191708c23c98dc9e1253deb7c4d4189d5ad275f2c6e8658c9a443936a806487",
+    "whole_proposal_sha256": "b000e501e23c912011f2d1b271ec046855946637d86676e4c29918e9a35ed3b8",
+    "whole_audit_sha256": "3e66093d325420e729f345d9ebac36dc1a93b73bb318ac88f501916f253c0c89",
+    "proposal_sha256": "f7858f8c437e7c377fb6cb79e52ba8165fbba180e93c5dbe5ddf5d728bc9d288",
+    "audit_sha256": "ac3c5f48bacc66778cf6889547de5ca0d0a98fb5b1d309fa96170c71a8414942"
    }
   }
  ],
  "withheld": [],
- "excluded": []
+ "excluded": [
+  {
+   "claims": [
+    "s10"
+   ],
+   "title": "Planar and toroidal graphs are non-CN-hyperenergetic",
+   "reason": "not_formalizable_now: Mathlib has no definition of planar graphs or of graphs embeddable on the torus (nor surface embeddings or genus). The statement cannot be stated faithfully; replacing it by the edge bound m ≤ 3r would be an unfaithful simplification."
+  }
+ ]
 }

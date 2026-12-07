@@ -1,0 +1,106 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mccormack-zelinsky-2023-question-34",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24871199-weighted-totients-on-odd-divisor-sets-a-negative-answer-to-a-question-of",
+  "revision": "0f3ae172b2fdfb0a692f72895fd137a0598b1304",
+  "tree": "dc870a3d0dc6c45b6bbafbd69e2697edc480a204"
+ },
+ "archive_sha256": "185f82d868f7005051ac1316d226656b01bff98828ca0bdc6b2e49f656b910b9",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 5058, \"sha256\": \"185f82d868f7005051ac1316d226656b01bff98828ca0bdc6b2e49f656b910b9\", \"url\": \"/api/v1/collected-papers/mccormack-zelinsky-2023-question-34/files/source?version=2\"}, \"work\": \"mccormack-zelinsky-2023-question-34\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-c32c94ae9bb1522a80b91847",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f35cd3c1a005efddf7951cc1c64bdd484e971d02c3f79c4907daed88ec890251",
+    "bytes": 5899,
+    "locator": "quote_1: bytes 2526..2697 sha256 718a953cd0fcdf4d28ab84259ddfa6bb6629bdbb206fe0ea09048789d711090b"
+   },
+   "lean": "import Mathlib\n\n-- A(S,n) = sum_{d in S} d/(2n) * log phi(d)  (source eq. (12) of MZ, as restated in note.tex)\nnoncomputable def mzA (S : Finset ℕ) (n : ℕ) : ℝ :=\n  ∑ d ∈ S, ((d : ℝ) / (2 * n)) * Real.log (Nat.totient d : ℝ)\n\n-- C(S,n) = log (sum_{d in S} phi(n/d)/(2d))  (source eq. (14))\nnoncomputable def mzC (S : Finset ℕ) (n : ℕ) : ℝ :=\n  Real.log (∑ d ∈ S, (Nat.totient (n / d) : ℝ) / (2 * d))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (S : Finset ℕ), 0 < n → Odd n → (∀ d ∈ S, 0 < d ∧ d ∣ n) → 1 ∈ S →\n    ∑ d ∈ S, d = 2 * n →\n    Real.log 2 / 32 < mzC S n - mzA S n\n",
+   "target_sha256": "b5dca040fa554e92b29bf17c44d7945f0f8aabc9e8df7ba7a7ea383a2d899526",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b5dca040fa554e92b29bf17c44d7945f0f8aabc9e8df7ba7a7ea383a2d899526",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-07T00:48:51.777274707Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "phi is Euler's totient, log natural logarithm. For a set S of positive divisors of n: A(S,n)=\\sum_{d\\in S} \\frac{d}{2n}\\log\\varphi(d) and C(S,n)=\\log\\left(\\sum_{d\\in S}\\frac{\\varphi(n/d)}{2d}\\right).",
+     "domains": "n a positive odd natural number; S a finite set of natural numbers; A, C real-valued.",
+     "quantifiers": "For all odd positive integers n and all sets S of positive divisors of n with 1 in S and sum of S equal to 2n, C(S,n)-A(S,n) > log 2/32.",
+     "assumptions": "n positive and odd; every element of S is a positive divisor of n; 1 in S; sum of elements of S equals 2n. No primitive non-deficiency hypothesis and no closure of S under d -> n/d.",
+     "conclusions": "C(S,n) - A(S,n) > (log 2)/32, a strict inequality of reals. Consequently the example sought in Question 34 (A > C) does not exist.",
+     "boundaries": "S must contain a divisor other than 1 since 1 < 2n; n=1 is impossible (sum would be 1 not 2), so the statement is vacuous there. S may contain n itself. The inequality is strict.",
+     "nonvacuity": "Hypotheses are satisfiable: n=945 is odd with sigma(945)=1920; removing the divisors 9 and 21 (sum 30) from the set of all divisors leaves a set S containing 1 with sum 1890=2n. (This is an arithmetic check, not an instance given in the source.)",
+     "why_useful": "Answers Question 34 of McCormack and Zelinsky negatively and removes the primitive non-deficiency hypothesis and the closure-under-complement assumption.",
+     "prerequisites": "Multiplicativity/product formula for Euler's totient, phi(de)/(phi(d)phi(e)) = prod_{p|gcd(d,e)} p/(p-1) >= 1; classification of odd e>1 with phi(e)<10 (E={3,5,7,9,15}); numerical comparisons 3^7>2^11 and 5^7>2^16."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Uniform gap $C(S,n)-A(S,n)>\\log 2/32$ for odd $n$ (answer to Question 34)",
+     "statement": "Let $\\varphi$ be Euler's totient and $\\log$ the natural logarithm. For a finite set $S$ of positive divisors of $n$ put $A(S,n)=\\sum_{d\\in S}\\frac{d}{2n}\\log\\varphi(d)$ and $C(S,n)=\\log\\Big(\\sum_{d\\in S}\\frac{\\varphi(n/d)}{2d}\\Big)$. Theorem: for every odd positive integer $n$ and every set $S$ of positive divisors of $n$ with $1\\in S$ and $\\sum_{d\\in S}d=2n$, we have $C(S,n)-A(S,n)>\\frac{\\log 2}{32}$. No primitive non-deficiency hypothesis and no closure of $S$ under $d\\mapsto n/d$ is assumed. In particular $A(S,n)<C(S,n)$, so the example sought in Question 34 does not exist.",
+     "motivation": "McCormack and Zelinsky's Question 34 asked whether there is an odd primitive non-deficient $n$ and a divisor set $S\\ni 1$ with sum $2n$ for which $A(S,n)>C(S,n)$. The note settles this negatively, and in a stronger form: a uniform positive gap holds for all odd $n$ without the extra hypotheses.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in the note, answering Question 34 of McCormack and Zelinsky (arXiv:2312.11661v4, §4, p. 15).",
+     "contribution": "The proof bounds $C$ from below using the $d=1$ term, and bounds $A$ from above using the product formula for the totient, $\\varphi(de)/(\\varphi(d)\\varphi(e))=\\prod_{p\\mid\\gcd(d,e)}p/(p-1)\\ge 1$. It also uses a finite classification of odd $e>1$ with $\\varphi(e)<10$ (namely $e\\in\\{3,5,7,9,15\\}$) and the numerical comparisons $3^7>2^{11}$ and $5^7>2^{16}$ to get the constant $\\log 2/32$."
+    },
+    "zh": {
+     "title": "奇数 $n$ 时的一致间隙 $C(S,n)-A(S,n)>\\log 2/32$(问题 34 的回答)",
+     "statement": "设 $\\varphi$ 为欧拉函数,$\\log$ 为自然对数。对 $n$ 的正因子构成的有限集 $S$,令 $A(S,n)=\\sum_{d\\in S}\\frac{d}{2n}\\log\\varphi(d)$,$C(S,n)=\\log\\Big(\\sum_{d\\in S}\\frac{\\varphi(n/d)}{2d}\\Big)$。定理:对每个奇正整数 $n$ 以及每个由 $n$ 的正因子构成、含 $1$ 且 $\\sum_{d\\in S}d=2n$ 的集合 $S$,都有 $C(S,n)-A(S,n)>\\frac{\\log 2}{32}$。不需要原始非亏假设,也不要求 $S$ 在 $d\\mapsto n/d$ 下封闭。特别地 $A(S,n)<C(S,n)$,因此问题 34 所求的例子不存在。",
+     "motivation": "McCormack 与 Zelinsky 的问题 34 问:是否存在奇的原始非亏数 $n$ 及含 $1$、和为 $2n$ 的因子集 $S$,使得 $A(S,n)>C(S,n)$。本文给出否定回答,并且是更强的形式:对所有奇数 $n$ 都有一致的正间隙,无需额外假设。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明,回答 McCormack 与 Zelinsky 的问题 34(arXiv:2312.11661v4,§4,第 15 页)。",
+     "contribution": "证明利用 $d=1$ 项给出 $C$ 的下界,并用欧拉函数的乘积公式 $\\varphi(de)/(\\varphi(d)\\varphi(e))=\\prod_{p\\mid\\gcd(d,e)}p/(p-1)\\ge 1$ 给出 $A$ 的上界。此外还用到对满足 $\\varphi(e)<10$ 的奇数 $e>1$(即 $e\\in\\{3,5,7,9,15\\}$)的有限分类,以及数值比较 $3^7>2^{11}$、$5^7>2^{16}$,从而得到常数 $\\log 2/32$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the paper's only target and is elementary and self-contained, needing only basic properties of the totient.",
+     "zh": "这是本文唯一的目标,初等且自足,只需欧拉函数的基本性质。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions mzA and mzC match the source's A(S,n)=sum d/(2n) log phi(d) and C(S,n)=log(sum phi(n/d)/(2d)) exactly, with real casts, so no truncated subtraction or division occurs. The only natural division n/d is exact because every d in S divides n, and the sum condition is stated in ℕ as sum d = 2n. The hypotheses (n>0, Odd n, every element a positive divisor of n, 1 in S, sum = 2n) are exactly those of Theorem 1, with no primitive non-deficiency and no closure assumption added. The conclusion is the same strict inequality log 2/32 < C - A. The statement is non-vacuous: n=945 with divisors minus {9,21} gives sum 1890 and contains 1. The role main_result is correct."
+   },
+   "provenance": {
+    "whole_key": "e65b7775b1430bd5c82af68b69209c4e96e72cf513bed33059278bc5ce0d66df",
+    "child_key": "a32d8e367727291b4c0f67bc463fd721066863235dbb5f31a0e70de9eefabcbe",
+    "whole_proposal_sha256": "63fa90d53f4bd2f9a36c9a4ca390ff2038fbb995607ed5509e0e64fdd88bfafb",
+    "whole_audit_sha256": "42bbd5341ba8232b1a75438c55e35a726ead562cb5e64e382deda1abbaae74a5",
+    "proposal_sha256": "ae8c613db79fdbc0e3023477cf7218973ceda5a449dbb9ce56f09f3504baca5e",
+    "audit_sha256": "614d304c2e718a8b4546f8b513d30e0c6a3b98f23611ff22a546d24eff37de1e"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
