@@ -1132,6 +1132,17 @@ One publication pins the private compilation-check index to a single immutable
 Git revision, recorded as `prepared_statement_checks_revision` in its publication
 receipt. Individual checks are read by their exact blob identities. Missing
 checks stay pending until a later publication; this view cannot write checks.
+Job and source-evidence reads in that publication share the same immutable tree,
+and repeated blob reads reuse their exact bytes. The read view cannot perform any
+ledger transition. A previously published statement check supplies cached bytes
+only when the complete reconstructed Git blob hash equals the current pinned
+private index; changed timestamps, new evidence fields or another environment
+fall back to the actual original blob. A verified original record supplies the
+environment-file identities. No check or proof receipt is created by this reuse.
+Provider authentication, quota and transport failures abort projection before
+destination writes, preserving the last published inventory; they do not become
+paper-local source rejections. An actual stale or inconsistent source still
+withholds only that paper.
 Ordinary check/job writers retain their current-state reads and revision fences.
 Source archives, visibility, consent and target/source hashes keep their existing
 guards. This bounds index retrieval independently of the proposition count.

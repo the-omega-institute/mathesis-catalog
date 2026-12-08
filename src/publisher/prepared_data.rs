@@ -21,6 +21,12 @@ pub(super) fn project(
         .collect();
     let mut ledger = crate::github::Ledger::new(api, s(&production["state_repository"]))?;
     receipts["prepared_statement_checks_revision"] = json!(ledger.pin_prepared_checks()?);
+    let previous_feed = source.join(prepared::FEED);
+    if previous_feed.is_file() {
+        let reused = ledger.seed_prepared_checks(&read(&previous_feed)?)?;
+        receipts["prepared_statement_check_blobs_reused"] = json!(reused);
+        eprintln!("prepared publication reuses {reused} exact Git-verified statement-check blobs");
+    }
     let mut files = prepared::project_with(
         &mut ledger,
         &public_works,

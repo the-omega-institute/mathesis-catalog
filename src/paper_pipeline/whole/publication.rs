@@ -681,6 +681,9 @@ pub fn project_with(
         let projected = match projected {
             Ok(projected) => projected,
             Err(error) => {
+                if publication_infrastructure_error(&error) {
+                    return Err(error);
+                }
                 eprintln!(
                     "prepared targets withheld for whole-paper run {}: {error}",
                     s(&run["key"])
@@ -706,8 +709,7 @@ pub fn project_with(
     ordered.sort_by(|(a, wa), (b, wb)| {
         (s(&wa["published_on"]), s(&a["work"])).cmp(&(s(&wb["published_on"]), s(&b["work"])))
     });
-    let mut projected_banks = Vec::new();
-    for (bank_file, work) in ordered {
+    let projected_banks = collect_bank_results(ordered.into_iter().map(|(bank_file, work)| {
         let projected = (|| -> Result<Vec<(Value, String, Vec<u8>)>> {
             let Some((kind, archive)) = current_archive(work, http)? else {
                 return Ok(Vec::new());
@@ -723,14 +725,8 @@ pub fn project_with(
                 with_template,
             )
         })();
-        match projected {
-            Ok(projected) => projected_banks.push((s(&bank_file["work"]).to_owned(), projected)),
-            Err(error) => eprintln!(
-                "prepared bank withheld for work {}: {error}",
-                s(&bank_file["work"])
-            ),
-        }
-    }
+        (s(&bank_file["work"]), projected)
+    }))?;
     let over_budget = admit_within_budget(&mut rows, &mut files, projected_banks, feed_budget)?;
     if !over_budget.is_empty() {
         eprintln!(
@@ -748,9 +744,67 @@ pub fn project_with(
     Ok(files)
 }
 
+type ProjectedRows = Vec<(Value, String, Vec<u8>)>;
+
+fn collect_bank_results<'a>(
+    results: impl IntoIterator<Item = (&'a str, Result<ProjectedRows>)>,
+) -> Result<Vec<(String, ProjectedRows)>> {
+    let mut banks = Vec::new();
+    for (work, projected) in results {
+        match projected {
+            Ok(rows) => banks.push((work.into(), rows)),
+            Err(error) if publication_infrastructure_error(&error) => return Err(error),
+            Err(error) => eprintln!("prepared bank withheld for work {work}: {error}"),
+        }
+    }
+    Ok(banks)
+}
+
+fn publication_infrastructure_error(error: &Error) -> bool {
+    matches!(
+        error,
+        Error::Retryable(_)
+            | Error::Uncertain(_)
+            | Error::Io(_)
+            | Error::Dependency(_)
+            | Error::Http {
+                status: 401 | 403 | 408 | 429 | 500..=599,
+                ..
+            }
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unavailable_provider_aborts_before_a_partial_bank_inventory_can_publish() {
+        let mut attempted = 0;
+        let result = collect_bank_results((0..3).map(|i| {
+            attempted += 1;
+            match i {
+                0 => ("first", Ok(Vec::new())),
+                1 => (
+                    "second",
+                    Err(Error::Retryable("repository lookup failed".into())),
+                ),
+                _ => panic!("later banks must not consume an exhausted provider"),
+            }
+        }));
+        assert!(matches!(result, Err(Error::Retryable(_))));
+        assert_eq!(attempted, 2);
+        let kept = collect_bank_results([
+            (
+                "stale",
+                Err(Error::Invalid("archive member differs".into())),
+            ),
+            ("current", Ok(Vec::new())),
+        ])
+        .unwrap();
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].0, "current");
+    }
 
     #[test]
     fn accepted_record_requires_current_archive_consent() {
