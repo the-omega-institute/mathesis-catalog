@@ -956,6 +956,13 @@ digests. It saves one record per target digest and environment under
 `prepared-checks/`, outside `jobs/`, so a record never occupies provider
 capacity.
 
+For a specific prepared batch, add `--works WORK1,WORK2` (or `--works all`
+for all bank files). This selects only those bank statements and reads their
+exact saved check records directly, without enumerating unrelated model jobs.
+An empty, duplicate or unknown work is refused. With no selector the ordinary
+combined ledger-and-bank lane is unchanged. Both paths use the same pinned
+checker, environment, retry rules and publication records.
+
 - A statement refused by Lean, by the target format or by its deadline is
   recorded as `failed`, and its row is withheld from the public index.
 - Infrastructure failures are reported and never recorded, so the next run

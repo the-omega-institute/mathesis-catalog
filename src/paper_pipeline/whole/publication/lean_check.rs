@@ -240,6 +240,8 @@ pub struct Lane<'a> {
     pub limit: usize,
     pub parallel: usize,
     pub apply: bool,
+    /// Explicit bank selection needs no enumeration of unrelated model jobs.
+    pub include_ledger: bool,
     /// Statements from outside the ledger (prepared bank files).
     pub extra: Vec<Statement>,
 }
@@ -294,7 +296,11 @@ pub fn run(store: &mut dyn Checkpoints, lane: &Lane<'_>) -> Result<Value> {
         "prepared Lean check parallelism or limit out of bounds",
     )?;
     let workspace = workspace(lane.workspace)?;
-    let mut all = statements(store)?;
+    let mut all = if lane.include_ledger {
+        statements(store)?
+    } else {
+        Vec::new()
+    };
     for statement in &lane.extra {
         if all.iter().all(|known| known.key != statement.key) {
             all.push(statement.clone());
@@ -403,6 +409,53 @@ mod tests {
         )
         .unwrap();
         dir
+    }
+
+    #[test]
+    fn explicit_bank_lane_works_when_unrelated_job_enumeration_is_unavailable() {
+        struct RecordsOnly;
+        impl Checkpoints for RecordsOnly {
+            fn jobs(&mut self) -> Result<Vec<Value>> {
+                Err(Error::Dependency("historical job reads unavailable".into()))
+            }
+            fn get(&mut self, _: &str) -> Result<Option<Value>> {
+                panic!("no model job read")
+            }
+            fn create(&mut self, _: &Value) -> Result<()> {
+                panic!("no model admission")
+            }
+            fn save(&mut self, _: &Value) -> Result<()> {
+                panic!("no model mutation")
+            }
+            fn bytes(&mut self, _: &str) -> Result<Option<Vec<u8>>> {
+                panic!("no model file read")
+            }
+            fn preserve(&mut self, _: &Value, _: &str, _: &[u8]) -> Result<()> {
+                panic!("no model file write")
+            }
+        }
+        let dir = fixture_workspace();
+        let environment = workspace(dir.path()).unwrap().environment;
+        let mut lane = Lane {
+            workspace: dir.path(),
+            harness: Path::new("unused"),
+            limit: 0,
+            parallel: 1,
+            apply: false,
+            include_ledger: false,
+            extra: vec![Statement {
+                key: "k".into(),
+                target_sha256: "a".repeat(64),
+                lean: "import Mathlib\ndef wishpool_target_prop : Prop := True\n".into(),
+                environment,
+            }],
+        };
+        let report = run(&mut RecordsOnly, &lane).unwrap();
+        assert_eq!(report["statements"], 1);
+        assert_eq!(report["deferred"], 1);
+        assert!(arr(&report["checked"]).is_empty());
+        lane.include_ledger = true;
+        assert!(run(&mut RecordsOnly, &lane).is_err());
     }
 
     #[test]
