@@ -10,6 +10,9 @@ use std::{
 #[cfg(test)]
 mod actions_policy_tests;
 mod app;
+mod checkpoint_retry;
+#[cfg(all(test, feature = "pipeline"))]
+mod checkpoint_retry_tests;
 #[cfg(test)]
 mod http_read_tests;
 #[cfg(all(test, feature = "pipeline"))]
@@ -1504,14 +1507,7 @@ impl<'a> Ledger<'a> {
         ring::rand::SecureRandom::fill(&ring::rand::SystemRandom::new(), &mut attempt)
             .map_err(|_| Error::Dependency("ledger transition entropy unavailable".into()))?;
         let message = format!("{message}\n\nState transition: {}", sha(&attempt));
-        self.api.sync(
-            "production-state",
-            &files,
-            &|p| files.contains_key(p),
-            &message,
-            Some(current),
-            &BTreeMap::new(),
-        )?;
+        checkpoint_retry::sync(self.api, &files, &message, current)?;
         self.expected
             .insert(path.to_owned(), Some(blob_sha(&files[path])));
         Ok(())

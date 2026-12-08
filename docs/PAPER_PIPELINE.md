@@ -970,6 +970,16 @@ The read-only publication view retains its single immutable index pin. Interrupt
 GET response bodies use the same three-attempt budget as other failed reads;
 an interrupted mutation response remains uncertain and is never replayed.
 
+When GitHub explicitly rejects a checkpoint ref update as non-fast-forward,
+the Rust ledger can retry across one intervening commit that changes only
+unrelated `prepared-checks/<digest>.json` evidence. It re-reads the exact tree,
+checks ancestry and preserves every checkpoint, artifact, capacity and source
+reservation baseline. At most three conditional writes are attempted. A change
+to the same check, any job or artifact, a longer history, or an uncertain
+mutation still requires ordinary explicit reconciliation. This lets the
+statement-check lane and material checkpoint lane coexist without force pushes
+or replacement model requests.
+
 - A statement refused by Lean, by the target format or by its deadline is
   recorded as `failed`, and its row is withheld from the public index.
 - Infrastructure failures are reported and never recorded, so the next run
