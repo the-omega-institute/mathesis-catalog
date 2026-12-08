@@ -126,6 +126,15 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
             withheld.push(hold(vec!["source_member_drift".into()]));
             continue;
         }
+        if !crate::source_members::published_member_matches(
+            &archive,
+            &path.to_string_lossy(),
+            version,
+            &sha(&data),
+        )? {
+            withheld.push(hold(vec!["source_member_not_in_published_archive".into()]));
+            continue;
+        }
         let mut spans = Vec::new();
         for (i, q) in quotes.iter().enumerate() {
             if s(&q["member"]) != member {

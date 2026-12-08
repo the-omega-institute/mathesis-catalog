@@ -310,6 +310,25 @@ fn export_binds_checked_audited_entries_to_the_paper_and_the_bank_accepts_them()
         json!({"state":"pending"})
     );
 
+    // Same version metadata and a matching repository file do not permit
+    // export from another manuscript than the exact published archive.
+    let mut revised = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    revised
+        .start_file("note.tex", zip::write::SimpleFileOptions::default())
+        .unwrap();
+    revised.write_all(b"a different published theorem").unwrap();
+    let revised = revised.finish().unwrap().into_inner();
+    put(&repo.join("source.archive"), &revised);
+    let mut changed_work = work.clone();
+    changed_work["source"]["sha256"] = json!(sha(&revised));
+    export::export(&cfg, &changed_work, &dir).unwrap();
+    let held = &bank::load(&catalog).unwrap()[0];
+    assert!(arr(&held["entries"]).is_empty());
+    assert!(arr(&held["withheld"][0]["reasons"])
+        .iter()
+        .any(|r| r == "source_member_not_in_published_archive"));
+    put(&repo.join("source.archive"), &archive);
+
     // A target edited after its check is withheld, never exported unchecked.
     put(
         &dir.join("out/lean/c1.lean"),
@@ -432,6 +451,33 @@ fn pending_works_lack_a_bank_for_their_current_edition() {
     save(&catalog.join("prepared-batch/current.json"), &bank(2)).unwrap();
     save(&catalog.join("prepared-batch/revised.json"), &bank(2)).unwrap();
     assert_eq!(pending(catalog).unwrap(), ["fresh", "revised"]);
+}
+
+#[test]
+fn current_claims_use_the_current_catalog_edition_instead_of_the_old_repository_root() {
+    let temp = tempfile::tempdir().unwrap();
+    save(
+        &temp.path().join("nodes.json"),
+        &json!({"nodes":[
+        {"work":"w","version":2,"claim":"old","statement":"old statement"},
+        {"work":"w","version":3,"claim":"new","statement":"current statement"},
+        {"work":"other","version":3,"claim":"foreign"}]}),
+    )
+    .unwrap();
+    save(
+        &temp.path().join("paper/formalization/nodes.json"),
+        &json!({"nodes":[{"claim":"stale-root"}]}),
+    )
+    .unwrap();
+    let claims = current_claims(
+        temp.path(),
+        &json!({"work":"w","current_version":3}),
+        &temp.path().join("paper"),
+    )
+    .unwrap();
+    assert_eq!(claims.len(), 1);
+    assert_eq!(claims[0]["claim"], "new");
+    assert_eq!(claims[0]["statement"], "current statement");
 }
 
 mod template_tests {

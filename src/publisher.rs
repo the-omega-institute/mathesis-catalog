@@ -15,6 +15,7 @@ mod catalog_state;
 mod citation;
 mod naming;
 mod prepared_data;
+mod source_recovery;
 pub use citation::prepare_publication_citations;
 #[cfg(test)]
 pub(crate) use citation::test_collection_citation_alias;
@@ -23,6 +24,7 @@ pub(crate) use citation::{
 };
 pub use naming::split_doi_publications;
 pub use prepared_data::apply as apply_prepared;
+pub use source_recovery::recover_source;
 pub fn formalization_managed(p: &str) -> bool {
     [
         "README.md",

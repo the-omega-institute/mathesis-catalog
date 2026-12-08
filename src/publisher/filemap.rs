@@ -6,6 +6,7 @@ use crate::{
 use serde_json::{json, Value};
 use std::{
     collections::{BTreeMap, BTreeSet},
+    fs,
     path::Path,
 };
 
@@ -120,6 +121,24 @@ fn register_paths(registry: &[u8], paths: BTreeSet<String>) -> Result<Option<Vec
         "publication FILEMAP exceeds size limit",
     )?;
     Ok(Some(bytes))
+}
+
+/// Register exact source data emitted by the native edition recovery. No
+/// execution plan, owner or existing registration is replaced.
+pub(crate) fn recovered_sources(
+    root: &Path,
+    files: &BTreeMap<String, Vec<u8>>,
+) -> Result<Option<(String, Vec<u8>)>> {
+    let config = root.join(CONFIG);
+    if !config.is_file() {
+        return Ok(None);
+    }
+    let path = registry_path(&fs::read(config)?)?;
+    Ok(register_paths(
+        &fs::read(confined(root, &path)?)?,
+        files.keys().cloned().collect(),
+    )?
+    .map(|bytes| (path, bytes)))
 }
 
 /// Enrollment registers only the already checked native installer paths in a
