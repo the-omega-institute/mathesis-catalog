@@ -926,6 +926,14 @@ data in the existing host file map when present. It preserves earlier manuscript
 and publication bytes, refuses occupied or changed files, and performs no GitHub
 write. Review and publish that exact data change before rerunning preparation.
 
+Ordinary publication of a new edition now materializes the exact staged archive
+into the same versioned manuscript paths and member receipt automatically. It
+extends the checksummed history and existing host file map without changing their
+owners or execution checks. Unsupported source packages retain their original
+archive and a durable unavailable receipt with the concrete gap. A same-edition
+refresh preserves its existing history bytes; historical omissions still use
+the explicit recovery command above.
+
 When a repository rename leaves an existing book's request registrations on its
 original address, `collection recover-navigation --root PAPER --catalog CATALOG
 --work ID --revision ANCESTOR` retains the exact `paper.json` of a verified Git

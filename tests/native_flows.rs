@@ -2105,7 +2105,7 @@ impl doi::Fetch for PublicationFetch {
     }
 }
 fn publication_paper(work: &str, repo: &str, version: u64, pdf: &[u8], source: &[u8]) -> Value {
-    json!({"source_identity":"Mathesis public projection","work":{"work":work,"repository_name":repo,"current_version":version,"publication":"public","title":work,"doi":null},"files":{"pdf":{"path":"paper.pdf","sha256":sha(pdf),"matches_public":true},"source":{"path":"source.archive","sha256":sha(source),"matches_public":true}}})
+    json!({"source_identity":"Mathesis public projection","work":{"work":work,"repository_name":repo,"current_version":version,"publication":"public","title":work,"doi":null,"source":{"sha256":sha(source),"bytes":source.len()}},"files":{"pdf":{"path":"paper.pdf","sha256":sha(pdf),"matches_public":true},"source":{"path":"source.archive","sha256":sha(source),"matches_public":true}}})
 }
 
 #[test]
