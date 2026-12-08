@@ -978,6 +978,8 @@ place and reports a separate receipt. Live withdrawal or a superseding edition
 removes the previous prepared rows when the publisher next refreshes. Site
 readback compares exact digests for the prepared feed and source packages
 separately from ordinary paper and proof readback.
+The prepared index may reach 32 MiB, so its exact-digest readback uses the
+producer/consumer index maximum; source packages keep the separate 8-MiB limit.
 
 To validate a complete local rehearsal and write the public-shaped files without
 starting a model job, run the following command against the existing checkpoints.

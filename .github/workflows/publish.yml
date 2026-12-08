@@ -159,7 +159,7 @@ jobs:
             --archive-report "$RUNNER_TEMP/mathesis-accepted-archives.json" \
             --stage "$RUNNER_TEMP/mathesis-publisher"
       - name: Mint a short-lived organization App token
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && vars.MATHESIS_PUBLISHER_ISSUES == 'enabled' }}
         id: app
         continue-on-error: true
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
@@ -175,7 +175,7 @@ jobs:
           permission-workflows: write
           permission-issues: write
       - name: Mint the token without Issues when the installation lacks that permission
-        if: ${{ !inputs.dry_run && steps.app.outcome == 'failure' }}
+        if: ${{ !inputs.dry_run && (vars.MATHESIS_PUBLISHER_ISSUES != 'enabled' || steps.app.outcome == 'failure') }}
         id: app_no_issues
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         with:

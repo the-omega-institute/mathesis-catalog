@@ -28,10 +28,13 @@ Each source token covers only its own installation. Core source renewal uses
 `MATHESIS_CORE_SOURCE_APP_*`, never the paper App identity. Dry-run skips both
 mints and receives empty source App inputs, with no renewal or publication authority.
 
-The publication write token is minted **after** staging succeeds. It requests administration,
-contents, pull-requests, pages, workflows and issues write; metadata read is
-implicit. If that mint fails, the existing fallback requests the same permissions
-without Issues and disables issue creation. No token requests actions permission.
+The publication write token is minted **after** staging succeeds. By default it
+requests administration, contents, pull-requests, pages and workflows write;
+metadata read is implicit and issue creation is disabled. Only installations
+whose operator explicitly sets `MATHESIS_PUBLISHER_ISSUES=enabled` attempt the
+Issues-write profile. If that optional mint fails, the existing no-Issues
+fallback remains available. This avoids an expected failed token request on
+every run when Issues is absent. No token requests actions permission.
 The projection step also passes that installation ID and the existing App ID/private
 key to the Rust client through step-local `PUBLISHER_APP_*` variables. Within
 `publish apply`, Rust signs RS256 App JWTs and requests installation tokens with
@@ -163,10 +166,10 @@ that a repaired hosted publication has run; deployment/readback remains caller-o
 Install `mathesis-papers-publisher` on **all repositories** in the organization,
 including future repositories, before enabling publication. Keep
 `MATHESIS_APP_ID` in the repository variable and `MATHESIS_APP_PRIVATE_KEY` in
-the repository secret. Add **Issues: write** to the App before installation:
-the supplied App permissions do not yet include permission to create the
-preparation issue. GitHub may require an installation permission update after
-changing the App. Organization policy must allow the App to create repositories,
+the repository secret. Optional preparation issues require **Issues: write** on
+both the App and its installation before setting `MATHESIS_PUBLISHER_ISSUES=enabled`.
+GitHub may require an installation permission update after changing the App.
+Organization policy must allow the App to create repositories,
 write workflow files and update these repositories' default branches.
 
 ## Transferred core repositories
@@ -400,6 +403,19 @@ to an apply receipt outside the sealed stage, including partial failures. The
 workflow then anonymously checks each public paper landing and its material
 manifest, reading pages and other advertised products. Ordinary collection
 publication still checks the prepared landing/manifest and frozen files exactly.
+Prepared-index readback uses the same 32-MiB maximum as its producer and the
+Mathesis consumer. Individual prepared source packages retain their 8-MiB bound.
+Every read still requires the exact published SHA-256; excessive or changed
+content fails. A producer configuration allowing a larger index cannot be
+validated by the old 8-MiB package limit.
+
+The Catalog display monitor probes the public home, materials and browser
+reader directly, plus the latest successful scheduled publication with the
+existing three-hour freshness limit. Superseded queued schedule runs can be
+cancelled by GitHub without interrupting the active serialized publisher; they
+are not evidence of a broken public page. Failed publication runs retain their
+ordinary failure/check receipts. Missing or stale successful publication still
+fails the freshness probe, even when the pages remain reachable.
 
 An authored or pending book keeps its root `paper.json`, book mapping, original
 PDF/source and all existing products. The ordinary publisher also publishes the
