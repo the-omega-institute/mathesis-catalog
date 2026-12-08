@@ -48,10 +48,9 @@ pub trait Provider {
                 false,
             )?
             .unwrap();
-        ensure(
-            w["status"] == "ready" && b["status"] == "active",
-            "CMA workspace or sandbox inactive",
-        )?;
+        if w["status"] != "ready" || b["status"] != "active" {
+            return Err(Error::Retryable("CMA workspace or sandbox inactive".into()));
+        }
         Ok(id.into())
     }
     fn file(&mut self, state: &Value, path: &str) -> Result<Vec<u8>> {

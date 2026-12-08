@@ -327,6 +327,12 @@ The unresolved CMA/NyxID 404 incident must be repaired at its existing operation
 boundary; this implementation is not evidence of recovery and must not be used to
 replay the original authoring or rotate credentials.
 
+An inactive CMA workspace or sandbox is a retryable preflight wait. Historical
+`needs_repair` parents without a declared producer output resume their original
+operation before any preparation correction is considered. A declared output
+whose checkpoint bytes are missing remains an evidence gap; recovery cannot
+replace it with a new producer or claim a mathematical rejection without it.
+
 The provider receives real embedded policy/schema bytes and exact source, not
 instructions referring to another machine's local Markdown path. Run
 `paper-pipeline resources` to inspect that contract. Each run preserves its exact

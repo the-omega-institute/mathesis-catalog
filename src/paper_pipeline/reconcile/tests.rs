@@ -71,10 +71,15 @@ struct Pending {
     creates: usize,
     observes: usize,
     facts: usize,
+    inactive: bool,
 }
 impl Provider for Pending {
     fn facts(&mut self, _: &str, _: &str) -> Result<String> {
         self.facts += 1;
+        if self.inactive {
+            // Reproduce the original preflight classification on old jobs.
+            return Err(Error::Invalid("CMA workspace or sandbox inactive".into()));
+        }
         Ok("fixture-sandbox".into())
     }
     fn call(
@@ -703,6 +708,89 @@ fn statuses(report: &Value) -> Vec<&str> {
         .iter()
         .map(|r| s(&r["status"]))
         .collect()
+}
+
+#[test]
+fn preflight_failure_without_output_resumes_original_instead_of_selecting_correction() {
+    let mut git = Git::default();
+    let mut provider = Pending {
+        inactive: true,
+        ..Pending::default()
+    };
+    let mut facts = Multi::new(1);
+    let config = multi_config(Some(1));
+    invoke_multi(&mut git, &mut provider, &mut facts, &config);
+    let saved = records(&mut git);
+    let parent = saved.iter().find(|r| r["kind"] == whole::KIND).unwrap();
+    let operation = saved.iter().find(|r| r["kind"] == OPERATION).unwrap();
+    assert_eq!(parent["phase"], "needs_repair");
+    assert_eq!(operation["phase"], "intent");
+    assert!(operation["output_saved"].is_null());
+    assert_eq!(provider.creates, 0);
+
+    provider.inactive = false;
+    let report = invoke_multi(&mut git, &mut provider, &mut facts, &config);
+    assert_eq!(report["originals"][0]["status"], "resumed_original");
+    assert_eq!(report["originals"][0]["phase"], "awaiting_preparation");
+    assert_eq!(provider.creates, 1);
+    let recovered = records(&mut git);
+    assert_eq!(recovered.len(), saved.len());
+    let parent = recovered.iter().find(|r| r["kind"] == whole::KIND).unwrap();
+    assert!(parent["preparation_revision"].is_null());
+    let resumed = recovered.iter().find(|r| r["kind"] == OPERATION).unwrap();
+    for field in [
+        "key",
+        "identity",
+        "request",
+        "request_serialized",
+        "idempotency_key",
+    ] {
+        assert_eq!(resumed[field], operation[field], "original {field}");
+    }
+    assert_eq!(resumed["lifecycle_id"], "original-handle");
+    invoke_multi(&mut git, &mut provider, &mut facts, &config);
+    assert_eq!(provider.creates, 1, "recovery observes the same lifecycle");
+}
+
+#[test]
+fn declared_producer_output_missing_its_bytes_cannot_be_treated_as_preflight_failure() {
+    for field in ["output_saved", "output_sha256"] {
+        let mut git = Git::default();
+        let mut provider = Pending {
+            inactive: true,
+            ..Pending::default()
+        };
+        let mut facts = Multi::new(1);
+        let config = multi_config(Some(1));
+        invoke_multi(&mut git, &mut provider, &mut facts, &config);
+        let mut operation = records(&mut git)
+            .into_iter()
+            .find(|r| r["kind"] == OPERATION)
+            .unwrap();
+        operation[field] = if field == "output_saved" {
+            json!(true)
+        } else {
+            json!("a".repeat(64))
+        };
+        operation["phase"] = json!("awaiting_review");
+        Ledger::new(&mut git, "production-state")
+            .unwrap()
+            .save(&operation)
+            .unwrap();
+        provider.inactive = false;
+        let report = invoke_multi(&mut git, &mut provider, &mut facts, &config);
+        assert_eq!(report["originals"][0]["status"], "actionable_wait");
+        assert!(s(&report["originals"][0]["gap"])
+            .contains("original rejected preparation bytes missing"));
+        assert_eq!(provider.creates, 0);
+        assert_eq!(
+            records(&mut git)
+                .into_iter()
+                .find(|r| r["kind"] == OPERATION)
+                .unwrap(),
+            operation
+        );
+    }
 }
 
 #[test]
