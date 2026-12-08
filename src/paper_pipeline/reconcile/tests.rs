@@ -773,15 +773,18 @@ fn declared_producer_output_missing_its_bytes_cannot_be_treated_as_preflight_fai
             json!("a".repeat(64))
         };
         operation["phase"] = json!("awaiting_review");
-        Ledger::new(&mut git, "production-state")
-            .unwrap()
-            .save(&operation)
-            .unwrap();
+        operation["cleanup_complete"] = json!(true);
+        let mut ledger = Ledger::new(&mut git, "production-state").unwrap();
+        ledger.get(s(&operation["key"])).unwrap().unwrap();
+        ledger.save(&operation).unwrap();
         provider.inactive = false;
         let report = invoke_multi(&mut git, &mut provider, &mut facts, &config);
         assert_eq!(report["originals"][0]["status"], "actionable_wait");
-        assert!(s(&report["originals"][0]["gap"])
-            .contains("original rejected preparation bytes missing"));
+        assert!(
+            s(&report["originals"][0]["gap"])
+                .contains("original rejected preparation bytes missing"),
+            "{report}"
+        );
         assert_eq!(provider.creates, 0);
         assert_eq!(
             records(&mut git)
