@@ -83,6 +83,20 @@ fn pins(sources: &[Library], work: Option<&str>) -> Vec<Value> {
         .collect()
 }
 
+/// The dossier stays bound by the complete query receipt digest; downstream
+/// source identities retain their existing five-field wire contract.
+pub(crate) fn public_pins(pins: &Value) -> Value {
+    let mut public = pins.clone();
+    if let Some(sources) = public.as_array_mut() {
+        for source in sources {
+            if let Some(source) = source.as_object_mut() {
+                source.remove("dossier");
+            }
+        }
+    }
+    public
+}
+
 fn search_contract(sources: &[Library], work: &str) -> &'static str {
     if sources
         .iter()
@@ -586,7 +600,7 @@ pub fn audit(
             }
             summaries.insert(id.to_owned(),json!({"relation":judgment["relation"],
                 "query_receipt_sha256":packet["query_receipt_sha256"],"review_sha256":review_sha,
-                "checked_at":checked_at.to_rfc3339(),"sources":self::pins(&sources, None),"declarations":declarations,"limits":limits}));
+                "checked_at":checked_at.to_rfc3339(),"sources":public_pins(&packet["search"]["intent"]["sources"]),"declarations":declarations,"limits":limits}));
         }
         ensure(
             seen.len() == packets.len(),
