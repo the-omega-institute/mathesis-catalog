@@ -1085,6 +1085,14 @@ windows. The dossier hash and URL remain discovery evidence. `--works` selects
 specific banks and preserves the other saved index links; changed search
 contracts create fresh intents and receipts without rewriting original searches.
 
+When Mathesis and a library use different work IDs, that library's source
+configuration may include `dossiers: {"mathesis-work": "Problems/upstream-id.md"}`.
+The native reader validates the path, reads it at the pinned library commit,
+and retains its real path, URL and hash. Contract `mathesis.source-dossier-links.v3`
+includes that explicit correspondence in each affected query intent; changing
+it executes a fresh search. Other queries keep their existing v2 contract.
+The paper, problem, declaration and author identities remain their own.
+
 The native runner saves each target/query/source intent before executing it,
 retains exact response bytes and reuses them on retry. `knowledge-searches-index.json`
 checksums the responses under `knowledge-searches/`. The publisher verifies the
@@ -1094,6 +1102,14 @@ search to the downloadable target package. These are discovery receipts;
 `not_checked` until an independent mathematical comparison is actually available.
 A source at a release commit does not establish declaration membership in a verified
 publication. A lexical match is not entailment, and a scoped miss is not global novelty.
+
+Full source coverage needs an explicit declaration binding for every target
+conjunct. A new proof sketched with existing helper lemmas remains partial
+coverage, including an arbitrary-parameter extension of a supplied base case.
+The comparison must name the remaining polynomial, coefficient, support, degree,
+reflection or counting bridge instead of treating a proposed argument as an
+existing statement. This distinction controls downstream task classification;
+it supplies no compiled coverage certificate or contribution credit.
 
 One publication pins the private compilation-check index to a single immutable
 Git revision, recorded as `prepared_statement_checks_revision` in its publication
