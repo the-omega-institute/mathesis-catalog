@@ -83,6 +83,24 @@ fn prefix() -> String {
 }
 
 #[test]
+fn prepared_check_path_reads_retain_the_concurrent_write_fence() {
+    let key = "a".repeat(64);
+    let path = format!("prepared-checks/{key}.json");
+    let old = json!({"key":key,"state":"passed","marker":1});
+    let mut api = Git::new(&BTreeMap::from([(path.clone(), packed(&old))]));
+    let mut peer = api.peer();
+    let mut first = Ledger::new(&mut api, "production-state").unwrap();
+    assert_eq!(first.prepared_check(&key).unwrap(), Some(old.clone()));
+    let mut second = Ledger::new(&mut peer, "production-state").unwrap();
+    second.prepared_check(&key).unwrap();
+    let newer = json!({"key":key,"state":"passed","marker":2});
+    second.save_prepared_check(&key, &newer).unwrap();
+    assert!(first.save_prepared_check(&key, &old).is_err());
+    drop(first);
+    assert_eq!(api.objects.lock().unwrap().files()[&path], packed(&newer));
+}
+
+#[test]
 fn publication_check_snapshot_is_fixed_bounded_and_cannot_write_checks() {
     struct Counted {
         git: Git,

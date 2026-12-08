@@ -963,6 +963,13 @@ An empty, duplicate or unknown work is refused. With no selector the ordinary
 combined ledger-and-bank lane is unchanged. Both paths use the same pinned
 checker, environment, retry rules and publication records.
 
+Writable check lanes read each existing `prepared-checks/` file directly through
+GitHub's path API, verifying its requested path, byte count and Git blob digest.
+The saved blob identity still fences a later write against concurrent changes.
+The read-only publication view retains its single immutable index pin. Interrupted
+GET response bodies use the same three-attempt budget as other failed reads;
+an interrupted mutation response remains uncertain and is never replayed.
+
 - A statement refused by Lean, by the target format or by its deadline is
   recorded as `failed`, and its row is withheld from the public index.
 - Infrastructure failures are reported and never recorded, so the next run
