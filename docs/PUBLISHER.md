@@ -426,6 +426,13 @@ digests. Missing or expired evidence keeps model admission closed. Public
 inspection continues independently, and the existing daily and incident limits
 still apply after recovery.
 
+On a stale publication receipt, diagnostics retain its timestamps and bounded
+recent scheduled runs, including the current publisher's active steps and the
+latest actual failure's failed steps. Queue cancellations stay labelled as such.
+Missing context and truncation remain explicit; these additional observations
+do not change health, incident identity or the spent reservation ledger. Only
+public run metadata is projected, without job environments or raw logs.
+
 An authored or pending book keeps its root `paper.json`, book mapping, original
 PDF/source and all existing products. The ordinary publisher also publishes the
 SDK's exact `paper.json`, `paper.pdf` and `source.archive` under `versions/vN/publication/`,
