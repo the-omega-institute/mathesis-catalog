@@ -2027,7 +2027,16 @@ pub fn verify_after(
                     let failed = checks.iter().find(|(name, expected)| {
                         !(crate::paper_pipeline::whole::publication::managed(name)
                             && fetch
-                                .fetch(&format!("{SITE}/{name}"), 8 * 1024 * 1024)
+                                .fetch(
+                                    &format!("{SITE}/{name}"),
+                                    if name.as_str()
+                                        == crate::paper_pipeline::whole::publication::FEED
+                                    {
+                                        crate::paper_pipeline::whole::publication::MAX_FEED_BUDGET
+                                    } else {
+                                        8 * 1024 * 1024
+                                    },
+                                )
                                 .is_ok_and(|actual| **expected == sha(&actual)))
                     });
                     prepared_mismatch = failed.map(|(name, _)| name.clone());
@@ -2136,6 +2145,74 @@ fn prepared_readback_is_required_when_publication_is_enabled() {
         &verify_after(stage, &Unreachable, true).unwrap(),
         true
     ));
+}
+
+#[cfg(test)]
+#[test]
+fn prepared_readback_accepts_the_published_index_budget_and_retains_package_bounds() {
+    use crate::paper_pipeline::whole::publication as prepared;
+    struct BoundedPublic {
+        index: Vec<u8>,
+        package: Vec<u8>,
+        package_path: String,
+    }
+    impl doi::Fetch for BoundedPublic {
+        fn fetch(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
+            let bytes = if url == format!("{SITE}/{}", prepared::FEED) {
+                assert_eq!(cap, prepared::MAX_FEED_BUDGET);
+                &self.index
+            } else {
+                assert_eq!(url, format!("{SITE}/{}", self.package_path));
+                assert_eq!(cap, 8 * 1024 * 1024);
+                &self.package
+            };
+            ensure(bytes.len() <= cap, "HTTP response exceeds limit")?;
+            Ok(bytes.clone())
+        }
+    }
+    let temp = tempfile::tempdir().unwrap();
+    let stage = temp.path();
+    write(&stage.join("plan.json"), &json!({})).unwrap();
+    write(&stage.join("factory/factory.json"), &json!({"entries":[]})).unwrap();
+    let package_path = format!("prepared-paper-targets/{}.json", "a".repeat(64));
+    let mut public = BoundedPublic {
+        index: vec![b' '; 19 * 1024 * 1024],
+        package: b"exact prepared package".to_vec(),
+        package_path,
+    };
+    let receipt = stage.join("applied-prepared-targets.json");
+    let save_receipt = |public: &BoundedPublic| {
+        write(
+            &receipt,
+            &json!({(prepared::FEED):sha(&public.index),
+            (&public.package_path):sha(&public.package)}),
+        )
+        .unwrap();
+    };
+    save_receipt(&public);
+    assert!(verification_complete(
+        &verify(stage, &public).unwrap(),
+        true
+    ));
+
+    public.index.push(b'x');
+    let mismatch = verify(stage, &public).unwrap();
+    assert!(!verification_complete(&mismatch, true));
+    assert_eq!(mismatch["prepared_first_mismatch"], prepared::FEED);
+
+    public.index = vec![b' '; prepared::MAX_FEED_BUDGET + 1];
+    save_receipt(&public);
+    assert!(!verification_complete(
+        &verify(stage, &public).unwrap(),
+        true
+    ));
+
+    public.index.clear();
+    public.package = vec![b' '; 8 * 1024 * 1024 + 1];
+    save_receipt(&public);
+    let mismatch = verify(stage, &public).unwrap();
+    assert!(!verification_complete(&mismatch, true));
+    assert_eq!(mismatch["prepared_first_mismatch"], public.package_path);
 }
 
 fn verify_row(stage: &Path, plan: &Value, row: &Value, fetch: &dyn doi::Fetch) -> Result<Value> {

@@ -125,6 +125,11 @@ raise 'source credentials must stay in native source-reading callers and be abse
   raise 'write token must remain after successful stage and absent in dry-run' unless index && index > stage_index &&
     publisher_steps[index]['if'].include?('!inputs.dry_run') && !publisher_steps[index]['if'].include?('always()')
 end
+raise 'Issues authority must be opt-in, with the existing no-Issues path as default and fallback' unless
+  publisher_steps.find { |step| step['id'] == 'app' }['if'] ==
+    "${{ !inputs.dry_run && vars.MATHESIS_PUBLISHER_ISSUES == 'enabled' }}" &&
+  publisher_steps.find { |step| step['id'] == 'app_no_issues' }['if'] ==
+    "${{ !inputs.dry_run && (vars.MATHESIS_PUBLISHER_ISSUES != 'enabled' || steps.app.outcome == 'failure') }}"
 projection = publisher_steps.find { |step| step['id'] == 'projection' }
 core_mint_index = publisher_steps.index { |step| step['id'] == 'core_app' }
 core_mint = publisher_steps.fetch(core_mint_index)
