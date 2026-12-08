@@ -3,6 +3,28 @@
 //! This stages local data for ordinary review; it performs no GitHub write.
 use super::*;
 
+pub(super) fn new_edition_members(projection: &Path) -> Result<BTreeMap<String, Vec<u8>>> {
+    let mut paper = read(&projection.join("paper.json"))?;
+    let archive = fs::read(projection.join("source.archive"))?;
+    let input = tempfile::tempdir()?;
+    paper["files"]["source"]["path"] = json!("source.archive");
+    paper["files"]["source"]
+        .as_object_mut()
+        .ok_or_else(|| Error::Invalid("published source descriptor missing".into()))?
+        .remove("original_path");
+    write(&input.path().join("paper.json"), &paper)?;
+    atomic(&input.path().join("source.archive"), &archive)?;
+    let output = tempfile::tempdir()?;
+    let report = crate::source_members::materialize(input.path(), output.path())?;
+    if report.state != "available" {
+        eprintln!(
+            "current manuscript members unavailable: {}",
+            report.gap.unwrap_or_default()
+        );
+    }
+    files(output.path(), &[])
+}
+
 /// Retain a real ancestor's same-edition repository address for an existing
 /// book/request registration. All other metadata must match the current root.
 pub fn recover_navigation(

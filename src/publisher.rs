@@ -1889,6 +1889,27 @@ pub fn publication_snapshot(
         }
         updates.insert(path, data);
     }
+    // A new edition enters preparation with its own exact readable members.
+    // Same-edition citation/navigation refreshes preserve their existing
+    // immutable history; historical gaps use explicit source recovery.
+    if citation.is_none()
+        && !remote
+            .entries
+            .contains_key(&format!("versions/v{version}/publication/paper.json"))
+    {
+        for (path, bytes) in source_recovery::new_edition_members(projection)? {
+            if let Some(entry) = remote.entries.get(&path) {
+                ensure(
+                    history["sha256"][&path] == sha(&bytes)
+                        && entry["mode"] == "100644"
+                        && api.blob(repo, entry)? == bytes,
+                    "new edition source conflicts with existing historical bytes",
+                )?;
+            }
+            history["sha256"][&path] = json!(sha(&bytes));
+            updates.insert(path, bytes);
+        }
+    }
     ensure(
         citation.is_none() || history == original_history,
         "citation enrichment cannot extend manuscript history",

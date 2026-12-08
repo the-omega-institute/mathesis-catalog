@@ -48,6 +48,49 @@ fn register(registry: &[u8], snapshot: &BTreeMap<String, Vec<u8>>) -> Result<Opt
         .cloned()
         .collect();
     paths.insert(HISTORY.into());
+    for (path, bytes) in snapshot {
+        if !matches(
+            r"^versions/v[1-9][0-9]*/\.mathesis/manuscript-members\.json$",
+            path,
+        ) {
+            continue;
+        }
+        let report: Value = serde_json::from_slice(bytes)?;
+        let version = report["version"]
+            .as_u64()
+            .ok_or_else(|| Error::Invalid("member report version missing".into()))?;
+        ensure(
+            report["schema"] == crate::source_members::CONTRACT
+                && (report["state"] == "available"
+                    || (report["state"] == "unavailable"
+                        && object(&report["members"])?.is_empty()
+                        && !s(&report["gap"]).is_empty()))
+                && path == &crate::source_members::report_path(version),
+            "publication source member report differs",
+        )?;
+        let archive = snapshot
+            .get(&format!("versions/v{version}/publication/source.archive"))
+            .ok_or_else(|| Error::Invalid("member report archive missing".into()))?;
+        ensure(
+            report["archive_sha256"] == sha(archive)
+                && report["archive_bytes"] == archive.len()
+                && history["sha256"][path] == sha(bytes),
+            "publication source report archive or history differs",
+        )?;
+        paths.insert(path.clone());
+        for (name, member) in object(&report["members"])? {
+            ensure(
+                name.starts_with(&format!("versions/v{version}/manuscript/"))
+                    && snapshot.get(name).is_some_and(|b| {
+                        member["sha256"] == sha(b)
+                            && member["bytes"] == b.len()
+                            && history["sha256"][name] == sha(b)
+                    }),
+                "publication registered source differs from its exact member report",
+            )?;
+            paths.insert(name.clone());
+        }
+    }
     paths.extend(
         snapshot
             .keys()
@@ -280,6 +323,46 @@ mod tests {
 
     fn config() -> Vec<u8> {
         packed(&json!({"registries":{"filemap":REGISTRY}}))
+    }
+
+    #[test]
+    fn new_edition_registration_requires_exact_member_receipt_and_history() {
+        let original = original();
+        let mut files = snapshot();
+        let name = "versions/v2/manuscript/main.tex";
+        let report_path = crate::source_members::report_path(2);
+        let member = b"exact original source".to_vec();
+        let archive = &files["versions/v2/publication/source.archive"];
+        let report = json!({"schema":crate::source_members::CONTRACT,"version":2,
+            "state":"available","archive_sha256":sha(archive),"archive_bytes":archive.len(),
+            "members":{name:{"sha256":sha(&member),"bytes":member.len(),"archive_path":"main.tex"}}});
+        files.insert(name.into(), member);
+        files.insert(report_path.clone(), packed(&report));
+        let mut history: Value = serde_json::from_slice(&files[HISTORY]).unwrap();
+        for path in [name, &report_path] {
+            history["sha256"][path] = json!(sha(&files[path]));
+        }
+        files.insert(HISTORY.into(), packed(&history));
+        let registered = register(&packed(&original), &files).unwrap().unwrap();
+        let parsed: Value = serde_json::from_slice(&registered).unwrap();
+        for path in [name, &report_path] {
+            assert!(arr(&parsed["files"]).iter().any(|row| row["path"] == path));
+        }
+        assert_eq!(parsed["execution_plans"], original["execution_plans"]);
+        assert!(register(&registered, &files).unwrap().is_none());
+        let mut tampered = files.clone();
+        tampered.insert(name.into(), b"changed source".to_vec());
+        assert!(register(&packed(&original), &tampered).is_err());
+        let mut tampered = files.clone();
+        history["sha256"][name] = json!("0".repeat(64));
+        tampered.insert(HISTORY.into(), packed(&history));
+        assert!(register(&packed(&original), &tampered).is_err());
+        let mut tampered = files;
+        tampered.insert(
+            "versions/v2/publication/source.archive".into(),
+            b"other archive".to_vec(),
+        );
+        assert!(register(&packed(&original), &tampered).is_err());
     }
 
     #[test]
