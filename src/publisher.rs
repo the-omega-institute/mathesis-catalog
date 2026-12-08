@@ -24,7 +24,7 @@ pub(crate) use citation::{
 };
 pub use naming::split_doi_publications;
 pub use prepared_data::apply as apply_prepared;
-pub use source_recovery::recover_source;
+pub use source_recovery::{recover_navigation, recover_source};
 pub fn formalization_managed(p: &str) -> bool {
     [
         "README.md",

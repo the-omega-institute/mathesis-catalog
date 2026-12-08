@@ -3,6 +3,94 @@
 //! This stages local data for ordinary review; it performs no GitHub write.
 use super::*;
 
+/// Retain a real ancestor's same-edition repository address for an existing
+/// book/request registration. All other metadata must match the current root.
+pub fn recover_navigation(
+    root: &Path,
+    work: &Value,
+    aliases: &Value,
+    revision: &str,
+) -> Result<Value> {
+    full_sha(revision)?;
+    let ancestry = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["merge-base", "--is-ancestor", revision, "HEAD"])
+        .status()?;
+    ensure(
+        ancestry.success(),
+        "navigation source is not a verified repository ancestor",
+    )?;
+    let bytes = crate::whole_paper::blob(root, revision, "paper.json", 8 * 1024 * 1024)?;
+    let original: Value = serde_json::from_slice(&bytes)?;
+    let current = read(&root.join("paper.json"))?;
+    let old = s(&original["work"]["repository_name"]);
+    ensure(
+        arr(aliases).iter().any(|v| v == old)
+            && current["work"]["work"] == work["work"]
+            && current["work"]["repository_name"] == work["repository"],
+        "navigation recovery requires the existing mapped repository and admitted alias",
+    )?;
+    let mut normalized = original.clone();
+    normalized["work"]["repository_name"] = current["work"]["repository_name"].clone();
+    ensure(
+        normalized == current,
+        "historical navigation differs in source, version, credit or other metadata",
+    )?;
+    let version = current["work"]["current_version"]
+        .as_u64()
+        .filter(|n| *n > 0)
+        .ok_or_else(|| Error::Invalid("navigation edition missing".into()))?;
+    let history_path = ".mathesis/collection-history.json";
+    let mut history = read(&root.join(history_path))?;
+    ensure(
+        history["schema"] == "mathesis.collection-history.v1" && history["work"] == work["work"],
+        "navigation history identity differs",
+    )?;
+    for (path, digest) in object(&history["sha256"])? {
+        ensure(
+            sha(&fs::read(confined(root, path)?)?) == *digest,
+            "navigation recovery refuses changed historical bytes",
+        )?;
+    }
+    let path = format!("versions/v{version}/publication/paper.json");
+    ensure(
+        !root.join(&path).exists() || fs::read(root.join(&path))? == bytes,
+        "navigation recovery cannot replace an existing immutable publication",
+    )?;
+    let receipt_path = format!("versions/v{version}/.mathesis/navigation-origin.json");
+    let receipt = packed(
+        &json!({"schema":"mathesis.publication-navigation-origin.v1",
+        "work":work["work"],"version":version,"revision":revision,"path":"paper.json",
+        "metadata_sha256":sha(&bytes),"original_repository":old,
+        "current_repository":current["work"]["repository_name"],"scope":"navigation only"}),
+    );
+    ensure(
+        !root.join(&receipt_path).exists() || fs::read(root.join(&receipt_path))? == receipt,
+        "navigation origin receipt already differs",
+    )?;
+    let mut updates = BTreeMap::from([(path, bytes), (receipt_path, receipt)]);
+    for (path, bytes) in &updates {
+        history["sha256"][path] = json!(sha(bytes));
+    }
+    updates.insert(history_path.into(), packed(&history));
+    if let Some((path, bytes)) = filemap::recovered_sources(root, &updates)? {
+        updates.insert(path, bytes);
+    }
+    ensure(
+        !root.join(collection::MARKER).exists(),
+        "collection-owned navigation recovery must use the ordinary publisher",
+    )?;
+    for (path, bytes) in &updates {
+        atomic(&confined(root, path)?, bytes)?;
+    }
+    Ok(
+        json!({"schema":"mathesis.navigation-recovery.v1","work":work["work"],
+        "version":version,"revision":revision,"paths":updates.keys().collect::<Vec<_>>(),
+        "publication":"local_review_only"}),
+    )
+}
+
 pub fn recover_source(root: &Path, work: &Value) -> Result<Value> {
     ensure(
         work["publication"] == "public" && work["license"] == "CC-BY-4.0",
@@ -164,6 +252,74 @@ mod tests {
             let before = files(root, &[]).unwrap();
             assert!(recover_source(root, &work).is_err());
             assert_eq!(files(root, &[]).unwrap(), before);
+        }
+    }
+
+    #[test]
+    fn navigation_recovers_real_ancestor_bytes_and_refuses_credit_or_alias_changes() {
+        for reject in ["none", "credit", "alias"] {
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            let mut work = fixture(root);
+            work["repository"] = json!("current-address");
+            let paper = json!({"work":{"work":"fixture","current_version":2,
+                "repository_name":"old-address","authors":[{"name":"Original author"}]}});
+            write(&root.join("paper.json"), &paper).unwrap();
+            let git = |args: &[&str]| {
+                let mut command = std::process::Command::new("git");
+                command
+                    .arg("-C")
+                    .arg(root)
+                    .args([
+                        "-c",
+                        "user.name=Fixture",
+                        "-c",
+                        "user.email=fixture@example.invalid",
+                        "-c",
+                        "commit.gpgsign=false",
+                    ])
+                    .args(args);
+                let output = command.output().unwrap();
+                assert!(
+                    output.status.success(),
+                    "{}",
+                    String::from_utf8_lossy(&output.stderr)
+                );
+                String::from_utf8(output.stdout).unwrap().trim().to_owned()
+            };
+            git(&["init", "-q"]);
+            git(&["add", "."]);
+            git(&["commit", "-qm", "original publication"]);
+            let revision = git(&["rev-parse", "HEAD"]);
+            let mut current = paper.clone();
+            current["work"]["repository_name"] = json!("current-address");
+            if reject == "credit" {
+                current["work"]["authors"][0]["name"] = json!("Another author");
+            }
+            write(&root.join("paper.json"), &current).unwrap();
+            git(&["add", "paper.json"]);
+            git(&["commit", "-qm", "current address"]);
+            let aliases = if reject == "alias" {
+                json!(["unrelated"])
+            } else {
+                json!(["old-address"])
+            };
+            let before = files(root, &[".git"]).unwrap();
+            let result = recover_navigation(root, &work, &aliases, &revision);
+            if reject != "none" {
+                assert!(result.is_err());
+                assert_eq!(files(root, &[".git"]).unwrap(), before);
+            } else {
+                result.unwrap();
+                assert_eq!(
+                    fs::read(root.join("versions/v2/publication/paper.json")).unwrap(),
+                    packed(&paper)
+                );
+                assert_eq!(read(&root.join("paper.json")).unwrap(), current);
+                let stable = files(root, &[".git"]).unwrap();
+                recover_navigation(root, &work, &aliases, &revision).unwrap();
+                assert_eq!(files(root, &[".git"]).unwrap(), stable);
+            }
         }
     }
 }
