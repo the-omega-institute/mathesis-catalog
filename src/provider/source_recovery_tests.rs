@@ -2,6 +2,51 @@ use super::*;
 use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 
+#[test]
+fn inactive_workspace_is_a_retryable_preflight_without_agent_admission() {
+    struct Facts {
+        active: bool,
+        reads: usize,
+    }
+    impl Provider for Facts {
+        fn call(
+            &mut self,
+            _: &str,
+            method: &str,
+            path: &str,
+            _: Option<&[u8]>,
+            _: Option<&str>,
+            _: bool,
+        ) -> Result<Option<Value>> {
+            assert_eq!(method, "GET", "preflight cannot admit a new agent");
+            self.reads += 1;
+            Ok(Some(match path {
+                "/api/v1/workspaces/original-workspace" => {
+                    json!({"status":"ready","sandbox_id":"original-sandbox"})
+                }
+                "/api/v1/sandboxes/original-sandbox" => {
+                    json!({"status":if self.active {"active"} else {"reviving"}})
+                }
+                _ => panic!("unexpected preflight path"),
+            }))
+        }
+    }
+    let mut provider = Facts {
+        active: false,
+        reads: 0,
+    };
+    assert!(matches!(
+        provider.facts(ORIGIN, "original-workspace"),
+        Err(Error::Retryable(_))
+    ));
+    provider.active = true;
+    assert_eq!(
+        provider.facts(ORIGIN, "original-workspace").unwrap(),
+        "original-sandbox"
+    );
+    assert_eq!(provider.reads, 4);
+}
+
 fn fixture() -> (tempfile::TempDir, PathBuf, crate::content::Tree) {
     let temp = tempfile::tempdir().unwrap();
     let repo = temp.path().join("paper");

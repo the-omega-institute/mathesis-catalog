@@ -308,10 +308,21 @@ fn advance_original(
         && run["active_child"].is_null()
     {
         let plan: crate::whole_paper::Plan = serde_json::from_value(run["plan"].clone())?;
-        let eligible = plan.revision.is_none()
+        let revision_available = plan.revision.is_none()
             || run["phase"] == "requires_source_revision"
                 && plan.can_revise_audit_after_mechanical();
-        if eligible {
+        // Historical provider/preflight failures also used `needs_repair`.
+        // A mathematical correction needs an actual saved producer result;
+        // without one, resume the original operation and its idempotency key.
+        // A declared output whose bytes are missing still enters the strict
+        // revision evidence checks instead of silently reauthoring it.
+        let rejected_output = ledger
+            .get(&crate::whole_paper::operation_key(
+                &plan,
+                crate::whole_paper::Stage::Proposal,
+            ))?
+            .is_some_and(|op| op["output_saved"] == true || op["output_sha256"].is_string());
+        if revision_available && (run["phase"] != "needs_repair" || rejected_output) {
             ensure(
                 !recover_run_cleanup(run, ledger, provider)?,
                 "original cleanup pending before bounded source-first correction",
