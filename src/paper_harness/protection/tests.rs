@@ -220,6 +220,28 @@ fn single_use_rule_is_exact_and_capability_requires_real_protected_workflows() {
                 .as_slice(),
         ),
     ]);
+    // This fixture tests a historical admitted checker. A newly pinned SDK
+    // generates its current workflow templates, so use captured historical
+    // installed bytes for this historical exact-template comparison.
+    let mut historical = bootstrap.bundle.clone();
+    for (installed, template) in [
+        (
+            ".github/workflows/paper-proof.yml",
+            "sdk/proof-harness/templates/paper/proof.yml",
+        ),
+        (
+            ".github/workflows/paper-publish.yml",
+            "sdk/proof-harness/templates/paper/publish.yml",
+        ),
+    ] {
+        historical.insert(
+            installed.into(),
+            std::str::from_utf8(templates[template])
+                .unwrap()
+                .replace("__HARNESS_REVISION__", REVISION)
+                .into_bytes(),
+        );
+    }
     let policy = |protected, installed: &BTreeMap<String, Vec<u8>>| {
         crate::paper_targets::protected_preparation_policy_using(
             &format!("{ORG}/{REPO}"),
@@ -238,7 +260,7 @@ fn single_use_rule_is_exact_and_capability_requires_real_protected_workflows() {
             },
         )
     };
-    assert!(policy(false, &bootstrap.bundle).is_err());
+    assert!(policy(false, &historical).is_err());
     let mut api = Git::default();
     let result = api.protect(&bootstrap).unwrap();
     assert_eq!(result.remote.parent, api.head());
@@ -254,12 +276,12 @@ fn single_use_rule_is_exact_and_capability_requires_real_protected_workflows() {
         {"actor_id":123,"actor_type":"Integration","bypass_mode":"always"},
         {"actor_id":5,"actor_type":"RepositoryRole","bypass_mode":"always"}])
     );
-    assert!(policy(true, &bootstrap.bundle).is_ok());
+    assert!(policy(true, &historical).is_ok());
     for workflow in [
         ".github/workflows/paper-proof.yml",
         ".github/workflows/paper-publish.yml",
     ] {
-        let mut changed = bootstrap.bundle.clone();
+        let mut changed = historical.clone();
         changed
             .get_mut(workflow)
             .unwrap()

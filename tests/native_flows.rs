@@ -1569,6 +1569,7 @@ fn admitted_sdk_projection_passes_publication_guards_and_retires_only_owned_path
     assert!(formal.keys().any(|p| p.starts_with("tools/projection/")));
     let mut config = read(&Path::new(env!("CARGO_MANIFEST_DIR")).join("publisher.json")).unwrap();
     config["repository_aliases"] = json!({});
+    config["preprint_publication"] = json!(false); // This fixture isolates the existing formalization projection.
     write(&source.join("publisher.json"), &config).unwrap();
     write(&source.join("repositories.json"), &json!({})).unwrap();
     write(&source.join("publish.json"), &json!([])).unwrap();

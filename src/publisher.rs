@@ -15,6 +15,7 @@ mod catalog_state;
 mod citation;
 mod naming;
 mod prepared_data;
+mod preprints;
 pub use citation::prepare_publication_citations;
 #[cfg(test)]
 pub(crate) use citation::test_collection_citation_alias;
@@ -80,6 +81,7 @@ pub fn formalization_files(root: &Path) -> Result<BTreeMap<String, Vec<u8>>> {
 pub fn catalog_managed(p: &str) -> bool {
     [
         "README.md",
+        "preprints.json",
         "works.json",
         "nodes.json",
         "stats.json",
@@ -385,6 +387,18 @@ pub fn prepare_with_archives(
     let allowed = read(&source.join("publish.json"))?;
     let snapshot = stage.join("snapshot");
     let output = stage.join("output");
+    if config["preprint_publication"] == true {
+        sdk_run(
+            binary,
+            &[
+                "preprints",
+                "--api-base",
+                s(&config["api_base"]),
+                "--output",
+                &stage.join("preprints").to_string_lossy(),
+            ],
+        )?;
+    }
     sdk_run(
         binary,
         &[
@@ -413,6 +427,12 @@ pub fn prepare_with_archives(
             "--mapping".into(),
             map.to_string_lossy().into_owned(),
         ];
+        if config["preprint_publication"] == true {
+            args.extend([
+                "--preprints".into(),
+                stage.join("preprints").to_string_lossy().into_owned(),
+            ]);
+        }
         if materials {
             args.extend([
                 "--materials".into(),
@@ -662,6 +682,9 @@ pub fn prepare_with_archives(
     // These files become paper-owned after the initial installation. Keep
     // them outside the collection's periodic ownership marker above.
     crate::paper_harness::stage_new(stage, &read(&stage.join("plan.json"))?)?;
+    preprints::stage_paper_access(&http, &config, &planned, stage)?;
+    preprints::validate(stage, &config)?;
+    preprints::validate_paper_access(stage, &config, &planned)?;
     write(&stage.join("seal.json"), &seal_files(stage)?)?;
     Ok(())
 }
@@ -1084,6 +1107,8 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
     let mut pages_control = crate::control_pin::Retention::default();
     let source_reader = Http::new()?.paper_source_reader()?;
     let plan = checked_stage_plan(source, stage)?;
+    let preprint_plan = preprints::validate(stage, &plan["config"])?;
+    let author_access = preprints::validate_paper_access(stage, &plan["config"], &plan["mapping"])?;
     let bootstraps = crate::paper_harness::checked_new(stage, &plan)?;
     let publisher_actor = if bootstraps.is_empty() {
         None
@@ -1541,6 +1566,8 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
             issue(api, repo, &fs::read_to_string(stage.join("checklist.md"))?)?;
         }
     }
+    preprints::apply(api, stage, &preprint_plan, receipts)?;
+    preprints::apply_paper_access(api, &author_access, receipts)?;
     receipts["formalization"] = api.sync(
         "formalization",
         &formal,
@@ -1588,6 +1615,10 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
             .contains(&p)
                 || prepared_projection.is_some() && prepared::managed(p)
                 || p.starts_with("doi/")
+                || p.starts_with("preprints/")
+                || preprint_plan
+                    .iter()
+                    .any(|row| p.starts_with(&format!("{}/", s(&row["repository"]))))
                 || alias_names.contains(p.split('/').next().unwrap_or(""))
         },
         "Refresh Mathesis paper site",
