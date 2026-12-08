@@ -10,31 +10,37 @@ fn server(replies: Vec<(u16, Vec<u8>, usize)>) -> (String, thread::JoinHandle<Ve
         for (status, bytes, length) in replies {
             let deadline = Instant::now() + Duration::from_secs(10);
             let mut stream = loop {
-                if let Ok((stream, _)) = listener.accept() {
+                assert!(Instant::now() < deadline, "bounded HTTP fixture timed out");
+                if let Ok((mut stream, _)) = listener.accept() {
+                    stream
+                        .set_read_timeout(Some(Duration::from_secs(5)))
+                        .unwrap();
+                    let mut request = Vec::new();
+                    let mut byte = [0];
+                    while !request.ends_with(b"\r\n\r\n") && request.len() < 8192 {
+                        if stream.read(&mut byte).unwrap_or(0) == 0 {
+                            break;
+                        }
+                        request.push(byte[0]);
+                    }
+                    // An eagerly opened/cancelled connection is not an HTTP
+                    // request and must not consume a scripted response.
+                    if request.is_empty() {
+                        continue;
+                    }
+                    assert!(request.ends_with(b"\r\n\r\n"), "incomplete fixture request");
+                    requests.push(
+                        String::from_utf8(request)
+                            .unwrap()
+                            .lines()
+                            .next()
+                            .unwrap()
+                            .to_owned(),
+                    );
                     break stream;
                 }
-                assert!(Instant::now() < deadline, "bounded HTTP fixture timed out");
                 thread::sleep(Duration::from_millis(5));
             };
-            stream
-                .set_read_timeout(Some(Duration::from_secs(2)))
-                .unwrap();
-            let mut request = Vec::new();
-            let mut byte = [0];
-            while !request.ends_with(b"\r\n\r\n") && request.len() < 8192 {
-                if stream.read(&mut byte).unwrap_or(0) == 0 {
-                    break;
-                }
-                request.push(byte[0]);
-            }
-            requests.push(
-                String::from_utf8(request)
-                    .unwrap()
-                    .lines()
-                    .next()
-                    .unwrap()
-                    .to_owned(),
-            );
             write!(stream,"HTTP/1.1 {status} Fixture\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n").unwrap();
             stream.write_all(&bytes).unwrap();
             stream.flush().unwrap();
