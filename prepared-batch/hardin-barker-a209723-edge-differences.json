@@ -4,8 +4,8 @@
  "version": 6,
  "repository": {
   "name": "mathesis-papers/10.5281-zenodo.23903300-zeros-and-ones-of-a309019-a002487-proof-of-beck-s-conjectures",
-  "revision": "4fdfa49e28359dacd34ee80183f2c8bf43dd2290",
-  "tree": "83b10780267868cb92340bed8b254f3358a5b15a"
+  "revision": "7aad39518ae680597f526f25eaff33c2277672f1",
+  "tree": "f3800b3e946a8a08e117838403f0ab63406eea9d"
  },
  "archive_sha256": "f14a6f8fa5eb647cf21685296d5b35866b279938444416d02f3621ad7db1648b",
  "authors": [
@@ -17,22 +17,30 @@
   "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
   "statement_check": "mathesis.target-elaboration.v1"
  },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "unresolved omission: The universal classification of valid tiles as exactly the eight labelled tuples of eq:tiles and the resulting labelled adjacency are useful proved structural facts (note.tex lines 93–115, with the alternating-row centers and leaves at lines 121–147). c1.lean and c2.lean give the signed tile predicate and c2 gives an abstract component isomorphism. The exact tile classification and the identity of the rows in the two stars are absent from the targets, even though they determine local transitions and the branching rows in the graph proof.",
+   "unresolved omission: The source proves the recurrence D(2r)=D(r), D(2r+1)=D(r)+D(r+1)+U(r−1) for r≥1 and proves U(t)>0 for every t≥1 (note.tex lines 284–295). These are general facts used to classify both the zero and the one indices. c5 includes D≥0 and the index sets, c4 gives the product coefficient recurrence, and c10 classifies two individual U values. The recurrence for D and the universal positive-index bound for U appear only as source or prerequisite material.",
+   "unresolved omission: The proof of cor:divisor shows that an admissible transition from a positive predecessor p to a positive successor m is equivalent to the existence of factors u,v≥3 with uv=2p and m=(u−1)(v−1) (note.tex lines 379–383, reused at lines 411–426). c7.lean states minimality in terms of the cleared divisor condition. c8.lean lines 17–20 give a shifted factor sum under an admissibility hypothesis, and lines 28–29 characterize whether some predecessor exists. The full two-way characterization for each pair (p,m) is absent."
+  ]
+ },
  "entries": [
   {
-   "id": "direct-9bcdd7338920b30b9af473dc",
+   "id": "direct-74b1ab36d1d421a9b341df6e",
    "candidate": "c1",
    "claims": [
     "s1"
    ],
    "kind": "written-result",
    "source": {
-    "path": "manuscript/note.tex",
-    "sha256": "7ccf7ef3499b17e405f4dfbee6c416df05f592337dd9f55345009981728dd42e",
-    "bytes": 15783,
-    "locator": "quote_1: bytes 1805..2067 sha256 c3977e7921d05f811bd6779b3d13d33b5fa719e9ac059d0e78cf71056e36b624; quote_2: bytes 2363..2405 sha256 8f08b83ae77e942f712b1cc7d45dcc855de3e72207a750501054eac948e1df42; quote_3: bytes 2507..2594 sha256 25ce835881a6c52c3f3662f365e1e62efa01b26c25deebbb7c8256170c9bc19c; quote_4: bytes 2643..2702 sha256 e5fa30c63351f27e2483bcf81c348d3e42c5045ef26c5f4eea87a1a8a44f462f; quote_5: bytes 2718..2774 sha256 41102eaf50805e6ef71ec27de1b31e183a16d69466be75fb6a96a0e77e70fa01"
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 2255..2759 sha256 7110941faf230d6eafb9e1fd2a545c2a00c8da13b3d95595918b297b28a69de4; quote_2: bytes 2761..2922 sha256 3c5af8b353cf7b3c02959ce51e7e9622dd76fd6ce71a14540bcb988b53f7bae8; quote_3: bytes 2923..3235 sha256 7579f00c3e7f932b770851104c68834d1f7ca0c2d94ab393db992bbee05f4fe2; quote_4: bytes 8616..9549 sha256 50dee20dc1c88065dda50cc5737c543f1d07470f01a2a40f0116f49657a08127"
    },
-   "lean": "import Mathlib\n\n-- Source (Section 1): a subblock [[a,b],[c,d]] is valid when the four signed\n-- integer differences b-a, d-b, c-d, a-c are pairwise distinct.\ndef goodBlock (a b c d : Fin 3) : Prop :=\n  [((b.val : ℤ) - a.val), ((d.val : ℤ) - b.val), ((c.val : ℤ) - d.val),\n    ((a.val : ℤ) - c.val)].Nodup\n\n-- Source (Section 1): an (n+1)×(k+1) array with entries in {0,1,2} all of whose\n-- consecutive 2×2 subblocks are valid. Row index first, column index second.\ndef validArray (n k : ℕ) (A : Fin (n + 1) → Fin (k + 1) → Fin 3) : Prop :=\n  ∀ (r : Fin n) (i : Fin k),\n    goodBlock (A r.castSucc i.castSucc) (A r.castSucc i.succ)\n      (A r.succ i.castSucc) (A r.succ i.succ)\n\n-- Source: N(n,k), the number of labelled valid arrays.\nnoncomputable def N (n k : ℕ) : ℕ :=\n  Nat.card {A : Fin (n + 1) → Fin (k + 1) → Fin 3 // validArray n k A}\n\n-- Source: T(n,k) = N(n,k)/4 (Hardin's normalization).\nnoncomputable def T (n k : ℕ) : ℚ := (N n k : ℚ) / 4\n\n-- Source eq. (b): b(2m+1) = 2^(m+1), b(2m+2) = 3·2^m (m ≥ 0); b(0) is unused.\ndef b : ℕ → ℕ\n  | 0 => 0\n  | n + 1 => if n % 2 = 0 then 2 ^ (n / 2 + 1) else 3 * 2 ^ (n / 2)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n k : ℕ, 1 ≤ n → 1 ≤ k → T n k = (b n : ℚ) + (b k : ℚ) - 2) ∧\n  (∀ m : ℕ, T (2 * m + 1) 4 = (2 : ℚ) ^ (m + 1) + 4 ∧\n            T (2 * m + 2) 4 = 3 * (2 : ℚ) ^ m + 4) ∧\n  (PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else T n 4) *\n      ((1 - PowerSeries.X) * (1 - 2 * PowerSeries.X ^ 2)) =\n    PowerSeries.X * (6 + PowerSeries.X - 11 * PowerSeries.X ^ 2))\n",
-   "target_sha256": "592c62a17f3e9e53cf835aebab607c0c597ad133741a7cae1b4df48286e6b201",
+   "lean": "import Mathlib\n\n-- The signed clockwise differences of a ternary tile, as in Section 1.\ndef validTile (a b c d : Fin 3) : Prop :=\n  Function.Injective (![ (b.val : ℤ) - a.val, (d.val : ℤ) - b.val,\n    (c.val : ℤ) - d.val, (a.val : ℤ) - c.val ] : Fin 4 → ℤ)\n\n-- Two words are adjacent when every consecutive tile is valid (Section 2).\ndef rowAdj (k : ℕ) (s t : Fin (k+1) → Fin 3) : Prop :=\n  ∀ j : Fin k, validTile (s j.castSucc) (s j.succ) (t j.castSucc) (t j.succ)\n\n-- N(n,k) is the number of labelled arrays; T(n,k)=N(n,k)/4 (Section 1).\nnoncomputable def arrayT (n k : ℕ) : ℚ :=\n  (Nat.card {A : Fin (n+1) → Fin (k+1) → Fin 3 //\n    ∀ i : Fin n, rowAdj k (A i.castSucc) (A i.succ)} : ℚ) / 4\n\n-- The positive-index parity formulas for b (equation (1)).\ndef baseCount (n : ℕ) : ℕ :=\n  if n % 2 = 1 then 2 ^ (n / 2 + 1) else 3 * 2 ^ (n / 2 - 1)\n\n-- The series A_k has zero degree-zero term and coefficients T(n,k) for n≥1.\nnoncomputable def arraySeries (k : ℕ) : PowerSeries ℚ :=\n  PowerSeries.mk (fun n => if n = 0 then 0 else arrayT n k)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n k : ℕ, 0 < n → 0 < k →\n    arrayT n k = (baseCount n : ℚ) + (baseCount k : ℚ) - 2) ∧\n  (∀ k : ℕ, 0 < k →\n    let C : ℚ := (baseCount k : ℚ) - 2\n    (∀ m : ℕ, arrayT (2*m+1) k = 2^(m+1) + C ∧\n      arrayT (2*m+2) k = 3*2^m + C) ∧\n    (1 - PowerSeries.X) * (1 - 2 * PowerSeries.X^2) * arraySeries k =\n      PowerSeries.X * (PowerSeries.C (C+2) + PowerSeries.X -\n        PowerSeries.C (2*C+3) * PowerSeries.X^2) ∧\n    (∀ n : ℕ, 1 ≤ n → arrayT (n+2) k = 2*arrayT n k - C) ∧\n    (∀ n : ℕ, 4 ≤ n → arrayT n k =\n      arrayT (n-1) k + 2*arrayT (n-2) k - 2*arrayT (n-3) k) ∧\n    Filter.Tendsto (fun n : ℕ => (arrayT n k : ℝ) ^ (1 / (n : ℝ)))\n      Filter.atTop (nhds (Real.sqrt 2)))\n",
+   "target_sha256": "995a89e4893e0c5d125dbec03fa57e43547a087c23ac73be154a6e21c76b4c9c",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -40,82 +48,184 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "592c62a17f3e9e53cf835aebab607c0c597ad133741a7cae1b4df48286e6b201",
+    "target_sha256": "995a89e4893e0c5d125dbec03fa57e43547a087c23ac73be154a6e21c76b4c9c",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T09:51:10.552947391Z"
+    "checked_at": "2026-12-08T12:40:31.292062Z"
    },
    "template": {
     "role": "main_result",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "For $n,k\\ge1$, $N(n,k)$ is the number of labelled $(n+1)\\times(k+1)$ arrays with entries in $\\{0,1,2\\}$ such that every consecutive $2\\times2$ subblock $\\begin{smallmatrix}a&b\\\\c&d\\end{smallmatrix}$ has four pairwise distinct signed integer differences $b-a,\\ d-b,\\ c-d,\\ a-c$. No quotient by symmetries. $T(n,k)=N(n,k)/4$. $b(2m+1)=2^{m+1}$, $b(2m+2)=3\\cdot2^m$ for $m\\ge0$. $a(n)=T(n,4)$ is A209723.",
-     "domains": "$n,k,m$ natural numbers; array entries in $\\{0,1,2\\}$; differences in $\\mathbb Z$; $T$ rational-valued (it is an integer by the theorem); generating function a formal power series over $\\mathbb Q$.",
-     "quantifiers": "For all $n\\ge1$ and all $k\\ge1$: $T(n,k)=b(n)+b(k)-2$. For all $m\\ge0$: $a(2m+1)=2^{m+1}+4$ and $a(2m+2)=3\\cdot2^m+4$. The series $\\sum_{n\\ge1}a(n)x^n$ equals $x(6+x-11x^2)/((1-x)(1-2x^2))$.",
-     "assumptions": "$n\\ge1$, $k\\ge1$ (array has at least two rows and two columns).",
-     "conclusions": "$T(n,k)=b(n)+b(k)-2$; the parity formulas for $a(n)=T(n,4)$; the rational generating function of $a$, stated as the formal power series identity $\\bigl(\\sum_{n\\ge1}a(n)x^n\\bigr)(1-x)(1-2x^2)=x(6+x-11x^2)$.",
-     "boundaries": "$n=0$ or $k=0$ excluded; the source says the enumeration is not extended to $n=0$ and the series has zero constant term. Smallest case $n=k=1$: $T(1,1)=2$.",
-     "nonvacuity": "The hypotheses are $n,k\\ge1$, so they hold for every positive size; e.g. A209723 begins $6,7,8,10,12,16$ (source), and $T(1,4)=b(1)+b(4)-2=2+6-2=6$.",
-     "why_useful": "Proves Barker's July 12, 2018 conjectures in A209723 and gives a closed form for every column of A209727. The companion formulas and recurrences for A209721-A209726 follow from it.",
-     "prerequisites": "Lemma 1 (decomposition of $H_k$ into two $K_{1,2}$ and $2b(k)-4$ copies of $K_2$, candidate c2), the classification of the eight valid tiles, and counting walks in $K_{1,2}$ and $K_2$ (transfer-matrix method, Stanley EC1 §4.7)."
+     "definitions": "For positive n,k, N(n,k) counts labelled (n+1) by (k+1) arrays over {0,1,2} with pairwise distinct signed integer clockwise edge differences b−a,d−b,c−d,a−c in each contiguous tile (a,b,c,d), top row a,b and bottom c,d. T(n,k)=N(n,k)/4. The parity definition is b(2m+1)=2^(m+1), b(2m+2)=3·2^m. Write C_k=b(k)−2, a(n)=T(n,2), and A_k(x)=Σ_{n≥1} T(n,k)x^n.",
+     "domains": "n,k positive integers, m any nonnegative integer, entries in {0,1,2}, x a formal indeterminate over the rationals. Real root limit uses n tending to infinity.",
+     "quantifiers": "For every n,k≥1 the rectangle formula holds. For every k≥1, both parity formulas hold for every m≥0, the series identity holds, the lag-two recurrence holds for every n≥1, the order-three recurrence holds for every n≥4, and the nth-root limit holds as n tends to infinity.",
+     "assumptions": "Only positive array gap dimensions and the tile condition in the definition. No quotient by rotations or relabelling.",
+     "conclusions": "T(n,k)=b(n)+b(k)−2. T(2m+1,k)=2^(m+1)+C_k and T(2m+2,k)=3·2^m+C_k, including a(2m+1)=2^(m+1)+1 and a(2m+2)=3·2^m+1. A_k(x)=x((C_k+2)+x−(2C_k+3)x²)/((1−x)(1−2x²)), including the displayed generating function for a. T(n+2,k)=2T(n,k)−C_k, and T(n,k)=T(n−1,k)+2T(n−2,k)−2T(n−3,k). For each k, the real nth root tends to sqrt(2).",
+     "boundaries": "Includes n=k=1 and m=0. At k=1 the offset is zero, so the lag-two recurrence specializes to T(n+2,1)=2T(n,1). The formal series has zero coefficient at degree zero, and there is no array claim for a zero gap dimension.",
+     "nonvacuity": "The paper enumerates eight admissible 2×2 tiles (for example (0,1,2,0)), so N(1,1)=8 and T(1,1)=2. It gives a(1)=3.",
+     "why_useful": "Solves Hardin's all-width array enumeration and Barker's empirical formulas. The companions describe every column's recurrence, rational generating function and exponential growth rate.",
+     "prerequisites": "Lemma on H_k's nonisolated components and the array-walk correspondence, then walk counts on the stars and edges. The series and root limit use the derived parity formulas."
     }
    },
    "reading": {
     "en": {
-     "title": "Closed formula for ternary arrays with distinct clockwise edge differences",
-     "statement": "For $n,k\\ge1$, let $N(n,k)$ be the number of $(n+1)\\times(k+1)$ arrays with entries in $\\{0,1,2\\}$ (no symmetry quotient) such that every consecutive $2\\times2$ subblock $\\begin{smallmatrix}a&b\\\\c&d\\end{smallmatrix}$ has four pairwise distinct integer differences $b-a,\\ d-b,\\ c-d,\\ a-c$. Put $T(n,k)=N(n,k)/4$, and $b(2m+1)=2^{m+1}$, $b(2m+2)=3\\cdot2^m$ for $m\\ge0$. Then $T(n,k)=b(n)+b(k)-2$ for all $n,k\\ge1$. In particular $a(n)=T(n,4)$ (A209723) satisfies $a(2m+1)=2^{m+1}+4$ and $a(2m+2)=3\\cdot2^m+4$ for $m\\ge0$, and as formal power series $\\bigl(\\sum_{n\\ge1}a(n)x^n\\bigr)(1-x)(1-2x^2)=x(6+x-11x^2)$.",
-     "motivation": "Hardin's OEIS sequence A209723 counts five-column arrays of this kind, and Barker conjectured parity formulas and a generating function for it. A closed form for every rectangular size settles these conjectures, the related sequences A209721–A209726, and the columns of A209727.",
-     "credit": "Proved by Haobo Ma and Wenlin Zhang. The array counts are Hardin's (OEIS A209723/A209727) and the conjectured formulas are Barker's (July 12, 2018). Andrew's 2024 Math Stack Exchange answer gave an earlier tile-based outline for the four-column case. The paper says its Lean file covers only the case $k=4$.",
-     "contribution": "The proof classifies the eight valid tiles and builds the row-compatibility graph $H_k$ on rows of length $k+1$, which decomposes into two stars $K_{1,2}$ and $2b(k)-4$ isolated edges (see the lemma). Counting walks of length $n$ in $K_{1,2}$ and $K_2$ by the transfer-matrix method gives $N(n,k)=4b(n)+2(2b(k)-4)$, hence the formula. The parity formulas and the generating function for $k=4$ follow by direct algebra."
+     "title": "Counting ternary arrays with distinct clockwise edge differences",
+     "statement": "For positive integers $n,k$, let $N(n,k)$ count labelled $(n+1)\\times(k+1)$ arrays with entries in $\\{0,1,2\\}$ such that in every contiguous $2\\times2$ block with top row $(a,b)$ and bottom row $(c,d)$, the four signed integer differences $b-a,d-b,c-d,a-c$ are pairwise distinct. Count every such array separately, with no identification under rotations or relabelling, and set $T(n,k)=N(n,k)/4$. Define $b(2m+1)=2^{m+1}$ and $b(2m+2)=3\\cdot2^m$ for all integers $m\\ge0$. Then for all $n,k\\ge1$, $T(n,k)=b(n)+b(k)-2$.\n\nFor each fixed $k\\ge1$, put $C_k=b(k)-2$ and let $A_k(x)=\\sum_{n\\ge1}T(n,k)x^n$ be a formal power series over the rationals. The sequence and series satisfy the following identities and limit.\n- For every $m\\ge0$, $T(2m+1,k)=2^{m+1}+C_k$ and $T(2m+2,k)=3\\cdot2^m+C_k$.\n- $A_k(x)=\\frac{x((C_k+2)+x-(2C_k+3)x^2)}{(1-x)(1-2x^2)}$ as formal power series.\n- For every $n\\ge1$, $T(n+2,k)=2T(n,k)-C_k$.\n- For every $n\\ge4$, $T(n,k)=T(n-1,k)+2T(n-2,k)-2T(n-3,k)$.\n- As $n\\to\\infty$ through positive integers, $T(n,k)^{1/n}\\to\\sqrt{2}$ in the real numbers.\n\nIn particular, the three-column sequence $a(n)=T(n,2)$ (A209721) satisfies $a(2m+1)=2^{m+1}+1$, $a(2m+2)=3\\cdot2^m+1$ for $m\\ge0$, and its generating function is $\\frac{x(3+x-5x^2)}{(1-x)(1-2x^2)}$. At $k=1$ the lag-two recurrence reduces to $T(n+2,1)=2T(n,1)$ for $n\\ge1$.",
+     "motivation": "Hardin’s rectangular-array problem imposes a local constraint on adjacent entries. Barker’s formulas and empirical recurrences for individual column widths suggest a uniform enumeration that explains all columns of OEIS A209727, including their growth rates.",
+     "credit": "Haobo Ma and Wenlin Zhang prove the all-width result in their November 3, 2026 rectangle theorem and retain its proof in this paper. They use Hardin’s normalization in A209727, settle Barker’s formulas for A209721–A209726, extend Andrew’s 2024 four-column tile argument, and use the usual array-to-walk correspondence of the transfer-matrix method described by Stanley.",
+     "contribution": "The proof views each array as a walk in the graph of compatible rows. Its nonisolated components are two three-vertex stars and $2b(k)-4$ single edges, contributing $4b(n)$ and $2(2b(k)-4)$ walks of length $n$, respectively. Dividing the resulting count by four gives the rectangle formula. Summing the parity formulas gives the rational generating function, while their lag-two scaling gives the recurrences and their exponential growth gives the root limit."
     },
     "zh": {
-     "title": "具有互异顺时针边差的三元数组的闭式公式",
-     "statement": "对 $n,k\\ge1$,设 $N(n,k)$ 为元素取自 $\\{0,1,2\\}$ 的 $(n+1)\\times(k+1)$ 数组的个数(不按对称性取商),要求每个相邻 $2\\times2$ 子块 $\\begin{smallmatrix}a&b\\\\c&d\\end{smallmatrix}$ 的四个整数差 $b-a,\\ d-b,\\ c-d,\\ a-c$ 两两不同。令 $T(n,k)=N(n,k)/4$,并对 $m\\ge0$ 令 $b(2m+1)=2^{m+1}$,$b(2m+2)=3\\cdot2^m$。则对所有 $n,k\\ge1$ 有 $T(n,k)=b(n)+b(k)-2$。特别地,$a(n)=T(n,4)$(A209723)对 $m\\ge0$ 满足 $a(2m+1)=2^{m+1}+4$,$a(2m+2)=3\\cdot2^m+4$,并且作为形式幂级数 $\\bigl(\\sum_{n\\ge1}a(n)x^n\\bigr)(1-x)(1-2x^2)=x(6+x-11x^2)$。",
-     "motivation": "Hardin 的 OEIS 序列 A209723 计数此类五列数组,Barker 曾猜想其奇偶公式与生成函数。对所有矩形尺寸给出闭式,即解决了这些猜想,以及相关序列 A209721–A209726 和 A209727 的各列。",
-     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。数组计数来自 Hardin(OEIS A209723/A209727),猜想公式由 Barker 提出(2018 年 7 月 12 日)。Andrew 2024 年在 Math Stack Exchange 上的回答给出了四列情形的早期瓦片式思路。论文指出其 Lean 文件仅涵盖 $k=4$ 的情形。",
-     "contribution": "证明先对八种合法瓦片分类,并构造长度为 $k+1$ 的行的相容图 $H_k$,它分解为两个星图 $K_{1,2}$ 与 $2b(k)-4$ 条孤立边(见引理)。用转移矩阵法数 $K_{1,2}$ 和 $K_2$ 中长为 $n$ 的游走,得 $N(n,k)=4b(n)+2(2b(k)-4)$,从而得到公式。$k=4$ 时的奇偶公式与生成函数由直接代数计算得出。"
+     "title": "顺时针边差两两不同的三元数组计数",
+     "statement": "对正整数 $n,k$，设 $N(n,k)$ 为满足如下条件的带标号 $(n+1)\\times(k+1)$ 数组的个数：元素属于 $\\{0,1,2\\}$，且每个连续 $2\\times2$ 子块（上行为 $(a,b)$，下行为 $(c,d)$）的四个带符号整数差 $b-a,d-b,c-d,a-c$ 两两不同。每个符合条件的数组均单独计数，旋转或重新标号不造成等同，并令 $T(n,k)=N(n,k)/4$。对所有整数 $m\\ge0$，定义 $b(2m+1)=2^{m+1}$、$b(2m+2)=3\\cdot2^m$。则对所有 $n,k\\ge1$，有 $T(n,k)=b(n)+b(k)-2$。\n\n对每个固定的 $k\\ge1$，令 $C_k=b(k)-2$，并设 $A_k(x)=\\sum_{n\\ge1}T(n,k)x^n$ 为有理数域上的形式幂级数。该数列与级数满足以下恒等式和极限。\n- 对所有 $m\\ge0$，有 $T(2m+1,k)=2^{m+1}+C_k$ 和 $T(2m+2,k)=3\\cdot2^m+C_k$。\n- 作为形式幂级数，$A_k(x)=\\frac{x((C_k+2)+x-(2C_k+3)x^2)}{(1-x)(1-2x^2)}$。\n- 对所有 $n\\ge1$，有 $T(n+2,k)=2T(n,k)-C_k$。\n- 对所有 $n\\ge4$，有 $T(n,k)=T(n-1,k)+2T(n-2,k)-2T(n-3,k)$。\n- 当 $n$ 取正整数并趋向无穷大时，实数意义下有 $T(n,k)^{1/n}\\to\\sqrt{2}$。\n\n特别地，三列数组数列 $a(n)=T(n,2)$（A209721）对 $m\\ge0$ 满足 $a(2m+1)=2^{m+1}+1$、$a(2m+2)=3\\cdot2^m+1$，其生成函数为 $\\frac{x(3+x-5x^2)}{(1-x)(1-2x^2)}$。当 $k=1$ 时，间隔为二的递推式化为 $T(n+2,1)=2T(n,1)$（$n\\ge1$）。",
+     "motivation": "Hardin 的矩形数组问题对相邻元素施加了局部约束。Barker 针对不同列宽提出的公式和经验递推式启发了统一的计数方法，以解释 OEIS A209727 的所有列，包括它们的增长率。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 在 2026 年 11 月 3 日的矩形数组定理中证明了适用于所有列宽的结论，并在本文中保留了该证明。他们采用 A209727 中 Hardin 的归一化方式，证明 Barker 针对 A209721–A209726 提出的公式，将 Andrew 于 2024 年针对四列情形的局部子块论证推广到所有列宽，并使用 Stanley 所述转移矩阵方法中的数组与游走的标准对应关系。",
+     "contribution": "证明将每个数组视为行相容图中的一条游走。该图的非孤立连通分量为两个三顶点星图和 $2b(k)-4$ 条独立边，它们分别贡献 $4b(n)$ 和 $2(2b(k)-4)$ 条长度为 $n$ 的游走。将所得计数除以四，即得矩形数组公式。对奇偶指标公式求和可得有理生成函数，利用它们间隔为二的倍增关系可得递推式，利用其指数增长可得各项的 $n$ 次方根的极限。"
     }
    },
    "selection": {
     "priority": "deep",
     "reason": {
-     "en": "The main theorem needs the full tile classification and the graph decomposition of the lemma.",
-     "zh": "主定理需要完整的瓦片分类以及引理中的图分解。"
+     "en": "The result combines the all-width graph decomposition with walk counting, formal power series and an asymptotic limit.",
+     "zh": "这一结论结合了适用于所有列宽的图分解、游走计数、形式幂级数和渐近极限。"
     },
     "dependencies": [
      {
       "entry_id": "c2",
-      "target_identity": "direct-997bb7066e031fa22ff9f4e4"
+      "target_identity": "direct-06d0e1f2b29ff341ee4b4d54"
      }
     ]
    },
    "audit": {
     "verdict": "matches",
-    "argument": "The array model `Fin (n+1) → Fin (k+1) → Fin 3` with the block a=A r i, b=A r (i+1), c=A (r+1) i, d=A (r+1) (i+1) and `List.Nodup` of the ℤ-valued differences [b-a, d-b, c-d, a-c] is exactly the source condition on every consecutive subblock [[a,b],[c,d]] of an (n+1)×(k+1) labelled ternary array. N is the plain cardinality with no symmetry quotient, and T = N/4 in ℚ, so there is no truncated division. `b` reproduces eq. (b): for j=2m it gives 2^(m+1)=b(2m+1), and for j=2m+1 it gives 3·2^m=b(2m+2). b 0 is never used because of the hypotheses 1 ≤ n, 1 ≤ k. The three conjuncts are the all-size formula for n,k ≥ 1, the parity formulas for a(n)=T(n,4) for all m ≥ 0 (k=4 means five columns, i.e. A209723), and the generating function. The source states the generating function as a quotient with the coefficient at 0 equal to zero (the source explicitly says it assigns a zero constant term). Here it is multiplied out against (1-x)(1-2x^2), which is equivalent in ℚ[[x]] because that denominator is a unit. Sanity check: T(1,1)=8/4=2=b(1)+b(1)-2 and T(1,4)=6. The statement is faithful and nonvacuous."
+    "argument": "The finite array subtype counts labelled ternary arrays of the specified dimensions, and castSucc and succ check each consecutive tile once with signed integer clockwise differences. Rational division realizes the exact normalization in note.tex lines 45–54. For positive indices baseCount gives the two source parities, and the all-width proposition includes the three-column consequences at k=2 and the zero-offset lag-two recurrence at k=1. The two formal-series denominator factors have constant coefficient one, and the real-power limit along atTop gives the claimed nth-root limit for each positive width (lines 61–70 and 179–200)."
    },
    "provenance": {
-    "whole_key": "3a6f401419022cdc49be1b5e80cd0ac5aafd0ba264140665f060be3a12c8299a",
-    "child_key": "b171c5ca77236d21499d849574d9a68e1f771290ed23f3047aa7bdd381d146ce",
-    "whole_proposal_sha256": "e247693c689378d7af79b824ac74ea2a426abe4290eaa322f37a78dfb2ef7049",
-    "whole_audit_sha256": "d273035788b4df782d30d488d07d7f1d7c8b7b9a1bd2b8841b6112e4258b381e",
-    "proposal_sha256": "67f350d2d6b99029ade670efaba53601b1e6104781de4a206395a14b42d417d9",
-    "audit_sha256": "f7370c926ea14f257857827e18fc92b362399386d2a8eca44d8f6d75535a9c97"
-   }
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "66d895a6f155da2f8c5ccd9c028a4e47548c5f3a28bec9d6df64052f97e42e72",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "d91860030b0a35c26d448cbeb3c43b7cf0cc50cbbae779588fdbaf33e4cd233c",
+    "audit_sha256": "732aeff6e08b0fd845cbe855e7591e3349da7d77c4f7ac2b21a13e574d9170b6"
+   },
+   "coverage_comparison": {
+    "relation": "partial",
+    "query_receipt_sha256": "add9a2ab4bf91d0d5ca3c39e320ee112d2577b69f817a14c4eb8c7be7ddccaf2",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209723EdgeDifferences.DistinctClockwise",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209723EdgeDifferences.IsSourceArray",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209723EdgeDifferences.a",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209723EdgeDifferences.IsSourceSeries",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209723EdgeDifferences.claim",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209723EdgeDifferences.result",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "lag_two",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "series_exists",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721EdgeDifferences.IsSourceArray",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721EdgeDifferences.a",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721EdgeDifferences.IsSourceSeries",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721EdgeDifferences.claim",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721EdgeDifferences.a_initial",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721EdgeDifferences.result",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     }
+    ],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 2 matched modules, 2 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A209723"
+   ]
   },
   {
-   "id": "direct-997bb7066e031fa22ff9f4e4",
+   "id": "direct-06d0e1f2b29ff341ee4b4d54",
    "candidate": "c2",
    "claims": [
     "s2"
    ],
    "kind": "written-result",
    "source": {
-    "path": "manuscript/note.tex",
-    "sha256": "7ccf7ef3499b17e405f4dfbee6c416df05f592337dd9f55345009981728dd42e",
-    "bytes": 15783,
-    "locator": "quote_1: bytes 3366..3560 sha256 d3a6ea7796068f8c321a90a44ca313a037efef3b9e5384ef86f7f10a2fef7c43; quote_2: bytes 5035..5151 sha256 cffe136212243afb566cf946aa756f19467717b8dee20f1194849be085b9d86c"
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 2255..2759 sha256 7110941faf230d6eafb9e1fd2a545c2a00c8da13b3d95595918b297b28a69de4; quote_2: bytes 2761..2922 sha256 3c5af8b353cf7b3c02959ce51e7e9622dd76fd6ce71a14540bcb988b53f7bae8; quote_3: bytes 3938..4447 sha256 61cd7c2335588c6af0eec631704e0662017b44be48f2df03b1a86513a84bde02; quote_4: bytes 5572..5735 sha256 29c8d12797fc449e620181968ae518d6923ed65576d28e219e0749fe214e0150"
    },
-   "lean": "import Mathlib\n\n-- Source (Section 1): a subblock [[a,b],[c,d]] is valid when the four signed\n-- integer differences b-a, d-b, c-d, a-c are pairwise distinct.\ndef goodBlock (a b c d : Fin 3) : Prop :=\n  [((b.val : ℤ) - a.val), ((d.val : ℤ) - b.val), ((c.val : ℤ) - d.val),\n    ((a.val : ℤ) - c.val)].Nodup\n\n-- Source (Section 2): words s,t ∈ {0,1,2}^{k+1} are compatible when using s as\n-- the upper row and t as the lower row gives valid subblocks in all k positions.\ndef compat (k : ℕ) (s t : Fin (k + 1) → Fin 3) : Prop :=\n  ∀ i : Fin k, goodBlock (s i.castSucc) (s i.succ) (t i.castSucc) (t i.succ)\n\n-- Source (Section 2): the graph H_k on words of length k+1.\n-- (`fromRel` symmetrizes and removes loops; the source notes the relation is\n-- already symmetric and loopless.)\ndef H (k : ℕ) : SimpleGraph (Fin (k + 1) → Fin 3) := SimpleGraph.fromRel (compat k)\n\n-- Source eq. (b): b(2m+1) = 2^(m+1), b(2m+2) = 3·2^m (m ≥ 0); b(0) is unused.\ndef b : ℕ → ℕ\n  | 0 => 0\n  | n + 1 => if n % 2 = 0 then 2 ^ (n / 2 + 1) else 3 * 2 ^ (n / 2)\n\n-- Disjoint union of two copies of the star K_{1,2} (vertices (i, j), centre j = 0)\n-- and m copies of K_2 (vertices (i, j), j ∈ Fin 2).\n-- (The relation below is already symmetric and irreflexive, so `fromRel`\n-- does not change it.)\ndef starsAndEdges (m : ℕ) : SimpleGraph ((Fin 2 × Fin 3) ⊕ (Fin m × Fin 2)) :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | Sum.inl p, Sum.inl q => p.1 = q.1 ∧ ((p.2 = 0 ∧ q.2 ≠ 0) ∨ (q.2 = 0 ∧ p.2 ≠ 0))\n    | Sum.inr p, Sum.inr q => p.1 = q.1 ∧ p.2 ≠ q.2\n    | _, _ => False\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k →\n    Nonempty ((H k).induce {s | ∃ t, (H k).Adj s t} ≃g starsAndEdges (2 * b k - 4))\n",
-   "target_sha256": "2e640d006e60811508b7412036b93ad30e4ca9a0488ac49700a4691a656b05ae",
+   "lean": "import Mathlib\n\n-- The signed clockwise differences of a ternary tile, as in Section 1.\ndef validTile (a b c d : Fin 3) : Prop :=\n  Function.Injective (![ (b.val : ℤ) - a.val, (d.val : ℤ) - b.val,\n    (c.val : ℤ) - d.val, (a.val : ℤ) - c.val ] : Fin 4 → ℤ)\n\n-- Two words are adjacent when every consecutive tile is valid (Section 2).\ndef rowAdj (k : ℕ) (s t : Fin (k+1) → Fin 3) : Prop :=\n  ∀ j : Fin k, validTile (s j.castSucc) (s j.succ) (t j.castSucc) (t j.succ)\n\n-- The positive-index parity formulas for b (equation (1)).\ndef baseCount (n : ℕ) : ℕ :=\n  if n % 2 = 1 then 2 ^ (n / 2 + 1) else 3 * 2 ^ (n / 2 - 1)\n\n-- Vertex labels of the two stars and the remaining pair components in Lemma 1.\ndef componentAdj (r : ℕ) :\n    ((Fin 2 × Fin 3) ⊕ (Fin r × Fin 2)) →\n    ((Fin 2 × Fin 3) ⊕ (Fin r × Fin 2)) → Prop\n  | Sum.inl (i,a), Sum.inl (j,b) =>\n    i = j ∧ ((a = 0 ∧ b ≠ 0) ∨ (b = 0 ∧ a ≠ 0))\n  | Sum.inr (i,a), Sum.inr (j,b) => i = j ∧ a ≠ b\n  | _, _ => False\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k →\n    ∃ e : {s : Fin (k+1) → Fin 3 // ∃ t, rowAdj k s t} ≃\n        ((Fin 2 × Fin 3) ⊕ (Fin (2*baseCount k-4) × Fin 2)),\n      ∀ s t, rowAdj k s.val t.val ↔ componentAdj (2*baseCount k-4) (e s) (e t)\n",
+   "target_sha256": "74f99da9a46d5cc76378e76b2f71c80f5add7b719bb614baa540f43e0cbc01c8",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -123,77 +233,144 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "2e640d006e60811508b7412036b93ad30e4ca9a0488ac49700a4691a656b05ae",
+    "target_sha256": "74f99da9a46d5cc76378e76b2f71c80f5add7b719bb614baa540f43e0cbc01c8",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T09:51:19.310017790Z"
+    "checked_at": "2026-12-08T12:40:45.268696Z"
    },
    "template": {
     "role": "key_lemma",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "A $2\\times2$ subblock $\\begin{smallmatrix}a&b\\\\c&d\\end{smallmatrix}$ with entries in $\\{0,1,2\\}$ is valid if $b-a,d-b,c-d,a-c$ are pairwise distinct integers. $H_k$ is the simple graph on $\\{0,1,2\\}^{k+1}$ in which $s,t$ are adjacent when the two-row array with rows $s,t$ has all $k$ consecutive subblocks valid (the relation is symmetric and loopless, as the source notes). The nonisolated part is the subgraph induced on the vertices of positive degree. $K_{1,2}$ is the star with one centre and two leaves; $K_2$ is a single edge. $b(2m+1)=2^{m+1}$, $b(2m+2)=3\\cdot2^m$.",
-     "domains": "$k$ a natural number; vertices are functions $\\{0,\\dots,k\\}\\to\\{0,1,2\\}$.",
-     "quantifiers": "For every $k\\ge1$, the nonisolated part of $H_k$ is isomorphic to the disjoint union $2K_{1,2}\\sqcup(2b(k)-4)K_2$.",
-     "assumptions": "$k\\ge1$.",
-     "conclusions": "There is a graph isomorphism between the subgraph of $H_k$ induced on the nonisolated vertices and the disjoint union of two copies of $K_{1,2}$ and $2b(k)-4$ copies of $K_2$.",
-     "boundaries": "$k=1$: $b(1)=2$, so there are zero copies of $K_2$ and $H_1$'s nonisolated part is exactly the two stars of eq. (stars). $k=0$ is excluded.",
-     "nonvacuity": "Every $k\\ge1$ is allowed. For $k=1$ the source lists the stars $02\\leftrightarrow\\{10,21\\}$ and $20\\leftrightarrow\\{01,12\\}$ explicitly. $2b(k)-4\\ge0$ because $b(k)\\ge2$.",
-     "why_useful": "This structural decomposition is the core of the proof of the main formula (c1): the number of walks of length $n$ follows immediately, giving $N(n,k)=4b(n)+2(2b(k)-4)$.",
-     "prerequisites": "The classification of the eight valid tiles (eq. tiles), the structure of $H_1$ (eq. stars), and the row/column double counting of directed edges of $H_k$ as walks of length $k$ in $H_1$."
+     "definitions": "H_k has all words of length k+1 on {0,1,2} as vertices. Two words s,t are adjacent iff the two-row array satisfies the distinct signed clockwise differences in each consecutive 2×2 tile. The nonisolated part consists of vertices with at least one neighbor, with adjacency inherited from H_k. Define b(2m+1)=2^(m+1), b(2m+2)=3·2^m.",
+     "domains": "k≥1 integral. Vertices are words of length k+1 and each letter is 0,1 or 2. K_{1,2} is a three-vertex star and K_2 a single edge.",
+     "quantifiers": "For every positive k there is an adjacency-preserving bijection of the nonisolated vertex set with the disjoint union of two stars and 2b(k)−4 copies of K_2.",
+     "assumptions": "k≥1. Adjacency is determined by the tile condition. Isolated vertices are removed in the claimed decomposition.",
+     "conclusions": "The nonisolated part of H_k is the disjoint union of two copies of K_{1,2} and exactly 2b(k)−4 copies of K_2.",
+     "boundaries": "k=1 has zero edge components apart from the two stars, since b(1)=2. The lemma includes every larger k. The stars have no loops and no edges to the remaining components.",
+     "nonvacuity": "Section 2 explicitly displays H_1's two stars, with center 02 adjacent to 10,21 and center 20 adjacent to 01,12.",
+     "why_useful": "This determines all positive-length walks in H_k and is the structural reason for the rectangular counting theorem.",
+     "prerequisites": "Classification of the eight tiles, the two-star description of H_1, and uniqueness of extending a lower row once a top pair involving 1 is fixed. The edge count uses walks obtained by reading two rows as columns."
     }
    },
    "reading": {
     "en": {
-     "title": "Row-compatibility graph is two stars plus isolated edges",
-     "statement": "Call a $2\\times2$ block $\\begin{smallmatrix}a&b\\\\c&d\\end{smallmatrix}$ over $\\{0,1,2\\}$ valid if $b-a,\\ d-b,\\ c-d,\\ a-c$ are pairwise distinct integers. For $k\\ge1$ let $H_k$ be the simple graph on words in $\\{0,1,2\\}^{k+1}$ where $s,t$ are adjacent when the two-row array with rows $s,t$ has all $k$ consecutive subblocks valid. Then the subgraph of $H_k$ induced on its non-isolated vertices is isomorphic to the disjoint union of two copies of $K_{1,2}$ and $2b(k)-4$ copies of $K_2$, where $b(2m+1)=2^{m+1}$, $b(2m+2)=3\\cdot2^m$.",
-     "motivation": "This structural description is the core of the counting argument: arrays with $n+1$ rows are walks of length $n$ in $H_k$, so knowing the components gives the count in closed form.",
-     "credit": "Proved by Haobo Ma and Wenlin Zhang. The walk counting uses the standard transfer-matrix method (Stanley, EC1 §4.7).",
-     "contribution": "The proof classifies the eight valid tiles and determines $H_1$, which consists of the two stars $02\\leftrightarrow\\{10,21\\}$ and $20\\leftrightarrow\\{01,12\\}$. Row/column double counting of directed edges of $H_k$ as walks of length $k$ in $H_1$ then yields the component structure of $H_k$."
+     "title": "The structure of the row compatibility graph",
+     "statement": "For a positive integer $k$, let $H_k$ be the graph with vertex set $\\{0,1,2\\}^{k+1}$. Two words are adjacent if, when placed one above the other as rows of an array, every contiguous $2\\times2$ block with top row $(a,b)$ and bottom row $(c,d)$ has pairwise distinct signed integer differences $b-a,d-b,c-d,a-c$. Define $b(2m+1)=2^{m+1}$ and $b(2m+2)=3\\cdot2^m$ for integers $m\\ge0$. For every $k\\ge1$, the induced subgraph on vertices having at least one neighbor is isomorphic to the disjoint union of two copies of $K_{1,2}$ (a star with two leaves) and exactly $2b(k)-4$ copies of $K_2$ (a single edge). In particular, the isomorphism is a bijection that preserves adjacency in both directions. At $k=1$ there are just the two star components in this subgraph.",
+     "motivation": "Valid arrays of a fixed width correspond to walks through successive compatible rows. Determining the components of the row graph makes the walk count possible for arbitrarily many rows and columns.",
+     "credit": "Haobo Ma and Wenlin Zhang prove this lemma as part of their November 2026 all-width rectangle argument, retained in this paper. Their method extends Andrew’s 2024 tile-based proof outline for four columns.",
+     "contribution": "The authors classify the eight valid tiles and use them to identify the two alternating rows in symbols $0,2$ as the only vertices of degree two. A row containing $1$ with a neighbor has a uniquely determined compatible row, so every remaining nonisolated component is a single edge. Counting directed edges by reading a two-row array in the column direction reduces their number to walks of length $k$ in $H_1$ and gives the stated number of edge components."
     },
     "zh": {
-     "title": "行相容图是两个星图加若干孤立边",
-     "statement": "称元素取自 $\\{0,1,2\\}$ 的 $2\\times2$ 块 $\\begin{smallmatrix}a&b\\\\c&d\\end{smallmatrix}$ 为合法,若 $b-a,\\ d-b,\\ c-d,\\ a-c$ 是两两不同的整数。对 $k\\ge1$,令 $H_k$ 为顶点集是 $\\{0,1,2\\}^{k+1}$ 中字的简单图,当以 $s,t$ 为上下两行的两行数组的全部 $k$ 个相邻子块均合法时,$s,t$ 相邻。则 $H_k$ 在非孤立顶点上的诱导子图同构于两个 $K_{1,2}$ 与 $2b(k)-4$ 个 $K_2$ 的不交并,其中 $b(2m+1)=2^{m+1}$,$b(2m+2)=3\\cdot2^m$。",
-     "motivation": "这一结构描述是计数论证的核心:$n+1$ 行的数组即 $H_k$ 中长为 $n$ 的游走,知道各连通分支便可得到闭式计数。",
-     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。游走计数使用标准的转移矩阵法(Stanley,EC1 §4.7)。",
-     "contribution": "证明先对八种合法瓦片分类并确定 $H_1$,它由两个星图 $02\\leftrightarrow\\{10,21\\}$ 与 $20\\leftrightarrow\\{01,12\\}$ 构成。随后将 $H_k$ 的有向边按行/列双重计数,视为 $H_1$ 中长为 $k$ 的游走,从而得到 $H_k$ 的分支结构。"
+     "title": "行相容图的结构",
+     "statement": "对正整数 $k$，以 $\\{0,1,2\\}^{k+1}$ 为顶点集定义图 $H_k$。若将两个字串上下排列成数组的两行后，每个连续 $2\\times2$ 子块（上行为 $(a,b)$，下行为 $(c,d)$）的四个带符号整数差 $b-a,d-b,c-d,a-c$ 均两两不同，则这两个字串相邻。对整数 $m\\ge0$，定义 $b(2m+1)=2^{m+1}$ 和 $b(2m+2)=3\\cdot2^m$。对每个 $k\\ge1$，图中至少有一个邻点的顶点所诱导的子图，同构于两个 $K_{1,2}$（有两个叶顶点的星图）和恰好 $2b(k)-4$ 个 $K_2$（单边图）的不交并。特别地，该同构是一个双向保持邻接关系的双射。当 $k=1$ 时，该子图仅有两个星图分量。",
+     "motivation": "固定列宽的合法数组与依次经过相容行的游走对应。确定行相容图的连通分量后，就可以对任意行数和列数的数组进行游走计数。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 在 2026 年 11 月适用于所有列宽的矩形数组论证中证明了这一引理，并在本文中保留该证明。他们的方法推广了 Andrew 于 2024 年针对四列情形给出的基于局部子块的证明提纲。",
+     "contribution": "作者对八种合法子块进行分类，并由此确定由符号 $0,2$ 交替组成的两个行字串是仅有的两个度数为二的顶点。包含 $1$ 且具有邻点的行，其相容行唯一确定，因此其余非孤立连通分量均为单边图。通过沿列方向读取两行数组来计数有向边，将其数量归结为 $H_1$ 中长度为 $k$ 的游走数，从而得到所述单边连通分量的数目。"
     }
    },
    "selection": {
-    "priority": "next",
+    "priority": "deep",
     "reason": {
-     "en": "A finite, concrete combinatorial lemma about a graph on ternary words; it is the key step but still elementary.",
-     "zh": "这是关于三元字上图的有限具体组合引理,是关键步骤,但仍较初等。"
+     "en": "A local classification must be extended to rows of arbitrary length before the exact graph isomorphism can be established.",
+     "zh": "要建立精确的图同构，必须先将局部分类推广到任意长度的行。"
     },
     "dependencies": []
    },
    "audit": {
     "verdict": "matches",
-    "argument": "`compat k s t` requires every one of the k consecutive subblocks with top row s and bottom row t to be valid, which is the source's adjacency. `SimpleGraph.fromRel` only symmetrizes and removes loops. The source proves the relation is already symmetric (swapping the rows negates the set of differences) and loopless, so H k is the source graph H_k. The nonisolated part is correctly the subgraph induced on vertices with a neighbour. `starsAndEdges m` is exactly two disjoint K_{1,2} (centre (i,0) joined to (i,1),(i,2), with the leaves not adjacent to each other) plus m disjoint K_2. The natural-number subtraction `2 * b k - 4` is exact because b k ≥ 2 for k ≥ 1. The conclusion asserts that a graph isomorphism exists, which is precisely 'consists of two copies of K_{1,2} and 2b(k)-4 copies of K_2'. At k=1 the count is 0 edges, matching eq. (stars)."
+    "argument": "The subtype of rows having a neighbor and rowAdj give exactly the induced nonisolated graph of note.tex lines 85–89. The equivalence preserves and reflects adjacency, and the component labels give two stars plus the required number of single edges. Because b(k) is at least two for positive k, natural subtraction is exact and the edge summand is empty at k=1 as required by the structure lemma."
    },
    "provenance": {
-    "whole_key": "3a6f401419022cdc49be1b5e80cd0ac5aafd0ba264140665f060be3a12c8299a",
-    "child_key": "7a922ff750901df52e7bfe70b2459a34371ee1a7c1d9004a47b2b12144a37aba",
-    "whole_proposal_sha256": "e247693c689378d7af79b824ac74ea2a426abe4290eaa322f37a78dfb2ef7049",
-    "whole_audit_sha256": "d273035788b4df782d30d488d07d7f1d7c8b7b9a1bd2b8841b6112e4258b381e",
-    "proposal_sha256": "a3084c7d711ac0f1c0efa91deb6840b547b6e3bebe2f7fc13245eb756081fc75",
-    "audit_sha256": "fc35ba18a8d850d39290a882ef34746e5bb1c3b8b1d8113c572a8f859a864050"
-   }
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "4bd033c8854b3e7c1514e10cccc229bcfa31f0c1c5bfa8c8cf7e4197143819a7",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "f796246ca45d3d629211c3ee6786994a8036ae29f1329ff3a5468b572a6670c3",
+    "audit_sha256": "07e6bf42120e178541f6d34afdc3068c349517e8de7a89c62a87526b617c6094"
+   },
+   "coverage_comparison": {
+    "relation": "partial",
+    "query_receipt_sha256": "b99c786cd8784979e7e198abed20aa2ecec4450576f15663c0254ca583980731",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209723EdgeDifferences.DistinctClockwise",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "square_iff",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "Compatible",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "neighbors",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "compatible_neighbors",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209723EdgeDifferences.lean",
+      "source_sha256": "26ba3f3525bf48a55e15e54f970d3d7b7fb50fde6c6850c2f4ee758102e86ec5"
+     },
+     {
+      "name": "Edge",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     },
+     {
+      "name": "compatibility",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     }
+    ],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 2 matched modules, 2 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A209723"
+   ]
   },
   {
-   "id": "direct-0437fd71ea16b3c79e472700",
+   "id": "direct-3589a4e729f21425175b5770",
    "candidate": "c3",
    "claims": [
     "s3"
    ],
    "kind": "written-result",
    "source": {
-    "path": "manuscript/note.tex",
-    "sha256": "7ccf7ef3499b17e405f4dfbee6c416df05f592337dd9f55345009981728dd42e",
-    "bytes": 15783,
-    "locator": "quote_1: bytes 9023..9257 sha256 0439f4e3e2b0c203c0e7a3285434c1f4b1293004bbf903529cf2bb715ef64b5b; quote_2: bytes 9667..9798 sha256 23a9e1d9ca1e3b7441f4f2f31e2a26e12a6c8f5a88badac1c4bc49080de3a0f0"
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 2255..2759 sha256 7110941faf230d6eafb9e1fd2a545c2a00c8da13b3d95595918b297b28a69de4; quote_2: bytes 2761..2922 sha256 3c5af8b353cf7b3c02959ce51e7e9622dd76fd6ce71a14540bcb988b53f7bae8; quote_3: bytes 9551..9844 sha256 f41fb718e16166d4b1761bf22b9fc79873cd197650d03a3fd289f1ef38158fbb; quote_4: bytes 9859..10369 sha256 be6b2a6e62065caea82afcc923206bcf0c225e275044597a31ad0dd046b66729"
    },
-   "lean": "import Mathlib\n\n-- Source (Section 1): a subblock [[a,b],[c,d]] is valid when the four signed\n-- integer differences b-a, d-b, c-d, a-c are pairwise distinct.\ndef goodBlock (a b c d : Fin 3) : Prop :=\n  [((b.val : ℤ) - a.val), ((d.val : ℤ) - b.val), ((c.val : ℤ) - d.val),\n    ((a.val : ℤ) - c.val)].Nodup\n\n-- Source (Section 1): an (n+1)×(k+1) array with entries in {0,1,2} all of whose\n-- consecutive 2×2 subblocks are valid. Row index first, column index second.\ndef validArray (n k : ℕ) (A : Fin (n + 1) → Fin (k + 1) → Fin 3) : Prop :=\n  ∀ (r : Fin n) (i : Fin k),\n    goodBlock (A r.castSucc i.castSucc) (A r.castSucc i.succ)\n      (A r.succ i.castSucc) (A r.succ i.succ)\n\n-- Source: N(n,k), the number of labelled valid arrays.\nnoncomputable def N (n k : ℕ) : ℕ :=\n  Nat.card {A : Fin (n + 1) → Fin (k + 1) → Fin 3 // validArray n k A}\n\n-- Source: T(n,k) = N(n,k)/4.\nnoncomputable def T (n k : ℕ) : ℚ := (N n k : ℚ) / 4\n\n-- OEIS A029744 (offset 1): the increasing enumeration of the numbers of the\n-- form 2^j or 3·2^j. `Nat.nth` is 0-indexed, so A029744(i) = Nat.nth _ (i-1).\nnoncomputable def A029744 (i : ℕ) : ℕ :=\n  Nat.nth (fun x => ∃ j : ℕ, x = 2 ^ j ∨ x = 3 * 2 ^ j) (i - 1)\n\n-- Number of integers c such that A, B, c are the side lengths of a\n-- (nondegenerate) triangle: c > 0, c < A + B, A < B + c, B < A + c.\ndef triangleCount (A B : ℕ) : ℕ :=\n  ((Finset.range (A + B)).filter (fun c => 0 < c ∧ A < B + c ∧ B < A + c)).card\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → T n 2 = (A029744 (n + 1) : ℚ) + 1) ∧\n  (∀ n : ℕ, 3 ≤ n → T n 2 = 2 * T (n - 2) 2 - 1) ∧\n  (∀ n : ℕ, 3 ≤ n → ∃ A B : ℕ, (A : ℚ) = T (n - 1) 2 ∧ (B : ℚ) = T (n - 2) 2 ∧\n      (triangleCount A B : ℚ) = T n 2)\n",
-   "target_sha256": "6d67dce52af7ced0596c75b841963e39d9add6db012eae51e1bf24cca8488dc8",
+   "lean": "import Mathlib\n\n-- The signed clockwise differences of a ternary tile, as in Section 1.\ndef validTile (a b c d : Fin 3) : Prop :=\n  Function.Injective (![ (b.val : ℤ) - a.val, (d.val : ℤ) - b.val,\n    (c.val : ℤ) - d.val, (a.val : ℤ) - c.val ] : Fin 4 → ℤ)\n\n-- Two words are adjacent when every consecutive tile is valid (Section 2).\ndef rowAdj (k : ℕ) (s t : Fin (k+1) → Fin 3) : Prop :=\n  ∀ j : Fin k, validTile (s j.castSucc) (s j.succ) (t j.castSucc) (t j.succ)\n\n-- N(n,k) is the number of labelled arrays; T(n,k)=N(n,k)/4 (Section 1).\nnoncomputable def arrayT (n k : ℕ) : ℚ :=\n  (Nat.card {A : Fin (n+1) → Fin (k+1) → Fin 3 //\n    ∀ i : Fin n, rowAdj k (A i.castSucc) (A i.succ)} : ℚ) / 4\n\n-- A029744 is the increasing list of powers of two and three times powers\n-- of two (Section 1); the zero-based enumeration starts with 1.\ndef powerIndex (n : ℕ) : Prop :=\n  ∃ j : ℕ, n = 2^j ∨ n = 3*2^j\n\ndef wishpool_target_prop : Prop :=\n  (∃ q : ℕ → ℕ, StrictMono q ∧\n    (∀ t : ℕ, powerIndex t ↔ ∃ i : ℕ, q i = t) ∧\n    ∀ n : ℕ, 1 ≤ n → arrayT n 2 = (q n : ℚ) + 1) ∧\n  (∀ n : ℕ, 3 ≤ n →\n    arrayT n 2 = 2*arrayT (n-2) 2 - 1 ∧\n    arrayT n 2 = (Nat.card {c : ℕ // 0 < c ∧\n      arrayT (n-1) 2 + arrayT (n-2) 2 > (c : ℚ) ∧\n      arrayT (n-1) 2 + (c : ℚ) > arrayT (n-2) 2 ∧\n      arrayT (n-2) 2 + (c : ℚ) > arrayT (n-1) 2} : ℚ))\n",
+   "target_sha256": "927e29f2888144cc2b26b8f68073b23d6ed0bf2c56a723a75685f8c9165a7375",
    "environment": {
     "lean_toolchain": "leanprover/lean4:v4.35.0",
     "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
@@ -201,66 +378,944 @@
    "lean_check": {
     "state": "passed",
     "checker": "mathesis.target-elaboration.v1",
-    "target_sha256": "6d67dce52af7ced0596c75b841963e39d9add6db012eae51e1bf24cca8488dc8",
+    "target_sha256": "927e29f2888144cc2b26b8f68073b23d6ed0bf2c56a723a75685f8c9165a7375",
     "closed_prop_guard": true,
-    "checked_at": "2026-12-05T09:51:28.688083213Z"
+    "checked_at": "2026-12-08T12:41:30.306270Z"
    },
    "template": {
     "role": "other_result",
     "status": "awaiting_formalization",
     "fields": {
-     "definitions": "$T(n,k)$ as in c1 (one quarter of the number of $(n+1)\\times(k+1)$ ternary arrays with pairwise distinct clockwise edge differences in every $2\\times2$ subblock); $a(n)=T(n,2)$ is A209721. A029744 (offset 1) is the increasing sequence of numbers of the form $2^j$ or $3\\cdot2^j$: $1,2,3,4,6,8,12,\\dots$. The integer triangles with two specified sides $A,B$ are counted by the number of positive integers $c$ for which $A,B,c$ satisfy the strict triangle inequalities. By the source's proof these are the integers from $A-B+1$ to $A+B-1$ when $A>B$.",
-     "domains": "$n$ natural; $T$ rational-valued; $A,B,c$ natural numbers.",
-     "quantifiers": "(i) For all $n\\ge1$: $a(n)=\\mathrm{A029744}(n+1)+1$. (ii) For all $n\\ge3$: $a(n)=2a(n-2)-1$. (iii) For all $n\\ge3$: $a(n)$ equals the number of integers $c$ forming a triangle with sides $a(n-1),a(n-2),c$.",
-     "assumptions": "$n\\ge1$ for (i), $n\\ge3$ for (ii) and (iii).",
-     "conclusions": "The three identities above.",
-     "boundaries": "$n=1,2$ are excluded from (ii) and (iii) because $a(0)$ is not defined. In (iii), degenerate triangles ($c=A-B$ or $c=A+B$) are excluded, matching the source range $A-B+1..A+B-1$.",
-     "nonvacuity": "All $n\\ge1$ (resp. $\\ge3$) qualify. Example: $a(1)=b(1)+1=3=\\mathrm{A029744}(2)+1$, $a(3)=5$, $a(4)=7$, $a(5)=9=2a(3)-1$, and with $A=7,B=5$ the third side ranges over $3..11$, giving $9$ choices.",
-     "why_useful": "Proves Beck's first March 26, 2022 conjecture and Peterson's April 26, 2020 empirical recurrence for A209721, together with Peterson's triangle interpretation.",
-     "prerequisites": "Main theorem c1 with $b(2)=3$; the identification $b(n)=\\mathrm{A029744}(n+1)$; monotonicity of $a$ from the parity formulas."
+     "definitions": "T(n,k) is one quarter of the labelled ternary array count for (n+1)×(k+1) arrays with pairwise distinct signed clockwise differences in all consecutive 2×2 tiles. a(n)=T(n,2). A029744 lists powers of two and three times powers of two in increasing order, starting at index 1. A triangle with two specified side lengths A,B is counted by its positive integral third side c satisfying the three strict triangle inequalities.",
+     "domains": "n positive integral, with n≥3 for the recurrence and triangle count. All side lengths are positive integers. A029744 indices start at 1.",
+     "quantifiers": "The increasing enumeration of the specified powers is defined on positive indices. For all n≥1 the A029744 relation holds. For all n≥3 the recurrence and triangle count hold.",
+     "assumptions": "The array definition and n in the specified range. Triangles are nondegenerate (strict inequalities).",
+     "conclusions": "a(n)=A029744(n+1)+1 for n≥1, a(n)=2a(n−2)−1 for n≥3, and the number of positive integer third sides of a triangle with specified lengths a(n−1),a(n−2) is a(n).",
+     "boundaries": "n=1,2 satisfy the first formula only. n=3 is the first triangle count and recurrence. Equality cases of triangle inequality are excluded.",
+     "nonvacuity": "The paper gives a(1)=3,a(2)=4,a(3)=5. At n=3 the prescribed lengths 4 and 3 allow third sides 2 through 6, five choices.",
+     "why_useful": "Proves Beck's first conjecture and Peterson's empirical recurrence, and relates the array sequence to an independent triangle enumeration.",
+     "prerequisites": "The all-width theorem, b's parity formula and the known increasing list of powers. The triangle argument uses strict increase of a and the interval A−B+1 through A+B−1."
     }
    },
    "reading": {
     "en": {
-     "title": "A209721: Beck's conjecture, Peterson's recurrence and triangle interpretation",
-     "statement": "Let $a(n)=T(n,2)$ (A209721), with $T$ as in the main formula. Let A029744 (offset 1) be the increasing sequence of numbers of the form $2^j$ or $3\\cdot2^j$: $1,2,3,4,6,8,12,\\dots$. Then (i) $a(n)=\\mathrm{A029744}(n+1)+1$ for $n\\ge1$; (ii) $a(n)=2a(n-2)-1$ for $n\\ge3$; (iii) for $n\\ge3$, $a(n)$ equals the number of positive integers $c$ such that $a(n-1),a(n-2),c$ satisfy the strict triangle inequalities.",
-     "motivation": "These are empirical observations recorded in OEIS A209721; the closed formula explains all of them at once.",
-     "credit": "Proved by Haobo Ma and Wenlin Zhang. The first identity is Beck's conjecture (March 26, 2022); the recurrence and the triangle interpretation are Peterson's (April 26, 2020), both in OEIS A209721 (Hardin).",
-     "contribution": "Taking $k=2$ in the main formula with $b(2)=3$ gives $a(n)=b(n)+1$, and $b(n)=\\mathrm{A029744}(n+1)$. The recurrence follows from $b(n)=2b(n-2)$. For the triangle count, with $A=a(n-1)$ and $B=a(n-2)$ the third side ranges over $A-B+1,\\dots,A+B-1$, giving $2B-1=a(n)$ choices."
+     "title": "A209721 and integer triangle counts",
+     "statement": "For each positive integer $n$, let $a(n)$ (A209721) be one quarter of the number of labelled $(n+1)\\times3$ arrays with entries in $\\{0,1,2\\}$ for which every contiguous $2\\times2$ block with top row $(u,v)$ and bottom row $(w,z)$ has the four signed differences $v-u,z-v,w-z,u-w$ pairwise distinct. There exists a strictly increasing enumeration $q(1),q(2),\\ldots$ of exactly the numbers $2^j$ and $3\\cdot2^j$ for integers $j\\ge0$ (OEIS A029744, with first index 1). For every $n\\ge1$, $a(n)=q(n+1)+1$. For every $n\\ge3$, $a(n)=2a(n-2)-1$, and $a(n)$ is also the number of positive integers $c$ such that $a(n-1),a(n-2),c$ are the side lengths of a nondegenerate integer triangle. Equivalently, writing $A=a(n-1)$ and $B=a(n-2)$, count all positive integers $c$ satisfying $A+B>c$, $A+c>B$ and $B+c>A$.",
+     "motivation": "The three-column array sequence appears in conjectured identities and in a recurrence recorded in A209721. The triangle-count identity gives a second counting interpretation of exactly the same sequence.",
+     "credit": "Haobo Ma and Wenlin Zhang reprove their earlier 2026 corollary. It proves George Beck’s March 26, 2022 conjecture relating A209721 to A029744 and Peterson’s April 26, 2020 empirical recurrence recorded in A209721.",
+     "contribution": "The rectangle formula for width three gives $a(n)=b(n)+1$, where $b(2m+1)=2^{m+1}$ and $b(2m+2)=3\\cdot2^m$. These parity formulas identify the increasing power sequence at index $n+1$ and immediately yield the recurrence. Since $a$ is strictly increasing, the allowable third sides are the integers from $A-B+1$ through $A+B-1$, giving $2B-1=a(n)$ choices."
     },
     "zh": {
-     "title": "A209721:Beck 猜想、Peterson 递推与三角形解释",
-     "statement": "设 $a(n)=T(n,2)$(A209721),$T$ 同主公式。设 A029744(起始下标 1)为形如 $2^j$ 或 $3\\cdot2^j$ 的数按递增排列的序列:$1,2,3,4,6,8,12,\\dots$。则 (i) 对 $n\\ge1$,$a(n)=\\mathrm{A029744}(n+1)+1$;(ii) 对 $n\\ge3$,$a(n)=2a(n-2)-1$;(iii) 对 $n\\ge3$,$a(n)$ 等于使 $a(n-1),a(n-2),c$ 满足严格三角不等式的正整数 $c$ 的个数。",
-     "motivation": "这些是 OEIS A209721 中记录的经验观察,闭式公式一并解释了它们。",
-     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。第一个等式是 Beck 的猜想(2022 年 3 月 26 日);递推与三角形解释由 Peterson 提出(2020 年 4 月 26 日),均载于 OEIS A209721(Hardin)。",
-     "contribution": "在主公式中取 $k=2$ 且 $b(2)=3$,得 $a(n)=b(n)+1$,而 $b(n)=\\mathrm{A029744}(n+1)$。递推由 $b(n)=2b(n-2)$ 得出。对三角形计数,令 $A=a(n-1)$,$B=a(n-2)$,第三边取遍 $A-B+1,\\dots,A+B-1$,共 $2B-1=a(n)$ 种。"
+     "title": "A209721 与整数边三角形计数",
+     "statement": "对每个正整数 $n$，令 $a(n)$（A209721）为满足以下条件的带标号 $(n+1)\\times3$ 数组个数的四分之一：元素属于 $\\{0,1,2\\}$，每个连续 $2\\times2$ 子块（上行为 $(u,v)$，下行为 $(w,z)$）的四个带符号差 $v-u,z-v,w-z,u-w$ 两两不同。存在一个严格递增的数列 $q(1),q(2),\\ldots$，恰好枚举所有形如 $2^j$ 或 $3\\cdot2^j$ 的数，其中 $j\\ge0$ 为整数（OEIS A029744，首项指标为 1）。对每个 $n\\ge1$，有 $a(n)=q(n+1)+1$。对每个 $n\\ge3$，有 $a(n)=2a(n-2)-1$，并且 $a(n)$ 也等于使 $a(n-1),a(n-2),c$ 构成非退化整数边三角形的正整数 $c$ 的个数。等价地，记 $A=a(n-1)$、$B=a(n-2)$，对满足 $A+B>c$、$A+c>B$ 和 $B+c>A$ 的所有正整数 $c$ 计数。",
+     "motivation": "三列数组数列出现在 A209721 记载的猜想恒等式和递推式中。三角形计数恒等式为同一数列提供了另一种计数解释。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 重新证明了他们在 2026 年得到的推论。该推论证明了 George Beck 于 2022 年 3 月 26 日提出的 A209721 与 A029744 之间关系的猜想，以及 Peterson 于 2020 年 4 月 26 日提出、记载于 A209721 的经验递推式。",
+     "contribution": "三列情形的矩形数组公式给出 $a(n)=b(n)+1$，其中 $b(2m+1)=2^{m+1}$、$b(2m+2)=3\\cdot2^m$。这些奇偶指标公式确定了递增幂次数列指标 $n+1$ 处的值，并直接给出递推式。由于 $a$ 严格递增，允许的第三边长度为从 $A-B+1$ 到 $A+B-1$ 的所有整数，因此共有 $2B-1=a(n)$ 种选择。"
     }
    },
    "selection": {
-    "priority": "start_here",
+    "priority": "next",
     "reason": {
-     "en": "A short corollary of the closed formula at $k=2$, needing only elementary arithmetic and a triangle count; a good first target.",
-     "zh": "这是闭式公式在 $k=2$ 时的简短推论,只需初等算术与三角形计数,适合作为入门目标。"
+     "en": "Once the rectangle formula is available, the remaining work uses elementary properties of powers of two and strict triangle inequalities.",
+     "zh": "得到矩形数组公式后，只需利用 2 的幂的初等性质和严格三角不等式。"
     },
     "dependencies": [
      {
       "entry_id": "c1",
-      "target_identity": "direct-9bcdd7338920b30b9af473dc"
+      "target_identity": "direct-74b1ab36d1d421a9b341df6e"
      }
     ]
    },
    "audit": {
     "verdict": "matches",
-    "argument": "T is defined exactly as in c1, and a(n)=T(n,2) is the three-column sequence A209721. The OEIS sequence A029744 is defined from its own definition (numbers of the form 2^j or 3·2^j, listed in increasing order) via `Nat.nth` with the offset-1 shift i-1. So A029744(n+1) = nth n, giving 2,3,4,6,... = b(1),b(2),..., consistent with the source identification b(n)=A029744(n+1). The recurrence uses n-2 in ℕ only for n ≥ 3, so it is exact. `triangleCount A B` counts the positive integers c that satisfy all three strict triangle inequalities. This is exactly the source's count of third sides from A-B+1 to A+B-1 inclusive (nondegenerate triangles). The existential over naturals A, B equal to T(n-1,2), T(n-2,2) is forced, and it is not vacuous because these values are integers. The quantifier ranges n ≥ 1 and n ≥ 3 match the corollary."
+    "argument": "Strict monotonicity and the exact range of q give a unique increasing enumeration of the powers of two and triple powers, with q 0 corresponding to OEIS index 1. Thus q n is the source's A029744(n+1), and this equality also gives positive integral values for the specified sides despite the exact rational representation of the array count. At n≥3 every array index in the recurrence and triangle count is positive, and the finite subtype of possible third sides imposes the three strict inequalities from the nondegenerate triangle count in note.tex lines 202–220. At n=3, sides 4 and 3 admit the five integers from 2 through 6."
    },
    "provenance": {
-    "whole_key": "3a6f401419022cdc49be1b5e80cd0ac5aafd0ba264140665f060be3a12c8299a",
-    "child_key": "733661e595127f0acd8109d1cbed52b2189402a77264aed95b8d8d66f618e0a0",
-    "whole_proposal_sha256": "e247693c689378d7af79b824ac74ea2a426abe4290eaa322f37a78dfb2ef7049",
-    "whole_audit_sha256": "d273035788b4df782d30d488d07d7f1d7c8b7b9a1bd2b8841b6112e4258b381e",
-    "proposal_sha256": "3f514bb2664b04d0ad2651105fbb64886fa1422ca73baa0872d6a26b7e600bfb",
-    "audit_sha256": "6fd86ac0cba89b2ae0a1d91f4820df0329baf8a580b27b680305926c0ef0dd7f"
-   }
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "89146e50e9fa7a11c8c7d78cc723c664f1e5f3530d21058c8c4ec0b2ea75a37f",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "ac657c065344009d7564febc6d484eacbf319302bfe73c74d653a005e638f91f",
+    "audit_sha256": "23b998e9be5a078a808c85c900f47faf0ef77b936d931eb2a1e680693058b259"
+   },
+   "coverage_comparison": {
+    "relation": "covered",
+    "query_receipt_sha256": "3417bc0dc8b3db9582974d7656406fa2772ede36ce886874b31467934f7b3f7c",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721EdgeDifferences.IsSourceArray",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721EdgeDifferences.a",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721EdgeDifferences.lean",
+      "source_sha256": "4dbec6f043d48e859efdfa37c803e4c548d37fa7b03f798b88b5e1f4ca7a09d3"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721BeckPeterson.IsA029744",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721BeckPeterson.lean",
+      "source_sha256": "c91d63043bbfdb6702a76d29909137cfb05877ff1cf7fbb2b49eb6daab290231"
+     },
+     {
+      "name": "seq",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721BeckPeterson.lean",
+      "source_sha256": "c91d63043bbfdb6702a76d29909137cfb05877ff1cf7fbb2b49eb6daab290231"
+     },
+     {
+      "name": "seq_lt_succ",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721BeckPeterson.lean",
+      "source_sha256": "c91d63043bbfdb6702a76d29909137cfb05877ff1cf7fbb2b49eb6daab290231"
+     },
+     {
+      "name": "range_seq",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721BeckPeterson.lean",
+      "source_sha256": "c91d63043bbfdb6702a76d29909137cfb05877ff1cf7fbb2b49eb6daab290231"
+     },
+     {
+      "name": "nth_eq",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721BeckPeterson.lean",
+      "source_sha256": "c91d63043bbfdb6702a76d29909137cfb05877ff1cf7fbb2b49eb6daab290231"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721BeckPeterson.thirdSides",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721BeckPeterson.lean",
+      "source_sha256": "c91d63043bbfdb6702a76d29909137cfb05877ff1cf7fbb2b49eb6daab290231"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721BeckPeterson.claim",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721BeckPeterson.lean",
+      "source_sha256": "c91d63043bbfdb6702a76d29909137cfb05877ff1cf7fbb2b49eb6daab290231"
+     },
+     {
+      "name": "D5.S3.Combinatorics.Graph.Pressure.HardinBarkerA209721BeckPeterson.beck_peterson",
+      "url": "https://github.com/the-omega-institute/trureturing/blob/c544b19a08b05e5d5d9b5621f096e43596ac5d5f/D5/S3/Combinatorics/Graph/Pressure/HardinBarkerA209721BeckPeterson.lean",
+      "source_sha256": "c91d63043bbfdb6702a76d29909137cfb05877ff1cf7fbb2b49eb6daab290231"
+     }
+    ],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 3 matched modules, 3 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A209721"
+   ]
+  },
+  {
+   "id": "direct-ca02da3a897d67a551c5c943",
+   "candidate": "c4",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 12236..12729 sha256 bc96c3b6a1ff8a258375cfd8a302185c4da4233d9bb52561798f60cc9fd7209d; quote_2: bytes 12744..13061 sha256 6d9368f03a749bcbce9315a475b5ab56c526d670864cb34557c1861fdcd0400e"
+   },
+   "lean": "import Mathlib\n\n-- Coefficients of x times the weighted binary product (Corollary on products).\n-- For degree t, factors with j ≥ t have all nonconstant degrees > t.\nnoncomputable def weightedCoeff (α β γ : ℤ) (t : ℕ) : ℤ :=\n  Polynomial.coeff\n    (Polynomial.X * (Finset.range t).prod (fun j =>\n      (1 : Polynomial ℤ) + Polynomial.C α * Polynomial.X ^ (2^j) +\n        Polynomial.C β * Polynomial.X ^ (2^(j+1)) +\n        Polynomial.C γ * Polynomial.X ^ (2^(j+2)))) t\n\n-- The four July 2019 OEIS FORMULA recurrences cited in Section 4.1.\n-- For t ≥ 2, r is the half-index used by the even and odd recurrences.\ndef oeisRecurrence (α β γ : ℤ) : ℕ → ℤ\n  | 0 => 0\n  | 1 => 1\n  | n + 2 =>\n    let t := n + 2\n    let r := t / 2\n    if _even : t % 2 = 0 then\n      α * oeisRecurrence α β γ r\n    else\n      oeisRecurrence α β γ (r + 1) + β * oeisRecurrence α β γ r +\n        γ * oeisRecurrence α β γ (r - 1)\ntermination_by t => t\ndecreasing_by all_goals omega\n\n-- Gutkovskiy, OEIS A309019 FORMULA, cited in Section 4.1.\ndef A309019 : ℕ → ℤ := oeisRecurrence 1 1 1\n\n-- Gutkovskiy, OEIS A309020 FORMULA, cited in Section 4.1.\ndef A309020 : ℕ → ℤ := oeisRecurrence 1 1 (-1)\n\n-- Gutkovskiy, OEIS A309021 FORMULA, cited in Section 4.1.\ndef A309021 : ℕ → ℤ := oeisRecurrence 1 (-1) (-1)\n\n-- Gutkovskiy, OEIS A309022 FORMULA, cited in Section 4.1.\ndef A309022 : ℕ → ℤ := oeisRecurrence (-1) (-1) (-1)\n\ndef wishpool_target_prop : Prop :=\n  (∀ α β γ : ℤ,\n    weightedCoeff α β γ 0 = 0 ∧ weightedCoeff α β γ 1 = 1 ∧\n    ∀ r : ℕ, 1 ≤ r →\n      weightedCoeff α β γ (2 * r) = α * weightedCoeff α β γ r ∧\n      weightedCoeff α β γ (2 * r + 1) = weightedCoeff α β γ (r + 1) +\n        β * weightedCoeff α β γ r + γ * weightedCoeff α β γ (r - 1)) ∧\n  weightedCoeff 1 1 1 = A309019 ∧\n  weightedCoeff 1 1 (-1) = A309020 ∧\n  weightedCoeff 1 (-1) (-1) = A309021 ∧\n  weightedCoeff (-1) (-1) (-1) = A309022\n",
+   "target_sha256": "444cbf757653042a2262f860af412bc52509114de27c75aa44b93750ce4cb30e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "444cbf757653042a2262f860af412bc52509114de27c75aa44b93750ce4cb30e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-08T13:10:03.634412Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For integer weights α,β,γ, f(t) is the degree-t coefficient of F(x)=x ∏_{j≥0}(1+αx^(2^j)+βx^(2^(j+1))+γx^(2^(j+2))) in ℤ[[x]]. Only finitely many factors affect each degree. The cited OEIS FORMULA entries also specify the four named sequences by recursion from a(0)=0 and a(1)=1. For each r≥1, their even terms a(2r) are a(r) in A309019–A309021 and −a(r) in A309022. Their odd terms a(2r+1) are a(r+1)+a(r)+a(r−1) in A309019, a(r+1)+a(r)−a(r−1) in A309020, and a(r+1)−a(r)−a(r−1) in A309021 and A309022.",
+     "domains": "Weights α,β,γ are arbitrary integers. t≥0 and r≥1 are integer indices. Coefficients and terms of the four zero-indexed sequences lie in ℤ.",
+     "quantifiers": "For every α,β,γ, the two initial coefficient equalities hold and for every integer r≥1 both recurrences hold. For each of the four stated sign triples the corresponding equality of sequences holds at every t≥0.",
+     "assumptions": "No sign or nonzero restriction on the weights. The coefficients are defined by the product.",
+     "conclusions": "The initial coefficients are f(0)=0 and f(1)=1. For r≥1, f(2r)=α f(r) and f(2r+1)=f(r+1)+β f(r)+γ f(r−1). The coefficient sequences at (1,1,1), (1,1,−1), (1,−1,−1) and (−1,−1,−1) equal A309019, A309020, A309021 and A309022 respectively.",
+     "boundaries": "Degree zero is zero, degree one is one, and r=1 includes f(0) on the right. The product allows zero and negative weights.",
+     "nonvacuity": "The paper identifies the four choices (1,1,1),(1,1,−1),(1,−1,−1),(−1,−1,−1). In particular the unsigned product gives f(0)=0 and f(1)=1. All integer triples are allowed.",
+     "why_useful": "A single coefficient recurrence covers all four product entries and arbitrary integer weights. It supplies the recurrence for U used to prove the zero and one sets.",
+     "prerequisites": "Separate the j=0 factor to obtain xF(x)=(1+αx+βx²+γx⁴)F(x²) and compare coefficients. The unsigned recurrence specializes the binary partition method of Anders et al. The cited OEIS recursions determine their four sequences uniquely because all right-hand indices are smaller than the index being evaluated."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Recurrences for weighted binary products",
+     "statement": "For any integers $\\alpha,\\beta,\\gamma$, define $f_{\\alpha,\\beta,\\gamma}(t)$ for integers $t\\ge0$ by the coefficients of the formal power series\n$F(x)=\\sum_{t\\ge0}f_{\\alpha,\\beta,\\gamma}(t)x^t=x\\prod_{j\\ge0}(1+\\alpha x^{2^j}+\\beta x^{2^{j+1}}+\\gamma x^{2^{j+2}})$\nover $\\mathbb Z$. Each coefficient depends on finitely many factors. Writing $f=f_{\\alpha,\\beta,\\gamma}$, one has $f(0)=0$, $f(1)=1$ and, for every integer $r\\ge1$, $f(2r)=\\alpha f(r)$ and $f(2r+1)=f(r+1)+\\beta f(r)+\\gamma f(r-1)$.\n\nMoreover, the coefficient sequences $f_{1,1,1}$, $f_{1,1,-1}$, $f_{1,-1,-1}$ and $f_{-1,-1,-1}$ agree at all indices $t\\ge0$ with A309019, A309020, A309021 and A309022, respectively. These OEIS sequences are independently specified by initial terms $a(0)=0,a(1)=1$ and the even and odd recurrences just displayed, using the respective triples of weights.",
+     "motivation": "Several OEIS binary-product sequences satisfy closely related recurrences involving signs. A common identity with arbitrary integer weights explains the four recurrences together and supplies the unsigned cases used to study A309019 and Stern’s sequence.",
+     "credit": "Haobo Ma and Wenlin Zhang prove the arbitrary-weight identity. Anders, Dennison, Reznick and Weber (2011, Section 1) give the binary digit-set recurrence for unsigned products, and I. Gutkovskiy’s OEIS entries of July 6, 2019 already state the four specialized recurrences.",
+     "contribution": "The authors separate the first factor of the product to obtain $xF(x)=(1+\\alpha x+\\beta x^2+\\gamma x^4)F(x^2)$. Comparing the coefficients of $x^{2r+1}$ and $x^{2r+2}$ gives the even and odd recurrences. Together with the constant and linear coefficients, these uniquely determine each of the four specialized sequences."
+    },
+    "zh": {
+     "title": "加权二进制乘积的递推式",
+     "statement": "对任意整数 $\\alpha,\\beta,\\gamma$，通过整数系数形式幂级数的系数定义 $f_{\\alpha,\\beta,\\gamma}(t)$（整数 $t\\ge0$）：\n$F(x)=\\sum_{t\\ge0}f_{\\alpha,\\beta,\\gamma}(t)x^t=x\\prod_{j\\ge0}(1+\\alpha x^{2^j}+\\beta x^{2^{j+1}}+\\gamma x^{2^{j+2}})$。\n每个系数仅依赖有限个因子。记 $f=f_{\\alpha,\\beta,\\gamma}$，则 $f(0)=0$、$f(1)=1$，并且对每个整数 $r\\ge1$，有 $f(2r)=\\alpha f(r)$ 和 $f(2r+1)=f(r+1)+\\beta f(r)+\\gamma f(r-1)$。\n\n此外，系数数列 $f_{1,1,1}$、$f_{1,1,-1}$、$f_{1,-1,-1}$ 和 $f_{-1,-1,-1}$ 在所有指标 $t\\ge0$ 上分别与 A309019、A309020、A309021 和 A309022 一致。这些 OEIS 数列分别由初值 $a(0)=0,a(1)=1$ 以及上述奇偶指标递推式独立定义，其中采用各自对应的权重三元组。",
+     "motivation": "OEIS 中若干二进制乘积数列满足彼此密切相关的带符号递推式。一个允许任意整数权重的统一恒等式可以同时解释这四种递推式，并给出研究 A309019 和 Stern 数列所用的无符号情形。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 证明了任意权重的恒等式。Anders、Dennison、Reznick 和 Weber（2011 年，第 1 节）给出了无符号乘积的二进制数字集递推式，而 I. Gutkovskiy 于 2019 年 7 月 6 日撰写的 OEIS 条目已经给出了这四种特殊情形的递推式。",
+     "contribution": "作者分离乘积的第一个因子，得到 $xF(x)=(1+\\alpha x+\\beta x^2+\\gamma x^4)F(x^2)$。比较 $x^{2r+1}$ 和 $x^{2r+2}$ 的系数即得奇偶指标递推式。结合常数项和一次项的系数，这些递推式唯一确定四个特殊情形的数列。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The proof is self-contained and requires only a product decomposition and coefficient comparison. Its recurrences prepare the reader for the small-value and difference-index results.",
+     "zh": "该证明是自包含的，只需分解乘积并比较系数。所得递推式为进一步研究小值和差值指标的结论奠定基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The degree-t coefficient of the finite product through j<t equals that of the formal product in note.tex lines 260–281, since all omitted factors have constant coefficient one and nonconstant degrees greater than t. The signed integer weights, initial terms, and r≥1 range make the recurrence exact, including the r−1 index at r=1. The repair adds explicit pointwise-equivalent function equalities for all four named sequences, defined by the previously cited specialized recurrences independently of weightedCoeff. Their two base cases and the signs selected in c4.lean lines 14–38 agree with the source triples and the corroborating manuscript prefixes, so the first audit's missing-identifications issue is resolved."
+   },
+   "provenance": {
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "75da4dd77d28d7377b55edb2047655a0f013e42fbeda4ea7225d2d46f73bdbe0",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "ba18b6ddbbd68951a70773a0f82eba54f33f12fc53418e10c8f4468c670e4022",
+    "audit_sha256": "b96c8ae00d7ea9bdc7fc0467eb2f4bfb80f2323a3e539663bc1899f979b7ca62"
+   },
+   "coverage_comparison": {
+    "relation": "not_found_in_scope",
+    "query_receipt_sha256": "a73121141a2de99747cfbac2eabd9bb8a0986da454fc0870a6ff5244cda9ceaf",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A309019"
+   ]
+  },
+  {
+   "id": "direct-bc8c6442334ff5c93ca6dc5e",
+   "candidate": "c5",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 2255..2759 sha256 7110941faf230d6eafb9e1fd2a545c2a00c8da13b3d95595918b297b28a69de4; quote_2: bytes 11251..11360 sha256 c4801f512dcd4144b65feef169eba60fd5a8014eaa416e6a6ad5b73bbf962db9; quote_3: bytes 11366..11486 sha256 25b7737fc17a7148e69bb391f8cd8b99f9e7f64477d83ad8925df29ef64bbc47; quote_4: bytes 11607..11924 sha256 7b1f073bbed5c935366e0a429117cb4b99871624e2cd72f491b474303a0f5f98; quote_5: bytes 12236..12729 sha256 bc96c3b6a1ff8a258375cfd8a302185c4da4233d9bb52561798f60cc9fd7209d; quote_6: bytes 13075..13583 sha256 46d6e3d10926b730fa290c4be68423eeac54ce9513d0d6568ce6a5f9192de963; quote_7: bytes 13584..14124 sha256 d39ee60174e955a406907a5e0050fa9560c8525b16ff4db694750a534e9e72e9; quote_8: bytes 14126..14350 sha256 1cf9bc49afddd5c700074954d5c9376f907cac116e2455453fd758dbe8c3ed06; quote_9: bytes 14914..15443 sha256 62dbd563e21233e337c96dcb804342821977fe20aabfd5dba5f7c89e0ca236fa"
+   },
+   "lean": "import Mathlib\n\n-- Coefficients of x times the weighted binary product (Corollary on products).\n-- For degree t, factors with j ≥ t have all nonconstant degrees > t.\nnoncomputable def weightedCoeff (α β γ : ℤ) (t : ℕ) : ℤ :=\n  Polynomial.coeff\n    (Polynomial.X * (Finset.range t).prod (fun j =>\n      (1 : Polynomial ℤ) + Polynomial.C α * Polynomial.X ^ (2^j) +\n        Polynomial.C β * Polynomial.X ^ (2^(j+1)) +\n        Polynomial.C γ * Polynomial.X ^ (2^(j+2)))) t\n\n-- U and V are the counts for digits {0,1,2,4} and {0,1,2}, respectively,\n-- at t-1 when t≥1 (Section 4.1); both have degree-zero coefficient zero.\nnoncomputable def U (t : ℕ) : ℤ := weightedCoeff 1 1 1 t\nnoncomputable def V (t : ℕ) : ℤ := weightedCoeff 1 1 0 t\n-- D is the signed difference U-V (Section 4.1).\nnoncomputable def D (t : ℕ) : ℤ := U t - V t\n-- The signed clockwise differences of a ternary tile, as in Section 1.\ndef validTile (a b c d : Fin 3) : Prop :=\n  Function.Injective (![ (b.val : ℤ) - a.val, (d.val : ℤ) - b.val,\n    (c.val : ℤ) - d.val, (a.val : ℤ) - c.val ] : Fin 4 → ℤ)\n\n-- Two words are adjacent when every consecutive tile is valid (Section 2).\ndef rowAdj (k : ℕ) (s t : Fin (k+1) → Fin 3) : Prop :=\n  ∀ j : Fin k, validTile (s j.castSucc) (s j.succ) (t j.castSucc) (t j.succ)\n\n-- N(n,k) is the number of labelled arrays; T(n,k)=N(n,k)/4 (Section 1).\nnoncomputable def arrayT (n k : ℕ) : ℚ :=\n  (Nat.card {A : Fin (n+1) → Fin (k+1) → Fin 3 //\n    ∀ i : Fin n, rowAdj k (A i.castSucc) (A i.succ)} : ℚ) / 4\n\n-- A070875 has binary strings 101 or 111 followed by zero or more zeros\n-- in increasing order, beginning at index zero (Corollary on ones).\ndef oneIndex (r : ℕ) : ℕ :=\n  (if r % 2 = 0 then 5 else 7) * 2^(r/2)\n\ndef wishpool_target_prop : Prop :=\n  (∀ t : ℕ, 0 ≤ D t ∧\n    (D t = 0 ↔ t = 0 ∨ ∃ j : ℕ, t = 2^j ∨ t = 3*2^j) ∧\n    (D t = 1 ↔ ∃ j : ℕ, t = 5*2^j ∨ t = 7*2^j)) ∧\n  (∃ z : ℕ → ℕ, StrictMono z ∧\n    (∀ t : ℕ, (0 < t ∧ D t = 0) ↔ ∃ i : ℕ, z i = t) ∧\n    ∀ n : ℕ, 1 ≤ n → arrayT n 2 = (z n : ℚ) + 1) ∧\n  (∀ p : ℕ, 1 ≤ p →\n    (D (p+1) = 0 ↔ ∃ n : ℕ, 1 ≤ n ∧ arrayT n 2 = (p : ℚ) + 2) ∧\n    (D (p+1) = 1 ↔ ∃ r : ℕ, p+1 = oneIndex r)) ∧\n  StrictMono oneIndex ∧\n  (∀ t : ℕ, D t = 1 ↔ ∃ r : ℕ, oneIndex r = t)\n",
+   "target_sha256": "62c4b8264eea63d52f13089ce17e0191522d0e2fbf3aa602f097716de27f8577",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "62c4b8264eea63d52f13089ce17e0191522d0e2fbf3aa602f097716de27f8577",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-08T12:42:30.074064Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "U(t)=A309019(t), V(t)=A002487(t), indexed from zero. For t≥1 these count finite binary digit expansions of t−1 with digits {0,1,2,4} and {0,1,2}, respectively. U(0)=V(0)=0. D(t)=U(t)−V(t) as an integer. T(n,2) is the normalized labelled three-column ternary array count with the distinct signed clockwise tile differences. L_j=D(j+2) for j≥0. List positions are one-based. A070875 enumerates binary strings 101 or 111 followed by any number of zeros, in increasing order starting at index zero.",
+     "domains": "All indices t,j,r are nonnegative integers, n≥1, and list positions p≥1. D(t) is an integer, T(n,2) is a normalized count, and U,V are counts.",
+     "quantifiers": "For all t≥0, assert nonnegativity and both zero and one characterizations. There is a strictly increasing enumeration of the positive zeros z_1,z_2,… and for every n≥1 T(n,2)=z_(n+1)+1. For every positive list position, characterize being a zero or a one by the respective sequence. A070875 enumerates the one indices in strictly increasing order.",
+     "assumptions": "Only the definitions and displayed index ranges. The position convention is explicitly L_j=D(j+2), position j+1.",
+     "conclusions": "D(t)≥0; D(t)=0 iff t=0 or t=2^j or t=3·2^j for some j≥0. D(t)=1 iff t=5·2^j or t=7·2^j for some j≥0. T(n,2)=z_(n+1)+1. The zero positions of L are T(n,2)−2, n≥1; one positions are A070875(r)−1, r≥0. In particular A070875 is one plus these positions, with its index zero giving 5.",
+     "boundaries": "t=0 included in the zero set. t=1 is the first positive zero, excluded from the shifted list. t=2,3,4 are the first included zeros, and t=5,7 the first ones. Position 1 has zero and position 4 has one.",
+     "nonvacuity": "The paper gives U(1)=U(2)=1, D(1)=D(3)=0 and derives D(5)=D(7)=1. It lists the first zero positions 1,2,3,5,7 and one positions 4,6,9,13.",
+     "why_useful": "Resolves both of Beck's March 26, 2022 index-set conjectures and clarifies the shifts in the comments for the explicit position convention. It relates zero indices to the array sequence.",
+     "prerequisites": "Weighted product recurrence at (1,1,1), Stern's recurrence, positivity of U, D's recurrence and the all-width array theorem. The odd zero and one classification followed by repeated halving gives the sets."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Zero and one indices of A309019 minus Stern’s sequence",
+     "statement": "For integers $t\\ge0$, let $U(t)$ be A309019 and $V(t)$ be Stern’s diatomic sequence A002487, both indexed from zero. Set $U(0)=V(0)=0$. For $t\\ge1$, define $U(t)$ and $V(t)$ as the respective numbers of expansions $t-1=\\sum_{j\\ge0}\\epsilon_j2^j$, with only finitely many nonzero digits $\\epsilon_j$, where the allowed digit sets are $\\{0,1,2,4\\}$ and $\\{0,1,2\\}$. Write $D(t)=U(t)-V(t)$, using signed integer subtraction. For every $t\\ge0$,\n- $D(t)\\ge0$.\n- $D(t)=0$ if and only if $t=0$ or $t=2^j$ or $t=3\\cdot2^j$ for some integer $j\\ge0$.\n- $D(t)=1$ if and only if $t=5\\cdot2^j$ or $t=7\\cdot2^j$ for some integer $j\\ge0$.\n\nFor $n\\ge1$, let $T(n,2)$ be one quarter of the number of labelled $(n+1)\\times3$ arrays over $\\{0,1,2\\}$ such that every contiguous $2\\times2$ block with top row $(a,b)$ and bottom row $(c,d)$ has its signed integer differences $b-a,d-b,c-d,a-c$ pairwise distinct. There exists a strictly increasing enumeration $z_1,z_2,\\ldots$ of all positive zero indices of $D$. For all $n\\ge1$, $T(n,2)=z_{n+1}+1$.\n\nDefine $w(r)$ for integers $r\\ge0$ by $w(2j)=5\\cdot2^j$ and $w(2j+1)=7\\cdot2^j$ ($j\\ge0$). This is A070875 at its zero-based indices, given by the binary strings $101$ or $111$ followed by zero or more zeros in increasing numerical order. The sequence $w$ is strictly increasing and its range is exactly the set of all indices with $D(t)=1$. Now form the list $L_j=D(j+2)$ for $j\\ge0$, numbering positions from one. For each integer $p\\ge1$, position $p$ contains a zero if and only if there is some $n\\ge1$ with $p=T(n,2)-2$, and it contains a one if and only if there is some $r\\ge0$ with $p=w(r)-1$.",
+     "motivation": "George Beck conjectured relations between the zero and one positions of the difference of two OEIS sequences and, respectively, a ternary-array sequence and a simple binary-pattern sequence. Determining all indices and translating them to positions in the shifted list resolves the conjectured relations with explicit indexing conventions.",
+     "credit": "Haobo Ma and Wenlin Zhang prove both index classifications and specify the shifts in George Beck’s March 26, 2022 comments in A209721 and A070875. Their argument uses the binary digit-set recurrence of Anders, Dennison, Reznick and Weber (2011), the product recurrence already recorded by Gutkovskiy (2019), and Stern’s recurrence.",
+     "contribution": "The product recurrence for $U$ and Stern’s recurrence give $D(2r)=D(r)$ and $D(2r+1)=D(r)+D(r+1)+U(r-1)$ for $r\\ge1$. Induction establishes positivity of $U$ at positive indices and nonnegativity of $D$, so the only odd zero indices are $1,3$. For an odd one index $2r+1$ with $r\\ge2$, the terms $D(r)$ and $D(r+1)$ must both vanish and $U(r-1)=1$, which leaves precisely the odd indices $5,7$. Repeated halving gives both full sets, and the rectangle formula for three columns and the increasing enumeration of the one indices give the shifted position identities."
+    },
+    "zh": {
+     "title": "A309019 与 Stern 数列之差取值为 0 和 1 的指标",
+     "statement": "对整数 $t\\ge0$，令 $U(t)$ 为 A309019，$V(t)$ 为 Stern 二原子数列 A002487，两者均从指标零开始。令 $U(0)=V(0)=0$。当 $t\\ge1$ 时，定义 $U(t)$、$V(t)$ 分别为满足 $t-1=\\sum_{j\\ge0}\\epsilon_j2^j$ 的展开式的个数，其中只有有限个数字 $\\epsilon_j$ 非零，允许的数字集分别为 $\\{0,1,2,4\\}$ 和 $\\{0,1,2\\}$。 令 $D(t)=U(t)-V(t)$，减法在整数中进行。对每个 $t\\ge0$，\n- $D(t)\\ge0$。\n- $D(t)=0$ 当且仅当 $t=0$，或者存在整数 $j\\ge0$ 使得 $t=2^j$ 或 $t=3\\cdot2^j$。\n- $D(t)=1$ 当且仅当存在整数 $j\\ge0$ 使得 $t=5\\cdot2^j$ 或 $t=7\\cdot2^j$。\n\n对 $n\\ge1$，令 $T(n,2)$ 为满足如下条件的带标号 $(n+1)\\times3$ 数组个数的四分之一：元素属于 $\\{0,1,2\\}$，每个连续 $2\\times2$ 子块（上行为 $(a,b)$，下行为 $(c,d)$）的带符号整数差 $b-a,d-b,c-d,a-c$ 两两不同。存在一个严格递增的数列 $z_1,z_2,\\ldots$，枚举 $D$ 的全部正零值指标。对所有 $n\\ge1$，有 $T(n,2)=z_{n+1}+1$。\n\n对整数 $r\\ge0$，定义 $w(r)$，其中 $w(2j)=5\\cdot2^j$，$w(2j+1)=7\\cdot2^j$（$j\\ge0$）。这就是从零开始编号的 A070875，由二进制字串 $101$ 或 $111$ 后接零个或多个零按数值递增排列而成。数列 $w$ 严格递增，其值域恰好为满足 $D(t)=1$ 的所有指标。现在构造列表 $L_j=D(j+2)$（$j\\ge0$），并将位置从一开始编号。对每个整数 $p\\ge1$，第 $p$ 个位置的值为零当且仅当存在 $n\\ge1$ 使 $p=T(n,2)-2$，其值为一当且仅当存在 $r\\ge0$ 使 $p=w(r)-1$。",
+     "motivation": "George Beck 猜想两个 OEIS 数列之差的零值位置和一值位置分别与一个三元数组数列、一个简单的二进制模式数列存在关系。确定所有指标并将它们转换为平移后列表中的位置，可以在明确的编号约定下解决这些猜想关系。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 证明了两种指标分类，并明确了 George Beck 于 2022 年 3 月 26 日在 A209721 和 A070875 中评论所需的平移量。他们的论证使用 Anders、Dennison、Reznick 和 Weber（2011 年）的二进制数字集递推式、Gutkovskiy（2019 年）已记录的乘积递推式以及 Stern 递推式。",
+     "contribution": "$U$ 的乘积递推式与 Stern 递推式给出 $D(2r)=D(r)$ 和 $D(2r+1)=D(r)+D(r+1)+U(r-1)$（$r\\ge1$）。归纳法证明 $U$ 在正指标处为正且 $D$ 非负，因此奇数零值指标仅为 $1,3$。若奇数指标 $2r+1$（$r\\ge2$）处的值为一，则 $D(r)$ 和 $D(r+1)$ 均须为零，且 $U(r-1)=1$，由此恰好留下奇数指标 $5,7$。反复除以二得到两个完整集合，再利用三列情形的矩形数组公式和一值指标的递增枚举，得到平移后的位置恒等式。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The central result requires two exact index classifications, an induction using the sequence recurrences, and a link to the three-column array count with careful shifts.",
+     "zh": "这一核心结论需要两种精确的指标分类、利用数列递推式的归纳证明，以及在谨慎处理指标平移的前提下建立与三列数组计数的联系。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-74b1ab36d1d421a9b341df6e"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-ca02da3a897d67a551c5c943"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The coefficient definitions count the source binary digit expansions of t−1 at t≥1 and set both sequences to zero at t=0. Integer subtraction gives the signed D, and the two biconditionals have exactly the source index sets and exponent domain. The zero-based enumeration z has z 0 equal to the first positive zero, so z n corresponds to the manuscript's z_(n+1). Also p+1 is the index of the term at one-based position p in L, giving exactly the two shifts in note.tex lines 297–306 and 328–337, and oneIndex enumerates the source binary patterns in increasing order since 5<7<10."
+   },
+   "provenance": {
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "08ff989467fa072659e9458db95ffd2398022861105b0e1da01821ebe2515956",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "1f317a31a78747fa079488891cedc56d30335653ddd61a00a97150d44033b354",
+    "audit_sha256": "d58ef8b01861bffb184d1bb444bc644d065001c21d0227000cd4dfaa9164892a"
+   },
+   "coverage_comparison": {
+    "relation": "not_found_in_scope",
+    "query_receipt_sha256": "d83b5fe1cdd80ad775f70233ce800b1a85e5852c7f7dad186fe1b72b85f5d693",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A309019",
+    "A002487"
+   ]
+  },
+  {
+   "id": "direct-825a457de4613983ac0a781a",
+   "candidate": "c6",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 11251..11360 sha256 c4801f512dcd4144b65feef169eba60fd5a8014eaa416e6a6ad5b73bbf962db9; quote_2: bytes 11607..11924 sha256 7b1f073bbed5c935366e0a429117cb4b99871624e2cd72f491b474303a0f5f98; quote_3: bytes 12236..12729 sha256 bc96c3b6a1ff8a258375cfd8a302185c4da4233d9bb52561798f60cc9fd7209d; quote_4: bytes 13075..13583 sha256 46d6e3d10926b730fa290c4be68423eeac54ce9513d0d6568ce6a5f9192de963; quote_5: bytes 15445..15596 sha256 7183cdbeb792c2edb1c0c141b717aa9791c30f9025a9bcd92243ebc379dd2b56"
+   },
+   "lean": "import Mathlib\n\n-- Coefficients of x times the weighted binary product (Corollary on products).\n-- For degree t, factors with j ≥ t have all nonconstant degrees > t.\nnoncomputable def weightedCoeff (α β γ : ℤ) (t : ℕ) : ℤ :=\n  Polynomial.coeff\n    (Polynomial.X * (Finset.range t).prod (fun j =>\n      (1 : Polynomial ℤ) + Polynomial.C α * Polynomial.X ^ (2^j) +\n        Polynomial.C β * Polynomial.X ^ (2^(j+1)) +\n        Polynomial.C γ * Polynomial.X ^ (2^(j+2)))) t\n\n-- U and V are the counts for digits {0,1,2,4} and {0,1,2}, respectively,\n-- at t-1 when t≥1 (Section 4.1); both have degree-zero coefficient zero.\nnoncomputable def U (t : ℕ) : ℤ := weightedCoeff 1 1 1 t\nnoncomputable def V (t : ℕ) : ℤ := weightedCoeff 1 1 0 t\n\ndef wishpool_target_prop : Prop :=\n  ∀ t : ℕ,\n    (U t = 4 ↔ ∃ j : ℕ, t = 5*2^j ∨ t = 7*2^j) ∧\n    (V t = 3 ↔ ∃ j : ℕ, t = 5*2^j ∨ t = 7*2^j)\n",
+   "target_sha256": "a8f352ce4034fc987e09b731fa98f5a3e0f6b4b2bf8710c448af3b83afe529a6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a8f352ce4034fc987e09b731fa98f5a3e0f6b4b2bf8710c448af3b83afe529a6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-08T12:42:48.685355Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "U(t)=A309019(t), V(t)=A002487(t), both zero at index zero. For t≥1 the sequences count binary expansions of t−1 with digits {0,1,2,4} and {0,1,2}, respectively.",
+     "domains": "t and exponent j are integers ≥0. U and V are nonnegative integral counts.",
+     "quantifiers": "For every t≥0, each of U(t)=4 and V(t)=3 is equivalent to there existing an exponent j≥0 with t=5·2^j or t=7·2^j.",
+     "assumptions": "No hypotheses beyond the two source sequence definitions and nonnegative indices.",
+     "conclusions": "The two sets {t≥0:U(t)=4} and {t≥0:V(t)=3} both equal {5·2^j,7·2^j:j≥0}.",
+     "boundaries": "t=0 is excluded from the sets, and j=0 includes both 5 and 7. All even indices are covered by doubling.",
+     "nonvacuity": "The proof computes U(5)=U(7)=4 and V(5)=V(7)=3 from the recurrences.",
+     "why_useful": "Proves Zabolotskiy's observation that the same indices giving D=1 also give these two exact small values.",
+     "prerequisites": "U and Stern recurrences and positivity. For both sequences, value one occurs precisely at powers of two and value two precisely at three times powers of two. The argument compares adjacent small powers at distance at most two."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Indices of four in A309019 and three in Stern’s sequence",
+     "statement": "For integers $t\\ge0$, let $U(t)$ be A309019 and $V(t)$ be Stern’s diatomic sequence A002487, both indexed from zero. Set $U(0)=V(0)=0$. For $t\\ge1$, define $U(t)$ and $V(t)$ as the respective numbers of expansions $t-1=\\sum_{j\\ge0}\\epsilon_j2^j$, with only finitely many nonzero digits $\\epsilon_j$, where the allowed digit sets are $\\{0,1,2,4\\}$ and $\\{0,1,2\\}$. For every integer $t\\ge0$, each of the equalities $U(t)=4$ and $V(t)=3$ holds if and only if there exists an integer $j\\ge0$ such that $t=5\\cdot2^j$ or $t=7\\cdot2^j$. Thus the two full index sets of these values coincide.",
+     "motivation": "The indices where the difference of the two sequences equals one suggest a more precise coincidence. Zabolotskiy observed that the same indices are exactly those where A309019 equals four and Stern’s sequence equals three.",
+     "credit": "Haobo Ma and Wenlin Zhang prove Andrey Zabolotskiy’s observation in the March 26, 2022 discussion below revision 58 of A070875. The argument uses the digit-set and product recurrences credited to Anders, Dennison, Reznick and Weber and to Gutkovskiy, together with Stern’s recurrence.",
+     "contribution": "At odd indices at least five, $U$ is a sum of three positive terms, so attaining four forces two of the three terms to equal one. The indices of those terms must be powers of two within distance two, allowing only the pairs $1,2$ and $2,4$ and yielding $t=5,7$. An odd Stern term equal to three requires neighboring terms equal to one and two, whose indices are a power of two and three times a power of two at distance one. This again gives $5,7$, and repeated halving of even indices completes both classifications."
+    },
+    "zh": {
+     "title": "A309019 取值为四与 Stern 数列取值为三的指标",
+     "statement": "对整数 $t\\ge0$，令 $U(t)$ 为 A309019，$V(t)$ 为 Stern 二原子数列 A002487，两者均从指标零开始。令 $U(0)=V(0)=0$。当 $t\\ge1$ 时，定义 $U(t)$、$V(t)$ 分别为满足 $t-1=\\sum_{j\\ge0}\\epsilon_j2^j$ 的展开式的个数，其中只有有限个数字 $\\epsilon_j$ 非零，允许的数字集分别为 $\\{0,1,2,4\\}$ 和 $\\{0,1,2\\}$。 对每个整数 $t\\ge0$，等式 $U(t)=4$ 和 $V(t)=3$ 各自成立的充要条件都是存在整数 $j\\ge0$ 使 $t=5\\cdot2^j$ 或 $t=7\\cdot2^j$。因此这两个取值的完整指标集合重合。",
+     "motivation": "两个数列之差等于一的指标启发了一个更精确的重合关系。Zabolotskiy 观察到，这些指标也恰好是 A309019 等于四和 Stern 数列等于三的指标。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 证明了 Andrey Zabolotskiy 于 2022 年 3 月 26 日在 A070875 第 58 次修订下方的讨论中提出的观察。他们的论证使用归功于 Anders、Dennison、Reznick、Weber 和 Gutkovskiy 的数字集递推式与乘积递推式，以及 Stern 递推式。",
+     "contribution": "在不小于五的奇数指标处，$U$ 是三个正项之和，因此取值为四必然要求其中两项等于一。这两项的指标必须是距离不超过二的 2 的幂，只有 $1,2$ 和 $2,4$ 两对可能，从而得到 $t=5,7$。Stern 数列的奇数指标处取值为三，则要求两个相邻项分别为一和二，它们的指标分别为 2 的幂和 2 的幂的三倍，且距离为一。这再次得到 $5,7$，对偶数指标反复除以二即完成两个分类。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The proof builds on the classifications of the values one and two and then reduces the remaining cases to elementary distances between powers of two.",
+     "zh": "证明以数列取值一和二的分类为基础，再将其余情形归结为 2 的幂之间距离的初等分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-ca02da3a897d67a551c5c943"
+     },
+     {
+      "entry_id": "c10",
+      "target_identity": "direct-be07815ccef59fca578f8d5f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The independent coefficient definitions give A309019 and Stern's sequence through their two digit sets, with zero coefficients at index zero. The two universal biconditionals each identify the full set of indices in note.tex lines 339–342, and the exponent zero gives both witnessed indices 5 and 7. The target faithfully represents the proved Zabolotskiy observation as a corollary."
+   },
+   "provenance": {
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "0f7af4f38f90e474ad4ad858e6d50517af2affe9b4ca9803e2f00847f0d413e5",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "eead860e4c47b1c5640104b72da8e8072d4d113fa41b5d02e589f040dd52af97",
+    "audit_sha256": "9e1fa893c6c3b4b253d10529e781f1501020d3c5a2401b85d35d1a09cc592884"
+   },
+   "coverage_comparison": {
+    "relation": "not_found_in_scope",
+    "query_receipt_sha256": "decff10e1f32af6606558e0fee52b1e2ee598925c2fce4776dc3e5379246b1dc",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A309019",
+    "A002487"
+   ]
+  },
+  {
+   "id": "direct-986f466f1842107147164c34",
+   "candidate": "c7",
+   "claims": [
+    "s8"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 2255..2759 sha256 7110941faf230d6eafb9e1fd2a545c2a00c8da13b3d95595918b297b28a69de4; quote_2: bytes 16746..16829 sha256 e3b8f7611a2118b5efe8836c3d07c4f5212cb77b2796dfb8d1debd9437c4e613; quote_3: bytes 16830..17059 sha256 19c0b0aea639a69e59276f32ee6741a7646188cc9e5ecaed00ba6e1d3e11ec56"
+   },
+   "lean": "import Mathlib\n\n-- The signed clockwise differences of a ternary tile, as in Section 1.\ndef validTile (a b c d : Fin 3) : Prop :=\n  Function.Injective (![ (b.val : ℤ) - a.val, (d.val : ℤ) - b.val,\n    (c.val : ℤ) - d.val, (a.val : ℤ) - c.val ] : Fin 4 → ℤ)\n\n-- Two words are adjacent when every consecutive tile is valid (Section 2).\ndef rowAdj (k : ℕ) (s t : Fin (k+1) → Fin 3) : Prop :=\n  ∀ j : Fin k, validTile (s j.castSucc) (s j.succ) (t j.castSucc) (t j.succ)\n\n-- N(n,k) is the number of labelled arrays; T(n,k)=N(n,k)/4 (Section 1).\nnoncomputable def arrayT (n k : ℕ) : ℚ :=\n  (Nat.card {A : Fin (n+1) → Fin (k+1) → Fin 3 //\n    ∀ i : Fin n, rowAdj k (A i.castSucc) (A i.succ)} : ℚ) / 4\n\n-- An integer successor in the A209724 divisor rule (Section 4.2).\n-- The equation is cleared of its strictly positive denominator d+1.\ndef admissible (p m : ℕ) : Prop :=\n  ∃ d : ℕ, 1 < d ∧ d < m ∧ d ∣ m ∧ (m+d)*(d+1) = 2*d*p\n\ndef wishpool_target_prop : Prop :=\n  arrayT 1 5 = 8 ∧\n  ∀ n : ℕ, 1 < n →\n    ∃ p m : ℕ, arrayT (n-1) 5 = (p : ℚ) ∧ arrayT n 5 = (m : ℚ) ∧\n      0 < m ∧ admissible p m ∧\n      ∀ m' : ℕ, 0 < m' → admissible p m' → m ≤ m'\n",
+   "target_sha256": "ef1864031d5f39bdefa6a7f37162019746870af9f01440c2032e66ac5a2b013e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ef1864031d5f39bdefa6a7f37162019746870af9f01440c2032e66ac5a2b013e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-08T12:43:03.830013Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For positive n,k, T(n,k) is one quarter of the labelled ternary array count with distinct signed clockwise differences in every contiguous tile. h(n)=T(n,5). A positive integer m is an admissible successor of p when some integer divisor d of m satisfies 1<d<m and m=2dp/(d+1)−d with exact rational division.",
+     "domains": "n≥1 integral; p=h(n−1) for n>1. Successor m and divisor d are positive integers.",
+     "quantifiers": "h(1)=8, and for every n>1 the value h(n) is a positive integer admitting a divisor witness with p=h(n−1). For every other positive admissible successor m′, h(n)≤m′.",
+     "assumptions": "n>1 in the successor assertion, 1<d<m, d divides m, and the exact divisor equation.",
+     "conclusions": "The initial value is 8 and every subsequent h(n) is the smallest positive integer satisfying the divisor rule with predecessor h(n−1).",
+     "boundaries": "Includes n=2 as first successor. The divisors 1 and m are excluded. Equality in the minimum comparison is allowed.",
+     "nonvacuity": "The source gives h(1)=8 and h(2)=9. For p=8, d=3 divides 9, and 2·3·8/4−3=9.",
+     "why_useful": "Proves Reverter i Bigas's A209724 minimum-divisor conjecture for every index.",
+     "prerequisites": "The array theorem gives the parity formulas for h. The Ryde–Reverter strategy uses m=dq to convert to factor pairs (d+1)(q+1)=2p, minimizing m by choosing the least eligible factor."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The minimum-successor divisor rule for A209724",
+     "statement": "For $n\\ge1$ let $h(n)$ (A209724) be one quarter of the number of labelled $(n+1)\\times6$ arrays with entries in $\\{0,1,2\\}$ such that each contiguous $2\\times2$ block with top row $(a,b)$ and bottom row $(c,d)$ has pairwise distinct signed integer differences $b-a,d-b,c-d,a-c$. For nonnegative integer $p$ call a positive integer $m$ an admissible successor of $p$ if there is a positive integer divisor $d$ of $m$ satisfying $1<d<m$ and $m=\\frac{2dp}{d+1}-d$, with exact rational division. Then $h(1)=8$, and for every integer $n>1$, $h(n-1)$ is a nonnegative integer and $h(n)$ is the smallest positive integer that is an admissible successor of $h(n-1)$. In particular, this minimum exists, satisfies the divisor condition itself, and is at most every other positive integer satisfying that condition with predecessor $h(n-1)$.",
+     "motivation": "Reverter’s comment in A209724 proposes generating the six-column array counts by an arithmetic rule involving proper divisors. Establishing the rule explains how the same sequence can arise from minimizing over divisor choices.",
+     "credit": "Haobo Ma and Wenlin Zhang prove Reverter i Bigas’s October 11, 2020 conjecture in A209724. They complete the factor-pair strategy of Ryde’s October 15–16, 2020 discussion with Reverter, using the parity formulas from their earlier rectangle theorem. The shifted-factor relation was recorded by Reverter in A338026 on October 7, 2020.",
+     "contribution": "Writing $m=dq$, the authors convert the divisor condition to $(d+1)(q+1)=2p$ with $d,q\\ge2$. For factors $u=d+1\\le v=q+1$ the objective becomes $m=2p-u-v+1$, which is minimized by the least eligible factor $u\\ge3$ with $v\\ge u$. The parity formulas for the six-column array count show that this factor is four at an odd preceding index and three at an even preceding index. Substitution yields precisely the next array count in both cases."
+    },
+    "zh": {
+     "title": "A209724 的最小后继因子规则",
+     "statement": "对 $n\\ge1$，令 $h(n)$（A209724）为满足以下条件的带标号 $(n+1)\\times6$ 数组个数的四分之一：元素属于 $\\{0,1,2\\}$，每个连续 $2\\times2$ 子块（上行为 $(a,b)$，下行为 $(c,d)$）的带符号整数差 $b-a,d-b,c-d,a-c$ 两两不同。对非负整数 $p$，若存在 $m$ 的正整数因子 $d$ 满足 $1<d<m$ 且 $m=\\frac{2dp}{d+1}-d$（除法为精确的有理数除法），则称正整数 $m$ 是 $p$ 的允许后继。则 $h(1)=8$，且对每个整数 $n>1$，$h(n-1)$ 为非负整数，$h(n)$ 为 $h(n-1)$ 的最小正整数允许后继。特别地，该最小值存在，本身满足因子条件，并且不大于以 $h(n-1)$ 为前驱、满足该条件的任何其他正整数。",
+     "motivation": "Reverter 在 A209724 的评论中提出利用真因子的算术规则生成六列数组计数。证明这一规则解释了同一数列如何由对因子选择取最小值得到。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 证明了 Reverter i Bigas 于 2020 年 10 月 11 日在 A209724 中提出的猜想。他们利用先前矩形数组定理的奇偶指标公式，完成了 Ryde 于 2020 年 10 月 15 日至 16 日与 Reverter 讨论时提出的因子对策略。Reverter 于 2020 年 10 月 7 日已在 A338026 中记录了平移因子关系。",
+     "contribution": "记 $m=dq$，作者将因子条件转换为 $(d+1)(q+1)=2p$，其中 $d,q\\ge2$。对因子 $u=d+1\\le v=q+1$，目标变为 $m=2p-u-v+1$，取满足 $v\\ge u$ 的最小允许因子 $u\\ge3$ 即可使其最小化。六列数组计数的奇偶指标公式表明，前一指标为奇数时该因子为四，为偶数时该因子为三。代入后，两种情形都恰好得到下一项数组计数。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The rectangle formula provides the array values, and the additional argument is an elementary optimization over integer factor pairs.",
+     "zh": "矩形数组公式给出数组计数，进一步的论证是对整数因子对进行初等最优化。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-74b1ab36d1d421a9b341df6e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For 1<d<m, multiplying the divisor equation in note.tex lines 366–372 by d+1 is reversible, and the Lean predicate separately keeps the proper-divisor condition. The witnesses p and m identify the exact integral array counts at consecutive positive indices, and the final universal comparison characterizes their required minimum. The initial value is stated independently, and p=8, m=9, d=3 witnesses admissibility at the first successor index."
+   },
+   "provenance": {
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "62a3623f6c17f547784efa55631542e6db9b0ef9d65cf6eddbde01e467974aa1",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "2398030a144221a77d7ed934c5c2120ccfea126c5ad66e992df5844942cc5b66",
+    "audit_sha256": "f64c7f1234111d34def2acfb85a27fcbf80dd71b41433e2aa82edff180b07d4b"
+   },
+   "coverage_comparison": {
+    "relation": "not_found_in_scope",
+    "query_receipt_sha256": "3bc74a40cb67a175c4d7b584171aa2c3c98daef74eaa23c4eb77a072ed543ee4",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A209724"
+   ]
+  },
+  {
+   "id": "direct-7cf450ae2394b24700acf6ba",
+   "candidate": "c8",
+   "claims": [
+    "s9"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 16830..17059 sha256 19c0b0aea639a69e59276f32ee6741a7646188cc9e5ecaed00ba6e1d3e11ec56; quote_2: bytes 18294..18968 sha256 0849a7eac7aa1a58e01ffc64d7459af0c19aa0d550053ae1c032e808e2aa0892; quote_3: bytes 18983..19839 sha256 6c6100542b41dd15ba0ec5aabc6d10286ecfbec3b37405a8106d6229008971db"
+   },
+   "lean": "import Mathlib\n\n-- An integer successor in the A209724 divisor rule (Section 4.2).\n-- The equation is cleared of its strictly positive denominator d+1.\ndef admissible (p m : ℕ) : Prop :=\n  ∃ d : ℕ, 1 < d ∧ d < m ∧ d ∣ m ∧ (m+d)*(d+1) = 2*d*p\n\n-- Composite means a product of two integers at least two.\ndef composite (m : ℕ) : Prop := ∃ f g : ℕ, 2 ≤ f ∧ 2 ≤ g ∧ m = f*g\n\n-- A338026 chooses the largest admissible successor at each step.\ndef maxBranch (a : ℕ → ℕ) : Prop :=\n  a 0 = 8 ∧ ∀ n : ℕ, admissible (a n) (a (n+1)) ∧\n    ∀ m : ℕ, admissible (a n) m → m ≤ a (n+1)\n\ndef wishpool_target_prop : Prop :=\n  (∀ p m : ℕ, 0 < p → admissible p m →\n    composite m ∧ (∀ j : ℕ, m ≠ 2^j) ∧\n    ∃ f g : ℕ, 2 ≤ f ∧ 2 ≤ g ∧ m = f*g ∧\n      (f : ℤ) + g = 2*(p : ℤ) - m - 1) ∧\n  (∀ p : ℕ, 8 ≤ p → composite p →\n    (∃ m : ℕ, admissible p m) ∧\n    ∀ m : ℕ, admissible p m → p < m) ∧\n  (∃ a : ℕ → ℕ, maxBranch a) ∧\n  (∀ a : ℕ → ℕ, maxBranch a →\n    StrictMono a ∧ (∀ n : ℕ, composite (a n)) ∧\n    ∀ n : ℕ, 0 < n → ∀ j : ℕ, a n ≠ 2^j) ∧\n  (∀ m : ℕ, 4 ≤ m →\n    ((∃ p : ℕ, admissible p m) ↔ composite m ∧ ∀ j : ℕ, m ≠ 2^j)) ∧\n  (∀ m : ℕ, admissible m m ↔ m = 6)\n",
+   "target_sha256": "578a36f3b8f9b576c7d858d28a089076bd69398adf1f7addbb129fd755cf391f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "578a36f3b8f9b576c7d858d28a089076bd69398adf1f7addbb129fd755cf391f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-08T12:43:15.421096Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Admissible successor m of p means m positive integral, some integer d dividing m satisfies 1<d<m and m=2dp/(d+1)−d with exact division. Composite means product of integers f,g≥2. A338026 is the sequence starting at 8 and choosing the largest admissible successor at each step. An integer predecessor is a p satisfying the same successor relation.",
+     "domains": "p is a positive integer in the forward rule, m a positive integer, f,g≥2 integral, j≥0 an integer exponent; m≥4 for the predecessor criterion. The maximum branch has indices n≥0 with initial 8.",
+     "quantifiers": "For every p>0 and every admissible m, assert compositeness, exclusion of every power of two, and existence of a factor pair satisfying the shifted sum. For every composite p≥8, a successor exists and every successor is larger. There exists an infinite maximum branch starting at 8, and every such branch has the stated properties. For every m≥4, characterize existence of an integer predecessor. For every m, characterize stationarity.",
+     "assumptions": "The divisor rule for forward and stationary claims; p≥8 and p composite for existence and strict increase; m≥4 for the predecessor classification.",
+     "conclusions": "Each admissible m is composite and not a power of two; it admits factors f,g≥2 with m=fg and f+g=2p−m−1. Composite p≥8 admits at least one successor and every admissible m exceeds p. A338026 is infinite, strictly increasing, composite at all indices, and has no power-of-two term after its initial 8. For m≥4 an integer predecessor exists iff m is composite and not a power of two. The stationary condition holds precisely at 6.",
+     "boundaries": "The first branch term 8 is composite and a power of two, and the exclusion of powers applies to later terms. m=4 is included in the predecessor characterization (it has no predecessor). Equality m=p is included only for p=m=6.",
+     "nonvacuity": "The proof exhibits the stationary pair u,v=3,4, so f,g=2,3 and p=m=6. At p=8 the factor pair u=v=4 gives m=9, and the initial maximum-branch prefix in verify_uplift.py begins 8,9,10,12.",
+     "why_useful": "Proves Reverter's observations on the maximum successor branch, admissible predecessors, shifted factors and the stationary value. The claims characterize the allowed arithmetic transitions without needing a formula for the nth maximum term.",
+     "prerequisites": "The same factor-pair substitution used for the minimum divisor corollary. Parity excludes power-of-two successors, and analyzing (u−2)(v−2) determines strict increase and equality. Finite factor-pair sets give maximum existence."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Structure of successors in the divisor rule",
+     "statement": "For nonnegative integers $p,m$, call $m$ an admissible successor of $p$ if some positive integer divisor $d$ of $m$ satisfies $1<d<m$ and $m=\\frac{2dp}{d+1}-d$, with exact rational division. Equivalently, the equation is $(m+d)(d+1)=2dp$. A composite integer is a product of two integers at least two. Then all the following hold.\n- For every positive integer $p$ and every admissible successor $m$, the number $m$ is composite, $m\\ne2^j$ for every integer $j\\ge0$, and there exist integers $f,g\\ge2$ with $m=fg$ and $f+g=2p-m-1$.\n- For every composite integer $p\\ge8$, there exists an admissible successor, and every admissible successor $m$ satisfies $m>p$.\n- There exists a sequence $a(n)$ of nonnegative integers, defined for all integers $n\\ge0$, such that $a(0)=8$ and $a(n+1)$ is the largest admissible successor of $a(n)$ for each $n\\ge0$. Every sequence satisfying this rule (the maximum-successor sequence A338026) is strictly increasing, has composite terms at all indices, and satisfies $a(n)\\ne2^j$ for every $n\\ge1$ and $j\\ge0$.\n- For each integer $m\\ge4$, an integer predecessor $p$ with admissible successor $m$ exists if and only if $m$ is composite and $m\\ne2^j$ for every integer $j\\ge0$. Such a predecessor is necessarily positive.\n- For every integer $m\\ge0$, $m$ is an admissible successor of itself if and only if $m=6$.",
+     "motivation": "The divisor rule also gives a maximum-successor sequence starting at eight. Studying its arithmetic transitions explains Reverter’s observations about shifted factors, growth, absence of primes and later powers of two, existence of predecessors and the stationary value.",
+     "credit": "Haobo Ma and Wenlin Zhang prove the observations in Reverter i Bigas’s October 7–11, 2020 A338026 comments. They use the factor-pair strategy from Ryde’s October 15–16, 2020 discussion with Reverter.",
+     "contribution": "The factor-pair substitution rewrites admissible transitions as $uv=2p$ and $m=(u-1)(v-1)$ with $u,v\\ge3$, which gives the shifted factor sum and excludes powers of two by parity. A factorization of any composite $p\\ge8$ supplies a successor, while the identity $2(m-p)=(u-2)(v-2)-2$ proves strict growth there and isolates the stationary value six. There are finitely many factor pairs for each predecessor, so repeated selection of the largest successor constructs the infinite maximum branch. Conversely, a composite $m$ that is not a power of two has an odd proper factor, enabling an integer predecessor to be constructed from the shifted factors."
+    },
+    "zh": {
+     "title": "因子规则中后继数的结构",
+     "statement": "对非负整数 $p,m$，若存在 $m$ 的正整数因子 $d$ 满足 $1<d<m$ 且 $m=\\frac{2dp}{d+1}-d$（除法为精确的有理数除法），则称 $m$ 是 $p$ 的允许后继。等价的方程为 $(m+d)(d+1)=2dp$。合数是两个不小于二的整数的乘积。则以下结论均成立。\n- 对任意正整数 $p$ 及其任意允许后继 $m$，$m$ 为合数，且对每个整数 $j\\ge0$ 有 $m\\ne2^j$。同时存在整数 $f,g\\ge2$ 使 $m=fg$ 且 $f+g=2p-m-1$。\n- 对每个合数 $p\\ge8$，至少存在一个允许后继，且每个允许后继 $m$ 都满足 $m>p$。\n- 存在一个定义在所有整数 $n\\ge0$ 上的非负整数数列 $a(n)$，使得 $a(0)=8$，且对每个 $n\\ge0$，$a(n+1)$ 是 $a(n)$ 的最大允许后继。每个满足这一规则的数列（最大后继数列 A338026）都严格递增，所有项均为合数，且对所有 $n\\ge1$ 和 $j\\ge0$ 有 $a(n)\\ne2^j$。\n- 对每个整数 $m\\ge4$，存在以 $m$ 为允许后继的整数前驱 $p$ 当且仅当 $m$ 是合数，且对所有整数 $j\\ge0$ 有 $m\\ne2^j$。这样的前驱必为正数。\n- 对每个整数 $m\\ge0$，$m$ 是自身的允许后继当且仅当 $m=6$。",
+     "motivation": "因子规则也能生成一个从八开始的最大后继数列。研究其算术转移可以解释 Reverter 关于平移因子、增长性、不出现素数和后续的 2 的幂、前驱存在性及不动值的观察。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 证明了 Reverter i Bigas 于 2020 年 10 月 7 日至 11 日在 A338026 的评论中记录的观察。他们使用 Ryde 于 2020 年 10 月 15 日至 16 日与 Reverter 讨论时提出的因子对策略。",
+     "contribution": "因子对代换将允许转移改写为 $uv=2p$ 和 $m=(u-1)(v-1)$，其中 $u,v\\ge3$，由此得到平移后的因子和，并利用奇偶性排除 2 的幂。任意合数 $p\\ge8$ 的一个因式分解可以给出后继，而恒等式 $2(m-p)=(u-2)(v-2)-2$ 证明此时严格增长，并确定唯一不动值为六。每个前驱只有有限个因子对，故反复选择最大后继可以构造无限数列。反过来，不属于 2 的幂的合数 $m$ 具有一个奇数真因子，从而可以通过平移后的因子构造整数前驱。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The branch properties follow from a single factor-pair reformulation followed by parity, inequalities and finiteness arguments.",
+     "zh": "最大后继数列的性质可由一次因子对改写以及随后的奇偶性、不等式和有限性论证得到。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The cleared admissibility condition preserves the exact divisor relation, and the existential factors in the first conjunct are the factors obtained from a witnessing divisor as in note.tex lines 411–415. The shifted sum uses signed arithmetic, and an admissible predecessor is necessarily positive by the cleared equation, so natural witnesses preserve the integer criterion starting at m=4. The target asserts existence of a total maximum branch and its strict increase, compositeness and power exclusion, with the initial power 8 explicitly outside the latter clause. The forward growth threshold p≥8 and the stationary equivalence at 6 give exactly the endpoints of lines 399–426."
+   },
+   "provenance": {
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "20f8d6c1803a9fa8f72a4bed7b7a9b3af91bd36706bab85ef72653aca925a4e8",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "5f8d2b94b183cc78c78aa103b53854ecad2f6059ccc4dc46975da349c7fc2438",
+    "audit_sha256": "0a7d1008478b7101d6ec40e8e078f43f694322f58fe4860a97dabee25c92ddfa"
+   },
+   "coverage_comparison": {
+    "relation": "not_found_in_scope",
+    "query_receipt_sha256": "471997cda46b47f9ae398a1d8c63146b0bce84c72fd26959d65bfa5988aa8c21",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A209724"
+   ]
+  },
+  {
+   "id": "direct-0e0a32e68034c8e1b3d4da63",
+   "candidate": "c9",
+   "claims": [
+    "s10"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 2255..2759 sha256 7110941faf230d6eafb9e1fd2a545c2a00c8da13b3d95595918b297b28a69de4; quote_2: bytes 16746..16829 sha256 e3b8f7611a2118b5efe8836c3d07c4f5212cb77b2796dfb8d1debd9437c4e613; quote_3: bytes 20124..20223 sha256 fdb6b63b69fc6e28f02866ae594ba350b2ab48d7c8e72d806dc50f938fd0036a; quote_4: bytes 20238..20546 sha256 99104fc44f9b0c44bdbb36cc6ec520af85d57e3fd9b8d4afe6a51435f6fe2ee3"
+   },
+   "lean": "import Mathlib\n\n-- The signed clockwise differences of a ternary tile, as in Section 1.\ndef validTile (a b c d : Fin 3) : Prop :=\n  Function.Injective (![ (b.val : ℤ) - a.val, (d.val : ℤ) - b.val,\n    (c.val : ℤ) - d.val, (a.val : ℤ) - c.val ] : Fin 4 → ℤ)\n\n-- Two words are adjacent when every consecutive tile is valid (Section 2).\ndef rowAdj (k : ℕ) (s t : Fin (k+1) → Fin 3) : Prop :=\n  ∀ j : Fin k, validTile (s j.castSucc) (s j.succ) (t j.castSucc) (t j.succ)\n\n-- N(n,k) is the number of labelled arrays; T(n,k)=N(n,k)/4 (Section 1).\nnoncomputable def arrayT (n k : ℕ) : ℚ :=\n  (Nat.card {A : Fin (n+1) → Fin (k+1) → Fin 3 //\n    ∀ i : Fin n, rowAdj k (A i.castSucc) (A i.succ)} : ℚ) / 4\n\n-- A153972 at its index r is 2^r+6, as used in the bisection proof.\ndef bisectionSeq (r : ℕ) : ℕ := 2^r + 6\n\ndef wishpool_target_prop : Prop :=\n  (∀ r : ℕ, 1 ≤ r → (bisectionSeq r : ℚ) = arrayT (2*r-1) 5) ∧\n  ((bisectionSeq 2 : ℚ) ≠ arrayT 1 5) ∧\n  ¬ (∀ n : ℕ, 1 ≤ n → (bisectionSeq (n+1) : ℚ) = arrayT (2*n-1) 5)\n",
+   "target_sha256": "904d194111d55641ba009db726e0c92a20c3a057c0c9d0b764547823709885c2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "904d194111d55641ba009db726e0c92a20c3a057c0c9d0b764547823709885c2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-08T12:43:32.825553Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "h(n)=T(n,5), the normalized labelled six-column ternary array count with distinct signed clockwise differences in each consecutive tile. A153972(r)=2^r+6 as specified in the bisection proof.",
+     "domains": "r and n are positive integral indices. The array count has positive gap dimensions, and the A153972 term is an integer.",
+     "quantifiers": "For all r≥1, assert the unshifted equality. At n=1, assert inequality in the shifted formula and hence negate its universal claim over n≥1.",
+     "assumptions": "Only r≥1 (or n≥1 for the asserted refutation of the shifted formula).",
+     "conclusions": "A153972(r)=h(2r−1) for r≥1. The earlier formula A153972(n+1)=h(2n−1) fails at n=1, refuting its universal assertion.",
+     "boundaries": "r=1 is included and gives 8. At n=1 the shifted formula has sides 10 and 8. There is no assertion with a zero or negative array index.",
+     "nonvacuity": "The paper explicitly evaluates the shifted formula at n=1 and finds 10 and 8; the corrected equality at r=1 is 8=8.",
+     "why_useful": "Corrects Jeffery's November 28, 2012 bisection formula and provides an explicit refutation of its uncorrected shift.",
+     "prerequisites": "The odd-index parity formula h(2r−1)=2^r+6 from the rectangle theorem and the expression for A153972."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The corrected odd-index identity for A153972",
+     "statement": "For $n\\ge1$, let $h(n)$ (A209724) be one quarter of the number of labelled $(n+1)\\times6$ arrays over $\\{0,1,2\\}$ such that in every contiguous $2\\times2$ block with top row $(a,b)$ and bottom row $(c,d)$, the signed integer differences $b-a,d-b,c-d,a-c$ are pairwise distinct. Define $s(r)=2^r+6$ (A153972) for positive integers $r$. Then for all integers $r\\ge1$, $s(r)=h(2r-1)$. Moreover, $s(2)\\ne h(1)$, so the shifted identity $s(n+1)=h(2n-1)$ does not hold for all integers $n\\ge1$.",
+     "motivation": "An earlier formula in A153972 relates the sequence to the odd-indexed six-column array counts. The explicit array formula makes it possible to check the index convention, identify the error and prove the corrected relation.",
+     "credit": "Haobo Ma and Wenlin Zhang prove the corrected bisection and refute L. E. Jeffery’s formula of November 28, 2012 recorded in A153972, using their earlier rectangle theorem.",
+     "contribution": "The odd-index formula for six-column arrays gives $h(2r-1)=2^r+6$, exactly the independent formula for A153972. At $n=1$ the shifted formula compares $s(2)=10$ with $h(1)=8$, providing an explicit counterexample."
+    },
+    "zh": {
+     "title": "A153972 的修正奇数指标恒等式",
+     "statement": "对 $n\\ge1$，令 $h(n)$（A209724）为满足以下条件的带标号 $(n+1)\\times6$ 数组个数的四分之一：元素属于 $\\{0,1,2\\}$，每个连续 $2\\times2$ 子块（上行为 $(a,b)$，下行为 $(c,d)$）的带符号整数差 $b-a,d-b,c-d,a-c$ 两两不同。对正整数 $r$，定义 $s(r)=2^r+6$（A153972）。则对所有整数 $r\\ge1$，有 $s(r)=h(2r-1)$。此外，$s(2)\\ne h(1)$，因此平移后的恒等式 $s(n+1)=h(2n-1)$ 并非对所有整数 $n\\ge1$ 成立。",
+     "motivation": "A153972 中先前的一个公式将该数列与六列数组计数的奇数指标项联系起来。显式的数组计数公式使得检查指标约定、辨明错误并证明修正后的关系成为可能。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 利用他们先前的矩形数组定理，证明了修正后的奇数指标子列公式，并驳斥了 A153972 中记载的 L. E. Jeffery 于 2012 年 11 月 28 日提出的公式。",
+     "contribution": "六列数组的奇数指标公式给出 $h(2r-1)=2^r+6$，恰好与 A153972 的独立公式一致。当 $n=1$ 时，平移后的公式比较的是 $s(2)=10$ 与 $h(1)=8$，这给出了一个明确的反例。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is a short application of the odd-index parity formula for six-column arrays, including a counterexample at the initial index.",
+     "zh": "这是六列数组奇数指标公式的一个简短应用，并包含首个指标处的反例。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-74b1ab36d1d421a9b341df6e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The independent expression 2^r+6 for A153972 is the one used in note.tex lines 434–442, and the array side is defined by the six-column count. The guard r≥1 makes 2*r−1 exact and begins the bisection at h(1). The target explicitly refutes the shifted equation at n=1, where the definitions and the unshifted equality give 10 and 8, and includes the resulting negation of the universal shifted formula."
+   },
+   "provenance": {
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "116f016273a41dbae88f10025f076ccabd8cd9a638281876f9990e6eefa59941",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "4005772269ab0b49de0928ec5c9ce521b720dbfc5efff3aca6cc079733ebe1ad",
+    "audit_sha256": "d2dfa49c09c6ba7a65fe0723ea48f14f6dade36acbefa5129329ba252c7a4f0a"
+   },
+   "coverage_comparison": {
+    "relation": "not_found_in_scope",
+    "query_receipt_sha256": "afc5e64d29c1ad487197c3554cb08226f7f72e72a136d448ae670c1ecb415135",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A153972"
+   ]
+  },
+  {
+   "id": "direct-be07815ccef59fca578f8d5f",
+   "candidate": "c10",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v6/manuscript/note.tex",
+    "sha256": "b423f94b700c747016a2448cb0a847acad6619366e563ab4170567e2ab58a598",
+    "bytes": 29334,
+    "locator": "quote_1: bytes 11251..11360 sha256 c4801f512dcd4144b65feef169eba60fd5a8014eaa416e6a6ad5b73bbf962db9; quote_2: bytes 11607..11924 sha256 7b1f073bbed5c935366e0a429117cb4b99871624e2cd72f491b474303a0f5f98; quote_3: bytes 13075..13257 sha256 37acaec3fb06eded1f8fe638503116314e04fd03bf6aab437283021a1596c5fc; quote_4: bytes 15611..15824 sha256 d7ad098b5dacb781360e84dce86ce2eece279d6d7bfd903b4ac4c4850752fd90; quote_5: bytes 16053..16147 sha256 c3aa531e1c8d6d8f9c67752bebc22b7a75f81498ce497bdffbb8136987fff9a3"
+   },
+   "lean": "import Mathlib\n\n-- Coefficients of x times the weighted binary product (Corollary on products).\n-- For degree t, factors with j ≥ t have all nonconstant degrees > t.\nnoncomputable def weightedCoeff (α β γ : ℤ) (t : ℕ) : ℤ :=\n  Polynomial.coeff\n    (Polynomial.X * (Finset.range t).prod (fun j =>\n      (1 : Polynomial ℤ) + Polynomial.C α * Polynomial.X ^ (2 ^ j) +\n        Polynomial.C β * Polynomial.X ^ (2 ^ (j + 1)) +\n        Polynomial.C γ * Polynomial.X ^ (2 ^ (j + 2)))) t\n\n-- U and V count expansions of t−1 with digits {0,1,2,4} and {0,1,2},\n-- respectively, for t≥1 (Section 4.1). Both have coefficient zero at t=0.\nnoncomputable def U (t : ℕ) : ℤ := weightedCoeff 1 1 1 t\nnoncomputable def V (t : ℕ) : ℤ := weightedCoeff 1 1 0 t\n\ndef wishpool_target_prop : Prop :=\n  ∀ t : ℕ,\n    (U t = 1 ↔ ∃ j : ℕ, t = 2 ^ j) ∧\n    (U t = 2 ↔ ∃ j : ℕ, t = 3 * 2 ^ j) ∧\n    (V t = 1 ↔ ∃ j : ℕ, t = 2 ^ j) ∧\n    (V t = 2 ↔ ∃ j : ℕ, t = 3 * 2 ^ j)\n",
+   "target_sha256": "132cbf308235c358130ead1d8fa162c5bd8fe85667783c3c0813fa6810a99c6e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "132cbf308235c358130ead1d8fa162c5bd8fe85667783c3c0813fa6810a99c6e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-08T13:10:40.516955Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "U(t) is A309019(t) and V(t) is Stern's sequence A002487(t). Both are zero at index zero. For t≥1, they count finite binary digit expansions of t−1 with digits in {0,1,2,4} and {0,1,2}, respectively. An expansion is a finite-support choice of digits ε_j with sum Σ_j ε_j·2^j=t−1.",
+     "domains": "The index t and every exponent j are nonnegative integers. U(t) and V(t) are integer counts.",
+     "quantifiers": "For every t≥0 and each fixed sequence U or V, its value at t is 1 iff there exists j≥0 with t=2^j, and its value at t is 2 iff there exists j≥0 with t=3·2^j.",
+     "assumptions": "Only the source definitions of U and V and the nonnegative index range.",
+     "conclusions": "The indices with value 1 are exactly the powers of two for each sequence. The indices with value 2 are exactly three times powers of two for each sequence.",
+     "boundaries": "Both sequences take value zero at t=0. The exponent j=0 gives the first index in each set, t=1 or t=3 respectively. Both odd and even indices are covered.",
+     "nonvacuity": "The proof gives U(1)=1 and U(3)=2. The preceding paragraph gives V(0)=0 and V(1)=1, and its Stern recurrences give V(2)=1 and V(3)=V(1)+V(2)=2. Thus each index set includes its j=0 example.",
+     "why_useful": "These four classifications turn the small-value conditions on odd terms in the proof of Corollary cor:zabolotskiy into restrictions on distances between powers of two and three times powers of two.",
+     "prerequisites": "The unsigned binary product recurrence for U, the Stern recurrence for V, positivity at positive indices, and reduction of an even index to its half."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Indices of one and two in A309019 and Stern’s sequence",
+     "statement": "For integers $t\\ge0$, let $U(t)$ be A309019 and $V(t)$ be Stern’s diatomic sequence A002487, both indexed from zero. Set $U(0)=V(0)=0$. For $t\\ge1$, define $U(t)$ and $V(t)$ as the respective numbers of expansions $t-1=\\sum_{j\\ge0}\\epsilon_j2^j$, with only finitely many nonzero digits $\\epsilon_j$, where the allowed digit sets are $\\{0,1,2,4\\}$ and $\\{0,1,2\\}$. For every integer $t\\ge0$, the following four equivalences hold.\n- $U(t)=1$ if and only if $t=2^j$ for some integer $j\\ge0$.\n- $U(t)=2$ if and only if $t=3\\cdot2^j$ for some integer $j\\ge0$.\n- $V(t)=1$ if and only if $t=2^j$ for some integer $j\\ge0$.\n- $V(t)=2$ if and only if $t=3\\cdot2^j$ for some integer $j\\ge0$.",
+     "motivation": "The small values of these two expansion-counting sequences determine which indices can contribute to larger small values through their recurrences. The classifications of one and two make it possible to prove Zabolotskiy’s observation about the values four and three by studying distances between simple powers.",
+     "credit": "Haobo Ma and Wenlin Zhang establish these classifications in their proof of the corollary on Zabolotskiy’s observation. They use the digit-set recurrence credited to Anders, Dennison, Reznick and Weber, the A309019 recurrence recorded by Gutkovskiy, and Stern’s recurrence.",
+     "contribution": "Both sequences take the values one and two at indices $1$ and $3$, respectively, and their even-index recurrences reduce each positive even index to its half. For odd indices at least five, $U$ is at least three because its recurrence has three positive summands. For $V$, an odd term beyond index three cannot equal one, and equalling two would require two consecutive indices with value one. The even-index reduction and positivity first identify the value-one indices of $V$ as powers of two, whose only consecutive pair is $1,2$, giving just the odd index three for value two."
+    },
+    "zh": {
+     "title": "A309019 与 Stern 数列取值为一和二的指标",
+     "statement": "对整数 $t\\ge0$，令 $U(t)$ 为 A309019，$V(t)$ 为 Stern 二原子数列 A002487，两者均从指标零开始。令 $U(0)=V(0)=0$。当 $t\\ge1$ 时，定义 $U(t)$、$V(t)$ 分别为满足 $t-1=\\sum_{j\\ge0}\\epsilon_j2^j$ 的展开式的个数，其中只有有限个数字 $\\epsilon_j$ 非零，允许的数字集分别为 $\\{0,1,2,4\\}$ 和 $\\{0,1,2\\}$。 对每个整数 $t\\ge0$，以下四个等价关系均成立。\n- $U(t)=1$ 当且仅当存在整数 $j\\ge0$ 使 $t=2^j$。\n- $U(t)=2$ 当且仅当存在整数 $j\\ge0$ 使 $t=3\\cdot2^j$。\n- $V(t)=1$ 当且仅当存在整数 $j\\ge0$ 使 $t=2^j$。\n- $V(t)=2$ 当且仅当存在整数 $j\\ge0$ 使 $t=3\\cdot2^j$。",
+     "motivation": "这两个展开式计数数列的小值决定了哪些指标能够通过递推式产生稍大的小值。一和二的取值分类使得通过研究简单幂次数之间的距离来证明 Zabolotskiy 关于四和三的观察成为可能。",
+     "credit": "Haobo Ma 和 Wenlin Zhang 在证明关于 Zabolotskiy 观察的推论时建立了这些分类。他们使用归功于 Anders、Dennison、Reznick 和 Weber 的数字集递推式、Gutkovskiy 记录的 A309019 递推式以及 Stern 递推式。",
+     "contribution": "两个数列在指标 $1$ 和 $3$ 处的值分别为一和二，而偶数指标递推式将每个正偶数指标约化为其一半。对不小于五的奇数指标，$U$ 至少为三，因为其递推式有三个正的加数。对 $V$ 而言，超过指标三的奇数指标项不可能等于一，而等于二则要求两个连续指标处的值均为一。利用偶数指标约化与正性首先确定 $V$ 的一值指标为 2 的幂，其中唯一连续的一对为 $1,2$，从而得到取值为二的唯一奇数指标三。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is an elementary application of the binary recurrences and prepares the proof of the classifications of the values four and three.",
+     "zh": "这是二进制递推式的一个初等应用，并为四和三的取值分类证明作准备。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-ca02da3a897d67a551c5c943"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The two product coefficient definitions are independent of the asserted value classifications and agree with the manuscript digit counts at positive indices and its base case at zero. All four biconditionals reproduce the exact small-value statements proved in note.tex lines 344–352, including t=1 for value one and t=3 for value two. This key lemma resolves the omission identified in the first audit."
+   },
+   "provenance": {
+    "whole_key": "3f56872088b659168b1ca16503ee88b340d38eeb9af643ece1c626e43f341321",
+    "child_key": "0364ffe8d5ede1f1296eda7ab0e6864d75ce23d4173598f3104408935b0223dc",
+    "whole_proposal_sha256": "1c0692f44aac6507db9cffc8263dcac6b1444d1a433b04f54172a57934ddb098",
+    "whole_audit_sha256": "d27416a6c246abb24e3fbfcf083657af15829c07ee5b5b8467b3a58aba20179e",
+    "proposal_sha256": "61d9e69bc1d9e78f5496be994acca94aa987036ec4a41d56ae1617402a68da87",
+    "audit_sha256": "99e27132472bfd04b083c6821333bca0fcfc7d096482753bc13a42746b1d3807"
+   },
+   "coverage_comparison": {
+    "relation": "not_found_in_scope",
+    "query_receipt_sha256": "7c1950da15b58c39575c0c7d7d2b4626cafd222c68033c0cb85311b002c050db",
+    "review_sha256": "4311d06a929d19d579b2f6ef785038c072dc5a21c6948d2c0244009ede835ddb",
+    "checked_at": "2026-12-08T14:39:00.626909486+00:00",
+    "sources": [
+     {
+      "name": "mathlib",
+      "repository": "leanprover-community/mathlib4",
+      "revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+      "source_url": "https://github.com/leanprover-community/mathlib4/releases/tag/v4.35.0",
+      "license": "Apache-2.0"
+     },
+     {
+      "name": "trureturing",
+      "repository": "the-omega-institute/trureturing",
+      "revision": "c544b19a08b05e5d5d9b5621f096e43596ac5d5f",
+      "source_url": "https://github.com/the-omega-institute/trureturing/releases/tag/truth-release-ae67176272daaee6c8033d50d928d9fbc95a1531fc65b2689c1a1fc1f63c34c0",
+      "license": "Apache-2.0; source search at the publication's Git commit does not establish that a declaration is in the verified publication"
+     }
+    ],
+    "declarations": [],
+    "limits": [
+     "Bounded source comparison; not a compiled coverage certificate or a claim of global novelty.",
+     "mathlib: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated.",
+     "trureturing: 0 matched modules, 0 returned, 0 omitted; returned source windows may be truncated."
+    ]
+   },
+   "search_terms": [
+    "A309019"
+   ]
   }
  ],
  "withheld": [],
@@ -269,8 +1324,8 @@
    "claims": [
     "s4"
    ],
-   "title": "Diagonal of A209727: T(n,n)=2b(n)-2=A027383(n)",
-   "reason": "trivial_specialization_of:c1 — set k=n in T(n,k)=b(n)+b(k)-2; the identification with A027383 is the source's definitional parity formulas a(2m)=3·2^m-2, a(2m+1)=2^{m+2}-2."
+   "title": "A209727 diagonal formula",
+   "reason": "trivial_specialization_of:c1"
   }
  ]
 }
