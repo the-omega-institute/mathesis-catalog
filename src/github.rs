@@ -10,6 +10,8 @@ use std::{
 #[cfg(test)]
 mod actions_policy_tests;
 mod app;
+#[cfg(test)]
+mod http_read_tests;
 #[cfg(all(test, feature = "pipeline"))]
 pub(crate) mod ledger_tests;
 pub mod routing;
@@ -502,18 +504,26 @@ impl Http {
                     }
                     if (200..300).contains(&status) {
                         let mut bytes = Vec::new();
-                        response
-                            .take(cap as u64 + 1)
-                            .read_to_end(&mut bytes)
-                            .map_err(|_| {
-                                if method == "GET" {
-                                    Error::Retryable(format!("{service} response interrupted"))
-                                } else {
-                                    Error::Uncertain(format!(
-                                        "{service} {method} response interrupted"
-                                    ))
-                                }
-                            })?;
+                        let read = response.take(cap as u64 + 1).read_to_end(&mut bytes);
+                        if read.is_err() {
+                            if method == "GET" && attempt + 1 < attempts {
+                                std::thread::sleep(Duration::from_secs(attempt + 1));
+                                continue;
+                            }
+                            return Err(if method == "GET" {
+                                let target = url::Url::parse(url)
+                                    .map(|u| {
+                                        format!("{}{}", u.host_str().unwrap_or_default(), u.path())
+                                    })
+                                    .unwrap_or_default();
+                                Error::Retryable(format!(
+                                    "{service} response interrupted after {} bytes: {target}",
+                                    bytes.len()
+                                ))
+                            } else {
+                                Error::Uncertain(format!("{service} {method} response interrupted"))
+                            });
+                        }
                         ensure(bytes.len() <= cap, "HTTP response exceeds limit")?;
                         return Ok(Some(bytes));
                     }
@@ -630,6 +640,17 @@ pub trait Api {
         body: Option<&Value>,
         missing: bool,
     ) -> Result<Option<Value>>;
+    /// A fresh path read and its exact Git blob identity. Providers may avoid
+    /// downloading the complete repository tree for this bounded lookup.
+    fn file_blob(&mut self, name: &str, path: &str) -> Result<Option<(String, Vec<u8>)>> {
+        safe_path(path)?;
+        let state = self.state(name)?;
+        state
+            .entries
+            .get(path)
+            .map(|row| Ok((s(&row["sha"]).to_owned(), self.blob(name, row)?)))
+            .transpose()
+    }
     /// Only a provider-authenticated App identity can receive a new paper
     /// ruleset bypass. A static/PAT client cannot supply an arbitrary actor ID.
     fn publisher_app_actor(&mut self) -> Result<u64> {
@@ -1191,6 +1212,29 @@ impl Github {
     }
 }
 impl Api for Github {
+    fn file_blob(&mut self, name: &str, path: &str) -> Result<Option<(String, Vec<u8>)>> {
+        safe_path(path)?;
+        let encoded = path.split('/').map(urlpart).collect::<Vec<_>>().join("/");
+        let Some(value) = self.call(
+            "GET",
+            &format!("/repos/{ORG}/{name}/contents/{encoded}"),
+            None,
+            true,
+        )?
+        else {
+            return Ok(None);
+        };
+        ensure(
+            value["type"] == "file" && value["encoding"] == "base64" && value["path"] == path,
+            "GitHub path response differs from requested file",
+        )?;
+        let bytes = unb64(s(&value["content"]))?;
+        ensure(
+            value["sha"] == blob_sha(&bytes) && value["size"].as_u64() == Some(bytes.len() as u64),
+            "GitHub path blob identity differs",
+        )?;
+        Ok(Some((s(&value["sha"]).to_owned(), bytes)))
+    }
     fn publisher_app_actor(&mut self) -> Result<u64> {
         self.app
             .as_ref()
@@ -1374,7 +1418,10 @@ impl<'a> Ledger<'a> {
                 .map(|row| self.api.blob("production-state", row))
                 .transpose()?
         } else {
-            self.get_bytes(&path)?
+            let file = self.api.file_blob("production-state", &path)?;
+            self.expected
+                .insert(path, file.as_ref().map(|(sha, _)| sha.clone()));
+            file.map(|(_, bytes)| bytes)
         };
         bytes
             .map(|bytes| Ok(serde_json::from_slice(&bytes)?))
