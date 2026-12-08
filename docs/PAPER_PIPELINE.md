@@ -910,6 +910,22 @@ pull request to `main`. A delivery that changes only `prepared-batch/` is
 merged at once (the publisher re-verifies every bank); one that changes code
 waits for its CI and a manual merge.
 
+New direct runs read author-confirmed claims from the current edition in
+Catalog's `nodes.json`. Every copied manuscript member must match the actual
+published archive before the producer starts; export repeats that check. A
+legacy root manuscript is never accepted merely because a newer archive exists
+beside it. New execution contracts pin this source-reading rule, so saved older
+model work requires its original evidence or an explicitly fresh execution.
+
+For an existing repository missing the readable files of its newer immutable
+publication, `collection recover-source --root PAPER --catalog CATALOG --work ID`
+checks current public eligibility and the original archive/history, then uses the
+native bounded materializer to stage `versions/vN/manuscript/` and its member
+receipt. It appends their checksums to the existing history and registers source
+data in the existing host file map when present. It preserves earlier manuscript
+and publication bytes, refuses occupied or changed files, and performs no GitHub
+write. Review and publish that exact data change before rerunning preparation.
+
 The bank is reviewed content: commit the changed `prepared-batch/` files
 through the ordinary branch review. The run reads no ledger and publishes
 nothing.

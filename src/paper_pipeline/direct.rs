@@ -127,6 +127,33 @@ pub fn pending(catalog: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
+fn current_claims(catalog: &Path, work: &Value, repository: &Path) -> Result<Vec<Value>> {
+    let path = catalog.join("nodes.json");
+    let nodes = if path.is_file() {
+        arr(&read(&path)?["nodes"])
+            .iter()
+            .filter(|n| n["work"] == work["work"] && n["version"] == work["current_version"])
+            .cloned()
+            .collect::<Vec<_>>()
+    } else {
+        // Local fixtures and legacy callers may have an explicitly versioned
+        // repository inventory. Never fall back to another edition's root.
+        let version = work["current_version"].as_u64().unwrap_or(0);
+        arr(
+            &read(&repository.join(format!("versions/v{version}/formalization/nodes.json")))?
+                ["nodes"],
+        )
+        .to_vec()
+    };
+    Ok(nodes
+        .iter()
+        .map(|n| {
+            json!({"claim":n["claim"],"label":n["label"],
+        "statement":n["statement"],"macros":n["macros"],"identity":n["identity"]})
+        })
+        .collect())
+}
+
 pub fn work_dir(cfg: &Config, work: &str) -> Result<PathBuf> {
     safe_path(work)?;
     Ok(cfg.state.join("work").join(work))
@@ -194,6 +221,9 @@ pub fn build_input(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
     } else {
         src.join("manuscript")
     };
+    let archive = edition_archive(&src, w)
+        .ok_or_else(|| Error::Invalid("current source archive missing".into()))?;
+    let version = w["current_version"].as_u64().unwrap_or(0);
     let mut tex = false;
     let mut inventory = Vec::new();
     let mut gaps = Vec::new();
@@ -230,6 +260,13 @@ pub fn build_input(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
             continue;
         }
         let bytes = fs::read(entry.path())?;
+        let source_path = entry
+            .path()
+            .strip_prefix(&src)
+            .expect("member under source checkout");
+        ensure(crate::source_members::published_member_matches(
+            &archive, &source_path.to_string_lossy(), version, &sha(&bytes))?,
+            format!("manuscript member {} differs from current published source; recover this edition before preparation", source_path.display()))?;
         if std::str::from_utf8(&bytes).is_err() {
             gaps.push(format!("{} not read: not UTF-8", rel.display()));
             inventory.push(
@@ -249,15 +286,7 @@ pub fn build_input(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
         &json!({"schema":"mathesis.preparation-source-manifest.v1",
         "work":w["work"],"version":w["current_version"],"members":inventory,"gaps":gaps}),
     )?;
-    let claims: Vec<Value> = arr(&read(&src.join("formalization/nodes.json"))?["nodes"])
-        .iter()
-        .map(|n| {
-            json!({"claim": n["claim"], "label": n.get("label").cloned().unwrap_or(Value::Null),
-            "statement": n.get("statement").cloned().unwrap_or(Value::Null),
-            "macros": n.get("macros").cloned().unwrap_or(Value::Null),
-            "identity": n.get("identity").cloned().unwrap_or(Value::Null)})
-        })
-        .collect();
+    let claims = current_claims(&cfg.catalog, w, &src)?;
     let field = |k: &str| w.get(k).cloned().unwrap_or(Value::Null);
     save(
         &input.join("paper.json"),
@@ -679,6 +708,7 @@ fn supersede_stale(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
 fn bind_execution_contract(cfg: &Config, w: &Value, dir: &Path) -> Result<()> {
     let path = dir.join("execution-contract.json");
     let contract = json!({"schema":"mathesis.preparation-execution.v1",
+        "source_contract":"mathesis.current-archive-and-catalog-claims.v1",
         "work":w["work"],"version":w["current_version"],"archive_sha256":w["source"]["sha256"],
         "template":template::SCHEMA,"producer_sha256":sha(PRODUCER.as_bytes()),
         "auditor_sha256":sha(AUDITOR.as_bytes()),"reader_sha256":sha(READING.as_bytes()),

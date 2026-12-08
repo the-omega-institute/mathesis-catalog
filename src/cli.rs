@@ -326,6 +326,18 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             _ => Err(Error::Invalid("guidance action must be plan".into())),
         },
         "collection" => match args.action()? {
+            "recover-source" => {
+                let works = crate::paper_pipeline::direct::works(&args.path("catalog")?)?;
+                let work = works
+                    .get(args.get("work")?)
+                    .ok_or_else(|| Error::Invalid("unknown published source work".into()))?;
+                ensure(
+                    crate::paper_pipeline::whole::publication::current_source(work, &Http::new()?)?
+                        .is_some(),
+                    "source recovery requires the unchanged current public source",
+                )?;
+                print(&publisher::recover_source(&args.root()?, work)?)
+            }
             "prepare" => crate::collection::prepare(
                 &args.path("projection")?,
                 &read(&args.path("detail")?)?,
