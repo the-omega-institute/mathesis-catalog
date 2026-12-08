@@ -82,6 +82,7 @@ fn saved_resume_race(work: &Path, whole: bool, audit: bool, legacy: bool) {
             objects: winner_objects,
             hook: None,
             lose_ref_response: false,
+            wire_ref_errors: false,
             legacy_save_message: legacy,
         };
         let mut store = Scheduled {
