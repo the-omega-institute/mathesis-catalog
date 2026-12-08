@@ -417,6 +417,15 @@ are not evidence of a broken public page. Failed publication runs retain their
 ordinary failure/check receipts. Missing or stale successful publication still
 fails the freshness probe, even when the pages remain reachable.
 
+The pinned native monitor can reconcile repeated reservation-history read
+errors from saved observations and complete GitHub job inventories. It reuses
+any complete ledger, preserving spent reservations. Recovery without a ledger
+requires a full 24-hour window plus five minutes in which admission was denied
+and every repair was confirmed skipped; it retains the evidence identities and
+digests. Missing or expired evidence keeps model admission closed. Public
+inspection continues independently, and the existing daily and incident limits
+still apply after recovery.
+
 An authored or pending book keeps its root `paper.json`, book mapping, original
 PDF/source and all existing products. The ordinary publisher also publishes the
 SDK's exact `paper.json`, `paper.pdf` and `source.archive` under `versions/vN/publication/`,
