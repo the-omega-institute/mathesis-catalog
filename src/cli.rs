@@ -326,6 +326,20 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             _ => Err(Error::Invalid("guidance action must be plan".into())),
         },
         "collection" => match args.action()? {
+            "recover-navigation" => {
+                let catalog = args.path("catalog")?;
+                let works = crate::paper_pipeline::direct::works(&catalog)?;
+                let work = works
+                    .get(args.get("work")?)
+                    .ok_or_else(|| Error::Invalid("unknown published source work".into()))?;
+                let config = read(&catalog.join("publisher.json"))?;
+                print(&publisher::recover_navigation(
+                    &args.root()?,
+                    work,
+                    &config["repository_aliases"][args.get("work")?],
+                    args.get("revision")?,
+                )?)
+            }
             "recover-source" => {
                 let works = crate::paper_pipeline::direct::works(&args.path("catalog")?)?;
                 let work = works

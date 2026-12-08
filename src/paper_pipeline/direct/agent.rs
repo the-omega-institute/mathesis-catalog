@@ -81,6 +81,10 @@ fn command(cfg: &Config, dir: &Path, step: &Step<'_>) -> Command {
             let mut c = Command::new(&cfg.agent_binary);
             c.args(["exec", "-C"])
                 .arg(dir)
+                // Inputs are an immutable preparation packet, not a Git
+                // checkout. Keep workspace confinement without inventing a
+                // repository around manuscript data.
+                .arg("--skip-git-repo-check")
                 .args(["-s", "workspace-write", "-c", "approval_policy=\"never\""])
                 .args(["--json", "--color", "never", "--model", step.model, "-"]);
             c

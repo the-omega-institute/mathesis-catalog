@@ -926,6 +926,15 @@ data in the existing host file map when present. It preserves earlier manuscript
 and publication bytes, refuses occupied or changed files, and performs no GitHub
 write. Review and publish that exact data change before rerunning preparation.
 
+When a repository rename leaves an existing book's request registrations on its
+original address, `collection recover-navigation --root PAPER --catalog CATALOG
+--work ID --revision ANCESTOR` retains the exact `paper.json` of a verified Git
+ancestor as a same-edition navigation snapshot. The old address must already be
+an admitted Catalog alias; all source, version, attribution and other metadata
+must agree with the current root after that address alone is normalized. The
+native command stages the original bytes, origin receipt and appended history
+for review, preserving the existing request registrations and template checks.
+
 The bank is reviewed content: commit the changed `prepared-batch/` files
 through the ordinary branch review. The run reads no ledger and publishes
 nothing.
