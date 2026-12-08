@@ -343,7 +343,10 @@ pub fn project_bank(
                 if let Some(receipt) = bank["knowledge_searches"].get(target_id) {
                     ensure(
                         comparison["query_receipt_sha256"] == sha(&packed(receipt))
-                            && comparison["sources"] == receipt["intent"]["sources"]
+                            && comparison["sources"]
+                                == crate::paper_pipeline::knowledge_scan::public_pins(
+                                    &receipt["intent"]["sources"],
+                                )
                             && ["covered", "partial", "not_found_in_scope", "undetermined"]
                                 .contains(&s(&comparison["relation"]))
                             && matches(r"^[a-f0-9]{64}$", s(&comparison["review_sha256"]))
@@ -673,6 +676,32 @@ mod tests {
             "covered"
         );
         assert_eq!(rows[0].0["template"]["lean_check"]["state"], "pending");
+        // V3 query intents bind the upstream dossier while the public source
+        // identity deliberately preserves the existing downstream schema.
+        let mut mapped = bank.clone();
+        mapped["knowledge_searches"][&id]["intent"]["search_contract"] =
+            json!("mathesis.source-dossier-links.v3");
+        mapped["knowledge_searches"][&id]["intent"]["sources"][0]["dossier"] =
+            json!("Problems/upstream-work.md");
+        mapped["entries"][0]["coverage_comparison"]["query_receipt_sha256"] =
+            json!(sha(&packed(&mapped["knowledge_searches"][&id])));
+        let mapped_rows = project(&mapped).unwrap();
+        assert_eq!(
+            mapped_rows[0].0["template"]["coverage"]["comparison"]["sources"],
+            pins
+        );
+        let mut changed_dossier = mapped.clone();
+        changed_dossier["knowledge_searches"][&id]["intent"]["sources"][0]["dossier"] =
+            json!("Problems/another-work.md");
+        assert!(
+            project(&changed_dossier).is_err(),
+            "full original query digest remains required"
+        );
+        for field in ["name", "repository", "revision", "source_url", "license"] {
+            let mut invalid = mapped.clone();
+            invalid["entries"][0]["coverage_comparison"]["sources"][0][field] = json!("changed");
+            assert!(project(&invalid).is_err(), "source identity field {field}");
+        }
         for key in ["query_receipt_sha256", "declarations"] {
             let mut invalid = bank.clone();
             invalid["entries"][0]["coverage_comparison"][key] = if key == "declarations" {
@@ -686,6 +715,37 @@ mod tests {
         assert!(project(&bank).unwrap()[0].0["template"]["coverage"]
             .get("comparison")
             .is_none());
+    }
+
+    #[test]
+    fn reviewed_bank_comparisons_bind_their_actual_saved_query_sources() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        for bank in load(root).unwrap() {
+            for entry in arr(&bank["entries"]) {
+                let Some(comparison) = entry.get("coverage_comparison") else {
+                    continue;
+                };
+                let Some(receipt) = bank["knowledge_searches"].get(s(&entry["id"])) else {
+                    continue;
+                };
+                assert_eq!(
+                    comparison["query_receipt_sha256"],
+                    sha(&packed(receipt)),
+                    "{}/{} receipt",
+                    s(&bank["work"]),
+                    s(&entry["id"])
+                );
+                assert_eq!(
+                    comparison["sources"],
+                    crate::paper_pipeline::knowledge_scan::public_pins(
+                        &receipt["intent"]["sources"]
+                    ),
+                    "{}/{} source identities",
+                    s(&bank["work"]),
+                    s(&entry["id"])
+                );
+            }
+        }
     }
 }
 

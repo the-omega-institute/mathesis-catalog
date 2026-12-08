@@ -1182,6 +1182,11 @@ Validated public summaries are added to the matching bank entries only after
 checking their source version, archive and exact target. The publisher joins the
 original checksummed search receipt again before exposing `coverage.comparison`;
 raw mathematical arguments and provider logs are not part of that projection.
+The audit writer and publisher share the same public source-pin projection:
+the dossier locator remains in the original checksummed query intent, while
+the public source list retains its existing identity fields. The full query
+digest still binds that locator; changing a repository, revision, URL or license
+cannot pass as the original comparison.
 
 Curated original-problem status updates live under `problem-curation/` as ordinary
 predecessor-fenced `mathesis.collected-problem.v1` envelopes. Apply them through the
