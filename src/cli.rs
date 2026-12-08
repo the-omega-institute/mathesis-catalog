@@ -749,6 +749,12 @@ fn paper_pipeline_cli_with_readback(
         let config = read(&a.root()?.join("production.json"))?;
         let harness = crate::paper_targets::harness()?;
         let workspace = a.path("workspace")?;
+        let banks = whole::publication::bank::load(&a.root()?)?;
+        let banks = if let Some(works) = a.optional("works") {
+            whole::publication::bank::select(banks, works)?
+        } else {
+            banks
+        };
         let mut api = Github::environment()?;
         let mut ledger = Ledger::new(&mut api, s(&config["state_repository"]))?;
         return print(&whole::publication::lean_check::run(
@@ -759,9 +765,8 @@ fn paper_pipeline_cli_with_readback(
                 limit: number("limit", "40")?,
                 parallel: number("parallel", "2")?,
                 apply: a.flag("apply"),
-                extra: whole::publication::bank::statements(&whole::publication::bank::load(
-                    &a.root()?,
-                )?)?,
+                include_ledger: a.optional("works").is_none(),
+                extra: whole::publication::bank::statements(&banks)?,
             },
         )?);
     }

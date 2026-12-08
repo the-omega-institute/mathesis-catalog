@@ -81,6 +81,25 @@ pub fn load(root: &Path) -> Result<Vec<Value>> {
     Ok(banks)
 }
 
+/// Explicit operator selection of existing bank works, preserving bank order.
+pub fn select(banks: Vec<Value>, works: &str) -> Result<Vec<Value>> {
+    if works == "all" {
+        return Ok(banks);
+    }
+    let names: BTreeSet<_> = works.split(',').collect();
+    ensure(
+        names.len() == works.split(',').count()
+            && names
+                .iter()
+                .all(|name| !name.is_empty() && banks.iter().any(|bank| bank["work"] == *name)),
+        "prepared check selection contains an empty, duplicate or unknown work",
+    )?;
+    Ok(banks
+        .into_iter()
+        .filter(|bank| names.contains(s(&bank["work"])))
+        .collect())
+}
+
 /// Statements of every bank entry, for the independent Lean check lane.
 pub fn statements(banks: &[Value]) -> Result<Vec<lean_check::Statement>> {
     let mut found = BTreeMap::new();
@@ -382,6 +401,23 @@ pub fn project_bank(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn check_selection_rejects_unknown_or_ambiguous_batches() {
+        let banks = vec![
+            json!({"work":"a"}),
+            json!({"work":"b"}),
+            json!({"work":"c"}),
+        ];
+        assert_eq!(select(banks.clone(), "all").unwrap(), banks);
+        assert_eq!(
+            select(banks.clone(), "c,a").unwrap(),
+            vec![banks[0].clone(), banks[2].clone()]
+        );
+        for invalid in ["", "a,", "a,a", "missing", "a,missing"] {
+            assert!(select(banks.clone(), invalid).is_err(), "{invalid}");
+        }
+    }
 
     struct Checks(Option<Value>);
     impl Checkpoints for Checks {
