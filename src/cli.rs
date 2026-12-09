@@ -115,6 +115,7 @@ fn stdin_json() -> Result<Value> {
 pub fn execute(mut raw: Vec<String>) -> Result<()> {
     if raw.is_empty() || raw[0] == "--help" || raw[0] == "help" {
         println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
+        println!("lean4human-sync plan|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..100] [--report FILE] consumes existing receiver APIs; plan and reconcile without --apply are local and credential-free.");
         return Ok(());
     }
     let command = raw.remove(0);
@@ -204,6 +205,51 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                     "repository-names action must be prepare/retry-blocked/refresh-work/redirects/adopt-source/apply/controls".into(),
                 )),
             }
+        }
+        "lean4human-sync" => {
+            let root = args.root()?;
+            let result = match args.action()? {
+                "plan" => {
+                    ensure(!args.flag("apply"), "plan never applies remote effects")?;
+                    crate::lean4human_sync::plan(&root)?
+                }
+                "reconcile" if !args.flag("apply") => crate::lean4human_sync::plan(&root)?,
+                "reconcile" => {
+                    let number = |name: &str, default: &str| -> Result<usize> {
+                        args.optional(name)
+                            .unwrap_or(default)
+                            .parse()
+                            .map_err(|_| Error::Invalid(format!("invalid --{name}")))
+                    };
+                    crate::lean4human_sync::reconcile(
+                        &root,
+                        number("limit", "1")?,
+                        number("max-in-flight", "10")?,
+                    )?
+                }
+                _ => {
+                    return Err(Error::Invalid(
+                        "lean4human-sync action must be plan/reconcile".into(),
+                    ))
+                }
+            };
+            if let Some(path) = args.optional("report") {
+                write(&absolute(Path::new(path))?, &result)?;
+            }
+            append_env("GITHUB_STEP_SUMMARY", &format!(
+                "Mathesis → Lean4Human: mode `{}`, snapshot `{}`, {} targets, {} locally publishable. Remote calls: {}.\n\nRecords: `{}`\n",
+                s(&result["mode"]), s(&result["snapshot_sha256"]), result["total"], result["locally_publishable"],
+                result["remote_mutations"], result["records"]
+            ))?;
+            if result["records"]["status_counts"]["attention"]
+                .as_u64()
+                .unwrap_or(0)
+                > 0
+                || result["records"]["source_holds"].as_u64().unwrap_or(0) > 0
+            {
+                println!("::warning::Mathesis Lean4Human sync retained publications that need attention; see this run's sync summary and original ledger records.");
+            }
+            print(&result)
         }
         "lean4human-delivery" => {
             let root = args.root()?;

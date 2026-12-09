@@ -25,6 +25,7 @@ Use Rust 1.91 or newer to build the locked crate from the admitted catalog revis
 | promote_content.py | `promote-content`; content.rs | local checked collection/book migration |
 | paper_products.py | `paper-products <repository> <evidence-output>`; products.rs | fixed pinned-container QA |
 | Source-first paper discovery | `paper-pipeline resources --whole-paper`, `plan/run --input`, `reconcile --source-first --stage`, `resume/status --key`; paper_pipeline/whole.rs + whole_paper.rs | existing hourly/manual publisher after sealed staging; explicit Rust CLI/API callers |
+| Prepared targets to Lean4Human | `lean4human-sync plan/reconcile`; lean4human_sync.rs | dedicated opt-in post-publication/hourly/manual workflow; existing receiver publication API; [operation contract](LEAN4HUMAN_SYNC.md) |
 
 The ordinary publisher runs `paper-pipeline reconcile --source-first` against its
 sealed stage. Production enables `whole_paper.new_admissions`; actual effects also
