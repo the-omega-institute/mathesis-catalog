@@ -1,0 +1,96 @@
+name: Sync Mathesis targets to Lean4Human
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Send a bounded batch using the configured machine publisher
+        type: boolean
+        default: false
+      limit:
+        description: Maximum observations or deliveries (1..25)
+        type: string
+        default: '1'
+      max_in_flight:
+        description: Maximum publications awaiting readiness (1..100)
+        type: string
+        default: '10'
+  workflow_run:
+    workflows: ['Publish Mathesis papers']
+    types: [completed]
+  schedule:
+    - cron: '47 * * * *'
+
+permissions:
+  contents: read
+concurrency:
+  group: mathesis-lean4human-publication-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # workflow_run must never execute controls from an untrusted run or fork.
+    # Automated sends are opt-in; manual dispatch defaults to a secret-free plan.
+    if: >-
+      github.repository == 'the-omega-institute/mathesis-catalog' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
+       (vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' &&
+        (github.event_name == 'schedule' ||
+         (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+          (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      MATHESIS_CATALOG_CONTROL_BINARY: ${{ github.workspace }}/target/debug/mathesis-catalog-control
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Validate and build the native sender before credentials
+        run: |
+          cargo fmt --all --check
+          cargo test --locked --lib lean4human_sync::
+          cargo build --locked
+      - name: Plan exact published targets without credentials
+        run: scripts/catalog-control lean4human-sync plan --report "$RUNNER_TEMP/lean4human-plan.json"
+      - name: Mint state-only checkpoint capability
+        id: state
+        if: github.event_name != 'workflow_dispatch' || inputs.apply
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.MATHESIS_CORE_APP_ID }}
+          private-key: ${{ secrets.MATHESIS_CORE_APP_PRIVATE_KEY }}
+          owner: the-omega-institute
+          repositories: mathesis-production-state
+          permission-contents: write
+      - name: Reconcile the original publications with bounded capacity
+        if: github.event_name != 'workflow_dispatch' || inputs.apply
+        env:
+          PUBLISHER_CORE_TOKEN: ${{ steps.state.outputs.token }}
+          PUBLISHER_CORE_APP_ID: ${{ vars.MATHESIS_CORE_APP_ID }}
+          PUBLISHER_CORE_APP_INSTALLATION_ID: ${{ steps.state.outputs.installation-id }}
+          PUBLISHER_CORE_APP_PRIVATE_KEY: ${{ secrets.MATHESIS_CORE_APP_PRIVATE_KEY }}
+          PUBLISHER_CORE_PROFILE: state
+          MATHESIS_LEAN4HUMAN_AUTOMATION: ${{ vars.MATHESIS_LEAN4HUMAN_AUTOMATION }}
+          MATHESIS_LEAN4HUMAN_SYNC_SUBJECT: ${{ vars.MATHESIS_LEAN4HUMAN_SYNC_SUBJECT }}
+          MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID: ${{ vars.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID }}
+          MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET: ${{ secrets.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET }}
+          SYNC_LIMIT: ${{ inputs.limit || vars.MATHESIS_LEAN4HUMAN_SYNC_LIMIT || '1' }}
+          SYNC_MAX_IN_FLIGHT: ${{ inputs.max_in_flight || vars.MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT || '10' }}
+        run: |
+          scripts/catalog-control lean4human-sync reconcile --apply \
+            --limit "$SYNC_LIMIT" --max-in-flight "$SYNC_MAX_IN_FLIGHT" \
+            --report "$RUNNER_TEMP/lean4human-sync.json"
+      - name: Retain this run's plan and sync summary
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: lean4human-sync-summary
+          path: |
+            ${{ runner.temp }}/lean4human-plan.json
+            ${{ runner.temp }}/lean4human-sync.json
+          if-no-files-found: ignore
+          retention-days: 14

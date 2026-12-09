@@ -1419,6 +1419,32 @@ impl<'a> Ledger<'a> {
             "Checkpoint exact-source Lean4Human delivery",
         )
     }
+    /// Mathesis' consumer of the existing Lean4Human publication API. Requests
+    /// and receipts are immutable; only this namespace's CAS index advances.
+    #[cfg(feature = "pipeline")]
+    pub(crate) fn put_lean4human_sync(
+        &mut self,
+        state: &Value,
+        files: BTreeMap<String, Vec<u8>>,
+    ) -> Result<()> {
+        ensure(
+            files.keys().all(|path| {
+                matches(
+                    r"^lean4human-sync/(requests|packages|receipts)/[a-f0-9]{64}\.json$",
+                    path,
+                )
+            }),
+            "invalid Lean4Human sync artifact path",
+        )?;
+        let current = self.api.state("production-state")?;
+        self.put_checkpoint(
+            "lean4human-sync/state.json",
+            state,
+            files,
+            current,
+            "Checkpoint Mathesis Lean4Human publication sync",
+        )
+    }
     pub(crate) fn prepared_check(&mut self, key: &str) -> Result<Option<Value>> {
         ensure(
             matches(r"^[a-f0-9]{64}$", key),
