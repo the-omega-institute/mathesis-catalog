@@ -77,6 +77,8 @@ struct MockReceiver {
     sources: BTreeMap<String, Value>,
     accepted: BTreeMap<String, Value>,
     calls: Vec<(String, Vec<u8>, Option<String>)>,
+    reads: Vec<String>,
+    read_unavailable: bool,
     replies: VecDeque<Option<u16>>,
     stage: &'static str,
     ready_ok: bool,
@@ -91,6 +93,8 @@ impl MockReceiver {
                 .collect(),
             accepted: BTreeMap::new(),
             calls: vec![],
+            reads: vec![],
+            read_unavailable: false,
             replies: VecDeque::new(),
             stage: "provisioning",
             ready_ok: true,
@@ -103,14 +107,19 @@ impl Receiver for MockReceiver {
         Ok(self.sources.get(id).cloned())
     }
     fn publication(&mut self, id: &str) -> Result<Reply> {
-        let receipt = self
+        self.reads.push(id.into());
+        ensure(!self.read_unavailable, "fixture receiver unavailable")?;
+        let mut receipt = self
             .accepted
             .values()
             .find(|r| r["id"] == id)
-            .ok_or_else(|| Error::Invalid("fixture publication missing".into()))?;
+            .ok_or_else(|| Error::Invalid("fixture publication missing".into()))?
+            .clone();
+        receipt["stage"] = json!(self.stage);
+        receipt["provisioning"]["errorCode"] = json!(self.receiver_error);
         Ok(Reply {
             status: 200,
-            bytes: serde_json::to_vec(receipt)?,
+            bytes: serde_json::to_vec(&receipt)?,
             retry_at: None,
         })
     }
@@ -391,6 +400,130 @@ fn ready_requires_independent_public_target_and_environment_readback() {
     r.ready_ok = true;
     let report = run(dir.path(), 5000, &mut j, &mut r);
     assert_eq!(report["records"]["status_counts"]["ready"], 1);
+}
+
+#[test]
+fn observation_validates_ready_originals_without_sending_new_or_uncertain_intents() {
+    let (dir, rows) = fixtures(4);
+    let mut j = MemoryJournal::default();
+    let mut r = MockReceiver::new(&rows);
+    reconcile_with(dir.path(), SUBJECT, 2, 2, 1000, &mut j, &mut r).unwrap();
+    let inv = inventory(dir.path()).unwrap();
+    let uncertain = &inv.candidates[s(&rows[2]["identity"])];
+    let key = sha(uncertain.identity.as_bytes());
+    let mut record = new_record(uncertain, &key, 1000);
+    record["status"] = json!("sending");
+    record["attempts"] = json!(1);
+    j.state.as_mut().unwrap()["records"][&key] = record.clone();
+    j.files.extend(original_files(uncertain, &key));
+    r.stage = "ready";
+    let report = reconcile_selected_with(
+        dir.path(),
+        SUBJECT,
+        25,
+        1,
+        5000,
+        &mut j,
+        &mut r,
+        SyncMode::Observe(None),
+    )
+    .unwrap();
+    assert_eq!(report["remote_mutations"], 0);
+    assert_eq!(report["publication_reads"], 2);
+    assert_eq!(report["records"]["status_counts"]["ready"], 2);
+    assert_eq!(r.calls.len(), 2, "observation must never POST");
+    assert_eq!(r.accepted.len(), 2);
+    assert_eq!(j.state.as_ref().unwrap()["records"][&key], record);
+    assert_eq!(
+        j.state.as_ref().unwrap()["records"]
+            .as_object()
+            .unwrap()
+            .len(),
+        3
+    );
+    for saved in j.state.as_ref().unwrap()["records"]
+        .as_object()
+        .unwrap()
+        .values()
+    {
+        assert_eq!(saved["attempts"], 1, "GET is not a publication attempt");
+    }
+}
+
+#[test]
+fn observation_reports_failed_ids_without_recovery_and_can_select_one_original() {
+    let (dir, rows) = fixtures(2);
+    let mut j = MemoryJournal::default();
+    let mut r = MockReceiver::new(&rows);
+    reconcile_with(dir.path(), SUBJECT, 2, 2, 1000, &mut j, &mut r).unwrap();
+    r.stage = "failed";
+    r.receiver_error = Some("installation_unavailable");
+    let report = reconcile_selected_with(
+        dir.path(),
+        SUBJECT,
+        25,
+        1,
+        5000,
+        &mut j,
+        &mut r,
+        SyncMode::Observe(None),
+    )
+    .unwrap();
+    assert_eq!(report["publication_reads"], 2);
+    assert_eq!(report["records"]["status_counts"]["receiver_failed"], 2);
+    assert_eq!(r.calls.len(), 2);
+    assert_eq!(j.state.as_ref().unwrap()["nextAttemptAt"], 0);
+    r.stage = "ready";
+    r.receiver_error = None;
+    let identity = s(&rows[1]["identity"]);
+    let report = reconcile_selected_with(
+        dir.path(),
+        SUBJECT,
+        25,
+        1,
+        9000,
+        &mut j,
+        &mut r,
+        SyncMode::Observe(Some(identity)),
+    )
+    .unwrap();
+    assert_eq!(report["publication_reads"], 1);
+    assert_eq!(report["records"]["status_counts"]["ready"], 1);
+    assert_eq!(report["records"]["status_counts"]["receiver_failed"], 1);
+    assert_eq!(r.calls.len(), 2);
+    assert_eq!(report["events"][0]["identity"], identity);
+}
+
+#[test]
+fn observation_read_failure_preserves_identity_and_never_falls_back_to_post() {
+    let (dir, rows) = fixtures(1);
+    let mut j = MemoryJournal::default();
+    let mut r = MockReceiver::new(&rows);
+    run(dir.path(), 1000, &mut j, &mut r);
+    let key = sha(s(&rows[0]["identity"]).as_bytes());
+    let original = j.state.as_ref().unwrap()["records"][&key]["remote"].clone();
+    r.read_unavailable = true;
+    let report = reconcile_selected_with(
+        dir.path(),
+        SUBJECT,
+        25,
+        1,
+        5000,
+        &mut j,
+        &mut r,
+        SyncMode::Observe(None),
+    )
+    .unwrap();
+    assert_eq!(report["remote_mutations"], 0);
+    assert_eq!(report["publication_reads"], 1);
+    assert_eq!(r.calls.len(), 1);
+    let state = j.state.as_ref().unwrap();
+    assert_eq!(state["records"][&key]["remote"], original);
+    assert_eq!(
+        state["records"][&key]["lastError"],
+        "publication_read_unavailable"
+    );
+    assert_eq!(state["nextAttemptAt"], 8600);
 }
 #[test]
 fn caller_rotation_and_duplicate_inventory_fail_before_any_effect() {

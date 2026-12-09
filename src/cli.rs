@@ -115,7 +115,7 @@ fn stdin_json() -> Result<Value> {
 pub fn execute(mut raw: Vec<String>) -> Result<()> {
     if raw.is_empty() || raw[0] == "--help" || raw[0] == "help" {
         println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
-        println!("lean4human-sync plan|prepare|adopt|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..10000] [--report FILE] consumes existing receiver APIs; plan/reconcile without --apply are local and credential-free. prepare --identity ID --subject SUBJECT --state-dir DIR freezes one original pilot request. adopt --identity ID --state-dir PILOT_PACKET --receipt FILE --apply imports an accepted pilot after a live read without publishing.");
+        println!("lean4human-sync plan|prepare|adopt|observe|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..10000] [--report FILE] consumes existing receiver APIs; plan/observe/reconcile without --apply are local and credential-free. observe [--identity ID] --apply reads existing publication IDs and updates their checkpoint without publication or recovery POSTs. prepare --identity ID --subject SUBJECT --state-dir DIR freezes one original pilot request. adopt --identity ID --state-dir PILOT_PACKET --receipt FILE --apply imports an accepted pilot after a live read without publishing.");
         return Ok(());
     }
     let command = raw.remove(0);
@@ -237,7 +237,17 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                         &args.path("receipt")?,
                     )?
                 }
-                "reconcile" if !args.flag("apply") => crate::lean4human_sync::plan(&root)?,
+                "reconcile" | "observe" if !args.flag("apply") => {
+                    crate::lean4human_sync::plan(&root)?
+                }
+                "observe" => crate::lean4human_sync::observe_existing(
+                    &root,
+                    args.optional("limit")
+                        .unwrap_or("1")
+                        .parse()
+                        .map_err(|_| Error::Invalid("invalid --limit".into()))?,
+                    args.optional("identity"),
+                )?,
                 "reconcile" => {
                     let number = |name: &str, default: &str| -> Result<usize> {
                         args.optional(name)
@@ -253,7 +263,8 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                 }
                 _ => {
                     return Err(Error::Invalid(
-                        "lean4human-sync action must be plan/prepare/adopt/reconcile".into(),
+                        "lean4human-sync action must be plan/prepare/adopt/observe/reconcile"
+                            .into(),
                     ))
                 }
             };

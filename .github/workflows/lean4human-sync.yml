@@ -7,6 +7,15 @@ on:
         description: Send a bounded batch using the configured publisher
         type: boolean
         default: false
+      mode:
+        description: Observe original IDs without receiver writes, or reconcile deliveries
+        type: choice
+        options: [observe, reconcile]
+        default: observe
+      identity:
+        description: Optional original Mathesis target identity (observe mode only)
+        type: string
+        default: ''
       limit:
         description: Maximum observations or deliveries (1..25)
         type: string
@@ -34,9 +43,10 @@ jobs:
     if: >-
       github.repository == 'the-omega-institute/mathesis-catalog' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
-       (vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' &&
+       ((vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' || vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'observe') &&
         (github.event_name == 'schedule' ||
-         (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+         (vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' &&
+          github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
           github.event.workflow_run.head_repository.full_name == github.repository &&
           github.event.workflow_run.head_branch == github.event.repository.default_branch &&
           (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch')))))
@@ -84,10 +94,23 @@ jobs:
           MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET: ${{ secrets.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET }}
           SYNC_LIMIT: ${{ inputs.limit || vars.MATHESIS_LEAN4HUMAN_SYNC_LIMIT || '1' }}
           SYNC_MAX_IN_FLIGHT: ${{ inputs.max_in_flight || vars.MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT || '10' }}
+          SYNC_MODE: ${{ inputs.mode || (vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' && 'reconcile' || 'observe') }}
+          SYNC_IDENTITY: ${{ inputs.identity }}
         run: |
-          scripts/catalog-control lean4human-sync reconcile --apply \
-            --limit "$SYNC_LIMIT" --max-in-flight "$SYNC_MAX_IN_FLIGHT" \
-            --report "$RUNNER_TEMP/lean4human-sync.json"
+          if [ "$SYNC_MODE" = observe ]; then
+            args=(lean4human-sync observe --apply --limit "$SYNC_LIMIT")
+            if [ -n "$SYNC_IDENTITY" ]; then
+              args+=(--identity "$SYNC_IDENTITY")
+            fi
+            scripts/catalog-control "${args[@]}" --report "$RUNNER_TEMP/lean4human-sync.json"
+          elif [ "$SYNC_MODE" = reconcile ] && [ -z "$SYNC_IDENTITY" ]; then
+            scripts/catalog-control lean4human-sync reconcile --apply \
+              --limit "$SYNC_LIMIT" --max-in-flight "$SYNC_MAX_IN_FLIGHT" \
+              --report "$RUNNER_TEMP/lean4human-sync.json"
+          else
+            echo 'Unsupported sync mode or identity supplied outside observe mode' >&2
+            exit 2
+          fi
       - name: Retain this run's plan and sync summary
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
