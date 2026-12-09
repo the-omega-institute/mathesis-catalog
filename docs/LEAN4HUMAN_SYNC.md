@@ -370,7 +370,17 @@ Artifacts use the existing immutable `lean4human-sync/receipts/{sha256}.json`
 namespace and CAS index; no database, proof queue or second delivery adapter is
 added. Identical repeat reads produce the same observation digest; late proofs
 or attribution produce a new immutable observation for the same original source
-version. A failed Git checkpoint retries the same reads and binding.
+version. A failed Git checkpoint retains the original reads and binding for
+ordinary reconciliation.
+
+Only the GET-based `observe` and `read-results` commands opt into observation
+checkpoint retries. After a definite rejected non-force ref update, they may
+commit the already collected bytes on one verified descendant commit if every
+intervening change is outside `lean4human-sync/`. The held index and immutable
+evidence must remain unchanged, and at most three commit attempts are made.
+Same-namespace changes, uncertain outcomes, other ref errors and longer histories
+still stop for reconciliation. Publication, recovery/adoption and paid job or
+capacity transitions retain their existing checkpoint policy.
 
 The ordinary prepared-data publisher projects the saved observations to Catalog
 and Pages as `lean4human-results-index.json`. The existing hourly publisher starts

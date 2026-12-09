@@ -489,12 +489,20 @@ impl Journal for Ledger<'_> {
 struct SyncJournal<'a> {
     ledger: Ledger<'a>,
     acknowledged: BTreeMap<String, Vec<u8>>,
+    observation: bool,
 }
 impl<'a> SyncJournal<'a> {
     fn new(ledger: Ledger<'a>) -> Self {
         Self {
             ledger,
             acknowledged: BTreeMap::new(),
+            observation: false,
+        }
+    }
+    fn observation(ledger: Ledger<'a>) -> Self {
+        Self {
+            observation: true,
+            ..Self::new(ledger)
         }
     }
 }
@@ -509,7 +517,12 @@ impl Journal for SyncJournal<'_> {
         Journal::artifact(&mut self.ledger, path)
     }
     fn save(&mut self, state: &Value, files: BTreeMap<String, Vec<u8>>) -> Result<()> {
-        Journal::save(&mut self.ledger, state, files.clone())?;
+        if self.observation {
+            self.ledger
+                .put_lean4human_observation(state, files.clone())?;
+        } else {
+            Journal::save(&mut self.ledger, state, files.clone())?;
+        }
         self.acknowledged.extend(files);
         Ok(())
     }
@@ -1151,7 +1164,7 @@ pub fn observe_existing(root: &Path, limit: usize, identity: Option<&str>) -> Re
     let subject = configured_subject()?;
     let mut receiver = Publisher::environment(&subject)?;
     let mut github = Github::environment()?;
-    let mut ledger = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
+    let mut ledger = SyncJournal::observation(Ledger::new(&mut github, "production-state")?);
     reconcile_selected_with(
         root,
         &subject,

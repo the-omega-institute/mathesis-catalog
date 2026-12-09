@@ -668,7 +668,7 @@ pub fn read_results(limit: usize) -> Result<Value> {
     let subject = std::env::var("MATHESIS_LEAN4HUMAN_SYNC_SUBJECT")
         .map_err(|_| Error::Dependency("original machine subject required".into()))?;
     let mut github = Github::environment()?;
-    let mut ledger = Ledger::new(&mut github, "production-state")?;
+    let mut ledger = SyncJournal::observation(Ledger::new(&mut github, "production-state")?);
     read_with(
         &subject,
         limit,
