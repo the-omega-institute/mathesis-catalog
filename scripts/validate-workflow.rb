@@ -4,6 +4,7 @@ require 'yaml'
 require 'tempfile'
 require 'open3'
 require 'json'
+require 'rbconfig'
 workflow = YAML.load_file('.github/workflows/publish.yml')
 triggers = workflow['on'] || workflow[true] # YAML 1.1 treats "on" as a boolean.
 raise 'hourly + manual triggers required' unless triggers['schedule'] == [{'cron' => '23 * * * *'}] && triggers.key?('workflow_dispatch')
@@ -599,8 +600,9 @@ puts "Lean4Human sync: #{sync_cases.length} activation, trust, secret-free plan 
 # Execute the actual workflow dispatch shell through the existing launcher with
 # an inert argument recorder. No receiver, provider or GitHub call is possible.
 Tempfile.create(['mathesis-sync-command-', '.rb']) do |file|
-  file.write("#!/usr/bin/env ruby\nrequire 'json'\nputs JSON.generate(ARGV)\n")
-  file.flush
+  file.write("#!#{RbConfig.ruby}\nrequire 'json'\nputs JSON.generate(ARGV)\n")
+  # Close the writer before exec; flushing still leaves the executable open for writing.
+  file.close
   File.chmod(0700, file.path)
   common_env = {
     'PATH' => ENV.fetch('PATH'), 'MATHESIS_CATALOG_CONTROL_BINARY' => file.path,
@@ -613,18 +615,26 @@ Tempfile.create(['mathesis-sync-command-', '.rb']) do |file|
     ['reconcile', '', ['lean4human-sync', 'reconcile', '--apply', '--limit', '3', '--max-in-flight', '10'] + report_args],
     ['reconcile', 'original-id', nil], ['unknown', '', nil], ['', '', nil]
   ]
+  parsed_argv = lambda do |output|
+    JSON.parse(output)
+  rescue JSON::ParserError
+    nil
+  end
+  diagnostic = ->(output, error, status) { "status=#{status.inspect}, stdout=#{output.inspect}, stderr=#{error.inspect}, ruby=#{RbConfig.ruby.inspect} (#{RUBY_VERSION})" }
   shell_cases.each do |mode, identity, expected|
     env = common_env.merge('SYNC_MODE' => mode, 'SYNC_IDENTITY' => identity)
     output, error, status = Open3.capture3(env, 'bash', '-e', '-o', 'pipefail', '-c', sync_sender.fetch('run'), unsetenv_others: true)
     if expected
-      raise "sync #{mode}: original command arguments changed" unless status.success? && error.empty? && JSON.parse(output) == expected
+      raise "sync #{mode.inspect} identity #{identity.inspect}: original command arguments changed (#{diagnostic.call(output, error, status)})" unless
+        status.success? && error.empty? && parsed_argv.call(output) == expected
     else
-      raise 'invalid sync mode/identity reached a command' unless status.exitstatus == 2 && output.empty? && error.include?('Unsupported sync mode')
+      raise "invalid sync mode #{mode.inspect}/identity #{identity.inspect} reached a command (#{diagnostic.call(output, error, status)})" unless
+        status.exitstatus == 2 && output.empty? && error.include?('Unsupported sync mode')
     end
   end
   output, error, status = Open3.capture3(common_env.merge('RESULT_LIMIT' => '10'), 'bash', '-e', '-o', 'pipefail', '-c', result_reader.fetch('run'), unsetenv_others: true)
-  raise 'public collector must run once with its own bound and no sender arguments' unless status.success? && error.empty? &&
-    JSON.parse(output) == ['lean4human-sync', 'read-results', '--apply', '--limit', '10', '--report', '/tmp/sync validation/lean4human-results.json']
+  raise "public collector must run once with its own bound and no sender arguments (#{diagnostic.call(output, error, status)})" unless status.success? && error.empty? &&
+    parsed_argv.call(output) == ['lean4human-sync', 'read-results', '--apply', '--limit', '10', '--report', '/tmp/sync validation/lean4human-results.json']
   puts "Lean4Human sync: #{shell_cases.length + 1} actual observe/reconcile/public-collector shell dispatch and rejection cases passed."
 end
 workflows = [workflow, engineering, sync, YAML.load_file('.github/workflows/native-controls.yml'), YAML.load_file('controls/collection-pages.yml')]
