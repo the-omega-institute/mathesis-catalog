@@ -410,24 +410,143 @@ sync = YAML.load_file('.github/workflows/lean4human-sync.yml')
 sync_triggers = sync['on'] || sync[true]
 raise 'Lean4Human sync must default to a secret-free manual plan with hourly compensation' unless
   sync_triggers.dig('workflow_dispatch', 'inputs', 'apply', 'default') == false &&
+  sync_triggers.dig('workflow_dispatch', 'inputs', 'read_results') == {
+    'description' => 'Read public results for original deliveries and checkpoint the private ledger (no sends)',
+    'type' => 'boolean', 'default' => false
+  } &&
+  sync_triggers.dig('workflow_dispatch', 'inputs', 'result_limit') == {
+    'description' => 'Maximum original ready publications to read (1..100)', 'type' => 'string', 'default' => '10'
+  } &&
   sync_triggers['schedule'] == [{'cron' => '47 * * * *'}] &&
   sync_triggers.dig('workflow_run', 'workflows') == ['Publish Mathesis papers'] &&
-  sync['permissions'] == {'contents' => 'read'} && sync.dig('concurrency', 'cancel-in-progress') == false
+  sync_triggers.dig('workflow_run', 'types') == ['completed'] &&
+  sync_triggers.keys.sort == %w[schedule workflow_dispatch workflow_run] &&
+  sync['permissions'] == {'contents' => 'read'} &&
+  sync['concurrency'] == {'group' => 'mathesis-lean4human-publication-sync', 'cancel-in-progress' => false}
 sync_job = sync.fetch('jobs').fetch('sync')
-raise 'automatic sync must require opt-in and a successful trusted default-branch publisher' unless
-  sync_job['if'].include?("vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled'") &&
-  sync_job['if'].include?('github.event.workflow_run.head_repository.full_name == github.repository') &&
-  sync_job['if'].include?('github.event.workflow_run.head_branch == github.event.repository.default_branch') &&
-  sync_job['if'].include?("github.event.workflow_run.conclusion == 'success'")
 sync_steps = sync_job.fetch('steps')
+native = sync_steps.find { |s| s['id'] == 'native' }
+result_mint = sync_steps.find { |s| s['id'] == 'result_state' }
+result_reader = sync_steps.find { |s| s['id'] == 'results' }
+sync_plan = sync_steps.find { |s| s['id'] == 'plan' }
 sync_mint = sync_steps.find { |s| s['id'] == 'state' }
-raise 'sync must mint only a state capability after native checks and planning' unless
-  sync_mint['with'] == core_state_mint &&
-  sync_steps.index(sync_mint) == 3 &&
-  sync_mint['if'] == "github.event_name != 'workflow_dispatch' || inputs.apply" &&
-  sync_steps[4]['if'] == sync_mint['if'] &&
-  sync_steps[4]['run'].include?('lean4human-sync reconcile --apply') &&
-  sync_steps.first.dig('with', 'persist-credentials') == false
+sync_sender = sync_steps.find { |s| s['id'] == 'reconcile' }
+raise 'sync must check default-branch native controls before separate serialized state-only mints' unless
+  sync['jobs'].keys == ['sync'] && sync_job['runs-on'] == 'ubuntu-24.04' && sync_job['timeout-minutes'] == 25 &&
+  sync_job.fetch('env') == {'MATHESIS_CATALOG_CONTROL_BINARY' => '${{ github.workspace }}/target/debug/mathesis-catalog-control'} &&
+  sync_steps.map { |s| s['id'] } == [nil, 'native', 'result_state', 'results', 'plan', 'state', 'reconcile', nil] &&
+  sync_steps.none? { |s| s['continue-on-error'] } &&
+  [result_mint, result_reader, sync_plan, sync_mint, sync_sender].all? { |s| s.fetch('if').include?('!cancelled()') } &&
+  native['run'] == "cargo fmt --all --check\ncargo test --locked --lib lean4human_sync::\ncargo build --locked\n" &&
+  [native, sync_plan].all? { |s| !s.key?('env') } &&
+  sync_steps.first['with'] == {'ref' => '${{ github.event.repository.default_branch }}', 'persist-credentials' => false} &&
+  [result_mint, sync_mint].all? { |s| s['uses'] == source_mint['uses'] && s['with'] == core_state_mint } &&
+  sync_steps.select { |s| s['uses'].to_s.include?('create-github-app-token') } == [result_mint, sync_mint]
+raise 'result collection requires only original subject and state capability, with one bounded native read and no source discovery' unless
+  result_reader.fetch('env') == core_env('result_state', 'state').merge(
+    'MATHESIS_LEAN4HUMAN_SYNC_SUBJECT' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_SUBJECT }}',
+    'RESULT_LIMIT' => "${{ inputs.result_limit || vars.MATHESIS_LEAN4HUMAN_RESULTS_LIMIT || '10' }}"
+  ) &&
+  result_reader['run'] == "scripts/catalog-control lean4human-sync read-results --apply \\\n  --limit \"$RESULT_LIMIT\" --report \"$RUNNER_TEMP/lean4human-results.json\"\n" &&
+  sync_plan['run'] == 'scripts/catalog-control lean4human-sync plan --report "$RUNNER_TEMP/lean4human-plan.json"' &&
+  sync_sender.fetch('env') == core_env('state', 'state').merge(
+    'MATHESIS_LEAN4HUMAN_AUTOMATION' => '${{ vars.MATHESIS_LEAN4HUMAN_AUTOMATION }}',
+    'MATHESIS_LEAN4HUMAN_SYNC_SUBJECT' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_SUBJECT }}',
+    'MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID }}',
+    'MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET' => '${{ secrets.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET }}',
+    'SYNC_LIMIT' => "${{ inputs.limit || vars.MATHESIS_LEAN4HUMAN_SYNC_LIMIT || '1' }}",
+    'SYNC_MAX_IN_FLIGHT' => "${{ inputs.max_in_flight || vars.MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT || '10' }}"
+  ) &&
+  sync_sender['run'] == "scripts/catalog-control lean4human-sync reconcile --apply \\\n  --limit \"$SYNC_LIMIT\" --max-in-flight \"$SYNC_MAX_IN_FLIGHT\" \\\n  --report \"$RUNNER_TEMP/lean4human-sync.json\"\n" &&
+  sync_steps.last['if'] == 'always()' &&
+  sync_steps.last.dig('with', 'path').lines.map(&:strip) == %w[lean4human-plan.json lean4human-sync.json lean4human-results.json].map { |name| "${{ runner.temp }}/#{name}" }
+
+# Exercise the actual workflow expressions, including Actions' explicit status
+# guards after failed steps. Only this small boolean/string expression grammar
+# is accepted; no workflow text can execute arbitrary Ruby.
+def sync_condition(expression, context)
+  expression = expression.delete_prefix('${{').delete_suffix('}}').strip
+  expression = expression.gsub("format('refs/heads/{0}', github.event.repository.default_branch)") {
+    "refs/heads/#{context.fetch('github.event.repository.default_branch')}".dump
+  }.gsub('!cancelled()', (!context.fetch('cancelled')).to_s)
+  expression = expression.gsub(/\b(?:github|vars|inputs|steps)\.[a-zA-Z0-9_.-]+/) { |key| context.fetch(key).inspect }
+  literal = /'[^']*'|"(?:\\.|[^"\\])*"/
+  expression = expression.gsub(/(#{literal})\s*(==|!=)\s*(#{literal})/) do
+    decode = ->(token) { token.start_with?("'") ? token[1...-1] : JSON.parse(token) }
+    equal = decode.call(Regexp.last_match(1)) == decode.call(Regexp.last_match(3))
+    (Regexp.last_match(2) == '==' ? equal : !equal).to_s
+  end
+  # Evaluate only booleans/operators after decoding string comparisons as data.
+  # Quotes, interpolation and identifiers cannot enter the evaluator.
+  tokens = expression.scan(/\s+|&&|\|\||==|!=|[!()]|\btrue\b|\bfalse\b/)
+  raise "unsupported sync expression: #{expression}" unless tokens.join == expression
+  !!eval(expression, binding, __FILE__, __LINE__)
+end
+sync_context = {
+  'github.repository' => 'the-omega-institute/mathesis-catalog', 'github.ref' => 'refs/heads/main',
+  'github.event.repository.default_branch' => 'main', 'github.event_name' => 'workflow_dispatch',
+  'github.event.workflow_run.conclusion' => 'success',
+  'github.event.workflow_run.head_repository.full_name' => 'the-omega-institute/mathesis-catalog',
+  'github.event.workflow_run.head_branch' => 'main', 'github.event.workflow_run.event' => 'schedule',
+  'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION' => '', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION' => '',
+  'inputs.apply' => false, 'inputs.read_results' => false, 'cancelled' => false,
+  'steps.native.outcome' => 'success', 'steps.result_state.outcome' => 'success',
+  'steps.results.outcome' => 'success', 'steps.plan.outcome' => 'success', 'steps.state.outcome' => 'success'
+}
+# Expected: job, result mint/read, discovery plan, sender mint/reconcile.
+sync_cases = [
+  ['manual default', {}, [true, false, true, false]],
+  ['manual plan ignores automation flags', {'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'enabled', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled'}, [true, false, true, false]],
+  ['manual read only', {'inputs.read_results'=>true}, [true, true, false, false]],
+  ['manual sender only', {'inputs.apply'=>true}, [true, false, true, true]],
+  ['manual both', {'inputs.apply'=>true, 'inputs.read_results'=>true}, [true, true, true, true]],
+  ['automatic default off', {'github.event_name'=>'schedule'}, [false, false, false, false]],
+  ['automatic result only', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled'}, [true, true, false, false]],
+  ['automatic sender only', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'enabled'}, [true, false, true, true]],
+  ['automatic both', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'enabled', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled'}, [true, true, true, true]],
+  ['unavailable current discovery still collects', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.plan.outcome'=>'failure'}, [true, true, true, false]],
+  ['failed result read still permits sender', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.results.outcome'=>'failure'}, [true, true, true, true]],
+  ['failed native checks mint nothing', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.native.outcome'=>'failure'}, [true, false, false, false]],
+  ['cancelled run mints nothing', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'cancelled'=>true}, [true, false, false, false]]
+]
+trusted_run = {'github.event_name'=>'workflow_run', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'enabled'}
+sync_cases << ['publisher completion default off', {'github.event_name'=>'workflow_run'}, [false, false, false, false]]
+sync_cases << ['publisher completion result only', trusted_run.merge('vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>''), [true, true, false, false]]
+sync_cases << ['trusted publisher completion', trusted_run, [true, true, true, true]]
+sync_cases << ['trusted manual publisher completion', trusted_run.merge('github.event.workflow_run.event'=>'workflow_dispatch'), [true, true, true, true]]
+sync_cases << ['configured default branch', trusted_run.merge('github.event.repository.default_branch'=>'develop', 'github.ref'=>'refs/heads/develop', 'github.event.workflow_run.head_branch'=>'develop'), [true, true, true, true]]
+[
+  {'github.repository'=>'fork/mathesis-catalog'}, {'github.ref'=>'refs/heads/feature'},
+  {'github.event.workflow_run.head_repository.full_name'=>'fork/mathesis-catalog'},
+  {'github.event.workflow_run.head_branch'=>'feature'}, {'github.event.workflow_run.conclusion'=>'failure'},
+  {'github.event.workflow_run.event'=>'pull_request'}, {'github.event_name'=>'pull_request'}
+].each_with_index { |overrides, i| sync_cases << ["untrusted completion #{i}", trusted_run.merge(overrides), [false, false, false, false]] }
+%w[workflow_dispatch schedule].each do |event|
+  sync_cases << ["untrusted #{event} ref", trusted_run.merge('github.event_name'=>event, 'github.ref'=>'refs/tags/untrusted', 'inputs.apply'=>true, 'inputs.read_results'=>true), [false, false, false, false]]
+  sync_cases << ["fork #{event}", trusted_run.merge('github.event_name'=>event, 'github.repository'=>'fork/mathesis-catalog', 'inputs.apply'=>true, 'inputs.read_results'=>true), [false, false, false, false]]
+end
+sync_cases.each do |name, overrides, expected|
+  context = sync_context.merge(overrides)
+  job = sync_condition(sync_job.fetch('if'), context)
+  mint_read = job && sync_condition(result_mint.fetch('if'), context)
+  context['steps.result_state.outcome'] = 'skipped' unless mint_read
+  read = job && sync_condition(result_reader.fetch('if'), context)
+  plan = job && sync_condition(sync_plan.fetch('if'), context)
+  context['steps.plan.outcome'] = 'skipped' unless plan
+  mint_send = job && sync_condition(sync_mint.fetch('if'), context)
+  context['steps.state.outcome'] = 'skipped' unless mint_send
+  send = job && sync_condition(sync_sender.fetch('if'), context)
+  raise "#{name}: sync capability gates differ" unless [job, mint_read, plan, mint_send] == expected && read == mint_read && send == mint_send
+end
+failed_mint = sync_context.merge('inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.result_state.outcome'=>'failure')
+raise 'failed result App mint must not run the reader or suppress selected sender work' unless
+  !sync_condition(result_reader.fetch('if'), failed_mint) && sync_condition(sync_plan.fetch('if'), failed_mint) &&
+  sync_condition(sync_mint.fetch('if'), failed_mint)
+failed_mint = sync_context.merge('inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.state.outcome'=>'failure')
+raise 'failed sender App mint must not run reconcile or change result collection' unless
+  !sync_condition(sync_sender.fetch('if'), failed_mint) && sync_condition(result_mint.fetch('if'), failed_mint) &&
+  sync_condition(result_reader.fetch('if'), failed_mint)
+puts "Lean4Human sync: #{sync_cases.length} activation, trust, secret-free plan and independent failure cases passed."
 workflows = [workflow, engineering, sync, YAML.load_file('.github/workflows/native-controls.yml'), YAML.load_file('controls/collection-pages.yml')]
 steps = workflows.flat_map { |w| w['jobs'].values.flat_map { |job| job.fetch('steps', []) } }
 steps.each do |step|

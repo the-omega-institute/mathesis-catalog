@@ -83,13 +83,28 @@ remain distinct; this sender never awards proof credit.
 ## GitHub Actions and machine configuration
 
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
-manual dispatch. Once enabled, it runs after a successful trusted default-branch
-`Publish Mathesis papers` workflow and hourly as recovery. It has its own
-concurrency group with cancellation disabled; it cannot block the ordinary
-publisher on a target's review. All selection, state and HTTP behavior is Rust.
-Actions supplies only the trigger, existing state-only App capability and machine
-credentials. Each run writes a job summary and bounded plan/sync artifact. Those
-artifacts are observational; the Git ledger remains the durable authority.
+manual dispatch. Sends and public result collection have independent, default-off
+automation switches. Enabling either runs its selected work hourly at minute 47
+and after a successful trusted default-branch `Publish Mathesis papers` workflow.
+Only same-repository publisher runs originating from schedule or manual dispatch
+qualify. The sync job and checkout both require the Catalog default branch;
+forks, other refs and untrusted workflow completions cannot reach credentials.
+
+Result collection runs immediately after native checks, before any current-source
+plan or sender credential use. A result-only run skips discovery and reconciliation.
+If both are selected, each executes once in sequence with a fresh state-only App
+token. A failed result mint/read does not suppress the selected sender plan and
+reconcile; failed discovery or unavailable sender credentials cannot suppress the
+earlier result read. Failures remain visible as failed steps/jobs. The existing
+concurrency group keeps runs serialized with cancellation disabled, while Rust
+CAS checkpoints retain the admitted evidence. There is no retry action, fan-out
+matrix or second sender. The ordinary publisher has its independent cadence.
+
+All selection, state and HTTP behavior is Rust. Actions supplies only triggers,
+the existing state-only App capability and, for sends, machine credentials. Each
+run writes job summaries and bounded plan/result/sync artifacts for the selected
+operations. Those artifacts are observational; the Git ledger remains the durable
+authority.
 
 Configure on **Mathesis Catalog**:
 
@@ -101,6 +116,8 @@ Configure on **Mathesis Catalog**:
 | `MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` | variable | `enabled` opts into automatic sends; absent stays off |
 | `MATHESIS_LEAN4HUMAN_SYNC_LIMIT` | variable | Automatic run limit, initially `1` |
 | `MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT` | variable | In-flight bound, initially `10` |
+| `MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION` | variable | `enabled` opts into automatic public result reads/checkpoints independently of sends; absent stays off |
+| `MATHESIS_LEAN4HUMAN_RESULTS_LIMIT` | variable | Original ready publications read per automatic run, `1..100`, default `10` |
 
 Reuse the existing Core App settings with access only to
 `mathesis-production-state` and Contents write for checkpointing. The dedicated
@@ -109,6 +126,24 @@ NyxID machine must support client credentials with
 grant. Tokens refresh before expiry and never enter reports or state. Personal
 lexa credentials and the legacy proxy-scope token are not used. Keep legacy
 `MATHESIS_LEAN4HUMAN_AUTOMATION` disabled; the native sender refuses dual activation.
+
+To collect existing deliveries while sends stay paused, leave
+`MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` off and enable only
+`MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION`. Retain the **original**
+`MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` and the existing state-only Core App settings.
+The collector neither receives nor requires a publication client ID/secret,
+personal token, legacy token, source-reader capability or provider credential.
+Changing the configured subject cannot move old publications to a new machine:
+Rust requires it to equal the saved ledger subject. To pause collection, disable
+only its automation variable; existing observations remain available to the
+publisher. Pausing sends similarly preserves result collection.
+
+For one explicit manual read/checkpoint, select `read_results=true`,
+`result_limit=10` (or another `1..100` bound), and keep `apply=false`. `apply` keeps
+its existing meaning of authorizing sends; selecting both performs both bounded
+operations once. With neither selected, dispatch stays a credential-free local
+plan even when automation variables are enabled. The sender's separate `limit`
+and `max_in_flight` inputs retain their existing ranges and defaults.
 
 Start with the manual plan, then one real publication using the machine identity.
 Check its original source/target and native review to readiness. Increase the
@@ -139,9 +174,9 @@ public Lean4Human APIs and immutable public Git files. `--apply` authorizes
 checkpointing in the existing private Git ledger; it performs no Lean4Human
 mutation and requires no sender client secret or legacy/personal token. The
 configured original `MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` and state-only App still
-identify the existing ledger. This command is explicit; it does not enable the
-sender or change the shared workflow. The caller must schedule authorized result
-readback if continuous collection is desired.
+identify the existing ledger. The existing sync workflow invokes this exact Rust
+command through the independently controlled periodic/manual result path above.
+Result collection does not activate the sender or request new submissions.
 
 It enumerates saved ready publication records, including missing/changed current
 sources, and uses their **original** package, exact serialized request and bound
@@ -194,7 +229,15 @@ or attribution produce a new immutable observation for the same original source
 version. A failed Git checkpoint retries the same reads and binding.
 
 The ordinary prepared-data publisher projects the saved observations to Catalog
-and Pages as `lean4human-results-index.json`. Its wire schema is
+and Pages as `lean4human-results-index.json`. The existing hourly publisher starts
+at minute 23, so a scheduled minute-47 checkpoint is eligible for the next checked
+publication about 36 minutes later, plus normal runner/build/publication time.
+Only a successful existing checked publication updates the public index; failed
+publication leaves the durable checkpoint for the next successful run. The
+collector writes private state only and never dispatches the publisher. Its
+completion is not a publisher trigger, so this adds no event-trigger cycle or
+model/proof pipeline. Core's separate HTTPS consumer reads that published index.
+The index wire schema remains
 `mathesis.lean4human-results-index.v1`. `lean4human_sync::results::validate_projection`
 is the deterministic executable consumer validator, and
 `tests/fixtures/lean4human-results-index.json` is an exact executable output
