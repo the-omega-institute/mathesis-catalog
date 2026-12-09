@@ -111,6 +111,19 @@ mapping before enabling a different machine publisher; caller-scoped receiver
 idempotency does not deduplicate across personal and machine identities. Never
 silently switch callers and recreate a topic after an unknown result.
 
+Import an accepted pilot into the shared journal before starting the backlog:
+
+```sh
+scripts/catalog-control lean4human-sync adopt --apply \
+  --identity ORIGINAL_TARGET_ID --state-dir ORIGINAL_PACKET_DIRECTORY \
+  --receipt ORIGINAL_ACCEPTED_RESPONSE
+```
+
+The Rust importer checks the original caller, package, request bytes and key,
+then reads the existing publication through the configured connection. It saves
+the original packet and matching receipt in the journal without issuing a POST.
+Historical requests that predate form tags keep their exact original bytes.
+
 The existing private `mathesis-production-state` ledger holds one CAS index at
 `lean4human-sync/state.json`, immutable requests at
 `lean4human-sync/requests/<identity-sha256>.json`, and content-addressed original
@@ -134,7 +147,7 @@ original ID. A new credential for the same subject is compatible; a different
 subject is refused because Lean4Human scopes idempotency by publisher. Never
 delete/reset this index to fix credentials or create a new publication.
 
-Each run handles 1–25 observations/deliveries, with at most 1–100 in-flight
+Each run handles 1–25 observations/deliveries, with at most 1–10000 in-flight
 publications (defaults: 1 and 10). Waiting records rotate by observation time;
 new entries can fill the remaining slots. Known service deadlines, HTTP 429,
 authentication/policy failures, uncertain writes and 5xx results pause the
@@ -150,14 +163,14 @@ the admitted baseline commit. A delayed page or different environment stays
 `awaiting_public_readback`. Statement elaboration, admission and a verified proof
 remain distinct; this sender never awards proof credit.
 
-## GitHub Actions and machine configuration
+## GitHub Actions and publisher configuration
 
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Once enabled, it runs after a successful trusted default-branch
 `Publish Mathesis papers` workflow and hourly as recovery. It has its own
 concurrency group with cancellation disabled; it cannot block the ordinary
 publisher on a target's review. All selection, state and HTTP behavior is Rust.
-Actions supplies only the trigger, existing state-only App capability and machine
+Actions supplies only the trigger, existing state-only App capability and publisher
 credentials. Each run writes a job summary and bounded plan/sync artifact. Those
 artifacts are observational; the Git ledger remains the durable authority.
 
@@ -165,25 +178,41 @@ Configure on **Mathesis Catalog**:
 
 | Setting | Storage | Meaning |
 |---|---|---|
-| `MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` | variable | Dedicated machine's stable NyxID `sub`, matching the publication subject |
-| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID` | variable | Machine client ID |
-| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET` | secret | Machine client secret |
+| `MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` | variable | Stable NyxID `sub` of the existing person or service account |
+| `MATHESIS_LEAN4HUMAN_SYNC_AUTH` | variable | `nyxid-proxy` for an existing registered connection; `service-account` retains direct client credentials |
+| `MATHESIS_LEAN4HUMAN_SYNC_SERVICE_SLUG` | variable | Registered service slug, required for proxy mode |
+| `MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID` | variable | Exact existing UserService ID, required for proxy mode |
+| `MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY` | secret | Proxy-scoped key for the same existing person, restricted to that service |
+| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID` | variable | Client ID, required only for service-account mode |
+| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET` | secret | Client secret, required only for service-account mode |
 | `MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` | variable | `enabled` opts into automatic sends; absent stays off |
 | `MATHESIS_LEAN4HUMAN_SYNC_LIMIT` | variable | Automatic run limit, initially `1` |
 | `MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT` | variable | In-flight bound, initially `10` |
 
 Reuse the existing Core App settings with access only to
-`mathesis-production-state` and Contents write for checkpointing. The dedicated
-NyxID machine must support client credentials with
-`lean4human:problem.publish` and have the existing destination organization policy
-grant. Tokens refresh before expiry and never enter reports or state. Personal
-lexa credentials and the legacy proxy-scope token are not used. Keep legacy
+`mathesis-production-state` and Contents write for checkpointing. Proxy mode
+uses the already authorized person's registered organization connection. Before
+opening the journal, Rust reads `/api/v1/me` through that exact connection and
+requires both the configured person and service ID. Every publication includes
+`X-Chrono-Expected-Subject`, the original idempotency key and exact JSON bytes.
+The proxy key goes only to the fixed NyxID origin, never directly to Lean4Human;
+keys and login sessions never enter requests, receipts, reports or journal files.
+Rotate an expiring key for the same person without changing publication identity.
+
+The optional direct service-account mode requires client credentials with
+`lean4human:problem.publish` and the existing destination organization policy
+grant; its tokens refresh before expiry. Neither mode requires creating a new
+account to replace a failed publication. Keep legacy
 `MATHESIS_LEAN4HUMAN_AUTOMATION` disabled; the native sender refuses dual activation.
 
-Start with the manual plan, then one real publication using the machine identity.
-Check its original source/target and native review to readiness. Increase the
-bounded batch only after real reset/recovery and readback evidence; local unit
-tests and planning alone do not establish production throughput.
+Start with the manual plan and a small real batch under the configured identity.
+Keep `accepted` and `ready` separate: a source review can remain pending while
+new topics fill the remaining capacity. For a large authorized backlog, select
+an explicit outstanding bound that accommodates it (for example, 2000) and
+retain the per-run limit of at most 25. Hourly runs and successful trusted
+publisher runs advance the remaining eligible identities. A source that still
+needs statement checking or an audited source form stays held. Local tests and
+planning alone do not establish production throughput.
 
 ## Current receiver boundaries
 

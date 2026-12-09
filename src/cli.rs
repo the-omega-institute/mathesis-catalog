@@ -115,7 +115,7 @@ fn stdin_json() -> Result<Value> {
 pub fn execute(mut raw: Vec<String>) -> Result<()> {
     if raw.is_empty() || raw[0] == "--help" || raw[0] == "help" {
         println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
-        println!("lean4human-sync plan|prepare|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..100] [--report FILE] consumes existing receiver APIs; plan/reconcile without --apply are local and credential-free. prepare --identity ID --subject SUBJECT --state-dir DIR checks the public source and freezes one original personal-pilot request without publishing.");
+        println!("lean4human-sync plan|prepare|adopt|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..10000] [--report FILE] consumes existing receiver APIs; plan/reconcile without --apply are local and credential-free. prepare --identity ID --subject SUBJECT --state-dir DIR freezes one original pilot request. adopt --identity ID --state-dir PILOT_PACKET --receipt FILE --apply imports an accepted pilot after a live read without publishing.");
         return Ok(());
     }
     let command = raw.remove(0);
@@ -225,6 +225,18 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                     ensure(!args.flag("apply"), "plan never applies remote effects")?;
                     crate::lean4human_sync::plan(&root)?
                 }
+                "adopt" => {
+                    ensure(
+                        args.flag("apply"),
+                        "adopt requires --apply for durable checkpointing",
+                    )?;
+                    crate::lean4human_sync::adopt(
+                        &root,
+                        args.get("identity")?,
+                        &args.path("state-dir")?,
+                        &args.path("receipt")?,
+                    )?
+                }
                 "reconcile" if !args.flag("apply") => crate::lean4human_sync::plan(&root)?,
                 "reconcile" => {
                     let number = |name: &str, default: &str| -> Result<usize> {
@@ -241,7 +253,7 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                 }
                 _ => {
                     return Err(Error::Invalid(
-                        "lean4human-sync action must be plan/prepare/reconcile".into(),
+                        "lean4human-sync action must be plan/prepare/adopt/reconcile".into(),
                     ))
                 }
             };
@@ -251,6 +263,8 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             let summary = if result["mode"] == "prepare" {
                 format!("Mathesis → Lean4Human: frozen personal-pilot target `{}`, request digest `{}`, key `{}`. No remote publication.\n",
                     s(&result["identity"]),s(&result["request_sha256"]),s(&result["idempotency_key"]))
+            } else if result["mode"] == "adopt" {
+                format!("Mathesis → Lean4Human: adopted original publication `{}` for `{}` after live readback. No publication POST.\n", s(&result["publication"]["problemId"]), s(&result["identity"]))
             } else {
                 format!("Mathesis → Lean4Human: mode `{}`, snapshot `{}`, {} targets, {} locally publishable. Remote calls: {}.\n\nRecords: `{}`\n",
                     s(&result["mode"]), s(&result["snapshot_sha256"]), result["total"], result["locally_publishable"],

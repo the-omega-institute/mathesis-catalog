@@ -100,6 +100,18 @@ impl Receiver for MockReceiver {
     fn source(&mut self, id: &str) -> Result<Option<Value>> {
         Ok(self.sources.get(id).cloned())
     }
+    fn publication(&mut self, id: &str) -> Result<Reply> {
+        let receipt = self
+            .accepted
+            .values()
+            .find(|r| r["id"] == id)
+            .ok_or_else(|| Error::Invalid("fixture publication missing".into()))?;
+        Ok(Reply {
+            status: 200,
+            bytes: serde_json::to_vec(receipt)?,
+            retry_at: None,
+        })
+    }
     fn publish(&mut self, key: &str, bytes: &[u8], recover: Option<&str>) -> Result<Reply> {
         self.calls
             .push((key.into(), bytes.to_vec(), recover.map(str::to_owned)));
@@ -441,6 +453,140 @@ fn personal_pilot_freezes_the_same_key_and_bytes_and_refuses_caller_changes_or_c
     assert!(freeze_personal(&mut c, "another-subject", dir.path()).is_err());
     std::fs::write(s(&prepared["request_file"]), b"changed").unwrap();
     assert!(freeze_personal(&mut c, SUBJECT, dir.path()).is_err());
+}
+
+#[test]
+fn accepted_pilot_is_adopted_by_live_read_without_post_or_duplicate_then_batch_continues() {
+    let (root, rows) = fixtures(2);
+    let identity = s(&rows[0]["identity"]);
+    let c = candidate(root.path(), &rows[0]).unwrap();
+    let key = sha(identity.as_bytes());
+    let pilot = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"record":new_record(&c,&key,100)});
+    let mut receiver = MockReceiver::new(&rows);
+    let receipt = receiver.publish(&uuid(&key), &c.request, None).unwrap();
+    receiver.calls.clear();
+    let mut journal = MemoryJournal::default();
+    let result = adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &pilot,
+        &receipt.bytes,
+        1000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(result["remote_mutations"], 0);
+    assert!(receiver.calls.is_empty());
+    assert_eq!(journal.files[&request_path(&key)], c.request);
+    let original_id = journal.state.as_ref().unwrap()["records"][&key]["remote"]["id"].clone();
+    adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &pilot,
+        &receipt.bytes,
+        1100,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    reconcile_with(
+        root.path(),
+        SUBJECT,
+        25,
+        2000,
+        2000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(receiver.calls.len(), 1);
+    assert_ne!(receiver.calls[0].0, uuid(&key));
+    assert_eq!(receiver.accepted.len(), 2);
+    assert_eq!(
+        journal.state.as_ref().unwrap()["records"][&key]["remote"]["id"],
+        original_id
+    );
+    assert!(reconcile_with(
+        root.path(),
+        SUBJECT,
+        25,
+        10001,
+        3000,
+        &mut journal,
+        &mut receiver
+    )
+    .is_err());
+}
+
+#[test]
+fn adoption_preserves_historical_pre_form_request_and_refuses_changed_callers_and_keys() {
+    let (root, rows) = fixtures(1);
+    let identity = s(&rows[0]["identity"]);
+    let mut c = candidate(root.path(), &rows[0]).unwrap();
+    let mut content: Value = serde_json::from_slice(&c.request).unwrap();
+    content.as_object_mut().unwrap().shift_remove("tags");
+    c.request = serde_json::to_vec(&content).unwrap();
+    let key = sha(identity.as_bytes());
+    let pilot = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"record":new_record(&c,&key,100)});
+    let mut receiver = MockReceiver::new(&rows);
+    let receipt = receiver.publish(&uuid(&key), &c.request, None).unwrap();
+    receiver.calls.clear();
+    let mut journal = MemoryJournal::default();
+    assert!(adopt_with(
+        root.path(),
+        "other",
+        identity,
+        &pilot,
+        &receipt.bytes,
+        1000,
+        &mut journal,
+        &mut receiver
+    )
+    .is_err());
+    let mut changed = pilot.clone();
+    changed["record"]["idempotencyKey"] = json!("00000000-0000-8000-8000-000000000000");
+    assert!(adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &changed,
+        &receipt.bytes,
+        1000,
+        &mut journal,
+        &mut receiver
+    )
+    .is_err());
+    assert_eq!(journal.saves, 0);
+    adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &pilot,
+        &receipt.bytes,
+        1000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(journal.files[&request_path(&key)], c.request);
+    assert!(receiver.calls.is_empty());
+    receiver.accepted.values_mut().next().unwrap()["publishedBy"] = json!("other");
+    let saves = journal.saves;
+    assert!(adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &pilot,
+        &receipt.bytes,
+        2000,
+        &mut journal,
+        &mut receiver
+    )
+    .is_err());
+    assert_eq!(journal.saves, saves);
 }
 
 fn open_package(dir: &Path, row: &mut Value, form: Option<&str>) {

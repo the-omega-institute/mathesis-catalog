@@ -452,12 +452,12 @@ fn freeze_personal(candidate: &mut Candidate, subject: &str, directory: &Path) -
     if !state_path.exists() {
         write(&state_path, &state)?;
     }
-    Ok(
-        json!({"schema":SCHEMA,"mode":"prepare","identity":candidate.identity,"subject":subject,
+    let result = json!({"schema":SCHEMA,"mode":"prepare","identity":candidate.identity,"subject":subject,
         "idempotency_key":state["record"]["idempotencyKey"],"request_sha256":sha(&candidate.request),
         "target_sha256":candidate.target_sha256,"request_file":directory.join("request.json"),
-        "state_file":state_path,"remote_mutations":0,"live_sources_checked":true}),
-    )
+        "state_file":state_path,"remote_mutations":0,"live_sources_checked":true});
+    FileExt::unlock(&lock)?;
+    Ok(result)
 }
 
 trait Journal {
@@ -488,6 +488,124 @@ trait Receiver {
     fn source(&mut self, identity: &str) -> Result<Option<Value>>;
     fn publish(&mut self, key: &str, request: &[u8], recover: Option<&str>) -> Result<Reply>;
     fn ready(&mut self, receipt: &Value, candidate: &Candidate) -> Result<Value>;
+    fn publication(&mut self, _id: &str) -> Result<Reply> {
+        Err(Error::Dependency("publication read unavailable".into()))
+    }
+}
+
+// Adopt an already accepted pilot using a live management read, with no POST.
+// The same frozen request and caller remain the authority for later retries.
+fn adopt_with(
+    root: &Path,
+    subject: &str,
+    identity: &str,
+    pilot: &Value,
+    original_receipt: &[u8],
+    clock: i64,
+    journal: &mut dyn Journal,
+    receiver: &mut dyn Receiver,
+) -> Result<Value> {
+    ensure(
+        pilot["schema"] == SCHEMA
+            && pilot["destination"] == DESTINATION
+            && pilot["subject"] == subject
+            && pilot["record"]["identity"] == identity,
+        "original pilot identity differs",
+    )?;
+    let mut inv = inventory(root)?;
+    let candidate = inv
+        .candidates
+        .get_mut(identity)
+        .ok_or_else(|| Error::Invalid("pilot source is not currently eligible".into()))?;
+    let key = sha(identity.as_bytes());
+    ensure(
+        candidate.select_frozen_request(&pilot["record"])?
+            && pilot["record"]["idempotencyKey"] == uuid(&key),
+        "original pilot request or key changed",
+    )?;
+    let mut record = pilot["record"].clone();
+    let original = Reply {
+        status: 200,
+        bytes: original_receipt.to_vec(),
+        retry_at: None,
+    };
+    ensure(
+        observe(&mut record, &original, candidate, subject)?,
+        "pilot has no bound publication",
+    )?;
+    let reply = receiver.publication(s(&record["remote"]["id"]))?;
+    ensure(reply.status == 200, "live pilot publication read failed")?;
+    ensure(
+        observe(&mut record, &reply, candidate, subject)?,
+        "live pilot publication differs",
+    )?;
+    let mut state = journal.load()?.unwrap_or_else(|| json!({"schema":SCHEMA,"destination":DESTINATION,"subject":subject,"records":{},"nextAttemptAt":0}));
+    ensure(
+        state["schema"] == SCHEMA
+            && state["destination"] == DESTINATION
+            && state["subject"] == subject
+            && state["records"].is_object(),
+        "pilot publisher differs from durable sync identity",
+    )?;
+    if let Some(previous) = state["records"].get(&key) {
+        ensure(
+            previous["requestSha256"] == record["requestSha256"]
+                && previous["packageSha256"] == record["packageSha256"]
+                && previous["idempotencyKey"] == record["idempotencyKey"],
+            "original pilot bytes or key changed",
+        )?;
+        let mut checked = previous.clone();
+        ensure(
+            observe(&mut checked, &reply, candidate, subject)?,
+            "saved pilot publication differs",
+        )?;
+        record = checked;
+    }
+    let path = format!("lean4human-sync/receipts/{}.json", sha(&reply.bytes));
+    record["receiptPath"] = json!(path);
+    record["httpStatus"] = json!(reply.status);
+    record["observedAt"] = json!(clock);
+    record["nextAttemptAt"] = json!(clock + HOUR);
+    let publication = record["remote"].clone();
+    state["records"][&key] = record;
+    let mut files = original_files(candidate, &key);
+    files.insert(path, reply.bytes);
+    files.insert(
+        format!("lean4human-sync/receipts/{}.json", sha(original_receipt)),
+        original_receipt.to_vec(),
+    );
+    journal.save(&state, files)?;
+    Ok(
+        json!({"schema":SCHEMA,"mode":"adopt","identity":identity,"remote_mutations":0,"publication":publication,"records":summary(&state)}),
+    )
+}
+
+pub fn adopt(root: &Path, identity: &str, directory: &Path, receipt: &Path) -> Result<Value> {
+    let subject = configured_subject()?;
+    let pilot = read(&directory.join("state.json"))?;
+    for (name, field) in [
+        ("request.json", "requestSha256"),
+        ("source-package.json", "packageSha256"),
+    ] {
+        ensure(
+            sha(&read_cap(&directory.join(name), MAX_RESPONSE)?) == pilot["record"][field],
+            "frozen pilot file digest differs",
+        )?;
+    }
+    let bytes = read_cap(receipt, MAX_RESPONSE)?;
+    let mut receiver = Publisher::environment(&subject)?;
+    let mut github = Github::environment()?;
+    let mut journal = Ledger::new(&mut github, "production-state")?;
+    adopt_with(
+        root,
+        &subject,
+        identity,
+        &pilot,
+        &bytes,
+        chrono::Utc::now().timestamp(),
+        &mut journal,
+        &mut receiver,
+    )
 }
 
 fn uuid(key: &str) -> String {
@@ -625,17 +743,17 @@ fn reconcile_with(
 ) -> Result<Value> {
     ensure((1..=25).contains(&limit), "sync limit must be 1..25")?;
     ensure(
-        (1..=100).contains(&max_in_flight),
-        "max in flight must be 1..100",
+        (1..=10000).contains(&max_in_flight),
+        "max in flight must be 1..10000",
     )?;
     ensure(
         !subject.is_empty() && subject.len() <= 512,
-        "configured machine subject required",
+        "configured publisher subject required",
     )?;
     let mut inv = inventory(root)?;
     let mut state=journal.load()?.unwrap_or_else(||json!({"schema":SCHEMA,"destination":DESTINATION,"subject":subject,"records":{},"nextAttemptAt":0}));
     ensure(state["schema"]==SCHEMA && state["destination"]==DESTINATION && state["subject"]==subject && state["records"].is_object(),
-        "sync destination or machine subject changed; reconcile the original publisher before sending")?;
+        "sync destination or publisher subject changed; reconcile the original publisher before sending")?;
     let mut report = inv.report.clone();
     report["mode"] = json!("reconcile");
     report["live_source_checks"] = json!(0);
@@ -877,13 +995,17 @@ fn summary(state: &Value) -> Value {
     json!({"status_counts":counts,"source_holds":holds})
 }
 
+fn configured_subject() -> Result<String> {
+    std::env::var("MATHESIS_LEAN4HUMAN_SYNC_SUBJECT")
+        .map_err(|_| Error::Dependency("configured Mathesis publisher subject required".into()))
+}
+
 pub fn reconcile(root: &Path, limit: usize, max_in_flight: usize) -> Result<Value> {
     ensure(
         std::env::var("MATHESIS_LEAN4HUMAN_AUTOMATION").as_deref() != Ok("enabled"),
         "legacy source-delivery automation must be disabled before enabling publication sync",
     )?;
-    let subject = std::env::var("MATHESIS_LEAN4HUMAN_SYNC_SUBJECT")
-        .map_err(|_| Error::Dependency("configured Mathesis machine subject required".into()))?;
+    let subject = configured_subject()?;
     let mut receiver = Publisher::environment(&subject)?;
     let mut github = Github::environment()?;
     let mut ledger = Ledger::new(&mut github, "production-state")?;
