@@ -479,6 +479,39 @@ impl Journal for Ledger<'_> {
         self.put_lean4human_sync(state, files)
     }
 }
+
+// A successful CAS write already confirms these immutable bytes. A subsequent
+// branch read can briefly lag that commit on a different GitHub read replica.
+// Keep acknowledged artifacts for this run; never cache a rejected write or
+// replace the ledger's held checkpoint fence.
+struct SyncJournal<'a> {
+    ledger: Ledger<'a>,
+    acknowledged: BTreeMap<String, Vec<u8>>,
+}
+impl<'a> SyncJournal<'a> {
+    fn new(ledger: Ledger<'a>) -> Self {
+        Self {
+            ledger,
+            acknowledged: BTreeMap::new(),
+        }
+    }
+}
+impl Journal for SyncJournal<'_> {
+    fn load(&mut self) -> Result<Option<Value>> {
+        Journal::load(&mut self.ledger)
+    }
+    fn artifact(&mut self, path: &str) -> Result<Vec<u8>> {
+        if let Some(bytes) = self.acknowledged.get(path) {
+            return Ok(bytes.clone());
+        }
+        Journal::artifact(&mut self.ledger, path)
+    }
+    fn save(&mut self, state: &Value, files: BTreeMap<String, Vec<u8>>) -> Result<()> {
+        Journal::save(&mut self.ledger, state, files.clone())?;
+        self.acknowledged.extend(files);
+        Ok(())
+    }
+}
 struct Reply {
     status: u16,
     bytes: Vec<u8>,
@@ -595,7 +628,7 @@ pub fn adopt(root: &Path, identity: &str, directory: &Path, receipt: &Path) -> R
     let bytes = read_cap(receipt, MAX_RESPONSE)?;
     let mut receiver = Publisher::environment(&subject)?;
     let mut github = Github::environment()?;
-    let mut journal = Ledger::new(&mut github, "production-state")?;
+    let mut journal = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
     adopt_with(
         root,
         &subject,
@@ -1008,7 +1041,7 @@ pub fn reconcile(root: &Path, limit: usize, max_in_flight: usize) -> Result<Valu
     let subject = configured_subject()?;
     let mut receiver = Publisher::environment(&subject)?;
     let mut github = Github::environment()?;
-    let mut ledger = Ledger::new(&mut github, "production-state")?;
+    let mut ledger = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
     reconcile_with(
         root,
         &subject,
