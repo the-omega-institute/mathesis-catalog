@@ -14,7 +14,10 @@ execution settings, resource limits, tool restrictions or later admission gates.
 Read EVERY supplied manuscript member, including prose and appendices. There
 need not be theorem headings. Explain the concrete question, answer and use.
 Discover the main result(s), useful key lemmas, other results, exact definitions,
-proof prerequisites and explicitly posed unresolved questions. Do not create a
+proof prerequisites and explicitly posed unresolved questions. For an
+`open_question` entry supply `source_form` as `conjecture` or `open-question`
+according to the author's wording about that exact proposition. Cite the
+passage in the assessment. The independent audit checks this distinction. Do not create a
 target for each paragraph, proof step, trivial specialization or target quota.
 Preserve original mathematical authorship and prior proof credit. A written
 proof awaiting formalization is not an unsolved mathematical problem. A written

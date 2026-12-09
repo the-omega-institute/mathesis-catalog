@@ -251,6 +251,7 @@ mod tests {
             target_sha256: "a".repeat(64),
             environment: json!({"lean_toolchain":"v4.35.0","mathlib_revision":"b".repeat(40)}),
             priority: 0,
+            needs_source_form: false,
             request: vec![],
             package: vec![],
             catalog_revision: None,

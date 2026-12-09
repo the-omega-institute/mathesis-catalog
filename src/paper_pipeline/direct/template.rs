@@ -22,6 +22,8 @@ pub const MAX_TITLE: usize = 2_000;
 /// The size the producer is asked to stay within (tighter than the bound).
 pub const ADVISED_FIELD: usize = 3_000;
 
+/// The open role covers both forms. The original manuscript supplies the distinction.
+pub const OPEN_FORMS: [&str; 2] = ["open-question", "conjecture"];
 pub const OPEN_ROLE: &str = "open_question";
 pub const ROLES: [&str; 4] = ["main_result", "key_lemma", "other_result", "open_question"];
 
@@ -165,6 +167,7 @@ pub fn render_candidates() -> String {
       "id": "c1",
       "title": "short descriptive title",
       "role": "{roles}",
+      "source_form": "for open_question only: open-question | conjecture",
       "claims": ["s1"],
       "source": [{{"member": "input/manuscript/<file>", "quote": "exact substring"}}],
       "fields": {{{fields}}},
