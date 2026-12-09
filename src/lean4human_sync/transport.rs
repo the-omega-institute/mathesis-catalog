@@ -7,6 +7,38 @@ pub(super) struct Publisher {
     client_id: String,
     client_secret: String,
     token: Option<(String, i64)>,
+    proxy: Option<Proxy>,
+    nyxid_origin: String,
+}
+struct Proxy {
+    key: String,
+    slug: String,
+    connection: String,
+}
+impl Proxy {
+    fn new(key: String, slug: String, connection: String) -> Result<Self> {
+        ensure(
+            !key.is_empty()
+                && key.len() <= 4096
+                && key
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || b"-._~+/=".contains(&c)),
+            "invalid NyxID proxy credential",
+        )?;
+        ensure(
+            matches(r"^[a-z0-9][a-z0-9-]{0,99}$", &slug),
+            "invalid NyxID service slug",
+        )?;
+        ensure(
+            matches(r"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", &connection),
+            "invalid NyxID connection ID",
+        )?;
+        Ok(Self {
+            key,
+            slug,
+            connection,
+        })
+    }
 }
 impl Publisher {
     pub(super) fn environment(subject: &str) -> Result<Self> {
@@ -16,7 +48,30 @@ impl Publisher {
                 .filter(|v| !v.is_empty())
                 .ok_or_else(|| Error::Dependency(format!("{name} required")))
         };
-        Ok(Self {
+        let mode = std::env::var("MATHESIS_LEAN4HUMAN_SYNC_AUTH")
+            .unwrap_or_else(|_| "service-account".into());
+        let proxy = match mode.as_str() {
+            "service-account" => None,
+            "nyxid-proxy" => Some(Proxy::new(
+                required("MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY")?,
+                required("MATHESIS_LEAN4HUMAN_SYNC_SERVICE_SLUG")?,
+                required("MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID")?,
+            )?),
+            _ => {
+                return Err(Error::Invalid(
+                    "unknown Lean4Human authentication mode".into(),
+                ))
+            }
+        };
+        let (client_id, client_secret) = if proxy.is_none() {
+            (
+                required("MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID")?,
+                required("MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET")?,
+            )
+        } else {
+            (String::new(), String::new())
+        };
+        let mut publisher = Self {
             client: Client::builder()
                 .redirect(Policy::none())
                 .timeout(Duration::from_secs(60))
@@ -25,9 +80,83 @@ impl Publisher {
                 .map_err(|_| Error::Dependency("sync HTTP unavailable".into()))?,
             public: Http::new()?,
             subject: subject.into(),
-            client_id: required("MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID")?,
-            client_secret: required("MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET")?,
+            client_id,
+            client_secret,
             token: None,
+            proxy,
+            nyxid_origin: "https://api.nyxid.ai".into(),
+        };
+        publisher.verify_proxy()?;
+        Ok(publisher)
+    }
+    fn verify_proxy(&mut self) -> Result<()> {
+        if self.proxy.is_none() {
+            return Ok(());
+        }
+        let reply = self.request("GET", "/api/v1/me", None, None)?;
+        ensure(
+            reply.status == 200,
+            "registered NyxID connection identity read failed",
+        )?;
+        let identity: Value = serde_json::from_slice(&reply.bytes)
+            .map_err(|_| Error::Invalid("invalid proxy identity response".into()))?;
+        ensure(
+            identity["subject"] == self.subject
+                && identity["serviceId"] == self.proxy.as_ref().unwrap().connection,
+            "NyxID connection or publisher subject differs",
+        )
+    }
+    fn request(
+        &mut self,
+        method: &str,
+        path: &str,
+        key: Option<&str>,
+        body: Option<&[u8]>,
+    ) -> Result<Reply> {
+        let verb = reqwest::Method::from_bytes(method.as_bytes())
+            .map_err(|_| Error::Invalid("invalid publication method".into()))?;
+        let mut call = if let Some(proxy) = &self.proxy {
+            self.client
+                .request(
+                    verb,
+                    format!(
+                        "{}/api/v1/proxy/s/{}{}?_nyxid_via={}",
+                        self.nyxid_origin, proxy.slug, path, proxy.connection
+                    ),
+                )
+                .header("X-Api-Key", &proxy.key)
+                .header("X-NyxID-Approval-Mode", "async")
+        } else {
+            let token = self
+                .token()
+                .map_err(|_| Error::Dependency("publisher authentication unavailable".into()))?;
+            self.client
+                .request(verb, format!("{DESTINATION}{path}"))
+                .bearer_auth(token)
+        };
+        call = call
+            .header("Accept", "application/json")
+            .header("X-Chrono-Expected-Subject", &self.subject);
+        if let Some(key) = key {
+            call = call.header("Idempotency-Key", key);
+        }
+        if let Some(body) = body {
+            call = call
+                .header("Content-Type", "application/json")
+                .body(body.to_vec());
+        }
+        let response = call
+            .send()
+            .map_err(|_| Error::Uncertain("Lean4Human publication response unavailable".into()))?;
+        let status = response.status().as_u16();
+        let retry_at = retry_at(response.headers(), chrono::Utc::now().timestamp());
+        let bytes = bounded(response, MAX_RESPONSE).map_err(|_| {
+            Error::Uncertain("Lean4Human publication response incomplete or oversized".into())
+        })?;
+        Ok(Reply {
+            status,
+            bytes,
+            retry_at,
         })
     }
     fn token(&mut self) -> Result<String> {
@@ -102,9 +231,6 @@ impl Receiver for Publisher {
         source(&self.public, identity)
     }
     fn publish(&mut self, key: &str, request: &[u8], recover: Option<&str>) -> Result<Reply> {
-        let token = self.token().map_err(|_| {
-            Error::Dependency("publisher machine authentication unavailable".into())
-        })?;
         let path = match recover {
             Some(id) => {
                 ensure(matches(r"^[a-f0-9]{24}$", id), "invalid recovery ID")?;
@@ -112,31 +238,16 @@ impl Receiver for Publisher {
             }
             None => "/api/v1/problems/publications".into(),
         };
-        let mut call = self
-            .client
-            .post(format!("{DESTINATION}{path}"))
-            .bearer_auth(token)
-            .header("Accept", "application/json");
-        if recover.is_none() {
-            call = call
-                .header("Idempotency-Key", key)
-                .header("Content-Type", "application/json")
-                .body(request.to_vec());
-        }
-        let response = call
-            .send()
-            .map_err(|_| Error::Uncertain("Lean4Human publication response unavailable".into()))?;
-        let status = response.status().as_u16();
-        let clock = chrono::Utc::now().timestamp();
-        let retry_at = retry_at(response.headers(), clock);
-        let bytes = bounded(response, MAX_RESPONSE).map_err(|_| {
-            Error::Uncertain("Lean4Human publication response incomplete or oversized".into())
-        })?;
-        Ok(Reply {
-            status,
-            bytes,
-            retry_at,
-        })
+        self.request(
+            "POST",
+            &path,
+            recover.is_none().then_some(key),
+            recover.is_none().then_some(request),
+        )
+    }
+    fn publication(&mut self, id: &str) -> Result<Reply> {
+        ensure(matches(r"^[a-f0-9]{24}$", id), "invalid publication ID")?;
+        self.request("GET", &format!("/api/v1/admin/problems/{id}"), None, None)
     }
     fn ready(&mut self, receipt: &Value, candidate: &Candidate) -> Result<Value> {
         let id = s(&receipt["problemId"]);
@@ -178,7 +289,7 @@ impl Receiver for Publisher {
         )
     }
 }
-fn source(http: &Http, identity: &str) -> Result<Option<Value>> {
+pub(super) fn source(http: &Http, identity: &str) -> Result<Option<Value>> {
     http.request(
         "Mathesis source",
         "GET",
@@ -231,6 +342,132 @@ fn retry_at(headers: &reqwest::header::HeaderMap, clock: i64) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::{BufRead, BufReader, Write};
+    use std::net::TcpListener;
+    use std::thread;
+
+    const CONNECTION: &str = "72d0877c-ebca-475a-ba9e-bab5883cd5d3";
+    const PERSON: &str = "fixture-person";
+
+    fn proxy_fixture(
+        answers: Vec<(u16, Value)>,
+    ) -> (
+        Publisher,
+        thread::JoinHandle<Vec<(String, String, Vec<u8>)>>,
+    ) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let origin = format!("http://{}", listener.local_addr().unwrap());
+        let worker = thread::spawn(move || {
+            let mut seen = Vec::new();
+            for (status, body) in answers {
+                let (mut socket, _) = listener.accept().unwrap();
+                socket
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let mut reader = BufReader::new(socket.try_clone().unwrap());
+                let mut first = String::new();
+                reader.read_line(&mut first).unwrap();
+                let mut headers = String::new();
+                loop {
+                    let mut line = String::new();
+                    reader.read_line(&mut line).unwrap();
+                    if line == "\r\n" {
+                        break;
+                    }
+                    headers.push_str(&line.to_ascii_lowercase());
+                }
+                let len = headers
+                    .lines()
+                    .find_map(|line| line.strip_prefix("content-length: "))
+                    .map(|n| n.trim().parse::<usize>().unwrap())
+                    .unwrap_or(0);
+                let mut bytes = vec![0; len];
+                reader.read_exact(&mut bytes).unwrap();
+                seen.push((first.trim().to_owned(), headers, bytes));
+                let body = serde_json::to_vec(&body).unwrap();
+                write!(socket, "HTTP/1.1 {status} Test\r\nContent-Type: application/json\r\nContent-Length: {}\r\nRetry-After: 120\r\nConnection: close\r\n\r\n", body.len()).unwrap();
+                socket.write_all(&body).unwrap();
+            }
+            seen
+        });
+        let publisher = Publisher {
+            client: Client::builder()
+                .redirect(Policy::none())
+                .timeout(Duration::from_secs(5))
+                .build()
+                .unwrap(),
+            public: Http::new().unwrap(),
+            subject: PERSON.into(),
+            client_id: String::new(),
+            client_secret: String::new(),
+            token: None,
+            proxy: Some(
+                Proxy::new(
+                    "fixture-proxy-key".into(),
+                    "lean4human-api-service".into(),
+                    CONNECTION.into(),
+                )
+                .unwrap(),
+            ),
+            nyxid_origin: origin,
+        };
+        (publisher, worker)
+    }
+
+    #[test]
+    fn proxy_binds_connection_and_person_preserves_post_bytes_and_propagates_throttle_once() {
+        let (mut publisher, worker) = proxy_fixture(vec![
+            (200, json!({"subject":PERSON,"serviceId":CONNECTION})),
+            (429, json!({"error":"rate_limited"})),
+            (200, json!({"id":"a".repeat(24)})),
+            (200, json!({"stage":"provisioning"})),
+        ]);
+        publisher.verify_proxy().unwrap();
+        let before = chrono::Utc::now().timestamp();
+        let body = b"{\"original\":true}";
+        let reply = publisher.publish("fixed-original-key", body, None).unwrap();
+        assert_eq!(reply.status, 429);
+        assert!(reply.retry_at.unwrap() >= before + 120);
+        publisher.publication(&"a".repeat(24)).unwrap();
+        publisher
+            .publish("fixed-original-key", body, Some(&"a".repeat(24)))
+            .unwrap();
+        let requests = worker.join().unwrap();
+        assert_eq!(requests.len(), 4);
+        for (_, headers, _) in &requests {
+            assert!(headers.contains("x-api-key: fixture-proxy-key\r\n"));
+            assert!(headers.contains(&format!("x-chrono-expected-subject: {PERSON}\r\n")));
+            assert!(!headers.contains("authorization:"));
+        }
+        assert!(requests[0].0.contains(&format!(
+            "GET /api/v1/proxy/s/lean4human-api-service/api/v1/me?_nyxid_via={CONNECTION}"
+        )));
+        assert!(requests[1].0.contains("/api/v1/problems/publications?"));
+        assert!(requests[1].1.contains("content-type: application/json\r\n"));
+        assert!(requests[1]
+            .1
+            .contains("idempotency-key: fixed-original-key\r\n"));
+        assert_eq!(requests[1].2, body);
+        assert!(requests[2].0.starts_with("GET "));
+        assert!(requests[3].0.contains("/recover?"));
+        assert!(!requests[3].1.contains("idempotency-key:"));
+        assert!(requests[3].2.is_empty());
+    }
+
+    #[test]
+    fn proxy_identity_mismatch_or_invalid_configuration_is_rejected_before_publication() {
+        for identity in [
+            json!({"subject":"other","serviceId":CONNECTION}),
+            json!({"subject":PERSON,"serviceId":"other"}),
+        ] {
+            let (mut publisher, worker) = proxy_fixture(vec![(200, identity)]);
+            assert!(publisher.verify_proxy().is_err());
+            assert_eq!(worker.join().unwrap().len(), 1);
+        }
+        assert!(Proxy::new("secret\nheader".into(), "service".into(), CONNECTION.into()).is_err());
+        assert!(Proxy::new("secret".into(), "service/other".into(), CONNECTION.into()).is_err());
+        assert!(Proxy::new("secret".into(), "service".into(), "id?other".into()).is_err());
+    }
     #[test]
     fn provider_deadlines_and_invalid_headers() {
         let mut h = reqwest::header::HeaderMap::new();
@@ -251,6 +488,7 @@ mod tests {
             target_sha256: "a".repeat(64),
             environment: json!({"lean_toolchain":"v4.35.0","mathlib_revision":"b".repeat(40)}),
             priority: 0,
+            needs_source_form: false,
             request: vec![],
             package: vec![],
             catalog_revision: None,

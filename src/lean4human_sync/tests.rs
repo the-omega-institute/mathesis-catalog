@@ -85,7 +85,7 @@ fn fixtures(n: usize) -> (tempfile::TempDir, Vec<Value>) {
                 "reading":{"en":{"title":format!("Reflexivity {i}"),"statement":"Every natural number equals itself.","motivation":"Testing exact transport.","contribution":"Preserve the statement."},
                     "zh":{"title":format!("自反性 {i}"),"statement":"每个自然数等于其自身。","motivation":"测试字节对应。","contribution":"保留原命题。"}}},
             "selection":{"priority":"start_here","dependencies":[]},"provenance":{"proposal_sha256":"e".repeat(64),"audit_sha256":"f".repeat(64)},
-            "template":{"schema":"mathesis.formalization-target-template.v1","fields":{
+            "template":{"schema":"mathesis.formalization-target-template.v1","role":"main_result","status":"awaiting_formalization","fields":{
                 "definitions":"Natural numbers.","domains":"ℕ","quantifiers":"For all n.","assumptions":"n ∈ ℕ.","boundaries":"Includes zero.","nonvacuity":"Take n = 0.","prerequisites":"Equality."},
                 "coverage":{},"lean_check":{"state":"passed","closed_prop_guard":true,"target_sha256":sha(lean.as_bytes())}}
         });
@@ -162,6 +162,18 @@ impl Receiver for MockReceiver {
     fn source(&mut self, id: &str) -> Result<Option<Value>> {
         Ok(self.sources.get(id).cloned())
     }
+    fn publication(&mut self, id: &str) -> Result<Reply> {
+        let receipt = self
+            .accepted
+            .values()
+            .find(|r| r["id"] == id)
+            .ok_or_else(|| Error::Invalid("fixture publication missing".into()))?;
+        Ok(Reply {
+            status: 200,
+            bytes: serde_json::to_vec(receipt)?,
+            retry_at: None,
+        })
+    }
     fn publish(&mut self, key: &str, bytes: &[u8], recover: Option<&str>) -> Result<Reply> {
         self.calls
             .push((key.into(), bytes.to_vec(), recover.map(str::to_owned)));
@@ -209,6 +221,7 @@ fn maps_original_bytes_authors_kind_and_statement_limits_without_models() {
         rows[0]["source"]["authors"]
     );
     assert_eq!(request["targetRegistration"]["kind"], "written-result");
+    assert_eq!(request["tags"][0]["key"], "proved-in-source");
     assert!(s(&request["source"]).contains(s(&rows[0]["source"]["sha256"])));
     assert!(!request.as_object().unwrap().contains_key("audit"));
     assert_eq!(uuid(&sha(b"fixed")), uuid(&sha(b"fixed")));
@@ -397,6 +410,65 @@ fn actual_git_ledger_fences_concurrent_senders_and_preserves_immutable_requests(
 }
 
 #[test]
+fn acknowledged_request_survives_a_lagging_branch_read_but_rejected_writes_do_not() {
+    use crate::github::{ledger_tests::Git, Api};
+    use std::sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    };
+    struct Replica {
+        git: Git,
+        lagging: Arc<AtomicBool>,
+    }
+    impl Api for Replica {
+        fn call(
+            &mut self,
+            method: &str,
+            path: &str,
+            body: Option<&Value>,
+            missing: bool,
+        ) -> Result<Option<Value>> {
+            if self.lagging.load(Ordering::SeqCst)
+                && method == "GET"
+                && path.contains("/git/trees/")
+            {
+                return Ok(Some(json!({"tree":[],"truncated":false})));
+            }
+            self.git.call(method, path, body, missing)
+        }
+    }
+    let lagging = Arc::new(AtomicBool::new(false));
+    let git = Git::new(&BTreeMap::new());
+    let mut api = Replica {
+        git,
+        lagging: lagging.clone(),
+    };
+    let path = request_path(&sha(b"acknowledged"));
+    let bytes = b"exact frozen request".to_vec();
+    let mut journal = SyncJournal::new(Ledger::new(&mut api, "production-state").unwrap());
+    assert!(journal.load().unwrap().is_none());
+    let state = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"records":{}});
+    journal
+        .save(&state, BTreeMap::from([(path.clone(), bytes.clone())]))
+        .unwrap();
+    lagging.store(true, Ordering::SeqCst);
+    assert!(
+        Journal::artifact(&mut journal.ledger, &path).is_err(),
+        "negative control reproduces the production missing-request failure"
+    );
+    assert_eq!(journal.artifact(&path).unwrap(), bytes);
+    let rejected = request_path(&sha(b"not-acknowledged"));
+    assert!(journal
+        .save(
+            &state,
+            BTreeMap::from([(rejected.clone(), b"not committed".to_vec())])
+        )
+        .is_err());
+    assert!(journal.artifact(&rejected).is_err());
+    assert_eq!(journal.artifact(&path).unwrap(), bytes);
+}
+
+#[test]
 fn a_new_valid_source_revision_does_not_create_another_topic() {
     let (dir, mut rows) = fixtures(1);
     let mut j = MemoryJournal::default();
@@ -480,4 +552,258 @@ fn a_prepared_record_without_an_http_attempt_still_requires_a_free_capacity_slot
     r.sources.insert(first, rows[0].clone());
     reconcile_with(dir.path(), SUBJECT, 25, 1, 6000, &mut j, &mut r).unwrap();
     assert_eq!(r.accepted.len(), 1);
+}
+
+#[test]
+fn personal_pilot_freezes_the_same_key_and_bytes_and_refuses_caller_changes_or_clobbers() {
+    let (root, rows) = fixtures(1);
+    let mut c = candidate(root.path(), &rows[0]).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let prepared = freeze_personal(&mut c, SUBJECT, dir.path()).unwrap();
+    let request = std::fs::read(s(&prepared["request_file"])).unwrap();
+    assert_eq!(request, c.request);
+    assert_eq!(sha(&request), prepared["request_sha256"]);
+    assert_eq!(
+        prepared["idempotency_key"],
+        uuid(&sha(c.identity.as_bytes()))
+    );
+    assert_eq!(
+        freeze_personal(&mut c, SUBJECT, dir.path()).unwrap(),
+        prepared
+    );
+    assert!(freeze_personal(&mut c, "another-subject", dir.path()).is_err());
+    std::fs::write(s(&prepared["request_file"]), b"changed").unwrap();
+    assert!(freeze_personal(&mut c, SUBJECT, dir.path()).is_err());
+}
+
+#[test]
+fn accepted_pilot_is_adopted_by_live_read_without_post_or_duplicate_then_batch_continues() {
+    let (root, rows) = fixtures(2);
+    let identity = s(&rows[0]["identity"]);
+    let c = candidate(root.path(), &rows[0]).unwrap();
+    let key = sha(identity.as_bytes());
+    let pilot = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"record":new_record(&c,&key,100)});
+    let mut receiver = MockReceiver::new(&rows);
+    let receipt = receiver.publish(&uuid(&key), &c.request, None).unwrap();
+    receiver.calls.clear();
+    let mut journal = MemoryJournal::default();
+    let result = adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &pilot,
+        &receipt.bytes,
+        1000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(result["remote_mutations"], 0);
+    assert!(receiver.calls.is_empty());
+    assert_eq!(journal.files[&request_path(&key)], c.request);
+    let original_id = journal.state.as_ref().unwrap()["records"][&key]["remote"]["id"].clone();
+    adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &pilot,
+        &receipt.bytes,
+        1100,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    reconcile_with(
+        root.path(),
+        SUBJECT,
+        25,
+        2000,
+        2000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(receiver.calls.len(), 1);
+    assert_ne!(receiver.calls[0].0, uuid(&key));
+    assert_eq!(receiver.accepted.len(), 2);
+    assert_eq!(
+        journal.state.as_ref().unwrap()["records"][&key]["remote"]["id"],
+        original_id
+    );
+    assert!(reconcile_with(
+        root.path(),
+        SUBJECT,
+        25,
+        10001,
+        3000,
+        &mut journal,
+        &mut receiver
+    )
+    .is_err());
+}
+
+#[test]
+fn adoption_preserves_historical_pre_form_request_and_refuses_changed_callers_and_keys() {
+    let (root, rows) = fixtures(1);
+    let identity = s(&rows[0]["identity"]);
+    let mut c = candidate(root.path(), &rows[0]).unwrap();
+    let mut content: Value = serde_json::from_slice(&c.request).unwrap();
+    content.as_object_mut().unwrap().shift_remove("tags");
+    c.request = serde_json::to_vec(&content).unwrap();
+    let key = sha(identity.as_bytes());
+    let pilot = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"record":new_record(&c,&key,100)});
+    let mut receiver = MockReceiver::new(&rows);
+    let receipt = receiver.publish(&uuid(&key), &c.request, None).unwrap();
+    receiver.calls.clear();
+    let mut journal = MemoryJournal::default();
+    assert!(adopt_with(
+        root.path(),
+        "other",
+        identity,
+        &pilot,
+        &receipt.bytes,
+        1000,
+        &mut journal,
+        &mut receiver
+    )
+    .is_err());
+    let mut changed = pilot.clone();
+    changed["record"]["idempotencyKey"] = json!("00000000-0000-8000-8000-000000000000");
+    assert!(adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &changed,
+        &receipt.bytes,
+        1000,
+        &mut journal,
+        &mut receiver
+    )
+    .is_err());
+    assert_eq!(journal.saves, 0);
+    adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &pilot,
+        &receipt.bytes,
+        1000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(journal.files[&request_path(&key)], c.request);
+    assert!(receiver.calls.is_empty());
+    receiver.accepted.values_mut().next().unwrap()["publishedBy"] = json!("other");
+    let saves = journal.saves;
+    assert!(adopt_with(
+        root.path(),
+        SUBJECT,
+        identity,
+        &pilot,
+        &receipt.bytes,
+        2000,
+        &mut journal,
+        &mut receiver
+    )
+    .is_err());
+    assert_eq!(journal.saves, saves);
+}
+
+fn open_package(dir: &Path, row: &mut Value, form: Option<&str>) {
+    row["template"]["role"] = json!("open_question");
+    row["template"]["status"] = json!("open");
+    row["target"]["kind"] = json!("open-question");
+    let path = dir.join(s(&row["package"]["path"]));
+    let mut package = read(&path).unwrap();
+    package["target"] = row["target"].clone();
+    if let Some(form) = form {
+        package["source_form"] = json!(form);
+    }
+    let data = serde_json::to_vec(&package).unwrap();
+    std::fs::write(path, &data).unwrap();
+    row["package"]["sha256"] = json!(sha(&data));
+}
+
+#[test]
+fn the_audited_open_form_controls_new_publications_and_missing_evidence_holds() {
+    for (form, english, chinese) in [
+        ("open-question", "Open question", "开放问题"),
+        ("conjecture", "Conjecture", "猜想"),
+    ] {
+        let (dir, mut rows) = fixtures(1);
+        open_package(dir.path(), &mut rows[0], Some(form));
+        index(dir.path(), &rows);
+        let mut journal = MemoryJournal::default();
+        let mut receiver = MockReceiver::new(&rows);
+        run(dir.path(), 1000, &mut journal, &mut receiver);
+        let request: Value = serde_json::from_slice(&receiver.calls[0].1).unwrap();
+        assert_eq!(
+            request["tags"],
+            json!([{"category":"form","key":form,"en":english,"zh":chinese}])
+        );
+        let receipt = receiver.accepted.values_mut().next().unwrap();
+        receipt["content"]["tags"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"category":"form","key":"other"}));
+        assert_eq!(
+            run(dir.path(), 5000, &mut journal, &mut receiver)["records"]["status_counts"]
+                ["attention"],
+            1
+        );
+    }
+    let (dir, mut rows) = fixtures(1);
+    open_package(dir.path(), &mut rows[0], None);
+    index(dir.path(), &rows);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    let report = run(dir.path(), 1000, &mut journal, &mut receiver);
+    assert_eq!(
+        report["blocked_counts"]["ambiguous_original_source_form"],
+        1
+    );
+    assert!(receiver.calls.is_empty());
+    let mut c = candidate(dir.path(), &rows[0]).unwrap();
+    assert!(freeze_personal(&mut c, SUBJECT, tempfile::tempdir().unwrap().path()).is_err());
+    rows[0]["template"]["status"] = json!("awaiting_formalization");
+    assert!(candidate(dir.path(), &rows[0]).is_err());
+}
+
+#[test]
+fn frozen_pre_form_pilot_and_unattended_journal_reuse_the_original_bytes() {
+    let (dir, rows) = fixtures(1);
+    let pilot = tempfile::tempdir().unwrap();
+    let mut old = candidate(dir.path(), &rows[0]).unwrap();
+    let mut content: Value = serde_json::from_slice(&old.request).unwrap();
+    content.as_object_mut().unwrap().shift_remove("tags");
+    old.request = serde_json::to_vec(&content).unwrap();
+    let prepared = freeze_personal(&mut old, SUBJECT, pilot.path()).unwrap();
+    let mut new = candidate(dir.path(), &rows[0]).unwrap();
+    assert_ne!(new.request, old.request);
+    assert_eq!(
+        freeze_personal(&mut new, SUBJECT, pilot.path()).unwrap(),
+        prepared
+    );
+    assert_eq!(new.request, old.request);
+    let key = sha(old.identity.as_bytes());
+    let state = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,
+        "records":{key.clone():new_record(&old,&key,1000)},"nextAttemptAt":0});
+    let mut journal = MemoryJournal::default();
+    journal.save(&state, original_files(&old, &key)).unwrap();
+    let mut receiver = MockReceiver::new(&rows);
+    run(dir.path(), 1000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls[0], (uuid(&key), old.request.clone(), None));
+    receiver.accepted.values_mut().next().unwrap()["content"]["tags"] =
+        json!([{"category":"form","key":"proved-in-source"}]);
+    let report = run(dir.path(), 5000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls[0], receiver.calls[1]);
+    assert_eq!(receiver.accepted.len(), 1);
+    assert_eq!(report["records"]["status_counts"]["accepted"], 1);
+    let mut stale = state["records"][&key].clone();
+    stale["entryFingerprint"] = json!("0".repeat(64));
+    assert!(!candidate(dir.path(), &rows[0])
+        .unwrap()
+        .select_frozen_request(&stale)
+        .unwrap());
 }

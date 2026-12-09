@@ -25,6 +25,16 @@ and unsupported additional libraries are explicit holds. Other invalid entries
 are isolated with bounded diagnostics. A local plan does not certify live source
 eligibility or destination admission.
 
+Each new publication carries one bilingual `form` tag. A reviewed
+`main_result`, `key_lemma` or `other_result` with the written-result kind and
+matching preparation status becomes `proved-in-source`. The open role covers
+both conjectures and questions. The producer records the exact edition's
+`source_form` during manuscript review and the immutable public package carries
+it to the sender. Use `conjecture` for a conjectured statement and
+`open-question` for a question. An old open package without that distinction
+is held as `ambiguous_original_source_form` until it has source review.
+Conflicting role, status, kind or form are reported in the plan.
+
 Immediately before each publication/recovery, the sender reads Mathesis's
 existing public `/api/v1/prepared-targets/{identity}` endpoint and requires the
 complete entry to equal the planned one, normalizing only the two typed
@@ -48,12 +58,99 @@ source member. No raw proposal/audit is synthesized from public hashes.
 
 ## Durable recovery and capacity
 
+### Existing personal-account pilot
+
+A machine client is not required to exercise the receiver with an existing
+authorized personal account. Use that account's connection to the receiver's
+registered NyxID service. The receiver's account endpoints also accept custom
+personal connections, but this does not grant those connections access to the
+publication API: its signed service ID and audience must match the deployment's
+trusted service. Select the exact existing connection with `--via-service` and
+confirm that its subject is the expected person before publishing.
+
+Use the same Rust mapping and freeze exactly one request:
+
+```sh
+scripts/catalog-control lean4human-sync prepare \
+  --identity ORIGINAL_TARGET_ID --subject EXPECTED_NYXID_SUBJECT --state-dir PILOT_DIR
+nyxid proxy request REGISTERED_SERVICE_SLUG /api/v1/me \
+  --via-service REGISTERED_USER_SERVICE_ID --output json
+nyxid proxy request REGISTERED_SERVICE_SLUG /api/v1/admin/problems \
+  --via-service REGISTERED_USER_SERVICE_ID \
+  --header 'X-Chrono-Expected-Subject:EXPECTED_NYXID_SUBJECT' --output json
+nyxid proxy request REGISTERED_SERVICE_SLUG /api/v1/problems/publications \
+  --via-service REGISTERED_USER_SERVICE_ID \
+  --header 'Content-Type:application/json' \
+  --method POST --header 'Idempotency-Key:UUID_FROM_PREPARE' \
+  --header 'X-Chrono-Expected-Subject:EXPECTED_NYXID_SUBJECT' \
+  --data @FROZEN_REQUEST_FILE --output json
+```
+
+Preparation performs the same live-source gate, saves original request/package
+bytes and publisher binding, and refuses caller/payload changes or clobbers. It
+does not publish or put personal credentials into GitHub Actions. Retain the
+raw response and HTTP status beside the original packet; a CLI process exit of
+zero alone does not establish receiver success. In particular, signed identity
+readback can succeed while publication rejects the connection or live
+account/organization verification. Preserve that real failure and the original
+key for diagnosis. Do not change a custom connection's identity to impersonate
+the registered service.
+
+The Lexa production pilot used the existing `lean4human-api-service` connection
+(`72d0877c-ebca-475a-ba9e-bab5883cd5d3`), retained the original personal subject
+and frozen request/key, and received publication `6b197b8ed6ca220dba87b425`.
+The separately configured `lean4human-lexa` connection passed `/api/v1/me` but
+was rejected by the publication API with `401 invalid_identity`; see
+[Lean4Human #600 (closed)](https://github.com/the-omega-institute/lean4human/issues/600#issuecomment-7557502001).
+Service selection is deployment-specific; inspect the current registered
+connection rather than assuming this pilot's IDs are universal.
+
+Caller readback on 2026-12-10 through that exact existing registered connection
+returned HTTP 200 for `/api/v1/admin/problems/6b197b8ed6ca220dba87b425`, repository
+`1490126940`, provisioning `awaiting_target` and no error. The original request/key
+is `d3f03a7e-e19a-8596-8519-b3959874d61c`. Its repository is
+`lean4human/L4H-20261209-160222-B425-Closed-form-of-int-0-1-T-m-with-numerators-A164660-and-denomina`,
+with frozen baseline `d73fc41bcbebec4242c2c0ef9c0ee88953e2f37c`. The caller independently
+hashed the 1337 public Target bytes to
+`5f65feb4d978ea63aa075cfe5744c1e6bc7d9a4d2a8e0b6a2f488e1d62af9fed`.
+Source approval remains independently pending, and the public problem read is
+404 until admission. These observations establish the existing delivery and
+original bytes; they do not establish readiness or proof completion. Preserve
+this identity and key for authorized recovery; no replay or second target is
+needed to address the earlier custom-connection trust failure.
+
+Personal pilots use the same deterministic target UUID as unattended delivery.
+An accepted personal publication must be reconciled into the original durable
+mapping before enabling a different machine publisher; caller-scoped receiver
+idempotency does not deduplicate across personal and machine identities. Never
+silently switch callers and recreate a topic after an unknown result.
+
+Import an accepted pilot into the shared journal before starting the backlog:
+
+```sh
+scripts/catalog-control lean4human-sync adopt --apply \
+  --identity ORIGINAL_TARGET_ID --state-dir ORIGINAL_PACKET_DIRECTORY \
+  --receipt ORIGINAL_ACCEPTED_RESPONSE
+```
+
+The Rust importer checks the original caller, package, request bytes and key,
+then reads the existing publication through the configured connection. It saves
+the original packet and matching receipt in the journal without issuing a POST.
+Historical requests that predate form tags keep their exact original bytes.
+
 The existing private `mathesis-production-state` ledger holds one CAS index at
 `lean4human-sync/state.json`, immutable requests at
 `lean4human-sync/requests/<identity-sha256>.json`, and content-addressed original
 packages under `lean4human-sync/packages/` and responses/readback evidence under
 `lean4human-sync/receipts/`. The ordinary
 publisher's jobs and original legacy deliveries are untouched.
+
+An older packet frozen before form tags were introduced retains its original
+UUID, payload bytes and publisher. Recovery checks the original package and
+source fingerprint, validates the historical payload digest, and sends the
+stored request bytes. A receiver-side metadata correction can then coexist
+with the original receipt. New requests also verify the unique source form on
+receiver readback.
 
 One source identity has one permanent publication key. Exact request bytes are
 saved before any HTTP mutation. The lowercase UUID is derived deterministically
@@ -64,7 +161,7 @@ original ID. A new credential for the same subject is compatible; a different
 subject is refused because Lean4Human scopes idempotency by publisher. Never
 delete/reset this index to fix credentials or create a new publication.
 
-Each run handles 1–25 observations/deliveries, with at most 1–100 in-flight
+Each run handles 1–25 observations/deliveries, with at most 1–10000 in-flight
 publications (defaults: 1 and 10). Waiting records rotate by observation time;
 new entries can fill the remaining slots. Known service deadlines, HTTP 429,
 authentication/policy failures, uncertain writes and 5xx results pause the
@@ -80,7 +177,7 @@ the admitted baseline commit. A delayed page or different environment stays
 `awaiting_public_readback`. Statement elaboration, admission and a verified proof
 remain distinct; this sender never awards proof credit.
 
-## GitHub Actions and machine configuration
+## GitHub Actions and publisher configuration
 
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Sends and public result collection have independent, default-off
@@ -101,7 +198,7 @@ CAS checkpoints retain the admitted evidence. There is no retry action, fan-out
 matrix or second sender. The ordinary publisher has its independent cadence.
 
 All selection, state and HTTP behavior is Rust. Actions supplies only triggers,
-the existing state-only App capability and, for sends, machine credentials. Each
+the existing state-only App capability and, for sends, the configured sender credentials. Each
 run writes job summaries and bounded plan/result/sync artifacts for the selected
 operations. Those artifacts are observational; the Git ledger remains the durable
 authority.
@@ -110,9 +207,13 @@ Configure on **Mathesis Catalog**:
 
 | Setting | Storage | Meaning |
 |---|---|---|
-| `MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` | variable | Dedicated machine's stable NyxID `sub`, matching the publication subject |
-| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID` | variable | Machine client ID |
-| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET` | secret | Machine client secret |
+| `MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` | variable | Stable NyxID `sub` of the existing person or service account |
+| `MATHESIS_LEAN4HUMAN_SYNC_AUTH` | variable | `nyxid-proxy` for an existing registered connection; `service-account` retains direct client credentials |
+| `MATHESIS_LEAN4HUMAN_SYNC_SERVICE_SLUG` | variable | Registered service slug, required for proxy mode |
+| `MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID` | variable | Exact existing UserService ID, required for proxy mode |
+| `MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY` | secret | Proxy-scoped key for the same existing person, restricted to that service |
+| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID` | variable | Client ID, required only for service-account mode |
+| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET` | secret | Client secret, required only for service-account mode |
 | `MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` | variable | `enabled` opts into automatic sends; absent stays off |
 | `MATHESIS_LEAN4HUMAN_SYNC_LIMIT` | variable | Automatic run limit, initially `1` |
 | `MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT` | variable | In-flight bound, initially `10` |
@@ -120,11 +221,19 @@ Configure on **Mathesis Catalog**:
 | `MATHESIS_LEAN4HUMAN_RESULTS_LIMIT` | variable | Original ready publications read per automatic run, `1..100`, default `10` |
 
 Reuse the existing Core App settings with access only to
-`mathesis-production-state` and Contents write for checkpointing. The dedicated
-NyxID machine must support client credentials with
-`lean4human:problem.publish` and have the existing destination organization policy
-grant. Tokens refresh before expiry and never enter reports or state. Personal
-lexa credentials and the legacy proxy-scope token are not used. Keep legacy
+`mathesis-production-state` and Contents write for checkpointing. Proxy mode
+uses the already authorized person's registered organization connection. Before
+opening the journal, Rust reads `/api/v1/me` through that exact connection and
+requires both the configured person and service ID. Every publication includes
+`X-Chrono-Expected-Subject`, the original idempotency key and exact JSON bytes.
+The proxy key goes only to the fixed NyxID origin, never directly to Lean4Human;
+keys and login sessions never enter requests, receipts, reports or journal files.
+Rotate an expiring key for the same person without changing publication identity.
+
+The optional direct service-account mode requires client credentials with
+`lean4human:problem.publish` and the existing destination organization policy
+grant; its tokens refresh before expiry. Neither mode requires creating a new
+account to replace a failed publication. Keep legacy
 `MATHESIS_LEAN4HUMAN_AUTOMATION` disabled; the native sender refuses dual activation.
 
 To collect existing deliveries while sends stay paused, leave
@@ -145,10 +254,14 @@ operations once. With neither selected, dispatch stays a credential-free local
 plan even when automation variables are enabled. The sender's separate `limit`
 and `max_in_flight` inputs retain their existing ranges and defaults.
 
-Start with the manual plan, then one real publication using the machine identity.
-Check its original source/target and native review to readiness. Increase the
-bounded batch only after real reset/recovery and readback evidence; local unit
-tests and planning alone do not establish production throughput.
+Start with the manual plan and a small real batch under the configured identity.
+Keep `accepted` and `ready` separate: a source review can remain pending while
+new topics fill the remaining capacity. For a large authorized backlog, select
+an explicit outstanding bound that accommodates it (for example, 2000) and
+retain the per-run limit of at most 25. Hourly runs and successful trusted
+publisher runs advance the remaining eligible identities. A source that still
+needs statement checking or an audited source form stays held. Local tests and
+planning alone do not establish production throughput.
 
 ## Current receiver boundaries
 
@@ -279,10 +392,11 @@ or full verification inputs through these endpoints. Catalog does not invent or
 infer those hidden receipts, equate a public status to Mathesis proof admission,
 or mint/reassign contribution credit. Native receiver semantics remain authoritative.
 
-Required additive Core consumer: configure a distinct HTTPS result-index URL
-(recommended `WISHPOOL_LEAN4HUMAN_RESULTS_INDEX_URL`) and consume it through the
-existing Rust source-sync/worker transport, with bounded response parsing and the
-validation above. Rejoin the entire `origin` to Core's own original prepared source,
+The admitted Core/SDK source
+`766fcbd2202f6e90c293e60238fffcee10d1747e` implements the external-result consumer
+through the existing Rust source-sync/worker transport, configured by the distinct
+HTTPS `WISHPOOL_LEAN4HUMAN_RESULTS_INDEX_URL`, with bounded response parsing and
+the validation above. This source pin does not establish a deployed consumer. Rejoin the entire `origin` to Core's own original prepared source,
 release/version/resources/digests and target/environment; a current/new source
 must not substitute for an older origin. A known delivery's problem/repository/
 target/baseline/publication/machine identity is immutable. Deduplicate observations
@@ -293,5 +407,6 @@ receiver's reported status. Unknown/mismatched source or delivery identity is a
 quarantined public report, never an automatic proof/credit write. Store the raw
 evidence or immutable references and hashes durably, and present this as external
 receiver progress on the original research release. Existing proof admission and
-credit routes require their own original evidence. Core must implement and deploy
-that consumer in its own tree; no future Core build or deployment is claimed here.
+credit routes require their own original evidence. Compatible Core deployment,
+configuration and checked Catalog/Pages publication remain caller-owned live
+prerequisites; local bridge acceptance never supplies a production receipt.

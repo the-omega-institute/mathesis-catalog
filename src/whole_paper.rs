@@ -1022,6 +1022,9 @@ pub struct Entry {
     pub id: String,
     pub title: String,
     pub role: Role,
+    /// Audited distinction inside the historical open_question role.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_form: Option<String>,
     pub mathematics: Mathematics,
     pub disposition: Disposition,
     pub primary: bool,
@@ -1268,6 +1271,13 @@ fn validate_proposal_with_diagnostics(
             for (facet, text) in brief.fields() {
                 sourced(text, &clauses, required_facet(facet))?;
             }
+        }
+        if let Some(form) = &entry.source_form {
+            ensure(
+                entry.role == Role::OpenQuestion
+                    && ["conjecture", "open-question"].contains(&form.as_str()),
+                "reviewed open source form conflicts with the entry role",
+            )?;
         }
         if entry.disposition == Disposition::Candidate {
             ensure(entry.gaps.is_empty() && matches!(entry.mathematics,Mathematics::WrittenResult|Mathematics::Unresolved|Mathematics::Refuted)

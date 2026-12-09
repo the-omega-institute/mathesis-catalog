@@ -3,6 +3,7 @@
 use crate::{
     common::*,
     github::{Github, Http, Ledger, APP},
+    paper_pipeline::direct::template as target_template,
 };
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use reqwest::{blocking::Client, redirect::Policy};
@@ -30,9 +31,37 @@ struct Candidate {
     environment: Value,
     priority: u8,
     request: Vec<u8>,
+    needs_source_form: bool,
     package: Vec<u8>,
     catalog_revision: Option<String>,
 }
+impl Candidate {
+    /// A previously admitted request may predate form tags. Reconstruct that
+    /// single historical mapping only for the same frozen source and digest.
+    fn select_frozen_request(&mut self, record: &Value) -> Result<bool> {
+        if record["packageSha256"] != self.package_sha256
+            || record["entryFingerprint"] != self.fingerprint
+        {
+            return Ok(false);
+        }
+        if record["requestSha256"] == sha(&self.request) {
+            return Ok(true);
+        }
+
+        let mut content: Value = serde_json::from_slice(&self.request)?;
+        content
+            .as_object_mut()
+            .expect("publication object")
+            .shift_remove("tags");
+        let original = serde_json::to_vec(&content)?;
+        if record["requestSha256"] != sha(&original) {
+            return Ok(false);
+        }
+        self.request = original;
+        Ok(true)
+    }
+}
+
 struct Inventory {
     candidates: BTreeMap<String, Candidate>,
     identities: std::collections::BTreeSet<String>,
@@ -113,9 +142,11 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
         template["coverage"]["comparison"]["relation"] != "covered",
         "covered target is reference data",
     )?;
+    let reviewed_role = s(&template["role"]);
     ensure(
-        ["written-result", "open-question"].contains(&s(&target["kind"])),
-        "unsupported target kind",
+        target_template::kind_status(reviewed_role)
+            == Some((s(&target["kind"]), s(&template["status"]))),
+        "source-audited role, status and target kind must agree",
     )?;
     let lean = checked_text(&target["lean"], 65536)?;
     ensure(
@@ -222,7 +253,28 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
         source_note.len() <= 8192,
         "source provenance exceeds receiver limit",
     )?;
-    let content = json!({
+    let form = match (
+        reviewed_role == target_template::OPEN_ROLE,
+        package.get("source_form"),
+    ) {
+        (false, None) => Some(
+            json!({"category":"form","key":"proved-in-source","en":"Proved in the original source","zh":"原文已证"}),
+        ),
+        (true, Some(key)) if key == "open-question" => Some(
+            json!({"category":"form","key":"open-question","en":"Open question","zh":"开放问题"}),
+        ),
+        (true, Some(key)) if key == "conjecture" => {
+            Some(json!({"category":"form","key":"conjecture","en":"Conjecture","zh":"猜想"}))
+        }
+        (true, None) => None, // an immutable historical request can still be reconciled
+        _ => {
+            return Err(Error::Invalid(
+                "open source form conflicts with reviewed role".into(),
+            ))
+        }
+    };
+    let needs_source_form = form.is_none();
+    let mut content = json!({
         "title":reading["en"]["title"],"statement":reading["en"]["statement"],
         "statementSlug":slug(s(&reading["en"]["title"]), &identity),
         "translations":{"zh":{"title":reading["zh"]["title"],"statement":reading["zh"]["statement"]}},
@@ -231,6 +283,9 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
             "locator":checked_text(&row["source"]["locator"],30000)?,
             "priorCredit":checked_text(&row["source"]["prior_credit"],30000)?,"value":value}
     });
+    if let Some(form) = form {
+        content["tags"] = json!([form]);
+    }
     let request = serde_json::to_vec(&content)?;
     ensure(
         request.len() <= MAX_REQUEST,
@@ -248,6 +303,7 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
             _ => 2,
         },
         request,
+        needs_source_form,
         package: bytes,
         catalog_revision: None,
     })
@@ -288,8 +344,11 @@ fn inventory(root: &Path) -> Result<Inventory> {
             match candidate(root, row) {
                 Ok(mut c) => {
                     c.catalog_revision = revision.clone();
+                    let reason = c
+                        .needs_source_form
+                        .then(|| "ambiguous_original_source_form".to_owned());
                     candidates.insert(identity.to_owned(), c);
-                    None
+                    reason
                 }
                 Err(error) => Some(format!("invalid_candidate: {error}")),
             }
@@ -302,7 +361,7 @@ fn inventory(root: &Path) -> Result<Inventory> {
         }
     }
     let report = json!({"schema":SCHEMA,"mode":"plan","snapshot_sha256":sha(&bytes),"catalog_revision":revision,"generated_at":index["generated_at"],
-        "total":rows.len(),"locally_publishable":candidates.len(),"blocked_counts":counts,"blocked_sample":blocked,
+        "total":rows.len(),"locally_publishable":candidates.values().filter(|c| !c.needs_source_form).count(),"blocked_counts":counts,"blocked_sample":blocked,
         "live_sources_checked":false,"remote_mutations":0});
     Ok(Inventory {
         candidates,
@@ -313,6 +372,94 @@ fn inventory(root: &Path) -> Result<Inventory> {
 
 pub fn plan(root: &Path) -> Result<Value> {
     Ok(inventory(root)?.report)
+}
+
+/// Freeze one operator publication for the existing personal NyxID proxy.
+/// The HTTP caller uses the same UUID/body as the unattended sender.
+pub fn prepare(root: &Path, identity: &str, subject: &str, directory: &Path) -> Result<Value> {
+    let mut inv = inventory(root)?;
+    let candidate = inv
+        .candidates
+        .get_mut(identity)
+        .ok_or_else(|| Error::Invalid("selected target is not locally publishable".into()))?;
+    let live = transport::source(&Http::new()?, identity)?
+        .ok_or_else(|| Error::Invalid("selected source is not currently public".into()))?;
+    ensure(
+        entry_fingerprint(&live)? == candidate.fingerprint,
+        "selected public source changed",
+    )?;
+    freeze_personal(candidate, subject, directory)
+}
+
+fn freeze_personal(candidate: &mut Candidate, subject: &str, directory: &Path) -> Result<Value> {
+    use fs2::FileExt;
+    ensure(
+        !subject.is_empty() && subject.len() <= 512 && !subject.contains(['\r', '\n', '\0']),
+        "expected personal subject required",
+    )?;
+    let key = sha(candidate.identity.as_bytes());
+    let directory = directory.join(&key);
+    std::fs::create_dir_all(&directory)?;
+    let lock = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(directory.join("prepare.lock"))?;
+    lock.try_lock_exclusive()
+        .map_err(|_| Error::Conflict("another operator owns this pilot preparation".into()))?;
+    let state_path = directory.join("state.json");
+    let request_path = directory.join("request.json");
+    let state = if state_path.exists() {
+        let state = read(&state_path)?;
+        ensure(
+            state["schema"] == SCHEMA
+                && state["subject"] == subject
+                && state["destination"] == DESTINATION
+                && state["record"]["identity"] == candidate.identity
+                && candidate.select_frozen_request(&state["record"])?
+                && state["record"]["idempotencyKey"] == uuid(&key),
+            "original pilot identity or payload changed",
+        )?;
+        state
+    } else {
+        ensure(
+            !candidate.needs_source_form,
+            "ambiguous original source form requires original journal or source review",
+        )?;
+        if request_path.exists() {
+            // A process may have frozen the bytes and exited before the state write.
+            let original = read_cap(&request_path, MAX_RESPONSE)?;
+            let mut record = new_record(candidate, &key, 0);
+            record["requestSha256"] = json!(sha(&original));
+            ensure(
+                candidate.select_frozen_request(&record)?,
+                "original pilot bytes differ",
+            )?;
+        }
+        json!({"schema":SCHEMA,"subject":subject,"destination":DESTINATION,"record":new_record(candidate,&key,chrono::Utc::now().timestamp())})
+    };
+    for (name, bytes) in [
+        ("request.json", &candidate.request),
+        ("source-package.json", &candidate.package),
+    ] {
+        let path = directory.join(name);
+        if path.exists() {
+            ensure(
+                read_cap(&path, MAX_RESPONSE)? == *bytes,
+                "original pilot bytes differ",
+            )?;
+        } else {
+            atomic(&path, bytes)?;
+        }
+    }
+    if !state_path.exists() {
+        write(&state_path, &state)?;
+    }
+    let result = json!({"schema":SCHEMA,"mode":"prepare","identity":candidate.identity,"subject":subject,
+        "idempotency_key":state["record"]["idempotencyKey"],"request_sha256":sha(&candidate.request),
+        "target_sha256":candidate.target_sha256,"request_file":directory.join("request.json"),
+        "state_file":state_path,"remote_mutations":0,"live_sources_checked":true});
+    FileExt::unlock(&lock)?;
+    Ok(result)
 }
 
 trait Journal {
@@ -334,6 +481,39 @@ impl Journal for Ledger<'_> {
         self.put_lean4human_sync(state, files)
     }
 }
+
+// A successful CAS write already confirms these immutable bytes. A subsequent
+// branch read can briefly lag that commit on a different GitHub read replica.
+// Keep acknowledged artifacts for this run; never cache a rejected write or
+// replace the ledger's held checkpoint fence.
+struct SyncJournal<'a> {
+    ledger: Ledger<'a>,
+    acknowledged: BTreeMap<String, Vec<u8>>,
+}
+impl<'a> SyncJournal<'a> {
+    fn new(ledger: Ledger<'a>) -> Self {
+        Self {
+            ledger,
+            acknowledged: BTreeMap::new(),
+        }
+    }
+}
+impl Journal for SyncJournal<'_> {
+    fn load(&mut self) -> Result<Option<Value>> {
+        Journal::load(&mut self.ledger)
+    }
+    fn artifact(&mut self, path: &str) -> Result<Vec<u8>> {
+        if let Some(bytes) = self.acknowledged.get(path) {
+            return Ok(bytes.clone());
+        }
+        Journal::artifact(&mut self.ledger, path)
+    }
+    fn save(&mut self, state: &Value, files: BTreeMap<String, Vec<u8>>) -> Result<()> {
+        Journal::save(&mut self.ledger, state, files.clone())?;
+        self.acknowledged.extend(files);
+        Ok(())
+    }
+}
 struct Reply {
     status: u16,
     bytes: Vec<u8>,
@@ -343,6 +523,124 @@ trait Receiver {
     fn source(&mut self, identity: &str) -> Result<Option<Value>>;
     fn publish(&mut self, key: &str, request: &[u8], recover: Option<&str>) -> Result<Reply>;
     fn ready(&mut self, receipt: &Value, candidate: &Candidate) -> Result<Value>;
+    fn publication(&mut self, _id: &str) -> Result<Reply> {
+        Err(Error::Dependency("publication read unavailable".into()))
+    }
+}
+
+// Adopt an already accepted pilot using a live management read, with no POST.
+// The same frozen request and caller remain the authority for later retries.
+fn adopt_with(
+    root: &Path,
+    subject: &str,
+    identity: &str,
+    pilot: &Value,
+    original_receipt: &[u8],
+    clock: i64,
+    journal: &mut dyn Journal,
+    receiver: &mut dyn Receiver,
+) -> Result<Value> {
+    ensure(
+        pilot["schema"] == SCHEMA
+            && pilot["destination"] == DESTINATION
+            && pilot["subject"] == subject
+            && pilot["record"]["identity"] == identity,
+        "original pilot identity differs",
+    )?;
+    let mut inv = inventory(root)?;
+    let candidate = inv
+        .candidates
+        .get_mut(identity)
+        .ok_or_else(|| Error::Invalid("pilot source is not currently eligible".into()))?;
+    let key = sha(identity.as_bytes());
+    ensure(
+        candidate.select_frozen_request(&pilot["record"])?
+            && pilot["record"]["idempotencyKey"] == uuid(&key),
+        "original pilot request or key changed",
+    )?;
+    let mut record = pilot["record"].clone();
+    let original = Reply {
+        status: 200,
+        bytes: original_receipt.to_vec(),
+        retry_at: None,
+    };
+    ensure(
+        observe(&mut record, &original, candidate, subject)?,
+        "pilot has no bound publication",
+    )?;
+    let reply = receiver.publication(s(&record["remote"]["id"]))?;
+    ensure(reply.status == 200, "live pilot publication read failed")?;
+    ensure(
+        observe(&mut record, &reply, candidate, subject)?,
+        "live pilot publication differs",
+    )?;
+    let mut state = journal.load()?.unwrap_or_else(|| json!({"schema":SCHEMA,"destination":DESTINATION,"subject":subject,"records":{},"nextAttemptAt":0}));
+    ensure(
+        state["schema"] == SCHEMA
+            && state["destination"] == DESTINATION
+            && state["subject"] == subject
+            && state["records"].is_object(),
+        "pilot publisher differs from durable sync identity",
+    )?;
+    if let Some(previous) = state["records"].get(&key) {
+        ensure(
+            previous["requestSha256"] == record["requestSha256"]
+                && previous["packageSha256"] == record["packageSha256"]
+                && previous["idempotencyKey"] == record["idempotencyKey"],
+            "original pilot bytes or key changed",
+        )?;
+        let mut checked = previous.clone();
+        ensure(
+            observe(&mut checked, &reply, candidate, subject)?,
+            "saved pilot publication differs",
+        )?;
+        record = checked;
+    }
+    let path = format!("lean4human-sync/receipts/{}.json", sha(&reply.bytes));
+    record["receiptPath"] = json!(path);
+    record["httpStatus"] = json!(reply.status);
+    record["observedAt"] = json!(clock);
+    record["nextAttemptAt"] = json!(clock + HOUR);
+    let publication = record["remote"].clone();
+    state["records"][&key] = record;
+    let mut files = original_files(candidate, &key);
+    files.insert(path, reply.bytes);
+    files.insert(
+        format!("lean4human-sync/receipts/{}.json", sha(original_receipt)),
+        original_receipt.to_vec(),
+    );
+    journal.save(&state, files)?;
+    Ok(
+        json!({"schema":SCHEMA,"mode":"adopt","identity":identity,"remote_mutations":0,"publication":publication,"records":summary(&state)}),
+    )
+}
+
+pub fn adopt(root: &Path, identity: &str, directory: &Path, receipt: &Path) -> Result<Value> {
+    let subject = configured_subject()?;
+    let pilot = read(&directory.join("state.json"))?;
+    for (name, field) in [
+        ("request.json", "requestSha256"),
+        ("source-package.json", "packageSha256"),
+    ] {
+        ensure(
+            sha(&read_cap(&directory.join(name), MAX_RESPONSE)?) == pilot["record"][field],
+            "frozen pilot file digest differs",
+        )?;
+    }
+    let bytes = read_cap(receipt, MAX_RESPONSE)?;
+    let mut receiver = Publisher::environment(&subject)?;
+    let mut github = Github::environment()?;
+    let mut journal = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
+    adopt_with(
+        root,
+        &subject,
+        identity,
+        &pilot,
+        &bytes,
+        chrono::Utc::now().timestamp(),
+        &mut journal,
+        &mut receiver,
+    )
 }
 
 fn uuid(key: &str) -> String {
@@ -402,6 +700,23 @@ fn observe(
     let content: Value = serde_json::from_slice(&candidate.request)?;
     ensure(
         receipt["publishedBy"] == subject
+            && (content.get("tags").is_none()
+                || receipt["content"]["tags"].as_array().is_some_and(|tags| {
+                    tags.iter()
+                        .filter(|tag| {
+                            tag["category"] == "form"
+                                && matches!(
+                                    s(&tag["key"]),
+                                    "proved-in-source"
+                                        | "open-question"
+                                        | "conjecture"
+                                        | "definition"
+                                        | "other"
+                                )
+                        })
+                        .map(|tag| &tag["key"])
+                        .eq(std::iter::once(&content["tags"][0]["key"]))
+                }))
             && [
                 "title",
                 "statement",
@@ -463,17 +778,17 @@ fn reconcile_with(
 ) -> Result<Value> {
     ensure((1..=25).contains(&limit), "sync limit must be 1..25")?;
     ensure(
-        (1..=100).contains(&max_in_flight),
-        "max in flight must be 1..100",
+        (1..=10000).contains(&max_in_flight),
+        "max in flight must be 1..10000",
     )?;
     ensure(
         !subject.is_empty() && subject.len() <= 512,
-        "configured machine subject required",
+        "configured publisher subject required",
     )?;
-    let inv = inventory(root)?;
+    let mut inv = inventory(root)?;
     let mut state=journal.load()?.unwrap_or_else(||json!({"schema":SCHEMA,"destination":DESTINATION,"subject":subject,"records":{},"nextAttemptAt":0}));
     ensure(state["schema"]==SCHEMA && state["destination"]==DESTINATION && state["subject"]==subject && state["records"].is_object(),
-        "sync destination or machine subject changed; reconcile the original publisher before sending")?;
+        "sync destination or publisher subject changed; reconcile the original publisher before sending")?;
     let mut report = inv.report.clone();
     report["mode"] = json!("reconcile");
     report["live_source_checks"] = json!(0);
@@ -493,16 +808,16 @@ fn reconcile_with(
             record["idempotencyKey"] == uuid(key),
             "saved publication key differs from original identity",
         )?;
-        let source_state = match inv.candidates.get(identity) {
-            Some(c)
-                if record["requestSha256"] == sha(&c.request)
-                    && record["packageSha256"] == c.package_sha256 =>
-            {
+        let source_state = if let Some(candidate) = inv.candidates.get_mut(identity) {
+            if candidate.select_frozen_request(record)? {
                 "current"
+            } else {
+                "changed"
             }
-            Some(_) => "changed",
-            None if inv.identities.contains(identity) => "ineligible",
-            None => "missing_from_snapshot",
+        } else if inv.identities.contains(identity) {
+            "ineligible"
+        } else {
+            "missing_from_snapshot"
         };
         if record["sourceState"] != source_state {
             record["sourceState"] = json!(source_state);
@@ -523,6 +838,9 @@ fn reconcile_with(
     for c in inv.candidates.values() {
         let key = sha(c.identity.as_bytes());
         let r = &state["records"][&key];
+        if r.is_null() && c.needs_source_form {
+            continue;
+        }
         if !r.is_null()
             && (r["sourceState"] != "current"
                 || r["status"] == "attention"
@@ -717,16 +1035,20 @@ fn summary(state: &Value) -> Value {
     json!({"status_counts":counts,"source_holds":holds})
 }
 
+fn configured_subject() -> Result<String> {
+    std::env::var("MATHESIS_LEAN4HUMAN_SYNC_SUBJECT")
+        .map_err(|_| Error::Dependency("configured Mathesis publisher subject required".into()))
+}
+
 pub fn reconcile(root: &Path, limit: usize, max_in_flight: usize) -> Result<Value> {
     ensure(
         std::env::var("MATHESIS_LEAN4HUMAN_AUTOMATION").as_deref() != Ok("enabled"),
         "legacy source-delivery automation must be disabled before enabling publication sync",
     )?;
-    let subject = std::env::var("MATHESIS_LEAN4HUMAN_SYNC_SUBJECT")
-        .map_err(|_| Error::Dependency("configured Mathesis machine subject required".into()))?;
+    let subject = configured_subject()?;
     let mut receiver = Publisher::environment(&subject)?;
     let mut github = Github::environment()?;
-    let mut ledger = Ledger::new(&mut github, "production-state")?;
+    let mut ledger = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
     reconcile_with(
         root,
         &subject,

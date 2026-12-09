@@ -8,7 +8,12 @@ register an exact version DOI after explicit consent. Release publication and
 archiving establish neither acceptance nor proof verification. Private
 project/member/provider endpoints are not publisher inputs.
 
-Deploy the corresponding Mathesis API/worker before enabling this configuration.
+The admitted Core/SDK source is
+[`766fcbd2202f6e90c293e60238fffcee10d1747e`](https://github.com/the-omega-institute/mathesis/commit/766fcbd2202f6e90c293e60238fffcee10d1747e),
+pinned in `publisher.json`. It combines the private workspace/runtime with the
+author-selected archive, genuine source-package and external-result contracts.
+This is a remotely preserved source pin, not deployment evidence. Deploy the
+compatible Mathesis API/worker and verify it before activating these paths.
 The Core PR is [mathesis#261](https://github.com/the-omega-institute/mathesis/pull/261).
 The existing GitHub App must have sufficient repository administration/member
 permissions for the selected public paper repos. No extra publisher credential
@@ -51,8 +56,9 @@ private Git `Checkpoints`, with the same step-local `MATHESIS_ZENODO_ACCESS_TOKE
 and state-only Core App profile as accepted archiving. No Core/model credential
 store is added. The workflow's independent repository variable
 `MATHESIS_PREPRINT_ARCHIVES=enabled` activates this producer; leave it unset until
-the following additive Core contract is implemented and deployed. This checkout
-does not change the admitted Core source pin or activate the live feature.
+the pinned compatible Core is online and exact human author consent and registry
+credentials are present. This checkout advances the source pin without activating
+archiving, sending or deployment.
 
 The exact input wire contract is the public Rust `archive::preprints::ArchiveInput`
 and its nested `ReleasePin`, `FileDescriptor`, `MediaDescriptor`, `ArchiveConsent`
@@ -77,10 +83,10 @@ The descriptor has `schema: "mathesis.preprint-archive-input.v1"`,
 citations. Unknown input fields are rejected. UUIDs use canonical lowercase
 hyphenation. SHA-256 values are lowercase hexadecimal; times are RFC 3339.
 
-Core must add an owner-cookie confirmation action through its existing Layer2
-release/ACL and Mongo durability interfaces. It must show the exact archive
-package, author order and licenses, check that it is a self-contained manuscript,
-and save the immutable descriptor/consent before exposing it. A public release,
+The pinned Core provides an owner-cookie confirmation action through its existing
+Layer2 release/ACL and Mongo durability interfaces. The action binds the exact archive
+package, author order and licenses, requires a self-contained manuscript,
+and saves the immutable descriptor/consent before exposing it. A public release,
 repository grant, processing consent or `rights_confirmed_at` does not grant
 permanent archive authority. The exact marker is
 `preprint-permanent-archive-2026-12-09`; consent time must be at or after release
@@ -126,9 +132,9 @@ be replaced. Every project retains its original concept; releases retain their
 original shared `paper-<project-uuid>` repository, whose frozen files cannot be
 rewritten. This feature writes no per-commit DOI or GitHub release.
 
-Core's subsequent assignment must consume this public index through a separately
-configured HTTPS URL, recommended `WISHPOOL_PREPRINT_ARCHIVE_INDEX_URL`, using
-the existing archive worker/transport. Keep this separate from
+The pinned Core consumes this public index through the separately configured
+HTTPS `WISHPOOL_PREPRINT_ARCHIVE_INDEX_URL`, using its existing archive
+worker/transport. This remains separate from
 `WISHPOOL_ARCHIVE_INDEX_URL` and its accepted/collected schema. Before attaching a
 sidecar, Core must rejoin release ID/paper/version/digest, package/consent and
 independently verify Zenodo's exact requested record ID, publication state,
@@ -148,11 +154,12 @@ and source package. Prepared rows use `source.kind: "preprint"` and retain the
 public release and preparation descriptor in `source.preprint`. The sender keeps
 the exact original `Target.lean`, package, environment, destination, machine subject,
 idempotency key and original-ID recovery. Neither a DOI nor source selection
-admits a proof or grants credit. Automatic sending remains off until the caller
-configures the dedicated machine and enables it through the existing opt-in.
+admits a proof or grants credit. Automatic sending remains independently controlled by the existing opt-in and
+configured authorized identity. Result-only reads do not require sender credentials.
 
-The additive Core/SDK source contract is **required, not yet compiled or deployed
-by this Catalog change**. Its exact Rust types and deterministic validators are
+The pinned Core/SDK implements the additive source contract below. Local
+source/helper validation does not establish live deployment. Catalog’s exact Rust
+types and deterministic validators are
 `preprint_source::{PreparationInput,PreparationState,Selection,Anchor,validate,package,current,validate_prepared}`.
 `tests/fixtures/preprint-preparation-input.json` is executable: it includes the
 original release, descriptor, complete UTF-8 manuscript, selected resource and
@@ -206,17 +213,18 @@ Only the eligibility flag may change for an existing package; author order,
 selection receipt, ZIP and resource bytes remain immutable. An inactive wrapper
 keeps source accountability available without authorizing another preparation.
 
-SDK at admitted source `4e9322dd89fe51243dfafd134f6e02ddf3664d4d` already stages all
+SDK at the admitted `766fcbd2202f6e90c293e60238fffcee10d1747e` source stages all
 public releases in the existing `preprints/index.json` and one author repository
-per paper. Extend that same snapshot/publisher path, without changing its old
-files: for each eligible release store `preprints/vN/preparation.json` as
+per paper. Its existing snapshot/publisher path preserves old files and stores
+`preprints/vN/preparation.json` as
 `{release,preparation}`, `preprints/vN/source.archive` as the exact ZIP, and every
 ZIP member under `preprints/vN/manuscript/`. Here `release` is the original public
 manifest fields plus `id,digest` (exclude request bookkeeping); `preparation` is
 the exact immutable input. Snapshot that input even when eligibility was later
 withdrawn, preserving frozen Git files; never rewrite it with the mutable eligible
-flag. Catalog rechecks that flag before fresh preparation or projection. The existing `preprint.md` is a decorated reading and must
-not stand in for the original source.md. Include these files in the existing
+flag. Catalog rechecks that flag before fresh preparation or projection. The
+existing `preprint.md` is a decorated reading and must not stand in for the
+original source.md. Include these files in the existing
 repository inventory/seal. Catalog verifies the descriptor and complete ZIP,
 then requires exact matching member bytes in the actual public Git tree and
 rechecks all live public routes before fresh paid preparation or projection.
@@ -226,19 +234,19 @@ is the public release version and the repository remains `paper-{paper UUID}`.
 The source identity adds the release pin and preparation package digest; accepted
 and collected work identities keep their original representation.
 
-Core at that same pin has `PreparedSourceKind::{Collected,Record}` and a strict
-`PreparedTargetSource`. Add `Preprint` (wire `preprint`) and optional
-`preprint: {release,preparation}` with these exact types. Reject the optional
-field for other source kinds; require it for preprints, disallow PDF-derived
-reading on this branch, join work/version/archive digest/authors/license/repository
-and the member's exact release ZIP identity, then recheck the same current public
-selection and file bytes. Apply this branch in the existing prepared-target
-source gate/API/SDK serialization; do not alias preprints as record/collected or
-weaken either old branch. The published release digest, resource contributor/
-editor identities and author order remain in the retained binding. This additive
-Core gate and SDK source snapshot are caller-owned work in the separate Mathesis
-tree. This checkout does not advance its admitted SDK pin or claim compatibility
-of the missing future contract with the deployed Core.
+Core at that same pin has `PreparedSourceKind::{Collected,Record,Preprint}` and a
+strict `PreparedTargetSource`, with optional `preprint: {release,preparation}`.
+Its preprint gate requires that binding, rejects it for other source kinds,
+disallows PDF-derived reading, joins work/version/archive digest/authors/license/
+repository and the member’s exact release ZIP identity, then rechecks the current
+public selection and file bytes. The existing prepared-target source gate/API/SDK
+serialization preserves the separate record and collected branches. The published
+release digest, resource contributor/editor identities and author order remain
+in the retained binding. The additive Core gate and SDK source snapshot are
+included in the admitted source. The retained SDK fixture `sdk/catalog/tests/fixtures/native_preprint_bridge.rs`
+constructs an actual Core workspace/release/selection, snapshots it through the SDK,
+and checks native Catalog discovery and exact ZIP/member bytes. This source
+acceptance does not establish compatibility with an older deployed Core.
 
 Read-only result consumption and the precise Core consumer contract are described
 in [LEAN4HUMAN_SYNC.md](LEAN4HUMAN_SYNC.md). The public result projection preserves
@@ -247,8 +255,47 @@ original release/source identity even after withdrawal or later publication.
 Local fault tests cover publication, missing consent/credentials, exact-byte and
 rights rejection, lost writes, no duplicate concept, original read-only recovery,
 concept continuity and index immutability. They perform no live archive writes.
-Live acceptance still requires Core's deployed contract and admitted SDK pin,
+Live acceptance still requires the compatible Core deployment,
 the dedicated Zenodo credential/permissions, an explicitly authorized nonprivate
 manuscript, real registry/file/index/Core-sidecar readback, and ordinary review,
 merge and deployment gates. No DOI registration, real grant, L4H delivery or
 deployment is claimed by these fixtures.
+
+The 2026-12-10 integration accepts that exact remotely preserved source against
+Catalog’s staged merge of `69e245bdea7dbf88dc9afa68661a5ce3479af536` and main
+`b27a467b8136514b2a3e9c7fb8d17866242ff398` (including #225–#230). The merge is
+staged and uncommitted. Validation used the existing `scripts/build-catalog.sh`,
+one SDK/Catalog target and the existing API target, debug info disabled and no
+incremental builds. The full native suite passed 626 tests (39 expected ignores);
+both captured owner-admission/history gates passed individually; formatting,
+no-default-features checking and workflow/shell validation passed. The workflow
+validator exercised 29 activation/trust/failure cases, including result-only
+manual/automatic reads and sender/discovery failure independence. A credential-free
+CLI plan read 1788 current rows with zero remote mutations, and all four command
+guards passed.
+
+The pinned SDK passed 58 tests (one original-artifact ignore); its release binary
+and the existing proof harness release binary built. The harness workspace passed
+84 tests (two external-check ignores), and projection passed its one test.
+Formatting and locked workspace Clippy with `-D warnings` passed for all three
+pinned helper packages (SDK, proof harness and projection). In a
+temporary acceptance copy, the retained Core/SDK bridge plus native source tests
+passed 7/7. Native results passed 10/10, plus an additional direct check that
+fresh, late-attributed and unavailable observations are accepted by the actual
+pinned Core parser. The unchanged pinned API workspace passed 809 tests with
+8 expected ignores against real local MongoDB 8 and TeX. An initial full-run
+two-second CLI-stream timing timeout passed alone (0.17 seconds) and the complete
+workspace passed with two test threads; no test, timeout or Core source was changed.
+These are local source/byte/durability checks, without a model, live publication,
+receiver admission or kernel-proof claim.
+
+Supplemental `cargo clippy --locked --all-targets -- -D warnings` on native Catalog
+exited 101 (1073 library / 1226 library-test diagnostics). Its first failure is
+`result_large_err` at `src/archive/client.rs:14`, from the unchanged
+`common::Error::Http` variant (`src/common.rs:28`, at least 146 bytes); the run
+also reports existing argument-count, type-complexity and other lint findings.
+No lint suppression, error-policy change, lock rewrite, ZIP migration or CI
+exception was introduced. This supplemental failure is separate from the passing
+required Native workflow commands. Live deployment, independent review/CI,
+author archive consent/registry authority and receiver source approval remain
+separate prerequisites.

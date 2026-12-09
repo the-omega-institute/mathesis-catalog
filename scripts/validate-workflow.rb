@@ -432,7 +432,7 @@ sync_plan = sync_steps.find { |s| s['id'] == 'plan' }
 sync_mint = sync_steps.find { |s| s['id'] == 'state' }
 sync_sender = sync_steps.find { |s| s['id'] == 'reconcile' }
 raise 'sync must check default-branch native controls before separate serialized state-only mints' unless
-  sync['jobs'].keys == ['sync'] && sync_job['runs-on'] == 'ubuntu-24.04' && sync_job['timeout-minutes'] == 25 &&
+  sync['jobs'].keys == ['sync'] && sync_job['runs-on'] == 'ubuntu-24.04' && sync_job['timeout-minutes'] == 45 &&
   sync_job.fetch('env') == {'MATHESIS_CATALOG_CONTROL_BINARY' => '${{ github.workspace }}/target/debug/mathesis-catalog-control'} &&
   sync_steps.map { |s| s['id'] } == [nil, 'native', 'result_state', 'results', 'plan', 'state', 'reconcile', nil] &&
   sync_steps.none? { |s| s['continue-on-error'] } &&
@@ -452,6 +452,10 @@ raise 'result collection requires only original subject and state capability, wi
   sync_sender.fetch('env') == core_env('state', 'state').merge(
     'MATHESIS_LEAN4HUMAN_AUTOMATION' => '${{ vars.MATHESIS_LEAN4HUMAN_AUTOMATION }}',
     'MATHESIS_LEAN4HUMAN_SYNC_SUBJECT' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_SUBJECT }}',
+    'MATHESIS_LEAN4HUMAN_SYNC_AUTH' => "${{ vars.MATHESIS_LEAN4HUMAN_SYNC_AUTH || 'service-account' }}",
+    'MATHESIS_LEAN4HUMAN_SYNC_SERVICE_SLUG' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_SERVICE_SLUG }}',
+    'MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID }}',
+    'MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY' => '${{ secrets.MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY }}',
     'MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID }}',
     'MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET' => '${{ secrets.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET }}',
     'SYNC_LIMIT' => "${{ inputs.limit || vars.MATHESIS_LEAN4HUMAN_SYNC_LIMIT || '1' }}",

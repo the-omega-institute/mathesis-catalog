@@ -72,6 +72,13 @@ pub fn validate(dir: &Path) -> Result<BTreeMap<String, Vec<String>>> {
         if !ROLES.contains(&s(&cand["role"])) {
             p.push(format!("bad role {}", cand["role"]));
         }
+        if cand["role"] == template::OPEN_ROLE {
+            if !template::OPEN_FORMS.contains(&s(&cand["source_form"])) {
+                p.push("open target needs a source-supported conjecture or open-question".into());
+            }
+        } else if cand.get("source_form").is_some() {
+            p.push("source_form is only supplied for an open target".into());
+        }
         for k in FIELDS {
             if !text(&cand["fields"][k]).is_some_and(|v| v.chars().count() <= MAX_FIELD) {
                 p.push(format!("field {k} missing/oversized"));

@@ -387,6 +387,14 @@ pub fn project_bank(
         let mut package = json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":row["identity"],"work":row["work"],
             "version":row["version"],"archive_sha256":row["archive_sha256"],"repository":row["repository"],
             "source":row["source"],"target":row["target"],"source_utf8":source_utf8});
+        if let Some(form) = entry.get("source_form") {
+            ensure(
+                entry["template"]["role"] == template::OPEN_ROLE
+                    && template::OPEN_FORMS.contains(&s(form)),
+                "source form conflicts with reviewed bank target",
+            )?;
+            package["source_form"] = form.clone();
+        }
         if let Some(evidence) = bank["knowledge_searches"].get(target_id) {
             package["knowledge_search"] = evidence.clone();
         }

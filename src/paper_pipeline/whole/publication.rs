@@ -510,9 +510,17 @@ fn project_run(
         }
         let path = format!("{PACKAGE_PREFIX}{}.json", sha(identity.as_bytes()));
         crate::preprint_source::validate_prepared(&row)?;
-        let bytes = packed(
-            &json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":row["identity"],"work":row["work"],"version":row["version"],"archive_sha256":row["archive_sha256"],"repository":row["repository"],"source":row["source"],"target":row["target"],"source_utf8":source_utf8}),
-        );
+        let mut package = json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":row["identity"],"work":row["work"],"version":row["version"],"archive_sha256":row["archive_sha256"],"repository":row["repository"],"source":row["source"],"target":row["target"],"source_utf8":source_utf8});
+        if let Some(form) = handoff
+            .inventory
+            .entries
+            .iter()
+            .find(|entry| entry.id == candidate.entry_id)
+            .and_then(|entry| entry.source_form.as_ref())
+        {
+            package["source_form"] = json!(form);
+        }
+        let bytes = packed(&package);
         ensure(
             bytes.len() <= MAX_BYTES,
             "prepared public source package exceeds bound",
