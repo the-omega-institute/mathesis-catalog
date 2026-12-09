@@ -51,14 +51,26 @@ source member. No raw proposal/audit is synthesized from public hashes.
 ### Existing personal-account pilot
 
 A machine client is not required to exercise the receiver with an existing
-authorized personal account. Use the same Rust mapping and freeze exactly one
-request before sending it through that account's existing NyxID CLI connection:
+authorized personal account. Use that account's connection to the receiver's
+registered NyxID service. The receiver's account endpoints also accept custom
+personal connections, but this does not grant those connections access to the
+publication API: its signed service ID and audience must match the deployment's
+trusted service. Select the exact existing connection with `--via-service` and
+confirm that its subject is the expected person before publishing.
+
+Use the same Rust mapping and freeze exactly one request:
 
 ```sh
 scripts/catalog-control lean4human-sync prepare \
   --identity ORIGINAL_TARGET_ID --subject EXPECTED_NYXID_SUBJECT --state-dir PILOT_DIR
-nyxid proxy request PERSONAL_CONNECTION_SLUG /api/v1/me --output json
-nyxid proxy request PERSONAL_CONNECTION_SLUG /api/v1/problems/publications \
+nyxid proxy request REGISTERED_SERVICE_SLUG /api/v1/me \
+  --via-service REGISTERED_USER_SERVICE_ID --output json
+nyxid proxy request REGISTERED_SERVICE_SLUG /api/v1/admin/problems \
+  --via-service REGISTERED_USER_SERVICE_ID \
+  --header 'X-Chrono-Expected-Subject:EXPECTED_NYXID_SUBJECT' --output json
+nyxid proxy request REGISTERED_SERVICE_SLUG /api/v1/problems/publications \
+  --via-service REGISTERED_USER_SERVICE_ID \
+  --header 'Content-Type:application/json' \
   --method POST --header 'Idempotency-Key:UUID_FROM_PREPARE' \
   --header 'X-Chrono-Expected-Subject:EXPECTED_NYXID_SUBJECT' \
   --data @FROZEN_REQUEST_FILE --output json
@@ -69,8 +81,19 @@ bytes and publisher binding, and refuses caller/payload changes or clobbers. It
 does not publish or put personal credentials into GitHub Actions. Retain the
 raw response and HTTP status beside the original packet; a CLI process exit of
 zero alone does not establish receiver success. In particular, signed identity
-readback can succeed while publication rejects live account/organization
-verification. Preserve that real failure and the original key for diagnosis.
+readback can succeed while publication rejects the connection or live
+account/organization verification. Preserve that real failure and the original
+key for diagnosis. Do not change a custom connection's identity to impersonate
+the registered service.
+
+The Lexa production pilot used the existing `lean4human-api-service` connection
+(`72d0877c-ebca-475a-ba9e-bab5883cd5d3`), retained the original personal subject
+and frozen request/key, and received publication `6b197b8ed6ca220dba87b425`.
+The separately configured `lean4human-lexa` connection passed `/api/v1/me` but
+was rejected by the publication API with `401 invalid_identity`; see
+[Lean4Human #600](https://github.com/the-omega-institute/lean4human/issues/600).
+Service selection is deployment-specific; inspect the current registered
+connection rather than assuming this pilot's IDs are universal.
 
 Personal pilots use the same deterministic target UUID as unattended delivery.
 An accepted personal publication must be reconciled into the original durable
