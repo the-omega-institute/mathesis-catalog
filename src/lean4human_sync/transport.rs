@@ -178,7 +178,7 @@ impl Receiver for Publisher {
         )
     }
 }
-fn source(http: &Http, identity: &str) -> Result<Option<Value>> {
+pub(super) fn source(http: &Http, identity: &str) -> Result<Option<Value>> {
     http.request(
         "Mathesis source",
         "GET",
