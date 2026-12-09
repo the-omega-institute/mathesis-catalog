@@ -23,7 +23,7 @@ fn fixtures(n: usize) -> (tempfile::TempDir, Vec<Value>) {
                 "reading":{"en":{"title":format!("Reflexivity {i}"),"statement":"Every natural number equals itself.","motivation":"Testing exact transport.","contribution":"Preserve the statement."},
                     "zh":{"title":format!("自反性 {i}"),"statement":"每个自然数等于其自身。","motivation":"测试字节对应。","contribution":"保留原命题。"}}},
             "selection":{"priority":"start_here","dependencies":[]},"provenance":{"proposal_sha256":"e".repeat(64),"audit_sha256":"f".repeat(64)},
-            "template":{"schema":"mathesis.formalization-target-template.v1","fields":{
+            "template":{"schema":"mathesis.formalization-target-template.v1","role":"main_result","status":"awaiting_formalization","fields":{
                 "definitions":"Natural numbers.","domains":"ℕ","quantifiers":"For all n.","assumptions":"n ∈ ℕ.","boundaries":"Includes zero.","nonvacuity":"Take n = 0.","prerequisites":"Equality."},
                 "coverage":{},"lean_check":{"state":"passed","closed_prop_guard":true,"target_sha256":sha(lean.as_bytes())}}
         });
@@ -147,6 +147,7 @@ fn maps_original_bytes_authors_kind_and_statement_limits_without_models() {
         rows[0]["source"]["authors"]
     );
     assert_eq!(request["targetRegistration"]["kind"], "written-result");
+    assert_eq!(request["tags"][0]["key"], "proved-in-source");
     assert!(s(&request["source"]).contains(s(&rows[0]["source"]["sha256"])));
     assert!(!request.as_object().unwrap().contains_key("audit"));
     assert_eq!(uuid(&sha(b"fixed")), uuid(&sha(b"fixed")));
@@ -423,9 +424,9 @@ fn a_prepared_record_without_an_http_attempt_still_requires_a_free_capacity_slot
 #[test]
 fn personal_pilot_freezes_the_same_key_and_bytes_and_refuses_caller_changes_or_clobbers() {
     let (root, rows) = fixtures(1);
-    let c = candidate(root.path(), &rows[0]).unwrap();
+    let mut c = candidate(root.path(), &rows[0]).unwrap();
     let dir = tempfile::tempdir().unwrap();
-    let prepared = freeze_personal(&c, SUBJECT, dir.path()).unwrap();
+    let prepared = freeze_personal(&mut c, SUBJECT, dir.path()).unwrap();
     let request = std::fs::read(s(&prepared["request_file"])).unwrap();
     assert_eq!(request, c.request);
     assert_eq!(sha(&request), prepared["request_sha256"]);
@@ -433,8 +434,109 @@ fn personal_pilot_freezes_the_same_key_and_bytes_and_refuses_caller_changes_or_c
         prepared["idempotency_key"],
         uuid(&sha(c.identity.as_bytes()))
     );
-    assert_eq!(freeze_personal(&c, SUBJECT, dir.path()).unwrap(), prepared);
-    assert!(freeze_personal(&c, "another-subject", dir.path()).is_err());
+    assert_eq!(
+        freeze_personal(&mut c, SUBJECT, dir.path()).unwrap(),
+        prepared
+    );
+    assert!(freeze_personal(&mut c, "another-subject", dir.path()).is_err());
     std::fs::write(s(&prepared["request_file"]), b"changed").unwrap();
-    assert!(freeze_personal(&c, SUBJECT, dir.path()).is_err());
+    assert!(freeze_personal(&mut c, SUBJECT, dir.path()).is_err());
+}
+
+fn open_package(dir: &Path, row: &mut Value, form: Option<&str>) {
+    row["template"]["role"] = json!("open_question");
+    row["template"]["status"] = json!("open");
+    row["target"]["kind"] = json!("open-question");
+    let path = dir.join(s(&row["package"]["path"]));
+    let mut package = read(&path).unwrap();
+    package["target"] = row["target"].clone();
+    if let Some(form) = form {
+        package["source_form"] = json!(form);
+    }
+    let data = serde_json::to_vec(&package).unwrap();
+    std::fs::write(path, &data).unwrap();
+    row["package"]["sha256"] = json!(sha(&data));
+}
+
+#[test]
+fn the_audited_open_form_controls_new_publications_and_missing_evidence_holds() {
+    for (form, english, chinese) in [
+        ("open-question", "Open question", "开放问题"),
+        ("conjecture", "Conjecture", "猜想"),
+    ] {
+        let (dir, mut rows) = fixtures(1);
+        open_package(dir.path(), &mut rows[0], Some(form));
+        index(dir.path(), &rows);
+        let mut journal = MemoryJournal::default();
+        let mut receiver = MockReceiver::new(&rows);
+        run(dir.path(), 1000, &mut journal, &mut receiver);
+        let request: Value = serde_json::from_slice(&receiver.calls[0].1).unwrap();
+        assert_eq!(
+            request["tags"],
+            json!([{"category":"form","key":form,"en":english,"zh":chinese}])
+        );
+        let receipt = receiver.accepted.values_mut().next().unwrap();
+        receipt["content"]["tags"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"category":"form","key":"other"}));
+        assert_eq!(
+            run(dir.path(), 5000, &mut journal, &mut receiver)["records"]["status_counts"]
+                ["attention"],
+            1
+        );
+    }
+    let (dir, mut rows) = fixtures(1);
+    open_package(dir.path(), &mut rows[0], None);
+    index(dir.path(), &rows);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    let report = run(dir.path(), 1000, &mut journal, &mut receiver);
+    assert_eq!(
+        report["blocked_counts"]["ambiguous_original_source_form"],
+        1
+    );
+    assert!(receiver.calls.is_empty());
+    let mut c = candidate(dir.path(), &rows[0]).unwrap();
+    assert!(freeze_personal(&mut c, SUBJECT, tempfile::tempdir().unwrap().path()).is_err());
+    rows[0]["template"]["status"] = json!("awaiting_formalization");
+    assert!(candidate(dir.path(), &rows[0]).is_err());
+}
+
+#[test]
+fn frozen_pre_form_pilot_and_unattended_journal_reuse_the_original_bytes() {
+    let (dir, rows) = fixtures(1);
+    let pilot = tempfile::tempdir().unwrap();
+    let mut old = candidate(dir.path(), &rows[0]).unwrap();
+    let mut content: Value = serde_json::from_slice(&old.request).unwrap();
+    content.as_object_mut().unwrap().shift_remove("tags");
+    old.request = serde_json::to_vec(&content).unwrap();
+    let prepared = freeze_personal(&mut old, SUBJECT, pilot.path()).unwrap();
+    let mut new = candidate(dir.path(), &rows[0]).unwrap();
+    assert_ne!(new.request, old.request);
+    assert_eq!(
+        freeze_personal(&mut new, SUBJECT, pilot.path()).unwrap(),
+        prepared
+    );
+    assert_eq!(new.request, old.request);
+    let key = sha(old.identity.as_bytes());
+    let state = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,
+        "records":{key.clone():new_record(&old,&key,1000)},"nextAttemptAt":0});
+    let mut journal = MemoryJournal::default();
+    journal.save(&state, original_files(&old, &key)).unwrap();
+    let mut receiver = MockReceiver::new(&rows);
+    run(dir.path(), 1000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls[0], (uuid(&key), old.request.clone(), None));
+    receiver.accepted.values_mut().next().unwrap()["content"]["tags"] =
+        json!([{"category":"form","key":"proved-in-source"}]);
+    let report = run(dir.path(), 5000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls[0], receiver.calls[1]);
+    assert_eq!(receiver.accepted.len(), 1);
+    assert_eq!(report["records"]["status_counts"]["accepted"], 1);
+    let mut stale = state["records"][&key].clone();
+    stale["entryFingerprint"] = json!("0".repeat(64));
+    assert!(!candidate(dir.path(), &rows[0])
+        .unwrap()
+        .select_frozen_request(&stale)
+        .unwrap());
 }

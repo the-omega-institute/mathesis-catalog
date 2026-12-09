@@ -199,7 +199,7 @@ fn entry(
     disposition: Disposition,
     relation: Relation,
 ) -> Entry {
-    Entry {id:id.into(),title:title.into(),role,mathematics,disposition,primary:false,
+    Entry {id:id.into(),title:title.into(),role,source_form:None,mathematics,disposition,primary:false,
         clauses:vec![clause("statement",index,vec![Facet::Conclusions]),
             clause("definitions",2,vec![Facet::Definitions,Facet::Domains,Facet::Assumptions,Facet::Prerequisites]),
             clause("credit",1,vec![Facet::Credit])],brief:None,

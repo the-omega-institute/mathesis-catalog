@@ -25,6 +25,16 @@ and unsupported additional libraries are explicit holds. Other invalid entries
 are isolated with bounded diagnostics. A local plan does not certify live source
 eligibility or destination admission.
 
+Each new publication carries one bilingual `form` tag. A reviewed
+`main_result`, `key_lemma` or `other_result` with the written-result kind and
+matching preparation status becomes `proved-in-source`. The open role covers
+both conjectures and questions. The producer records the exact edition's
+`source_form` during manuscript review and the immutable public package carries
+it to the sender. Use `conjecture` for a conjectured statement and
+`open-question` for a question. An old open package without that distinction
+is held as `ambiguous_original_source_form` until it has source review.
+Conflicting role, status, kind or form are reported in the plan.
+
 Immediately before each publication/recovery, the sender reads Mathesis's
 existing public `/api/v1/prepared-targets/{identity}` endpoint and requires the
 complete entry to equal the planned one, normalizing only the two typed
@@ -107,6 +117,13 @@ The existing private `mathesis-production-state` ledger holds one CAS index at
 packages under `lean4human-sync/packages/` and responses/readback evidence under
 `lean4human-sync/receipts/`. The ordinary
 publisher's jobs and original legacy deliveries are untouched.
+
+An older packet frozen before form tags were introduced retains its original
+UUID, payload bytes and publisher. Recovery checks the original package and
+source fingerprint, validates the historical payload digest, and sends the
+stored request bytes. A receiver-side metadata correction can then coexist
+with the original receipt. New requests also verify the unique source form on
+receiver readback.
 
 One source identity has one permanent publication key. Exact request bytes are
 saved before any HTTP mutation. The lowercase UUID is derived deterministically

@@ -3,6 +3,7 @@
 use crate::{
     common::*,
     github::{Github, Http, Ledger, APP},
+    paper_pipeline::direct::template as target_template,
 };
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use reqwest::{blocking::Client, redirect::Policy};
@@ -29,9 +30,37 @@ struct Candidate {
     environment: Value,
     priority: u8,
     request: Vec<u8>,
+    needs_source_form: bool,
     package: Vec<u8>,
     catalog_revision: Option<String>,
 }
+impl Candidate {
+    /// A previously admitted request may predate form tags. Reconstruct that
+    /// single historical mapping only for the same frozen source and digest.
+    fn select_frozen_request(&mut self, record: &Value) -> Result<bool> {
+        if record["packageSha256"] != self.package_sha256
+            || record["entryFingerprint"] != self.fingerprint
+        {
+            return Ok(false);
+        }
+        if record["requestSha256"] == sha(&self.request) {
+            return Ok(true);
+        }
+
+        let mut content: Value = serde_json::from_slice(&self.request)?;
+        content
+            .as_object_mut()
+            .expect("publication object")
+            .shift_remove("tags");
+        let original = serde_json::to_vec(&content)?;
+        if record["requestSha256"] != sha(&original) {
+            return Ok(false);
+        }
+        self.request = original;
+        Ok(true)
+    }
+}
+
 struct Inventory {
     candidates: BTreeMap<String, Candidate>,
     identities: std::collections::BTreeSet<String>,
@@ -112,9 +141,11 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
         template["coverage"]["comparison"]["relation"] != "covered",
         "covered target is reference data",
     )?;
+    let reviewed_role = s(&template["role"]);
     ensure(
-        ["written-result", "open-question"].contains(&s(&target["kind"])),
-        "unsupported target kind",
+        target_template::kind_status(reviewed_role)
+            == Some((s(&target["kind"]), s(&template["status"]))),
+        "source-audited role, status and target kind must agree",
     )?;
     let lean = checked_text(&target["lean"], 65536)?;
     ensure(
@@ -220,7 +251,28 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
         source_note.len() <= 8192,
         "source provenance exceeds receiver limit",
     )?;
-    let content = json!({
+    let form = match (
+        reviewed_role == target_template::OPEN_ROLE,
+        package.get("source_form"),
+    ) {
+        (false, None) => Some(
+            json!({"category":"form","key":"proved-in-source","en":"Proved in the original source","zh":"原文已证"}),
+        ),
+        (true, Some(key)) if key == "open-question" => Some(
+            json!({"category":"form","key":"open-question","en":"Open question","zh":"开放问题"}),
+        ),
+        (true, Some(key)) if key == "conjecture" => {
+            Some(json!({"category":"form","key":"conjecture","en":"Conjecture","zh":"猜想"}))
+        }
+        (true, None) => None, // an immutable historical request can still be reconciled
+        _ => {
+            return Err(Error::Invalid(
+                "open source form conflicts with reviewed role".into(),
+            ))
+        }
+    };
+    let needs_source_form = form.is_none();
+    let mut content = json!({
         "title":reading["en"]["title"],"statement":reading["en"]["statement"],
         "statementSlug":slug(s(&reading["en"]["title"]), &identity),
         "translations":{"zh":{"title":reading["zh"]["title"],"statement":reading["zh"]["statement"]}},
@@ -229,6 +281,9 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
             "locator":checked_text(&row["source"]["locator"],30000)?,
             "priorCredit":checked_text(&row["source"]["prior_credit"],30000)?,"value":value}
     });
+    if let Some(form) = form {
+        content["tags"] = json!([form]);
+    }
     let request = serde_json::to_vec(&content)?;
     ensure(
         request.len() <= MAX_REQUEST,
@@ -246,6 +301,7 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
             _ => 2,
         },
         request,
+        needs_source_form,
         package: bytes,
         catalog_revision: None,
     })
@@ -286,8 +342,11 @@ fn inventory(root: &Path) -> Result<Inventory> {
             match candidate(root, row) {
                 Ok(mut c) => {
                     c.catalog_revision = revision.clone();
+                    let reason = c
+                        .needs_source_form
+                        .then(|| "ambiguous_original_source_form".to_owned());
                     candidates.insert(identity.to_owned(), c);
-                    None
+                    reason
                 }
                 Err(error) => Some(format!("invalid_candidate: {error}")),
             }
@@ -300,7 +359,7 @@ fn inventory(root: &Path) -> Result<Inventory> {
         }
     }
     let report = json!({"schema":SCHEMA,"mode":"plan","snapshot_sha256":sha(&bytes),"catalog_revision":revision,"generated_at":index["generated_at"],
-        "total":rows.len(),"locally_publishable":candidates.len(),"blocked_counts":counts,"blocked_sample":blocked,
+        "total":rows.len(),"locally_publishable":candidates.values().filter(|c| !c.needs_source_form).count(),"blocked_counts":counts,"blocked_sample":blocked,
         "live_sources_checked":false,"remote_mutations":0});
     Ok(Inventory {
         candidates,
@@ -316,10 +375,10 @@ pub fn plan(root: &Path) -> Result<Value> {
 /// Freeze one operator publication for the existing personal NyxID proxy.
 /// The HTTP caller uses the same UUID/body as the unattended sender.
 pub fn prepare(root: &Path, identity: &str, subject: &str, directory: &Path) -> Result<Value> {
-    let inv = inventory(root)?;
+    let mut inv = inventory(root)?;
     let candidate = inv
         .candidates
-        .get(identity)
+        .get_mut(identity)
         .ok_or_else(|| Error::Invalid("selected target is not locally publishable".into()))?;
     let live = transport::source(&Http::new()?, identity)?
         .ok_or_else(|| Error::Invalid("selected source is not currently public".into()))?;
@@ -330,7 +389,7 @@ pub fn prepare(root: &Path, identity: &str, subject: &str, directory: &Path) -> 
     freeze_personal(candidate, subject, directory)
 }
 
-fn freeze_personal(candidate: &Candidate, subject: &str, directory: &Path) -> Result<Value> {
+fn freeze_personal(candidate: &mut Candidate, subject: &str, directory: &Path) -> Result<Value> {
     use fs2::FileExt;
     ensure(
         !subject.is_empty() && subject.len() <= 512 && !subject.contains(['\r', '\n', '\0']),
@@ -346,6 +405,7 @@ fn freeze_personal(candidate: &Candidate, subject: &str, directory: &Path) -> Re
     lock.try_lock_exclusive()
         .map_err(|_| Error::Conflict("another operator owns this pilot preparation".into()))?;
     let state_path = directory.join("state.json");
+    let request_path = directory.join("request.json");
     let state = if state_path.exists() {
         let state = read(&state_path)?;
         ensure(
@@ -353,13 +413,26 @@ fn freeze_personal(candidate: &Candidate, subject: &str, directory: &Path) -> Re
                 && state["subject"] == subject
                 && state["destination"] == DESTINATION
                 && state["record"]["identity"] == candidate.identity
-                && state["record"]["requestSha256"] == sha(&candidate.request)
-                && state["record"]["packageSha256"] == candidate.package_sha256
+                && candidate.select_frozen_request(&state["record"])?
                 && state["record"]["idempotencyKey"] == uuid(&key),
             "original pilot identity or payload changed",
         )?;
         state
     } else {
+        ensure(
+            !candidate.needs_source_form,
+            "ambiguous original source form requires original journal or source review",
+        )?;
+        if request_path.exists() {
+            // A process may have frozen the bytes and exited before the state write.
+            let original = read_cap(&request_path, MAX_RESPONSE)?;
+            let mut record = new_record(candidate, &key, 0);
+            record["requestSha256"] = json!(sha(&original));
+            ensure(
+                candidate.select_frozen_request(&record)?,
+                "original pilot bytes differ",
+            )?;
+        }
         json!({"schema":SCHEMA,"subject":subject,"destination":DESTINATION,"record":new_record(candidate,&key,chrono::Utc::now().timestamp())})
     };
     for (name, bytes) in [
@@ -474,6 +547,23 @@ fn observe(
     let content: Value = serde_json::from_slice(&candidate.request)?;
     ensure(
         receipt["publishedBy"] == subject
+            && (content.get("tags").is_none()
+                || receipt["content"]["tags"].as_array().is_some_and(|tags| {
+                    tags.iter()
+                        .filter(|tag| {
+                            tag["category"] == "form"
+                                && matches!(
+                                    s(&tag["key"]),
+                                    "proved-in-source"
+                                        | "open-question"
+                                        | "conjecture"
+                                        | "definition"
+                                        | "other"
+                                )
+                        })
+                        .map(|tag| &tag["key"])
+                        .eq(std::iter::once(&content["tags"][0]["key"]))
+                }))
             && [
                 "title",
                 "statement",
@@ -542,7 +632,7 @@ fn reconcile_with(
         !subject.is_empty() && subject.len() <= 512,
         "configured machine subject required",
     )?;
-    let inv = inventory(root)?;
+    let mut inv = inventory(root)?;
     let mut state=journal.load()?.unwrap_or_else(||json!({"schema":SCHEMA,"destination":DESTINATION,"subject":subject,"records":{},"nextAttemptAt":0}));
     ensure(state["schema"]==SCHEMA && state["destination"]==DESTINATION && state["subject"]==subject && state["records"].is_object(),
         "sync destination or machine subject changed; reconcile the original publisher before sending")?;
@@ -565,16 +655,16 @@ fn reconcile_with(
             record["idempotencyKey"] == uuid(key),
             "saved publication key differs from original identity",
         )?;
-        let source_state = match inv.candidates.get(identity) {
-            Some(c)
-                if record["requestSha256"] == sha(&c.request)
-                    && record["packageSha256"] == c.package_sha256 =>
-            {
+        let source_state = if let Some(candidate) = inv.candidates.get_mut(identity) {
+            if candidate.select_frozen_request(record)? {
                 "current"
+            } else {
+                "changed"
             }
-            Some(_) => "changed",
-            None if inv.identities.contains(identity) => "ineligible",
-            None => "missing_from_snapshot",
+        } else if inv.identities.contains(identity) {
+            "ineligible"
+        } else {
+            "missing_from_snapshot"
         };
         if record["sourceState"] != source_state {
             record["sourceState"] = json!(source_state);
@@ -595,6 +685,9 @@ fn reconcile_with(
     for c in inv.candidates.values() {
         let key = sha(c.identity.as_bytes());
         let r = &state["records"][&key];
+        if r.is_null() && c.needs_source_form {
+            continue;
+        }
         if !r.is_null()
             && (r["sourceState"] != "current"
                 || r["status"] == "attention"

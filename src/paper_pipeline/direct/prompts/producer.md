@@ -22,7 +22,12 @@ question, attack. Select:
 - every main result (`main_result`), useful key lemma (`key_lemma`) and
   other genuinely useful result (`other_result`) that the paper proves;
 - every explicitly posed unresolved question or conjecture in the paper that
-  the paper does NOT settle (`open_question`).
+  the paper does NOT settle (`open_question`). For this role, record
+  `source_form` as `conjecture` when the manuscript proposes the exact
+  statement as a conjecture, or `open-question` when it leaves it as a question.
+  Quote the passage supporting that distinction. A nearby conjecture with
+  different quantifiers supplies no evidence for this target. Omit this field
+  for results the manuscript proves.
 
 Do not create a target for a definition, a proof step, a trivial
 specialization, a numerical sanity check, or a result the paper only cites as

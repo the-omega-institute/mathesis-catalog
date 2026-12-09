@@ -171,7 +171,7 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
             .map(|k| ((*k).to_owned(), c["fields"][*k].clone()))
             .collect();
         let a = audit[id];
-        entries.push(json!({
+        let mut entry = json!({
             "id": tid, "candidate": id, "claims": c.get("claims").cloned().unwrap_or(json!([])),
             "kind": kind_status.0,
             "source": {"path": path.to_string_lossy(), "sha256": sha(&data), "bytes": data.len(),
@@ -193,7 +193,11 @@ pub fn export(cfg: &Config, w: &Value, dir: &Path) -> Result<Value> {
                 "whole_audit_sha256": sha(&audit_bytes),
                 "proposal_sha256": sha(&compact(c)),
                 "audit_sha256": sha(&compact(a))},
-        }));
+        });
+        if let Some(form) = c.get("source_form") {
+            entry["source_form"] = form.clone();
+        }
+        entries.push(entry);
     }
     // Dependencies name candidates; keep exported ones, as target identities.
     let ids: BTreeMap<String, String> = entries
