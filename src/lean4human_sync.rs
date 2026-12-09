@@ -770,6 +770,12 @@ fn observe(
     Ok(true)
 }
 
+#[derive(Clone, Copy)]
+enum SyncMode<'a> {
+    Reconcile,
+    Observe(Option<&'a str>),
+}
+
 fn reconcile_with(
     root: &Path,
     subject: &str,
@@ -779,6 +785,35 @@ fn reconcile_with(
     journal: &mut dyn Journal,
     receiver: &mut dyn Receiver,
 ) -> Result<Value> {
+    reconcile_selected_with(
+        root,
+        subject,
+        limit,
+        max_in_flight,
+        clock,
+        journal,
+        receiver,
+        SyncMode::Reconcile,
+    )
+}
+
+// Observation only reads saved IDs. It cannot publish or recover, including
+// when a prior send lost its response and still has no confirmed receiver ID.
+fn reconcile_selected_with(
+    root: &Path,
+    subject: &str,
+    limit: usize,
+    max_in_flight: usize,
+    clock: i64,
+    journal: &mut dyn Journal,
+    receiver: &mut dyn Receiver,
+    mode: SyncMode<'_>,
+) -> Result<Value> {
+    let observe_only = matches!(mode, SyncMode::Observe(_));
+    let identity_filter = match mode {
+        SyncMode::Observe(identity) => identity,
+        SyncMode::Reconcile => None,
+    };
     ensure((1..=25).contains(&limit), "sync limit must be 1..25")?;
     ensure(
         (1..=10000).contains(&max_in_flight),
@@ -793,8 +828,16 @@ fn reconcile_with(
     ensure(state["schema"]==SCHEMA && state["destination"]==DESTINATION && state["subject"]==subject && state["records"].is_object(),
         "sync destination or publisher subject changed; reconcile the original publisher before sending")?;
     let mut report = inv.report.clone();
-    report["mode"] = json!("reconcile");
+    report["mode"] = json!(if observe_only { "observe" } else { "reconcile" });
     report["live_source_checks"] = json!(0);
+    report["remote_mutations"] = json!(0);
+    report["publication_reads"] = json!(0);
+    if let Some(identity) = identity_filter {
+        ensure(
+            state["records"][sha(identity.as_bytes())]["identity"] == identity,
+            "observation requires an existing original record",
+        )?;
+    }
     if state["nextAttemptAt"].as_i64().unwrap_or(0) > clock {
         report["waiting_until"] = state["nextAttemptAt"].clone();
         report["records"] = summary(&state);
@@ -841,6 +884,12 @@ fn reconcile_with(
     for c in inv.candidates.values() {
         let key = sha(c.identity.as_bytes());
         let r = &state["records"][&key];
+        if observe_only
+            && (r["remote"]["id"].as_str().is_none()
+                || identity_filter.is_some_and(|id| id != c.identity))
+        {
+            continue;
+        }
         if r.is_null() && c.needs_source_form {
             continue;
         }
@@ -855,7 +904,7 @@ fn reconcile_with(
             continue;
         }
         queue.push((
-            u8::from(r["remote"]["stage"] != "failed"),
+            u8::from(!observe_only && r["remote"]["stage"] != "failed"),
             r["observedAt"].as_i64().unwrap_or(0),
             c.priority,
             c.identity.clone(),
@@ -864,6 +913,7 @@ fn reconcile_with(
     }
     queue.sort();
     let mut effects = 0;
+    let mut publication_reads = 0;
     let mut checks = 0;
     let mut matched = 0;
     let mut events = Vec::new();
@@ -918,10 +968,12 @@ fn reconcile_with(
         )?;
         let r = &mut state["records"][&key];
         r["liveSourceState"] = json!("current");
-        r["attempts"] = json!(r["attempts"].as_u64().unwrap_or(0) + 1);
+        if !observe_only {
+            r["attempts"] = json!(r["attempts"].as_u64().unwrap_or(0) + 1);
+            r["status"] = json!("sending");
+        }
         r["observedAt"] = json!(clock);
         r["nextAttemptAt"] = json!(clock + HOUR);
-        r["status"] = json!("sending");
         journal.save(&state, BTreeMap::new())?; // durable intent before any external write
         let recover = state["records"][&key]["remote"]["stage"].as_str() == Some("failed");
         let remote_id = state["records"][&key]["remote"]["id"]
@@ -933,17 +985,24 @@ fn reconcile_with(
         if !was_active {
             slots = slots.saturating_sub(1);
         }
-        let result = receiver.publish(
-            s(&state["records"][&key]["idempotencyKey"]),
-            &bytes,
-            remote_id.as_deref(),
-        );
-        effects += 1;
+        let result = if observe_only {
+            publication_reads += 1;
+            receiver.publication(s(&state["records"][&key]["remote"]["id"]))
+        } else {
+            effects += 1;
+            receiver.publish(
+                s(&state["records"][&key]["idempotencyKey"]),
+                &bytes,
+                remote_id.as_deref(),
+            )
+        };
         let reply = match result {
             Ok(reply) => reply,
             Err(error) => {
                 state["records"][&key]["status"] = json!("retry");
-                let code = if matches!(error, Error::Uncertain(_)) {
+                let code = if observe_only {
+                    "publication_read_unavailable"
+                } else if matches!(error, Error::Uncertain(_)) {
                     "publication_result_unknown"
                 } else {
                     "publication_preflight_unavailable"
@@ -998,7 +1057,7 @@ fn reconcile_with(
         // failed. Retain the original ID, pause the whole batch, then recover
         // that ID before creating another topic.
         let receiver_failed = accepted && r["remote"]["stage"] == "failed";
-        let pause = receiver_failed
+        let pause = (receiver_failed && !observe_only)
             || reply.status == 429
             || reply.status >= 500
             || [401, 403].contains(&reply.status);
@@ -1012,6 +1071,7 @@ fn reconcile_with(
         }
     }
     report["remote_mutations"] = json!(effects);
+    report["publication_reads"] = json!(publication_reads);
     report["live_source_checks"] = json!(checks);
     report["live_sources_matched"] = json!(matched);
     report["live_sources_checked"] = json!(matched > 0);
@@ -1077,5 +1137,22 @@ pub fn reconcile(root: &Path, limit: usize, max_in_flight: usize) -> Result<Valu
         chrono::Utc::now().timestamp(),
         &mut ledger,
         &mut receiver,
+    )
+}
+
+pub fn observe_existing(root: &Path, limit: usize, identity: Option<&str>) -> Result<Value> {
+    let subject = configured_subject()?;
+    let mut receiver = Publisher::environment(&subject)?;
+    let mut github = Github::environment()?;
+    let mut ledger = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
+    reconcile_selected_with(
+        root,
+        &subject,
+        limit,
+        1,
+        chrono::Utc::now().timestamp(),
+        &mut ledger,
+        &mut receiver,
+        SyncMode::Observe(identity),
     )
 }
