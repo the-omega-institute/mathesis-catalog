@@ -102,7 +102,9 @@ impl Receiver for Publisher {
         source(&self.public, identity)
     }
     fn publish(&mut self, key: &str, request: &[u8], recover: Option<&str>) -> Result<Reply> {
-        let token = self.token()?;
+        let token = self.token().map_err(|_| {
+            Error::Dependency("publisher machine authentication unavailable".into())
+        })?;
         let path = match recover {
             Some(id) => {
                 ensure(matches(r"^[a-f0-9]{24}$", id), "invalid recovery ID")?;
@@ -127,7 +129,9 @@ impl Receiver for Publisher {
         let status = response.status().as_u16();
         let clock = chrono::Utc::now().timestamp();
         let retry_at = retry_at(response.headers(), clock);
-        let bytes = bounded(response, MAX_RESPONSE)?;
+        let bytes = bounded(response, MAX_RESPONSE).map_err(|_| {
+            Error::Uncertain("Lean4Human publication response incomplete or oversized".into())
+        })?;
         Ok(Reply {
             status,
             bytes,

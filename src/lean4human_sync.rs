@@ -369,6 +369,9 @@ fn original_files(candidate: &Candidate, key: &str) -> BTreeMap<String, Vec<u8>>
         ),
     ])
 }
+fn operation_started(record: &Value) -> bool {
+    record["remote"].is_object() || record["attempts"].as_u64().unwrap_or(0) > 0
+}
 
 fn observe(
     record: &mut Value,
@@ -511,10 +514,7 @@ fn reconcile_with(
         .as_object()
         .unwrap()
         .values()
-        .filter(|r| {
-            (r["remote"].is_object() || r["attempts"].as_u64().unwrap_or(0) > 0)
-                && !["ready", "attention"].contains(&s(&r["status"]))
-        })
+        .filter(|r| operation_started(r) && !["ready", "attention"].contains(&s(&r["status"])))
         .count();
     let mut slots = max_in_flight.saturating_sub(active);
     let mut queue = Vec::new();
@@ -528,7 +528,7 @@ fn reconcile_with(
         {
             continue;
         }
-        if r.is_null() && slots == 0 {
+        if !operation_started(r) && slots == 0 {
             continue;
         }
         queue.push((
@@ -548,7 +548,7 @@ fn reconcile_with(
             break;
         }
         let c = &inv.candidates[&identity];
-        if state["records"][&key].is_null() && slots == 0 {
+        if !operation_started(&state["records"][&key]) && slots == 0 {
             continue;
         }
         checks += 1;

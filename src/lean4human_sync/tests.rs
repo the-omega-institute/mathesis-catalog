@@ -403,3 +403,19 @@ fn api_timestamp_serialization_is_equivalent_while_source_and_target_bytes_stay_
         entry_fingerprint(&api).unwrap()
     );
 }
+
+#[test]
+fn a_prepared_record_without_an_http_attempt_still_requires_a_free_capacity_slot() {
+    let (dir, rows) = fixtures(2);
+    let mut j = MemoryJournal::default();
+    let mut r = MockReceiver::new(&rows);
+    let first = s(&rows[0]["identity"]).to_owned();
+    r.sources.remove(&first);
+    reconcile_with(dir.path(), SUBJECT, 1, 1, 1000, &mut j, &mut r).unwrap();
+    assert!(r.calls.is_empty());
+    reconcile_with(dir.path(), SUBJECT, 1, 1, 2000, &mut j, &mut r).unwrap();
+    assert_eq!(r.accepted.len(), 1);
+    r.sources.insert(first, rows[0].clone());
+    reconcile_with(dir.path(), SUBJECT, 25, 1, 6000, &mut j, &mut r).unwrap();
+    assert_eq!(r.accepted.len(), 1);
+}
