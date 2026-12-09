@@ -757,11 +757,16 @@ fn observe(
         "repositoryId":receipt["repository"]["id"],"provisioning":receipt["provisioning"]});
     record["status"] = json!(if stage == "deleted" {
         "attention"
+    } else if stage == "failed" {
+        "receiver_failed"
     } else if stage == "ready" {
         "awaiting_public_readback"
     } else {
         "accepted"
     });
+    if stage == "failed" {
+        record["lastError"] = json!("receiver_provisioning_failed");
+    }
     Ok(true)
 }
 
@@ -850,6 +855,7 @@ fn reconcile_with(
             continue;
         }
         queue.push((
+            u8::from(r["remote"]["stage"] != "failed"),
             r["observedAt"].as_i64().unwrap_or(0),
             c.priority,
             c.identity.clone(),
@@ -861,7 +867,7 @@ fn reconcile_with(
     let mut checks = 0;
     let mut matched = 0;
     let mut events = Vec::new();
-    for (_, _, identity, key) in queue {
+    for (_, _, _, identity, key) in queue {
         if checks == limit {
             break;
         }
@@ -988,13 +994,19 @@ fn reconcile_with(
                 "publication_result_unknown"
             });
         }
-        let pause =
-            reply.status == 429 || reply.status >= 500 || [401, 403].contains(&reply.status);
+        // A 200 can acknowledge the permanent record while its provider work
+        // failed. Retain the original ID, pause the whole batch, then recover
+        // that ID before creating another topic.
+        let receiver_failed = accepted && r["remote"]["stage"] == "failed";
+        let pause = receiver_failed
+            || reply.status == 429
+            || reply.status >= 500
+            || [401, 403].contains(&reply.status);
         if pause {
             state["nextAttemptAt"] = json!(reply.retry_at.unwrap_or(clock + HOUR).max(clock + 60));
         }
         journal.save(&state, files)?;
-        events.push(json!({"identity":identity,"status":state["records"][&key]["status"],"problemId":state["records"][&key]["remote"]["problemId"],"receiver_step":state["records"][&key]["remote"]["provisioning"]["step"],"error":state["records"][&key]["lastError"]}));
+        events.push(json!({"identity":identity,"status":state["records"][&key]["status"],"problemId":state["records"][&key]["remote"]["problemId"],"receiver_stage":state["records"][&key]["remote"]["stage"],"receiver_step":state["records"][&key]["remote"]["provisioning"]["step"],"receiver_error":state["records"][&key]["remote"]["provisioning"]["errorCode"],"error":state["records"][&key]["lastError"]}));
         if pause {
             break;
         }
@@ -1014,18 +1026,33 @@ fn new_record(c: &Candidate, key: &str, clock: i64) -> Value {
 }
 fn summary(state: &Value) -> Value {
     let mut counts = BTreeMap::<String, usize>::new();
+    let mut stages = BTreeMap::<String, usize>::new();
+    let mut errors = BTreeMap::<String, usize>::new();
     let mut holds = 0;
     for r in state["records"]
         .as_object()
         .into_iter()
         .flat_map(|m| m.values())
     {
-        *counts.entry(s(&r["status"]).into()).or_default() += 1;
+        // Historical journals also used accepted for failed provisioning.
+        // Report their actual receiver stage without rewriting old evidence.
+        let status = if r["remote"]["stage"] == "failed" && r["status"] == "accepted" {
+            "receiver_failed"
+        } else {
+            s(&r["status"])
+        };
+        *counts.entry(status.into()).or_default() += 1;
+        if let Some(stage) = r["remote"]["stage"].as_str() {
+            *stages.entry(stage.into()).or_default() += 1;
+        }
+        if let Some(error) = r["remote"]["provisioning"]["errorCode"].as_str() {
+            *errors.entry(error.into()).or_default() += 1;
+        }
         if r["sourceState"] != "current" || r["liveSourceState"] == "missing_or_changed" {
             holds += 1;
         }
     }
-    json!({"status_counts":counts,"source_holds":holds})
+    json!({"status_counts":counts,"receiver_stage_counts":stages,"receiver_error_counts":errors,"source_holds":holds})
 }
 
 fn configured_subject() -> Result<String> {
