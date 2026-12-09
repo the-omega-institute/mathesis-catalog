@@ -23,6 +23,8 @@ pub mod hosted;
 #[cfg(feature = "pipeline")]
 pub mod lean4human_delivery;
 #[cfg(feature = "pipeline")]
+pub mod lean4human_sync;
+#[cfg(feature = "pipeline")]
 pub mod material_evidence;
 #[cfg(feature = "pipeline")]
 pub mod material_runtime;
@@ -35,6 +37,8 @@ pub mod paper_harness;
 pub mod paper_pipeline;
 #[cfg(feature = "pipeline")]
 pub mod paper_targets;
+#[cfg(feature = "pipeline")]
+pub mod preprint_source;
 #[cfg(feature = "pipeline")]
 pub mod products;
 #[cfg(feature = "pipeline")]

@@ -406,7 +406,29 @@ raise 'engineering must scope the native command to one work, repository and edi
   engineering_caller['run'].include?('scripts/catalog-control paper-engineering "$ACTION" --work "$WORK"') &&
   engineering_caller['run'].include?('--repository-id "$REPOSITORY_ID" --version "$VERSION" --apply') &&
   engineering_steps.none? { |step| step.fetch('env', {}).keys.any? { |key| key.start_with?('CMA_') } }
-workflows = [workflow, engineering, YAML.load_file('.github/workflows/native-controls.yml'), YAML.load_file('controls/collection-pages.yml')]
+sync = YAML.load_file('.github/workflows/lean4human-sync.yml')
+sync_triggers = sync['on'] || sync[true]
+raise 'Lean4Human sync must default to a secret-free manual plan with hourly compensation' unless
+  sync_triggers.dig('workflow_dispatch', 'inputs', 'apply', 'default') == false &&
+  sync_triggers['schedule'] == [{'cron' => '47 * * * *'}] &&
+  sync_triggers.dig('workflow_run', 'workflows') == ['Publish Mathesis papers'] &&
+  sync['permissions'] == {'contents' => 'read'} && sync.dig('concurrency', 'cancel-in-progress') == false
+sync_job = sync.fetch('jobs').fetch('sync')
+raise 'automatic sync must require opt-in and a successful trusted default-branch publisher' unless
+  sync_job['if'].include?("vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled'") &&
+  sync_job['if'].include?('github.event.workflow_run.head_repository.full_name == github.repository') &&
+  sync_job['if'].include?('github.event.workflow_run.head_branch == github.event.repository.default_branch') &&
+  sync_job['if'].include?("github.event.workflow_run.conclusion == 'success'")
+sync_steps = sync_job.fetch('steps')
+sync_mint = sync_steps.find { |s| s['id'] == 'state' }
+raise 'sync must mint only a state capability after native checks and planning' unless
+  sync_mint['with'] == core_state_mint &&
+  sync_steps.index(sync_mint) == 3 &&
+  sync_mint['if'] == "github.event_name != 'workflow_dispatch' || inputs.apply" &&
+  sync_steps[4]['if'] == sync_mint['if'] &&
+  sync_steps[4]['run'].include?('lean4human-sync reconcile --apply') &&
+  sync_steps.first.dig('with', 'persist-credentials') == false
+workflows = [workflow, engineering, sync, YAML.load_file('.github/workflows/native-controls.yml'), YAML.load_file('controls/collection-pages.yml')]
 steps = workflows.flat_map { |w| w['jobs'].values.flat_map { |job| job.fetch('steps', []) } }
 steps.each do |step|
   if step['uses']

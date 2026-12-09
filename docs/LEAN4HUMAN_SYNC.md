@@ -1,0 +1,254 @@
+# Mathesis → Lean4Human publication sync
+
+Mathesis owns this Rust sender and its GitHub Actions entry point. It consumes
+Lean4Human's existing `POST /api/v1/problems/publications`, original-ID recovery
+and public problem reads. It requires no Lean4Human code, workflow or release
+change. Source review, admission, proof intake and contributor credit remain
+Lean4Human's native operations.
+
+## Planning and delivery
+
+```sh
+cargo build --locked
+MATHESIS_CATALOG_CONTROL_BINARY=target/debug/mathesis-catalog-control \
+  scripts/catalog-control lean4human-sync plan
+MATHESIS_CATALOG_CONTROL_BINARY=target/debug/mathesis-catalog-control \
+  scripts/catalog-control lean4human-sync reconcile --apply --limit 1 --max-in-flight 10
+```
+
+Without `--apply`, reconcile is a local plan and needs no credentials. The plan
+reads the published `prepared-paper-targets-index.json` and original public
+packages from the selected Catalog checkout. It checks each package, source and
+Lean digest, full-file target, environment, bilingual text, attribution and the
+receiver's UTF-8/body limits. Pending statement checks, complete source coverage
+and unsupported additional libraries are explicit holds. Other invalid entries
+are isolated with bounded diagnostics. A local plan does not certify live source
+eligibility or destination admission.
+
+Immediately before each publication/recovery, the sender reads Mathesis's
+existing public `/api/v1/prepared-targets/{identity}` endpoint and requires the
+complete entry to equal the planned one, normalizing only the two typed
+evidence timestamps to UTC (`Z` and `+00:00` represent the same instant).
+Original source and Lean strings and all digests stay exact. This repeats Mathesis's current public
+edition, consent, visibility and original-source gates without transferring
+private review. An unavailable source read never means withdrawal. A missing or
+changed live entry prevents that operation. This uses bounded per-target live
+reads instead of downloading the entire proposition export every hour; the
+existing `/propositions/export` and `/propositions/sync` interfaces stay unchanged.
+
+The publication keeps the exact `Target.lean` in `leanInputKind: file`, original
+authors, location, prior credit, mathematical value and source/environment pins.
+The readable source note links the fixed original manuscript and records the
+upstream identity and source/target/package digests. The complete original public
+package remains an immutable ledger artifact, preserving source bytes, archive
+and environment pins. Preparation evidence hashes and dependencies remain in the
+published Catalog inventory, bound by the saved entry fingerprint. The sender
+does not pretend that a newly generated destination manuscript is the original
+source member. No raw proposal/audit is synthesized from public hashes.
+
+## Durable recovery and capacity
+
+The existing private `mathesis-production-state` ledger holds one CAS index at
+`lean4human-sync/state.json`, immutable requests at
+`lean4human-sync/requests/<identity-sha256>.json`, and content-addressed original
+packages under `lean4human-sync/packages/` and responses/readback evidence under
+`lean4human-sync/receipts/`. The ordinary
+publisher's jobs and original legacy deliveries are untouched.
+
+One source identity has one permanent publication key. Exact request bytes are
+saved before any HTTP mutation. The lowercase UUID is derived deterministically
+from that identity; the destination and machine subject are fenced by the saved
+index. A timeout or runner loss retains the same key and request. A partial HTTP
+503 containing a publication ID is saved before waiting, so recovery uses the
+original ID. A new credential for the same subject is compatible; a different
+subject is refused because Lean4Human scopes idempotency by publisher. Never
+delete/reset this index to fix credentials or create a new publication.
+
+Each run handles 1–25 observations/deliveries, with at most 1–100 in-flight
+publications (defaults: 1 and 10). Waiting records rotate by observation time;
+new entries can fill the remaining slots. Known service deadlines, HTTP 429,
+authentication/policy failures, uncertain writes and 5xx results pause the
+sender with a persisted deadline. There is no busy retry loop or per-target
+Actions matrix. Invalid requests and conflicting bindings need attention and
+retain their original evidence. Permanent rejection is not silently resubmitted
+under a new key.
+
+`accepted` means a bound receiver publication was observed. `ready` additionally
+requires anonymous public readback of the same problem/repository, original Lean
+bytes and digest, and the actual ready registry/environment plus Target.lean at
+the admitted baseline commit. A delayed page or different environment stays
+`awaiting_public_readback`. Statement elaboration, admission and a verified proof
+remain distinct; this sender never awards proof credit.
+
+## GitHub Actions and machine configuration
+
+`.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
+manual dispatch. Once enabled, it runs after a successful trusted default-branch
+`Publish Mathesis papers` workflow and hourly as recovery. It has its own
+concurrency group with cancellation disabled; it cannot block the ordinary
+publisher on a target's review. All selection, state and HTTP behavior is Rust.
+Actions supplies only the trigger, existing state-only App capability and machine
+credentials. Each run writes a job summary and bounded plan/sync artifact. Those
+artifacts are observational; the Git ledger remains the durable authority.
+
+Configure on **Mathesis Catalog**:
+
+| Setting | Storage | Meaning |
+|---|---|---|
+| `MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` | variable | Dedicated machine's stable NyxID `sub`, matching the publication subject |
+| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID` | variable | Machine client ID |
+| `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET` | secret | Machine client secret |
+| `MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` | variable | `enabled` opts into automatic sends; absent stays off |
+| `MATHESIS_LEAN4HUMAN_SYNC_LIMIT` | variable | Automatic run limit, initially `1` |
+| `MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT` | variable | In-flight bound, initially `10` |
+
+Reuse the existing Core App settings with access only to
+`mathesis-production-state` and Contents write for checkpointing. The dedicated
+NyxID machine must support client credentials with
+`lean4human:problem.publish` and have the existing destination organization policy
+grant. Tokens refresh before expiry and never enter reports or state. Personal
+lexa credentials and the legacy proxy-scope token are not used. Keep legacy
+`MATHESIS_LEAN4HUMAN_AUTOMATION` disabled; the native sender refuses dual activation.
+
+Start with the manual plan, then one real publication using the machine identity.
+Check its original source/target and native review to readiness. Increase the
+bounded batch only after real reset/recovery and readback evidence; local unit
+tests and planning alone do not establish production throughput.
+
+## Current receiver boundaries
+
+- The existing publication call may wait for provisioning; bounded sender work
+  and durable retries handle that without a new receiver inbox.
+- Native source review still needs real review evidence. Public preparation
+  hashes are provenance, not permission to skip this step. `awaiting_target` is
+  retained as the receiver's step, not reported as ready.
+- The receiver API chooses its environment. Additional upstream libraries are
+  held locally; actual admitted pins must equal the source pins before ready.
+- Revisions/withdrawals are detected and held with the original publication ID.
+  This version does not edit frozen targets, delete public records, erase proofs
+  or invent a revision API. Use Lean4Human's existing source-correction/admin
+  process for affected original topics. Changed metadata never creates a second
+  topic automatically.
+- This path adds new identities incrementally. Connecting accepted declarations
+  across topic DAGs and proof export back to TrureTuring remain separate work.
+
+## Public result readback
+
+`lean4human-sync read-results --apply --limit 10 --report FILE` reads only native
+public Lean4Human APIs and immutable public Git files. `--apply` authorizes
+checkpointing in the existing private Git ledger; it performs no Lean4Human
+mutation and requires no sender client secret or legacy/personal token. The
+configured original `MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` and state-only App still
+identify the existing ledger. This command is explicit; it does not enable the
+sender or change the shared workflow. The caller must schedule authorized result
+readback if continuous collection is desired.
+
+It enumerates saved ready publication records, including missing/changed current
+sources, and uses their **original** package, exact serialized request and bound
+publication response. A later unbound error body cannot replace the last bound
+publication response (`publicationReceiptPath`, with the old `receiptPath` as a
+compatibility fallback). The reader preserves every original artifact and never
+needs current discovery or a model to reconnect a late result.
+
+The published source inspected for the reader was Lean4Human commit
+`6a0f2da94ef142aa74aecb4eca7323b4300d2c57`, `api/src/proof-openapi.json` and
+`api/src/proofs.rs`. Existing interfaces are:
+
+- `GET /api/v1/problems/{problemId}`: original problem ID, repository numeric ID
+  (JSON string), target `{id,digest,baselineSha,sourcePath,proofPath}`, statement
+  bytes and receiver status.
+- `GET /api/v1/problems/{problemId}/proofs`: `{status,proofs,nextCursor}`; at most
+  50 proof rows per page, continued using `?after={nextCursor}`. Cursor is the
+  last proofSha, strictly ascending. Status is `unproved`, `proved` or `disproved`.
+- Original baseline raw Git `lean/targets.json` and `Target.lean`, checked against
+  the saved target digest, exact full-file bytes and declared environment.
+
+Anonymous reads on 2026-12-09 of
+`L4H-20261209-131853-0B99-ChammamCauchyPositivityAttainment` and its proofs returned
+a bound ready target and `unproved`/empty history. This demonstrates the public
+read interface; it is not a Mathesis delivery, source verification or solution.
+
+The reader pins the problem/repository/target/baseline to the original sender
+ready evidence, or establishes that binding from the first complete public
+readback of a known bound ready publication. It rechecks the same binding on
+later reads and compares registry environment pins. Wrong identity, original
+request/package/response digest, target, baseline, source bytes or environment
+cannot become a complete observation. Status must agree across pages and both
+problem reads surrounding history. Reads are bounded to 100 pages, 2 MiB per
+response and 16 MiB total, with a 32-MiB published result-index bound. Repeated/nonadvancing cursors, missing pages, status
+races, malformed/partial responses and transport errors preserve the previous
+complete observation and mark the latest read `unavailable_or_mismatched`.
+They do not mean withdrawal or proof regression. The native API has no snapshot
+token: a complete traversal is not an atomic database snapshot. A concurrent
+insert below a cursor may appear only on the next read; every read starts at the
+first page again. Raw returned response bytes
+remain in a content-addressed incomplete attempt artifact; a transport failure
+without a body cannot supply bytes to retain.
+
+Every complete observation retains exact public GET response bytes as base64,
+URL, length and SHA-256, plus original request and publication response bytes.
+Artifacts use the existing immutable `lean4human-sync/receipts/{sha256}.json`
+namespace and CAS index; no database, proof queue or second delivery adapter is
+added. Identical repeat reads produce the same observation digest; late proofs
+or attribution produce a new immutable observation for the same original source
+version. A failed Git checkpoint retries the same reads and binding.
+
+The ordinary prepared-data publisher projects the saved observations to Catalog
+and Pages as `lean4human-results-index.json`. Its wire schema is
+`mathesis.lean4human-results-index.v1`. `lean4human_sync::results::validate_projection`
+is the deterministic executable consumer validator, and
+`tests/fixtures/lean4human-results-index.json` is an exact executable output
+fixture (synthetic teaching identity, not a production receipt). The validator
+checks exact envelope fields/digests and replays the original public response
+bytes through the same target/history validator without network or model calls.
+
+The exact index has `{schema,destination,entries,remote_mutations:0}`.
+Each entry has `{observation_sha256,observation,last_read_state,last_checked_at}`.
+`last_checked_at` is Unix seconds; read state is `complete` or
+`unavailable_or_mismatched`. The observation digest hashes sorted compact JSON,
+not its pretty file representation. The observation has exactly:
+
+- `schema: mathesis.lean4human-result-observation.v1`;
+- `origin`: `{identity,work,version,archive_sha256,source,repository,target,
+  package_sha256,request_sha256,request_base64,entry_fingerprint,catalog_revision,
+  subject,idempotency_key,publication_id,publication_receipt}`. Source, repository
+  and target are the original prepared-package objects; preprint source includes
+  its complete original release/selection binding. The request digest hashes the
+  decoded exact request bytes. `publication_receipt` is `{sha256,base64}` of the
+  exact original bound response. Catalog revision can be null for old local
+  snapshots; otherwise it is a full original Git SHA.
+- `receiver`: `{problem_id,repository_id,repository_url,target_id,target_sha256,
+  baseline_sha,source_path,proof_path,environment}`. Repository ID is the original
+  numeric string. Environment is the exact declaration in the baseline registry,
+  checked against the original prepared environment; this is not a new kernel run.
+- `reported_status`, the complete `proofs` array, and ordered `evidence`, each
+  `{url,sha256,bytes,base64}`. Native proof rows retain verdict, proofSha/proofUrl,
+  runId/runAttempt/runUrl, pullRequestNumber/pullRequestUrl, optional
+  trureturingRevision/pullRequestCreatedAt and nullable author `{githubId,login}`.
+  Missing attribution stays null and may be filled by later receiver reads.
+- `evidence_kind: receiver_public_report`, `kernel_receipt: null`,
+  `mathesis_proof_admission: false`, `mathesis_credit: false`.
+
+These verdicts and authors are **receiver reports**. The APIs expose proof commit
+URLs, run/attempt and PR citations, author IDs/logins, and original target/baseline
+Git files. They do not expose the internal archived kernel receipt, its signature
+or full verification inputs through these endpoints. Catalog does not invent or
+infer those hidden receipts, equate a public status to Mathesis proof admission,
+or mint/reassign contribution credit. Native receiver semantics remain authoritative.
+
+Required additive Core consumer: configure a distinct HTTPS result-index URL
+(recommended `WISHPOOL_LEAN4HUMAN_RESULTS_INDEX_URL`) and consume it through the
+existing Rust source-sync/worker transport, with bounded response parsing and the
+validation above. Rejoin the entire `origin` to Core's own original prepared source,
+release/version/resources/digests and target/environment; a current/new source
+must not substitute for an older origin. A known delivery's problem/repository/
+target/baseline/publication/machine identity is immutable. Deduplicate observations
+by original identity plus observation digest, and proof reports by original
+receiver binding plus proofSha; update late native attribution without duplicating
+credit. Keep observation history and last-read uncertainty separately from the
+receiver's reported status. Unknown/mismatched source or delivery identity is a
+quarantined public report, never an automatic proof/credit write. Store the raw
+evidence or immutable references and hashes durably, and present this as external
+receiver progress on the original research release. Existing proof admission and
+credit routes require their own original evidence. Core must implement and deploy
+that consumer in its own tree; no future Core build or deployment is claimed here.

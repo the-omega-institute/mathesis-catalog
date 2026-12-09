@@ -138,18 +138,111 @@ do not recompute its digest. Return the verified `doi`/`concept_doi` in the publ
 archive descriptor and UI; absent/configuration-required/uncertain remains
 pending. Reject changed exact citation rows or competing concept lineages.
 
-Catalog PR #224 (`origin/feat/lean4human-prepared-sync`, observed
-`5fc5ea9e01af91f604007089fe72c4897bb46978`) owns D6. This change leaves its
-`output/catalog/paper-targets-index.json` feed, sealed stage,
-`paper_targets::delivery_packet`, `mathesis.source-delivery.v1` packet identities,
-original receiver receipts and prepared-target sender untouched. Preprint source
-preparation still needs an explicit release-bound eligibility/packet mapping in
-Core/Catalog's existing preparation adapters. The sender selects only `ready`
-rows without proofs or a shared-request alias; preprint preparation must satisfy
-that existing admission contract before it can enter the sender. Its original
-`externalKey`, `requestDigest`, target/environment and receiver result/credit
-identities remain authoritative. An archive DOI grants no delivery,
-proof admission or credit. The caller owns integration of #224.
+Catalog now reuses the merged #224 native sender. `preprint_source` adds an
+adapter to `PublishedSources`, the ordinary source-first whole-paper preparation,
+independent target audit, statement elaboration, owner staging/export and prepared
+publisher. It does not allocate another preparation system or sender. Existing
+record/collected source gates and archive consent are unchanged. New release IDs
+are ordinary discovery candidates; saved runs keep their exact original release
+and source package. Prepared rows use `source.kind: "preprint"` and retain the
+public release and preparation descriptor in `source.preprint`. The sender keeps
+the exact original `Target.lean`, package, environment, destination, machine subject,
+idempotency key and original-ID recovery. Neither a DOI nor source selection
+admits a proof or grants credit. Automatic sending remains off until the caller
+configures the dedicated machine and enables it through the existing opt-in.
+
+The additive Core/SDK source contract is **required, not yet compiled or deployed
+by this Catalog change**. Its exact Rust types and deterministic validators are
+`preprint_source::{PreparationInput,PreparationState,Selection,Anchor,validate,package,current,validate_prepared}`.
+`tests/fixtures/preprint-preparation-input.json` is executable: it includes the
+original release, descriptor, complete UTF-8 manuscript, selected resource and
+exact ZIP bytes as base64. Tests pass these through the ordinary whole-source
+plan/start validator, without a model, acceptance or proof claim.
+
+| Public Core route | Additive requirement |
+| --- | --- |
+| `GET /api/v1/preprints/{id}/preparation` | Return `PreparationState` for an exact public release with a saved author selection: `{schema:"mathesis.preprint-preparation-state.v1",input:PreparationInput,eligible:bool}`. Null/404 means no public package. Withdrawal sets eligible=false while preserving the already-public immutable input; no private parent/member/provider fields. |
+| `GET /api/v1/preprints/{id}/preparation/source` | Exact pinned ZIP bytes; no redirect or private API dependency. The manuscript and every selected attachment must also equal their original public file routes. |
+
+The descriptor contains exactly `{schema,kind,release,source,manuscript,media,
+context,selection}`. `schema` is `mathesis.preprint-preparation-input.v1`, `kind`
+is `manuscript`; `release`, `source`/`manuscript` and `media` use the same strict
+`ReleasePin`, `FileDescriptor`, `MediaDescriptor` wire shapes documented above.
+`source.url` is `/api/v1/preprints/{id}/preparation/source` and `manuscript.url`
+is the original `/api/v1/preprints/{id}/source.md`. `selection` has exactly
+`{marker,time,release_sha256,package_sha256}`; its marker is
+`preprint-source-preparation-2026-12-09`, its RFC3339 time is at/after publication,
+and its package digest is the canonical sorted compact JSON SHA-256 of all seven
+other descriptor fields. Array order stays exact. Unknown descriptor fields,
+noncanonical UUIDs, wrong routes/digests and unsupported rights/licenses fail.
+
+`context` has exactly `question`, `main_result`, `argument`, `boundary_cases`,
+`references`, each `{start,end}` using zero-based UTF-8 byte offsets in source.md,
+with an exclusive end. Ranges must be valid, disjoint and at least 16 bytes each;
+the manuscript must have at least 256 bytes and eight nonempty lines. These are
+mechanical minimums that reject short notes, **not a completeness certificate**.
+The author confirmation must identify the self-contained manuscript, definitions,
+hypotheses, argument/dependencies and supporting references. The same independent
+source audit still evaluates mathematical completeness and correspondence. Core
+must store the author decision through its existing ACL/release/Mongo interfaces
+before anonymous exposure. Persist the exact ZIP through the existing file/GridFS
+store at confirmation and reuse it on every read/retry; do not regenerate ZIP
+timestamps or change bytes under the same release. Publication rights, archive DOI consent and processing
+consent cannot substitute for this selection. Selection withdrawal holds new
+preparation; old provider operations and receiver observations retain their pins.
+
+The first supported preparation package is a ZIP containing exactly `source.md`
+and `media/{resource}-{version}` for every selected public attachment, without
+extra members. All selected resources must have `owned`/`permitted` rights and
+the release's `CC-BY-4.0` or `CC0-1.0` license. Every media descriptor rejoins the
+release's resource ID/version/blob hash/length. It uses the ordinary parser's
+16-member, 2-MiB expanded UTF-8 text limits and 32-MiB archive bound. Binary media,
+PDF-only context, reference-only/mixed unauthorized resources, missing context,
+unselected members and stale public bytes are explicit eligibility gaps; they
+are never silently omitted or reconstructed as source text.
+
+The state wrapper is strict and contains exactly `schema`, `input`, `eligible`.
+Only the eligibility flag may change for an existing package; author order,
+selection receipt, ZIP and resource bytes remain immutable. An inactive wrapper
+keeps source accountability available without authorizing another preparation.
+
+SDK at admitted source `4e9322dd89fe51243dfafd134f6e02ddf3664d4d` already stages all
+public releases in the existing `preprints/index.json` and one author repository
+per paper. Extend that same snapshot/publisher path, without changing its old
+files: for each eligible release store `preprints/vN/preparation.json` as
+`{release,preparation}`, `preprints/vN/source.archive` as the exact ZIP, and every
+ZIP member under `preprints/vN/manuscript/`. Here `release` is the original public
+manifest fields plus `id,digest` (exclude request bookkeeping); `preparation` is
+the exact immutable input. Snapshot that input even when eligibility was later
+withdrawn, preserving frozen Git files; never rewrite it with the mutable eligible
+flag. Catalog rechecks that flag before fresh preparation or projection. The existing `preprint.md` is a decorated reading and must
+not stand in for the original source.md. Include these files in the existing
+repository inventory/seal. Catalog verifies the descriptor and complete ZIP,
+then requires exact matching member bytes in the actual public Git tree and
+rechecks all live public routes before fresh paid preparation or projection.
+Old SDK snapshots with no preparation.json remain publishable and contribute
+no preprint source candidates. `work` is the immutable release UUID, `version`
+is the public release version and the repository remains `paper-{paper UUID}`.
+The source identity adds the release pin and preparation package digest; accepted
+and collected work identities keep their original representation.
+
+Core at that same pin has `PreparedSourceKind::{Collected,Record}` and a strict
+`PreparedTargetSource`. Add `Preprint` (wire `preprint`) and optional
+`preprint: {release,preparation}` with these exact types. Reject the optional
+field for other source kinds; require it for preprints, disallow PDF-derived
+reading on this branch, join work/version/archive digest/authors/license/repository
+and the member's exact release ZIP identity, then recheck the same current public
+selection and file bytes. Apply this branch in the existing prepared-target
+source gate/API/SDK serialization; do not alias preprints as record/collected or
+weaken either old branch. The published release digest, resource contributor/
+editor identities and author order remain in the retained binding. This additive
+Core gate and SDK source snapshot are caller-owned work in the separate Mathesis
+tree. This checkout does not advance its admitted SDK pin or claim compatibility
+of the missing future contract with the deployed Core.
+
+Read-only result consumption and the precise Core consumer contract are described
+in [LEAN4HUMAN_SYNC.md](LEAN4HUMAN_SYNC.md). The public result projection preserves
+original release/source identity even after withdrawal or later publication.
 
 Local fault tests cover publication, missing consent/credentials, exact-byte and
 rights rejection, lost writes, no duplicate concept, original read-only recovery,

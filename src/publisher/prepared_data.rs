@@ -14,11 +14,17 @@ pub(super) fn project(
 ) -> Result<BTreeMap<String, Vec<u8>>> {
     let works = read(&output.join("catalog/works.json"))?;
     let (works, eligible) = select_works(&plan["config"], &plan["allow_list"], &works["works"])?;
-    let public_works = eligible
+    let mut public_works: BTreeMap<String, Value> = eligible
         .into_iter()
         .filter_map(|key| works.get(&key).cloned().map(|work| (key, work)))
         .filter(|(_, work)| work["source"].is_object())
         .collect();
+    if plan["config"]["preprint_publication"] == true {
+        for work in crate::preprint_source::staged(output.parent().unwrap_or(output))? {
+            // The sealed stage keeps preprints next to output, matching the SDK.
+            public_works.insert(s(&work["work"]).into(), work);
+        }
+    }
     let mut ledger = crate::github::Ledger::new(api, s(&production["state_repository"]))?;
     receipts["prepared_statement_checks_revision"] = json!(ledger.pin_prepared_checks()?);
     let previous_feed = source.join(prepared::FEED);
@@ -38,6 +44,10 @@ pub(super) fn project(
             .as_u64()
             .map_or(8 * 1024 * 1024, |b| b as usize),
     )?;
+    files.insert(
+        crate::lean4human_sync::results::FEED.into(),
+        crate::lean4human_sync::results::project(&mut ledger)?,
+    );
     crate::paper_targets::prepared_lifecycle::filter(
         &mut files,
         &output.join("catalog").join(crate::paper_targets::FEED),

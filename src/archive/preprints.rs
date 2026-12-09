@@ -68,7 +68,7 @@ fn uuid(id: &str) -> bool {
         id,
     )
 }
-fn release_manifest(release: &Value) -> Value {
+pub(crate) fn release_manifest(release: &Value) -> Value {
     let mut manifest = json!({"schema":"mathesis.preprint.v1"});
     for key in [
         "paper",
