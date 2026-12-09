@@ -419,3 +419,22 @@ fn a_prepared_record_without_an_http_attempt_still_requires_a_free_capacity_slot
     reconcile_with(dir.path(), SUBJECT, 25, 1, 6000, &mut j, &mut r).unwrap();
     assert_eq!(r.accepted.len(), 1);
 }
+
+#[test]
+fn personal_pilot_freezes_the_same_key_and_bytes_and_refuses_caller_changes_or_clobbers() {
+    let (root, rows) = fixtures(1);
+    let c = candidate(root.path(), &rows[0]).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let prepared = freeze_personal(&c, SUBJECT, dir.path()).unwrap();
+    let request = std::fs::read(s(&prepared["request_file"])).unwrap();
+    assert_eq!(request, c.request);
+    assert_eq!(sha(&request), prepared["request_sha256"]);
+    assert_eq!(
+        prepared["idempotency_key"],
+        uuid(&sha(c.identity.as_bytes()))
+    );
+    assert_eq!(freeze_personal(&c, SUBJECT, dir.path()).unwrap(), prepared);
+    assert!(freeze_personal(&c, "another-subject", dir.path()).is_err());
+    std::fs::write(s(&prepared["request_file"]), b"changed").unwrap();
+    assert!(freeze_personal(&c, SUBJECT, dir.path()).is_err());
+}

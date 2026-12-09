@@ -313,6 +313,80 @@ pub fn plan(root: &Path) -> Result<Value> {
     Ok(inventory(root)?.report)
 }
 
+/// Freeze one operator publication for the existing personal NyxID proxy.
+/// The HTTP caller uses the same UUID/body as the unattended sender.
+pub fn prepare(root: &Path, identity: &str, subject: &str, directory: &Path) -> Result<Value> {
+    let inv = inventory(root)?;
+    let candidate = inv
+        .candidates
+        .get(identity)
+        .ok_or_else(|| Error::Invalid("selected target is not locally publishable".into()))?;
+    let live = transport::source(&Http::new()?, identity)?
+        .ok_or_else(|| Error::Invalid("selected source is not currently public".into()))?;
+    ensure(
+        entry_fingerprint(&live)? == candidate.fingerprint,
+        "selected public source changed",
+    )?;
+    freeze_personal(candidate, subject, directory)
+}
+
+fn freeze_personal(candidate: &Candidate, subject: &str, directory: &Path) -> Result<Value> {
+    use fs2::FileExt;
+    ensure(
+        !subject.is_empty() && subject.len() <= 512 && !subject.contains(['\r', '\n', '\0']),
+        "expected personal subject required",
+    )?;
+    let key = sha(candidate.identity.as_bytes());
+    let directory = directory.join(&key);
+    std::fs::create_dir_all(&directory)?;
+    let lock = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(directory.join("prepare.lock"))?;
+    lock.try_lock_exclusive()
+        .map_err(|_| Error::Conflict("another operator owns this pilot preparation".into()))?;
+    let state_path = directory.join("state.json");
+    let state = if state_path.exists() {
+        let state = read(&state_path)?;
+        ensure(
+            state["schema"] == SCHEMA
+                && state["subject"] == subject
+                && state["destination"] == DESTINATION
+                && state["record"]["identity"] == candidate.identity
+                && state["record"]["requestSha256"] == sha(&candidate.request)
+                && state["record"]["packageSha256"] == candidate.package_sha256
+                && state["record"]["idempotencyKey"] == uuid(&key),
+            "original pilot identity or payload changed",
+        )?;
+        state
+    } else {
+        json!({"schema":SCHEMA,"subject":subject,"destination":DESTINATION,"record":new_record(candidate,&key,chrono::Utc::now().timestamp())})
+    };
+    for (name, bytes) in [
+        ("request.json", &candidate.request),
+        ("source-package.json", &candidate.package),
+    ] {
+        let path = directory.join(name);
+        if path.exists() {
+            ensure(
+                read_cap(&path, MAX_RESPONSE)? == *bytes,
+                "original pilot bytes differ",
+            )?;
+        } else {
+            atomic(&path, bytes)?;
+        }
+    }
+    if !state_path.exists() {
+        write(&state_path, &state)?;
+    }
+    Ok(
+        json!({"schema":SCHEMA,"mode":"prepare","identity":candidate.identity,"subject":subject,
+        "idempotency_key":state["record"]["idempotencyKey"],"request_sha256":sha(&candidate.request),
+        "target_sha256":candidate.target_sha256,"request_file":directory.join("request.json"),
+        "state_file":state_path,"remote_mutations":0,"live_sources_checked":true}),
+    )
+}
+
 trait Journal {
     fn load(&mut self) -> Result<Option<Value>>;
     fn artifact(&mut self, path: &str) -> Result<Vec<u8>>;

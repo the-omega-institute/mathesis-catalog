@@ -48,6 +48,36 @@ source member. No raw proposal/audit is synthesized from public hashes.
 
 ## Durable recovery and capacity
 
+### Existing personal-account pilot
+
+A machine client is not required to exercise the receiver with an existing
+authorized personal account. Use the same Rust mapping and freeze exactly one
+request before sending it through that account's existing NyxID CLI connection:
+
+```sh
+scripts/catalog-control lean4human-sync prepare \
+  --identity ORIGINAL_TARGET_ID --subject EXPECTED_NYXID_SUBJECT --state-dir PILOT_DIR
+nyxid proxy request PERSONAL_CONNECTION_SLUG /api/v1/me --output json
+nyxid proxy request PERSONAL_CONNECTION_SLUG /api/v1/problems/publications \
+  --method POST --header 'Idempotency-Key:UUID_FROM_PREPARE' \
+  --header 'X-Chrono-Expected-Subject:EXPECTED_NYXID_SUBJECT' \
+  --data @FROZEN_REQUEST_FILE --output json
+```
+
+Preparation performs the same live-source gate, saves original request/package
+bytes and publisher binding, and refuses caller/payload changes or clobbers. It
+does not publish or put personal credentials into GitHub Actions. Retain the
+raw response and HTTP status beside the original packet; a CLI process exit of
+zero alone does not establish receiver success. In particular, signed identity
+readback can succeed while publication rejects live account/organization
+verification. Preserve that real failure and the original key for diagnosis.
+
+Personal pilots use the same deterministic target UUID as unattended delivery.
+An accepted personal publication must be reconciled into the original durable
+mapping before enabling a different machine publisher; caller-scoped receiver
+idempotency does not deduplicate across personal and machine identities. Never
+silently switch callers and recreate a topic after an unknown result.
+
 The existing private `mathesis-production-state` ledger holds one CAS index at
 `lean4human-sync/state.json`, immutable requests at
 `lean4human-sync/requests/<identity-sha256>.json`, and content-addressed original
