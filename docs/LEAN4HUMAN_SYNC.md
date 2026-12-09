@@ -16,7 +16,7 @@ MATHESIS_CATALOG_CONTROL_BINARY=target/debug/mathesis-catalog-control \
   scripts/catalog-control lean4human-sync reconcile --apply --limit 1 --max-in-flight 10
 ```
 
-Without `--apply`, reconcile is a local plan and needs no credentials. The plan
+Without `--apply`, reconcile and observe are local plans and need no credentials. The plan
 reads the published `prepared-paper-targets-index.json` and original public
 packages from the selected Catalog checkout. It checks each package, source and
 Lean digest, full-file target, environment, bilingual text, attribution and the
@@ -170,6 +170,25 @@ Actions matrix. Invalid requests and conflicting bindings need attention and
 retain their original evidence. Permanent rejection is not silently resubmitted
 under a new key.
 
+A bound HTTP 200 with receiver stage `failed` is `receiver_failed`, including
+the original provisioning step and error. It stops the delivery batch and saves
+the pause deadline; the next eligible reconcile handles that original failed ID
+before creating new topics. Historical `accepted` records with a saved failed
+stage are reported truthfully without rewriting their old evidence. `accepted`
+alone does not mean provisioning succeeded or source approval was granted.
+
+`lean4human-sync observe --apply --limit 1 [--identity ORIGINAL_TARGET_ID]`
+uses the configured publisher identity to GET existing original publication IDs.
+It preserves main's source gate, original request binding, pause deadlines and
+readiness checks, and never publishes or recovers a publication. It skips
+uncertain sends that have no confirmed remote ID. Bounded observations visit the
+oldest observation times first, including older pending IDs before recently
+observed failures; selecting an identity requires an existing original record.
+A missing credential or unavailable read remains an error/pending state and does
+not permit a publication POST. This authenticated publication-status path can
+track provisioning and source approval while deliveries are paused. The public
+proof/result collector below reads a different surface after readiness.
+
 `accepted` means a bound receiver publication was observed. `ready` additionally
 requires anonymous public readback of the same problem/repository, original Lean
 bytes and digest, and the actual ready registry/environment plus Target.lean at
@@ -180,25 +199,32 @@ remain distinct; this sender never awards proof credit.
 ## GitHub Actions and publisher configuration
 
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
-manual dispatch. Sends and public result collection have independent, default-off
-automation switches. Enabling either runs its selected work hourly at minute 47
-and after a successful trusted default-branch `Publish Mathesis papers` workflow.
+manual dispatch. Publication controls and public result collection have independent,
+default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery
+reconciliation hourly at minute 47 and after a successful trusted default-branch
+`Publish Mathesis papers` workflow. `SYNC_AUTOMATION=observe` selects authenticated
+original-publication observation on the hourly schedule while delivery stays
+paused. `RESULTS_AUTOMATION=enabled` independently selects public result collection
+on both triggers, including when delivery is paused or unconfigured. These names
+use the full `MATHESIS_LEAN4HUMAN_` prefix in the settings table below.
 Only same-repository publisher runs originating from schedule or manual dispatch
 qualify. The sync job and checkout both require the Catalog default branch;
 forks, other refs and untrusted workflow completions cannot reach credentials.
 
 Result collection runs immediately after native checks, before any current-source
 plan or sender credential use. A result-only run skips discovery and reconciliation.
-If both are selected, each executes once in sequence with a fresh state-only App
-token. A failed result mint/read does not suppress the selected sender plan and
-reconcile; failed discovery or unavailable sender credentials cannot suppress the
-earlier result read. Failures remain visible as failed steps/jobs. The existing
+When collection and publication controls are both selected, each executes once
+in sequence with a fresh state-only App token. A failed result mint/read does not
+suppress the selected publication plan and observe/reconcile operation; failed
+discovery or unavailable publisher credentials cannot suppress the earlier result
+read. Failures remain visible as failed steps/jobs. The existing
 concurrency group keeps runs serialized with cancellation disabled, while Rust
 CAS checkpoints retain the admitted evidence. There is no retry action, fan-out
 matrix or second sender. The ordinary publisher has its independent cadence.
 
 All selection, state and HTTP behavior is Rust. Actions supplies only triggers,
-the existing state-only App capability and, for sends, the configured sender credentials. Each
+the existing state-only App capability and, for authenticated publication controls,
+the configured publisher credentials. Each
 run writes job summaries and bounded plan/result/sync artifacts for the selected
 operations. Those artifacts are observational; the Git ledger remains the durable
 authority.
@@ -214,7 +240,7 @@ Configure on **Mathesis Catalog**:
 | `MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY` | secret | Proxy-scoped key for the same existing person, restricted to that service |
 | `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID` | variable | Client ID, required only for service-account mode |
 | `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET` | secret | Client secret, required only for service-account mode |
-| `MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` | variable | `enabled` opts into automatic sends; absent stays off |
+| `MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` | variable | `enabled` opts into delivery reconciliation; `observe` only observes original publication IDs hourly; absent stays off |
 | `MATHESIS_LEAN4HUMAN_SYNC_LIMIT` | variable | Automatic run limit, initially `1` |
 | `MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT` | variable | In-flight bound, initially `10` |
 | `MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION` | variable | `enabled` opts into automatic public result reads/checkpoints independently of sends; absent stays off |
@@ -247,12 +273,17 @@ Rust requires it to equal the saved ledger subject. To pause collection, disable
 only its automation variable; existing observations remain available to the
 publisher. Pausing sends similarly preserves result collection.
 
-For one explicit manual read/checkpoint, select `read_results=true`,
-`result_limit=10` (or another `1..100` bound), and keep `apply=false`. `apply` keeps
-its existing meaning of authorizing sends; selecting both performs both bounded
-operations once. With neither selected, dispatch stays a credential-free local
-plan even when automation variables are enabled. The sender's separate `limit`
-and `max_in_flight` inputs retain their existing ranges and defaults.
+For one explicit manual public result read/checkpoint, select `read_results=true`,
+`result_limit=10` (or another `1..100` bound), and keep `apply=false`. That dispatch
+is collector-only regardless of `mode`. To checkpoint authenticated publication
+observations, select `apply=true, mode=observe` (the default mode), optionally
+with the original `identity`. For delivery reconciliation, explicitly select
+`apply=true, mode=reconcile` and leave `identity` empty. An unsupported mode or
+identity outside observe mode fails before an observe/reconcile command runs. Selecting
+`read_results=true` alongside either authorized mode first collects public
+results, then performs that bounded publication operation. With both booleans
+false, dispatch stays a credential-free local plan even when automation variables
+are enabled. The separate `limit` and `max_in_flight` ranges/defaults are unchanged.
 
 Start with the manual plan and a small real batch under the configured identity.
 Keep `accepted` and `ready` separate: a source review can remain pending while

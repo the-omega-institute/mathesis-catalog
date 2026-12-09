@@ -15,6 +15,11 @@ author-selected archive, genuine source-package and external-result contracts.
 This is a remotely preserved source pin, not deployment evidence. Deploy the
 compatible Mathesis API/worker and verify it before activating these paths.
 The Core PR is [mathesis#261](https://github.com/the-omega-institute/mathesis/pull/261).
+The later compatible Core source is
+`c4e69742e976b7f4ae71d2a73d605660ea06233f`. Its internal runtime/authentication
+and capture repairs leave the public source/preprint/target/result contracts
+unchanged; the Catalog SDK, proof-harness and projection source trees are
+identical to the immutable publisher pin. That pin remains the producer contract.
 The existing GitHub App must have sufficient repository administration/member
 permissions for the selected public paper repos. No extra publisher credential
 is stored by Core. This PR does not dispatch publication or grant real accounts.
@@ -261,10 +266,11 @@ manuscript, real registry/file/index/Core-sidecar readback, and ordinary review,
 merge and deployment gates. No DOI registration, real grant, L4H delivery or
 deployment is claimed by these fixtures.
 
-The 2026-12-10 integration accepts that exact remotely preserved source against
-Catalog’s staged merge of `69e245bdea7dbf88dc9afa68661a5ce3479af536` and main
-`b27a467b8136514b2a3e9c7fb8d17866242ff398` (including #225–#230). The merge is
-staged and uncommitted. Validation used the existing `scripts/build-catalog.sh`,
+The earlier 2026-12-10 integration is preserved at Catalog
+`5267758c059288770496f8612e3a179a455acae2`, merging
+`69e245bdea7dbf88dc9afa68661a5ce3479af536` and main
+`b27a467b8136514b2a3e9c7fb8d17866242ff398` (including #225–#230).
+That validation used the existing `scripts/build-catalog.sh`,
 one SDK/Catalog target and the existing API target, debug info disabled and no
 incremental builds. The full native suite passed 626 tests (39 expected ignores);
 both captured owner-admission/history gates passed individually; formatting,
@@ -288,6 +294,29 @@ two-second CLI-stream timing timeout passed alone (0.17 seconds) and the complet
 workspace passed with two test threads; no test, timeout or Core source was changed.
 These are local source/byte/durability checks, without a model, live publication,
 receiver admission or kernel-proof claim.
+
+The subsequent bounded current-main integration leaves the merge of preserved
+Catalog `5267758c059288770496f8612e3a179a455acae2` and main
+`ec6189350ad35dd713c6b5cabefcf690ab5761ab` staged and uncommitted. It retains
+main's generated data, #231 terminal provisioning-failure batch stop and #233
+authenticated original-publication observation/fairness alongside the distinct
+public result collector. The merged controls and paused-delivery settings are
+documented in [LEAN4HUMAN_SYNC.md](LEAN4HUMAN_SYNC.md).
+
+This integration passed all 632 active native tests (39 expected ignores), both
+exact CI-selected owner-admission/history checks, the workflow's sync filter
+(42 passed, one live acceptance ignore), formatting, locked no-default checking
+and the native build. The existing workflow validator passed 43 activation,
+trust and failure cases plus seven actual shell dispatch/rejection cases, with
+state-only result authority and sender credential isolation checked. Three
+credential-free CLI plan variants agreed on 1788 rows and 1428 locally publishable
+targets; eight action/missing-credential guards passed without live source reads
+or receiver mutations. An initial suite invocation omitted the existing SDK
+binary; supplying the pinned helper resolved those local setup failures before
+the complete passing rerun. No gate was changed for that failure. The no-default
+check retained five dead-code warnings. The unchanged pinned helper/source bridge
+and Core test evidence above was reused; no full Core/web/harness rerun was needed.
+Independent review and deployment remain caller-owned.
 
 Supplemental `cargo clippy --locked --all-targets -- -D warnings` on native Catalog
 exited 101 (1073 library / 1226 library-test diagnostics). Its first failure is

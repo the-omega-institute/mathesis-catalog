@@ -410,6 +410,14 @@ sync = YAML.load_file('.github/workflows/lean4human-sync.yml')
 sync_triggers = sync['on'] || sync[true]
 raise 'Lean4Human sync must default to a secret-free manual plan with hourly compensation' unless
   sync_triggers.dig('workflow_dispatch', 'inputs', 'apply', 'default') == false &&
+  sync_triggers.dig('workflow_dispatch', 'inputs', 'mode') == {
+    'description' => 'Observe original IDs without receiver writes, or reconcile deliveries',
+    'type' => 'choice', 'options' => %w[observe reconcile], 'default' => 'observe'
+  } &&
+  sync_triggers.dig('workflow_dispatch', 'inputs', 'identity') == {
+    'description' => 'Optional original Mathesis target identity (observe mode only)',
+    'type' => 'string', 'default' => ''
+  } &&
   sync_triggers.dig('workflow_dispatch', 'inputs', 'read_results') == {
     'description' => 'Read public results for original deliveries and checkpoint the private ledger (no sends)',
     'type' => 'boolean', 'default' => false
@@ -442,6 +450,22 @@ raise 'sync must check default-branch native controls before separate serialized
   sync_steps.first['with'] == {'ref' => '${{ github.event.repository.default_branch }}', 'persist-credentials' => false} &&
   [result_mint, sync_mint].all? { |s| s['uses'] == source_mint['uses'] && s['with'] == core_state_mint } &&
   sync_steps.select { |s| s['uses'].to_s.include?('create-github-app-token') } == [result_mint, sync_mint]
+expected_sync_run = <<~'BASH'
+  if [ "$SYNC_MODE" = observe ]; then
+    args=(lean4human-sync observe --apply --limit "$SYNC_LIMIT")
+    if [ -n "$SYNC_IDENTITY" ]; then
+      args+=(--identity "$SYNC_IDENTITY")
+    fi
+    scripts/catalog-control "${args[@]}" --report "$RUNNER_TEMP/lean4human-sync.json"
+  elif [ "$SYNC_MODE" = reconcile ] && [ -z "$SYNC_IDENTITY" ]; then
+    scripts/catalog-control lean4human-sync reconcile --apply \
+      --limit "$SYNC_LIMIT" --max-in-flight "$SYNC_MAX_IN_FLIGHT" \
+      --report "$RUNNER_TEMP/lean4human-sync.json"
+  else
+    echo 'Unsupported sync mode or identity supplied outside observe mode' >&2
+    exit 2
+  fi
+BASH
 raise 'result collection requires only original subject and state capability, with one bounded native read and no source discovery' unless
   result_reader.fetch('env') == core_env('result_state', 'state').merge(
     'MATHESIS_LEAN4HUMAN_SYNC_SUBJECT' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_SUBJECT }}',
@@ -459,9 +483,11 @@ raise 'result collection requires only original subject and state capability, wi
     'MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID' => '${{ vars.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID }}',
     'MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET' => '${{ secrets.MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET }}',
     'SYNC_LIMIT' => "${{ inputs.limit || vars.MATHESIS_LEAN4HUMAN_SYNC_LIMIT || '1' }}",
-    'SYNC_MAX_IN_FLIGHT' => "${{ inputs.max_in_flight || vars.MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT || '10' }}"
+    'SYNC_MAX_IN_FLIGHT' => "${{ inputs.max_in_flight || vars.MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT || '10' }}",
+    'SYNC_MODE' => "${{ inputs.mode || (vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' && 'reconcile' || 'observe') }}",
+    'SYNC_IDENTITY' => '${{ inputs.identity }}'
   ) &&
-  sync_sender['run'] == "scripts/catalog-control lean4human-sync reconcile --apply \\\n  --limit \"$SYNC_LIMIT\" --max-in-flight \"$SYNC_MAX_IN_FLIGHT\" \\\n  --report \"$RUNNER_TEMP/lean4human-sync.json\"\n" &&
+  sync_sender['run'] == expected_sync_run &&
   sync_steps.last['if'] == 'always()' &&
   sync_steps.last.dig('with', 'path').lines.map(&:strip) == %w[lean4human-plan.json lean4human-sync.json lean4human-results.json].map { |name| "${{ runner.temp }}/#{name}" }
 
@@ -506,16 +532,26 @@ sync_cases = [
   ['manual both', {'inputs.apply'=>true, 'inputs.read_results'=>true}, [true, true, true, true]],
   ['automatic default off', {'github.event_name'=>'schedule'}, [false, false, false, false]],
   ['automatic result only', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled'}, [true, true, false, false]],
+  ['automatic paused delivery observation', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'observe'}, [true, false, true, true]],
+  ['automatic paused observation and results', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'observe', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled'}, [true, true, true, true]],
+  ['unknown automation stays off', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'unknown', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'unknown'}, [false, false, false, false]],
+  ['unknown sender does not suppress collector', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'unknown', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled'}, [true, true, false, false]],
   ['automatic sender only', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'enabled'}, [true, false, true, true]],
   ['automatic both', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'enabled', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled'}, [true, true, true, true]],
   ['unavailable current discovery still collects', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.plan.outcome'=>'failure'}, [true, true, true, false]],
   ['failed result read still permits sender', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.results.outcome'=>'failure'}, [true, true, true, true]],
+  ['sender failure retains earlier collection', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.reconcile.outcome'=>'failure'}, [true, true, true, true]],
+  ['paused discovery failure retains collection', {'github.event_name'=>'schedule', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'observe', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled', 'steps.plan.outcome'=>'failure'}, [true, true, true, false]],
+  ['manual default ignores paused automation', {'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'observe'}, [true, false, true, false]],
+  ['manual collector only ignores paused automation', {'inputs.read_results'=>true, 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'observe'}, [true, true, false, false]],
   ['failed native checks mint nothing', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'steps.native.outcome'=>'failure'}, [true, false, false, false]],
   ['cancelled run mints nothing', {'inputs.apply'=>true, 'inputs.read_results'=>true, 'cancelled'=>true}, [true, false, false, false]]
 ]
 trusted_run = {'github.event_name'=>'workflow_run', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>'enabled', 'vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'enabled'}
 sync_cases << ['publisher completion default off', {'github.event_name'=>'workflow_run'}, [false, false, false, false]]
 sync_cases << ['publisher completion result only', trusted_run.merge('vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>''), [true, true, false, false]]
+sync_cases << ['paused observation remains hourly', trusted_run.merge('vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'observe', 'vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION'=>''), [false, false, false, false]]
+sync_cases << ['publisher completion only collects while delivery paused', trusted_run.merge('vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'observe'), [true, true, false, false]]
 sync_cases << ['trusted publisher completion', trusted_run, [true, true, true, true]]
 sync_cases << ['trusted manual publisher completion', trusted_run.merge('github.event.workflow_run.event'=>'workflow_dispatch'), [true, true, true, true]]
 sync_cases << ['configured default branch', trusted_run.merge('github.event.repository.default_branch'=>'develop', 'github.ref'=>'refs/heads/develop', 'github.event.workflow_run.head_branch'=>'develop'), [true, true, true, true]]
@@ -528,6 +564,14 @@ sync_cases << ['configured default branch', trusted_run.merge('github.event.repo
 %w[workflow_dispatch schedule].each do |event|
   sync_cases << ["untrusted #{event} ref", trusted_run.merge('github.event_name'=>event, 'github.ref'=>'refs/tags/untrusted', 'inputs.apply'=>true, 'inputs.read_results'=>true), [false, false, false, false]]
   sync_cases << ["fork #{event}", trusted_run.merge('github.event_name'=>event, 'github.repository'=>'fork/mathesis-catalog', 'inputs.apply'=>true, 'inputs.read_results'=>true), [false, false, false, false]]
+end
+[
+  {'github.ref'=>'refs/heads/feature'},
+  {'github.event.workflow_run.head_repository.full_name'=>'fork/mathesis-catalog'},
+  {'github.event.workflow_run.head_branch'=>'feature'},
+  {'github.event.workflow_run.conclusion'=>'failure'}
+].each_with_index do |overrides, i|
+  sync_cases << ["untrusted paused collector completion #{i}", trusted_run.merge('vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION'=>'observe').merge(overrides), [false, false, false, false]]
 end
 sync_cases.each do |name, overrides, expected|
   context = sync_context.merge(overrides)
@@ -551,6 +595,38 @@ raise 'failed sender App mint must not run reconcile or change result collection
   !sync_condition(sync_sender.fetch('if'), failed_mint) && sync_condition(result_mint.fetch('if'), failed_mint) &&
   sync_condition(result_reader.fetch('if'), failed_mint)
 puts "Lean4Human sync: #{sync_cases.length} activation, trust, secret-free plan and independent failure cases passed."
+
+# Execute the actual workflow dispatch shell through the existing launcher with
+# an inert argument recorder. No receiver, provider or GitHub call is possible.
+Tempfile.create(['mathesis-sync-command-', '.rb']) do |file|
+  file.write("#!/usr/bin/env ruby\nrequire 'json'\nputs JSON.generate(ARGV)\n")
+  file.flush
+  File.chmod(0700, file.path)
+  common_env = {
+    'PATH' => ENV.fetch('PATH'), 'MATHESIS_CATALOG_CONTROL_BINARY' => file.path,
+    'SYNC_LIMIT' => '3', 'SYNC_MAX_IN_FLIGHT' => '10', 'RUNNER_TEMP' => '/tmp/sync validation'
+  }
+  report_args = ['--report', '/tmp/sync validation/lean4human-sync.json']
+  shell_cases = [
+    ['observe', '', ['lean4human-sync', 'observe', '--apply', '--limit', '3'] + report_args],
+    ['observe', 'original identity; $(false)', ['lean4human-sync', 'observe', '--apply', '--limit', '3', '--identity', 'original identity; $(false)'] + report_args],
+    ['reconcile', '', ['lean4human-sync', 'reconcile', '--apply', '--limit', '3', '--max-in-flight', '10'] + report_args],
+    ['reconcile', 'original-id', nil], ['unknown', '', nil], ['', '', nil]
+  ]
+  shell_cases.each do |mode, identity, expected|
+    env = common_env.merge('SYNC_MODE' => mode, 'SYNC_IDENTITY' => identity)
+    output, error, status = Open3.capture3(env, 'bash', '-e', '-o', 'pipefail', '-c', sync_sender.fetch('run'), unsetenv_others: true)
+    if expected
+      raise "sync #{mode}: original command arguments changed" unless status.success? && error.empty? && JSON.parse(output) == expected
+    else
+      raise 'invalid sync mode/identity reached a command' unless status.exitstatus == 2 && output.empty? && error.include?('Unsupported sync mode')
+    end
+  end
+  output, error, status = Open3.capture3(common_env.merge('RESULT_LIMIT' => '10'), 'bash', '-e', '-o', 'pipefail', '-c', result_reader.fetch('run'), unsetenv_others: true)
+  raise 'public collector must run once with its own bound and no sender arguments' unless status.success? && error.empty? &&
+    JSON.parse(output) == ['lean4human-sync', 'read-results', '--apply', '--limit', '10', '--report', '/tmp/sync validation/lean4human-results.json']
+  puts "Lean4Human sync: #{shell_cases.length + 1} actual observe/reconcile/public-collector shell dispatch and rejection cases passed."
+end
 workflows = [workflow, engineering, sync, YAML.load_file('.github/workflows/native-controls.yml'), YAML.load_file('controls/collection-pages.yml')]
 steps = workflows.flat_map { |w| w['jobs'].values.flat_map { |job| job.fetch('steps', []) } }
 steps.each do |step|

@@ -115,7 +115,7 @@ fn stdin_json() -> Result<Value> {
 pub fn execute(mut raw: Vec<String>) -> Result<()> {
     if raw.is_empty() || raw[0] == "--help" || raw[0] == "help" {
         println!("mathesis-catalog-control <archive-publications|archive-preprints|lean4human-delivery|lean4human-sync|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
-        println!("lean4human-sync plan|prepare|adopt|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..10000] [--report FILE] consumes existing receiver APIs; plan/reconcile without --apply are local and credential-free. prepare --identity ID --subject SUBJECT --state-dir DIR freezes one original pilot request. adopt --identity ID --state-dir PILOT_PACKET --receipt FILE --apply imports an accepted pilot after a live read without publishing. lean4human-sync read-results --apply [--limit 1..100] [--report FILE] reads public receiver results and checkpoints the original Git ledger without receiver mutations.");
+        println!("lean4human-sync plan|prepare|adopt|observe|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..10000] [--report FILE] consumes existing receiver APIs; plan/observe/reconcile without --apply are local and credential-free. observe [--identity ID] --apply reads existing publication IDs and updates their checkpoint without publication or recovery POSTs. prepare --identity ID --subject SUBJECT --state-dir DIR freezes one original pilot request. adopt --identity ID --state-dir PILOT_PACKET --receipt FILE --apply imports an accepted pilot after a live read without publishing. lean4human-sync read-results --apply [--limit 1..100] [--report FILE] reads public receiver results and checkpoints the original Git ledger without receiver mutations.");
         return Ok(());
     }
     let command = raw.remove(0);
@@ -212,67 +212,78 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
         }
         "lean4human-sync" => {
             let root = args.root()?;
-            let result =
-                match args.action()? {
-                    "read-results" => {
-                        ensure(
-                            args.flag("apply"),
-                            "read-results checkpoints the existing Git ledger; --apply required",
-                        )?;
-                        let limit = args
-                            .optional("limit")
-                            .unwrap_or("10")
+            let result = match args.action()? {
+                "read-results" => {
+                    ensure(
+                        args.flag("apply"),
+                        "read-results checkpoints the existing Git ledger; --apply required",
+                    )?;
+                    let limit = args
+                        .optional("limit")
+                        .unwrap_or("10")
+                        .parse()
+                        .map_err(|_| Error::Invalid("invalid result limit".into()))?;
+                    crate::lean4human_sync::results::read_results(limit)?
+                }
+                "prepare" => {
+                    ensure(
+                        !args.flag("apply"),
+                        "prepare freezes local bytes and never publishes",
+                    )?;
+                    crate::lean4human_sync::prepare(
+                        &root,
+                        args.get("identity")?,
+                        args.get("subject")?,
+                        &args.path("state-dir")?,
+                    )?
+                }
+                "plan" => {
+                    ensure(!args.flag("apply"), "plan never applies remote effects")?;
+                    crate::lean4human_sync::plan(&root)?
+                }
+                "adopt" => {
+                    ensure(
+                        args.flag("apply"),
+                        "adopt requires --apply for durable checkpointing",
+                    )?;
+                    crate::lean4human_sync::adopt(
+                        &root,
+                        args.get("identity")?,
+                        &args.path("state-dir")?,
+                        &args.path("receipt")?,
+                    )?
+                }
+                "reconcile" | "observe" if !args.flag("apply") => {
+                    crate::lean4human_sync::plan(&root)?
+                }
+                "observe" => crate::lean4human_sync::observe_existing(
+                    &root,
+                    args.optional("limit")
+                        .unwrap_or("1")
+                        .parse()
+                        .map_err(|_| Error::Invalid("invalid --limit".into()))?,
+                    args.optional("identity"),
+                )?,
+                "reconcile" => {
+                    let number = |name: &str, default: &str| -> Result<usize> {
+                        args.optional(name)
+                            .unwrap_or(default)
                             .parse()
-                            .map_err(|_| Error::Invalid("invalid result limit".into()))?;
-                        crate::lean4human_sync::results::read_results(limit)?
-                    }
-                    "prepare" => {
-                        ensure(
-                            !args.flag("apply"),
-                            "prepare freezes local bytes and never publishes",
-                        )?;
-                        crate::lean4human_sync::prepare(
-                            &root,
-                            args.get("identity")?,
-                            args.get("subject")?,
-                            &args.path("state-dir")?,
-                        )?
-                    }
-                    "plan" => {
-                        ensure(!args.flag("apply"), "plan never applies remote effects")?;
-                        crate::lean4human_sync::plan(&root)?
-                    }
-                    "adopt" => {
-                        ensure(
-                            args.flag("apply"),
-                            "adopt requires --apply for durable checkpointing",
-                        )?;
-                        crate::lean4human_sync::adopt(
-                            &root,
-                            args.get("identity")?,
-                            &args.path("state-dir")?,
-                            &args.path("receipt")?,
-                        )?
-                    }
-                    "reconcile" if !args.flag("apply") => crate::lean4human_sync::plan(&root)?,
-                    "reconcile" => {
-                        let number = |name: &str, default: &str| -> Result<usize> {
-                            args.optional(name)
-                                .unwrap_or(default)
-                                .parse()
-                                .map_err(|_| Error::Invalid(format!("invalid --{name}")))
-                        };
-                        crate::lean4human_sync::reconcile(
-                            &root,
-                            number("limit", "1")?,
-                            number("max-in-flight", "10")?,
-                        )?
-                    }
-                    _ => return Err(Error::Invalid(
-                        "lean4human-sync action must be plan/prepare/adopt/reconcile/read-results"
+                            .map_err(|_| Error::Invalid(format!("invalid --{name}")))
+                    };
+                    crate::lean4human_sync::reconcile(
+                        &root,
+                        number("limit", "1")?,
+                        number("max-in-flight", "10")?,
+                    )?
+                }
+                _ => {
+                    return Err(Error::Invalid(
+                        "lean4human-sync action must be plan/prepare/adopt/observe/reconcile/read-results"
                             .into(),
-                    )),
-                };
+                    ))
+                }
+            };
             if let Some(path) = args.optional("report") {
                 write(&absolute(Path::new(path))?, &result)?;
             }
@@ -284,18 +295,22 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             } else if result["mode"] == "adopt" {
                 format!("Mathesis → Lean4Human: adopted original publication `{}` for `{}` after live readback. No publication POST.\n", s(&result["publication"]["problemId"]), s(&result["identity"]))
             } else {
-                format!("Mathesis → Lean4Human: mode `{}`, snapshot `{}`, {} targets, {} locally publishable. Remote calls: {}.\n\nRecords: `{}`\n",
+                format!("Mathesis → Lean4Human: mode `{}`, snapshot `{}`, {} targets, {} locally publishable. Receiver mutations: {}; publication reads: {}.\n\nRecords: `{}`\n",
                     s(&result["mode"]), s(&result["snapshot_sha256"]), result["total"], result["locally_publishable"],
-                    result["remote_mutations"], result["records"])
+                    result["remote_mutations"].as_u64().unwrap_or(0), result["publication_reads"].as_u64().unwrap_or(0), result["records"])
             };
             append_env("GITHUB_STEP_SUMMARY", &summary)?;
             if result["records"]["status_counts"]["attention"]
                 .as_u64()
                 .unwrap_or(0)
                 > 0
+                || result["records"]["status_counts"]["receiver_failed"]
+                    .as_u64()
+                    .unwrap_or(0)
+                    > 0
                 || result["records"]["source_holds"].as_u64().unwrap_or(0) > 0
             {
-                println!("::warning::Mathesis Lean4Human sync retained publications that need attention; see this run's sync summary and original ledger records.");
+                println!("::warning::Mathesis Lean4Human sync retained failed or held publications; see receiver stages, error counts and original ledger records.");
             }
             print(&result)
         }
