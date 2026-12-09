@@ -525,6 +525,32 @@ fn observation_read_failure_preserves_identity_and_never_falls_back_to_post() {
     );
     assert_eq!(state["nextAttemptAt"], 8600);
 }
+
+#[test]
+fn bounded_observation_visits_older_pending_ids_before_already_observed_failures() {
+    let (dir, rows) = fixtures(2);
+    let mut j = MemoryJournal::default();
+    let mut r = MockReceiver::new(&rows);
+    reconcile_with(dir.path(), SUBJECT, 2, 2, 1000, &mut j, &mut r).unwrap();
+    let key = sha(s(&rows[0]["identity"]).as_bytes());
+    let record = &mut j.state.as_mut().unwrap()["records"][&key];
+    record["remote"]["stage"] = json!("failed");
+    record["status"] = json!("receiver_failed");
+    record["observedAt"] = json!(4000);
+    let report = reconcile_selected_with(
+        dir.path(),
+        SUBJECT,
+        1,
+        1,
+        9000,
+        &mut j,
+        &mut r,
+        SyncMode::Observe(None),
+    )
+    .unwrap();
+    assert_eq!(report["events"][0]["identity"], rows[1]["identity"]);
+    assert_eq!(r.calls.len(), 2);
+}
 #[test]
 fn caller_rotation_and_duplicate_inventory_fail_before_any_effect() {
     let (dir, mut rows) = fixtures(1);
