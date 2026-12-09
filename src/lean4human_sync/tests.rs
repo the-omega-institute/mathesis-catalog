@@ -348,6 +348,65 @@ fn actual_git_ledger_fences_concurrent_senders_and_preserves_immutable_requests(
 }
 
 #[test]
+fn acknowledged_request_survives_a_lagging_branch_read_but_rejected_writes_do_not() {
+    use crate::github::{ledger_tests::Git, Api};
+    use std::sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    };
+    struct Replica {
+        git: Git,
+        lagging: Arc<AtomicBool>,
+    }
+    impl Api for Replica {
+        fn call(
+            &mut self,
+            method: &str,
+            path: &str,
+            body: Option<&Value>,
+            missing: bool,
+        ) -> Result<Option<Value>> {
+            if self.lagging.load(Ordering::SeqCst)
+                && method == "GET"
+                && path.contains("/git/trees/")
+            {
+                return Ok(Some(json!({"tree":[],"truncated":false})));
+            }
+            self.git.call(method, path, body, missing)
+        }
+    }
+    let lagging = Arc::new(AtomicBool::new(false));
+    let git = Git::new(&BTreeMap::new());
+    let mut api = Replica {
+        git,
+        lagging: lagging.clone(),
+    };
+    let path = request_path(&sha(b"acknowledged"));
+    let bytes = b"exact frozen request".to_vec();
+    let mut journal = SyncJournal::new(Ledger::new(&mut api, "production-state").unwrap());
+    assert!(journal.load().unwrap().is_none());
+    let state = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"records":{}});
+    journal
+        .save(&state, BTreeMap::from([(path.clone(), bytes.clone())]))
+        .unwrap();
+    lagging.store(true, Ordering::SeqCst);
+    assert!(
+        Journal::artifact(&mut journal.ledger, &path).is_err(),
+        "negative control reproduces the production missing-request failure"
+    );
+    assert_eq!(journal.artifact(&path).unwrap(), bytes);
+    let rejected = request_path(&sha(b"not-acknowledged"));
+    assert!(journal
+        .save(
+            &state,
+            BTreeMap::from([(rejected.clone(), b"not committed".to_vec())])
+        )
+        .is_err());
+    assert!(journal.artifact(&rejected).is_err());
+    assert_eq!(journal.artifact(&path).unwrap(), bytes);
+}
+
+#[test]
 fn a_new_valid_source_revision_does_not_create_another_topic() {
     let (dir, mut rows) = fixtures(1);
     let mut j = MemoryJournal::default();
