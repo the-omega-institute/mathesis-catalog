@@ -207,8 +207,15 @@ impl PublishedSources {
         let edition = candidate["current_version"]
             .as_u64()
             .ok_or_else(|| Error::Invalid("published edition missing".into()))?;
-        let (published_bytes, pinned_archive) =
-            whole_paper::published_edition(&checkout, head, edition)?;
+        let (published_bytes, pinned_archive) = if crate::preprint_source::is_preprint(candidate) {
+            ensure(
+                crate::preprint_source::current(candidate, &self.http)?,
+                "public preprint selection or bytes changed",
+            )?;
+            crate::preprint_source::published(&checkout, head, candidate)?
+        } else {
+            whole_paper::published_edition(&checkout, head, edition)?
+        };
         let published: Value = serde_json::from_slice(&published_bytes)?;
         ensure(
             [
@@ -228,7 +235,11 @@ impl PublishedSources {
             pinned_archive == archive_bytes,
             "Git published archive differs from selected source archive",
         )?;
-        let package = crate::source_members::parse(&archive_bytes).ok();
+        let package = if crate::preprint_source::is_preprint(candidate) {
+            Some(crate::preprint_source::package(candidate, &archive_bytes)?)
+        } else {
+            crate::source_members::parse(&archive_bytes).ok()
+        };
         let version = candidate["current_version"]
             .as_u64()
             .ok_or_else(|| Error::Invalid("published edition missing".into()))?;
@@ -244,6 +255,9 @@ impl PublishedSources {
                     format!("manuscript/{relative}"),
                     name.clone(),
                 ];
+                if crate::preprint_source::is_preprint(candidate) {
+                    paths = vec![format!("preprints/v{version}/manuscript/{relative}")];
+                }
                 if package.format == "tex" {
                     let legacy = crate::source_members::LEGACY_TEX_MEMBER;
                     paths.extend([
@@ -278,6 +292,9 @@ impl PublishedSources {
             pdf_reading = Some(reading);
         }
         let mut prior_credit = json!({"work":candidate["work"], "version":candidate["current_version"], "authors":candidate["authors"], "doi":candidate["doi"], "concept_doi":candidate["concept_doi"],"license":candidate["license"], "source":candidate["source"]});
+        if crate::preprint_source::is_preprint(candidate) {
+            prior_credit["preprint"] = candidate["preprint"].clone();
+        }
         if let Some(reading) = &pdf_reading {
             prior_credit["derived_pdf_reading"] = json!({"protocol":crate::source_reading::PROTOCOL,"basis":"published_pdf_text","receipt_sha256":reading.receipt_sha256,"pdf":reading.pdf_member,"pdf_url":reading.receipt["pdf_url"],"limitations":reading.receipt["limitations"]});
         }
@@ -428,6 +445,26 @@ impl PublishedSources {
     }
 
     fn package(&self, candidate: &Value) -> Result<(PathBuf, Vec<String>)> {
+        if crate::preprint_source::is_preprint(candidate) {
+            ensure(
+                self.source_first,
+                "preprints require independent source-first preparation",
+            )?;
+            let input = crate::preprint_source::binding(candidate)?;
+            let path = self
+                .stage
+                .join("preprints")
+                .join(format!("paper-{}", input.release.paper))
+                .join(format!(
+                    "preprints/v{}/source.archive",
+                    input.release.version
+                ));
+            let package = crate::preprint_source::package(
+                candidate,
+                &read_cap(&path, crate::source_members::ARCHIVE_LIMIT)?,
+            )?;
+            return Ok((path, package.members.into_keys().collect()));
+        }
         let projection = self.projection(candidate)?;
         // Reuse the frozen files/hash loader, including original credit/metadata.
         provider::projection_packet(&projection, s(&self.config["api_base"]))?;
@@ -842,6 +879,9 @@ impl Sources for PublishedSources {
             if row["publication"] == "public" {
                 rows.push(row);
             }
+        }
+        if self.source_first && plan["config"]["preprint_publication"] == true {
+            rows.extend(crate::preprint_source::staged(&self.stage)?);
         }
         Ok(rows)
     }

@@ -571,3 +571,30 @@ For that I6 repair, the remote acceptance procedure after pin admission and merg
 GitHub's context-availability table excludes `runner` from job-level `env`. The publisher now exports the same `MATHESIS_LAYER_CONTROL` path through `GITHUB_ENV` in its first step, with a runner-local working directory before checkout. The existing workflow/shell validator checks this precise caller contract; actual shell execution also verified the export with a path containing spaces. Triggers, default-branch fence, permissions, App boundaries, runner, timeouts and publication gates retain their original values. Ruby YAML/shell validation and rustfmt passed. I6 did not execute Python tests, Lean/Mathlib, paid authoring, provider/GitHub writes, publication, deployment or a local renderer/media build.
 
 The I6 handoff required caller-owned remote gates against the admitted SDK/template/catalog commits, native binary checks in the pinned renderer (including Java EPUBCheck path and libc compatibility), production dry-run and real authorized contribution/publication flows, source/owner admission and production readback. These requirements define the limits of that local evidence; they are not a current run-status assessment. Proposal/audit packets require their separate protected admission evidence; the I6 checks do not elaborate or admit any target. No full-goal satisfaction or release claim is made here.
+
+
+The 2026-12-09 Catalog integration continuation adds the Rust preprint source
+adapter and native read-only result consumption described in
+[research-preprints.md](research-preprints.md) and
+[LEAN4HUMAN_SYNC.md](LEAN4HUMAN_SYNC.md). It reuses the existing source-first
+harness, publisher and merged #224 sender/ledger. Exact source eligibility and
+prepared-source `preprint` support still require the documented additive Core/SDK
+contract; the result consumer in Core is likewise a separate deployment task.
+The new public-input and result-index fixtures exercise deterministic validation,
+not production delivery, proof admission or credit.
+
+Local validation used the single existing shared target cache and an immutable
+source export of admitted Mathesis SDK commit
+`4e9322dd89fe51243dfafd134f6e02ddf3664d4d`: `scripts/build-catalog.sh` passed
+125 SDK/harness tests (3 intentionally ignored) and built both release helpers.
+Using those helpers, `cargo test --locked -j 1 -- --test-threads=2` passed 618
+Catalog tests (39 intentionally ignored); both additional captured-provider
+owner-adapter/history tests required by native-controls passed explicitly.
+Formatting, no-default-features check, workflow/shell validation and staged/
+unstaged whitespace checks passed. One existing interrupted-HTTP fixture timed
+out in an earlier concurrent run, passed alone immediately, and passed in the
+complete run with two test threads. Optional strict all-target Clippy remains
+unclean under the repository's existing lint classes, dominated by the shared
+large Error type; no lint policy, error architecture or shared CI was changed to
+silence it. No sender activation, provider mutation, account grant, publication,
+merge or deployment was performed by this worker.

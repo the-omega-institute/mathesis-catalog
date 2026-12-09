@@ -184,10 +184,7 @@ impl Registry for Zenodo {
     fn upload(&mut self, bucket: &str, name: &str, bytes: &[u8]) -> Result<Receipt> {
         bucket_link(bucket)?;
         ensure(
-            matches!(
-                name,
-                "paper.pdf" | "source.archive" | "mathesis-archive.json"
-            ) && bytes.len() <= FILE_CAP,
+            archive_file(name) && bytes.len() <= FILE_CAP,
             "invalid frozen archive upload",
         )?;
         let (status, response) =
@@ -207,13 +204,19 @@ impl Registry for Zenodo {
             .ok_or_else(|| Error::Invalid("invalid archive file URL".into()))?;
         bucket_link(bucket)?;
         ensure(
-            matches!(
-                name,
-                "paper.pdf" | "source.archive" | "mathesis-archive.json"
-            ) && cap <= FILE_CAP,
+            archive_file(name) && cap <= FILE_CAP,
             "invalid original archive file",
         )?;
         self.request("GET", url, None, false, cap)
             .map(|(_, bytes)| bytes)
     }
+}
+fn archive_file(name: &str) -> bool {
+    matches!(
+        name,
+        "paper.pdf" | "source.archive" | "mathesis-archive.json" | "source.md" | "release.json"
+    ) || matches(
+        r"^media-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}-[1-9][0-9]{0,9}$",
+        name,
+    )
 }

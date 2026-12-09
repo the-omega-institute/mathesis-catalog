@@ -20,7 +20,8 @@ const MAX_ROWS: usize = 10_000;
 pub const MAX_FEED_BUDGET: usize = 32 * 1024 * 1024;
 
 pub fn managed(path: &str) -> bool {
-    path == FEED
+    path == crate::lean4human_sync::results::FEED
+        || path == FEED
         || path
             .strip_prefix(PACKAGE_PREFIX)
             .is_some_and(|name| matches(r"^[a-f0-9]{64}\.json$", name))
@@ -189,6 +190,13 @@ pub(crate) fn current_source(
     work: &Value,
     fetch: &dyn Fetch,
 ) -> Result<Option<(&'static str, Value)>> {
+    if crate::preprint_source::is_preprint(work) {
+        return match crate::preprint_source::current(work, fetch) {
+            Ok(true) => Ok(Some(("preprint", work["source"].clone()))),
+            Ok(false) | Err(Error::Http { status: 404, .. }) => Ok(None),
+            Err(error) => Err(error),
+        };
+    }
     let detail_at = |path: &str| -> Result<Value> {
         Ok(serde_json::from_slice(
             &fetch.fetch(&format!("{APP}{path}"), MAX_BYTES)?,
@@ -303,12 +311,16 @@ fn project_run(
     let package = if context.pdf_reading.is_some() {
         None
     } else {
-        Some(crate::source_members::parse_saved(
-            archive,
-            context
-                .archive_members
-                .contains_key(crate::source_members::LEGACY_TEX_MEMBER),
-        )?)
+        Some(if crate::preprint_source::is_preprint(work) {
+            crate::preprint_source::package(work, archive)?
+        } else {
+            crate::source_members::parse_saved(
+                archive,
+                context
+                    .archive_members
+                    .contains_key(crate::source_members::LEGACY_TEX_MEMBER),
+            )?
+        })
     };
     let mut source_members = BTreeMap::new();
     if let Some(reading) = &context.pdf_reading {
@@ -441,6 +453,9 @@ fn project_run(
         provenance["audit_sha256"] = child["audit_sha256"].clone();
         let mut source = source;
         source["kind"] = json!(kind);
+        if kind == "preprint" {
+            source["preprint"] = work["preprint"].clone();
+        }
         let path = s(&source["path"]);
         let authors: Vec<_> = arr(&work["authors"])
             .iter()
@@ -494,6 +509,7 @@ fn project_run(
             correction.apply(&mut row)?;
         }
         let path = format!("{PACKAGE_PREFIX}{}.json", sha(identity.as_bytes()));
+        crate::preprint_source::validate_prepared(&row)?;
         let mut package = json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":row["identity"],"work":row["work"],"version":row["version"],"archive_sha256":row["archive_sha256"],"repository":row["repository"],"source":row["source"],"target":row["target"],"source_utf8":source_utf8});
         if let Some(form) = handoff
             .inventory

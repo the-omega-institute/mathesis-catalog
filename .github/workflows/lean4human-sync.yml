@@ -4,9 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       apply:
-        description: Send a bounded batch using the configured publisher
+        description: Checkpoint original observations or reconcile a bounded delivery batch
         type: boolean
         default: false
+      read_results:
+        description: Read public results for original deliveries and checkpoint the private ledger (no sends)
+        type: boolean
+        default: false
+      result_limit:
+        description: Maximum original ready publications to read (1..100)
+        type: string
+        default: '10'
       mode:
         description: Observe original IDs without receiver writes, or reconcile deliveries
         type: choice
@@ -39,13 +47,15 @@ concurrency:
 jobs:
   sync:
     # workflow_run must never execute controls from an untrusted run or fork.
-    # Automated sends are opt-in; manual dispatch defaults to a secret-free plan.
+    # Result reads and sends have independent opt-ins. Manual dispatch defaults
+    # to a secret-free plan; every credentialed path uses default-branch code.
     if: >-
       github.repository == 'the-omega-institute/mathesis-catalog' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       ((github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) ||
-       ((vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' || vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'observe') &&
+       ((vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' || vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'observe' || vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION == 'enabled') &&
         (github.event_name == 'schedule' ||
-         (vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' &&
+         ((vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' || vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION == 'enabled') &&
           github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
           github.event.workflow_run.head_repository.full_name == github.repository &&
           github.event.workflow_run.head_branch == github.event.repository.default_branch &&
@@ -59,16 +69,58 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
-      - name: Validate and build the native sender before credentials
+      - name: Validate and build the native controls before credentials
+        id: native
         run: |
           cargo fmt --all --check
           cargo test --locked --lib lean4human_sync::
           cargo build --locked
+      # Collect first: neither discovery nor machine publication credentials are
+      # needed for a known ready delivery. Separate mints keep renewal scopes exact.
+      - name: Mint state-only result checkpoint capability
+        id: result_state
+        if: >-
+          !cancelled() && steps.native.outcome == 'success' &&
+          ((github.event_name == 'workflow_dispatch' && inputs.read_results) ||
+           (github.event_name != 'workflow_dispatch' && vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION == 'enabled'))
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.MATHESIS_CORE_APP_ID }}
+          private-key: ${{ secrets.MATHESIS_CORE_APP_PRIVATE_KEY }}
+          owner: the-omega-institute
+          repositories: mathesis-production-state
+          permission-contents: write
+      - name: Read original public proof and credit reports with bounded work
+        id: results
+        if: ${{ !cancelled() && steps.result_state.outcome == 'success' }}
+        env:
+          PUBLISHER_CORE_TOKEN: ${{ steps.result_state.outputs.token }}
+          PUBLISHER_CORE_APP_ID: ${{ vars.MATHESIS_CORE_APP_ID }}
+          PUBLISHER_CORE_APP_INSTALLATION_ID: ${{ steps.result_state.outputs.installation-id }}
+          PUBLISHER_CORE_APP_PRIVATE_KEY: ${{ secrets.MATHESIS_CORE_APP_PRIVATE_KEY }}
+          PUBLISHER_CORE_PROFILE: state
+          MATHESIS_LEAN4HUMAN_SYNC_SUBJECT: ${{ vars.MATHESIS_LEAN4HUMAN_SYNC_SUBJECT }}
+          RESULT_LIMIT: ${{ inputs.result_limit || vars.MATHESIS_LEAN4HUMAN_RESULTS_LIMIT || '10' }}
+        run: |
+          scripts/catalog-control lean4human-sync read-results --apply \
+            --limit "$RESULT_LIMIT" --report "$RUNNER_TEMP/lean4human-results.json"
       - name: Plan exact published targets without credentials
+        id: plan
+        if: >-
+          !cancelled() && steps.native.outcome == 'success' &&
+          ((github.event_name == 'workflow_dispatch' && (!inputs.read_results || inputs.apply)) ||
+           (github.event_name != 'workflow_dispatch' &&
+            (vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' ||
+             (github.event_name == 'schedule' && vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'observe'))))
         run: scripts/catalog-control lean4human-sync plan --report "$RUNNER_TEMP/lean4human-plan.json"
       - name: Mint state-only checkpoint capability
         id: state
-        if: github.event_name != 'workflow_dispatch' || inputs.apply
+        if: >-
+          !cancelled() && steps.plan.outcome == 'success' &&
+          ((github.event_name == 'workflow_dispatch' && inputs.apply) ||
+           (github.event_name != 'workflow_dispatch' &&
+            (vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'enabled' ||
+             (github.event_name == 'schedule' && vars.MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION == 'observe'))))
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
         with:
           app-id: ${{ vars.MATHESIS_CORE_APP_ID }}
@@ -77,7 +129,8 @@ jobs:
           repositories: mathesis-production-state
           permission-contents: write
       - name: Reconcile the original publications with bounded capacity
-        if: github.event_name != 'workflow_dispatch' || inputs.apply
+        id: reconcile
+        if: ${{ !cancelled() && steps.state.outcome == 'success' }}
         env:
           PUBLISHER_CORE_TOKEN: ${{ steps.state.outputs.token }}
           PUBLISHER_CORE_APP_ID: ${{ vars.MATHESIS_CORE_APP_ID }}
@@ -111,7 +164,7 @@ jobs:
             echo 'Unsupported sync mode or identity supplied outside observe mode' >&2
             exit 2
           fi
-      - name: Retain this run's plan and sync summary
+      - name: Retain this run's plan, result and sync summaries
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
@@ -119,5 +172,6 @@ jobs:
           path: |
             ${{ runner.temp }}/lean4human-plan.json
             ${{ runner.temp }}/lean4human-sync.json
+            ${{ runner.temp }}/lean4human-results.json
           if-no-files-found: ignore
           retention-days: 14

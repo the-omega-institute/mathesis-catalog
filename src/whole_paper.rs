@@ -701,8 +701,12 @@ fn validate_source_context(plan: &Plan, context: &SourcePreparation) -> Result<(
                     .is_some_and(|kind| kind == member_kind(name))
                 && paths.insert(&member.path)
                 && member.revision == plan.input.base_revision
-                && crate::source_members::relative(name, version)?
-                    == crate::source_members::relative(&member.path, version)?,
+                && if crate::preprint_source::is_preprint(&context.work) {
+                    member.path == format!("preprints/v{version}/manuscript/{name}")
+                } else {
+                    crate::source_members::relative(name, version)?
+                        == crate::source_members::relative(&member.path, version)?
+                },
             "published archive member differs from the immutable manuscript binding",
         )?;
     }

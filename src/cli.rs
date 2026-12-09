@@ -114,8 +114,8 @@ fn stdin_json() -> Result<Value> {
 }
 pub fn execute(mut raw: Vec<String>) -> Result<()> {
     if raw.is_empty() || raw[0] == "--help" || raw[0] == "help" {
-        println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
-        println!("lean4human-sync plan|prepare|adopt|observe|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..10000] [--report FILE] consumes existing receiver APIs; plan/observe/reconcile without --apply are local and credential-free. observe [--identity ID] --apply reads existing publication IDs and updates their checkpoint without publication or recovery POSTs. prepare --identity ID --subject SUBJECT --state-dir DIR freezes one original pilot request. adopt --identity ID --state-dir PILOT_PACKET --receipt FILE --apply imports an accepted pilot after a live read without publishing.");
+        println!("mathesis-catalog-control <archive-publications|archive-preprints|lean4human-delivery|lean4human-sync|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
+        println!("lean4human-sync plan|prepare|adopt|observe|reconcile [--apply] [--limit 1..25] [--max-in-flight 1..10000] [--report FILE] consumes existing receiver APIs; plan/observe/reconcile without --apply are local and credential-free. observe [--identity ID] --apply reads existing publication IDs and updates their checkpoint without publication or recovery POSTs. prepare --identity ID --subject SUBJECT --state-dir DIR freezes one original pilot request. adopt --identity ID --state-dir PILOT_PACKET --receipt FILE --apply imports an accepted pilot after a live read without publishing. lean4human-sync read-results --apply [--limit 1..100] [--report FILE] reads public receiver results and checkpoints the original Git ledger without receiver mutations.");
         return Ok(());
     }
     let command = raw.remove(0);
@@ -141,12 +141,16 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                 &Http::new()?,
             )?)
         }
-        "archive-publications" => {
+        "archive-publications" | "archive-preprints" => {
             ensure(
                 args.action()? == "reconcile",
-                "archive-publications action must be reconcile",
+                "archive action must be reconcile",
             )?;
-            let report = crate::archive::run(&args.path("output")?, args.flag("apply"))?;
+            let report = if command == "archive-preprints" {
+                crate::archive::preprints::run(&args.path("output")?, args.flag("apply"))?
+            } else {
+                crate::archive::run(&args.path("output")?, args.flag("apply"))?
+            };
             print(&crate::archive::summary(&report)?)
         }
         "repository-names" => {
@@ -209,6 +213,18 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
         "lean4human-sync" => {
             let root = args.root()?;
             let result = match args.action()? {
+                "read-results" => {
+                    ensure(
+                        args.flag("apply"),
+                        "read-results checkpoints the existing Git ledger; --apply required",
+                    )?;
+                    let limit = args
+                        .optional("limit")
+                        .unwrap_or("10")
+                        .parse()
+                        .map_err(|_| Error::Invalid("invalid result limit".into()))?;
+                    crate::lean4human_sync::results::read_results(limit)?
+                }
                 "prepare" => {
                     ensure(
                         !args.flag("apply"),
@@ -263,7 +279,7 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                 }
                 _ => {
                     return Err(Error::Invalid(
-                        "lean4human-sync action must be plan/prepare/adopt/observe/reconcile"
+                        "lean4human-sync action must be plan/prepare/adopt/observe/reconcile/read-results"
                             .into(),
                     ))
                 }
@@ -271,15 +287,17 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             if let Some(path) = args.optional("report") {
                 write(&absolute(Path::new(path))?, &result)?;
             }
-            let summary = if result["mode"] == "prepare" {
+            let summary = if args.action()? == "read-results" {
+                format!("Lean4Human result readback: {} original source observations; receiver mutations: 0.\n", arr(&result["entries"]).len())
+            } else if result["mode"] == "prepare" {
                 format!("Mathesis → Lean4Human: frozen personal-pilot target `{}`, request digest `{}`, key `{}`. No remote publication.\n",
                     s(&result["identity"]),s(&result["request_sha256"]),s(&result["idempotency_key"]))
             } else if result["mode"] == "adopt" {
                 format!("Mathesis → Lean4Human: adopted original publication `{}` for `{}` after live readback. No publication POST.\n", s(&result["publication"]["problemId"]), s(&result["identity"]))
             } else {
-                format!("Mathesis → Lean4Human: mode `{}`, snapshot `{}`, {} targets, {} locally publishable. Remote calls: {}.\n\nRecords: `{}`\n",
+                format!("Mathesis → Lean4Human: mode `{}`, snapshot `{}`, {} targets, {} locally publishable. Receiver mutations: {}; publication reads: {}.\n\nRecords: `{}`\n",
                     s(&result["mode"]), s(&result["snapshot_sha256"]), result["total"], result["locally_publishable"],
-                    result["remote_mutations"], result["records"])
+                    result["remote_mutations"].as_u64().unwrap_or(0), result["publication_reads"].as_u64().unwrap_or(0), result["records"])
             };
             append_env("GITHUB_STEP_SUMMARY", &summary)?;
             if result["records"]["status_counts"]["attention"]
@@ -353,11 +371,12 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             let source = args.root()?;
             let stage = args.path("stage")?;
             match args.action()? {
-                "prepare" => publisher::prepare_with_archives(
+                "prepare" => publisher::prepare_with_archive_reports(
                     &args.path("catalog-binary")?,
                     &source,
                     &stage,
                     args.optional("archive-report").map(Path::new),
+                    args.optional("preprint-archive-report").map(Path::new),
                 ),
                 "apply" | "apply-prepared" => {
                     let report = args

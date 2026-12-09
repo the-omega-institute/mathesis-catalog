@@ -42,6 +42,14 @@ pub struct Controls<'a> {
 }
 
 pub fn source_identity(work: &Value) -> Result<Value> {
+    if crate::preprint_source::is_preprint(work) {
+        let input = crate::preprint_source::binding(work)?;
+        return Ok(
+            json!({"work":work["work"],"version":work["current_version"],
+            "source_archive_sha256":work["source"]["sha256"],"preprint":input.release,
+            "preparation_sha256":input.selection.package_sha256}),
+        );
+    }
     ensure(
         work["publication"] == "public"
             && work["license"] == "CC-BY-4.0"
@@ -139,7 +147,7 @@ fn require_current_source(
     ensure(
         source_identity(&source.work)? == whole["published_source"]
             && whole::publication::current_source(&source.work, public)?.is_some(),
-        "original exact edition is no longer current and public with archive consent",
+        "original exact edition is no longer eligible and public for source preparation",
     )
 }
 

@@ -365,6 +365,17 @@ read-only DOI discovery command remains unchanged.
 
 ## Local validation
 
+The opt-in `archive-preprints reconcile` producer shares the existing Rust
+Zenodo transport and private archive state machine with accepted archives. Its
+independent permanent-consent input and citation index are documented in
+[Independent preprints](research-preprints.md). The default-off
+`MATHESIS_PREPRINT_ARCHIVES` workflow entry receives only the existing step-local
+archive credentials. `publish prepare --preprint-archive-report FILE` checks exact
+release, file, license, consent and registry bindings before staging the new
+`preprint-archive-index.json`; apply checks again and preserves original index
+rows. This does not extend accepted eligibility, change the SDK pin or provide
+L4H proof/admission authority.
+
 ```sh
 MATHESIS_CATALOG_BINARY=/absolute/path/to/pinned/mathesis-catalog \
   cargo test --locked

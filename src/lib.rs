@@ -38,6 +38,8 @@ pub mod paper_pipeline;
 #[cfg(feature = "pipeline")]
 pub mod paper_targets;
 #[cfg(feature = "pipeline")]
+pub mod preprint_source;
+#[cfg(feature = "pipeline")]
 pub mod products;
 #[cfg(feature = "pipeline")]
 pub mod provider;

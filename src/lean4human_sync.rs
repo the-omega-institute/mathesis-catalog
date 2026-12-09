@@ -10,6 +10,7 @@ use reqwest::{blocking::Client, redirect::Policy};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Read, path::Path, time::Duration};
 
+pub mod results;
 mod transport;
 use transport::Publisher;
 #[cfg(test)]
@@ -187,6 +188,7 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
         "public package is not bound to this inventory entry",
     )?;
     let source = checked_text(&package["source_utf8"], MAX_RESPONSE)?;
+    crate::preprint_source::validate_prepared(&package)?;
     ensure(
         sha(source.as_bytes()) == hash(&row["source"]["sha256"])?
             && row["source"]["bytes"].as_u64() == Some(source.len() as u64),
@@ -1028,6 +1030,11 @@ fn reconcile_selected_with(
                 false
             }
         };
+        if accepted {
+            // Keep the last bound publication response available when a later
+            // retry returns an unbound error body. The original bytes stay immutable.
+            r["publicationReceiptPath"] = r["receiptPath"].clone();
+        }
         if accepted && r["remote"]["stage"] == "ready" {
             let receipt: Value = serde_json::from_slice(&reply.bytes)?;
             match receiver.ready(&receipt, c) {

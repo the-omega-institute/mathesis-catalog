@@ -321,15 +321,24 @@ pub fn stage(
         publication::current_source(&context.work, public)?.is_some(),
         "prepared manuscript is no longer the current eligible public source",
     )?;
-    let current: Value = serde_json::from_slice(
-        &original
-            .get("paper.json")
-            .ok_or_else(|| {
-                Error::Invalid("owner checkout lacks its published manuscript record".into())
-            })?
-            .0,
-    )?;
-    ensure(
+    if crate::preprint_source::is_preprint(&context.work) {
+        crate::preprint_source::published(&repo, &base, &context.work)?;
+        ensure(
+            context.current_repository == plan.input.repository
+                && cmd(&["git", "symbolic-ref", "--short", "HEAD"], Some(&repo))?
+                    == plan.input.branch,
+            "preprint owner checkout repository/branch differs",
+        )?;
+    } else {
+        let current: Value = serde_json::from_slice(
+            &original
+                .get("paper.json")
+                .ok_or_else(|| {
+                    Error::Invalid("owner checkout lacks its published manuscript record".into())
+                })?
+                .0,
+        )?;
+        ensure(
         current["work"]["work"] == context.work["work"]
             && current["work"]["current_version"] == context.work["current_version"]
             && ["publication","license","source","authors","title"].iter().all(|field| current["work"][*field] == context.work[*field])
@@ -338,6 +347,7 @@ pub fn stage(
             && cmd(&["git","symbolic-ref","--short","HEAD"],Some(&repo))? == plan.input.branch,
         "owner checkout differs from the exact current prepared paper or needs authenticated location maintenance",
     )?;
+    }
     let exported = export(
         run,
         store,

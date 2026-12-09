@@ -16,7 +16,7 @@ MATHESIS_CATALOG_CONTROL_BINARY=target/debug/mathesis-catalog-control \
   scripts/catalog-control lean4human-sync reconcile --apply --limit 1 --max-in-flight 10
 ```
 
-Without `--apply`, reconcile is a local plan and needs no credentials. The plan
+Without `--apply`, reconcile and observe are local plans and need no credentials. The plan
 reads the published `prepared-paper-targets-index.json` and original public
 packages from the selected Catalog checkout. It checks each package, source and
 Lean digest, full-file target, environment, bilingual text, attribution and the
@@ -101,9 +101,23 @@ The Lexa production pilot used the existing `lean4human-api-service` connection
 and frozen request/key, and received publication `6b197b8ed6ca220dba87b425`.
 The separately configured `lean4human-lexa` connection passed `/api/v1/me` but
 was rejected by the publication API with `401 invalid_identity`; see
-[Lean4Human #600](https://github.com/the-omega-institute/lean4human/issues/600).
+[Lean4Human #600 (closed)](https://github.com/the-omega-institute/lean4human/issues/600#issuecomment-7557502001).
 Service selection is deployment-specific; inspect the current registered
 connection rather than assuming this pilot's IDs are universal.
+
+Caller readback on 2026-12-10 through that exact existing registered connection
+returned HTTP 200 for `/api/v1/admin/problems/6b197b8ed6ca220dba87b425`, repository
+`1490126940`, provisioning `awaiting_target` and no error. The original request/key
+is `d3f03a7e-e19a-8596-8519-b3959874d61c`. Its repository is
+`lean4human/L4H-20261209-160222-B425-Closed-form-of-int-0-1-T-m-with-numerators-A164660-and-denomina`,
+with frozen baseline `d73fc41bcbebec4242c2c0ef9c0ee88953e2f37c`. The caller independently
+hashed the 1337 public Target bytes to
+`5f65feb4d978ea63aa075cfe5744c1e6bc7d9a4d2a8e0b6a2f488e1d62af9fed`.
+Source approval remains independently pending, and the public problem read is
+404 until admission. These observations establish the existing delivery and
+original bytes; they do not establish readiness or proof completion. Preserve
+this identity and key for authorized recovery; no replay or second target is
+needed to address the earlier custom-connection trust failure.
 
 Personal pilots use the same deterministic target UUID as unattended delivery.
 An accepted personal publication must be reconciled into the original durable
@@ -156,6 +170,25 @@ Actions matrix. Invalid requests and conflicting bindings need attention and
 retain their original evidence. Permanent rejection is not silently resubmitted
 under a new key.
 
+A bound HTTP 200 with receiver stage `failed` is `receiver_failed`, including
+the original provisioning step and error. It stops the delivery batch and saves
+the pause deadline; the next eligible reconcile handles that original failed ID
+before creating new topics. Historical `accepted` records with a saved failed
+stage are reported truthfully without rewriting their old evidence. `accepted`
+alone does not mean provisioning succeeded or source approval was granted.
+
+`lean4human-sync observe --apply --limit 1 [--identity ORIGINAL_TARGET_ID]`
+uses the configured publisher identity to GET existing original publication IDs.
+It preserves main's source gate, original request binding, pause deadlines and
+readiness checks, and never publishes or recovers a publication. It skips
+uncertain sends that have no confirmed remote ID. Bounded observations visit the
+oldest observation times first, including older pending IDs before recently
+observed failures; selecting an identity requires an existing original record.
+A missing credential or unavailable read remains an error/pending state and does
+not permit a publication POST. This authenticated publication-status path can
+track provisioning and source approval while deliveries are paused. The public
+proof/result collector below reads a different surface after readiness.
+
 `accepted` means a bound receiver publication was observed. `ready` additionally
 requires anonymous public readback of the same problem/repository, original Lean
 bytes and digest, and the actual ready registry/environment plus Target.lean at
@@ -166,13 +199,35 @@ remain distinct; this sender never awards proof credit.
 ## GitHub Actions and publisher configuration
 
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
-manual dispatch. Once enabled, it runs after a successful trusted default-branch
-`Publish Mathesis papers` workflow and hourly as recovery. It has its own
-concurrency group with cancellation disabled; it cannot block the ordinary
-publisher on a target's review. All selection, state and HTTP behavior is Rust.
-Actions supplies only the trigger, existing state-only App capability and publisher
-credentials. Each run writes a job summary and bounded plan/sync artifact. Those
-artifacts are observational; the Git ledger remains the durable authority.
+manual dispatch. Publication controls and public result collection have independent,
+default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery
+reconciliation hourly at minute 47 and after a successful trusted default-branch
+`Publish Mathesis papers` workflow. `SYNC_AUTOMATION=observe` selects authenticated
+original-publication observation on the hourly schedule while delivery stays
+paused. `RESULTS_AUTOMATION=enabled` independently selects public result collection
+on both triggers, including when delivery is paused or unconfigured. These names
+use the full `MATHESIS_LEAN4HUMAN_` prefix in the settings table below.
+Only same-repository publisher runs originating from schedule or manual dispatch
+qualify. The sync job and checkout both require the Catalog default branch;
+forks, other refs and untrusted workflow completions cannot reach credentials.
+
+Result collection runs immediately after native checks, before any current-source
+plan or sender credential use. A result-only run skips discovery and reconciliation.
+When collection and publication controls are both selected, each executes once
+in sequence with a fresh state-only App token. A failed result mint/read does not
+suppress the selected publication plan and observe/reconcile operation; failed
+discovery or unavailable publisher credentials cannot suppress the earlier result
+read. Failures remain visible as failed steps/jobs. The existing
+concurrency group keeps runs serialized with cancellation disabled, while Rust
+CAS checkpoints retain the admitted evidence. There is no retry action, fan-out
+matrix or second sender. The ordinary publisher has its independent cadence.
+
+All selection, state and HTTP behavior is Rust. Actions supplies only triggers,
+the existing state-only App capability and, for authenticated publication controls,
+the configured publisher credentials. Each
+run writes job summaries and bounded plan/result/sync artifacts for the selected
+operations. Those artifacts are observational; the Git ledger remains the durable
+authority.
 
 Configure on **Mathesis Catalog**:
 
@@ -185,9 +240,11 @@ Configure on **Mathesis Catalog**:
 | `MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY` | secret | Proxy-scoped key for the same existing person, restricted to that service |
 | `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_ID` | variable | Client ID, required only for service-account mode |
 | `MATHESIS_LEAN4HUMAN_SYNC_CLIENT_SECRET` | secret | Client secret, required only for service-account mode |
-| `MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` | variable | `enabled` opts into automatic sends; absent stays off |
+| `MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` | variable | `enabled` opts into delivery reconciliation; `observe` only observes original publication IDs hourly; absent stays off |
 | `MATHESIS_LEAN4HUMAN_SYNC_LIMIT` | variable | Automatic run limit, initially `1` |
 | `MATHESIS_LEAN4HUMAN_SYNC_MAX_IN_FLIGHT` | variable | In-flight bound, initially `10` |
+| `MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION` | variable | `enabled` opts into automatic public result reads/checkpoints independently of sends; absent stays off |
+| `MATHESIS_LEAN4HUMAN_RESULTS_LIMIT` | variable | Original ready publications read per automatic run, `1..100`, default `10` |
 
 Reuse the existing Core App settings with access only to
 `mathesis-production-state` and Contents write for checkpointing. Proxy mode
@@ -204,6 +261,29 @@ The optional direct service-account mode requires client credentials with
 grant; its tokens refresh before expiry. Neither mode requires creating a new
 account to replace a failed publication. Keep legacy
 `MATHESIS_LEAN4HUMAN_AUTOMATION` disabled; the native sender refuses dual activation.
+
+To collect existing deliveries while sends stay paused, leave
+`MATHESIS_LEAN4HUMAN_SYNC_AUTOMATION` off and enable only
+`MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION`. Retain the **original**
+`MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` and the existing state-only Core App settings.
+The collector neither receives nor requires a publication client ID/secret,
+personal token, legacy token, source-reader capability or provider credential.
+Changing the configured subject cannot move old publications to a new machine:
+Rust requires it to equal the saved ledger subject. To pause collection, disable
+only its automation variable; existing observations remain available to the
+publisher. Pausing sends similarly preserves result collection.
+
+For one explicit manual public result read/checkpoint, select `read_results=true`,
+`result_limit=10` (or another `1..100` bound), and keep `apply=false`. That dispatch
+is collector-only regardless of `mode`. To checkpoint authenticated publication
+observations, select `apply=true, mode=observe` (the default mode), optionally
+with the original `identity`. For delivery reconciliation, explicitly select
+`apply=true, mode=reconcile` and leave `identity` empty. An unsupported mode or
+identity outside observe mode fails before an observe/reconcile command runs. Selecting
+`read_results=true` alongside either authorized mode first collects public
+results, then performs that bounded publication operation. With both booleans
+false, dispatch stays a credential-free local plan even when automation variables
+are enabled. The separate `limit` and `max_in_flight` ranges/defaults are unchanged.
 
 Start with the manual plan and a small real batch under the configured identity.
 Keep `accepted` and `ready` separate: a source review can remain pending while
@@ -230,3 +310,134 @@ planning alone do not establish production throughput.
   topic automatically.
 - This path adds new identities incrementally. Connecting accepted declarations
   across topic DAGs and proof export back to TrureTuring remain separate work.
+
+## Public result readback
+
+`lean4human-sync read-results --apply --limit 10 --report FILE` reads only native
+public Lean4Human APIs and immutable public Git files. `--apply` authorizes
+checkpointing in the existing private Git ledger; it performs no Lean4Human
+mutation and requires no sender client secret or legacy/personal token. The
+configured original `MATHESIS_LEAN4HUMAN_SYNC_SUBJECT` and state-only App still
+identify the existing ledger. The existing sync workflow invokes this exact Rust
+command through the independently controlled periodic/manual result path above.
+Result collection does not activate the sender or request new submissions.
+
+It enumerates saved ready publication records, including missing/changed current
+sources, and uses their **original** package, exact serialized request and bound
+publication response. A later unbound error body cannot replace the last bound
+publication response (`publicationReceiptPath`, with the old `receiptPath` as a
+compatibility fallback). The reader preserves every original artifact and never
+needs current discovery or a model to reconnect a late result.
+
+The published source inspected for the reader was Lean4Human commit
+`6a0f2da94ef142aa74aecb4eca7323b4300d2c57`, `api/src/proof-openapi.json` and
+`api/src/proofs.rs`. Existing interfaces are:
+
+- `GET /api/v1/problems/{problemId}`: original problem ID, repository numeric ID
+  (JSON string), target `{id,digest,baselineSha,sourcePath,proofPath}`, statement
+  bytes and receiver status.
+- `GET /api/v1/problems/{problemId}/proofs`: `{status,proofs,nextCursor}`; at most
+  50 proof rows per page, continued using `?after={nextCursor}`. Cursor is the
+  last proofSha, strictly ascending. Status is `unproved`, `proved` or `disproved`.
+- Original baseline raw Git `lean/targets.json` and `Target.lean`, checked against
+  the saved target digest, exact full-file bytes and declared environment.
+
+Anonymous reads on 2026-12-09 of
+`L4H-20261209-131853-0B99-ChammamCauchyPositivityAttainment` and its proofs returned
+a bound ready target and `unproved`/empty history. This demonstrates the public
+read interface; it is not a Mathesis delivery, source verification or solution.
+
+The reader pins the problem/repository/target/baseline to the original sender
+ready evidence, or establishes that binding from the first complete public
+readback of a known bound ready publication. It rechecks the same binding on
+later reads and compares registry environment pins. Wrong identity, original
+request/package/response digest, target, baseline, source bytes or environment
+cannot become a complete observation. Status must agree across pages and both
+problem reads surrounding history. Reads are bounded to 100 pages, 2 MiB per
+response and 16 MiB total, with a 32-MiB published result-index bound. Repeated/nonadvancing cursors, missing pages, status
+races, malformed/partial responses and transport errors preserve the previous
+complete observation and mark the latest read `unavailable_or_mismatched`.
+They do not mean withdrawal or proof regression. The native API has no snapshot
+token: a complete traversal is not an atomic database snapshot. A concurrent
+insert below a cursor may appear only on the next read; every read starts at the
+first page again. Raw returned response bytes
+remain in a content-addressed incomplete attempt artifact; a transport failure
+without a body cannot supply bytes to retain.
+
+Every complete observation retains exact public GET response bytes as base64,
+URL, length and SHA-256, plus original request and publication response bytes.
+Artifacts use the existing immutable `lean4human-sync/receipts/{sha256}.json`
+namespace and CAS index; no database, proof queue or second delivery adapter is
+added. Identical repeat reads produce the same observation digest; late proofs
+or attribution produce a new immutable observation for the same original source
+version. A failed Git checkpoint retries the same reads and binding.
+
+The ordinary prepared-data publisher projects the saved observations to Catalog
+and Pages as `lean4human-results-index.json`. The existing hourly publisher starts
+at minute 23, so a scheduled minute-47 checkpoint is eligible for the next checked
+publication about 36 minutes later, plus normal runner/build/publication time.
+Only a successful existing checked publication updates the public index; failed
+publication leaves the durable checkpoint for the next successful run. The
+collector writes private state only and never dispatches the publisher. Its
+completion is not a publisher trigger, so this adds no event-trigger cycle or
+model/proof pipeline. Core's separate HTTPS consumer reads that published index.
+The index wire schema remains
+`mathesis.lean4human-results-index.v1`. `lean4human_sync::results::validate_projection`
+is the deterministic executable consumer validator, and
+`tests/fixtures/lean4human-results-index.json` is an exact executable output
+fixture (synthetic teaching identity, not a production receipt). The validator
+checks exact envelope fields/digests and replays the original public response
+bytes through the same target/history validator without network or model calls.
+
+The exact index has `{schema,destination,entries,remote_mutations:0}`.
+Each entry has `{observation_sha256,observation,last_read_state,last_checked_at}`.
+`last_checked_at` is Unix seconds; read state is `complete` or
+`unavailable_or_mismatched`. The observation digest hashes sorted compact JSON,
+not its pretty file representation. The observation has exactly:
+
+- `schema: mathesis.lean4human-result-observation.v1`;
+- `origin`: `{identity,work,version,archive_sha256,source,repository,target,
+  package_sha256,request_sha256,request_base64,entry_fingerprint,catalog_revision,
+  subject,idempotency_key,publication_id,publication_receipt}`. Source, repository
+  and target are the original prepared-package objects; preprint source includes
+  its complete original release/selection binding. The request digest hashes the
+  decoded exact request bytes. `publication_receipt` is `{sha256,base64}` of the
+  exact original bound response. Catalog revision can be null for old local
+  snapshots; otherwise it is a full original Git SHA.
+- `receiver`: `{problem_id,repository_id,repository_url,target_id,target_sha256,
+  baseline_sha,source_path,proof_path,environment}`. Repository ID is the original
+  numeric string. Environment is the exact declaration in the baseline registry,
+  checked against the original prepared environment; this is not a new kernel run.
+- `reported_status`, the complete `proofs` array, and ordered `evidence`, each
+  `{url,sha256,bytes,base64}`. Native proof rows retain verdict, proofSha/proofUrl,
+  runId/runAttempt/runUrl, pullRequestNumber/pullRequestUrl, optional
+  trureturingRevision/pullRequestCreatedAt and nullable author `{githubId,login}`.
+  Missing attribution stays null and may be filled by later receiver reads.
+- `evidence_kind: receiver_public_report`, `kernel_receipt: null`,
+  `mathesis_proof_admission: false`, `mathesis_credit: false`.
+
+These verdicts and authors are **receiver reports**. The APIs expose proof commit
+URLs, run/attempt and PR citations, author IDs/logins, and original target/baseline
+Git files. They do not expose the internal archived kernel receipt, its signature
+or full verification inputs through these endpoints. Catalog does not invent or
+infer those hidden receipts, equate a public status to Mathesis proof admission,
+or mint/reassign contribution credit. Native receiver semantics remain authoritative.
+
+The admitted Core/SDK source
+`766fcbd2202f6e90c293e60238fffcee10d1747e` implements the external-result consumer
+through the existing Rust source-sync/worker transport, configured by the distinct
+HTTPS `WISHPOOL_LEAN4HUMAN_RESULTS_INDEX_URL`, with bounded response parsing and
+the validation above. This source pin does not establish a deployed consumer. Rejoin the entire `origin` to Core's own original prepared source,
+release/version/resources/digests and target/environment; a current/new source
+must not substitute for an older origin. A known delivery's problem/repository/
+target/baseline/publication/machine identity is immutable. Deduplicate observations
+by original identity plus observation digest, and proof reports by original
+receiver binding plus proofSha; update late native attribution without duplicating
+credit. Keep observation history and last-read uncertainty separately from the
+receiver's reported status. Unknown/mismatched source or delivery identity is a
+quarantined public report, never an automatic proof/credit write. Store the raw
+evidence or immutable references and hashes durably, and present this as external
+receiver progress on the original research release. Existing proof admission and
+credit routes require their own original evidence. Compatible Core deployment,
+configuration and checked Catalog/Pages publication remain caller-owned live
+prerequisites; local bridge acceptance never supplies a production receipt.

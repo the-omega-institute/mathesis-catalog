@@ -3,6 +3,68 @@ use std::collections::VecDeque;
 
 const SUBJECT: &str = "mathesis-machine-fixture";
 
+#[test]
+fn exact_preprint_mapping_reuses_the_existing_sender_and_holds_wrong_release_authors() {
+    let (dir, mut rows) = fixtures(1);
+    let f: Value = serde_json::from_str(include_str!(
+        "../../tests/fixtures/preprint-preparation-input.json"
+    ))
+    .unwrap();
+    let input: crate::preprint_source::PreparationInput =
+        serde_json::from_value(f["input"].clone()).unwrap();
+    let work = crate::preprint_source::work(&f["release"], &input).unwrap();
+    let origin = format!("mathesis-papers/paper-{}", input.release.paper);
+    let row = &mut rows[0];
+    row["work"] = work["work"].clone();
+    row["version"] = work["current_version"].clone();
+    row["archive_sha256"] = work["source"]["sha256"].clone();
+    row["identity"] = json!(format!("{origin}/direct-0"));
+    row["repository"]["origin"] = json!(origin);
+    row["repository"]["current"] = json!(origin);
+    row["source"]["kind"] = json!("preprint");
+    row["source"]["preprint"] = work["preprint"].clone();
+    row["source"]["authors"] = f["release"]["authors"].clone();
+    row["source"]["sha256"] = json!(input.manuscript.sha256);
+    row["source"]["bytes"] = json!(input.manuscript.bytes);
+    row["source"]["path"] = json!("preprints/v1/manuscript/source.md");
+    row["source"]["url"] = json!(format!(
+        "https://github.com/{origin}/blob/{}/preprints/v1/manuscript/source.md",
+        "b".repeat(40)
+    ));
+    let save = |row: &mut Value| {
+        let path = format!(
+            "prepared-paper-targets/{}.json",
+            sha(s(&row["identity"]).as_bytes())
+        );
+        let mut package = json!({"schema":"mathesis.prepared-paper-target-package.v1","source_utf8":f["manuscript"]});
+        for field in [
+            "identity",
+            "work",
+            "version",
+            "archive_sha256",
+            "repository",
+            "source",
+            "target",
+        ] {
+            package[field] = row[field].clone();
+        }
+        let bytes = serde_json::to_vec(&package).unwrap();
+        std::fs::write(dir.path().join(&path), &bytes).unwrap();
+        row["package"] = json!({"path":path,"sha256":sha(&bytes)});
+    };
+    save(row);
+    let c = candidate(dir.path(), row).unwrap();
+    let request: Value = serde_json::from_slice(&c.request).unwrap();
+    assert_eq!(request["leanStatement"], row["target"]["lean"]);
+    assert_eq!(
+        request["targetRegistration"]["authors"],
+        f["release"]["authors"]
+    );
+    row["source"]["authors"] = json!(["Substituted Author"]);
+    save(row);
+    assert!(candidate(dir.path(), row).is_err());
+}
+
 fn fixtures(n: usize) -> (tempfile::TempDir, Vec<Value>) {
     let dir = tempfile::tempdir().unwrap();
     std::fs::create_dir(dir.path().join("prepared-paper-targets")).unwrap();

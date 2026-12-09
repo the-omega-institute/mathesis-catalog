@@ -11,15 +11,18 @@ fn outcome(row: &Value) -> &str {
         | "uncertain"
         | "needs_attention"
         | "retained_external_doi"
-        | "source_not_current") => status,
+        | "source_not_current"
+        | "not_eligible") => status,
         _ => "unclassified",
     }
 }
 
 pub fn summary(report: &Value) -> Result<Value> {
     ensure(
-        report["schema"] == "mathesis.accepted-archive-report.v1"
-            && report["configured"].is_boolean()
+        matches!(
+            s(&report["schema"]),
+            "mathesis.accepted-archive-report.v1" | "mathesis.preprint-archive-report.v1"
+        ) && report["configured"].is_boolean()
             && report["apply"].is_boolean(),
         "archive report lacks an explicit execution/configuration result",
     )?;
@@ -39,6 +42,14 @@ pub fn summary(report: &Value) -> Result<Value> {
         if let Some(id) = row["work"].as_str().filter(|id| record_id(id).is_ok()) {
             result["work"] = json!(id);
         }
+        if report["schema"] == "mathesis.preprint-archive-report.v1" {
+            if let Some(id) = row["release"]
+                .as_str()
+                .filter(|id| matches(r"^[a-f0-9-]{36}$", id))
+            {
+                result["release"] = json!(id);
+            }
+        }
         if let Some(version) = row["version"].as_u64().filter(|version| *version > 0) {
             result["version"] = json!(version);
         }
@@ -53,6 +64,8 @@ pub fn summary(report: &Value) -> Result<Value> {
                 "concurrent_checkpoint"
                     | "upstream_read_or_registry_failure"
                     | "source_or_archive_binding_failed"
+                    | "transient_read_failure"
+                    | "checkpoint_outcome_uncertain"
             )
         }) {
             result["error_class"] = json!(class);
@@ -60,7 +73,7 @@ pub fn summary(report: &Value) -> Result<Value> {
         records.push(result);
     }
     Ok(
-        json!({"schema":"mathesis.accepted-archive-summary.v1","generated_at":report["generated_at"],
+        json!({"schema":if report["schema"] == "mathesis.preprint-archive-report.v1" {"mathesis.preprint-archive-summary.v1"} else {"mathesis.accepted-archive-summary.v1"},"generated_at":report["generated_at"],
         "apply":report["apply"],"configured":report["configured"],"records":records,"total":entries.len(),"outcomes":outcomes,
         "original_recovery_observations":arr(&report["recovered_originals"]).len()}),
     )

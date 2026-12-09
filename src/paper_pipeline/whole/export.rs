@@ -39,7 +39,15 @@ pub fn export(
 ) -> Result<Value> {
     let plan = saved_plan(run)?;
     ensure(version > 0, "published version required")?;
-    let (paper, archive) = source::published_edition(repo, &plan.input.base_revision, version)?;
+    let (paper, archive) = if let Some(context) = plan
+        .source_preparation
+        .as_ref()
+        .filter(|c| crate::preprint_source::is_preprint(&c.work))
+    {
+        crate::preprint_source::published(repo, &plan.input.base_revision, &context.work)?
+    } else {
+        source::published_edition(repo, &plan.input.base_revision, version)?
+    };
     let paper_record: Value = serde_json::from_slice(&paper)?;
     let work = &paper_record["work"];
     let publication_identity = crate::paper_pipeline::reconcile::source_identity(work)?;
@@ -106,6 +114,8 @@ pub fn export(
             },
             members: BTreeMap::new(),
         }
+    } else if crate::preprint_source::is_preprint(work) {
+        crate::preprint_source::package(work, &archive)?
     } else {
         crate::source_members::parse_saved(&archive, legacy_tex_name)?
     };
@@ -117,6 +127,9 @@ pub fn export(
     for (name, bytes) in package.members {
         let relative = crate::source_members::relative(&name, version)?;
         let source = plan.sources.iter().find(|source| {
+            if crate::preprint_source::is_preprint(work) {
+                return source.member.path == format!("preprints/v{version}/manuscript/{name}");
+            }
             crate::source_members::relative(&source.member.path, version)
                 .is_ok_and(|p| crate::source_members::same_member_name(package.format, p, relative))
         });
