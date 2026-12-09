@@ -1,7 +1,15 @@
 //! A statement-check append does not invalidate a held job transition. Recover
 //! only a definite rejected ref update across those independent evidence files.
 //! Job, capacity, reservation, artifact and same-check races still fail closed.
+//! The explicit Lean4Human observation path depends only on its own namespace;
+//! it may preserve one unrelated job commit without acquiring launch ownership.
 use super::*;
+
+#[derive(Clone, Copy)]
+enum Scope {
+    StatementChecks,
+    Lean4HumanObservation,
+}
 
 fn rejected_ref(error: &Error) -> bool {
     let Error::Http {
@@ -41,6 +49,7 @@ fn refresh(
     api: &mut dyn Api,
     original: &State,
     files: &BTreeMap<String, Vec<u8>>,
+    scope: Scope,
 ) -> Result<State> {
     let fresh = api.state("production-state")?;
     compatible(
@@ -55,7 +64,11 @@ fn refresh(
     for path in paths {
         if original.entries.get(path) != fresh.entries.get(path) {
             compatible(
-                independent_check(path) && !files.contains_key(path),
+                !files.contains_key(path)
+                    && match scope {
+                        Scope::StatementChecks => independent_check(path),
+                        Scope::Lean4HumanObservation => !path.starts_with("lean4human-sync/"),
+                    },
                 "production checkpoint advanced under another operator; reconcile original intent",
             )?;
         }
@@ -90,7 +103,36 @@ pub(super) fn sync(
     api: &mut dyn Api,
     files: &BTreeMap<String, Vec<u8>>,
     message: &str,
+    current: State,
+) -> Result<()> {
+    sync_with_scope(api, files, message, current, Scope::StatementChecks)
+}
+
+pub(super) fn sync_lean4human_observation(
+    api: &mut dyn Api,
+    files: &BTreeMap<String, Vec<u8>>,
+    message: &str,
+    current: State,
+) -> Result<()> {
+    ensure(
+        files.contains_key("lean4human-sync/state.json")
+            && files.keys().all(|path| {
+                matches(
+                    r"^lean4human-sync/(state\.json|receipts/[a-f0-9]{64}\.json)$",
+                    path,
+                )
+            }),
+        "observation writes must contain only the original index and immutable receipts",
+    )?;
+    sync_with_scope(api, files, message, current, Scope::Lean4HumanObservation)
+}
+
+fn sync_with_scope(
+    api: &mut dyn Api,
+    files: &BTreeMap<String, Vec<u8>>,
+    message: &str,
     mut current: State,
+    scope: Scope,
 ) -> Result<()> {
     for attempt in 0..3 {
         match api.sync(
@@ -103,7 +145,7 @@ pub(super) fn sync(
         ) {
             Ok(_) => return Ok(()),
             Err(error) if attempt < 2 && rejected_ref(&error) => {
-                current = refresh(api, &current, files)?;
+                current = refresh(api, &current, files, scope)?;
             }
             Err(error) => return Err(error),
         }

@@ -1445,6 +1445,30 @@ impl<'a> Ledger<'a> {
             "Checkpoint Mathesis Lean4Human publication sync",
         )
     }
+    /// Only GET-based observation callers opt in. The index fence and immutable
+    /// artifacts remain held; unrelated job commits can be preserved on retry.
+    #[cfg(feature = "pipeline")]
+    pub(crate) fn put_lean4human_observation(
+        &mut self,
+        state: &Value,
+        files: BTreeMap<String, Vec<u8>>,
+    ) -> Result<()> {
+        ensure(
+            files
+                .keys()
+                .all(|path| matches(r"^lean4human-sync/receipts/[a-f0-9]{64}\.json$", path)),
+            "invalid Lean4Human observation artifact path",
+        )?;
+        let current = self.api.state("production-state")?;
+        self.put_checkpoint_with_observation(
+            "lean4human-sync/state.json",
+            state,
+            files,
+            current,
+            "Checkpoint Mathesis Lean4Human observation",
+            true,
+        )
+    }
     pub(crate) fn prepared_check(&mut self, key: &str) -> Result<Option<Value>> {
         ensure(
             matches(r"^[a-f0-9]{64}$", key),
@@ -1515,9 +1539,20 @@ impl<'a> Ledger<'a> {
         &mut self,
         path: &str,
         state: &Value,
+        files: BTreeMap<String, Vec<u8>>,
+        current: State,
+        message: &str,
+    ) -> Result<()> {
+        self.put_checkpoint_with_observation(path, state, files, current, message, false)
+    }
+    fn put_checkpoint_with_observation(
+        &mut self,
+        path: &str,
+        state: &Value,
         mut files: BTreeMap<String, Vec<u8>>,
         current: State,
         message: &str,
+        observation: bool,
     ) -> Result<()> {
         ensure(
             self.prepared_read_snapshot.is_none(),
@@ -1553,7 +1588,11 @@ impl<'a> Ledger<'a> {
         ring::rand::SecureRandom::fill(&ring::rand::SystemRandom::new(), &mut attempt)
             .map_err(|_| Error::Dependency("ledger transition entropy unavailable".into()))?;
         let message = format!("{message}\n\nState transition: {}", sha(&attempt));
-        checkpoint_retry::sync(self.api, &files, &message, current)?;
+        if observation {
+            checkpoint_retry::sync_lean4human_observation(self.api, &files, &message, current)?;
+        } else {
+            checkpoint_retry::sync(self.api, &files, &message, current)?;
+        }
         self.expected
             .insert(path.to_owned(), Some(blob_sha(&files[path])));
         Ok(())

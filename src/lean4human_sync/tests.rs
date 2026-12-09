@@ -589,6 +589,57 @@ fn observation_read_failure_preserves_identity_and_never_falls_back_to_post() {
 }
 
 #[test]
+fn real_observation_journal_recovers_unrelated_job_race_with_no_receiver_post() {
+    use crate::github::ledger_tests::Git;
+    let (dir, rows) = fixtures(1);
+    let mut memory = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    run(dir.path(), 1000, &mut memory, &mut receiver);
+    let key = sha(s(&rows[0]["identity"]).as_bytes());
+    let original = memory.state.as_ref().unwrap()["records"][&key]["remote"].clone();
+    memory
+        .files
+        .insert(STATE.into(), packed(memory.state.as_ref().unwrap()));
+    let mut api = Git::new(&memory.files);
+    api.wire_ref_errors = true;
+    let mut peer = api.peer();
+    api.at("POST", "/commits", move || {
+        Ledger::new(&mut peer, "production-state")
+            .unwrap()
+            .create(&json!({"key":"b".repeat(64),"phase":"authoring"}))
+            .unwrap();
+    });
+    let mut journal = SyncJournal::observation(Ledger::new(&mut api, "production-state").unwrap());
+    let report = reconcile_selected_with(
+        dir.path(),
+        SUBJECT,
+        1,
+        1,
+        5000,
+        &mut journal,
+        &mut receiver,
+        SyncMode::Observe(None),
+    )
+    .unwrap();
+    assert_eq!(report["remote_mutations"], 0);
+    assert_eq!(report["publication_reads"], 1);
+    assert_eq!(
+        receiver.calls.len(),
+        1,
+        "only the original fixture publication was sent"
+    );
+    let saved = journal.load().unwrap().unwrap();
+    assert_eq!(saved["records"][&key]["remote"], original);
+    assert_eq!(saved["records"][&key]["attempts"], 1);
+    drop(journal);
+    let objects = api.objects.lock().unwrap();
+    assert_eq!(objects.rejected_refs, 1);
+    assert!(objects
+        .files()
+        .contains_key(&format!("jobs/{}.json", "b".repeat(64))));
+}
+
+#[test]
 fn bounded_observation_visits_older_pending_ids_before_already_observed_failures() {
     let (dir, rows) = fixtures(2);
     let mut j = MemoryJournal::default();
