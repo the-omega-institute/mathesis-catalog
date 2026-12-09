@@ -59,6 +59,108 @@ fn projection(f: &Value, root: &Path) {
     }
 }
 
+fn retain_updates(f: &mut Value, updates: &BTreeMap<String, Vec<u8>>) {
+    for (name, bytes) in updates {
+        let hash = blob_sha(bytes);
+        f["blobs"][&hash] = json!(b64(bytes));
+        f["trees"]["base"][name] = json!({"path":name,"sha":hash,"mode":"100644","type":"blob"});
+    }
+}
+
+#[test]
+fn new_edition_members_replay_without_rewriting_history_and_refuse_conflicts() {
+    let mut f = capture();
+    let tmp = tempfile::tempdir().unwrap();
+    projection(&f, tmp.path());
+    let work = "khesin-li-2024-bipartite-encoder-equivalence";
+    let remote = state(&f, "base");
+    let first =
+        publisher::publication_snapshot(&mut Captured(&f), work, &remote, tmp.path()).unwrap();
+    let report: Value =
+        serde_json::from_slice(&first["versions/v2/.mathesis/manuscript-members.json"]).unwrap();
+    let member = object(&report["members"])
+        .unwrap()
+        .keys()
+        .next()
+        .unwrap()
+        .clone();
+    retain_updates(&mut f, &first);
+    let remote = state(&f, "base");
+    let replay =
+        publisher::publication_snapshot(&mut Captured(&f), work, &remote, tmp.path()).unwrap();
+    assert_eq!(
+        replay.len(),
+        4,
+        "same edition does not re-extract or add history"
+    );
+    for (name, bytes) in &replay {
+        assert_eq!(bytes, &first[name], "same-edition bytes {name}");
+    }
+    retain_updates(
+        &mut f,
+        &BTreeMap::from([(member.clone(), b"changed retained member".to_vec())]),
+    );
+    let remote = state(&f, "base");
+    assert!(publisher::publication_snapshot(&mut Captured(&f), work, &remote, tmp.path()).is_err());
+
+    // Even a correctly inventoried historical path cannot be adopted as a
+    // different member of a newly published edition.
+    let mut f = capture();
+    let base = tree(&f, "base");
+    let mut history: Value =
+        serde_json::from_slice(&base[".mathesis/collection-history.json"].0).unwrap();
+    let old_bytes = b"earlier human source".to_vec();
+    history["sha256"][&member] = json!(sha(&old_bytes));
+    retain_updates(
+        &mut f,
+        &BTreeMap::from([
+            (member, old_bytes),
+            (".mathesis/collection-history.json".into(), packed(&history)),
+        ]),
+    );
+    let remote = state(&f, "base");
+    let error =
+        publisher::publication_snapshot(&mut Captured(&f), work, &remote, tmp.path()).unwrap_err();
+    assert!(
+        error.to_string().contains("new edition source conflicts"),
+        "{error}"
+    );
+}
+
+#[test]
+fn unsupported_new_edition_source_keeps_archive_and_a_durable_gap() {
+    let f = capture();
+    let tmp = tempfile::tempdir().unwrap();
+    projection(&f, tmp.path());
+    let archive = b"%PDF-1.7\nnot a readable source package\0";
+    let mut paper = read(&tmp.path().join("paper.json")).unwrap();
+    paper["files"]["source"]["sha256"] = json!(sha(archive));
+    paper["files"]["source"]["bytes"] = json!(archive.len());
+    paper["work"]["source"]["sha256"] = json!(sha(archive));
+    paper["work"]["source"]["bytes"] = json!(archive.len());
+    write(&tmp.path().join("paper.json"), &paper).unwrap();
+    atomic(&tmp.path().join("source.archive"), archive).unwrap();
+    let updates = publisher::publication_snapshot(
+        &mut Captured(&f),
+        "khesin-li-2024-bipartite-encoder-equivalence",
+        &state(&f, "base"),
+        tmp.path(),
+    )
+    .unwrap();
+    assert_eq!(updates["versions/v2/publication/source.archive"], archive);
+    let name = "versions/v2/.mathesis/manuscript-members.json";
+    let report: Value = serde_json::from_slice(&updates[name]).unwrap();
+    assert_eq!(report["state"], "unavailable");
+    assert!(!s(&report["gap"]).is_empty());
+    assert!(object(&report["members"]).unwrap().is_empty());
+    assert!(!updates
+        .keys()
+        .any(|name| name.starts_with("versions/v2/manuscript/")));
+    let history: Value =
+        serde_json::from_slice(&updates[".mathesis/collection-history.json"]).unwrap();
+    assert_eq!(history["sha256"][name], sha(&updates[name]));
+}
+
 #[test]
 fn actual_publication_base_and_current_snapshot_preserve_frozen_inputs() {
     let f = capture();
@@ -81,14 +183,51 @@ fn actual_publication_base_and_current_snapshot_preserve_frozen_inputs() {
         tmp.path(),
     )
     .unwrap();
-    assert_eq!(updates.len(), 4);
-    for (n, b) in &updates {
+    for n in ["paper.json", "paper.pdf", "source.archive"] {
+        let n = format!("versions/v2/publication/{n}");
         assert_eq!(
-            current[n],
-            (b.clone(), "100644".into()),
+            current[&n],
+            (updates[&n].clone(), "100644".into()),
             "actual publisher snapshot {n}"
         );
     }
+    let report: Value =
+        serde_json::from_slice(&updates["versions/v2/.mathesis/manuscript-members.json"]).unwrap();
+    assert_eq!(report["state"], "available");
+    let archive = &updates["versions/v2/publication/source.archive"];
+    assert_eq!(report["archive_sha256"], sha(archive));
+    assert_eq!(report["archive_bytes"], archive.len());
+    // Decode the captured ZIP independently of the production materializer.
+    let mut source = zip::ZipArchive::new(std::io::Cursor::new(archive)).unwrap();
+    let members = object(&report["members"]).unwrap();
+    assert_eq!(members.len(), source.len());
+    assert_eq!(updates.len(), 5 + members.len());
+    for (name, member) in members {
+        let bytes = &updates[name];
+        let mut original = Vec::new();
+        source
+            .by_name(s(&member["archive_path"]))
+            .unwrap()
+            .read_to_end(&mut original)
+            .unwrap();
+        assert_eq!(bytes, &original);
+        assert_eq!(member["sha256"], sha(bytes));
+        assert_eq!(member["bytes"], bytes.len());
+    }
+    let history: Value =
+        serde_json::from_slice(&updates[".mathesis/collection-history.json"]).unwrap();
+    let previous: Value =
+        serde_json::from_slice(&current[".mathesis/collection-history.json"].0).unwrap();
+    for (name, hash) in object(&previous["sha256"]).unwrap() {
+        assert_eq!(&history["sha256"][name], hash, "retained history {name}");
+    }
+    for (name, bytes) in &updates {
+        if name.starts_with("versions/") {
+            assert_eq!(history["sha256"][name], sha(bytes), "new history {name}");
+        }
+    }
+    assert_eq!(history["work"], previous["work"]);
+    assert_eq!(history["source_commit"], previous["source_commit"]);
     for (n, row) in &base {
         if n.starts_with("versions/")
             || n.starts_with("manuscript/")

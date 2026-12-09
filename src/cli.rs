@@ -114,7 +114,7 @@ fn stdin_json() -> Result<Value> {
 }
 pub fn execute(mut raw: Vec<String>) -> Result<()> {
     if raw.is_empty() || raw[0] == "--help" || raw[0] == "help" {
-        println!("mathesis-catalog-control <archive-publications|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
+        println!("mathesis-catalog-control <archive-publications|archive-preprints|lean4human-delivery|paper-pipeline|publish|factory|collection|pins|verify-factory|discover-paper-doi|deploy-pages|check-monitor-repair|request-curation|curate-targets|material-policy|cma-content|hosted-materials|plan-content|serial-content|produce-video|promote-content|paper-products|bootstrap> [action] [options]\nNative Mathesis controls. paper-pipeline resources --whole-paper and plan/run --input SOURCE_SELECTION discover a complete paper before existing target preparation; --intake retains the single-target route. reconcile consumes the ordinary sealed publisher stage and its production admission controls; resume/status use original saved keys; publish uses per-target keys and existing admission/publication. hosted-materials reconcile --resume-only --key KEY selects one existing material job with its original gates. prepare/plan are read-only; --apply authorizes existing remote effects; --rehearsal isolates provider testing with no public writes/credit. curate-targets --apply prepares and publishes upstream curation only; --maintenance additionally opens the protected downstream maintenance PR. paper-pipeline check-prepared --workspace LEAN_WORKSPACE [--limit N] [--parallel N] [--apply] elaborates saved prepared statements once with the pinned harness (statement check only; no proof or credit); paper-pipeline check-target --workspace LEAN_WORKSPACE --target FILE checks one local Target.lean the same way; paper-pipeline direct-run --works all|pending|W1,W2 [--limit N] --state DIR --registry PAPER_TARGETS_JSON --workspace LEAN_WORKSPACE [--stages prepare,reading,export] [--agent claude|codex] [--parallel N] prepares accepted papers directly into prepared-batch/ (agents use direct-leancheck and direct-selfcheck).");
         return Ok(());
     }
     let command = raw.remove(0);
@@ -140,12 +140,16 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                 &Http::new()?,
             )?)
         }
-        "archive-publications" => {
+        "archive-publications" | "archive-preprints" => {
             ensure(
                 args.action()? == "reconcile",
-                "archive-publications action must be reconcile",
+                "archive action must be reconcile",
             )?;
-            let report = crate::archive::run(&args.path("output")?, args.flag("apply"))?;
+            let report = if command == "archive-preprints" {
+                crate::archive::preprints::run(&args.path("output")?, args.flag("apply"))?
+            } else {
+                crate::archive::run(&args.path("output")?, args.flag("apply"))?
+            };
             print(&crate::archive::summary(&report)?)
         }
         "repository-names" => {
@@ -262,11 +266,12 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             let source = args.root()?;
             let stage = args.path("stage")?;
             match args.action()? {
-                "prepare" => publisher::prepare_with_archives(
+                "prepare" => publisher::prepare_with_archive_reports(
                     &args.path("catalog-binary")?,
                     &source,
                     &stage,
                     args.optional("archive-report").map(Path::new),
+                    args.optional("preprint-archive-report").map(Path::new),
                 ),
                 "apply" | "apply-prepared" => {
                     let report = args
@@ -326,6 +331,32 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             _ => Err(Error::Invalid("guidance action must be plan".into())),
         },
         "collection" => match args.action()? {
+            "recover-navigation" => {
+                let catalog = args.path("catalog")?;
+                let works = crate::paper_pipeline::direct::works(&catalog)?;
+                let work = works
+                    .get(args.get("work")?)
+                    .ok_or_else(|| Error::Invalid("unknown published source work".into()))?;
+                let config = read(&catalog.join("publisher.json"))?;
+                print(&publisher::recover_navigation(
+                    &args.root()?,
+                    work,
+                    &config["repository_aliases"][args.get("work")?],
+                    args.get("revision")?,
+                )?)
+            }
+            "recover-source" => {
+                let works = crate::paper_pipeline::direct::works(&args.path("catalog")?)?;
+                let work = works
+                    .get(args.get("work")?)
+                    .ok_or_else(|| Error::Invalid("unknown published source work".into()))?;
+                ensure(
+                    crate::paper_pipeline::whole::publication::current_source(work, &Http::new()?)?
+                        .is_some(),
+                    "source recovery requires the unchanged current public source",
+                )?;
+                print(&publisher::recover_source(&args.root()?, work)?)
+            }
             "prepare" => crate::collection::prepare(
                 &args.path("projection")?,
                 &read(&args.path("detail")?)?,
@@ -723,6 +754,12 @@ fn paper_pipeline_cli_with_readback(
         let config = read(&a.root()?.join("production.json"))?;
         let harness = crate::paper_targets::harness()?;
         let workspace = a.path("workspace")?;
+        let banks = whole::publication::bank::load(&a.root()?)?;
+        let banks = if let Some(works) = a.optional("works") {
+            whole::publication::bank::select(banks, works)?
+        } else {
+            banks
+        };
         let mut api = Github::environment()?;
         let mut ledger = Ledger::new(&mut api, s(&config["state_repository"]))?;
         return print(&whole::publication::lean_check::run(
@@ -733,9 +770,8 @@ fn paper_pipeline_cli_with_readback(
                 limit: number("limit", "40")?,
                 parallel: number("parallel", "2")?,
                 apply: a.flag("apply"),
-                extra: whole::publication::bank::statements(&whole::publication::bank::load(
-                    &a.root()?,
-                )?)?,
+                include_ledger: a.optional("works").is_none(),
+                extra: whole::publication::bank::statements(&banks)?,
             },
         )?);
     }

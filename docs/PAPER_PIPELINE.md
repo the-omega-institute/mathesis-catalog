@@ -910,6 +910,39 @@ pull request to `main`. A delivery that changes only `prepared-batch/` is
 merged at once (the publisher re-verifies every bank); one that changes code
 waits for its CI and a manual merge.
 
+New direct runs read author-confirmed claims from the current edition in
+Catalog's `nodes.json`. Every copied manuscript member must match the actual
+published archive before the producer starts; export repeats that check. A
+legacy root manuscript is never accepted merely because a newer archive exists
+beside it. New execution contracts pin this source-reading rule, so saved older
+model work requires its original evidence or an explicitly fresh execution.
+
+For an existing repository missing the readable files of its newer immutable
+publication, `collection recover-source --root PAPER --catalog CATALOG --work ID`
+checks current public eligibility and the original archive/history, then uses the
+native bounded materializer to stage `versions/vN/manuscript/` and its member
+receipt. It appends their checksums to the existing history and registers source
+data in the existing host file map when present. It preserves earlier manuscript
+and publication bytes, refuses occupied or changed files, and performs no GitHub
+write. Review and publish that exact data change before rerunning preparation.
+
+Ordinary publication of a new edition now materializes the exact staged archive
+into the same versioned manuscript paths and member receipt automatically. It
+extends the checksummed history and existing host file map without changing their
+owners or execution checks. Unsupported source packages retain their original
+archive and a durable unavailable receipt with the concrete gap. A same-edition
+refresh preserves its existing history bytes; historical omissions still use
+the explicit recovery command above.
+
+When a repository rename leaves an existing book's request registrations on its
+original address, `collection recover-navigation --root PAPER --catalog CATALOG
+--work ID --revision ANCESTOR` retains the exact `paper.json` of a verified Git
+ancestor as a same-edition navigation snapshot. The old address must already be
+an admitted Catalog alias; all source, version, attribution and other metadata
+must agree with the current root after that address alone is normalized. The
+native command stages the original bytes, origin receipt and appended history
+for review, preserving the existing request registrations and template checks.
+
 The bank is reviewed content: commit the changed `prepared-batch/` files
 through the ordinary branch review. The run reads no ledger and publishes
 nothing.
@@ -922,6 +955,30 @@ applies the closed-`Prop` guard and checks the receipt's target and workspace
 digests. It saves one record per target digest and environment under
 `prepared-checks/`, outside `jobs/`, so a record never occupies provider
 capacity.
+
+For a specific prepared batch, add `--works WORK1,WORK2` (or `--works all`
+for all bank files). This selects only those bank statements and reads their
+exact saved check records directly, without enumerating unrelated model jobs.
+An empty, duplicate or unknown work is refused. With no selector the ordinary
+combined ledger-and-bank lane is unchanged. Both paths use the same pinned
+checker, environment, retry rules and publication records.
+
+Writable check lanes read each existing `prepared-checks/` file directly through
+GitHub's path API, verifying its requested path, byte count and Git blob digest.
+The saved blob identity still fences a later write against concurrent changes.
+The read-only publication view retains its single immutable index pin. Interrupted
+GET response bodies use the same three-attempt budget as other failed reads;
+an interrupted mutation response remains uncertain and is never replayed.
+
+When GitHub explicitly rejects a checkpoint ref update as non-fast-forward,
+the Rust ledger can retry across one intervening commit that changes only
+unrelated `prepared-checks/<digest>.json` evidence. It re-reads the exact tree,
+checks ancestry and preserves every checkpoint, artifact, capacity and source
+reservation baseline. At most three conditional writes are attempted. A change
+to the same check, any job or artifact, a longer history, or an uncertain
+mutation still requires ordinary explicit reconciliation. This lets the
+statement-check lane and material checkpoint lane coexist without force pushes
+or replacement model requests.
 
 - A statement refused by Lean, by the target format or by its deadline is
   recorded as `failed`, and its row is withheld from the public index.
@@ -1045,6 +1102,14 @@ windows. The dossier hash and URL remain discovery evidence. `--works` selects
 specific banks and preserves the other saved index links; changed search
 contracts create fresh intents and receipts without rewriting original searches.
 
+When Mathesis and a library use different work IDs, that library's source
+configuration may include `dossiers: {"mathesis-work": "Problems/upstream-id.md"}`.
+The native reader validates the path, reads it at the pinned library commit,
+and retains its real path, URL and hash. Contract `mathesis.source-dossier-links.v3`
+includes that explicit correspondence in each affected query intent; changing
+it executes a fresh search. Other queries keep their existing v2 contract.
+The paper, problem, declaration and author identities remain their own.
+
 The native runner saves each target/query/source intent before executing it,
 retains exact response bytes and reuses them on retry. `knowledge-searches-index.json`
 checksums the responses under `knowledge-searches/`. The publisher verifies the
@@ -1055,10 +1120,29 @@ search to the downloadable target package. These are discovery receipts;
 A source at a release commit does not establish declaration membership in a verified
 publication. A lexical match is not entailment, and a scoped miss is not global novelty.
 
+Full source coverage needs an explicit declaration binding for every target
+conjunct. A new proof sketched with existing helper lemmas remains partial
+coverage, including an arbitrary-parameter extension of a supplied base case.
+The comparison must name the remaining polynomial, coefficient, support, degree,
+reflection or counting bridge instead of treating a proposed argument as an
+existing statement. This distinction controls downstream task classification;
+it supplies no compiled coverage certificate or contribution credit.
+
 One publication pins the private compilation-check index to a single immutable
 Git revision, recorded as `prepared_statement_checks_revision` in its publication
 receipt. Individual checks are read by their exact blob identities. Missing
 checks stay pending until a later publication; this view cannot write checks.
+Job and source-evidence reads in that publication share the same immutable tree,
+and repeated blob reads reuse their exact bytes. The read view cannot perform any
+ledger transition. A previously published statement check supplies cached bytes
+only when the complete reconstructed Git blob hash equals the current pinned
+private index; changed timestamps, new evidence fields or another environment
+fall back to the actual original blob. A verified original record supplies the
+environment-file identities. No check or proof receipt is created by this reuse.
+Provider authentication, quota and transport failures abort projection before
+destination writes, preserving the last published inventory; they do not become
+paper-local source rejections. An actual stale or inconsistent source still
+withholds only that paper.
 Ordinary check/job writers retain their current-state reads and revision fences.
 Source archives, visibility, consent and target/source hashes keep their existing
 guards. This bounds index retrieval independently of the proposition count.
@@ -1109,6 +1193,11 @@ Validated public summaries are added to the matching bank entries only after
 checking their source version, archive and exact target. The publisher joins the
 original checksummed search receipt again before exposing `coverage.comparison`;
 raw mathematical arguments and provider logs are not part of that projection.
+The audit writer and publisher share the same public source-pin projection:
+the dossier locator remains in the original checksummed query intent, while
+the public source list retains its existing identity fields. The full query
+digest still binds that locator; changing a repository, revision, URL or license
+cannot pass as the original comparison.
 
 Curated original-problem status updates live under `problem-curation/` as ordinary
 predecessor-fenced `mathesis.collected-problem.v1` envelopes. Apply them through the

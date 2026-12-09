@@ -10,8 +10,14 @@ use std::{
 #[cfg(test)]
 mod actions_policy_tests;
 mod app;
+mod checkpoint_retry;
+#[cfg(all(test, feature = "pipeline"))]
+mod checkpoint_retry_tests;
+#[cfg(test)]
+mod http_read_tests;
 #[cfg(all(test, feature = "pipeline"))]
 pub(crate) mod ledger_tests;
+mod publication_reads;
 pub mod routing;
 pub const ORG: &str = "mathesis-papers";
 pub const SITE: &str = "https://papers.trureturing.org";
@@ -502,18 +508,26 @@ impl Http {
                     }
                     if (200..300).contains(&status) {
                         let mut bytes = Vec::new();
-                        response
-                            .take(cap as u64 + 1)
-                            .read_to_end(&mut bytes)
-                            .map_err(|_| {
-                                if method == "GET" {
-                                    Error::Retryable(format!("{service} response interrupted"))
-                                } else {
-                                    Error::Uncertain(format!(
-                                        "{service} {method} response interrupted"
-                                    ))
-                                }
-                            })?;
+                        let read = response.take(cap as u64 + 1).read_to_end(&mut bytes);
+                        if read.is_err() {
+                            if method == "GET" && attempt + 1 < attempts {
+                                std::thread::sleep(Duration::from_secs(attempt + 1));
+                                continue;
+                            }
+                            return Err(if method == "GET" {
+                                let target = url::Url::parse(url)
+                                    .map(|u| {
+                                        format!("{}{}", u.host_str().unwrap_or_default(), u.path())
+                                    })
+                                    .unwrap_or_default();
+                                Error::Retryable(format!(
+                                    "{service} response interrupted after {} bytes: {target}",
+                                    bytes.len()
+                                ))
+                            } else {
+                                Error::Uncertain(format!("{service} {method} response interrupted"))
+                            });
+                        }
                         ensure(bytes.len() <= cap, "HTTP response exceeds limit")?;
                         return Ok(Some(bytes));
                     }
@@ -630,6 +644,17 @@ pub trait Api {
         body: Option<&Value>,
         missing: bool,
     ) -> Result<Option<Value>>;
+    /// A fresh path read and its exact Git blob identity. Providers may avoid
+    /// downloading the complete repository tree for this bounded lookup.
+    fn file_blob(&mut self, name: &str, path: &str) -> Result<Option<(String, Vec<u8>)>> {
+        safe_path(path)?;
+        let state = self.state(name)?;
+        state
+            .entries
+            .get(path)
+            .map(|row| Ok((s(&row["sha"]).to_owned(), self.blob(name, row)?)))
+            .transpose()
+    }
     /// Only a provider-authenticated App identity can receive a new paper
     /// ruleset bypass. A static/PAT client cannot supply an arbitrary actor ID.
     fn publisher_app_actor(&mut self) -> Result<u64> {
@@ -1191,6 +1216,29 @@ impl Github {
     }
 }
 impl Api for Github {
+    fn file_blob(&mut self, name: &str, path: &str) -> Result<Option<(String, Vec<u8>)>> {
+        safe_path(path)?;
+        let encoded = path.split('/').map(urlpart).collect::<Vec<_>>().join("/");
+        let Some(value) = self.call(
+            "GET",
+            &format!("/repos/{ORG}/{name}/contents/{encoded}"),
+            None,
+            true,
+        )?
+        else {
+            return Ok(None);
+        };
+        ensure(
+            value["type"] == "file" && value["encoding"] == "base64" && value["path"] == path,
+            "GitHub path response differs from requested file",
+        )?;
+        let bytes = unb64(s(&value["content"]))?;
+        ensure(
+            value["sha"] == blob_sha(&bytes) && value["size"].as_u64() == Some(bytes.len() as u64),
+            "GitHub path blob identity differs",
+        )?;
+        Ok(Some((s(&value["sha"]).to_owned(), bytes)))
+    }
     fn publisher_app_actor(&mut self) -> Result<u64> {
         self.app
             .as_ref()
@@ -1233,7 +1281,8 @@ pub struct Ledger<'a> {
     // One held-value baseline per path: first enumeration, explicit read, or
     // successful write. An incidental listing never supersedes that baseline.
     expected: BTreeMap<String, Option<String>>,
-    prepared_read_snapshot: Option<(String, BTreeMap<String, Value>)>,
+    prepared_read_snapshot: Option<State>,
+    publication_blobs: BTreeMap<String, Vec<u8>>,
 }
 impl<'a> Ledger<'a> {
     pub fn new(api: &'a mut dyn Api, repository: &str) -> Result<Self> {
@@ -1249,35 +1298,37 @@ impl<'a> Ledger<'a> {
             api,
             expected: BTreeMap::new(),
             prepared_read_snapshot: None,
+            publication_blobs: BTreeMap::new(),
         })
     }
     /// One immutable compilation-evidence view for a read-only publication.
     /// New checks are observed by the next publication; ordinary job and
     /// statement-check writers keep their existing fresh reads and fences.
     pub(crate) fn pin_prepared_checks(&mut self) -> Result<String> {
-        if let Some((revision, _)) = &self.prepared_read_snapshot {
-            return Ok(revision.clone());
+        if let Some(snapshot) = &self.prepared_read_snapshot {
+            return Ok(snapshot.parent.clone());
         }
         let state = self.api.state("production-state")?;
-        let revision = state.parent;
-        let entries = state
-            .entries
-            .into_iter()
-            .filter(|(path, _)| path.starts_with("prepared-checks/") && path.ends_with(".json"))
-            .collect();
-        self.prepared_read_snapshot = Some((revision.clone(), entries));
+        let revision = state.parent.clone();
+        self.prepared_read_snapshot = Some(state);
         Ok(revision)
     }
     /// Explicit read/refresh: callers must replace their held value with these
     /// bytes before updating it. Unlike enumeration, this replaces its fence.
     pub fn get_bytes(&mut self, path: &str) -> Result<Option<Vec<u8>>> {
         safe_path(path)?;
-        let state = self.api.state("production-state")?;
-        let row = state.entries.get(path);
+        let row = if let Some(snapshot) = &self.prepared_read_snapshot {
+            snapshot.entries.get(path).cloned()
+        } else {
+            self.api
+                .state("production-state")?
+                .entries
+                .get(path)
+                .cloned()
+        };
         self.expected
-            .insert(path.into(), row.map(|r| s(&r["sha"]).into()));
-        row.map(|r| self.api.blob("production-state", r))
-            .transpose()
+            .insert(path.into(), row.as_ref().map(|r| s(&r["sha"]).into()));
+        row.map(|r| self.publication_blob(&r)).transpose()
     }
     /// Explicitly replace a held checkpoint and its baseline, retaining all
     /// opaque evidence from this read when reconciling the next transition.
@@ -1292,7 +1343,7 @@ impl<'a> Ledger<'a> {
     /// observed job requires an explicit get and reconciliation before saving.
     /// Nested capacity/cleanup/dedup scans must not authorize a stale overwrite.
     pub fn jobs(&mut self) -> Result<Vec<Value>> {
-        let state = self.api.state("production-state")?;
+        let state = self.publication_state()?;
         let jobs = self.jobs_at(&state)?;
         for (name, row) in &state.entries {
             if name.starts_with("jobs/") && name.ends_with(".json") {
@@ -1307,14 +1358,16 @@ impl<'a> Ledger<'a> {
         let mut jobs = Vec::new();
         for (name, row) in &state.entries {
             if name.starts_with("jobs/") && name.ends_with(".json") {
-                jobs.push(serde_json::from_slice(
-                    &self.api.blob("production-state", row)?,
-                )?);
+                jobs.push(serde_json::from_slice(&self.publication_blob(row)?)?);
             }
         }
         Ok(jobs)
     }
     pub fn put(&mut self, state: &Value, files: BTreeMap<String, Vec<u8>>) -> Result<()> {
+        ensure(
+            self.prepared_read_snapshot.is_none(),
+            "publication state snapshot is read-only",
+        )?;
         safe_path(s(&state["key"]))?;
         let current = self.api.state("production-state")?;
         self.put_at(state, files, current)
@@ -1341,6 +1394,10 @@ impl<'a> Ledger<'a> {
         state: &Value,
         files: BTreeMap<String, Vec<u8>>,
     ) -> Result<()> {
+        ensure(
+            self.prepared_read_snapshot.is_none(),
+            "publication state snapshot is read-only",
+        )?;
         let key = s(&state["externalKey"]);
         ensure(
             matches(r"^[a-f0-9]{64}$", key),
@@ -1368,13 +1425,18 @@ impl<'a> Ledger<'a> {
             "invalid prepared check key",
         )?;
         let path = format!("prepared-checks/{key}.json");
-        let bytes = if let Some((_, entries)) = &self.prepared_read_snapshot {
-            entries
+        let bytes = if let Some(snapshot) = &self.prepared_read_snapshot {
+            snapshot
+                .entries
                 .get(&path)
-                .map(|row| self.api.blob("production-state", row))
+                .cloned()
+                .map(|row| self.publication_blob(&row))
                 .transpose()?
         } else {
-            self.get_bytes(&path)?
+            let file = self.api.file_blob("production-state", &path)?;
+            self.expected
+                .insert(path, file.as_ref().map(|(sha, _)| sha.clone()));
+            file.map(|(_, bytes)| bytes)
         };
         bytes
             .map(|bytes| Ok(serde_json::from_slice(&bytes)?))
@@ -1407,6 +1469,10 @@ impl<'a> Ledger<'a> {
     }
     pub(crate) fn save_engineering(&mut self, repository_id: u64, state: &Value) -> Result<()> {
         ensure(
+            self.prepared_read_snapshot.is_none(),
+            "publication state snapshot is read-only",
+        )?;
+        ensure(
             repository_id > 0 && state["intent"]["repository_id"] == repository_id,
             "engineering checkpoint repository identity differs",
         )?;
@@ -1427,6 +1493,10 @@ impl<'a> Ledger<'a> {
         current: State,
         message: &str,
     ) -> Result<()> {
+        ensure(
+            self.prepared_read_snapshot.is_none(),
+            "publication state snapshot is read-only",
+        )?;
         files.insert(path.to_owned(), packed(state));
         let actual = current.entries.get(path).map(|r| s(&r["sha"]).to_owned());
         ensure(
@@ -1457,14 +1527,7 @@ impl<'a> Ledger<'a> {
         ring::rand::SecureRandom::fill(&ring::rand::SystemRandom::new(), &mut attempt)
             .map_err(|_| Error::Dependency("ledger transition entropy unavailable".into()))?;
         let message = format!("{message}\n\nState transition: {}", sha(&attempt));
-        self.api.sync(
-            "production-state",
-            &files,
-            &|p| files.contains_key(p),
-            &message,
-            Some(current),
-            &BTreeMap::new(),
-        )?;
+        checkpoint_retry::sync(self.api, &files, &message, current)?;
         self.expected
             .insert(path.to_owned(), Some(blob_sha(&files[path])));
         Ok(())
@@ -1487,6 +1550,10 @@ impl<'a> Ledger<'a> {
         state: &Value,
         matches_original: &mut dyn FnMut(&Value) -> Result<bool>,
     ) -> Result<Option<Value>> {
+        ensure(
+            self.prepared_read_snapshot.is_none(),
+            "publication state snapshot is read-only",
+        )?;
         let key = s(&state["key"]);
         safe_path(key)?;
         let path = format!("jobs/{key}.json");
@@ -1519,6 +1586,10 @@ impl<'a> Ledger<'a> {
         run: &Value,
         files: &BTreeMap<String, Vec<u8>>,
     ) -> Result<Value> {
+        ensure(
+            self.prepared_read_snapshot.is_none(),
+            "publication state snapshot is read-only",
+        )?;
         let key = s(&run["key"]);
         ensure(
             matches(r"^[a-f0-9]{64}$", key)
@@ -1571,6 +1642,10 @@ impl<'a> Ledger<'a> {
     /// decision onto a newer head. A conflict/uncertain write authorizes no
     /// provider call: the caller must reread/recover the original checkpoint.
     pub fn admit(&mut self, state: &Value, capacity: u64) -> Result<bool> {
+        ensure(
+            self.prepared_read_snapshot.is_none(),
+            "publication state snapshot is read-only",
+        )?;
         let key = s(&state["key"]);
         safe_path(key)?;
         ensure(state["phase"] == "intent", "fresh paid intent required")?;

@@ -37,6 +37,7 @@ pub(crate) struct Git {
     pub(crate) objects: Arc<Mutex<Objects>>,
     pub(crate) hook: Option<Hook>,
     pub(crate) lose_ref_response: bool,
+    pub(crate) wire_ref_errors: bool,
     // Negative control for ordinary saves before transition discrimination.
     // Restore the fixed message, not a colliding entropy source.
     pub(crate) legacy_save_message: bool,
@@ -59,6 +60,7 @@ impl Git {
             objects: Arc::new(Mutex::new(objects)),
             hook: None,
             lose_ref_response: false,
+            wire_ref_errors: false,
             legacy_save_message: false,
         }
     }
@@ -67,6 +69,7 @@ impl Git {
             objects: self.objects.clone(),
             hook: None,
             lose_ref_response: false,
+            wire_ref_errors: self.wire_ref_errors,
             legacy_save_message: self.legacy_save_message,
         }
     }
@@ -80,6 +83,24 @@ impl Git {
 }
 fn prefix() -> String {
     format!("/repos/{ORG}/production-state/git")
+}
+
+#[test]
+fn prepared_check_path_reads_retain_the_concurrent_write_fence() {
+    let key = "a".repeat(64);
+    let path = format!("prepared-checks/{key}.json");
+    let old = json!({"key":key,"state":"passed","marker":1});
+    let mut api = Git::new(&BTreeMap::from([(path.clone(), packed(&old))]));
+    let mut peer = api.peer();
+    let mut first = Ledger::new(&mut api, "production-state").unwrap();
+    assert_eq!(first.prepared_check(&key).unwrap(), Some(old.clone()));
+    let mut second = Ledger::new(&mut peer, "production-state").unwrap();
+    second.prepared_check(&key).unwrap();
+    let newer = json!({"key":key,"state":"passed","marker":2});
+    second.save_prepared_check(&key, &newer).unwrap();
+    assert!(first.save_prepared_check(&key, &old).is_err());
+    drop(first);
+    assert_eq!(api.objects.lock().unwrap().files()[&path], packed(&newer));
 }
 
 #[test]
@@ -154,6 +175,22 @@ impl Api for Git {
         if method == "GET" && path == format!("/repos/{ORG}/production-state") {
             return Ok(Some(json!({"private":true,"default_branch":"main"})));
         }
+        if let Some(range) = path.strip_prefix(&format!("/repos/{ORG}/production-state/compare/")) {
+            assert_eq!(method, "GET");
+            let (base, head) = range.split_once("...").unwrap();
+            let objects = self.objects.lock().unwrap();
+            let mut ancestor = head.to_owned();
+            let mut count = 0;
+            while ancestor != base {
+                let Some(parent) = objects.commits[&ancestor]["parents"][0].as_str() else {
+                    return Ok(Some(json!({"status":"diverged"})));
+                };
+                ancestor = parent.to_owned();
+                count += 1;
+            }
+            return Ok(Some(json!({"status":"ahead","ahead_by":count,
+                "base_commit":{"sha":base},"merge_base_commit":{"sha":base}})));
+        }
         let prefix = prefix();
         let suffix = path.strip_prefix(&prefix).expect("fixed ledger API");
         let mut objects = self.objects.lock().unwrap();
@@ -207,7 +244,19 @@ impl Api for Git {
                 while ancestor != objects.head {
                     let Some(parent) = objects.commits[&ancestor]["parents"][0].as_str() else {
                         objects.rejected_refs += 1;
-                        return Err(Error::Conflict("fixture non-fast-forward ref".into()));
+                        if !self.wire_ref_errors {
+                            return Err(Error::Conflict("fixture non-fast-forward ref".into()));
+                        }
+                        return Err(Error::Http {
+                            service: "GitHub".into(),
+                            method: "PATCH".into(),
+                            path: path.into(),
+                            status: 422,
+                            code: None,
+                            field: None,
+                            diagnostic: "; github={\"message\":\"Update is not a fast forward\"}"
+                                .into(),
+                        });
                     };
                     ancestor = parent.to_owned();
                 }

@@ -78,6 +78,8 @@ core_source_index = publisher_steps.index { |step| step['id'] == 'core_source_ap
 test_index = publisher_steps.index { |step| step['name'] == 'Test native publisher, provider recovery and source curation' }
 archive_mint_index = publisher_steps.index { |step| step['id'] == 'archive_core_app' }
 archive_index = publisher_steps.index { |step| step['id'] == 'archives' }
+preprint_archive_index = publisher_steps.index { |step| step['id'] == 'preprint_archives' }
+preprint_archives = publisher_steps.fetch(preprint_archive_index)
 archives = publisher_steps.fetch(archive_index)
 archive_mint = publisher_steps.fetch(archive_mint_index)
 raise 'accepted archives need their own state-only Core token after tests and before source mints' unless
@@ -85,7 +87,7 @@ raise 'accepted archives need their own state-only Core token after tests and be
   archive_mint['if'] == '${{ !inputs.dry_run }}' && !archive_mint['continue-on-error'] &&
   archive_mint['uses'] == 'actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349' &&
   archive_mint['with'] == core_state_mint
-raise 'Zenodo authority must stay in the native accepted-archive caller and be empty in dry runs' unless
+raise 'Zenodo authority must stay in the two native archive callers and be empty in dry runs' unless
   archives.dig('env', 'MATHESIS_ZENODO_ACCESS_TOKEN') == "${{ !inputs.dry_run && (secrets.MATHESIS_ZENODO_ACCESS_TOKEN || secrets.ZENODO_TOKEN) || '' }}" &&
   archives.dig('env', 'ARCHIVE_DRY_RUN') == "${{ inputs.dry_run && 'true' || 'false' }}" &&
   archives.dig('env', 'ARCHIVE_PRODUCTION_ENABLED') == "${{ vars.MATHESIS_ACCEPTED_ARCHIVES || 'disabled' }}" &&
@@ -93,9 +95,16 @@ raise 'Zenodo authority must stay in the native accepted-archive caller and be e
   !archives.fetch('env').key?('PUBLISHER_TOKEN') &&
   archives['run'].include?('archive-publications reconcile') &&
   archives['run'].include?('mode+=(--apply)') &&
-  publisher_steps.select { |step| step.fetch('env', {}).key?('MATHESIS_ZENODO_ACCESS_TOKEN') } == [archives]
+  publisher_steps.select { |step| step.fetch('env', {}).key?('MATHESIS_ZENODO_ACCESS_TOKEN') } == [archives, preprint_archives]
+raise 'preprint archives require their independent activation and the existing state-only archive authority' unless
+  preprint_archive_index == archive_index + 1 &&
+  preprint_archives['if'] == "${{ vars.MATHESIS_PREPRINT_ARCHIVES == 'enabled' }}" &&
+  preprint_archives.fetch('env') == archives.fetch('env').reject { |key, _| key == 'ARCHIVE_PRODUCTION_ENABLED' } &&
+  preprint_archives['run'].include?('archive-preprints reconcile') &&
+  preprint_archives['run'].include?('[ "$ARCHIVE_DRY_RUN" != true ]') &&
+  preprint_archives['run'].include?('mode+=(--apply)')
 raise 'source token must follow trusted tests and immediately precede stage' unless
-  test_index && source_index && core_source_index && source_index == archive_index + 1 &&
+  test_index && source_index && core_source_index && source_index == preprint_archive_index + 1 &&
   core_source_index == source_index + 1 && stage_index == core_source_index + 1
 source_mint = publisher_steps.fetch(source_index)
 raise 'source token must be read-only, default-revoked and absent in dry-run' unless
@@ -317,6 +326,7 @@ raise 'acknowledged source publication must retain its original pending readback
 end
 core_callers = {
   archives => core_env('archive_core_app', 'state', true),
+  preprint_archives => core_env('archive_core_app', 'state', true),
   projection => core_env('core_app', 'publisher'),
   delivery => core_env('lean4human_app', 'state'),
   whole => core_env('whole_core_app', 'state', true),
@@ -358,6 +368,7 @@ publisher_steps.drop(readback_index + 1).each do |step|
 end
 receipt_upload=publisher_steps.find { |step|step['name']=='Keep the checked inventory and publication receipts' }
 archive_receipts=%w[mathesis-accepted-archives.json mathesis-accepted-archives.summary.json mathesis-publisher/archive-publications-original.json mathesis-publisher/archive-publications-original-summary.json mathesis-publisher/archive-publications.json mathesis-publisher/archive-publications-summary.json]
+archive_receipts += %w[mathesis-preprint-archives.json mathesis-preprint-archives.summary.json mathesis-publisher/archive-preprints.json]
 raise 'original and revalidated archive outcomes must survive failure in the existing receipt artifact' unless
   receipt_upload['if']=='always()' && archive_receipts.all? { |path|receipt_upload.dig('with','path').lines.map(&:strip).include?("${{ runner.temp }}/#{path}") }
 check_job = workflow.fetch('jobs').fetch('prepared-lean-check')

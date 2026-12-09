@@ -114,6 +114,22 @@ jobs:
           fi
           scripts/catalog-control archive-publications reconcile \
             --output "$RUNNER_TEMP/mathesis-accepted-archives.json" "${mode[@]}"
+      - name: Reconcile author-consented exact preprint archives
+        id: preprint_archives
+        if: ${{ vars.MATHESIS_PREPRINT_ARCHIVES == 'enabled' }}
+        env:
+          MATHESIS_ZENODO_ACCESS_TOKEN: ${{ !inputs.dry_run && (secrets.MATHESIS_ZENODO_ACCESS_TOKEN || secrets.ZENODO_TOKEN) || '' }}
+          PUBLISHER_CORE_TOKEN: ${{ steps.archive_core_app.outputs.token }}
+          PUBLISHER_CORE_APP_ID: ${{ steps.archive_core_app.outputs.token && vars.MATHESIS_CORE_APP_ID || '' }}
+          PUBLISHER_CORE_APP_INSTALLATION_ID: ${{ steps.archive_core_app.outputs.installation-id }}
+          PUBLISHER_CORE_APP_PRIVATE_KEY: ${{ steps.archive_core_app.outputs.token && secrets.MATHESIS_CORE_APP_PRIVATE_KEY || '' }}
+          PUBLISHER_CORE_PROFILE: state
+          ARCHIVE_DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+        run: |
+          mode=()
+          if [ "$ARCHIVE_DRY_RUN" != true ]; then mode+=(--apply); fi
+          scripts/catalog-control archive-preprints reconcile \
+            --output "$RUNNER_TEMP/mathesis-preprint-archives.json" "${mode[@]}"
       - name: Mint a read-only App token for paper source facts
         if: ${{ !inputs.dry_run }}
         id: paper_source_app
@@ -154,10 +170,14 @@ jobs:
           MATHESIS_CORE_SOURCE_APP_PRIVATE_KEY: ${{ !inputs.dry_run && secrets.MATHESIS_CORE_APP_PRIVATE_KEY || '' }}
         run: |
           set -euo pipefail
+          archive_args=()
+          if [ -f "$RUNNER_TEMP/mathesis-preprint-archives.json" ]; then
+            archive_args+=(--preprint-archive-report "$RUNNER_TEMP/mathesis-preprint-archives.json")
+          fi
           scripts/catalog-control publish prepare \
             --catalog-binary "$GITHUB_WORKSPACE/mathesis/sdk/catalog/target/release/mathesis-catalog" \
             --archive-report "$RUNNER_TEMP/mathesis-accepted-archives.json" \
-            --stage "$RUNNER_TEMP/mathesis-publisher"
+            --stage "$RUNNER_TEMP/mathesis-publisher" "${archive_args[@]}"
       - name: Mint a short-lived organization App token
         if: ${{ !inputs.dry_run && vars.MATHESIS_PUBLISHER_ISSUES == 'enabled' }}
         id: app
@@ -576,6 +596,9 @@ jobs:
           path: |
             ${{ runner.temp }}/mathesis-accepted-archives.json
             ${{ runner.temp }}/mathesis-accepted-archives.summary.json
+            ${{ runner.temp }}/mathesis-preprint-archives.json
+            ${{ runner.temp }}/mathesis-preprint-archives.summary.json
+            ${{ runner.temp }}/mathesis-publisher/archive-preprints.json
             ${{ runner.temp }}/mathesis-publisher/archive-publications-original.json
             ${{ runner.temp }}/mathesis-publisher/archive-publications-original-summary.json
             ${{ runner.temp }}/mathesis-publisher/archive-publications.json

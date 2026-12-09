@@ -87,10 +87,11 @@ fn source_repository_using(
             "paper repository metadata exceeds bound".into(),
         ));
     }
-    ensure(
-        child.wait()?.success(),
-        "authenticated paper repository lookup failed",
-    )?;
+    if !child.wait()?.success() {
+        return Err(Error::Retryable(
+            "authenticated paper repository lookup failed".into(),
+        ));
+    }
     Ok(serde_json::from_slice(&bytes)?)
 }
 

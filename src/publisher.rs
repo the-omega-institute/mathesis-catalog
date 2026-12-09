@@ -16,6 +16,7 @@ mod citation;
 mod naming;
 mod prepared_data;
 mod preprints;
+mod source_recovery;
 pub use citation::prepare_publication_citations;
 #[cfg(test)]
 pub(crate) use citation::test_collection_citation_alias;
@@ -24,6 +25,7 @@ pub(crate) use citation::{
 };
 pub use naming::split_doi_publications;
 pub use prepared_data::apply as apply_prepared;
+pub use source_recovery::{recover_navigation, recover_source};
 pub fn formalization_managed(p: &str) -> bool {
     [
         "README.md",
@@ -82,6 +84,7 @@ pub fn catalog_managed(p: &str) -> bool {
     [
         "README.md",
         "preprints.json",
+        "preprint-archive-index.json",
         "works.json",
         "nodes.json",
         "stats.json",
@@ -374,6 +377,15 @@ pub fn prepare_with_archives(
     source: &Path,
     stage: &Path,
     archive_report: Option<&Path>,
+) -> Result<()> {
+    prepare_with_archive_reports(binary, source, stage, archive_report, None)
+}
+pub fn prepare_with_archive_reports(
+    binary: &Path,
+    source: &Path,
+    stage: &Path,
+    archive_report: Option<&Path>,
+    preprint_report: Option<&Path>,
 ) -> Result<()> {
     ensure(!stage.exists(), "stage exists; use fresh directory")?;
     fs::create_dir_all(stage)?;
@@ -685,6 +697,32 @@ pub fn prepare_with_archives(
     preprints::stage_paper_access(&http, &config, &planned, stage)?;
     preprints::validate(stage, &config)?;
     preprints::validate_paper_access(stage, &config, &planned)?;
+    if let Some(path) = preprint_report {
+        ensure(
+            config["preprint_publication"] == true,
+            "preprint archive report requires public preprint staging",
+        )?;
+        let report = read(path)?;
+        let index = crate::archive::preprints::verified_index(&report, &http)?;
+        crate::archive::preprints::join_stage(stage, &index)?;
+        let previous = match http.json(
+            &format!(
+                "https://raw.githubusercontent.com/{ORG}/catalog/main/preprint-archive-index.json"
+            ),
+            8 * 1024 * 1024,
+        ) {
+            Ok(v) => v,
+            Err(Error::Http { status: 404, .. }) => {
+                json!({"schema":"mathesis.preprint-archive-index.v1","entries":[]})
+            }
+            Err(e) => return Err(e),
+        };
+        write(
+            &output.join("catalog/preprint-archive-index.json"),
+            &crate::archive::preprints::merge_index(&previous, &index)?,
+        )?;
+        write(&stage.join("archive-preprints.json"), &report)?;
+    }
     write(&stage.join("seal.json"), &seal_files(stage)?)?;
     Ok(())
 }
@@ -1108,6 +1146,13 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
     let source_reader = Http::new()?.paper_source_reader()?;
     let plan = checked_stage_plan(source, stage)?;
     let preprint_plan = preprints::validate(stage, &plan["config"])?;
+    if stage.join("archive-preprints.json").exists() {
+        let index = crate::archive::preprints::verified_index(
+            &read(&stage.join("archive-preprints.json"))?,
+            &Http::new()?,
+        )?;
+        crate::archive::preprints::join_stage(stage, &index)?;
+    }
     let author_access = preprints::validate_paper_access(stage, &plan["config"], &plan["mapping"])?;
     let bootstraps = crate::paper_harness::checked_new(stage, &plan)?;
     let publisher_actor = if bootstraps.is_empty() {
@@ -1631,6 +1676,28 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
     }
     catalog.extend(files(&stage.join("factory"), &[])?);
     let catalog_state = catalog_state::refresh(api, states.remove("catalog"))?;
+    let preprint_index = "preprint-archive-index.json";
+    if let Some(entry) = catalog_state.entries.get(preprint_index) {
+        let previous: Value = serde_json::from_slice(&api.blob("catalog", entry)?)?;
+        let current = catalog
+            .get(preprint_index)
+            .map(|b| serde_json::from_slice(b))
+            .transpose()?
+            .unwrap_or_else(|| json!({"schema":"mathesis.preprint-archive-index.v1","entries":[]}));
+        catalog.insert(
+            preprint_index.into(),
+            packed(&crate::archive::preprints::merge_index(
+                &previous, &current,
+            )?),
+        );
+    }
+    if stage.join("archive-preprints.json").exists() {
+        let index = crate::archive::preprints::verified_index(
+            &read(&stage.join("archive-preprints.json"))?,
+            &source_reader,
+        )?;
+        crate::archive::preprints::join_stage(stage, &index)?;
+    }
     if let Some(archives) = &archive_publications {
         crate::archive::guard_report(&output, archives, None, &source_reader)?;
     }
@@ -1917,6 +1984,27 @@ pub fn publication_snapshot(
             updates.insert(site_path, data.clone());
         }
         updates.insert(path, data);
+    }
+    // A new edition enters preparation with its own exact readable members.
+    // Same-edition citation/navigation refreshes preserve their existing
+    // immutable history; historical gaps use explicit source recovery.
+    if citation.is_none()
+        && !remote
+            .entries
+            .contains_key(&format!("versions/v{version}/publication/paper.json"))
+    {
+        for (path, bytes) in source_recovery::new_edition_members(projection)? {
+            if let Some(entry) = remote.entries.get(&path) {
+                ensure(
+                    history["sha256"][&path] == sha(&bytes)
+                        && entry["mode"] == "100644"
+                        && api.blob(repo, entry)? == bytes,
+                    "new edition source conflicts with existing historical bytes",
+                )?;
+            }
+            history["sha256"][&path] = json!(sha(&bytes));
+            updates.insert(path, bytes);
+        }
     }
     ensure(
         citation.is_none() || history == original_history,

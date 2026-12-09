@@ -1,0 +1,124 @@
+use super::*;
+use std::{io::Write, net::TcpListener, thread, time::Instant};
+
+fn server(replies: Vec<(u16, Vec<u8>, usize)>) -> (String, thread::JoinHandle<Vec<String>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let address = format!("http://{}", listener.local_addr().unwrap());
+    let worker = thread::spawn(move || {
+        let mut requests = Vec::new();
+        for (status, bytes, length) in replies {
+            let deadline = Instant::now() + Duration::from_secs(10);
+            let mut stream = loop {
+                assert!(Instant::now() < deadline, "bounded HTTP fixture timed out");
+                if let Ok((mut stream, _)) = listener.accept() {
+                    stream
+                        .set_read_timeout(Some(Duration::from_secs(5)))
+                        .unwrap();
+                    let mut request = Vec::new();
+                    let mut byte = [0];
+                    while !request.ends_with(b"\r\n\r\n") && request.len() < 8192 {
+                        if stream.read(&mut byte).unwrap_or(0) == 0 {
+                            break;
+                        }
+                        request.push(byte[0]);
+                    }
+                    // An eagerly opened/cancelled connection is not an HTTP
+                    // request and must not consume a scripted response.
+                    if request.is_empty() {
+                        continue;
+                    }
+                    assert!(request.ends_with(b"\r\n\r\n"), "incomplete fixture request");
+                    requests.push(
+                        String::from_utf8(request)
+                            .unwrap()
+                            .lines()
+                            .next()
+                            .unwrap()
+                            .to_owned(),
+                    );
+                    break stream;
+                }
+                thread::sleep(Duration::from_millis(5));
+            };
+            write!(stream,"HTTP/1.1 {status} Fixture\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n").unwrap();
+            stream.write_all(&bytes).unwrap();
+            stream.flush().unwrap();
+        }
+        requests
+    });
+    (address, worker)
+}
+
+#[test]
+fn interrupted_get_body_retries_without_accepting_its_prefix() {
+    let body = b"complete".to_vec();
+    let (url, worker) = server(vec![
+        (200, b"partial".to_vec(), 64),
+        (200, body.clone(), body.len()),
+    ]);
+    let got = Http::new()
+        .unwrap()
+        .request("fixture", "GET", &url, None, None, None, 64, false)
+        .unwrap()
+        .unwrap();
+    assert_eq!(got, body);
+    assert_eq!(worker.join().unwrap().len(), 2);
+}
+
+#[test]
+fn repeated_interrupted_reads_exhaust_the_existing_budget() {
+    let (url, worker) = server(vec![(200, b"partial".to_vec(), 64); 3]);
+    let error = Http::new()
+        .unwrap()
+        .request("fixture", "GET", &url, None, None, None, 64, false)
+        .unwrap_err();
+    assert!(matches!(error, Error::Retryable(_)));
+    assert_eq!(worker.join().unwrap().len(), 3);
+}
+
+#[test]
+fn interrupted_mutation_response_remains_uncertain_without_replay() {
+    let (url, worker) = server(vec![(200, b"partial".to_vec(), 64)]);
+    let error = Http::new()
+        .unwrap()
+        .request("fixture", "POST", &url, None, None, None, 64, false)
+        .unwrap_err();
+    assert!(matches!(error, Error::Uncertain(_)));
+    assert_eq!(worker.join().unwrap().len(), 1);
+}
+
+#[test]
+fn direct_file_reads_check_path_size_and_git_identity_without_tree_reads() {
+    let path = format!("prepared-checks/{}.json", "a".repeat(64));
+    let bytes = packed(&json!({"key":"a".repeat(64),"state":"passed"}));
+    let valid = json!({"type":"file","encoding":"base64","path":path,
+        "sha":blob_sha(&bytes),"size":bytes.len(),"content":b64(&bytes)});
+    let mut wrong_sha = valid.clone();
+    wrong_sha["sha"] = json!("0".repeat(40));
+    let mut wrong_path = valid.clone();
+    wrong_path["path"] = json!("other.json");
+    let replies = [valid, wrong_sha, wrong_path]
+        .into_iter()
+        .map(|v| {
+            let b = packed(&v);
+            (200, b.clone(), b.len())
+        })
+        .chain(std::iter::once((404, b"{}".to_vec(), 2)))
+        .collect();
+    let (url, worker) = server(replies);
+    let identity = tempfile::tempdir().unwrap();
+    let mut api = Github::new(sha(identity.path().to_string_lossy().as_bytes()), &url).unwrap();
+    assert_eq!(
+        api.file_blob("fixture", &path).unwrap(),
+        Some((blob_sha(&bytes), bytes))
+    );
+    assert!(api.file_blob("fixture", &path).is_err());
+    assert!(api.file_blob("fixture", &path).is_err());
+    assert!(api.file_blob("fixture", &path).unwrap().is_none());
+    let requests = worker.join().unwrap();
+    assert_eq!(requests.len(), 4);
+    assert!(requests
+        .iter()
+        .all(|r| r.starts_with("GET /repos/mathesis-papers/fixture/contents/prepared-checks/")));
+}

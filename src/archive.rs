@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, fs, path::Path};
 
 mod client;
+pub mod preprints;
 mod summary;
 pub use client::Zenodo;
 pub use summary::summary;
@@ -68,6 +69,22 @@ struct Publication {
     identity: Value,
     files: BTreeMap<String, Vec<u8>>,
     key: String,
+}
+impl Publication {
+    fn kind(&self) -> &str {
+        if self.work["archive_kind"] == preprints::KIND {
+            preprints::KIND
+        } else {
+            KIND
+        }
+    }
+    fn consent(&self) -> Value {
+        if self.kind() == preprints::KIND {
+            self.detail["consent"].clone()
+        } else {
+            json!({"marker":CONSENT,"time":self.detail["archive"]["consent_time"]})
+        }
+    }
 }
 fn record_id(id: &str) -> Result<()> {
     ensure(
@@ -199,6 +216,9 @@ fn load(id: &str, fetch: &dyn Fetch) -> Result<Publication> {
     })
 }
 fn current(publication: &Publication, fetch: &dyn Fetch) -> Result<()> {
+    if publication.kind() == preprints::KIND {
+        return preprints::current(publication, fetch);
+    }
     let id = s(&publication.work["work"]);
     let detail: Value = serde_json::from_slice(
         &fetch.fetch(&format!("{APP}/api/v1/papers/{}", urlpart(id)), CAP)?,
@@ -230,7 +250,7 @@ fn numeric_doi(doi: &str) -> Result<u64> {
 fn metadata_matches(deposit: &Value, publication: &Publication) -> bool {
     let actual = &deposit["metadata"];
     let expected = &publication.metadata["metadata"];
-    [
+    let base = [
         "title",
         "creators",
         "description",
@@ -241,7 +261,19 @@ fn metadata_matches(deposit: &Value, publication: &Publication) -> bool {
     .all(|field| actual[*field] == expected[*field])
         && (actual["license"] == expected["license"]
             || actual["license"]["id"] == expected["license"])
-        && arr(&actual["keywords"]).contains(&json!(publication.key))
+        && arr(&actual["keywords"]).contains(&json!(publication.key));
+    base && (publication.kind() != preprints::KIND
+        || [
+            "publication_date",
+            "upload_type",
+            "publication_type",
+            "related_identifiers",
+        ]
+        .iter()
+        .all(|field| actual[*field] == expected[*field])
+            && arr(&expected["keywords"])
+                .iter()
+                .all(|k| arr(&actual["keywords"]).contains(k)))
 }
 fn receipt(job: &mut Value, step: &str, result: &Receipt) {
     job["steps"][step]["receipt"] = result.identity();
@@ -274,6 +306,9 @@ fn intent(
     )?;
     job["steps"][step] =
         json!({"status":"intent","request_sha256":digest,"at":now(),"earlier_attempts":attempts});
+    if job["kind"] == preprints::KIND {
+        job["steps"][step]["request"] = request.clone();
+    }
     store.save(job)?;
     Ok(true)
 }
@@ -334,6 +369,23 @@ fn verify_public(deposit_id: u64, publication: &Publication, fetch: &dyn Fetch) 
     let record: Value = serde_json::from_slice(
         &fetch.fetch(&format!("https://zenodo.org/api/records/{deposit_id}"), CAP)?,
     )?;
+    ensure(
+        record["id"] == deposit_id,
+        "registry returned a different requested record ID",
+    )?;
+    if publication.kind() == preprints::KIND {
+        let verified =
+            preprints::verify_record(&record, &publication.work, &publication.identity, fetch)?;
+        preprints::verify_manifest(
+            deposit_id,
+            &publication.work,
+            &publication.identity,
+            &publication.metadata,
+            &publication.consent(),
+            fetch,
+        )?;
+        return Ok(verified);
+    }
     let expected =
         json!({"pdf":publication.identity["pdf"],"source":publication.identity["source"]});
     ensure(
@@ -429,8 +481,12 @@ fn verify_manifest(
     identity: &Value,
     metadata: &Value,
     consent: &Value,
+    work: &Value,
     fetch: &dyn Fetch,
 ) -> Result<()> {
+    if work["archive_kind"] == preprints::KIND {
+        return preprints::verify_manifest(deposit_id, work, identity, metadata, consent, fetch);
+    }
     let record: Value = serde_json::from_slice(
         &fetch.fetch(&format!("https://zenodo.org/api/records/{deposit_id}"), CAP)?,
     )?;
@@ -472,6 +528,7 @@ fn finish(
         &job["identity"],
         &job["metadata"],
         &job["consent"],
+        &job["work"],
         fetch,
     )?;
     current(publication, fetch)?;
@@ -638,6 +695,12 @@ fn advance(
                 "multiple original depositions require reconciliation",
             )?;
             if let Some(original) = exact.first() {
+                if p.kind() == preprints::KIND {
+                    ensure(
+                        job["steps"]["create"]["request_sha256"] == sha(&packed(&p.metadata)),
+                        "matching deposition has no original producer create intent",
+                    )?;
+                }
                 job["deposit_id"] = json!(id(original)?);
                 job["steps"]["create"]["status"] = json!("recovered");
                 store.save(job)?;
@@ -781,7 +844,7 @@ fn advance(
 fn remember_existing(p: &Publication, verified: &Value, store: &mut dyn Checkpoints) -> Result<()> {
     if let Some(original) = store.get(&p.key)? {
         ensure(
-            original["kind"] == KIND
+            original["kind"] == p.kind()
                 && original["identity"] == p.identity
                 && (original["verified"].is_null()
                     || original["verified"]["doi"] == verified["doi"]),
@@ -791,8 +854,8 @@ fn remember_existing(p: &Publication, verified: &Value, store: &mut dyn Checkpoi
     }
     // Exact public reuse is not a credential/ownership receipt. Retain that
     // distinction so a later version cannot silently start another concept.
-    store.create(&json!({"kind":KIND,"key":p.key,"identity":p.identity,"work":p.work,"metadata":p.metadata,
-        "consent":{"marker":CONSENT,"time":p.detail["archive"]["consent_time"]},"phase":"verified","ownership":"reference_only",
+    store.create(&json!({"kind":p.kind(),"key":p.key,"identity":p.identity,"work":p.work,"metadata":p.metadata,
+        "consent":p.consent(),"phase":"verified","ownership":"reference_only",
         "verified":verified,"deposit_id":numeric_doi(s(&verified["doi"]))?,"steps":{},"created_at":now()}))
 }
 pub fn reconcile_record(
@@ -802,9 +865,18 @@ pub fn reconcile_record(
     fetch: &dyn Fetch,
     store: &mut dyn Checkpoints,
 ) -> Result<Value> {
-    let p = load(id, fetch)?;
+    reconcile_publication(load(id, fetch)?, apply, registry, fetch, store)
+}
+fn reconcile_publication(
+    p: Publication,
+    apply: bool,
+    registry: &mut dyn Registry,
+    fetch: &dyn Fetch,
+    store: &mut dyn Checkpoints,
+) -> Result<Value> {
+    let id = s(&p.work["work"]);
     let mut report = json!({"work":id,"version":p.work["current_version"],"identity":p.identity,"status":"planned","key":p.key,"publication":"not_performed"});
-    report["consent"] = json!({"marker":CONSENT,"time":p.detail["archive"]["consent_time"]});
+    report["consent"] = p.consent();
     if let Some(existing) = p.work["doi"].as_str() {
         let Ok(existing_id) = numeric_doi(existing) else {
             report["status"] = json!("retained_external_doi");
@@ -854,20 +926,31 @@ pub fn reconcile_record(
     let jobs = store.jobs()?;
     ensure(
         !jobs.iter().any(|job| {
-            job["kind"] == KIND
+            job["kind"] == p.kind()
                 && job["identity"]["work"] == id
                 && job["identity"]["version"] == p.work["current_version"]
                 && job["identity"] != p.identity
         }),
         "accepted version changed frozen artifacts; reconcile its original archive operation",
     )?;
+    if p.kind() == preprints::KIND && store.get(&p.key)?.is_none() {
+        ensure(
+            !jobs.iter().any(|j| {
+                j["kind"] == p.kind()
+                    && j["identity"]["work"] == id
+                    && j["identity"]["version"].as_u64().unwrap_or(0)
+                        > p.work["current_version"].as_u64().unwrap()
+            }),
+            "an archive of a later edition already exists; recover its original lineage",
+        )?;
+    }
     let mut job = if let Some(job) = store.get(&p.key)? {
         job
     } else {
         let prior: Vec<_> = jobs
             .iter()
             .filter(|job| {
-                job["kind"] == KIND
+                job["kind"] == p.kind()
                     && job["identity"]["work"] == id
                     && job["identity"]["version"].as_u64().unwrap_or(u64::MAX)
                         < p.work["current_version"].as_u64().unwrap()
@@ -885,18 +968,17 @@ pub fn reconcile_record(
             "declared Zenodo DOI is not this exact source and lacks its original Mathesis-owned receipt; reconcile it without creating another concept")?;
         let parent=previous.map(|j|json!({"deposit_id":j["deposit_id"],"concept_doi":j["verified"]["concept_doi"],"key":j["key"]})).unwrap_or(Value::Null);
         ensure(p.work["concept_doi"].is_null() || parent["concept_doi"]==p.work["concept_doi"],"an existing concept lacks its Mathesis-owned publication receipt; do not create another")?;
-        let job = json!({"kind":KIND,"key":p.key,"identity":p.identity,"work":p.work,"metadata":p.metadata,"ownership":"producer",
-            "consent":{"marker":CONSENT,"time":p.detail["archive"]["consent_time"]},"parent":parent,"phase":"ready","steps":{},"created_at":now()});
+        let job = json!({"kind":p.kind(),"key":p.key,"identity":p.identity,"work":p.work,"metadata":p.metadata,"ownership":"producer",
+            "consent":p.consent(),"parent":parent,"phase":"ready","steps":{},"created_at":now()});
         store.create(&job)?;
         job
     };
     ensure(
-        job["kind"] == KIND
+        job["kind"] == p.kind()
             && job["identity"] == p.identity
             && job["metadata"] == p.metadata
             && job["work"] == p.work
-            && job["consent"]
-                == json!({"marker":CONSENT,"time":p.detail["archive"]["consent_time"]}),
+            && job["consent"] == p.consent(),
         "original archive checkpoint differs from current publication",
     )?;
     if let Some(verified) = advance(&mut job, &p, registry, fetch, store)? {
@@ -979,7 +1061,7 @@ pub fn reconcile(
 fn recover_originals(fetch: &dyn Fetch, store: &mut dyn Checkpoints) -> Result<Vec<Value>> {
     let mut reports = Vec::new();
     for original in store.jobs()? {
-        if original["kind"] != KIND
+        if !matches!(s(&original["kind"]), KIND | preprints::KIND)
             || original["phase"] == "verified"
             || original["deposit_id"].as_u64().is_none()
             || original["steps"]["publish"].is_null()
@@ -994,14 +1076,18 @@ fn recover_originals(fetch: &dyn Fetch, store: &mut dyn Checkpoints) -> Result<V
             let deposit_id = job["deposit_id"].as_u64().unwrap();
             let identity = &job["identity"];
             ensure(
-                key == format!("archive-{}", compact_digest(identity))
-                    && identity["work"] == job["work"]["work"]
-                    && identity["version"] == job["work"]["current_version"]
-                    && ["pdf", "source"].iter().all(|kind| {
-                        identity[*kind]["sha256"] == job["work"][*kind]["sha256"]
-                            && identity[*kind]["bytes"] == job["work"][*kind]["bytes"]
-                    })
-                    && job["consent"]["marker"] == CONSENT,
+                if job["kind"] == preprints::KIND {
+                    preprints::valid_original(&job)
+                } else {
+                    key == format!("archive-{}", compact_digest(identity))
+                        && identity["work"] == job["work"]["work"]
+                        && identity["version"] == job["work"]["current_version"]
+                        && ["pdf", "source"].iter().all(|kind| {
+                            identity[*kind]["sha256"] == job["work"][*kind]["sha256"]
+                                && identity[*kind]["bytes"] == job["work"][*kind]["bytes"]
+                        })
+                        && job["consent"]["marker"] == CONSENT
+                },
                 "original archive checkpoint identity differs",
             )?;
             let request = json!({"deposit_id":deposit_id,"identity":identity,"metadata_sha256":sha(&packed(&job["metadata"]))});
@@ -1017,12 +1103,17 @@ fn recover_originals(fetch: &dyn Fetch, store: &mut dyn Checkpoints) -> Result<V
                 "original published record ID differs",
             )?;
             let expected = json!({"pdf":identity["pdf"],"source":identity["source"]});
-            let verified = verify_registry_record(&record, &job["work"], &expected, fetch)?;
+            let verified = if job["kind"] == preprints::KIND {
+                preprints::verify_record(&record, &job["work"], identity, fetch)?
+            } else {
+                verify_registry_record(&record, &job["work"], &expected, fetch)?
+            };
             verify_manifest(
                 deposit_id,
                 identity,
                 &job["metadata"],
                 &job["consent"],
+                &job["work"],
                 fetch,
             )?;
             if job["parent"].is_object() {

@@ -437,11 +437,28 @@ fn pending_collection_snapshot_records_reconciled_guidance_and_retains_original_
         )
         .unwrap();
     let remote = replay.api.state(&replay.repo).unwrap();
-    assert_eq!(
+    let repeated =
         publisher::publication_snapshot(&mut replay.api, &replay.repo, &remote, &projection)
-            .unwrap(),
-        updates
-    );
+            .unwrap();
+    // Readable members are appended only for a new edition. A refresh keeps
+    // their history and stored bytes, without generating those members again.
+    for (name, bytes) in &repeated {
+        assert_eq!(sha(bytes), sha(&updates[name]), "repeat {name}");
+    }
+    for (name, bytes) in &updates {
+        assert_eq!(
+            sha(&replay.api.git.files[&format!("{}/{name}", replay.repo)]),
+            sha(bytes),
+            "retained {name}"
+        );
+        if !repeated.contains_key(name) {
+            assert!(
+                name.contains("/manuscript/")
+                    || name.ends_with("/.mathesis/manuscript-members.json"),
+                "unexpected omitted output {name}"
+            );
+        }
+    }
     for (name, bytes) in before {
         if name.starts_with(&format!("{}/versions/", replay.repo)) {
             assert_eq!(replay.api.git.files[&name], bytes);

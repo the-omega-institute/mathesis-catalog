@@ -318,6 +318,22 @@ pub(super) fn apply(
                     "public version history cannot be removed or replaced",
                 )?;
             }
+            let previous_files = previous["files"]
+                .as_object()
+                .ok_or_else(|| Error::Invalid("missing frozen preprint file inventory".into()))?;
+            for (path, hash) in previous_files
+                .iter()
+                .filter(|(p, _)| p.starts_with("preprints/"))
+            {
+                let entry = state
+                    .entries
+                    .get(path)
+                    .ok_or_else(|| Error::Conflict("frozen preprint file was removed".into()))?;
+                ensure(
+                    row["files"][path] == *hash && *hash == sha(&api.blob(name, entry)?),
+                    "frozen preprint bytes cannot be replaced by regeneration or GitHub edits",
+                )?;
+            }
         } else {
             ensure(
                 info["description"] == description

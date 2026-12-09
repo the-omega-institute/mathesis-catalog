@@ -6,6 +6,13 @@ production-state ledger. Collected papers remain upstream-owned: consume their
 published DOI and original receipt, and report an absent DOI without creating a
 concept or version on the upstream's behalf.
 
+Independent preprints use the separate `archive-preprints` entry and explicit
+`mathesis.preprint-archive-input.v1` consent contract described in
+[research-preprints.md](research-preprints.md). They share this producer's Zenodo
+transport, mutation/recovery engine and private ledger, but have separate kinds,
+keys and public citation index. The accepted `WP-...` eligibility, consent marker,
+PDF/source verification and original archive identities below remain required.
+
 Run the native producer before allocating a new DOI-and-title repository:
 
 ```sh

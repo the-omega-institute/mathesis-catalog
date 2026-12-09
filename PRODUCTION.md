@@ -54,6 +54,15 @@ empty harness is available engineering infrastructure, not a ready research task
 
 ## Durable ownership and credentials
 
+Independent public preprints have a separate consented archive producer,
+`archive-preprints reconcile`, sharing the existing private ledger and step-local
+Zenodo credential. `MATHESIS_PREPRINT_ARCHIVES=enabled` is an independent workflow
+activation; leave it unset until Core exposes the immutable archive descriptor
+and consumes the separate verified DOI index. The exact contract, supported
+licenses/format, recovery boundaries and live acceptance prerequisites are in
+[research-preprints.md](docs/research-preprints.md). Publication rights alone do
+not authorize a permanent deposit; accepted-paper eligibility is unchanged.
+
 `mathesis-papers/production-state` is private. It holds exact mutation intents,
 original CMA operation IDs, immutable source packs, build receipts and public
 readback receipts in Git transactions. It is operational state, not another
