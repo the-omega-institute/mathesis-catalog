@@ -275,9 +275,13 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                 .as_u64()
                 .unwrap_or(0)
                 > 0
+                || result["records"]["status_counts"]["receiver_failed"]
+                    .as_u64()
+                    .unwrap_or(0)
+                    > 0
                 || result["records"]["source_holds"].as_u64().unwrap_or(0) > 0
             {
-                println!("::warning::Mathesis Lean4Human sync retained publications that need attention; see this run's sync summary and original ledger records.");
+                println!("::warning::Mathesis Lean4Human sync retained failed or held publications; see receiver stages, error counts and original ledger records.");
             }
             print(&result)
         }

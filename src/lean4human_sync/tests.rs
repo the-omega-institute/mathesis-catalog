@@ -80,6 +80,7 @@ struct MockReceiver {
     replies: VecDeque<Option<u16>>,
     stage: &'static str,
     ready_ok: bool,
+    receiver_error: Option<&'static str>,
 }
 impl MockReceiver {
     fn new(rows: &[Value]) -> Self {
@@ -93,6 +94,7 @@ impl MockReceiver {
             replies: VecDeque::new(),
             stage: "provisioning",
             ready_ok: true,
+            receiver_error: None,
         }
     }
 }
@@ -124,6 +126,7 @@ impl Receiver for MockReceiver {
             "provisioning":{"step":"awaiting_target","errorCode":null,"httpStatus":null,"requestId":null}
         }));
         receipt["stage"] = json!(self.stage);
+        receipt["provisioning"]["errorCode"] = json!(self.receiver_error);
         match self.replies.pop_front().unwrap_or(Some(200)) {
             None => Err(Error::Uncertain(
                 "fixture response lost after acceptance".into(),
@@ -277,6 +280,101 @@ fn pending_receipt_does_not_starve_new_targets_and_in_flight_capacity_is_bounded
     assert_eq!(r.accepted.len(), 2);
     reconcile_with(dir.path(), SUBJECT, 25, 2, 9000, &mut j, &mut r).unwrap();
     assert_eq!(r.accepted.len(), 2);
+}
+
+#[test]
+fn http_200_with_failed_provisioning_pauses_batch_and_recovers_original_id_before_new_work() {
+    let (dir, rows) = fixtures(3);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    receiver.stage = "failed";
+    receiver.receiver_error = Some("installation_unavailable");
+    let report = reconcile_with(
+        dir.path(),
+        SUBJECT,
+        25,
+        10,
+        1000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(
+        receiver.calls.len(),
+        1,
+        "a 200 failed receipt must stop new topics"
+    );
+    assert_eq!(report["records"]["status_counts"]["receiver_failed"], 1);
+    assert_eq!(report["records"]["receiver_stage_counts"]["failed"], 1);
+    assert_eq!(
+        report["records"]["receiver_error_counts"]["installation_unavailable"],
+        1
+    );
+    assert_eq!(
+        report["events"][0]["receiver_error"],
+        "installation_unavailable"
+    );
+    let saved = journal.state.as_ref().unwrap()["records"]
+        .as_object()
+        .unwrap()
+        .values()
+        .next()
+        .unwrap();
+    let id = s(&saved["remote"]["id"]).to_owned();
+    let original = receiver.calls[0].clone();
+    assert_eq!(saved["lastError"], "receiver_provisioning_failed");
+    reconcile_with(
+        dir.path(),
+        SUBJECT,
+        25,
+        10,
+        9999,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(receiver.calls.len(), 1, "honor the provider deadline");
+    receiver.stage = "provisioning";
+    receiver.receiver_error = None;
+    let report = reconcile_with(
+        dir.path(),
+        SUBJECT,
+        1,
+        10,
+        10001,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(receiver.calls.len(), 2);
+    assert_eq!(receiver.calls[1], (original.0, original.1, Some(id)));
+    assert_eq!(
+        receiver.accepted.len(),
+        1,
+        "recover existing before filling backlog"
+    );
+    assert_eq!(report["records"]["status_counts"]["accepted"], 1);
+    assert!(report["records"]["receiver_error_counts"]
+        .as_object()
+        .unwrap()
+        .is_empty());
+}
+
+#[test]
+fn historical_accepted_summary_exposes_provider_failure_without_rewriting_original_records() {
+    let state = json!({"records": {
+        "old":{"status":"accepted","sourceState":"current","remote":{"stage":"failed","provisioning":{"errorCode":"initial_tree_unavailable"}}},
+        "waiting":{"status":"accepted","sourceState":"current","remote":{"stage":"provisioning","provisioning":{"errorCode":null}}}
+    }});
+    let original = state.clone();
+    let report = summary(&state);
+    assert_eq!(report["status_counts"]["receiver_failed"], 1);
+    assert_eq!(report["status_counts"]["accepted"], 1);
+    assert_eq!(
+        report["receiver_error_counts"]["initial_tree_unavailable"],
+        1
+    );
+    assert_eq!(state, original);
 }
 #[test]
 fn ready_requires_independent_public_target_and_environment_readback() {
