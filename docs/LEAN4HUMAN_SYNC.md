@@ -220,6 +220,25 @@ source/audit evidence, Lean bytes and existing saved request bytes are retained.
 Add replacements in bounded reviewed batches and use the native plan to measure
 the remaining holds. A locally unblocked title is not a delivery or ready receipt.
 
+`lean4human-editorial-text.json` (`mathesis.lean4human-editorial-text.v1`) does
+the same for the registered mathematical value and the prior credit, which the
+receiver reads as plain text. An entry names the original `identity`, its
+`source_sha256` and `target_sha256`, and at least one of:
+
+- `value`: `en` and `zh` plain-language text for `targetRegistration.value`,
+  with `original_sha256` over the two curated value strings (each
+  `motivation`, a blank line, `contribution`) joined by one NUL byte;
+- `credit`: `en` plain-language text for `targetRegistration.priorCredit`, with
+  `original_sha256` over the curated `reading.en.credit`.
+
+Rust rejects a duplicate identity, an entry without a field and a replacement
+the receiver's scan reads as a formula. A replacement whose digests differ from
+the current source, target or curated strings holds the candidate; the curated
+reading, the prepared package, the statement, the assumptions and the Lean bytes
+are never rewritten, and saved request bytes of earlier publications are
+retained. A replacement describes the same mathematics in words and adds no
+claim; formulas a reader must check stay in the statement and the quoted source.
+
 ## GitHub Actions and publisher configuration
 
 `lean4human-sync advance-existing --apply --limit 1 --budget-seconds 600` completes

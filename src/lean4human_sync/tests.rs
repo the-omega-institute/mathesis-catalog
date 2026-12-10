@@ -1415,6 +1415,111 @@ fn reviewed_display_titles_unblock_new_work_without_recurating_or_rewriting_orig
 }
 
 #[test]
+fn reviewed_plain_text_replaces_a_formula_value_and_credit_only_while_it_matches_the_reading() {
+    let (dir, mut rows) = fixtures(1);
+    rows[0]["target"]["reading"]["en"]["contribution"] =
+        json!("The proof bounds $T_m$ by a constant for every m.");
+    rows[0]["target"]["reading"]["en"]["credit"] =
+        json!("Proved by A. Author; the definition of $d(S,R)$ is from the cited source.");
+    let package_path = dir.path().join(s(&rows[0]["package"]["path"]));
+    let mut package = read(&package_path).unwrap();
+    package["target"] = rows[0]["target"].clone();
+    let package_bytes = serde_json::to_vec(&package).unwrap();
+    std::fs::write(&package_path, &package_bytes).unwrap();
+    rows[0]["package"]["sha256"] = json!(sha(&package_bytes));
+    index(dir.path(), &rows);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    assert_eq!(
+        run(dir.path(), 1000, &mut journal, &mut receiver)["locally_publishable"],
+        0
+    );
+    assert!(receiver.calls.is_empty());
+
+    let reading = &rows[0]["target"]["reading"];
+    let value = |locale: &str| {
+        format!(
+            "{}\n\n{}",
+            s(&reading[locale]["motivation"]),
+            s(&reading[locale]["contribution"])
+        )
+    };
+    let entry = json!({"identity":rows[0]["identity"],"source_sha256":rows[0]["source"]["sha256"],
+        "target_sha256":rows[0]["target"]["sha256"],
+        "value":{"original_sha256":editorial::text_pin(&[&value("en"), &value("zh")]),
+            "en":"The proof bounds the truncated operator by a constant for every index.",
+            "zh":"证明对每个指标给出截断算子的常数上界。"},
+        "credit":{"original_sha256":editorial::text_pin(&[s(&reading["en"]["credit"])]),
+            "en":"Proved by A. Author; the distance used is defined in the cited source."}});
+    let path = dir.path().join("lean4human-editorial-text.json");
+    let document = |entries: Vec<&Value>| json!({"schema":"mathesis.lean4human-editorial-text.v1","entries":entries});
+
+    // A replacement pinned to other bytes holds the candidate.
+    for pointer in [
+        "/source_sha256",
+        "/target_sha256",
+        "/value/original_sha256",
+        "/credit/original_sha256",
+    ] {
+        let mut stale = entry.clone();
+        *stale.pointer_mut(pointer).unwrap() = json!("0".repeat(64));
+        write(&path, &document(vec![&stale])).unwrap();
+        let hold = fixture_candidate(dir.path(), &rows[0])
+            .unwrap()
+            .publication_hold
+            .unwrap();
+        assert!(hold.contains("editorial text no longer matches"), "{hold}");
+    }
+    // The file refuses a formula replacement, a duplicate and an empty entry.
+    let mut formula = entry.clone();
+    formula["value"]["zh"] = json!("证明给出 $T_m$ 的上界。");
+    write(&path, &document(vec![&formula])).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
+    write(&path, &document(vec![&entry, &entry])).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
+    let mut empty = entry.clone();
+    empty.as_object_mut().unwrap().remove("value");
+    empty.as_object_mut().unwrap().remove("credit");
+    write(&path, &document(vec![&empty])).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
+    // One replaced field leaves the other curated field held.
+    let mut value_only = entry.clone();
+    value_only.as_object_mut().unwrap().remove("credit");
+    write(&path, &document(vec![&value_only])).unwrap();
+    let hold = fixture_candidate(dir.path(), &rows[0])
+        .unwrap()
+        .publication_hold
+        .unwrap();
+    assert!(
+        hold.starts_with("/targetRegistration/priorCredit"),
+        "{hold}"
+    );
+
+    write(&path, &document(vec![&entry])).unwrap();
+    assert_eq!(
+        run(dir.path(), 2000, &mut journal, &mut receiver)["locally_publishable"],
+        1
+    );
+    let request: Value = serde_json::from_slice(&receiver.calls[0].1).unwrap();
+    assert_eq!(
+        request["targetRegistration"]["value"]["en"],
+        entry["value"]["en"]
+    );
+    assert_eq!(
+        request["targetRegistration"]["value"]["zh"],
+        entry["value"]["zh"]
+    );
+    assert_eq!(
+        request["targetRegistration"]["priorCredit"],
+        entry["credit"]["en"]
+    );
+    // The statement, the Lean text and the prepared package keep their bytes.
+    assert_eq!(request["statement"], reading["en"]["statement"]);
+    assert_eq!(request["leanStatement"], rows[0]["target"]["lean"]);
+    assert_eq!(std::fs::read(package_path).unwrap(), package_bytes);
+}
+
+#[test]
 fn bibliography_uses_the_checked_quote_lines_and_holds_a_different_edition() {
     let (dir, rows) = fixtures(1);
     let mut row = rows[0].clone();

@@ -4,11 +4,11 @@ use chrono::Datelike;
 
 pub(super) fn titles(root: &Path) -> Result<BTreeMap<String, Value>> {
     let path = root.join("lean4human-editorial-titles.json");
-    if !path.try_exists()? {
-        return Ok(BTreeMap::new());
-    }
-    let bytes = read_cap(&path, 4 * 1024 * 1024)?;
-    let document: Value = serde_json::from_slice(&bytes)?;
+    let document: Value = if path.try_exists()? {
+        serde_json::from_slice(&read_cap(&path, 4 * 1024 * 1024)?)?
+    } else {
+        json!({"schema":"mathesis.lean4human-editorial-titles.v1","entries":[]})
+    };
     ensure(
         document["schema"] == "mathesis.lean4human-editorial-titles.v1",
         "invalid editorial title schema",
@@ -35,12 +35,103 @@ pub(super) fn titles(root: &Path) -> Result<BTreeMap<String, Value>> {
             "duplicate editorial title identity",
         )?;
     }
+    for (identity, text) in texts(root)? {
+        titles.entry(identity).or_insert_with(|| json!({}))["text"] = text;
+    }
     Ok(titles)
+}
+
+/// Reviewed plain-language replacements for the registered mathematical value
+/// and prior credit. The receiver accepts formulas only in the statement and
+/// the assumptions, so curated value and credit text that cites a formula needs
+/// a plain-language reading before it can be published.
+fn texts(root: &Path) -> Result<BTreeMap<String, Value>> {
+    let path = root.join("lean4human-editorial-text.json");
+    if !path.try_exists()? {
+        return Ok(BTreeMap::new());
+    }
+    let bytes = read_cap(&path, 16 * 1024 * 1024)?;
+    let document: Value = serde_json::from_slice(&bytes)?;
+    ensure(
+        document["schema"] == "mathesis.lean4human-editorial-text.v1",
+        "invalid editorial text schema",
+    )?;
+    let mut texts = BTreeMap::new();
+    let entries = document["entries"]
+        .as_array()
+        .filter(|entries| entries.len() <= 10000)
+        .ok_or_else(|| Error::Invalid("invalid editorial text entries".into()))?;
+    for entry in entries {
+        let identity = checked_text(&entry["identity"], 2048)?;
+        hash(&entry["source_sha256"])?;
+        hash(&entry["target_sha256"])?;
+        let mut fields = 0;
+        for (field, locales) in [("value", &["en", "zh"][..]), ("credit", &["en"][..])] {
+            let replacement = &entry[field];
+            if replacement.is_null() {
+                continue;
+            }
+            fields += 1;
+            hash(&replacement["original_sha256"])?;
+            for locale in locales {
+                let text = checked_text(&replacement[locale], 30000)?;
+                ensure(
+                    !super::plain_text::contains_formula(text),
+                    "editorial replacement still contains a formula",
+                )?;
+            }
+        }
+        ensure(fields > 0, "editorial text entry replaces no field")?;
+        ensure(
+            texts.insert(identity.to_owned(), entry.clone()).is_none(),
+            "duplicate editorial text identity",
+        )?;
+    }
+    Ok(texts)
+}
+
+/// The digest an editorial text entry pins: the exact curated strings it replaces.
+pub(super) fn text_pin(originals: &[&str]) -> String {
+    sha(originals.join("\0").as_bytes())
+}
+
+/// The registered value and prior credit to publish: the curated reading, or
+/// its reviewed plain-language replacement while that still matches the reading.
+fn display_text(
+    row: &Value,
+    mut value: Value,
+    overrides: &BTreeMap<String, Value>,
+) -> Result<(Value, String)> {
+    let mut credit = checked_text(&row["target"]["reading"]["en"]["credit"], 30000)?.to_owned();
+    let entry = match overrides.get(s(&row["identity"])) {
+        Some(entry) if !entry["text"].is_null() => &entry["text"],
+        _ => return Ok((value, credit)),
+    };
+    ensure(
+        entry["source_sha256"] == row["source"]["sha256"]
+            && entry["target_sha256"] == row["target"]["sha256"]
+            && (entry["value"].is_null()
+                || entry["value"]["original_sha256"]
+                    == text_pin(&[s(&value["en"]), s(&value["zh"])]))
+            && (entry["credit"].is_null()
+                || entry["credit"]["original_sha256"] == text_pin(&[&credit])),
+        "editorial text no longer matches the original source, target or reading",
+    )?;
+    if !entry["value"].is_null() {
+        value = json!({"en":entry["value"]["en"],"zh":entry["value"]["zh"]});
+    }
+    if let Some(replacement) = entry["credit"]["en"].as_str() {
+        credit = replacement.to_owned();
+    }
+    Ok((value, credit))
 }
 
 fn display_titles(row: &Value, overrides: &BTreeMap<String, Value>) -> Result<Value> {
     let reading = &row["target"]["reading"];
-    if let Some(entry) = overrides.get(s(&row["identity"])) {
+    if let Some(entry) = overrides
+        .get(s(&row["identity"]))
+        .filter(|entry| !entry["replacement"].is_null())
+    {
         ensure(
             entry["source_sha256"] == row["source"]["sha256"]
                 && entry["target_sha256"] == row["target"]["sha256"]
@@ -195,6 +286,7 @@ pub(super) fn publication(
             )));
         }
     }
+    let (value, credit) = display_text(row, value, overrides)?;
     let reference = reference(row, source, source_url, authors, works)?;
     let locator = &reference["locator"];
     let version = &row["version"];
@@ -208,7 +300,7 @@ pub(super) fn publication(
         "assumptions":checked_text(&row["template"]["fields"]["assumptions"],32768)?,
         "leanInputKind":"file", "leanStatement":row["target"]["lean"],
         "targetRegistration":{"kind":row["target"]["kind"],"authors":authors,
-            "locator":locator,"priorCredit":checked_text(&reading["en"]["credit"],30000)?,"value":value}
+            "locator":locator,"priorCredit":credit,"value":value}
     });
     if let Some(path) = super::plain_text::formula_field(&content) {
         return Err(Error::Invalid(format!(
