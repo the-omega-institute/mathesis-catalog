@@ -9,7 +9,7 @@ pub(super) struct Publisher {
     token: Option<(String, i64)>,
     proxy: Option<Proxy>,
     nyxid_origin: String,
-    disclosure_profile: Option<Value>,
+    disclosure_profile: Option<String>,
 }
 struct Proxy {
     key: String,
@@ -88,9 +88,7 @@ impl Publisher {
             nyxid_origin: "https://api.nyxid.ai".into(),
             disclosure_profile: std::env::var(disclosures::CONFIG)
                 .ok()
-                .filter(|raw| !raw.trim().is_empty())
-                .map(|raw| disclosures::configuration(&raw))
-                .transpose()?,
+                .filter(|raw| !raw.trim().is_empty()),
         };
         publisher.verify_proxy()?;
         Ok(publisher)
@@ -120,14 +118,15 @@ impl Publisher {
         body: Option<&[u8]>,
     ) -> Result<Reply> {
         let submission = if matches!(method, "POST" | "PUT" | "PATCH" | "DELETE") {
-            let roster = self.disclosure_profile.as_ref().ok_or_else(|| {
+            let raw = self.disclosure_profile.as_ref().ok_or_else(|| {
                 Error::Dependency(format!(
                     "{} with runtime-confirmed participants required before writing",
                     disclosures::CONFIG
                 ))
             })?;
-            let (wire, business) = disclosures::wire(body, roster)?;
-            Some((wire, business, roster.clone()))
+            let roster = disclosures::configuration(raw)?;
+            let (wire, business) = disclosures::wire(body, &roster)?;
+            Some((wire, business, roster))
         } else {
             None
         };
@@ -490,7 +489,7 @@ mod tests {
             ),
             nyxid_origin: origin,
             disclosure_profile: Some(
-                json!({"agents":[{"tool":"fixture","model":"fixture-model","role":"Forward the saved source review."}]}),
+                json!({"agents":[{"tool":"fixture","model":"fixture-model","role":"Forward the saved source review."}]}).to_string(),
             ),
         };
         (publisher, worker)
@@ -594,6 +593,11 @@ mod tests {
         publisher.disclosure_profile = None;
         assert!(publisher.publish("frozen-key", b"{}", None).is_err());
         assert!(worker.join().unwrap().is_empty());
+        let (mut publisher, worker) = proxy_fixture(vec![(200, json!({"id":"a".repeat(24)}))]);
+        publisher.disclosure_profile = Some("invalid roster".into());
+        assert!(publisher.publish("frozen-key", b"{}", None).is_err());
+        assert_eq!(publisher.publication(&"a".repeat(24)).unwrap().status, 200);
+        assert!(worker.join().unwrap()[0].0.starts_with("GET "));
     }
 
     #[test]
