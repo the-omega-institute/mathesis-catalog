@@ -233,6 +233,68 @@ fn lean4human_observation_preserves_an_unrelated_job_and_its_own_receipt() {
 
 #[cfg(feature = "pipeline")]
 #[test]
+fn intake_receipt_checkpoint_recovers_unrelated_jobs_but_fences_sync_state_and_evidence() {
+    for collision in ["job", "index", "receipt"] {
+        let path = "lean4human-sync/state.json";
+        let old = json!({"original_id":"unchanged","stage":"submitting_review"});
+        let updated = json!({"original_id":"unchanged","stage":"awaiting_receiver_admission"});
+        let response = b"the exact already returned receiver response".to_vec();
+        let response_path = format!("lean4human-sync/receipts/{}.json", sha(&response));
+        let mut api = Git::new(&BTreeMap::from([(path.into(), packed(&old))]));
+        api.wire_ref_errors = true;
+        let mut peer = api.peer();
+        let previous = old.clone();
+        api.at("POST", "/commits", move || {
+            let mut ledger = Ledger::new(&mut peer, "production-state").unwrap();
+            if collision == "job" {
+                ledger
+                    .create(&json!({"key":"b".repeat(64),"phase":"material_production"}))
+                    .unwrap();
+            } else {
+                ledger.get_bytes(path).unwrap();
+                let (state, files) = if collision == "index" {
+                    (json!({"original_id":"another operator"}), BTreeMap::new())
+                } else {
+                    let bytes = b"another sync receipt".to_vec();
+                    (
+                        previous,
+                        BTreeMap::from([(
+                            format!("lean4human-sync/receipts/{}.json", sha(&bytes)),
+                            bytes,
+                        )]),
+                    )
+                };
+                ledger.put_lean4human_sync(&state, files).unwrap();
+            }
+        });
+        let mut ledger = Ledger::new(&mut api, "production-state").unwrap();
+        ledger.get_bytes(path).unwrap();
+        let result = ledger.put_lean4human_intake_receipts(
+            &updated,
+            BTreeMap::from([(response_path.clone(), response.clone())]),
+        );
+        if collision == "job" {
+            result.unwrap();
+        } else {
+            assert!(matches!(result, Err(Error::Conflict(_))));
+        }
+        drop(ledger);
+        let objects = api.objects.lock().unwrap();
+        assert_eq!(objects.rejected_refs, 1);
+        let files = objects.files();
+        if collision == "job" {
+            assert_eq!(files[path], packed(&updated));
+            assert_eq!(files[&response_path], response);
+            assert!(files.contains_key(&format!("jobs/{}.json", "b".repeat(64))));
+        } else {
+            assert_ne!(files[path], packed(&updated));
+            assert!(!files.contains_key(&response_path));
+        }
+    }
+}
+
+#[cfg(feature = "pipeline")]
+#[test]
 fn lean4human_index_or_evidence_changes_require_domain_reconciliation() {
     for evidence_only in [false, true] {
         let path = "lean4human-sync/state.json";

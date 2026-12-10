@@ -1453,11 +1453,31 @@ impl<'a> Ledger<'a> {
         state: &Value,
         files: BTreeMap<String, Vec<u8>>,
     ) -> Result<()> {
+        self.put_lean4human_receipts(state, files, "Checkpoint Mathesis Lean4Human observation")
+    }
+    /// Retry only the receipt checkpoint, never an external intake operation.
+    /// Another writer changing this index or any sync evidence requires reload
+    /// and domain reconciliation; unrelated job commits are retained.
+    #[cfg(feature = "pipeline")]
+    pub(crate) fn put_lean4human_intake_receipts(
+        &mut self,
+        state: &Value,
+        files: BTreeMap<String, Vec<u8>>,
+    ) -> Result<()> {
+        self.put_lean4human_receipts(state, files, "Checkpoint Mathesis Lean4Human intake")
+    }
+    #[cfg(feature = "pipeline")]
+    fn put_lean4human_receipts(
+        &mut self,
+        state: &Value,
+        files: BTreeMap<String, Vec<u8>>,
+        message: &str,
+    ) -> Result<()> {
         ensure(
             files
                 .keys()
                 .all(|path| matches(r"^lean4human-sync/receipts/[a-f0-9]{64}\.json$", path)),
-            "invalid Lean4Human observation artifact path",
+            "invalid Lean4Human receipt checkpoint artifact path",
         )?;
         let current = self.api.state("production-state")?;
         self.put_checkpoint_with_observation(
@@ -1465,7 +1485,7 @@ impl<'a> Ledger<'a> {
             state,
             files,
             current,
-            "Checkpoint Mathesis Lean4Human observation",
+            message,
             true,
         )
     }

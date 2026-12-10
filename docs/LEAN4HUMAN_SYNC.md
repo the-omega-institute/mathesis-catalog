@@ -272,6 +272,14 @@ remain explicit errors. An admission recovery that returns a bound failed stage
 waits on the same ID and keeps its response instead of being treated as normal
 pending admission and replayed every pass.
 
+Existing-ID intake checkpoints only its original index and immutable response
+artifacts. If Git rejects a ref update because one unrelated job commit moved
+the shared branch, intake can retry that same checkpoint through the bounded
+receipt writer. It never replays a receiver operation inside this retry. A changed
+sync index or sync evidence, uncertain ref response, longer intervening history or
+exhausted retry budget still requires a fresh domain read. New-publication sender
+and capacity-reservation checkpoints retain their existing strict fences.
+
 `lean4human-sync advance --apply --allow-new --max-in-flight 10` runs intake and
 replenishes from the already curated inventory through the same original sender.
 New delivery requires at least two verified public-ready originals and available
