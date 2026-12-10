@@ -147,6 +147,7 @@ struct Remote {
     review_disclosure: Option<Value>,
     disclosure_verified: bool,
     disclosure_reads: usize,
+    context_status: Option<u16>,
 }
 impl Remote {
     fn reply(&self) -> Reply {
@@ -213,6 +214,14 @@ impl Receiver for Remote {
 }
 impl Intake for Remote {
     fn context(&mut self, _: &str) -> Result<Reply> {
+        if let Some(status) = self.context_status {
+            return Ok(Reply {
+                status,
+                bytes: packed(&json!({"error":"problem_not_published"})),
+                retry_at: None,
+                disclosure: None,
+            });
+        }
         Ok(Reply {
             status: 200,
             bytes: packed(&self.context),
@@ -425,6 +434,7 @@ fn original() -> (tempfile::TempDir, Memory, Remote, String) {
             disclosure_reads: 0,
             review_response_status: None,
             review_retry_at: None,
+            context_status: None,
         },
         key,
     )
@@ -489,6 +499,76 @@ fn failed_admission_recovery_waits_on_the_original_id_instead_of_replaying_every
     let before = remote.recovered.len();
     step("subject", 1, dir.path(), 1302, &mut memory, &mut remote).unwrap();
     assert_eq!(remote.recovered.len(), before);
+    // The receiver's GitHub App installation was unavailable: the whole intake
+    // waits, so no other waiting publication is failed by a further call.
+    let state = memory.state.as_ref().unwrap();
+    assert_eq!(state["receiverNextAttemptAt"], 1301 + RECEIVER_UNAVAILABLE);
+    let waiting = step("subject", 1, dir.path(), 1500, &mut memory, &mut remote).unwrap();
+    assert_eq!(waiting["waiting_until"], 1301 + RECEIVER_UNAVAILABLE);
+    // The same failure again on the already failed original is its own wait.
+    let again = 1301 + HOUR + 1;
+    let result = step("subject", 1, dir.path(), again, &mut memory, &mut remote).unwrap();
+    assert_eq!(result["events"][0]["stage"], "recovery_wait");
+    assert_eq!(remote.recovered.len(), before + 1);
+    assert!(result["waiting_until"].is_null());
+    assert_eq!(
+        memory.state.as_ref().unwrap()["receiverNextAttemptAt"],
+        1301 + RECEIVER_UNAVAILABLE
+    );
+}
+
+#[test]
+fn an_unpublished_original_waits_for_its_review_context_without_ending_the_pass() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.context_status = Some(409);
+    let report = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(report["events"][0]["stage"], "review_context_wait");
+    assert_eq!(report["events"][0]["http_status"], 409);
+    assert!(report["waiting_until"].is_null());
+    assert!(remote.submissions.is_empty());
+    let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
+    assert_eq!(review["stage"], "review_context_wait");
+    assert_eq!(review["contextHttpStatus"], 409);
+    assert_eq!(review["nextAttemptAt"], 1300);
+    let saved: Value =
+        serde_json::from_slice(&memory.files[s(&review["contextResponsePath"])]).unwrap();
+    assert_eq!(saved["error"], "problem_not_published");
+    let reads = remote.publication_reads;
+    step("subject", 1, dir.path(), 1001, &mut memory, &mut remote).unwrap();
+    assert_eq!(remote.publication_reads, reads);
+    remote.context_status = None;
+    let resumed = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
+    assert_eq!(resumed["events"][0]["stage"], "review_submitted");
+
+    // A definite refusal of the context read is still an explicit error.
+    let (dir, mut memory, mut remote, _) = original();
+    remote.context_status = Some(404);
+    let error = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("review context unavailable (HTTP 404)"));
+}
+
+#[test]
+fn the_first_503_of_an_original_makes_the_intake_wait_and_a_repeat_does_not() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.reject_review = Some("review_repository_unavailable");
+    let first = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(first["events"][0]["stage"], "review_submission_wait");
+    assert_eq!(first["waiting_until"], 1000 + RECEIVER_UNAVAILABLE);
+    let blocked = step("subject", 1, dir.path(), 1400, &mut memory, &mut remote).unwrap();
+    assert!(arr(&blocked["events"]).is_empty());
+    assert_eq!(remote.submissions.len(), 1);
+    let repeat = step("subject", 1, dir.path(), 1601, &mut memory, &mut remote).unwrap();
+    assert_eq!(repeat["events"][0]["stage"], "review_submission_wait");
+    assert_eq!(remote.submissions.len(), 2);
+    assert!(repeat["waiting_until"].is_null());
+    let state = memory.state.as_ref().unwrap();
+    assert_eq!(state["receiverNextAttemptAt"], 1000 + RECEIVER_UNAVAILABLE);
+    assert_eq!(
+        state["records"][&key]["sourceReview"]["nextAttemptAt"],
+        1901
+    );
 }
 
 #[test]
@@ -714,7 +794,7 @@ fn a_definitely_rejected_review_can_be_repaired_without_losing_the_original_requ
 #[test]
 fn transient_source_review_responses_keep_original_bytes_and_honor_retry_deadlines() {
     for (status, retry_at, due) in [
-        (503, None, 1301),
+        (503, None, 1601),
         (503, Some(1700), 1701),
         (429, Some(1800), 1801),
     ] {
@@ -765,14 +845,14 @@ fn a_503_body_cannot_authorize_replacing_an_uncertain_original_review() {
     let path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
     memory.files.insert(path.clone(), bytes.clone());
     memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] = json!(path);
-    step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1601, &mut memory, &mut remote).unwrap();
     assert_eq!(remote.submissions[1], bytes);
     assert_eq!(
         memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],
         path
     );
     remote.review_response_status = Some(400);
-    let resolved = step("subject", 1, dir.path(), 1602, &mut memory, &mut remote).unwrap();
+    let resolved = step("subject", 1, dir.path(), 1902, &mut memory, &mut remote).unwrap();
     assert_eq!(
         resolved["events"][0]["stage"],
         "resolved_original_review_response"
@@ -780,7 +860,7 @@ fn a_503_body_cannot_authorize_replacing_an_uncertain_original_review() {
     assert_eq!(remote.submissions[2], bytes);
     remote.reject_review = None;
     remote.review_response_status = None;
-    step("subject", 1, dir.path(), 1633, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1933, &mut memory, &mut remote).unwrap();
     assert_ne!(remote.submissions[3], bytes);
     assert_eq!(
         memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["rejectedRequestPaths"],
@@ -806,7 +886,7 @@ fn accepted_review_replay_defers_a_503_before_any_admission_recovery() {
     step("subject", 1, dir.path(), 1302, &mut memory, &mut remote).unwrap();
     assert_eq!(remote.submissions.len(), 2);
     remote.reject_review = None;
-    step("subject", 1, dir.path(), 1602, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1902, &mut memory, &mut remote).unwrap();
     assert_eq!(remote.submissions[2], original);
     assert_eq!(remote.recovered.len(), recoveries + 1);
 }
@@ -825,7 +905,7 @@ fn a_temporary_error_requires_resolution_of_old_bytes_before_any_review_revision
     memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] =
         json!(old_path);
     remote.reject_review = Some("invalid_source_review");
-    let result = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
+    let result = step("subject", 1, dir.path(), 1601, &mut memory, &mut remote).unwrap();
     assert_eq!(
         result["events"][0]["stage"],
         "resolved_original_review_response"
@@ -839,7 +919,7 @@ fn a_temporary_error_requires_resolution_of_old_bytes_before_any_review_revision
         old_path
     );
     remote.reject_review = None;
-    let result = step("subject", 1, dir.path(), 1332, &mut memory, &mut remote).unwrap();
+    let result = step("subject", 1, dir.path(), 1632, &mut memory, &mut remote).unwrap();
     assert_eq!(result["events"][0]["stage"], "review_submitted");
     assert_ne!(
         memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],
