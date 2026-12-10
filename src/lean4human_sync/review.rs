@@ -1052,6 +1052,192 @@ fn step_until(
     report["events"] = json!(events);
     Ok(report)
 }
+/// One request of a worker to the coordinating thread, which alone holds the
+/// ledger and the whole index.
+enum Ask {
+    Artifact(String),
+    /// The worker's own record, the shared receiver deadline it may have
+    /// raised, and new immutable receipts.
+    Save {
+        key: String,
+        record: Value,
+        receiver_next_attempt_at: Value,
+        files: BTreeMap<String, Vec<u8>>,
+    },
+}
+type Call = (Ask, std::sync::mpsc::Sender<Result<Vec<u8>>>);
+
+/// A worker's journal. Every read and checkpoint is carried out, in arrival
+/// order, by the coordinating thread; the worker waits for its result.
+struct Port {
+    key: String,
+    calls: std::sync::mpsc::Sender<Call>,
+}
+impl Port {
+    fn ask(&self, ask: Ask) -> Result<Vec<u8>> {
+        let stopped = || Error::Conflict("intake coordinator stopped".into());
+        let (reply, answer) = std::sync::mpsc::channel();
+        self.calls.send((ask, reply)).map_err(|_| stopped())?;
+        answer.recv().map_err(|_| stopped())?
+    }
+}
+impl Journal for Port {
+    fn load(&mut self) -> Result<Option<Value>> {
+        Err(Error::Invalid(
+            "a worker journal does not reload the index".into(),
+        ))
+    }
+    fn artifact(&mut self, path: &str) -> Result<Vec<u8>> {
+        self.ask(Ask::Artifact(path.to_owned()))
+    }
+    fn save(&mut self, state: &Value, files: BTreeMap<String, Vec<u8>>) -> Result<()> {
+        self.ask(Ask::Save {
+            key: self.key.clone(),
+            record: state["records"][&self.key].clone(),
+            receiver_next_attempt_at: state["receiverNextAttemptAt"].clone(),
+            files,
+        })
+        .map(|_| ())
+    }
+}
+
+/// One original's visit: its receiver calls and its checkpoints.
+type Visit<'a> =
+    dyn Fn(&mut Value, &str, &mut dyn Journal, &mut dyn Intake) -> Result<Value> + Sync + 'a;
+
+/// A pass whose due originals are visited by several workers at once. Receiver
+/// calls of different originals run concurrently, one receiver client per
+/// worker. The ledger is written only here, on the calling thread: each
+/// worker's checkpoint merges its own record into the one index and is saved
+/// before the worker continues, so every durable-intent-before-write step of a
+/// visit keeps its order. After a failed checkpoint no further checkpoint is
+/// written from this snapshot. A shared receiver deadline or any error stops
+/// the workers after their current original.
+#[allow(clippy::too_many_arguments)]
+fn step_workers(
+    subject: &str,
+    limit: usize,
+    clock: i64,
+    journal: &mut dyn Journal,
+    receivers: &mut [Box<dyn Intake + Send>],
+    max_pending: usize,
+    stop: &(dyn Fn() -> bool + Sync),
+    visit: &Visit,
+) -> Result<Value> {
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+    ensure(
+        (1..=MAX_PASS_ORIGINALS).contains(&limit),
+        "intake limit must be 1..25",
+    )?;
+    ensure(
+        (1..=MAX_PENDING_ORIGINALS).contains(&max_pending),
+        "pending intake capacity must be 1..2000",
+    )?;
+    ensure(
+        (1..=MAX_WORKERS).contains(&receivers.len()),
+        "intake workers must be 1..8",
+    )?;
+    let mut state = load_original_state(subject, journal)?;
+    if let Some(wait) = intake_wait(&state, clock) {
+        return Ok(wait);
+    }
+    let queue = std::sync::Mutex::new(std::collections::VecDeque::from(due_originals(
+        &state,
+        clock,
+        limit,
+        max_pending,
+    )?));
+    let snapshot = state.clone();
+    let halt = AtomicBool::new(false);
+    let started = AtomicUsize::new(0);
+    let outcomes = std::sync::Mutex::new(Vec::<Result<Value>>::new());
+    let (calls, inbox) = std::sync::mpsc::channel::<Call>();
+    std::thread::scope(|scope| {
+        for receiver in receivers.iter_mut() {
+            let calls = calls.clone();
+            let (queue, snapshot, halt, started, outcomes) =
+                (&queue, &snapshot, &halt, &started, &outcomes);
+            scope.spawn(move || loop {
+                if halt.load(Ordering::SeqCst) {
+                    break;
+                }
+                let Some(key) = queue.lock().unwrap().pop_front() else {
+                    break;
+                };
+                // The first original of a pass is always visited.
+                if started.fetch_add(1, Ordering::SeqCst) > 0 && stop() {
+                    break;
+                }
+                let mut own = snapshot.clone();
+                let mut port = Port {
+                    key: key.clone(),
+                    calls: calls.clone(),
+                };
+                let began = std::time::Instant::now();
+                own["records"][&key]["sourceReview"]["lastAttemptAt"] = json!(clock);
+                own["records"][&key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
+                let outcome = port
+                    .save(&own, BTreeMap::new())
+                    .and_then(|()| visit(&mut own, &key, &mut port, &mut **receiver));
+                let stopping = match &outcome {
+                    Ok(_) => intake_wait(&own, clock).is_some(),
+                    Err(_) => true,
+                };
+                if stopping {
+                    halt.store(true, Ordering::SeqCst);
+                }
+                outcomes.lock().unwrap().push(outcome.map(|mut event| {
+                    event["elapsed_ms"] = json!(began.elapsed().as_millis() as u64);
+                    event
+                }));
+                if stopping {
+                    break;
+                }
+            });
+        }
+        drop(calls);
+        // Never rewrite or replay a failed checkpoint in the stale snapshot.
+        let mut broken = false;
+        for (ask, reply) in inbox {
+            let answer = match ask {
+                Ask::Artifact(path) => journal.artifact(&path),
+                Ask::Save { .. } if broken => Err(Error::Conflict(
+                    "an earlier intake checkpoint failed; reload the original index".into(),
+                )),
+                Ask::Save {
+                    key,
+                    record,
+                    receiver_next_attempt_at,
+                    files,
+                } => {
+                    state["records"][&key] = record;
+                    if receiver_next_attempt_at.as_i64().unwrap_or(0)
+                        > state["receiverNextAttemptAt"].as_i64().unwrap_or(0)
+                    {
+                        state["receiverNextAttemptAt"] = receiver_next_attempt_at;
+                    }
+                    let saved = journal.save(&state, files);
+                    broken = saved.is_err();
+                    saved.map(|()| Vec::new())
+                }
+            };
+            // A worker that has already stopped no longer waits for this answer.
+            let _ = reply.send(answer);
+        }
+    });
+    let mut events = Vec::new();
+    for outcome in outcomes.into_inner().unwrap() {
+        events.push(outcome?);
+    }
+    let mut report = intake_wait(&state, clock).unwrap_or_else(
+        || json!({"mode":"advance_existing","new_publications":0,"records":summary(&state)}),
+    );
+    report["events"] = json!(events);
+    report["workers"] = json!(receivers.len());
+    Ok(report)
+}
+/// Workers one pass may use.
+const MAX_WORKERS: usize = 8;
 /// Originals advanced in one pass, and originals allowed to await admission.
 const MAX_PASS_ORIGINALS: usize = 25;
 const MAX_PENDING_ORIGINALS: usize = 2000;
@@ -1088,7 +1274,12 @@ pub fn advance(
     max_pending: usize,
     allow_new: bool,
     new_per_pass: usize,
+    workers: usize,
 ) -> Result<Value> {
+    ensure(
+        (1..=MAX_WORKERS).contains(&workers),
+        "intake workers must be 1..8",
+    )?;
     ensure(
         budget_seconds <= 1500,
         "intake execution budget must be <=1500 seconds",
@@ -1112,22 +1303,45 @@ pub fn advance(
         return Ok(wait);
     }
     let mut receiver = Publisher::environment(&subject)?;
+    // One receiver client per worker; a single worker keeps the serial pass.
+    let mut pool: Vec<Box<dyn Intake + Send>> = Vec::new();
+    if workers > 1 {
+        for _ in 0..workers {
+            pool.push(Box::new(Publisher::environment(&subject)?));
+        }
+    }
     let began = std::time::Instant::now();
     loop {
         let mut github = Github::environment()?;
         let mut journal = SyncJournal::intake(Ledger::new(&mut github, "production-state")?);
         // A zero budget means exactly one complete pass.
         let spent = || budget_seconds > 0 && began.elapsed().as_secs() >= budget_seconds;
-        let mut result = step_until(
-            &subject,
-            limit,
-            root,
-            chrono::Utc::now().timestamp(),
-            &mut journal,
-            &mut receiver,
-            max_pending,
-            &spent,
-        )?;
+        let clock = chrono::Utc::now().timestamp();
+        let mut result = if pool.is_empty() {
+            step_until(
+                &subject,
+                limit,
+                root,
+                clock,
+                &mut journal,
+                &mut receiver,
+                max_pending,
+                &spent,
+            )?
+        } else {
+            step_workers(
+                &subject,
+                limit,
+                clock,
+                &mut journal,
+                &mut pool,
+                max_pending,
+                &spent,
+                &|state, key, journal, receiver| {
+                    advance_one(state, key, &subject, clock, root, journal, receiver)
+                },
+            )?
+        };
         if result["waiting_until"]
             .as_i64()
             .is_some_and(|at| at > chrono::Utc::now().timestamp())

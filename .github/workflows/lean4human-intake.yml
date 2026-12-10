@@ -98,8 +98,9 @@ jobs:
           INTAKE_CAPACITY: ${{ inputs.max_in_flight || vars.MATHESIS_LEAN4HUMAN_INTAKE_MAX_IN_FLIGHT || '2' }}
           INTAKE_PASS_LIMIT: ${{ vars.MATHESIS_LEAN4HUMAN_INTAKE_PASS_LIMIT || '4' }}
           INTAKE_NEW_PER_PASS: ${{ inputs.new_per_pass || vars.MATHESIS_LEAN4HUMAN_INTAKE_NEW_PER_PASS || '1' }}
+          INTAKE_WORKERS: ${{ vars.MATHESIS_LEAN4HUMAN_INTAKE_WORKERS || '1' }}
         run: |
-          args=(lean4human-sync advance --apply --limit "$INTAKE_PASS_LIMIT" --budget-seconds "$INTAKE_BUDGET_SECONDS" --max-in-flight "$INTAKE_CAPACITY" --new-per-pass "$INTAKE_NEW_PER_PASS")
+          args=(lean4human-sync advance --apply --limit "$INTAKE_PASS_LIMIT" --budget-seconds "$INTAKE_BUDGET_SECONDS" --max-in-flight "$INTAKE_CAPACITY" --new-per-pass "$INTAKE_NEW_PER_PASS" --workers "$INTAKE_WORKERS")
           if [ "$INTAKE_ALLOW_NEW" = true ]; then args+=(--allow-new); fi
           scripts/catalog-control "${args[@]}" --report "$RUNNER_TEMP/lean4human-intake.json"
       - name: Retain bounded intake and result summaries

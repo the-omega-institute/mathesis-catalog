@@ -224,6 +224,7 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                         args.optional("max-in-flight").unwrap_or("2").parse().map_err(|_|Error::Invalid("invalid intake capacity".into()))?,
                         args.action()?=="advance" && args.flag("allow-new"),
                         args.optional("new-per-pass").unwrap_or("1").parse().map_err(|_|Error::Invalid("invalid new deliveries per pass".into()))?,
+                        args.optional("workers").unwrap_or("1").parse().map_err(|_|Error::Invalid("invalid intake workers".into()))?,
                     )?
                 }
                 "read-results" => {
