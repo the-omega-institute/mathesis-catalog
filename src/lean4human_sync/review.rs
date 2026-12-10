@@ -922,7 +922,7 @@ pub fn advance(
     // receiver request. Public result reading remains a separate GET-only path.
     let saved_wait = {
         let mut github = Github::environment()?;
-        let mut journal = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
+        let mut journal = SyncJournal::intake(Ledger::new(&mut github, "production-state")?);
         intake_wait(
             &load_original_state(&subject, &mut journal)?,
             chrono::Utc::now().timestamp(),
@@ -935,7 +935,7 @@ pub fn advance(
     let began = std::time::Instant::now();
     loop {
         let mut github = Github::environment()?;
-        let mut journal = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
+        let mut journal = SyncJournal::intake(Ledger::new(&mut github, "production-state")?);
         let mut result = step_with_capacity(
             &subject,
             limit,

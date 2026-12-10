@@ -462,6 +462,7 @@ struct SyncJournal<'a> {
     ledger: Ledger<'a>,
     acknowledged: BTreeMap<String, Vec<u8>>,
     observation: bool,
+    intake: bool,
 }
 impl<'a> SyncJournal<'a> {
     fn new(ledger: Ledger<'a>) -> Self {
@@ -469,11 +470,18 @@ impl<'a> SyncJournal<'a> {
             ledger,
             acknowledged: BTreeMap::new(),
             observation: false,
+            intake: false,
         }
     }
     fn observation(ledger: Ledger<'a>) -> Self {
         Self {
             observation: true,
+            ..Self::new(ledger)
+        }
+    }
+    fn intake(ledger: Ledger<'a>) -> Self {
+        Self {
+            intake: true,
             ..Self::new(ledger)
         }
     }
@@ -489,7 +497,10 @@ impl Journal for SyncJournal<'_> {
         Journal::artifact(&mut self.ledger, path)
     }
     fn save(&mut self, state: &Value, files: BTreeMap<String, Vec<u8>>) -> Result<()> {
-        if self.observation {
+        if self.intake {
+            self.ledger
+                .put_lean4human_intake_receipts(state, files.clone())?;
+        } else if self.observation {
             self.ledger
                 .put_lean4human_observation(state, files.clone())?;
         } else {
