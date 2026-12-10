@@ -406,6 +406,27 @@ after the current originals and the next scheduled run tries again. A repeated
 that original's own wait, so one permanently unavailable repository cannot hold
 back the others or new publications.
 
+Since Lean4Human `691938b8` (2026-12-10 19:15 UTC) the receiver answers a
+publication with HTTP 400 `formula_in_plain_text` and the JSON pointer of the
+field when any text of the publication document other than `statement`,
+`assumptions` (document and translations), `leanStatement` and a reference `url`
+contains a formula. Run 48638273682 sent eleven such requests; each is retained
+as `attention` with `publication_rejected`. `lean4human_sync::plain_text` now
+applies the same rule before a request is built: it carries the receiver's
+executable scan from `api/src/repository_policy.rs` at `bc021a79` without its
+verification annotations and walks the document as the receiver's `display_tree`
+does. A candidate that would be refused is held locally with
+`<pointer> requires plain language (receiver rule formula_in_plain_text)` and no
+request is sent. The local scan gave the receiver function's verdict on all
+23,257 title, motivation, contribution, credit, locator and author strings of the
+1,789-entry inventory. On that inventory the plan reports 24 locally publishable
+entries (1,252 before the rule); the holds are `/targetRegistration/value/en` 965,
+the existing title rule 536, `/targetRegistration/priorCredit` 141,
+`/statementSlug` 50, `/title` 46 and `/references/0/citation` 26, each entry
+counted at its first refused field. When the receiver's grammar changes, copy the
+function again and repeat the comparison; a local difference either sends a
+request the receiver refuses or holds one it would accept.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery

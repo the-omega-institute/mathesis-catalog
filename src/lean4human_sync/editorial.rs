@@ -210,6 +210,11 @@ pub(super) fn publication(
         "targetRegistration":{"kind":row["target"]["kind"],"authors":authors,
             "locator":locator,"priorCredit":checked_text(&reading["en"]["credit"],30000)?,"value":value}
     });
+    if let Some(path) = super::plain_text::formula_field(&content) {
+        return Err(Error::Invalid(format!(
+            "{path} requires plain language (receiver rule formula_in_plain_text)"
+        )));
+    }
     let request = serde_json::to_vec(&content)?;
     ensure(
         request.len() <= MAX_REQUEST,

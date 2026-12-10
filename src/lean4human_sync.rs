@@ -12,6 +12,7 @@ use std::{collections::BTreeMap, io::Read, path::Path, time::Duration};
 
 mod disclosures;
 mod editorial;
+mod plain_text;
 pub mod results;
 pub mod review;
 mod transport;
