@@ -1203,6 +1203,31 @@ fn frozen_pre_form_pilot_and_unattended_journal_reuse_the_original_bytes() {
 }
 
 #[test]
+fn a_generated_slug_never_reads_as_a_formula_and_ordinary_slugs_are_unchanged() {
+    for title in [
+        "A closed form for the totient period",
+        "Rank-2 tensors and C*-algebras",
+        "A separable (2,4) counterexample",
+    ] {
+        let words: Vec<&str> = title
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .collect();
+        assert_eq!(slug(title, "identity"), words.join("-"));
+    }
+    for (title, expected) in [
+        ("The case n - 1 of the bound", "The-case-n1-of-the-bound"),
+        ("Graphs with p + q vertices", "Graphs-with-pq-vertices"),
+    ] {
+        let slug = slug(title, "identity");
+        assert_eq!(slug, expected);
+        assert!(!plain_text::contains_formula(&slug), "{slug}");
+    }
+    let long = slug(&"word ".repeat(40), "identity");
+    assert!(long.len() <= 63 && !long.ends_with('-'));
+}
+
+#[test]
 fn a_formula_in_any_plain_display_field_holds_new_work_before_any_receiver_call() {
     for (language, field, pointer) in [
         ("en", "contribution", "/targetRegistration/value/en"),
