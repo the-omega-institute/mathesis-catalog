@@ -10,15 +10,19 @@ on:
       budget_seconds:
         description: Bounded native execution budget (0..1500 seconds)
         type: string
-        default: '600'
+        default: '1200'
       allow_new:
         description: Replenish curated deliveries within capacity after original public-ready acceptance
         type: boolean
         default: false
       max_in_flight:
-        description: Maximum pending admissions and deliveries (1..25)
+        description: Maximum pending admissions and deliveries (1..2000)
         type: string
         default: '2'
+      new_per_pass:
+        description: New deliveries attempted per pass when capacity allows (1..25)
+        type: string
+        default: '1'
   schedule:
     - cron: '7,22,37,52 * * * *'
 
@@ -36,7 +40,7 @@ jobs:
       ((github.event_name == 'workflow_dispatch' && inputs.apply) ||
        (github.event_name == 'schedule' && vars.MATHESIS_LEAN4HUMAN_INTAKE_AUTOMATION == 'enabled'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       MATHESIS_CATALOG_CONTROL_BINARY: ${{ github.workspace }}/target/debug/mathesis-catalog-control
     steps:
@@ -89,11 +93,13 @@ jobs:
           MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID: ${{ vars.MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID }}
           MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY: ${{ secrets.MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY }}
           MATHESIS_LEAN4HUMAN_AGENT_DISCLOSURE: ${{ vars.MATHESIS_LEAN4HUMAN_AGENT_DISCLOSURE }}
-          INTAKE_BUDGET_SECONDS: ${{ inputs.budget_seconds || '600' }}
+          INTAKE_BUDGET_SECONDS: ${{ inputs.budget_seconds || vars.MATHESIS_LEAN4HUMAN_INTAKE_BUDGET_SECONDS || '1200' }}
           INTAKE_ALLOW_NEW: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_new || github.event_name == 'schedule' && vars.MATHESIS_LEAN4HUMAN_INTAKE_NEW_TARGETS == 'enabled' }}
           INTAKE_CAPACITY: ${{ inputs.max_in_flight || vars.MATHESIS_LEAN4HUMAN_INTAKE_MAX_IN_FLIGHT || '2' }}
+          INTAKE_PASS_LIMIT: ${{ vars.MATHESIS_LEAN4HUMAN_INTAKE_PASS_LIMIT || '4' }}
+          INTAKE_NEW_PER_PASS: ${{ inputs.new_per_pass || vars.MATHESIS_LEAN4HUMAN_INTAKE_NEW_PER_PASS || '1' }}
         run: |
-          args=(lean4human-sync advance --apply --limit 4 --budget-seconds "$INTAKE_BUDGET_SECONDS" --max-in-flight "$INTAKE_CAPACITY")
+          args=(lean4human-sync advance --apply --limit "$INTAKE_PASS_LIMIT" --budget-seconds "$INTAKE_BUDGET_SECONDS" --max-in-flight "$INTAKE_CAPACITY" --new-per-pass "$INTAKE_NEW_PER_PASS")
           if [ "$INTAKE_ALLOW_NEW" = true ]; then args+=(--allow-new); fi
           scripts/catalog-control "${args[@]}" --report "$RUNNER_TEMP/lean4human-intake.json"
       - name: Retain bounded intake and result summaries
