@@ -11,6 +11,14 @@ on:
         description: Bounded native execution budget (0..1500 seconds)
         type: string
         default: '600'
+      allow_new:
+        description: Replenish curated deliveries within capacity after original public-ready acceptance
+        type: boolean
+        default: false
+      max_in_flight:
+        description: Maximum pending admissions and deliveries (1..25)
+        type: string
+        default: '2'
   schedule:
     - cron: '7,22,37,52 * * * *'
 
@@ -63,10 +71,12 @@ jobs:
           MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID: ${{ vars.MATHESIS_LEAN4HUMAN_SYNC_CONNECTION_ID }}
           MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY: ${{ secrets.MATHESIS_LEAN4HUMAN_SYNC_NYXID_KEY }}
           INTAKE_BUDGET_SECONDS: ${{ inputs.budget_seconds || '600' }}
+          INTAKE_ALLOW_NEW: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_new || github.event_name == 'schedule' && vars.MATHESIS_LEAN4HUMAN_INTAKE_NEW_TARGETS == 'enabled' }}
+          INTAKE_CAPACITY: ${{ inputs.max_in_flight || vars.MATHESIS_LEAN4HUMAN_INTAKE_MAX_IN_FLIGHT || '2' }}
         run: |
-          scripts/catalog-control lean4human-sync advance-existing --apply \
-            --limit 1 --budget-seconds "$INTAKE_BUDGET_SECONDS" \
-            --report "$RUNNER_TEMP/lean4human-intake.json"
+          args=(lean4human-sync advance --apply --limit 4 --budget-seconds "$INTAKE_BUDGET_SECONDS" --max-in-flight "$INTAKE_CAPACITY")
+          if [ "$INTAKE_ALLOW_NEW" = true ]; then args+=(--allow-new); fi
+          scripts/catalog-control "${args[@]}" --report "$RUNNER_TEMP/lean4human-intake.json"
       - name: Retain bounded intake summary
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

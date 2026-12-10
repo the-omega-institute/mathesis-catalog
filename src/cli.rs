@@ -33,6 +33,7 @@ impl Args {
             "whole-paper",
             "source-first",
             "snapshot-only",
+            "allow-new",
         ];
         let mut i = 0;
         while i < raw.len() {
@@ -213,12 +214,15 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
         "lean4human-sync" => {
             let root = args.root()?;
             let result = match args.action()? {
-                "advance-existing" => {
+                "advance-existing" | "advance" => {
                     ensure(args.flag("apply"), "advance-existing requires --apply; only original IDs are processed")?;
+                    ensure(args.action()? != "advance-existing" || !args.flag("allow-new"),"advance-existing cannot authorize new delivery; use explicit advance --allow-new")?;
                     crate::lean4human_sync::review::advance(
                         &root,
                         args.optional("limit").unwrap_or("1").parse().map_err(|_|Error::Invalid("invalid intake limit".into()))?,
                         args.optional("budget-seconds").unwrap_or("0").parse().map_err(|_|Error::Invalid("invalid intake budget".into()))?,
+                        args.optional("max-in-flight").unwrap_or("2").parse().map_err(|_|Error::Invalid("invalid intake capacity".into()))?,
+                        args.action()?=="advance" && args.flag("allow-new"),
                     )?
                 }
                 "read-results" => {
@@ -295,8 +299,8 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
             if let Some(path) = args.optional("report") {
                 write(&absolute(Path::new(path))?, &result)?;
             }
-            let summary = if args.action()? == "advance-existing" {
-                format!("Lean4Human existing intake: new publications: 0. Original-ID recovery, actual source review and receiver admission. Events: `{}`. Records: `{}`.\n",result["events"],result["records"])
+            let summary = if matches!(args.action()?, "advance-existing" | "advance") {
+                format!("Lean4Human curated intake: mode `{}`. Original-ID recovery, retained curation and receiver admission. Events: `{}`. Records: `{}`. Delivery: `{}`.\n",result["mode"],result["events"],result["records"],result["delivery"])
             } else if args.action()? == "read-results" {
                 format!("Lean4Human result readback: {} original source observations; receiver mutations: 0.\n", arr(&result["entries"]).len())
             } else if result["mode"] == "prepare" {

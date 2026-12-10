@@ -220,6 +220,19 @@ The workflow uses the original publisher and existing state-only checkpoint scop
 it requires no CMA credential. Full new-delivery resumption remains a separate
 explicit setting after the original-ID production acceptance.
 
+`lean4human-sync advance --apply --allow-new --max-in-flight 10` runs intake and
+replenishes from the already curated inventory through the same original sender.
+New delivery requires at least two verified public-ready originals and available
+delivery capacity; otherwise originals continue advancing with zero new sends.
+The capacity includes failed/unconfirmed original operations, and ambiguous sends
+are resolved with their original key and bytes ahead of fresh backlog topics.
+Only `advance` accepts this opt-in; `advance-existing` remains original-ID-only.
+The workflow's `allow_new` defaults false. After production acceptance,
+`MATHESIS_LEAN4HUMAN_INTAKE_NEW_TARGETS=enabled` opts periodic runs into replenishment,
+and `MATHESIS_LEAN4HUMAN_INTAKE_MAX_IN_FLIGHT` sets the bounded capacity (default two,
+maximum 25). This driver adds no curation or model dependency and leaves the
+independent observation/result-reader controls intact.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery
