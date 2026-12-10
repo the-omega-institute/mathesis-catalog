@@ -213,12 +213,22 @@ Target/environment readback marks the original ledger record ready.
 
 The separate `lean4human-intake.yml` workflow is manual by default; repository
 variable `MATHESIS_LEAN4HUMAN_INTAKE_AUTOMATION=enabled` enables its bounded periodic
-runs. It shares the adapter's existing concurrency group and allows at most two
-pending original admissions. It cannot POST a new publication. This opt-in is
-independent of `SYNC_AUTOMATION=observe`, whose observation route remains GET-only.
+runs. It shares the adapter's existing concurrency group and defaults to two
+pending original admissions with new publication disabled. The explicit
+replenishment setting below controls new publications. This opt-in is independent
+of `SYNC_AUTOMATION=observe`, whose observation route remains GET-only.
 The workflow uses the original publisher and existing state-only checkpoint scope;
 it requires no CMA credential. Full new-delivery resumption remains a separate
 explicit setting after the original-ID production acceptance.
+
+With `RESULTS_AUTOMATION=enabled`, each intake run first invokes the existing
+Rust public-result reader with only state checkpoint credentials and the original
+subject. This ensures reads progress even when GitHub replaces a pending standalone
+read workflow with another intake run in the shared concurrency group. It adds no
+receiver POST and keeps the standalone result-only entry point available. Result
+reads and intake remain sequential against the same journal; a failed result read
+is visible as a workflow warning and does not stop original-ID intake. Logs show
+only counts; the result projection is retained with the intake summary.
 
 `lean4human-sync advance --apply --allow-new --max-in-flight 10` runs intake and
 replenishes from the already curated inventory through the same original sender.
