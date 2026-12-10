@@ -428,6 +428,40 @@ fn late_preprint_results_keep_the_exact_release_resources_and_author_binding() {
 }
 
 #[test]
+fn a_retained_ready_receipt_resumes_legacy_intake_only_when_both_receipts_match() {
+    for wrong_subject in [false, true] {
+        let (mut memory, public, key) = fixture();
+        let ready_path = memory.state["records"][&key]["receiptPath"].clone();
+        let mut pending: Value = serde_json::from_slice(&memory.files[s(&ready_path)]).unwrap();
+        pending["stage"] = json!("provisioning");
+        if wrong_subject {
+            pending["publishedBy"] = json!("different publisher");
+        }
+        let old = put(&mut memory.files, &pending);
+        memory.state["records"][&key]["publicationReceiptPath"] = json!(old);
+        let ready = json!({"schema":"mathesis.lean4human-ready-readback.v1","identity":memory.state["records"][&key]["identity"],"problemId":ID,"repositoryId":"12345","baselineSha":"1".repeat(40),"target_sha256":memory.state["records"][&key]["targetSha256"],"environment":memory.state["records"][&key]["environment"],"target_url":format!("https://github.com/lean4human/{ID}/blob/{}/lean/targets/proposition/Target.lean","1".repeat(40))});
+        let path = put(&mut memory.files, &ready);
+        memory.state["records"][&key]["readyEvidencePath"] = json!(path);
+        let result = read(&mut memory, &public, 1000);
+        if wrong_subject {
+            assert!(arr(&result["entries"]).is_empty());
+            assert!(public.calls.borrow().is_empty());
+            assert_eq!(memory.state["records"][&key]["publicationReceiptPath"], old);
+        } else {
+            assert_eq!(
+                result["entries"][0]["observation"]["reported_status"],
+                "unproved"
+            );
+            assert_eq!(
+                memory.state["records"][&key]["publicationReceiptPath"],
+                ready_path
+            );
+            assert!(memory.files.contains_key(&old));
+        }
+    }
+}
+
+#[test]
 fn bound_publication_receipt_survives_a_later_unbound_http_error() {
     let (mut memory, public, key) = fixture();
     memory.state["records"][&key]["publicationReceiptPath"] =

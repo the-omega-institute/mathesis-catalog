@@ -75,7 +75,7 @@ fn original(
     key: &str,
     subject: &str,
     journal: &mut dyn Journal,
-) -> Result<(Value, Value, Value)> {
+) -> Result<(Value, Value, Value, Value)> {
     ensure(
         sha(s(&record["identity"]).as_bytes()) == key && record["idempotencyKey"] == uuid(key),
         "original source identity index differs",
@@ -95,8 +95,8 @@ fn original(
         "original publication request changed",
     )?;
     let request: Value = serde_json::from_slice(&request_bytes)?;
-    let receipt_bytes = artifact(journal, publication_path(record))?;
-    let receipt: Value = serde_json::from_slice(&receipt_bytes)?;
+    let mut saved_path = publication_path(record).clone();
+    let mut receipt: Value = serde_json::from_slice(&artifact(journal, &saved_path)?)?;
     ensure(
         package["schema"] == "mathesis.prepared-paper-target-package.v1"
             && package["identity"] == record["identity"]
@@ -106,18 +106,40 @@ fn original(
             && sha(s(&package["source_utf8"]).as_bytes()) == package["source"]["sha256"]
             && request["leanStatement"] == package["target"]["lean"]
             && request["targetRegistration"]["authors"] == package["source"]["authors"]
-            && receipt["publishedBy"] == subject
-            && object(&request)?
+            && record["remote"]["stage"] == "ready",
+        "original publication/source/subject binding differs",
+    )?;
+    let request_fields = object(&request)?;
+    let bound = |receipt: &Value| {
+        receipt["publishedBy"] == subject
+            && request_fields
                 .iter()
                 .all(|(key, value)| receipt["content"][key] == *value)
             && receipt["id"] == record["remote"]["id"]
             && receipt["problemId"] == record["remote"]["problemId"]
             && receipt["repository"]["id"] == record["remote"]["repositoryId"]
-            && receipt["stage"] == "ready"
-            && record["remote"]["stage"] == "ready",
-        "original publication/source/subject binding differs",
+    };
+    ensure(bound(&receipt), "original publication receipt differs")?;
+    if receipt["stage"] == "provisioning"
+        && record["readyEvidencePath"].is_string()
+        && record["receiptPath"] != saved_path
+    {
+        // Older intake saved admission and the ready response before updating
+        // this pointer. Reuse only the same bound response, then independently
+        // validate its public target and proof reports below.
+        let ready: Value = serde_json::from_slice(&artifact(journal, &record["receiptPath"])?)?;
+        ensure(
+            bound(&ready) && ready["stage"] == "ready",
+            "retained ready publication receipt differs",
+        )?;
+        receipt = ready;
+        saved_path = record["receiptPath"].clone();
+    }
+    ensure(
+        receipt["stage"] == "ready",
+        "publication receipt is not ready",
     )?;
-    Ok((package, request, receipt))
+    Ok((package, request, receipt, saved_path))
 }
 fn proof(proof: &Value, repository: &str) -> Result<()> {
     let sha = s(&proof["proofSha"]);
@@ -356,7 +378,8 @@ fn read_with(
             total: 0,
         };
         let attempt = (|| -> Result<Value> {
-            let (package, request, receipt) = original(&record, &key, subject, journal)?;
+            let (package, request, receipt, saved_path) =
+                original(&record, &key, subject, journal)?;
             let previous = if record["result_path"].is_string() {
                 Some(serde_json::from_slice::<Value>(&artifact(
                     journal,
@@ -386,8 +409,8 @@ fn read_with(
                 "source":package["source"],"repository":package["repository"],"target":package["target"],"package_sha256":record["packageSha256"],
                 "request_sha256":record["requestSha256"],"request_base64":crate::common::b64(&artifact(journal,&json!(request_path(&key)))?),"entry_fingerprint":record["entryFingerprint"],"catalog_revision":record["catalogRevision"],
                 "subject":subject,"idempotency_key":record["idempotencyKey"],"publication_id":receipt["id"],
-                "publication_receipt":{"sha256":s(publication_path(&record)).rsplit('/').next().unwrap().trim_end_matches(".json"),
-                    "base64":crate::common::b64(&artifact(journal,publication_path(&record))?)}});
+                "publication_receipt":{"sha256":s(&saved_path).rsplit('/').next().unwrap().trim_end_matches(".json"),
+                    "base64":crate::common::b64(&artifact(journal,&saved_path)?)}});
             Ok(
                 json!({"schema":SNAPSHOT,"origin":origin,"receiver":observed["receiver"],"reported_status":observed["reported_status"],"proofs":observed["proofs"],
                 "evidence":reads.responses,"evidence_kind":"receiver_public_report","kernel_receipt":null,"mathesis_proof_admission":false,"mathesis_credit":false}),
@@ -398,6 +421,9 @@ fn read_with(
         let mut files = BTreeMap::new();
         match attempt {
             Ok(observed) => {
+                r["publicationReceiptPath"] = json!(receipt_path(hash(
+                    &observed["origin"]["publication_receipt"]["sha256"]
+                )?));
                 let bytes = serde_json::to_vec(&sorted(&observed))?;
                 let path = receipt_path(&sha(&bytes));
                 files.insert(path.clone(), bytes);

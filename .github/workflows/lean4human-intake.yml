@@ -58,6 +58,24 @@ jobs:
           owner: the-omega-institute
           repositories: mathesis-production-state
           permission-contents: write
+      - name: Read ready originals before advancing intake
+        id: intake_results
+        if: vars.MATHESIS_LEAN4HUMAN_RESULTS_AUTOMATION == 'enabled'
+        continue-on-error: true
+        env:
+          PUBLISHER_CORE_TOKEN: ${{ steps.state.outputs.token }}
+          PUBLISHER_CORE_APP_ID: ${{ vars.MATHESIS_CORE_APP_ID }}
+          PUBLISHER_CORE_APP_INSTALLATION_ID: ${{ steps.state.outputs.installation-id }}
+          PUBLISHER_CORE_APP_PRIVATE_KEY: ${{ secrets.MATHESIS_CORE_APP_PRIVATE_KEY }}
+          PUBLISHER_CORE_PROFILE: state
+          MATHESIS_LEAN4HUMAN_SYNC_SUBJECT: ${{ vars.MATHESIS_LEAN4HUMAN_SYNC_SUBJECT }}
+        run: |
+          scripts/catalog-control lean4human-sync read-results --apply --limit 10 \
+            --report "$RUNNER_TEMP/lean4human-results.json" > /dev/null
+          jq -c '{mode:"read-results",remote_mutations,entries:(.entries|length),incomplete:([.entries[]|select(.last_read_state != "complete")]|length)}' "$RUNNER_TEMP/lean4human-results.json"
+      - name: Report a result read failure while preserving intake progress
+        if: ${{ !cancelled() && steps.intake_results.outcome == 'failure' }}
+        run: echo '::warning::Public result reading failed; original intake continues. Inspect the result-reading step.'
       - name: Deliver existing curation evidence and advance original IDs to public readiness
         env:
           PUBLISHER_CORE_TOKEN: ${{ steps.state.outputs.token }}
@@ -77,11 +95,13 @@ jobs:
           args=(lean4human-sync advance --apply --limit 4 --budget-seconds "$INTAKE_BUDGET_SECONDS" --max-in-flight "$INTAKE_CAPACITY")
           if [ "$INTAKE_ALLOW_NEW" = true ]; then args+=(--allow-new); fi
           scripts/catalog-control "${args[@]}" --report "$RUNNER_TEMP/lean4human-intake.json"
-      - name: Retain bounded intake summary
+      - name: Retain bounded intake and result summaries
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
           name: lean4human-intake-summary
-          path: ${{ runner.temp }}/lean4human-intake.json
+          path: |
+            ${{ runner.temp }}/lean4human-intake.json
+            ${{ runner.temp }}/lean4human-results.json
           if-no-files-found: ignore
           retention-days: 14
