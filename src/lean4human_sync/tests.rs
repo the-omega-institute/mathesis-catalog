@@ -1267,10 +1267,18 @@ fn bibliography_uses_the_checked_quote_lines_and_holds_a_different_edition() {
     row["source"]["locator"] = json!("Proposition 1");
     row["version"] = json!(2);
     assert!(reference(&row).is_err());
-    for rejected in ["0 < p < 1", "2×4", "x²", "Tₘ"] {
+    for rejected in ["0 < p < 1", "2×4", "x²", "A₃(12n+7)"] {
         assert!(target_template::formula_title(rejected), "{rejected}");
     }
-    for allowed in ["C² functions", "C¹² spaces", "Square metres (m²)"] {
+    for allowed in [
+        "C² functions",
+        "C¹² spaces",
+        "U₂,₄",
+        "PSL₂",
+        "ℓ₁",
+        "Tₘ",
+        "Square metres (m²)",
+    ] {
         assert!(!target_template::formula_title(allowed), "{allowed}");
     }
     assert!(!target_template::formula_title(
