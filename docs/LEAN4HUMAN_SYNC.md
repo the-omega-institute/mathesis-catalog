@@ -198,6 +198,28 @@ remain distinct; this sender never awards proof credit.
 
 ## GitHub Actions and publisher configuration
 
+`lean4human-sync advance-existing --apply --limit 1 --budget-seconds 600` completes
+the original-ID intake path. It recovers failed original IDs, reads the receiver's
+frozen review coordinates and files, and reuses the independently curated bank at
+the original Catalog revision. Source bytes, checked Lean bytes/environment,
+bilingual statements, authors, source locator and original request must agree.
+The existing audit argument and provenance are retained in the receiver review;
+the request explicitly identifies reuse of that audit. No model/CMA call or new
+curation is required. Missing or changed evidence stops that item with a precise
+error rather than supplying a supported placeholder. The exact review request is
+saved before POST and reused after uncertain acceptance or for the same source PR.
+Protected merge/admission remain owned by Lean4Human. Only the ordinary anonymous
+Target/environment readback marks the original ledger record ready.
+
+The separate `lean4human-intake.yml` workflow is manual by default; repository
+variable `MATHESIS_LEAN4HUMAN_INTAKE_AUTOMATION=enabled` enables its bounded periodic
+runs. It shares the adapter's existing concurrency group and allows at most two
+pending original admissions. It cannot POST a new publication. This opt-in is
+independent of `SYNC_AUTOMATION=observe`, whose observation route remains GET-only.
+The workflow uses the original publisher and existing state-only checkpoint scope;
+it requires no CMA credential. Full new-delivery resumption remains a separate
+explicit setting after the original-ID production acceptance.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery

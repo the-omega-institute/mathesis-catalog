@@ -106,7 +106,7 @@ impl Publisher {
             "NyxID connection or publisher subject differs",
         )
     }
-    fn request(
+    pub(super) fn request(
         &mut self,
         method: &str,
         path: &str,

@@ -1,0 +1,673 @@
+//! Resume existing publication IDs through real source review and receiver admission.
+//! This command cannot create a new publication. The ordinary observer stays GET-only.
+use super::*;
+use crate::doi::Fetch;
+use std::collections::BTreeSet;
+
+const INPUT_SCHEMA: &str = include_str!("../../contracts/lean4human-review-input-v1.schema.json");
+const KIND: &str = "mathesis.lean4human-source-review.v1";
+
+trait Intake: Receiver {
+    fn context(&mut self, id: &str) -> Result<Reply>;
+    fn submit_review(&mut self, id: &str, bytes: &[u8]) -> Result<Reply>;
+    fn fetch(&mut self, url: &str) -> Result<Vec<u8>>;
+}
+impl Intake for Publisher {
+    fn context(&mut self, id: &str) -> Result<Reply> {
+        self.request(
+            "GET",
+            &format!("/api/v1/admin/problems/{id}/review"),
+            None,
+            None,
+        )
+    }
+    fn submit_review(&mut self, id: &str, bytes: &[u8]) -> Result<Reply> {
+        self.request(
+            "POST",
+            &format!("/api/v1/admin/problems/{id}/review"),
+            None,
+            Some(bytes),
+        )
+    }
+    fn fetch(&mut self, url: &str) -> Result<Vec<u8>> {
+        Http::new()?.fetch(url, MAX_RESPONSE)
+    }
+}
+fn artifact(journal: &mut dyn Journal, path: &Value) -> Result<Vec<u8>> {
+    let path = s(path);
+    ensure(
+        matches(
+            r"^lean4human-sync/(packages|receipts)/[a-f0-9]{64}\.json$",
+            path,
+        ),
+        "invalid review artifact path",
+    )?;
+    let bytes = journal.artifact(path)?;
+    ensure(
+        path.ends_with(&format!("{}.json", sha(&bytes))),
+        "review artifact digest differs",
+    )?;
+    Ok(bytes)
+}
+fn receipt(
+    state: &mut Value,
+    key: &str,
+    field: &str,
+    bytes: Vec<u8>,
+    journal: &mut dyn Journal,
+) -> Result<()> {
+    let path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
+    state["records"][key]["sourceReview"][field] = json!(path);
+    journal.save(state, BTreeMap::from([(path, bytes)]))
+}
+fn candidate(record: &Value, key: &str, journal: &mut dyn Journal) -> Result<(Candidate, Value)> {
+    ensure(
+        sha(s(&record["identity"]).as_bytes()) == key && record["idempotencyKey"] == uuid(key),
+        "original review identity differs",
+    )?;
+    let package_bytes = artifact(
+        journal,
+        &json!(format!(
+            "lean4human-sync/packages/{}.json",
+            s(&record["packageSha256"])
+        )),
+    )?;
+    let package: Value = serde_json::from_slice(&package_bytes)?;
+    crate::preprint_source::validate_prepared(&package)?;
+    let request = journal.artifact(&request_path(key))?;
+    let content: Value = serde_json::from_slice(&request)?;
+    ensure(
+        sha(&request) == record["requestSha256"]
+            && package["identity"] == record["identity"]
+            && sha(s(&package["source_utf8"]).as_bytes()) == package["source"]["sha256"]
+            && package["target"]["sha256"] == record["targetSha256"]
+            && package["target"]["environment"] == record["environment"]
+            && sha(s(&content["leanStatement"]).as_bytes()) == record["targetSha256"]
+            && content["leanStatement"] == package["target"]["lean"],
+        "original review source/request/target binding differs",
+    )?;
+    Ok((
+        Candidate {
+            identity: s(&record["identity"]).into(),
+            fingerprint: s(&record["entryFingerprint"]).into(),
+            package_sha256: s(&record["packageSha256"]).into(),
+            target_sha256: s(&record["targetSha256"]).into(),
+            environment: record["environment"].clone(),
+            priority: 0,
+            request,
+            needs_source_form: false,
+            package: package_bytes,
+            catalog_revision: None,
+        },
+        package,
+    ))
+}
+fn raw_coordinate(context: &Value, field: &str, problem: &str) -> Result<String> {
+    let prefix = format!(
+        "https://github.com/lean4human/{problem}/blob/{}/",
+        s(&context["sourceRevision"])
+    );
+    full_sha(s(&context["sourceRevision"]))?;
+    let path = s(&context[field])
+        .strip_prefix(&prefix)
+        .ok_or_else(|| Error::Invalid("review frozen URL differs".into()))?;
+    safe_path(path)?;
+    ensure(
+        path == "README.md"
+            || (field == "targetUrl"
+                && path.starts_with("lean/targets/")
+                && path.ends_with("/Target.lean")),
+        "unexpected review source path",
+    )?;
+    Ok(format!(
+        "https://raw.githubusercontent.com/lean4human/{problem}/{}/{path}",
+        s(&context["sourceRevision"])
+    ))
+}
+fn input_packet(
+    c: &Candidate,
+    package: &Value,
+    context: &Value,
+    publication: &Value,
+    receiver: &mut dyn Intake,
+) -> Result<Value> {
+    let problem = s(&publication["problemId"]);
+    ensure(
+        context["targetDigest"] == c.target_sha256
+            && context["repositoryUrl"] == format!("https://github.com/lean4human/{problem}")
+            && context["revision"].as_u64().is_some()
+            && !s(&context["reviewerOperation"]).is_empty(),
+        "review context differs from original publication",
+    )?;
+    let manuscript = receiver.fetch(&raw_coordinate(context, "manuscriptUrl", problem)?)?;
+    let target = receiver.fetch(&raw_coordinate(context, "targetUrl", problem)?)?;
+    ensure(
+        sha(&target) == c.target_sha256 && target == s(&package["target"]["lean"]).as_bytes(),
+        "receiver frozen Target differs",
+    )?;
+    // The source packet is an immutable copy; separately read its pinned public
+    // source so a stale/misbound export cannot silently stand in for that source.
+    let mut source_url = s(&package["source"]["url"]).to_owned();
+    if let Some(path) = source_url.strip_prefix("https://github.com/") {
+        let (repository, file) = path
+            .split_once("/blob/")
+            .ok_or_else(|| Error::Invalid("source URL must pin a Git blob".into()))?;
+        let (revision, path) = file
+            .split_once('/')
+            .ok_or_else(|| Error::Invalid("source file path required".into()))?;
+        full_sha(revision)?;
+        safe_path(path)?;
+        ensure(
+            revision == s(&package["source"]["revision"]),
+            "source URL revision differs",
+        )?;
+        source_url = format!("https://raw.githubusercontent.com/{repository}/{revision}/{path}");
+    }
+    ensure(
+        source_url.starts_with("https://raw.githubusercontent.com/")
+            || source_url.starts_with(&format!("{APP}/")),
+        "unexpected public source origin",
+    )?;
+    let source = receiver.fetch(&source_url)?;
+    ensure(
+        source == s(&package["source_utf8"]).as_bytes(),
+        "published original manuscript differs from package",
+    )?;
+    Ok(
+        json!({"schema":KIND,"context":context,"publication_id":publication["id"],"problem_id":problem,
+        "source":package["source"],"source_utf8":String::from_utf8(source).map_err(|_|Error::Invalid("source UTF-8 required".into()))?,
+        "frozen_manuscript":String::from_utf8(manuscript).map_err(|_|Error::Invalid("manuscript UTF-8 required".into()))?,
+        "target_utf8":String::from_utf8(target).map_err(|_|Error::Invalid("target UTF-8 required".into()))?,
+        "original_request":serde_json::from_slice::<Value>(&c.request)?,"environment":c.environment,
+        "receiver_input_schema":serde_json::from_str::<Value>(INPUT_SCHEMA)?}),
+    )
+}
+
+// Reuse the reviewed bank at the ORIGINAL Catalog revision. No model call and
+// no new claim of independent review: preserve the actual exported argument.
+fn curated(
+    root: &Path,
+    record: &Value,
+    package: &Value,
+    request: &Value,
+    receiver: &mut dyn Intake,
+) -> Result<Value> {
+    let revision = s(&record["catalogRevision"]);
+    full_sha(revision)?;
+    let work = s(&package["work"]);
+    ensure(
+        matches(r"^[A-Za-z0-9_-]{1,200}$", work),
+        "invalid original curated work",
+    )?;
+    let path = format!("prepared-batch/{work}.json");
+    let bytes=match cmd(&["git","show",&format!("{revision}:{path}")],Some(root)) {
+        Ok(text)=>text.into_bytes(),
+        Err(_)=>receiver.fetch(&format!("https://raw.githubusercontent.com/the-omega-institute/mathesis-catalog/{revision}/{path}"))?,
+    };
+    let bank: Value = serde_json::from_slice(&bytes)?;
+    ensure(
+        bank["schema"] == "mathesis.direct-prepared-batch.v1",
+        "unknown curated bank schema",
+    )?;
+    ensure(
+        bank["work"] == package["work"]
+            && bank["version"] == package["version"]
+            && bank["archive_sha256"] == package["archive_sha256"]
+            && bank["authors"] == package["source"]["authors"]
+            && bank["repository"]["revision"] == package["repository"]["revision"],
+        "curation bank original edition differs",
+    )?;
+    let entries: Vec<_> = arr(&bank["entries"])
+        .iter()
+        .filter(|e| e["id"] == package["target"]["id"])
+        .collect();
+    ensure(entries.len() == 1, "original curated target not unique")?;
+    let e = entries[0];
+    ensure(
+        e["lean"] == package["target"]["lean"]
+            && e["target_sha256"] == package["target"]["sha256"]
+            && e["environment"] == package["target"]["environment"]
+            && e["kind"] == package["target"]["kind"]
+            && e["source"]["sha256"] == package["source"]["sha256"]
+            && e["source"]["path"] == package["source"]["path"]
+            && e["source"]["locator"] == package["source"]["locator"]
+            && e["reading"] == package["target"]["reading"]
+            && e["reading"]["en"]["statement"] == request["statement"]
+            && e["reading"]["zh"]["statement"] == request["translations"]["zh"]["statement"]
+            && e["audit"]["verdict"] == "matches"
+            && !s(&e["audit"]["argument"]).trim().is_empty()
+            && e["lean_check"]["state"] == "passed"
+            && e["lean_check"]["target_sha256"] == package["target"]["sha256"],
+        "original curated source, audit, reading or checked Target differs",
+    )?;
+    for field in [
+        "whole_proposal_sha256",
+        "whole_audit_sha256",
+        "proposal_sha256",
+        "audit_sha256",
+    ] {
+        ensure(
+            matches(r"^[a-f0-9]{64}$", s(&e["provenance"][field])),
+            "missing actual curator audit provenance",
+        )?;
+    }
+    for field in [
+        "definitions",
+        "domains",
+        "quantifiers",
+        "assumptions",
+        "conclusions",
+        "boundaries",
+        "nonvacuity",
+        "prerequisites",
+    ] {
+        ensure(
+            !s(&e["template"]["fields"][field]).trim().is_empty(),
+            "curated source correspondence field missing",
+        )?;
+    }
+    Ok(json!({"catalog_revision":revision,"bank_path":path,"bank_sha256":sha(&bytes),"entry":e}))
+}
+
+fn adapt_curated(packet: &Value) -> Result<Value> {
+    let e = &packet["curation"]["entry"];
+    ensure(
+        e["audit"]["verdict"] == "matches" && !s(&e["audit"]["argument"]).trim().is_empty(),
+        "actual upstream audit required",
+    )?;
+    let fields = &e["template"]["fields"];
+    let source = &packet["source"];
+    let provenance=format!("Reused the existing Mathesis independent curation audit verbatim; no fresh model review. Catalog {} {}, original source {} at {}, Target {}. Upstream audit {}. Source and Target bytes and bilingual statements match the receiver frozen version. Existing audit argument: {}",
+        s(&packet["curation"]["catalog_revision"]),s(&packet["curation"]["bank_path"]),s(&source["revision"]),s(&source["locator"]),s(&packet["context"]["targetDigest"]),s(&e["provenance"]["audit_sha256"]),s(&e["audit"]["argument"]));
+    let scope=format!("Original curated target {} / {} only. Source classification and authors retained. No formal proof or new authorship is asserted.",s(&e["id"]),s(&e["kind"]));
+    let statement = &packet["original_request"]["statement"];
+    let mut reading = json!({});
+    for locale in ["en", "zh"] {
+        for field in ["motivation", "contribution", "credit"] {
+            reading[locale][field] = e["reading"][locale][field].clone();
+        }
+    }
+    Ok(json!({"disposition":"supported","reason":provenance,
+        "proposal":{"reading":reading,"clauses":[{"id":"curated-target","excerpt":statement,"lean_fragment":packet["target_utf8"]}],
+          "review_scope":{"correspondence":{"source_statement":statement,"definitions":fields["definitions"],"hypotheses":fields["assumptions"],"conclusion":fields["conclusions"],"correspondence":e["audit"]["argument"],"scope":scope},
+            "domains":fields["domains"],"boundary_cases":fields["boundaries"],"nonvacuity":fields["nonvacuity"],"dependencies":fields["prerequisites"]}},
+        "audit":{"disposition":"supported","source_completeness_argument":provenance,"clauses":[{"clause":"curated-target","verdict":"matches",
+          "quantifiers":fields["quantifiers"],"definitions":fields["definitions"],"hypotheses":fields["assumptions"],"conclusion":fields["conclusions"],
+          "boundary_cases":fields["boundaries"],"nonvacuity":fields["nonvacuity"],"dependencies":fields["prerequisites"],"scope_and_credit":format!("{} {}",scope,s(&e["reading"]["en"]["credit"]))}]}}))
+}
+// Execute the small, closed receiver schema locally; semantic support still
+// comes from the retained upstream audit and the receiver's protected checks.
+fn schema(value: &Value, rule: &Value) -> Result<()> {
+    if let Some(constant) = rule.get("const") {
+        ensure(value == constant, "review schema constant differs")?;
+    }
+    match s(&rule["type"]) {
+        "object" => {
+            let values = object(value)?;
+            for key in arr(&rule["required"]) {
+                ensure(values.contains_key(s(key)), "review required field missing")?;
+            }
+            for (key, value) in values {
+                let child = &rule["properties"][key];
+                ensure(
+                    !child.is_null() || rule["additionalProperties"] != false,
+                    "extra review field",
+                )?;
+                if !child.is_null() {
+                    schema(value, child)?;
+                }
+            }
+        }
+        "array" => {
+            let values = value
+                .as_array()
+                .ok_or_else(|| Error::Invalid("review array required".into()))?;
+            ensure(
+                values.len() >= rule["minItems"].as_u64().unwrap_or(0) as usize
+                    && values.len() <= rule["maxItems"].as_u64().unwrap_or(128) as usize,
+                "review clause count invalid",
+            )?;
+            for value in values {
+                schema(value, &rule["items"])?;
+            }
+        }
+        "string" => {
+            let text = value
+                .as_str()
+                .ok_or_else(|| Error::Invalid("review string required".into()))?;
+            ensure(
+                text.trim().len() >= rule["minLength"].as_u64().unwrap_or(0) as usize,
+                "empty review evidence",
+            )?;
+            if let Some(pattern) = rule["pattern"].as_str() {
+                ensure(matches(pattern, text), "review field pattern differs")?;
+            }
+        }
+        "integer" => ensure(
+            value
+                .as_u64()
+                .is_some_and(|v| v >= rule["minimum"].as_u64().unwrap_or(0)),
+            "review revision invalid",
+        )?,
+        _ => {}
+    }
+    Ok(())
+}
+fn review_request(output: &Value, packet: &Value) -> Result<Value> {
+    ensure(
+        output["disposition"] == "supported" && !s(&output["reason"]).trim().is_empty(),
+        "source review requires revision",
+    )?;
+    let context = &packet["context"];
+    let request = json!({"revision":context["revision"],"sourceRevision":context["sourceRevision"],"targetDigest":context["targetDigest"],"proposal":output["proposal"],"audit":output["audit"]});
+    schema(&request, &serde_json::from_str(INPUT_SCHEMA)?)?;
+    let mut ids = BTreeSet::new();
+    let mut audited = BTreeSet::new();
+    let target = s(&packet["target_utf8"]);
+    let target_prop = target
+        .find("def wishpool_target_prop")
+        .map(|i| target[i..].trim())
+        .ok_or_else(|| Error::Invalid("missing original target proposition".into()))?;
+    let mut covers = false;
+    for clause in arr(&request["proposal"]["clauses"]) {
+        ensure(
+            ids.insert(s(&clause["id"]))
+                && s(&packet["frozen_manuscript"]).contains(s(&clause["excerpt"]))
+                && target.contains(s(&clause["lean_fragment"])),
+            "review clause not copied from frozen inputs",
+        )?;
+        covers |= s(&clause["lean_fragment"]).contains(target_prop);
+    }
+    for clause in arr(&request["audit"]["clauses"]) {
+        ensure(
+            audited.insert(s(&clause["clause"])),
+            "duplicate audit clause",
+        )?;
+    }
+    ensure(ids == audited && covers, "review audit coverage incomplete")?;
+    Ok(request)
+}
+
+fn advance_one(
+    state: &mut Value,
+    key: &str,
+    subject: &str,
+    clock: i64,
+    root: &Path,
+    journal: &mut dyn Journal,
+    receiver: &mut dyn Intake,
+) -> Result<Value> {
+    let original = state["records"][key].clone();
+    let id = s(&original["remote"]["id"]).to_owned();
+    ensure(
+        matches(r"^[a-f0-9]{24}$", &id),
+        "advance requires confirmed original publication ID",
+    )?;
+    let (candidate, package) = candidate(&original, key, journal)?;
+    let mut reply = receiver.publication(&id)?;
+    ensure(reply.status == 200, "original publication unavailable")?;
+    ensure(
+        observe(&mut state["records"][key], &reply, &candidate, subject)?,
+        "original publication differs",
+    )?;
+    if state["records"][key]["remote"]["stage"] == "failed" {
+        state["records"][key]["sourceReview"]["stage"] = json!("recovering_original");
+        state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + HOUR);
+        journal.save(state, BTreeMap::new())?;
+        reply = receiver.publish(
+            s(&original["idempotencyKey"]),
+            &candidate.request,
+            Some(&id),
+        )?;
+        let observed = observe(&mut state["records"][key], &reply, &candidate, subject)?;
+        receipt(
+            state,
+            key,
+            "recoveryResponsePath",
+            reply.bytes.clone(),
+            journal,
+        )?;
+        if !observed || state["records"][key]["remote"]["stage"] == "failed" {
+            state["records"][key]["sourceReview"]["nextAttemptAt"] =
+                json!(reply.retry_at.unwrap_or(clock + HOUR).max(clock + 60));
+            journal.save(state, BTreeMap::new())?;
+            return Ok(
+                json!({"id":id,"stage":"recovery_wait","error":state["records"][key]["remote"]["provisioning"]}),
+            );
+        }
+    }
+    let publication: Value = serde_json::from_slice(&reply.bytes)?;
+    if state["records"][key]["remote"]["stage"] == "ready" {
+        let evidence = receiver.ready(&publication, &candidate)?;
+        state["records"][key]["status"] = json!("ready");
+        state["records"][key]["sourceReview"]["stage"] = json!("ready");
+        state["records"][key]["receiptPath"] = json!(format!(
+            "lean4human-sync/receipts/{}.json",
+            sha(&reply.bytes)
+        ));
+        let mut files = BTreeMap::from([(
+            s(&state["records"][key]["receiptPath"]).to_owned(),
+            reply.bytes,
+        )]);
+        let bytes = packed(&evidence);
+        let path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
+        state["records"][key]["readyEvidencePath"] = json!(path);
+        files.insert(path, bytes);
+        journal.save(state, files)?;
+        return Ok(json!({"id":id,"stage":"ready"}));
+    }
+    ensure(
+        state["records"][key]["remote"]["stage"] == "provisioning",
+        "publication is not eligible for review",
+    )?;
+    let context_reply = receiver.context(&id)?;
+    ensure(context_reply.status == 200, "review context unavailable")?;
+    let context: Value = serde_json::from_slice(&context_reply.bytes)?;
+    ensure(
+        context["targetDigest"] == candidate.target_sha256
+            && context["repositoryUrl"]
+                == format!(
+                    "https://github.com/lean4human/{}",
+                    s(&publication["problemId"])
+                ),
+        "current review target/repository changed",
+    )?;
+    if context["state"] == "correction_pending" {
+        state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + 300);
+        journal.save(state, BTreeMap::new())?;
+        return Ok(json!({"id":id,"stage":"correction_pending"}));
+    }
+    if context["state"] == "submitted" || context["state"] == "ready" {
+        let path = state["records"][key]["sourceReview"]["requestPath"].clone();
+        // Only this reviewer's exact saved request can resume its maintenance PR.
+        if !path.is_null() && context["state"] == "submitted" {
+            let bytes = artifact(journal, &path)?;
+            let saved: Value = serde_json::from_slice(&bytes)?;
+            ensure(
+                saved["sourceRevision"] == context["sourceRevision"]
+                    && saved["targetDigest"] == context["targetDigest"],
+                "accepted review source changed",
+            )?;
+            let r = receiver.submit_review(&id, &bytes)?;
+            receipt(state, key, "submissionResponsePath", r.bytes, journal)?;
+        }
+        let r = receiver.publish(
+            s(&original["idempotencyKey"]),
+            &candidate.request,
+            Some(&id),
+        )?;
+        ensure(
+            observe(&mut state["records"][key], &r, &candidate, subject)?,
+            "original admission recovery differs",
+        )?;
+        state["records"][key]["sourceReview"]["stage"] = json!("awaiting_receiver_admission");
+        state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
+        receipt(state, key, "admissionResponsePath", r.bytes, journal)?;
+        return Ok(json!({"id":id,"stage":"awaiting_receiver_admission"}));
+    }
+    ensure(
+        context["state"] == "awaiting_review",
+        "unknown review stage",
+    )?;
+    if state["records"][key]["sourceReview"]["inputPath"].is_null() {
+        let mut packet = input_packet(&candidate, &package, &context, &publication, receiver)?;
+        packet["curation"] = curated(
+            root,
+            &original,
+            &package,
+            &packet["original_request"],
+            receiver,
+        )?;
+        receipt(state, key, "inputPath", packed(&packet), journal)?;
+    }
+    let packet: Value = serde_json::from_slice(&artifact(
+        journal,
+        &state["records"][key]["sourceReview"]["inputPath"],
+    )?)?;
+    ensure(
+        [
+            "sourceRevision",
+            "targetDigest",
+            "revision",
+            "reviewerOperation",
+        ]
+        .into_iter()
+        .all(|f| packet["context"][f] == context[f]),
+        "frozen review context changed; reconcile original review before reauthoring",
+    )?;
+    let output = adapt_curated(&packet)?;
+    let request = review_request(&output, &packet)?;
+    if state["records"][key]["sourceReview"]["requestPath"].is_null() {
+        receipt(state, key, "requestPath", packed(&request), journal)?;
+    }
+    let bytes = artifact(
+        journal,
+        &state["records"][key]["sourceReview"]["requestPath"],
+    )?;
+    ensure(
+        serde_json::from_slice::<Value>(&bytes)? == request,
+        "saved review request changed",
+    )?;
+    // Intent precedes the write. An uncertain POST is replayed with exactly the
+    // same reviewer, source coordinates and bytes, never a new publication.
+    state["records"][key]["sourceReview"]["stage"] = json!("submitting_review");
+    state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
+    journal.save(state, BTreeMap::new())?;
+    let r = receiver.submit_review(&id, &bytes)?;
+    let ok = r.status == 200;
+    receipt(state, key, "submissionResponsePath", r.bytes, journal)?;
+    ensure(
+        ok,
+        "receiver rejected source review; inspect saved original response",
+    )?;
+    state["records"][key]["sourceReview"]["stage"] = json!("awaiting_receiver_admission");
+    state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
+    journal.save(state, BTreeMap::new())?;
+    Ok(json!({"id":id,"stage":"review_submitted"}))
+}
+
+fn step(
+    subject: &str,
+    limit: usize,
+    root: &Path,
+    clock: i64,
+    journal: &mut dyn Journal,
+    receiver: &mut dyn Intake,
+) -> Result<Value> {
+    ensure((1..=4).contains(&limit), "intake limit must be 1..4")?;
+    let mut state = journal
+        .load()?
+        .ok_or_else(|| Error::Invalid("original publication ledger required".into()))?;
+    ensure(
+        state["schema"] == SCHEMA
+            && state["subject"] == subject
+            && state["destination"] == DESTINATION,
+        "original intake subject/destination differs",
+    )?;
+    let mut queue = Vec::new();
+    let active_count = object(&state["records"])?
+        .values()
+        .filter(|r| {
+            r["sourceReview"]["requestPath"].is_string()
+                && r["sourceReview"]["stage"] != "requires_source_revision"
+                && r["status"] != "ready"
+        })
+        .count();
+    let mut slots = 2usize.saturating_sub(active_count);
+    for (key, r) in object(&state["records"])? {
+        if !r["remote"]["id"].is_string()
+            || r["status"] == "ready"
+            || r["remote"]["stage"] == "deleted"
+            || r["sourceReview"]["stage"] == "requires_source_revision"
+            || r["sourceReview"]["nextAttemptAt"].as_i64().unwrap_or(0) > clock
+        {
+            continue;
+        }
+        let active = r["sourceReview"]["requestPath"].is_string();
+        queue.push((
+            !active,
+            r["sourceReview"]["lastAttemptAt"].as_i64().unwrap_or(0),
+            key.clone(),
+        ));
+    }
+    queue.sort();
+    let mut events = Vec::new();
+    let mut processed = 0;
+    for (fresh, _, key) in queue {
+        if processed == limit {
+            break;
+        }
+        if fresh {
+            if slots == 0 {
+                continue;
+            }
+            slots -= 1;
+        }
+        processed += 1;
+        state["records"][&key]["sourceReview"]["lastAttemptAt"] = json!(clock);
+        state["records"][&key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
+        journal.save(&state, BTreeMap::new())?;
+        match advance_one(&mut state, &key, subject, clock, root, journal, receiver) {
+            Ok(event) => events.push(event),
+            Err(error) => {
+                // Never rewrite/replay a failed checkpoint in the stale snapshot.
+                // A subsequent invocation reloads the original durable intent.
+                return Err(error);
+            }
+        }
+    }
+    Ok(
+        json!({"mode":"advance_existing","new_publications":0,"events":events,"records":summary(&state)}),
+    )
+}
+pub fn advance(root: &Path, limit: usize, budget_seconds: u64) -> Result<Value> {
+    ensure(
+        budget_seconds <= 1500,
+        "intake execution budget must be <=1500 seconds",
+    )?;
+    let subject = configured_subject()?;
+    let mut receiver = Publisher::environment(&subject)?;
+    let began = std::time::Instant::now();
+    loop {
+        let mut github = Github::environment()?;
+        let mut journal = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
+        let result = step(
+            &subject,
+            limit,
+            root,
+            chrono::Utc::now().timestamp(),
+            &mut journal,
+            &mut receiver,
+        )?;
+        println!("{}", serde_json::to_string(&result)?);
+        if began.elapsed().as_secs() >= budget_seconds {
+            return Ok(result);
+        }
+        std::thread::sleep(Duration::from_secs(
+            30.min(budget_seconds.saturating_sub(began.elapsed().as_secs())),
+        ));
+    }
+}
+
+#[cfg(test)]
+mod tests;

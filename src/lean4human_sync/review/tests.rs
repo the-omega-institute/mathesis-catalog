@@ -1,0 +1,368 @@
+use super::*;
+
+fn packet() -> Value {
+    let target = "import Mathlib\ndef wishpool_target_prop : Prop := ∀ n : ℕ, n = n\n";
+    json!({"context":{"revision":1,"sourceRevision":"a".repeat(40),"targetDigest":sha(target.as_bytes())},
+        "target_utf8":target,"frozen_manuscript":"Every natural number equals itself."})
+}
+fn supported() -> Value {
+    let mut correspondence = serde_json::Map::new();
+    for k in [
+        "source_statement",
+        "definitions",
+        "hypotheses",
+        "conclusion",
+        "correspondence",
+        "scope",
+    ] {
+        correspondence.insert(
+            k.into(),
+            json!("Checked exact equality on natural numbers, including zero."),
+        );
+    }
+    let mut audit = json!({"clause":"all","verdict":"matches"});
+    for k in [
+        "quantifiers",
+        "definitions",
+        "hypotheses",
+        "conclusion",
+        "boundary_cases",
+        "nonvacuity",
+        "dependencies",
+        "scope_and_credit",
+    ] {
+        audit[k] = json!(
+            "Every natural number, including zero; equality reflexivity, original author retained."
+        );
+    }
+    json!({"disposition":"supported","reason":"The complete equality proposition matches the original source.",
+        "proposal":{"reading":{"en":{"motivation":"Equality reflexivity.","contribution":"No proof submitted.","credit":"Original author."},"zh":{"motivation":"等式自反性。","contribution":"尚未提交证明。","credit":"原作者。"}},
+        "clauses":[{"id":"all","excerpt":"Every natural number equals itself.","lean_fragment":"def wishpool_target_prop : Prop := ∀ n : ℕ, n = n"}],
+        "review_scope":{"correspondence":correspondence,"domains":"Natural numbers.","boundary_cases":"Includes zero.","nonvacuity":"Zero exists.","dependencies":"Equality."}},
+        "audit":{"disposition":"supported","source_completeness_argument":"Full source and full Target were checked; no extra assumptions.","clauses":[audit]}})
+}
+#[test]
+fn exact_review_request_uses_host_coordinates_and_enforces_real_clause_provenance() {
+    let p = packet();
+    let output = supported();
+    let request = review_request(&output, &p).unwrap();
+    assert_eq!(request["sourceRevision"], p["context"]["sourceRevision"]);
+    for change in ["excerpt", "lean_fragment"] {
+        let mut wrong = output.clone();
+        wrong["proposal"]["clauses"][0][change] = json!("invented");
+        assert!(review_request(&wrong, &p).is_err());
+    }
+    let mut wrong = output.clone();
+    wrong["audit"]["clauses"][0]["clause"] = json!("unmatched");
+    assert!(review_request(&wrong, &p).is_err());
+    let mut wrong = output.clone();
+    wrong["proposal"]["reading"]["en"]["statement"] = json!("unrequested");
+    assert!(review_request(&wrong, &p).is_err());
+    let mut wrong = output.clone();
+    wrong["audit"]["clauses"][0]["quantifiers"] = json!("");
+    assert!(review_request(&wrong, &p).is_err());
+}
+#[test]
+fn discrepancy_never_becomes_a_supported_submission() {
+    assert!(review_request(
+        &json!({"disposition":"requires_revision","reason":"Missing n>0 hypothesis"}),
+        &packet()
+    )
+    .is_err());
+}
+#[test]
+fn frozen_github_coordinate_cannot_select_a_different_repo_revision_or_file() {
+    let mut context = json!({"sourceRevision":"a".repeat(40),"manuscriptUrl":format!("https://github.com/lean4human/L4H-fixture/blob/{}/README.md","a".repeat(40))});
+    assert!(raw_coordinate(&context, "manuscriptUrl", "L4H-fixture").is_ok());
+    for url in [
+        "https://github.com/other/repo/blob/main/README.md".to_string(),
+        format!(
+            "https://github.com/lean4human/L4H-fixture/blob/{}/../README.md",
+            "a".repeat(40)
+        ),
+    ] {
+        context["manuscriptUrl"] = json!(url);
+        assert!(raw_coordinate(&context, "manuscriptUrl", "L4H-fixture").is_err());
+    }
+}
+
+#[derive(Default)]
+struct Memory {
+    state: Option<Value>,
+    files: BTreeMap<String, Vec<u8>>,
+    saves: usize,
+    fail: Option<usize>,
+}
+impl Journal for Memory {
+    fn load(&mut self) -> Result<Option<Value>> {
+        Ok(self.state.clone())
+    }
+    fn artifact(&mut self, path: &str) -> Result<Vec<u8>> {
+        self.files
+            .get(path)
+            .cloned()
+            .ok_or_else(|| Error::Invalid("missing fixture artifact".into()))
+    }
+    fn save(&mut self, state: &Value, files: BTreeMap<String, Vec<u8>>) -> Result<()> {
+        self.saves += 1;
+        if self.fail == Some(self.saves) {
+            return Err(Error::Conflict("fixture checkpoint lost".into()));
+        }
+        for (path, bytes) in files {
+            if let Some(old) = self.files.get(&path) {
+                assert_eq!(old, &bytes);
+            }
+            self.files.insert(path, bytes);
+        }
+        self.state = Some(state.clone());
+        Ok(())
+    }
+}
+struct Remote {
+    publication: Value,
+    context: Value,
+    source: Vec<u8>,
+    lean: Vec<u8>,
+    recovered: Vec<String>,
+    submissions: Vec<Vec<u8>>,
+    admit: bool,
+    lose_post: bool,
+    tamper: bool,
+}
+impl Remote {
+    fn reply(&self) -> Reply {
+        Reply {
+            status: 200,
+            bytes: packed(&self.publication),
+            retry_at: None,
+        }
+    }
+}
+impl Receiver for Remote {
+    fn source(&mut self, _: &str) -> Result<Option<Value>> {
+        panic!("no current discovery for a frozen original")
+    }
+    fn publication(&mut self, id: &str) -> Result<Reply> {
+        assert_eq!(self.publication["id"], id);
+        Ok(self.reply())
+    }
+    fn publish(&mut self, _: &str, _: &[u8], recover: Option<&str>) -> Result<Reply> {
+        let id = recover.expect("new publication POST forbidden");
+        assert_eq!(self.publication["id"], id);
+        self.recovered.push(id.into());
+        self.publication["stage"] = json!(if self.admit { "ready" } else { "provisioning" });
+        self.publication["provisioning"]["errorCode"] = Value::Null;
+        Ok(self.reply())
+    }
+    fn ready(&mut self, _: &Value, _: &Candidate) -> Result<Value> {
+        ensure(!self.tamper, "wrong public Target")?;
+        Ok(json!({"public_http_status":200,"bound":true}))
+    }
+}
+impl Intake for Remote {
+    fn context(&mut self, _: &str) -> Result<Reply> {
+        Ok(Reply {
+            status: 200,
+            bytes: packed(&self.context),
+            retry_at: None,
+        })
+    }
+    fn submit_review(&mut self, _: &str, bytes: &[u8]) -> Result<Reply> {
+        self.submissions.push(bytes.into());
+        self.context["state"] = json!("submitted");
+        self.context["revision"] = json!(2);
+        if self.lose_post {
+            self.lose_post = false;
+            return Err(Error::Uncertain("review accepted, response lost".into()));
+        }
+        Ok(Reply {
+            status: 200,
+            bytes: packed(&self.context),
+            retry_at: None,
+        })
+    }
+    fn fetch(&mut self, url: &str) -> Result<Vec<u8>> {
+        if url.ends_with("README.md") {
+            Ok(s(&self.publication["content"]["statement"])
+                .as_bytes()
+                .into())
+        } else if url.ends_with("Target.lean") {
+            Ok(if self.tamper {
+                b"different target".to_vec()
+            } else {
+                self.lean.clone()
+            })
+        } else if url.ends_with("source.tex") {
+            Ok(self.source.clone())
+        } else {
+            panic!("unexpected source fetch {url}")
+        }
+    }
+}
+fn original() -> (tempfile::TempDir, Memory, Remote, String) {
+    let dir = tempfile::tempdir().unwrap();
+    let run = |args: &[&str]| cmd(args, Some(dir.path())).unwrap();
+    run(&["git", "init", "-q"]);
+    run(&["git", "config", "user.name", "Fixture"]);
+    run(&["git", "config", "user.email", "fixture@example.invalid"]);
+    let lean = s(&packet()["target_utf8"]).to_owned();
+    let source = b"Complete original manuscript: every natural number equals itself.".to_vec();
+    let identity = "mathesis-papers/fixture/direct-a";
+    let key = sha(identity.as_bytes());
+    let digest = sha(lean.as_bytes());
+    let reading = json!({"en":{"title":"Reflexivity","statement":"Every natural number equals itself.","motivation":"Equality","contribution":"Reflexivity","credit":"Original Author"},"zh":{"title":"自反性","statement":"每个自然数等于其自身。","motivation":"等式","contribution":"自反性","credit":"原作者"}});
+    let env =
+        json!({"lean_toolchain":"leanprover/lean4:v4.35.0","mathlib_revision":"d".repeat(40)});
+    let provenance = json!({"whole_proposal_sha256":"1".repeat(64),"whole_audit_sha256":"2".repeat(64),"proposal_sha256":"3".repeat(64),"audit_sha256":"4".repeat(64)});
+    let mut fields = json!({});
+    for f in [
+        "definitions",
+        "domains",
+        "quantifiers",
+        "assumptions",
+        "conclusions",
+        "boundaries",
+        "nonvacuity",
+        "prerequisites",
+    ] {
+        fields[f] = json!(
+            "All natural numbers, including zero; ordinary equality, with no extra assumptions."
+        );
+    }
+    let src = json!({"path":"source.tex","sha256":sha(&source),"locator":"Theorem 1"});
+    let entry = json!({"id":"direct-a","kind":"written-result","lean":lean,"target_sha256":digest,"environment":env,"source":src,
+        "reading":reading,"audit":{"verdict":"matches","argument":"The audited full target is precisely equality reflexivity for all natural numbers, including zero."},"provenance":provenance,
+        "template":{"fields":fields},"lean_check":{"state":"passed","target_sha256":digest}});
+    let bank = json!({"schema":"mathesis.direct-prepared-batch.v1","work":"fixture","version":1,"archive_sha256":"b".repeat(64),"authors":["Original Author"],"repository":{"revision":"a".repeat(40)},"entries":[entry]});
+    std::fs::create_dir(dir.path().join("prepared-batch")).unwrap();
+    write(&dir.path().join("prepared-batch/fixture.json"), &bank).unwrap();
+    run(&["git", "add", "."]);
+    run(&["git", "commit", "-qm", "curated fixture"]);
+    let catalog = run(&["git", "rev-parse", "HEAD"]);
+    let mut src = src;
+    src["authors"] = json!(["Original Author"]);
+    src["revision"] = json!("a".repeat(40));
+    src["url"] = json!(format!(
+        "https://github.com/mathesis-papers/fixture/blob/{}/source.tex",
+        "a".repeat(40)
+    ));
+    let package = json!({"schema":"mathesis.prepared-paper-target-package.v1","identity":identity,"work":"fixture","version":1,"archive_sha256":"b".repeat(64),"repository":{"revision":"a".repeat(40)},"source":src,"source_utf8":String::from_utf8(source.clone()).unwrap(),"target":{"id":"direct-a","kind":"written-result","lean":lean,"sha256":digest,"environment":env,"reading":reading}});
+    let package = packed(&package);
+    let package_sha = sha(&package);
+    let content = json!({"title":"Reflexivity","statement":reading["en"]["statement"],"leanStatement":lean,"targetRegistration":{"kind":"written-result"},"translations":{"zh":{"title":"自反性","statement":reading["zh"]["statement"]}}});
+    let request = packed(&content);
+    let problem = "L4H-20261210-120000-0001-Reflexivity";
+    let publication = json!({"id":"000000000000000000000001","problemId":problem,"publishedBy":"subject","content":content,"stage":"failed","repository":{"id":"1"},"provisioning":{"errorCode":"installation_unavailable"}});
+    let record = json!({"identity":identity,"idempotencyKey":uuid(&key),"catalogRevision":catalog,"requestSha256":sha(&request),"packageSha256":package_sha,"targetSha256":digest,"environment":env,"sourceState":"current","status":"receiver_failed","remote":{"id":publication["id"],"problemId":problem,"stage":"failed","repositoryId":"1"}});
+    let context = json!({"revision":1,"sourceRevision":"c".repeat(40),"targetDigest":digest,"repositoryUrl":format!("https://github.com/lean4human/{problem}"),"reviewerOperation":"fixture-independent-original","state":"awaiting_review",
+        "manuscriptUrl":format!("https://github.com/lean4human/{problem}/blob/{}/README.md","c".repeat(40)),"targetUrl":format!("https://github.com/lean4human/{problem}/blob/{}/lean/targets/proposition/Target.lean","c".repeat(40))});
+    let memory = Memory {
+        state: Some(
+            json!({"schema":SCHEMA,"destination":DESTINATION,"subject":"subject","records":{key.clone():record}}),
+        ),
+        files: BTreeMap::from([
+            (request_path(&key), request),
+            (
+                format!("lean4human-sync/packages/{package_sha}.json"),
+                package,
+            ),
+        ]),
+        ..Default::default()
+    };
+    (
+        dir,
+        memory,
+        Remote {
+            publication,
+            context,
+            source,
+            lean: lean.into_bytes(),
+            recovered: vec![],
+            submissions: vec![],
+            admit: false,
+            lose_post: false,
+            tamper: false,
+        },
+        key,
+    )
+}
+#[test]
+fn curated_original_recovers_submits_and_becomes_ready_without_any_model_or_new_publication() {
+    let (dir, mut memory, mut remote, key) = original();
+    let report = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(report["new_publications"], 0);
+    assert_eq!(remote.recovered.len(), 1);
+    assert_eq!(remote.submissions.len(), 1);
+    let request: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
+    schema(&request, &serde_json::from_str(INPUT_SCHEMA).unwrap()).unwrap();
+    assert!(s(&request["audit"]["source_completeness_argument"])
+        .contains("Reused the existing Mathesis independent curation audit verbatim"));
+    let original = remote.submissions[0].clone();
+    remote.admit = true;
+    step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    assert_eq!(remote.submissions[1], original);
+    step("subject", 1, dir.path(), 1242, &mut memory, &mut remote).unwrap();
+    assert_eq!(
+        memory.state.as_ref().unwrap()["records"][&key]["status"],
+        "ready"
+    );
+    assert_eq!(
+        memory.state.as_ref().unwrap()["records"]
+            .as_object()
+            .unwrap()
+            .len(),
+        1
+    );
+}
+#[test]
+fn accepted_review_lost_response_resumes_the_same_saved_bytes_and_original_id() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.lose_post = true;
+    assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
+    assert!(
+        memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"].is_string()
+    );
+    let request = remote.submissions[0].clone();
+    step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    assert_eq!(
+        remote.submissions.len(),
+        2,
+        "resume must replay the original review"
+    );
+    assert!(
+        remote.submissions.iter().all(|bytes| bytes == &request),
+        "saved review bytes must remain exact"
+    );
+    assert_eq!(remote.recovered.len(), 2);
+}
+#[test]
+fn changed_frozen_target_or_missing_curation_never_posts_supported_evidence() {
+    for tamper in [true, false] {
+        let (dir, mut memory, mut remote, key) = original();
+        remote.tamper = tamper;
+        if !tamper {
+            let path = dir.path().join("prepared-batch/fixture.json");
+            let mut bank = read(&path).unwrap();
+            bank["entries"][0]["audit"]["argument"] = json!("");
+            write(&path, &bank).unwrap();
+            cmd(&["git", "add", "."], Some(dir.path())).unwrap();
+            cmd(
+                &["git", "commit", "-qm", "missing audit evidence"],
+                Some(dir.path()),
+            )
+            .unwrap();
+            memory.state.as_mut().unwrap()["records"][&key]["catalogRevision"] =
+                json!(cmd(&["git", "rev-parse", "HEAD"], Some(dir.path())).unwrap());
+        }
+        assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
+        assert!(remote.submissions.is_empty());
+    }
+}
+#[test]
+fn lost_checkpoint_before_review_post_preserves_original_intent_and_makes_no_submission() {
+    let (dir, mut memory, mut remote, _) = original();
+    memory.fail = Some(1);
+    assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
+    assert!(remote.submissions.is_empty());
+    assert!(remote.recovered.is_empty());
+}
