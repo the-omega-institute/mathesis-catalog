@@ -2,6 +2,58 @@ use super::*;
 use crate::paper_pipeline::whole::publication::bank::quote_spans;
 use chrono::Datelike;
 
+pub(super) fn titles(root: &Path) -> Result<BTreeMap<String, Value>> {
+    let path = root.join("lean4human-editorial-titles.json");
+    if !path.try_exists()? {
+        return Ok(BTreeMap::new());
+    }
+    let bytes = read_cap(&path, 4 * 1024 * 1024)?;
+    let document: Value = serde_json::from_slice(&bytes)?;
+    ensure(
+        document["schema"] == "mathesis.lean4human-editorial-titles.v1",
+        "invalid editorial title schema",
+    )?;
+    let mut titles = BTreeMap::new();
+    let entries = document["entries"]
+        .as_array()
+        .filter(|entries| entries.len() <= 10000)
+        .ok_or_else(|| Error::Invalid("invalid editorial title entries".into()))?;
+    for entry in entries {
+        let identity = checked_text(&entry["identity"], 2048)?;
+        hash(&entry["source_sha256"])?;
+        hash(&entry["target_sha256"])?;
+        for locale in ["en", "zh"] {
+            checked_text(&entry["original"][locale], 320)?;
+            let title = checked_text(&entry["replacement"][locale], 320)?;
+            ensure(
+                !target_template::formula_title(title),
+                "editorial replacement still contains a formula",
+            )?;
+        }
+        ensure(
+            titles.insert(identity.into(), entry.clone()).is_none(),
+            "duplicate editorial title identity",
+        )?;
+    }
+    Ok(titles)
+}
+
+fn display_titles(row: &Value, overrides: &BTreeMap<String, Value>) -> Result<Value> {
+    let reading = &row["target"]["reading"];
+    if let Some(entry) = overrides.get(s(&row["identity"])) {
+        ensure(
+            entry["source_sha256"] == row["source"]["sha256"]
+                && entry["target_sha256"] == row["target"]["sha256"]
+                && ["en", "zh"]
+                    .into_iter()
+                    .all(|locale| entry["original"][locale] == reading[locale]["title"]),
+            "editorial title no longer matches the original source, target or reading",
+        )?;
+        return Ok(entry["replacement"].clone());
+    }
+    Ok(json!({"en":reading["en"]["title"],"zh":reading["zh"]["title"]}))
+}
+
 /// Read the same published work inventory used to bind collected source archives.
 pub(super) fn works(root: &Path) -> Result<BTreeMap<String, Value>> {
     let path = root.join("works.json");
@@ -132,10 +184,12 @@ pub(super) fn publication(
     value: Value,
     form: Value,
     works: &BTreeMap<String, Value>,
+    overrides: &BTreeMap<String, Value>,
 ) -> Result<Vec<u8>> {
     let reading = &row["target"]["reading"];
+    let titles = display_titles(row, overrides)?;
     for lang in ["en", "zh"] {
-        if target_template::formula_title(s(&reading[lang]["title"])) {
+        if target_template::formula_title(s(&titles[lang])) {
             return Err(Error::Invalid(format!(
                 "reading.{lang}.title requires a plain-language description"
             )));
@@ -145,10 +199,10 @@ pub(super) fn publication(
     let locator = &reference["locator"];
     let version = &row["version"];
     let content = json!({
-        "title":reading["en"]["title"], "statement":reading["en"]["statement"],
-        "statementSlug":slug(s(&reading["en"]["title"]), s(&row["identity"])),
+        "title":titles["en"], "statement":reading["en"]["statement"],
+        "statementSlug":slug(s(&titles["en"]), s(&row["identity"])),
         "source":format!("The cited manuscript, version {version}."),
-        "translations":{"zh":{"title":reading["zh"]["title"],"statement":reading["zh"]["statement"],
+        "translations":{"zh":{"title":titles["zh"],"statement":reading["zh"]["statement"],
             "source":format!("引文所列原稿，第 {version} 版。")}},
         "references":[reference], "tags":[form],
         "assumptions":checked_text(&row["template"]["fields"]["assumptions"],32768)?,

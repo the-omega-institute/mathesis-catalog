@@ -125,7 +125,12 @@ fn slug(title: &str, identity: &str) -> String {
     result
 }
 
-fn candidate(root: &Path, row: &Value, works: &BTreeMap<String, Value>) -> Result<Candidate> {
+fn candidate(
+    root: &Path,
+    row: &Value,
+    works: &BTreeMap<String, Value>,
+    titles: &BTreeMap<String, Value>,
+) -> Result<Candidate> {
     let identity = checked_text(&row["identity"], 2048)?.to_owned();
     ensure(row["status"] == "prepared", "unexpected preparation state")?;
     let target = &row["target"];
@@ -249,7 +254,9 @@ fn candidate(root: &Path, row: &Value, works: &BTreeMap<String, Value>) -> Resul
             Some("ambiguous_original_source_form".to_owned()),
         ),
         Some(form) => {
-            match editorial::publication(row, source, source_url, authors, value, form, works) {
+            match editorial::publication(
+                row, source, source_url, authors, value, form, works, titles,
+            ) {
                 Ok(request) => (request, None),
                 Err(error) => (Vec::new(), Some(error.to_string())),
             }
@@ -292,6 +299,7 @@ fn inventory(root: &Path) -> Result<Inventory> {
         .ok()
         .filter(|v| full_sha(v).is_ok());
     let works = editorial::works(root)?;
+    let titles = editorial::titles(root)?;
     let mut candidates = BTreeMap::new();
     let mut blocked = Vec::new();
     let mut counts = BTreeMap::<String, usize>::new();
@@ -306,7 +314,7 @@ fn inventory(root: &Path) -> Result<Inventory> {
         } else if row["template"]["lean_check"]["state"] != "passed" {
             Some("statement_check_pending".to_owned())
         } else {
-            match candidate(root, row, &works) {
+            match candidate(root, row, &works, &titles) {
                 Ok(mut c) => {
                     c.catalog_revision = revision.clone();
                     let reason = c.publication_hold.clone();

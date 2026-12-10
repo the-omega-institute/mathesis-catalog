@@ -66,7 +66,12 @@ fn exact_preprint_mapping_reuses_the_existing_sender_and_holds_wrong_release_aut
 }
 
 fn fixture_candidate(root: &Path, row: &Value) -> Result<Candidate> {
-    candidate(root, row, &editorial::works(root)?)
+    candidate(
+        root,
+        row,
+        &editorial::works(root)?,
+        &editorial::titles(root)?,
+    )
 }
 
 fn fixtures(n: usize) -> (tempfile::TempDir, Vec<Value>) {
@@ -1232,6 +1237,81 @@ fn formula_titles_hold_new_work_but_old_receipts_survive_display_corrections() {
         assert!(receiver.calls.is_empty());
         assert_eq!(journal.files[&request_path(&key)], prepared.request);
     }
+}
+
+#[test]
+fn reviewed_display_titles_unblock_new_work_without_recurating_or_rewriting_original_requests() {
+    let (dir, mut rows) = fixtures(1);
+    rows[0]["target"]["reading"]["en"]["title"] = json!("For every n, n=n");
+    let package_path = dir.path().join(s(&rows[0]["package"]["path"]));
+    let mut package = read(&package_path).unwrap();
+    package["target"] = rows[0]["target"].clone();
+    let package_bytes = serde_json::to_vec(&package).unwrap();
+    std::fs::write(&package_path, &package_bytes).unwrap();
+    rows[0]["package"]["sha256"] = json!(sha(&package_bytes));
+    index(dir.path(), &rows);
+    let original_row = rows[0].clone();
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    assert_eq!(
+        run(dir.path(), 1000, &mut journal, &mut receiver)["locally_publishable"],
+        0
+    );
+    assert!(receiver.calls.is_empty());
+    let path = dir.path().join("lean4human-editorial-titles.json");
+    let entry = json!({"identity":rows[0]["identity"],"source_sha256":rows[0]["source"]["sha256"],
+        "target_sha256":rows[0]["target"]["sha256"],"original":{"en":rows[0]["target"]["reading"]["en"]["title"],"zh":rows[0]["target"]["reading"]["zh"]["title"]},
+        "replacement":{"en":"Reflexivity of equality on natural numbers","zh":"自然数等式的自反性"}});
+    let document = |entry: &Value| json!({"schema":"mathesis.lean4human-editorial-titles.v1","entries":[entry]});
+    for pointer in ["/source_sha256", "/target_sha256", "/original/en"] {
+        let mut wrong = entry.clone();
+        *wrong.pointer_mut(pointer).unwrap() = json!(if pointer == "/original/en" {
+            "different original".into()
+        } else {
+            "0".repeat(64)
+        });
+        write(&path, &document(&wrong)).unwrap();
+        assert_eq!(
+            run(dir.path(), 1000, &mut journal, &mut receiver)["locally_publishable"],
+            0
+        );
+        assert!(receiver.calls.is_empty());
+    }
+    write(&path, &document(&entry)).unwrap();
+    assert_eq!(
+        run(dir.path(), 1000, &mut journal, &mut receiver)["locally_publishable"],
+        1
+    );
+    let request: Value = serde_json::from_slice(&receiver.calls[0].1).unwrap();
+    assert_eq!(request["title"], entry["replacement"]["en"]);
+    assert_eq!(
+        request["translations"]["zh"]["title"],
+        entry["replacement"]["zh"]
+    );
+    assert_eq!(
+        request["statement"],
+        rows[0]["target"]["reading"]["en"]["statement"]
+    );
+    assert_eq!(request["leanStatement"], rows[0]["target"]["lean"]);
+    assert_eq!(std::fs::read(package_path).unwrap(), package_bytes);
+    assert_eq!(rows[0], original_row);
+    let sent = receiver.calls[0].clone();
+    let mut edited = entry.clone();
+    edited["replacement"]["en"] = json!("Natural-number equality reflexivity");
+    write(&path, &document(&edited)).unwrap();
+    run(dir.path(), 5000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls[1], sent);
+    let mut duplicate = document(&entry);
+    duplicate["entries"]
+        .as_array_mut()
+        .unwrap()
+        .push(entry.clone());
+    write(&path, &duplicate).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
+    let mut formula = entry;
+    formula["replacement"]["zh"] = json!("n=n");
+    write(&path, &document(&formula)).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
 }
 
 #[test]

@@ -210,6 +210,16 @@ assumptions, Lean input and registered source, supplied translated statements an
 assumptions, and the primary source form must still match. Publisher, publication,
 repository, public target, baseline and environment checks remain mandatory.
 
+For an already curated formula title, `lean4human-editorial-titles.json` can
+provide a reviewed bilingual publication title without changing the prepared
+package or running curation again. Each entry pins the original identity, source
+and target digests, and both original reading titles. Rust rejects stale pins,
+duplicate identities and formula replacements. Only new publication display
+titles and their repository slug use the replacement; original statements,
+source/audit evidence, Lean bytes and existing saved request bytes are retained.
+Add replacements in bounded reviewed batches and use the native plan to measure
+the remaining holds. A locally unblocked title is not a delivery or ready receipt.
+
 ## GitHub Actions and publisher configuration
 
 `lean4human-sync advance-existing --apply --limit 1 --budget-seconds 600` completes
