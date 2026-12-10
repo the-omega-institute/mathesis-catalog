@@ -282,6 +282,14 @@ it does not repeat review or recovery POSTs. The saved `publicReadbackError`
 identifies a failed read. Binding, environment and authorization errors remain
 explicit failures, with the original response and diagnostic retained.
 
+Source-review submissions and accepted-review replays retain every response and
+its HTTP status before handling errors. HTTP 408/429/5xx defer the same frozen
+request (five minutes by default; receiver deadlines and 429 shared backoff take
+precedence), while other due originals continue when no shared deadline applies.
+These responses are not mathematical review rejections. Only a saved HTTP
+400/422 `invalid_source_review` response permits repairing a definitely rejected
+request; a temporary or uncertain outcome keeps the original request bytes.
+
 Existing-ID intake checkpoints only its original index and immutable response
 artifacts. If Git rejects a ref update because one unrelated job commit moved
 the shared branch, intake can retry that same checkpoint through the bounded

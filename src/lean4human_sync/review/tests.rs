@@ -142,6 +142,8 @@ struct Remote {
     fail_recovery: bool,
     ready_error_status: Option<u16>,
     ready_reads: usize,
+    review_response_status: Option<u16>,
+    review_retry_at: Option<i64>,
 }
 impl Remote {
     fn reply(&self) -> Reply {
@@ -222,13 +224,15 @@ impl Intake for Remote {
         }
         if let Some(error) = self.reject_review {
             return Ok(Reply {
-                status: if error == "invalid_source_review" {
-                    400
-                } else {
-                    503
-                },
+                status: self.review_response_status.unwrap_or(
+                    if error == "invalid_source_review" {
+                        400
+                    } else {
+                        503
+                    },
+                ),
                 bytes: packed(&json!({"error":error})),
-                retry_at: None,
+                retry_at: self.review_retry_at,
             });
         }
         self.context["state"] = json!("submitted");
@@ -353,6 +357,8 @@ fn original() -> (tempfile::TempDir, Memory, Remote, String) {
             fail_recovery: false,
             ready_error_status: None,
             ready_reads: 0,
+            review_response_status: None,
+            review_retry_at: None,
         },
         key,
     )
@@ -625,10 +631,111 @@ fn a_definitely_rejected_review_can_be_repaired_without_losing_the_original_requ
 }
 
 #[test]
+fn transient_source_review_responses_keep_original_bytes_and_honor_retry_deadlines() {
+    for (status, retry_at, due) in [
+        (503, None, 1301),
+        (503, Some(1700), 1701),
+        (429, Some(1800), 1801),
+    ] {
+        let (dir, mut memory, mut remote, key) = original();
+        remote.reject_review = Some("review_repository_unavailable");
+        remote.review_response_status = Some(status);
+        remote.review_retry_at = retry_at;
+        let first = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+        assert_eq!(first["events"][0]["stage"], "review_submission_wait");
+        let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
+        assert_eq!(review["submissionHttpStatus"], status);
+        assert_eq!(review["submissionRetryAt"], json!(retry_at));
+        assert_eq!(review["lastError"], "review_repository_unavailable");
+        let saved: Value =
+            serde_json::from_slice(&memory.files[s(&review["submissionResponsePath"])]).unwrap();
+        assert_eq!(saved["error"], "review_repository_unavailable");
+        let original = remote.submissions[0].clone();
+        let reads = remote.publication_reads;
+        let wait = step("subject", 1, dir.path(), 1001, &mut memory, &mut remote).unwrap();
+        assert!(arr(&wait["events"]).is_empty());
+        assert_eq!(remote.submissions.len(), 1);
+        assert_eq!(remote.publication_reads, reads);
+        remote.reject_review = None;
+        remote.review_response_status = None;
+        remote.review_retry_at = None;
+        let resumed = step("subject", 1, dir.path(), due, &mut memory, &mut remote).unwrap();
+        assert_eq!(resumed["events"][0]["stage"], "review_submitted");
+        assert_eq!(remote.submissions[1], original);
+        assert_eq!(
+            memory.state.as_ref().unwrap()["records"]
+                .as_object()
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+}
+
+#[test]
+fn a_503_body_cannot_authorize_replacing_an_uncertain_original_review() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.reject_review = Some("invalid_source_review");
+    remote.review_response_status = Some(503);
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    let mut old: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
+    old["audit"]["clauses"][0]["conclusion"] = json!("brief original review");
+    let bytes = packed(&old);
+    let path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
+    memory.files.insert(path.clone(), bytes.clone());
+    memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] = json!(path);
+    step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
+    assert_eq!(remote.submissions[1], bytes);
+    assert_eq!(
+        memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],
+        path
+    );
+    remote.review_response_status = Some(400);
+    let resolved = step("subject", 1, dir.path(), 1602, &mut memory, &mut remote).unwrap();
+    assert_eq!(
+        resolved["events"][0]["stage"],
+        "resolved_original_review_response"
+    );
+    assert_eq!(remote.submissions[2], bytes);
+    remote.reject_review = None;
+    remote.review_response_status = None;
+    step("subject", 1, dir.path(), 1633, &mut memory, &mut remote).unwrap();
+    assert_ne!(remote.submissions[3], bytes);
+    assert_eq!(
+        memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["rejectedRequestPaths"],
+        json!([path])
+    );
+}
+
+#[test]
+fn accepted_review_replay_defers_a_503_before_any_admission_recovery() {
+    let (dir, mut memory, mut remote, key) = original();
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    let original = remote.submissions[0].clone();
+    let recoveries = remote.recovered.len();
+    remote.reject_review = Some("review_repository_unavailable");
+    let wait = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    assert_eq!(wait["events"][0]["stage"], "review_submission_wait");
+    assert_eq!(remote.recovered.len(), recoveries);
+    assert_eq!(remote.submissions[1], original);
+    assert_eq!(
+        memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["submissionHttpStatus"],
+        503
+    );
+    step("subject", 1, dir.path(), 1122, &mut memory, &mut remote).unwrap();
+    assert_eq!(remote.submissions.len(), 2);
+    remote.reject_review = None;
+    step("subject", 1, dir.path(), 1422, &mut memory, &mut remote).unwrap();
+    assert_eq!(remote.submissions[2], original);
+    assert_eq!(remote.recovered.len(), recoveries + 1);
+}
+
+#[test]
 fn a_temporary_error_requires_resolution_of_old_bytes_before_any_review_revision() {
     let (dir, mut memory, mut remote, key) = original();
     remote.reject_review = Some("review_repository_unavailable");
-    assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
+    let wait = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(wait["events"][0]["stage"], "review_submission_wait");
     let mut old: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
     old["audit"]["clauses"][0]["conclusion"] = json!("Each M_j is unitary.");
     let bytes = packed(&old);
@@ -637,7 +744,7 @@ fn a_temporary_error_requires_resolution_of_old_bytes_before_any_review_revision
     memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] =
         json!(old_path);
     remote.reject_review = Some("invalid_source_review");
-    let result = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    let result = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
     assert_eq!(
         result["events"][0]["stage"],
         "resolved_original_review_response"
@@ -651,7 +758,7 @@ fn a_temporary_error_requires_resolution_of_old_bytes_before_any_review_revision
         old_path
     );
     remote.reject_review = None;
-    let result = step("subject", 1, dir.path(), 1152, &mut memory, &mut remote).unwrap();
+    let result = step("subject", 1, dir.path(), 1332, &mut memory, &mut remote).unwrap();
     assert_eq!(result["events"][0]["stage"], "review_submitted");
     assert_ne!(
         memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],

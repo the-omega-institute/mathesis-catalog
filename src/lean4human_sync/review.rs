@@ -424,6 +424,38 @@ fn review_request(output: &Value, packet: &Value) -> Result<Value> {
     Ok(request)
 }
 
+fn save_review_response(
+    state: &mut Value,
+    key: &str,
+    clock: i64,
+    reply: &Reply,
+    journal: &mut dyn Journal,
+) -> Result<Option<Value>> {
+    let detail: Value = serde_json::from_slice(&reply.bytes).unwrap_or(Value::Null);
+    let temporary = matches!(reply.status, 408 | 429 | 500..=599);
+    let review = &mut state["records"][key]["sourceReview"];
+    review["submissionHttpStatus"] = json!(reply.status);
+    review["submissionRetryAt"] = json!(reply.retry_at);
+    review["lastError"] = detail["error"].clone();
+    review["lastDiagnostic"] = detail["diagnostic"].clone();
+    if temporary {
+        review["stage"] = json!("review_submission_wait");
+        review["nextAttemptAt"] = json!(reply
+            .retry_at
+            .unwrap_or(clock + if reply.status == 429 { HOUR } else { 300 })
+            .max(clock + 30));
+    }
+    receiver_backoff(state, reply, clock);
+    receipt(
+        state,
+        key,
+        "submissionResponsePath",
+        reply.bytes.clone(),
+        journal,
+    )?;
+    Ok(temporary.then(|| json!({"id":state["records"][key]["remote"]["id"],"stage":"review_submission_wait","http_status":reply.status,"retry_at":state["records"][key]["sourceReview"]["nextAttemptAt"]})))
+}
+
 fn accept_ready(
     state: &mut Value,
     key: &str,
@@ -626,25 +658,21 @@ fn advance_one(
                     // candidate as its already accepted request before adoption.
                     let candidate_bytes = packed(&adapted);
                     let response = receiver.submit_review(&id, &candidate_bytes)?;
+                    if let Some(wait) = save_review_response(state, key, clock, &response, journal)?
+                    {
+                        return Ok(wait);
+                    }
                     ensure(response.status==200,"accepted review differs from the retained curated request; inspect original receiver review")?;
                     state["records"][key]["sourceReview"]["supersededRequestPaths"] = json!([path]);
                     receipt(state, key, "requestPath", candidate_bytes.clone(), journal)?;
-                    receipt(
-                        state,
-                        key,
-                        "submissionResponsePath",
-                        response.bytes,
-                        journal,
-                    )?;
                     bytes = candidate_bytes;
                 }
             }
             let r = receiver.submit_review(&id, &bytes)?;
+            if let Some(wait) = save_review_response(state, key, clock, &r, journal)? {
+                return Ok(wait);
+            }
             ensure(r.status == 200, "original accepted review replay failed")?;
-            state["records"][key]["sourceReview"]["submissionHttpStatus"] = json!(r.status);
-            state["records"][key]["sourceReview"]["lastError"] = Value::Null;
-            state["records"][key]["sourceReview"]["lastDiagnostic"] = Value::Null;
-            receipt(state, key, "submissionResponsePath", r.bytes, journal)?;
         }
         let r = receiver.publish(
             s(&original["idempotencyKey"]),
@@ -725,7 +753,10 @@ fn advance_one(
             let response_path =
                 state["records"][key]["sourceReview"]["submissionResponsePath"].clone();
             let rejected = if response_path.is_string() {
-                serde_json::from_slice::<Value>(&artifact(journal, &response_path)?)?["error"]
+                matches!(
+                    state["records"][key]["sourceReview"]["submissionHttpStatus"].as_u64(),
+                    Some(400 | 422)
+                ) && serde_json::from_slice::<Value>(&artifact(journal, &response_path)?)?["error"]
                     == "invalid_source_review"
             } else {
                 false
@@ -746,18 +777,9 @@ fn advance_one(
                 // the original frozen source still awaits review.
                 let response = receiver.submit_review(&id, &old)?;
                 let status = response.status;
-                let detail: Value = serde_json::from_slice(&response.bytes).unwrap_or(Value::Null);
-                state["records"][key]["sourceReview"]["submissionHttpStatus"] = json!(status);
-                state["records"][key]["sourceReview"]["lastError"] = detail["error"].clone();
-                state["records"][key]["sourceReview"]["lastDiagnostic"] =
-                    detail["diagnostic"].clone();
-                receipt(
-                    state,
-                    key,
-                    "submissionResponsePath",
-                    response.bytes,
-                    journal,
-                )?;
+                if let Some(wait) = save_review_response(state, key, clock, &response, journal)? {
+                    return Ok(wait);
+                }
                 state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + 30);
                 journal.save(state, BTreeMap::new())?;
                 return Ok(
@@ -784,11 +806,9 @@ fn advance_one(
     journal.save(state, BTreeMap::new())?;
     let r = receiver.submit_review(&id, &bytes)?;
     let ok = r.status == 200;
-    let detail: Value = serde_json::from_slice(&r.bytes).unwrap_or(Value::Null);
-    state["records"][key]["sourceReview"]["submissionHttpStatus"] = json!(r.status);
-    state["records"][key]["sourceReview"]["lastError"] = detail["error"].clone();
-    state["records"][key]["sourceReview"]["lastDiagnostic"] = detail["diagnostic"].clone();
-    receipt(state, key, "submissionResponsePath", r.bytes, journal)?;
+    if let Some(wait) = save_review_response(state, key, clock, &r, journal)? {
+        return Ok(wait);
+    }
     ensure(
         ok,
         "receiver rejected source review; inspect saved original response",
