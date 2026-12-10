@@ -89,7 +89,7 @@ fn original(
     )?;
     let package: Value = serde_json::from_slice(&bytes)?;
     crate::preprint_source::validate_prepared(&package)?;
-    let request_bytes = artifact(journal, &json!(request_path(key)))?;
+    let request_bytes = artifact(journal, &json!(saved_request_path(record, key)))?;
     ensure(
         sha(&request_bytes) == record["requestSha256"],
         "original publication request changed",
@@ -405,7 +405,7 @@ fn read_with(
             )?;
             let origin = json!({"identity":record["identity"],"work":package["work"],"version":package["version"],"archive_sha256":package["archive_sha256"],
                 "source":package["source"],"repository":package["repository"],"target":package["target"],"package_sha256":record["packageSha256"],
-                "request_sha256":record["requestSha256"],"request_base64":crate::common::b64(&artifact(journal,&json!(request_path(&key)))?),"entry_fingerprint":record["entryFingerprint"],"catalog_revision":record["catalogRevision"],
+                "request_sha256":record["requestSha256"],"request_base64":crate::common::b64(&artifact(journal,&json!(saved_request_path(&record, &key)))?),"entry_fingerprint":record["entryFingerprint"],"catalog_revision":record["catalogRevision"],
                 "subject":subject,"idempotency_key":record["idempotencyKey"],"publication_id":receipt["id"],
                 "publication_receipt":{"sha256":s(&saved_path).rsplit('/').next().unwrap().trim_end_matches(".json"),
                     "base64":crate::common::b64(&artifact(journal,&saved_path)?)}});
