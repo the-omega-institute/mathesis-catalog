@@ -112,14 +112,48 @@ pub const READING_FIELDS: [Field; 5] = [
 
 /// Titles are used by plain-text links and leaderboard entries on Lean4Human.
 pub(crate) fn formula_title(title: &str) -> bool {
-    let mut characters = title.chars().peekable();
-    while let Some(c) = characters.next() {
-        let next = characters.peek().copied();
+    let mut characters = title.char_indices().peekable();
+    while let Some((index, c)) = characters.next() {
+        let next = characters.peek().map(|(_, ch)| *ch);
         let formula = match c {
             '$' => !next.is_some_and(|c| c.is_ascii_digit()),
             '\\' => next.is_some_and(|c| c.is_ascii_alphabetic() || "()[]".contains(c)),
             '_' | '^' => next.is_some_and(|c| c.is_ascii_alphanumeric() || c == '{'),
-            _ => "=∫∑∏√∞≤≥≠≈≡∀∃".contains(c),
+            '¹'
+            | '²'
+            | '³'
+            | '\u{2070}'
+            | '\u{2071}'
+            | '\u{2074}'..='\u{208e}'
+            | '\u{2090}'..='\u{209c}'
+            | 'ᵢ'
+            | 'ᵣ'
+            | 'ᵤ'
+            | 'ᵥ' => {
+                let prefix = &title[..index];
+                let symbol =
+                    prefix.trim_end_matches(|ch: char| ch.is_ascii_alphabetic() || ch == 'µ');
+                let base = &prefix[symbol.len()..];
+                !matches!(
+                    base,
+                    "L" | "C"
+                        | "H"
+                        | "W"
+                        | "m"
+                        | "cm"
+                        | "mm"
+                        | "km"
+                        | "dm"
+                        | "nm"
+                        | "µm"
+                        | "s"
+                        | "ms"
+                        | "kg"
+                        | "g"
+                        | "mol"
+                )
+            }
+            _ => "=<>×÷∫∑∏√∞≤≥≠≈≡∀∃".contains(c),
         };
         if formula {
             return true;
