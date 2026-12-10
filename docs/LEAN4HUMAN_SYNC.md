@@ -230,6 +230,13 @@ reads and intake remain sequential against the same journal; a failed result rea
 is visible as a workflow warning and does not stop original-ID intake. Logs show
 only counts; the result projection is retained with the intake summary.
 
+For an already admitted original whose older intake retained a pending receipt
+pointer, the reader can reuse its saved ready response. Both responses must match
+the original publisher, request, publication ID and repository. It updates the
+pointer only after validating the saved admission evidence and completing the
+public target/environment/proof readback. The old response remains an immutable
+artifact; this compatibility path issues no publication or recovery request.
+
 `lean4human-sync advance --apply --allow-new --max-in-flight 10` runs intake and
 replenishes from the already curated inventory through the same original sender.
 New delivery requires at least two verified public-ready originals and available
