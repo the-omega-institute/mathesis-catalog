@@ -81,6 +81,7 @@ fn github_diagnostic(headers: &HeaderMap, body: &[u8], request: Option<&[u8]>) -
         "Invalid request.",
         "Invalid tree entry",
         "Update is not a fast forward",
+        "Reference cannot be updated",
         "Not Found",
         "Resource not accessible by integration",
         "Bad credentials",

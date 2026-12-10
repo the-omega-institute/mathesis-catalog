@@ -559,6 +559,13 @@ Same-namespace changes, uncertain outcomes, other ref errors and longer historie
 still stop for reconciliation. Publication, recovery/adoption and paid job or
 capacity transitions retain their existing checkpoint policy.
 
+A definite rejected ref update is GitHub's HTTP 422 on the non-force `PATCH` with
+the message `Update is not a fast forward` or `Reference cannot be updated`. The
+second is what GitHub returns while another update of the same ref is in
+progress or has just landed. If the fresh read shows the ref did not move, the
+refused update is offered again to the same parent; otherwise the rules above
+apply to the advanced branch. Both cases share the three-attempt budget.
+
 The ordinary publisher's job transitions share that ledger branch and do not read
 or write `lean4human-sync/`. After a definite rejected non-force ref update, a job
 transition may pass up to 60 intervening commits when the endpoint trees differ
