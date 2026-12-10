@@ -193,6 +193,7 @@ impl Receiver for MockReceiver {
             status: 200,
             bytes: serde_json::to_vec(&receipt)?,
             retry_at: None,
+            disclosure: None,
         })
     }
     fn publish(&mut self, key: &str, bytes: &[u8], recover: Option<&str>) -> Result<Reply> {
@@ -216,6 +217,7 @@ impl Receiver for MockReceiver {
                 status,
                 bytes: serde_json::to_vec(receipt)?,
                 retry_at: Some(10000),
+                disclosure: None,
             }),
         }
     }

@@ -62,6 +62,22 @@ fn receipt(
     state["records"][key]["sourceReview"][field] = json!(path);
     journal.save(state, BTreeMap::from([(path, bytes)]))
 }
+fn reply_receipt(
+    state: &mut Value,
+    key: &str,
+    field: &str,
+    reply: &Reply,
+    journal: &mut dyn Journal,
+) -> Result<()> {
+    let path = format!("lean4human-sync/receipts/{}.json", sha(&reply.bytes));
+    let record = &mut state["records"][key];
+    record["sourceReview"][field] = json!(path);
+    let mut files = BTreeMap::from([(path, reply.bytes.clone())]);
+    if let Some(observation) = &reply.disclosure {
+        disclosures::capture(record, observation, &mut files);
+    }
+    journal.save(state, files)
+}
 fn candidate(record: &Value, key: &str, journal: &mut dyn Journal) -> Result<(Candidate, Value)> {
     ensure(
         sha(s(&record["identity"]).as_bytes()) == key && record["idempotencyKey"] == uuid(key),
@@ -446,14 +462,16 @@ fn save_review_response(
             .max(clock + 30));
     }
     receiver_backoff(state, reply, clock);
-    receipt(
-        state,
-        key,
-        "submissionResponsePath",
-        reply.bytes.clone(),
-        journal,
-    )?;
-    Ok(temporary.then(|| json!({"id":state["records"][key]["remote"]["id"],"stage":"review_submission_wait","http_status":reply.status,"retry_at":state["records"][key]["sourceReview"]["nextAttemptAt"]})))
+    reply_receipt(state, key, "submissionResponsePath", reply, journal)?;
+    if temporary {
+        return Ok(Some(
+            json!({"id":state["records"][key]["remote"]["id"],"stage":"review_submission_wait","http_status":reply.status,"retry_at":state["records"][key]["sourceReview"]["nextAttemptAt"]}),
+        ));
+    }
+    if reply.status == 200 {
+        return disclosures::defer(state, key, clock, reply, journal);
+    }
+    Ok(None)
 }
 
 fn accept_ready(
@@ -520,6 +538,9 @@ fn advance_one(
         "advance requires confirmed original publication ID",
     )?;
     let (candidate, package) = candidate(&original, key, journal)?;
+    if disclosures::wait(state, key, clock, journal, receiver)? {
+        return Ok(json!({"id":id,"stage":"agent_disclosure_readback_wait"}));
+    }
     let mut reply = receiver.publication(&id)?;
     if reply.status != 200 {
         let retryable = matches!(reply.status, 408 | 429 | 500..=599);
@@ -595,13 +616,7 @@ fn advance_one(
         let observed = observe(&mut state["records"][key], &reply, &candidate, subject);
         state["records"][key]["sourceReview"]["recoveryHttpStatus"] = json!(reply.status);
         receiver_backoff(state, &reply, clock);
-        receipt(
-            state,
-            key,
-            "recoveryResponsePath",
-            reply.bytes.clone(),
-            journal,
-        )?;
+        reply_receipt(state, key, "recoveryResponsePath", &reply, journal)?;
         let observed = observed?;
         if !observed || state["records"][key]["remote"]["stage"] == "failed" {
             state["records"][key]["sourceReview"]["nextAttemptAt"] =
@@ -610,6 +625,9 @@ fn advance_one(
             return Ok(
                 json!({"id":id,"stage":"recovery_wait","error":state["records"][key]["remote"]["provisioning"]}),
             );
+        }
+        if let Some(wait) = disclosures::defer(state, key, clock, &reply, journal)? {
+            return Ok(wait);
         }
     }
     let publication: Value = serde_json::from_slice(&reply.bytes)?;
@@ -696,18 +714,15 @@ fn advance_one(
                 clock + 120
             });
         }
-        receipt(
-            state,
-            key,
-            "admissionResponsePath",
-            r.bytes.clone(),
-            journal,
-        )?;
+        reply_receipt(state, key, "admissionResponsePath", &r, journal)?;
         ensure(observed?, "original admission recovery differs")?;
         if failed {
             return Ok(
                 json!({"id":id,"stage":"recovery_wait","error":state["records"][key]["remote"]["provisioning"]}),
             );
+        }
+        if let Some(wait) = disclosures::defer(state, key, clock, &r, journal)? {
+            return Ok(wait);
         }
         if state["records"][key]["remote"]["stage"] == "ready" {
             return accept_ready(state, key, clock, &r, &candidate, journal, receiver);

@@ -10,6 +10,7 @@ use reqwest::{blocking::Client, redirect::Policy};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Read, path::Path, time::Duration};
 
+mod disclosures;
 mod editorial;
 pub mod results;
 pub mod review;
@@ -514,6 +515,7 @@ struct Reply {
     status: u16,
     bytes: Vec<u8>,
     retry_at: Option<i64>,
+    disclosure: Option<Value>,
 }
 trait Receiver {
     fn source(&mut self, identity: &str) -> Result<Option<Value>>;
@@ -521,6 +523,11 @@ trait Receiver {
     fn ready(&mut self, receipt: &Value, candidate: &Candidate) -> Result<Value>;
     fn publication(&mut self, _id: &str) -> Result<Reply> {
         Err(Error::Dependency("publication read unavailable".into()))
+    }
+    fn disclosure(&mut self, _observation: &Value) -> Result<Value> {
+        Err(Error::Dependency(
+            "agent disclosure read unavailable".into(),
+        ))
     }
 }
 
@@ -560,6 +567,7 @@ fn adopt_with(
         status: 200,
         bytes: original_receipt.to_vec(),
         retry_at: None,
+        disclosure: None,
     };
     ensure(
         observe(&mut record, &original, candidate, subject)?,
@@ -1006,6 +1014,10 @@ fn reconcile_selected_with(
         }
         let bytes = journal.artifact(&request_path(&key))?;
         c.select_frozen_request(&state["records"][&key], bytes)?;
+        if !observe_only && disclosures::wait(&mut state, &key, clock, journal, receiver)? {
+            events.push(json!({"identity":identity,"status":"agent_disclosure_readback_wait"}));
+            continue;
+        }
         let r = &mut state["records"][&key];
         r["liveSourceState"] = json!("current");
         if !observe_only {
@@ -1059,6 +1071,9 @@ fn reconcile_selected_with(
         let mut files = BTreeMap::from([(path.clone(), reply.bytes.clone())]);
         let r = &mut state["records"][&key];
         r["receiptPath"] = json!(path);
+        if let Some(observation) = &reply.disclosure {
+            disclosures::capture(r, observation, &mut files);
+        }
         r["httpStatus"] = json!(reply.status);
         r["lastError"] = Value::Null;
         let accepted = match observe(r, &reply, c, subject) {
@@ -1074,7 +1089,7 @@ fn reconcile_selected_with(
             // retry returns an unbound error body. The original bytes stay immutable.
             r["publicationReceiptPath"] = r["receiptPath"].clone();
         }
-        if accepted && r["remote"]["stage"] == "ready" {
+        if accepted && r["remote"]["stage"] == "ready" && disclosures::confirmed(&reply) {
             let receipt: Value = serde_json::from_slice(&reply.bytes)?;
             match receiver.ready(&receipt, c) {
                 Ok(evidence) => {
@@ -1089,6 +1104,11 @@ fn reconcile_selected_with(
                     r["lastError"] = json!("public_target_or_environment_unconfirmed");
                 }
             }
+        }
+        if accepted && !disclosures::confirmed(&reply) {
+            r["status"] = json!("awaiting_agent_disclosure_readback");
+            r["lastError"] = json!("agent_disclosure_readback_pending");
+            r["nextAttemptAt"] = json!(clock + 300);
         }
         if !accepted && r["status"] != "attention" {
             let permanent = [400, 404, 409, 413, 415, 422].contains(&reply.status);

@@ -9,6 +9,7 @@ pub(super) struct Publisher {
     token: Option<(String, i64)>,
     proxy: Option<Proxy>,
     nyxid_origin: String,
+    disclosure_profile: Option<Value>,
 }
 struct Proxy {
     key: String,
@@ -85,6 +86,11 @@ impl Publisher {
             token: None,
             proxy,
             nyxid_origin: "https://api.nyxid.ai".into(),
+            disclosure_profile: std::env::var(disclosures::CONFIG)
+                .ok()
+                .filter(|raw| !raw.trim().is_empty())
+                .map(|raw| disclosures::configuration(&raw))
+                .transpose()?,
         };
         publisher.verify_proxy()?;
         Ok(publisher)
@@ -113,6 +119,18 @@ impl Publisher {
         key: Option<&str>,
         body: Option<&[u8]>,
     ) -> Result<Reply> {
+        let submission = if matches!(method, "POST" | "PUT" | "PATCH" | "DELETE") {
+            let roster = self.disclosure_profile.as_ref().ok_or_else(|| {
+                Error::Dependency(format!(
+                    "{} with runtime-confirmed participants required before writing",
+                    disclosures::CONFIG
+                ))
+            })?;
+            let (wire, business) = disclosures::wire(body, roster)?;
+            Some((wire, business, roster.clone()))
+        } else {
+            None
+        };
         let verb = reqwest::Method::from_bytes(method.as_bytes())
             .map_err(|_| Error::Invalid("invalid publication method".into()))?;
         let mut call = if let Some(proxy) = &self.proxy {
@@ -140,7 +158,11 @@ impl Publisher {
         if let Some(key) = key {
             call = call.header("Idempotency-Key", key);
         }
-        if let Some(body) = body {
+        if let Some(body) = submission
+            .as_ref()
+            .map(|(wire, _, _)| wire.as_slice())
+            .or(body)
+        {
             call = call
                 .header("Content-Type", "application/json")
                 .body(body.to_vec());
@@ -150,13 +172,40 @@ impl Publisher {
             .map_err(|_| Error::Uncertain("Lean4Human publication response unavailable".into()))?;
         let status = response.status().as_u16();
         let retry_at = retry_at(response.headers(), chrono::Utc::now().timestamp());
+        let disclosure_id = response
+            .headers()
+            .get("x-agent-disclosure-id")
+            .or_else(|| response.headers().get("x-request-id"))
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
         let bytes = bounded(response, MAX_RESPONSE).map_err(|_| {
             Error::Uncertain("Lean4Human publication response incomplete or oversized".into())
         })?;
+        let disclosure = if let Some((wire, business, roster)) = submission {
+            let mut observation = disclosures::start(
+                method,
+                path,
+                &roster,
+                &business,
+                &wire,
+                &bytes,
+                status,
+                disclosure_id.as_deref(),
+            );
+            observation["frozenRequestSha256"] = json!(body.map(sha));
+            match self.disclosure(&observation) {
+                Ok(updated) => observation = updated,
+                Err(error) => observation["error"] = json!(error.to_string()),
+            }
+            Some(observation)
+        } else {
+            None
+        };
         Ok(Reply {
             status,
             bytes,
             retry_at,
+            disclosure,
         })
     }
     fn token(&mut self) -> Result<String> {
@@ -227,6 +276,20 @@ fn bounded(response: reqwest::blocking::Response, cap: usize) -> Result<Vec<u8>>
     Ok(bytes)
 }
 impl Receiver for Publisher {
+    fn disclosure(&mut self, observation: &Value) -> Result<Value> {
+        let id = disclosures::receipt_id(observation).ok_or_else(|| {
+            Error::Invalid("agent disclosure receipt ID missing or invalid".into())
+        })?;
+        let reply = self.request(
+            "GET",
+            &format!("/api/v1/account/agent-disclosures/{id}"),
+            None,
+            None,
+        )?;
+        let mut updated = observation.clone();
+        disclosures::readback(&mut updated, reply.status, &reply.bytes);
+        Ok(updated)
+    }
     fn source(&mut self, identity: &str) -> Result<Option<Value>> {
         source(&self.public, identity)
     }
@@ -355,11 +418,24 @@ mod tests {
         Publisher,
         thread::JoinHandle<Vec<(String, String, Vec<u8>)>>,
     ) {
+        proxy_fixture_headers(
+            answers
+                .into_iter()
+                .map(|(status, body)| (status, body, None))
+                .collect(),
+        )
+    }
+    fn proxy_fixture_headers(
+        answers: Vec<(u16, Value, Option<&'static str>)>,
+    ) -> (
+        Publisher,
+        thread::JoinHandle<Vec<(String, String, Vec<u8>)>>,
+    ) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let origin = format!("http://{}", listener.local_addr().unwrap());
         let worker = thread::spawn(move || {
             let mut seen = Vec::new();
-            for (status, body) in answers {
+            for (status, body, receipt_id) in answers {
                 let (mut socket, _) = listener.accept().unwrap();
                 socket
                     .set_read_timeout(Some(Duration::from_secs(5)))
@@ -385,7 +461,10 @@ mod tests {
                 reader.read_exact(&mut bytes).unwrap();
                 seen.push((first.trim().to_owned(), headers, bytes));
                 let body = serde_json::to_vec(&body).unwrap();
-                write!(socket, "HTTP/1.1 {status} Test\r\nContent-Type: application/json\r\nContent-Length: {}\r\nRetry-After: 120\r\nConnection: close\r\n\r\n", body.len()).unwrap();
+                let receipt_header = receipt_id
+                    .map(|id| format!("x-request-id: {id}\r\n"))
+                    .unwrap_or_default();
+                write!(socket, "HTTP/1.1 {status} Test\r\nContent-Type: application/json\r\nContent-Length: {}\r\nRetry-After: 120\r\n{receipt_header}Connection: close\r\n\r\n", body.len()).unwrap();
                 socket.write_all(&body).unwrap();
             }
             seen
@@ -410,12 +489,15 @@ mod tests {
                 .unwrap(),
             ),
             nyxid_origin: origin,
+            disclosure_profile: Some(
+                json!({"agents":[{"tool":"fixture","model":"fixture-model","role":"Forward the saved source review."}]}),
+            ),
         };
         (publisher, worker)
     }
 
     #[test]
-    fn proxy_binds_connection_and_person_preserves_post_bytes_and_propagates_throttle_once() {
+    fn proxy_binds_original_business_identity_and_propagates_throttle_once() {
         let (mut publisher, worker) = proxy_fixture(vec![
             (200, json!({"subject":PERSON,"serviceId":CONNECTION})),
             (429, json!({"error":"rate_limited"})),
@@ -447,11 +529,71 @@ mod tests {
         assert!(requests[1]
             .1
             .contains("idempotency-key: fixed-original-key\r\n"));
-        assert_eq!(requests[1].2, body);
+        let mut sent: Value = serde_json::from_slice(&requests[1].2).unwrap();
+        assert!(sent
+            .as_object_mut()
+            .unwrap()
+            .remove("agentDisclosure")
+            .is_some());
+        assert_eq!(sent, serde_json::from_slice::<Value>(body).unwrap());
         assert!(requests[2].0.starts_with("GET "));
         assert!(requests[3].0.contains("/recover?"));
         assert!(!requests[3].1.contains("idempotency-key:"));
-        assert!(requests[3].2.is_empty());
+        let recovered: Value = serde_json::from_slice(&requests[3].2).unwrap();
+        assert_eq!(recovered.as_object().unwrap().len(), 1);
+        assert!(recovered["agentDisclosure"]["agents"].is_array());
+    }
+
+    #[test]
+    fn inline_disclosure_is_read_back_on_the_same_connection_without_replaying_the_post() {
+        const ID: &str = "01234567-89ab-4cde-8fab-0123456789ab";
+        let original = br#"{ "original":true, "statement":"unchanged" }"#;
+        let result = json!({"id":"a".repeat(24),"stage":"provisioning"});
+        let roster = json!({"agents":[{"tool":"fixture","model":"fixture-model","role":"Forward the saved source review."}]});
+        let receipt = json!({"id":ID,"agents":roster["agents"],"reference":"/api/v1/problems/publications",
+            "outcome":"accepted","httpStatus":200,"objectId":"a".repeat(24),
+            "requestDigest":sha(&serde_json::to_vec(&sorted(&serde_json::from_slice::<Value>(original).unwrap())).unwrap()),
+            "responseDigest":sha(&serde_json::to_vec(&result).unwrap())});
+        let (mut publisher, worker) =
+            proxy_fixture_headers(vec![(200, result, Some(ID)), (200, receipt, None)]);
+        let reply = publisher.publish("frozen-key", original, None).unwrap();
+        assert_eq!(reply.status, 200);
+        let observation = reply.disclosure.unwrap();
+        assert_eq!(observation["verified"], true);
+        assert_eq!(observation["frozenRequestSha256"], sha(original));
+        let requests = worker.join().unwrap();
+        assert_eq!(requests.len(), 2);
+        assert!(requests[0].1.contains("idempotency-key: frozen-key\r\n"));
+        assert!(requests[1]
+            .0
+            .contains(&format!("/api/v1/account/agent-disclosures/{ID}?")));
+        assert!(requests[1].0.starts_with("GET "));
+        assert!(requests[1].2.is_empty());
+    }
+
+    #[test]
+    fn disclosure_readback_failure_keeps_the_original_business_result_and_missing_roster_never_posts(
+    ) {
+        const ID: &str = "01234567-89ab-4cde-8fab-0123456789ab";
+        let result = json!({"id":"a".repeat(24),"stage":"provisioning"});
+        let (mut publisher, worker) = proxy_fixture_headers(vec![
+            (200, result.clone(), Some(ID)),
+            (503, json!({"error":"unavailable"}), None),
+        ]);
+        let reply = publisher
+            .publish("frozen-key", b"{\"original\":true}", None)
+            .unwrap();
+        assert_eq!(reply.status, 200);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&reply.bytes).unwrap(),
+            result
+        );
+        assert_eq!(reply.disclosure.unwrap()["verified"], false);
+        assert_eq!(worker.join().unwrap().len(), 2);
+        let (mut publisher, worker) = proxy_fixture(vec![]);
+        publisher.disclosure_profile = None;
+        assert!(publisher.publish("frozen-key", b"{}", None).is_err());
+        assert!(worker.join().unwrap().is_empty());
     }
 
     #[test]

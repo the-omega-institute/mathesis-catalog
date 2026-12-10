@@ -290,6 +290,37 @@ These responses are not mathematical review rejections. Only a saved HTTP
 400/422 `invalid_source_review` response permits repairing a definitely rejected
 request; a temporary or uncertain outcome keeps the original request bytes.
 
+Lean4Human's inline participation contract requires `agentDisclosure.agents` on
+each authenticated business write, including an otherwise bodyless recovery.
+The supervising agent must verify every current participant's actual runtime
+model and work before configuring the explicit JSON roster in repository variable
+`MATHESIS_LEAN4HUMAN_AGENT_DISCLOSURE`. Each row has `tool`, `model` and `role`;
+the adapter rejects missing fields, placeholders and the published size limits
+before POST. It does not infer a model from the Rust program, tool branding or a
+default provider setting. Update the roster when the actual participants or their
+models change. Roles describe the current transport/adaptation work; importing an
+existing audit does not relabel its historical mathematical authors or agents.
+
+Rust adds this metadata only at the HTTP boundary. The original business request,
+source-review audit, source/Target binding, account, ID and idempotency key remain
+frozen in the journal. The transmitted business JSON is canonically ordered before
+the extra field is attached. Both its frozen-input digest and wire digest are kept
+with the attempt. After the write, Rust takes `X-Agent-Disclosure-Id` or the NyxID
+`x-request-id` and reads the private receipt through the same authenticated
+connection. It checks participants, operation path, business request/response
+digests, HTTP status, outcome and returned object ID. The original business
+response and raw receipt are retained as immutable private evidence; a verified
+failed operation is still a failure.
+
+If that private GET is unavailable or mismatched, the saved original waits in
+`agent_disclosure_readback_wait`. Later intake attempts retry that GET before any
+review/recovery replay. This never converts a missing disclosure receipt into a
+fresh publication. A confirmed checkpoint avoids further private reads. Public
+`observe` and `read-results` remain free of publication/recovery POSTs and do not
+require a model roster. The existing workflow gates, runners and capacity controls
+are unchanged. See the receiver's
+[participation contract](https://github.com/the-omega-institute/lean4human/blob/cdb0653c27adaffdc23419e6267df4e0fc5ba30c/docs/PRD-agent-disclosure.zh.md).
+
 Existing-ID intake checkpoints only its original index and immutable response
 artifacts. If Git rejects a ref update because one unrelated job commit moved
 the shared branch, intake can retry that same checkpoint through the bounded
