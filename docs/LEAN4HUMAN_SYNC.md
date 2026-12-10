@@ -388,6 +388,24 @@ write. After a failed checkpoint no further checkpoint of the pass is written. A
 shared receiver deadline (HTTP 429 or `Retry-After`) or any error stops all
 workers after their current original. New publications remain serial.
 
+Two receiver conditions were measured on 2026-12-10 (runs 48615307617 and
+48618627718). A publication still at provisioning step `verifying_initial_tree`
+answers the review-context read with HTTP 409 `problem_not_published`; that
+original is saved as `review_context_wait` with the response in
+`contextResponsePath` and is read again after five minutes, and the pass
+continues. Only a definite refusal of that read (any status other than 408, 409,
+429 or 5xx) ends the run. When the receiver's own GitHub access is unavailable it
+answers a review submission with HTTP 503 `review_repository_unavailable` and
+fails an admission call with `installation_unavailable` (no GitHub status or
+request ID): in the second run seven publications that were waiting for
+admission were failed this way, one per admission call. The first HTTP 503 of an
+original, and the first `installation_unavailable` failure of an original,
+therefore set the shared receiver deadline ten minutes ahead, so the pass stops
+after the current originals and the next scheduled run tries again. A repeated
+503 or a repeated `installation_unavailable` on the same original keeps only
+that original's own wait, so one permanently unavailable repository cannot hold
+back the others or new publications.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery

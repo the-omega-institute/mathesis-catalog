@@ -485,6 +485,8 @@ fn save_review_response(
     let detail: Value = serde_json::from_slice(&reply.bytes).unwrap_or(Value::Null);
     let temporary = matches!(reply.status, 408 | 429 | 500..=599);
     let review = &mut state["records"][key]["sourceReview"];
+    // A repeated 503 on the same original is that original's own condition.
+    let first_unavailable = reply.status == 503 && review["submissionHttpStatus"] != 503;
     review["submissionHttpStatus"] = json!(reply.status);
     review["submissionRetryAt"] = json!(reply.retry_at);
     review["lastError"] = detail["error"].clone();
@@ -497,6 +499,9 @@ fn save_review_response(
             .max(clock + 30));
     }
     receiver_backoff(state, reply, clock);
+    if first_unavailable {
+        receiver_unavailable(state, clock);
+    }
     reply_receipt(state, key, "submissionResponsePath", reply, journal)?;
     if temporary {
         return Ok(Some(
@@ -651,6 +656,7 @@ fn advance_one(
         let observed = observe(&mut state["records"][key], &reply, &candidate, subject);
         state["records"][key]["sourceReview"]["recoveryHttpStatus"] = json!(reply.status);
         receiver_backoff(state, &reply, clock);
+        installation_backoff(state, key, &original, clock);
         reply_receipt(state, key, "recoveryResponsePath", &reply, journal)?;
         let observed = observed?;
         if !observed || state["records"][key]["remote"]["stage"] == "failed" {
@@ -674,7 +680,28 @@ fn advance_one(
         "publication is not eligible for review",
     )?;
     let context_reply = receiver.context(&id)?;
-    ensure(context_reply.status == 200, "review context unavailable")?;
+    if context_reply.status != 200 {
+        // A publication still provisioning its repository answers 409
+        // `problem_not_published`; that original waits and the pass continues.
+        let status = context_reply.status;
+        ensure(
+            matches!(status, 408 | 409 | 429 | 500..=599),
+            format!("review context unavailable (HTTP {status}); inspect saved response"),
+        )?;
+        let next = context_reply
+            .retry_at
+            .unwrap_or(clock + if status == 429 { HOUR } else { 300 })
+            .max(clock + 30);
+        let review = &mut state["records"][key]["sourceReview"];
+        review["contextHttpStatus"] = json!(status);
+        review["stage"] = json!("review_context_wait");
+        review["nextAttemptAt"] = json!(next);
+        receiver_backoff(state, &context_reply, clock);
+        reply_receipt(state, key, "contextResponsePath", &context_reply, journal)?;
+        return Ok(
+            json!({"id":id,"stage":"review_context_wait","http_status":status,"retry_at":next}),
+        );
+    }
     let context: Value = serde_json::from_slice(&context_reply.bytes)?;
     ensure(
         context["targetDigest"] == candidate.target_sha256
@@ -734,6 +761,7 @@ fn advance_one(
         )?;
         let observed = observe(&mut state["records"][key], &r, &candidate, subject);
         receiver_backoff(state, &r, clock);
+        installation_backoff(state, key, &original, clock);
         let accepted = matches!(&observed, Ok(true));
         let failed = accepted && state["records"][key]["remote"]["stage"] == "failed";
         state["records"][key]["sourceReview"]["admissionHttpStatus"] = json!(r.status);
@@ -964,6 +992,28 @@ fn receiver_backoff(state: &mut Value, reply: &Reply, clock: i64) {
     if let Some(deadline) = deadline {
         let previous = state["receiverNextAttemptAt"].as_i64().unwrap_or(0);
         state["receiverNextAttemptAt"] = json!(deadline.max(previous));
+    }
+}
+/// Seconds the whole intake waits after the receiver reports that its own
+/// GitHub access is unavailable. Shorter than the 15-minute schedule, so the
+/// next scheduled run tries again.
+const RECEIVER_UNAVAILABLE: i64 = 600;
+fn receiver_unavailable(state: &mut Value, clock: i64) {
+    let previous = state["receiverNextAttemptAt"].as_i64().unwrap_or(0);
+    state["receiverNextAttemptAt"] = json!((clock + RECEIVER_UNAVAILABLE).max(previous));
+}
+fn installation_unavailable(record: &Value) -> bool {
+    record["remote"]["stage"] == "failed"
+        && record["remote"]["provisioning"]["errorCode"] == "installation_unavailable"
+}
+/// The receiver fails a publication with `installation_unavailable` when its
+/// GitHub App installation cannot be used. Every further admission call in that
+/// state fails another waiting publication, so the first such failure of an
+/// original makes the whole intake wait. An original that already carried this
+/// failure before the call keeps only its own wait.
+fn installation_backoff(state: &mut Value, key: &str, before: &Value, clock: i64) {
+    if installation_unavailable(&state["records"][key]) && !installation_unavailable(before) {
+        receiver_unavailable(state, clock);
     }
 }
 fn intake_wait(state: &Value, clock: i64) -> Option<Value> {
