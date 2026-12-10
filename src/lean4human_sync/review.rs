@@ -711,7 +711,7 @@ fn advance_one(
             state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(if failed {
                 r.retry_at.unwrap_or(clock + HOUR).max(clock + 60)
             } else {
-                clock + 120
+                clock + ADMISSION_RECHECK
             });
         }
         reply_receipt(state, key, "admissionResponsePath", &r, journal)?;
@@ -829,7 +829,7 @@ fn advance_one(
         "receiver rejected source review; inspect saved original response",
     )?;
     state["records"][key]["sourceReview"]["stage"] = json!("awaiting_receiver_admission");
-    state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
+    state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + ADMISSION_RECHECK);
     journal.save(state, BTreeMap::new())?;
     Ok(json!({"id":id,"stage":"review_submitted"}))
 }
@@ -934,10 +934,38 @@ fn step_with_capacity(
     receiver: &mut dyn Intake,
     max_pending: usize,
 ) -> Result<Value> {
-    ensure((1..=4).contains(&limit), "intake limit must be 1..4")?;
+    step_until(
+        subject,
+        limit,
+        root,
+        clock,
+        journal,
+        receiver,
+        max_pending,
+        &|| false,
+    )
+}
+
+// One pass over due originals. `stop` is consulted between originals, never
+// inside one, so a spent execution budget ends the pass at a saved checkpoint.
+#[allow(clippy::too_many_arguments)]
+fn step_until(
+    subject: &str,
+    limit: usize,
+    root: &Path,
+    clock: i64,
+    journal: &mut dyn Journal,
+    receiver: &mut dyn Intake,
+    max_pending: usize,
+    stop: &dyn Fn() -> bool,
+) -> Result<Value> {
     ensure(
-        (1..=25).contains(&max_pending),
-        "pending intake capacity must be 1..25",
+        (1..=MAX_PASS_ORIGINALS).contains(&limit),
+        "intake limit must be 1..25",
+    )?;
+    ensure(
+        (1..=MAX_PENDING_ORIGINALS).contains(&max_pending),
+        "pending intake capacity must be 1..2000",
     )?;
     let mut state = load_original_state(subject, journal)?;
     if let Some(wait) = intake_wait(&state, clock) {
@@ -946,11 +974,17 @@ fn step_with_capacity(
     let queue = due_originals(&state, clock, limit, max_pending)?;
     let mut events = Vec::new();
     for key in queue {
+        if !events.is_empty() && stop() {
+            break;
+        }
         state["records"][&key]["sourceReview"]["lastAttemptAt"] = json!(clock);
         state["records"][&key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
         journal.save(&state, BTreeMap::new())?;
+        let began = std::time::Instant::now();
         match advance_one(&mut state, &key, subject, clock, root, journal, receiver) {
-            Ok(event) => {
+            Ok(mut event) => {
+                // Wall time of this original's receiver and ledger work, for pacing.
+                event["elapsed_ms"] = json!(began.elapsed().as_millis() as u64);
                 let shared_backoff = intake_wait(&state, clock).is_some();
                 events.push(event);
                 if shared_backoff {
@@ -970,6 +1004,25 @@ fn step_with_capacity(
     report["events"] = json!(events);
     Ok(report)
 }
+/// Originals advanced in one pass, and originals allowed to await admission.
+const MAX_PASS_ORIGINALS: usize = 25;
+const MAX_PENDING_ORIGINALS: usize = 2000;
+/// The receiver's draft check and merge checks each take several minutes, so
+/// an accepted review is revisited at this interval instead of every pass.
+const ADMISSION_RECHECK: i64 = 300;
+/// Seconds one new publication is allowed to need when sizing a batch.
+const NEW_DELIVERY_SECONDS: u64 = 90;
+
+/// New deliveries for this pass: the configured count, reduced to what the
+/// remaining execution budget can hold. A zero budget is one complete pass.
+fn new_deliveries(per_pass: usize, budget_seconds: u64, elapsed: u64) -> Option<usize> {
+    if budget_seconds == 0 {
+        return Some(per_pass);
+    }
+    let fit = (budget_seconds.saturating_sub(elapsed) / NEW_DELIVERY_SECONDS) as usize;
+    (fit > 0).then(|| per_pass.min(fit))
+}
+
 fn replenishment_allowed(state: &Value, max_pending: usize) -> Result<bool> {
     let records = object(&state["records"])?;
     let ready = records.values().filter(|r| r["status"] == "ready").count();
@@ -986,10 +1039,15 @@ pub fn advance(
     budget_seconds: u64,
     max_pending: usize,
     allow_new: bool,
+    new_per_pass: usize,
 ) -> Result<Value> {
     ensure(
         budget_seconds <= 1500,
         "intake execution budget must be <=1500 seconds",
+    )?;
+    ensure(
+        (1..=25).contains(&new_per_pass),
+        "new deliveries per pass must be 1..25",
     )?;
     let subject = configured_subject()?;
     // Check a saved provider deadline before identity verification makes any
@@ -1010,7 +1068,9 @@ pub fn advance(
     loop {
         let mut github = Github::environment()?;
         let mut journal = SyncJournal::intake(Ledger::new(&mut github, "production-state")?);
-        let mut result = step_with_capacity(
+        // A zero budget means exactly one complete pass.
+        let spent = || budget_seconds > 0 && began.elapsed().as_secs() >= budget_seconds;
+        let mut result = step_until(
             &subject,
             limit,
             root,
@@ -1018,6 +1078,7 @@ pub fn advance(
             &mut journal,
             &mut receiver,
             max_pending,
+            &spent,
         )?;
         if result["waiting_until"]
             .as_i64()
@@ -1032,10 +1093,13 @@ pub fn advance(
             let eligible = replenishment_allowed(&state, max_pending)?;
             drop(journal);
             drop(github);
-            let delivery = if eligible {
-                super::reconcile(root, 1, max_pending)?
-            } else {
+            let batch = new_deliveries(new_per_pass, budget_seconds, began.elapsed().as_secs());
+            let delivery = if !eligible {
                 json!({"mode":"waiting_for_original_acceptance_or_capacity","remote_mutations":0})
+            } else if let Some(batch) = batch {
+                super::reconcile(root, batch, max_pending)?
+            } else {
+                json!({"mode":"execution_budget_spent","remote_mutations":0})
             };
             result["mode"] = json!("advance_curated_pipeline");
             result["delivery"] = delivery;
@@ -1048,8 +1112,12 @@ pub fn advance(
         if began.elapsed().as_secs() >= budget_seconds {
             return Ok(result);
         }
+        // Start the next pass promptly after work; wait when nothing was due.
+        let idle = result["events"].as_array().is_none_or(Vec::is_empty)
+            && result["delivery"]["remote_mutations"].as_u64().unwrap_or(0) == 0;
         std::thread::sleep(Duration::from_secs(
-            30.min(budget_seconds.saturating_sub(began.elapsed().as_secs())),
+            (if idle { 30 } else { 2 })
+                .min(budget_seconds.saturating_sub(began.elapsed().as_secs())),
         ));
     }
 }

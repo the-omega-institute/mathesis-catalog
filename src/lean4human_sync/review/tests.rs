@@ -481,13 +481,13 @@ fn failed_admission_recovery_waits_on_the_original_id_instead_of_replaying_every
     let (dir, mut memory, mut remote, key) = original();
     step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
     remote.fail_recovery = true;
-    let result = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    let result = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
     assert_eq!(result["events"][0]["stage"], "recovery_wait");
     let record = &memory.state.as_ref().unwrap()["records"][&key];
     assert_eq!(record["status"], "receiver_failed");
-    assert_eq!(record["sourceReview"]["nextAttemptAt"], 1121 + HOUR);
+    assert_eq!(record["sourceReview"]["nextAttemptAt"], 1301 + HOUR);
     let before = remote.recovered.len();
-    step("subject", 1, dir.path(), 1122, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1302, &mut memory, &mut remote).unwrap();
     assert_eq!(remote.recovered.len(), before);
 }
 
@@ -529,7 +529,7 @@ fn admission_ready_is_verified_immediately_and_delayed_public_reads_retry_withou
         .clone();
         remote.admit = true;
         remote.ready_error_status = public_status;
-        let report = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+        let report = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
         assert_eq!(remote.ready_reads, 1);
         let record = &memory.state.as_ref().unwrap()["records"][&key];
         assert!(record["sourceReview"]["admissionResponsePath"].is_string());
@@ -542,10 +542,10 @@ fn admission_ready_is_verified_immediately_and_delayed_public_reads_retry_withou
             assert!(record["readyEvidencePath"].is_null());
             assert!(record["sourceReview"]["publicReadbackError"].is_string());
             let posts = (remote.recovered.len(), remote.submissions.len());
-            step("subject", 1, dir.path(), 1122, &mut memory, &mut remote).unwrap();
+            step("subject", 1, dir.path(), 1302, &mut memory, &mut remote).unwrap();
             assert_eq!(remote.ready_reads, 1);
             remote.ready_error_status = None;
-            let resumed = step("subject", 1, dir.path(), 1242, &mut memory, &mut remote).unwrap();
+            let resumed = step("subject", 1, dir.path(), 1422, &mut memory, &mut remote).unwrap();
             assert_eq!(resumed["events"][0]["stage"], "ready");
             assert_eq!((remote.recovered.len(), remote.submissions.len()), posts);
         }
@@ -566,7 +566,7 @@ fn a_ready_admission_with_changed_public_target_stays_an_explicit_error() {
     step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
     remote.admit = true;
     remote.tamper = true;
-    assert!(step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).is_err());
+    assert!(step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).is_err());
     let record = &memory.state.as_ref().unwrap()["records"][&key];
     assert_ne!(record["status"], "ready");
     assert!(record["readyEvidencePath"].is_null());
@@ -597,9 +597,9 @@ fn curated_original_recovers_submits_and_becomes_ready_without_any_model_or_new_
     memory.state.as_mut().unwrap()["records"][&key]["publicationReceiptPath"] = json!(pending_path);
     let original = remote.submissions[0].clone();
     remote.admit = true;
-    step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
     assert_eq!(remote.submissions[1], original);
-    step("subject", 1, dir.path(), 1242, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1602, &mut memory, &mut remote).unwrap();
     assert_eq!(
         memory.state.as_ref().unwrap()["records"][&key]["status"],
         "ready"
@@ -627,7 +627,7 @@ fn accepted_review_lost_response_resumes_the_same_saved_bytes_and_original_id() 
         memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"].is_string()
     );
     let request = remote.submissions[0].clone();
-    step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
     assert_eq!(
         remote.submissions.len(),
         2,
@@ -687,7 +687,7 @@ fn a_definitely_rejected_review_can_be_repaired_without_losing_the_original_requ
     memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] =
         json!(old_path);
     remote.reject_review = None;
-    let result = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    let result = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
     assert_eq!(result["events"][0]["stage"], "review_submitted");
     let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
     assert_eq!(review["rejectedRequestPaths"], json!([old_path]));
@@ -780,7 +780,7 @@ fn accepted_review_replay_defers_a_503_before_any_admission_recovery() {
     let original = remote.submissions[0].clone();
     let recoveries = remote.recovered.len();
     remote.reject_review = Some("review_repository_unavailable");
-    let wait = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    let wait = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
     assert_eq!(wait["events"][0]["stage"], "review_submission_wait");
     assert_eq!(remote.recovered.len(), recoveries);
     assert_eq!(remote.submissions[1], original);
@@ -788,10 +788,10 @@ fn accepted_review_replay_defers_a_503_before_any_admission_recovery() {
         memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["submissionHttpStatus"],
         503
     );
-    step("subject", 1, dir.path(), 1122, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1302, &mut memory, &mut remote).unwrap();
     assert_eq!(remote.submissions.len(), 2);
     remote.reject_review = None;
-    step("subject", 1, dir.path(), 1422, &mut memory, &mut remote).unwrap();
+    step("subject", 1, dir.path(), 1602, &mut memory, &mut remote).unwrap();
     assert_eq!(remote.submissions[2], original);
     assert_eq!(remote.recovered.len(), recoveries + 1);
 }
@@ -909,7 +909,7 @@ fn a_same_owner_repair_is_adopted_only_after_receiver_confirmation_of_exact_acce
         if !matches_accepted {
             remote.accepted_review = Some(b"different externally accepted review".to_vec());
         }
-        let result = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote);
+        let result = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote);
         if matches_accepted {
             result.unwrap();
             let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
@@ -923,4 +923,73 @@ fn a_same_owner_repair_is_adopted_only_after_receiver_confirmation_of_exact_acce
             );
         }
     }
+}
+
+#[test]
+fn pass_and_capacity_bounds_admit_a_large_backlog_and_reject_values_beyond_them() {
+    let (dir, mut memory, mut remote, _) = original();
+    for (limit, capacity) in [(26, 2), (0, 2), (4, 2001), (4, 0)] {
+        assert!(step_with_capacity(
+            "subject",
+            limit,
+            dir.path(),
+            1000,
+            &mut memory,
+            &mut remote,
+            capacity
+        )
+        .is_err());
+    }
+    assert!(remote.submissions.is_empty());
+    let result = step_with_capacity(
+        "subject",
+        25,
+        dir.path(),
+        1000,
+        &mut memory,
+        &mut remote,
+        2000,
+    )
+    .unwrap();
+    assert_eq!(result["events"][0]["stage"], "review_submitted");
+    assert!(result["events"][0]["elapsed_ms"].is_u64());
+}
+
+#[test]
+fn a_spent_budget_never_skips_the_first_due_original_of_a_pass() {
+    let (dir, mut memory, mut remote, _) = original();
+    let result = step_until(
+        "subject",
+        25,
+        dir.path(),
+        1000,
+        &mut memory,
+        &mut remote,
+        2000,
+        &|| true,
+    )
+    .unwrap();
+    assert_eq!(arr(&result["events"]).len(), 1);
+    assert_eq!(remote.submissions.len(), 1);
+}
+
+#[test]
+fn an_accepted_review_is_revisited_after_the_admission_interval() {
+    let (dir, mut memory, mut remote, key) = original();
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    let next = memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["nextAttemptAt"]
+        .as_i64()
+        .unwrap();
+    assert_eq!(next, 1000 + ADMISSION_RECHECK);
+    let early = step("subject", 1, dir.path(), next - 1, &mut memory, &mut remote).unwrap();
+    assert!(arr(&early["events"]).is_empty());
+}
+
+#[test]
+fn new_deliveries_are_sized_to_the_remaining_execution_budget() {
+    assert_eq!(new_deliveries(6, 0, 999), Some(6));
+    assert_eq!(new_deliveries(6, 1200, 0), Some(6));
+    assert_eq!(new_deliveries(6, 1200, 1000), Some(2));
+    assert_eq!(new_deliveries(6, 1200, 1150), None);
+    assert_eq!(new_deliveries(6, 1200, 1300), None);
 }

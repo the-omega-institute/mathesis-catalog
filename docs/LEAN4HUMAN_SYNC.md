@@ -339,8 +339,28 @@ Only `advance` accepts this opt-in; `advance-existing` remains original-ID-only.
 The workflow's `allow_new` defaults false. After production acceptance,
 `MATHESIS_LEAN4HUMAN_INTAKE_NEW_TARGETS=enabled` opts periodic runs into replenishment,
 and `MATHESIS_LEAN4HUMAN_INTAKE_MAX_IN_FLIGHT` sets the bounded capacity (default two,
-maximum 25). This driver adds no curation or model dependency and leaves the
+maximum 2000). This driver adds no curation or model dependency and leaves the
 independent observation/result-reader controls intact.
+
+Three further repository variables pace a run. `MATHESIS_LEAN4HUMAN_INTAKE_PASS_LIMIT`
+(default 4, maximum 25) is the number of due originals advanced in one pass.
+`MATHESIS_LEAN4HUMAN_INTAKE_NEW_PER_PASS` (default 1, maximum 25) is the number of
+new publications attempted after each pass while capacity remains; the batch still
+ends at the first failed provisioning, HTTP 429/5xx or authorization error, and
+the failed original is recovered under its own ID before another topic is created.
+`MATHESIS_LEAN4HUMAN_INTAKE_BUDGET_SECONDS` (default 1200, maximum 1500) bounds the
+run. The budget is checked between originals and before each batch of new
+publications, which is sized to the remaining budget at 90 seconds per publication;
+a pass therefore ends at a saved checkpoint and the next run continues from the
+ledger. A zero budget runs exactly one complete pass.
+
+The receiver opens the source-review pull request as a draft, runs its draft check,
+marks the pull request ready when the same review is replayed, runs the full checks,
+and merges when the original ID is recovered afterwards. These receiver steps take
+minutes each, so an accepted review is revisited every five minutes; each visit
+replays the saved review and recovers the original ID as before. Every event in the
+run report carries `elapsed_ms`, the wall time of that original's receiver and
+ledger work, so the configured pace can be compared with measured durations.
 
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
