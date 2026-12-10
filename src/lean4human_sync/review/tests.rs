@@ -144,6 +144,9 @@ struct Remote {
     ready_reads: usize,
     review_response_status: Option<u16>,
     review_retry_at: Option<i64>,
+    review_disclosure: Option<Value>,
+    disclosure_verified: bool,
+    disclosure_reads: usize,
 }
 impl Remote {
     fn reply(&self) -> Reply {
@@ -151,10 +154,17 @@ impl Remote {
             status: 200,
             bytes: packed(&self.publication),
             retry_at: None,
+            disclosure: None,
         }
     }
 }
 impl Receiver for Remote {
+    fn disclosure(&mut self, observation: &Value) -> Result<Value> {
+        self.disclosure_reads += 1;
+        let mut updated = observation.clone();
+        updated["verified"] = json!(self.disclosure_verified);
+        Ok(updated)
+    }
     fn source(&mut self, _: &str) -> Result<Option<Value>> {
         panic!("no current discovery for a frozen original")
     }
@@ -166,6 +176,7 @@ impl Receiver for Remote {
                 status: self.publication_status,
                 bytes: packed(&json!({"error":"publication_read_unavailable"})),
                 retry_at: self.publication_retry_at,
+                disclosure: None,
             });
         }
         Ok(self.reply())
@@ -206,6 +217,7 @@ impl Intake for Remote {
             status: 200,
             bytes: packed(&self.context),
             retry_at: None,
+            disclosure: None,
         })
     }
     fn submit_review(&mut self, _: &str, bytes: &[u8]) -> Result<Reply> {
@@ -220,6 +232,7 @@ impl Intake for Remote {
                 status: 409,
                 bytes: packed(&json!({"error":"accepted_review_differs"})),
                 retry_at: None,
+                disclosure: None,
             });
         }
         if let Some(error) = self.reject_review {
@@ -233,6 +246,7 @@ impl Intake for Remote {
                 ),
                 bytes: packed(&json!({"error":error})),
                 retry_at: self.review_retry_at,
+                disclosure: None,
             });
         }
         self.context["state"] = json!("submitted");
@@ -246,6 +260,7 @@ impl Intake for Remote {
             status: 200,
             bytes: packed(&self.context),
             retry_at: None,
+            disclosure: self.review_disclosure.clone(),
         })
     }
     fn fetch(&mut self, url: &str) -> Result<Vec<u8>> {
@@ -264,6 +279,54 @@ impl Intake for Remote {
         } else {
             panic!("unexpected source fetch {url}")
         }
+    }
+}
+
+#[test]
+fn an_accepted_review_waits_for_private_disclosure_gets_before_any_replay_or_admission() {
+    let (dir, mut journal, mut remote, key) = original();
+    let frozen = journal.files.clone();
+    remote.review_disclosure = Some(json!({"schema":"mathesis.lean4human-agent-disclosure.v1",
+        "id":"01234567-89ab-4cde-8fab-0123456789ab","verified":false}));
+    let first = step("subject", 1, dir.path(), 1000, &mut journal, &mut remote).unwrap();
+    assert_eq!(
+        first["events"][0]["stage"],
+        "agent_disclosure_readback_wait"
+    );
+    assert_eq!(remote.submissions.len(), 1);
+    let review = remote.submissions[0].clone();
+    let original_recoveries = remote.recovered.len();
+    let waiting = step("subject", 1, dir.path(), 1300, &mut journal, &mut remote).unwrap();
+    assert_eq!(
+        waiting["events"][0]["stage"],
+        "agent_disclosure_readback_wait"
+    );
+    assert_eq!(
+        remote.submissions.len(),
+        1,
+        "private read failure cannot repeat the source-review POST"
+    );
+    assert_eq!(
+        remote.recovered.len(),
+        original_recoveries,
+        "private read failure cannot recover admission"
+    );
+    remote.disclosure_verified = true;
+    remote.review_disclosure = None;
+    remote.admit = true;
+    let ready = step("subject", 1, dir.path(), 1600, &mut journal, &mut remote).unwrap();
+    assert_eq!(ready["events"][0]["stage"], "ready");
+    assert_eq!(remote.disclosure_reads, 2);
+    assert_eq!(remote.submissions, [review.clone(), review]);
+    assert_eq!(
+        journal.state.as_ref().unwrap()["records"][&key]["agentDisclosureState"],
+        "verified"
+    );
+    for (path, bytes) in frozen {
+        assert_eq!(
+            journal.files[&path], bytes,
+            "frozen business evidence stays exact"
+        );
     }
 }
 fn original() -> (tempfile::TempDir, Memory, Remote, String) {
@@ -357,6 +420,9 @@ fn original() -> (tempfile::TempDir, Memory, Remote, String) {
             fail_recovery: false,
             ready_error_status: None,
             ready_reads: 0,
+            review_disclosure: None,
+            disclosure_verified: false,
+            disclosure_reads: 0,
             review_response_status: None,
             review_retry_at: None,
         },

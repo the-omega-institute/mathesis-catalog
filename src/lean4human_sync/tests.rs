@@ -193,6 +193,7 @@ impl Receiver for MockReceiver {
             status: 200,
             bytes: serde_json::to_vec(&receipt)?,
             retry_at: None,
+            disclosure: None,
         })
     }
     fn publish(&mut self, key: &str, bytes: &[u8], recover: Option<&str>) -> Result<Reply> {
@@ -216,6 +217,7 @@ impl Receiver for MockReceiver {
                 status,
                 bytes: serde_json::to_vec(receipt)?,
                 retry_at: Some(10000),
+                disclosure: None,
             }),
         }
     }
@@ -549,6 +551,35 @@ fn observation_validates_ready_originals_without_sending_new_or_uncertain_intent
     {
         assert_eq!(saved["attempts"], 1, "GET is not a publication attempt");
     }
+}
+
+#[test]
+fn get_only_observer_cannot_clear_an_unconfirmed_write_disclosure() {
+    let (dir, rows) = fixtures(1);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    run(dir.path(), 1000, &mut journal, &mut receiver);
+    let key = sha(s(&rows[0]["identity"]).as_bytes());
+    journal.state.as_mut().unwrap()["records"][&key]["agentDisclosureState"] = json!("pending");
+    receiver.stage = "ready";
+    let calls = receiver.calls.len();
+    let report = reconcile_selected_with(
+        dir.path(),
+        SUBJECT,
+        1,
+        1,
+        5000,
+        &mut journal,
+        &mut receiver,
+        SyncMode::Observe(None),
+    )
+    .unwrap();
+    assert_eq!(report["remote_mutations"], 0);
+    assert_eq!(receiver.calls.len(), calls);
+    let record = &journal.state.as_ref().unwrap()["records"][&key];
+    assert_eq!(record["status"], "awaiting_agent_disclosure_readback");
+    assert!(record["readyEvidencePath"].is_null());
+    assert_eq!(record["agentDisclosureState"], "pending");
 }
 
 #[test]
