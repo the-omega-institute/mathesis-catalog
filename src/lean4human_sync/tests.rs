@@ -1027,6 +1027,16 @@ fn adoption_preserves_historical_pre_form_request_and_refuses_changed_callers_an
     )
     .is_err());
     assert_eq!(journal.saves, 0);
+    let key = sha(identity.as_bytes());
+    let mut prior = new_record(&c, &key, 900);
+    prior["attempts"] = json!(1);
+    prior["status"] = json!("sending");
+    journal.state = Some(
+        json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"records":{key.clone():prior},"nextAttemptAt":0}),
+    );
+    let edited = receiver.accepted.values_mut().next().unwrap();
+    edited["content"]["title"] = json!("After admission");
+    edited["content"]["translations"]["zh"]["title"] = json!("修订的题名");
     adopt_with(
         root.path(),
         SUBJECT,
@@ -1260,7 +1270,7 @@ fn bibliography_uses_the_checked_quote_lines_and_holds_a_different_edition() {
     for rejected in ["0 < p < 1", "2×4", "x²", "Tₘ"] {
         assert!(target_template::formula_title(rejected), "{rejected}");
     }
-    for allowed in ["C² functions", "Square metres (m²)"] {
+    for allowed in ["C² functions", "C¹² spaces", "Square metres (m²)"] {
         assert!(!target_template::formula_title(allowed), "{allowed}");
     }
     assert!(!target_template::formula_title(

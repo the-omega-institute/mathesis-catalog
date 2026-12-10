@@ -568,6 +568,14 @@ fn adopt_with(
             "original pilot bytes or key changed",
         )?;
         let mut checked = previous.clone();
+        // A saved intent can have lost its response before recording the remote
+        // ID. Bind the unedited receipt first, as for a previously unknown pilot.
+        if checked["remote"]["id"].is_null() {
+            ensure(
+                observe(&mut checked, &original, candidate, subject)?,
+                "saved pilot original receipt differs",
+            )?;
+        }
         ensure(
             observe(&mut checked, &reply, candidate, subject)?,
             "saved pilot publication differs",
