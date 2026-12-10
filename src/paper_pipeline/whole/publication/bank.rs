@@ -146,7 +146,8 @@ impl Member for Http {
     }
 }
 
-fn span_locator(source: &[u8], locator: &str) -> Result<()> {
+pub(crate) fn quote_spans(source: &[u8], locator: &str) -> Result<Vec<std::ops::Range<usize>>> {
+    let mut spans = Vec::new();
     ensure(public_text(locator, 4000), "prepared bank locator bounds")?;
     for part in locator.split("; ") {
         let caps =
@@ -160,8 +161,9 @@ fn span_locator(source: &[u8], locator: &str) -> Result<()> {
             start < end && end <= source.len() && sha(&source[start..end]) == caps[3],
             "prepared bank quote differs from the exact pinned source bytes",
         )?;
+        spans.push(start..end);
     }
-    Ok(())
+    Ok(spans)
 }
 
 /// Rows of one bank file whose work is still the current public edition.
@@ -249,7 +251,7 @@ pub fn project_bank(
                 && sha(lean.as_bytes()) == digest,
             "prepared bank entry differs from its pinned source or statement",
         )?;
-        span_locator(source_utf8.as_bytes(), s(&entry["source"]["locator"]))?;
+        quote_spans(source_utf8.as_bytes(), s(&entry["source"]["locator"]))?;
         let mut reading = json!({});
         for locale in ["en", "zh"] {
             for (field, limit) in [

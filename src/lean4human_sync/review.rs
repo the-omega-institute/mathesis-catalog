@@ -97,7 +97,7 @@ fn candidate(record: &Value, key: &str, journal: &mut dyn Journal) -> Result<(Ca
             environment: record["environment"].clone(),
             priority: 0,
             request,
-            needs_source_form: false,
+            publication_hold: None,
             package: package_bytes,
             catalog_revision: None,
         },

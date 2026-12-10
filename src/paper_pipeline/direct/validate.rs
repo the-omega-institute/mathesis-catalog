@@ -223,6 +223,11 @@ pub fn validate_reading(dir: &Path) -> Result<Vec<String>> {
                     problems.push(format!("{id} reading.{lang}.{k} missing/oversized"));
                 }
             }
+            if template::formula_title(s(&e["reading"][lang]["title"])) {
+                problems.push(format!(
+                    "{id} reading.{lang}.title must describe the target in words"
+                ));
+            }
             if !e["reason"][lang].is_string() {
                 problems.push(format!("{id} reason.{lang} missing"));
             }

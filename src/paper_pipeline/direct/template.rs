@@ -90,7 +90,7 @@ pub const FIELD_NAMES: [&str; 9] = names(&FIELDS);
 pub const READING_FIELDS: [Field; 5] = [
     Field {
         name: "title",
-        meaning: "short and descriptive (no \"Theorem 3\").",
+        meaning: "a short, descriptive plain-language name. Spell out mathematical operations in words. Put formulas in the statement.",
     },
     Field {
         name: "statement",
@@ -109,6 +109,61 @@ pub const READING_FIELDS: [Field; 5] = [
         meaning: "what the proof does, in 2-5 sentences (for an open question: what is known and what remains open).",
     },
 ];
+
+/// Titles are used by plain-text links and leaderboard entries on Lean4Human.
+pub(crate) fn formula_title(title: &str) -> bool {
+    let mut characters = title.char_indices().peekable();
+    let mut named_power = false;
+    let mut preceding_subscript = false;
+    while let Some((index, c)) = characters.next() {
+        let next = characters.peek().map(|(_, ch)| *ch);
+        let superscript =
+            matches!(c, '¹' | '²' | '³' | '\u{2070}'..='\u{2071}' | '\u{2074}'..='\u{207f}');
+        let subscript =
+            matches!(c, 'ᵢ' | 'ᵣ' | 'ᵤ' | 'ᵥ' | '\u{2080}'..='\u{208e}' | '\u{2090}'..='\u{209c}');
+        if superscript {
+            let prefix = &title[..index];
+            let symbol = prefix.trim_end_matches(|ch: char| ch.is_ascii_alphabetic() || ch == 'µ');
+            let base = &prefix[symbol.len()..];
+            if !base.is_empty() {
+                named_power = matches!(
+                    base,
+                    "L" | "C"
+                        | "H"
+                        | "W"
+                        | "m"
+                        | "cm"
+                        | "mm"
+                        | "km"
+                        | "dm"
+                        | "nm"
+                        | "µm"
+                        | "s"
+                        | "ms"
+                        | "kg"
+                        | "g"
+                        | "mol"
+                );
+            }
+        } else {
+            named_power = false;
+        }
+        let formula = match c {
+            '$' => !next.is_some_and(|ch| ch.is_ascii_digit()),
+            '\\' => next.is_some_and(|ch| ch.is_ascii_alphabetic() || "()[]".contains(ch)),
+            '_' | '^' => next.is_some_and(|ch| ch.is_ascii_alphanumeric() || ch == '{'),
+            '(' if preceding_subscript => title[index + 1..]
+                .split_once(')')
+                .is_some_and(|(argument, _)| argument.contains(['+', '-', '−', '*', '/'])),
+            _ => "=<>×÷∫∑∏√∞≤≥≠≈≡∀∃₊₋₌".contains(c) || (superscript && !named_power),
+        };
+        if formula {
+            return true;
+        }
+        preceding_subscript = subscript;
+    }
+    false
+}
 
 /// The reading field names, in order.
 pub const READING_NAMES: [&str; 5] = names(&READING_FIELDS);

@@ -53,7 +53,7 @@ fn exact_preprint_mapping_reuses_the_existing_sender_and_holds_wrong_release_aut
         row["package"] = json!({"path":path,"sha256":sha(&bytes)});
     };
     save(row);
-    let c = candidate(dir.path(), row).unwrap();
+    let c = fixture_candidate(dir.path(), row).unwrap();
     let request: Value = serde_json::from_slice(&c.request).unwrap();
     assert_eq!(request["leanStatement"], row["target"]["lean"]);
     assert_eq!(
@@ -62,7 +62,11 @@ fn exact_preprint_mapping_reuses_the_existing_sender_and_holds_wrong_release_aut
     );
     row["source"]["authors"] = json!(["Substituted Author"]);
     save(row);
-    assert!(candidate(dir.path(), row).is_err());
+    assert!(fixture_candidate(dir.path(), row).is_err());
+}
+
+fn fixture_candidate(root: &Path, row: &Value) -> Result<Candidate> {
+    candidate(root, row, &editorial::works(root)?)
 }
 
 fn fixtures(n: usize) -> (tempfile::TempDir, Vec<Value>) {
@@ -82,7 +86,7 @@ fn fixtures(n: usize) -> (tempfile::TempDir, Vec<Value>) {
                 "authors":["Original Author"],"locator":"Theorem 1","prior_credit":"Original Author, original paper"},
             "target":{"id":format!("direct-{i}"),"kind":"written-result","lean":lean,"sha256":sha(lean.as_bytes()),
                 "environment":{"lean_toolchain":"leanprover/lean4:v4.35.0","mathlib_revision":"d".repeat(40)},
-                "reading":{"en":{"title":format!("Reflexivity {i}"),"statement":"Every natural number equals itself.","motivation":"Testing exact transport.","contribution":"Preserve the statement."},
+                "reading":{"en":{"title":format!("Reflexivity {i}"),"statement":"Every natural number equals itself.","credit":"Original Author proved this result.","motivation":"Testing exact transport.","contribution":"Preserve the statement."},
                     "zh":{"title":format!("自反性 {i}"),"statement":"每个自然数等于其自身。","motivation":"测试字节对应。","contribution":"保留原命题。"}}},
             "selection":{"priority":"start_here","dependencies":[]},"provenance":{"proposal_sha256":"e".repeat(64),"audit_sha256":"f".repeat(64)},
             "template":{"schema":"mathesis.formalization-target-template.v1","role":"main_result","status":"awaiting_formalization","fields":{
@@ -100,6 +104,7 @@ fn fixtures(n: usize) -> (tempfile::TempDir, Vec<Value>) {
         row["package"] = json!({"path":path,"sha256":sha(&bytes)});
         rows.push(row);
     }
+    write(&dir.path().join("works.json"), &json!({"works":[{"work":"fixture","current_version":1,"source":{"sha256":"a".repeat(64)},"title":"Equality on natural numbers","published_on":"2026-11-04T00:00:00Z","authors":[{"name":"Original Author"}]}]})).unwrap();
     index(dir.path(), &rows);
     (dir, rows)
 }
@@ -234,7 +239,19 @@ fn maps_original_bytes_authors_kind_and_statement_limits_without_models() {
     );
     assert_eq!(request["targetRegistration"]["kind"], "written-result");
     assert_eq!(request["tags"][0]["key"], "proved-in-source");
-    assert!(s(&request["source"]).contains(s(&rows[0]["source"]["sha256"])));
+    assert!(!s(&request["source"]).contains(s(&rows[0]["source"]["sha256"])));
+    let reference = &request["references"][0];
+    assert_eq!(
+        reference["citation"],
+        "Original Author. Equality on natural numbers (v1)."
+    );
+    assert_eq!(reference["url"], rows[0]["source"]["url"]);
+    assert_eq!(reference["locator"], "Theorem 1");
+    assert_eq!(
+        reference["origin"],
+        json!({"proposers":[], "sourceYear":2026})
+    );
+    assert_eq!(reference["role"], "written-proof");
     assert!(!request.as_object().unwrap().contains_key("audit"));
     assert_eq!(uuid(&sha(b"fixed")), uuid(&sha(b"fixed")));
 }
@@ -882,7 +899,7 @@ fn a_prepared_record_without_an_http_attempt_still_requires_a_free_capacity_slot
 #[test]
 fn personal_pilot_freezes_the_same_key_and_bytes_and_refuses_caller_changes_or_clobbers() {
     let (root, rows) = fixtures(1);
-    let mut c = candidate(root.path(), &rows[0]).unwrap();
+    let mut c = fixture_candidate(root.path(), &rows[0]).unwrap();
     let dir = tempfile::tempdir().unwrap();
     let prepared = freeze_personal(&mut c, SUBJECT, dir.path()).unwrap();
     let request = std::fs::read(s(&prepared["request_file"])).unwrap();
@@ -905,7 +922,7 @@ fn personal_pilot_freezes_the_same_key_and_bytes_and_refuses_caller_changes_or_c
 fn accepted_pilot_is_adopted_by_live_read_without_post_or_duplicate_then_batch_continues() {
     let (root, rows) = fixtures(2);
     let identity = s(&rows[0]["identity"]);
-    let c = candidate(root.path(), &rows[0]).unwrap();
+    let c = fixture_candidate(root.path(), &rows[0]).unwrap();
     let key = sha(identity.as_bytes());
     let pilot = json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"record":new_record(&c,&key,100)});
     let mut receiver = MockReceiver::new(&rows);
@@ -917,6 +934,7 @@ fn accepted_pilot_is_adopted_by_live_read_without_post_or_duplicate_then_batch_c
         SUBJECT,
         identity,
         &pilot,
+        &c.request,
         &receipt.bytes,
         1000,
         &mut journal,
@@ -932,6 +950,7 @@ fn accepted_pilot_is_adopted_by_live_read_without_post_or_duplicate_then_batch_c
         SUBJECT,
         identity,
         &pilot,
+        &c.request,
         &receipt.bytes,
         1100,
         &mut journal,
@@ -971,7 +990,7 @@ fn accepted_pilot_is_adopted_by_live_read_without_post_or_duplicate_then_batch_c
 fn adoption_preserves_historical_pre_form_request_and_refuses_changed_callers_and_keys() {
     let (root, rows) = fixtures(1);
     let identity = s(&rows[0]["identity"]);
-    let mut c = candidate(root.path(), &rows[0]).unwrap();
+    let mut c = fixture_candidate(root.path(), &rows[0]).unwrap();
     let mut content: Value = serde_json::from_slice(&c.request).unwrap();
     content.as_object_mut().unwrap().shift_remove("tags");
     c.request = serde_json::to_vec(&content).unwrap();
@@ -986,6 +1005,7 @@ fn adoption_preserves_historical_pre_form_request_and_refuses_changed_callers_an
         "other",
         identity,
         &pilot,
+        &c.request,
         &receipt.bytes,
         1000,
         &mut journal,
@@ -999,6 +1019,7 @@ fn adoption_preserves_historical_pre_form_request_and_refuses_changed_callers_an
         SUBJECT,
         identity,
         &changed,
+        &c.request,
         &receipt.bytes,
         1000,
         &mut journal,
@@ -1006,11 +1027,22 @@ fn adoption_preserves_historical_pre_form_request_and_refuses_changed_callers_an
     )
     .is_err());
     assert_eq!(journal.saves, 0);
+    let key = sha(identity.as_bytes());
+    let mut prior = new_record(&c, &key, 900);
+    prior["attempts"] = json!(1);
+    prior["status"] = json!("sending");
+    journal.state = Some(
+        json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"records":{key.clone():prior},"nextAttemptAt":0}),
+    );
+    let edited = receiver.accepted.values_mut().next().unwrap();
+    edited["content"]["title"] = json!("After admission");
+    edited["content"]["translations"]["zh"]["title"] = json!("修订的题名");
     adopt_with(
         root.path(),
         SUBJECT,
         identity,
         &pilot,
+        &c.request,
         &receipt.bytes,
         1000,
         &mut journal,
@@ -1026,6 +1058,7 @@ fn adoption_preserves_historical_pre_form_request_and_refuses_changed_callers_an
         SUBJECT,
         identity,
         &pilot,
+        &c.request,
         &receipt.bytes,
         2000,
         &mut journal,
@@ -1089,22 +1122,22 @@ fn the_audited_open_form_controls_new_publications_and_missing_evidence_holds() 
         1
     );
     assert!(receiver.calls.is_empty());
-    let mut c = candidate(dir.path(), &rows[0]).unwrap();
+    let mut c = fixture_candidate(dir.path(), &rows[0]).unwrap();
     assert!(freeze_personal(&mut c, SUBJECT, tempfile::tempdir().unwrap().path()).is_err());
     rows[0]["template"]["status"] = json!("awaiting_formalization");
-    assert!(candidate(dir.path(), &rows[0]).is_err());
+    assert!(fixture_candidate(dir.path(), &rows[0]).is_err());
 }
 
 #[test]
 fn frozen_pre_form_pilot_and_unattended_journal_reuse_the_original_bytes() {
     let (dir, rows) = fixtures(1);
     let pilot = tempfile::tempdir().unwrap();
-    let mut old = candidate(dir.path(), &rows[0]).unwrap();
+    let mut old = fixture_candidate(dir.path(), &rows[0]).unwrap();
     let mut content: Value = serde_json::from_slice(&old.request).unwrap();
     content.as_object_mut().unwrap().shift_remove("tags");
     old.request = serde_json::to_vec(&content).unwrap();
     let prepared = freeze_personal(&mut old, SUBJECT, pilot.path()).unwrap();
-    let mut new = candidate(dir.path(), &rows[0]).unwrap();
+    let mut new = fixture_candidate(dir.path(), &rows[0]).unwrap();
     assert_ne!(new.request, old.request);
     assert_eq!(
         freeze_personal(&mut new, SUBJECT, pilot.path()).unwrap(),
@@ -1127,8 +1160,128 @@ fn frozen_pre_form_pilot_and_unattended_journal_reuse_the_original_bytes() {
     assert_eq!(report["records"]["status_counts"]["accepted"], 1);
     let mut stale = state["records"][&key].clone();
     stale["entryFingerprint"] = json!("0".repeat(64));
-    assert!(!candidate(dir.path(), &rows[0])
+    assert!(fixture_candidate(dir.path(), &rows[0])
         .unwrap()
-        .select_frozen_request(&stale)
-        .unwrap());
+        .select_frozen_request(&stale, old.request.clone())
+        .is_err());
+}
+
+#[test]
+fn formula_titles_hold_new_work_but_old_receipts_survive_display_corrections() {
+    for (language, title) in [
+        ("zh", r"$\int_0^1 T_m$ 的闭式"),
+        ("en", "The norm of T_m"),
+        ("en", "An estimate for ∑"),
+    ] {
+        let (dir, mut rows) = fixtures(1);
+        let row = &mut rows[0];
+        row["target"]["reading"][language]["title"] = json!(title);
+        let path = dir.path().join(s(&row["package"]["path"]));
+        let mut package = read(&path).unwrap();
+        package["target"] = row["target"].clone();
+        let bytes = serde_json::to_vec(&package).unwrap();
+        std::fs::write(&path, &bytes).unwrap();
+        row["package"]["sha256"] = json!(sha(&bytes));
+        let mut prepared = fixture_candidate(dir.path(), row).unwrap();
+        assert!(prepared
+            .publication_hold
+            .as_deref()
+            .unwrap()
+            .contains(language));
+        let old = json!({
+            "title":row["target"]["reading"]["en"]["title"],
+            "statement":row["target"]["reading"]["en"]["statement"],
+            "translations":{"zh":row["target"]["reading"]["zh"]},
+            "source":"Mathesis: frozen machine provenance", "assumptions":"definitions: original",
+            "leanInputKind":"file","leanStatement":row["target"]["lean"],
+            "targetRegistration":{"kind":"written-result","locator":"original frozen location"}
+        });
+        prepared.request = serde_json::to_vec(&old).unwrap();
+        let key = sha(prepared.identity.as_bytes());
+        let mut receiver = MockReceiver::new(&rows);
+        let mut journal = MemoryJournal::default();
+        index(dir.path(), &rows);
+        assert_eq!(
+            run(dir.path(), 1000, &mut journal, &mut receiver)["locally_publishable"],
+            0
+        );
+        assert!(receiver.calls.is_empty());
+        let mut original = new_record(&prepared, &key, 0);
+        let reply = receiver
+            .publish(&uuid(&key), &prepared.request, None)
+            .unwrap();
+        observe(&mut original, &reply, &prepared, SUBJECT).unwrap();
+        journal.save(&json!({"schema":SCHEMA,"destination":DESTINATION,"subject":SUBJECT,"records":{key.clone():original},"nextAttemptAt":0}),original_files(&prepared,&key)).unwrap();
+        receiver.calls.clear();
+        let receipt = receiver.accepted.values_mut().next().unwrap();
+        receipt["content"]["title"] = json!("Original paper's revised title");
+        receipt["content"]["translations"]["zh"]["title"] = json!("订正题名");
+        let report = reconcile_selected_with(
+            dir.path(),
+            SUBJECT,
+            1,
+            1,
+            5000,
+            &mut journal,
+            &mut receiver,
+            SyncMode::Observe(None),
+        )
+        .unwrap();
+        assert_eq!(report["records"]["status_counts"]["accepted"], 1);
+        assert_eq!(receiver.reads.len(), 1);
+        assert!(receiver.calls.is_empty());
+        assert_eq!(journal.files[&request_path(&key)], prepared.request);
+    }
+}
+
+#[test]
+fn bibliography_uses_the_checked_quote_lines_and_holds_a_different_edition() {
+    let (dir, rows) = fixtures(1);
+    let mut row = rows[0].clone();
+    let text = "Title\nαβ\nTheorem\nProof\n";
+    let excerpt = "αβ\nTheorem\n";
+    let start = "Title\n".len();
+    row["source"]["locator"] = json!(format!(
+        "quote_1: bytes {start}..{} sha256 {}",
+        start + excerpt.len(),
+        sha(excerpt.as_bytes())
+    ));
+    let works = editorial::works(dir.path()).unwrap();
+    let reference = |row: &Value| {
+        editorial::reference(
+            row,
+            text,
+            s(&row["source"]["url"]),
+            row["source"]["authors"].as_array().unwrap(),
+            &works,
+        )
+    };
+    let r = reference(&row).unwrap();
+    assert!(s(&r["url"]).ends_with("#L2-L3"));
+    assert_eq!(r["translations"]["zh"]["locator"], "原稿第 2–3 行");
+    row["source"]["locator"] = json!(format!(
+        "quote_1: bytes 0..3 sha256 {}",
+        sha(excerpt.as_bytes())
+    ));
+    assert!(reference(&row).is_err());
+    row["source"]["locator"] = json!("Proposition 1");
+    row["version"] = json!(2);
+    assert!(reference(&row).is_err());
+    for rejected in ["0 < p < 1", "2×4", "x²", "A₃(12n+7)"] {
+        assert!(target_template::formula_title(rejected), "{rejected}");
+    }
+    for allowed in [
+        "C² functions",
+        "C¹² spaces",
+        "U₂,₄",
+        "PSL₂",
+        "ℓ₁",
+        "Tₘ",
+        "Square metres (m²)",
+    ] {
+        assert!(!target_template::formula_title(allowed), "{allowed}");
+    }
+    assert!(!target_template::formula_title(
+        "A164660 (2009), costs from $5 to $10"
+    ));
 }
