@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Read, path::Path, time::Duration};
 
 pub mod results;
+pub mod review;
 mod transport;
 use transport::Publisher;
 #[cfg(test)]
