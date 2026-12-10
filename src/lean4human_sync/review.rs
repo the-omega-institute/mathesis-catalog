@@ -997,7 +997,7 @@ fn receiver_backoff(state: &mut Value, reply: &Reply, clock: i64) {
 /// Seconds the whole intake waits after the receiver reports that its own
 /// GitHub access is unavailable. Shorter than the 15-minute schedule, so the
 /// next scheduled run tries again.
-const RECEIVER_UNAVAILABLE: i64 = 600;
+pub(super) const RECEIVER_UNAVAILABLE: i64 = 600;
 fn receiver_unavailable(state: &mut Value, clock: i64) {
     let previous = state["receiverNextAttemptAt"].as_i64().unwrap_or(0);
     state["receiverNextAttemptAt"] = json!((clock + RECEIVER_UNAVAILABLE).max(previous));

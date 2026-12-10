@@ -1185,7 +1185,20 @@ fn reconcile_selected_with(
             || reply.status >= 500
             || [401, 403].contains(&reply.status);
         if pause {
-            let next = reply.retry_at.unwrap_or(clock + HOUR).max(clock + 60);
+            // A refused or unavailable service waits an hour. A publication the
+            // receiver numbered but could not provision is recovered under its
+            // original ID after the same wait as any other receiver GitHub
+            // failure, and nothing else is sent until then.
+            let numbered = receiver_failed && reply.status == 200;
+            let wait = if numbered {
+                review::RECEIVER_UNAVAILABLE
+            } else {
+                HOUR
+            };
+            let next = reply.retry_at.unwrap_or(clock + wait).max(clock + 60);
+            if numbered {
+                state["records"][&key]["nextAttemptAt"] = json!(next);
+            }
             state["nextAttemptAt"] = json!(next);
             state["receiverNextAttemptAt"] = json!(next);
         }

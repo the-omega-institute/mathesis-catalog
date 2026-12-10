@@ -155,6 +155,7 @@ struct MockReceiver {
     stage: &'static str,
     ready_ok: bool,
     receiver_error: Option<&'static str>,
+    retry_at: Option<i64>,
 }
 impl MockReceiver {
     fn new(rows: &[Value]) -> Self {
@@ -171,6 +172,7 @@ impl MockReceiver {
             stage: "provisioning",
             ready_ok: true,
             receiver_error: None,
+            retry_at: Some(10000),
         }
     }
 }
@@ -226,7 +228,7 @@ impl Receiver for MockReceiver {
             Some(status) => Ok(Reply {
                 status,
                 bytes: serde_json::to_vec(receipt)?,
-                retry_at: Some(10000),
+                retry_at: self.retry_at,
                 disclosure: None,
             }),
         }
@@ -590,6 +592,59 @@ fn get_only_observer_cannot_clear_an_unconfirmed_write_disclosure() {
     assert_eq!(record["status"], "awaiting_agent_disclosure_readback");
     assert!(record["readyEvidencePath"].is_null());
     assert_eq!(record["agentDisclosureState"], "pending");
+}
+
+#[test]
+fn a_numbered_publication_that_failed_provisioning_is_recovered_after_ten_minutes() {
+    let (dir, rows) = fixtures(2);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    receiver.retry_at = None;
+    receiver.stage = "failed";
+    receiver.receiver_error = Some("target_initialization_unconfirmed");
+    let pass = |clock, journal: &mut MemoryJournal, receiver: &mut MockReceiver| {
+        reconcile_with(dir.path(), SUBJECT, 25, 10, clock, journal, receiver).unwrap()
+    };
+    pass(1000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls.len(), 1);
+    let state = journal.state.clone().unwrap();
+    assert_eq!(state["receiverNextAttemptAt"], 1600);
+    let failed = state["records"]
+        .as_object()
+        .unwrap()
+        .values()
+        .next()
+        .unwrap()
+        .clone();
+    assert_eq!(failed["nextAttemptAt"], 1600);
+    assert_eq!(failed["lastError"], "receiver_provisioning_failed");
+    let id = s(&failed["remote"]["id"]).to_owned();
+    // Nothing is sent while the wait lasts, including the other new target.
+    pass(1599, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls.len(), 1);
+    receiver.stage = "provisioning";
+    receiver.receiver_error = None;
+    pass(1601, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls[1].2.as_deref(), Some(id.as_str()));
+    assert_eq!(receiver.calls[1].1, receiver.calls[0].1);
+
+    // A refusal of the whole service still waits an hour.
+    let (dir, rows) = fixtures(1);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    receiver.retry_at = None;
+    receiver.replies.push_back(Some(503));
+    reconcile_with(
+        dir.path(),
+        SUBJECT,
+        25,
+        10,
+        1000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(journal.state.unwrap()["receiverNextAttemptAt"], 4600);
 }
 
 #[test]

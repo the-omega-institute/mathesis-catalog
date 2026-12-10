@@ -467,6 +467,15 @@ against the new-publication slots, the new bytes are frozen at
 `refusedRequests` keeps each refused digest, request path, receipt path and
 HTTP status. The refused request file and its receipt are retained unchanged.
 
+A publication the receiver numbers (HTTP 200) while its repository provisioning
+failed stops the pass: nothing else is sent, and the numbered original is
+recovered under its own ID first. Without a receiver deadline that wait is ten
+minutes, the same as for receiver GitHub unavailability during review; it was
+one hour. Run 48660923772 published five originals in fifteen minutes, the
+fifth returned `target_initialization_unconfirmed`, and the hour then also held
+the six originals already in review. HTTP 429, 5xx, 401 and 403 keep the
+receiver's deadline or one hour.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery
