@@ -200,6 +200,16 @@ impl Receiver for MockReceiver {
         self.calls
             .push((key.into(), bytes.to_vec(), recover.map(str::to_owned)));
         let content: Value = serde_json::from_slice(bytes)?;
+        // A definite refusal carries an error body and stores no publication.
+        if self.replies.front() == Some(&Some(400)) {
+            self.replies.pop_front();
+            return Ok(Reply {
+                status: 400,
+                bytes: br#"{"error":"invalid_statement_slug"}"#.to_vec(),
+                retry_at: None,
+                disclosure: None,
+            });
+        }
         let n = self.accepted.len() + 1;
         let receipt=self.accepted.entry(key.into()).or_insert_with(||json!({
             "id":format!("{n:024x}"),"problemId":format!("L4H-20261209-120000-{n:04X}-Reflexivity"),
@@ -1203,28 +1213,49 @@ fn frozen_pre_form_pilot_and_unattended_journal_reuse_the_original_bytes() {
 }
 
 #[test]
-fn a_generated_slug_never_reads_as_a_formula_and_ordinary_slugs_are_unchanged() {
-    for title in [
-        "A closed form for the totient period",
-        "Rank-2 tensors and C*-algebras",
-        "A separable (2,4) counterexample",
+fn a_generated_slug_has_the_receivers_new_repository_form() {
+    // The receiver's own accepted and refused examples (api/src/problem_ids.rs).
+    let new_form = |slug: &str| {
+        (1..=63).contains(&slug.len())
+            && slug.starts_with(|c: char| c.is_ascii_uppercase())
+            && slug.bytes().all(|c| c.is_ascii_alphanumeric())
+    };
+    for accepted in ["A", "AddingZeroPreservesEveryNat", "OEISA380056Mod4"] {
+        assert!(new_form(accepted));
+    }
+    for refused in [
+        "",
+        "123",
+        "2AdicNorm",
+        "lowercase",
+        "P-Implies-Q",
+        "A_B",
+        "É",
     ] {
-        let words: Vec<&str> = title
-            .split(|c: char| !c.is_ascii_alphanumeric())
-            .filter(|word| !word.is_empty())
-            .collect();
-        assert_eq!(slug(title, "identity"), words.join("-"));
+        assert!(!new_form(refused));
     }
     for (title, expected) in [
-        ("The case n - 1 of the bound", "The-case-n1-of-the-bound"),
-        ("Graphs with p + q vertices", "Graphs-with-pq-vertices"),
+        (
+            "Adding zero preserves every nat",
+            "AddingZeroPreservesEveryNat",
+        ),
+        ("OEIS A380056 mod 4", "OEISA380056Mod4"),
+        ("Rank-2 tensors and C*-algebras", "Rank2TensorsAndCAlgebras"),
+        ("2-adic norm of a product", "On2AdicNormOfAProduct"),
+        (
+            "Thue–Morse prefixes: palindromes",
+            "ThueMorsePrefixesPalindromes",
+        ),
+        ("The case n - 1 of the bound", "TheCaseN1OfTheBound"),
     ] {
         let slug = slug(title, "identity");
         assert_eq!(slug, expected);
-        assert!(!plain_text::contains_formula(&slug), "{slug}");
+        assert!(new_form(&slug) && !plain_text::contains_formula(&slug));
     }
     let long = slug(&"word ".repeat(40), "identity");
-    assert!(long.len() <= 63 && !long.ends_with('-'));
+    assert!(long.len() == 63 && new_form(&long));
+    let fallback = slug("∑ ≤ ∏", "identity");
+    assert!(fallback.starts_with("MathesisTarget") && new_form(&fallback));
 }
 
 #[test]
@@ -1517,6 +1548,70 @@ fn reviewed_plain_text_replaces_a_formula_value_and_credit_only_while_it_matches
     assert_eq!(request["statement"], reading["en"]["statement"]);
     assert_eq!(request["leanStatement"], rows[0]["target"]["lean"]);
     assert_eq!(std::fs::read(package_path).unwrap(), package_bytes);
+}
+
+#[test]
+fn a_refused_publication_is_offered_again_only_after_its_request_changes() {
+    let (dir, rows) = fixtures(1);
+    let key = sha(s(&rows[0]["identity"]).as_bytes());
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    receiver.replies.push_back(Some(400));
+    run(dir.path(), 1000, &mut journal, &mut receiver);
+    let refused = journal.state.clone().unwrap()["records"][&key].clone();
+    assert_eq!(refused["status"], "attention");
+    assert_eq!(refused["lastError"], "publication_rejected");
+    assert!(refused["remote"].is_null());
+    let refused_bytes = journal.files[&request_path(&key)].clone();
+    assert_eq!(receiver.calls.len(), 1);
+
+    // The same request is never sent again, however much time passes.
+    run(dir.path(), 900_000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls.len(), 1);
+    assert_eq!(journal.state.clone().unwrap()["records"][&key], refused);
+
+    // A reviewed display change gives the publication a different request.
+    let reading = &rows[0]["target"]["reading"];
+    write(
+        &dir.path().join("lean4human-editorial-titles.json"),
+        &json!({"schema":"mathesis.lean4human-editorial-titles.v1","entries":[{
+            "identity":rows[0]["identity"],"source_sha256":rows[0]["source"]["sha256"],
+            "target_sha256":rows[0]["target"]["sha256"],
+            "original":{"en":reading["en"]["title"],"zh":reading["zh"]["title"]},
+            "replacement":{"en":"Reflexivity of equality on natural numbers","zh":"自然数等式的自反性"}}]}),
+    )
+    .unwrap();
+    run(dir.path(), 900_200, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls.len(), 2);
+    let (sent_key, sent, recover) = receiver.calls[1].clone();
+    assert_eq!(sent_key, uuid(&key));
+    assert_eq!(recover, None);
+    assert_ne!(sent, refused_bytes);
+    let request: Value = serde_json::from_slice(&sent).unwrap();
+    assert_eq!(
+        request["title"],
+        "Reflexivity of equality on natural numbers"
+    );
+    let record = journal.state.clone().unwrap()["records"][&key].clone();
+    assert_eq!(record["requestSha256"], sha(&sent));
+    assert_eq!(record["requestPath"], request_path(&sha(&sent)));
+    assert_eq!(journal.files[s(&record["requestPath"])], sent);
+    // The refused bytes and their receipt remain in the ledger.
+    assert_eq!(journal.files[&request_path(&key)], refused_bytes);
+    assert_eq!(record["refusedRequests"].as_array().unwrap().len(), 1);
+    let history = &record["refusedRequests"][0];
+    assert_eq!(history["requestSha256"], refused["requestSha256"]);
+    assert_eq!(history["receiptPath"], refused["receiptPath"]);
+    assert_eq!(history["httpStatus"], 400);
+    assert!(journal.files.contains_key(s(&history["receiptPath"])));
+    assert!(record["remote"]["id"].is_string());
+    assert_ne!(record["status"], "attention");
+
+    // Later passes read the accepted original through its own request.
+    run(dir.path(), 990_000, &mut journal, &mut receiver);
+    let later = journal.state.clone().unwrap()["records"][&key].clone();
+    assert_eq!(later["requestSha256"], sha(&sent));
+    assert_eq!(later["refusedRequests"], record["refusedRequests"]);
 }
 
 #[test]

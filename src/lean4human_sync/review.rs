@@ -92,7 +92,7 @@ fn candidate(record: &Value, key: &str, journal: &mut dyn Journal) -> Result<(Ca
     )?;
     let package: Value = serde_json::from_slice(&package_bytes)?;
     crate::preprint_source::validate_prepared(&package)?;
-    let request = journal.artifact(&request_path(key))?;
+    let request = journal.artifact(&saved_request_path(record, key))?;
     let content: Value = serde_json::from_slice(&request)?;
     ensure(
         sha(&request) == record["requestSha256"]

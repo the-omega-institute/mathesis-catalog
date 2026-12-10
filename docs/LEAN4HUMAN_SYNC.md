@@ -446,6 +446,27 @@ counted at its first refused field. When the receiver's grammar changes, copy th
 function again and repeat the comparison; a local difference either sends a
 request the receiver refuses or holds one it would accept.
 
+Since Lean4Human `e1c17041` (2026-12-10 18:26 UTC) a new publication's
+`statementSlug` must match `^[A-Z][A-Za-z0-9]{0,62}$`; older records keep their
+hyphenated phrases. Run 48649730653 sent 24 formula-free publications with
+hyphenated phrases and each was refused with HTTP 400 `invalid_statement_slug`.
+The sender now writes the phrase the receiver derives from an ASCII title: the
+title's alphanumeric words, each starting with a capital, joined without a
+separator and cut at 63 bytes; a phrase that would start with a digit is
+prefixed with `On`.
+
+A definite refusal (HTTP 400, 404, 409, 413, 415 or 422 with no receiver ID)
+leaves the record in `attention` with `publication_rejected`, and the refused
+bytes are never sent again. The receiver stores nothing under the idempotency
+key of a refused request. When the candidate's current request differs from the
+refused bytes, because reviewed display text or the sender's encoding changed
+while the source is unchanged, the next pass offers the publication again under
+the same idempotency key: the record restarts as a new publication counted
+against the new-publication slots, the new bytes are frozen at
+`requests/<sha256 of the request>.json` and named by `requestPath`, and
+`refusedRequests` keeps each refused digest, request path, receipt path and
+HTTP status. The refused request file and its receipt are retained unchanged.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery
