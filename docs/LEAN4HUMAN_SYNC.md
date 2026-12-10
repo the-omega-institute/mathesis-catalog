@@ -526,6 +526,16 @@ Same-namespace changes, uncertain outcomes, other ref errors and longer historie
 still stop for reconciliation. Publication, recovery/adoption and paid job or
 capacity transitions retain their existing checkpoint policy.
 
+The ordinary publisher's job transitions share that ledger branch and do not read
+or write `lean4human-sync/`. After a definite rejected non-force ref update, a job
+transition may pass up to 60 intervening commits when the endpoint trees differ
+only under `lean4human-sync/` and every intervening commit, read individually
+through GitHub's commit endpoint, lists fewer than 300 files, all under that
+prefix. A job or statement-check file that changed inside the range, including
+one changed and restored, an incomplete commit list or a longer history still
+stops for reconciliation. The single-commit rule for statement-check appends is
+unchanged.
+
 The ordinary prepared-data publisher projects the saved observations to Catalog
 and Pages as `lean4human-results-index.json`. The existing hourly publisher starts
 at minute 23, so a scheduled minute-47 checkpoint is eligible for the next checked

@@ -3,7 +3,16 @@
 //! Job, capacity, reservation, artifact and same-check races still fail closed.
 //! The explicit Lean4Human observation path depends only on its own namespace;
 //! it may preserve one unrelated job commit without acquiring launch ownership.
+//! Symmetrically, a job transition does not depend on the Lean4Human delivery
+//! namespace. Intake checkpoints that namespace many times a minute, so a job
+//! transition may also pass a bounded run of commits when every one of them is
+//! read individually and touches nothing outside `lean4human-sync/`.
 use super::*;
+
+/// Intervening Lean4Human-only commits one job transition may pass.
+const MAX_LEAN4HUMAN_COMMITS: u64 = 60;
+/// GitHub lists at most this many files for one commit; a full list may be cut.
+const COMMIT_FILE_LIMIT: usize = 300;
 
 #[derive(Clone, Copy)]
 enum Scope {
@@ -37,6 +46,52 @@ fn independent_check(path: &str) -> bool {
     matches(r"^prepared-checks/[a-f0-9]{64}\.json$", path)
 }
 
+fn lean4human_path(path: &str) -> bool {
+    path.starts_with("lean4human-sync/")
+}
+
+/// Every commit after `base` up to `head` changes only the Lean4Human delivery
+/// namespace. Each commit is read on its own, so a job file that changed and
+/// was restored inside the range is seen and refused.
+pub(super) fn only_lean4human_commits(api: &mut dyn Api, comparison: &Value) -> Result<bool> {
+    let Some(commits) = comparison["commits"].as_array() else {
+        return Ok(false);
+    };
+    if comparison["ahead_by"].as_u64() != Some(commits.len() as u64) {
+        return Ok(false);
+    }
+    for commit in commits {
+        let Some(sha) = commit["sha"].as_str() else {
+            return Ok(false);
+        };
+        full_sha(sha)?;
+        let Some(detail) = api.call(
+            "GET",
+            &format!("/repos/{ORG}/production-state/commits/{sha}"),
+            None,
+            false,
+        )?
+        else {
+            return Ok(false);
+        };
+        let Some(files) = detail["files"].as_array() else {
+            return Ok(false);
+        };
+        if files.is_empty()
+            || files.len() >= COMMIT_FILE_LIMIT
+            || !files.iter().all(|file| {
+                file["filename"].as_str().is_some_and(lean4human_path)
+                    && file["previous_filename"]
+                        .as_str()
+                        .is_none_or(lean4human_path)
+            })
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
 fn compatible(ok: bool, reason: &str) -> Result<()> {
     if ok {
         Ok(())
@@ -61,13 +116,15 @@ fn refresh(
         .keys()
         .chain(fresh.entries.keys())
         .collect();
+    let mut only_lean4human = true;
     for path in paths {
         if original.entries.get(path) != fresh.entries.get(path) {
+            only_lean4human &= lean4human_path(path);
             compatible(
                 !files.contains_key(path)
                     && match scope {
-                        Scope::StatementChecks => independent_check(path),
-                        Scope::Lean4HumanObservation => !path.starts_with("lean4human-sync/"),
+                        Scope::StatementChecks => independent_check(path) || lean4human_path(path),
+                        Scope::Lean4HumanObservation => !lean4human_path(path),
                     },
                 "production checkpoint advanced under another operator; reconcile original intent",
             )?;
@@ -87,13 +144,26 @@ fn refresh(
         )?
         .ok_or_else(|| Error::Conflict("checkpoint ancestry unavailable".into()))?;
     compatible(
-        // A single intervening commit also rules out a job changing and then
-        // being reverted between snapshots. Longer histories need an explicit
-        // fresh read and the caller's ordinary domain reconciliation.
         comparison["status"] == "ahead"
-            && comparison["ahead_by"] == 1
             && comparison["base_commit"]["sha"] == original.parent
             && comparison["merge_base_commit"]["sha"] == original.parent,
+        "checkpoint branch is not ahead of its original snapshot",
+    )?;
+    // A single intervening commit also rules out a job changing and then
+    // being reverted between snapshots. A longer history is accepted only for
+    // a job transition whose every intervening commit is confined to the
+    // Lean4Human namespace; anything else needs an explicit fresh read and the
+    // caller's ordinary domain reconciliation.
+    let single = comparison["ahead_by"] == 1;
+    let lean4human_run = !single
+        && matches!(scope, Scope::StatementChecks)
+        && only_lean4human
+        && comparison["ahead_by"]
+            .as_u64()
+            .is_some_and(|n| (2..=MAX_LEAN4HUMAN_COMMITS).contains(&n))
+        && only_lean4human_commits(api, &comparison)?;
+    compatible(
+        single || lean4human_run,
         "checkpoint branch is not one commit beyond its original snapshot",
     )?;
     Ok(fresh)
