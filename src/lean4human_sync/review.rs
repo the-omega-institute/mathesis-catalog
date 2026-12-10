@@ -424,6 +424,54 @@ fn review_request(output: &Value, packet: &Value) -> Result<Value> {
     Ok(request)
 }
 
+fn accept_ready(
+    state: &mut Value,
+    key: &str,
+    clock: i64,
+    reply: &Reply,
+    candidate: &Candidate,
+    journal: &mut dyn Journal,
+    receiver: &mut dyn Intake,
+) -> Result<Value> {
+    let publication: Value = serde_json::from_slice(&reply.bytes)?;
+    let evidence = match receiver.ready(&publication, candidate) {
+        Ok(evidence) => evidence,
+        Err(error) => {
+            let temporary = matches!(&error, Error::Retryable(_))
+                || matches!(&error, Error::Http { method, status: 404 | 408 | 429 | 500..=599, .. } if method == "GET");
+            let review = &mut state["records"][key]["sourceReview"];
+            review["publicReadbackError"] = json!(error.to_string());
+            if temporary {
+                review["stage"] = json!("awaiting_public_readback");
+                review["nextAttemptAt"] = json!(clock + 120);
+            }
+            journal.save(state, BTreeMap::new())?;
+            if temporary {
+                return Ok(json!({"id":publication["id"],"stage":"awaiting_public_readback"}));
+            }
+            return Err(error);
+        }
+    };
+    let record = &mut state["records"][key];
+    record["status"] = json!("ready");
+    record["sourceReview"]["stage"] = json!("ready");
+    record["sourceReview"]["publicReadbackError"] = Value::Null;
+    record["receiptPath"] = json!(format!(
+        "lean4human-sync/receipts/{}.json",
+        sha(&reply.bytes)
+    ));
+    record["publicationReceiptPath"] = record["receiptPath"].clone();
+    let bytes = packed(&evidence);
+    let path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
+    record["readyEvidencePath"] = json!(path);
+    let files = BTreeMap::from([
+        (s(&record["receiptPath"]).to_owned(), reply.bytes.clone()),
+        (path, bytes),
+    ]);
+    journal.save(state, files)?;
+    Ok(json!({"id":publication["id"],"stage":"ready"}))
+}
+
 fn advance_one(
     state: &mut Value,
     key: &str,
@@ -534,25 +582,7 @@ fn advance_one(
     }
     let publication: Value = serde_json::from_slice(&reply.bytes)?;
     if state["records"][key]["remote"]["stage"] == "ready" {
-        let evidence = receiver.ready(&publication, &candidate)?;
-        state["records"][key]["status"] = json!("ready");
-        state["records"][key]["sourceReview"]["stage"] = json!("ready");
-        state["records"][key]["receiptPath"] = json!(format!(
-            "lean4human-sync/receipts/{}.json",
-            sha(&reply.bytes)
-        ));
-        state["records"][key]["publicationReceiptPath"] =
-            state["records"][key]["receiptPath"].clone();
-        let mut files = BTreeMap::from([(
-            s(&state["records"][key]["receiptPath"]).to_owned(),
-            reply.bytes,
-        )]);
-        let bytes = packed(&evidence);
-        let path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
-        state["records"][key]["readyEvidencePath"] = json!(path);
-        files.insert(path, bytes);
-        journal.save(state, files)?;
-        return Ok(json!({"id":id,"stage":"ready"}));
+        return accept_ready(state, key, clock, &reply, &candidate, journal, receiver);
     }
     ensure(
         state["records"][key]["remote"]["stage"] == "provisioning",
@@ -638,12 +668,21 @@ fn advance_one(
                 clock + 120
             });
         }
-        receipt(state, key, "admissionResponsePath", r.bytes, journal)?;
+        receipt(
+            state,
+            key,
+            "admissionResponsePath",
+            r.bytes.clone(),
+            journal,
+        )?;
         ensure(observed?, "original admission recovery differs")?;
         if failed {
             return Ok(
                 json!({"id":id,"stage":"recovery_wait","error":state["records"][key]["remote"]["provisioning"]}),
             );
+        }
+        if state["records"][key]["remote"]["stage"] == "ready" {
+            return accept_ready(state, key, clock, &r, &candidate, journal, receiver);
         }
         return Ok(json!({"id":id,"stage":"awaiting_receiver_admission"}));
     }
