@@ -48,10 +48,16 @@ existing `/propositions/export` and `/propositions/sync` interfaces stay unchang
 
 The publication keeps the exact `Target.lean` in `leanInputKind: file`, original
 authors, location, prior credit, mathematical value and source/environment pins.
-The readable source note links the fixed original manuscript and records the
-upstream identity and source/target/package digests. The complete original public
-package remains an immutable ledger artifact, preserving source bytes, archive
-and environment pins. Preparation evidence hashes and dependencies remain in the
+New publications use plain-language English and Chinese titles. The reading
+producer and the sender report the specific language when a title contains TeX
+or mathematical operators. The original formula remains in the statement.
+A collected citation uses the work record matching the edition, archive and
+authors. A preprint uses its pinned release. Each citation links the original
+manuscript. A checked byte-range quote becomes a manuscript line link and a
+localized line locator. An evidenced edition year is recorded as the source
+year. Earlier proposers and their dates require separate historical evidence.
+The immutable source package retains byte ranges, upstream identities and
+source, archive, environment and Lean pins. Preparation evidence hashes and dependencies remain in the
 published Catalog inventory, bound by the saved entry fingerprint. The sender
 does not pretend that a newly generated destination manuscript is the original
 source member. No raw proposal/audit is synthesized from public hashes.
@@ -145,7 +151,7 @@ packages under `lean4human-sync/packages/` and responses/readback evidence under
 `lean4human-sync/receipts/`. The ordinary
 publisher's jobs and original legacy deliveries are untouched.
 
-An older packet frozen before form tags were introduced retains its original
+A packet frozen before an editorial mapping or form-tag change retains its original
 UUID, payload bytes and publisher. Recovery checks the original package and
 source fingerprint, validates the historical payload digest, and sends the
 stored request bytes. A receiver-side metadata correction can then coexist

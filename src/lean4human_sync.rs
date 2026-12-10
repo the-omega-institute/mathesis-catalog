@@ -10,6 +10,7 @@ use reqwest::{blocking::Client, redirect::Policy};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Read, path::Path, time::Duration};
 
+mod editorial;
 pub mod results;
 pub mod review;
 mod transport;
@@ -32,34 +33,31 @@ struct Candidate {
     environment: Value,
     priority: u8,
     request: Vec<u8>,
-    needs_source_form: bool,
+    publication_hold: Option<String>,
     package: Vec<u8>,
     catalog_revision: Option<String>,
 }
 impl Candidate {
-    /// A previously admitted request may predate form tags. Reconstruct that
-    /// single historical mapping only for the same frozen source and digest.
-    fn select_frozen_request(&mut self, record: &Value) -> Result<bool> {
-        if record["packageSha256"] != self.package_sha256
-            || record["entryFingerprint"] != self.fingerprint
-        {
-            return Ok(false);
-        }
-        if record["requestSha256"] == sha(&self.request) {
-            return Ok(true);
-        }
+    fn matches_source(&self, record: &Value) -> bool {
+        record["packageSha256"] == self.package_sha256
+            && record["entryFingerprint"] == self.fingerprint
+            && record["targetSha256"] == self.target_sha256
+    }
 
-        let mut content: Value = serde_json::from_slice(&self.request)?;
-        content
-            .as_object_mut()
-            .expect("publication object")
-            .shift_remove("tags");
-        let original = serde_json::to_vec(&content)?;
-        if record["requestSha256"] != sha(&original) {
-            return Ok(false);
-        }
+    // The recorded digest and source binding identify the immutable original,
+    // even after the current editorial mapping or display metadata changes.
+    fn select_frozen_request(&mut self, record: &Value, original: Vec<u8>) -> Result<()> {
+        ensure(
+            self.matches_source(record) && record["requestSha256"] == sha(&original),
+            "saved original request or source differs",
+        )?;
+        let frozen: Value = serde_json::from_slice(&original)?;
+        ensure(
+            sha(s(&frozen["leanStatement"]).as_bytes()) == self.target_sha256,
+            "saved request Lean differs from the prepared target",
+        )?;
         self.request = original;
-        Ok(true)
+        Ok(())
     }
 }
 
@@ -127,7 +125,7 @@ fn slug(title: &str, identity: &str) -> String {
     result
 }
 
-fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
+fn candidate(root: &Path, row: &Value, works: &BTreeMap<String, Value>) -> Result<Candidate> {
     let identity = checked_text(&row["identity"], 2048)?.to_owned();
     ensure(row["status"] == "prepared", "unexpected preparation state")?;
     let target = &row["target"];
@@ -214,23 +212,6 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
         checked_text(&reading[locale]["title"], 320)?;
         checked_text(&reading[locale]["statement"], 32768)?;
     }
-    let assumptions = [
-        "definitions",
-        "domains",
-        "quantifiers",
-        "assumptions",
-        "boundaries",
-        "nonvacuity",
-        "prerequisites",
-    ]
-    .into_iter()
-    .map(|field| checked_text(&template["fields"][field], 32768).map(|v| format!("{field}: {v}")))
-    .collect::<Result<Vec<_>>>()?
-    .join("\n\n");
-    ensure(
-        assumptions.len() <= 32768,
-        "assumptions exceed receiver limit",
-    )?;
     let mut value = json!({});
     for locale in ["en", "zh"] {
         let motivation = checked_text(&reading[locale]["motivation"], 30000)?;
@@ -242,18 +223,6 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
         )?;
         value[locale] = json!(text);
     }
-    // Readers get a citation and fixed manuscript link. The complete original
-    // public package is retained privately beside the immutable API request.
-    let source_note = format!(
-        "Mathesis: {}, version {}.\nOriginal manuscript: {}\nStatement location: {}\nMathesis target: {}\nSource SHA-256: {}\nTarget SHA-256: {}\nPublic package SHA-256: {}",
-        s(&row["work"]), row["version"], source_url,
-        checked_text(&row["source"]["locator"],30000)?, identity,
-        s(&row["source"]["sha256"]),s(&target["sha256"]),package_hash
-    );
-    ensure(
-        source_note.len() <= 8192,
-        "source provenance exceeds receiver limit",
-    )?;
     let form = match (
         reviewed_role == target_template::OPEN_ROLE,
         package.get("source_form"),
@@ -274,24 +243,18 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
             ))
         }
     };
-    let needs_source_form = form.is_none();
-    let mut content = json!({
-        "title":reading["en"]["title"],"statement":reading["en"]["statement"],
-        "statementSlug":slug(s(&reading["en"]["title"]), &identity),
-        "translations":{"zh":{"title":reading["zh"]["title"],"statement":reading["zh"]["statement"]}},
-        "source":source_note,"assumptions":assumptions,"leanInputKind":"file","leanStatement":lean,
-        "targetRegistration":{"kind":target["kind"],"authors":authors,
-            "locator":checked_text(&row["source"]["locator"],30000)?,
-            "priorCredit":checked_text(&row["source"]["prior_credit"],30000)?,"value":value}
-    });
-    if let Some(form) = form {
-        content["tags"] = json!([form]);
-    }
-    let request = serde_json::to_vec(&content)?;
-    ensure(
-        request.len() <= MAX_REQUEST,
-        "publication exceeds receiver body limit",
-    )?;
+    let (request, publication_hold) = match form {
+        None => (
+            Vec::new(),
+            Some("ambiguous_original_source_form".to_owned()),
+        ),
+        Some(form) => {
+            match editorial::publication(row, source, source_url, authors, value, form, works) {
+                Ok(request) => (request, None),
+                Err(error) => (Vec::new(), Some(error.to_string())),
+            }
+        }
+    };
     Ok(Candidate {
         identity,
         fingerprint: entry_fingerprint(row)?,
@@ -304,7 +267,7 @@ fn candidate(root: &Path, row: &Value) -> Result<Candidate> {
             _ => 2,
         },
         request,
-        needs_source_form,
+        publication_hold,
         package: bytes,
         catalog_revision: None,
     })
@@ -328,6 +291,7 @@ fn inventory(root: &Path) -> Result<Inventory> {
     let revision = cmd(&["git", "rev-parse", "HEAD"], Some(root))
         .ok()
         .filter(|v| full_sha(v).is_ok());
+    let works = editorial::works(root)?;
     let mut candidates = BTreeMap::new();
     let mut blocked = Vec::new();
     let mut counts = BTreeMap::<String, usize>::new();
@@ -342,12 +306,10 @@ fn inventory(root: &Path) -> Result<Inventory> {
         } else if row["template"]["lean_check"]["state"] != "passed" {
             Some("statement_check_pending".to_owned())
         } else {
-            match candidate(root, row) {
+            match candidate(root, row, &works) {
                 Ok(mut c) => {
                     c.catalog_revision = revision.clone();
-                    let reason = c
-                        .needs_source_form
-                        .then(|| "ambiguous_original_source_form".to_owned());
+                    let reason = c.publication_hold.clone();
                     candidates.insert(identity.to_owned(), c);
                     reason
                 }
@@ -362,7 +324,7 @@ fn inventory(root: &Path) -> Result<Inventory> {
         }
     }
     let report = json!({"schema":SCHEMA,"mode":"plan","snapshot_sha256":sha(&bytes),"catalog_revision":revision,"generated_at":index["generated_at"],
-        "total":rows.len(),"locally_publishable":candidates.values().filter(|c| !c.needs_source_form).count(),"blocked_counts":counts,"blocked_sample":blocked,
+        "total":rows.len(),"locally_publishable":candidates.values().filter(|c| c.publication_hold.is_none()).count(),"blocked_counts":counts,"blocked_sample":blocked,
         "live_sources_checked":false,"remote_mutations":0});
     Ok(Inventory {
         candidates,
@@ -416,24 +378,25 @@ fn freeze_personal(candidate: &mut Candidate, subject: &str, directory: &Path) -
                 && state["subject"] == subject
                 && state["destination"] == DESTINATION
                 && state["record"]["identity"] == candidate.identity
-                && candidate.select_frozen_request(&state["record"])?
                 && state["record"]["idempotencyKey"] == uuid(&key),
             "original pilot identity or payload changed",
         )?;
+        candidate.select_frozen_request(&state["record"], read_cap(&request_path, MAX_REQUEST)?)?;
         state
     } else {
         ensure(
-            !candidate.needs_source_form,
-            "ambiguous original source form requires original journal or source review",
+            candidate.publication_hold.is_none(),
+            candidate
+                .publication_hold
+                .as_deref()
+                .unwrap_or("held publication"),
         )?;
         if request_path.exists() {
             // A process may have frozen the bytes and exited before the state write.
             let original = read_cap(&request_path, MAX_RESPONSE)?;
-            let mut record = new_record(candidate, &key, 0);
-            record["requestSha256"] = json!(sha(&original));
             ensure(
-                candidate.select_frozen_request(&record)?,
-                "original pilot bytes differ",
+                candidate.request == original,
+                "unbound pilot bytes differ from the current publication",
             )?;
         }
         json!({"schema":SCHEMA,"subject":subject,"destination":DESTINATION,"record":new_record(candidate,&key,chrono::Utc::now().timestamp())})
@@ -549,6 +512,7 @@ fn adopt_with(
     subject: &str,
     identity: &str,
     pilot: &Value,
+    original_request: &[u8],
     original_receipt: &[u8],
     clock: i64,
     journal: &mut dyn Journal,
@@ -567,9 +531,9 @@ fn adopt_with(
         .get_mut(identity)
         .ok_or_else(|| Error::Invalid("pilot source is not currently eligible".into()))?;
     let key = sha(identity.as_bytes());
+    candidate.select_frozen_request(&pilot["record"], original_request.to_vec())?;
     ensure(
-        candidate.select_frozen_request(&pilot["record"])?
-            && pilot["record"]["idempotencyKey"] == uuid(&key),
+        pilot["record"]["idempotencyKey"] == uuid(&key),
         "original pilot request or key changed",
     )?;
     let mut record = pilot["record"].clone();
@@ -632,15 +596,14 @@ fn adopt_with(
 pub fn adopt(root: &Path, identity: &str, directory: &Path, receipt: &Path) -> Result<Value> {
     let subject = configured_subject()?;
     let pilot = read(&directory.join("state.json"))?;
-    for (name, field) in [
-        ("request.json", "requestSha256"),
-        ("source-package.json", "packageSha256"),
-    ] {
-        ensure(
-            sha(&read_cap(&directory.join(name), MAX_RESPONSE)?) == pilot["record"][field],
-            "frozen pilot file digest differs",
-        )?;
-    }
+    let request = read_cap(&directory.join("request.json"), MAX_REQUEST)?;
+    ensure(
+        sha(&read_cap(
+            &directory.join("source-package.json"),
+            MAX_RESPONSE,
+        )?) == pilot["record"]["packageSha256"],
+        "frozen pilot package digest differs",
+    )?;
     let bytes = read_cap(receipt, MAX_RESPONSE)?;
     let mut receiver = Publisher::environment(&subject)?;
     let mut github = Github::environment()?;
@@ -650,6 +613,7 @@ pub fn adopt(root: &Path, identity: &str, directory: &Path, receipt: &Path) -> R
         &subject,
         identity,
         &pilot,
+        &request,
         &bytes,
         chrono::Utc::now().timestamp(),
         &mut journal,
@@ -712,6 +676,21 @@ fn observe(
         "invalid receiver problem number",
     )?;
     let content: Value = serde_json::from_slice(&candidate.request)?;
+    // Only the first binding attests delivery of the editorial fields. A later
+    // metadata PATCH on that same receiver ID is expected to edit them.
+    let received = &receipt["content"];
+    let editorial_matches = ["title", "source", "assumptions"]
+        .iter()
+        .all(|key| received[*key] == content[*key])
+        && ["title", "source"].iter().all(|key| {
+            s(&received["translations"]["zh"][*key]) == s(&content["translations"]["zh"][*key])
+        })
+        && content
+            .get("references")
+            .is_none_or(|refs| refs == &received["references"]);
+    let already_bound = record["remote"]["id"].is_string()
+        && record["remote"]["id"] == receipt["id"]
+        && record["remote"]["problemId"] == receipt["problemId"];
     ensure(
         receipt["publishedBy"] == subject
             && (content.get("tags").is_none()
@@ -731,19 +710,15 @@ fn observe(
                         .map(|tag| &tag["key"])
                         .eq(std::iter::once(&content["tags"][0]["key"]))
                 }))
+            && (editorial_matches || already_bound)
             && [
-                "title",
                 "statement",
-                "assumptions",
-                "source",
                 "leanInputKind",
                 "leanStatement",
                 "targetRegistration",
             ]
             .into_iter()
             .all(|field| receipt["content"][field] == content[field])
-            && receipt["content"]["translations"]["zh"]["title"]
-                == content["translations"]["zh"]["title"]
             && receipt["content"]["translations"]["zh"]["statement"]
                 == content["translations"]["zh"]["statement"],
         "receiver publication binding differs",
@@ -871,7 +846,7 @@ fn reconcile_selected_with(
             "saved publication key differs from original identity",
         )?;
         let source_state = if let Some(candidate) = inv.candidates.get_mut(identity) {
-            if candidate.select_frozen_request(record)? {
+            if candidate.matches_source(record) {
                 "current"
             } else {
                 "changed"
@@ -906,7 +881,7 @@ fn reconcile_selected_with(
         {
             continue;
         }
-        if r.is_null() && c.needs_source_form {
+        if r.is_null() && c.publication_hold.is_some() {
             continue;
         }
         if !r.is_null()
@@ -941,7 +916,7 @@ fn reconcile_selected_with(
         if checks == limit {
             break;
         }
-        let c = &inv.candidates[&identity];
+        let c = inv.candidates.get_mut(&identity).expect("queued candidate");
         if !operation_started(&state["records"][&key]) && slots == 0 {
             continue;
         }
@@ -982,10 +957,7 @@ fn reconcile_selected_with(
             journal.save(&state, original_files(c, &key))?;
         }
         let bytes = journal.artifact(&request_path(&key))?;
-        ensure(
-            bytes == c.request && sha(&bytes) == state["records"][&key]["requestSha256"],
-            "saved original request differs",
-        )?;
+        c.select_frozen_request(&state["records"][&key], bytes)?;
         let r = &mut state["records"][&key];
         r["liveSourceState"] = json!("current");
         if !observe_only {
@@ -1012,7 +984,7 @@ fn reconcile_selected_with(
             effects += 1;
             receiver.publish(
                 s(&state["records"][&key]["idempotencyKey"]),
-                &bytes,
+                &c.request,
                 remote_id.as_deref(),
             )
         };

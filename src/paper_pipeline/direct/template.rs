@@ -90,7 +90,7 @@ pub const FIELD_NAMES: [&str; 9] = names(&FIELDS);
 pub const READING_FIELDS: [Field; 5] = [
     Field {
         name: "title",
-        meaning: "short and descriptive (no \"Theorem 3\").",
+        meaning: "a short, descriptive plain-language name. Spell out mathematical operations in words. Put formulas in the statement.",
     },
     Field {
         name: "statement",
@@ -109,6 +109,24 @@ pub const READING_FIELDS: [Field; 5] = [
         meaning: "what the proof does, in 2-5 sentences (for an open question: what is known and what remains open).",
     },
 ];
+
+/// Titles are used by plain-text links and leaderboard entries on Lean4Human.
+pub(crate) fn formula_title(title: &str) -> bool {
+    let mut characters = title.chars().peekable();
+    while let Some(c) = characters.next() {
+        let next = characters.peek().copied();
+        let formula = match c {
+            '$' => !next.is_some_and(|c| c.is_ascii_digit()),
+            '\\' => next.is_some_and(|c| c.is_ascii_alphabetic() || "()[]".contains(c)),
+            '_' | '^' => next.is_some_and(|c| c.is_ascii_alphanumeric() || c == '{'),
+            _ => "=∫∑∏√∞≤≥≠≈≡∀∃".contains(c),
+        };
+        if formula {
+            return true;
+        }
+    }
+    false
+}
 
 /// The reading field names, in order.
 pub const READING_NAMES: [&str; 5] = names(&READING_FIELDS);
