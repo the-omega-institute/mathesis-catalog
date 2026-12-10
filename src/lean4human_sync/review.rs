@@ -287,6 +287,36 @@ fn curated(
     Ok(json!({"catalog_revision":revision,"bank_path":path,"bank_sha256":sha(&bytes),"entry":e}))
 }
 
+/// The receiver checks the review with the Mathesis preparation contract, which
+/// requires at least this many bytes in every reading field.
+const MIN_READING_BYTES: usize = 20;
+
+/// A curated credit may name only the surnames. State the frozen source authors
+/// with it; no other text is added and a sufficient credit is kept verbatim.
+fn complete_credit(credit: &str, locale: &str, authors: &Value) -> Result<String> {
+    if credit.trim().len() >= MIN_READING_BYTES {
+        return Ok(credit.to_owned());
+    }
+    let credit = credit.trim();
+    let names: Vec<&str> = authors
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(str::trim)
+        .filter(|name| !name.is_empty())
+        .collect();
+    ensure(
+        !credit.is_empty() && !names.is_empty(),
+        "curated credit and original source authors missing",
+    )?;
+    Ok(if locale == "zh" {
+        format!("{credit} 原始来源作者：{}。", names.join("、"))
+    } else {
+        format!("{credit} Original source authors: {}.", names.join(", "))
+    })
+}
+
 fn adapt_curated(packet: &Value) -> Result<Value> {
     let e = &packet["curation"]["entry"];
     ensure(
@@ -301,9 +331,14 @@ fn adapt_curated(packet: &Value) -> Result<Value> {
     let statement = &packet["original_request"]["statement"];
     let mut reading = json!({});
     for locale in ["en", "zh"] {
-        for field in ["motivation", "contribution", "credit"] {
+        for field in ["motivation", "contribution"] {
             reading[locale][field] = e["reading"][locale][field].clone();
         }
+        reading[locale]["credit"] = json!(complete_credit(
+            s(&e["reading"][locale]["credit"]),
+            locale,
+            &source["authors"]
+        )?);
     }
     let mut output = json!({"disposition":"supported","reason":provenance,
         "proposal":{"reading":reading,"clauses":[{"id":"curated-target","excerpt":statement,"lean_fragment":packet["target_utf8"]}],
@@ -823,6 +858,19 @@ fn advance_one(
     let ok = r.status == 200;
     if let Some(wait) = save_review_response(state, key, clock, &r, journal)? {
         return Ok(wait);
+    }
+    let review = &mut state["records"][key]["sourceReview"];
+    if matches!(r.status, 400 | 422) && review["lastError"] == "invalid_source_review" {
+        // A definite validation rejection concerns this original only. Keep its
+        // saved request and response, revisit it hourly so a revised adapter
+        // can replace the request, and let the pass continue with the others.
+        review["stage"] = json!("review_rejected");
+        review["nextAttemptAt"] = json!(clock + HOUR);
+        let diagnostic = review["lastDiagnostic"].clone();
+        journal.save(state, BTreeMap::new())?;
+        return Ok(
+            json!({"id":id,"stage":"review_rejected","http_status":r.status,"diagnostic":diagnostic,"retry_at":clock + HOUR}),
+        );
     }
     ensure(
         ok,
