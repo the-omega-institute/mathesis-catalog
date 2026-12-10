@@ -1024,6 +1024,12 @@ fn create_tree<A: Api + ?Sized>(
 #[cfg(test)]
 mod tree_tests;
 
+/// Delays before re-reading a ref that still shows the previous commit.
+#[cfg(all(feature = "pipeline", not(test)))]
+const STALE_REF_WAITS: [u64; 3] = [2, 4, 8];
+#[cfg(all(feature = "pipeline", test))]
+const STALE_REF_WAITS: [u64; 3] = [0, 0, 0];
+
 #[derive(Clone, Debug)]
 pub struct State {
     pub branch: String,
@@ -1479,7 +1485,7 @@ impl<'a> Ledger<'a> {
                 .all(|path| matches(r"^lean4human-sync/receipts/[a-f0-9]{64}\.json$", path)),
             "invalid Lean4Human receipt checkpoint artifact path",
         )?;
-        let current = self.api.state("production-state")?;
+        let current = self.settled_state("lean4human-sync/state.json")?;
         self.put_checkpoint_with_observation(
             "lean4human-sync/state.json",
             state,
@@ -1488,6 +1494,23 @@ impl<'a> Ledger<'a> {
             message,
             true,
         )
+    }
+    /// GitHub can serve the previous ref for a moment after this process's own
+    /// non-force update. Re-read (GET only) until the blob at `path` is the one
+    /// this process last read or wrote. Another writer's change never becomes
+    /// that blob, so the caller's ordinary conflict check still refuses it.
+    #[cfg(feature = "pipeline")]
+    fn settled_state(&mut self, path: &str) -> Result<State> {
+        let mut current = self.api.state("production-state")?;
+        for seconds in STALE_REF_WAITS {
+            let actual = current.entries.get(path).map(|r| s(&r["sha"]).to_owned());
+            if self.expected.get(path) == Some(&actual) {
+                break;
+            }
+            std::thread::sleep(Duration::from_secs(seconds));
+            current = self.api.state("production-state")?;
+        }
+        Ok(current)
     }
     pub(crate) fn prepared_check(&mut self, key: &str) -> Result<Option<Value>> {
         ensure(

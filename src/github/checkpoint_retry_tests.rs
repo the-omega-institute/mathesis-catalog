@@ -561,3 +561,72 @@ fn each_commit_of_a_lean4human_run_is_read_and_must_stay_inside_the_namespace() 
         &json!({"ahead_by":3,"commits":[{"sha":a},{"sha":b}]})
     ));
 }
+
+#[cfg(feature = "pipeline")]
+#[test]
+fn a_ref_read_still_showing_the_previous_commit_is_reread_before_the_next_checkpoint() {
+    /// After each accepted ref update, the next `stale` ref reads return the
+    /// commit that update replaced.
+    struct Lagging {
+        git: Git,
+        stale: usize,
+        pending: usize,
+        previous: Option<Value>,
+        served_stale: usize,
+    }
+    impl Api for Lagging {
+        fn call(
+            &mut self,
+            method: &str,
+            path: &str,
+            body: Option<&Value>,
+            missing: bool,
+        ) -> Result<Option<Value>> {
+            let reference = path.ends_with("/git/ref/heads/main");
+            if method == "GET" && reference && self.pending > 0 {
+                self.pending -= 1;
+                self.served_stale += 1;
+                return Ok(self.previous.clone());
+            }
+            let before = if method == "PATCH" {
+                let reference = path.replace("/git/refs/", "/git/ref/");
+                self.git.call("GET", &reference, None, false)?
+            } else {
+                None
+            };
+            let reply = self.git.call(method, path, body, missing)?;
+            if method == "PATCH" {
+                self.previous = before;
+                self.pending = self.stale;
+            }
+            Ok(reply)
+        }
+    }
+    let path = "lean4human-sync/state.json";
+    for (stale, accepted) in [(2, true), (4, false)] {
+        let mut git = Git::new(&BTreeMap::from([(path.into(), packed(&json!({"n":0})))]));
+        git.wire_ref_errors = true;
+        let mut api = Lagging {
+            git,
+            stale,
+            pending: 0,
+            previous: None,
+            served_stale: 0,
+        };
+        let mut ledger = Ledger::new(&mut api, "production-state").unwrap();
+        ledger.get_bytes(path).unwrap();
+        ledger
+            .put_lean4human_intake_receipts(&json!({"n":1}), BTreeMap::new())
+            .unwrap();
+        let second = ledger.put_lean4human_intake_receipts(&json!({"n":2}), BTreeMap::new());
+        assert_eq!(second.is_ok(), accepted, "{stale} stale reads");
+        drop(ledger);
+        assert_eq!(api.served_stale, stale.min(4));
+        let objects = api.git.objects.lock().unwrap();
+        assert_eq!(objects.rejected_refs, 0);
+        assert_eq!(
+            objects.files()[path],
+            packed(&json!({"n":if accepted { 2 } else { 1 }}))
+        );
+    }
+}
