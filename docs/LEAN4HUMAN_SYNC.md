@@ -243,6 +243,17 @@ pointer only after validating the saved admission evidence and completing the
 public target/environment/proof readback. The old response remains an immutable
 artifact; this compatibility path issues no publication or recovery request.
 
+Intake retains a non-200 original-publication read response and its HTTP status
+before choosing recovery behavior. HTTP 408 and 5xx reads defer that original for
+five minutes by default while other due originals can progress. A provider retry
+deadline or HTTP 429 pauses receiver calls through the saved shared deadline;
+intake checks `receiverNextAttemptAt` before identity verification. An unrelated
+Mathesis source-read deadline does not block frozen original-ID recovery.
+Authorization or binding failures
+remain explicit errors. An admission recovery that returns a bound failed stage
+waits on the same ID and keeps its response instead of being treated as normal
+pending admission and replayed every pass.
+
 `lean4human-sync advance --apply --allow-new --max-in-flight 10` runs intake and
 replenishes from the already curated inventory through the same original sender.
 New delivery requires at least two verified public-ready originals and available

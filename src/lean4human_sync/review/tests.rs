@@ -136,6 +136,10 @@ struct Remote {
     tamper: bool,
     reject_review: Option<&'static str>,
     accepted_review: Option<Vec<u8>>,
+    publication_status: u16,
+    publication_retry_at: Option<i64>,
+    publication_reads: usize,
+    fail_recovery: bool,
 }
 impl Remote {
     fn reply(&self) -> Reply {
@@ -152,12 +156,25 @@ impl Receiver for Remote {
     }
     fn publication(&mut self, id: &str) -> Result<Reply> {
         assert_eq!(self.publication["id"], id);
+        self.publication_reads += 1;
+        if self.publication_status != 200 {
+            return Ok(Reply {
+                status: self.publication_status,
+                bytes: packed(&json!({"error":"publication_read_unavailable"})),
+                retry_at: self.publication_retry_at,
+            });
+        }
         Ok(self.reply())
     }
     fn publish(&mut self, _: &str, _: &[u8], recover: Option<&str>) -> Result<Reply> {
         let id = recover.expect("new publication POST forbidden");
         assert_eq!(self.publication["id"], id);
         self.recovered.push(id.into());
+        if self.fail_recovery {
+            self.publication["stage"] = json!("failed");
+            self.publication["provisioning"]["errorCode"] = json!("installation_unavailable");
+            return Ok(self.reply());
+        }
         self.publication["stage"] = json!(if self.admit { "ready" } else { "provisioning" });
         self.publication["provisioning"]["errorCode"] = Value::Null;
         Ok(self.reply())
@@ -316,10 +333,104 @@ fn original() -> (tempfile::TempDir, Memory, Remote, String) {
             tamper: false,
             reject_review: None,
             accepted_review: None,
+            publication_status: 200,
+            publication_retry_at: None,
+            publication_reads: 0,
+            fail_recovery: false,
         },
         key,
     )
 }
+#[test]
+fn publication_reads_defer_transient_errors_preserve_evidence_and_honor_deadlines() {
+    for (status, retry_at) in [
+        (503, None),
+        (503, Some(1900)),
+        (429, Some(1900)),
+        (403, None),
+    ] {
+        let (dir, mut memory, mut remote, key) = original();
+        remote.publication_status = status;
+        remote.publication_retry_at = retry_at;
+        let result = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote);
+        let record = &memory.state.as_ref().unwrap()["records"][&key];
+        assert_eq!(record["sourceReview"]["publicationReadHttpStatus"], status);
+        let saved: Value = serde_json::from_slice(
+            &memory.files[s(&record["sourceReview"]["publicationReadResponsePath"])],
+        )
+        .unwrap();
+        assert_eq!(saved["error"], "publication_read_unavailable");
+        assert!(remote.recovered.is_empty() && remote.submissions.is_empty());
+        if status == 403 {
+            assert!(result.is_err(), "authorization failures stay explicit");
+            continue;
+        }
+        let result = result.unwrap();
+        assert_eq!(result["events"][0]["http_status"], status);
+        let wait = step("subject", 1, dir.path(), 1001, &mut memory, &mut remote).unwrap();
+        assert!(arr(&wait["events"]).is_empty());
+        assert_eq!(remote.publication_reads, 1);
+        if retry_at.is_some() {
+            assert_eq!(wait["waiting_until"], 1900);
+        }
+        remote.publication_status = 200;
+        remote.publication_retry_at = None;
+        let resumed = step("subject", 1, dir.path(), 1901, &mut memory, &mut remote).unwrap();
+        assert_eq!(resumed["events"][0]["stage"], "review_submitted");
+        assert_eq!(remote.recovered.len(), 1);
+        assert_eq!(
+            memory.state.as_ref().unwrap()["records"]
+                .as_object()
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+}
+
+#[test]
+fn failed_admission_recovery_waits_on_the_original_id_instead_of_replaying_every_pass() {
+    let (dir, mut memory, mut remote, key) = original();
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    remote.fail_recovery = true;
+    let result = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    assert_eq!(result["events"][0]["stage"], "recovery_wait");
+    let record = &memory.state.as_ref().unwrap()["records"][&key];
+    assert_eq!(record["status"], "receiver_failed");
+    assert_eq!(record["sourceReview"]["nextAttemptAt"], 1121 + HOUR);
+    let before = remote.recovered.len();
+    step("subject", 1, dir.path(), 1122, &mut memory, &mut remote).unwrap();
+    assert_eq!(remote.recovered.len(), before);
+}
+
+#[test]
+fn unrelated_source_backoff_does_not_block_frozen_original_intake() {
+    let (dir, mut memory, mut remote, key) = original();
+    memory.state.as_mut().unwrap()["nextAttemptAt"] = json!(9000);
+    let report = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(report["events"][0]["stage"], "review_submitted");
+    assert_eq!(remote.recovered.len(), 1);
+    assert_eq!(remote.submissions.len(), 1);
+    assert_eq!(
+        memory.state.as_ref().unwrap()["records"][&key]["remote"]["id"],
+        remote.publication["id"]
+    );
+}
+
+#[test]
+fn a_rejected_publication_binding_keeps_the_raw_response_without_any_post() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.publication["content"]["leanStatement"] = json!("changed target");
+    assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
+    let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
+    assert_eq!(review["publicationReadHttpStatus"], 200);
+    assert_eq!(
+        memory.files[s(&review["publicationReadResponsePath"])],
+        packed(&remote.publication)
+    );
+    assert!(remote.recovered.is_empty() && remote.submissions.is_empty());
+}
+
 #[test]
 fn curated_original_recovers_submits_and_becomes_ready_without_any_model_or_new_publication() {
     let (dir, mut memory, mut remote, key) = original();
