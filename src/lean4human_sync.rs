@@ -113,11 +113,21 @@ fn slug(title: &str, identity: &str) -> String {
         if available == 0 {
             break;
         }
-        if !result.is_empty() {
-            result.push('-');
+        let word = &word[..word.len().min(available)];
+        // The receiver reads the slug as display text. A hyphen between two
+        // short tokens ("2-4", "n-1") is its subtraction grammar, so such a
+        // word joins its predecessor directly, or is left out.
+        let hyphenated = if result.is_empty() {
+            word.to_owned()
+        } else {
+            format!("{result}-{word}")
+        };
+        if !plain_text::contains_formula(&hyphenated) {
+            result = hyphenated;
+        } else if !plain_text::contains_formula(&format!("{result}{word}")) {
+            result.push_str(word);
         }
-        result.push_str(&word[..word.len().min(available)]);
-        if result.len() == 63 {
+        if result.len() >= 63 {
             break;
         }
     }
