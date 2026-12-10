@@ -140,6 +140,8 @@ struct Remote {
     publication_retry_at: Option<i64>,
     publication_reads: usize,
     fail_recovery: bool,
+    ready_error_status: Option<u16>,
+    ready_reads: usize,
 }
 impl Remote {
     fn reply(&self) -> Reply {
@@ -180,6 +182,18 @@ impl Receiver for Remote {
         Ok(self.reply())
     }
     fn ready(&mut self, _: &Value, _: &Candidate) -> Result<Value> {
+        self.ready_reads += 1;
+        if let Some(status) = self.ready_error_status {
+            return Err(Error::Http {
+                service: "public receiver".into(),
+                method: "GET".into(),
+                path: "/api/v1/problems/original".into(),
+                status,
+                code: None,
+                field: None,
+                diagnostic: String::new(),
+            });
+        }
         ensure(!self.tamper, "wrong public Target")?;
         Ok(json!({"public_http_status":200,"bound":true}))
     }
@@ -337,6 +351,8 @@ fn original() -> (tempfile::TempDir, Memory, Remote, String) {
             publication_retry_at: None,
             publication_reads: 0,
             fail_recovery: false,
+            ready_error_status: None,
+            ready_reads: 0,
         },
         key,
     )
@@ -429,6 +445,64 @@ fn a_rejected_publication_binding_keeps_the_raw_response_without_any_post() {
         packed(&remote.publication)
     );
     assert!(remote.recovered.is_empty() && remote.submissions.is_empty());
+}
+
+#[test]
+fn admission_ready_is_verified_immediately_and_delayed_public_reads_retry_without_another_post() {
+    for public_status in [None, Some(404), Some(503)] {
+        let (dir, mut memory, mut remote, key) = original();
+        step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+        let original_request = memory.files
+            [s(&memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"])]
+        .clone();
+        remote.admit = true;
+        remote.ready_error_status = public_status;
+        let report = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+        assert_eq!(remote.ready_reads, 1);
+        let record = &memory.state.as_ref().unwrap()["records"][&key];
+        assert!(record["sourceReview"]["admissionResponsePath"].is_string());
+        if public_status.is_none() {
+            assert_eq!(report["events"][0]["stage"], "ready");
+            assert_eq!(record["status"], "ready");
+            assert!(record["readyEvidencePath"].is_string());
+        } else {
+            assert_eq!(report["events"][0]["stage"], "awaiting_public_readback");
+            assert!(record["readyEvidencePath"].is_null());
+            assert!(record["sourceReview"]["publicReadbackError"].is_string());
+            let posts = (remote.recovered.len(), remote.submissions.len());
+            step("subject", 1, dir.path(), 1122, &mut memory, &mut remote).unwrap();
+            assert_eq!(remote.ready_reads, 1);
+            remote.ready_error_status = None;
+            let resumed = step("subject", 1, dir.path(), 1242, &mut memory, &mut remote).unwrap();
+            assert_eq!(resumed["events"][0]["stage"], "ready");
+            assert_eq!((remote.recovered.len(), remote.submissions.len()), posts);
+        }
+        let record = &memory.state.as_ref().unwrap()["records"][&key];
+        assert_eq!(
+            memory.files[s(&record["sourceReview"]["requestPath"])],
+            original_request
+        );
+        let ready_reply: Value =
+            serde_json::from_slice(&memory.files[s(&record["publicationReceiptPath"])]).unwrap();
+        assert_eq!(ready_reply["stage"], "ready");
+    }
+}
+
+#[test]
+fn a_ready_admission_with_changed_public_target_stays_an_explicit_error() {
+    let (dir, mut memory, mut remote, key) = original();
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    remote.admit = true;
+    remote.tamper = true;
+    assert!(step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).is_err());
+    let record = &memory.state.as_ref().unwrap()["records"][&key];
+    assert_ne!(record["status"], "ready");
+    assert!(record["readyEvidencePath"].is_null());
+    assert!(record["sourceReview"]["admissionResponsePath"].is_string());
+    assert_eq!(
+        record["sourceReview"]["publicReadbackError"],
+        "wrong public Target"
+    );
 }
 
 #[test]

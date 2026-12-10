@@ -272,6 +272,16 @@ remain explicit errors. An admission recovery that returns a bound failed stage
 waits on the same ID and keeps its response instead of being treated as normal
 pending admission and replayed every pass.
 
+When an admission recovery itself returns a bound `ready` publication, intake
+immediately runs the same anonymous target, registry and environment readback
+used for an already-ready publication. Only complete matching evidence marks the
+original ready and advances its result-reader receipt pointer. A temporarily
+unavailable public GET (including propagation 404, 408, 429 or 5xx) retains the
+original admission response and waits two minutes before a GET-only readback;
+it does not repeat review or recovery POSTs. The saved `publicReadbackError`
+identifies a failed read. Binding, environment and authorization errors remain
+explicit failures, with the original response and diagnostic retained.
+
 Existing-ID intake checkpoints only its original index and immutable response
 artifacts. If Git rejects a ref update because one unrelated job commit moved
 the shared branch, intake can retry that same checkpoint through the bounded
