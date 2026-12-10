@@ -287,13 +287,31 @@ fn adapt_curated(packet: &Value) -> Result<Value> {
             reading[locale][field] = e["reading"][locale][field].clone();
         }
     }
-    Ok(json!({"disposition":"supported","reason":provenance,
+    let mut output = json!({"disposition":"supported","reason":provenance,
         "proposal":{"reading":reading,"clauses":[{"id":"curated-target","excerpt":statement,"lean_fragment":packet["target_utf8"]}],
           "review_scope":{"correspondence":{"source_statement":statement,"definitions":fields["definitions"],"hypotheses":fields["assumptions"],"conclusion":fields["conclusions"],"correspondence":e["audit"]["argument"],"scope":scope},
             "domains":fields["domains"],"boundary_cases":fields["boundaries"],"nonvacuity":fields["nonvacuity"],"dependencies":fields["prerequisites"]}},
         "audit":{"disposition":"supported","source_completeness_argument":provenance,"clauses":[{"clause":"curated-target","verdict":"matches",
           "quantifiers":fields["quantifiers"],"definitions":fields["definitions"],"hypotheses":fields["assumptions"],"conclusion":fields["conclusions"],
-          "boundary_cases":fields["boundaries"],"nonvacuity":fields["nonvacuity"],"dependencies":fields["prerequisites"],"scope_and_credit":format!("{} {}",scope,s(&e["reading"]["en"]["credit"]))}]}}))
+          "boundary_cases":fields["boundaries"],"nonvacuity":fields["nonvacuity"],"dependencies":fields["prerequisites"],"scope_and_credit":format!("{} {}",scope,s(&e["reading"]["en"]["credit"]))}]}});
+    // State each reviewed field and retain the actual correspondence reasoning,
+    // including when the mathematical conclusion itself is naturally brief.
+    for field in [
+        "quantifiers",
+        "definitions",
+        "hypotheses",
+        "conclusion",
+        "boundary_cases",
+        "nonvacuity",
+        "dependencies",
+    ] {
+        output["audit"]["clauses"][0][field] = json!(format!(
+            "{}\n\nRetained upstream correspondence argument: {}",
+            s(&output["audit"]["clauses"][0][field]),
+            s(&e["audit"]["argument"])
+        ));
+    }
+    Ok(output)
 }
 // Execute the small, closed receiver schema locally; semantic support still
 // comes from the retained upstream audit and the receiver's protected checks.
@@ -383,7 +401,23 @@ fn review_request(output: &Value, packet: &Value) -> Result<Value> {
             audited.insert(s(&clause["clause"])),
             "duplicate audit clause",
         )?;
+        for field in [
+            "quantifiers",
+            "definitions",
+            "hypotheses",
+            "conclusion",
+            "boundary_cases",
+            "nonvacuity",
+            "dependencies",
+            "scope_and_credit",
+        ] {
+            ensure(s(&clause[field]).trim().len()>=30,"receiver requires clause-level mathematical reasoning (at least 30 bytes per audit field)")?;
+        }
     }
+    ensure(
+        s(&request["audit"]["source_completeness_argument"]).len() >= 100,
+        "receiver requires a complete source correspondence argument",
+    )?;
     ensure(ids == audited && covers, "review audit coverage incomplete")?;
     Ok(request)
 }
@@ -537,6 +571,54 @@ fn advance_one(
     )?;
     let output = adapt_curated(&packet)?;
     let request = review_request(&output, &packet)?;
+    if state["records"][key]["sourceReview"]["requestPath"].is_string() {
+        let old_path = state["records"][key]["sourceReview"]["requestPath"].clone();
+        let old = artifact(journal, &old_path)?;
+        if serde_json::from_slice::<Value>(&old)? != request {
+            let response_path =
+                state["records"][key]["sourceReview"]["submissionResponsePath"].clone();
+            let rejected = if response_path.is_string() {
+                serde_json::from_slice::<Value>(&artifact(journal, &response_path)?)?["error"]
+                    == "invalid_source_review"
+            } else {
+                false
+            };
+            if rejected {
+                let review = &mut state["records"][key]["sourceReview"];
+                if !review["rejectedRequestPaths"].is_array() {
+                    review["rejectedRequestPaths"] = json!([]);
+                }
+                review["rejectedRequestPaths"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(old_path);
+                review["requestPath"] = Value::Null;
+            } else {
+                // Resolve uncertain/temporary outcomes with the OLD bytes.
+                // A new request requires a definite validation rejection while
+                // the original frozen source still awaits review.
+                let response = receiver.submit_review(&id, &old)?;
+                let status = response.status;
+                let detail: Value = serde_json::from_slice(&response.bytes).unwrap_or(Value::Null);
+                state["records"][key]["sourceReview"]["submissionHttpStatus"] = json!(status);
+                state["records"][key]["sourceReview"]["lastError"] = detail["error"].clone();
+                state["records"][key]["sourceReview"]["lastDiagnostic"] =
+                    detail["diagnostic"].clone();
+                receipt(
+                    state,
+                    key,
+                    "submissionResponsePath",
+                    response.bytes,
+                    journal,
+                )?;
+                state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + 30);
+                journal.save(state, BTreeMap::new())?;
+                return Ok(
+                    json!({"id":id,"stage":"resolved_original_review_response","http_status":status}),
+                );
+            }
+        }
+    }
     if state["records"][key]["sourceReview"]["requestPath"].is_null() {
         receipt(state, key, "requestPath", packed(&request), journal)?;
     }
@@ -555,6 +637,10 @@ fn advance_one(
     journal.save(state, BTreeMap::new())?;
     let r = receiver.submit_review(&id, &bytes)?;
     let ok = r.status == 200;
+    let detail: Value = serde_json::from_slice(&r.bytes).unwrap_or(Value::Null);
+    state["records"][key]["sourceReview"]["submissionHttpStatus"] = json!(r.status);
+    state["records"][key]["sourceReview"]["lastError"] = detail["error"].clone();
+    state["records"][key]["sourceReview"]["lastDiagnostic"] = detail["diagnostic"].clone();
     receipt(state, key, "submissionResponsePath", r.bytes, journal)?;
     ensure(
         ok,

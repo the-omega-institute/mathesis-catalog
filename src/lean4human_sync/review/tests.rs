@@ -39,7 +39,7 @@ fn supported() -> Value {
         "proposal":{"reading":{"en":{"motivation":"Equality reflexivity.","contribution":"No proof submitted.","credit":"Original author."},"zh":{"motivation":"等式自反性。","contribution":"尚未提交证明。","credit":"原作者。"}},
         "clauses":[{"id":"all","excerpt":"Every natural number equals itself.","lean_fragment":"def wishpool_target_prop : Prop := ∀ n : ℕ, n = n"}],
         "review_scope":{"correspondence":correspondence,"domains":"Natural numbers.","boundary_cases":"Includes zero.","nonvacuity":"Zero exists.","dependencies":"Equality."}},
-        "audit":{"disposition":"supported","source_completeness_argument":"Full source and full Target were checked; no extra assumptions.","clauses":[audit]}})
+        "audit":{"disposition":"supported","source_completeness_argument":"The complete original equality statement and every definition in the full Target agree: every natural number including zero equals itself, with no additional hypotheses, omitted cases or new proof claim.","clauses":[audit]}})
 }
 #[test]
 fn exact_review_request_uses_host_coordinates_and_enforces_real_clause_provenance() {
@@ -61,6 +61,12 @@ fn exact_review_request_uses_host_coordinates_and_enforces_real_clause_provenanc
     let mut wrong = output.clone();
     wrong["audit"]["clauses"][0]["quantifiers"] = json!("");
     assert!(review_request(&wrong, &p).is_err());
+    let mut wrong = output.clone();
+    wrong["audit"]["clauses"][0]["conclusion"] = json!("Each M_j is unitary.");
+    assert!(
+        review_request(&wrong, &p).is_err(),
+        "brief conclusions still need the actual correspondence reasoning"
+    );
 }
 #[test]
 fn discrepancy_never_becomes_a_supported_submission() {
@@ -128,6 +134,7 @@ struct Remote {
     admit: bool,
     lose_post: bool,
     tamper: bool,
+    reject_review: Option<&'static str>,
 }
 impl Remote {
     fn reply(&self) -> Reply {
@@ -169,6 +176,17 @@ impl Intake for Remote {
     }
     fn submit_review(&mut self, _: &str, bytes: &[u8]) -> Result<Reply> {
         self.submissions.push(bytes.into());
+        if let Some(error) = self.reject_review {
+            return Ok(Reply {
+                status: if error == "invalid_source_review" {
+                    400
+                } else {
+                    503
+                },
+                bytes: packed(&json!({"error":error})),
+                retry_at: None,
+            });
+        }
         self.context["state"] = json!("submitted");
         self.context["revision"] = json!(2);
         if self.lose_post {
@@ -282,6 +300,7 @@ fn original() -> (tempfile::TempDir, Memory, Remote, String) {
             admit: false,
             lose_post: false,
             tamper: false,
+            reject_review: None,
         },
         key,
     )
@@ -365,4 +384,64 @@ fn lost_checkpoint_before_review_post_preserves_original_intent_and_makes_no_sub
     assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
     assert!(remote.submissions.is_empty());
     assert!(remote.recovered.is_empty());
+}
+
+#[test]
+fn a_definitely_rejected_review_can_be_repaired_without_losing_the_original_request() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.reject_review = Some("invalid_source_review");
+    assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
+    // The retained production-style legacy request carried a short conclusion
+    // without the existing audit argument. The upgraded adapter must revise it
+    // only after the definite rejection, keeping both byte-addressed artifacts.
+    let mut old: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
+    old["audit"]["clauses"][0]["conclusion"] = json!("Each M_j is unitary.");
+    let bytes = packed(&old);
+    let old_path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
+    memory.files.insert(old_path.clone(), bytes);
+    memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] =
+        json!(old_path);
+    remote.reject_review = None;
+    let result = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    assert_eq!(result["events"][0]["stage"], "review_submitted");
+    let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
+    assert_eq!(review["rejectedRequestPaths"], json!([old_path]));
+    assert_ne!(review["requestPath"], old_path);
+    assert!(memory.files.contains_key(s(&review["requestPath"])));
+    assert!(memory.files.contains_key(&old_path));
+}
+
+#[test]
+fn a_temporary_error_requires_resolution_of_old_bytes_before_any_review_revision() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.reject_review = Some("review_repository_unavailable");
+    assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
+    let mut old: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
+    old["audit"]["clauses"][0]["conclusion"] = json!("Each M_j is unitary.");
+    let bytes = packed(&old);
+    let old_path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
+    memory.files.insert(old_path.clone(), bytes.clone());
+    memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] =
+        json!(old_path);
+    remote.reject_review = Some("invalid_source_review");
+    let result = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
+    assert_eq!(
+        result["events"][0]["stage"],
+        "resolved_original_review_response"
+    );
+    assert!(
+        remote.submissions[1] == bytes,
+        "temporary failure must replay the old request first"
+    );
+    assert_eq!(
+        memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],
+        old_path
+    );
+    remote.reject_review = None;
+    let result = step("subject", 1, dir.path(), 1152, &mut memory, &mut remote).unwrap();
+    assert_eq!(result["events"][0]["stage"], "review_submitted");
+    assert_ne!(
+        memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],
+        old_path
+    );
 }
