@@ -274,6 +274,23 @@ fn unknown_acceptance_replays_the_same_key_and_exact_request() {
         "accepted"
     );
 }
+
+#[test]
+fn uncertain_original_intent_is_confirmed_before_a_fresh_backlog_topic() {
+    let (dir, rows) = fixtures(2);
+    let mut j = MemoryJournal::default();
+    let mut r = MockReceiver::new(&rows);
+    r.replies.push_back(None);
+    reconcile_with(dir.path(), SUBJECT, 1, 2, 1000, &mut j, &mut r).unwrap();
+    let original = r.calls[0].clone();
+    reconcile_with(dir.path(), SUBJECT, 1, 2, 5000, &mut j, &mut r).unwrap();
+    assert_eq!(r.calls.len(), 2);
+    assert_eq!(
+        r.calls[1], original,
+        "resolve original unknown acceptance before creating another topic"
+    );
+    assert_eq!(r.accepted.len(), 1);
+}
 #[test]
 fn runner_loss_after_receiver_acceptance_keeps_original_publication() {
     let (dir, rows) = fixtures(1);

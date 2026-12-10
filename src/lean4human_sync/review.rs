@@ -1,5 +1,7 @@
 //! Resume existing publication IDs through real source review and receiver admission.
-//! This command cannot create a new publication. The ordinary observer stays GET-only.
+//! Existing-ID intake never creates a publication. The explicit driver can
+//! replenish through the original sender after production readiness and capacity
+//! gates. The ordinary observer stays GET-only.
 use super::*;
 use crate::doi::Fetch;
 use std::collections::BTreeSet;
@@ -515,14 +517,41 @@ fn advance_one(
         let path = state["records"][key]["sourceReview"]["requestPath"].clone();
         // Only this reviewer's exact saved request can resume its maintenance PR.
         if !path.is_null() && context["state"] == "submitted" {
-            let bytes = artifact(journal, &path)?;
+            let mut bytes = artifact(journal, &path)?;
             let saved: Value = serde_json::from_slice(&bytes)?;
             ensure(
                 saved["sourceRevision"] == context["sourceRevision"]
                     && saved["targetDigest"] == context["targetDigest"],
                 "accepted review source changed",
             )?;
+            let input_path = state["records"][key]["sourceReview"]["inputPath"].clone();
+            if input_path.is_string() {
+                let packet: Value = serde_json::from_slice(&artifact(journal, &input_path)?)?;
+                let adapted = review_request(&adapt_curated(&packet)?, &packet)?;
+                if adapted != saved {
+                    // A same-owner repair may have been accepted while an older
+                    // response was pending. The receiver must confirm the exact
+                    // candidate as its already accepted request before adoption.
+                    let candidate_bytes = packed(&adapted);
+                    let response = receiver.submit_review(&id, &candidate_bytes)?;
+                    ensure(response.status==200,"accepted review differs from the retained curated request; inspect original receiver review")?;
+                    state["records"][key]["sourceReview"]["supersededRequestPaths"] = json!([path]);
+                    receipt(state, key, "requestPath", candidate_bytes.clone(), journal)?;
+                    receipt(
+                        state,
+                        key,
+                        "submissionResponsePath",
+                        response.bytes,
+                        journal,
+                    )?;
+                    bytes = candidate_bytes;
+                }
+            }
             let r = receiver.submit_review(&id, &bytes)?;
+            ensure(r.status == 200, "original accepted review replay failed")?;
+            state["records"][key]["sourceReview"]["submissionHttpStatus"] = json!(r.status);
+            state["records"][key]["sourceReview"]["lastError"] = Value::Null;
+            state["records"][key]["sourceReview"]["lastDiagnostic"] = Value::Null;
             receipt(state, key, "submissionResponsePath", r.bytes, journal)?;
         }
         let r = receiver.publish(
@@ -652,6 +681,7 @@ fn advance_one(
     Ok(json!({"id":id,"stage":"review_submitted"}))
 }
 
+#[cfg(test)]
 fn step(
     subject: &str,
     limit: usize,
@@ -660,7 +690,22 @@ fn step(
     journal: &mut dyn Journal,
     receiver: &mut dyn Intake,
 ) -> Result<Value> {
+    step_with_capacity(subject, limit, root, clock, journal, receiver, 2)
+}
+fn step_with_capacity(
+    subject: &str,
+    limit: usize,
+    root: &Path,
+    clock: i64,
+    journal: &mut dyn Journal,
+    receiver: &mut dyn Intake,
+    max_pending: usize,
+) -> Result<Value> {
     ensure((1..=4).contains(&limit), "intake limit must be 1..4")?;
+    ensure(
+        (1..=25).contains(&max_pending),
+        "pending intake capacity must be 1..25",
+    )?;
     let mut state = journal
         .load()?
         .ok_or_else(|| Error::Invalid("original publication ledger required".into()))?;
@@ -679,7 +724,7 @@ fn step(
                 && r["status"] != "ready"
         })
         .count();
-    let mut slots = 2usize.saturating_sub(active_count);
+    let mut slots = max_pending.saturating_sub(active_count);
     for (key, r) in object(&state["records"])? {
         if !r["remote"]["id"].is_string()
             || r["status"] == "ready"
@@ -726,7 +771,23 @@ fn step(
         json!({"mode":"advance_existing","new_publications":0,"events":events,"records":summary(&state)}),
     )
 }
-pub fn advance(root: &Path, limit: usize, budget_seconds: u64) -> Result<Value> {
+fn replenishment_allowed(state: &Value, max_pending: usize) -> Result<bool> {
+    let records = object(&state["records"])?;
+    let ready = records.values().filter(|r| r["status"] == "ready").count();
+    let pending = records
+        .values()
+        .filter(|r| operation_started(r) && !["ready", "attention"].contains(&s(&r["status"])))
+        .count();
+    Ok(ready >= 2 && pending < max_pending)
+}
+
+pub fn advance(
+    root: &Path,
+    limit: usize,
+    budget_seconds: u64,
+    max_pending: usize,
+    allow_new: bool,
+) -> Result<Value> {
     ensure(
         budget_seconds <= 1500,
         "intake execution budget must be <=1500 seconds",
@@ -737,14 +798,34 @@ pub fn advance(root: &Path, limit: usize, budget_seconds: u64) -> Result<Value> 
     loop {
         let mut github = Github::environment()?;
         let mut journal = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
-        let result = step(
+        let mut result = step_with_capacity(
             &subject,
             limit,
             root,
             chrono::Utc::now().timestamp(),
             &mut journal,
             &mut receiver,
+            max_pending,
         )?;
+        if allow_new {
+            let state = journal
+                .load()?
+                .ok_or_else(|| Error::Invalid("original intake ledger missing".into()))?;
+            let eligible = replenishment_allowed(&state, max_pending)?;
+            drop(journal);
+            drop(github);
+            let delivery = if eligible {
+                super::reconcile(root, 1, max_pending)?
+            } else {
+                json!({"mode":"waiting_for_original_acceptance_or_capacity","remote_mutations":0})
+            };
+            result["mode"] = json!("advance_curated_pipeline");
+            result["delivery"] = delivery;
+            result
+                .as_object_mut()
+                .unwrap()
+                .shift_remove("new_publications");
+        }
         println!("{}", serde_json::to_string(&result)?);
         if began.elapsed().as_secs() >= budget_seconds {
             return Ok(result);

@@ -920,7 +920,11 @@ fn reconcile_selected_with(
             continue;
         }
         queue.push((
-            u8::from(!observe_only && r["remote"]["stage"] != "failed"),
+            u8::from(
+                !observe_only
+                    && r["remote"]["stage"] != "failed"
+                    && !(r["remote"]["id"].is_null() && r["attempts"].as_u64().unwrap_or(0) > 0),
+            ),
             r["observedAt"].as_i64().unwrap_or(0),
             c.priority,
             c.identity.clone(),

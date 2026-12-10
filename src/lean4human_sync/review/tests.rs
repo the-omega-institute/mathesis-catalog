@@ -135,6 +135,7 @@ struct Remote {
     lose_post: bool,
     tamper: bool,
     reject_review: Option<&'static str>,
+    accepted_review: Option<Vec<u8>>,
 }
 impl Remote {
     fn reply(&self) -> Reply {
@@ -176,6 +177,18 @@ impl Intake for Remote {
     }
     fn submit_review(&mut self, _: &str, bytes: &[u8]) -> Result<Reply> {
         self.submissions.push(bytes.into());
+        if self.context["state"] == "submitted"
+            && self
+                .accepted_review
+                .as_ref()
+                .is_some_and(|old| old != bytes)
+        {
+            return Ok(Reply {
+                status: 409,
+                bytes: packed(&json!({"error":"accepted_review_differs"})),
+                retry_at: None,
+            });
+        }
         if let Some(error) = self.reject_review {
             return Ok(Reply {
                 status: if error == "invalid_source_review" {
@@ -189,6 +202,7 @@ impl Intake for Remote {
         }
         self.context["state"] = json!("submitted");
         self.context["revision"] = json!(2);
+        self.accepted_review = Some(bytes.into());
         if self.lose_post {
             self.lose_post = false;
             return Err(Error::Uncertain("review accepted, response lost".into()));
@@ -301,6 +315,7 @@ fn original() -> (tempfile::TempDir, Memory, Remote, String) {
             lose_post: false,
             tamper: false,
             reject_review: None,
+            accepted_review: None,
         },
         key,
     )
@@ -444,4 +459,70 @@ fn a_temporary_error_requires_resolution_of_old_bytes_before_any_review_revision
         memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],
         old_path
     );
+}
+
+#[test]
+fn new_deliveries_wait_for_production_readiness_and_available_capacity() {
+    let mut state = json!({"records":{"baseline":{"status":"ready","remote":{"id":"one"}}}});
+    assert!(!replenishment_allowed(&state, 2).unwrap());
+    state["records"]["second"] = json!({"status":"ready","remote":{"id":"two"}});
+    assert!(replenishment_allowed(&state, 2).unwrap());
+    state["records"]["pending"] = json!({"status":"accepted","remote":{"id":"three"}});
+    assert!(!replenishment_allowed(&state, 1).unwrap());
+    assert!(replenishment_allowed(&state, 2).unwrap());
+    state["records"]["unknown"] = json!({"status":"sending","attempts":1});
+    assert!(
+        !replenishment_allowed(&state, 2).unwrap(),
+        "unconfirmed originals consume delivery capacity"
+    );
+}
+
+#[test]
+fn configured_intake_capacity_bounds_original_source_submissions() {
+    let (dir, mut memory, mut remote, key) = original();
+    for k in ["busy1", "busy2"] {
+        let mut busy = memory.state.as_ref().unwrap()["records"][&key].clone();
+        busy["sourceReview"] = json!({"requestPath":"held original request","nextAttemptAt":9000});
+        memory.state.as_mut().unwrap()["records"][k] = busy;
+    }
+    let result =
+        step_with_capacity("subject", 4, dir.path(), 1000, &mut memory, &mut remote, 2).unwrap();
+    assert!(arr(&result["events"]).is_empty());
+    assert!(remote.submissions.is_empty());
+    let result =
+        step_with_capacity("subject", 4, dir.path(), 1001, &mut memory, &mut remote, 3).unwrap();
+    assert_eq!(result["events"][0]["stage"], "review_submitted");
+    assert_eq!(remote.submissions.len(), 1);
+}
+
+#[test]
+fn a_same_owner_repair_is_adopted_only_after_receiver_confirmation_of_exact_accepted_bytes() {
+    for matches_accepted in [true, false] {
+        let (dir, mut memory, mut remote, key) = original();
+        step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+        let accepted = remote.submissions[0].clone();
+        let mut legacy: Value = serde_json::from_slice(&accepted).unwrap();
+        legacy["audit"]["clauses"][0]["conclusion"] = json!("brief old request");
+        let bytes = packed(&legacy);
+        let path = format!("lean4human-sync/receipts/{}.json", sha(&bytes));
+        memory.files.insert(path.clone(), bytes);
+        memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] =
+            json!(path);
+        if !matches_accepted {
+            remote.accepted_review = Some(b"different externally accepted review".to_vec());
+        }
+        let result = step("subject", 1, dir.path(), 1121, &mut memory, &mut remote);
+        if matches_accepted {
+            result.unwrap();
+            let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
+            assert_eq!(review["supersededRequestPaths"], json!([path]));
+            assert_eq!(memory.files[s(&review["requestPath"])], accepted);
+        } else {
+            assert!(result.is_err());
+            assert_eq!(
+                memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],
+                path
+            );
+        }
+    }
 }
