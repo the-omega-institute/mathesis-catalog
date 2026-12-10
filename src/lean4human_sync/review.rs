@@ -481,6 +481,8 @@ fn advance_one(
             "lean4human-sync/receipts/{}.json",
             sha(&reply.bytes)
         ));
+        state["records"][key]["publicationReceiptPath"] =
+            state["records"][key]["receiptPath"].clone();
         let mut files = BTreeMap::from([(
             s(&state["records"][key]["receiptPath"]).to_owned(),
             reply.bytes,
