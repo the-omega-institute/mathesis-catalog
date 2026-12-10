@@ -20,7 +20,15 @@ enum Scope {
     Lean4HumanObservation,
 }
 
-fn rejected_ref(error: &Error) -> bool {
+/// GitHub's two definite refusals of a non-force ref update. The second is its
+/// answer when another update of the same ref is in progress or has just
+/// landed; production writers observed it for every contended checkpoint.
+const REJECTED_REF_MESSAGES: [&str; 2] = [
+    "Update is not a fast forward",
+    "Reference cannot be updated",
+];
+
+pub(super) fn rejected_ref(error: &Error) -> bool {
     let Error::Http {
         service,
         method,
@@ -39,7 +47,7 @@ fn rejected_ref(error: &Error) -> bool {
         && diagnostic
             .strip_prefix("; github=")
             .and_then(|s| serde_json::from_str::<Value>(s).ok())
-            .is_some_and(|v| v["message"] == "Update is not a fast forward")
+            .is_some_and(|v| REJECTED_REF_MESSAGES.contains(&s(&v["message"])))
 }
 
 fn independent_check(path: &str) -> bool {
@@ -108,9 +116,14 @@ fn refresh(
 ) -> Result<State> {
     let fresh = api.state("production-state")?;
     compatible(
-        fresh.branch == original.branch && fresh.parent != original.parent,
+        fresh.branch == original.branch,
         "checkpoint ref rejection has no compatible advanced branch",
     )?;
+    if fresh.parent == original.parent {
+        // The ref was contended but did not move: the refused update can be
+        // offered again to the same parent within the fixed attempt budget.
+        return Ok(fresh);
+    }
     let paths: std::collections::BTreeSet<_> = original
         .entries
         .keys()

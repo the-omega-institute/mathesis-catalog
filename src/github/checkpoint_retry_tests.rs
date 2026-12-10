@@ -630,3 +630,123 @@ fn a_ref_read_still_showing_the_previous_commit_is_reread_before_the_next_checkp
         );
     }
 }
+
+/// Refuses the first `refusals` ref updates the way GitHub refuses a contended
+/// one, optionally after a peer writes an unrelated job.
+#[cfg(feature = "pipeline")]
+struct Contended {
+    git: Git,
+    refusals: usize,
+    peer_job: bool,
+    patches: usize,
+}
+#[cfg(feature = "pipeline")]
+impl Api for Contended {
+    fn call(
+        &mut self,
+        method: &str,
+        path: &str,
+        body: Option<&Value>,
+        missing: bool,
+    ) -> Result<Option<Value>> {
+        if method == "PATCH" {
+            self.patches += 1;
+            if self.patches <= self.refusals {
+                if self.peer_job {
+                    let mut peer = self.git.peer();
+                    Ledger::new(&mut peer, "production-state")
+                        .unwrap()
+                        .create(
+                            &json!({"key":format!("{:064x}", self.patches),"phase":"authoring"}),
+                        )
+                        .unwrap();
+                }
+                return Err(Error::Http {
+                    service: "GitHub".into(),
+                    method: "PATCH".into(),
+                    path: path.into(),
+                    status: 422,
+                    code: None,
+                    field: None,
+                    diagnostic: "; github={\"message\":\"Reference cannot be updated\"}".into(),
+                });
+            }
+        }
+        self.git.call(method, path, body, missing)
+    }
+}
+
+#[cfg(feature = "pipeline")]
+#[test]
+fn a_contended_ref_refusal_is_a_definite_rejection_retried_within_the_fixed_budget() {
+    let path = "lean4human-sync/state.json";
+    // (refused updates, peer writes a job each time, checkpoint accepted)
+    for (refusals, peer_job, accepted) in [
+        (1, false, true),
+        (2, false, true),
+        (1, true, true),
+        (3, false, false),
+    ] {
+        let mut git = Git::new(&BTreeMap::from([(path.into(), packed(&json!({"n":0})))]));
+        git.wire_ref_errors = true;
+        let mut api = Contended {
+            git,
+            refusals,
+            peer_job,
+            patches: 0,
+        };
+        let mut ledger = Ledger::new(&mut api, "production-state").unwrap();
+        ledger.get_bytes(path).unwrap();
+        let result = ledger.put_lean4human_intake_receipts(&json!({"n":1}), BTreeMap::new());
+        assert_eq!(
+            result.is_ok(),
+            accepted,
+            "{refusals} refusals, peer {peer_job}"
+        );
+        drop(ledger);
+        let objects = api.git.objects.lock().unwrap();
+        let files = objects.files();
+        assert_eq!(
+            files[path],
+            packed(&json!({"n":if accepted { 1 } else { 0 }}))
+        );
+        assert_eq!(files.len(), if peer_job { 2 } else { 1 });
+    }
+}
+
+#[test]
+fn only_the_two_definite_ref_refusals_are_retried() {
+    let refusal = |message: &str, status: u16, method: &str| Error::Http {
+        service: "GitHub".into(),
+        method: method.into(),
+        path: "/repos/o/production-state/git/refs/heads/main".into(),
+        status,
+        code: None,
+        field: None,
+        diagnostic: format!("; github={}", json!({"message":message})),
+    };
+    for message in [
+        "Update is not a fast forward",
+        "Reference cannot be updated",
+    ] {
+        assert!(checkpoint_retry::rejected_ref(&refusal(
+            message, 422, "PATCH"
+        )));
+        assert!(!checkpoint_retry::rejected_ref(&refusal(
+            message, 409, "PATCH"
+        )));
+        assert!(!checkpoint_retry::rejected_ref(&refusal(
+            message, 422, "POST"
+        )));
+    }
+    assert!(!checkpoint_retry::rejected_ref(&refusal(
+        "Validation Failed",
+        422,
+        "PATCH"
+    )));
+    assert!(!checkpoint_retry::rejected_ref(&refusal(
+        "Server Error",
+        500,
+        "PATCH"
+    )));
+}
