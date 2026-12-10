@@ -491,6 +491,33 @@ fn new_deliveries_wait_for_production_readiness_and_available_capacity() {
 }
 
 #[test]
+fn waiting_admissions_do_not_starve_unused_capacity_or_each_other() {
+    let waiting = |id: &str, at: i64| json!({"remote":{"id":id},"status":"accepted","sourceReview":{"requestPath":"retained original request","lastAttemptAt":at,"nextAttemptAt":990}});
+    let mut state = json!({"records":{
+        "older":waiting("one",700),
+        "recent":waiting("two",800),
+        "untouched":{"remote":{"id":"three"},"status":"accepted"},
+        "deferred":{"remote":{"id":"four"},"status":"accepted","sourceReview":{"nextAttemptAt":5000}},
+        "unknown":{"status":"sending"}
+    }});
+    assert_eq!(
+        due_originals(&state, 1000, 2, 3).unwrap(),
+        ["untouched", "older"],
+        "free capacity must progress an untouched original before repeating all waiting reviews"
+    );
+    assert_eq!(
+        due_originals(&state, 1000, 2, 2).unwrap(),
+        ["older", "recent"]
+    );
+    state["records"]["untouched"]["sourceReview"] =
+        json!({"requestPath":"newly saved request","lastAttemptAt":1000,"nextAttemptAt":1120});
+    assert_eq!(
+        due_originals(&state, 1201, 2, 3).unwrap(),
+        ["older", "recent"]
+    );
+}
+
+#[test]
 fn configured_intake_capacity_bounds_original_source_submissions() {
     let (dir, mut memory, mut remote, key) = original();
     for k in ["busy1", "busy2"] {

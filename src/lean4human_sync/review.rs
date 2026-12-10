@@ -694,6 +694,56 @@ fn step(
 ) -> Result<Value> {
     step_with_capacity(subject, limit, root, clock, journal, receiver, 2)
 }
+fn due_originals(
+    state: &Value,
+    clock: i64,
+    limit: usize,
+    max_pending: usize,
+) -> Result<Vec<String>> {
+    let mut queue = Vec::new();
+    let active_count = object(&state["records"])?
+        .values()
+        .filter(|r| {
+            r["sourceReview"]["requestPath"].is_string()
+                && r["sourceReview"]["stage"] != "requires_source_revision"
+                && r["status"] != "ready"
+        })
+        .count();
+    let mut slots = max_pending.saturating_sub(active_count);
+    for (key, r) in object(&state["records"])? {
+        if !r["remote"]["id"].is_string()
+            || r["status"] == "ready"
+            || r["remote"]["stage"] == "deleted"
+            || r["sourceReview"]["stage"] == "requires_source_revision"
+            || r["sourceReview"]["nextAttemptAt"].as_i64().unwrap_or(0) > clock
+        {
+            continue;
+        }
+        let active = r["sourceReview"]["requestPath"].is_string();
+        queue.push((
+            r["sourceReview"]["lastAttemptAt"].as_i64().unwrap_or(0),
+            !active,
+            key.clone(),
+        ));
+    }
+    // Rechecking submitted reviews must not consume every per-pass slot while
+    // unused admission capacity and untouched originals are still available.
+    queue.sort();
+    let mut selected = Vec::new();
+    for (_, fresh, key) in queue {
+        if selected.len() == limit {
+            break;
+        }
+        if fresh {
+            if slots == 0 {
+                continue;
+            }
+            slots -= 1;
+        }
+        selected.push(key);
+    }
+    Ok(selected)
+}
 fn step_with_capacity(
     subject: &str,
     limit: usize,
@@ -717,46 +767,9 @@ fn step_with_capacity(
             && state["destination"] == DESTINATION,
         "original intake subject/destination differs",
     )?;
-    let mut queue = Vec::new();
-    let active_count = object(&state["records"])?
-        .values()
-        .filter(|r| {
-            r["sourceReview"]["requestPath"].is_string()
-                && r["sourceReview"]["stage"] != "requires_source_revision"
-                && r["status"] != "ready"
-        })
-        .count();
-    let mut slots = max_pending.saturating_sub(active_count);
-    for (key, r) in object(&state["records"])? {
-        if !r["remote"]["id"].is_string()
-            || r["status"] == "ready"
-            || r["remote"]["stage"] == "deleted"
-            || r["sourceReview"]["stage"] == "requires_source_revision"
-            || r["sourceReview"]["nextAttemptAt"].as_i64().unwrap_or(0) > clock
-        {
-            continue;
-        }
-        let active = r["sourceReview"]["requestPath"].is_string();
-        queue.push((
-            !active,
-            r["sourceReview"]["lastAttemptAt"].as_i64().unwrap_or(0),
-            key.clone(),
-        ));
-    }
-    queue.sort();
+    let queue = due_originals(&state, clock, limit, max_pending)?;
     let mut events = Vec::new();
-    let mut processed = 0;
-    for (fresh, _, key) in queue {
-        if processed == limit {
-            break;
-        }
-        if fresh {
-            if slots == 0 {
-                continue;
-            }
-            slots -= 1;
-        }
-        processed += 1;
+    for key in queue {
         state["records"][&key]["sourceReview"]["lastAttemptAt"] = json!(clock);
         state["records"][&key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
         journal.save(&state, BTreeMap::new())?;
