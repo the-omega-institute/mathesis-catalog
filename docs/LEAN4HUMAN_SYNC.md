@@ -375,6 +375,19 @@ replays the saved review and recovers the original ID as before. Every event in 
 run report carries `elapsed_ms`, the wall time of that original's receiver and
 ledger work, so the configured pace can be compared with measured durations.
 
+A measured serial run (48607737770) spent 1,415 of its 1,500 seconds on 35 visits:
+a median of 28 seconds for an admission check, 43 seconds for the ready readback
+and 53 seconds for a review submission. Those durations are the receiver's own
+synchronous GitHub work, so `MATHESIS_LEAN4HUMAN_INTAKE_WORKERS` (default 1,
+maximum 8) lets a pass visit several due originals at once. Each worker has its
+own authenticated receiver client and visits one original at a time with the
+unchanged per-original procedure. The ledger keeps a single writer: the
+coordinating thread merges a worker's own record into the one index and saves it
+before that worker continues, so durable intent still precedes every receiver
+write. After a failed checkpoint no further checkpoint of the pass is written. A
+shared receiver deadline (HTTP 429 or `Retry-After`) or any error stops all
+workers after their current original. New publications remain serial.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery

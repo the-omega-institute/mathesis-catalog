@@ -1025,3 +1025,237 @@ fn a_short_curated_credit_is_completed_only_from_the_frozen_source_authors() {
     assert!(complete_credit("Ma.", "en", &json!([])).is_err());
     assert!(complete_credit("  ", "en", &authors).is_err());
 }
+
+/// The single-original fixture with its record repeated under further keys.
+/// These tests use a synthetic visit, so the copies need only be due.
+fn due_fixture(copies: usize) -> (Memory, Vec<Box<dyn Intake + Send>>, Vec<String>) {
+    let (_dir, mut memory, remote, key) = original();
+    let mut keys = vec![key.clone()];
+    let record = memory.state.as_ref().unwrap()["records"][&key].clone();
+    for n in 1..copies {
+        let copy = format!("{n:064x}");
+        memory.state.as_mut().unwrap()["records"][&copy] = record.clone();
+        keys.push(copy);
+    }
+    (memory, vec![Box::new(remote)], keys)
+}
+fn more_receivers(pool: &mut Vec<Box<dyn Intake + Send>>, total: usize) {
+    while pool.len() < total {
+        pool.push(Box::new(original().2));
+    }
+}
+fn visited(memory: &Memory, key: &str) -> bool {
+    memory.state.as_ref().unwrap()["records"][key]["visited"] == true
+}
+
+#[test]
+fn workers_visit_originals_concurrently_and_one_thread_writes_every_checkpoint() {
+    let (mut memory, mut pool, keys) = due_fixture(4);
+    more_receivers(&mut pool, 2);
+    // Two visits must be inside the receiver call at once for either to return.
+    let together = std::sync::Barrier::new(2);
+    let report = step_workers(
+        "subject",
+        25,
+        1000,
+        &mut memory,
+        &mut pool,
+        2000,
+        &|| false,
+        &|state, key, journal, _| {
+            state["records"][key]["sourceReview"]["stage"] = json!("visiting");
+            journal.save(state, BTreeMap::new())?;
+            together.wait();
+            let receipt = packed(&json!({"visited":key}));
+            let path = format!("lean4human-sync/receipts/{}.json", sha(&receipt));
+            state["records"][key]["visited"] = json!(true);
+            journal.save(state, BTreeMap::from([(path.clone(), receipt.clone())]))?;
+            assert_eq!(journal.artifact(&path)?, receipt);
+            Ok(json!({"id":key,"stage":"visited"}))
+        },
+    )
+    .unwrap();
+    assert_eq!(report["workers"], 2);
+    assert_eq!(arr(&report["events"]).len(), 4);
+    assert!(arr(&report["events"])
+        .iter()
+        .all(|e| e["stage"] == "visited" && e["elapsed_ms"].is_u64()));
+    // One intent, one stage and one result checkpoint per original, none lost.
+    assert_eq!(memory.saves, 12);
+    for key in &keys {
+        let record = &memory.state.as_ref().unwrap()["records"][key];
+        assert!(visited(&memory, key), "{key}");
+        assert_eq!(record["sourceReview"]["lastAttemptAt"], 1000);
+        assert_eq!(record["sourceReview"]["stage"], "visiting");
+    }
+    assert_eq!(memory.files.len(), original().1.files.len() + 4);
+}
+
+#[test]
+fn a_shared_receiver_deadline_stops_the_workers_and_is_saved_in_the_one_index() {
+    let (mut memory, mut pool, keys) = due_fixture(3);
+    let report = step_workers(
+        "subject",
+        25,
+        1000,
+        &mut memory,
+        &mut pool,
+        2000,
+        &|| false,
+        &|state, key, journal, _| {
+            state["records"][key]["visited"] = json!(true);
+            state["receiverNextAttemptAt"] = json!(1500);
+            journal.save(state, BTreeMap::new())?;
+            Ok(json!({"id":key,"stage":"provider_backoff"}))
+        },
+    )
+    .unwrap();
+    assert_eq!(report["waiting_until"], 1500);
+    assert_eq!(arr(&report["events"]).len(), 1);
+    assert_eq!(
+        memory.state.as_ref().unwrap()["receiverNextAttemptAt"],
+        1500
+    );
+    assert_eq!(keys.iter().filter(|k| visited(&memory, k)).count(), 1);
+    // A later pass honours the saved deadline before any visit.
+    let waiting = step_workers(
+        "subject",
+        25,
+        1400,
+        &mut memory,
+        &mut pool,
+        2000,
+        &|| false,
+        &|_, _, _, _| panic!("no visit before the receiver deadline"),
+    )
+    .unwrap();
+    assert_eq!(waiting["waiting_until"], 1500);
+}
+
+#[test]
+fn a_failed_visit_or_checkpoint_ends_the_pass_without_replaying_the_stale_index() {
+    // A visit error is returned after the checkpoints already written.
+    let (mut memory, mut pool, keys) = due_fixture(3);
+    let error = step_workers(
+        "subject",
+        25,
+        1000,
+        &mut memory,
+        &mut pool,
+        2000,
+        &|| false,
+        &|state, key, journal, _| {
+            state["records"][key]["visited"] = json!(true);
+            journal.save(state, BTreeMap::new())?;
+            Err(Error::Invalid("fixture visit failed".into()))
+        },
+    )
+    .unwrap_err();
+    assert!(error.to_string().contains("fixture visit failed"));
+    assert_eq!(keys.iter().filter(|k| visited(&memory, k)).count(), 1);
+
+    // After a lost checkpoint, no later checkpoint of this pass is written.
+    let (mut memory, mut pool, keys) = due_fixture(2);
+    memory.fail = Some(2);
+    let error = step_workers(
+        "subject",
+        25,
+        1000,
+        &mut memory,
+        &mut pool,
+        2000,
+        &|| false,
+        &|state, key, journal, _| {
+            state["records"][key]["visited"] = json!(true);
+            assert!(journal.save(state, BTreeMap::new()).is_err());
+            journal.save(state, BTreeMap::new())?;
+            Ok(json!({"id":key,"stage":"unreachable"}))
+        },
+    )
+    .unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("earlier intake checkpoint failed"));
+    assert_eq!(memory.saves, 2);
+    assert!(keys.iter().all(|k| !visited(&memory, k)));
+}
+
+#[test]
+fn a_spent_budget_still_visits_exactly_the_first_original_with_several_workers() {
+    let (mut memory, mut pool, keys) = due_fixture(4);
+    more_receivers(&mut pool, 3);
+    let report = step_workers(
+        "subject",
+        25,
+        1000,
+        &mut memory,
+        &mut pool,
+        2000,
+        &|| true,
+        &|state, key, journal, _| {
+            state["records"][key]["visited"] = json!(true);
+            journal.save(state, BTreeMap::new())?;
+            Ok(json!({"id":key,"stage":"visited"}))
+        },
+    )
+    .unwrap();
+    assert_eq!(arr(&report["events"]).len(), 1);
+    assert_eq!(keys.iter().filter(|k| visited(&memory, k)).count(), 1);
+    assert!(more_than_eight_workers_are_refused());
+}
+fn more_than_eight_workers_are_refused() -> bool {
+    let (mut memory, mut pool, _) = due_fixture(1);
+    more_receivers(&mut pool, 9);
+    step_workers(
+        "subject",
+        25,
+        1000,
+        &mut memory,
+        &mut pool,
+        2000,
+        &|| false,
+        &|_, _, _, _| unreachable!(),
+    )
+    .is_err()
+}
+
+#[test]
+fn a_worker_runs_the_same_original_visit_as_the_serial_pass() {
+    let (dir, mut serial, mut remote, key) = original();
+    let expected = step("subject", 1, dir.path(), 1000, &mut serial, &mut remote).unwrap();
+    let (dir, mut memory, remote, same) = original();
+    assert_eq!(same, key);
+    let mut pool: Vec<Box<dyn Intake + Send>> = vec![Box::new(remote)];
+    let root = dir.path();
+    let report = step_workers(
+        "subject",
+        1,
+        1000,
+        &mut memory,
+        &mut pool,
+        2,
+        &|| false,
+        &|state, key, journal, receiver| {
+            advance_one(state, key, "subject", 1000, root, journal, receiver)
+        },
+    )
+    .unwrap();
+    assert_eq!(report["events"][0]["stage"], expected["events"][0]["stage"]);
+    assert_eq!(report["events"][0]["stage"], "review_submitted");
+    assert_eq!(report["records"], expected["records"]);
+    // The two fixtures are separate Git repositories, so revision-bound bytes
+    // differ between them; the visit's shape and checkpoints do not.
+    let shape = |memory: &Memory| {
+        let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
+        (
+            review["stage"].clone(),
+            review["lastAttemptAt"].clone(),
+            review["nextAttemptAt"].clone(),
+            review["submissionHttpStatus"].clone(),
+            object(review).unwrap().keys().cloned().collect::<Vec<_>>(),
+            memory.files.len(),
+            memory.saves,
+        )
+    };
+    assert_eq!(shape(&memory), shape(&serial));
+}
