@@ -171,6 +171,63 @@ fn public_projection_retains_exact_bytes_and_is_repeatable_without_new_sender_ca
     .unwrap();
     assert_eq!(first, fixture);
 }
+
+#[test]
+fn edited_display_metadata_keeps_result_reads_and_public_validation_on_the_original_target() {
+    for mutation in 0..6 {
+        let (mut memory, public, key) = fixture();
+        let mut request: Value =
+            serde_json::from_slice(&memory.files[&request_path(&key)]).unwrap();
+        request["title"] = json!("Original title");
+        request["statement"] = json!("Every natural number equals itself.");
+        request["assumptions"] = json!("Natural numbers include zero.");
+        request["translations"] =
+            json!({"zh":{"title":"原题名","statement":"每个自然数都等于自身。"}});
+        request["tags"] = json!([{"category":"form","key":"proved-in-source"}]);
+        let request_bytes = serde_json::to_vec(&request).unwrap();
+        memory.state["records"][&key]["requestSha256"] = json!(sha(&request_bytes));
+        memory
+            .files
+            .insert(request_path(&key), request_bytes.clone());
+        let old_path = s(&memory.state["records"][&key]["receiptPath"]).to_owned();
+        let mut publication: Value = serde_json::from_slice(&memory.files[&old_path]).unwrap();
+        publication["content"] = request;
+        publication["content"]["title"] = json!("Revised title for readers");
+        publication["content"]["translations"]["zh"]["title"] = json!("面向读者的新题名");
+        publication["content"]["translations"]["en"] =
+            json!({"title":"Revised title for readers","source":"The cited manuscript."});
+        publication["content"]["references"] =
+            json!([{"citation":"Original author's manuscript","url":"https://example.org/source"}]);
+        match mutation {
+            0 => {}
+            1 => publication["content"]["statement"] = json!("Changed mathematical statement"),
+            2 => publication["content"]["assumptions"] = json!("Only positive natural numbers"),
+            3 => publication["content"]["translations"]["zh"]["statement"] = json!("另一命题。"),
+            4 => {
+                publication["content"]["targetRegistration"]["authors"] =
+                    json!(["Different author"])
+            }
+            _ => publication["content"]["tags"][0]["key"] = json!("conjecture"),
+        }
+        let path = put(&mut memory.files, &publication);
+        memory.state["records"][&key]["receiptPath"] = json!(path);
+        let report = read(&mut memory, &public, 1000);
+        if mutation == 0 {
+            assert_eq!(
+                memory.state["records"][&key]["result_read_state"],
+                "complete"
+            );
+            validate_projection(&report).unwrap();
+            assert_eq!(memory.files[&request_path(&key)], request_bytes);
+        } else {
+            assert_eq!(
+                memory.state["records"][&key]["result_read_state"],
+                "unavailable_or_mismatched"
+            );
+            assert!(memory.state["records"][&key]["result_path"].is_null());
+        }
+    }
+}
 #[test]
 fn paged_late_results_remain_attributed_to_original_source_and_author() {
     let (mut memory, mut public, key) = fixture();

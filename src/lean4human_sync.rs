@@ -659,6 +659,48 @@ fn operation_started(record: &Value) -> bool {
     record["remote"].is_object() || record["attempts"].as_u64().unwrap_or(0) > 0
 }
 
+// Titles, citations and localized source display can be edited on an assigned
+// receiver ID. The original mathematical content and registered source cannot.
+fn same_publication_target(original: &Value, received: &Value) -> bool {
+    [
+        "statement",
+        "assumptions",
+        "leanInputKind",
+        "leanStatement",
+        "targetRegistration",
+    ]
+    .into_iter()
+    .all(|field| original[field] == received[field])
+        && original["translations"].as_object().is_none_or(|locales| {
+            locales.iter().all(|(locale, text)| {
+                ["statement", "assumptions"].into_iter().all(|field| {
+                    text.get(field)
+                        .is_none_or(|value| *value == received["translations"][locale][field])
+                })
+            })
+        })
+}
+
+fn same_publication_form(original: &Value, received: &Value) -> bool {
+    original.get("tags").is_none()
+        || received["tags"].as_array().is_some_and(|tags| {
+            tags.iter()
+                .filter(|tag| {
+                    tag["category"] == "form"
+                        && matches!(
+                            s(&tag["key"]),
+                            "proved-in-source"
+                                | "open-question"
+                                | "conjecture"
+                                | "definition"
+                                | "other"
+                        )
+                })
+                .map(|tag| &tag["key"])
+                .eq(std::iter::once(&original["tags"][0]["key"]))
+        })
+}
+
 fn observe(
     record: &mut Value,
     reply: &Reply,
@@ -687,7 +729,7 @@ fn observe(
     // Only the first binding attests delivery of the editorial fields. A later
     // metadata PATCH on that same receiver ID is expected to edit them.
     let received = &receipt["content"];
-    let editorial_matches = ["title", "source", "assumptions"]
+    let editorial_matches = ["title", "source"]
         .iter()
         .all(|key| received[*key] == content[*key])
         && ["title", "source"].iter().all(|key| {
@@ -701,34 +743,9 @@ fn observe(
         && record["remote"]["problemId"] == receipt["problemId"];
     ensure(
         receipt["publishedBy"] == subject
-            && (content.get("tags").is_none()
-                || receipt["content"]["tags"].as_array().is_some_and(|tags| {
-                    tags.iter()
-                        .filter(|tag| {
-                            tag["category"] == "form"
-                                && matches!(
-                                    s(&tag["key"]),
-                                    "proved-in-source"
-                                        | "open-question"
-                                        | "conjecture"
-                                        | "definition"
-                                        | "other"
-                                )
-                        })
-                        .map(|tag| &tag["key"])
-                        .eq(std::iter::once(&content["tags"][0]["key"]))
-                }))
+            && same_publication_form(&content, received)
             && (editorial_matches || already_bound)
-            && [
-                "statement",
-                "leanInputKind",
-                "leanStatement",
-                "targetRegistration",
-            ]
-            .into_iter()
-            .all(|field| receipt["content"][field] == content[field])
-            && receipt["content"]["translations"]["zh"]["statement"]
-                == content["translations"]["zh"]["statement"],
+            && same_publication_target(&content, received),
         "receiver publication binding differs",
     )?;
     if let Some(previous) = record.get("remote") {

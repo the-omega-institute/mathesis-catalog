@@ -202,6 +202,14 @@ the admitted baseline commit. A delayed page or different environment stays
 `awaiting_public_readback`. Statement elaboration, admission and a verified proof
 remain distinct; this sender never awards proof credit.
 
+The public result reader and result-projection validator use the same mathematical
+binding as original-ID intake. After the first assigned-ID binding, editorial
+titles, citations and localized source display may change through Lean4Human's
+metadata interface. This does not replace the retained original request. Statement,
+assumptions, Lean input and registered source, supplied translated statements and
+assumptions, and the primary source form must still match. Publisher, publication,
+repository, public target, baseline and environment checks remain mandatory.
+
 ## GitHub Actions and publisher configuration
 
 `lean4human-sync advance-existing --apply --limit 1 --budget-seconds 600` completes

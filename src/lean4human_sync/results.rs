@@ -109,12 +109,10 @@ fn original(
             && record["remote"]["stage"] == "ready",
         "original publication/source/subject binding differs",
     )?;
-    let request_fields = object(&request)?;
     let bound = |receipt: &Value| {
         receipt["publishedBy"] == subject
-            && request_fields
-                .iter()
-                .all(|(key, value)| receipt["content"][key] == *value)
+            && same_publication_target(&request, &receipt["content"])
+            && same_publication_form(&request, &receipt["content"])
             && receipt["id"] == record["remote"]["id"]
             && receipt["problemId"] == record["remote"]["problemId"]
             && receipt["repository"]["id"] == record["remote"]["repositoryId"]
@@ -618,9 +616,8 @@ pub fn validate_projection(document: &Value) -> Result<()> {
                 && receipt["id"] == origin["publication_id"]
                 && receipt["stage"] == "ready"
                 && matches(r"^[a-f0-9]{24}$", s(&receipt["id"]))
-                && object(&request)?
-                    .iter()
-                    .all(|(k, v)| receipt["content"][k] == *v)
+                && same_publication_target(&request, &receipt["content"])
+                && same_publication_form(&request, &receipt["content"])
                 && request["leanStatement"] == origin["target"]["lean"]
                 && sha(s(&origin["target"]["lean"]).as_bytes()) == origin["target"]["sha256"]
                 && request["targetRegistration"]["authors"] == origin["source"]["authors"],
