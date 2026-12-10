@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-10T05:03:24.676272967Z`.
+Snapshot: `2026-12-10T07:44:13.657832105Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -273,7 +273,7 @@ Snapshot: `2026-12-10T05:03:24.676272967Z`.
 | [Coprime realizations for Tărnăuceanu's normality-degree conjecture: extending Ahearn, Huber and Sherman](https://github.com/mathesis-papers/10.5281-zenodo.24637317-coprime-realizations-for-tarnauceanu-s-normality-degree-conjecture) | 2 | [DOI](https://doi.org/10.5281/zenodo.24637318) |  | 0 / 0 / 0 | 5 no target yet |
 | [Sharp quotients and column polynomials: alternative proofs for OEIS A355257, revision 37, Comments, after Benyattou-Mihoubi (2017) and Fried (2025)](https://github.com/mathesis-papers/10.5281-zenodo.24406608-sharp-quotients-and-column-polynomials-alternative-proofs-for-oeis-a355257) | [2](https://github.com/mathesis-papers/10.5281-zenodo.24406608-sharp-quotients-and-column-polynomials-alternative-proofs-for-oeis-a355257/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.24406609) | en, zh | 1 / 1 / 0 | 9 no target yet |
 | [Resolving User3's orthogonal absolute-product question: minimum and minimizers](https://github.com/mathesis-papers/10.5281-zenodo.23885983-resolving-user3-s-orthogonal-absolute-product-question-minimum-and) | [2](https://github.com/mathesis-papers/10.5281-zenodo.23885983-resolving-user3-s-orthogonal-absolute-product-question-minimum-and/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.23885984) | en, zh | 0 / 0 / 0 | 4 no target yet |
-| [Nonuniqueness in Vega Coso's question on accidental neutrality](https://github.com/mathesis-papers/10.5281-zenodo.24582001-nonuniqueness-in-vega-coso-s-question-on-accidental-neutrality) | 3 | [DOI](https://doi.org/10.5281/zenodo.24582002) |  | 0 / 0 / 0 | 4 no target yet |
+| [Nonuniqueness and sharp counts in Vega Coso's question on accidental neutrality](https://github.com/mathesis-papers/10.5281-zenodo.24582001-nonuniqueness-in-vega-coso-s-question-on-accidental-neutrality) | 4 | Awaiting DOI |  | 0 / 0 / 0 | 5 no target yet |
 | [Vélez Caicedo and Cadavid's numerical-semigroup realizability question: prescribed maxima and reduced spectral data](https://github.com/mathesis-papers/10.5281-zenodo.24404957-velez-caicedo-and-cadavid-s-numerical-semigroup-realizability-question) | [2](https://github.com/mathesis-papers/10.5281-zenodo.24404957-velez-caicedo-and-cadavid-s-numerical-semigroup-realizability-question/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.24404958) | en, zh | 1 / 1 / 0 | 6 no target yet |
 | [Deterministic Arms and Stability in the Viakhirev–Borodin–Mkrtchian Winner's Bias Bound](https://github.com/mathesis-papers/10.5281-zenodo.24831251-deterministic-arms-and-stability-in-the-viakhirev-borodin-mkrtchian-winner) | 2 | [DOI](https://doi.org/10.5281/zenodo.24831252) |  | 0 / 0 / 0 | 3 no target yet |
 | [Exact W and generalized-GHZ Bell-measurement optima: Completing Chakrabarty–Kundu (2026), Section III D, page 5: Table III and Eq. (15), with the Horodecki (1995) single-node consequence](https://github.com/mathesis-papers/10.5281-zenodo.24409078-exact-w-and-generalized-ghz-bell-measurement-optima-completing-chakrabarty) | 2 | [DOI](https://doi.org/10.5281/zenodo.24409079) |  | 0 / 0 / 0 | 6 no target yet |
