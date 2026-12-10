@@ -1089,7 +1089,9 @@ fn reconcile_selected_with(
             // retry returns an unbound error body. The original bytes stay immutable.
             r["publicationReceiptPath"] = r["receiptPath"].clone();
         }
-        if accepted && r["remote"]["stage"] == "ready" && disclosures::confirmed(&reply) {
+        let disclosure_confirmed =
+            disclosures::confirmed(&reply) && r["agentDisclosureState"] != "pending";
+        if accepted && r["remote"]["stage"] == "ready" && disclosure_confirmed {
             let receipt: Value = serde_json::from_slice(&reply.bytes)?;
             match receiver.ready(&receipt, c) {
                 Ok(evidence) => {
@@ -1105,7 +1107,7 @@ fn reconcile_selected_with(
                 }
             }
         }
-        if accepted && !disclosures::confirmed(&reply) {
+        if accepted && !disclosure_confirmed {
             r["status"] = json!("awaiting_agent_disclosure_readback");
             r["lastError"] = json!("agent_disclosure_readback_pending");
             r["nextAttemptAt"] = json!(clock + 300);
