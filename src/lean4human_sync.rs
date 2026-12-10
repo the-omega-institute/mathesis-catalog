@@ -837,8 +837,12 @@ fn reconcile_selected_with(
             "observation requires an existing original record",
         )?;
     }
-    if state["nextAttemptAt"].as_i64().unwrap_or(0) > clock {
-        report["waiting_until"] = state["nextAttemptAt"].clone();
+    let wait_until = state["nextAttemptAt"]
+        .as_i64()
+        .unwrap_or(0)
+        .max(state["receiverNextAttemptAt"].as_i64().unwrap_or(0));
+    if wait_until > clock {
+        report["waiting_until"] = json!(wait_until);
         report["records"] = summary(&state);
         return Ok(report);
     }
@@ -1009,6 +1013,7 @@ fn reconcile_selected_with(
                 };
                 state["records"][&key]["lastError"] = json!(code);
                 state["nextAttemptAt"] = json!(clock + HOUR);
+                state["receiverNextAttemptAt"] = json!(clock + HOUR);
                 journal.save(&state, BTreeMap::new())?;
                 events.push(json!({"identity":identity,"status":code}));
                 break;
@@ -1067,7 +1072,9 @@ fn reconcile_selected_with(
             || reply.status >= 500
             || [401, 403].contains(&reply.status);
         if pause {
-            state["nextAttemptAt"] = json!(reply.retry_at.unwrap_or(clock + HOUR).max(clock + 60));
+            let next = reply.retry_at.unwrap_or(clock + HOUR).max(clock + 60);
+            state["nextAttemptAt"] = json!(next);
+            state["receiverNextAttemptAt"] = json!(next);
         }
         journal.save(&state, files)?;
         events.push(json!({"identity":identity,"status":state["records"][&key]["status"],"problemId":state["records"][&key]["remote"]["problemId"],"receiver_stage":state["records"][&key]["remote"]["stage"],"receiver_step":state["records"][&key]["remote"]["provisioning"]["step"],"receiver_error":state["records"][&key]["remote"]["provisioning"]["errorCode"],"error":state["records"][&key]["lastError"]}));

@@ -441,7 +441,64 @@ fn advance_one(
     )?;
     let (candidate, package) = candidate(&original, key, journal)?;
     let mut reply = receiver.publication(&id)?;
-    ensure(reply.status == 200, "original publication unavailable")?;
+    if reply.status != 200 {
+        let retryable = matches!(reply.status, 408 | 429 | 500..=599);
+        let shared = reply.status == 429 || reply.retry_at.is_some_and(|at| at > clock);
+        let next = reply
+            .retry_at
+            .unwrap_or(
+                clock
+                    + if reply.status == 429 || !retryable {
+                        HOUR
+                    } else {
+                        300
+                    },
+            )
+            .max(clock + 30);
+        let detail: Value = serde_json::from_slice(&reply.bytes).unwrap_or(Value::Null);
+        let review = &mut state["records"][key]["sourceReview"];
+        review["publicationReadHttpStatus"] = json!(reply.status);
+        review["publicationReadError"] = if detail["error"].is_null() {
+            json!(format!("http_{}", reply.status))
+        } else {
+            detail["error"].clone()
+        };
+        review["stage"] = json!(if retryable {
+            "awaiting_publication_read"
+        } else {
+            "publication_read_rejected"
+        });
+        review["nextAttemptAt"] = json!(next);
+        if retryable && shared {
+            state["receiverNextAttemptAt"] = json!(next);
+        }
+        receipt(
+            state,
+            key,
+            "publicationReadResponsePath",
+            reply.bytes,
+            journal,
+        )?;
+        ensure(
+            retryable,
+            format!(
+                "original publication read rejected (HTTP {}); inspect saved response",
+                reply.status
+            ),
+        )?;
+        return Ok(
+            json!({"id":id,"stage":if shared {"provider_backoff"} else {"awaiting_publication_read"},"http_status":reply.status,"retry_at":next}),
+        );
+    }
+    state["records"][key]["sourceReview"]["publicationReadHttpStatus"] = json!(200);
+    state["records"][key]["sourceReview"]["publicationReadError"] = Value::Null;
+    receipt(
+        state,
+        key,
+        "publicationReadResponsePath",
+        reply.bytes.clone(),
+        journal,
+    )?;
     ensure(
         observe(&mut state["records"][key], &reply, &candidate, subject)?,
         "original publication differs",
@@ -455,7 +512,9 @@ fn advance_one(
             &candidate.request,
             Some(&id),
         )?;
-        let observed = observe(&mut state["records"][key], &reply, &candidate, subject)?;
+        let observed = observe(&mut state["records"][key], &reply, &candidate, subject);
+        state["records"][key]["sourceReview"]["recoveryHttpStatus"] = json!(reply.status);
+        receiver_backoff(state, &reply, clock);
         receipt(
             state,
             key,
@@ -463,6 +522,7 @@ fn advance_one(
             reply.bytes.clone(),
             journal,
         )?;
+        let observed = observed?;
         if !observed || state["records"][key]["remote"]["stage"] == "failed" {
             state["records"][key]["sourceReview"]["nextAttemptAt"] =
                 json!(reply.retry_at.unwrap_or(clock + HOUR).max(clock + 60));
@@ -561,13 +621,30 @@ fn advance_one(
             &candidate.request,
             Some(&id),
         )?;
-        ensure(
-            observe(&mut state["records"][key], &r, &candidate, subject)?,
-            "original admission recovery differs",
-        )?;
-        state["records"][key]["sourceReview"]["stage"] = json!("awaiting_receiver_admission");
-        state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
+        let observed = observe(&mut state["records"][key], &r, &candidate, subject);
+        receiver_backoff(state, &r, clock);
+        let accepted = matches!(&observed, Ok(true));
+        let failed = accepted && state["records"][key]["remote"]["stage"] == "failed";
+        state["records"][key]["sourceReview"]["admissionHttpStatus"] = json!(r.status);
+        if accepted {
+            state["records"][key]["sourceReview"]["stage"] = json!(if failed {
+                "recovery_wait"
+            } else {
+                "awaiting_receiver_admission"
+            });
+            state["records"][key]["sourceReview"]["nextAttemptAt"] = json!(if failed {
+                r.retry_at.unwrap_or(clock + HOUR).max(clock + 60)
+            } else {
+                clock + 120
+            });
+        }
         receipt(state, key, "admissionResponsePath", r.bytes, journal)?;
+        ensure(observed?, "original admission recovery differs")?;
+        if failed {
+            return Ok(
+                json!({"id":id,"stage":"recovery_wait","error":state["records"][key]["remote"]["provisioning"]}),
+            );
+        }
         return Ok(json!({"id":id,"stage":"awaiting_receiver_admission"}));
     }
     ensure(
@@ -744,6 +821,36 @@ fn due_originals(
     }
     Ok(selected)
 }
+fn load_original_state(subject: &str, journal: &mut dyn Journal) -> Result<Value> {
+    let state = journal
+        .load()?
+        .ok_or_else(|| Error::Invalid("original publication ledger required".into()))?;
+    ensure(
+        state["schema"] == SCHEMA
+            && state["subject"] == subject
+            && state["destination"] == DESTINATION
+            && state["records"].is_object(),
+        "original intake subject/destination differs",
+    )?;
+    Ok(state)
+}
+fn receiver_backoff(state: &mut Value, reply: &Reply, clock: i64) {
+    let deadline = reply
+        .retry_at
+        .filter(|at| *at > clock)
+        .or_else(|| (reply.status == 429).then_some(clock + HOUR));
+    if let Some(deadline) = deadline {
+        let previous = state["receiverNextAttemptAt"].as_i64().unwrap_or(0);
+        state["receiverNextAttemptAt"] = json!(deadline.max(previous));
+    }
+}
+fn intake_wait(state: &Value, clock: i64) -> Option<Value> {
+    // The ordinary sender also backs off on live Mathesis source reads. That
+    // source deadline must not block recovery using frozen original requests.
+    (state["receiverNextAttemptAt"].as_i64().unwrap_or(0) > clock).then(|| {
+        json!({"mode":"advance_existing","new_publications":0,"events":[],"waiting_until":state["receiverNextAttemptAt"],"records":summary(state)})
+    })
+}
 fn step_with_capacity(
     subject: &str,
     limit: usize,
@@ -758,15 +865,10 @@ fn step_with_capacity(
         (1..=25).contains(&max_pending),
         "pending intake capacity must be 1..25",
     )?;
-    let mut state = journal
-        .load()?
-        .ok_or_else(|| Error::Invalid("original publication ledger required".into()))?;
-    ensure(
-        state["schema"] == SCHEMA
-            && state["subject"] == subject
-            && state["destination"] == DESTINATION,
-        "original intake subject/destination differs",
-    )?;
+    let mut state = load_original_state(subject, journal)?;
+    if let Some(wait) = intake_wait(&state, clock) {
+        return Ok(wait);
+    }
     let queue = due_originals(&state, clock, limit, max_pending)?;
     let mut events = Vec::new();
     for key in queue {
@@ -774,7 +876,13 @@ fn step_with_capacity(
         state["records"][&key]["sourceReview"]["nextAttemptAt"] = json!(clock + 120);
         journal.save(&state, BTreeMap::new())?;
         match advance_one(&mut state, &key, subject, clock, root, journal, receiver) {
-            Ok(event) => events.push(event),
+            Ok(event) => {
+                let shared_backoff = intake_wait(&state, clock).is_some();
+                events.push(event);
+                if shared_backoff {
+                    break;
+                }
+            }
             Err(error) => {
                 // Never rewrite/replay a failed checkpoint in the stale snapshot.
                 // A subsequent invocation reloads the original durable intent.
@@ -782,9 +890,11 @@ fn step_with_capacity(
             }
         }
     }
-    Ok(
-        json!({"mode":"advance_existing","new_publications":0,"events":events,"records":summary(&state)}),
-    )
+    let mut report = intake_wait(&state, clock).unwrap_or_else(
+        || json!({"mode":"advance_existing","new_publications":0,"records":summary(&state)}),
+    );
+    report["events"] = json!(events);
+    Ok(report)
 }
 fn replenishment_allowed(state: &Value, max_pending: usize) -> Result<bool> {
     let records = object(&state["records"])?;
@@ -808,6 +918,19 @@ pub fn advance(
         "intake execution budget must be <=1500 seconds",
     )?;
     let subject = configured_subject()?;
+    // Check a saved provider deadline before identity verification makes any
+    // receiver request. Public result reading remains a separate GET-only path.
+    let saved_wait = {
+        let mut github = Github::environment()?;
+        let mut journal = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
+        intake_wait(
+            &load_original_state(&subject, &mut journal)?,
+            chrono::Utc::now().timestamp(),
+        )
+    };
+    if let Some(wait) = saved_wait {
+        return Ok(wait);
+    }
     let mut receiver = Publisher::environment(&subject)?;
     let began = std::time::Instant::now();
     loop {
@@ -822,6 +945,12 @@ pub fn advance(
             &mut receiver,
             max_pending,
         )?;
+        if result["waiting_until"]
+            .as_i64()
+            .is_some_and(|at| at > chrono::Utc::now().timestamp())
+        {
+            return Ok(result);
+        }
         if allow_new {
             let state = journal
                 .load()?
