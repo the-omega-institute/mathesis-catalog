@@ -331,6 +331,13 @@ fn curated_original_recovers_submits_and_becomes_ready_without_any_model_or_new_
     schema(&request, &serde_json::from_str(INPUT_SCHEMA).unwrap()).unwrap();
     assert!(s(&request["audit"]["source_completeness_argument"])
         .contains("Reused the existing Mathesis independent curation audit verbatim"));
+    // The sender's last bound receipt predates source review and admission.
+    let pending_bytes = remote.reply().bytes;
+    let pending_path = format!("lean4human-sync/receipts/{}.json", sha(&pending_bytes));
+    memory
+        .files
+        .insert(pending_path.clone(), pending_bytes.clone());
+    memory.state.as_mut().unwrap()["records"][&key]["publicationReceiptPath"] = json!(pending_path);
     let original = remote.submissions[0].clone();
     remote.admit = true;
     step("subject", 1, dir.path(), 1121, &mut memory, &mut remote).unwrap();
@@ -340,6 +347,12 @@ fn curated_original_recovers_submits_and_becomes_ready_without_any_model_or_new_
         memory.state.as_ref().unwrap()["records"][&key]["status"],
         "ready"
     );
+    let record = &memory.state.as_ref().unwrap()["records"][&key];
+    let result_receipt: Value =
+        serde_json::from_slice(&memory.files[s(&record["publicationReceiptPath"])]).unwrap();
+    assert_eq!(result_receipt, remote.publication);
+    assert_eq!(result_receipt["stage"], "ready");
+    assert_eq!(memory.files[&pending_path], pending_bytes);
     assert_eq!(
         memory.state.as_ref().unwrap()["records"]
             .as_object()
