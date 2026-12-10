@@ -181,15 +181,40 @@ impl Api for Git {
             let objects = self.objects.lock().unwrap();
             let mut ancestor = head.to_owned();
             let mut count = 0;
+            let mut commits = Vec::new();
             while ancestor != base {
                 let Some(parent) = objects.commits[&ancestor]["parents"][0].as_str() else {
                     return Ok(Some(json!({"status":"diverged"})));
                 };
+                commits.push(json!({"sha":ancestor}));
                 ancestor = parent.to_owned();
                 count += 1;
             }
-            return Ok(Some(json!({"status":"ahead","ahead_by":count,
-                "base_commit":{"sha":base},"merge_base_commit":{"sha":base}})));
+            commits.reverse();
+            return Ok(Some(
+                json!({"status":"ahead","ahead_by":count,"commits":commits,
+                "base_commit":{"sha":base},"merge_base_commit":{"sha":base}}),
+            ));
+        }
+        // GitHub's commit read lists the files one commit changed against its parent.
+        if let Some(sha) = path.strip_prefix(&format!("/repos/{ORG}/production-state/commits/")) {
+            assert_eq!(method, "GET");
+            let objects = self.objects.lock().unwrap();
+            let commit = &objects.commits[sha];
+            let tree = &objects.trees[s(&commit["tree"]["sha"])];
+            let parent = commit["parents"][0]
+                .as_str()
+                .map(|p| &objects.trees[s(&objects.commits[p]["tree"]["sha"])]);
+            let names: std::collections::BTreeSet<&String> = tree
+                .keys()
+                .chain(parent.into_iter().flat_map(|t| t.keys()))
+                .collect();
+            let files: Vec<Value> = names
+                .into_iter()
+                .filter(|name| tree.get(*name) != parent.and_then(|t| t.get(*name)))
+                .map(|name| json!({"filename":name}))
+                .collect();
+            return Ok(Some(json!({"sha":sha,"files":files})));
         }
         let prefix = prefix();
         let suffix = path.strip_prefix(&prefix).expect("fixed ledger API");

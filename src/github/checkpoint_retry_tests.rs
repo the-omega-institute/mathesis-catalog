@@ -430,3 +430,134 @@ fn observation_does_not_rebase_over_a_longer_intervening_history() {
     drop(ledger);
     assert_eq!(api.objects.lock().unwrap().files()[path], packed(&old));
 }
+
+#[cfg(feature = "pipeline")]
+const INTAKE_INDEX: &str = "lean4human-sync/state.json";
+
+#[cfg(feature = "pipeline")]
+fn intake_git() -> Git {
+    let mut api = Git::new(&BTreeMap::from([(
+        INTAKE_INDEX.into(),
+        packed(&json!({"original":"unchanged","observed":0})),
+    )]));
+    api.wire_ref_errors = true;
+    api
+}
+
+#[cfg(feature = "pipeline")]
+fn intake_commit(peer: &mut Git, observed: u64) {
+    let mut ledger = Ledger::new(peer, "production-state").unwrap();
+    ledger.get_bytes(INTAKE_INDEX).unwrap();
+    ledger
+        .put_lean4human_observation(
+            &json!({"original":"unchanged","observed":observed}),
+            BTreeMap::new(),
+        )
+        .unwrap();
+}
+
+#[cfg(feature = "pipeline")]
+#[test]
+fn job_transition_recovers_across_a_run_of_lean4human_only_commits() {
+    let key = "a".repeat(64);
+    let mut api = intake_git();
+    let mut peer = api.peer();
+    api.at("POST", "/commits", move || {
+        for observed in 1..=3 {
+            intake_commit(&mut peer, observed);
+        }
+    });
+    let mut ledger = Ledger::new(&mut api, "production-state").unwrap();
+    let job = json!({"key":key,"phase":"awaiting_preparation","original_intent":"keep"});
+    ledger.create(&job).unwrap();
+    assert_eq!(ledger.get(&key).unwrap(), Some(job));
+    drop(ledger);
+    let objects = api.objects.lock().unwrap();
+    assert_eq!(objects.rejected_refs, 1);
+    assert_eq!(
+        objects.files()[INTAKE_INDEX],
+        packed(&json!({"original":"unchanged","observed":3}))
+    );
+}
+
+#[cfg(feature = "pipeline")]
+#[test]
+fn a_run_mixing_lean4human_commits_with_other_changes_still_needs_reconciliation() {
+    for other_job in [true, false] {
+        let mut api = intake_git();
+        let mut peer = api.peer();
+        api.at("POST", "/commits", move || {
+            intake_commit(&mut peer, 1);
+            if other_job {
+                Ledger::new(&mut peer, "production-state")
+                    .unwrap()
+                    .create(&json!({"key":"b".repeat(64),"phase":"authoring"}))
+                    .unwrap();
+            } else {
+                append_check(&mut peer, 'b');
+            }
+        });
+        let mut ledger = Ledger::new(&mut api, "production-state").unwrap();
+        let key = "a".repeat(64);
+        let error = ledger
+            .create(&json!({"key":key,"phase":"authoring"}))
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains(if other_job {
+                "advanced under another operator"
+            } else {
+                "not one commit beyond"
+            }),
+            "{error}"
+        );
+        assert!(ledger.get(&key).unwrap().is_none());
+    }
+}
+
+#[test]
+fn each_commit_of_a_lean4human_run_is_read_and_must_stay_inside_the_namespace() {
+    struct Commits(BTreeMap<String, Value>);
+    impl Api for Commits {
+        fn call(
+            &mut self,
+            _: &str,
+            path: &str,
+            _: Option<&Value>,
+            _: bool,
+        ) -> Result<Option<Value>> {
+            Ok(self.0.get(path.rsplit('/').next().unwrap()).cloned())
+        }
+    }
+    let (a, b) = ("a".repeat(40), "b".repeat(40));
+    let comparison = json!({"ahead_by":2,"commits":[{"sha":a},{"sha":b}]});
+    let inside = json!({"files":[{"filename":"lean4human-sync/state.json"}]});
+    let check = |second: Value, comparison: &Value| {
+        let mut api = Commits(BTreeMap::from([
+            (a.clone(), inside.clone()),
+            (b.clone(), second),
+        ]));
+        checkpoint_retry::only_lean4human_commits(&mut api, comparison).unwrap()
+    };
+    assert!(check(inside.clone(), &comparison));
+    // A job file changed and later restored is absent from the endpoint diff.
+    assert!(!check(
+        json!({"files":[{"filename":"lean4human-sync/state.json"},{"filename":format!("jobs/{}.json","c".repeat(64))}]}),
+        &comparison
+    ));
+    assert!(!check(
+        json!({"files":[{"filename":"lean4human-sync/x.json","previous_filename":"jobs/x.json"}]}),
+        &comparison
+    ));
+    assert!(!check(json!({"files":[]}), &comparison));
+    assert!(!check(json!({"sha":b}), &comparison));
+    let many: Vec<Value> = (0..300)
+        .map(|i| json!({"filename":format!("lean4human-sync/receipts/{i}.json")}))
+        .collect();
+    assert!(!check(json!({"files":many}), &comparison));
+    // GitHub lists at most 250 commits; a count that differs is not a full list.
+    assert!(!check(
+        inside.clone(),
+        &json!({"ahead_by":3,"commits":[{"sha":a},{"sha":b}]})
+    ));
+}
