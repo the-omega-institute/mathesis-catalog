@@ -675,7 +675,14 @@ fn lost_checkpoint_before_review_post_preserves_original_intent_and_makes_no_sub
 fn a_definitely_rejected_review_can_be_repaired_without_losing_the_original_request() {
     let (dir, mut memory, mut remote, key) = original();
     remote.reject_review = Some("invalid_source_review");
-    assert!(step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).is_err());
+    let rejected = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(rejected["events"][0]["stage"], "review_rejected");
+    assert_eq!(rejected["events"][0]["retry_at"], 1000 + HOUR);
+    assert_eq!(rejected["records"]["review_rejections"], 1);
+    // The same bytes are not posted again before the hourly revisit.
+    let quiet = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
+    assert_eq!(quiet["events"], json!([]));
+    assert_eq!(remote.submissions.len(), 1);
     // The retained production-style legacy request carried a short conclusion
     // without the existing audit argument. The upgraded adapter must revise it
     // only after the definite rejection, keeping both byte-addressed artifacts.
@@ -687,7 +694,15 @@ fn a_definitely_rejected_review_can_be_repaired_without_losing_the_original_requ
     memory.state.as_mut().unwrap()["records"][&key]["sourceReview"]["requestPath"] =
         json!(old_path);
     remote.reject_review = None;
-    let result = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
+    let result = step(
+        "subject",
+        1,
+        dir.path(),
+        1001 + HOUR,
+        &mut memory,
+        &mut remote,
+    )
+    .unwrap();
     assert_eq!(result["events"][0]["stage"], "review_submitted");
     let review = &memory.state.as_ref().unwrap()["records"][&key]["sourceReview"];
     assert_eq!(review["rejectedRequestPaths"], json!([old_path]));
@@ -992,4 +1007,21 @@ fn new_deliveries_are_sized_to_the_remaining_execution_budget() {
     assert_eq!(new_deliveries(6, 1200, 1000), Some(2));
     assert_eq!(new_deliveries(6, 1200, 1150), None);
     assert_eq!(new_deliveries(6, 1200, 1300), None);
+}
+
+#[test]
+fn a_short_curated_credit_is_completed_only_from_the_frozen_source_authors() {
+    let authors = json!(["Haobo Ma", "Wenlin Zhang"]);
+    assert_eq!(
+        complete_credit("Ma and Zhang.", "en", &authors).unwrap(),
+        "Ma and Zhang. Original source authors: Haobo Ma, Wenlin Zhang."
+    );
+    assert_eq!(
+        complete_credit("Ma 与 Zhang。", "zh", &authors).unwrap(),
+        "Ma 与 Zhang。 原始来源作者：Haobo Ma、Wenlin Zhang。"
+    );
+    let full = "Stated by the authors of the original source.";
+    assert_eq!(complete_credit(full, "en", &authors).unwrap(), full);
+    assert!(complete_credit("Ma.", "en", &json!([])).is_err());
+    assert!(complete_credit("  ", "en", &authors).is_err());
 }

@@ -290,6 +290,19 @@ These responses are not mathematical review rejections. Only a saved HTTP
 400/422 `invalid_source_review` response permits repairing a definitely rejected
 request; a temporary or uncertain outcome keeps the original request bytes.
 
+A definite `invalid_source_review` rejection concerns one original. Its stage
+becomes `review_rejected`, the saved request and response are kept, the same
+bytes are revisited hourly, and the pass continues with the other originals. The
+run report counts these as `review_rejections` and each event carries the
+receiver's diagnostic. Any other non-success status still stops the pass.
+
+The receiver validates a review with the Mathesis preparation contract, which
+requires at least 20 bytes in every reading field. A curated credit shorter than
+that (for example surnames only) is completed in the review request with the
+frozen source authors of the same package: `<credit> Original source authors:
+<names>.` and `<credit> 原始来源作者：<names>。`. A sufficient credit is sent
+byte-for-byte unchanged, and no other reading field is altered.
+
 Lean4Human's inline participation contract requires `agentDisclosure.agents` on
 each authenticated business write, including an otherwise bodyless recovery.
 The supervising agent must verify every current participant's actual runtime

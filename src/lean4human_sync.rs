@@ -1159,6 +1159,7 @@ fn summary(state: &Value) -> Value {
     let mut stages = BTreeMap::<String, usize>::new();
     let mut errors = BTreeMap::<String, usize>::new();
     let mut holds = 0;
+    let mut rejected = 0;
     for r in state["records"]
         .as_object()
         .into_iter()
@@ -1181,8 +1182,11 @@ fn summary(state: &Value) -> Value {
         if r["sourceState"] != "current" || r["liveSourceState"] == "missing_or_changed" {
             holds += 1;
         }
+        if r["sourceReview"]["stage"] == "review_rejected" {
+            rejected += 1;
+        }
     }
-    json!({"status_counts":counts,"receiver_stage_counts":stages,"receiver_error_counts":errors,"source_holds":holds})
+    json!({"status_counts":counts,"receiver_stage_counts":stages,"receiver_error_counts":errors,"source_holds":holds,"review_rejections":rejected})
 }
 
 fn configured_subject() -> Result<String> {
