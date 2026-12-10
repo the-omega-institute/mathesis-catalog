@@ -1203,6 +1203,50 @@ fn frozen_pre_form_pilot_and_unattended_journal_reuse_the_original_bytes() {
 }
 
 #[test]
+fn a_formula_in_any_plain_display_field_holds_new_work_before_any_receiver_call() {
+    for (language, field, pointer) in [
+        ("en", "contribution", "/targetRegistration/value/en"),
+        ("zh", "motivation", "/targetRegistration/value/zh"),
+        ("en", "credit", "/targetRegistration/priorCredit"),
+    ] {
+        let (dir, mut rows) = fixtures(1);
+        let row = &mut rows[0];
+        row["target"]["reading"][language][field] =
+            json!("The argument bounds $T_m$ by a constant for every m.");
+        let path = dir.path().join(s(&row["package"]["path"]));
+        let mut package = read(&path).unwrap();
+        package["target"] = row["target"].clone();
+        let bytes = serde_json::to_vec(&package).unwrap();
+        std::fs::write(&path, &bytes).unwrap();
+        row["package"]["sha256"] = json!(sha(&bytes));
+        let prepared = fixture_candidate(dir.path(), row).unwrap();
+        let hold = prepared.publication_hold.as_deref().unwrap();
+        assert!(hold.starts_with(pointer), "{hold}");
+        assert!(hold.contains("formula_in_plain_text"), "{hold}");
+        let mut receiver = MockReceiver::new(&rows);
+        let mut journal = MemoryJournal::default();
+        index(dir.path(), &rows);
+        let report = run(dir.path(), 1000, &mut journal, &mut receiver);
+        assert_eq!(report["locally_publishable"], 0);
+        assert!(receiver.calls.is_empty());
+    }
+    // The statement itself keeps its formulas.
+    let (dir, mut rows) = fixtures(1);
+    let row = &mut rows[0];
+    row["target"]["reading"]["en"]["statement"] = json!("For every $m$, $T_m \\le 1$.");
+    let path = dir.path().join(s(&row["package"]["path"]));
+    let mut package = read(&path).unwrap();
+    package["target"] = row["target"].clone();
+    let bytes = serde_json::to_vec(&package).unwrap();
+    std::fs::write(&path, &bytes).unwrap();
+    row["package"]["sha256"] = json!(sha(&bytes));
+    assert!(fixture_candidate(dir.path(), row)
+        .unwrap()
+        .publication_hold
+        .is_none());
+}
+
+#[test]
 fn formula_titles_hold_new_work_but_old_receipts_survive_display_corrections() {
     for (language, title) in [
         ("zh", r"$\int_0^1 T_m$ 的闭式"),
