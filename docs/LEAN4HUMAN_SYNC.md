@@ -476,6 +476,14 @@ fifth returned `target_initialization_unconfirmed`, and the hour then also held
 the six originals already in review. HTTP 429, 5xx, 401 and 403 keep the
 receiver's deadline or one hour.
 
+The receiver also reads the `reading` of a review proposal (motivation,
+contribution and credit in both languages) as plain text and refuses a formula
+there with HTTP 400 `formula_in_plain_text` and a pointer such as
+`/proposal/reading/en/contribution`. Like `invalid_source_review`, that refusal
+concerns one original: it is saved, the original moves to `review_rejected` and
+is revisited hourly, and the pass continues. Run 48683712982 ended with exit 1
+at such a refusal before this rule.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery

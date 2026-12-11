@@ -247,7 +247,7 @@ impl Intake for Remote {
         if let Some(error) = self.reject_review {
             return Ok(Reply {
                 status: self.review_response_status.unwrap_or(
-                    if error == "invalid_source_review" {
+                    if matches!(error, "invalid_source_review" | "formula_in_plain_text") {
                         400
                     } else {
                         503
@@ -789,6 +789,31 @@ fn a_definitely_rejected_review_can_be_repaired_without_losing_the_original_requ
     assert_ne!(review["requestPath"], old_path);
     assert!(memory.files.contains_key(s(&review["requestPath"])));
     assert!(memory.files.contains_key(&old_path));
+}
+
+#[test]
+fn a_formula_refusal_of_a_review_reading_concerns_that_original_and_the_pass_continues() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.reject_review = Some("formula_in_plain_text");
+    let rejected = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(rejected["events"][0]["stage"], "review_rejected");
+    assert_eq!(rejected["events"][0]["http_status"], 400);
+    assert_eq!(rejected["events"][0]["retry_at"], 1000 + HOUR);
+    assert_eq!(rejected["records"]["review_rejections"], 1);
+    let review = memory.state.as_ref().unwrap()["records"][&key]["sourceReview"].clone();
+    assert_eq!(review["stage"], "review_rejected");
+    assert_eq!(review["lastError"], "formula_in_plain_text");
+    assert!(memory.files.contains_key(s(&review["requestPath"])));
+    assert!(memory
+        .files
+        .contains_key(s(&review["submissionResponsePath"])));
+    // The refusal is not a receiver outage: no shared wait is set.
+    assert!(memory.state.as_ref().unwrap()["receiverNextAttemptAt"]
+        .as_i64()
+        .is_none_or(|wait| wait <= 1000));
+    let quiet = step("subject", 1, dir.path(), 1301, &mut memory, &mut remote).unwrap();
+    assert_eq!(quiet["events"], json!([]));
+    assert_eq!(remote.submissions.len(), 1);
 }
 
 #[test]
