@@ -317,7 +317,7 @@ fn complete_credit(credit: &str, locale: &str, authors: &Value) -> Result<String
     })
 }
 
-fn adapt_curated(packet: &Value) -> Result<Value> {
+fn adapt_curated(packet: &Value, text: Option<&Value>) -> Result<Value> {
     let e = &packet["curation"]["entry"];
     ensure(
         e["audit"]["verdict"] == "matches" && !s(&e["audit"]["argument"]).trim().is_empty(),
@@ -329,17 +329,46 @@ fn adapt_curated(packet: &Value) -> Result<Value> {
         s(&packet["curation"]["catalog_revision"]),s(&packet["curation"]["bank_path"]),s(&source["revision"]),s(&source["locator"]),s(&packet["context"]["targetDigest"]),s(&e["provenance"]["audit_sha256"]),s(&e["audit"]["argument"]));
     let scope=format!("Original curated target {} / {} only. Source classification and authors retained. No formal proof or new authorship is asserted.",s(&e["id"]),s(&e["kind"]));
     let statement = &packet["original_request"]["statement"];
+    // The reading notes are display text at the receiver. Where the saved
+    // publication request of this original carries the reviewed plain-language
+    // replacement of the curated value or credit, the review states that
+    // published wording; every other original keeps the curated reading.
+    let published = &packet["original_request"]["targetRegistration"];
+    let value = text.map(|text| &text["value"]).filter(|value| {
+        ["en", "zh"]
+            .into_iter()
+            .all(|locale| value[locale].is_string() && value[locale] == published["value"][locale])
+    });
+    let credit = text
+        .map(|text| &text["credit"])
+        .filter(|credit| credit["en"].is_string() && credit["en"] == published["priorCredit"]);
+    let replaced = value.is_some() || credit.is_some();
     let mut reading = json!({});
     for locale in ["en", "zh"] {
-        for field in ["motivation", "contribution"] {
-            reading[locale][field] = e["reading"][locale][field].clone();
+        let curated = &e["reading"][locale];
+        match value.and_then(|value| super::editorial::paragraphs(s(&value[locale]))) {
+            Some((motivation, contribution)) => {
+                reading[locale]["motivation"] = json!(motivation);
+                reading[locale]["contribution"] = json!(contribution);
+            }
+            None => {
+                ensure(value.is_none(), "published value is not two paragraphs")?;
+                for field in ["motivation", "contribution"] {
+                    reading[locale][field] = curated[field].clone();
+                }
+            }
         }
         reading[locale]["credit"] = json!(complete_credit(
-            s(&e["reading"][locale]["credit"]),
+            s(credit.map_or(&curated["credit"], |credit| &credit[locale])),
             locale,
             &source["authors"]
         )?);
     }
+    let provenance = if replaced {
+        format!("{provenance} The reading notes state the published plain-language wording of the curated motivation, contribution and credit; statements, Target and audit are unchanged.")
+    } else {
+        provenance
+    };
     let mut output = json!({"disposition":"supported","reason":provenance,
         "proposal":{"reading":reading,"clauses":[{"id":"curated-target","excerpt":statement,"lean_fragment":packet["target_utf8"]}],
           "review_scope":{"correspondence":{"source_statement":statement,"definitions":fields["definitions"],"hypotheses":fields["assumptions"],"conclusion":fields["conclusions"],"correspondence":e["audit"]["argument"],"scope":scope},
@@ -731,7 +760,8 @@ fn advance_one(
             let input_path = state["records"][key]["sourceReview"]["inputPath"].clone();
             if input_path.is_string() {
                 let packet: Value = serde_json::from_slice(&artifact(journal, &input_path)?)?;
-                let adapted = review_request(&adapt_curated(&packet)?, &packet)?;
+                let text = super::editorial::review_text(root, &candidate.identity)?;
+                let adapted = review_request(&adapt_curated(&packet, text.as_ref())?, &packet)?;
                 if adapted != saved {
                     // A same-owner repair may have been accepted while an older
                     // response was pending. The receiver must confirm the exact
@@ -822,7 +852,8 @@ fn advance_one(
         .all(|f| packet["context"][f] == context[f]),
         "frozen review context changed; reconcile original review before reauthoring",
     )?;
-    let output = adapt_curated(&packet)?;
+    let text = super::editorial::review_text(root, &candidate.identity)?;
+    let output = adapt_curated(&packet, text.as_ref())?;
     let request = review_request(&output, &packet)?;
     if state["records"][key]["sourceReview"]["requestPath"].is_string() {
         let old_path = state["records"][key]["sourceReview"]["requestPath"].clone();
