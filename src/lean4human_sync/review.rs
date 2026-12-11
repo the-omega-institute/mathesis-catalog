@@ -834,8 +834,9 @@ fn advance_one(
                 matches!(
                     state["records"][key]["sourceReview"]["submissionHttpStatus"].as_u64(),
                     Some(400 | 422)
-                ) && serde_json::from_slice::<Value>(&artifact(journal, &response_path)?)?["error"]
-                    == "invalid_source_review"
+                ) && validation_refusal(
+                    &serde_json::from_slice::<Value>(&artifact(journal, &response_path)?)?["error"],
+                )
             } else {
                 false
             };
@@ -888,7 +889,7 @@ fn advance_one(
         return Ok(wait);
     }
     let review = &mut state["records"][key]["sourceReview"];
-    if matches!(r.status, 400 | 422) && review["lastError"] == "invalid_source_review" {
+    if matches!(r.status, 400 | 422) && validation_refusal(&review["lastError"]) {
         // A definite validation rejection concerns this original only. Keep its
         // saved request and response, revisit it hourly so a revised adapter
         // can replace the request, and let the pass continue with the others.
@@ -997,6 +998,15 @@ fn receiver_backoff(state: &mut Value, reply: &Reply, clock: i64) {
 /// Seconds the whole intake waits after the receiver reports that its own
 /// GitHub access is unavailable. Shorter than the 15-minute schedule, so the
 /// next scheduled run tries again.
+/// Receiver error codes that refuse the content of one review request. The
+/// reading of a review is display text: since Lean4Human `691938b8` a formula
+/// in its motivation, contribution or credit is `formula_in_plain_text`.
+fn validation_refusal(error: &Value) -> bool {
+    matches!(
+        error.as_str(),
+        Some("invalid_source_review" | "formula_in_plain_text")
+    )
+}
 pub(super) const RECEIVER_UNAVAILABLE: i64 = 600;
 fn receiver_unavailable(state: &mut Value, clock: i64) {
     let previous = state["receiverNextAttemptAt"].as_i64().unwrap_or(0);
