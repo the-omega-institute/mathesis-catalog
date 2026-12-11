@@ -632,3 +632,122 @@ fn blob_retry_repeats_the_exact_body_with_a_fixed_budget() {
         );
     }
 }
+
+const COMMIT_PATH: &str = "/repos/mathesis-papers/fixture/git/commits";
+
+fn commit_refusal(message: &str) -> Error {
+    Error::Http {
+        service: "GitHub".into(),
+        method: "POST".into(),
+        path: COMMIT_PATH.into(),
+        status: 422,
+        code: None,
+        field: None,
+        diagnostic: format!("; github={}", json!({"message":message})),
+    }
+}
+
+struct CommitGit {
+    request: Value,
+    commits: VecDeque<Result<Value>>,
+    trees: VecDeque<Result<Option<Value>>>,
+    posts: usize,
+    reads: usize,
+}
+
+impl CommitGit {
+    fn new(commits: Vec<Result<Value>>, trees: Vec<Result<Option<Value>>>) -> Self {
+        Self {
+            request: json!({"message":"fixture","tree":"c".repeat(40),"parents":["a".repeat(40)]}),
+            commits: commits.into(),
+            trees: trees.into(),
+            posts: 0,
+            reads: 0,
+        }
+    }
+
+    fn create(&mut self) -> (Result<Value>, Vec<Duration>) {
+        let request = self.request.clone();
+        let waits = RefCell::new(vec![]);
+        let result = create_commit(self, REPO, &request, |delay| waits.borrow_mut().push(delay));
+        (result, waits.into_inner())
+    }
+}
+
+impl Api for CommitGit {
+    fn call(
+        &mut self,
+        method: &str,
+        path: &str,
+        body: Option<&Value>,
+        missing: bool,
+    ) -> Result<Option<Value>> {
+        if method == "POST" {
+            assert_eq!(path, COMMIT_PATH);
+            assert_eq!(body, Some(&self.request));
+            self.posts += 1;
+            return self.commits.pop_front().unwrap().map(Some);
+        }
+        assert_eq!(
+            (method, path, missing),
+            ("GET", format!("{PATH}/{}", "c".repeat(40)).as_str(), true)
+        );
+        self.reads += 1;
+        self.trees.pop_front().unwrap()
+    }
+}
+
+#[test]
+fn retries_the_same_commit_only_after_the_created_tree_is_read_back() {
+    let tree = || Ok(Some(json!({"sha":"c".repeat(40)})));
+    let mut git = CommitGit::new(
+        vec![
+            Err(commit_refusal(COMMIT_TREE_MISSING)),
+            Err(commit_refusal(COMMIT_TREE_MISSING)),
+            Ok(json!({"sha":"d".repeat(40)})),
+        ],
+        vec![Ok(None), tree(), tree()],
+    );
+    let (commit, waits) = git.create();
+    assert_eq!(commit.unwrap()["sha"], "d".repeat(40));
+    // The 404 observation waits again without sending the commit.
+    assert_eq!((git.posts, git.reads), (3, 3));
+    assert_eq!(waits, [1, 2, 4].map(Duration::from_secs));
+}
+
+#[test]
+fn commit_retry_has_a_fixed_budget_and_excludes_other_refusals() {
+    let tree = || Ok(Some(json!({"sha":"c".repeat(40)})));
+    let mut git = CommitGit::new(
+        (0..5)
+            .map(|_| Err(commit_refusal(COMMIT_TREE_MISSING)))
+            .collect(),
+        (0..4).map(|_| tree()).collect(),
+    );
+    let (commit, waits) = git.create();
+    assert!(commit_tree_missing(&commit.unwrap_err()));
+    assert_eq!((git.posts, git.reads), (5, 4));
+    assert_eq!(waits, [1, 2, 4, 8].map(Duration::from_secs));
+
+    for refusal in [
+        commit_refusal("Parent SHA does not exist or is not a commit object"),
+        http_at(422, "POST", COMMIT_PATH),
+        http_at(500, "POST", COMMIT_PATH),
+        Error::Uncertain("GitHub POST transport failed".into()),
+    ] {
+        let mut git = CommitGit::new(vec![Err(refusal)], vec![]);
+        let (commit, waits) = git.create();
+        assert!(commit.is_err());
+        assert_eq!((git.posts, git.reads), (1, 0));
+        assert!(waits.is_empty());
+    }
+
+    // A read that returns another tree cannot authorize a second commit.
+    let mut git = CommitGit::new(
+        vec![Err(commit_refusal(COMMIT_TREE_MISSING))],
+        vec![Ok(Some(json!({"sha":"e".repeat(40)})))],
+    );
+    let (commit, _) = git.create();
+    assert!(matches!(commit, Err(Error::Invalid(_))));
+    assert_eq!((git.posts, git.reads), (1, 1));
+}
