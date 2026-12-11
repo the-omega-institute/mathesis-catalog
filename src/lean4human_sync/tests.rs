@@ -1,5 +1,5 @@
 use super::*;
-use std::collections::VecDeque;
+use std::collections::{BTreeSet, VecDeque};
 
 const SUBJECT: &str = "mathesis-machine-fixture";
 
@@ -540,6 +540,7 @@ fn observation_validates_ready_originals_without_sending_new_or_uncertain_intent
         5000,
         &mut j,
         &mut r,
+        &mut [],
         SyncMode::Observe(None),
     )
     .unwrap();
@@ -583,6 +584,7 @@ fn get_only_observer_cannot_clear_an_unconfirmed_write_disclosure() {
         5000,
         &mut journal,
         &mut receiver,
+        &mut [],
         SyncMode::Observe(None),
     )
     .unwrap();
@@ -670,6 +672,7 @@ fn observation_reports_failed_ids_without_recovery_and_can_select_one_original()
         5000,
         &mut j,
         &mut r,
+        &mut [],
         SyncMode::Observe(None),
     )
     .unwrap();
@@ -688,6 +691,7 @@ fn observation_reports_failed_ids_without_recovery_and_can_select_one_original()
         9000,
         &mut j,
         &mut r,
+        &mut [],
         SyncMode::Observe(Some(identity)),
     )
     .unwrap();
@@ -715,6 +719,7 @@ fn observation_read_failure_preserves_identity_and_never_falls_back_to_post() {
         5000,
         &mut j,
         &mut r,
+        &mut [],
         SyncMode::Observe(None),
     )
     .unwrap();
@@ -760,6 +765,7 @@ fn real_observation_journal_recovers_unrelated_job_race_with_no_receiver_post() 
         5000,
         &mut journal,
         &mut receiver,
+        &mut [],
         SyncMode::Observe(None),
     )
     .unwrap();
@@ -800,6 +806,7 @@ fn bounded_observation_visits_older_pending_ids_before_already_observed_failures
         9000,
         &mut j,
         &mut r,
+        &mut [],
         SyncMode::Observe(None),
     )
     .unwrap();
@@ -1422,6 +1429,7 @@ fn formula_titles_hold_new_work_but_old_receipts_survive_display_corrections() {
             5000,
             &mut journal,
             &mut receiver,
+            &mut [],
             SyncMode::Observe(None),
         )
         .unwrap();
@@ -1756,4 +1764,100 @@ fn bibliography_uses_the_checked_quote_lines_and_holds_a_different_edition() {
     assert!(!target_template::formula_title(
         "A164660 (2009), costs from $5 to $10"
     ));
+}
+
+/// Receiver clients of one pass that reach the same fixture receiver.
+struct Shared(std::sync::Arc<std::sync::Mutex<MockReceiver>>);
+impl Receiver for Shared {
+    fn source(&mut self, id: &str) -> Result<Option<Value>> {
+        self.0.lock().unwrap().source(id)
+    }
+    fn publication(&mut self, id: &str) -> Result<Reply> {
+        self.0.lock().unwrap().publication(id)
+    }
+    fn publish(&mut self, key: &str, bytes: &[u8], recover: Option<&str>) -> Result<Reply> {
+        self.0.lock().unwrap().publish(key, bytes, recover)
+    }
+    fn ready(&mut self, receipt: &Value, c: &Candidate) -> Result<Value> {
+        self.0.lock().unwrap().ready(receipt, c)
+    }
+}
+fn publish_with_clients(
+    root: &Path,
+    limit: usize,
+    clients: usize,
+    journal: &mut MemoryJournal,
+    mock: &std::sync::Arc<std::sync::Mutex<MockReceiver>>,
+) -> Value {
+    let mut pool: Vec<Box<dyn Receiver + Send>> = (0..clients)
+        .map(|_| Box::new(Shared(mock.clone())) as Box<dyn Receiver + Send>)
+        .collect();
+    reconcile_selected_with(
+        root,
+        SUBJECT,
+        limit,
+        10,
+        1000,
+        journal,
+        &mut Shared(mock.clone()),
+        &mut pool,
+        SyncMode::Reconcile,
+    )
+    .unwrap()
+}
+
+#[test]
+fn several_clients_publish_a_pass_in_batches_after_saving_every_intent() {
+    let (dir, rows) = fixtures(5);
+    let mock = std::sync::Arc::new(std::sync::Mutex::new(MockReceiver::new(&rows)));
+    let mut journal = MemoryJournal::default();
+    let report = publish_with_clients(dir.path(), 5, 2, &mut journal, &mock);
+    assert_eq!(report["remote_mutations"], 5);
+    assert_eq!(report["records"]["status_counts"]["accepted"], 5);
+    let state = journal.state.unwrap();
+    let mut ids = BTreeSet::new();
+    for row in &rows {
+        let record = &state["records"][sha(s(&row["identity"]).as_bytes())];
+        assert_eq!(record["attempts"], 1);
+        assert_eq!(record["httpStatus"], 200);
+        assert!(journal.files.contains_key(s(&record["receiptPath"])));
+        ids.insert(s(&record["remote"]["id"]).to_owned());
+    }
+    assert_eq!(ids.len(), 5);
+    let mock = mock.lock().unwrap();
+    assert_eq!(mock.calls.len(), 5);
+    assert_eq!(
+        mock.calls
+            .iter()
+            .map(|c| &c.0)
+            .collect::<BTreeSet<_>>()
+            .len(),
+        5
+    );
+}
+
+#[test]
+fn an_unavailable_reply_records_its_whole_batch_and_sends_no_further_batch() {
+    let (dir, rows) = fixtures(5);
+    let mock = std::sync::Arc::new(std::sync::Mutex::new(MockReceiver::new(&rows)));
+    {
+        let mut mock = mock.lock().unwrap();
+        mock.retry_at = None;
+        mock.replies.push_back(Some(503));
+        mock.replies.push_back(Some(200));
+    }
+    let mut journal = MemoryJournal::default();
+    let report = publish_with_clients(dir.path(), 5, 2, &mut journal, &mock);
+    // Both requests of the first batch were sent and both replies are saved.
+    assert_eq!(mock.lock().unwrap().calls.len(), 2);
+    assert_eq!(report["remote_mutations"], 2);
+    let state = journal.state.unwrap();
+    assert_eq!(state["receiverNextAttemptAt"], 1600);
+    let records = state["records"].as_object().unwrap();
+    assert_eq!(records.len(), 2);
+    let statuses: BTreeSet<_> = records.values().map(|r| r["httpStatus"].as_u64()).collect();
+    assert_eq!(statuses, BTreeSet::from([Some(200), Some(503)]));
+    for record in records.values() {
+        assert!(journal.files.contains_key(s(&record["receiptPath"])));
+    }
 }

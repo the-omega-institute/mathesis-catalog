@@ -1192,11 +1192,15 @@ fn an_accepted_review_is_revisited_after_the_admission_interval() {
 
 #[test]
 fn new_deliveries_are_sized_to_the_remaining_execution_budget() {
-    assert_eq!(new_deliveries(6, 0, 999), Some(6));
-    assert_eq!(new_deliveries(6, 1200, 0), Some(6));
-    assert_eq!(new_deliveries(6, 1200, 1000), Some(2));
-    assert_eq!(new_deliveries(6, 1200, 1150), None);
-    assert_eq!(new_deliveries(6, 1200, 1300), None);
+    assert_eq!(new_deliveries(6, 0, 999, 1), Some(6));
+    assert_eq!(new_deliveries(6, 1200, 0, 1), Some(6));
+    assert_eq!(new_deliveries(6, 1200, 1000, 1), Some(2));
+    assert_eq!(new_deliveries(6, 1200, 1150, 1), None);
+    assert_eq!(new_deliveries(6, 1200, 1300, 1), None);
+    // Concurrent publications fit proportionally more into the same budget.
+    assert_eq!(new_deliveries(25, 1200, 1000, 4), Some(8));
+    assert_eq!(new_deliveries(25, 1200, 0, 4), Some(25));
+    assert_eq!(new_deliveries(6, 1200, 1190, 4), None);
 }
 
 #[test]
@@ -1271,7 +1275,9 @@ fn workers_visit_originals_concurrently_and_one_thread_writes_every_checkpoint()
         .iter()
         .all(|e| e["stage"] == "visited" && e["elapsed_ms"].is_u64()));
     // One intent, one stage and one result checkpoint per original, none lost.
-    assert_eq!(memory.saves, 12);
+    // Checkpoints of the two workers that arrive together share one ledger
+    // write; the three checkpoints of one visit never do.
+    assert!((6..=12).contains(&memory.saves), "{}", memory.saves);
     for key in &keys {
         let record = &memory.state.as_ref().unwrap()["records"][key];
         assert!(visited(&memory, key), "{key}");

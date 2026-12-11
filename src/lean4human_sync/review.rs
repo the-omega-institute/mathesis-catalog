@@ -1289,31 +1289,59 @@ fn step_workers(
         drop(calls);
         // Never rewrite or replay a failed checkpoint in the stale snapshot.
         let mut broken = false;
-        for (ask, reply) in inbox {
-            let answer = match ask {
-                Ask::Artifact(path) => journal.artifact(&path),
-                Ask::Save { .. } if broken => Err(Error::Conflict(
-                    "an earlier intake checkpoint failed; reload the original index".into(),
-                )),
-                Ask::Save {
-                    key,
-                    record,
-                    receiver_next_attempt_at,
-                    files,
-                } => {
-                    state["records"][&key] = record;
-                    if receiver_next_attempt_at.as_i64().unwrap_or(0)
-                        > state["receiverNextAttemptAt"].as_i64().unwrap_or(0)
-                    {
-                        state["receiverNextAttemptAt"] = receiver_next_attempt_at;
+        while let Ok(first) = inbox.recv() {
+            // Checkpoints that arrived while the previous one was being
+            // written are merged and saved by one ledger write. Each worker
+            // still continues only after its own checkpoint is durable.
+            let mut waiting = vec![first];
+            waiting.extend(inbox.try_iter());
+            let mut saving = Vec::new();
+            let mut receipts = BTreeMap::new();
+            for (ask, reply) in waiting {
+                match ask {
+                    // A worker that has already stopped no longer waits.
+                    Ask::Artifact(path) => {
+                        let _ = reply.send(journal.artifact(&path));
                     }
-                    let saved = journal.save(&state, files);
-                    broken = saved.is_err();
-                    saved.map(|()| Vec::new())
+                    Ask::Save { .. } if broken => {
+                        let _ = reply.send(Err(Error::Conflict(
+                            "an earlier intake checkpoint failed; reload the original index".into(),
+                        )));
+                    }
+                    Ask::Save {
+                        key,
+                        record,
+                        receiver_next_attempt_at,
+                        files,
+                    } => {
+                        state["records"][&key] = record;
+                        if receiver_next_attempt_at.as_i64().unwrap_or(0)
+                            > state["receiverNextAttemptAt"].as_i64().unwrap_or(0)
+                        {
+                            state["receiverNextAttemptAt"] = receiver_next_attempt_at;
+                        }
+                        receipts.extend(files);
+                        saving.push(reply);
+                    }
                 }
-            };
-            // A worker that has already stopped no longer waits for this answer.
-            let _ = reply.send(answer);
+            }
+            if saving.is_empty() {
+                continue;
+            }
+            let mut saved = journal.save(&state, receipts);
+            broken = saved.is_err();
+            for reply in saving {
+                // The first worker of a failed write receives its error; the
+                // others are told that the shared write failed.
+                let answer = match std::mem::replace(&mut saved, Ok(())) {
+                    Ok(()) if broken => Err(Error::Conflict(
+                        "an intake checkpoint written with this one failed; reload the original index".into(),
+                    )),
+                    Ok(()) => Ok(Vec::new()),
+                    Err(error) => Err(error),
+                };
+                let _ = reply.send(answer);
+            }
         }
     });
     let mut events = Vec::new();
@@ -1339,12 +1367,19 @@ const ADMISSION_RECHECK: i64 = 300;
 const NEW_DELIVERY_SECONDS: u64 = 90;
 
 /// New deliveries for this pass: the configured count, reduced to what the
-/// remaining execution budget can hold. A zero budget is one complete pass.
-fn new_deliveries(per_pass: usize, budget_seconds: u64, elapsed: u64) -> Option<usize> {
+/// remaining execution budget can hold when `parallel` publications are sent
+/// at once. A zero budget is one complete pass.
+fn new_deliveries(
+    per_pass: usize,
+    budget_seconds: u64,
+    elapsed: u64,
+    parallel: usize,
+) -> Option<usize> {
     if budget_seconds == 0 {
         return Some(per_pass);
     }
-    let fit = (budget_seconds.saturating_sub(elapsed) / NEW_DELIVERY_SECONDS) as usize;
+    let fit = (budget_seconds.saturating_sub(elapsed) * parallel.max(1) as u64
+        / NEW_DELIVERY_SECONDS) as usize;
     (fit > 0).then(|| per_pass.min(fit))
 }
 
@@ -1446,11 +1481,17 @@ pub fn advance(
             let eligible = replenishment_allowed(&state, max_pending)?;
             drop(journal);
             drop(github);
-            let batch = new_deliveries(new_per_pass, budget_seconds, began.elapsed().as_secs());
+            let parallel = workers.min(super::MAX_PARALLEL_PUBLICATIONS);
+            let batch = new_deliveries(
+                new_per_pass,
+                budget_seconds,
+                began.elapsed().as_secs(),
+                parallel,
+            );
             let delivery = if !eligible {
                 json!({"mode":"waiting_for_original_acceptance_or_capacity","remote_mutations":0})
             } else if let Some(batch) = batch {
-                super::reconcile(root, batch, max_pending)?
+                super::reconcile(root, batch, max_pending, workers)?
             } else {
                 json!({"mode":"execution_budget_spent","remote_mutations":0})
             };

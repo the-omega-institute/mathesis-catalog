@@ -289,6 +289,7 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                         &root,
                         number("limit", "1")?,
                         number("max-in-flight", "10")?,
+                        1,
                     )?
                 }
                 _ => {

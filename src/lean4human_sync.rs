@@ -880,6 +880,7 @@ fn reconcile_with(
         clock,
         journal,
         receiver,
+        &mut [],
         SyncMode::Reconcile,
     )
 }
@@ -894,9 +895,12 @@ fn reconcile_selected_with(
     clock: i64,
     journal: &mut dyn Journal,
     receiver: &mut dyn Receiver,
+    pool: &mut [Box<dyn Receiver + Send>],
     mode: SyncMode<'_>,
 ) -> Result<Value> {
     let observe_only = matches!(mode, SyncMode::Observe(_));
+    // Publication requests sent at once: one per extra receiver client.
+    let parallel = if observe_only { 1 } else { pool.len().max(1) };
     let identity_filter = match mode {
         SyncMode::Observe(identity) => identity,
         SyncMode::Reconcile => None,
@@ -1014,199 +1018,230 @@ fn reconcile_selected_with(
     let mut checks = 0;
     let mut matched = 0;
     let mut events = Vec::new();
-    for (_, _, _, identity, key) in queue {
-        if checks == limit {
-            break;
-        }
-        let c = inv.candidates.get_mut(&identity).expect("queued candidate");
-        let again = !observe_only && refused_and_changed(&state["records"][&key], c);
-        if (again || !operation_started(&state["records"][&key])) && slots == 0 {
-            continue;
-        }
-        checks += 1;
-        let live = match receiver.source(&identity) {
-            Ok(Some(v))
-                if entry_fingerprint(&v).ok().as_deref() == Some(c.fingerprint.as_str()) =>
-            {
-                true
-            }
-            Ok(_) => false,
-            Err(_) => {
-                // An unavailable read never means withdrawal. Retain every saved
-                // source and operation and retry this original identity later.
-                events.push(json!({"identity":identity,"status":"source_read_unavailable"}));
-                state["nextAttemptAt"] = json!(clock + HOUR);
-                journal.save(&state, BTreeMap::new())?;
+    let mut queue = queue.into_iter();
+    let mut halted = false;
+    while !halted {
+        // The durable intent of every original of a batch is saved before the
+        // first request of that batch is sent.
+        let mut batch = Vec::new();
+        while batch.len() < parallel {
+            if checks == limit {
+                halted = true;
                 break;
             }
-        };
-        if !live {
+            let Some((_, _, _, identity, key)) = queue.next() else {
+                halted = true;
+                break;
+            };
+            let c = inv.candidates.get_mut(&identity).expect("queued candidate");
+            let again = !observe_only && refused_and_changed(&state["records"][&key], c);
+            if (again || !operation_started(&state["records"][&key])) && slots == 0 {
+                continue;
+            }
+            checks += 1;
+            let live = match receiver.source(&identity) {
+                Ok(Some(v))
+                    if entry_fingerprint(&v).ok().as_deref() == Some(c.fingerprint.as_str()) =>
+                {
+                    true
+                }
+                Ok(_) => false,
+                Err(_) => {
+                    // An unavailable read never means withdrawal. Retain every saved
+                    // source and operation and retry this original identity later.
+                    events.push(json!({"identity":identity,"status":"source_read_unavailable"}));
+                    state["nextAttemptAt"] = json!(clock + HOUR);
+                    journal.save(&state, BTreeMap::new())?;
+                    halted = true;
+                    break;
+                }
+            };
+            if !live {
+                if state["records"][&key].is_null() {
+                    state["records"][&key] = new_record(c, &key, clock);
+                    journal.save(&state, original_files(c, &key))?;
+                }
+                let r = &mut state["records"][&key];
+                r["liveSourceState"] = json!("missing_or_changed");
+                r["observedAt"] = json!(clock);
+                r["nextAttemptAt"] = json!(clock + HOUR);
+                r["lastError"] = json!("live_source_missing_or_changed");
+                journal.save(&state, BTreeMap::new())?;
+                events.push(json!({"identity":identity,"status":"live_source_missing_or_changed"}));
+                continue;
+            }
+            matched += 1;
             if state["records"][&key].is_null() {
                 state["records"][&key] = new_record(c, &key, clock);
                 journal.save(&state, original_files(c, &key))?;
+            } else if again {
+                let (record, path) = offer_again(&state["records"][&key], c, &key, clock);
+                state["records"][&key] = record;
+                let mut files = original_files(c, &key);
+                files.remove(&request_path(&key));
+                files.insert(path, c.request.clone());
+                journal.save(&state, files)?;
+                events.push(
+                    json!({"identity":identity,"status":"refused_publication_offered_again"}),
+                );
+            }
+            let bytes = journal.artifact(&saved_request_path(&state["records"][&key], &key))?;
+            c.select_frozen_request(&state["records"][&key], bytes)?;
+            if !observe_only && disclosures::wait(&mut state, &key, clock, journal, receiver)? {
+                events.push(json!({"identity":identity,"status":"agent_disclosure_readback_wait"}));
+                continue;
             }
             let r = &mut state["records"][&key];
-            r["liveSourceState"] = json!("missing_or_changed");
+            r["liveSourceState"] = json!("current");
+            if !observe_only {
+                r["attempts"] = json!(r["attempts"].as_u64().unwrap_or(0) + 1);
+                r["status"] = json!("sending");
+            }
             r["observedAt"] = json!(clock);
             r["nextAttemptAt"] = json!(clock + HOUR);
-            r["lastError"] = json!("live_source_missing_or_changed");
-            journal.save(&state, BTreeMap::new())?;
-            events.push(json!({"identity":identity,"status":"live_source_missing_or_changed"}));
-            continue;
+            journal.save(&state, BTreeMap::new())?; // durable intent before any external write
+            let recover = state["records"][&key]["remote"]["stage"].as_str() == Some("failed");
+            let remote_id = state["records"][&key]["remote"]["id"]
+                .as_str()
+                .filter(|_| recover)
+                .map(str::to_owned);
+            let was_active = state["records"][&key]["attempts"].as_u64().unwrap_or(0) > 1
+                || state["records"][&key]["remote"].is_object();
+            if !was_active {
+                slots = slots.saturating_sub(1);
+            }
+            batch.push((identity, key, remote_id));
         }
-        matched += 1;
-        if state["records"][&key].is_null() {
-            state["records"][&key] = new_record(c, &key, clock);
-            journal.save(&state, original_files(c, &key))?;
-        } else if again {
-            let (record, path) = offer_again(&state["records"][&key], c, &key, clock);
-            state["records"][&key] = record;
-            let mut files = original_files(c, &key);
-            files.remove(&request_path(&key));
-            files.insert(path, c.request.clone());
-            journal.save(&state, files)?;
-            events.push(json!({"identity":identity,"status":"refused_publication_offered_again"}));
-        }
-        let bytes = journal.artifact(&saved_request_path(&state["records"][&key], &key))?;
-        c.select_frozen_request(&state["records"][&key], bytes)?;
-        if !observe_only && disclosures::wait(&mut state, &key, clock, journal, receiver)? {
-            events.push(json!({"identity":identity,"status":"agent_disclosure_readback_wait"}));
-            continue;
-        }
-        let r = &mut state["records"][&key];
-        r["liveSourceState"] = json!("current");
-        if !observe_only {
-            r["attempts"] = json!(r["attempts"].as_u64().unwrap_or(0) + 1);
-            r["status"] = json!("sending");
-        }
-        r["observedAt"] = json!(clock);
-        r["nextAttemptAt"] = json!(clock + HOUR);
-        journal.save(&state, BTreeMap::new())?; // durable intent before any external write
-        let recover = state["records"][&key]["remote"]["stage"].as_str() == Some("failed");
-        let remote_id = state["records"][&key]["remote"]["id"]
-            .as_str()
-            .filter(|_| recover)
-            .map(str::to_owned);
-        let was_active = state["records"][&key]["attempts"].as_u64().unwrap_or(0) > 1
-            || state["records"][&key]["remote"].is_object();
-        if !was_active {
-            slots = slots.saturating_sub(1);
-        }
-        let result = if observe_only {
-            publication_reads += 1;
-            receiver.publication(s(&state["records"][&key]["remote"]["id"]))
+        let results: Vec<Result<Reply>> = if observe_only {
+            publication_reads += batch.len();
+            batch
+                .iter()
+                .map(|(_, key, _)| receiver.publication(s(&state["records"][key]["remote"]["id"])))
+                .collect()
         } else {
-            effects += 1;
-            receiver.publish(
-                s(&state["records"][&key]["idempotencyKey"]),
-                &c.request,
-                remote_id.as_deref(),
-            )
+            effects += batch.len();
+            let jobs: Vec<Publication<'_>> = batch
+                .iter()
+                .map(|(identity, key, remote_id)| {
+                    (
+                        s(&state["records"][key]["idempotencyKey"]),
+                        inv.candidates[identity].request.as_slice(),
+                        remote_id.as_deref(),
+                    )
+                })
+                .collect();
+            publish_all(receiver, pool, &jobs)
         };
-        let reply = match result {
-            Ok(reply) => reply,
-            Err(error) => {
-                state["records"][&key]["status"] = json!("retry");
-                let code = if observe_only {
-                    "publication_read_unavailable"
-                } else if matches!(error, Error::Uncertain(_)) {
-                    "publication_result_unknown"
-                } else {
-                    "publication_preflight_unavailable"
-                };
-                state["records"][&key]["lastError"] = json!(code);
-                state["nextAttemptAt"] = json!(clock + HOUR);
-                state["receiverNextAttemptAt"] = json!(clock + HOUR);
-                journal.save(&state, BTreeMap::new())?;
-                events.push(json!({"identity":identity,"status":code}));
-                break;
-            }
-        };
-        let path = format!("lean4human-sync/receipts/{}.json", sha(&reply.bytes));
-        let mut files = BTreeMap::from([(path.clone(), reply.bytes.clone())]);
-        let r = &mut state["records"][&key];
-        r["receiptPath"] = json!(path);
-        if let Some(observation) = &reply.disclosure {
-            disclosures::capture(r, observation, &mut files);
-        }
-        r["httpStatus"] = json!(reply.status);
-        r["lastError"] = Value::Null;
-        let accepted = match observe(r, &reply, c, subject) {
-            Ok(v) => v,
-            Err(_) => {
-                r["status"] = json!("attention");
-                r["lastError"] = json!("receiver_binding_mismatch");
-                false
-            }
-        };
-        if accepted {
-            // Keep the last bound publication response available when a later
-            // retry returns an unbound error body. The original bytes stay immutable.
-            r["publicationReceiptPath"] = r["receiptPath"].clone();
-        }
-        let disclosure_confirmed =
-            disclosures::confirmed(&reply) && r["agentDisclosureState"] != "pending";
-        if accepted && r["remote"]["stage"] == "ready" && disclosure_confirmed {
-            let receipt: Value = serde_json::from_slice(&reply.bytes)?;
-            match receiver.ready(&receipt, c) {
-                Ok(evidence) => {
-                    r["status"] = json!("ready");
-                    r["nextAttemptAt"] = json!(clock + 24 * HOUR);
-                    let path = format!("lean4human-sync/receipts/{}.json", digest(&evidence));
-                    r["readyEvidencePath"] = json!(path);
-                    files.insert(path, serde_json::to_vec(&sorted(&evidence))?);
+        // Every reply of the batch is recorded, also after one of them stops
+        // the pass.
+        for ((identity, key, _), result) in batch.into_iter().zip(results) {
+            let c = inv.candidates.get_mut(&identity).expect("queued candidate");
+            let reply = match result {
+                Ok(reply) => reply,
+                Err(error) => {
+                    state["records"][&key]["status"] = json!("retry");
+                    let code = if observe_only {
+                        "publication_read_unavailable"
+                    } else if matches!(error, Error::Uncertain(_)) {
+                        "publication_result_unknown"
+                    } else {
+                        "publication_preflight_unavailable"
+                    };
+                    state["records"][&key]["lastError"] = json!(code);
+                    state["nextAttemptAt"] = json!(clock + HOUR);
+                    state["receiverNextAttemptAt"] = json!(clock + HOUR);
+                    journal.save(&state, BTreeMap::new())?;
+                    events.push(json!({"identity":identity,"status":code}));
+                    halted = true;
+                    continue;
                 }
-                Err(_) => {
-                    r["status"] = json!("awaiting_public_readback");
-                    r["lastError"] = json!("public_target_or_environment_unconfirmed");
-                }
-            }
-        }
-        if accepted && !disclosure_confirmed {
-            r["status"] = json!("awaiting_agent_disclosure_readback");
-            r["lastError"] = json!("agent_disclosure_readback_pending");
-            r["nextAttemptAt"] = json!(clock + 300);
-        }
-        if !accepted && r["status"] != "attention" {
-            let permanent = [400, 404, 409, 413, 415, 422].contains(&reply.status);
-            r["status"] = json!(if permanent { "attention" } else { "retry" });
-            r["lastError"] = json!(if permanent {
-                "publication_rejected"
-            } else {
-                "publication_result_unknown"
-            });
-        }
-        // A 200 can acknowledge the permanent record while its provider work
-        // failed. Retain the original ID, pause the whole batch, then recover
-        // that ID before creating another topic.
-        let receiver_failed = accepted && r["remote"]["stage"] == "failed";
-        let pause = (receiver_failed && !observe_only)
-            || reply.status == 429
-            || reply.status >= 500
-            || [401, 403].contains(&reply.status);
-        if pause {
-            // A refused service (rate limit, authorization) waits an hour. An
-            // unavailable one (5xx) and a publication the receiver numbered but
-            // could not provision wait as any other receiver GitHub failure
-            // does: nothing else is sent until then, and the next request is
-            // the retry of this one.
-            let numbered = receiver_failed && reply.status == 200;
-            let wait = if numbered || reply.status >= 500 {
-                review::RECEIVER_UNAVAILABLE
-            } else {
-                HOUR
             };
-            let next = reply.retry_at.unwrap_or(clock + wait).max(clock + 60);
-            if numbered {
-                state["records"][&key]["nextAttemptAt"] = json!(next);
+            let path = format!("lean4human-sync/receipts/{}.json", sha(&reply.bytes));
+            let mut files = BTreeMap::from([(path.clone(), reply.bytes.clone())]);
+            let r = &mut state["records"][&key];
+            r["receiptPath"] = json!(path);
+            if let Some(observation) = &reply.disclosure {
+                disclosures::capture(r, observation, &mut files);
             }
-            state["nextAttemptAt"] = json!(next);
-            state["receiverNextAttemptAt"] = json!(next);
-        }
-        journal.save(&state, files)?;
-        events.push(json!({"identity":identity,"status":state["records"][&key]["status"],"problemId":state["records"][&key]["remote"]["problemId"],"receiver_stage":state["records"][&key]["remote"]["stage"],"receiver_step":state["records"][&key]["remote"]["provisioning"]["step"],"receiver_error":state["records"][&key]["remote"]["provisioning"]["errorCode"],"error":state["records"][&key]["lastError"]}));
-        if pause {
-            break;
+            r["httpStatus"] = json!(reply.status);
+            r["lastError"] = Value::Null;
+            let accepted = match observe(r, &reply, c, subject) {
+                Ok(v) => v,
+                Err(_) => {
+                    r["status"] = json!("attention");
+                    r["lastError"] = json!("receiver_binding_mismatch");
+                    false
+                }
+            };
+            if accepted {
+                // Keep the last bound publication response available when a later
+                // retry returns an unbound error body. The original bytes stay immutable.
+                r["publicationReceiptPath"] = r["receiptPath"].clone();
+            }
+            let disclosure_confirmed =
+                disclosures::confirmed(&reply) && r["agentDisclosureState"] != "pending";
+            if accepted && r["remote"]["stage"] == "ready" && disclosure_confirmed {
+                let receipt: Value = serde_json::from_slice(&reply.bytes)?;
+                match receiver.ready(&receipt, c) {
+                    Ok(evidence) => {
+                        r["status"] = json!("ready");
+                        r["nextAttemptAt"] = json!(clock + 24 * HOUR);
+                        let path = format!("lean4human-sync/receipts/{}.json", digest(&evidence));
+                        r["readyEvidencePath"] = json!(path);
+                        files.insert(path, serde_json::to_vec(&sorted(&evidence))?);
+                    }
+                    Err(_) => {
+                        r["status"] = json!("awaiting_public_readback");
+                        r["lastError"] = json!("public_target_or_environment_unconfirmed");
+                    }
+                }
+            }
+            if accepted && !disclosure_confirmed {
+                r["status"] = json!("awaiting_agent_disclosure_readback");
+                r["lastError"] = json!("agent_disclosure_readback_pending");
+                r["nextAttemptAt"] = json!(clock + 300);
+            }
+            if !accepted && r["status"] != "attention" {
+                let permanent = [400, 404, 409, 413, 415, 422].contains(&reply.status);
+                r["status"] = json!(if permanent { "attention" } else { "retry" });
+                r["lastError"] = json!(if permanent {
+                    "publication_rejected"
+                } else {
+                    "publication_result_unknown"
+                });
+            }
+            // A 200 can acknowledge the permanent record while its provider work
+            // failed. Retain the original ID, pause the whole batch, then recover
+            // that ID before creating another topic.
+            let receiver_failed = accepted && r["remote"]["stage"] == "failed";
+            let pause = (receiver_failed && !observe_only)
+                || reply.status == 429
+                || reply.status >= 500
+                || [401, 403].contains(&reply.status);
+            if pause {
+                // A refused service (rate limit, authorization) waits an hour. An
+                // unavailable one (5xx) and a publication the receiver numbered but
+                // could not provision wait as any other receiver GitHub failure
+                // does: nothing else is sent until then, and the next request is
+                // the retry of this one.
+                let numbered = receiver_failed && reply.status == 200;
+                let wait = if numbered || reply.status >= 500 {
+                    review::RECEIVER_UNAVAILABLE
+                } else {
+                    HOUR
+                };
+                let next = reply.retry_at.unwrap_or(clock + wait).max(clock + 60);
+                if numbered {
+                    state["records"][&key]["nextAttemptAt"] = json!(next);
+                }
+                state["nextAttemptAt"] = json!(next);
+                state["receiverNextAttemptAt"] = json!(next);
+            }
+            journal.save(&state, files)?;
+            events.push(json!({"identity":identity,"status":state["records"][&key]["status"],"problemId":state["records"][&key]["remote"]["problemId"],"receiver_stage":state["records"][&key]["remote"]["stage"],"receiver_step":state["records"][&key]["remote"]["provisioning"]["step"],"receiver_error":state["records"][&key]["remote"]["provisioning"]["errorCode"],"error":state["records"][&key]["lastError"]}));
+            if pause {
+                halted = true;
+            }
         }
     }
     report["remote_mutations"] = json!(effects);
@@ -1217,6 +1252,53 @@ fn reconcile_selected_with(
     report["events"] = json!(events);
     report["records"] = summary(&state);
     Ok(report)
+}
+/// One publication request: idempotency key, frozen request bytes and the
+/// receiver ID to recover, if any.
+type Publication<'a> = (&'a str, &'a [u8], Option<&'a str>);
+
+/// Publication requests one batch may send at once.
+const MAX_PARALLEL_PUBLICATIONS: usize = 4;
+
+/// Sends the requests of one batch and returns their results in order. With
+/// extra receiver clients the requests are sent concurrently, one request per
+/// client at a time.
+fn publish_all(
+    receiver: &mut dyn Receiver,
+    pool: &mut [Box<dyn Receiver + Send>],
+    jobs: &[Publication<'_>],
+) -> Vec<Result<Reply>> {
+    if pool.is_empty() || jobs.len() < 2 {
+        return jobs
+            .iter()
+            .map(|(key, request, recover)| receiver.publish(key, request, *recover))
+            .collect();
+    }
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let results = std::sync::Mutex::new(Vec::new());
+    std::thread::scope(|scope| {
+        for client in pool.iter_mut().take(jobs.len()) {
+            let (next, results) = (&next, &results);
+            scope.spawn(move || {
+                while let Some((key, request, recover)) =
+                    jobs.get(next.fetch_add(1, std::sync::atomic::Ordering::SeqCst))
+                {
+                    let result = client.publish(key, request, *recover);
+                    results.lock().unwrap().push((*key, result));
+                }
+            });
+        }
+    });
+    let mut results = results.into_inner().unwrap();
+    jobs.iter()
+        .map(|(key, _, _)| {
+            let at = results
+                .iter()
+                .position(|(sent, _)| sent == key)
+                .expect("every publication of the batch was sent");
+            results.swap_remove(at).1
+        })
+        .collect()
 }
 fn new_record(c: &Candidate, key: &str, clock: i64) -> Value {
     json!({"identity":c.identity,"idempotencyKey":uuid(key),"requestSha256":sha(&c.request),"packageSha256":c.package_sha256,"entryFingerprint":c.fingerprint,"catalogRevision":c.catalog_revision,
@@ -1263,7 +1345,7 @@ fn configured_subject() -> Result<String> {
         .map_err(|_| Error::Dependency("configured Mathesis publisher subject required".into()))
 }
 
-pub fn reconcile(root: &Path, limit: usize, max_in_flight: usize) -> Result<Value> {
+pub fn reconcile(root: &Path, limit: usize, max_in_flight: usize, workers: usize) -> Result<Value> {
     ensure(
         std::env::var("MATHESIS_LEAN4HUMAN_AUTOMATION").as_deref() != Ok("enabled"),
         "legacy source-delivery automation must be disabled before enabling publication sync",
@@ -1272,7 +1354,14 @@ pub fn reconcile(root: &Path, limit: usize, max_in_flight: usize) -> Result<Valu
     let mut receiver = Publisher::environment(&subject)?;
     let mut github = Github::environment()?;
     let mut ledger = SyncJournal::new(Ledger::new(&mut github, "production-state")?);
-    reconcile_with(
+    // One receiver client per concurrent publication; one worker stays serial.
+    let mut pool: Vec<Box<dyn Receiver + Send>> = Vec::new();
+    if workers > 1 {
+        for _ in 0..workers.min(MAX_PARALLEL_PUBLICATIONS) {
+            pool.push(Box::new(Publisher::environment(&subject)?));
+        }
+    }
+    reconcile_selected_with(
         root,
         &subject,
         limit,
@@ -1280,6 +1369,8 @@ pub fn reconcile(root: &Path, limit: usize, max_in_flight: usize) -> Result<Valu
         chrono::Utc::now().timestamp(),
         &mut ledger,
         &mut receiver,
+        &mut pool,
+        SyncMode::Reconcile,
     )
 }
 
@@ -1296,6 +1387,7 @@ pub fn observe_existing(root: &Path, limit: usize, identity: Option<&str>) -> Re
         chrono::Utc::now().timestamp(),
         &mut ledger,
         &mut receiver,
+        &mut [],
         SyncMode::Observe(identity),
     )
 }
