@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-11T15:32:17.929058798Z`.
+Snapshot: `2026-12-11T17:49:57.761435368Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -40,7 +40,7 @@ Snapshot: `2026-12-11T15:32:17.929058798Z`.
 | [A proof of the Bengtsson–Grassl conjecture on almost-flat SIC fiducials](https://github.com/mathesis-papers/10.5281-zenodo.24645676-a-proof-of-the-bengtsson-grassl-conjecture-on-almost-flat-sic-fiducials) | 2 | [DOI](https://doi.org/10.5281/zenodo.24645677) |  | 0 / 0 / 0 | 3 no target yet |
 | [Examples answering Bergman's Question 15 by extending a partition of von zur Gathen and Roche](https://github.com/mathesis-papers/10.5281-zenodo.24213299-examples-answering-bergman-s-question-15-by-extending-a-partition-of-von) | 5 | [DOI](https://doi.org/10.5281/zenodo.24375698) |  | 0 / 0 / 0 | 7 no target yet |
 | [Bernáth's rounded recurrences: exponential rates for power norms](https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21) | 7 | [DOI](https://doi.org/10.5281/zenodo.24973639) |  | 0 / 0 / 0 | 18 no target yet |
-| [Four-action counterexamples to the tie-breaking conjecture of Bhagat, Kulkarni, Larsson and Murali](https://github.com/mathesis-papers/10.5281-zenodo.25075550-four-action-counterexamples-to-the-tie-breaking-conjecture-of-bhagat) | 2 | Awaiting DOI |  | 0 / 0 / 0 | 4 no target yet |
+| [Four-action counterexamples to the tie-breaking conjecture of Bhagat, Kulkarni, Larsson and Murali](https://github.com/mathesis-papers/10.5281-zenodo.25075550-four-action-counterexamples-to-the-tie-breaking-conjecture-of-bhagat) | 2 | [DOI](https://doi.org/10.5281/zenodo.25075551) |  | 0 / 0 / 0 | 4 no target yet |
 | [Resolving the double-root conjecture in Ballot–Kimberling–Moses (2017), Section 5, Table 5, p. 23](https://github.com/mathesis-papers/10.5281-zenodo.23964154-resolving-the-double-root-conjecture-in-ballot-kimberling-moses-2017) | 2 | [DOI](https://doi.org/10.5281/zenodo.23964155) |  | 0 / 0 / 0 | 5 no target yet |
 | [Modular recurrences and alternative proofs of Blitvić, Kammoun and Steingrímsson's 14325 packing congruences](https://github.com/mathesis-papers/10.5281-zenodo.24445657-modular-recurrences-and-alternative-proofs-of-blitvic-kammoun-and) | 2 | [DOI](https://doi.org/10.5281/zenodo.24445658) |  | 0 / 0 / 0 | 7 no target yet |
 | [Resolving Bohac's plus-count sufficiency question for exact-weight QRAM discrimination](https://github.com/mathesis-papers/10.5281-zenodo.24695147-resolving-bohac-s-plus-count-sufficiency-question-for-exact-weight-qram) | 3 | [DOI](https://doi.org/10.5281/zenodo.24695148) |  | 0 / 0 / 0 | 2 no target yet |
@@ -163,6 +163,7 @@ Snapshot: `2026-12-11T15:32:17.929058798Z`.
 | [Trace-coupled counterexamples to Larotonda's principal-log distance conjecture: beyond the Antezana-Larotonda-Varela theorem](https://github.com/mathesis-papers/10.5281-zenodo.24414710-trace-coupled-counterexamples-to-larotonda-s-principal-log-distance) | 2 | [DOI](https://doi.org/10.5281/zenodo.24414711) |  | 0 / 0 / 0 | 3 no target yet |
 | [A negative answer to Larotonda and Rey's norming-commutation question](https://github.com/mathesis-papers/10.5281-zenodo.24765688-a-negative-answer-to-larotonda-and-rey-s-norming-commutation-question) | 2 | [DOI](https://doi.org/10.5281/zenodo.24765689) |  | 0 / 0 / 0 | 3 no target yet |
 | [A negative answer to Jon Lee's Latin-square-type question for symmetric rank-threshold graphs](https://github.com/mathesis-papers/10.5281-zenodo.24744035-a-negative-answer-to-jon-lee-s-latin-square-type-question-for-symmetric) | 2 | [DOI](https://doi.org/10.5281/zenodo.24744036) |  | 0 / 0 / 0 | 3 no target yet |
+| [Every natural number counts rook placements: an answer to Lewis and Won](https://github.com/mathesis-papers/10.5281-zenodo.25076748-every-natural-number-counts-rook-placements-an-answer-to-lewis-and-won) | 3 | Awaiting DOI |  | 0 / 0 / 0 | 4 no target yet |
 | [A spectral answer to Li and Ganesh's row-bound question for perfectly balanced Latin rectangles](https://github.com/mathesis-papers/10.5281-zenodo.24637832-a-spectral-answer-to-li-and-ganesh-s-row-bound-question-for-perfectly) | 2 | [DOI](https://doi.org/10.5281/zenodo.24637833) |  | 0 / 0 / 0 | 2 no target yet |
 | [Li–Guo Conjecture 2.22 (Filomat 39:13, p. 4564): cycle defects and degree bounds](https://github.com/mathesis-papers/10.5281-zenodo.24687924-li-guo-conjecture-2-22-filomat-39-13-p-4564-cycle-defects-and-degree-bounds) | 3 | [DOI](https://doi.org/10.5281/zenodo.24687925) |  | 0 / 0 / 0 | 10 no target yet |
 | [Extending Li–Poon–Sze's elementary-symmetric realignment comparison to unequal dimensions](https://github.com/mathesis-papers/10.5281-zenodo.24484269-extending-li-poon-sze-s-elementary-symmetric-realignment-comparison-to) | 3 | [DOI](https://doi.org/10.5281/zenodo.24484270) |  | 0 / 0 / 0 | 8 no target yet |
