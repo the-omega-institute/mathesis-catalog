@@ -82,6 +82,7 @@ fn github_diagnostic(headers: &HeaderMap, body: &[u8], request: Option<&[u8]>) -
         "Invalid tree entry",
         "Update is not a fast forward",
         "Reference cannot be updated",
+        COMMIT_TREE_MISSING,
         "Not Found",
         "Resource not accessible by integration",
         "Bad credentials",
@@ -795,14 +796,12 @@ pub trait Api {
                 std::thread::sleep,
             )?
         };
-        let commit = self
-            .call(
-                "POST",
-                &format!("{prefix}/commits"),
-                Some(&json!({"message":message,"tree":tree["sha"],"parents":[state.parent]})),
-                false,
-            )?
-            .unwrap();
+        let commit = create_commit(
+            self,
+            name,
+            &json!({"message":message,"tree":tree["sha"],"parents":[state.parent]}),
+            std::thread::sleep,
+        )?;
         self.call(
             "PATCH",
             &format!("{prefix}/refs/heads/{}", urlpart(&state.branch)),
@@ -1015,6 +1014,94 @@ fn create_tree<A: Api + ?Sized>(
             }
             Err(error) => {
                 eprintln!("Git tree retry {attempt} for {repo}: {error}");
+                refusal = error;
+            }
+        }
+    }
+    Err(refusal)
+}
+
+/// GitHub's definite refusal of a commit whose tree its commit endpoint cannot
+/// see yet. Production ledger writes observed it directly after an accepted
+/// tree; the refusal creates no commit object.
+const COMMIT_TREE_MISSING: &str = "Tree SHA does not exist";
+
+fn commit_tree_missing(error: &Error) -> bool {
+    let Error::Http {
+        service,
+        method,
+        path,
+        status,
+        diagnostic,
+        ..
+    } = error
+    else {
+        return false;
+    };
+    service == "GitHub"
+        && method == "POST"
+        && *status == 422
+        && path.ends_with("/git/commits")
+        && diagnostic
+            .strip_prefix("; github=")
+            .and_then(|s| serde_json::from_str::<Value>(s).ok())
+            .is_some_and(|v| v["message"] == COMMIT_TREE_MISSING)
+}
+
+/// Create the commit for a tree this transaction just received. An accepted
+/// tree may precede its visibility to the commit endpoint. Only that exact
+/// refusal qualifies, each retry follows an independent read of the same tree,
+/// and every retry sends the same body. The ref is untouched until a commit
+/// exists, so a refused attempt leaves the branch where it was.
+fn create_commit<A: Api + ?Sized>(
+    api: &mut A,
+    repo: &str,
+    request: &Value,
+    wait: impl Fn(Duration),
+) -> Result<Value> {
+    let path = format!("/repos/{ORG}/{repo}/git/commits");
+    let tree = s(&request["tree"]).to_owned();
+    full_sha(&tree)?;
+    let post = |api: &mut A| {
+        api.call("POST", &path, Some(request), false)?
+            .ok_or_else(|| Error::Invalid("GitHub object receipt missing".into()))
+    };
+    let mut refusal = match post(api) {
+        Ok(commit) => return Ok(commit),
+        Err(error) => error,
+    };
+    for (attempt, delay) in [1, 2, 4, 8].into_iter().enumerate() {
+        if !commit_tree_missing(&refusal) {
+            break;
+        }
+        let attempt = attempt + 1;
+        eprintln!("Git commit tree observation {attempt} for {repo}: {refusal}");
+        wait(Duration::from_secs(delay));
+        match api.call(
+            "GET",
+            &format!("/repos/{ORG}/{repo}/git/trees/{tree}"),
+            None,
+            true,
+        )? {
+            Some(seen) => {
+                ensure(
+                    seen["sha"] == tree,
+                    "GitHub commit recovery tree differs from the created tree",
+                )?;
+                eprintln!("Git commit retry {attempt} for {repo}: exact created tree verified");
+            }
+            None => {
+                eprintln!("Git commit tree observation {attempt} for {repo}: HTTP 404");
+                continue;
+            }
+        }
+        match post(api) {
+            Ok(commit) => {
+                eprintln!("Git commit retry {attempt} for {repo}: accepted");
+                return Ok(commit);
+            }
+            Err(error) => {
+                eprintln!("Git commit retry {attempt} for {repo}: {error}");
                 refusal = error;
             }
         }
