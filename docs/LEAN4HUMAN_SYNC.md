@@ -413,7 +413,28 @@ coordinating thread merges a worker's own record into the one index and saves it
 before that worker continues, so durable intent still precedes every receiver
 write. After a failed checkpoint no further checkpoint of the pass is written. A
 shared receiver deadline (HTTP 429 or `Retry-After`) or any error stops all
-workers after their current original. New publications remain serial.
+workers after their current original.
+
+Checkpoints of different workers that reach the coordinating thread while it
+is writing are merged into the next ledger write. Each worker still continues
+only after the write carrying its own checkpoint succeeded; when that write
+fails, every worker in it receives an error and no further checkpoint is
+written from the snapshot. On 2026-12-11 the ledger accepted one checkpoint
+every 4.4 seconds, so with one write per checkpoint the workers waited on the
+ledger instead of on the receiver.
+
+New publications of one pass are sent in batches of up to four, one request
+per worker. The durable intent (`sending`) of every original of a batch is
+saved before the first request of that batch; the requests are then sent
+concurrently, and every reply of the batch is recorded in order. A reply that
+stops the pass (rate limit, unavailable service, authorization refusal, failed
+provisioning, lost response) stops it after its batch: the other requests of
+that batch were already sent and their replies are saved, and no further batch
+starts. An interrupted batch leaves `sending` records, which the next pass
+resends under their original idempotency keys. With one worker the pass is
+serial as before. Measured on run 48709620820, one publication took 46
+seconds, 35 of them inside the receiver's reply, so a serial pass could publish
+at most about 78 originals an hour.
 
 Two receiver conditions were measured on 2026-12-10 (runs 48615307617 and
 48618627718). A publication still at provisioning step `verifying_initial_tree`
