@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T11:23:55.345929Z",
+  "generated_at": "2026-12-11T13:38:23.046263Z",
   "schema": "mathesis.prepared-paper-targets-index.v1",
   "targets": [
     {
@@ -196643,6 +196643,549 @@
       },
       "version": 2,
       "work": "toth-pitrik-2026-separable-wasserstein-comparison-refutation"
+    },
+    {
+      "archive_sha256": "dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9",
+      "identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-0d958d9f64ca6dbb3b8f9d29",
+      "package": {
+        "path": "prepared-paper-targets/06d677a7517f6a8abe3fb963f8dc7515fddc397881debbbe3c8a79d8ae5daa6a.json",
+        "sha256": "021ce6e3a083d42dfa27a666165514fed29db1f652bb0fe9b608d924e5d35d30"
+      },
+      "provenance": {
+        "audit_sha256": "52f5213cadac1aeb81269bc7087a1868a923e99bf47c04e051e3559ac9a61b5a",
+        "child_key": "a097b4771fef0d076016fe57bdcc418c90aef8fbe472a758932db5bc008a4c8c",
+        "proposal_sha256": "1859ebe1e7dbf0494b88d0756f9edfa84ffba58982f4301345d884f999a6b67d",
+        "whole_audit_sha256": "686c868448cf2bc09775af22372f2fcf3a26bfe5a593e18dad499cc7ed3161f4",
+        "whole_key": "c155cc8a04b60a4adcf4e01423a1594a545eca1ae95bb6f5c0f19c1e57398e48",
+        "whole_proposal_sha256": "2431335b6c34d0634cc7afae2ea5a3d170f2c6c39ad8662f64dd6265b99c3515"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "id": 1492618355,
+        "origin": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "tree": "c4e3a1b6b23c2416ecee70057b0958c0e8557eaf"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c2",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-6ef50c54908c054dab90a9c1"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "Concrete and checkable by exact arithmetic, but it relies on the endpoint limits.",
+          "zh": "结论具体,可用精确算术验证,但依赖端点极限。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 11941,
+        "kind": "collected",
+        "locator": "quote_1: bytes 8075..8265 sha256 14144b640bca08497cc319581c73d9ac42f449e4c473a6db08a3aa03d50053ee",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8120, \"sha256\": \"dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9\", \"url\": \"/api/v1/collected-papers/sitnik-1993-exponential-remainder-differences/files/source?version=2\"}, \"work\": \"sitnik-1993-exponential-remainder-differences\"}",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "sha256": "12ae3cd7d3e943471d99ea70d2cd92031653b898ab6f17a4b941ce5f073d7f47",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/blob/c4ccc2b8608b7c250f873617fa7a1e1e22671754/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-0d958d9f64ca6dbb3b8f9d29",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Source: R_n(x)=e^x-\\sum_{j=0}^n x^j/j!\nnoncomputable def sR (n : ℕ) (x : ℝ) : ℝ :=\n  Real.exp x - ∑ j ∈ Finset.range (n + 1), x ^ j / (j.factorial : ℝ)\n\n-- Source: g_n(x)=R_{n-1}(x)/R_n(x), n>=1 (n-1 is only used with n>=1)\nnoncomputable def sg (n : ℕ) (x : ℝ) : ℝ := sR (n - 1) x / sR n x\n\n-- Source: Delta^k g_n(x), unit forward difference in n iterated k times\nnoncomputable def sDk (k n : ℕ) (x : ℝ) : ℝ :=\n  (fun f : ℕ → ℝ => fun m => f (m + 1) - f m)^[k] (fun m => sg m x) n\n\ndef wishpool_target_prop : Prop :=\n  ∀ p ∈ ([(4, 5), (6, 4), (8, 3), (10, 3), (12, 2)] : List (ℕ × ℝ)),\n    sDk p.1 1 p.2 < 0 ∧ ∃ a b : ℝ, 0 < a ∧ a < b ∧ sDk p.1 1 a = 0 ∧ sDk p.1 1 b = 0\n",
+        "reading": {
+          "en": {
+            "contribution": "Exact rational bounds on Taylor tails give negative values of $\\Delta^k g_1$ at the listed points. The endpoint-limit proposition gives positivity near $0$ and near infinity. The intermediate value theorem then yields a zero on each side of the negative point.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang, for use on Sitnik's Problem 11 (arXiv:1608.08784v2).",
+            "motivation": "For even order the endpoint limits are both positive and give no sign change, so concrete negative values are needed to show failure and to locate zeros. This concerns Sitnik's Problem 11 (arXiv:1608.08784v2).",
+            "statement": "Here $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$, $g_n(x)=R_{n-1}(x)/R_n(x)$ for $n\\ge1$, $\\Delta g_n=g_{n+1}-g_n$ is the forward difference in $n$, and $\\Delta^k$ is its $k$-fold iterate. For each pair $(k,x)\\in\\{(4,5),(6,4),(8,3),(10,3),(12,2)\\}$ one has $\\Delta^k g_1(x)<0$, and the function $x\\mapsto\\Delta^k g_1(x)$ has two distinct zeros $0<a<b$.",
+            "title": "Explicit negative values and two positive zeros at index one for even orders four to twelve"
+          },
+          "zh": {
+            "contribution": "对泰勒余项做精确的有理数估计,得到 $\\Delta^k g_1$ 在所列点处为负。端点极限命题给出 $0$ 附近与无穷远处为正。再由介值定理在负值点两侧各得到一个零点。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,用于 Sitnik 的问题 11(arXiv:1608.08784v2)。",
+            "motivation": "对偶数阶,两端极限都为正,不能给出变号,因此需要具体的负值来说明失败并定位零点。这涉及 Sitnik 的问题 11(arXiv:1608.08784v2)。",
+            "statement": "记 $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$,$g_n(x)=R_{n-1}(x)/R_n(x)$($n\\ge1$),$\\Delta g_n=g_{n+1}-g_n$ 为关于 $n$ 的前向差分,$\\Delta^k$ 为其 $k$ 次迭代。对每一组 $(k,x)\\in\\{(4,5),(6,4),(8,3),(10,3),(12,2)\\}$,有 $\\Delta^k g_1(x)<0$,并且函数 $x\\mapsto\\Delta^k g_1(x)$ 有两个不同的零点 $0<a<b$。",
+            "title": "一阶指标下四至十二阶偶数阶差分的显式负值与两个正零点"
+          }
+        },
+        "sha256": "c47d76d86c898a4b96ef1d03104277ce03b70a7a88df986f79cb576deb3da458"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None.",
+          "boundaries": "Only n=1 and the listed even orders.",
+          "conclusions": "Negativity at the stated points and at least two distinct positive zeros of $x\\mapsto\\Delta^k g_1(x)$.",
+          "definitions": "$R_n$, $g_n$, $\\Delta^k$ as in the paper.",
+          "domains": "$k\\in\\{4,6,8,10,12\\}$ paired with $x\\in\\{5,4,3,3,2\\}$; $n=1$.",
+          "nonvacuity": "Proved in the paper by exact rational bounds (negative bounds -1e-3, -1e-5, ... ), and positivity near 0 and infinity from the endpoint-limits proposition.",
+          "prerequisites": "Taylor tail bounds, exact rational arithmetic, endpoint limits proposition, intermediate value theorem.",
+          "quantifiers": "For each pair $(k,x)$ in $\\{(4,5),(6,4),(8,3),(10,3),(12,2)\\}$: $\\Delta^k g_1(x)<0$, and there exist $0<a<b$ with $\\Delta^k g_1(a)=\\Delta^k g_1(b)=0$.",
+          "why_useful": "Shows concrete failures for even orders, where sign-change at endpoints alone gives no information."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-11T13:08:08.192892864Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "c47d76d86c898a4b96ef1d03104277ce03b70a7a88df986f79cb576deb3da458"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "sitnik-1993-exponential-remainder-differences"
+    },
+    {
+      "archive_sha256": "dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9",
+      "identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-2d33ffa86e1e414347f0c4cf",
+      "package": {
+        "path": "prepared-paper-targets/0b63347c7fc40fb912afa1d5cd8ac7bc5b77b09322ddb13394a4023bbf23a300.json",
+        "sha256": "fcaf85fc9db5208f5275e3c2e51cf01002020975efc03bff75802e25e02c7d92"
+      },
+      "provenance": {
+        "audit_sha256": "134cc383dfe888e743fc01291b3dc4d609d48a07d1b7b640efb51b22e5a609e2",
+        "child_key": "5e521bb7ae374e04cf79b94dff1ca77490dde694843a59514a40afb46275f5b0",
+        "proposal_sha256": "63cd7f8b9362dc662350b9d687eac838a7b55de4483b4900eee93a0cb6287027",
+        "whole_audit_sha256": "686c868448cf2bc09775af22372f2fcf3a26bfe5a593e18dad499cc7ed3161f4",
+        "whole_key": "c155cc8a04b60a4adcf4e01423a1594a545eca1ae95bb6f5c0f19c1e57398e48",
+        "whole_proposal_sha256": "2431335b6c34d0634cc7afae2ea5a3d170f2c6c39ad8662f64dd6265b99c3515"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "id": 1492618355,
+        "origin": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "tree": "c4e3a1b6b23c2416ecee70057b0958c0e8557eaf"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "next",
+        "reason": {
+          "en": "A clean limit statement, but it needs the representation of $R_n$ through $A_n$ and control of $A_n'/A_n$.",
+          "zh": "这是一个简洁的极限命题,但需要 $R_n$ 经 $A_n$ 的表示及对 $A_n'/A_n$ 的估计。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 11941,
+        "kind": "collected",
+        "locator": "quote_1: bytes 5297..5381 sha256 a602017cc432a32b767dc10a13340038f14a00b499e74ed223a4d8c4dc7b45ab",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8120, \"sha256\": \"dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9\", \"url\": \"/api/v1/collected-papers/sitnik-1993-exponential-remainder-differences/files/source?version=2\"}, \"work\": \"sitnik-1993-exponential-remainder-differences\"}",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "sha256": "12ae3cd7d3e943471d99ea70d2cd92031653b898ab6f17a4b941ce5f073d7f47",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/blob/c4ccc2b8608b7c250f873617fa7a1e1e22671754/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-2d33ffa86e1e414347f0c4cf",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Source: R_n(x)=e^x-\\sum_{j=0}^n x^j/j!\nnoncomputable def sR (n : ℕ) (x : ℝ) : ℝ :=\n  Real.exp x - ∑ j ∈ Finset.range (n + 1), x ^ j / (j.factorial : ℝ)\n\n-- Source: g_n(x)=R_{n-1}(x)/R_n(x), n>=1 (n-1 is only used with n>=1)\nnoncomputable def sg (n : ℕ) (x : ℝ) : ℝ := sR (n - 1) x / sR n x\n\n-- Source: Delta^k g_n(x), unit forward difference in n iterated k times\nnoncomputable def sDk (k n : ℕ) (x : ℝ) : ℝ :=\n  (fun f : ℕ → ℝ => fun m => f (m + 1) - f m)^[k] (fun m => sg m x) n\n\ndef wishpool_target_prop : Prop :=\n  ∀ x : ℝ, 0 < x → ∀ r : ℕ, 2 ≤ r →\n    Filter.Tendsto (fun n : ℕ => sDk r n x) Filter.atTop (nhds 0)\n",
+        "reading": {
+          "en": {
+            "contribution": "Writing $R_n=x^{n+1}A_n/(n+1)!$ gives $g_n=(n+1)/x+A_n'/A_n$ with $A_n'/A_n\\to0$. The linear part $(n+1)/x$ is annihilated by second and higher differences, so only the vanishing part survives. The case $r=1$ is excluded since $\\Delta g_n\\to1/x$.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang, for use on Sitnik's Problem 11 (arXiv:1608.08784v2).",
+            "motivation": "Combined with the endpoint limits, this shows that a difference of one order higher must be negative somewhere at large index, which is how orders $k\\ge3$ fail. It serves Sitnik's Problem 11 (arXiv:1608.08784v2).",
+            "statement": "Here $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$, $g_n(x)=R_{n-1}(x)/R_n(x)$ for $n\\ge1$, $\\Delta g_n=g_{n+1}-g_n$ is the forward difference in $n$, and $\\Delta^r$ is its $r$-fold iterate. For every fixed real $x>0$ and every integer $r\\ge2$, $\\lim_{n\\to\\infty}\\Delta^r g_n(x)=0$.",
+            "title": "Higher differences of exponential remainder ratios vanish as the index grows"
+          },
+          "zh": {
+            "contribution": "将 $R_n=x^{n+1}A_n/(n+1)!$ 代入得 $g_n=(n+1)/x+A_n'/A_n$,其中 $A_n'/A_n\\to0$。线性部分 $(n+1)/x$ 被二阶及更高阶差分消去,只剩趋于零的部分。$r=1$ 被排除,因为 $\\Delta g_n\\to1/x$。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,用于 Sitnik 的问题 11(arXiv:1608.08784v2)。",
+            "motivation": "与端点极限结合,说明高一阶的差分在大指标处必在某处取负值,这正是 $k\\ge3$ 各阶失败的原因。它服务于 Sitnik 的问题 11(arXiv:1608.08784v2)。",
+            "statement": "记 $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$,$g_n(x)=R_{n-1}(x)/R_n(x)$($n\\ge1$),$\\Delta g_n=g_{n+1}-g_n$ 为关于 $n$ 的前向差分,$\\Delta^r$ 为其 $r$ 次迭代。对每个固定实数 $x>0$ 与每个整数 $r\\ge2$,有 $\\lim_{n\\to\\infty}\\Delta^r g_n(x)=0$。",
+            "title": "指标趋于无穷时指数余项比值的高阶差分趋于零"
+          }
+        },
+        "sha256": "bf2d23af902cae3eea2798a76e363a1eaa8235119239e11ea6f7b62d17130a45"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "$x>0$ fixed, $r\\ge2$.",
+          "boundaries": "r=1 excluded (g_n grows like (n+1)/x so Δg_n→1/x); r≥2 included.",
+          "conclusions": "The sequence $n\\mapsto\\Delta^r g_n(x)$ converges to 0.",
+          "definitions": "$R_n$, $g_n$, $\\Delta^r$ as in the paper.",
+          "domains": "$x>0$ real; $r\\ge2$ integer; $n\\to\\infty$ through integers.",
+          "nonvacuity": "Statement is about a genuine sequence for each x>0; R_n(x)>0 so g_n is well defined.",
+          "prerequisites": "$R_n=x^{n+1}A_n/(n+1)!$ and $g_n=(n+1)/x+A_n'/A_n$ with $A_n'/A_n\\to0$.",
+          "quantifiers": "For all $x>0$ and all $r\\ge2$: $\\lim_{n\\to\\infty}\\Delta^r g_n(x)=0$.",
+          "why_useful": "With the endpoint limit it forces a negative difference of next order, proving the classification for k≥3."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-11T13:08:08.184402718Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "bf2d23af902cae3eea2798a76e363a1eaa8235119239e11ea6f7b62d17130a45"
+        },
+        "role": "key_lemma",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "sitnik-1993-exponential-remainder-differences"
+    },
+    {
+      "archive_sha256": "dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9",
+      "identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-55b799d8babf8034d0db1f90",
+      "package": {
+        "path": "prepared-paper-targets/373c0725fdf75dece4025a567daa9bd3737322d4a6ace1e169ef2bee0d2ce1d5.json",
+        "sha256": "501394665b3ad2ab2c365ee6cfca6cbd186d1c4f31c59907f2721e2f33bf9430"
+      },
+      "provenance": {
+        "audit_sha256": "c5a6bcecb232eb8f28231cce7400f6d90fbe5d3eb821a8f49bd0c89f96fa22bf",
+        "child_key": "383294ec12a98d3489c4c9a3873897b17b81c35391d7989f275bb183d4a297ee",
+        "proposal_sha256": "3f4719fc5eb64368622b974ba0297290765f5326e9b9bb5fa3966df4c68c2134",
+        "whole_audit_sha256": "686c868448cf2bc09775af22372f2fcf3a26bfe5a593e18dad499cc7ed3161f4",
+        "whole_key": "c155cc8a04b60a4adcf4e01423a1594a545eca1ae95bb6f5c0f19c1e57398e48",
+        "whole_proposal_sha256": "2431335b6c34d0634cc7afae2ea5a3d170f2c6c39ad8662f64dd6265b99c3515"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "id": 1492618355,
+        "origin": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "tree": "c4e3a1b6b23c2416ecee70057b0958c0e8557eaf"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-8ae3a460cd392f6a028d3c8a"
+          },
+          {
+            "entry_id": "c2",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-6ef50c54908c054dab90a9c1"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "A short corollary once the classification theorem and endpoint limits are available.",
+          "zh": "在分类定理与端点极限已知时,这是一个简短的推论。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 11941,
+        "kind": "collected",
+        "locator": "quote_1: bytes 7433..7553 sha256 113a60d0ab3178003db1a8a9eeeb51c1a5b90b554c0592c53b0c3de23bb790c4",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8120, \"sha256\": \"dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9\", \"url\": \"/api/v1/collected-papers/sitnik-1993-exponential-remainder-differences/files/source?version=2\"}, \"work\": \"sitnik-1993-exponential-remainder-differences\"}",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "sha256": "12ae3cd7d3e943471d99ea70d2cd92031653b898ab6f17a4b941ce5f073d7f47",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/blob/c4ccc2b8608b7c250f873617fa7a1e1e22671754/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-55b799d8babf8034d0db1f90",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Source: R_n(x)=e^x-\\sum_{j=0}^n x^j/j!\nnoncomputable def sR (n : ℕ) (x : ℝ) : ℝ :=\n  Real.exp x - ∑ j ∈ Finset.range (n + 1), x ^ j / (j.factorial : ℝ)\n\n-- Source: g_n(x)=R_{n-1}(x)/R_n(x), n>=1 (n-1 is only used with n>=1)\nnoncomputable def sg (n : ℕ) (x : ℝ) : ℝ := sR (n - 1) x / sR n x\n\n-- Source: Delta^k g_n(x), unit forward difference in n iterated k times\nnoncomputable def sDk (k n : ℕ) (x : ℝ) : ℝ :=\n  (fun f : ℕ → ℝ => fun m => f (m + 1) - f m)^[k] (fun m => sg m x) n\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 4 ≤ k → Even k → ∀ N : ℕ, 1 ≤ N →\n    ∃ n : ℕ, N ≤ n ∧ ∃ a b : ℝ, 0 < a ∧ a < b ∧ sDk k n a = 0 ∧ sDk k n b = 0\n",
+        "reading": {
+          "en": {
+            "contribution": "The classification theorem gives $n\\ge N$ and $x_0>0$ with $\\Delta^k g_n(x_0)<0$. For even $k$ the endpoint limits show $\\Delta^k g_n$ is positive near $0$ and near infinity. The intermediate value theorem then gives a zero in $(0,x_0)$ and one in $(x_0,\\infty)$.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang as a consequence of their classification theorem and endpoint-limit proposition, concerning Sitnik's Problem 11 (arXiv:1608.08784v2).",
+            "motivation": "It shows that for even orders the sign failure comes with genuine zeros at arbitrarily large indices. It is part of the answer to Sitnik's Problem 11 (arXiv:1608.08784v2).",
+            "statement": "Here $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$, $g_n(x)=R_{n-1}(x)/R_n(x)$ for $n\\ge1$, $\\Delta g_n=g_{n+1}-g_n$ is the forward difference in $n$, and $\\Delta^k$ is its $k$-fold iterate. For every even integer $k\\ge4$ and every integer $N\\ge1$ there exist an integer $n\\ge N$ and real numbers $0<a<b$ with $\\Delta^k g_n(a)=\\Delta^k g_n(b)=0$.",
+            "title": "Two positive zeros at arbitrarily large index for every even order at least four"
+          },
+          "zh": {
+            "contribution": "分类定理给出 $n\\ge N$ 与 $x_0>0$ 使 $\\Delta^k g_n(x_0)<0$。对偶数 $k$,端点极限说明 $\\Delta^k g_n$ 在 $0$ 附近与无穷远处为正。再由介值定理在 $(0,x_0)$ 与 $(x_0,\\infty)$ 中各得一个零点。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,是其分类定理与端点极限命题的推论,涉及 Sitnik 的问题 11(arXiv:1608.08784v2)。",
+            "motivation": "说明对偶数阶,符号的失败伴随着任意大指标处真实存在的零点。这是对 Sitnik 问题 11(arXiv:1608.08784v2)回答的一部分。",
+            "statement": "记 $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$,$g_n(x)=R_{n-1}(x)/R_n(x)$($n\\ge1$),$\\Delta g_n=g_{n+1}-g_n$ 为关于 $n$ 的前向差分,$\\Delta^k$ 为其 $k$ 次迭代。对每个偶数 $k\\ge4$ 与每个整数 $N\\ge1$,存在整数 $n\\ge N$ 与实数 $0<a<b$,使得 $\\Delta^k g_n(a)=\\Delta^k g_n(b)=0$。",
+            "title": "每个不小于四的偶数阶在任意大指标处有两个正零点"
+          }
+        },
+        "sha256": "2505e0faa71aa01fbdf9605e935b1a5a2fdea831e32ba6a1e641e1550f0b0da3"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "$k$ even, $k\\ge4$; $N\\ge1$.",
+          "boundaries": "k=2 excluded (differences positive); k=4 is the smallest even order included.",
+          "conclusions": "At some index $n\\ge N$ the function $x\\mapsto\\Delta^k g_n(x)$ has at least two distinct zeros in $(0,\\infty)$.",
+          "definitions": "$R_n(x)=e^x-\\sum_{j=0}^n x^j/j!$, $g_n=R_{n-1}/R_n$, $\\Delta$ the unit forward difference in $n$, $\\Delta^k$ its $k$-fold iterate.",
+          "domains": "$k$ even integer $\\ge4$; $N\\ge1$ integer; $n\\ge N$ integer; zeros real in $(0,\\infty)$.",
+          "nonvacuity": "Consistent with the explicit n=1 cases k=4..12 in the paper; the paper derives it from a negative value at some n>=N plus positivity at both endpoints for even k.",
+          "prerequisites": "Classification theorem (negative value at some n>=N), endpoint limits proposition (positive near 0 and infinity for even k), intermediate value theorem.",
+          "quantifiers": "For all even $k\\ge4$ and all $N\\ge1$ there exist $n\\ge N$ and reals $0<a<b$ with $\\Delta^k g_n(a)=\\Delta^k g_n(b)=0$.",
+          "why_useful": "Shows the sign failure for even orders is accompanied by genuine zeros at arbitrarily large indices."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-11T13:07:54.424795610Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "2505e0faa71aa01fbdf9605e935b1a5a2fdea831e32ba6a1e641e1550f0b0da3"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "sitnik-1993-exponential-remainder-differences"
+    },
+    {
+      "archive_sha256": "dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9",
+      "identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-6ef50c54908c054dab90a9c1",
+      "package": {
+        "path": "prepared-paper-targets/6209469aa78e57057661baced4dfd69537d21e7724d628450b3df026c4e1cb46.json",
+        "sha256": "442a95a9d2fecdadfe54740beb891cca741e0ac5c159445d590d5b9cda30a75b"
+      },
+      "provenance": {
+        "audit_sha256": "5da0095a4f6942a421fdeef4434e366a0ac0482546d2775485fde4d7fe7cc9bb",
+        "child_key": "6c5f71e317b9479fad307de5492ce7b983a4b2e85b39d406ca67466e54c4f0ca",
+        "proposal_sha256": "80782c4e6ca3ee592bc60a2209f11b851e62721c5c5a422f9dacc138a681f715",
+        "whole_audit_sha256": "686c868448cf2bc09775af22372f2fcf3a26bfe5a593e18dad499cc7ed3161f4",
+        "whole_key": "c155cc8a04b60a4adcf4e01423a1594a545eca1ae95bb6f5c0f19c1e57398e48",
+        "whole_proposal_sha256": "2431335b6c34d0634cc7afae2ea5a3d170f2c6c39ad8662f64dd6265b99c3515"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "id": 1492618355,
+        "origin": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "tree": "c4e3a1b6b23c2416ecee70057b0958c0e8557eaf"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "A self-contained statement about explicit limits, approachable with Taylor expansions and the identity $g_m-1=x^m/(m!R_m)$.",
+          "zh": "这是关于显式极限的自足命题,用泰勒展开及恒等式 $g_m-1=x^m/(m!R_m)$ 即可入手。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 11941,
+        "kind": "collected",
+        "locator": "quote_1: bytes 3804..4207 sha256 94834ab557241d436514d616652485eddc04f2e06257a2bd4950f5d0fbd17b8a",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8120, \"sha256\": \"dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9\", \"url\": \"/api/v1/collected-papers/sitnik-1993-exponential-remainder-differences/files/source?version=2\"}, \"work\": \"sitnik-1993-exponential-remainder-differences\"}",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "sha256": "12ae3cd7d3e943471d99ea70d2cd92031653b898ab6f17a4b941ce5f073d7f47",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/blob/c4ccc2b8608b7c250f873617fa7a1e1e22671754/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-6ef50c54908c054dab90a9c1",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Source: R_n(x)=e^x-\\sum_{j=0}^n x^j/j!\nnoncomputable def sR (n : ℕ) (x : ℝ) : ℝ :=\n  Real.exp x - ∑ j ∈ Finset.range (n + 1), x ^ j / (j.factorial : ℝ)\n\n-- Source: g_n(x)=R_{n-1}(x)/R_n(x), n>=1 (n-1 is only used with n>=1)\nnoncomputable def sg (n : ℕ) (x : ℝ) : ℝ := sR (n - 1) x / sR n x\n\n-- Source: Delta^k g_n(x), unit forward difference in n iterated k times\nnoncomputable def sDk (k n : ℕ) (x : ℝ) : ℝ :=\n  (fun f : ℕ → ℝ => fun m => f (m + 1) - f m)^[k] (fun m => sg m x) n\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → ∀ k : ℕ, 2 ≤ k →\n    (Filter.Tendsto (fun x : ℝ => sDk k n x) (nhdsWithin 0 (Set.Ioi 0))\n      (nhds (((-1 : ℝ) ^ k * (k.factorial : ℝ)) / ∏ i ∈ Finset.range (k + 1), ((n : ℝ) + 2 + i)))) ∧\n    (Filter.Tendsto (fun x : ℝ => Real.exp x / x ^ (n + k) * sDk k n x) Filter.atTop\n      (nhds (1 / ((n + k).factorial : ℝ)))) ∧\n    (Odd k → 3 ≤ k → (∃ x : ℝ, 0 < x ∧ sDk k n x < 0) ∧ (∃ x : ℝ, 0 < x ∧ 0 < sDk k n x) ∧\n      ∃ x : ℝ, 0 < x ∧ sDk k n x = 0)\n",
+        "reading": {
+          "en": {
+            "contribution": "The small-argument limit comes from the Laurent expansion of $g_n$ at $0$ together with an integral representation of $1/(n+2)$. The large-argument limit uses $g_m-1=x^m/(m!R_m)$, whose dominant term gives the positive constant $1/(n+k)!$. For odd $k$ the limits are negative at $0$ and positive at infinity, so the intermediate value theorem gives a zero.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang, for use on Sitnik's Problem 11 (arXiv:1608.08784v2). The paper does not cite an earlier statement of these limits.",
+            "motivation": "The behaviour at the two ends of $(0,\\infty)$ determines the sign pattern of $\\Delta^k g_n$. The large-argument positivity is the ingredient for the classification, and for odd order the opposite signs at the endpoints force a sign change. This belongs to Sitnik's Problem 11 (arXiv:1608.08784v2) on the signs of the differences of $g_n$.",
+            "statement": "Here $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$, $g_n(x)=R_{n-1}(x)/R_n(x)$ for $n\\ge1$, $\\Delta g_n=g_{n+1}-g_n$ is the forward difference in $n$, and $\\Delta^k$ is its $k$-fold iterate. For fixed integers $n\\ge1$ and $k\\ge2$: $\\lim_{x\\downarrow0}\\Delta^k g_n(x)=\\dfrac{(-1)^k k!}{(n+2)(n+3)\\cdots(n+k+2)}$ (a product of $k+1$ factors), and $\\lim_{x\\to\\infty}\\dfrac{e^x}{x^{n+k}}\\Delta^k g_n(x)=\\dfrac{1}{(n+k)!}$. In particular, for every odd $k\\ge3$ and every $n\\ge1$, the function $x\\mapsto\\Delta^k g_n(x)$ takes a negative value, a positive value, and has a zero in $(0,\\infty)$.",
+            "title": "Endpoint limits of higher differences, and sign change for odd orders"
+          },
+          "zh": {
+            "contribution": "小自变量极限来自 $g_n$ 在 $0$ 处的洛朗展开以及 $1/(n+2)$ 的积分表示。大自变量极限利用 $g_m-1=x^m/(m!R_m)$,其主项给出正常数 $1/(n+k)!$。对奇数 $k$,极限在 $0$ 处为负、在无穷远处为正,由介值定理得到零点。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,用于 Sitnik 的问题 11(arXiv:1608.08784v2)。论文未引用这些极限的更早表述。",
+            "motivation": "$(0,\\infty)$ 两端的行为决定了 $\\Delta^k g_n$ 的符号形态。大自变量处的正性是分类定理的关键输入,而对奇数阶,两端符号相反迫使变号。这属于 Sitnik 问题 11(arXiv:1608.08784v2)中关于 $g_n$ 差分符号的研究。",
+            "statement": "记 $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$,$g_n(x)=R_{n-1}(x)/R_n(x)$($n\\ge1$),$\\Delta g_n=g_{n+1}-g_n$ 为关于 $n$ 的前向差分,$\\Delta^k$ 为其 $k$ 次迭代。对固定整数 $n\\ge1$、$k\\ge2$:$\\lim_{x\\downarrow0}\\Delta^k g_n(x)=\\dfrac{(-1)^k k!}{(n+2)(n+3)\\cdots(n+k+2)}$(共 $k+1$ 个因子之积),且 $\\lim_{x\\to\\infty}\\dfrac{e^x}{x^{n+k}}\\Delta^k g_n(x)=\\dfrac{1}{(n+k)!}$。特别地,对每个奇数 $k\\ge3$ 与每个 $n\\ge1$,函数 $x\\mapsto\\Delta^k g_n(x)$ 在 $(0,\\infty)$ 上既取负值又取正值,并且有零点。",
+            "title": "高阶差分的端点极限及奇数阶的变号"
+          }
+        },
+        "sha256": "da09a0bb61f3ce515b62d88252838d63e861ec38fc90d8cfe20b97de8feead3e"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "$n\\ge1$, $k\\ge2$ integers; for the final sentence $k$ odd, $k\\ge3$.",
+          "boundaries": "k=2 included in the limits; the sign statement only for odd k≥3 (limit at 0 negative, at infinity positive).",
+          "conclusions": "$\\lim_{x\\downarrow0}\\Delta^k g_n(x)=(-1)^k k!/((n+2)\\cdots(n+k+2))$ (product of k+1 factors); $\\lim_{x\\to\\infty}e^x x^{-(n+k)}\\Delta^k g_n(x)=1/(n+k)!$; odd k: both signs and a zero.",
+          "definitions": "$R_n$, $g_n$, $\\Delta^k$ as in the paper: $R_n(x)=e^x-\\sum_{j\\le n}x^j/j!$, $g_n=R_{n-1}/R_n$, $\\Delta$ forward difference in $n$.",
+          "domains": "$n\\ge1$, $k\\ge2$ integers; $x>0$ real.",
+          "nonvacuity": "Concrete: n=1,k=3 gives small-x limit -6/(3·4·5·6) <0 and positive large-x behaviour.",
+          "prerequisites": "Laurent expansion of g_n at 0, integral representation of 1/(n+2), and $g_m-1=x^m/(m!R_m)$.",
+          "quantifiers": "For all $n\\ge1$, $k\\ge2$: both limits hold; and if $k\\ge3$ is odd then $\\Delta^k g_n$ takes a negative value, a positive value, and has a zero in $(0,\\infty)$.",
+          "why_useful": "Gives the large-argument positivity used to prove the classification, and sign changes at every index for odd orders."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-11T13:07:54.303327938Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "da09a0bb61f3ce515b62d88252838d63e861ec38fc90d8cfe20b97de8feead3e"
+        },
+        "role": "key_lemma",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "sitnik-1993-exponential-remainder-differences"
+    },
+    {
+      "archive_sha256": "dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9",
+      "identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-8ae3a460cd392f6a028d3c8a",
+      "package": {
+        "path": "prepared-paper-targets/9f70f07e04aff137a30293a0f431704e06df7f009c2c811f335457862e1965c4.json",
+        "sha256": "ad3d7eb66657bcb6ee6a907e95513d34ba040186136e1998a405a43d37a9319a"
+      },
+      "provenance": {
+        "audit_sha256": "d2a269329a52f79e3891ac5cf039ef177eea3e1576945129abd44fe0060ab53e",
+        "child_key": "58681c7a8152711ac2f2d790cf6870b0f3a8142a86141c5037cb671abfc72df5",
+        "proposal_sha256": "bc9200ae6a5b397359ee535f46b04e016c8342cfcf2c0a53c38d7e931002ba09",
+        "whole_audit_sha256": "686c868448cf2bc09775af22372f2fcf3a26bfe5a593e18dad499cc7ed3161f4",
+        "whole_key": "c155cc8a04b60a4adcf4e01423a1594a545eca1ae95bb6f5c0f19c1e57398e48",
+        "whole_proposal_sha256": "2431335b6c34d0634cc7afae2ea5a3d170f2c6c39ad8662f64dd6265b99c3515"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "id": 1492618355,
+        "origin": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "tree": "c4e3a1b6b23c2416ecee70057b0958c0e8557eaf"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c2",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-6ef50c54908c054dab90a9c1"
+          },
+          {
+            "entry_id": "c3",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/direct-2d33ffa86e1e414347f0c4cf"
+          }
+        ],
+        "priority": "deep",
+        "reason": {
+          "en": "This is the main classification theorem and needs both key lemmas plus the earlier results for orders one and two.",
+          "zh": "这是主要的分类定理,需要两个关键引理以及一、二阶的已有结果。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 11941,
+        "kind": "collected",
+        "locator": "quote_1: bytes 3042..3346 sha256 fa95071190d181876b477d359c9c129ecd3b920d5ed23da2797d3e1228af948d",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8120, \"sha256\": \"dc37ce79b83ad6ec7942c122921f72ff4ab207ddfc6c648bf4fe820beb261ee9\", \"url\": \"/api/v1/collected-papers/sitnik-1993-exponential-remainder-differences/files/source?version=2\"}, \"work\": \"sitnik-1993-exponential-remainder-differences\"}",
+        "revision": "c4ccc2b8608b7c250f873617fa7a1e1e22671754",
+        "sha256": "12ae3cd7d3e943471d99ea70d2cd92031653b898ab6f17a4b941ce5f073d7f47",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem/blob/c4ccc2b8608b7c250f873617fa7a1e1e22671754/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-8ae3a460cd392f6a028d3c8a",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Source: R_n(x)=e^x-\\sum_{j=0}^n x^j/j!\nnoncomputable def sR (n : ℕ) (x : ℝ) : ℝ :=\n  Real.exp x - ∑ j ∈ Finset.range (n + 1), x ^ j / (j.factorial : ℝ)\n\n-- Source: g_n(x)=R_{n-1}(x)/R_n(x), n>=1 (n-1 is only used with n>=1)\nnoncomputable def sg (n : ℕ) (x : ℝ) : ℝ := sR (n - 1) x / sR n x\n\n-- Source: Delta^k g_n(x), unit forward difference in n iterated k times\nnoncomputable def sDk (k n : ℕ) (x : ℝ) : ℝ :=\n  (fun f : ℕ → ℝ => fun m => f (m + 1) - f m)^[k] (fun m => sg m x) n\n\ndef wishpool_target_prop : Prop :=\n  (∀ k : ℕ, 1 ≤ k → ((∀ n : ℕ, 1 ≤ n → ∀ x : ℝ, 0 < x → 0 ≤ sDk k n x) ↔ (k = 1 ∨ k = 2))) ∧\n  (∀ k : ℕ, 3 ≤ k → ∀ N : ℕ, 1 ≤ N → ∃ n : ℕ, N ≤ n ∧ ∃ x : ℝ, 0 < x ∧ sDk k n x < 0)\n",
+        "reading": {
+          "en": {
+            "contribution": "Orders 1 and 2 are taken from the earlier results of Sitnik and Mehrez–Sitnik. For $k\\ge3$, the paper combines the large-argument limit (positivity of $\\Delta^{k-1}g_n$ for large $x$) with the vanishing of $\\Delta^{r}g_n(x)$, $r\\ge2$, as $n\\to\\infty$, which forces a negative value of the next-order difference at arbitrarily large indices. An explicit instance is $\\Delta^3 g_1(1)\\approx-0.0192$.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers Problem 11 in Sitnik's appendix (arXiv:1608.08784v2, p. 28). The cases $k=1,2$ rest on Sitnik's 1993 first-order inequality $R_n^2>R_{n-1}R_{n+1}$ and on the second-order consequence of the Mehrez–Sitnik (2014) monotonicity theorem.",
+            "motivation": "Sitnik's appendix (arXiv:1608.08784v2, Problem 11) asks for which orders the forward differences of the consecutive exponential remainder ratios $g_n(x)=R_{n-1}(x)/R_n(x)$ keep a fixed sign. The first-order case is Sitnik's 1993 inequality, and the second-order case follows from the Mehrez–Sitnik monotonicity theorem (2014).",
+            "statement": "Throughout, $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$, $g_n(x)=R_{n-1}(x)/R_n(x)$ for $n\\ge1$, $\\Delta g_n=g_{n+1}-g_n$ is the forward difference in the index $n$, and $\\Delta^k$ is its $k$-fold iterate. For every integer $k\\ge1$: $\\Delta^k g_n(x)\\ge0$ for all integers $n\\ge1$ and all real $x>0$ if and only if $k\\in\\{1,2\\}$. More precisely, for every integer $k\\ge3$ and every integer $N\\ge1$ there exist an integer $n\\ge N$ and a real $x>0$ with $\\Delta^k g_n(x)<0$.",
+            "title": "Exactly orders one and two have globally nonnegative differences of exponential remainder ratios"
+          },
+          "zh": {
+            "contribution": "一阶与二阶取自 Sitnik 与 Mehrez–Sitnik 的已有结果。对 $k\\ge3$,论文把大自变量极限($x$ 很大时 $\\Delta^{k-1}g_n$ 的正性)与 $n\\to\\infty$ 时 $\\Delta^{r}g_n(x)$($r\\ge2$)趋于 0 结合,迫使更高一阶的差分在任意大的指标处取到负值。一个显式例子是 $\\Delta^3 g_1(1)\\approx-0.0192$。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回答了 Sitnik 附录(arXiv:1608.08784v2,第 28 页)中的问题 11。$k=1,2$ 的情形依赖 Sitnik 1993 年的一阶不等式 $R_n^2>R_{n-1}R_{n+1}$,以及 Mehrez–Sitnik(2014)单调性定理的二阶推论。",
+            "motivation": "Sitnik 的附录(arXiv:1608.08784v2,问题 11)询问:对哪些阶数,指数余项相邻比值 $g_n(x)=R_{n-1}(x)/R_n(x)$ 的前向差分保持固定符号。一阶情形即 Sitnik 1993 年的不等式,二阶情形由 Mehrez–Sitnik(2014)的单调性定理推出。",
+            "statement": "以下记 $R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$,$g_n(x)=R_{n-1}(x)/R_n(x)$($n\\ge1$),$\\Delta g_n=g_{n+1}-g_n$ 为关于指标 $n$ 的前向差分,$\\Delta^k$ 为其 $k$ 次迭代。对每个整数 $k\\ge1$:对所有整数 $n\\ge1$ 与所有实数 $x>0$ 都有 $\\Delta^k g_n(x)\\ge0$,当且仅当 $k\\in\\{1,2\\}$。更精确地,对每个整数 $k\\ge3$ 与每个整数 $N\\ge1$,存在整数 $n\\ge N$ 与实数 $x>0$ 使得 $\\Delta^k g_n(x)<0$。",
+            "title": "指数余项比值的差分整体非负恰好对应一阶与二阶"
+          }
+        },
+        "sha256": "e7152c2eaae635cd94c7f79ca608fe060dd4d4aef6b51ace38bcc55f82dcd3cb"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None beyond the integrality and positivity ranges above.",
+          "boundaries": "k=1,2 are the nonnegative (in fact positive) cases; k=3 is the first failure (explicit instance $\\Delta^3 g_1(1)<0$). Index n starts at 1; inequality is non-strict.",
+          "conclusions": "Global nonnegativity of $\\Delta^k g_n(x)$ holds exactly for $k=1,2$; for each $k\\ge3$ negativity occurs at arbitrarily large indices $n$.",
+          "definitions": "$R_n(x)=e^x-\\sum_{j=0}^{n}x^j/j!$ for $n\\ge0$, $x>0$; $g_n(x)=R_{n-1}(x)/R_n(x)$ for $n\\ge1$; $\\Delta g_n=g_{n+1}-g_n$ is the unit forward difference in $n$ and $\\Delta^k$ its $k$-fold iterate.",
+          "domains": "$k,n,N$ positive integers; $x$ real, $x>0$.",
+          "nonvacuity": "The paper exhibits $\\Delta^3 g_1(1)\\approx-0.0192<0$ and negative values for even orders 4..12 at n=1; the cases k=1,2 follow from Sitnik and Mehrez-Sitnik.",
+          "prerequisites": "Sitnik's inequality $R_n^2>R_{n-1}R_{n+1}$ (k=1); Mehrez-Sitnik Theorem 1 (k=2); Proposition on endpoint limits and the large-index Lemma (k>=3).",
+          "quantifiers": "(a) For every integer $k\\ge1$: [for all $n\\ge1$ and all $x>0$, $\\Delta^k g_n(x)\\ge0$] iff $k\\in\\{1,2\\}$. (b) For every $k\\ge3$ and every $N\\ge1$ there exist $n\\ge N$ and $x>0$ with $\\Delta^k g_n(x)<0$.",
+          "why_useful": "Answers Problem 11 in Sitnik's appendix: determines exactly which orders have the conjectured sign."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-11T13:08:21.711187233Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "e7152c2eaae635cd94c7f79ca608fe060dd4d4aef6b51ace38bcc55f82dcd3cb"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "sitnik-1993-exponential-remainder-differences"
     }
   ]
 }
