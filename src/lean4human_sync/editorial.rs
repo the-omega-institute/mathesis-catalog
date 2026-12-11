@@ -66,18 +66,24 @@ fn texts(root: &Path) -> Result<BTreeMap<String, Value>> {
         hash(&entry["source_sha256"])?;
         hash(&entry["target_sha256"])?;
         let mut fields = 0;
-        for (field, locales) in [("value", &["en", "zh"][..]), ("credit", &["en"][..])] {
+        for field in ["value", "credit"] {
             let replacement = &entry[field];
             if replacement.is_null() {
                 continue;
             }
             fields += 1;
             hash(&replacement["original_sha256"])?;
-            for locale in locales {
+            for locale in ["en", "zh"] {
                 let text = checked_text(&replacement[locale], 30000)?;
                 ensure(
                     !super::plain_text::contains_formula(text),
                     "editorial replacement still contains a formula",
+                )?;
+                // The source review states motivation and contribution
+                // separately: a value is those two paragraphs, in that order.
+                ensure(
+                    field != "value" || paragraphs(text).is_some(),
+                    "editorial value needs a motivation and a contribution paragraph",
                 )?;
             }
         }
@@ -88,6 +94,20 @@ fn texts(root: &Path) -> Result<BTreeMap<String, Value>> {
         )?;
     }
     Ok(texts)
+}
+
+/// The motivation and contribution paragraphs of a registered value.
+pub(super) fn paragraphs(value: &str) -> Option<(&str, &str)> {
+    let (motivation, contribution) = value.split_once("\n\n")?;
+    (!motivation.trim().is_empty() && !contribution.trim().is_empty())
+        .then_some((motivation, contribution))
+}
+
+/// The reviewed replacement text of one original, for its source review. The
+/// review states a replacement only where the saved publication request of
+/// that original carries exactly that replacement.
+pub(super) fn review_text(root: &Path, identity: &str) -> Result<Option<Value>> {
+    Ok(texts(root)?.remove(identity))
 }
 
 /// The digest an editorial text entry pins: the exact curated strings it replaces.
@@ -102,10 +122,12 @@ fn display_text(
     mut value: Value,
     overrides: &BTreeMap<String, Value>,
 ) -> Result<(Value, String)> {
-    let mut credit = checked_text(&row["target"]["reading"]["en"]["credit"], 30000)?.to_owned();
+    let reading = &row["target"]["reading"];
+    let mut credit = checked_text(&reading["en"]["credit"], 30000)?.to_owned();
+    let mut credit_zh = s(&reading["zh"]["credit"]);
     let entry = match overrides.get(s(&row["identity"])) {
         Some(entry) if !entry["text"].is_null() => &entry["text"],
-        _ => return Ok((value, credit)),
+        _ => return review_credit(value, credit, credit_zh),
     };
     ensure(
         entry["source_sha256"] == row["source"]["sha256"]
@@ -114,7 +136,7 @@ fn display_text(
                 || entry["value"]["original_sha256"]
                     == text_pin(&[s(&value["en"]), s(&value["zh"])]))
             && (entry["credit"].is_null()
-                || entry["credit"]["original_sha256"] == text_pin(&[&credit])),
+                || entry["credit"]["original_sha256"] == text_pin(&[&credit, credit_zh])),
         "editorial text no longer matches the original source, target or reading",
     )?;
     if !entry["value"].is_null() {
@@ -122,6 +144,20 @@ fn display_text(
     }
     if let Some(replacement) = entry["credit"]["en"].as_str() {
         credit = replacement.to_owned();
+        credit_zh = s(&entry["credit"]["zh"]);
+    }
+    review_credit(value, credit, credit_zh)
+}
+
+/// The publication carries the English credit only. The source review of the
+/// same original states the Chinese credit as plain text, and the receiver
+/// refuses a formula there, so that credit is checked before publication.
+fn review_credit(value: Value, credit: String, credit_zh: &str) -> Result<(Value, String)> {
+    if super::plain_text::contains_formula(credit_zh) {
+        return Err(Error::Invalid(
+            "/review/reading/zh/credit requires plain language (receiver rule formula_in_plain_text)"
+                .into(),
+        ));
     }
     Ok((value, credit))
 }

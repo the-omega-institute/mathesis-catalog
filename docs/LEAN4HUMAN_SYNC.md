@@ -226,10 +226,12 @@ receiver reads as plain text. An entry names the original `identity`, its
 `source_sha256` and `target_sha256`, and at least one of:
 
 - `value`: `en` and `zh` plain-language text for `targetRegistration.value`,
-  with `original_sha256` over the two curated value strings (each
+  each a motivation paragraph, a blank line and a contribution paragraph, with
+  `original_sha256` over the two curated value strings (each
   `motivation`, a blank line, `contribution`) joined by one NUL byte;
-- `credit`: `en` plain-language text for `targetRegistration.priorCredit`, with
-  `original_sha256` over the curated `reading.en.credit`.
+- `credit`: `en` plain-language text for `targetRegistration.priorCredit` and
+  its `zh` counterpart for the source review, with `original_sha256` over the
+  curated `reading.en.credit` and `reading.zh.credit` joined by one NUL byte.
 
 Rust rejects a duplicate identity, an entry without a field and a replacement
 the receiver's scan reads as a formula. A replacement whose digests differ from
@@ -483,6 +485,21 @@ there with HTTP 400 `formula_in_plain_text` and a pointer such as
 concerns one original: it is saved, the original moves to `review_rejected` and
 is revisited hourly, and the pass continues. Run 48683712982 ended with exit 1
 at such a refusal before this rule.
+
+The source review therefore states the wording that was published. Where the
+saved publication request of an original carries exactly the replacement that
+`lean4human-editorial-text.json` registers for it, the review reading takes its
+motivation and contribution from the two paragraphs of that published value and
+its credit from the registered credit in both languages, and its provenance
+says so. Every other original keeps the curated reading byte for byte:
+historical requests hold other text in `priorCredit`, so the published text
+alone never selects a replacement. A value replacement is a motivation
+paragraph and a contribution paragraph separated by one blank line; a credit
+replacement states English and Chinese and pins both curated credits
+(`original_sha256` is the digest of the English credit, a NUL byte and the
+Chinese credit). The publication request carries the English credit only, so a
+formula in the Chinese credit holds the publication with
+`/review/reading/zh/credit` before anything is sent.
 
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,

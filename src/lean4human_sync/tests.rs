@@ -1533,10 +1533,11 @@ fn reviewed_plain_text_replaces_a_formula_value_and_credit_only_while_it_matches
     let entry = json!({"identity":rows[0]["identity"],"source_sha256":rows[0]["source"]["sha256"],
         "target_sha256":rows[0]["target"]["sha256"],
         "value":{"original_sha256":editorial::text_pin(&[&value("en"), &value("zh")]),
-            "en":"The proof bounds the truncated operator by a constant for every index.",
-            "zh":"证明对每个指标给出截断算子的常数上界。"},
-        "credit":{"original_sha256":editorial::text_pin(&[s(&reading["en"]["credit"])]),
-            "en":"Proved by A. Author; the distance used is defined in the cited source."}});
+            "en":"The comparison needs a uniform bound.\n\nThe proof bounds the truncated operator by a constant for every index.",
+            "zh":"比较需要一致的上界。\n\n证明对每个指标给出截断算子的常数上界。"},
+        "credit":{"original_sha256":editorial::text_pin(&[s(&reading["en"]["credit"]), s(&reading["zh"]["credit"])]),
+            "en":"Proved by A. Author; the distance used is defined in the cited source.",
+            "zh":"由 A. Author 证明；所用距离的定义见所引来源。"}});
     let path = dir.path().join("lean4human-editorial-text.json");
     let document = |entries: Vec<&Value>| json!({"schema":"mathesis.lean4human-editorial-text.v1","entries":entries});
 
@@ -1558,8 +1559,18 @@ fn reviewed_plain_text_replaces_a_formula_value_and_credit_only_while_it_matches
     }
     // The file refuses a formula replacement, a duplicate and an empty entry.
     let mut formula = entry.clone();
-    formula["value"]["zh"] = json!("证明给出 $T_m$ 的上界。");
+    formula["value"]["zh"] = json!("比较需要上界。\n\n证明给出 $T_m$ 的上界。");
     write(&path, &document(vec![&formula])).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
+    // A value is a motivation paragraph and a contribution paragraph; a credit
+    // replacement states both languages, since the source review states both.
+    let mut one_paragraph = entry.clone();
+    one_paragraph["value"]["en"] = json!("The proof bounds the truncated operator.");
+    write(&path, &document(vec![&one_paragraph])).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
+    let mut english_only = entry.clone();
+    english_only["credit"].as_object_mut().unwrap().remove("zh");
+    write(&path, &document(vec![&english_only])).unwrap();
     assert!(editorial::titles(dir.path()).is_err());
     write(&path, &document(vec![&entry, &entry])).unwrap();
     assert!(editorial::titles(dir.path()).is_err());
@@ -1602,7 +1613,26 @@ fn reviewed_plain_text_replaces_a_formula_value_and_credit_only_while_it_matches
     // The statement, the Lean text and the prepared package keep their bytes.
     assert_eq!(request["statement"], reading["en"]["statement"]);
     assert_eq!(request["leanStatement"], rows[0]["target"]["lean"]);
-    assert_eq!(std::fs::read(package_path).unwrap(), package_bytes);
+    assert_eq!(std::fs::read(&package_path).unwrap(), package_bytes);
+
+    // The source review of the same original states the Chinese credit as
+    // plain text: a formula there holds the publication before it is sent.
+    let mut rows = rows;
+    rows[0]["target"]["reading"]["en"]["credit"] = json!("Proved by A. Author.");
+    rows[0]["target"]["reading"]["zh"]["credit"] =
+        json!("由 A. Author 证明；$d(S,R)$ 的定义见所引来源。");
+    package["target"] = rows[0]["target"].clone();
+    let package_bytes = serde_json::to_vec(&package).unwrap();
+    std::fs::write(&package_path, &package_bytes).unwrap();
+    rows[0]["package"]["sha256"] = json!(sha(&package_bytes));
+    let mut value_only = entry.clone();
+    value_only.as_object_mut().unwrap().remove("credit");
+    write(&path, &document(vec![&value_only])).unwrap();
+    let hold = fixture_candidate(dir.path(), &rows[0])
+        .unwrap()
+        .publication_hold
+        .unwrap();
+    assert!(hold.starts_with("/review/reading/zh/credit"), "{hold}");
 }
 
 #[test]

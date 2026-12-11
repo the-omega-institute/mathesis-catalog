@@ -817,6 +817,91 @@ fn a_formula_refusal_of_a_review_reading_concerns_that_original_and_the_pass_con
 }
 
 #[test]
+fn the_review_states_the_published_plain_wording_of_a_replaced_value_and_credit() {
+    let (dir, mut memory, mut remote, key) = original();
+    // The publication of this original carries reviewed plain-language wording.
+    let mut content = remote.publication["content"].clone();
+    content["targetRegistration"]["value"] = json!({
+        "en":"The comparison needs this equality at every index.\n\nThe proof reads it off the definition.",
+        "zh":"比较在每个指标处都需要这个等式。\n\n证明直接由定义读出。"});
+    content["targetRegistration"]["priorCredit"] =
+        json!("Stated and proved by the original author in the cited source.");
+    let request = packed(&content);
+    let record = &mut memory.state.as_mut().unwrap()["records"][&key];
+    record["requestSha256"] = json!(sha(&request));
+    memory.files.insert(request_path(&key), request);
+    remote.publication["content"] = content.clone();
+    write(
+        &dir.path().join("lean4human-editorial-text.json"),
+        &json!({"schema":"mathesis.lean4human-editorial-text.v1","entries":[{
+            "identity":"mathesis-papers/fixture/direct-a",
+            "source_sha256":"a".repeat(64),"target_sha256":"b".repeat(64),
+            "value":{"original_sha256":"c".repeat(64),
+                "en":content["targetRegistration"]["value"]["en"],
+                "zh":content["targetRegistration"]["value"]["zh"]},
+            "credit":{"original_sha256":"c".repeat(64),
+                "en":content["targetRegistration"]["priorCredit"],
+                "zh":"由原作者在所引来源中陈述并证明。"}}]}),
+    )
+    .unwrap();
+    let result = step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(result["events"][0]["stage"], "review_submitted");
+    let review: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
+    let reading = &review["proposal"]["reading"];
+    assert_eq!(
+        reading["en"]["motivation"],
+        "The comparison needs this equality at every index."
+    );
+    assert_eq!(
+        reading["en"]["contribution"],
+        "The proof reads it off the definition."
+    );
+    assert_eq!(
+        reading["zh"]["motivation"],
+        "比较在每个指标处都需要这个等式。"
+    );
+    assert_eq!(reading["zh"]["contribution"], "证明直接由定义读出。");
+    assert_eq!(
+        reading["en"]["credit"],
+        content["targetRegistration"]["priorCredit"]
+    );
+    assert_eq!(reading["zh"]["credit"], "由原作者在所引来源中陈述并证明。");
+    assert!(s(&review["audit"]["source_completeness_argument"])
+        .contains("published plain-language wording"));
+    // The clause, the Target fragment and the audited fields keep the curated bytes.
+    assert_eq!(
+        review["proposal"]["clauses"][0]["excerpt"],
+        "Every natural number equals itself."
+    );
+}
+
+#[test]
+fn a_publication_without_a_registered_replacement_keeps_the_curated_review_reading() {
+    let (dir, mut memory, mut remote, key) = original();
+    let mut content = remote.publication["content"].clone();
+    // Historical requests carry other text in these fields; without a reviewed
+    // replacement equal to the published text, the review is unchanged.
+    content["targetRegistration"]["value"] =
+        json!({"en":"Some earlier\n\nregistered wording","zh":"较早的\n\n登记文字"});
+    content["targetRegistration"]["priorCredit"] = json!("{\"authors\":[]}");
+    let request = packed(&content);
+    let record = &mut memory.state.as_mut().unwrap()["records"][&key];
+    record["requestSha256"] = json!(sha(&request));
+    memory.files.insert(request_path(&key), request);
+    remote.publication["content"] = content;
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    let review: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
+    let reading = &review["proposal"]["reading"];
+    assert_eq!(reading["en"]["motivation"], "Equality");
+    assert_eq!(reading["en"]["contribution"], "Reflexivity");
+    assert_eq!(reading["zh"]["motivation"], "等式");
+    assert_eq!(reading["zh"]["contribution"], "自反性");
+    assert!(s(&reading["en"]["credit"]).starts_with("Original Author"));
+    assert!(!s(&review["audit"]["source_completeness_argument"])
+        .contains("published plain-language wording"));
+}
+
+#[test]
 fn transient_source_review_responses_keep_original_bytes_and_honor_retry_deadlines() {
     for (status, retry_at, due) in [
         (503, None, 1601),
