@@ -1,0 +1,274 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "bhagat-kulkarni-larsson-murali-conjecture-4-refutation",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25075550-four-action-counterexamples-to-the-tie-breaking-conjecture-of-bhagat",
+  "revision": "e5a8e42f452e819b48f5f3e7f02010c211d8cb46",
+  "tree": "803e2b32fe2c544214bc73c6f60c028c27c00d7c"
+ },
+ "archive_sha256": "8a2b13c5271f8b2d4aa5d9828cc11568770ded11f78b9ee8a9795de8e856a982",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 12232, \"sha256\": \"8a2b13c5271f8b2d4aa5d9828cc11568770ded11f78b9ee8a9795de8e856a982\", \"url\": \"/api/v1/collected-papers/bhagat-kulkarni-larsson-murali-conjecture-4-refutation/files/source?version=2\"}, \"work\": \"bhagat-kulkarni-larsson-murali-conjecture-4-refutation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check_counterexample.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-c5942ddd3f56c62abe1655c8",
+   "candidate": "c1",
+   "claims": [
+    "s1",
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "9e35091bd5ef2300a5a9bc349b0fb976181083284ff996e17dc3092144b78aa3",
+    "bytes": 27633,
+    "locator": "quote_1: bytes 4344..4391 sha256 3ebbe335cbe36407aed05683f7975f5395374aa4e3d01dd7cd15a15cbb76fb52; quote_2: bytes 8471..8650 sha256 81b2a995d171613dae647151deafa0bc7a3f6e6827f3040b5c7ebee49ebf778b"
+   },
+   "lean": "import Mathlib\n\n-- Source recurrence (BKLM Definition 2, restated in Section 2 of the note, eq. candidate).\n-- A profile is (a, b): a = true iff the player to move is antagonistic, b = true iff the\n-- other player is antagonistic.  FvF=(false,false), FvA=(false,true), AvF=(true,false), AvA=(true,true).\n-- `prev h' a b` is the outcome from heap h' (mover-first order) under profile (a,b).\nnoncomputable def gameStep (S : Finset ℕ) (prev : ℕ → Bool → Bool → ℕ × ℕ)\n    (h : ℕ) (a b : Bool) : ℕ × ℕ :=\n  let legal : Finset ℕ := S.filter (fun s => 0 < s ∧ s ≤ h)\n  if legal = ∅ then (0, 0) else\n  -- candidate (s + o^2_{d(X)}(h-s), o^1_{d(X)}(h-s)); dual profile d(a,b) = (b,a)\n  let cands : Finset (ℕ × ℕ) :=\n    legal.image (fun s => (s + (prev (h - s) b a).2, (prev (h - s) b a).1))\n  let m1 : ℕ := cands.sup Prod.fst\n  let seconds : Finset ℕ := (cands.filter (fun c => c.1 = m1)).image Prod.snd\n  if a then (m1, sInf (seconds : Set ℕ)) else (m1, seconds.sup id)\n\n-- iterate the recurrence; gameT (n+1) h is the true outcome for all h <= n\nnoncomputable def gameT (S : Finset ℕ) : ℕ → ℕ → Bool → Bool → ℕ × ℕ\n  | 0 => fun _ _ _ => (0, 0)\n  | n + 1 => fun h a b => gameStep S (gameT S n) h a b\n\n-- outcome o_{S,X}(h) in starting-player/opponent order\nnoncomputable def gameO (S : Finset ℕ) (a b : Bool) (h : ℕ) : ℕ × ℕ :=\n  gameT S (h + 1) h a b\n\ndef wishpool_target_prop : Prop :=\n  let S0 : Finset ℕ := {4, 22, 35, 38}\n  gameO S0 false false 161 = (84, 77) ∧ gameO S0 false true 161 = (83, 78) ∧\n  gameO S0 true false 161 = (84, 77) ∧ gameO S0 true true 161 = (83, 78) ∧\n  gameO S0 false false 199 = (115, 84) ∧ gameO S0 false true 199 = (115, 84) ∧\n  gameO S0 true false 199 = (116, 83) ∧ gameO S0 true true 199 = (116, 83)\n",
+   "target_sha256": "e6a8a9d1ed2d8e68354eec8ffb7e759cabb012e275b8ccbcc356bdad6ef6a743",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e6a8a9d1ed2d8e68354eec8ffb7e759cabb012e275b8ccbcc356bdad6ef6a743",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-11T18:52:10.948684682Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Subtraction game on S: two players alternately remove s in S from a heap provided s <= current size; each keeps removed tokens and maximizes own final total; play ends when no move is legal. Friendly tie-break: among own-optimal moves maximize the opponent's total; antagonistic: minimize it. o_{S,X}(h) is the PSPE outcome (starter total, opponent total); profile X in {FvF,FvA,AvF,AvA} lists the starter's convention first. Recurrence: o=(0,0) if no legal move; else candidates c(h,s)=(s+o^2_{S,d(X)}(h-s), o^1_{S,d(X)}(h-s)) with d swapping the two conventions; pick max first coordinate, then largest (friendly mover) or smallest (antagonistic mover) second coordinate.",
+     "domains": "S_0 = {4,22,35,38} subset of naturals; heaps 161 and 199; outcomes in N x N.",
+     "quantifiers": "Concrete finite statement: eight specific outcome equalities (4 profiles x 2 heaps). Corollary: the four stated gains of one unit follow by comparing coordinates.",
+     "assumptions": "None beyond the game definition.",
+     "conclusions": "Heap 161: FvF=(84,77), FvA=(83,78), AvF=(84,77), AvA=(83,78). Heap 199: FvF=(115,84), FvA=(115,84), AvF=(116,83), AvA=(116,83). Hence AvA second coordinate at 161 (78) exceeds FvF's (77) and AvA first coordinate at 199 (116) exceeds FvF's (115), refuting Conjecture 4; the second player gains 1 from FvF to FvA and AvF to AvA at 161, the first player gains 1 from FvF to AvF and FvA to AvA at 199.",
+     "boundaries": "Heaps below 4 are terminal with outcome (0,0); ties between candidates identical in both coordinates give the same outcome.",
+     "nonvacuity": "Fully explicit finite instance; values given in the paper's appendix table for heaps 0-199.",
+     "why_useful": "Refutes Conjecture 4 of BKLM with four actions and answers Problem 6 negatively for both players.",
+     "prerequisites": "BKLM Definition 2 recurrence; finite backward induction (appendix certificate)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Four-action counterexample table for the subtraction set {4, 22, 35, 38} at heaps 161 and 199",
+     "statement": "Two players alternately remove $s\\in S$ tokens from a heap, provided $s\\le$ the current heap size; each keeps the tokens removed and maximizes their own final total; play ends when no move is legal. Among own-optimal moves, a friendly player maximizes the opponent's total and an antagonistic player minimizes it. $o_{S,X}(h)=(o^1,o^2)$ is the subgame-perfect outcome (starter's total, opponent's total) for profile $X\\in\\{FvF,FvA,AvF,AvA\\}$ (starter's convention first). Recurrence: $o=(0,0)$ if no move is legal; otherwise the candidate for move $s$ is $(s+o^2_{S,d(X)}(h-s),\\,o^1_{S,d(X)}(h-s))$, where $d$ swaps the two conventions; choose the maximal first coordinate, then the largest (friendly mover) or smallest (antagonistic mover) second coordinate. For $S_0=\\{4,22,35,38\\}$: at heap 161, FvF $=(84,77)$, FvA $=(83,78)$, AvF $=(84,77)$, AvA $=(83,78)$; at heap 199, FvF $=(115,84)$, FvA $=(115,84)$, AvF $=(116,83)$, AvA $=(116,83)$. Consequently the second player gains 1 from FvF to FvA and from AvF to AvA at heap 161, and the first player gains 1 from FvF to AvF and from FvA to AvA at heap 199. In particular, switching both players from friendly to antagonistic raises the second player's utility at 161 (77 to 78) and the first player's at 199 (115 to 116).",
+     "motivation": "Bhagat, Kulkarni, Larsson and Murali conjectured (Conjecture 4) that switching both players from friendly to antagonistic tie-breaking never increases either player's utility, and asked (Problem 6) whether a player can gain by unilateral deviation. A small explicit counterexample settles this by finite computation.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang by exact backward induction. It refutes Conjecture 4 and answers Problem 6 negatively in both player directions, in the setting of Bhagat–Kulkarni–Larsson–Murali (arXiv:2510.24280v2). It complements tatashbar's five-action counterexample.",
+     "contribution": "The note computes the recurrence exactly for heaps 0 to 199 with $S_0=\\{4,22,35,38\\}$ and reads off the eight outcomes at heaps 161 and 199. Comparing coordinates shows each player can gain one token from antagonistic tie-breaking, even when the opponent's convention is fixed. This uses only four actions."
+    },
+    "zh": {
+     "title": "减法集合 {4, 22, 35, 38} 在堆 161 与 199 处的四动作反例表",
+     "statement": "两名玩家轮流从一堆中取走 $s\\in S$ 个筹码，要求 $s\\le$ 当前堆大小；每人保留自己取走的筹码并最大化自己的最终总数；无合法走法时游戏结束。在对自己最优的走法中，友好型玩家使对手总数最大，对抗型玩家使其最小。$o_{S,X}(h)=(o^1,o^2)$ 为子博弈完美结果（先手总数，后手总数），配置 $X\\in\\{FvF,FvA,AvF,AvA\\}$（先写先手的约定）。递推：无合法走法时 $o=(0,0)$；否则走法 $s$ 的候选为 $(s+o^2_{S,d(X)}(h-s),\\,o^1_{S,d(X)}(h-s))$，其中 $d$ 交换双方约定；先取第一分量最大者，再取第二分量最大（友好）或最小（对抗）者。对 $S_0=\\{4,22,35,38\\}$：堆 161 处，FvF $=(84,77)$，FvA $=(83,78)$，AvF $=(84,77)$，AvA $=(83,78)$；堆 199 处，FvF $=(115,84)$，FvA $=(115,84)$，AvF $=(116,83)$，AvA $=(116,83)$。因此在堆 161 处后手从 FvF 到 FvA、从 AvF 到 AvA 各得 1；在堆 199 处先手从 FvF 到 AvF、从 FvA 到 AvA 各得 1。特别地，双方同时由友好改为对抗，使后手在 161 处的收益由 77 升至 78，先手在 199 处的收益由 115 升至 116。",
+     "motivation": "Bhagat、Kulkarni、Larsson 与 Murali 猜想（猜想 4）：双方同时由友好改为对抗的平局处理方式永不会增加任一方的收益，并提出问题 6：单方偏离是否可能获益。一个小的显式反例即可通过有限计算解决此问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 通过精确的逆向归纳证明。该结果否定了猜想 4，并在两个玩家方向上否定地回答了问题 6，所用设定来自 Bhagat–Kulkarni–Larsson–Murali（arXiv:2510.24280v2）；它补充了 tatashbar 的五动作反例。",
+     "contribution": "该文对 $S_0=\\{4,22,35,38\\}$ 精确计算了堆 0 到 199 的递推，并读出堆 161 与 199 处的八个结果。比较各分量可知，即使对手的约定固定，每名玩家也能通过对抗型平局处理多得一个筹码。该反例仅用四个动作。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A concrete finite computation that can be checked directly and underlies the other results.",
+     "zh": "具体的有限计算，可直接验证，并且是其余结果的基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "gameStep/gameT/gameO implement the source recurrence faithfully: legal moves are s in S with 0<s<=h, the terminal outcome is (0,0), candidates are (s+o^2_{d(X)}(h-s), o^1_{d(X)}(h-s)) with the dual profile (b,a), the maximum is taken on the first coordinate, and the second coordinate is max (friendly) or min (antagonistic) among the maximizers. Iteration depth h+1 is sufficient. The profile encoding FvA=(false,true) and AvF=(true,false) is correct, and all eight table entries match Theorem 1 exactly."
+   },
+   "provenance": {
+    "whole_key": "9036e5896155e71af219d4e4f895db240763cd0db9a21102f428982c634aecab",
+    "child_key": "d437dbf53b4e3ccc7491aeda7ab4dd4db869f84d13181cdaf060fea78aef0f94",
+    "whole_proposal_sha256": "18f6c3ebdc94094353a2307e20570a1e5c2abbf5ba0d077c8a742a5f2dcb5526",
+    "whole_audit_sha256": "255c8faef7b9db3e4109fb76fe6732b883a6f01e0d4ee46097ab18ddbbe6203e",
+    "proposal_sha256": "618bf347538ec0d3ddb231110c09e73eb8a940f7cb42e247acfe7b122720a843",
+    "audit_sha256": "2bb1d8ef5f718f8aafcbfb3d8b8816afcbdafbd6c0eb6131cca2e30e471050e6"
+   }
+  },
+  {
+   "id": "direct-2d250e6ece1473263511aeac",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "9e35091bd5ef2300a5a9bc349b0fb976181083284ff996e17dc3092144b78aa3",
+    "bytes": 27633,
+    "locator": "quote_1: bytes 9105..9224 sha256 1546c8f50b24ae67cf9b3887e6903c6f4fd7f76cc527ce375044e6d4fab017e9"
+   },
+   "lean": "import Mathlib\n\n-- Source recurrence (BKLM Definition 2, restated in Section 2 of the note, eq. candidate).\n-- A profile is (a, b): a = true iff the player to move is antagonistic, b = true iff the\n-- other player is antagonistic.  FvF=(false,false), FvA=(false,true), AvF=(true,false), AvA=(true,true).\n-- `prev h' a b` is the outcome from heap h' (mover-first order) under profile (a,b).\nnoncomputable def gameStep (S : Finset ℕ) (prev : ℕ → Bool → Bool → ℕ × ℕ)\n    (h : ℕ) (a b : Bool) : ℕ × ℕ :=\n  let legal : Finset ℕ := S.filter (fun s => 0 < s ∧ s ≤ h)\n  if legal = ∅ then (0, 0) else\n  -- candidate (s + o^2_{d(X)}(h-s), o^1_{d(X)}(h-s)); dual profile d(a,b) = (b,a)\n  let cands : Finset (ℕ × ℕ) :=\n    legal.image (fun s => (s + (prev (h - s) b a).2, (prev (h - s) b a).1))\n  let m1 : ℕ := cands.sup Prod.fst\n  let seconds : Finset ℕ := (cands.filter (fun c => c.1 = m1)).image Prod.snd\n  if a then (m1, sInf (seconds : Set ℕ)) else (m1, seconds.sup id)\n\n-- iterate the recurrence; gameT (n+1) h is the true outcome for all h <= n\nnoncomputable def gameT (S : Finset ℕ) : ℕ → ℕ → Bool → Bool → ℕ × ℕ\n  | 0 => fun _ _ _ => (0, 0)\n  | n + 1 => fun h a b => gameStep S (gameT S n) h a b\n\n-- outcome o_{S,X}(h) in starting-player/opponent order\nnoncomputable def gameO (S : Finset ℕ) (a b : Bool) (h : ℕ) : ℕ × ℕ :=\n  gameT S (h + 1) h a b\n\ndef wishpool_target_prop : Prop :=\n  ∀ (S : Finset ℕ), S.Nonempty → (∀ s ∈ S, 0 < s) →\n  ∀ (a b : Bool) (k h r : ℕ), 1 ≤ k → r < k →\n    gameO (S.image (fun s => k * s)) a b (k * h + r)\n      = (k * (gameO S a b h).1, k * (gameO S a b h).2)\n",
+   "target_sha256": "6ee919d77b1a6f76bf1c508467c8dcbb77c600d42b3b3ef5665b4abbd42df451",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6ee919d77b1a6f76bf1c508467c8dcbb77c600d42b3b3ef5665b4abbd42df451",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-11T18:52:19.392611691Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same game and outcome function o_{S,X} as in c1 (recurrence with dual-profile candidates, friendly/antagonistic tie-break). kS={ks : s in S}; multiplication of an outcome pair is coordinatewise.",
+     "domains": "S a finite nonempty set of positive naturals; X one of four profiles; k>=1, h>=0, 0<=r<k naturals.",
+     "quantifiers": "For all S, X, k, h, r (with the stated constraints): o_{kS,X}(kh+r) = k o_{S,X}(h).",
+     "assumptions": "S finite, nonempty, all elements positive; k>=1; 0<=r<k.",
+     "conclusions": "o_{kS,X}(kh+r) = (k o^1_{S,X}(h), k o^2_{S,X}(h)).",
+     "boundaries": "r=0 and h=0 included; k=1 is the identity; terminal heaps map to terminal heaps with (0,0).",
+     "nonvacuity": "Any S such as {4,22,35,38} with k=2, h=161, r in {0,1} satisfies the hypotheses.",
+     "why_useful": "Scales gains from the four-action counterexample to arbitrary size k, showing gains are unbounded over subtraction sets.",
+     "prerequisites": "Strong induction on h using the recurrence; positivity of subtractions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Dilation identity for outcomes of subtraction games with tie-breaking",
+     "statement": "Use the game and outcome function $o_{S,X}$ as follows. Two players alternately remove $s\\in S$ tokens from a heap, provided $s\\le$ the current heap size; each keeps the tokens removed and maximizes their own final total; play ends when no move is legal. Among own-optimal moves, a friendly player maximizes the opponent's total and an antagonistic player minimizes it. $o_{S,X}(h)=(o^1,o^2)$ is the subgame-perfect outcome (starter's total, opponent's total) for profile $X\\in\\{FvF,FvA,AvF,AvA\\}$, defined by the recurrence: $o=(0,0)$ if no move is legal; otherwise the candidate for move $s$ is $(s+o^2_{S,d(X)}(h-s),\\,o^1_{S,d(X)}(h-s))$, where $d$ swaps the two conventions; choose the maximal first coordinate, then the largest (friendly mover) or smallest (antagonistic mover) second coordinate. Claim: for every finite nonempty set $S$ of positive integers, every profile $X$, and all integers $k\\ge1$, $h\\ge0$, $0\\le r<k$, we have $o_{kS,X}(kh+r)=k\\,o_{S,X}(h)$, where $kS=\\{ks:s\\in S\\}$ and multiplication acts coordinatewise.",
+     "motivation": "It lets a small counterexample be scaled up, showing that the gains from antagonistic tie-breaking are unbounded as the subtraction set varies.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (Proposition 3 of the note), using the recurrence of Bhagat, Kulkarni, Larsson and Murali.",
+     "contribution": "The proof is a strong induction on $h$ along the recurrence. Because all moves in $kS$ are multiples of $k$, the remainder $r<k$ never affects which moves are legal, and each candidate value scales by $k$ with the same ordering of candidates. Hence both coordinates and the tie-breaking choices scale uniformly."
+    },
+    "zh": {
+     "title": "带平局处理的减法游戏结果的伸缩恒等式",
+     "statement": "使用如下游戏与结果函数 $o_{S,X}$。两名玩家轮流从一堆中取走 $s\\in S$ 个筹码，要求 $s\\le$ 当前堆大小；每人保留自己取走的筹码并最大化自己的最终总数；无合法走法时游戏结束。在对自己最优的走法中，友好型玩家使对手总数最大，对抗型玩家使其最小。$o_{S,X}(h)=(o^1,o^2)$ 为子博弈完美结果（先手总数，后手总数），配置 $X\\in\\{FvF,FvA,AvF,AvA\\}$，由递推定义：无合法走法时 $o=(0,0)$；否则走法 $s$ 的候选为 $(s+o^2_{S,d(X)}(h-s),\\,o^1_{S,d(X)}(h-s))$，其中 $d$ 交换双方约定；先取第一分量最大者，再取第二分量最大（友好）或最小（对抗）者。命题：对每个有限非空正整数集 $S$、每个配置 $X$ 以及所有整数 $k\\ge1$，$h\\ge0$，$0\\le r<k$，有 $o_{kS,X}(kh+r)=k\\,o_{S,X}(h)$，其中 $kS=\\{ks:s\\in S\\}$，乘法按分量进行。",
+     "motivation": "它使小反例得以放大，从而说明随减法集合变化，对抗型平局处理带来的收益可以无界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明（该文命题 3），使用 Bhagat、Kulkarni、Larsson 与 Murali 的递推。",
+     "contribution": "证明沿递推对 $h$ 作强归纳。由于 $kS$ 中所有走法都是 $k$ 的倍数，余数 $r<k$ 不影响哪些走法合法，每个候选值按 $k$ 伸缩且候选间的序保持不变。因此两个分量及平局处理的选择都均匀伸缩。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A clean general lemma proved by induction, independent of the explicit computation.",
+     "zh": "一个由归纳法证明的干净的一般引理，与显式计算无关。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement quantifies over every finite nonempty positive S, every profile (a,b), k>=1, h>=0 and r<k, and concludes gameO (kS) (kh+r) = k*gameO S h coordinatewise, exactly as in Proposition 3. The hypotheses are satisfiable. The recurrence is the same as in c1. kS is encoded as Finset.image (k*·), and S finite is automatic."
+   },
+   "provenance": {
+    "whole_key": "9036e5896155e71af219d4e4f895db240763cd0db9a21102f428982c634aecab",
+    "child_key": "a232a918f533ebcc04e90fc30683b532552185df605b1a5837fb51d892f015bd",
+    "whole_proposal_sha256": "18f6c3ebdc94094353a2307e20570a1e5c2abbf5ba0d077c8a742a5f2dcb5526",
+    "whole_audit_sha256": "255c8faef7b9db3e4109fb76fe6732b883a6f01e0d4ee46097ab18ddbbe6203e",
+    "proposal_sha256": "951b14b5bbab027ceab6d2496edd887cc0b6fdc9d68805ab5219fac3035138a6",
+    "audit_sha256": "187c0006f6a1b612a987724a6c3fcd921f8e4a9a77058e41c2eb233a19814d47"
+   }
+  },
+  {
+   "id": "direct-cbb9f99ae19104540fd53823",
+   "candidate": "c3",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "9e35091bd5ef2300a5a9bc349b0fb976181083284ff996e17dc3092144b78aa3",
+    "bytes": 27633,
+    "locator": "quote_1: bytes 10223..10278 sha256 56333d6ff05c4d72ff48af9599706833a44de65edc47c32f29e683b6ffff25b0"
+   },
+   "lean": "import Mathlib\n\n-- Source recurrence (BKLM Definition 2, restated in Section 2 of the note, eq. candidate).\n-- A profile is (a, b): a = true iff the player to move is antagonistic, b = true iff the\n-- other player is antagonistic.  FvF=(false,false), FvA=(false,true), AvF=(true,false), AvA=(true,true).\n-- `prev h' a b` is the outcome from heap h' (mover-first order) under profile (a,b).\nnoncomputable def gameStep (S : Finset ℕ) (prev : ℕ → Bool → Bool → ℕ × ℕ)\n    (h : ℕ) (a b : Bool) : ℕ × ℕ :=\n  let legal : Finset ℕ := S.filter (fun s => 0 < s ∧ s ≤ h)\n  if legal = ∅ then (0, 0) else\n  -- candidate (s + o^2_{d(X)}(h-s), o^1_{d(X)}(h-s)); dual profile d(a,b) = (b,a)\n  let cands : Finset (ℕ × ℕ) :=\n    legal.image (fun s => (s + (prev (h - s) b a).2, (prev (h - s) b a).1))\n  let m1 : ℕ := cands.sup Prod.fst\n  let seconds : Finset ℕ := (cands.filter (fun c => c.1 = m1)).image Prod.snd\n  if a then (m1, sInf (seconds : Set ℕ)) else (m1, seconds.sup id)\n\n-- iterate the recurrence; gameT (n+1) h is the true outcome for all h <= n\nnoncomputable def gameT (S : Finset ℕ) : ℕ → ℕ → Bool → Bool → ℕ × ℕ\n  | 0 => fun _ _ _ => (0, 0)\n  | n + 1 => fun h a b => gameStep S (gameT S n) h a b\n\n-- outcome o_{S,X}(h) in starting-player/opponent order\nnoncomputable def gameO (S : Finset ℕ) (a b : Bool) (h : ℕ) : ℕ × ℕ :=\n  gameT S (h + 1) h a b\n\ndef wishpool_target_prop : Prop :=\n  ∀ k r : ℕ, 1 ≤ k → r < k →\n  let Sk : Finset ℕ := {4 * k, 22 * k, 35 * k, 38 * k}\n  gameO Sk false false (161 * k + r) = (84 * k, 77 * k) ∧\n  gameO Sk true false (161 * k + r) = (84 * k, 77 * k) ∧\n  gameO Sk false true (161 * k + r) = (83 * k, 78 * k) ∧\n  gameO Sk true true (161 * k + r) = (83 * k, 78 * k) ∧\n  gameO Sk false false (199 * k + r) = (115 * k, 84 * k) ∧\n  gameO Sk false true (199 * k + r) = (115 * k, 84 * k) ∧\n  gameO Sk true false (199 * k + r) = (116 * k, 83 * k) ∧\n  gameO Sk true true (199 * k + r) = (116 * k, 83 * k)\n",
+   "target_sha256": "5c0687ae23b0a46f6e9dd2796d92bebfab4d895e55585ff3e829fc52e9d09f71",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5c0687ae23b0a46f6e9dd2796d92bebfab4d895e55585ff3e829fc52e9d09f71",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-11T18:52:28.057945044Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same outcome function o_{S,X} as in c1.",
+     "domains": "k>=1, 0<=r<k naturals; heaps 161k+r and 199k+r.",
+     "quantifiers": "For all k>=1 and 0<=r<k, eight outcome equalities hold (4 profiles x 2 heap families).",
+     "assumptions": "k>=1, 0<=r<k.",
+     "conclusions": "At 161k+r: FvF=AvF=(84k,77k), FvA=AvA=(83k,78k). At 199k+r: FvF=FvA=(115k,84k), AvF=AvA=(116k,83k). All four deviation gains equal k.",
+     "boundaries": "k=1,r=0 recovers c1.",
+     "nonvacuity": "k=1 is the explicit instance S_0.",
+     "why_useful": "Shows deviation/discrepancy gains are unbounded as the subtraction set varies.",
+     "prerequisites": "c1 and the dilation identity c2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Four-action family with gains of size k",
+     "statement": "With the outcome function $o_{S,X}$ as in the first target (subgame-perfect outcome of the cumulative subtraction game with friendly/antagonistic tie-breaking), let $S_k=\\{4k,22k,35k,38k\\}$, $k\\ge1$, $0\\le r<k$. At heap $161k+r$: FvF $=$ AvF $=(84k,77k)$ and FvA $=$ AvA $=(83k,78k)$. At heap $199k+r$: FvF $=$ FvA $=(115k,84k)$ and AvF $=$ AvA $=(116k,83k)$. So all four deviation gains equal $k$.",
+     "motivation": "It shows the discrepancy between friendly and antagonistic tie-breaking, for both players, is unbounded across subtraction sets.",
+     "credit": "Haobo Ma and Wenlin Zhang (corollary of the dilation proposition of the note).",
+     "contribution": "It combines the explicit table for $S_0=\\{4,22,35,38\\}$ with the dilation identity, taking $h=161$ or $199$ and arbitrary remainder $r<k$. Every outcome of $S_0$ is multiplied by $k$, so each gain of one becomes a gain of $k$. The case $k=1$, $r=0$ recovers the original counterexample."
+    },
+    "zh": {
+     "title": "收益为 k 的四动作族",
+     "statement": "沿用第一个目标中的结果函数 $o_{S,X}$（带友好/对抗型平局处理的累积减法游戏的子博弈完美结果），设 $S_k=\\{4k,22k,35k,38k\\}$，$k\\ge1$，$0\\le r<k$。在堆 $161k+r$ 处：FvF $=$ AvF $=(84k,77k)$，FvA $=$ AvA $=(83k,78k)$。在堆 $199k+r$ 处：FvF $=$ FvA $=(115k,84k)$，AvF $=$ AvA $=(116k,83k)$。因此四种偏离收益均为 $k$。",
+     "motivation": "它表明对双方而言，友好与对抗型平局处理之间的差距随减法集合变化是无界的。",
+     "credit": "Haobo Ma 与 Wenlin Zhang（该文伸缩命题的推论）。",
+     "contribution": "它把 $S_0=\\{4,22,35,38\\}$ 的显式表与伸缩恒等式结合，取 $h=161$ 或 $199$ 及任意余数 $r<k$。$S_0$ 的每个结果都乘以 $k$，故每个一单位的收益变为 $k$。取 $k=1$，$r=0$ 即回到原反例。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It depends on both the explicit table and the dilation identity, so it should be approached after them.",
+     "zh": "它依赖显式表与伸缩恒等式，宜在二者之后处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-c5942ddd3f56c62abe1655c8"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-2d250e6ece1473263511aeac"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over k>=1 and r<k, with S_k={4k,22k,35k,38k}, and gives all eight equalities with the correct profile-to-value assignment, matching the Corollary. At k=1, r=0 it recovers c1, so it is non-vacuous. Positivity of k makes the elements of S_k positive, consistent with the source."
+   },
+   "provenance": {
+    "whole_key": "9036e5896155e71af219d4e4f895db240763cd0db9a21102f428982c634aecab",
+    "child_key": "539cb238e23d2f1876014f38786a4e289746cffc96f63eaef61763d93610406c",
+    "whole_proposal_sha256": "18f6c3ebdc94094353a2307e20570a1e5c2abbf5ba0d077c8a742a5f2dcb5526",
+    "whole_audit_sha256": "255c8faef7b9db3e4109fb76fe6732b883a6f01e0d4ee46097ab18ddbbe6203e",
+    "proposal_sha256": "484240c7a5d14a400950074afe562796b9ddbc8d955884a093d11e81dc66731c",
+    "audit_sha256": "ec6c9b7d8869fe8610e2ca5e312acaf8f5ad1c02cba15c4128e23796cb61ffea"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
