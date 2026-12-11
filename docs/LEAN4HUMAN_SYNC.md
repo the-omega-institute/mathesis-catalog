@@ -349,7 +349,13 @@ failed operation is still a failure.
 If that private GET is unavailable or mismatched, the saved original waits in
 `agent_disclosure_readback_wait`. Later intake attempts retry that GET before any
 review/recovery replay. This never converts a missing disclosure receipt into a
-fresh publication. A confirmed checkpoint avoids further private reads. Public
+fresh publication. One case has no receipt to read: a business request the
+receiver did not accept and answered without a receipt ID, as its HTTP 500
+`internal_error` does. Its observation is kept as evidence under
+`agentDisclosureState: unreceipted`, no readback is awaited, and the same frozen
+request is offered again on its ordinary retry schedule with its own
+observation. An accepted request without a receipt ID still waits. A confirmed
+checkpoint avoids further private reads. Public
 `observe` and `read-results` remain free of publication/recovery POSTs and do not
 require a model roster. The existing workflow gates, runners and capacity controls
 are unchanged. See the receiver's
