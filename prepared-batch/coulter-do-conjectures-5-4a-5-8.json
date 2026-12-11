@@ -1,0 +1,438 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "coulter-do-conjectures-5-4a-5-8",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24975969-a-counterexample-to-coulter-and-do-s-commutation-conjecture-and-a-proof-of",
+  "revision": "423ae4fdbb9c77fce87849481daa57fa3c329243",
+  "tree": "50035ddc5535553da0faefadded0af215474b1d7"
+ },
+ "archive_sha256": "173b3c92801568052a5f809dba6633ae044c2dd104800e85c8336bf11cf75303",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24975969\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.24975970\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 15459, \"sha256\": \"173b3c92801568052a5f809dba6633ae044c2dd104800e85c8336bf11cf75303\", \"url\": \"/api/v1/collected-papers/coulter-do-conjectures-5-4a-5-8/files/source?version=1\"}, \"work\": \"coulter-do-conjectures-5-4a-5-8\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-d50cfd8d5aaf833b9552f1a1",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd0e67566a5e3ed8b288377cc7057838c063ca059370ab26e75efc677aa7d617",
+    "bytes": 25165,
+    "locator": "quote_1: bytes 7687..7718 sha256 cca958eea677a35752c9965617156af1329d7bf3deec8f37fe30e14a5a92c322; quote_2: bytes 7727..7779 sha256 49d424770da9f85333884facaa8cdeb5d553ce776b06bbe707e596cd31f2c972; quote_3: bytes 7836..7866 sha256 2dabedcb2f9a49efba2371e6b4226c47c024334130f25007fbaca07a75b1c979; quote_4: bytes 7875..7905 sha256 52d08e5f3e539d8e63d6ee40c4ee2febd39ba23ff5d90e8d74e4615a439d9be4"
+   },
+   "lean": "import Mathlib\n\n-- Vertices 1..2k of the paper are encoded as pairs (j, β) : Fin k × Bool, label 2j+β+1.\nabbrev Vtx (k : ℕ) := Fin k × Bool\n-- A (candidate) matching is a partner function; matchings are the fixed-point-free involutions.\nabbrev Mt (k : ℕ) := Vtx k → Vtx k\n-- label order (0-indexed label)\ndef key {k : ℕ} (x : Vtx k) : ℕ := 2 * x.1.val + (if x.2 then 1 else 0)\n-- partner of x in the identity pairing e_k\ndef eId {k : ℕ} (x : Vtx k) : Vtx k := (x.1, !x.2)\n-- connectivity in Γ(p): identity edges and matching edges\ndef Reach {k : ℕ} (p : Mt k) : Vtx k → Vtx k → Prop :=\n  Relation.ReflTransGen (fun u v => v = eId u ∨ v = p u)\n-- even-length alternating walks\ndef EvenReach {k : ℕ} (p : Mt k) : Vtx k → Vtx k → Prop :=\n  Relation.ReflTransGen (fun u v => v = p (eId u) ∨ v = eId (p u))\n-- charge q_p(x) = + iff x is at even distance from the largest label of its component\ndef posCharge {k : ℕ} (p : Mt k) (x : Vtx k) : Prop :=\n  ∃ m, Reach p x m ∧ (∀ y, Reach p x y → key y ≤ key m) ∧ EvenReach p x m\n-- w_b(p; a, c)\nopen Classical in\nnoncomputable def wt {R : Type*} [CommRing R] (b : R) {k : ℕ} (p : Mt k) (a c : Vtx k) : R :=\n  if (posCharge p a ↔ posCharge p c) then 1 else b\n-- relabelling s_{a,c} p = (a c) p (a c)\ndef conjT {k : ℕ} (a c : Vtx k) (p : Mt k) : Mt k :=\n  fun x => Equiv.swap a c (p (Equiv.swap a c x))\n-- J_{i+1} (i 0-indexed): [J f]_p = ∑_{a < 2i-1 (labels)} w_b(p;a,2i+1) [f]_{s_{a,c} p}\nopen Classical in\nnoncomputable def Jop {R : Type*} [CommRing R] (b : R) (k i : ℕ) (f : Mt k → R) : Mt k → R :=\n  fun p => if h : i < k then\n    ∑ a ∈ Finset.univ.filter (fun a : Vtx k => a.1.val < i),\n      wt b p a (⟨i, h⟩, false) * f (conjT a (⟨i, h⟩, false) p)\n  else 0\n-- e_k\nopen Classical in\nnoncomputable def eVec (R : Type*) [CommRing R] (k : ℕ) : Mt k → R :=\n  fun p => if p = eId then 1 else 0\n\n-- the matching T = (1 5 | 2 7 | 3 9 | 4 11 | 6 10 | 8 12), labels decoded to vertices\ndef partnerLab : ℕ → ℕ\n  | 1 => 5 | 5 => 1 | 2 => 7 | 7 => 2 | 3 => 9 | 9 => 3\n  | 4 => 11 | 11 => 4 | 6 => 10 | 10 => 6 | 8 => 12 | 12 => 8 | n => n\ndef labToVtx (m : ℕ) : Vtx 6 := (Fin.ofNat 6 ((m - 1) / 2), decide ((m - 1) % 2 = 1))\ndef Tmatch : Mt 6 := fun x => labToVtx (partnerLab (key x + 1))\n\ndef wishpool_target_prop : Prop :=\n  let J : ℕ → (Mt 6 → ℤ) → (Mt 6 → ℤ) := fun i f => Jop (2 : ℤ) 6 i f\n  -- v = J_6 J_6 J_5 J_4 J_3 e_6 (indices shifted by one)\n  let v : Mt 6 → ℤ := J 5 (J 5 (J 4 (J 3 (J 2 (eVec ℤ 6)))))\n  J 1 (J 3 v) Tmatch = 78 ∧ J 3 (J 1 v) Tmatch = 81\n",
+   "target_sha256": "703740020538c051bc5c42e58eb1cbc7bf2b85bbdec02ed72b7f61028c37b0bb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "703740020538c051bc5c42e58eb1cbc7bf2b85bbdec02ed72b7f61028c37b0bb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-11T18:55:30.021728955Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Pair partitions P_k of {1..2k}; e_k=(1 2|3 4|...|2k-1 2k). For p in P_k, graph Gamma(p) has the identity edges of e_k and the matching edges of p; its components are alternating even cycles. Charges q_p(x) in {+,-} are opposite along every edge, with the largest label of each component positive. w_b(p;a,c)=1 if q_p(a)=q_p(c), else b. With s_{a,c}p=(a c).p (conjugation of the partner function by the transposition), [J_i f]_p = sum_{a=1}^{2i-2} w_b(p;a,2i-1) [f]_{s_{a,2i-1}p}, J_1=0; the weight is evaluated on the output p. Products act right to left. X(k) is the span of all words in J_1..J_k applied to e_k.",
+     "domains": "k=6; vectors are functions from matchings of {1..12} to coefficients (here integers, b=2); i in {1..6}; T is the matching with pairs {1,5},{2,7},{3,9},{4,11},{6,10},{8,12}.",
+     "quantifiers": "Explicit statement for the single vector v=J_6 J_6 J_5 J_4 J_3 e_6 and the single matching T: the T-coefficient of J_2 J_4 v equals 78 and that of J_4 J_2 v equals 81 at b=2. Consequently v in X(6) and J_2,J_4 do not commute on X(6) (refuting Conjecture 5.4(a)).",
+     "assumptions": "b=2 (specialization of the indeterminate b of F=C(b); all coefficients lie in Z[b], so evaluation commutes with the recurrence). No other hypotheses.",
+     "conclusions": "[J_2 J_4 v]_T at b=2 equals 78 and [J_4 J_2 v]_T at b=2 equals 81; in particular they differ, so Conjecture 5.4(a) (J_m J_n v = J_n J_m v on X(k)) is false. (Over Z[b] the values are 8+7b+14b^2 and 7+7b+15b^2.)",
+     "boundaries": "J_1=0 is included; sums over a<2i-1 are over labels strictly below the pivot; at b=1 all weights are 1 and the operators commute, so b=2 (b!=1) is essential.",
+     "nonvacuity": "The values are an explicit finite integer computation, reproduced by the manuscript's certificate.py (output 78 81) and symbolic_coefficients.py.",
+     "why_useful": "Shows the original deformed Jucys–Murphy operators do not commute on X(k), so the simultaneous diagonal basis of Conjecture 5.4(b) cannot exist.",
+     "prerequisites": "Definition 5.1 of Coulter–Do (deformed operator), the charge convention, and a finite exact computation (Appendix certificate)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A counterexample to commutation of deformed Jucys–Murphy operators in X(6)",
+     "statement": "Setup. A pair partition (perfect matching) of $\\{1,\\dots,2k\\}$ is $p$; $e_k=(1\\,2\\mid3\\,4\\mid\\dots\\mid2k-1\\,2k)$. The graph $\\Gamma(p)$ has the edges of $e_k$ and of $p$; its components are alternating even cycles. Charges $q_p(x)\\in\\{+,-\\}$ alternate along every edge, with the largest label of each component positive; $w_b(p;a,c)=1$ if $q_p(a)=q_p(c)$ and $b$ otherwise. Put $s_{a,c}p=(a\\,c)\\cdot p$ (conjugation of the partner function by the transposition). The deformed Jucys–Murphy operator acts on functions $f$ on matchings by $[J_if]_p=\\sum_{a=1}^{2i-2}w_b(p;a,2i-1)\\,[f]_{s_{a,2i-1}p}$, with $J_1=0$ (the weight is evaluated at the output $p$). Products act right to left; $X(k)$ is the span of all words in $J_1,\\dots,J_k$ applied to $e_k$; the base field is $F=\\mathbb C(b)$. Statement: let $k=6$, $b=2$, $v=J_6J_6J_5J_4J_3e_6\\in X(6)$ (coefficients are integers) and $T=(1\\,5\\mid2\\,7\\mid3\\,9\\mid4\\,11\\mid6\\,10\\mid8\\,12)$. Then $[J_2J_4v]_T=78$ while $[J_4J_2v]_T=81$ at $b=2$. Hence $J_2$ and $J_4$ do not commute on $X(6)$. (Over $\\mathbb Z[b]$ the two values are $8+7b+14b^2$ and $7+7b+15b^2$, differing by $1-b^2$.)",
+     "motivation": "Coulter and Do conjectured (Conjecture 5.4(a)) that the deformed Jucys–Murphy operators commute on $X(k)$, which would give a simultaneous eigenbasis (5.4(b)) generalizing the classical Jucys–Murphy picture. At $b=1$ all weights equal 1 and the operators do commute, so a counterexample needs $b\\neq1$.",
+     "credit": "Proved (by explicit computation) by Haobo Ma and Wenlin Zhang in this note. It refutes Conjecture 5.4(a) of Coulter and Do (arXiv:2506.04002v1, Section 5.1, p. 34).",
+     "contribution": "The note exhibits one explicit vector in $X(6)$ and one matching $T$, and computes the two $T$-coefficients exactly by finite recursion, obtaining 78 and 81 at $b=2$. The computation is certified by the accompanying scripts. A single pair of unequal coefficients suffices to refute the conjecture."
+    },
+    "zh": {
+     "title": "变形 Jucys–Murphy 算子在 X(6) 上不交换的反例",
+     "statement": "设定。$p$ 为 $\\{1,\\dots,2k\\}$ 的配对划分（完美匹配），$e_k=(1\\,2\\mid3\\,4\\mid\\dots\\mid2k-1\\,2k)$。图 $\\Gamma(p)$ 含 $e_k$ 与 $p$ 的所有边，其连通分支是交错偶圈。电荷 $q_p(x)\\in\\{+,-\\}$ 沿每条边交替，且每个分支中最大标号为正；若 $q_p(a)=q_p(c)$ 则 $w_b(p;a,c)=1$，否则为 $b$。令 $s_{a,c}p=(a\\,c)\\cdot p$（以换位对配偶函数作共轭）。变形 Jucys–Murphy 算子作用于匹配上的函数 $f$：$[J_if]_p=\\sum_{a=1}^{2i-2}w_b(p;a,2i-1)\\,[f]_{s_{a,2i-1}p}$，$J_1=0$（权在输出 $p$ 上计算）。乘积从右向左作用；$X(k)$ 是 $J_1,\\dots,J_k$ 的所有字作用于 $e_k$ 所张成的空间；基域 $F=\\mathbb C(b)$。命题：取 $k=6$，$b=2$，$v=J_6J_6J_5J_4J_3e_6\\in X(6)$（系数为整数），$T=(1\\,5\\mid2\\,7\\mid3\\,9\\mid4\\,11\\mid6\\,10\\mid8\\,12)$。则在 $b=2$ 时 $[J_2J_4v]_T=78$，而 $[J_4J_2v]_T=81$。因此 $J_2$ 与 $J_4$ 在 $X(6)$ 上不交换。（在 $\\mathbb Z[b]$ 上两值分别为 $8+7b+14b^2$ 与 $7+7b+15b^2$，相差 $1-b^2$。）",
+     "motivation": "Coulter 与 Do 猜想（猜想 5.4(a)）变形 Jucys–Murphy 算子在 $X(k)$ 上交换，从而存在同时本征基（5.4(b)），推广经典 Jucys–Murphy 图景。$b=1$ 时所有权均为 1，算子确实交换，故反例需要 $b\\neq1$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中通过显式计算给出。该结果否定了 Coulter 与 Do 的猜想 5.4(a)（arXiv:2506.04002v1，第 5.1 节，第 34 页）。",
+     "contribution": "本文给出 $X(6)$ 中一个显式向量和一个匹配 $T$，通过有限递推精确计算两个 $T$-系数，在 $b=2$ 时得到 78 与 81，并由附带脚本验证。一对不相等的系数即足以否定该猜想。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a finite explicit computation needing only the definition of the operators, so a newcomer can verify it by hand or by script.",
+     "zh": "这是仅需算子定义的有限显式计算，新手可手算或用脚本验证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Jop sums over pair-index < i with pivot (i,false), i.e. labels 1..2i-2 (1-indexed i) and pivot 2i-1, with weight evaluated at the output p and input the conjugate, exactly as eq. (J). The charge is encoded as even alternating distance to the maximal label of the component, equivalent to the paper's charges. The word indices 5,5,4,3,2 and J 1 (J 3 v), J 3 (J 1 v) are correct 0-indexed shifts, T decodes to the stated matching, and b=2 over Z is the stated specialization."
+   },
+   "provenance": {
+    "whole_key": "29c6a326a6899c59ce5be1f2e1830ef0c434160600a9f48f8589f409c4babd87",
+    "child_key": "05133a53beb3dfd755d86907358632feed2e08de6c28987c3d8efb17a97d076c",
+    "whole_proposal_sha256": "f8aa97da74561dcd208ce5eaa4d4a4431ffd14a041372624a10685f69744e83b",
+    "whole_audit_sha256": "b7842d03c4fdee96d2702da9db79c5a87023f4f4c307a8a560e6c2590b92d552",
+    "proposal_sha256": "1e4bbcf2f1900e52b3c135ec9310012bfd1bdd762dfc9ae81148a4d8a653a66d",
+    "audit_sha256": "e3bbaeb2a5355e41681220599dbb01ee4494072f622669a4646d34e2f715e1b6"
+   }
+  },
+  {
+   "id": "direct-00a69501b98621c842b96028",
+   "candidate": "c2",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd0e67566a5e3ed8b288377cc7057838c063ca059370ab26e75efc677aa7d617",
+    "bytes": 25165,
+    "locator": "quote_1: bytes 7927..7990 sha256 d7f6ac53d7de737554894f162af1324a9199295d0238a6833dcef774154e21eb; quote_2: bytes 7991..8019 sha256 22fb2cfd4528f23288cf3d69bcd4aabdc89773ef043260dd806b82d3caa69136; quote_3: bytes 8051..8094 sha256 67427d343e43ca7dd454c4f4618928753896f661d94d56930d97f794472c8855"
+   },
+   "lean": "import Mathlib\n\n-- Vertices 1..2k of the paper are encoded as pairs (j, β) : Fin k × Bool, label 2j+β+1.\nabbrev Vtx (k : ℕ) := Fin k × Bool\n-- A (candidate) matching is a partner function; matchings are the fixed-point-free involutions.\nabbrev Mt (k : ℕ) := Vtx k → Vtx k\ndef IsM {k : ℕ} (p : Mt k) : Prop := ∀ x, p (p x) = x ∧ p x ≠ x\n-- label order (0-indexed label)\ndef key {k : ℕ} (x : Vtx k) : ℕ := 2 * x.1.val + (if x.2 then 1 else 0)\n-- partner of x in the identity pairing e_k\ndef eId {k : ℕ} (x : Vtx k) : Vtx k := (x.1, !x.2)\n-- connectivity in Γ(p): identity edges and matching edges\ndef Reach {k : ℕ} (p : Mt k) : Vtx k → Vtx k → Prop :=\n  Relation.ReflTransGen (fun u v => v = eId u ∨ v = p u)\n-- even-length alternating walks\ndef EvenReach {k : ℕ} (p : Mt k) : Vtx k → Vtx k → Prop :=\n  Relation.ReflTransGen (fun u v => v = p (eId u) ∨ v = eId (p u))\n-- charge q_p(x) = + iff x is at even distance from the largest label of its component\ndef posCharge {k : ℕ} (p : Mt k) (x : Vtx k) : Prop :=\n  ∃ m, Reach p x m ∧ (∀ y, Reach p x y → key y ≤ key m) ∧ EvenReach p x m\n-- w_b(p; a, c)\nopen Classical in\nnoncomputable def wt {R : Type*} [CommRing R] (b : R) {k : ℕ} (p : Mt k) (a c : Vtx k) : R :=\n  if (posCharge p a ↔ posCharge p c) then 1 else b\n-- relabelling s_{a,c} p = (a c) p (a c)\ndef conjT {k : ℕ} (a c : Vtx k) (p : Mt k) : Mt k :=\n  fun x => Equiv.swap a c (p (Equiv.swap a c x))\n-- J_{i+1} (i 0-indexed): [J f]_p = ∑_{a < 2i-1 (labels)} w_b(p;a,2i+1) [f]_{s_{a,c} p}\nopen Classical in\nnoncomputable def Jop {R : Type*} [CommRing R] (b : R) (k i : ℕ) (f : Mt k → R) : Mt k → R :=\n  fun p => if h : i < k then\n    ∑ a ∈ Finset.univ.filter (fun a : Vtx k => a.1.val < i),\n      wt b p a (⟨i, h⟩, false) * f (conjT a (⟨i, h⟩, false) p)\n  else 0\n\n-- coset type of p: multiset of half-lengths of the components of Γ(p)\nopen Classical in\nnoncomputable def compSizes {k : ℕ} (p : Mt k) : Multiset ℕ :=\n  (Finset.univ.image (fun x : Vtx k => Finset.univ.filter (fun y => Reach p x y))).val.map\n    (fun S => S.card / 2)\n\n-- base field F = C(b), b the indeterminate\nabbrev FF := RatFunc ℂ\nnoncomputable def bb : FF := RatFunc.X\n\n-- coset-type sum  𝔭_λ\nopen Classical in\nnoncomputable def frakp (k : ℕ) (lam : Nat.Partition k) : Mt k → FF :=\n  fun p => if IsM p ∧ compSizes p = lam.parts then 1 else 0\n\n-- p_λ = ∏ p_r^{m_r}, variable p_r = X r\nnoncomputable def pPow (m : Multiset ℕ) : MvPolynomial ℕ FF := (m.map MvPolynomial.X).prod\n-- z_λ and A_λ = α^{ℓ(λ)} z_λ, α = 1 + b\nnoncomputable def zz (m : Multiset ℕ) : ℕ := ∏ r ∈ m.toFinset, r ^ m.count r * (m.count r).factorial\nnoncomputable def AA (m : Multiset ℕ) : FF := (1 + bb) ^ Multiset.card m * (zz m : FF)\n\n-- Laplace–Beltrami operator D(b) (sums over i,j ≤ k suffice in degree k)\nnoncomputable def Dop (k : ℕ) (f : MvPolynomial ℕ FF) : MvPolynomial ℕ FF :=\n  (1 / 2 : FF) • (((1 + bb) • (∑ i ∈ Finset.Icc 1 k, ∑ j ∈ Finset.Icc 1 k,\n        ((i * j : ℕ) : FF) • (MvPolynomial.X (i + j) * MvPolynomial.pderiv i (MvPolynomial.pderiv j f))))\n      + (∑ i ∈ Finset.Icc 1 k, ∑ j ∈ Finset.Icc 1 k,\n        ((i + j : ℕ) : FF) • (MvPolynomial.X i * MvPolynomial.X j * MvPolynomial.pderiv (i + j) f))\n      + (bb • (∑ i ∈ Finset.Icc 1 k,\n        (((i : FF) * ((i : FF) - 1))) • (MvPolynomial.X i * MvPolynomial.pderiv i f))))\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∀ lam : Nat.Partition k, ∃ c : Nat.Partition k → FF,\n    (∀ p : Mt k, IsM p → ∀ rho : Nat.Partition k, compSizes p = rho.parts →\n        (∑ i ∈ Finset.range k, Jop bb k i (frakp k lam)) p = c rho) ∧\n    (∑ rho : Nat.Partition k, (c rho * (AA rho.parts)⁻¹) • pPow rho.parts)\n      = Dop k ((AA lam.parts)⁻¹ • pPow lam.parts)\n",
+   "target_sha256": "a2b10631865cf1421b7be89474cb8192b5cade386fb139802e50e8e375340cd2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a2b10631865cf1421b7be89474cb8192b5cade386fb139802e50e8e375340cd2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-11T18:55:39.827812567Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Matching model, charges, w_b and J_i as in c1; S_k=J_1+...+J_k. Coset type ct(p) is the partition of k formed by half-lengths of components of Gamma(p). p_lambda (matching-sum) = sum over matchings of type lambda; ZV_k their span over F=C(b). alpha=1+b, z_lambda=prod r^{m_r} m_r!, A_lambda=alpha^{l(lambda)} z_lambda. Characteristic map ch^(b): ZV_k -> F[p_1,p_2,...]_k linear with ch(frak p_lambda)=A_lambda^{-1} p_lambda (power sums). D(b)=1/2( alpha sum_{i,j>=1} ij p_{i+j} d_i d_j + sum_{i,j>=1}(i+j) p_i p_j d_{i+j} + b sum_{i>=1} i(i-1) p_i d_i ), ordered double sums including i=j.",
+     "domains": "k>=1 integer; lambda a partition of k; F=C(b) rational functions; matchings p of {1..2k}.",
+     "quantifiers": "For all k>=1 and all lambda ⊢ k: there exists a function c on partitions of k such that the coefficient of S_k frak p_lambda at every matching p of coset type rho equals c(rho) (so S_k frak p_lambda lies in ZV_k) and ch^(b)(S_k frak p_lambda)=sum_rho c(rho) p_rho/A_rho equals D(b)(p_lambda/A_lambda).",
+     "assumptions": "None beyond k>=1 and lambda ⊢ k; b is an indeterminate (no specialization, in particular nothing at b=-1).",
+     "conclusions": "S_k frak p_lambda in ZV_k and ch^(b)(S_k frak p_lambda)=D(b) ch^(b)(frak p_lambda). Since every partition occurs as a coset type, c is unique and equals R(rho,lambda).",
+     "boundaries": "k=1: both sides vanish (S_1=0, D(b)p_1=0). Equal parts, cuts into equal halves, and doubled edges (half-length 1) are included.",
+     "nonvacuity": "Every partition of k is realized as a coset type (blocks of consecutive identity edges joined cyclically), so the statement has content; e.g. k=2 gives nonzero twist/join/cut terms.",
+     "why_useful": "Identifies the operator sum with the earlier cut–join–twist action of Fesler–Hahn–Karev–Markwig and yields Jack-function eigenvectors for S_k; proves Coulter–Do Conjecture 5.8.",
+     "prerequisites": "Row lemma (c4) counting cuts/joins/twists of alternating cycles, and the differential-operator coefficient lemma (c5)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Conjecture 5.8: the sum of the operators acts on coset-type sums as the Laplace–Beltrami operator",
+     "statement": "Setup as in c1 and c4: pair partitions $p$ of $\\{1,\\dots,2k\\}$, the operators $J_i$ ($J_1=0$) with weights $w_b$, coset type $\\mathrm{ct}(p)$ (half-lengths of the components of $e_k\\cup p$), $S_k=J_1+\\dots+J_k$, $\\mathfrak p_\\lambda=\\sum_{\\mathrm{ct}(p)=\\lambda}p$, over $F=\\mathbb C(b)$ with $b$ an indeterminate, $\\alpha=1+b$. With power sums $p_i$, $z_\\lambda=\\prod_r r^{m_r}m_r!$, $A_\\lambda=\\alpha^{\\ell(\\lambda)}z_\\lambda$ and $D(b)=\\tfrac12\\big(\\alpha\\sum_{i,j\\ge1}ij\\,p_{i+j}\\partial_i\\partial_j+\\sum_{i,j\\ge1}(i+j)\\,p_ip_j\\partial_{i+j}+b\\sum_{i\\ge1}i(i-1)\\,p_i\\partial_i\\big)$ (ordered double sums including $i=j$). Let $\\mathcal ZV_k$ be the $F$-span of the $\\mathfrak p_\\lambda$ and $\\mathrm{ch}^{(b)}:\\mathcal ZV_k\\to F[p_1,p_2,\\dots]_k$ the linear map with $\\mathrm{ch}^{(b)}(\\mathfrak p_\\lambda)=p_\\lambda/A_\\lambda$. Statement: for every $k\\ge1$ and $\\lambda\\vdash k$, $S_k\\mathfrak p_\\lambda\\in\\mathcal ZV_k$ (its coefficient at every matching depends only on the coset type) and $\\mathrm{ch}^{(b)}(S_k\\mathfrak p_\\lambda)=D(b)\\,\\mathrm{ch}^{(b)}(\\mathfrak p_\\lambda)$.",
+     "motivation": "It identifies the Coulter–Do operator sum with the earlier cut–join–twist action of Fesler–Hahn–Karev–Markwig, and yields Jack-function eigenvectors for $S_k$ even though the individual operators do not commute.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note. It proves Conjecture 5.8 of Coulter and Do (arXiv:2506.04002v1, Section 5.2, p. 37), and identifies their sum with the action in Fesler, Hahn, Karev and Markwig (arXiv:2508.06188v1, Section 5.1 and Appendix B, equation (11)).",
+     "contribution": "By the row lemma (c4), $S_k\\mathfrak p_\\lambda$ has coefficient $R(\\mathrm{ct}(p),\\lambda)$ at every matching $p$, so it lies in $\\mathcal ZV_k$. The matrix coefficients of $D(b)$ (c5) and the power-sum normalization $A_\\rho$ then show that $\\mathrm{ch}^{(b)}$ intertwines $S_k$ and $D(b)$. The case $k=1$ is trivial."
+    },
+    "zh": {
+     "title": "猜想 5.8：算子之和在陪集型之和上的作用等于 Laplace–Beltrami 算子",
+     "statement": "设定同 c1 与 c4：$\\{1,\\dots,2k\\}$ 的配对划分 $p$、带权 $w_b$ 的算子 $J_i$（$J_1=0$）、陪集型 $\\mathrm{ct}(p)$（$e_k\\cup p$ 各分支的半长）、$S_k=J_1+\\dots+J_k$、$\\mathfrak p_\\lambda=\\sum_{\\mathrm{ct}(p)=\\lambda}p$，基域 $F=\\mathbb C(b)$，$b$ 为不定元，$\\alpha=1+b$。设 $p_i$ 为幂和，$z_\\lambda=\\prod_r r^{m_r}m_r!$，$A_\\lambda=\\alpha^{\\ell(\\lambda)}z_\\lambda$，$D(b)=\\tfrac12\\big(\\alpha\\sum_{i,j\\ge1}ij\\,p_{i+j}\\partial_i\\partial_j+\\sum_{i,j\\ge1}(i+j)\\,p_ip_j\\partial_{i+j}+b\\sum_{i\\ge1}i(i-1)\\,p_i\\partial_i\\big)$（有序双重和，含 $i=j$）。令 $\\mathcal ZV_k$ 为 $\\mathfrak p_\\lambda$ 的 $F$-张成，$\\mathrm{ch}^{(b)}:\\mathcal ZV_k\\to F[p_1,p_2,\\dots]_k$ 为线性映射，满足 $\\mathrm{ch}^{(b)}(\\mathfrak p_\\lambda)=p_\\lambda/A_\\lambda$。命题：对每个 $k\\ge1$ 与 $\\lambda\\vdash k$，$S_k\\mathfrak p_\\lambda\\in\\mathcal ZV_k$（其在每个匹配处的系数只依赖陪集型），且 $\\mathrm{ch}^{(b)}(S_k\\mathfrak p_\\lambda)=D(b)\\,\\mathrm{ch}^{(b)}(\\mathfrak p_\\lambda)$。",
+     "motivation": "它把 Coulter–Do 的算子之和与 Fesler–Hahn–Karev–Markwig 更早的割–并–扭作用等同起来，并在各算子不交换的情形下仍给出 $S_k$ 的 Jack 函数本征向量。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。它证明了 Coulter 与 Do 的猜想 5.8（arXiv:2506.04002v1，第 5.2 节，第 37 页），并将其算子和与 Fesler、Hahn、Karev、Markwig 的作用（arXiv:2508.06188v1，第 5.1 节与附录 B，公式 (11)）等同。",
+     "contribution": "由行引理（c4），$S_k\\mathfrak p_\\lambda$ 在每个匹配 $p$ 处的系数为 $R(\\mathrm{ct}(p),\\lambda)$，故属于 $\\mathcal ZV_k$。再由 $D(b)$ 的矩阵系数（c5）与幂和归一化 $A_\\rho$ 得出 $\\mathrm{ch}^{(b)}$ 交织 $S_k$ 与 $D(b)$。$k=1$ 时平凡。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the paper's main positive theorem and combines both lemmas.",
+     "zh": "这是本文主要的正面定理，综合了两个引理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-19f6ac2de681754c9f74d078"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-ca55d6f2906f53e795ae15ca"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over k>=1 and lambda, and asserts existence of c on partitions with S_k frakp_lambda at every matching of type rho equal to c(rho), plus sum c(rho)/A_rho p_rho = D(b)(p_lambda/A_lambda). This is exactly ZV_k membership together with the ch identity (ch(frakp_rho)=A_rho^{-1}p_rho). Truncating D(b) sums to <=k is exact in degree k, and J_1 contributes the empty sum, so S_k is correctly encoded."
+   },
+   "provenance": {
+    "whole_key": "29c6a326a6899c59ce5be1f2e1830ef0c434160600a9f48f8589f409c4babd87",
+    "child_key": "899582c31923bf19971e64ca9d133fb50b5209f924bef99df0ab6a3583dedfe4",
+    "whole_proposal_sha256": "f8aa97da74561dcd208ce5eaa4d4a4431ffd14a041372624a10685f69744e83b",
+    "whole_audit_sha256": "b7842d03c4fdee96d2702da9db79c5a87023f4f4c307a8a560e6c2590b92d552",
+    "proposal_sha256": "940533a3aa85906ffbd922d5c650b6efb223f85f4291bd3315dca743a7fca543",
+    "audit_sha256": "54351ffbb91e5ebe03c553c27ba0434baa17e9b9d654dcf7615423ce2e7b1049"
+   }
+  },
+  {
+   "id": "direct-836f322340d9644aa7dd671f",
+   "candidate": "c3",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd0e67566a5e3ed8b288377cc7057838c063ca059370ab26e75efc677aa7d617",
+    "bytes": 25165,
+    "locator": "quote_1: bytes 9912..9980 sha256 595f89926d39f80f0d16dc596e3bbe09cbbc189b2dcc2e75dbb842f588a66fc3"
+   },
+   "lean": "import Mathlib\n\n-- Vertices 1..2k of the paper are encoded as pairs (j, β) : Fin k × Bool, label 2j+β+1.\nabbrev Vtx (k : ℕ) := Fin k × Bool\n-- A (candidate) matching is a partner function; matchings are the fixed-point-free involutions.\nabbrev Mt (k : ℕ) := Vtx k → Vtx k\n-- label order (0-indexed label)\ndef key {k : ℕ} (x : Vtx k) : ℕ := 2 * x.1.val + (if x.2 then 1 else 0)\n-- partner of x in the identity pairing e_k\ndef eId {k : ℕ} (x : Vtx k) : Vtx k := (x.1, !x.2)\n-- connectivity in Γ(p): identity edges and matching edges\ndef Reach {k : ℕ} (p : Mt k) : Vtx k → Vtx k → Prop :=\n  Relation.ReflTransGen (fun u v => v = eId u ∨ v = p u)\n-- even-length alternating walks\ndef EvenReach {k : ℕ} (p : Mt k) : Vtx k → Vtx k → Prop :=\n  Relation.ReflTransGen (fun u v => v = p (eId u) ∨ v = eId (p u))\n-- charge q_p(x) = + iff x is at even distance from the largest label of its component\ndef posCharge {k : ℕ} (p : Mt k) (x : Vtx k) : Prop :=\n  ∃ m, Reach p x m ∧ (∀ y, Reach p x y → key y ≤ key m) ∧ EvenReach p x m\n-- w_b(p; a, c)\nopen Classical in\nnoncomputable def wt {R : Type*} [CommRing R] (b : R) {k : ℕ} (p : Mt k) (a c : Vtx k) : R :=\n  if (posCharge p a ↔ posCharge p c) then 1 else b\n-- relabelling s_{a,c} p = (a c) p (a c)\ndef conjT {k : ℕ} (a c : Vtx k) (p : Mt k) : Mt k :=\n  fun x => Equiv.swap a c (p (Equiv.swap a c x))\n-- J_{i+1} (i 0-indexed): [J f]_p = ∑_{a < 2i-1 (labels)} w_b(p;a,2i+1) [f]_{s_{a,c} p}\nopen Classical in\nnoncomputable def Jop {R : Type*} [CommRing R] (b : R) (k i : ℕ) (f : Mt k → R) : Mt k → R :=\n  fun p => if h : i < k then\n    ∑ a ∈ Finset.univ.filter (fun a : Vtx k => a.1.val < i),\n      wt b p a (⟨i, h⟩, false) * f (conjT a (⟨i, h⟩, false) p)\n  else 0\n-- e_k\nopen Classical in\nnoncomputable def eVec (R : Type*) [CommRing R] (k : ℕ) : Mt k → R :=\n  fun p => if p = eId then 1 else 0\n\n-- base field F = C(b), b the indeterminate\nabbrev FF := RatFunc ℂ\nnoncomputable def bb : FF := RatFunc.X\n\n-- X(k) = span of all words in J_1..J_k applied to e_k (words act right to left)\nnoncomputable def Xspace (k : ℕ) : Submodule FF (Mt k → FF) :=\n  Submodule.span FF {v | ∃ w : List ℕ, (∀ i ∈ w, i < k) ∧\n    v = w.foldr (fun i g => Jop bb k i g) (eVec FF k)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 6 ≤ k → ∃ v ∈ Xspace k,\n    Jop bb k 1 (Jop bb k 3 v) ≠ Jop bb k 3 (Jop bb k 1 v)\n",
+   "target_sha256": "e956d9c48a5af6930330c78c54d8ca0d0910c6d6a3d03e029e1f40e866f8ce41",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e956d9c48a5af6930330c78c54d8ca0d0910c6d6a3d03e029e1f40e866f8ce41",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-11T18:55:48.862997485Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Operators J_i, X(k)=span of words in J_1..J_k applied to e_k, over F=C(b), as in c1.",
+     "domains": "k an integer >=6; vectors in the F-vector space of functions on matchings of {1..2k}.",
+     "quantifiers": "For all k>=6 there exists v in X(k) with J_2 J_4 v != J_4 J_2 v.",
+     "assumptions": "k>=6; b the indeterminate over C.",
+     "conclusions": "J_2 and J_4 do not commute on X(k); hence no simultaneous diagonal basis (Conjecture 5.4(b)) exists for these k.",
+     "boundaries": "k<6 is not claimed (not addressed by the paper); the proof adjoins identity pairs above label 12 to the k=6 certificate.",
+     "nonvacuity": "The k=6 counterexample vector v=J_6J_6J_5J_4J_3e_6 (c1) gives different T-coefficients; extension by fixed identity pairs preserves them.",
+     "why_useful": "Shows the obstruction is not an accident of k=6 and kills the simultaneous eigenbasis of Conjecture 5.4(b) at all k>=6.",
+     "prerequisites": "The k=6 counterexample (c1) and the observation that J_i with i<=6 ignore extra identity components."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The second and fourth Jucys–Murphy-type operators fail to commute for every size at least six",
+     "statement": "Use the operators $J_i$ and the space $X(k)$ (span of all words in $J_1,\\dots,J_k$ applied to $e_k=(1\\,2\\mid\\dots\\mid2k-1\\,2k)$) over $F=\\mathbb C(b)$, defined by $[J_if]_p=\\sum_{a=1}^{2i-2}w_b(p;a,2i-1)\\,[f]_{(a\\,2i-1)\\cdot p}$, $J_1=0$, where $w_b(p;a,c)=1$ if $a,c$ have equal charge in the alternating cycles of $e_k\\cup p$ (largest label of each cycle positive, charges alternating along edges) and $b$ otherwise, evaluated at the output $p$; products act right to left. Statement: for every integer $k\\ge6$ there is $v\\in X(k)$ with $J_2J_4v\\neq J_4J_2v$. So $J_2$ and $J_4$ do not commute on $X(k)$ for any $k\\ge6$.",
+     "motivation": "It shows the failure found at $k=6$ is not an accident of one size, so the simultaneous diagonal basis of Conjecture 5.4(b) cannot exist for any $k\\ge6$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, as a corollary of their $k=6$ counterexample. It refutes Conjecture 5.4(a) of Coulter and Do (arXiv:2506.04002v1) at every $k\\ge6$.",
+     "contribution": "The $k=6$ certificate is embedded by adjoining extra identity pairs above label 12. The operators $J_i$ with $i\\le6$ ignore these extra components, so the differing coefficients persist. The cases $k<6$ are not addressed."
+    },
+    "zh": {
+     "title": "对任意不小于六的规模，第二个与第四个 Jucys–Murphy 型算子不可交换",
+     "statement": "使用算子 $J_i$ 与空间 $X(k)$（$J_1,\\dots,J_k$ 的所有字作用于 $e_k=(1\\,2\\mid\\dots\\mid2k-1\\,2k)$ 所张成），基域 $F=\\mathbb C(b)$。其中 $[J_if]_p=\\sum_{a=1}^{2i-2}w_b(p;a,2i-1)\\,[f]_{(a\\,2i-1)\\cdot p}$，$J_1=0$；$w_b(p;a,c)$ 在 $a,c$ 于 $e_k\\cup p$ 的交错圈中电荷相同（每圈最大标号为正，电荷沿边交替）时为 $1$，否则为 $b$，在输出 $p$ 上计算；乘积从右向左作用。命题：对每个整数 $k\\ge6$，存在 $v\\in X(k)$ 使 $J_2J_4v\\neq J_4J_2v$。故对任意 $k\\ge6$，$J_2$ 与 $J_4$ 在 $X(k)$ 上不交换。",
+     "motivation": "这说明 $k=6$ 处的失败并非偶然，因此对任意 $k\\ge6$，猜想 5.4(b) 中的同时对角基都不存在。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中作为其 $k=6$ 反例的推论证明。它在每个 $k\\ge6$ 上否定了 Coulter 与 Do 的猜想 5.4(a)（arXiv:2506.04002v1）。",
+     "contribution": "把 $k=6$ 的反例通过在标号 12 以上添加恒等对嵌入更大的 $k$。$i\\le6$ 的 $J_i$ 不看这些额外分支，故不同的系数保持不变。$k<6$ 的情形本文未处理。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the k=6 counterexample; it needs c1 and an embedding argument.",
+     "zh": "这是 k=6 反例的简短推论，需要 c1 与嵌入论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d50cfd8d5aaf833b9552f1a1"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement is: for all k>=6 there is v in the F-span of words (indices <k, 0-indexed J_1..J_k) applied to e_k with J_2J_4 v != J_4J_2 v, over RatFunc C with b=X. This is the corollary's non-commutation on X(k). Functions on all partner maps rather than matchings cause no discrepancy since e_k is supported on matchings and J preserves that support."
+   },
+   "provenance": {
+    "whole_key": "29c6a326a6899c59ce5be1f2e1830ef0c434160600a9f48f8589f409c4babd87",
+    "child_key": "b7a0b55d090fe340bb7c88d730b88c9d83376a4d76a5d162b2bd8dfb8e3c4b62",
+    "whole_proposal_sha256": "f8aa97da74561dcd208ce5eaa4d4a4431ffd14a041372624a10685f69744e83b",
+    "whole_audit_sha256": "b7842d03c4fdee96d2702da9db79c5a87023f4f4c307a8a560e6c2590b92d552",
+    "proposal_sha256": "e8edb1f46b11dcb38828a0aa7354b4207d9f8c4c869709985f4b51dbd9104dae",
+    "audit_sha256": "f9ec748d05099a4169c649f323b03ba4d64d5a076cdb25ff82bc642ef0ac0a7b"
+   }
+  },
+  {
+   "id": "direct-19f6ac2de681754c9f74d078",
+   "candidate": "c4",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd0e67566a5e3ed8b288377cc7057838c063ca059370ab26e75efc677aa7d617",
+    "bytes": 25165,
+    "locator": "quote_1: bytes 11391..11432 sha256 eb01aa9f2c8ae15ee2f2dfeea208e04ace8d9c85790bc943b74ea9f239085c53; quote_2: bytes 11433..11470 sha256 2781e3184921aedaad089fd5fa7cf057a0f1c921d717d2d8db835423d2034b52"
+   },
+   "lean": "import Mathlib\n\n-- Vertices 1..2k of the paper are encoded as pairs (j, β) : Fin k × Bool, label 2j+β+1.\nabbrev Vtx (k : ℕ) := Fin k × Bool\n-- A (candidate) matching is a partner function; matchings are the fixed-point-free involutions.\nabbrev Mt (k : ℕ) := Vtx k → Vtx k\ndef IsM {k : ℕ} (p : Mt k) : Prop := ∀ x, p (p x) = x ∧ p x ≠ x\n-- label order (0-indexed label)\ndef key {k : ℕ} (x : Vtx k) : ℕ := 2 * x.1.val + (if x.2 then 1 else 0)\n-- partner of x in the identity pairing e_k\ndef eId {k : ℕ} (x : Vtx k) : Vtx k := (x.1, !x.2)\n-- connectivity in Γ(p): identity edges and matching edges\ndef Reach {k : ℕ} (p : Mt k) : Vtx k → Vtx k → Prop :=\n  Relation.ReflTransGen (fun u v => v = eId u ∨ v = p u)\n-- even-length alternating walks\ndef EvenReach {k : ℕ} (p : Mt k) : Vtx k → Vtx k → Prop :=\n  Relation.ReflTransGen (fun u v => v = p (eId u) ∨ v = eId (p u))\n-- charge q_p(x) = + iff x is at even distance from the largest label of its component\ndef posCharge {k : ℕ} (p : Mt k) (x : Vtx k) : Prop :=\n  ∃ m, Reach p x m ∧ (∀ y, Reach p x y → key y ≤ key m) ∧ EvenReach p x m\n-- w_b(p; a, c)\nopen Classical in\nnoncomputable def wt {R : Type*} [CommRing R] (b : R) {k : ℕ} (p : Mt k) (a c : Vtx k) : R :=\n  if (posCharge p a ↔ posCharge p c) then 1 else b\n-- relabelling s_{a,c} p = (a c) p (a c)\ndef conjT {k : ℕ} (a c : Vtx k) (p : Mt k) : Mt k :=\n  fun x => Equiv.swap a c (p (Equiv.swap a c x))\n-- J_{i+1} (i 0-indexed): [J f]_p = ∑_{a < 2i-1 (labels)} w_b(p;a,2i+1) [f]_{s_{a,c} p}\nopen Classical in\nnoncomputable def Jop {R : Type*} [CommRing R] (b : R) (k i : ℕ) (f : Mt k → R) : Mt k → R :=\n  fun p => if h : i < k then\n    ∑ a ∈ Finset.univ.filter (fun a : Vtx k => a.1.val < i),\n      wt b p a (⟨i, h⟩, false) * f (conjT a (⟨i, h⟩, false) p)\n  else 0\n\n-- coset type of p: multiset of half-lengths of the components of Γ(p)\nopen Classical in\nnoncomputable def compSizes {k : ℕ} (p : Mt k) : Multiset ℕ :=\n  (Finset.univ.image (fun x : Vtx k => Finset.univ.filter (fun y => Reach p x y))).val.map\n    (fun S => S.card / 2)\n\n-- base field F = C(b), b the indeterminate\nabbrev FF := RatFunc ℂ\nnoncomputable def bb : FF := RatFunc.X\n\n-- coset-type sum  𝔭_λ\nopen Classical in\nnoncomputable def frakp (k : ℕ) (lam : Nat.Partition k) : Mt k → FF :=\n  fun p => if IsM p ∧ compSizes p = lam.parts then 1 else 0\n\n-- R(ρ, λ) of equation (R): ρ given as a list l of indexed occurrences, λ as a multiset mu.\n-- cut term, join term (ordered pairs of distinct occurrences, factor α/2), twist term.\nopen Classical in\nnoncomputable def Rco (l : List ℕ) (mu : Multiset ℕ) : FF :=\n  (1 / 2 : FF) * ∑ u : Fin l.length, (l.get u : FF) *\n      ∑ d ∈ Finset.Ico 1 (l.get u),\n        (if mu = (Finset.univ.filter (fun w : Fin l.length => w ≠ u)).val.map l.get\n                  + {d, l.get u - d} then (1 : FF) else 0)\n  + ((1 + bb) / 2) * ∑ u : Fin l.length, ∑ v : Fin l.length,\n      (if u ≠ v then (l.get u : FF) * (l.get v : FF) *\n        (if mu = (Finset.univ.filter (fun w : Fin l.length => w ≠ u ∧ w ≠ v)).val.map l.get\n                  + {l.get u + l.get v} then (1 : FF) else 0) else 0)\n  + bb * ∑ u : Fin l.length, ((l.get u).choose 2 : FF) *\n      (if mu = (l : Multiset ℕ) then (1 : FF) else 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, ∀ lam : Nat.Partition k, ∀ p : Mt k, IsM p →\n    (∑ i ∈ Finset.range k, Jop bb k i (frakp k lam)) p\n      = Rco (compSizes p).toList lam.parts\n",
+   "target_sha256": "a06adaa3b027f0c762429f8e939a8c4d34e2fa6d216253b4b285651f2e440c55",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a06adaa3b027f0c762429f8e939a8c4d34e2fa6d216253b4b285651f2e440c55",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-11T18:55:57.932798069Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Matching model, S_k, ct, frak p_lambda as in c2. For rho with indexed parts r_1..r_t: R(rho,lambda)=1/2 sum_u r_u sum_{d=1}^{r_u-1} 1[lambda=rho with r_u replaced by d,r_u-d] + (alpha/2) sum_{u!=v} r_u r_v 1[lambda=rho with r_u,r_v replaced by r_u+r_v] + b sum_u C(r_u,2) 1[lambda=rho], alpha=1+b; equal parts remain distinct occurrences.",
+     "domains": "k>=0 (as stated for every k), lambda,rho partitions of k, p a pair partition of {1..2k}, coefficients in F=C(b).",
+     "quantifiers": "For every k, lambda ⊢ k, and every pair partition p of {1..2k} with coset type rho: [S_k frak p_lambda]_p = R(rho,lambda).",
+     "assumptions": "p is a pair partition with ct(p)=rho; b indeterminate.",
+     "conclusions": "The coefficient of S_k frak p_lambda at p equals R(ct(p),lambda), in particular depends only on the coset type.",
+     "boundaries": "Components of half-length one contribute no cut or twist term; empty sums are zero; equal parts and equal-halves cuts counted with all multiplicities.",
+     "nonvacuity": "Every partition rho occurs as coset type (explicit block construction), and R is nonzero e.g. for rho=(2) , lambda=(2) (twist term b).",
+     "why_useful": "Core counting lemma: identifies S_k on coset-type sums with cut–join–twist coefficients, the key step to the characteristic identity.",
+     "prerequisites": "Definition of J_i, charge parity along alternating paths, transposition effect on alternating cycles (cut/join/twist)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Row lemma: coefficient of the operator sum on a coset-type sum at a matching of given coset type",
+     "statement": "Setup as in c1: pair partitions $p$ of $\\{1,\\dots,2k\\}$, the graph $\\Gamma(p)=e_k\\cup p$ with alternating even cycles, charges and weights $w_b$, operators $J_i$ ($J_1=0$), over $F=\\mathbb C(b)$. The coset type $\\mathrm{ct}(p)$ is the partition of $k$ formed by the half-lengths of the components of $\\Gamma(p)$. Let $S_k=J_1+\\dots+J_k$ and, for $\\lambda\\vdash k$, $\\mathfrak p_\\lambda=\\sum_{\\mathrm{ct}(p)=\\lambda}p$. Let $\\alpha=1+b$ and, for a partition $\\rho$ with indexed parts $r_1,\\dots,r_t$, $R(\\rho,\\lambda)=\\tfrac12\\sum_u r_u\\sum_{d=1}^{r_u-1}\\mathbf 1[\\lambda=\\rho\\text{ with }r_u\\text{ replaced by }d,\\,r_u-d]+\\tfrac{\\alpha}{2}\\sum_{u\\ne v}r_ur_v\\,\\mathbf 1[\\lambda=\\rho\\text{ with }r_u,r_v\\text{ replaced by }r_u+r_v]+b\\sum_u\\binom{r_u}{2}\\mathbf 1[\\lambda=\\rho]$ (equal parts count as distinct occurrences). Statement: for every $k$, every $\\lambda\\vdash k$ and every pair partition $p$ with $\\mathrm{ct}(p)=\\rho$, $[S_k\\mathfrak p_\\lambda]_p=R(\\rho,\\lambda)$. In particular the coefficient depends only on the coset type.",
+     "motivation": "It is the combinatorial core identifying $S_k$ on coset-type sums with the cut–join–twist coefficients, the key step toward Conjecture 5.8.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note. It is used to prove Conjecture 5.8 of Coulter and Do (arXiv:2506.04002v1) and relates to the cut–join–twist action of Fesler, Hahn, Karev and Markwig (arXiv:2508.06188v1).",
+     "contribution": "A direct count of how a transposition acts on the alternating cycles of $\\Gamma(p)$: depending on the charges of the two endpoints, it cuts a cycle into two, joins two cycles, or twists a cycle. The charge parity along alternating paths determines the weight ($1$ or $b$) of each term. Summing over pivots gives the three terms of $R$."
+    },
+    "zh": {
+     "title": "行引理：算子之和作用于陪集型之和，在给定陪集型匹配处的系数",
+     "statement": "设定同 c1：$\\{1,\\dots,2k\\}$ 的配对划分 $p$，图 $\\Gamma(p)=e_k\\cup p$（交错偶圈）、电荷与权 $w_b$、算子 $J_i$（$J_1=0$），基域 $F=\\mathbb C(b)$。陪集型 $\\mathrm{ct}(p)$ 是由 $\\Gamma(p)$ 各分支半长构成的 $k$ 的分拆。令 $S_k=J_1+\\dots+J_k$，对 $\\lambda\\vdash k$ 令 $\\mathfrak p_\\lambda=\\sum_{\\mathrm{ct}(p)=\\lambda}p$。令 $\\alpha=1+b$；对带标号部分 $r_1,\\dots,r_t$ 的分拆 $\\rho$，$R(\\rho,\\lambda)=\\tfrac12\\sum_u r_u\\sum_{d=1}^{r_u-1}\\mathbf 1[\\lambda=\\rho\\text{ 中 }r_u\\text{ 换为 }d,\\,r_u-d]+\\tfrac{\\alpha}{2}\\sum_{u\\ne v}r_ur_v\\,\\mathbf 1[\\lambda=\\rho\\text{ 中 }r_u,r_v\\text{ 换为 }r_u+r_v]+b\\sum_u\\binom{r_u}{2}\\mathbf 1[\\lambda=\\rho]$（相等的部分视为不同的出现）。命题：对每个 $k$、每个 $\\lambda\\vdash k$ 以及每个满足 $\\mathrm{ct}(p)=\\rho$ 的配对划分 $p$，$[S_k\\mathfrak p_\\lambda]_p=R(\\rho,\\lambda)$。特别地，该系数只依赖于陪集型。",
+     "motivation": "这是把 $S_k$ 在陪集型之和上的作用与割–并–扭系数等同起来的组合核心，是证明猜想 5.8 的关键一步。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。它用于证明 Coulter 与 Do 的猜想 5.8（arXiv:2506.04002v1），并与 Fesler、Hahn、Karev、Markwig 的割–并–扭作用（arXiv:2508.06188v1）相关。",
+     "contribution": "直接计数换位如何作用于 $\\Gamma(p)$ 的交错圈：依两端点电荷，它把一个圈割成两个、把两个圈并为一个，或扭转一个圈。沿交错路径的电荷奇偶性决定每一项的权（$1$ 或 $b$）。对支点求和即得 $R$ 的三项。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It requires the full alternating-cycle and charge analysis and is the combinatorial heart of the paper.",
+     "zh": "它需要完整的交错圈与电荷分析，是本文的组合核心。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Rco implements the cut term (1/2) sum r_u sum_{d=1}^{r_u-1} with indexed occurrences, the join term (alpha/2) over ordered distinct pairs with r_u r_v, and the twist term b*sum C(r_u,2) with indicator lambda=rho, matching eq. (R). The conclusion is for every matching p with ct = compSizes p, as in the lemma. Natural subtraction l.get u - d is safe since d<r_u; the k=0 case is harmless."
+   },
+   "provenance": {
+    "whole_key": "29c6a326a6899c59ce5be1f2e1830ef0c434160600a9f48f8589f409c4babd87",
+    "child_key": "935c57773bcc53c51b4143158bdc24b2fa673ea963dd5d0554d95d2b013aec93",
+    "whole_proposal_sha256": "f8aa97da74561dcd208ce5eaa4d4a4431ffd14a041372624a10685f69744e83b",
+    "whole_audit_sha256": "b7842d03c4fdee96d2702da9db79c5a87023f4f4c307a8a560e6c2590b92d552",
+    "proposal_sha256": "27fb6e6ac85b2f4af3f5b40795ae724b94310b75884720bb8ffd3b971428914a",
+    "audit_sha256": "b4ff0792143bd373076e4bad823c05dc91c50a03f10ff041c81a8ae14667ca37"
+   }
+  },
+  {
+   "id": "direct-ca55d6f2906f53e795ae15ca",
+   "candidate": "c5",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd0e67566a5e3ed8b288377cc7057838c063ca059370ab26e75efc677aa7d617",
+    "bytes": 25165,
+    "locator": "quote_1: bytes 16778..16805 sha256 edcd86be08545d5b62bfca914e998483c1dceafd8ce00a37468eb61010520790; quote_2: bytes 16844..16882 sha256 bac610dfec34770164b984a548b6bf8e50a3c3cfc02dabfb23cc2155b8990b43; quote_3: bytes 16891..16953 sha256 5082c977ae323294167a08e04771d91e3659521b093e75436125e33fa16299bf"
+   },
+   "lean": "import Mathlib\n\n-- base field F = C(b), b the indeterminate\nabbrev FF := RatFunc ℂ\nnoncomputable def bb : FF := RatFunc.X\n\n-- p_λ = ∏ p_r^{m_r}, variable p_r = X r\nnoncomputable def pPow (m : Multiset ℕ) : MvPolynomial ℕ FF := (m.map MvPolynomial.X).prod\n-- z_λ and A_λ = α^{ℓ(λ)} z_λ, α = 1 + b\nnoncomputable def zz (m : Multiset ℕ) : ℕ := ∏ r ∈ m.toFinset, r ^ m.count r * (m.count r).factorial\nnoncomputable def AA (m : Multiset ℕ) : FF := (1 + bb) ^ Multiset.card m * (zz m : FF)\n\n-- Laplace–Beltrami operator D(b) (sums over i,j ≤ k suffice in degree k)\nnoncomputable def Dop (k : ℕ) (f : MvPolynomial ℕ FF) : MvPolynomial ℕ FF :=\n  (1 / 2 : FF) • (((1 + bb) • (∑ i ∈ Finset.Icc 1 k, ∑ j ∈ Finset.Icc 1 k,\n        ((i * j : ℕ) : FF) • (MvPolynomial.X (i + j) * MvPolynomial.pderiv i (MvPolynomial.pderiv j f))))\n      + (∑ i ∈ Finset.Icc 1 k, ∑ j ∈ Finset.Icc 1 k,\n        ((i + j : ℕ) : FF) • (MvPolynomial.X i * MvPolynomial.X j * MvPolynomial.pderiv (i + j) f))\n      + (bb • (∑ i ∈ Finset.Icc 1 k,\n        (((i : FF) * ((i : FF) - 1))) • (MvPolynomial.X i * MvPolynomial.pderiv i f))))\n\n-- R(ρ, λ) of equation (R): ρ given as a list l of indexed occurrences, λ as a multiset mu.\nopen Classical in\nnoncomputable def Rco (l : List ℕ) (mu : Multiset ℕ) : FF :=\n  (1 / 2 : FF) * ∑ u : Fin l.length, (l.get u : FF) *\n      ∑ d ∈ Finset.Ico 1 (l.get u),\n        (if mu = (Finset.univ.filter (fun w : Fin l.length => w ≠ u)).val.map l.get\n                  + {d, l.get u - d} then (1 : FF) else 0)\n  + ((1 + bb) / 2) * ∑ u : Fin l.length, ∑ v : Fin l.length,\n      (if u ≠ v then (l.get u : FF) * (l.get v : FF) *\n        (if mu = (Finset.univ.filter (fun w : Fin l.length => w ≠ u ∧ w ≠ v)).val.map l.get\n                  + {l.get u + l.get v} then (1 : FF) else 0) else 0)\n  + bb * ∑ u : Fin l.length, ((l.get u).choose 2 : FF) *\n      (if mu = (l : Multiset ℕ) then (1 : FF) else 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, ∀ rho lam : Nat.Partition k,\n    (Dop k (pPow rho.parts)).coeff (Multiset.toFinsupp lam.parts)\n        = Rco rho.parts.toList lam.parts ∧\n    (Dop k (pPow lam.parts)).coeff (Multiset.toFinsupp rho.parts)\n        =AA lam.parts / AA rho.parts * Rco rho.parts.toList lam.parts\n",
+   "target_sha256": "5631e309dcd8f738b30c855868dc8b4366432337db7c94f7b431b082294f3567",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5631e309dcd8f738b30c855868dc8b4366432337db7c94f7b431b082294f3567",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-11T18:56:06.954676694Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "p_lambda power-sum monomials in commuting variables p_1,p_2,..; D(b) as in c2; A_lambda=(1+b)^{l(lambda)} z_lambda; R(rho,lambda) as in c4.",
+     "domains": "k integer, rho, lambda partitions of k; polynomials over F=C(b).",
+     "quantifiers": "For all k and all rho,lambda ⊢ k both identities hold.",
+     "assumptions": "None; b indeterminate (A_rho nonzero in F).",
+     "conclusions": "The coefficient of p_lambda in D(b)p_rho is R(rho,lambda), and the coefficient of p_rho in D(b)p_lambda is (A_lambda/A_rho) R(rho,lambda).",
+     "boundaries": "Equal parts: i=j terms counted exactly once in the cut term, join term uses ordered distinct occurrences with m_i(m_i-1); k=1 all zero.",
+     "nonvacuity": "R is nonzero for suitable pairs (e.g. rho=lambda=(2): coefficient b), so the statement is not trivially 0=0.",
+     "why_useful": "Matches the differential operator's matrix with the combinatorial row coefficients of S_k, completing the proof of Conjecture 5.8 via self-adjointness for the pairing <p_mu,p_nu>=delta A_mu.",
+     "prerequisites": "Direct expansion of D(b) and adjointness of multiplication by p_i with alpha*i*d_i."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Matrix coefficients of the Laplace–Beltrami operator on power sums",
+     "statement": "Work over $F=\\mathbb C(b)$ with $\\alpha=1+b$. Let $p_1,p_2,\\dots$ be commuting variables (power sums), $p_\\lambda=\\prod_i p_{\\lambda_i}$, $z_\\lambda=\\prod_r r^{m_r}m_r!$ ($m_r$ the multiplicity of $r$), $A_\\lambda=\\alpha^{\\ell(\\lambda)}z_\\lambda$, and $D(b)=\\tfrac12\\big(\\alpha\\sum_{i,j\\ge1}ij\\,p_{i+j}\\partial_i\\partial_j+\\sum_{i,j\\ge1}(i+j)\\,p_ip_j\\partial_{i+j}+b\\sum_{i\\ge1}i(i-1)\\,p_i\\partial_i\\big)$, where $\\partial_i=\\partial/\\partial p_i$ and the double sums are ordered and include $i=j$. For partitions $\\rho,\\lambda\\vdash k$ let $R(\\rho,\\lambda)=\\tfrac12\\sum_u r_u\\sum_{d=1}^{r_u-1}\\mathbf 1[\\lambda=\\rho\\text{ with }r_u\\text{ replaced by }d,\\,r_u-d]+\\tfrac{\\alpha}{2}\\sum_{u\\ne v}r_ur_v\\,\\mathbf 1[\\lambda=\\rho\\text{ with }r_u,r_v\\text{ replaced by }r_u+r_v]+b\\sum_u\\binom{r_u}{2}\\mathbf 1[\\lambda=\\rho]$, where $r_1,\\dots,r_t$ are the indexed parts of $\\rho$ (equal parts are distinct occurrences). Statement: for all $k$ and all $\\rho,\\lambda\\vdash k$, $[p_\\lambda]\\,D(b)p_\\rho=R(\\rho,\\lambda)$ and $[p_\\rho]\\,D(b)p_\\lambda=\\dfrac{A_\\lambda}{A_\\rho}R(\\rho,\\lambda)$.",
+     "motivation": "It matches the matrix of the Laplace–Beltrami operator in the power-sum basis with the combinatorial row coefficients of $S_k$, completing the proof of the characteristic identity via the pairing $\\langle p_\\mu,p_\\nu\\rangle=\\delta_{\\mu\\nu}A_\\mu$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note. The operator $D(b)$ is taken from Coulter and Do (arXiv:2506.04002v1, Definition 2.14).",
+     "contribution": "The proof expands $D(b)p_\\rho$ term by term: the $\\partial_i\\partial_j$ part produces joins, the $\\partial_{i+j}$ part produces cuts, and the diagonal part produces the twist term, with careful multiplicity counting for equal parts. The second identity follows from the adjointness of multiplication by $p_i$ and $\\alpha i\\partial_i$."
+    },
+    "zh": {
+     "title": "Laplace–Beltrami 算子在幂和基下的矩阵系数",
+     "statement": "在 $F=\\mathbb C(b)$ 上，$\\alpha=1+b$。令 $p_1,p_2,\\dots$ 为可交换变量（幂和），$p_\\lambda=\\prod_i p_{\\lambda_i}$，$z_\\lambda=\\prod_r r^{m_r}m_r!$（$m_r$ 为 $r$ 的重数），$A_\\lambda=\\alpha^{\\ell(\\lambda)}z_\\lambda$，$D(b)=\\tfrac12\\big(\\alpha\\sum_{i,j\\ge1}ij\\,p_{i+j}\\partial_i\\partial_j+\\sum_{i,j\\ge1}(i+j)\\,p_ip_j\\partial_{i+j}+b\\sum_{i\\ge1}i(i-1)\\,p_i\\partial_i\\big)$，其中 $\\partial_i=\\partial/\\partial p_i$，双重和为有序和且含 $i=j$。对分拆 $\\rho,\\lambda\\vdash k$，令 $R(\\rho,\\lambda)=\\tfrac12\\sum_u r_u\\sum_{d=1}^{r_u-1}\\mathbf 1[\\lambda=\\rho\\text{ 中 }r_u\\text{ 换为 }d,\\,r_u-d]+\\tfrac{\\alpha}{2}\\sum_{u\\ne v}r_ur_v\\,\\mathbf 1[\\lambda=\\rho\\text{ 中 }r_u,r_v\\text{ 换为 }r_u+r_v]+b\\sum_u\\binom{r_u}{2}\\mathbf 1[\\lambda=\\rho]$，其中 $r_1,\\dots,r_t$ 为 $\\rho$ 的带标号部分（相等部分视为不同出现）。命题：对所有 $k$ 及 $\\rho,\\lambda\\vdash k$，$[p_\\lambda]\\,D(b)p_\\rho=R(\\rho,\\lambda)$，且 $[p_\\rho]\\,D(b)p_\\lambda=\\dfrac{A_\\lambda}{A_\\rho}R(\\rho,\\lambda)$。",
+     "motivation": "它把 Laplace–Beltrami 算子在幂和基下的矩阵与 $S_k$ 的组合行系数对应起来，借助配对 $\\langle p_\\mu,p_\\nu\\rangle=\\delta_{\\mu\\nu}A_\\mu$ 完成特征恒等式的证明。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。算子 $D(b)$ 取自 Coulter 与 Do（arXiv:2506.04002v1，定义 2.14）。",
+     "contribution": "证明逐项展开 $D(b)p_\\rho$：$\\partial_i\\partial_j$ 部分产生并，$\\partial_{i+j}$ 部分产生割，对角部分产生扭项，并仔细处理相等部分的重数。第二个恒等式来自乘以 $p_i$ 与 $\\alpha i\\partial_i$ 的伴随性。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained computation in symmetric-function algebra that needs no matching combinatorics.",
+     "zh": "它是对称函数代数中自足的计算，不涉及匹配组合。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Both identities for all rho, lambda of k are stated as coefficients of the power-sum monomial in D(b) applied to the other monomial, with A_lambda/A_rho R(rho,lambda) in the second. D(b) is transcribed faithfully (ordered double sums including i=j, alpha factor, b i(i-1) term, overall 1/2) and truncation to i,j<=k is exact in degree k. A_lambda=(1+b)^l z_lambda matches the source."
+   },
+   "provenance": {
+    "whole_key": "29c6a326a6899c59ce5be1f2e1830ef0c434160600a9f48f8589f409c4babd87",
+    "child_key": "0f206923c6159961322b9290259aa16a38a842368229fba142b909905315ba63",
+    "whole_proposal_sha256": "f8aa97da74561dcd208ce5eaa4d4a4431ffd14a041372624a10685f69744e83b",
+    "whole_audit_sha256": "b7842d03c4fdee96d2702da9db79c5a87023f4f4c307a8a560e6c2590b92d552",
+    "proposal_sha256": "7664df48aeac5421a5ca590476fe04ad559223ac56e00b9cec5c321bb35f1c94",
+    "audit_sha256": "71986c5975c24db9a140832bd9d6740c48e32f44324cc5feb7c45fa4925a83e5"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "Polynomial functions of S_k and Jack eigenvectors",
+   "reason": "not_formalizable_now: the eigenvector statement requires Jack symmetric functions J_lambda^(b), the b-hook products and the vectors w_lambda of Coulter–Do eq. (18)-(19), none of which are available in Mathlib; the first part (F_0(S_k) preserves ZV_k and ch F_0(S_k)=F_0(D(b)) ch) is a direct iteration of the proved c2 identity."
+  }
+ ]
+}
