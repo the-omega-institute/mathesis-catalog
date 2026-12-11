@@ -1185,12 +1185,13 @@ fn reconcile_selected_with(
             || reply.status >= 500
             || [401, 403].contains(&reply.status);
         if pause {
-            // A refused or unavailable service waits an hour. A publication the
-            // receiver numbered but could not provision is recovered under its
-            // original ID after the same wait as any other receiver GitHub
-            // failure, and nothing else is sent until then.
+            // A refused service (rate limit, authorization) waits an hour. An
+            // unavailable one (5xx) and a publication the receiver numbered but
+            // could not provision wait as any other receiver GitHub failure
+            // does: nothing else is sent until then, and the next request is
+            // the retry of this one.
             let numbered = receiver_failed && reply.status == 200;
-            let wait = if numbered {
+            let wait = if numbered || reply.status >= 500 {
                 review::RECEIVER_UNAVAILABLE
             } else {
                 HOUR
