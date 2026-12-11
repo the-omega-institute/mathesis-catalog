@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-11T17:49:57.761435368Z`.
+Snapshot: `2026-12-11T19:52:32.037284263Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -163,7 +163,7 @@ Snapshot: `2026-12-11T17:49:57.761435368Z`.
 | [Trace-coupled counterexamples to Larotonda's principal-log distance conjecture: beyond the Antezana-Larotonda-Varela theorem](https://github.com/mathesis-papers/10.5281-zenodo.24414710-trace-coupled-counterexamples-to-larotonda-s-principal-log-distance) | 2 | [DOI](https://doi.org/10.5281/zenodo.24414711) |  | 0 / 0 / 0 | 3 no target yet |
 | [A negative answer to Larotonda and Rey's norming-commutation question](https://github.com/mathesis-papers/10.5281-zenodo.24765688-a-negative-answer-to-larotonda-and-rey-s-norming-commutation-question) | 2 | [DOI](https://doi.org/10.5281/zenodo.24765689) |  | 0 / 0 / 0 | 3 no target yet |
 | [A negative answer to Jon Lee's Latin-square-type question for symmetric rank-threshold graphs](https://github.com/mathesis-papers/10.5281-zenodo.24744035-a-negative-answer-to-jon-lee-s-latin-square-type-question-for-symmetric) | 2 | [DOI](https://doi.org/10.5281/zenodo.24744036) |  | 0 / 0 / 0 | 3 no target yet |
-| [Every natural number counts rook placements: an answer to Lewis and Won](https://github.com/mathesis-papers/10.5281-zenodo.25076748-every-natural-number-counts-rook-placements-an-answer-to-lewis-and-won) | 3 | Awaiting DOI |  | 0 / 0 / 0 | 4 no target yet |
+| [Every natural number counts rook placements: an answer to Lewis and Won](https://github.com/mathesis-papers/10.5281-zenodo.25076748-every-natural-number-counts-rook-placements-an-answer-to-lewis-and-won) | 3 | [DOI](https://doi.org/10.5281/zenodo.25076749) |  | 0 / 0 / 0 | 4 no target yet |
 | [A spectral answer to Li and Ganesh's row-bound question for perfectly balanced Latin rectangles](https://github.com/mathesis-papers/10.5281-zenodo.24637832-a-spectral-answer-to-li-and-ganesh-s-row-bound-question-for-perfectly) | 2 | [DOI](https://doi.org/10.5281/zenodo.24637833) |  | 0 / 0 / 0 | 2 no target yet |
 | [Li–Guo Conjecture 2.22 (Filomat 39:13, p. 4564): cycle defects and degree bounds](https://github.com/mathesis-papers/10.5281-zenodo.24687924-li-guo-conjecture-2-22-filomat-39-13-p-4564-cycle-defects-and-degree-bounds) | 3 | [DOI](https://doi.org/10.5281/zenodo.24687925) |  | 0 / 0 / 0 | 10 no target yet |
 | [Extending Li–Poon–Sze's elementary-symmetric realignment comparison to unequal dimensions](https://github.com/mathesis-papers/10.5281-zenodo.24484269-extending-li-poon-sze-s-elementary-symmetric-realignment-comparison-to) | 3 | [DOI](https://doi.org/10.5281/zenodo.24484270) |  | 0 / 0 / 0 | 8 no target yet |
