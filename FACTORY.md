@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-11T08:57:03.481299161Z`.
+Snapshot: `2026-12-11T11:05:29.313014848Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -255,6 +255,7 @@ Snapshot: `2026-12-11T08:57:03.481299161Z`.
 | [A general-deficit extension of Shao and Zhao's Italian cycle-domination formulas](https://github.com/mathesis-papers/10.5281-zenodo.24485551-a-general-deficit-extension-of-shao-and-zhao-s-italian-cycle-domination) | 2 | [DOI](https://doi.org/10.5281/zenodo.24485552) |  | 0 / 0 / 0 | 8 no target yet |
 | [Refuting Sheffield and Xi's conjecture on abelian Cayley realizations](https://github.com/mathesis-papers/10.5281-zenodo.24637599-refuting-sheffield-and-xi-s-conjecture-on-abelian-cayley-realizations) | 2 | [DOI](https://doi.org/10.5281/zenodo.24637600) |  | 0 / 0 / 0 | 4 no target yet |
 | [Shevelev's conjecture on gaps between Ramanujan and Labos primes](https://github.com/mathesis-papers/10.5281-zenodo.24637999-shevelev-s-conjecture-on-gaps-between-ramanujan-and-labos-primes) | 2 | [DOI](https://doi.org/10.5281/zenodo.24638000) |  | 0 / 0 / 0 | 1 no target yet |
+| [The nonnegative orders in Sitnik's exponential remainder problem](https://github.com/mathesis-papers/10.5281-zenodo.25072970-the-nonnegative-orders-in-sitnik-s-exponential-remainder-problem) | 2 | Awaiting DOI |  | 0 / 0 / 0 | 4 no target yet |
 | [A KD-positive counterexample to the SLD conjecture in arXiv:2511.01996v2, Section 6.3 after (6.23), p. 43](https://github.com/mathesis-papers/10.5281-zenodo.23971326-a-kd-positive-counterexample-to-the-sld-conjecture-in-arxiv-2511-01996v2) | 2 | [DOI](https://doi.org/10.5281/zenodo.23971327) |  | 0 / 0 / 0 | 8 no target yet |
 | [Colin Barker's coordination conjectures for the kisrhombille tiling](https://github.com/mathesis-papers/10.5281-zenodo.24673308-colin-barker-s-coordination-conjectures-for-the-kisrhombille-tiling) | 2 | [DOI](https://doi.org/10.5281/zenodo.24673310) |  | 0 / 0 / 0 | 2 no target yet |
 | [Sloane's honeycomb-cylinder conjectures: a direct proof after Diudea and Zhang et al.](https://github.com/mathesis-papers/10.5281-zenodo.24636723-sloane-s-honeycomb-cylinder-conjectures-a-direct-proof-after-diudea-and) | 2 | [DOI](https://doi.org/10.5281/zenodo.24636724) |  | 0 / 0 / 0 | 2 no target yet |
