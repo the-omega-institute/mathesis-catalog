@@ -127,6 +127,17 @@ pub(super) fn receipt_id(observation: &Value) -> Option<&str> {
     .then_some(id)
 }
 
+/// A business request the receiver did not accept and for which it issued no
+/// receipt; its HTTP 500 `internal_error` carries none. Nothing exists to read
+/// back. The observation stays as evidence, and the business request itself is
+/// offered again and brings its own observation.
+fn unreceipted(observation: &Value) -> bool {
+    receipt_id(observation).is_none()
+        && !observation["businessHttpStatus"]
+            .as_u64()
+            .is_some_and(|status| (200..300).contains(&status))
+}
+
 pub(super) fn readback(observation: &mut Value, status: u16, bytes: &[u8]) {
     observation["readback"] = json!({"httpStatus":status,"bodySha256":sha(bytes),"bodyBase64":URL_SAFE_NO_PAD.encode(bytes)});
     let value: Value = serde_json::from_slice(bytes).unwrap_or(Value::Null);
@@ -191,6 +202,8 @@ pub(super) fn capture(
     record["agentDisclosurePath"] = json!(path);
     record["agentDisclosureState"] = json!(if observation["verified"] == true {
         "verified"
+    } else if unreceipted(observation) {
+        "unreceipted"
     } else {
         "pending"
     });
@@ -229,6 +242,13 @@ pub(super) fn wait(
     )?;
     let mut observation: Value = serde_json::from_slice(&bytes)?;
     if observation["verified"] == true {
+        return Ok(false);
+    }
+    if unreceipted(&observation) {
+        if state["records"][key]["agentDisclosureState"] != "unreceipted" {
+            state["records"][key]["agentDisclosureState"] = json!("unreceipted");
+            journal.save(state, BTreeMap::new())?;
+        }
         return Ok(false);
     }
     match receiver.disclosure(&observation) {
@@ -411,6 +431,44 @@ mod tests {
             Ok(updated)
         }
     }
+    #[test]
+    fn a_refused_request_without_a_receipt_does_not_wait_for_a_readback() {
+        // The receiver answered HTTP 500 internal_error and issued no receipt.
+        let mut failed = observation();
+        failed["id"] = Value::Null;
+        failed["businessHttpStatus"] = json!(500);
+        let mut journal = Memory::default();
+        let mut reader = ReadOnly {
+            status: 200,
+            reads: 0,
+        };
+        // A record saved before this rule holds that observation as pending.
+        let mut state = json!({"records":{"key":{"remote":{"id":"original"}}}});
+        capture(&mut state["records"]["key"], &failed, &mut journal.files);
+        assert_eq!(
+            state["records"]["key"]["agentDisclosureState"],
+            "unreceipted"
+        );
+        state["records"]["key"]["agentDisclosureState"] = json!("pending");
+        let evidence = journal.files.clone();
+        assert!(!wait(&mut state, "key", 100, &mut journal, &mut reader).unwrap());
+        assert_eq!(
+            state["records"]["key"]["agentDisclosureState"],
+            "unreceipted"
+        );
+        assert!(state["records"]["key"]["sourceReview"]["stage"].is_null());
+        assert!(!wait(&mut state, "key", 101, &mut journal, &mut reader).unwrap());
+        assert_eq!(reader.reads, 0);
+        assert_eq!(journal.files, evidence);
+        // An accepted request without a receipt still waits: its disclosure is owed.
+        let mut accepted = failed.clone();
+        accepted["businessHttpStatus"] = json!(200);
+        let mut state = json!({"records":{"key":{"remote":{"id":"original"}}}});
+        capture(&mut state["records"]["key"], &accepted, &mut journal.files);
+        assert_eq!(state["records"]["key"]["agentDisclosureState"], "pending");
+        assert!(wait(&mut state, "key", 100, &mut journal, &mut reader).unwrap());
+    }
+
     #[test]
     fn pending_disclosure_retries_only_its_get_and_retains_immutable_attempts() {
         let mut state = json!({"records":{"key":{"remote":{"id":"original"}}}});
