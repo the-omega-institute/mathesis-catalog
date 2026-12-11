@@ -155,6 +155,7 @@ struct MockReceiver {
     stage: &'static str,
     ready_ok: bool,
     receiver_error: Option<&'static str>,
+    retry_at: Option<i64>,
 }
 impl MockReceiver {
     fn new(rows: &[Value]) -> Self {
@@ -171,6 +172,7 @@ impl MockReceiver {
             stage: "provisioning",
             ready_ok: true,
             receiver_error: None,
+            retry_at: Some(10000),
         }
     }
 }
@@ -200,6 +202,16 @@ impl Receiver for MockReceiver {
         self.calls
             .push((key.into(), bytes.to_vec(), recover.map(str::to_owned)));
         let content: Value = serde_json::from_slice(bytes)?;
+        // A definite refusal carries an error body and stores no publication.
+        if self.replies.front() == Some(&Some(400)) {
+            self.replies.pop_front();
+            return Ok(Reply {
+                status: 400,
+                bytes: br#"{"error":"invalid_statement_slug"}"#.to_vec(),
+                retry_at: None,
+                disclosure: None,
+            });
+        }
         let n = self.accepted.len() + 1;
         let receipt=self.accepted.entry(key.into()).or_insert_with(||json!({
             "id":format!("{n:024x}"),"problemId":format!("L4H-20261209-120000-{n:04X}-Reflexivity"),
@@ -216,7 +228,7 @@ impl Receiver for MockReceiver {
             Some(status) => Ok(Reply {
                 status,
                 bytes: serde_json::to_vec(receipt)?,
-                retry_at: Some(10000),
+                retry_at: self.retry_at,
                 disclosure: None,
             }),
         }
@@ -580,6 +592,59 @@ fn get_only_observer_cannot_clear_an_unconfirmed_write_disclosure() {
     assert_eq!(record["status"], "awaiting_agent_disclosure_readback");
     assert!(record["readyEvidencePath"].is_null());
     assert_eq!(record["agentDisclosureState"], "pending");
+}
+
+#[test]
+fn a_numbered_publication_that_failed_provisioning_is_recovered_after_ten_minutes() {
+    let (dir, rows) = fixtures(2);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    receiver.retry_at = None;
+    receiver.stage = "failed";
+    receiver.receiver_error = Some("target_initialization_unconfirmed");
+    let pass = |clock, journal: &mut MemoryJournal, receiver: &mut MockReceiver| {
+        reconcile_with(dir.path(), SUBJECT, 25, 10, clock, journal, receiver).unwrap()
+    };
+    pass(1000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls.len(), 1);
+    let state = journal.state.clone().unwrap();
+    assert_eq!(state["receiverNextAttemptAt"], 1600);
+    let failed = state["records"]
+        .as_object()
+        .unwrap()
+        .values()
+        .next()
+        .unwrap()
+        .clone();
+    assert_eq!(failed["nextAttemptAt"], 1600);
+    assert_eq!(failed["lastError"], "receiver_provisioning_failed");
+    let id = s(&failed["remote"]["id"]).to_owned();
+    // Nothing is sent while the wait lasts, including the other new target.
+    pass(1599, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls.len(), 1);
+    receiver.stage = "provisioning";
+    receiver.receiver_error = None;
+    pass(1601, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls[1].2.as_deref(), Some(id.as_str()));
+    assert_eq!(receiver.calls[1].1, receiver.calls[0].1);
+
+    // A refusal of the whole service still waits an hour.
+    let (dir, rows) = fixtures(1);
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    receiver.retry_at = None;
+    receiver.replies.push_back(Some(503));
+    reconcile_with(
+        dir.path(),
+        SUBJECT,
+        25,
+        10,
+        1000,
+        &mut journal,
+        &mut receiver,
+    )
+    .unwrap();
+    assert_eq!(journal.state.unwrap()["receiverNextAttemptAt"], 4600);
 }
 
 #[test]
@@ -1203,28 +1268,49 @@ fn frozen_pre_form_pilot_and_unattended_journal_reuse_the_original_bytes() {
 }
 
 #[test]
-fn a_generated_slug_never_reads_as_a_formula_and_ordinary_slugs_are_unchanged() {
-    for title in [
-        "A closed form for the totient period",
-        "Rank-2 tensors and C*-algebras",
-        "A separable (2,4) counterexample",
+fn a_generated_slug_has_the_receivers_new_repository_form() {
+    // The receiver's own accepted and refused examples (api/src/problem_ids.rs).
+    let new_form = |slug: &str| {
+        (1..=63).contains(&slug.len())
+            && slug.starts_with(|c: char| c.is_ascii_uppercase())
+            && slug.bytes().all(|c| c.is_ascii_alphanumeric())
+    };
+    for accepted in ["A", "AddingZeroPreservesEveryNat", "OEISA380056Mod4"] {
+        assert!(new_form(accepted));
+    }
+    for refused in [
+        "",
+        "123",
+        "2AdicNorm",
+        "lowercase",
+        "P-Implies-Q",
+        "A_B",
+        "É",
     ] {
-        let words: Vec<&str> = title
-            .split(|c: char| !c.is_ascii_alphanumeric())
-            .filter(|word| !word.is_empty())
-            .collect();
-        assert_eq!(slug(title, "identity"), words.join("-"));
+        assert!(!new_form(refused));
     }
     for (title, expected) in [
-        ("The case n - 1 of the bound", "The-case-n1-of-the-bound"),
-        ("Graphs with p + q vertices", "Graphs-with-pq-vertices"),
+        (
+            "Adding zero preserves every nat",
+            "AddingZeroPreservesEveryNat",
+        ),
+        ("OEIS A380056 mod 4", "OEISA380056Mod4"),
+        ("Rank-2 tensors and C*-algebras", "Rank2TensorsAndCAlgebras"),
+        ("2-adic norm of a product", "On2AdicNormOfAProduct"),
+        (
+            "Thue–Morse prefixes: palindromes",
+            "ThueMorsePrefixesPalindromes",
+        ),
+        ("The case n - 1 of the bound", "TheCaseN1OfTheBound"),
     ] {
         let slug = slug(title, "identity");
         assert_eq!(slug, expected);
-        assert!(!plain_text::contains_formula(&slug), "{slug}");
+        assert!(new_form(&slug) && !plain_text::contains_formula(&slug));
     }
     let long = slug(&"word ".repeat(40), "identity");
-    assert!(long.len() <= 63 && !long.ends_with('-'));
+    assert!(long.len() == 63 && new_form(&long));
+    let fallback = slug("∑ ≤ ∏", "identity");
+    assert!(fallback.starts_with("MathesisTarget") && new_form(&fallback));
 }
 
 #[test]
@@ -1447,10 +1533,11 @@ fn reviewed_plain_text_replaces_a_formula_value_and_credit_only_while_it_matches
     let entry = json!({"identity":rows[0]["identity"],"source_sha256":rows[0]["source"]["sha256"],
         "target_sha256":rows[0]["target"]["sha256"],
         "value":{"original_sha256":editorial::text_pin(&[&value("en"), &value("zh")]),
-            "en":"The proof bounds the truncated operator by a constant for every index.",
-            "zh":"证明对每个指标给出截断算子的常数上界。"},
-        "credit":{"original_sha256":editorial::text_pin(&[s(&reading["en"]["credit"])]),
-            "en":"Proved by A. Author; the distance used is defined in the cited source."}});
+            "en":"The comparison needs a uniform bound.\n\nThe proof bounds the truncated operator by a constant for every index.",
+            "zh":"比较需要一致的上界。\n\n证明对每个指标给出截断算子的常数上界。"},
+        "credit":{"original_sha256":editorial::text_pin(&[s(&reading["en"]["credit"]), s(&reading["zh"]["credit"])]),
+            "en":"Proved by A. Author; the distance used is defined in the cited source.",
+            "zh":"由 A. Author 证明；所用距离的定义见所引来源。"}});
     let path = dir.path().join("lean4human-editorial-text.json");
     let document = |entries: Vec<&Value>| json!({"schema":"mathesis.lean4human-editorial-text.v1","entries":entries});
 
@@ -1472,8 +1559,18 @@ fn reviewed_plain_text_replaces_a_formula_value_and_credit_only_while_it_matches
     }
     // The file refuses a formula replacement, a duplicate and an empty entry.
     let mut formula = entry.clone();
-    formula["value"]["zh"] = json!("证明给出 $T_m$ 的上界。");
+    formula["value"]["zh"] = json!("比较需要上界。\n\n证明给出 $T_m$ 的上界。");
     write(&path, &document(vec![&formula])).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
+    // A value is a motivation paragraph and a contribution paragraph; a credit
+    // replacement states both languages, since the source review states both.
+    let mut one_paragraph = entry.clone();
+    one_paragraph["value"]["en"] = json!("The proof bounds the truncated operator.");
+    write(&path, &document(vec![&one_paragraph])).unwrap();
+    assert!(editorial::titles(dir.path()).is_err());
+    let mut english_only = entry.clone();
+    english_only["credit"].as_object_mut().unwrap().remove("zh");
+    write(&path, &document(vec![&english_only])).unwrap();
     assert!(editorial::titles(dir.path()).is_err());
     write(&path, &document(vec![&entry, &entry])).unwrap();
     assert!(editorial::titles(dir.path()).is_err());
@@ -1516,7 +1613,90 @@ fn reviewed_plain_text_replaces_a_formula_value_and_credit_only_while_it_matches
     // The statement, the Lean text and the prepared package keep their bytes.
     assert_eq!(request["statement"], reading["en"]["statement"]);
     assert_eq!(request["leanStatement"], rows[0]["target"]["lean"]);
-    assert_eq!(std::fs::read(package_path).unwrap(), package_bytes);
+    assert_eq!(std::fs::read(&package_path).unwrap(), package_bytes);
+
+    // The source review of the same original states the Chinese credit as
+    // plain text: a formula there holds the publication before it is sent.
+    let mut rows = rows;
+    rows[0]["target"]["reading"]["en"]["credit"] = json!("Proved by A. Author.");
+    rows[0]["target"]["reading"]["zh"]["credit"] =
+        json!("由 A. Author 证明；$d(S,R)$ 的定义见所引来源。");
+    package["target"] = rows[0]["target"].clone();
+    let package_bytes = serde_json::to_vec(&package).unwrap();
+    std::fs::write(&package_path, &package_bytes).unwrap();
+    rows[0]["package"]["sha256"] = json!(sha(&package_bytes));
+    let mut value_only = entry.clone();
+    value_only.as_object_mut().unwrap().remove("credit");
+    write(&path, &document(vec![&value_only])).unwrap();
+    let hold = fixture_candidate(dir.path(), &rows[0])
+        .unwrap()
+        .publication_hold
+        .unwrap();
+    assert!(hold.starts_with("/review/reading/zh/credit"), "{hold}");
+}
+
+#[test]
+fn a_refused_publication_is_offered_again_only_after_its_request_changes() {
+    let (dir, rows) = fixtures(1);
+    let key = sha(s(&rows[0]["identity"]).as_bytes());
+    let mut journal = MemoryJournal::default();
+    let mut receiver = MockReceiver::new(&rows);
+    receiver.replies.push_back(Some(400));
+    run(dir.path(), 1000, &mut journal, &mut receiver);
+    let refused = journal.state.clone().unwrap()["records"][&key].clone();
+    assert_eq!(refused["status"], "attention");
+    assert_eq!(refused["lastError"], "publication_rejected");
+    assert!(refused["remote"].is_null());
+    let refused_bytes = journal.files[&request_path(&key)].clone();
+    assert_eq!(receiver.calls.len(), 1);
+
+    // The same request is never sent again, however much time passes.
+    run(dir.path(), 900_000, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls.len(), 1);
+    assert_eq!(journal.state.clone().unwrap()["records"][&key], refused);
+
+    // A reviewed display change gives the publication a different request.
+    let reading = &rows[0]["target"]["reading"];
+    write(
+        &dir.path().join("lean4human-editorial-titles.json"),
+        &json!({"schema":"mathesis.lean4human-editorial-titles.v1","entries":[{
+            "identity":rows[0]["identity"],"source_sha256":rows[0]["source"]["sha256"],
+            "target_sha256":rows[0]["target"]["sha256"],
+            "original":{"en":reading["en"]["title"],"zh":reading["zh"]["title"]},
+            "replacement":{"en":"Reflexivity of equality on natural numbers","zh":"自然数等式的自反性"}}]}),
+    )
+    .unwrap();
+    run(dir.path(), 900_200, &mut journal, &mut receiver);
+    assert_eq!(receiver.calls.len(), 2);
+    let (sent_key, sent, recover) = receiver.calls[1].clone();
+    assert_eq!(sent_key, uuid(&key));
+    assert_eq!(recover, None);
+    assert_ne!(sent, refused_bytes);
+    let request: Value = serde_json::from_slice(&sent).unwrap();
+    assert_eq!(
+        request["title"],
+        "Reflexivity of equality on natural numbers"
+    );
+    let record = journal.state.clone().unwrap()["records"][&key].clone();
+    assert_eq!(record["requestSha256"], sha(&sent));
+    assert_eq!(record["requestPath"], request_path(&sha(&sent)));
+    assert_eq!(journal.files[s(&record["requestPath"])], sent);
+    // The refused bytes and their receipt remain in the ledger.
+    assert_eq!(journal.files[&request_path(&key)], refused_bytes);
+    assert_eq!(record["refusedRequests"].as_array().unwrap().len(), 1);
+    let history = &record["refusedRequests"][0];
+    assert_eq!(history["requestSha256"], refused["requestSha256"]);
+    assert_eq!(history["receiptPath"], refused["receiptPath"]);
+    assert_eq!(history["httpStatus"], 400);
+    assert!(journal.files.contains_key(s(&history["receiptPath"])));
+    assert!(record["remote"]["id"].is_string());
+    assert_ne!(record["status"], "attention");
+
+    // Later passes read the accepted original through its own request.
+    run(dir.path(), 990_000, &mut journal, &mut receiver);
+    let later = journal.state.clone().unwrap()["records"][&key].clone();
+    assert_eq!(later["requestSha256"], sha(&sent));
+    assert_eq!(later["refusedRequests"], record["refusedRequests"]);
 }
 
 #[test]

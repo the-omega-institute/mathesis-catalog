@@ -103,36 +103,29 @@ fn hash(value: &Value) -> Result<&str> {
     ensure(matches(r"^[a-f0-9]{64}$", text), "invalid source digest")?;
     Ok(text)
 }
+/// The proposition phrase of a new publication. Since Lean4Human `e1c17041`
+/// (2026-12-10) the receiver accepts `^[A-Z][A-Za-z0-9]{0,62}$` for a new
+/// repository and derives the same phrase from an ASCII title: the title's
+/// alphanumeric words, each starting with a capital, joined without a
+/// separator. A phrase that would start with a digit is prefixed with `On`.
 fn slug(title: &str, identity: &str) -> String {
     let mut result = String::new();
     for word in title.split(|c: char| !c.is_ascii_alphanumeric()) {
-        if word.is_empty() {
+        let Some(first) = word.chars().next() else {
             continue;
-        }
-        let available = 63 - result.len() - usize::from(!result.is_empty());
-        if available == 0 {
-            break;
-        }
-        let word = &word[..word.len().min(available)];
-        // The receiver reads the slug as display text. A hyphen between two
-        // short tokens ("2-4", "n-1") is its subtraction grammar, so such a
-        // word joins its predecessor directly, or is left out.
-        let hyphenated = if result.is_empty() {
-            word.to_owned()
-        } else {
-            format!("{result}-{word}")
         };
-        if !plain_text::contains_formula(&hyphenated) {
-            result = hyphenated;
-        } else if !plain_text::contains_formula(&format!("{result}{word}")) {
-            result.push_str(word);
+        if result.is_empty() && first.is_ascii_digit() {
+            result.push_str("On");
         }
+        result.push(first.to_ascii_uppercase());
+        result.push_str(&word[1..]);
         if result.len() >= 63 {
+            result.truncate(63);
             break;
         }
     }
-    if !result.bytes().any(|c| c.is_ascii_alphabetic()) {
-        return format!("MathesisTarget-{}", &sha(identity.as_bytes())[..12]);
+    if !result.bytes().any(|c| c.is_ascii_alphabetic()) || plain_text::contains_formula(&result) {
+        return format!("MathesisTarget{}", &sha(identity.as_bytes())[..12]);
     }
     result
 }
@@ -684,6 +677,46 @@ fn uuid(key: &str) -> String {
 fn request_path(key: &str) -> String {
     format!("lean4human-sync/requests/{key}.json")
 }
+/// The frozen request of a record. A publication offered again after a
+/// definite refusal keeps its refused bytes under the original path and
+/// freezes the new bytes under their own digest.
+fn saved_request_path(record: &Value, key: &str) -> String {
+    match record["requestPath"].as_str() {
+        Some(path) => path.to_owned(),
+        None => request_path(key),
+    }
+}
+/// A publication the receiver refused outright (no receiver ID exists) whose
+/// current request differs from the refused bytes, because the display text or
+/// the sender's encoding of it changed since.
+fn refused_and_changed(record: &Value, candidate: &Candidate) -> bool {
+    record["status"] == "attention"
+        && record["lastError"] == "publication_rejected"
+        && record["remote"].is_null()
+        && record["sourceState"] == "current"
+        && candidate.publication_hold.is_none()
+        && !candidate.request.is_empty()
+        && record["requestSha256"] != sha(&candidate.request)
+}
+/// Start a refused publication again with its current request. The refused
+/// request, its receipt and the HTTP status stay in the record's history.
+fn offer_again(record: &Value, c: &Candidate, key: &str, clock: i64) -> (Value, String) {
+    let path = request_path(&sha(&c.request));
+    let mut refused = record["refusedRequests"].clone();
+    if !refused.is_array() {
+        refused = json!([]);
+    }
+    refused.as_array_mut().unwrap().push(json!({
+        "requestSha256":record["requestSha256"],
+        "requestPath":saved_request_path(record, key),
+        "receiptPath":record["receiptPath"],"httpStatus":record["httpStatus"],
+        "catalogRevision":record["catalogRevision"],"createdAt":record["createdAt"],
+        "observedAt":record["observedAt"]}));
+    let mut next = new_record(c, key, clock);
+    next["requestPath"] = json!(path);
+    next["refusedRequests"] = refused;
+    (next, path)
+}
 fn original_files(candidate: &Candidate, key: &str) -> BTreeMap<String, Vec<u8>> {
     BTreeMap::from([
         (request_path(key), candidate.request.clone()),
@@ -951,14 +984,16 @@ fn reconcile_selected_with(
         if r.is_null() && c.publication_hold.is_some() {
             continue;
         }
+        let again = !observe_only && refused_and_changed(r, c);
         if !r.is_null()
+            && !again
             && (r["sourceState"] != "current"
                 || r["status"] == "attention"
                 || r["nextAttemptAt"].as_i64().unwrap_or(0) > clock)
         {
             continue;
         }
-        if !operation_started(r) && slots == 0 {
+        if (again || !operation_started(r)) && slots == 0 {
             continue;
         }
         queue.push((
@@ -984,7 +1019,8 @@ fn reconcile_selected_with(
             break;
         }
         let c = inv.candidates.get_mut(&identity).expect("queued candidate");
-        if !operation_started(&state["records"][&key]) && slots == 0 {
+        let again = !observe_only && refused_and_changed(&state["records"][&key], c);
+        if (again || !operation_started(&state["records"][&key])) && slots == 0 {
             continue;
         }
         checks += 1;
@@ -1022,8 +1058,16 @@ fn reconcile_selected_with(
         if state["records"][&key].is_null() {
             state["records"][&key] = new_record(c, &key, clock);
             journal.save(&state, original_files(c, &key))?;
+        } else if again {
+            let (record, path) = offer_again(&state["records"][&key], c, &key, clock);
+            state["records"][&key] = record;
+            let mut files = original_files(c, &key);
+            files.remove(&request_path(&key));
+            files.insert(path, c.request.clone());
+            journal.save(&state, files)?;
+            events.push(json!({"identity":identity,"status":"refused_publication_offered_again"}));
         }
-        let bytes = journal.artifact(&request_path(&key))?;
+        let bytes = journal.artifact(&saved_request_path(&state["records"][&key], &key))?;
         c.select_frozen_request(&state["records"][&key], bytes)?;
         if !observe_only && disclosures::wait(&mut state, &key, clock, journal, receiver)? {
             events.push(json!({"identity":identity,"status":"agent_disclosure_readback_wait"}));
@@ -1141,7 +1185,20 @@ fn reconcile_selected_with(
             || reply.status >= 500
             || [401, 403].contains(&reply.status);
         if pause {
-            let next = reply.retry_at.unwrap_or(clock + HOUR).max(clock + 60);
+            // A refused or unavailable service waits an hour. A publication the
+            // receiver numbered but could not provision is recovered under its
+            // original ID after the same wait as any other receiver GitHub
+            // failure, and nothing else is sent until then.
+            let numbered = receiver_failed && reply.status == 200;
+            let wait = if numbered {
+                review::RECEIVER_UNAVAILABLE
+            } else {
+                HOUR
+            };
+            let next = reply.retry_at.unwrap_or(clock + wait).max(clock + 60);
+            if numbered {
+                state["records"][&key]["nextAttemptAt"] = json!(next);
+            }
             state["nextAttemptAt"] = json!(next);
             state["receiverNextAttemptAt"] = json!(next);
         }

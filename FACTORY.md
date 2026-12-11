@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-10T18:17:37.719037931Z`.
+Snapshot: `2026-12-10T22:39:04.484454368Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -272,6 +272,7 @@ Snapshot: `2026-12-10T18:17:37.719037931Z`.
 | [A counterexample to the Shannon conjecture following Eq. (69) in Tarabunga et al., Section V.C](https://github.com/mathesis-papers/10.5281-zenodo.23903315-a-counterexample-to-the-shannon-conjecture-following-eq-69-in-tarabunga-et) | [1](https://github.com/mathesis-papers/10.5281-zenodo.23903315-a-counterexample-to-the-shannon-conjecture-following-eq-69-in-tarabunga-et/tree/main/versions/v1/publication/) | [DOI](https://doi.org/10.5281/zenodo.23903316) | en, zh | 0 / 0 / 0 | 7 no target yet |
 | [Coprime realizations for Tărnăuceanu's normality-degree conjecture: extending Ahearn, Huber and Sherman](https://github.com/mathesis-papers/10.5281-zenodo.24637317-coprime-realizations-for-tarnauceanu-s-normality-degree-conjecture) | 2 | [DOI](https://doi.org/10.5281/zenodo.24637318) |  | 0 / 0 / 0 | 5 no target yet |
 | [Sharp quotients and column polynomials: alternative proofs for OEIS A355257, revision 37, Comments, after Benyattou-Mihoubi (2017) and Fried (2025)](https://github.com/mathesis-papers/10.5281-zenodo.24406608-sharp-quotients-and-column-polynomials-alternative-proofs-for-oeis-a355257) | [2](https://github.com/mathesis-papers/10.5281-zenodo.24406608-sharp-quotients-and-column-polynomials-alternative-proofs-for-oeis-a355257/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.24406609) | en, zh | 1 / 1 / 0 | 9 no target yet |
+| [Two-observable counterexamples to Tóth and Pitrik's Wasserstein comparison conjecture](https://github.com/mathesis-papers/10.5281-zenodo.25038978-two-observable-counterexamples-to-toth-and-pitrik-s-wasserstein-comparison) | 2 | Awaiting DOI |  | 0 / 0 / 0 | 4 no target yet |
 | [Resolving User3's orthogonal absolute-product question: minimum and minimizers](https://github.com/mathesis-papers/10.5281-zenodo.23885983-resolving-user3-s-orthogonal-absolute-product-question-minimum-and) | [2](https://github.com/mathesis-papers/10.5281-zenodo.23885983-resolving-user3-s-orthogonal-absolute-product-question-minimum-and/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.23885984) | en, zh | 0 / 0 / 0 | 4 no target yet |
 | [Nonuniqueness and sharp counts in Vega Coso's question on accidental neutrality](https://github.com/mathesis-papers/10.5281-zenodo.24582001-nonuniqueness-in-vega-coso-s-question-on-accidental-neutrality) | 4 | [DOI](https://doi.org/10.5281/zenodo.25037503) |  | 0 / 0 / 0 | 5 no target yet |
 | [Vélez Caicedo and Cadavid's numerical-semigroup realizability question: prescribed maxima and reduced spectral data](https://github.com/mathesis-papers/10.5281-zenodo.24404957-velez-caicedo-and-cadavid-s-numerical-semigroup-realizability-question) | [2](https://github.com/mathesis-papers/10.5281-zenodo.24404957-velez-caicedo-and-cadavid-s-numerical-semigroup-realizability-question/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.24404958) | en, zh | 1 / 1 / 0 | 6 no target yet |
