@@ -628,23 +628,30 @@ fn a_numbered_publication_that_failed_provisioning_is_recovered_after_ten_minute
     assert_eq!(receiver.calls[1].2.as_deref(), Some(id.as_str()));
     assert_eq!(receiver.calls[1].1, receiver.calls[0].1);
 
-    // A refusal of the whole service still waits an hour.
-    let (dir, rows) = fixtures(1);
-    let mut journal = MemoryJournal::default();
-    let mut receiver = MockReceiver::new(&rows);
-    receiver.retry_at = None;
-    receiver.replies.push_back(Some(503));
-    reconcile_with(
-        dir.path(),
-        SUBJECT,
-        25,
-        10,
-        1000,
-        &mut journal,
-        &mut receiver,
-    )
-    .unwrap();
-    assert_eq!(journal.state.unwrap()["receiverNextAttemptAt"], 4600);
+    // An unavailable service without a retry time waits the same ten minutes;
+    // a rate limit or an authorization refusal still waits an hour.
+    for (status, wait) in [(503, 600), (500, 600), (429, 3600), (403, 3600)] {
+        let (dir, rows) = fixtures(1);
+        let mut journal = MemoryJournal::default();
+        let mut receiver = MockReceiver::new(&rows);
+        receiver.retry_at = None;
+        receiver.replies.push_back(Some(status));
+        reconcile_with(
+            dir.path(),
+            SUBJECT,
+            25,
+            10,
+            1000,
+            &mut journal,
+            &mut receiver,
+        )
+        .unwrap();
+        assert_eq!(
+            journal.state.unwrap()["receiverNextAttemptAt"],
+            1000 + wait,
+            "{status}"
+        );
+    }
 }
 
 #[test]

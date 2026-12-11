@@ -481,8 +481,10 @@ recovered under its own ID first. Without a receiver deadline that wait is ten
 minutes, the same as for receiver GitHub unavailability during review; it was
 one hour. Run 48660923772 published five originals in fifteen minutes, the
 fifth returned `target_initialization_unconfirmed`, and the hour then also held
-the six originals already in review. HTTP 429, 5xx, 401 and 403 keep the
-receiver's deadline or one hour.
+the six originals already in review. HTTP 5xx without a receiver deadline
+waits the same ten minutes: at 02:36 UTC on 2026-12-11 one 503 on the daily
+replay of a ready original held every new publication for an hour. HTTP 429,
+401 and 403 keep the receiver's deadline or one hour.
 
 The receiver also reads the `reading` of a review proposal (motivation,
 contribution and credit in both languages) as plain text and refuses a formula
