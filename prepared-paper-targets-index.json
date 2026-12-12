@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T06:42:57.461090Z",
+  "generated_at": "2026-12-12T08:52:45.285567Z",
   "schema": "mathesis.prepared-paper-targets-index.v1",
   "targets": [
     {
@@ -196212,6 +196212,540 @@
       },
       "version": 2,
       "work": "mccormack-zelinsky-2023-question-44"
+    },
+    {
+      "archive_sha256": "b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104",
+      "identity": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/direct-2f1d21ddc87f73e86c91a040",
+      "package": {
+        "path": "prepared-paper-targets/d206236b8d4c7c30ec1865bd77c49583d9f0a23742d4a64aa571eba6da7f94e1.json",
+        "sha256": "0fcc9118316dee04e050be69c73923b0472900613882bc9823a20a9cac9fe302"
+      },
+      "provenance": {
+        "audit_sha256": "e07f05f6b34b79f05ffdc967c3e4898ff575a541b840d558371adcf16e870484",
+        "child_key": "67c1946f097b51c181713ee2f05d34c49420a84982401f5569786cad494df1d9",
+        "proposal_sha256": "bbb162564470bf30a680f109d6bd21dea217564a73d4e4732729cc3a91838c2b",
+        "whole_audit_sha256": "6371f2c5b9ededea40cbf0045570f5e25e2c449ef7fb12eedd3fa80b57b3d443",
+        "whole_key": "233e118f27dab5ee2fb5f55f1c53ac36ce207b034a3b21a0b98c34831430fe6b",
+        "whole_proposal_sha256": "70353a1b6a69cc11b9767cd81846ad0af9465309b70f4e369a74d5e2bab9e4cb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "id": 1493516065,
+        "origin": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "tree": "d29b7fd93efbaa604146399a690638be9eb6bd2a"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "Self-contained elementary counting on paths; no transfer matrix computation needed.",
+          "zh": "自成一体的初等路径计数,无需转移矩阵计算。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 15827,
+        "kind": "collected",
+        "locator": "quote_1: bytes 7450..7516 sha256 8d8d398ed8d945ebc064de81ca2e5e059fce9ca01758495031837ac5bada7713; quote_2: bytes 7703..7838 sha256 d15c8264a9c3bf9d5771e9b388559d5f490bf21c297e85dcfb38410c6e3ef8c2",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10245, \"sha256\": \"b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104\", \"url\": \"/api/v1/collected-papers/hardin229691/files/source?version=2\"}, \"work\": \"hardin229691\"}",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "sha256": "46a6c65e3901464f02d69b2d20bb240bb2e6c18e0033fc425558a7214ec34e39",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/blob/e07f717b2af9d39a87ac067b27eeb22b5bd8caf8/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-2f1d21ddc87f73e86c91a040",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n/-- Number of defects (monochromatic horizontal or antidiagonal bonds) of a colouring of the\nn × k strip: bonds (i,j)-(i,j+1) and (i,j+1)-(i+1,j) (source, Section 2). -/\ndef strDefects (n k : ℕ) (f : Fin n → Fin k → Fin 3) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h : p.2.val + 1 < k, f p.1 p.2 = f p.1 ⟨p.2.val + 1, h⟩)).card +\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h1 : p.2.val + 1 < k, ∃ h2 : p.1.val + 1 < n,\n        f p.1 ⟨p.2.val + 1, h1⟩ = f ⟨p.1.val + 1, h2⟩ p.2)).card\n\n/-- Canonical: colours named in order of first occurrence, scanning rows left to right, top to\nbottom: every colour c ≠ 0 is preceded (lexicographically earlier position) by colour c-1. -/\ndef strCanonical (n k : ℕ) (f : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (f i j).val ≠ 0 → ∃ i' j', toLex (i', j') < toLex (i, j) ∧ (f i' j').val + 1 = (f i j).val\n\n/-- T n k: number of canonical colourings of the n × k strip with exactly two defects. -/\nnoncomputable def strT (n k : ℕ) : ℕ :=\n  Nat.card {f : Fin n → Fin k → Fin 3 // strCanonical n k f ∧ strDefects n k f = 2}\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → strT n 1 = 0) ∧\n  strT 1 2 = 0 ∧\n  (∀ n : ℕ, 2 ≤ n → strT n 2 = (n - 1) * (2 * n - 1) * 4 ^ (n - 2)) ∧\n  strT 1 1 = 0 ∧ strT 1 2 = 0 ∧ strT 1 3 = 1 ∧\n  (∀ k : ℕ, 4 ≤ k → strT 1 k = Nat.choose (k - 1) 2 * 2 ^ (k - 4)) ∧\n  (∀ n : ℕ, 4 ≤ n →\n    (strT n 2 : ℤ) - 12 * strT (n-1) 2 + 48 * strT (n-2) 2 - 64 * strT (n-3) 2 = 0) ∧\n  (∀ k : ℕ, 7 ≤ k →\n    (strT 1 k : ℤ) - 6 * strT 1 (k-1) + 12 * strT 1 (k-2) - 8 * strT 1 (k-3) = 0)\n",
+        "reading": {
+          "en": {
+            "contribution": "Width one has no bonds; width two and height one give paths. On a path with $L\\ge3$ edges there are $\\binom L2 2^{L-3}$ canonical colourings with two defects. The recurrences follow since quadratic-times-geometric sequences satisfy the cubic recurrences.",
+            "credit": "Haobo Ma and Wenlin Zhang, via a path count, identifying the sequences A002700 and A052482.",
+            "motivation": "Gives exact closed forms for the first column and row of Hardin's array and corrects the indexing of the two-column sequence in the OEIS.",
+            "statement": "$T(n,k)$ is the number of canonical 3-colourings of the $n\\times k$ strip with exactly two defects (bonds $(i,j)$–$(i,j+1)$ and $(i,j+1)$–$(i+1,j)$; a defect is a bond with equal end colours; canonical means colours are named in order of first occurrence scanning rows top to bottom, left to right). Claim: $T(n,1)=0$ for $n\\ge1$; $T(1,2)=0$ and $T(n,2)=(n-1)(2n-1)4^{n-2}$ for $n\\ge2$; $T(1,1)=T(1,2)=0$, $T(1,3)=1$, and $T(1,k)=\\binom{k-1}{2}2^{k-4}$ for $k\\ge4$. Hence column two satisfies $s_n-12s_{n-1}+48s_{n-2}-64s_{n-3}=0$ for $n\\ge4$, and row one satisfies $s_k-6s_{k-1}+12s_{k-2}-8s_{k-3}=0$ for $k\\ge7$.",
+            "title": "Path counts: columns one and two and row one"
+          },
+          "zh": {
+            "contribution": "宽度为一时没有键;宽度为二或高度为一时图为路径。含 $L\\ge3$ 条边的路径上恰有两个缺陷的规范着色有 $\\binom L2 2^{L-3}$ 个。由于二次式乘几何序列满足三次递推,得到上述递推。",
+            "credit": "Haobo Ma 与 Wenlin Zhang,通过路径计数,并与序列 A002700、A052482 对应。",
+            "motivation": "给出 Hardin 数组首列与首行的精确闭式,并纠正 OEIS 中两列序列的下标。",
+            "statement": "$T(n,k)$ 为 $n\\times k$ 条带上恰有两个缺陷的规范 3-着色个数(键为 $(i,j)$–$(i,j+1)$ 与 $(i,j+1)$–$(i+1,j)$;缺陷指两端同色的键;规范指颜色按逐行自上而下、每行自左向右扫描时首次出现的顺序命名)。命题:对 $n\\ge1$,$T(n,1)=0$;$T(1,2)=0$,且当 $n\\ge2$ 时 $T(n,2)=(n-1)(2n-1)4^{n-2}$;$T(1,1)=T(1,2)=0$,$T(1,3)=1$,当 $k\\ge4$ 时 $T(1,k)=\\binom{k-1}{2}2^{k-4}$。因此第二列对 $n\\ge4$ 满足 $s_n-12s_{n-1}+48s_{n-2}-64s_{n-3}=0$,第一行对 $k\\ge7$ 满足 $s_k-6s_{k-1}+12s_{k-2}-8s_{k-3}=0$。",
+            "title": "路径计数:第一、二列与第一行"
+          }
+        },
+        "sha256": "569f198410d759ad1cd9480ef568d2e52853ab5161f724658c3f48b0a7dd93e4"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "Ranges as stated.",
+          "boundaries": "Width one has no bonds so no defects; width two is a path of 2n-1 edges; n=2 gives 3; path of 2 edges gives 1 (width three), shorter paths 0.",
+          "conclusions": "Closed forms above (equal to A002700(n-1) and A052482(k-2)), and the recurrences with polynomials (1-4x)^3 (column two, n>=4: s_n-12s_{n-1}+48s_{n-2}-64s_{n-3}=0) and (1-2x)^3 (row one, k>=7: s_k-6s_{k-1}+12s_{k-2}-8s_{k-3}=0). The remark that the OEIS index n+1 is wrong is a comment on OEIS and not encoded.",
+          "definitions": "T(n,k) = number of canonical 3-colourings of the n x k strip (bonds as in c1) with exactly two defects.",
+          "domains": "n,k positive naturals; T natural-valued.",
+          "nonvacuity": "T(2,2)=3 stated in the source; T(1,3)=1.",
+          "prerequisites": "Counting on a path with L>=3 edges: C(L,2)2^(L-3) canonical colourings with two defects; quadratic-times-geometric sequences satisfy the cubic recurrence.",
+          "quantifiers": "T(n,1)=0 for all n>=1; T(1,2)=0; for all n>=2, T(n,2)=(n-1)(2n-1)4^(n-2); T(1,1)=T(1,2)=0, T(1,3)=1, for all k>=4 T(1,k)=C(k-1,2)2^(k-4); column-two recurrence for all n>=4; row-one recurrence for all k>=7.",
+          "why_useful": "Gives exact closed forms for the first columns and rows of Hardin's array and corrects the indexing of the two-column sequence."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T08:23:45.419893212Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "569f198410d759ad1cd9480ef568d2e52853ab5161f724658c3f48b0a7dd93e4"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "hardin229691"
+    },
+    {
+      "archive_sha256": "b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104",
+      "identity": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/direct-7a052aa2f6e54d4d64d967b5",
+      "package": {
+        "path": "prepared-paper-targets/f1ac73a2ae928c4e18eff5b0d13ac733cabb932939a623ac8b7d3c3a7db99e4c.json",
+        "sha256": "9d53eb56fcf83807d79cbaa025fff36dbffcb2f95a57bf95f1455baf2298f18e"
+      },
+      "provenance": {
+        "audit_sha256": "f5f27733fd842ac9d3513c51ec9e8d489abdc354d2127e2d6e3108b7c2c144ee",
+        "child_key": "a5f2ca2c124f2ff5a5e0b8864ca5bc8addc6ef3218920662075aa20c19ba58f5",
+        "proposal_sha256": "2699553c060d5f65dd9b8589ec21a159f2574f7d4b70aac019e33969b895f662",
+        "whole_audit_sha256": "6371f2c5b9ededea40cbf0045570f5e25e2c449ef7fb12eedd3fa80b57b3d443",
+        "whole_key": "233e118f27dab5ee2fb5f55f1c53ac36ce207b034a3b21a0b98c34831430fe6b",
+        "whole_proposal_sha256": "70353a1b6a69cc11b9767cd81846ad0af9465309b70f4e369a74d5e2bab9e4cb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "id": 1493516065,
+        "origin": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "tree": "d29b7fd93efbaa604146399a690638be9eb6bd2a"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/direct-a0155b9cf333265c999122e7"
+          },
+          {
+            "entry_id": "c2",
+            "target_identity": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/direct-d05b6aad1c71e586e0666013"
+          }
+        ],
+        "priority": "deep",
+        "reason": {
+          "en": "Five heavy computer-assisted transfer-matrix cases with large residuals and minimality proofs.",
+          "zh": "五个依赖计算机辅助的转移矩阵情形,涉及大残差与最小性证明。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 15827,
+        "kind": "collected",
+        "locator": "quote_1: bytes 8838..9079 sha256 33bbe9f5674d1dd6bcf76d94d1481d0d68c4a6dcfcc2b42d6ca2d8faef03f296; quote_2: bytes 9566..9638 sha256 d5f2d0828a7a66630b549f05708a993a1aa0b58cfacb34aad94fd99cef063090",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10245, \"sha256\": \"b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104\", \"url\": \"/api/v1/collected-papers/hardin229691/files/source?version=2\"}, \"work\": \"hardin229691\"}",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "sha256": "46a6c65e3901464f02d69b2d20bb240bb2e6c18e0033fc425558a7214ec34e39",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/blob/e07f717b2af9d39a87ac067b27eeb22b5bd8caf8/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-7a052aa2f6e54d4d64d967b5",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n/-- Number of defects (monochromatic horizontal or antidiagonal bonds) of a colouring of the\nn × k strip: bonds (i,j)-(i,j+1) and (i,j+1)-(i+1,j) (source, Section 2). -/\ndef strDefects (n k : ℕ) (f : Fin n → Fin k → Fin 3) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h : p.2.val + 1 < k, f p.1 p.2 = f p.1 ⟨p.2.val + 1, h⟩)).card +\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h1 : p.2.val + 1 < k, ∃ h2 : p.1.val + 1 < n,\n        f p.1 ⟨p.2.val + 1, h1⟩ = f ⟨p.1.val + 1, h2⟩ p.2)).card\n\n/-- Canonical: colours named in order of first occurrence, scanning rows left to right, top to\nbottom: every colour c ≠ 0 is preceded (lexicographically earlier position) by colour c-1. -/\ndef strCanonical (n k : ℕ) (f : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (f i j).val ≠ 0 → ∃ i' j', toLex (i', j') < toLex (i, j) ∧ (f i' j').val + 1 = (f i j).val\n\n/-- T n k: number of canonical colourings of the n × k strip with exactly two defects. -/\nnoncomputable def strT (n k : ℕ) : ℕ :=\n  Nat.card {f : Fin n → Fin k → Fin 3 // strCanonical n k f ∧ strDefects n k f = 2}\n\n/-- (P s)_m = ∑_j p_j s_{m-j} (source, Section 3). -/\nnoncomputable def strRecSum (s : ℕ → ℤ) (P : Polynomial ℤ) (m : ℕ) : ℤ :=\n  ∑ j ∈ Finset.range (P.natDegree + 1), P.coeff j * s (m - j)\n\n/-- For width k, cube root polynomial Q (so P = Q^3), first height h and preceding residual res:\nrecurrence from height h on, residual at h-1, and minimality of order deg P over ℚ even for\neventual recurrences. -/\nnoncomputable def strColSpec (k h : ℕ) (Q : Polynomial ℤ) (res : ℤ) : Prop :=\n  (∀ m : ℕ, h ≤ m → strRecSum (fun m => (strT m k : ℤ)) (Q ^ 3) m = 0) ∧\n  strRecSum (fun m => (strT m k : ℤ)) (Q ^ 3) (h - 1) = res ∧\n  ¬ ∃ r : ℕ, r < (Q ^ 3).natDegree ∧ ∃ c : ℕ → ℚ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n → 1 ≤ n →\n      (strT (n + r) k : ℚ) = ∑ j ∈ Finset.range r, c j * (strT (n + r - 1 - j) k : ℚ)\n\nopen Polynomial in\ndef wishpool_target_prop : Prop :=\n  strColSpec 3 5 (1 - 6 * X) (-108) ∧\n  strColSpec 4 5 (1 - 9 * X) 1026 ∧\n  strColSpec 5 8 (1 - 15 * X + 18 * X ^ 2) (-11664) ∧\n  strColSpec 6 12 (1 - 25 * X + 90 * X ^ 2 - 81 * X ^ 3) 4251528 ∧\n  strColSpec 7 15 (1 - 42 * X + 351 * X ^ 2 - 972 * X ^ 3 + 810 * X ^ 4) 1275458400 ∧\n  (PowerSeries.mk (fun n : ℕ => if n = 0 then (0:ℚ) else (strT n 3 : ℚ)) * (6 * PowerSeries.X - 1) ^ 3\n    = PowerSeries.X * (6 * PowerSeries.X - 1) ^ 3\n      - PowerSeries.X ^ 2 * (43 - 148 * PowerSeries.X + 108 * PowerSeries.X ^ 2 : PowerSeries ℚ)) ∧\n  (PowerSeries.mk (fun n : ℕ => if n = 0 then (0:ℚ) else (strT n 4 : ℚ)) * (9 * PowerSeries.X - 1) ^ 3\n    = 3 * PowerSeries.X * (9 * PowerSeries.X - 1) ^ 3\n      - PowerSeries.X ^ 2 * (245 - 1538 * PowerSeries.X + 3213 * PowerSeries.X ^ 2 : PowerSeries ℚ))\n",
+        "reading": {
+          "en": {
+            "contribution": "The same boundary transfer approach as for width five, with $k-1$ active sites, reduces each case to a finite vector identity checked by computation. Euclid's algorithm yields reduced denominators, giving minimality of order and the generating functions.",
+            "credit": "Haobo Ma and Wenlin Zhang prove these; the polynomials are R. H. Hardin's empirical ones from the OEIS, and the generating functions are due to R. J. Mathar.",
+            "motivation": "R. H. Hardin recorded empirical recurrences for the neighbouring columns of the array A229694; a proof settles them and fixes exactly where they begin to hold.",
+            "statement": "$T(n,k)$ is the number of canonical 3-colourings of the $n\\times k$ strip with exactly two defects (bonds $(i,j)$–$(i,j+1)$ and $(i,j+1)$–$(i+1,j)$; a defect is a bond with equal end colours; canonical means colours are named in order of first occurrence scanning rows top to bottom, left to right). For a sequence $s$ and $P=\\sum p_jx^j$ put $(Ps)_m=\\sum_jp_js_{m-j}$, and let $s_m=T(m,k)$. With $P=Q^3$, where $Q=1-6x,\\ 1-9x,\\ 1-15x+18x^2,\\ 1-25x+90x^2-81x^3,\\ 1-42x+351x^2-972x^3+810x^4$ for $k=3,4,5,6,7$: $(Ps)_m=0$ for all $m\\ge h$ with $h=5,5,8,12,15$, while $(Ps)_{h-1}=-108,\\,1026,\\,-11664,\\,4251528,\\,1275458400$ respectively; no eventual homogeneous recurrence over $\\mathbb Q$ has order below $\\deg P$. Also the generating functions are $x-x^2(43-148x+108x^2)/(6x-1)^3$ for $k=3$ and $3x-x^2(245-1538x+3213x^2)/(9x-1)^3$ for $k=4$.",
+            "title": "Column recurrences for widths three to seven with sharp start and minimal order"
+          },
+          "zh": {
+            "contribution": "与五列情形相同的边界转移方法,取 $k-1$ 个活动格点,把每种情形化为可由计算验证的有限向量恒等式。借助欧几里得算法得到约化分母,从而证明阶数最小并得到生成函数。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;这些多项式是 R. H. Hardin 在 OEIS 中给出的经验结果,生成函数由 R. J. Mathar 给出。",
+            "motivation": "R. H. Hardin 在 OEIS 数组 A229694 的相邻各列中给出了经验性递推关系;证明它们并确定其确切起始位置。",
+            "statement": "$T(n,k)$ 为 $n\\times k$ 条带上恰有两个缺陷的规范 3-着色个数(键为 $(i,j)$–$(i,j+1)$ 与 $(i,j+1)$–$(i+1,j)$;缺陷指两端同色的键;规范指颜色按逐行自上而下、每行自左向右扫描时首次出现的顺序命名)。对序列 $s$ 与 $P=\\sum p_jx^j$,记 $(Ps)_m=\\sum_jp_js_{m-j}$,并令 $s_m=T(m,k)$。取 $P=Q^3$,其中 $k=3,4,5,6,7$ 分别对应 $Q=1-6x,\\ 1-9x,\\ 1-15x+18x^2,\\ 1-25x+90x^2-81x^3,\\ 1-42x+351x^2-972x^3+810x^4$:对所有 $m\\ge h$($h=5,5,8,12,15$)有 $(Ps)_m=0$,而 $(Ps)_{h-1}$ 依次为 $-108,\\,1026,\\,-11664,\\,4251528,\\,1275458400$;且在 $\\mathbb Q$ 上不存在阶数低于 $\\deg P$ 的最终齐次递推。另外生成函数为:$k=3$ 时 $x-x^2(43-148x+108x^2)/(6x-1)^3$,$k=4$ 时 $3x-x^2(245-1538x+3213x^2)/(9x-1)^3$。",
+            "title": "三至七列的列递推:起始高度精确且阶数最小"
+          }
+        },
+        "sha256": "abde289fc256a4a92256c9d602cc397129058f15720a523fa1ccee832059e8dc"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None.",
+          "boundaries": "Width-three height-one value is 1 (constant colouring has only two defects there); this is included in T. The recurrence terms involve indices >=2.",
+          "conclusions": "Recurrence holds from the first height h, fails at h-1 with the stated nonzero residual, order deg P = 3 deg Q is minimal even for eventual recurrences, and the two Mathar generating functions.",
+          "definitions": "T(n,k) as in c3. For a sequence s and polynomial P = sum p_j x^j, (Ps)_m = sum_j p_j s_{m-j}. P = Q^3 with Q = 1-6x (k=3), 1-9x (k=4), 1-15x+18x^2 (k=5), 1-25x+90x^2-81x^3 (k=6), 1-42x+351x^2-972x^3+810x^4 (k=7).",
+          "domains": "Heights m positive integers; widths k in {3,4,5,6,7}.",
+          "nonvacuity": "Source gives first counts (1,43,626,6732) for k=3 and (3,245,5077,80757) for k=4; residuals are nonzero.",
+          "prerequisites": "Transfer matrix over boundary patterns with k-1 active sites; finite vector identities checked by computation; Euclidean algorithm gives reduced denominators.",
+          "quantifiers": "For each listed (k,Q,h,res): for all m>=h, (Ps)_m=0; (Ps)_{h-1}=res; and no eventual homogeneous recurrence over Q of order < deg P. First heights h = 5,5,8,12,15; residuals -108, 1026, -11664, 4251528, 1275458400. Plus generating functions for k=3: x - x^2(43-148x+108x^2)/(6x-1)^3 and k=4: 3x - x^2(245-1538x+3213x^2)/(9x-1)^3.",
+          "why_useful": "Proves the empirical recurrences of Hardin's A229689, A229690, A229692, A229693 and determines the sharp starting heights."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T08:23:32.663640039Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "abde289fc256a4a92256c9d602cc397129058f15720a523fa1ccee832059e8dc"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "hardin229691"
+    },
+    {
+      "archive_sha256": "b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104",
+      "identity": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/direct-8d7d1b1f52ae4dafc96af28c",
+      "package": {
+        "path": "prepared-paper-targets/d01c886e79a20d868276323411683d688c8a7e8067b5bb1ac327f3f5e2d4ab03.json",
+        "sha256": "86f96e0639cddb571e78c742a6506223d4b24d48a3f2d615d7bf13dbca7a6cba"
+      },
+      "provenance": {
+        "audit_sha256": "2f6b7b112524b97125a698b0ad4360eb88b99eadadf832e30600bf4f6023ce00",
+        "child_key": "0893f1819cb86ba46b6753b84b1fbf6f4e75825c73fb4b637f117412052e03cf",
+        "proposal_sha256": "0d1c0b1efd2fab8ccab1a373ca3b81f4f90004eb0bd03de94196eaf422cb034a",
+        "whole_audit_sha256": "6371f2c5b9ededea40cbf0045570f5e25e2c449ef7fb12eedd3fa80b57b3d443",
+        "whole_key": "233e118f27dab5ee2fb5f55f1c53ac36ce207b034a3b21a0b98c34831430fe6b",
+        "whole_proposal_sha256": "70353a1b6a69cc11b9767cd81846ad0af9465309b70f4e369a74d5e2bab9e4cb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "id": 1493516065,
+        "origin": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "tree": "d29b7fd93efbaa604146399a690638be9eb6bd2a"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "next",
+        "reason": {
+          "en": "Same technique in the row direction with small state spaces.",
+          "zh": "在行方向使用同一技术,状态空间较小。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 15827,
+        "kind": "collected",
+        "locator": "quote_1: bytes 11308..11428 sha256 84636213fa7acf10ee55c59c08910b0e82bcc451b9f0bd669d4f92cc28865f8c; quote_2: bytes 11429..11571 sha256 7e5beb2c9522c1a34a56e1585f30ba30cb28dad4c92779215d214663b2f80620",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10245, \"sha256\": \"b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104\", \"url\": \"/api/v1/collected-papers/hardin229691/files/source?version=2\"}, \"work\": \"hardin229691\"}",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "sha256": "46a6c65e3901464f02d69b2d20bb240bb2e6c18e0033fc425558a7214ec34e39",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/blob/e07f717b2af9d39a87ac067b27eeb22b5bd8caf8/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-8d7d1b1f52ae4dafc96af28c",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n/-- Number of defects (monochromatic horizontal or antidiagonal bonds) of a colouring of the\nn × k strip: bonds (i,j)-(i,j+1) and (i,j+1)-(i+1,j) (source, Section 2). -/\ndef strDefects (n k : ℕ) (f : Fin n → Fin k → Fin 3) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h : p.2.val + 1 < k, f p.1 p.2 = f p.1 ⟨p.2.val + 1, h⟩)).card +\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h1 : p.2.val + 1 < k, ∃ h2 : p.1.val + 1 < n,\n        f p.1 ⟨p.2.val + 1, h1⟩ = f ⟨p.1.val + 1, h2⟩ p.2)).card\n\n/-- Canonical: colours named in order of first occurrence, scanning rows left to right, top to\nbottom: every colour c ≠ 0 is preceded (lexicographically earlier position) by colour c-1. -/\ndef strCanonical (n k : ℕ) (f : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (f i j).val ≠ 0 → ∃ i' j', toLex (i', j') < toLex (i, j) ∧ (f i' j').val + 1 = (f i j).val\n\n/-- T n k: number of canonical colourings of the n × k strip with exactly two defects. -/\nnoncomputable def strT (n k : ℕ) : ℕ :=\n  Nat.card {f : Fin n → Fin k → Fin 3 // strCanonical n k f ∧ strDefects n k f = 2}\n\n/-- (P s)_m = ∑_j p_j s_{m-j} (source, Section 3). -/\nnoncomputable def strRecSum (s : ℕ → ℤ) (P : Polynomial ℤ) (m : ℕ) : ℤ :=\n  ∑ j ∈ Finset.range (P.natDegree + 1), P.coeff j * s (m - j)\n\nopen Polynomial in\ndef wishpool_target_prop : Prop :=\n  ((∀ m : ℕ, 7 ≤ m →\n      strRecSum (fun m => (strT 2 m : ℤ)) (1 - 9 * X + 27 * X ^ 2 - 27 * X ^ 3) m = 0) ∧\n    strRecSum (fun m => (strT 2 m : ℤ)) (1 - 9 * X + 27 * X ^ 2 - 27 * X ^ 3) 6 = -8) ∧\n  ((∀ m : ℕ, 11 ≤ m →\n      strRecSum (fun m => (strT 3 m : ℤ))\n        (1 - 15 * X + 81 * X ^ 2 - 185 * X ^ 3 + 162 * X ^ 4 - 60 * X ^ 5 + 8 * X ^ 6) m = 0) ∧\n    strRecSum (fun m => (strT 3 m : ℤ))\n        (1 - 15 * X + 81 * X ^ 2 - 185 * X ^ 3 + 162 * X ^ 4 - 60 * X ^ 5 + 8 * X ^ 6) 10 = -64)\n",
+        "reading": {
+          "en": {
+            "contribution": "A column-scan transfer matrix with six states (height two) and fifteen states (height three) reduces each recurrence to a finite vector identity checked by computation, together with the orbit-size-six argument for canonical counts. The nonzero residuals show the sharp starting widths; minimality is not claimed.",
+            "credit": "Haobo Ma and Wenlin Zhang, proving R. H. Hardin's empirical row recurrences in OEIS A229694.",
+            "motivation": "R. H. Hardin recorded empirical recurrences for the rows of the array A229694; a proof settles them and fixes exactly where they begin to hold.",
+            "statement": "$T(n,k)$ is the number of canonical 3-colourings of the $n\\times k$ strip with exactly two defects (bonds $(i,j)$–$(i,j+1)$ and $(i,j+1)$–$(i+1,j)$; a defect is a bond with equal end colours; canonical means colours are named in order of first occurrence scanning rows top to bottom, left to right). Let $(Ps)_m=\\sum_jp_js_{m-j}$. For $s_m=T(2,m)$ and $P_2=1-9x+27x^2-27x^3$: $(P_2s)_m=0$ for all $m\\ge7$ and $(P_2s)_6=-8$. For $s_m=T(3,m)$ and $P_3=1-15x+81x^2-185x^3+162x^4-60x^5+8x^6$: $(P_3s)_m=0$ for all $m\\ge11$ and $(P_3s)_{10}=-64$.",
+            "title": "Row recurrences for heights two and three"
+          },
+          "zh": {
+            "contribution": "采用按列扫描的转移矩阵(高度二有六个状态,高度三有十五个状态),把每个递推化为可由计算验证的有限向量恒等式,并结合大小为六的轨道论证处理规范着色。非零残差说明起始宽度精确;不声称最小性。",
+            "credit": "Haobo Ma 与 Wenlin Zhang,证明了 R. H. Hardin 在 OEIS A229694 中的经验行递推。",
+            "motivation": "R. H. Hardin 在 OEIS 数组 A229694 的各行中给出了经验性递推关系;证明它们并确定其确切起始位置。",
+            "statement": "$T(n,k)$ 为 $n\\times k$ 条带上恰有两个缺陷的规范 3-着色个数(键为 $(i,j)$–$(i,j+1)$ 与 $(i,j+1)$–$(i+1,j)$;缺陷指两端同色的键;规范指颜色按逐行自上而下、每行自左向右扫描时首次出现的顺序命名)。记 $(Ps)_m=\\sum_jp_js_{m-j}$。对 $s_m=T(2,m)$ 与 $P_2=1-9x+27x^2-27x^3$:对所有 $m\\ge7$ 有 $(P_2s)_m=0$,且 $(P_2s)_6=-8$。对 $s_m=T(3,m)$ 与 $P_3=1-15x+81x^2-185x^3+162x^4-60x^5+8x^6$:对所有 $m\\ge11$ 有 $(P_3s)_m=0$,且 $(P_3s)_{10}=-64$。",
+            "title": "高度二与三的行递推"
+          }
+        },
+        "sha256": "d36a9c56f9176074a398a6c2d9ab86a2571f0871983b313e9e1da74992a33876"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None.",
+          "boundaries": "Widths seven and eleven included; preceding width has nonzero residual. Minimality is not claimed.",
+          "conclusions": "The recurrences hold from widths seven and eleven on, with the stated nonzero preceding residuals (so they fail one width earlier).",
+          "definitions": "T(n,k) as in c3; (Ps)_m = sum_j p_j s_{m-j}.",
+          "domains": "Widths m natural numbers.",
+          "nonvacuity": "Residuals -8 and -64 are nonzero, showing the sequences are nontrivial.",
+          "prerequisites": "Column-scan transfer matrix with six and fifteen states; finite vector identities; orbit-size-six argument.",
+          "quantifiers": "For all m>=7, (P_2 s)_m=0 with s_m=T(2,m), P_2=1-9x+27x^2-27x^3, and (P_2 s)_6=-8; for all m>=11, (P_3 s)_m=0 with s_m=T(3,m), P_3=1-15x+81x^2-185x^3+162x^4-60x^5+8x^6, and (P_3 s)_10=-64.",
+          "why_useful": "Proves two of Hardin's empirical row recurrences with sharp starting widths."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T08:23:32.357678389Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "d36a9c56f9176074a398a6c2d9ab86a2571f0871983b313e9e1da74992a33876"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "hardin229691"
+    },
+    {
+      "archive_sha256": "b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104",
+      "identity": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/direct-a0155b9cf333265c999122e7",
+      "package": {
+        "path": "prepared-paper-targets/28824b87e35d1c6184ddf86465a0f63ad67180f12b86445d725ea3b263101dd9.json",
+        "sha256": "c8c106057b8ce086c743113a50f23a8a03caf2d6abd7f5f42c1f437bd223888a"
+      },
+      "provenance": {
+        "audit_sha256": "cc8707fa42608fc5fdf997d98d84a096101553a3633ff23f6ecacb0704b9436f",
+        "child_key": "5d311e9321dfa6cf41eb3d1e2766984b826d3afb0df0fecb35faf5ae53173677",
+        "proposal_sha256": "9a17e22e58de98b607eb44a131df548da4135f5a0c2edd72785ca5a803401574",
+        "whole_audit_sha256": "6371f2c5b9ededea40cbf0045570f5e25e2c449ef7fb12eedd3fa80b57b3d443",
+        "whole_key": "233e118f27dab5ee2fb5f55f1c53ac36ce207b034a3b21a0b98c34831430fe6b",
+        "whole_proposal_sha256": "70353a1b6a69cc11b9767cd81846ad0af9465309b70f4e369a74d5e2bab9e4cb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "id": 1493516065,
+        "origin": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "tree": "d29b7fd93efbaa604146399a690638be9eb6bd2a"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "The headline result of the paper and the anchor for the others; the statement is concrete and checkable by direct counting.",
+          "zh": "本文的核心结果,也是其余结果的基础;陈述具体,可通过直接计数检验。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 15827,
+        "kind": "collected",
+        "locator": "quote_1: bytes 2679..2875 sha256 17bc198c6a61ec9ff2dc3dd0abd63c692e189f2350a61b02d285bbbe53abaebc",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10245, \"sha256\": \"b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104\", \"url\": \"/api/v1/collected-papers/hardin229691/files/source?version=2\"}, \"work\": \"hardin229691\"}",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "sha256": "46a6c65e3901464f02d69b2d20bb240bb2e6c18e0033fc425558a7214ec34e39",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/blob/e07f717b2af9d39a87ac067b27eeb22b5bd8caf8/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-a0155b9cf333265c999122e7",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n/-- Number of defects (monochromatic horizontal or antidiagonal bonds) of a colouring of the\nn × k strip: bonds (i,j)-(i,j+1) and (i,j+1)-(i+1,j) (source, Section 2). -/\ndef strDefects (n k : ℕ) (f : Fin n → Fin k → Fin 3) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h : p.2.val + 1 < k, f p.1 p.2 = f p.1 ⟨p.2.val + 1, h⟩)).card +\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h1 : p.2.val + 1 < k, ∃ h2 : p.1.val + 1 < n,\n        f p.1 ⟨p.2.val + 1, h1⟩ = f ⟨p.1.val + 1, h2⟩ p.2)).card\n\n/-- Canonical: colours named in order of first occurrence, scanning rows left to right, top to\nbottom: every colour c ≠ 0 is preceded (lexicographically earlier position) by colour c-1. -/\ndef strCanonical (n k : ℕ) (f : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (f i j).val ≠ 0 → ∃ i' j', toLex (i', j') < toLex (i, j) ∧ (f i' j').val + 1 = (f i j).val\n\n/-- T n k: number of canonical colourings of the n × k strip with exactly two defects. -/\nnoncomputable def strT (n k : ℕ) : ℕ :=\n  Nat.card {f : Fin n → Fin k → Fin 3 // strCanonical n k f ∧ strDefects n k f = 2}\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 8 ≤ n →\n    (strT n 5 : ℤ) = 45 * strT (n-1) 5 - 729 * strT (n-2) 5 + 4995 * strT (n-3) 5\n      - 13122 * strT (n-4) 5 + 14580 * strT (n-5) 5 - 5832 * strT (n-6) 5) ∧\n  ¬ ((strT 7 5 : ℤ) = 45 * strT 6 5 - 729 * strT 5 5 + 4995 * strT 4 5\n      - 13122 * strT 3 5 + 14580 * strT 2 5 - 5832 * strT 1 5)\n",
+        "reading": {
+          "en": {
+            "contribution": "The proof sets up a boundary transfer matrix for the strip scan and verifies a finite integer vector identity $w_7=45w_6-\\cdots$ by computation. An orbit-size-six argument passes from all colourings to canonical ones. The first seven counts $12, 1171, 35825, 848937, 17724789, 342532665, 6279934941$ show the identity fails at $n=7$.",
+            "credit": "Haobo Ma and Wenlin Zhang prove R. H. Hardin's empirical OEIS A229691 recurrence, building on the Salas–Sokal transfer matrix framework.",
+            "motivation": "R. H. Hardin recorded empirical recurrences for the OEIS array A229694 and its columns and rows; a proof settles them and fixes exactly where they begin to hold. Here the width-five column A229691 is treated.",
+            "statement": "Sites $(i,j)$, $1\\le i\\le n$, $1\\le j\\le k$, are coloured with $\\{0,1,2\\}$. Bonds join $(i,j)$–$(i,j+1)$ and $(i,j+1)$–$(i+1,j)$ whenever both endpoints exist; a bond is a defect if its endpoints have equal colours. A colouring is canonical if colours are named in order of first occurrence scanning rows top to bottom, each left to right. $T(n,k)$ is the number of canonical colourings of the $n\\times k$ strip with exactly two defects; $a_n=T(n,5)$. Claim: for every $n\\ge 8$, $a_n=45a_{n-1}-729a_{n-2}+4995a_{n-3}-13122a_{n-4}+14580a_{n-5}-5832a_{n-6}$, and the same identity fails at $n=7$ (the difference is $-11664$).",
+            "title": "Hardin's width-five recurrence from height eight, failing at height seven"
+          },
+          "zh": {
+            "contribution": "证明为条带扫描建立边界转移矩阵,并通过计算验证一个有限整数向量恒等式 $w_7=45w_6-\\cdots$;再用大小为六的轨道论证从全体着色过渡到规范着色。前七项 $12, 1171, 35825, 848937, 17724789, 342532665, 6279934941$ 表明该等式在 $n=7$ 失效。",
+            "credit": "Haobo Ma 与 Wenlin Zhang 证明了 R. H. Hardin 在 OEIS A229691 中的经验递推关系,基于 Salas–Sokal 转移矩阵框架。",
+            "motivation": "R. H. Hardin 在 OEIS 数组 A229694 及其各列各行中给出了经验性的递推关系;证明它们并确定其确切起始位置。此处针对五列的数列 A229691。",
+            "statement": "格点 $(i,j)$($1\\le i\\le n$,$1\\le j\\le k$)用 $\\{0,1,2\\}$ 着色。当两个端点都存在时,键连接 $(i,j)$–$(i,j+1)$ 以及 $(i,j+1)$–$(i+1,j)$;若键的两端颜色相同则称为缺陷。若颜色按逐行自上而下、每行自左向右扫描时首次出现的顺序命名,则着色称为规范的。$T(n,k)$ 为 $n\\times k$ 条带上恰有两个缺陷的规范着色个数;$a_n=T(n,5)$。命题:对每个 $n\\ge 8$,$a_n=45a_{n-1}-729a_{n-2}+4995a_{n-3}-13122a_{n-4}+14580a_{n-5}-5832a_{n-6}$;而同一等式在 $n=7$ 时不成立(差为 $-11664$)。",
+            "title": "Hardin 的五列递推关系:自高度 8 起成立,在高度 7 失效"
+          }
+        },
+        "sha256": "3d3a71947fb33374ed37f61b20c615224b7b75a961eebb390d2f446cd654b728"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "n >= 8 for the recurrence; none otherwise.",
+          "boundaries": "n=8 is the first height (uses a_2..a_7); n=7 explicitly fails; n<=6 not claimed.",
+          "conclusions": "a_n = 45a_{n-1} - 729a_{n-2} + 4995a_{n-3} - 13122a_{n-4} + 14580a_{n-5} - 5832a_{n-6} for every n>=8, and a_7 differs from the same right-hand side (difference -11664).",
+          "definitions": "Sites (i,j), 1<=i<=n, 1<=j<=5. Bonds join (i,j)-(i,j+1) and (i,j+1)-(i+1,j) whenever both endpoints exist. A bond is a defect when its endpoints have equal colours. A colouring with labels {0,1,2} is canonical if colours are named in order of first occurrence scanning each row left to right and rows top to bottom. a_n = number of canonical colourings of the n x 5 strip with exactly two defects.",
+          "domains": "n natural number; colourings are maps from the n x 5 sites to {0,1,2}; a_n natural number.",
+          "nonvacuity": "The source lists a_1..a_7 = 12, 1171, 35825, 848937, 17724789, 342532665, 6279934941, so the counts are positive and the n=7 failure is a concrete nonzero residual.",
+          "prerequisites": "Transfer-matrix framework of Salas-Sokal; a finite integer-arithmetic vector identity w_7 = 45 w_6 - ... (checked by computation); orbit-size-six argument for canonical counts.",
+          "quantifiers": "For all n >= 8, the recurrence holds; and the identity at n = 7 is false.",
+          "why_useful": "Proves Hardin's empirical OEIS A229691 recurrence with sharp starting height, yielding an explicit generating function."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T08:23:45.426427291Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "3d3a71947fb33374ed37f61b20c615224b7b75a961eebb390d2f446cd654b728"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "hardin229691"
+    },
+    {
+      "archive_sha256": "b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104",
+      "identity": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/direct-d05b6aad1c71e586e0666013",
+      "package": {
+        "path": "prepared-paper-targets/24b90942f33e4f482b01ee533c7e740d973f3a0a618406de28af7a60cf25e479.json",
+        "sha256": "6b192ed4bd243193752be641cf48392bc213da0a9ebcb7bf7651d11f1507ac45"
+      },
+      "provenance": {
+        "audit_sha256": "286786f4792cf7d55a11596c44ee966bcc22f142b45377d19be0647d70a62da6",
+        "child_key": "5eee9a4b7972f099f46d7efd681a8bbcf4aa28832fe6a0e05038ed519261cd1d",
+        "proposal_sha256": "4f096686db046520ab4d4f50a70bcf16287842d2595a4a15dd6f3a4f5756bd33",
+        "whole_audit_sha256": "6371f2c5b9ededea40cbf0045570f5e25e2c449ef7fb12eedd3fa80b57b3d443",
+        "whole_key": "233e118f27dab5ee2fb5f55f1c53ac36ce207b034a3b21a0b98c34831430fe6b",
+        "whole_proposal_sha256": "70353a1b6a69cc11b9767cd81846ad0af9465309b70f4e369a74d5e2bab9e4cb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "id": 1493516065,
+        "origin": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "tree": "d29b7fd93efbaa604146399a690638be9eb6bd2a"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/direct-a0155b9cf333265c999122e7"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "A short algebraic consequence of the first result.",
+          "zh": "第一个结果的简短代数推论。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 15827,
+        "kind": "collected",
+        "locator": "quote_1: bytes 5814..5943 sha256 3b99d5fc421893ffd48daed34f7ecb06e3f72e9b997b5452c78dcdffbd39dc15",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10245, \"sha256\": \"b1ccec67eb5e58cefc39f9e64267cc07c09879c83142efc0e682b9cef878d104\", \"url\": \"/api/v1/collected-papers/hardin229691/files/source?version=2\"}, \"work\": \"hardin229691\"}",
+        "revision": "e07f717b2af9d39a87ac067b27eeb22b5bd8caf8",
+        "sha256": "46a6c65e3901464f02d69b2d20bb240bb2e6c18e0033fc425558a7214ec34e39",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24873301-hardin-s-recurrences-for-three-colour-strips-with-two-defects/blob/e07f717b2af9d39a87ac067b27eeb22b5bd8caf8/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-d05b6aad1c71e586e0666013",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n/-- Number of defects (monochromatic horizontal or antidiagonal bonds) of a colouring of the\nn × k strip: bonds (i,j)-(i,j+1) and (i,j+1)-(i+1,j) (source, Section 2). -/\ndef strDefects (n k : ℕ) (f : Fin n → Fin k → Fin 3) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h : p.2.val + 1 < k, f p.1 p.2 = f p.1 ⟨p.2.val + 1, h⟩)).card +\n  (Finset.univ.filter (fun p : Fin n × Fin k =>\n      ∃ h1 : p.2.val + 1 < k, ∃ h2 : p.1.val + 1 < n,\n        f p.1 ⟨p.2.val + 1, h1⟩ = f ⟨p.1.val + 1, h2⟩ p.2)).card\n\n/-- Canonical: colours named in order of first occurrence, scanning rows left to right, top to\nbottom: every colour c ≠ 0 is preceded (lexicographically earlier position) by colour c-1. -/\ndef strCanonical (n k : ℕ) (f : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (f i j).val ≠ 0 → ∃ i' j', toLex (i', j') < toLex (i, j) ∧ (f i' j').val + 1 = (f i j).val\n\n/-- T n k: number of canonical colourings of the n × k strip with exactly two defects. -/\nnoncomputable def strT (n k : ℕ) : ℕ :=\n  Nat.card {f : Fin n → Fin k → Fin 3 // strCanonical n k f ∧ strDefects n k f = 2}\n\nopen PowerSeries in\ndef wishpool_target_prop : Prop :=\n  (PowerSeries.mk (fun n : ℕ => if n = 0 then (0:ℚ) else (strT n 5 : ℚ)) *\n      (1 - 15 * X + 18 * X ^ 2) ^ 3\n    = 12 * X * (1 - 15 * X + 18 * X ^ 2) ^ 3\n      - X ^ 2 * (-1171 + 16870 * X - 90471 * X ^ 2 + 210096 * X ^ 3 - 212220 * X ^ 4\n          + 81648 * X ^ 5 : PowerSeries ℚ)) ∧\n  ¬ ∃ r : ℕ, r < 6 ∧ ∃ c : ℕ → ℚ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n → 1 ≤ n →\n      (strT (n + r) 5 : ℚ) = ∑ j ∈ Finset.range r, c j * (strT (n + r - 1 - j) 5 : ℚ)\n",
+        "reading": {
+          "en": {
+            "contribution": "The generating function follows from the order-six recurrence and the first seven counts. Minimality uses that $1-15x+18x^2$ is irreducible over $\\mathbb Q$ (discriminant 153), so the reduced denominator is the full cube, forcing order six.",
+            "credit": "Haobo Ma and Wenlin Zhang; the generating function was originally given by R. J. Mathar in OEIS A229691.",
+            "motivation": "It identifies the generating function and shows that the order of Hardin's recurrence cannot be lowered.",
+            "statement": "With $a_n=T(n,5)$ the number of canonical 3-colourings of the $n\\times5$ strip with exactly two defects (bonds $(i,j)$–$(i,j+1)$ and $(i,j+1)$–$(i+1,j)$; a defect is a bond with equal end colours; canonical means colours are named in order of first occurrence scanning rows top to bottom, left to right), let $A(x)=\\sum_{n\\ge1}a_nx^n$ over $\\mathbb Q$. Claim: $A(x)=12x-x^2N(x)/(1-15x+18x^2)^3$ with $N=-1171+16870x-90471x^2+210096x^3-212220x^4+81648x^5$. Moreover there are no $r<6$, rational $c_0,\\dots,c_{r-1}$ and threshold $N_0$ with $a_{n+r}=\\sum_j c_ja_{n+r-1-j}$ for all $n\\ge N_0$.",
+            "title": "Generating function and minimal order six for width five"
+          },
+          "zh": {
+            "contribution": "生成函数由六阶递推与前七项得出。最小性利用 $1-15x+18x^2$ 在 $\\mathbb Q$ 上不可约(判别式 153),因此约化后的分母是完整的三次方,从而阶数必为六。",
+            "credit": "Haobo Ma 与 Wenlin Zhang;生成函数最初由 R. J. Mathar 在 OEIS A229691 中给出。",
+            "motivation": "确定生成函数,并说明 Hardin 递推的阶数无法再降低。",
+            "statement": "设 $a_n=T(n,5)$ 为 $n\\times5$ 条带上恰有两个缺陷的规范 3-着色个数(键为 $(i,j)$–$(i,j+1)$ 与 $(i,j+1)$–$(i+1,j)$;缺陷指两端同色的键;规范指颜色按逐行自上而下、每行自左向右扫描时首次出现的顺序命名),并令 $A(x)=\\sum_{n\\ge1}a_nx^n$(系数在 $\\mathbb Q$ 上)。命题:$A(x)=12x-x^2N(x)/(1-15x+18x^2)^3$,其中 $N=-1171+16870x-90471x^2+210096x^3-212220x^4+81648x^5$。并且不存在 $r<6$、有理数 $c_0,\\dots,c_{r-1}$ 与阈值 $N_0$,使得对所有 $n\\ge N_0$ 有 $a_{n+r}=\\sum_j c_ja_{n+r-1-j}$。",
+            "title": "五列情形的生成函数与最小阶数六"
+          }
+        },
+        "sha256": "77c155f16208efea63a4dd1d4d38137c51defa810836582328e2e39c757f24e0"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None beyond the definition of a_n.",
+          "boundaries": "Order 0 (a_n eventually zero) is included in the nonexistence statement; the recurrence is allowed to start at any threshold.",
+          "conclusions": "The rational generating function formula (stated in Lean as A*(1-15x+18x^2)^3 = 12x(1-15x+18x^2)^3 - x^2 N(x), equivalent since the denominator has constant term 1), and minimality of eventual recurrence order six over Q.",
+          "definitions": "a_n as in c1 (canonical colourings of the n x 5 strip with exactly two defects). A(x) = sum_{n>=1} a_n x^n as formal power series over Q.",
+          "domains": "Formal power series over Q; r natural number; recurrence coefficients rational.",
+          "nonvacuity": "a_n are the positive integers 12, 1171, ... listed in the source; the order-six recurrence of c1 attains the bound.",
+          "prerequisites": "Theorem of c1 (recurrence for n>=8), first seven counts, irreducibility of 1-15x+18x^2 over Q (discriminant 153), reduced-denominator argument.",
+          "quantifiers": "The identity A(x) = 12x - x^2 N(x)/(1-15x+18x^2)^3 with N = -1171+16870x-90471x^2+210096x^3-212220x^4+81648x^5. And: there do not exist r<6, rational coefficients c_0..c_{r-1} and a threshold N such that a_{n+r} = sum_j c_j a_{n+r-1-j} for all n>=N.",
+          "why_useful": "Confirms Mathar's generating function and shows the order six of Hardin's recurrence cannot be improved."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T08:23:57.649445876Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "77c155f16208efea63a4dd1d4d38137c51defa810836582328e2e39c757f24e0"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "hardin229691"
     },
     {
       "archive_sha256": "173b3c92801568052a5f809dba6633ae044c2dd104800e85c8336bf11cf75303",
