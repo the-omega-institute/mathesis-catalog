@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hardin229589",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24876582-hardin-s-recurrences-for-three-colourings-with-one-defect",
+  "revision": "1f35ebb558fd2c7a47fd3d5263060a736ba23e38",
+  "tree": "1e08b10fd2dff7baca9d9fa07595800bbc6fc94d"
+ },
+ "archive_sha256": "d8460be6e962fc4d75355404c352a0141774deba1f80690a5ee22a9691709472",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24876582\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.24876583\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11902, \"sha256\": \"d8460be6e962fc4d75355404c352a0141774deba1f80690a5ee22a9691709472\", \"url\": \"/api/v1/collected-papers/hardin229589/files/source?version=2\"}, \"work\": \"hardin229589\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-66876eae48146479ba58e5f6",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10c26f341148e94254180a75db78082d3290cad2cbe778a6683633956dad41db",
+    "bytes": 13971,
+    "locator": "quote_1: bytes 2638..2786 sha256 83a66b27cf9018235464fdcc04cf974c3815f6b1979fe321b69a91837aa244b8"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Number of defects (equal-colour bonds) of a colouring `f` of the strip with `h` rows and\n`n` columns: horizontal bonds (i,j)-(i,j+1) and antidiagonal bonds (i+1,j)-(i,j+1)\n(source, Section 1). -/\nnoncomputable def stripDefects (h n : ℕ) (f : Fin h → Fin n → Fin 3) : ℕ :=\n  (Finset.univ.filter (fun x : Fin h × Fin n × Fin n =>\n      x.2.2.val = x.2.1.val + 1 ∧ f x.1 x.2.1 = f x.1 x.2.2)).card +\n  (Finset.univ.filter (fun x : Fin h × Fin h × Fin n × Fin n =>\n      x.1.val = x.2.1.val + 1 ∧ x.2.2.2.val = x.2.2.1.val + 1 ∧\n      f x.1 x.2.2.1 = f x.2.1 x.2.2.2)).card\n\n/-- Labels first appear in increasing order, reading row by row (row-major). -/\ndef stripCanon (h n : ℕ) (f : Fin h → Fin n → Fin 3) : Prop :=\n  ∀ i : Fin h, ∀ j : Fin n, 1 ≤ (f i j).val →\n    ∃ i' : Fin h, ∃ j' : Fin n, (i'.val < i.val ∨ (i' = i ∧ j'.val < j.val)) ∧\n      (f i' j').val + 1 = (f i j).val\n\nopen Classical in\n/-- `a_h(n)`: colourings of the h-row, n-column strip with labels 0,1,2, exactly one defect,\nand first appearances of labels in increasing order. -/\nnoncomputable def stripCount (h n : ℕ) : ℕ :=\n  (Finset.univ.filter (fun f : Fin h → Fin n → Fin 3 =>\n    stripDefects h n f = 1 ∧ stripCanon h n f)).card\n\n/-- no eventual homogeneous linear recurrence with fixed coefficients of order `r` over ℚ for `u`. -/\ndef NoEventualRec (u : ℕ → ℕ) (r : ℕ) : Prop :=\n  ¬ ∃ c : Fin r → ℚ, ∃ N : ℕ, ∀ n ≥ N, (u (n + r) : ℚ) = ∑ i : Fin r, c i * (u (n + i) : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 13 ≤ n →\n    (stripCount 4 n : ℤ) = 18 * stripCount 4 (n-1) - 111 * stripCount 4 (n-2)\n      + 282 * stripCount 4 (n-3) - 333 * stripCount 4 (n-4) + 180 * stripCount 4 (n-5)\n      - 36 * stripCount 4 (n-6)) ∧\n  ((stripCount 4 12 : ℤ) ≠ 18 * stripCount 4 11 - 111 * stripCount 4 10\n      + 282 * stripCount 4 9 - 333 * stripCount 4 8 + 180 * stripCount 4 7\n      - 36 * stripCount 4 6) ∧\n  (∃ c : Fin 6 → ℚ, ∃ N : ℕ, ∀ n ≥ N,\n      (stripCount 4 (n + 6) : ℚ) = ∑ i : Fin 6, c i * (stripCount 4 (n + i) : ℚ)) ∧\n  (∀ r < 6, NoEventualRec (stripCount 4) r)\n",
+   "target_sha256": "35ddef3d4bd8a2eadfdf5bab629ead63057583933a7d0d7677b7cc4f0c808393",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "35ddef3d4bd8a2eadfdf5bab629ead63057583933a7d0d7677b7cc4f0c808393",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-12T12:50:56.548992029Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_h(n) = number of colourings of the strip with h rows and n columns by labels 0,1,2 with exactly one defect and first appearances of the labels in increasing order read row by row (unused labels allowed). Bonds: (i,j)-(i,j+1) for 1<=i<=h and (i+1,j)-(i,j+1) for 1<=i<h; a defect is a bond whose endpoints have equal colour. a(n)=a_4(n). An eventual recurrence of order r is a relation a(n+r)=sum_{i<r} c_i a(n+i) over Q valid for all large n.",
+     "domains": "n natural number (n>=1 columns), h=4 rows, colours in {0,1,2}, coefficients rational.",
+     "quantifiers": "For all n>=13: a(n)=18a(n-1)-111a(n-2)+282a(n-3)-333a(n-4)+180a(n-5)-36a(n-6). The identity fails at n=12. For every r<6 there are no rational c_0..c_{r-1} and N with a(n+r)=sum c_i a(n+i) for all n>=N (and order 6 is attained).",
+     "assumptions": "None beyond the definition of a_4(n).",
+     "conclusions": "The six-term recurrence holds for all n>=13; at n=12 the right side differs from a(12) (residual -2592); the least eventual order over Q is exactly six.",
+     "boundaries": "n=13 is included and sharp (n=12 fails). Order r=0 is covered by the minimality clause (a is not eventually zero).",
+     "nonvacuity": "a_4(n) for n=1..13 is 0,224,2160,19764,... (verify-output.txt), so the counts are nonzero and the statement is non-trivial.",
+     "why_useful": "Proves Hardin's empirical OEIS A229589 formula for all widths with a sharp onset and optimal order.",
+     "prerequisites": "Transfer-matrix over column patterns with one-defect budget; finite 28-coordinate integer identity; coprimality of numerator N and denominator C(x)^2 with C irreducible cubic."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Order-six recurrence for one-defect three-colourings of four-row strips",
+     "statement": "Let $a_h(n)$ be the number of colourings of the strip with $h$ rows and $n$ columns by labels $0,1,2$ having exactly one defect, where a defect is a bond whose two endpoints have the same colour, and the bonds are $(i,j)\\!-\\!(i,j+1)$ for $1\\le i\\le h$ and $(i+1,j)\\!-\\!(i,j+1)$ for $1\\le i<h$. Colourings are counted up to relabelling: the labels' first appearances, read row by row, must be in increasing order (unused labels allowed). Let $a(n)=a_4(n)$. Then for all $n\\ge13$, $a(n)=18a(n-1)-111a(n-2)+282a(n-3)-333a(n-4)+180a(n-5)-36a(n-6)$. This identity fails at $n=12$ (the residual is $-2592$). Moreover the least order of an eventual homogeneous constant-coefficient recurrence over $\\mathbb Q$ for $a(n)$ is exactly six: such a recurrence of order 6 exists, and for no $r<6$ do there exist rationals $c_i$ and $N$ with $a(n+r)=\\sum_{i<r}c_ia(n+i)$ for all $n\\ge N$.",
+     "motivation": "These counts appear in R. H. Hardin's OEIS entry A229589, where a recurrence was only observed empirically; a proof with exact range and optimal order is the natural question.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the recurrence was empirically conjectured by R. H. Hardin in OEIS A229589.",
+     "contribution": "The proof sets up a transfer matrix on column patterns with a one-defect budget and reduces the claim to a finite integer identity. The reduced generating function has a numerator coprime to the square of an irreducible cubic denominator factor, which gives least order six and the sharp onset at width 13."
+    },
+    "zh": {
+     "title": "四行条带上恰有一个缺陷的三着色的六阶递推",
+     "statement": "设 $a_h(n)$ 为 $h$ 行 $n$ 列条带上用标号 $0,1,2$ 着色且恰有一个缺陷的着色数；缺陷指两端点同色的键，键为 $(i,j)\\!-\\!(i,j+1)$（$1\\le i\\le h$）与 $(i+1,j)\\!-\\!(i,j+1)$（$1\\le i<h$）。着色按标号重命名等价计数：按行读取时各标号首次出现的顺序须递增（允许有未使用的标号）。记 $a(n)=a_4(n)$。则对所有 $n\\ge13$，$a(n)=18a(n-1)-111a(n-2)+282a(n-3)-333a(n-4)+180a(n-5)-36a(n-6)$；该等式在 $n=12$ 处不成立（余项为 $-2592$）。并且 $a(n)$ 的最终齐次常系数有理递推的最小阶恰为六：存在六阶递推，而对任意 $r<6$，不存在有理数 $c_i$ 与 $N$ 使得对所有 $n\\ge N$ 有 $a(n+r)=\\sum_{i<r}c_ia(n+i)$。",
+     "motivation": "这些计数出现在 R. H. Hardin 的 OEIS 条目 A229589 中，其递推仅为经验观察；给出确切适用范围与最优阶的证明是自然的问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；该递推由 R. H. Hardin 在 OEIS A229589 中经验性提出。",
+     "contribution": "证明在带单缺陷预算的列模式上建立转移矩阵，将问题化为有限的整数恒等式。约化后的生成函数分子与不可约三次分母因子的平方互素，由此得到最小阶为六及在宽度 13 处的精确起点。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The smallest case, with a short explicit recurrence and a finite check; the other results use the same set-up.",
+     "zh": "这是带有简短显式递推与有限验证的最小情形，其余结果使用同一框架。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "stripDefects counts horizontal bonds (i,j)-(i,j+1) and antidiagonal bonds (i+1,j)-(i,j+1) exactly as in Section 1, and stripCanon (each nonzero label has an earlier cell with label-1) is equivalent to first appearances in increasing row-major order, so stripCount 4 n is a_4(n). The recurrence for n>=13 (indices safe), failure at 12 (residual -2592), existence of an order-6 recurrence and NoEventualRec for all r<6 (r=0 included) together state exactly Theorem 1."
+   },
+   "provenance": {
+    "whole_key": "3ef5d214f8b2f8e02404682470dd1b1e4bec76f2fac352bd828b586a5cddf582",
+    "child_key": "b7a2d0c19e18fde335f29c77595bc7626b6f32a346086e5140c76688e3c2d7b9",
+    "whole_proposal_sha256": "1ba002f46445acf9c738cfa6ffbefbe315e91a5610d3bbf9987539d9ac1c2276",
+    "whole_audit_sha256": "fb3f82c816a18b4205f1a7cc1718155d9c092802f047132b991ac6d60ad9a12f",
+    "proposal_sha256": "8784018c76e7638c60f24ffb56b151666e31c63a2527895c2a2584583e9c1c13",
+    "audit_sha256": "5a57cd8002e011f646388d0aba6e9b3ed94ba1a2b383d1cdf0457dcdb25c54c8"
+   }
+  },
+  {
+   "id": "direct-3f545f81b3699f35619f464a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10c26f341148e94254180a75db78082d3290cad2cbe778a6683633956dad41db",
+    "bytes": 13971,
+    "locator": "quote_1: bytes 8918..9113 sha256 9f093c4d1e6114fcd0e11376aa34a95b97f8447f4ee9810b95f6bdb0bc7f63f2"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Number of defects (equal-colour bonds) of a colouring `f` of the strip with `h` rows and\n`n` columns: horizontal bonds (i,j)-(i,j+1) and antidiagonal bonds (i+1,j)-(i,j+1)\n(source, Section 1). -/\nnoncomputable def stripDefects (h n : ℕ) (f : Fin h → Fin n → Fin 3) : ℕ :=\n  (Finset.univ.filter (fun x : Fin h × Fin n × Fin n =>\n      x.2.2.val = x.2.1.val + 1 ∧ f x.1 x.2.1 = f x.1 x.2.2)).card +\n  (Finset.univ.filter (fun x : Fin h × Fin h × Fin n × Fin n =>\n      x.1.val = x.2.1.val + 1 ∧ x.2.2.2.val = x.2.2.1.val + 1 ∧\n      f x.1 x.2.2.1 = f x.2.1 x.2.2.2)).card\n\n/-- Labels first appear in increasing order, reading row by row (row-major). -/\ndef stripCanon (h n : ℕ) (f : Fin h → Fin n → Fin 3) : Prop :=\n  ∀ i : Fin h, ∀ j : Fin n, 1 ≤ (f i j).val →\n    ∃ i' : Fin h, ∃ j' : Fin n, (i'.val < i.val ∨ (i' = i ∧ j'.val < j.val)) ∧\n      (f i' j').val + 1 = (f i j).val\n\nopen Classical in\n/-- `a_h(n)`: colourings of the h-row, n-column strip with labels 0,1,2, exactly one defect,\nand first appearances of labels in increasing order. -/\nnoncomputable def stripCount (h n : ℕ) : ℕ :=\n  (Finset.univ.filter (fun f : Fin h → Fin n → Fin 3 =>\n    stripDefects h n f = 1 ∧ stripCanon h n f)).card\n\n/-- no eventual homogeneous linear recurrence with fixed coefficients of order `r` over ℚ for `u`. -/\ndef NoEventualRec (u : ℕ → ℕ) (r : ℕ) : Prop :=\n  ¬ ∃ c : Fin r → ℚ, ∃ N : ℕ, ∀ n ≥ N, (u (n + r) : ℚ) = ∑ i : Fin r, c i * (u (n + i) : ℚ)\n\n/-- the 54 coefficients c_1..c_54 (increasing lag), as in the source's linked recurrence of A229592. -/\ndef hardinCoef7 : List ℤ := [110, -5157, 135190, -2162062, 20837878, -93686973, -362215534, 8729357816, -60530565322, 165212400473, 561087289414, -7430226974955, 33424155695416, -71880836582734, -16613789414756, 592788637848809, -1701323760395806, 1492066214308157, 3951612316082062, -14167359577674980, 14723157123339322, 13499765547358951, -56194088276175822, 51581154235869731, 34990027138622320, -121876173533426904, 81291829878054008, 68463460431073812, -147436809061851040, 56410083150511240, 79414510840124032, -96517867521307760, 11132873182190176, 48269553623009872, -32624998223004448, -4306757865002320, 14859990812695936, -5404070374710784, -2113614938112768, 2304215007740288, -425254430100992, -300052783975680, 182610982696448, -19333800083712, -16651957848064, 7577290233856, -937292193792, -271440736256, 141852786688, -30353162240, 3847946240, -299958272, 13369344, -262144]\n\ndef wishpool_target_prop : Prop :=\n  hardinCoef7.length = 54 ∧\n  (∀ n : ℕ, 61 ≤ n →\n    (stripCount 7 n : ℤ) =\n      ∑ i : Fin 54, hardinCoef7.getD i.val 0 * (stripCount 7 (n - (i.val + 1)) : ℤ)) ∧\n  ((stripCount 7 60 : ℤ) -\n      ∑ i : Fin 54, hardinCoef7.getD i.val 0 * (stripCount 7 (60 - (i.val + 1)) : ℤ)\n      = 200901622235136) ∧\n  (∃ c : Fin 54 → ℚ, ∃ N : ℕ, ∀ n ≥ N,\n      (stripCount 7 (n + 54) : ℚ) = ∑ i : Fin 54, c i * (stripCount 7 (n + i) : ℚ)) ∧\n  (∀ r < 54, NoEventualRec (stripCount 7) r)\n",
+   "target_sha256": "56e3ed20759ba306b53904d162d0d929208cac672d4961b69651829a14e9c90d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "56e3ed20759ba306b53904d162d0d929208cac672d4961b69651829a14e9c90d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-12T12:51:06.180876017Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_7(n) as in the strip count with h=7 rows. c_1..c_54 are the 54 integer coefficients of Hardin's linked recurrence for A229592, listed explicitly in the accompanying verify.py (110, -5157, 135190, ...). Residual at width n is a_7(n)-sum_{i=1}^{54} c_i a_7(n-i).",
+     "domains": "n natural number, coefficients integers (recurrence minimality over Q).",
+     "quantifiers": "For all n>=61, a_7(n)=sum_{i=1}^{54} c_i a_7(n-i); the residual at n=60 equals 200901622235136; for all r<54 no eventual order-r recurrence over Q exists, and order 54 is attained.",
+     "assumptions": "The coefficient list is the one given in the source's checker (the linked list on OEIS is not in the manuscript text).",
+     "conclusions": "Recurrence valid exactly from width 61 (fails at 60 with the stated residual); least eventual order is 54.",
+     "boundaries": "n=61 included; n=60 fails with nonzero residual.",
+     "nonvacuity": "a_7(n) are positive counts for larger n (agreement with Hardin's b-file widths 1-210), coefficients explicit.",
+     "why_useful": "Confirms Hardin's empirical order-54 recurrence for all widths and shows it is optimal.",
+     "prerequisites": "Transfer matrix of dimension 730, Cayley-Hamilton on 730 zero projections, coprimality of numerator and denominator modulo 103."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Hardin's order-54 recurrence for seven-row strips: sharp onset at width 61 and minimal order",
+     "statement": "Let $a_h(n)$ be the number of colourings of the strip with $h$ rows and $n$ columns by labels $0,1,2$ having exactly one defect, where a defect is a bond whose two endpoints have the same colour, and the bonds are $(i,j)\\!-\\!(i,j+1)$ for $1\\le i\\le h$ and $(i+1,j)\\!-\\!(i,j+1)$ for $1\\le i<h$. Colourings are counted up to relabelling: the labels' first appearances, read row by row, must be in increasing order (unused labels allowed). Let $c_1,\\dots,c_{54}$ be the 54 integer coefficients of Hardin's recurrence for OEIS A229592, as listed explicitly in the paper's accompanying checker (verify.py). Then $a_7(n)=\\sum_{i=1}^{54}c_ia_7(n-i)$ for all $n\\ge61$; the residual $a_7(60)-\\sum_{i=1}^{54}c_ia_7(60-i)$ equals $200901622235136$, so the recurrence fails at $n=60$; and the least order of an eventual recurrence over $\\mathbb Q$ for $a_7(n)$ is exactly 54.",
+     "motivation": "Hardin's empirical order-54 formula for seven rows had no proof of validity for all widths, nor of optimality.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the coefficients are those of R. H. Hardin's recurrence linked from OEIS A229592.",
+     "contribution": "The same transfer-matrix approach gives a matrix of dimension 730, and the Cayley–Hamilton theorem applied to 730 zero projections establishes the recurrence from width 61. Coprimality of numerator and denominator (checked modulo 103) shows no lower order is possible."
+    },
+    "zh": {
+     "title": "七行条带的 Hardin 五十四阶递推：起点恰为宽度 61 且阶数最小",
+     "statement": "设 $a_h(n)$ 为 $h$ 行 $n$ 列条带上用标号 $0,1,2$ 着色且恰有一个缺陷的着色数；缺陷指两端点同色的键，键为 $(i,j)\\!-\\!(i,j+1)$（$1\\le i\\le h$）与 $(i+1,j)\\!-\\!(i,j+1)$（$1\\le i<h$）。着色按标号重命名等价计数：按行读取时各标号首次出现的顺序须递增（允许有未使用的标号）。设 $c_1,\\dots,c_{54}$ 为 OEIS A229592 中 Hardin 递推的 54 个整数系数（见论文附带检验程序 verify.py 的显式列表）。则对所有 $n\\ge61$，$a_7(n)=\\sum_{i=1}^{54}c_ia_7(n-i)$；$n=60$ 处的余项 $a_7(60)-\\sum_{i=1}^{54}c_ia_7(60-i)$ 等于 $200901622235136$，故递推在 $n=60$ 失效；且 $a_7(n)$ 的最终有理递推最小阶恰为 54。",
+     "motivation": "Hardin 对七行情形经验得到的五十四阶公式，此前没有对所有宽度成立及最优性的证明。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；系数来自 R. H. Hardin 在 OEIS A229592 中链接的递推。",
+     "contribution": "同样的转移矩阵方法给出 730 维矩阵，对 730 个零投影应用 Cayley–Hamilton 定理，证明递推自宽度 61 起成立。分子与分母互素（模 103 检验）说明不可能有更低阶。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs a 730-dimensional computation and a long explicit coefficient list, so it is the heaviest target.",
+     "zh": "需要 730 维的计算和很长的显式系数表，是最重的目标。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-66876eae48146479ba58e5f6"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Same stripCount as c1 with h=7. The explicit coefficient list matches the one in verify.py. The recurrence for n>=61, the residual 200901622235136 at n=60 (indices 60-(i+1)>=6, no truncation) and order-54 minimality are all stated as in Corollary 1."
+   },
+   "provenance": {
+    "whole_key": "3ef5d214f8b2f8e02404682470dd1b1e4bec76f2fac352bd828b586a5cddf582",
+    "child_key": "81d1ea991cbdf1ecd7698de101859605788a3293435c8862582f98e0aedf1b51",
+    "whole_proposal_sha256": "1ba002f46445acf9c738cfa6ffbefbe315e91a5610d3bbf9987539d9ac1c2276",
+    "whole_audit_sha256": "fb3f82c816a18b4205f1a7cc1718155d9c092802f047132b991ac6d60ad9a12f",
+    "proposal_sha256": "0e6ea0bcd550e09f5bec9b0d6d85edbe89607344d3d66b30cb850e2b37d18dab",
+    "audit_sha256": "d7da09d66c175973e5e4a4680bf5f8a82f4650c02db09012681a57e40b209a1d"
+   }
+  },
+  {
+   "id": "direct-9d9771c2a2e0a0a77816c92d",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10c26f341148e94254180a75db78082d3290cad2cbe778a6683633956dad41db",
+    "bytes": 13971,
+    "locator": "quote_1: bytes 10832..10949 sha256 2f946ac10af15120e8c0216fa75b0f29ad696560f60c872378b0ac0dfd3d5151"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Number of defects (equal-colour bonds) of a colouring `f` of the strip with `h` rows and\n`n` columns: horizontal bonds (i,j)-(i,j+1) and antidiagonal bonds (i+1,j)-(i,j+1)\n(source, Section 1). -/\nnoncomputable def stripDefects (h n : ℕ) (f : Fin h → Fin n → Fin 3) : ℕ :=\n  (Finset.univ.filter (fun x : Fin h × Fin n × Fin n =>\n      x.2.2.val = x.2.1.val + 1 ∧ f x.1 x.2.1 = f x.1 x.2.2)).card +\n  (Finset.univ.filter (fun x : Fin h × Fin h × Fin n × Fin n =>\n      x.1.val = x.2.1.val + 1 ∧ x.2.2.2.val = x.2.2.1.val + 1 ∧\n      f x.1 x.2.2.1 = f x.2.1 x.2.2.2)).card\n\n/-- Labels first appear in increasing order, reading row by row (row-major). -/\ndef stripCanon (h n : ℕ) (f : Fin h → Fin n → Fin 3) : Prop :=\n  ∀ i : Fin h, ∀ j : Fin n, 1 ≤ (f i j).val →\n    ∃ i' : Fin h, ∃ j' : Fin n, (i'.val < i.val ∨ (i' = i ∧ j'.val < j.val)) ∧\n      (f i' j').val + 1 = (f i j).val\n\nopen Classical in\n/-- `a_h(n)`: colourings of the h-row, n-column strip with labels 0,1,2, exactly one defect,\nand first appearances of labels in increasing order. -/\nnoncomputable def stripCount (h n : ℕ) : ℕ :=\n  (Finset.univ.filter (fun f : Fin h → Fin n → Fin 3 =>\n    stripDefects h n f = 1 ∧ stripCanon h n f)).card\n\n/-- no eventual homogeneous linear recurrence with fixed coefficients of order `r` over ℚ for `u`. -/\ndef NoEventualRec (u : ℕ → ℕ) (r : ℕ) : Prop :=\n  ¬ ∃ c : Fin r → ℚ, ∃ N : ℕ, ∀ n ≥ N, (u (n + r) : ℚ) = ∑ i : Fin r, c i * (u (n + i) : ℚ)\n\n/-- coefficients in order of increasing lag (Corollary on seven columns). -/\ndef colCoef7 : List ℤ := [84, -2466, 31428, -206469, 750384, -1513404, 1574640, -656100]\n\n/-- `b_7(m) = a_m(7)`: seven columns, `m` rows. -/\nnoncomputable def colCount (m : ℕ) : ℕ := stripCount m 7\n\ndef wishpool_target_prop : Prop :=\n  (∀ m : ℕ, 9 ≤ m →\n    (colCount m : ℤ) =\n      ∑ i : Fin 8, colCoef7.getD i.val 0 * (colCount (m - (i.val + 1)) : ℤ)) ∧\n  (∃ c : Fin 8 → ℚ, ∃ N : ℕ, ∀ n ≥ N,\n      (colCount (n + 8) : ℚ) = ∑ i : Fin 8, c i * (colCount (n + i) : ℚ)) ∧\n  (∀ r < 8, NoEventualRec colCount r)\n",
+   "target_sha256": "c1fa79d4a6039f5d5fc750f65f782d13452217404c69125becb0ab2061b1e062",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c1fa79d4a6039f5d5fc750f65f782d13452217404c69125becb0ab2061b1e062",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-12T12:51:15.458588210Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "b_k(m)=a_m(k): the count of exactly-one-defect canonical three-colourings of the strip with m rows and k columns (same bonds and canonical convention as a_h(n)). Here k=7.",
+     "domains": "m natural number (height), coefficients integers; minimality over Q.",
+     "quantifiers": "For all m>=9: b_7(m)=84b_7(m-1)-2466b_7(m-2)+31428b_7(m-3)-206469b_7(m-4)+750384b_7(m-5)-1513404b_7(m-6)+1574640b_7(m-7)-656100b_7(m-8). For every r<8 there is no eventual order-r recurrence over Q; order 8 is attained.",
+     "assumptions": "None beyond definitions.",
+     "conclusions": "The order-eight recurrence holds from height nine on and eight is the least eventual order.",
+     "boundaries": "m=9 included (needs b_7(1..8)). Whether it fails at m=8 is not claimed.",
+     "nonvacuity": "Numerator coefficients (96,-2340,...) in the proof show b_7 is a nonzero rational generating function.",
+     "why_useful": "Gives a short exact recurrence for fixed width seven in the height variable with proved optimality.",
+     "prerequisites": "Row-sweep transfer matrix of dimension 730, 730 zero projected residuals starting at height nine, coprimality modulo 101."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimal order-eight recurrence in the height for one-defect three-colourings of seven-column strips",
+     "statement": "Let $a_h(n)$ be the number of colourings of the strip with $h$ rows and $n$ columns by labels $0,1,2$ having exactly one defect, where a defect is a bond whose two endpoints have the same colour, and the bonds are $(i,j)\\!-\\!(i,j+1)$ for $1\\le i\\le h$ and $(i+1,j)\\!-\\!(i,j+1)$ for $1\\le i<h$. Colourings are counted up to relabelling: the labels' first appearances, read row by row, must be in increasing order (unused labels allowed). Let $b_7(m)=a_m(7)$, the count for strips with $m$ rows and 7 columns. Then for all $m\\ge9$, $b_7(m)=84b_7(m-1)-2466b_7(m-2)+31428b_7(m-3)-206469b_7(m-4)+750384b_7(m-5)-1513404b_7(m-6)+1574640b_7(m-7)-656100b_7(m-8)$, and the least order of an eventual recurrence over $\\mathbb Q$ for $b_7$ is exactly eight: for no $r<8$ is there an eventual order-$r$ recurrence.",
+     "motivation": "It gives a short exact recurrence in the height variable for fixed width seven, complementing the fixed-height results.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "A row-sweep transfer matrix of dimension 730 is used; 730 projected residuals vanish from height nine, giving the recurrence. Coprimality of numerator and denominator (checked modulo 101) shows that eight is the least order."
+    },
+    "zh": {
+     "title": "七列条带上恰有一个缺陷的三着色关于高度的最小八阶递推",
+     "statement": "设 $a_h(n)$ 为 $h$ 行 $n$ 列条带上用标号 $0,1,2$ 着色且恰有一个缺陷的着色数；缺陷指两端点同色的键，键为 $(i,j)\\!-\\!(i,j+1)$（$1\\le i\\le h$）与 $(i+1,j)\\!-\\!(i,j+1)$（$1\\le i<h$）。着色按标号重命名等价计数：按行读取时各标号首次出现的顺序须递增（允许有未使用的标号）。设 $b_7(m)=a_m(7)$ 为 $m$ 行 7 列条带的计数。则对所有 $m\\ge9$，$b_7(m)=84b_7(m-1)-2466b_7(m-2)+31428b_7(m-3)-206469b_7(m-4)+750384b_7(m-5)-1513404b_7(m-6)+1574640b_7(m-7)-656100b_7(m-8)$，且 $b_7$ 的最终有理递推最小阶恰为八：对任意 $r<8$ 都不存在最终 $r$ 阶递推。",
+     "motivation": "它给出固定宽度七时关于高度变量的简短精确递推，补充了固定高度的结果。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "使用 730 维的逐行扫描转移矩阵；730 个投影余项自高度九起为零，由此得到递推。分子与分母互素（模 101 检验）说明八为最小阶。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A moderate computation with a short coefficient list, using the same method as the other targets.",
+     "zh": "计算量适中、系数表较短，方法与其他目标相同。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-66876eae48146479ba58e5f6"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "colCount m = stripCount m 7 is b_7(m)=a_m(7) with m rows and 7 columns, matching the source's definition. The coefficients are in increasing lag order and the recurrence is for m>=9 (smallest index m-8=1 is valid). Existence of order 8 and NoEventualRec for r<8 state minimality as in Corollary 2."
+   },
+   "provenance": {
+    "whole_key": "3ef5d214f8b2f8e02404682470dd1b1e4bec76f2fac352bd828b586a5cddf582",
+    "child_key": "54b91ec07bb31bb4701c0b14c529b4c6f555fec75111bba40eff5c915eee6ca5",
+    "whole_proposal_sha256": "1ba002f46445acf9c738cfa6ffbefbe315e91a5610d3bbf9987539d9ac1c2276",
+    "whole_audit_sha256": "fb3f82c816a18b4205f1a7cc1718155d9c092802f047132b991ac6d60ad9a12f",
+    "proposal_sha256": "3cfa2dc89598d415e8942d6aca577669c819b3846b32c4ee03edb0737e0585eb",
+    "audit_sha256": "83b36eb08c9588cd5bc0a10628325a30a6f156ec7f007b8d541b9e8299991928"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
