@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T19:11:56.013980Z",
+  "generated_at": "2026-12-12T21:19:28.328462Z",
   "schema": "mathesis.prepared-paper-targets-index.v1",
   "targets": [
     {
@@ -48532,6 +48532,752 @@
       },
       "version": 2,
       "work": "araujo-brauer-complete-mapping"
+    },
+    {
+      "archive_sha256": "6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0",
+      "identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-06c30cd3f4df08a0f5b0bd1b",
+      "package": {
+        "path": "prepared-paper-targets/fcbaa0c2edb0a1afcc93b3ccc8d8a2609d5dfdc4c3a5a55e602ff3225a0f6570.json",
+        "sha256": "c56b23d06397b86efc2753b8d17ef28eca4c2d77c8d41f9cc10996405d654307"
+      },
+      "provenance": {
+        "audit_sha256": "3aff8fa9c5fa690098c0f72a5da9a9c25c38d18d1fcf8fe2f4f800341b8b43ec",
+        "child_key": "882932c13076196562e447e42505bd93afc102c10cd692ea7db0c4d9153607a0",
+        "proposal_sha256": "7b9cb787352650ec9abcdbc2a37e4f52bd98f05871a09c831fa5c07a213a194d",
+        "whole_audit_sha256": "bce6def9c7117a2742b9676f1f7ca3e40b1cc75b58fbbfdfbcbb79b025e68267",
+        "whole_key": "13ca6e1a10812976786a0fbef74c9c9314aa6f50bc63cecd6e0a732cf40027db",
+        "whole_proposal_sha256": "3699687af3240cfdb4133a5127f95c5003faa6db0ef2d05e978fedd739d9cf3b"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "id": 1464186478,
+        "origin": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "tree": "0f61f79df0f689de3cf26e88e0252a80c954364d"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "next",
+        "reason": {
+          "en": "Standard linear-recurrence argument, but the statement carries several hypotheses.",
+          "zh": "标准的线性递推论证，但陈述含较多假设。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 27724,
+        "kind": "collected",
+        "locator": "quote_1: bytes 13012..13251 sha256 637512151078055a258864a3ef71bd1ac3313445ba8ed12f07707850ba5e93cb",
+        "path": "versions/v8/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 8, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 18381, \"sha256\": \"6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=8\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "sha256": "3027aafffeb3e647cc23bcab9e30e7daf787bccdda290836ad1b0f19717d85a3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/blob/06174e0653b04c86ee044c52b163cfc93e323ef7/versions/v8/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-06c30cd3f4df08a0f5b0bd1b",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Filter Topology\n\n-- family sign pattern: fam = false is family A (all a_i = 1), fam = true is family B (a_0 = -1, a_i = 1 otherwise); source eq:forced\ndef coefSign (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\n-- characteristic polynomial of y_{n+m} = sum a_i y_{n+i}: t^m - sum a_i t^i (eq:polynomials)\nnoncomputable def charPoly (fam : Bool) (m : ℕ) : Polynomial ℂ :=\n  Polynomial.X ^ m - ∑ i ∈ Finset.range m, Polynomial.C (coefSign fam i : ℂ) * Polynomial.X ^ i\n\n-- Lemma (linear): forced linear recurrence y_{n+m} = sum a_i y_{n+i} + e_n.\ndef wishpool_target_prop : Prop :=\n  ∀ (fam : Bool) (m : ℕ), (charPoly fam m).roots.Nodup →\n    ∀ R : ℝ, 1 < R → (charPoly fam m).IsRoot (R : ℂ) →\n    (∀ z : ℂ, (charPoly fam m).IsRoot z → z ≠ (R : ℂ) → ‖z‖ ≤ 1) →\n    ∀ y e : ℕ → ℝ,\n      (∀ n, y (n + m) = (∑ i ∈ Finset.range m, coefSign fam i * y (n + i)) + e n) →\n      (∀ q : ℝ, 1 < q → q < R → (∃ K : ℝ, ∀ n : ℕ, |e n| ≤ K * q ^ n) →\n        ∃ L K : ℝ, ∀ n : ℕ, |y n - L * R ^ n| ≤ K * q ^ n) ∧\n      ((∀ n, e n = 0) → ∃ L K : ℝ, ∀ n : ℕ, |y n - L * R ^ n| ≤ K)\n",
+        "reading": {
+          "en": {
+            "contribution": "With distinct roots the companion matrix is diagonalizable, so $y_n$ is a combination of root powers plus a convolution with the forcing. Geometric sums bound the forced part by $O(q^n)$ and the non-dominant roots contribute $O(1)$ (or less).",
+            "credit": "Ma and Zhang, by a standard linear recurrence argument.",
+            "motivation": "It converts the bound on the rounding error of the $k$-th powers into an exponential asymptotic for them.",
+            "statement": "Let fam be A or B (coefficients $a_i=1$ for A; $a_0=-1$, $a_i=1$ for $i\\ge1$ for B), $m\\in\\mathbb N$, and let $y,e:\\mathbb N\\to\\mathbb R$ satisfy $y_{n+m}=\\sum_{i<m}a_iy_{n+i}+e_n$. Suppose $t^m-\\sum a_it^i$ has distinct roots, a real root $R>1$, and every other root has modulus at most $1$. If $e_n=O(q^n)$ for some $1<q<R$, then $y_n=LR^n+O(q^n)$ for some real $L$. If $e_n=0$ for all $n$, then $y_n=LR^n+O(1)$.",
+            "title": "Forced linear recurrence with one dominant root"
+          },
+          "zh": {
+            "contribution": "根互异时伴随矩阵可对角化，故 $y_n$ 为各根幂的组合加上强迫项的卷积；几何级数求和将强迫部分控制为 $O(q^n)$，非主导根贡献 $O(1)$（或更小）。",
+            "credit": "马浩博和张文林（标准线性递推论证）。",
+            "motivation": "它把 $k$ 次幂的取整误差界转化为其指数渐近式。",
+            "statement": "设族 fam 为 A 或 B（A：$a_i=1$；B：$a_0=-1$，$i\\ge1$ 时 $a_i=1$），$m\\in\\mathbb N$，实序列 $y,e$ 满足 $y_{n+m}=\\sum_{i<m}a_iy_{n+i}+e_n$。设 $t^m-\\sum a_it^i$ 的根互异，有实根 $R>1$，其余根模至多为 $1$。若对某个 $1<q<R$ 有 $e_n=O(q^n)$，则存在实数 $L$ 使 $y_n=LR^n+O(q^n)$。若 $e_n\\equiv0$，则 $y_n=LR^n+O(1)$。",
+            "title": "具单个主导根的强迫线性递推"
+          }
+        },
+        "sha256": "50be4a0629bca15d196d8f34615449cc428b04319876df80a18036aa1480ddee"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "Characteristic polynomial has distinct (simple) roots, a real root R>1, all other roots of modulus <=1.",
+          "boundaries": "Roots on the unit circle are allowed (hence O(1) rather than decaying); e_n=0 case separate.",
+          "conclusions": "y_n = L R^n + O(q^n) for real L; O(1) when e=0.",
+          "definitions": "The recurrence (eq:forced) is y_{n+m} = sum_{i<m} a_i y_{n+i} + e_n with a_i = 1 (family A) or a_0=-1, a_i=1 for i>=1 (family B); its polynomial is t^m - sum a_i t^i.",
+          "domains": "Family fam in {A,B}, m natural, y, e : N -> R, q, R real.",
+          "nonvacuity": "Family A m>=2 satisfies the hypotheses by Lemma s2 (p_{A,2}=t^2-t-1).",
+          "prerequisites": "Diagonalizability of the companion matrix with distinct roots; geometric sums.",
+          "quantifiers": "For every family and m satisfying the root hypotheses, every real y,e satisfying the forced recurrence: if |e_n| <= K q^n for some 1<q<R then exists real L, K' with |y_n - L R^n| <= K' q^n; if e=0 then |y_n - L R^n| <= K'.",
+          "why_useful": "Converts the rounding-error bound into an exponential asymptotic for the k-th powers."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T20:50:35.969006813Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "50be4a0629bca15d196d8f34615449cc428b04319876df80a18036aa1480ddee"
+        },
+        "role": "key_lemma",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 8,
+      "work": "bernath-a400645-consecutive-ratio"
+    },
+    {
+      "archive_sha256": "6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0",
+      "identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-46a3116d7e14c14bf07858d5",
+      "package": {
+        "path": "prepared-paper-targets/690e9a1f4bdefe6b7ccef6b192cc0ea5fc74140d550323b723f96390c5494764.json",
+        "sha256": "44f1e8544ad78bc0b74d99259c19248494076fff215bbc958ab9fd6abab1221e"
+      },
+      "provenance": {
+        "audit_sha256": "e7c3fad29eb444e7371b341d6d610b5dcc5c9e49e339206fa3cfe9b8166d0e94",
+        "child_key": "df013679b054493b4e50d32bcacede528130b3b9c6eb21bd3239d255bfd82bcc",
+        "proposal_sha256": "0829ade4156342901adc56e5a65bdac9c227fd0dcf53f724f2cb60e8cfc44ef4",
+        "whole_audit_sha256": "bce6def9c7117a2742b9676f1f7ca3e40b1cc75b58fbbfdfbcbb79b025e68267",
+        "whole_key": "13ca6e1a10812976786a0fbef74c9c9314aa6f50bc63cecd6e0a732cf40027db",
+        "whole_proposal_sha256": "3699687af3240cfdb4133a5127f95c5003faa6db0ef2d05e978fedd739d9cf3b"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "id": 1464186478,
+        "origin": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "tree": "0f61f79df0f689de3cf26e88e0252a80c954364d"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "Short, self-contained real-analysis statement with no definitions beyond sequences.",
+          "zh": "陈述简短、自足，只涉及实分析中的序列。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 27724,
+        "kind": "collected",
+        "locator": "quote_1: bytes 11400..11581 sha256 ce96b8db961b60ac8248832ce541441f361abe091f90ebf4a60b9a66ecf98e15",
+        "path": "versions/v8/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 8, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 18381, \"sha256\": \"6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=8\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "sha256": "3027aafffeb3e647cc23bcab9e30e7daf787bccdda290836ad1b0f19717d85a3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/blob/06174e0653b04c86ee044c52b163cfc93e323ef7/versions/v8/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-46a3116d7e14c14bf07858d5",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Filter Topology\n\n-- Lemma (scalar): R > 1, k >= 2, P_n > 0 tending to infinity, with\n-- P_{n+1} = R P_n + e_n and |e_n| <= D P_n^{1-1/k} eventually (e_n := P_{n+1} - R P_n).\ndef wishpool_target_prop : Prop :=\n  ∀ (R : ℝ), 1 < R → ∀ k : ℕ, 2 ≤ k → ∀ P : ℕ → ℝ, (∀ n, 0 < P n) →\n    Tendsto P atTop atTop → ∀ D : ℝ,\n    (∀ᶠ n in atTop, |P (n + 1) - R * P n| ≤ D * (P n) ^ (1 - 1 / (k : ℝ))) →\n      ∃ U : ℝ, 0 < U ∧ Tendsto (fun n : ℕ => P n / R ^ n) atTop (𝓝 U) ∧\n        ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, |P (n + 1) - R * P n| ≤ K * R ^ ((1 - 1 / (k : ℝ)) * n)\n",
+        "reading": {
+          "en": {
+            "contribution": "Dividing by $R^n$ gives a product of factors with relative errors that are summable once $P_n$ grows geometrically; convergence of the infinite product gives a limit $U$ that is strictly positive, and the error bound follows from $P_n\\asymp R^n$.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang; the paper notes it also follows from Akiyama–Evertse–Pethő, Theorem 1.1(i).",
+            "motivation": "After taking $k$-th powers, rounding errors are sublinear in the size of the sequence; this lemma extracts a strictly positive exponential coefficient, which is the key content of the main theorem.",
+            "statement": "Let $R>1$, an integer $k\\ge2$, $D\\in\\mathbb R$, and $P_n>0$ with $P_n\\to\\infty$. Put $e_n=P_{n+1}-RP_n$. If eventually $|e_n|\\le D\\,P_n^{1-1/k}$, then $P_n/R^n\\to U$ for some $U>0$, and $e_n=O(R^{(1-1/k)n})$.",
+            "title": "Scalar lemma: sublinear forcing gives a positive exponential coefficient"
+          },
+          "zh": {
+            "contribution": "除以 $R^n$ 后得到一个乘积，其相对误差在 $P_n$ 几何增长时可和；无穷乘积收敛给出严格为正的极限 $U$，误差界由 $P_n\\asymp R^n$ 得出。",
+            "credit": "由马浩博和张文林证明；论文指出它也可由 Akiyama–Evertse–Pethő 的定理 1.1(i) 得到。",
+            "motivation": "取 $k$ 次幂后，取整误差相对序列大小是次线性的；该引理提取出严格为正的指数系数，这是主定理的关键内容。",
+            "statement": "设 $R>1$，整数 $k\\ge2$，$D\\in\\mathbb R$，$P_n>0$ 且 $P_n\\to\\infty$。令 $e_n=P_{n+1}-RP_n$。若最终 $|e_n|\\le D\\,P_n^{1-1/k}$，则存在 $U>0$ 使 $P_n/R^n\\to U$，且 $e_n=O(R^{(1-1/k)n})$。",
+            "title": "标量引理：次线性强迫给出正的指数系数"
+          }
+        },
+        "sha256": "3fb0017bf1393ddfc410cedda382fb2deb992b1830d2c7145f19befb7d1758e6"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "R>1, k>=2, P_n>0, P_n -> infinity, error bound eventually.",
+          "boundaries": "k=1 excluded (error would be linear). Positivity of U (not just convergence) is the key content.",
+          "conclusions": "P_n/R^n converges to a strictly positive limit U, and e_n = O(R^{(1-1/k)n}).",
+          "definitions": "e_n := P_{n+1} - R P_n. No other nonstandard notion.",
+          "domains": "R real, k natural >=2, D real, P : N -> R positive sequence.",
+          "nonvacuity": "P_n = R^n satisfies the hypotheses with e_n=0; the rounded orbits in the paper supply nontrivial instances.",
+          "prerequisites": "Convergence of infinite products with summable relative errors.",
+          "quantifiers": "For all R>1, k>=2, positive P tending to infinity, D: if eventually |P_{n+1}-R P_n| <= D P_n^{1-1/k} then exists U>0 with P_n/R^n -> U and exists K with |e_n| <= K R^{(1-1/k)n} eventually.",
+          "why_useful": "Gives the exponential rate with strictly positive coefficient via an infinite-product estimate; core of the main theorem."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T20:50:49.291660414Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "3fb0017bf1393ddfc410cedda382fb2deb992b1830d2c7145f19befb7d1758e6"
+        },
+        "role": "key_lemma",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 8,
+      "work": "bernath-a400645-consecutive-ratio"
+    },
+    {
+      "archive_sha256": "6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0",
+      "identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-abd5ed68c00f540045218f5f",
+      "package": {
+        "path": "prepared-paper-targets/37b43928c123b2f7c663330ef47c5f88518bf97745cf4dd9cdf28c59a711ec51.json",
+        "sha256": "2e66e4f79e59ce0a5050844fb7dd2fb73307f1cb47084b729b8723350c371666"
+      },
+      "provenance": {
+        "audit_sha256": "a8de4cd0c0753d912a12352e1489e2c50bd90edbeaafd32b900603e55db9e4b6",
+        "child_key": "f5a3e79cca1f5f6c00cec0d62da89dfc738a75f756bffd959f37fdbdcdd17a8f",
+        "proposal_sha256": "0b5616f4dd74ce5059d29a499c93f0d29cb3296f7786679559f78d1c5741a346",
+        "whole_audit_sha256": "bce6def9c7117a2742b9676f1f7ca3e40b1cc75b58fbbfdfbcbb79b025e68267",
+        "whole_key": "13ca6e1a10812976786a0fbef74c9c9314aa6f50bc63cecd6e0a732cf40027db",
+        "whole_proposal_sha256": "3699687af3240cfdb4133a5127f95c5003faa6db0ef2d05e978fedd739d9cf3b"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "id": 1464186478,
+        "origin": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "tree": "0f61f79df0f689de3cf26e88e0252a80c954364d"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c2",
+            "target_identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-c2b331f930f4712e04c2ea7d"
+          },
+          {
+            "entry_id": "c3",
+            "target_identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-46a3116d7e14c14bf07858d5"
+          },
+          {
+            "entry_id": "c4",
+            "target_identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-06c30cd3f4df08a0f5b0bd1b"
+          }
+        ],
+        "priority": "deep",
+        "reason": {
+          "en": "This is the main theorem and combines all the key lemmas.",
+          "zh": "这是主定理，综合了所有关键引理。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 27724,
+        "kind": "collected",
+        "locator": "quote_1: bytes 5941..6127 sha256 2c1bac573d9f9505554fb112437a7fac6dc28f350f9fd860cf2f9a5e31cfbb73; quote_2: bytes 6320..6510 sha256 709776e65d05647f40576adb8f370b44a1b6f230aaff29ef1282d2c590a32b70",
+        "path": "versions/v8/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 8, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 18381, \"sha256\": \"6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=8\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "sha256": "3027aafffeb3e647cc23bcab9e30e7daf787bccdda290836ad1b0f19717d85a3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/blob/06174e0653b04c86ee044c52b163cfc93e323ef7/versions/v8/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-abd5ed68c00f540045218f5f",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Filter Topology\n\n-- family sign pattern: fam = false is family A (all +1), fam = true is family B (oldest summand subtracted); source eq:A, eq:B\ndef coefSign (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\n-- radicand of F_{*,k} on the window x_n,...,x_{n+m-1}, real sequence\nnoncomputable def radR (fam : Bool) (m k : ℕ) (x : ℕ → ℝ) (n : ℕ) : ℝ :=\n  ∑ i ∈ Finset.range m, coefSign fam i * (x (n + i)) ^ k\n\n-- same for an integer sequence cast to the reals\nnoncomputable def radZ (fam : Bool) (m k : ℕ) (x : ℕ → ℤ) (n : ℕ) : ℝ :=\n  ∑ i ∈ Finset.range m, coefSign fam i * ((x (n + i) : ℝ)) ^ k\n\n-- p(R) = R^m - sum_i c_i R^i (eq:polynomials)\nnoncomputable def charVal (fam : Bool) (m : ℕ) (R : ℝ) : ℝ :=\n  R ^ m - ∑ i ∈ Finset.range m, coefSign fam i * R ^ i\n\n-- rounded recurrence (eq:rounded) with nonnegative radicand\ndef IsOrbitZ (fam : Bool) (m k : ℕ) (Q : ℝ → ℤ) (x : ℕ → ℤ) : Prop :=\n  ∀ n, 0 ≤ radZ fam m k x n ∧ x (n + m) = Q ((radZ fam m k x n) ^ ((1 : ℝ) / k))\n\n-- Theorem (thm:main)\ndef wishpool_target_prop : Prop :=\n  ∀ (fam : Bool) (m k : ℕ), 1 ≤ k → ((fam = false ∧ 2 ≤ m) ∨ (fam = true ∧ 4 ≤ m)) →\n    ∀ R : ℝ, 1 < R → charVal fam m R = 0 →\n      R < 2 ∧\n      -- (1) unrounded recurrence from nonzero real data 0 ≤ x_0 ≤ ... ≤ x_{m-1}\n      (∀ u : ℕ → ℝ, 0 ≤ u 0 → (∀ i, i + 1 < m → u i ≤ u (i + 1)) → 0 < u (m - 1) →\n        ∃ x : ℕ → ℝ, (∀ i, i < m → x i = u i) ∧\n          (∀ n, 0 ≤ radR fam m k x n ∧ x (n + m) = (radR fam m k x n) ^ ((1 : ℝ) / k)) ∧\n          Monotone x ∧\n          ∃ C : ℝ, 0 < C ∧ ∃ K : ℝ, ∀ n : ℕ, |x n - C * R ^ ((n : ℝ) / k)| ≤ K) ∧\n      -- (2) rounded recurrence from nondecreasing nonnegative integer data\n      (∀ Q : ℝ → ℤ, (Q = (fun z => ⌊z⌋) ∨ Q = (fun z => round z) ∨ Q = (fun z => ⌈z⌉)) →\n        ∀ u : ℕ → ℤ, 0 ≤ u 0 → (∀ i, i + 1 < m → u i ≤ u (i + 1)) →\n          (∃ x : ℕ → ℤ, (∀ i, i < m → x i = u i) ∧ IsOrbitZ fam m k Q x) ∧\n          ∀ x : ℕ → ℤ, (∀ i, i < m → x i = u i) → IsOrbitZ fam m k Q x →\n            Monotone x ∧\n            (BddAbove (Set.range x) → ∃ N : ℕ, ∃ c : ℤ, ∀ n, N ≤ n → x n = c) ∧\n            (¬ BddAbove (Set.range x) →\n              ∃ C : ℝ, 0 < C ∧ ∃ K K' : ℝ,\n                (∀ n : ℕ, |(x n : ℝ) - C * (R ^ ((1 : ℝ) / k)) ^ n| ≤ K) ∧\n                (∀ n : ℕ, 0 < x n →\n                  |(x (n + 1) : ℝ) / (x n : ℝ) - R ^ ((1 : ℝ) / k)| ≤ K' / (R ^ ((1 : ℝ) / k)) ^ n)))\n",
+        "reading": {
+          "en": {
+            "contribution": "Raising to the $k$-th power turns the rounded recurrence into a linear recurrence with a sublinear forcing error. The root structure of the polynomials, the scalar lemma (positivity of the dominant coefficient by an infinite-product estimate) and the forced linear recurrence lemma then give the exponential asymptotics for the powers, and a difference-of-powers factorization transfers them back to $x_n$ with $O(1)$ error.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang. The paper proves the needed root properties directly and notes that Akiyama–Evertse–Pethő on nearly linear recurrences gives an alternative route, and relates the signed polynomials to Sirvent's work.",
+            "motivation": "Rounded power-norm recurrences model OEIS sequences such as A063827, A400644, A400645 and Roldan's floor example. The question is whether rounding changes the growth rate; the result gives the limiting ratio $R^{1/k}$ with bounded absolute error from a positive exponential.",
+            "statement": "Fix an integer $k\\ge1$. Family A (memory $m\\ge2$): $F_{A,k}(u_0,\\dots,u_{m-1})=(\\sum_{i<m}u_i^k)^{1/k}$. Family B (memory $m\\ge4$): $F_{B,k}(u_0,\\dots,u_{m-1})=(\\sum_{i=1}^{m-1}u_i^k-u_0^k)^{1/k}$, with the nonnegative $k$-th root. Let $p_{A,m}(t)=t^m-\\sum_{i<m}t^i$ and $p_{B,m}(t)=t^m-\\sum_{i=1}^{m-1}t^i+1$, let $R>1$ be a root of the relevant polynomial, and $\\Lambda=R^{1/k}$. Then $R<2$ and: (1) for every nonzero nondecreasing nonnegative real seed, the recurrence $x_{n+m}=F(x_n,\\dots,x_{n+m-1})$ has an orbit (radicands nonnegative); it is nondecreasing and $x_n=CR^{n/k}+O(1)$ for some $C>0$. (2) For each rounding rule $Q\\in\\{\\text{floor},\\text{nearest integer},\\text{ceiling}\\}$ and every nondecreasing nonnegative integer seed, the rounded recurrence $x_{n+m}=Q(F(x_n,\\dots,x_{n+m-1}))$ has an orbit, every such orbit is nondecreasing, every bounded orbit is eventually constant, and every unbounded orbit satisfies $x_n=C\\Lambda^n+O(1)$ with $C>0$ and $x_{n+1}/x_n=\\Lambda+O(\\Lambda^{-n})$ (where $x_n>0$). Constants may depend on the seed.",
+            "title": "Rounding preserves the exponential growth rate of divergent power-norm orbits"
+          },
+          "zh": {
+            "contribution": "取 $k$ 次幂后，取整递推变为带次线性强迫误差的线性递推。多项式根结构、标量引理（用无穷乘积估计证明主导系数为正）与强迫线性递推引理给出幂的指数渐近，再通过幂差因式分解以 $O(1)$ 误差转回 $x_n$。",
+            "credit": "由马浩博和张文林证明。论文直接证明了所需的根性质，并指出 Akiyama–Evertse–Pethő 关于近线性递推的结果可给出另一条路径，同时将带符号多项式与 Sirvent 的工作相联系。",
+            "motivation": "取整的幂范数递推刻画了 OEIS 序列 A063827、A400644、A400645 及 Roldan 的取整例子。问题是取整是否改变增长率；该结果给出极限比值 $R^{1/k}$，且与正指数函数的绝对误差有界。",
+            "statement": "固定整数 $k\\ge1$。A 族（记忆长度 $m\\ge2$）：$F_{A,k}(u_0,\\dots,u_{m-1})=(\\sum_{i<m}u_i^k)^{1/k}$；B 族（$m\\ge4$）：$F_{B,k}(u_0,\\dots,u_{m-1})=(\\sum_{i=1}^{m-1}u_i^k-u_0^k)^{1/k}$，取非负 $k$ 次根。令 $p_{A,m}(t)=t^m-\\sum_{i<m}t^i$，$p_{B,m}(t)=t^m-\\sum_{i=1}^{m-1}t^i+1$，$R>1$ 为相应多项式的根，$\\Lambda=R^{1/k}$。则 $R<2$，并且：(1) 对每个非零、非降、非负的实初值，递推 $x_{n+m}=F(x_n,\\dots,x_{n+m-1})$ 有轨道（被开方数非负），该轨道非降，且对某个 $C>0$ 有 $x_n=CR^{n/k}+O(1)$。(2) 对每种取整规则 $Q\\in\\{\\text{向下取整},\\text{最近整数},\\text{向上取整}\\}$ 及每个非降非负整数初值，取整递推 $x_{n+m}=Q(F(x_n,\\dots,x_{n+m-1}))$ 有轨道，每条这样的轨道都非降，有界轨道最终为常数，无界轨道满足 $x_n=C\\Lambda^n+O(1)$（$C>0$）以及（在 $x_n>0$ 处）$x_{n+1}/x_n=\\Lambda+O(\\Lambda^{-n})$。常数可依赖于初值。",
+            "title": "取整保持幂范数发散轨道的指数增长率"
+          }
+        },
+        "sha256": "81b068858a44c09827e44162a24ceadd9bf8ff58122d25e185cc5284f663935b"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "Nondecreasing nonnegative initial data (nonzero in part 1); family A with m>=2 or family B with m>=4; k>=1; R>1 a root of p.",
+          "boundaries": "k=1 included (rounding trivial). Zero data in part 2 gives the zero orbit (bounded, constant). Ratio statement only where denominator positive. Nearest-integer ties do not occur for integer data; Lean uses Mathlib round.",
+          "conclusions": "R<2; existence and monotonicity of the orbit; asymptotic x_n = C R^{n/k}+O(1) (unrounded); for rounded integer orbits: bounded implies eventually constant, unbounded implies x_n = C Lambda^n + O(1) and ratio x_{n+1}/x_n = Lambda + O(Lambda^{-n}) where x_n>0, with C>0.",
+          "definitions": "Family A: F_{A,k}(u_0..u_{m-1}) = (sum_{i<m} u_i^k)^{1/k}; family B: F_{B,k} = (sum_{i=1}^{m-1} u_i^k - u_0^k)^{1/k}; k-th roots nonnegative real. Unrounded recurrence x_{n+m} = F(x_n..x_{n+m-1}); rounded recurrence x_{n+m} = Q(F(...)) with Q in {floor, nearest integer, ceiling}. Polynomials p_{A,m}(t) = t^m - sum_{i<m} t^i, p_{B,m}(t) = t^m - sum_{i=1}^{m-1} t^i + 1. R is a root >1 of the relevant polynomial; Lambda = R^{1/k}.",
+          "domains": "Family fam in {A,B}; memory m in N (m>=2 for A, m>=4 for B); k a positive integer; R real; real data in part 1, integer data in part 2; orbits x : N -> R or Z.",
+          "nonvacuity": "Explicit instances in the paper: family A m=2 k=2 seeds (1,2) (A063827), family A m=3 seeds (0,0,1), family B m=4 seeds (0,0,0,1) (A400645), all divergent under nearest rounding.",
+          "prerequisites": "Root structure lemma (s2), scalar lemma (s3), linear forced recurrence lemma (s4), projection with weights w_i, difference-of-powers factorization.",
+          "quantifiers": "For all family/memory/k and R>1 a root of p: R<2, and (1) for all real nonzero nondecreasing nonnegative data there exists an orbit (radicands nonnegative), which is nondecreasing and satisfies x_n = C R^{n/k} + O(1) for some C>0; (2) for every rounding rule and every nondecreasing nonnegative integer data, an orbit exists, and every such orbit is nondecreasing, bounded orbits are eventually constant, unbounded orbits satisfy x_n = C Lambda^n + O(1) and x_{n+1}/x_n = Lambda + O(Lambda^{-n}) with C>0 (C and O-constants may depend on data).",
+          "why_useful": "Settles the ratio limits of OEIS sequences A063827, A400644, A400645 and Roldan's floor example: limiting ratio is R^{1/k}, with bounded absolute error from a positive exponential."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T20:51:15.750629991Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "81b068858a44c09827e44162a24ceadd9bf8ff58122d25e185cc5284f663935b"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 8,
+      "work": "bernath-a400645-consecutive-ratio"
+    },
+    {
+      "archive_sha256": "6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0",
+      "identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-bc5d2b20a02b813826b28260",
+      "package": {
+        "path": "prepared-paper-targets/08bde0293c2531846060bd597c718b961f83bb304a13efe9fce4d38d63a195eb.json",
+        "sha256": "9be6f8d1b8fb77ec0c5d2cc48c3cf9b445ef2a10538f34f1b696e28cc83227ed"
+      },
+      "provenance": {
+        "audit_sha256": "f6e76dcfb9f99eec619410e86677ca448a4709c025e4e0d3f7a9d138d722e09c",
+        "child_key": "c311f7ae020ae1e4e636cfc469f4b49bc6b6ef034d953a4d73c1f4e82b7c559c",
+        "proposal_sha256": "9da239d8700310efcda906fb77aa0ff5b339dc389c6d34e22b489a166f734baa",
+        "whole_audit_sha256": "bce6def9c7117a2742b9676f1f7ca3e40b1cc75b58fbbfdfbcbb79b025e68267",
+        "whole_key": "13ca6e1a10812976786a0fbef74c9c9314aa6f50bc63cecd6e0a732cf40027db",
+        "whole_proposal_sha256": "3699687af3240cfdb4133a5127f95c5003faa6db0ef2d05e978fedd739d9cf3b"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "id": 1464186478,
+        "origin": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "tree": "0f61f79df0f689de3cf26e88e0252a80c954364d"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "next",
+        "reason": {
+          "en": "Elementary but needs careful case analysis over rounding rules.",
+          "zh": "初等但需按取整规则仔细分情形。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 27724,
+        "kind": "collected",
+        "locator": "quote_1: bytes 21458..21658 sha256 c55324fe6b744f920e9fd70cd0e3035172b7ba8be2e29e51dfd8f682e1cfaf36; quote_2: bytes 21753..22019 sha256 43ece1e4e04ea2d307f2f69c2ffd4ecf9b42ccaff9e251c6fead565b9576a7f1",
+        "path": "versions/v8/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 8, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 18381, \"sha256\": \"6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=8\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "sha256": "3027aafffeb3e647cc23bcab9e30e7daf787bccdda290836ad1b0f19717d85a3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/blob/06174e0653b04c86ee044c52b163cfc93e323ef7/versions/v8/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-bc5d2b20a02b813826b28260",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Filter Topology\n\n-- family sign pattern: fam = false is family A, fam = true is family B; source eq:A, eq:B\ndef coefSign (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\nnoncomputable def radZ (fam : Bool) (m k : ℕ) (x : ℕ → ℤ) (n : ℕ) : ℝ :=\n  ∑ i ∈ Finset.range m, coefSign fam i * ((x (n + i) : ℝ)) ^ k\n\n-- rounded recurrence (eq:rounded)\ndef IsOrbitZ (fam : Bool) (m k : ℕ) (Q : ℝ → ℤ) (x : ℕ → ℤ) : Prop :=\n  ∀ n, 0 ≤ radZ fam m k x n ∧ x (n + m) = Q ((radZ fam m k x n) ^ ((1 : ℝ) / k))\n\ndef IsDataZ (m : ℕ) (x : ℕ → ℤ) : Prop :=\n  0 ≤ x 0 ∧ ∀ i, i + 1 < m → x i ≤ x (i + 1)\n\n-- Proposition (prop:critical): family B, memory m = 3\ndef wishpool_target_prop : Prop :=\n  ∀ Q : ℝ → ℤ, (Q = (fun z => ⌊z⌋) ∨ Q = (fun z => round z) ∨ Q = (fun z => ⌈z⌉)) →\n    ∀ k : ℕ, 1 ≤ k →\n      (∀ x : ℕ → ℤ, IsDataZ 3 x → IsOrbitZ true 3 k Q x →\n        -- the two parity subsequences of increments stabilise\n        (∃ N : ℕ, ∀ n, N ≤ n → x (n + 3) - x (n + 2) = x (n + 1) - x n) ∧\n        -- divergent orbits grow linearly\n        (¬ BddAbove (Set.range x) →\n          ∃ D : ℤ, 0 < D ∧ ∃ K K' : ℝ,\n            (∀ n : ℕ, |(x n : ℝ) - (D : ℝ) / 2 * n| ≤ K) ∧\n            (∀ n : ℕ, 0 < x n → |(x (n + 1) : ℝ) / (x n : ℝ) - 1| ≤ K' / ((n : ℝ) + 1))) ∧\n        -- k = 1: increments alternate from the start\n        (k = 1 → ∀ n, x (n + 3) - x (n + 2) = x (n + 1) - x n)) ∧\n      -- floor rounding, k ≥ 2: every orbit is eventually flat\n      ((Q = (fun z => ⌊z⌋) ∧ 2 ≤ k) →\n        ∀ x : ℕ → ℤ, IsDataZ 3 x → IsOrbitZ true 3 k Q x →\n          ∃ N : ℕ, ∃ c : ℤ, ∀ n, N ≤ n → x n = c) ∧\n      -- ceiling: exactly the seeds not all equal diverge\n      (Q = (fun z => ⌈z⌉) →\n        ∀ x : ℕ → ℤ, IsDataZ 3 x → IsOrbitZ true 3 k Q x →\n          (¬ (x 0 = x 1 ∧ x 1 = x 2) ↔ ¬ BddAbove (Set.range x))) ∧\n      -- nearest rounding with k = 2: both eventually flat and divergent examples occur\n      ((Q = (fun z => round z) ∧ k = 2) →\n        (∃ x : ℕ → ℤ, IsDataZ 3 x ∧ IsOrbitZ true 3 k Q x ∧\n          ∃ N : ℕ, ∃ c : ℤ, ∀ n, N ≤ n → x n = c) ∧\n        (∃ x : ℕ → ℤ, IsDataZ 3 x ∧ IsOrbitZ true 3 k Q x ∧ ¬ BddAbove (Set.range x)))\n",
+        "reading": {
+          "en": {
+            "contribution": "Convexity of $u\\mapsto(u+h)^k-u^k$ and the fact that rounding preserves inequalities $c\\le t\\le c+h$ force the increments to be eventually 2-periodic. Case analysis by rounding rule then gives the stated dichotomies, with explicit examples such as seeds $(0,0,1)$, which freezes, and $(1,1,2)$, with $x_n=1+\\lfloor n/2\\rfloor$ (nearest, $k=2$).",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+            "motivation": "It explains why the restriction $m\\ge4$ for the signed family cannot be dropped: at the critical memory $3$ growth is linear and depends on the rounding rule rather than being exponential.",
+            "statement": "Consider family B with $m=3$: $x_{n+3}=Q\\big((x_{n+1}^k+x_{n+2}^k-x_n^k)^{1/k}\\big)$ for $Q\\in\\{\\text{floor},\\text{nearest},\\text{ceiling}\\}$, integer $k\\ge1$, nondecreasing nonnegative integer seed $(x_0,x_1,x_2)$, and increments $\\delta_n=x_{n+1}-x_n$. Then eventually $\\delta_{n+2}=\\delta_n$ (the two parity subsequences of increments become constant). Every unbounded orbit has $x_n=(D/2)n+O(1)$ for some integer $D>0$ and $x_{n+1}/x_n=1+O(1/n)$. For $k=1$, $\\delta_{n+2}=\\delta_n$ from the start under every rule. For floor and $k\\ge2$ every orbit is eventually constant. For ceiling, an orbit is unbounded iff the seed is nonconstant. For nearest rounding with $k=2$, both an eventually constant orbit and a divergent orbit occur.",
+            "title": "Critical memory three in the signed family: linear growth and rounding dependence"
+          },
+          "zh": {
+            "contribution": "$u\\mapsto(u+h)^k-u^k$ 的凸性及取整保持不等式 $c\\le t\\le c+h$，迫使增量最终以 2 为周期。再按取整规则分情形得到所述结论，并给出例子：初值 $(0,0,1)$ 冻结，$(1,1,2)$ 给出 $x_n=1+\\lfloor n/2\\rfloor$（最近整数，$k=2$）。",
+            "credit": "由马浩博和张文林证明。",
+            "motivation": "它解释了为何带符号族的限制 $m\\ge4$ 不能去掉：临界记忆长度 $3$ 时增长是线性的且依赖取整规则，而非指数增长。",
+            "statement": "考虑 B 族 $m=3$：$x_{n+3}=Q\\big((x_{n+1}^k+x_{n+2}^k-x_n^k)^{1/k}\\big)$，$Q\\in\\{\\text{向下取整},\\text{最近整数},\\text{向上取整}\\}$，整数 $k\\ge1$，非降非负整数初值 $(x_0,x_1,x_2)$，增量 $\\delta_n=x_{n+1}-x_n$。则最终 $\\delta_{n+2}=\\delta_n$（增量的两个奇偶子列最终为常数）。每条无界轨道对某个整数 $D>0$ 有 $x_n=(D/2)n+O(1)$ 且 $x_{n+1}/x_n=1+O(1/n)$。$k=1$ 时，对每种规则从一开始就有 $\\delta_{n+2}=\\delta_n$。向下取整且 $k\\ge2$ 时每条轨道最终为常数。向上取整时，轨道无界当且仅当初值非常数。最近整数取整且 $k=2$ 时，既有最终常数的轨道，也有发散的轨道。",
+            "title": "带符号族的临界记忆长度 3：线性增长与对取整规则的依赖"
+          }
+        },
+        "sha256": "6a223b50d50133fcb997f13e787c4b32060b8d6379ac4dd0cf166ef74ee07606"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "m=3, family B, nondecreasing nonnegative integer seeds, k>=1 (per part as stated).",
+          "boundaries": "k=1 and k>=2 split; constant seeds (all equal) bounded under ceiling.",
+          "conclusions": "As in quantifiers.",
+          "definitions": "Family B with m=3: x_{n+3} = Q((x_{n+1}^k + x_{n+2}^k - x_n^k)^{1/k}); Q floor, nearest or ceiling; increments d_n = x_{n+1}-x_n.",
+          "domains": "k>=1 integer; integer orbits with nondecreasing nonnegative seeds (x_0,x_1,x_2).",
+          "nonvacuity": "Paper examples: nearest, k=2: seed (0,0,1) freezes at 1; seed (1,1,2) gives x_n = 1+floor(n/2).",
+          "prerequisites": "Convexity of u -> (u+h)^k - u^k and inequalities c <= t <= c+h preserved by rounding.",
+          "quantifiers": "For every Q and k, every orbit: increments satisfy d_{n+2}=d_n eventually (parity subsequences stabilise); if unbounded then exists integer D>0 with x_n = (D/2)n + O(1) and x_{n+1}/x_n = 1+O(1/n); k=1: d_{n+2}=d_n for all n; floor with k>=2: every orbit eventually constant; ceiling: orbit unbounded iff seed not constant; nearest with k=2: an eventually constant orbit and a divergent orbit both exist.",
+          "why_useful": "Explains why the memory restriction m>=4 for the signed family cannot be dropped: the critical case m=3 has linear, rounding-dependent growth rather than exponential."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T20:51:02.675826471Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "6a223b50d50133fcb997f13e787c4b32060b8d6379ac4dd0cf166ef74ee07606"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 8,
+      "work": "bernath-a400645-consecutive-ratio"
+    },
+    {
+      "archive_sha256": "6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0",
+      "identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-bd2a056b0d42057f6bb2963e",
+      "package": {
+        "path": "prepared-paper-targets/3821a37beb77d66fe389dd4170a7d3c11fc7ea4c9e30584c33ba2d70cda0cbc3.json",
+        "sha256": "0951a3ba1dcaf4e9393010105b49720642e6144797f64a959ec89e4f76dd6974"
+      },
+      "provenance": {
+        "audit_sha256": "8058dd8eb915fdc17913ac0f965b6a7c7ed76349e4aa1491d42fcbb6f361f6c6",
+        "child_key": "2e61487cf41b7b54a1267e6222fca3782ee832d18353aa3349bc3276ef3fad9e",
+        "proposal_sha256": "bb5dafe5d8b09ad21a2e1ea4e196667c5b2b5e10ad93eef5dff72391151eeb49",
+        "whole_audit_sha256": "bce6def9c7117a2742b9676f1f7ca3e40b1cc75b58fbbfdfbcbb79b025e68267",
+        "whole_key": "13ca6e1a10812976786a0fbef74c9c9314aa6f50bc63cecd6e0a732cf40027db",
+        "whole_proposal_sha256": "3699687af3240cfdb4133a5127f95c5003faa6db0ef2d05e978fedd739d9cf3b"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "id": 1464186478,
+        "origin": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "tree": "0f61f79df0f689de3cf26e88e0252a80c954364d"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-abd5ed68c00f540045218f5f"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "Elementary integer-inequality arguments once monotonicity from the main theorem is available.",
+          "zh": "在主定理给出单调性后，只需初等整数不等式论证。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 27724,
+        "kind": "collected",
+        "locator": "quote_1: bytes 17313..17420 sha256 29fed6701757657eb04761bab4ba80a3bec4eb3f041c5c81ce21b883e7abe62e; quote_2: bytes 17427..17668 sha256 1df42c2ee304b00958afadd5034aa67fdf4d4e8b42903463a14b3644f5bf0867; quote_3: bytes 17685..17799 sha256 a0fe2aba565438d342c3f94ebc0ebe4381d6818edfd36addfed54220ad3a4ea7",
+        "path": "versions/v8/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 8, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 18381, \"sha256\": \"6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=8\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "sha256": "3027aafffeb3e647cc23bcab9e30e7daf787bccdda290836ad1b0f19717d85a3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/blob/06174e0653b04c86ee044c52b163cfc93e323ef7/versions/v8/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-bd2a056b0d42057f6bb2963e",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Filter Topology\n\n-- family sign pattern: fam = false is family A, fam = true is family B; source eq:A, eq:B\ndef coefSign (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\nnoncomputable def radZ (fam : Bool) (m k : ℕ) (x : ℕ → ℤ) (n : ℕ) : ℝ :=\n  ∑ i ∈ Finset.range m, coefSign fam i * ((x (n + i) : ℝ)) ^ k\n\n-- rounded recurrence (eq:rounded)\ndef IsOrbitZ (fam : Bool) (m k : ℕ) (Q : ℝ → ℤ) (x : ℕ → ℤ) : Prop :=\n  ∀ n, 0 ≤ radZ fam m k x n ∧ x (n + m) = Q ((radZ fam m k x n) ^ ((1 : ℝ) / k))\n\n-- nondecreasing nonnegative integer initial data\ndef IsDataZ (m : ℕ) (x : ℕ → ℤ) : Prop :=\n  0 ≤ x 0 ∧ ∀ i, i + 1 < m → x i ≤ x (i + 1)\n\n-- T_Q(d,k) = max {K ≥ 0 : Q(d^{1/k} K) = K}  (eq:T)\nnoncomputable def TQ (Q : ℝ → ℤ) (d k : ℕ) : ℕ :=\n  sSup {K : ℕ | Q ((d : ℝ) ^ ((1 : ℝ) / k) * K) = K}\n\ndef IsRuleQ (Q : ℝ → ℤ) : Prop :=\n  Q = (fun z => ⌊z⌋) ∨ Q = (fun z => round z) ∨ Q = (fun z => ⌈z⌉)\n\n-- Proposition (prop:escape), K = x_{m-1}\ndef wishpool_target_prop : Prop :=\n  ∀ Q : ℝ → ℤ, IsRuleQ Q → ∀ k : ℕ, 1 ≤ k →\n    -- (1) family A\n    (∀ m : ℕ, 2 ≤ m → ∀ x : ℕ → ℤ, IsDataZ m x → IsOrbitZ false m k Q x →\n      (BddAbove (Set.range x) ↔ x (m - 1) ≤ (TQ Q m k : ℤ)) ∧\n      (x (m - 1) ≤ (TQ Q m k : ℤ) → ∃ N : ℕ, ∀ n, N ≤ n → x n = x (m - 1))) ∧\n    -- (2) family B\n    (∀ m : ℕ, 4 ≤ m → ∀ x : ℕ → ℤ, IsDataZ m x → IsOrbitZ true m k Q x →\n      ((∃ n, (TQ Q (m - 2) k : ℤ) < x n) → ¬ BddAbove (Set.range x)) ∧\n      (x (m - 1) ≤ (TQ Q (m - 2) k : ℤ) →\n        ∃ N : ℕ, (N : ℤ) ≤ (m : ℤ) * ((TQ Q (m - 2) k : ℤ) - x (m - 1) + 1) ∧\n          ((∃ j, m ≤ j ∧ j < m + N ∧ (TQ Q (m - 2) k : ℤ) < x j) ∨\n            ∀ n, N ≤ n → x n = x N))) ∧\n    -- sufficient escape condition d K^k ≥ (K+1)^k, d = m (A) or m - 2 (B)\n    (∀ (fam : Bool) (m : ℕ), ((fam = false ∧ 2 ≤ m) ∨ (fam = true ∧ 4 ≤ m)) →\n      ∀ x : ℕ → ℤ, IsDataZ m x → IsOrbitZ fam m k Q x →\n        ((if fam = true then (m - 2 : ℕ) else m : ℕ) : ℝ) * ((x (m - 1) : ℝ)) ^ k\n            ≥ ((x (m - 1) : ℝ) + 1) ^ k →\n        ¬ BddAbove (Set.range x))\n",
+        "reading": {
+          "en": {
+            "contribution": "Using monotonicity of orbits (from the main theorem) and integer inequalities that characterize $T_Q$, a term above the threshold keeps growing, while at or below it the orbit is trapped and stabilizes. For family B the stabilization is bounded by a counting argument over at most $m(T-K+1)$ steps.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+            "motivation": "It makes the growth hypothesis of the main theorem checkable: boundedness for family A is decided by the top seed alone, and for family B by a finite computation.",
+            "statement": "Let $Q$ be floor, nearest or ceiling, $k\\ge1$, and take a nondecreasing nonnegative integer seed with top entry $K=x_{m-1}$. Put $d=m$ for family A (with $m\\ge2$) and $d=m-2$ for family B (with $m\\ge4$), and $T_Q(d,k)=\\max\\{K\\in\\mathbb Z_{\\ge0}:Q(d^{1/k}K)=K\\}$ (finite as $d\\ge2$). (1) Family A: the orbit is bounded iff $K\\le T_Q(m,k)$, and then its eventual value is $K$. (2) Family B: any term exceeding $T=T_Q(m-2,k)$ forces divergence; if $K\\le T$, then within at most $m(T-K+1)$ new terms the orbit either exceeds $T$ or reaches a permanent constant tuple, which decides every seed. (3) If $dK^k\\ge(K+1)^k$, the orbit is unbounded, for either family and every rounding rule.",
+            "title": "Escape criteria: bounded orbits of family A and a decision procedure for family B"
+          },
+          "zh": {
+            "contribution": "利用轨道的单调性（来自主定理）和刻画 $T_Q$ 的整数不等式：超过阈值的项会持续增长，不超过阈值则轨道被困并稳定。B 族的稳定步数由至多 $m(T-K+1)$ 步的计数论证给出。",
+            "credit": "由马浩博和张文林证明。",
+            "motivation": "它使主定理的增长假设可检验：A 族的有界性仅由最大初值决定，B 族则由有限计算决定。",
+            "statement": "设 $Q$ 为向下取整、最近整数或向上取整，$k\\ge1$，取非降非负整数初值，其最大项 $K=x_{m-1}$。A 族取 $d=m$（$m\\ge2$），B 族取 $d=m-2$（$m\\ge4$），并令 $T_Q(d,k)=\\max\\{K\\in\\mathbb Z_{\\ge0}:Q(d^{1/k}K)=K\\}$（因 $d\\ge2$ 而有限）。(1) A 族：轨道有界当且仅当 $K\\le T_Q(m,k)$，此时最终值为 $K$。(2) B 族：任一项超过 $T=T_Q(m-2,k)$ 即发散；若 $K\\le T$，则至多再计算 $m(T-K+1)$ 项，轨道要么超过 $T$，要么到达永久常数元组，从而判定每个初值。(3) 若 $dK^k\\ge(K+1)^k$，则对两族及每种取整规则轨道均无界。",
+            "title": "逃逸判据：A 族有界轨道与 B 族判定过程"
+          }
+        },
+        "sha256": "451fc60b6fa211eaa3e1992cfbc0b736e92d8a86aa7bbf20a8088f85d6118e06"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "Nondecreasing nonnegative integer seeds; family/memory ranges as in the main theorem.",
+          "boundaries": "K=0 gives d*0>=1 false so the sufficient condition is silent; ceiling has T_Q=0; K<=T case includes equality.",
+          "conclusions": "As in the three items above.",
+          "definitions": "d=m for family A, d=m-2 for family B. T_Q(d,k) = max{K in Z_{>=0} : Q(d^{1/k} K) = K} (finite since d>=2). K = x_{m-1}, the largest initial entry.",
+          "domains": "Q in {floor, nearest, ceiling}; k>=1; m>=2 (A) or m>=4 (B); x integer orbit with nondecreasing nonnegative integer seeds.",
+          "nonvacuity": "Paper examples: A with m=2,k=2 nearest has T=1 and seed (1,2) has K=2>1 so diverges; B with m=4,k=2 floor has T=2, (2,2,2,2) constant and (0,2,2,2) escapes.",
+          "prerequisites": "Monotonicity of orbits from Theorem s1; integer inequalities characterizing T_Q.",
+          "quantifiers": "For all Q, k, m, and seeds/orbits: (1) A: bounded iff K<=T_Q(m,k), eventual value K; (2) B: a term > T implies unbounded; if K<=T there is N <= m(T-K+1) such that either one of the new terms x_m..x_{m+N-1} exceeds T or the orbit is constant from index N on; (3) d K^k >= (K+1)^k implies unbounded for both families.",
+          "why_useful": "Completely decides boundedness for family A by the top seed alone and gives a finite decision procedure for family B, so the main theorem's growth hypothesis is checkable."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T20:51:02.675830978Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "451fc60b6fa211eaa3e1992cfbc0b736e92d8a86aa7bbf20a8088f85d6118e06"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 8,
+      "work": "bernath-a400645-consecutive-ratio"
+    },
+    {
+      "archive_sha256": "6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0",
+      "identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-c2b331f930f4712e04c2ea7d",
+      "package": {
+        "path": "prepared-paper-targets/56a62b0ed9d7ad70333b2ccfa29a926e012830274d848fb01efe1dba260f7d31.json",
+        "sha256": "96fdc6781fde16b9bbf350d7946888284b49f9458a2d8531fac43209b8587e86"
+      },
+      "provenance": {
+        "audit_sha256": "045d2ead5dba04aabe7f30e7450a7c893bddda7a392bcebc80784d809cd7cd5b",
+        "child_key": "a364cb587c12767b99df9cd1feb15133af8fb31a2531f470025f62daed18054c",
+        "proposal_sha256": "e8974f8c7c50adf82cc3c7882b038d8726dcc2d5190e5f1ea0a39224ffc46588",
+        "whole_audit_sha256": "bce6def9c7117a2742b9676f1f7ca3e40b1cc75b58fbbfdfbcbb79b025e68267",
+        "whole_key": "13ca6e1a10812976786a0fbef74c9c9314aa6f50bc63cecd6e0a732cf40027db",
+        "whole_proposal_sha256": "3699687af3240cfdb4133a5127f95c5003faa6db0ef2d05e978fedd739d9cf3b"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "id": 1464186478,
+        "origin": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "tree": "0f61f79df0f689de3cf26e88e0252a80c954364d"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "next",
+        "reason": {
+          "en": "Self-contained polynomial root analysis, but needs complex-analytic tools.",
+          "zh": "这是独立的多项式根分析，但需要复分析工具。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 27724,
+        "kind": "collected",
+        "locator": "quote_1: bytes 8067..8364 sha256 97d157a5dcf03ec5fa0cbbe81829d91a2fe15b19b19f2017d98f6091be1f34c8",
+        "path": "versions/v8/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 8, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 18381, \"sha256\": \"6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=8\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "sha256": "3027aafffeb3e647cc23bcab9e30e7daf787bccdda290836ad1b0f19717d85a3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/blob/06174e0653b04c86ee044c52b163cfc93e323ef7/versions/v8/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-c2b331f930f4712e04c2ea7d",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Filter Topology\n\n-- family sign pattern: fam = false is family A, fam = true is family B; source eq:polynomials\n-- p_{A,m}(t) = t^m - sum_{i<m} t^i ; p_{B,m}(t) = t^m - sum_{i=1}^{m-1} t^i + 1\ndef coefSign (fam : Bool) (i : ℕ) : ℝ := if fam = true ∧ i = 0 then -1 else 1\n\nnoncomputable def charPoly (fam : Bool) (m : ℕ) : Polynomial ℂ :=\n  Polynomial.X ^ m - ∑ i ∈ Finset.range m, Polynomial.C (coefSign fam i : ℂ) * Polynomial.X ^ i\n\ndef wishpool_target_prop : Prop :=\n  (∀ m : ℕ, 2 ≤ m → (charPoly false m).roots.Nodup ∧\n    ∃ R : ℝ, 1 < R ∧ R < 2 ∧ (charPoly false m).IsRoot (R : ℂ) ∧\n      (∀ t : ℝ, 0 < t → (charPoly false m).IsRoot (t : ℂ) → t = R) ∧\n      (∀ z : ℂ, (charPoly false m).IsRoot z → z ≠ (R : ℂ) → ‖z‖ < 1)) ∧\n  (∀ m : ℕ, 4 ≤ m → (charPoly true m).roots.Nodup ∧\n    ∃ R : ℝ, 1 < R ∧ R < 2 ∧ (charPoly true m).IsRoot (R : ℂ) ∧\n      (charPoly true m).IsRoot ((R⁻¹ : ℝ) : ℂ) ∧\n      (∀ t : ℝ, 0 < t → (charPoly true m).IsRoot (t : ℂ) → t = R ∨ t = R⁻¹) ∧\n      ((charPoly true m).roots.toFinset.filter (fun z : ℂ => ‖z‖ = 1)).card + 2 = m)\n",
+        "reading": {
+          "en": {
+            "contribution": "The proof counts positive roots by Descartes' rule, locates the dominant root in $(1,2)$ by the intermediate value theorem, uses Rouché's theorem to control the remaining roots for family A, and for family B analyzes the unit circle through an auxiliary function $H(\\theta)$ to count the roots on it.",
+            "credit": "Proved directly by Haobo Ma and Wenlin Zhang in Section 2 (Descartes' rule of signs, Rouché's theorem, intermediate value theorem); related to Sirvent's work on Littlewood polynomials.",
+            "motivation": "The dominant root $R$ and simplicity of roots are what the linear-recurrence asymptotics for $k$-th powers need. The case $p_{B,3}$ is excluded because of a double root at $1$.",
+            "statement": "Over $\\mathbb C$ let $p_{A,m}(t)=t^m-\\sum_{i=0}^{m-1}t^i$ and $p_{B,m}(t)=t^m-\\sum_{i=1}^{m-1}t^i+1$. For $m\\ge2$, $p_{A,m}$ has a simple root $R\\in(1,2)$ (its only positive root) and all other roots have modulus $<1$. For $m\\ge4$, $p_{B,m}$ has simple positive roots exactly $R$ and $R^{-1}$ with $1<R<2$, and exactly $m-2$ distinct roots on the unit circle. All roots of both polynomials are simple.",
+            "title": "Root structure of the characteristic polynomials of the two families"
+          },
+          "zh": {
+            "contribution": "证明用 Descartes 法则计正根个数，用介值定理将主导根定位在 $(1,2)$，A 族用 Rouché 定理控制其余根，B 族通过辅助函数 $H(\\theta)$ 分析单位圆并数出圆上的根。",
+            "credit": "由马浩博和张文林在第 2 节直接证明（用到 Descartes 符号法则、Rouché 定理、介值定理）；与 Sirvent 关于 Littlewood 多项式的工作相关。",
+            "motivation": "线性递推对 $k$ 次幂的渐近分析需要主导根 $R$ 及根的单性。$p_{B,3}$ 因在 $1$ 处有二重根而被排除。",
+            "statement": "在 $\\mathbb C$ 上令 $p_{A,m}(t)=t^m-\\sum_{i=0}^{m-1}t^i$，$p_{B,m}(t)=t^m-\\sum_{i=1}^{m-1}t^i+1$。对 $m\\ge2$，$p_{A,m}$ 有单根 $R\\in(1,2)$（也是其唯一正根），其余根模均 $<1$。对 $m\\ge4$，$p_{B,m}$ 的正根恰为单根 $R$ 与 $R^{-1}$（$1<R<2$），并恰有 $m-2$ 个互异的单位圆上的根。两个多项式的所有根都是单根。",
+            "title": "两族特征多项式的根结构"
+          }
+        },
+        "sha256": "9e9c07054c5bddb79bccf7f3baf42be1c7f43f51d327988ba45341b3ba8c08f8"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "m>=2 for p_A, m>=4 for p_B.",
+          "boundaries": "m=2,3 for A and m=4 for B included at the endpoints of the ranges; p_{B,3} excluded (double root at 1).",
+          "conclusions": "A: unique positive root R in (1,2), simple, all other complex roots have modulus <1. B: positive roots exactly R and 1/R with 1<R<2, exactly m-2 distinct roots on the unit circle, and all roots simple.",
+          "definitions": "p_{A,m}(t) = t^m - sum_{i=0}^{m-1} t^i; p_{B,m}(t) = t^m - sum_{i=1}^{m-1} t^i + 1, as complex polynomials.",
+          "domains": "m natural number (m>=2 for A, m>=4 for B); roots are complex numbers.",
+          "nonvacuity": "E.g. p_{A,2} = t^2 - t - 1 with R = golden ratio; p_{B,4} has R with r = R^2 given in the paper (A400645).",
+          "prerequisites": "Descartes' rule of signs, Rouche's theorem, intermediate value theorem on H(theta).",
+          "quantifiers": "For every m in range: all roots simple; there exists R in (1,2) with the stated root properties.",
+          "why_useful": "Gives the dominant root R and simplicity needed for the linear-recurrence asymptotics of the k-th powers."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T20:50:49.291651069Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "9e9c07054c5bddb79bccf7f3baf42be1c7f43f51d327988ba45341b3ba8c08f8"
+        },
+        "role": "key_lemma",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 8,
+      "work": "bernath-a400645-consecutive-ratio"
+    },
+    {
+      "archive_sha256": "6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0",
+      "identity": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/direct-eccc40960051b6623a3f35cc",
+      "package": {
+        "path": "prepared-paper-targets/861c7c40acd07dda67f77d48911659cf513985d4843ef781ab00798cfde9f805.json",
+        "sha256": "abf649d88667255907d65bc5d640ddc24259a735e4cac18008a66a2508e69e3c"
+      },
+      "provenance": {
+        "audit_sha256": "a1deb57e180783d24106fa7453dc485a7b0c30f707605b6bc1115fdce0259e25",
+        "child_key": "bf4f7ee099e53211a6c879be7401a2362e8ee8edfb4ac1a767e76655c58e1d75",
+        "proposal_sha256": "be11b498c82e56aac66996f30660b54a1d1c95cd87bdfc974109eba9fe01f9ee",
+        "whole_audit_sha256": "bce6def9c7117a2742b9676f1f7ca3e40b1cc75b58fbbfdfbcbb79b025e68267",
+        "whole_key": "13ca6e1a10812976786a0fbef74c9c9314aa6f50bc63cecd6e0a732cf40027db",
+        "whole_proposal_sha256": "3699687af3240cfdb4133a5127f95c5003faa6db0ef2d05e978fedd739d9cf3b"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "id": 1464186478,
+        "origin": "mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "tree": "0f61f79df0f689de3cf26e88e0252a80c954364d"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "Concrete two-term recurrence with a clear contraction argument.",
+          "zh": "具体的二项递推，压缩论证清晰。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 27724,
+        "kind": "collected",
+        "locator": "quote_1: bytes 24161..24310 sha256 ae79755bf4e890c3c5c5398d94222649803f8a9de983bcfb800c39166c56a03f",
+        "path": "versions/v8/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 8, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 18381, \"sha256\": \"6d6c40993f866133b8724fc4c82dbbfc77afc186308e857888b0a809dbe7dcc0\", \"url\": \"/api/v1/collected-papers/bernath-a400645-consecutive-ratio/files/source?version=8\"}, \"work\": \"bernath-a400645-consecutive-ratio\"}",
+        "revision": "06174e0653b04c86ee044c52b163cfc93e323ef7",
+        "sha256": "3027aafffeb3e647cc23bcab9e30e7daf787bccdda290836ad1b0f19717d85a3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.24369109-bounded-error-asymptotics-for-bernath-s-conjecture-oeis-a400645-revision-21/blob/06174e0653b04c86ee044c52b163cfc93e323ef7/versions/v8/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-eccc40960051b6623a3f35cc",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Filter Topology\n\n-- Recurrence (eq:rms): a_{n+1} = a_n + Q(sqrt((a_n^2 + a_{n-1}^2)/2)), seeds (1,2),\n-- Q = ceiling (A114833) or floor (A114834).\ndef IsRmsOrbit (Q : ℝ → ℤ) (a : ℕ → ℤ) : Prop :=\n  a 0 = 1 ∧ a 1 = 2 ∧\n    ∀ n, a (n + 2) = a (n + 1) + Q (Real.sqrt ((((a (n + 1) : ℝ)) ^ 2 + ((a n : ℝ)) ^ 2) / 2))\n\ndef wishpool_target_prop : Prop :=\n  ∀ Q : ℝ → ℤ, (Q = (fun z => ⌊z⌋) ∨ Q = (fun z => ⌈z⌉)) →\n    ∀ a : ℕ → ℤ, IsRmsOrbit Q a →\n      (∃! s : ℝ, 1 < s ∧ s < 2 ∧ s = 1 + Real.sqrt ((1 + s⁻¹ ^ 2) / 2) ∧\n        2 * s ^ 4 - 4 * s ^ 3 + s ^ 2 - 1 = 0) ∧\n      ∀ s : ℝ, 1 < s → s < 2 → s = 1 + Real.sqrt ((1 + s⁻¹ ^ 2) / 2) →\n        2 * s ^ 4 - 4 * s ^ 3 + s ^ 2 - 1 = 0 →\n        Tendsto (fun n => (a (n + 1) : ℝ) / (a n : ℝ)) atTop (𝓝 s)\n",
+        "reading": {
+          "en": {
+            "contribution": "The ratios $r_n=a_{n+1}/a_n$ follow a perturbed iteration of $g(t)=1+\\sqrt{(1+t^{-2})/2}$, which is a contraction on $[1,2]$ with $|g'|\\le1/2$. Rounding contributes $O(1/a_n)$ perturbations, and the classical perturbed-contraction argument gives convergence to the unique fixed point.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang using Bence Bernath's ratio-map contraction argument; the paper notes the fixed-point constant was earlier observed by Steinerberger in OEIS A114833.",
+            "motivation": "This determines the growth constant of two OEIS sequences, answering the limiting-ratio question for them.",
+            "statement": "Let $a_0=1$, $a_1=2$ and $a_{n+2}=a_{n+1}+Q\\big(\\sqrt{(a_{n+1}^2+a_n^2)/2}\\big)$ with $Q=\\lceil\\cdot\\rceil$ (A114833, initial zero omitted) or $Q=\\lfloor\\cdot\\rfloor$ (A114834). There is a unique $s\\in(1,2)$ satisfying $s=1+\\sqrt{(1+s^{-2})/2}$, equivalently $2s^4-4s^3+s^2-1=0$, and $a_{n+1}/a_n\\to s$ for either sequence.",
+            "title": "Limiting ratio of the root-mean-square sequences A114833 and A114834"
+          },
+          "zh": {
+            "contribution": "比值 $r_n=a_{n+1}/a_n$ 服从 $g(t)=1+\\sqrt{(1+t^{-2})/2}$ 的扰动迭代，而 $g$ 在 $[1,2]$ 上是压缩映射且 $|g'|\\le1/2$。取整带来 $O(1/a_n)$ 的扰动，经典的扰动压缩论证给出收敛到唯一不动点。",
+            "credit": "由马浩博和张文林证明，使用了 Bence Bernath 的比值映射压缩论证；论文指出该不动点常数此前已由 Steinerberger 在 OEIS A114833 中注意到。",
+            "motivation": "这确定了两个 OEIS 序列的增长常数，回答了它们的极限比值问题。",
+            "statement": "设 $a_0=1$，$a_1=2$，$a_{n+2}=a_{n+1}+Q\\big(\\sqrt{(a_{n+1}^2+a_n^2)/2}\\big)$，其中 $Q=\\lceil\\cdot\\rceil$（A114833，省略初始的 0）或 $Q=\\lfloor\\cdot\\rfloor$（A114834）。存在唯一的 $s\\in(1,2)$ 满足 $s=1+\\sqrt{(1+s^{-2})/2}$，等价于 $2s^4-4s^3+s^2-1=0$，并且两个序列都有 $a_{n+1}/a_n\\to s$。",
+            "title": "均方根序列 A114833 与 A114834 的极限比值"
+          }
+        },
+        "sha256": "f91e41f905aed26a5d4a8fe323da1f741d74acb46b4d590c2874b8a34317efcd"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "Seeds (1,2); rounding floor or ceiling.",
+          "boundaries": "a_n>=1 so ratios are defined; s strictly between 1 and 2.",
+          "conclusions": "Ratio converges to the unique s in (1,2) with s = 1+sqrt((1+s^{-2})/2), equivalently 2s^4-4s^3+s^2-1=0.",
+          "definitions": "The two sequences satisfy a_{n+1} = a_n + Q(sqrt((a_n^2 + a_{n-1}^2)/2)) (eq:rms) with Q = ceiling (A114833) or floor (A114834), initial pair (1,2) (initial zero of A114833 omitted).",
+          "domains": "a : N -> Z integers; Q in {floor, ceiling}; s real.",
+          "nonvacuity": "Sequences exist for the recurrence (deterministic from seeds (1,2)).",
+          "prerequisites": "Contraction of g(t)=1+sqrt((1+t^{-2})/2) on [1,2] with |g'|<=1/2 and classical perturbed-contraction convergence.",
+          "quantifiers": "For each Q in {floor, ceil} and the sequence a with a_0=1, a_1=2 and recurrence: there exists a unique s in (1,2) satisfying the fixed-point equation and the quartic, and a_{n+1}/a_n -> s.",
+          "why_useful": "Determines the growth constant of two OEIS sequences, answering the limiting-ratio question."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-12T20:50:36.046987683Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "f91e41f905aed26a5d4a8fe323da1f741d74acb46b4d590c2874b8a34317efcd"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 8,
+      "work": "bernath-a400645-consecutive-ratio"
     },
     {
       "archive_sha256": "0df6f71620156c76b18d2f65b8062992175013bf8ee0d9a9c9eb429254058b9b",
