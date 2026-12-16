@@ -9,7 +9,9 @@ pub const SCHEMA: &str = "mathesis.lean4human-results-index.v1";
 const SNAPSHOT: &str = "mathesis.lean4human-result-observation.v1";
 const MAX_PAGES: usize = 100;
 const MAX_TOTAL: usize = 16 * 1024 * 1024;
-const MAX_INDEX: usize = 32 * 1024 * 1024;
+/// The largest results index the projection writes; public readers of the
+/// published file accept the same bound.
+pub const MAX_INDEX: usize = 32 * 1024 * 1024;
 
 fn native_sha(value: &str) -> Result<()> {
     ensure(
