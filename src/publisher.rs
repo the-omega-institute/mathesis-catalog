@@ -2148,10 +2148,15 @@ pub fn verify_after(
                             && fetch
                                 .fetch(
                                     &format!("{SITE}/{name}"),
+                                    // Each index is read back with the bound
+                                    // its own projection writes under.
                                     if name.as_str()
                                         == crate::paper_pipeline::whole::publication::FEED
                                     {
                                         crate::paper_pipeline::whole::publication::MAX_FEED_BUDGET
+                                    } else if name.as_str() == crate::lean4human_sync::results::FEED
+                                    {
+                                        crate::lean4human_sync::results::MAX_INDEX
                                     } else {
                                         8 * 1024 * 1024
                                     },
@@ -2332,6 +2337,64 @@ fn prepared_readback_accepts_the_published_index_budget_and_retains_package_boun
     let mismatch = verify(stage, &public).unwrap();
     assert!(!verification_complete(&mismatch, true));
     assert_eq!(mismatch["prepared_first_mismatch"], public.package_path);
+}
+
+#[cfg(test)]
+#[test]
+fn prepared_readback_accepts_the_results_index_up_to_its_projection_bound() {
+    use crate::lean4human_sync::results;
+    use crate::paper_pipeline::whole::publication as prepared;
+    struct BoundedPublic {
+        feed: Vec<u8>,
+        results: Vec<u8>,
+    }
+    impl doi::Fetch for BoundedPublic {
+        fn fetch(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
+            let bytes = if url == format!("{SITE}/{}", prepared::FEED) {
+                &self.feed
+            } else {
+                assert_eq!(url, format!("{SITE}/{}", results::FEED));
+                assert_eq!(cap, results::MAX_INDEX);
+                &self.results
+            };
+            ensure(bytes.len() <= cap, "HTTP response exceeds limit")?;
+            Ok(bytes.clone())
+        }
+    }
+    let temp = tempfile::tempdir().unwrap();
+    let stage = temp.path();
+    write(&stage.join("plan.json"), &json!({})).unwrap();
+    write(&stage.join("factory/factory.json"), &json!({"entries":[]})).unwrap();
+    // Larger than the 8 MiB package bound, as the production index became.
+    let mut public = BoundedPublic {
+        feed: b"prepared target projection".to_vec(),
+        results: vec![b' '; 11 * 1024 * 1024],
+    };
+    let receipt = stage.join("applied-prepared-targets.json");
+    let save_receipt = |public: &BoundedPublic| {
+        write(
+            &receipt,
+            &json!({(prepared::FEED):sha(&public.feed),
+            (results::FEED):sha(&public.results)}),
+        )
+        .unwrap();
+    };
+    save_receipt(&public);
+    assert!(verification_complete(
+        &verify(stage, &public).unwrap(),
+        true
+    ));
+
+    public.results.push(b'x');
+    let mismatch = verify(stage, &public).unwrap();
+    assert!(!verification_complete(&mismatch, true));
+    assert_eq!(mismatch["prepared_first_mismatch"], results::FEED);
+
+    public.results = vec![b' '; results::MAX_INDEX + 1];
+    save_receipt(&public);
+    let mismatch = verify(stage, &public).unwrap();
+    assert!(!verification_complete(&mismatch, true));
+    assert_eq!(mismatch["prepared_first_mismatch"], results::FEED);
 }
 
 fn verify_row(stage: &Path, plan: &Value, row: &Value, fetch: &dyn doi::Fetch) -> Result<Value> {
