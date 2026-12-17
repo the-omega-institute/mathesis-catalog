@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-16T23:29:32.170741088Z`.
+Snapshot: `2026-12-17T01:28:53.330511193Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -182,7 +182,7 @@ Snapshot: `2026-12-16T23:29:32.170741088Z`.
 | [Manju–Sharma's outer-derivation conjecture: a correction from Noferini–Williams Smith forms](https://github.com/mathesis-papers/10.5281-zenodo.24487347-manju-sharma-s-outer-derivation-conjecture-a-correction-from-noferini) | 2 | [DOI](https://doi.org/10.5281/zenodo.24487348) |  | 0 / 0 / 0 | 7 no target yet |
 | [The cograph distance gap and multiplicity questions of Manna, Mandal and Tura: an extension of Dong’s answer](https://github.com/mathesis-papers/10.5281-zenodo.24637992-the-cograph-distance-gap-and-multiplicity-questions-of-manna-mandal-and) | 2 | [DOI](https://doi.org/10.5281/zenodo.24637993) |  | 0 / 0 / 0 | 3 no target yet |
 | [Proof of Markey's five-site growth identity and Shannon's region formulas](https://github.com/mathesis-papers/10.5281-zenodo.24483899-proof-of-markey-s-five-site-growth-identity-and-shannon-s-region-formulas) | 3 | [DOI](https://doi.org/10.5281/zenodo.24483900) |  | 0 / 0 / 0 | 7 no target yet |
-| [A sharp negative answer to Martínez's largest-prime question for commuting π-elements](https://github.com/mathesis-papers/10.5281-zenodo.25251809-a-sharp-negative-answer-to-martinez-s-largest-prime-question-for-commuting) | 2 | Awaiting DOI |  | 0 / 0 / 0 | 4 no target yet |
+| [A sharp negative answer to Martínez's largest-prime question for commuting π-elements](https://github.com/mathesis-papers/10.5281-zenodo.25251809-a-sharp-negative-answer-to-martinez-s-largest-prime-question-for-commuting) | 2 | [DOI](https://doi.org/10.5281/zenodo.25251810) |  | 0 / 0 / 0 | 4 no target yet |
 | [Mathar's half-factorial recurrence conjectures: extensions of Jovovic's formulas and Barry's array sums](https://github.com/mathesis-papers/10.5281-zenodo.24412941-mathar-s-half-factorial-recurrence-conjectures-extensions-of-jovovic-s) | 2 | [DOI](https://doi.org/10.5281/zenodo.24412942) |  | 0 / 0 / 0 | 7 no target yet |
 | [Weighted extensions of Jovovic's 2003 formula: resolving Mathar's conjecture (OEIS A084261, FORMULA, 30 November 2012)](https://github.com/mathesis-papers/10.5281-zenodo.24408320-weighted-extensions-of-jovovic-s-2003-formula-resolving-mathar-s-conjecture) | 2 | [DOI](https://doi.org/10.5281/zenodo.24408321) |  | 0 / 0 / 0 | 6 no target yet |
 | [Prime-shift extensions of Kaplansky–Riordan's ménage identities: Mathar's recurrence and van Hoeij's congruences](https://github.com/mathesis-papers/10.5281-zenodo.24413793-prime-shift-extensions-of-kaplansky-riordan-s-menage-identities-mathar-s) | 2 | [DOI](https://doi.org/10.5281/zenodo.24413794) |  | 0 / 0 / 0 | 9 no target yet |
