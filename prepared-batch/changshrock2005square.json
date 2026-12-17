@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "changshrock2005square",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24873967-a-proof-of-chang-and-shrock-s-eigenvalue-conjectures-for-toroidal-potts",
+  "revision": "5e4746fb048a3a5a8abaf7941a7670dfb4278945",
+  "tree": "935b6ca9ce7d481d0973516e9e3c83f97b2c2998"
+ },
+ "archive_sha256": "609cc89a1b147a8661764da08a53edd8892dd122a2d25c96d0f25191e4ca0168",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7111, \"sha256\": \"609cc89a1b147a8661764da08a53edd8892dd122a2d25c96d0f25191e4ca0168\", \"url\": \"/api/v1/collected-papers/changshrock2005square/files/source?version=2\"}, \"work\": \"changshrock2005square\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-79ea51710dfe6c5fe120c437",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "99897905d955e3e2d1401e726a7aa681b3f064687541167656890ee9a3cb1425",
+    "bytes": 10174,
+    "locator": "quote_1: bytes 4463..4587 sha256 f9a5bd15cf830ae6b94da4ab1b49067a678b10edfee80dcd8448de3630dbd2cf"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Ring `R = ℤ[q,v]` (source §1): `q = X 0`, `v = X 1`. -/\nabbrev PR := MvPolynomial (Fin 2) ℤ\nnoncomputable def pq : PR := MvPolynomial.X 0\nnoncomputable def pv : PR := MvPolynomial.X 1\n\n/-- Source §1: basis states of degree `L-1`; a state is a labelling `lab` of the sites\n(label `0` = unmarked), either all singletons (bijection onto labels `0..L-1`), or one cyclically\nadjacent marked pair with all other sites marked singletons, labels exactly `1..L-1`. -/\ndef Valid (L : ℕ) (lab : Fin L → ℕ) : Prop :=\n  ((∀ j, lab j < L) ∧ Function.Injective lab) ∨\n  (∃ i, lab i = lab (finRotate L i) ∧ (∀ j, 1 ≤ lab j ∧ lab j < L) ∧\n      ∀ m, 1 ≤ m → m < L → ∃ j, lab j = m)\n\nabbrev St (L : ℕ) := {lab : Fin L → ℕ // Valid L lab}\n/-- The free `R`-module `M_L` on the states. -/\nabbrev PMod (L : ℕ) := St L →₀ PR\n\nnoncomputable def mkState (L : ℕ) (lab : Fin L → ℕ) : PMod L :=\n  if h : Valid L lab then Finsupp.single ⟨lab, h⟩ 1 else 0\n\n/-- Join rule: already joined pair unchanged; unmarked site merges with marked neighbour\n(retaining its mark); different marks give zero. -/\ndef joinLab {L : ℕ} (i j : Fin L) (lab : Fin L → ℕ) : Option (Fin L → ℕ) :=\n  if lab i = lab j then some lab\n  else if lab i = 0 then some (Function.update lab i (lab j))\n  else if lab j = 0 then some (Function.update lab j (lab i))\n  else none\n\nnoncomputable def Jop (L : ℕ) (i j : Fin L) : Module.End PR (PMod L) :=\n  Finsupp.linearCombination PR (fun s : St L =>\n    match joinLab i j s.1 with\n    | some l => mkState L l\n    | none => 0)\n\n/-- Detach rule: `q` times the state if `i` unmarked; removes `i` from a marked pair\nmaking it an unmarked singleton; zero on a marked singleton. -/\nnoncomputable def Dop (L : ℕ) (i : Fin L) : Module.End PR (PMod L) :=\n  Finsupp.linearCombination PR (fun s : St L =>\n    if s.1 i = 0 then pq • Finsupp.single s 1\n    else if ∃ j, j ≠ i ∧ s.1 j = s.1 i then mkState L (Function.update s.1 i 0)\n    else 0)\n\n/-- `∏ (I + v J_{i,i+1})` over the sites `i` satisfying `p`, in increasing order of `i`. -/\nnoncomputable def Hop (L : ℕ) (p : Fin L → Prop) : Module.End PR (PMod L) :=\n  (((List.finRange L).filter (fun i => decide (p i))).map\n    (fun i => (1 : Module.End PR (PMod L)) + pv • Jop L i (finRotate L i))).prod\n\n/-- `V = ∏ (v I + D_i)`. -/\nnoncomputable def Vop (L : ℕ) : Module.End PR (PMod L) :=\n  ((List.finRange L).map (fun i => pv • (1 : Module.End PR (PMod L)) + Dop L i)).prod\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 2 ≤ L →\n    ∃ w : PMod L, w ≠ 0 ∧\n      (Vop L * Hop L (fun _ => True)) w = (pv ^ (L - 1) * (pv + pq)) • w\n",
+   "target_sha256": "a5b1c1fb4bd2dee30667a39589ac66eccdb0b6614b06cb66bab6f1501f9f9dcc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a5b1c1fb4bd2dee30667a39589ac66eccdb0b6614b06cb66bab6f1501f9f9dcc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T12:53:17.576812038Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "R = Z[q,v]. Sites S = {0..L-1} cyclic, i^+ = i+1 mod L. Basis states of M_L (d = L-1): labelled slice partitions with d blocks marked by distinct labels 1..d; either all singletons with one unmarked (label 0), or one cyclically adjacent marked pair with all other sites marked singletons. Join J_{ij}: already-joined pair unchanged; unmarked site merges with marked neighbour retaining the mark; different marks give 0. Detach D_i: q times the state if i unmarked; removes i from a marked pair giving an unmarked singleton; 0 on a marked singleton. H = prod_{i=0}^{L-1} (I + v J_{i,i^+}), V = prod_i (vI + D_i) (increasing i, rightmost acts first), T = VH.",
+     "domains": "L integer >= 2; q,v independent indeterminates; M_L free R-module on the states; T an R-linear endomorphism of M_L.",
+     "quantifiers": "For all L >= 2 there exists a nonzero w in M_L with T w = v^{L-1}(v+q) w.",
+     "assumptions": "L >= 2 only.",
+     "conclusions": "T has a nonzero eigenvector in M_L (over R) with eigenvalue v^{L-1}(v+q), i.e. w != 0 and T w = v^{L-1}(v+q) w.",
+     "boundaries": "L = 2 included: both cyclic bonds have the same endpoints so H contains the same factor twice, and there is a single pair state (3-dimensional block as in Chang-Shrock (6.2)). Eigenvector is nonzero in the polynomial ring (no invertibility of v needed).",
+     "nonvacuity": "The paper's explicit eigenvector w = sum over permutations sigma of sgn(sigma) e_sigma has coefficient 1 on the identity state, so is nonzero; the module is nonzero for every L >= 2.",
+     "why_useful": "Proves Chang and Shrock's conjecture (5.18) that the Tutte block of degree L-1 has eigenvalue x for every toroidal square-lattice width L >= 2.",
+     "prerequisites": "Definitions of the labelled join-detach block from Chang-Shrock Sec. II; elementary sign-reversing involution (swap labels at a bond)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A toroidal square-lattice transfer block has the eigenvalue v^(L-1)(v+q)",
+     "statement": "Let $R=\\mathbb Z[q,v]$ and let the sites be $\\mathbb Z/L$, with $i^+=i+1 \\bmod L$. Let $M_L$ be the free $R$-module on the labelled states with $d=L-1$ marked blocks: either all sites are singletons, with distinct labels in $\\{1,\\dots,d\\}$ on all but one (unmarked) site; or one cyclically adjacent pair of sites carries a single mark and every other site is a marked singleton, with all labels $1,\\dots,d$ distinct. The join $J_{ij}$ leaves an already-joined pair unchanged; an unmarked site joined to a marked neighbour merges and keeps the mark; two different marks give $0$. The detach $D_i$ multiplies by $q$ if $i$ is unmarked, turns a marked pair containing $i$ into an unmarked singleton at $i$ (removing $i$ from the pair), and gives $0$ on a marked singleton. Put $H=\\prod_{i=0}^{L-1}(I+vJ_{i,i^+})$ and $V=\\prod_{i=0}^{L-1}(vI+D_i)$ (increasing $i$, rightmost acting first), and $T=VH$. Statement: for every integer $L\\ge2$ there is a nonzero $w\\in M_L$ with $Tw=v^{L-1}(v+q)\\,w$. (For $L=2$ both cyclic bonds have the same endpoints, so $H$ contains the same factor twice, and there is a single pair state.)",
+     "motivation": "Chang and Shrock computed the transfer matrix of the toroidal Potts model on strips at small widths and observed this eigenvalue in the degree-(L-1) Tutte block. The question is whether it occurs at every width.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It settles the conjecture of Chang and Shrock (arXiv:cond-mat/0506274, Sec. V.C, after (5.18)) that this block has eigenvalue x for every toroidal square-lattice width L≥2.",
+     "contribution": "The authors exhibit an explicit eigenvector: the alternating sum over permutations of labelled singleton states, weighted by the sign of the permutation. A sign-reversing involution (swapping labels across a bond) shows that every horizontal factor fixes it, and the vertical factor then acts by the scalar v^{L-1}(v+q). The vector has coefficient 1 on the identity state, so it is nonzero."
+    },
+    "zh": {
+     "title": "环面方格带转移矩阵块具有特征值 v^(L-1)(v+q)",
+     "statement": "设 $R=\\mathbb Z[q,v]$,格点为 $\\mathbb Z/L$,$i^+=i+1 \\bmod L$。设 $M_L$ 为以含 $d=L-1$ 个标记块的带标签状态为基的自由 $R$-模:状态要么全为单点,除一个(未标记)格点外其余格点带互不相同的标签 $1,\\dots,d$;要么恰有一对循环相邻格点共用一个标记,其余格点均为带标记的单点,所有标签 $1,\\dots,d$ 互不相同。连接算子 $J_{ij}$:已连接的一对保持不变;未标记格点与带标记的邻点合并并保留该标记;两个不同标记相遇则得 $0$。分离算子 $D_i$:若 $i$ 未标记则乘以 $q$;若 $i$ 属于带标记的对,则把 $i$ 从该对中移除,得到 $i$ 处的未标记单点;对带标记的单点得 $0$。令 $H=\\prod_{i=0}^{L-1}(I+vJ_{i,i^+})$,$V=\\prod_{i=0}^{L-1}(vI+D_i)$(按 $i$ 递增,最右者先作用),$T=VH$。命题:对每个整数 $L\\ge2$,存在非零 $w\\in M_L$ 使得 $Tw=v^{L-1}(v+q)\\,w$。(当 $L=2$ 时两条循环键端点相同,$H$ 含两次相同因子,且仅有一个对状态。)",
+     "motivation": "Chang 与 Shrock 在小宽度下计算了环面 Potts 模型带状转移矩阵,在 (L-1) 次 Tutte 块中观察到该特征值。问题是它是否在所有宽度下都出现。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它解决了 Chang 与 Shrock 的猜想(arXiv:cond-mat/0506274,第 V.C 节,(5.18) 之后):对每个环面方格宽度 L≥2,该块具有特征值 x。",
+     "contribution": "作者给出显式特征向量:带标签单点状态按置换符号加权的交错和。通过符号反转对合(在一条键上交换标签)证明每个水平因子都固定该向量,随后竖直因子以标量 v^{L-1}(v+q) 作用。该向量在恒等状态上的系数为 1,故非零。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The base case: an explicit alternating vector and a sign-cancellation argument. The other two targets build on it.",
+     "zh": "基础情形:显式的交错向量加上符号抵消论证,另外两个目标都建立在它之上。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean encoding of states (Valid: injective labelling with values <L, or a cyclically adjacent equal pair with labels exactly 1..L-1), join, detach, H=∏(I+vJ), V=∏(vI+D), T=V*H with increasing-i List.prod matches the note's Section 1 definitions, including L=2 where the single pair state and the doubled bond factor arise naturally. The statement ∀ L≥2, ∃ w≠0, (V*H) w = v^(L-1)(v+q)•w is exactly Theorem 1; L-1 is safe in ℕ and the module is nonzero so it is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "612bfe3e009133426d86d095cc74251e7aabff207fcdab4d9a63a914fe943ecd",
+    "child_key": "5af5322058118353a05ba87565e143d956b4ac97521bab9571fcbf5b0a819a21",
+    "whole_proposal_sha256": "4c450604b2193a6e0f2f5c27955703c3f3210a852887ad365ffd25855763333c",
+    "whole_audit_sha256": "f7a5f6a005d714b0a9e80f00aed73aed3b9795f0a4852d84cb9001ccb997f597",
+    "proposal_sha256": "2954e554e1ade192537721e357d5fb4c204e56e641e16438bfd37f1ce074de20",
+    "audit_sha256": "38b287221ea77605e8b9519263ca58a86554d0c4d8bb0fe7f91e750e0ea9b518"
+   }
+  },
+  {
+   "id": "direct-78eed0bb9ea08a907709eaaf",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "99897905d955e3e2d1401e726a7aa681b3f064687541167656890ee9a3cb1425",
+    "bytes": 10174,
+    "locator": "quote_1: bytes 5707..5852 sha256 ffffdf804dcdbe1367c6fac5a6d5ca3d54fc99dc0057c6bac42b348793ad833f"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Ring `R = ℤ[q,v]` (source §1): `q = X 0`, `v = X 1`. -/\nabbrev PR := MvPolynomial (Fin 2) ℤ\nnoncomputable def pq : PR := MvPolynomial.X 0\nnoncomputable def pv : PR := MvPolynomial.X 1\n\n/-- Source §1: basis states of degree `L-1`; a state is a labelling `lab` of the sites\n(label `0` = unmarked), either all singletons (bijection onto labels `0..L-1`), or one cyclically\nadjacent marked pair with all other sites marked singletons, labels exactly `1..L-1`. -/\ndef Valid (L : ℕ) (lab : Fin L → ℕ) : Prop :=\n  ((∀ j, lab j < L) ∧ Function.Injective lab) ∨\n  (∃ i, lab i = lab (finRotate L i) ∧ (∀ j, 1 ≤ lab j ∧ lab j < L) ∧\n      ∀ m, 1 ≤ m → m < L → ∃ j, lab j = m)\n\nabbrev St (L : ℕ) := {lab : Fin L → ℕ // Valid L lab}\n/-- The free `R`-module `M_L` on the states. -/\nabbrev PMod (L : ℕ) := St L →₀ PR\n\nnoncomputable def mkState (L : ℕ) (lab : Fin L → ℕ) : PMod L :=\n  if h : Valid L lab then Finsupp.single ⟨lab, h⟩ 1 else 0\n\n/-- Join rule: already joined pair unchanged; unmarked site merges with marked neighbour\n(retaining its mark); different marks give zero. -/\ndef joinLab {L : ℕ} (i j : Fin L) (lab : Fin L → ℕ) : Option (Fin L → ℕ) :=\n  if lab i = lab j then some lab\n  else if lab i = 0 then some (Function.update lab i (lab j))\n  else if lab j = 0 then some (Function.update lab j (lab i))\n  else none\n\nnoncomputable def Jop (L : ℕ) (i j : Fin L) : Module.End PR (PMod L) :=\n  Finsupp.linearCombination PR (fun s : St L =>\n    match joinLab i j s.1 with\n    | some l => mkState L l\n    | none => 0)\n\n/-- Detach rule: `q` times the state if `i` unmarked; removes `i` from a marked pair\nmaking it an unmarked singleton; zero on a marked singleton. -/\nnoncomputable def Dop (L : ℕ) (i : Fin L) : Module.End PR (PMod L) :=\n  Finsupp.linearCombination PR (fun s : St L =>\n    if s.1 i = 0 then pq • Finsupp.single s 1\n    else if ∃ j, j ≠ i ∧ s.1 j = s.1 i then mkState L (Function.update s.1 i 0)\n    else 0)\n\n/-- `∏ (I + v J_{i,i+1})` over the sites `i` satisfying `p`, in increasing order of `i`. -/\nnoncomputable def Hop (L : ℕ) (p : Fin L → Prop) : Module.End PR (PMod L) :=\n  (((List.finRange L).filter (fun i => decide (p i))).map\n    (fun i => (1 : Module.End PR (PMod L)) + pv • Jop L i (finRotate L i))).prod\n\n/-- `V = ∏ (v I + D_i)`. -/\nnoncomputable def Vop (L : ℕ) : Module.End PR (PMod L) :=\n  ((List.finRange L).map (fun i => pv • (1 : Module.End PR (PMod L)) + Dop L i)).prod\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 2 ≤ L → Even L →\n    ∃ w : PMod L, w ≠ 0 ∧\n      ((Vop L * Hop L (fun i => i.val % 2 = 1)) * (Vop L * Hop L (fun i => i.val % 2 = 0))) w\n        = (pv ^ (2 * (L - 1)) * (pv + pq) ^ 2) • w\n",
+   "target_sha256": "c1cd1a6844390e34658ed2c4009f159e2439e2cbd1b15ce6c2d3ce4ca4aa5554",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c1cd1a6844390e34658ed2c4009f159e2439e2cbd1b15ce6c2d3ce4ca4aa5554",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T12:53:26.858508920Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same labelled block M_L, J, D, V as in the square case. H_0 and H_1 are the products of factors I+vJ_{i,i^+} over even i and over odd i respectively (increasing i). The honeycomb operator is (V H_1)(V H_0) (Chang-Shrock (2.34)-(2.35)).",
+     "domains": "L even integer >= 2; R = Z[q,v]; operator on the free R-module M_L.",
+     "quantifiers": "For all even L >= 2 there exists nonzero w in M_L with (V H_1)(V H_0) w = v^{2(L-1)}(v+q)^2 w.",
+     "assumptions": "L even and L >= 2.",
+     "conclusions": "The honeycomb join-detach operator has a nonzero eigenvector with eigenvalue v^{2(L-1)}(v+q)^2.",
+     "boundaries": "L = 2 is included in the operator formula (the source's nondegenerate honeycomb widths start at L = 4). Odd L excluded.",
+     "nonvacuity": "The alternating singleton vector w of the main theorem is nonzero (coefficient 1 on the identity state) and is fixed by H_0 and H_1.",
+     "why_useful": "Proves Chang and Shrock's conjecture (5.20): eigenvalue x^2 for every even toroidal honeycomb width.",
+     "prerequisites": "The alternating singleton vector w and the fact H_0 w = H_1 w = w (proof of the square theorem); V w = v^{L-1}(v+q) w."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Squared eigenvalue of the toroidal honeycomb transfer block at every even width",
+     "statement": "Use the module $M_L$ over $R=\\mathbb Z[q,v]$ and the operators $J_{ij}$, $D_i$, $V=\\prod_{i=0}^{L-1}(vI+D_i)$ defined as follows. Sites are $\\mathbb Z/L$, $i^+=i+1 \\bmod L$. $M_L$ is the free $R$-module on labelled states with $d=L-1$ marked blocks: either all sites are singletons, with distinct labels in $\\{1,\\dots,d\\}$ on all but one (unmarked) site; or one cyclically adjacent pair carries a single mark and every other site is a marked singleton, all labels $1,\\dots,d$ distinct. $J_{ij}$ leaves an already-joined pair unchanged; an unmarked site joined to a marked neighbour merges and keeps the mark; two different marks give $0$. $D_i$ multiplies by $q$ if $i$ is unmarked, removes $i$ from a marked pair leaving an unmarked singleton at $i$, and gives $0$ on a marked singleton. Let $H_0$ and $H_1$ be the products of the factors $I+vJ_{i,i^+}$ over even $i$ and over odd $i$ respectively (increasing $i$). Statement: for every even $L\\ge2$ there is a nonzero $w\\in M_L$ with $(VH_1)(VH_0)\\,w=v^{2(L-1)}(v+q)^2\\,w$.",
+     "motivation": "The honeycomb transfer operator is built from alternating half-layers of horizontal bonds. Chang and Shrock observed the squared eigenvalue at the even widths they computed.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their square-lattice theorem. It settles the conjecture of Chang and Shrock (arXiv:cond-mat/0506274, Sec. V.C, after (5.20)) that every even toroidal honeycomb width has eigenvalue x^2.",
+     "contribution": "The alternating singleton vector w from the square-lattice theorem is fixed by both H_0 and H_1, and V w = v^{L-1}(v+q) w. Applying the operator twice therefore gives the squared eigenvalue."
+    },
+    "zh": {
+     "title": "每个偶数宽度下环面蜂窝带转移矩阵块的平方特征值",
+     "statement": "沿用 $R=\\mathbb Z[q,v]$ 上的模 $M_L$ 及算子 $J_{ij}$、$D_i$、$V=\\prod_{i=0}^{L-1}(vI+D_i)$,定义如下。格点为 $\\mathbb Z/L$,$i^+=i+1 \\bmod L$。$M_L$ 是以含 $d=L-1$ 个标记块的带标签状态为基的自由 $R$-模:状态要么全为单点,除一个(未标记)格点外其余格点带互不相同的标签 $1,\\dots,d$;要么恰有一对循环相邻格点共用一个标记,其余格点均为带标记的单点,所有标签 $1,\\dots,d$ 互不相同。$J_{ij}$:已连接的一对保持不变;未标记格点与带标记邻点合并并保留标记;两个不同标记相遇得 $0$。$D_i$:若 $i$ 未标记则乘以 $q$;把 $i$ 从带标记的对中移除,得到 $i$ 处的未标记单点;对带标记的单点得 $0$。令 $H_0$、$H_1$ 分别为对偶数 $i$ 与奇数 $i$ 的因子 $I+vJ_{i,i^+}$ 按 $i$ 递增所作的乘积。命题:对每个偶数 $L\\ge2$,存在非零 $w\\in M_L$ 使得 $(VH_1)(VH_0)\\,w=v^{2(L-1)}(v+q)^2\\,w$。",
+     "motivation": "蜂窝格转移算子由水平键的交替半层构成。Chang 与 Shrock 在所计算的偶数宽度下观察到了该平方特征值。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其方格定理的推论证明。它解决了 Chang 与 Shrock 的猜想(arXiv:cond-mat/0506274,第 V.C 节,(5.20) 之后):每个偶数环面蜂窝宽度都具有特征值 x^2。",
+     "contribution": "方格定理中的交错单点向量 w 同时被 H_0 与 H_1 固定,且 V w = v^{L-1}(v+q) w。因此把算子作用两次即得平方特征值。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the square-lattice eigenvector is known.",
+     "zh": "在已知方格特征向量后,这只是一个简短的推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-79ea51710dfe6c5fe120c437"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Same block and operators as c1; the operator (V*H_1)*(V*H_0) with H_0/H_1 over even/odd i and Even L, 2≤L, eigenvalue v^(2(L-1))(v+q)^2 matches Corollary 2 and the cited (2.34)-(2.35) form stated in the proof. Hypotheses are satisfiable (L=2,4,...), and the conclusion is exactly the claimed eigenvalue with a nonzero eigenvector."
+   },
+   "provenance": {
+    "whole_key": "612bfe3e009133426d86d095cc74251e7aabff207fcdab4d9a63a914fe943ecd",
+    "child_key": "839f5c49d5ede7b8f47450b61b8c7184bb23886f7496a78168609fb62bc4ba96",
+    "whole_proposal_sha256": "4c450604b2193a6e0f2f5c27955703c3f3210a852887ad365ffd25855763333c",
+    "whole_audit_sha256": "f7a5f6a005d714b0a9e80f00aed73aed3b9795f0a4852d84cb9001ccb997f597",
+    "proposal_sha256": "e2aae56541f2b95e07c541f4c53689589ce37623a373bc6e29f2a3c8281e84de",
+    "audit_sha256": "09e02e6cadb49849f6aad7bf0b342dce190e577c9fa6c9f84d9624ecb4b312ec"
+   }
+  },
+  {
+   "id": "direct-323f63352130a660f0f2e677",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "99897905d955e3e2d1401e726a7aa681b3f064687541167656890ee9a3cb1425",
+    "bytes": 10174,
+    "locator": "quote_1: bytes 6437..6556 sha256 3cb3e17c9839e8568c10555c0db8541081a1d6c7c608f2628bcbe6c7d0127bcd"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Ring `R = ℤ[q,v]` (source §1): `q = X 0`, `v = X 1`. -/\nabbrev PR := MvPolynomial (Fin 2) ℤ\nnoncomputable def pq : PR := MvPolynomial.X 0\nnoncomputable def pv : PR := MvPolynomial.X 1\n\n/-- Source §1: basis states of degree `L-1`; a state is a labelling `lab` of the sites\n(label `0` = unmarked), either all singletons (bijection onto labels `0..L-1`), or one cyclically\nadjacent marked pair with all other sites marked singletons, labels exactly `1..L-1`. -/\ndef Valid (L : ℕ) (lab : Fin L → ℕ) : Prop :=\n  ((∀ j, lab j < L) ∧ Function.Injective lab) ∨\n  (∃ i, lab i = lab (finRotate L i) ∧ (∀ j, 1 ≤ lab j ∧ lab j < L) ∧\n      ∀ m, 1 ≤ m → m < L → ∃ j, lab j = m)\n\nabbrev St (L : ℕ) := {lab : Fin L → ℕ // Valid L lab}\n/-- The free `R`-module `M_L` on the states. -/\nabbrev PMod (L : ℕ) := St L →₀ PR\n\nnoncomputable def mkState (L : ℕ) (lab : Fin L → ℕ) : PMod L :=\n  if h : Valid L lab then Finsupp.single ⟨lab, h⟩ 1 else 0\n\n/-- Join rule: already joined pair unchanged; unmarked site merges with marked neighbour\n(retaining its mark); different marks give zero. -/\ndef joinLab {L : ℕ} (i j : Fin L) (lab : Fin L → ℕ) : Option (Fin L → ℕ) :=\n  if lab i = lab j then some lab\n  else if lab i = 0 then some (Function.update lab i (lab j))\n  else if lab j = 0 then some (Function.update lab j (lab i))\n  else none\n\nnoncomputable def Jop (L : ℕ) (i j : Fin L) : Module.End PR (PMod L) :=\n  Finsupp.linearCombination PR (fun s : St L =>\n    match joinLab i j s.1 with\n    | some l => mkState L l\n    | none => 0)\n\n/-- Detach rule: `q` times the state if `i` unmarked; removes `i` from a marked pair\nmaking it an unmarked singleton; zero on a marked singleton. -/\nnoncomputable def Dop (L : ℕ) (i : Fin L) : Module.End PR (PMod L) :=\n  Finsupp.linearCombination PR (fun s : St L =>\n    if s.1 i = 0 then pq • Finsupp.single s 1\n    else if ∃ j, j ≠ i ∧ s.1 j = s.1 i then mkState L (Function.update s.1 i 0)\n    else 0)\n\n/-- `∏ (I + v J_{i,i+1})` over the sites `i` satisfying `p`, in increasing order of `i`. -/\nnoncomputable def Hop (L : ℕ) (p : Fin L → Prop) : Module.End PR (PMod L) :=\n  (((List.finRange L).filter (fun i => decide (p i))).map\n    (fun i => (1 : Module.End PR (PMod L)) + pv • Jop L i (finRotate L i))).prod\n\n/-- `V = ∏ (v I + D_i)`. -/\nnoncomputable def Vop (L : ℕ) : Module.End PR (PMod L) :=\n  ((List.finRange L).map (fun i => pv • (1 : Module.End PR (PMod L)) + Dop L i)).prod\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 3 ≤ L →\n    ∃ w : PMod L, w ≠ 0 ∧\n      (Vop L * Hop L (fun _ => True)) w = (pv ^ L * (1 + pv)) • w\n",
+   "target_sha256": "94c90ec9fec26840af7cbdc68b2ab61abf4c7b0403cf6c6f5f9ad0669743a5f7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "94c90ec9fec26840af7cbdc68b2ab61abf4c7b0403cf6c6f5f9ad0669743a5f7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T12:53:35.498050683Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same labelled block M_L, J_{ij}, D_i, H, V, T = VH as in the main theorem (square lattice, R = Z[q,v]).",
+     "domains": "L integer >= 3; R = Z[q,v]; M_L the free R-module on the labelled states.",
+     "quantifiers": "For all L >= 3 there exists nonzero z in M_L with T z = v^L(1+v) z.",
+     "assumptions": "L >= 3 only.",
+     "conclusions": "T has a nonzero eigenvector over R with eigenvalue v^L(1+v).",
+     "boundaries": "L = 2 is excluded and genuinely fails: at (q,v)=(2,1) the matrix (6.2) has det(T-2I) = -10 while v^2(1+v) = 2. For L >= 3 cyclic bonds have distinct endpoints.",
+     "nonvacuity": "The explicit eigenvector z = sum_i J_{i,i^+} w_i is nonzero since the pair supports are disjoint and each z_i has coefficients +-1; the paper also checks widths 3-6.",
+     "why_useful": "Extends Chang-Shrock's eigenvalue y (observed at L=3,4, equation (5.19)) to every width L >= 3.",
+     "prerequisites": "The alternating singleton vector w from the main theorem and its restrictions w_i; explicit computation of V on pair states."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Second eigenvalue of the toroidal square-lattice transfer block at every width of at least three",
+     "statement": "Let $R=\\mathbb Z[q,v]$, sites $\\mathbb Z/L$, $i^+=i+1 \\bmod L$. $M_L$ is the free $R$-module on labelled states with $d=L-1$ marked blocks: either all sites are singletons, with distinct labels in $\\{1,\\dots,d\\}$ on all but one (unmarked) site; or one cyclically adjacent pair carries a single mark and every other site is a marked singleton, all labels $1,\\dots,d$ distinct. $J_{ij}$ leaves an already-joined pair unchanged; an unmarked site joined to a marked neighbour merges and keeps the mark; two different marks give $0$. $D_i$ multiplies by $q$ if $i$ is unmarked, removes $i$ from a marked pair leaving an unmarked singleton at $i$, and gives $0$ on a marked singleton. Put $H=\\prod_{i=0}^{L-1}(I+vJ_{i,i^+})$, $V=\\prod_{i=0}^{L-1}(vI+D_i)$ (increasing $i$, rightmost acting first), $T=VH$. Statement: for every integer $L\\ge3$ there is a nonzero $z\\in M_L$ with $Tz=v^{L}(1+v)\\,z$. Width $L=2$ is excluded: at $(q,v)=(2,1)$ the $3\\times3$ matrix gives $\\det(T-2I)=-10$, while $v^2(1+v)=2$.",
+     "motivation": "Chang and Shrock observed a further eigenvalue y in this block at widths 3 and 4. The question is whether it persists for all widths.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It extends the observation of Chang and Shrock at widths 3 and 4 (their eigenvalue y, (5.19)) to every width L≥3.",
+     "contribution": "The eigenvector is z = sum over i of J_{i,i^+} w_i, a signed sum over adjacent marked pairs, where the w_i are restrictions of the alternating singleton vector. The pair supports are disjoint and the coefficients are ±1, so z is nonzero. The proof computes V on pair states explicitly. The authors also checked widths 3 to 6."
+    },
+    "zh": {
+     "title": "宽度至少为三时环面方格带转移矩阵块的第二个特征值",
+     "statement": "设 $R=\\mathbb Z[q,v]$,格点为 $\\mathbb Z/L$,$i^+=i+1 \\bmod L$。$M_L$ 是以含 $d=L-1$ 个标记块的带标签状态为基的自由 $R$-模:状态要么全为单点,除一个(未标记)格点外其余格点带互不相同的标签 $1,\\dots,d$;要么恰有一对循环相邻格点共用一个标记,其余格点均为带标记的单点,所有标签 $1,\\dots,d$ 互不相同。$J_{ij}$:已连接的一对保持不变;未标记格点与带标记邻点合并并保留标记;两个不同标记相遇得 $0$。$D_i$:若 $i$ 未标记则乘以 $q$;把 $i$ 从带标记的对中移除,得到 $i$ 处的未标记单点;对带标记的单点得 $0$。令 $H=\\prod_{i=0}^{L-1}(I+vJ_{i,i^+})$,$V=\\prod_{i=0}^{L-1}(vI+D_i)$(按 $i$ 递增,最右者先作用),$T=VH$。命题:对每个整数 $L\\ge3$,存在非零 $z\\in M_L$ 使得 $Tz=v^{L}(1+v)\\,z$。宽度 $L=2$ 被排除:在 $(q,v)=(2,1)$ 处,$3\\times3$ 矩阵给出 $\\det(T-2I)=-10$,而 $v^2(1+v)=2$。",
+     "motivation": "Chang 与 Shrock 在宽度 3 和 4 时在该块中观察到另一个特征值 y。问题是它是否对所有宽度都成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它将 Chang 与 Shrock 在宽度 3、4 下的观察(其特征值 y,(5.19))推广到每个宽度 L≥3。",
+     "contribution": "特征向量为 z = Σ_i J_{i,i^+} w_i,即相邻带标记对上的带符号和,其中 w_i 是交错单点向量的限制。各对的支撑互不相交且系数为 ±1,故 z 非零。证明中显式计算了 V 在对状态上的作用。作者还验证了宽度 3 至 6。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the eigenvector from the first target plus an explicit computation of V on pair states.",
+     "zh": "需要第一个目标的特征向量,并显式计算 V 在对状态上的作用。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-79ea51710dfe6c5fe120c437"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Identical encoding to c1 with hypothesis 3≤L and eigenvalue v^L(1+v), which is exactly Corollary 3 (L=2 correctly excluded, as the note shows it fails). The statement is a faithful existence-of-nonzero-eigenvector claim over R=Z[q,v], non-vacuous for all L≥3."
+   },
+   "provenance": {
+    "whole_key": "612bfe3e009133426d86d095cc74251e7aabff207fcdab4d9a63a914fe943ecd",
+    "child_key": "55021578b92b038027e7d941a93d8e31ac950cd8b041a06ee61348bd20b37e1a",
+    "whole_proposal_sha256": "4c450604b2193a6e0f2f5c27955703c3f3210a852887ad365ffd25855763333c",
+    "whole_audit_sha256": "f7a5f6a005d714b0a9e80f00aed73aed3b9795f0a4852d84cb9001ccb997f597",
+    "proposal_sha256": "9e7484bbb564e0c18555ee74a30c64bad10978abed5d2ffd5d9963dc60079ef3",
+    "audit_sha256": "65fc44daec1fb7e4d537cf633906a67bfb5c7e978114c78a5f1097caa238ac6f"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

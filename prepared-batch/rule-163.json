@@ -1,0 +1,429 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "rule-163",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25309530-finite-seeds-in-rule-163-and-conjectures-of-hofmann-barker-yurramendi-and",
+  "revision": "0e729e756dcd424b4358387827f9663122d3b73c",
+  "tree": "e4765ee8bb8e0e0f4771b8c0a723bf5b67d3d559"
+ },
+ "archive_sha256": "4ac5004aa02e528df2682c6176bab6429ef3a9811571a81557bb03fa4fb6e40d",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9134, \"sha256\": \"4ac5004aa02e528df2682c6176bab6429ef3a9811571a81557bb03fa4fb6e40d\", \"url\": \"/api/v1/collected-papers/rule-163/files/source?version=2\"}, \"work\": \"rule-163\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-da80738ffd77f1488348df49",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0ee88f0a9cfe9d9c69d9e655bb8b3c92403e00a8eb0ca16db99315c2cfb9b516",
+    "bytes": 11766,
+    "locator": "quote_1: bytes 2719..3079 sha256 03c0659b87e1bb2d45275d12ee47fb0563286d813024ddffd4244641b7b8432f; quote_2: bytes 3081..3197 sha256 100bbe25ea3c283f38e9f235fcf3093c56381087309bc8cebc3bc9fe0a9b607c"
+   },
+   "lean": "import Mathlib\n\n-- Rule 163 local output: bit 4l+2c+r of 163 (source, Section 1); true = 1, false = 0.\ndef r163Step (u : ℤ → Bool) : ℤ → Bool := fun i =>\n  Nat.testBit 163 (4 * (u (i - 1)).toNat + 2 * (u i).toNat + (u (i + 1)).toNat)\n\n-- u_t : t simultaneous updates of the row u_0\ndef r163Evol (u0 : ℤ → Bool) (t : ℕ) : ℤ → Bool := (r163Step)^[t] u0\n\n-- A limiting row w, starting at L, is a unique infinite concatenation of 01 and 001.\n-- blocks m = false means the m-th block is 01 (length 2), true means 001 (length 3).\ndef r163BlkLen (blocks : ℕ → Bool) (m : ℕ) : ℕ := if blocks m then 3 else 2\ndef r163BlkPos (blocks : ℕ → Bool) (m : ℕ) : ℕ := ∑ i ∈ Finset.range m, r163BlkLen blocks i\ndef r163BlockDesc (w : ℤ → Bool) (L : ℤ) : Prop :=\n  ∃! blocks : ℕ → Bool, ∀ m : ℕ,\n    w (L + r163BlkPos blocks m) = false ∧\n    (blocks m = true → w (L + r163BlkPos blocks m + 1) = false ∧ w (L + r163BlkPos blocks m + 2) = true) ∧\n    (blocks m = false → w (L + r163BlkPos blocks m + 1) = true)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (v0 : ℤ → Bool) (L R : ℤ), L ≤ R → v0 L = false → v0 R = false →\n    (∀ k, v0 k = false → L ≤ k ∧ k ≤ R) →\n    -- moving frame v_t(k) = u_t(k - t)\n    let v : ℕ → ℤ → Bool := fun t k => r163Evol v0 t (k - t)\n    (∀ t : ℕ, v t L = false ∧ v t (R + 2 * t) = false ∧\n        ∀ k, v t k = false → L ≤ k ∧ k ≤ R + 2 * t) ∧\n    (∀ k : ℤ, L + 1 ≤ k → ∀ t : ℕ, (k - L - 1).toNat ≤ t → v t k = v (k - L - 1).toNat k) ∧\n    (∀ k : ℤ, k < L → v (0:ℕ) k = true) ∧\n    r163BlockDesc (fun k => v (k - L - 1).toNat k) L ∧\n    ((∀ s s' : ℤ, v0 s = false → v0 s' = false → s % 2 = s' % 2) →\n      ∀ (t : ℕ) (k : ℤ), v t k = false ↔\n        ∃ s : ℤ, v0 s = false ∧ ∃ j : ℕ, j ≤ t ∧ k = s + 2 * j)\n",
+   "target_sha256": "3b1474a434ddbd9b5c15a86b696a4bf8a7ec5440217e8ff36bc420856373f125",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3b1474a434ddbd9b5c15a86b696a4bf8a7ec5440217e8ff36bc420856373f125",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T12:52:43.671629657Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rule 163 on rows u_t : Z -> {0,1}: u_{t+1}(i) = f(u_t(i-1),u_t(i),u_t(i+1)) where f(l,c,r) is bit 4l+2c+r of 163 (bit 0 least significant). Moving frame v_t(k) = u_t(k-t). The limit row w(k) is the eventual constant value of v_t(k). 'A unique infinite concatenation of 01 and 001 starting at L' means: there is a unique sequence of block choices (01 or 001) such that w read from position L is the concatenation of those blocks.",
+     "domains": "L, R, k, s integers; t, j natural numbers; v_0 = u_0 : Z -> {0,1}.",
+     "quantifiers": "For all initial rows with finite nonempty zero set with min L and max R: for all t>=0 the zero set of v_t has min L and max R+2t; for every k>=L+1 and all t>=k-L-1, v_t(k)=v_{k-L-1}(k); the limit w is 1 left of L and from L is uniquely a concatenation of 01 and 001; and, if additionally all initial zeros have the same parity with zero set S, then for all t the zero set of v_t equals {s+2j : s in S, 0<=j<=t}.",
+     "assumptions": "u_0 equals 1 except on a nonempty finite zero set with extremes L<=R. The last assertion additionally assumes all initial zeros have the same parity.",
+     "conclusions": "Extremes of zero set of v_t are L and R+2t; stabilization of v_t(k) from time k-L-1 for k>=L+1; limit row is ones left of L and a unique infinite 01/001 block concatenation from L; under the parity hypothesis the full zero set at time t is S + {0,2,...,2t}.",
+     "boundaries": "L=R (single zero) allowed; t=0 included (extremes L,R); k=L+1 stabilizes at time 0; sites k<=L+1 keep initial values. For k<L the claim is ones at all times.",
+     "nonvacuity": "Take u_0 with a single zero at 0 (L=R=0); then all hypotheses hold (also for the parity part with S={0}). The source verified all 511 nonempty supports in nine sites through time 20.",
+     "why_useful": "Gives complete control of the left/right boundary of the zero region and the asymptotic structure of any finite perturbation of the all-ones background in Rule 163 (Rule 58 after complementing).",
+     "prerequisites": "The moving-frame recurrence v_{t+1}(k)=v_t(k) if v_t(k-2)=1 else 1-v_t(k-1), derived from the truth table of 163; induction on time and site."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rule 163 started from a finite set of zeros in a background of ones: extreme zeros, stabilization and block structure of the limit",
+     "statement": "Rule 163 acts on rows $u_t:\\mathbb{Z}\\to\\{0,1\\}$ by $u_{t+1}(i)=f(u_t(i-1),u_t(i),u_t(i+1))$, where $f(l,c,r)$ is bit number $4l+2c+r$ of the number 163 (bit 0 least significant). Use the moving frame $v_t(k)=u_t(k-t)$. Suppose $u_0=v_0$ equals 1 except on a nonempty finite set of zeros with smallest element $L$ and largest element $R$ ($L ≤ R$). Then: (1) for every $t ≥ 0$ the smallest and largest zeros of $v_t$ are exactly $L$ and $R+2t$; (2) for every $k ≥ L+1$ the value $v_t(k)$ is constant for $t ≥ k-L-1$; call the eventual value $w(k)$; (3) the limit row $w$ equals 1 to the left of $L$, and from position $L$ onward it is a unique infinite concatenation of the blocks 01 and 001; (4) if in addition all initial zeros have the same parity and $S$ is the initial zero set, then the zero set of $v_t$ is exactly $\\{s+2j : s\\in S, 0 ≤ j ≤ t\\}$ for every $t ≥ 0$.",
+     "motivation": "Rule 163 is the complement of Rule 58 (after exchanging 0 and 1), an elementary cellular automaton whose single-seed evolution is tabulated in the OEIS. Understanding every finite perturbation of the constant background, and not only a single seed, shows that the zero region has a fixed left edge and a right edge moving at speed 2 in a left-moving frame, and that the pattern behind it settles into a rigid block structure.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The paper cites Pei et al. only for related studies of Rule 58 shift subsystems; the result is not an answer to a specific named conjecture.",
+     "contribution": "The proof derives the moving-frame recurrence $v_{t+1}(k)=v_t(k)$ if $v_t(k-2)=1$, and $v_{t+1}(k)=1-v_t(k-1)$ otherwise, from the truth table of 163. Induction on time and site then controls the extreme zeros and shows that each site freezes after a bounded time. Reading off the frozen row gives the 01/001 block decomposition, and the same-parity case gives an exact description of the zero set as translates by $0,2,\\dots,2t$. The paper also checked all 511 nonempty supports in nine sites through time 20 by computer."
+    },
+    "zh": {
+     "title": "以全1背景上有限个0为初始种子的规则163：极端零点位置、稳定化与极限行的分块结构",
+     "statement": "规则163作用于行 $u_t:\\mathbb{Z}\\to\\{0,1\\}$：$u_{t+1}(i)=f(u_t(i-1),u_t(i),u_t(i+1))$，其中 $f(l,c,r)$ 是数 163 的第 $4l+2c+r$ 位（第0位为最低位）。取移动坐标系 $v_t(k)=u_t(k-t)$。设 $u_0=v_0$ 除一个非空有限的零点集外处处为1，该零点集的最小元为 $L$，最大元为 $R$（$L ≤ R$）。则：(1) 对每个 $t ≥ 0$，$v_t$ 的最小零点和最大零点恰为 $L$ 与 $R+2t$；(2) 对每个 $k ≥ L+1$，当 $t ≥ k-L-1$ 时 $v_t(k)$ 为常数，记其最终值为 $w(k)$；(3) 极限行 $w$ 在 $L$ 左侧恒为1，从位置 $L$ 起是由区块 01 和 001 组成的唯一的无限拼接；(4) 若所有初始零点奇偶性相同，$S$ 为初始零点集，则对每个 $t ≥ 0$，$v_t$ 的零点集恰为 $\\{s+2j : s\\in S, 0 ≤ j ≤ t\\}$。",
+     "motivation": "规则163是规则58交换0与1之后的互补规则，是一种初等元胞自动机，其单点种子的演化已列入OEIS。研究常数背景上的任意有限扰动（而不仅是单点种子），可以看到零区域的左边界固定、右边界在左移坐标系中以速度2移动，其后的图样会稳定为刚性的分块结构。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明。论文仅在规则58移位子系统的相关研究方面引用了Pei等人的工作；该结果并非对某个特定已命名猜想的回答。",
+     "contribution": "证明先由163的真值表导出移动坐标系递推：若 $v_t(k-2)=1$ 则 $v_{t+1}(k)=v_t(k)$，否则 $v_{t+1}(k)=1-v_t(k-1)$。再对时间和位置做归纳，控制极端零点并证明每个位置在有限时间后冻结。读出冻结后的行即得01/001分块分解；奇偶性相同时，零点集可精确描述为平移 $0,2,\\dots,2t$ 的并。论文还以计算机检验了九个格点内全部511个非空支集直至时间20。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the most general statement, combining four conclusions (extremes, stabilization, block limit, parity ray) in a shifted frame, so it needs the most careful induction.",
+     "zh": "这是最一般的结论，在移动坐标系中同时包含四个结论（极端零点、稳定化、分块极限、奇偶射线），需要最细致的归纳论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "r163Step uses bit 4l+2c+r of 163 with l=u(i-1), exactly as the source, and the frame v t k = u_t(k-t) matches the source. Extremes (v t L = false, v t (R+2t) = false, all zeros in [L,R+2t]), stabilization for k≥L+1 and t≥k-L-1, and the parity-ray formula (s%2=s'%2, j≤t) match the theorem. The ∃! block predicate (each block starts at a zero; 001 has a second zero then a one; 01 has a one) faithfully encodes a unique concatenation of 01 and 001 from L, with w k = v_{(k-L-1).toNat}(k), the eventual value. Hypotheses are satisfiable (single zero), and the t=0 and L=R boundaries are included."
+   },
+   "provenance": {
+    "whole_key": "ebc7dccc221bc59a3dd9ed64fe71623652375ac36fb4e4a108d9c907513c4b14",
+    "child_key": "790ad1c1659edda59081c4ea06f6c26d4df9eefd52f8b78b4ba2f6e045414ab9",
+    "whole_proposal_sha256": "56ece350f09cf94e0a3e2a2f004ba28638c69edd213815abacd72afe71522ced",
+    "whole_audit_sha256": "18c9abfddd7ff57f38f2b1696880b58635d2c9f61b37a4b9e1826e2cda594797",
+    "proposal_sha256": "66cbd0dfdc005454ef3874cbbbfc5fdc293ecebd08931620aa000d451059c1df",
+    "audit_sha256": "0e641f37717054e11794b695cd58e61b73c20a72c751693c6a1913df2dcb0de1"
+   }
+  },
+  {
+   "id": "direct-e1d91efddf5da6dec771d55f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0ee88f0a9cfe9d9c69d9e655bb8b3c92403e00a8eb0ca16db99315c2cfb9b516",
+    "bytes": 11766,
+    "locator": "quote_1: bytes 4581..4915 sha256 bc4e1e00bc3ac5c15b161f3bd3679155e30a08dbb7c328460f5f6e4a569c4fe6"
+   },
+   "lean": "import Mathlib\n\n-- Rule 163 local output: bit 4l+2c+r of 163 (source, Section 1); true = 1, false = 0.\ndef r163Step (u : ℤ → Bool) : ℤ → Bool := fun i =>\n  Nat.testBit 163 (4 * (u (i - 1)).toNat + 2 * (u i).toNat + (u (i + 1)).toNat)\n\n-- u_t : t simultaneous updates of the row u_0\ndef r163Evol (u0 : ℤ → Bool) (t : ℕ) : ℤ → Bool := (r163Step)^[t] u0\n\n-- A limiting row w, starting at L, is a unique infinite concatenation of 01 and 001.\n-- blocks m = false means the m-th block is 01 (length 2), true means 001 (length 3).\ndef r163BlkLen (blocks : ℕ → Bool) (m : ℕ) : ℕ := if blocks m then 3 else 2\ndef r163BlkPos (blocks : ℕ → Bool) (m : ℕ) : ℕ := ∑ i ∈ Finset.range m, r163BlkLen blocks i\ndef r163BlockDesc (w : ℤ → Bool) (L : ℤ) : Prop :=\n  ∃! blocks : ℕ → Bool, ∀ m : ℕ,\n    w (L + r163BlkPos blocks m) = false ∧\n    (blocks m = true → w (L + r163BlkPos blocks m + 1) = false ∧ w (L + r163BlkPos blocks m + 2) = true) ∧\n    (blocks m = false → w (L + r163BlkPos blocks m + 1) = true)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (u0 : ℤ → Bool) (a b : ℤ), a ≤ b → u0 a = true → u0 b = true →\n    (∀ k, u0 k = true → a ≤ k ∧ k ≤ b) →\n    -- frame u_n(k - (n-1)) for n ≥ 1\n    let v : ℕ → ℤ → Bool := fun n k => r163Evol u0 n (k - ((n:ℤ) - 1))\n    (∀ n : ℕ, 1 ≤ n → r163Evol u0 n (a - ((n:ℤ) - 1)) = false ∧ r163Evol u0 n (b + n) = false ∧\n        ∀ k, r163Evol u0 n k = false → a - ((n:ℤ) - 1) ≤ k ∧ k ≤ b + n) ∧\n    (∀ k : ℤ, a + 1 ≤ k → ∀ n : ℕ, (k - a).toNat ≤ n → v n k = v (k - a).toNat k) ∧\n    (∀ k : ℤ, k < a → v 1 k = true) ∧\n    r163BlockDesc (fun k => v (max 1 (k - a)).toNat k) a\n",
+   "target_sha256": "d65899aa1780eb74a0de20fabb963ed50b2ed3872525d23c4fb369e5228548ca",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d65899aa1780eb74a0de20fabb963ed50b2ed3872525d23c4fb369e5228548ca",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T12:52:51.334982647Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rule 163 as in the main theorem (f(l,c,r)=bit 4l+2c+r of 163). 'Block description' means: ones left of the start, and from the start a unique infinite concatenation of 01 and 001.",
+     "domains": "a, b, k integers; n natural; u_0 : Z -> {0,1}.",
+     "quantifiers": "For all u_0 with finite nonempty set of ones with extremes a<=b: for all n>=1 the extreme zero positions of u_n are a-(n-1) and b+n; for all k>=a+1 and n>=k-a the frame value u_n(k-(n-1)) is constant in n; the limit row is ones left of a and from a a unique concatenation of 01 and 001.",
+     "assumptions": "u_0 is 0 outside a nonempty finite set of ones whose min is a and max is b.",
+     "conclusions": "Extreme zeros of u_n at a-(n-1) and b+n for n>=1; stabilization from n=k-a at frame site k>=a+1; block description of the limit row starting at a.",
+     "boundaries": "a=b allowed; n=1 is the first time step (u_0 itself is excluded since its zeros are infinite); k=a+1 stabilizes at n=1.",
+     "nonvacuity": "Single seed u_0=delta_0 (a=b=0); the single-seed theorem of the paper gives u_n zero extremes -(n-1)... consistent with the word 100(10)^(n-1).",
+     "why_useful": "Transfers the finite-zero-set theorem to the complementary finite-ones seeds, including the single seed.",
+     "prerequisites": "The finite zero-set theorem applied to the time-one row; computation of the time-one row."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rule 163 started from a finite set of ones on a zero background",
+     "statement": "Rule 163 is as in the finite-zero-set theorem. Let $u_0:\\mathbb{Z}\\to\\{0,1\\}$ be zero except on a nonempty finite set of ones with smallest element $a$ and largest element $b$ ($a ≤ b$). Then for every $n ≥ 1$ the smallest and largest zeros of $u_n$ are $a-(n-1)$ and $b+n$. In the frame $u_n(k-(n-1))$, for every $k ≥ a+1$ the value is constant for all $n ≥ k-a$. The limiting row has the block description of that theorem starting at $a$: ones to the left of $a$, and from $a$ a unique infinite concatenation of the blocks 01 and 001.",
+     "motivation": "The natural seeds in the literature (for example the single one on a zero background) are finite sets of ones rather than finite sets of zeros. This result transfers the finite-zero-set theorem to such seeds.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, as a corollary of their finite-zero-set theorem.",
+     "contribution": "After one step of Rule 163, the row obtained from a finite set of ones is a row of ones with a finite set of zeros. The finite-zero-set theorem then applies to the time-one row, and the indices are shifted back to the original time and position."
+    },
+    "zh": {
+     "title": "以零背景上有限个1为初始种子的规则163",
+     "statement": "规则163同有限零点集定理。设 $u_0:\\mathbb{Z}\\to\\{0,1\\}$ 除一个非空有限的1的集合外处处为0，该集合最小元为 $a$，最大元为 $b$（$a ≤ b$）。则对每个 $n ≥ 1$，$u_n$ 的最小和最大零点分别为 $a-(n-1)$ 与 $b+n$。在坐标系 $u_n(k-(n-1))$ 中，对每个 $k ≥ a+1$，当 $n ≥ k-a$ 时该值为常数。极限行具有该定理中的分块描述并从 $a$ 开始：$a$ 左侧全为1，从 $a$ 起是区块01与001的唯一无限拼接。",
+     "motivation": "文献中自然的种子（例如零背景上的单个1）是有限个1而不是有限个0。本结果把有限零点集定理推广到这类种子。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）作为其有限零点集定理的推论证明。",
+     "contribution": "对有限个1的行施行一步规则163后，得到的是由1构成并带有限个0的行。于是有限零点集定理适用于时刻1的行，再把指标平移回原来的时间和位置即可。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short corollary once the finite-zero-set theorem is available, so it is best attempted after that statement is understood.",
+     "zh": "一旦有了有限零点集定理，这只是一个简短推论，宜在理解该定理之后再处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-da80738ffd77f1488348df49"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The seed hypothesis (u0 a = u0 b = true, all ones in [a,b]) is equivalent to a finite nonempty ones set with extremes a≤b. The extreme zeros a-(n-1) and b+n for n≥1, stabilization of the frame u_n(k-(n-1)) for k≥a+1 and n≥k-a (where (k-a).toNat≥1), and the block description from a using the same predicate all match the corollary. The limit w k = v_{max 1 (k-a)}(k) correctly uses the time-one row for sites ≤ a+1."
+   },
+   "provenance": {
+    "whole_key": "ebc7dccc221bc59a3dd9ed64fe71623652375ac36fb4e4a108d9c907513c4b14",
+    "child_key": "31a4ab9c22d8d8fa3c7747b5470f0886b42a52b12b6b56b72d54427467fd7934",
+    "whole_proposal_sha256": "56ece350f09cf94e0a3e2a2f004ba28638c69edd213815abacd72afe71522ced",
+    "whole_audit_sha256": "18c9abfddd7ff57f38f2b1696880b58635d2c9f61b37a4b9e1826e2cda594797",
+    "proposal_sha256": "9821f169cecf872df8b184310cb2041e7cdb1d60e021b93c390eb01ce334d345",
+    "audit_sha256": "a38e09fb3705b5a180ee1a15231fd3f599aae4d968838bea49fab33497289058"
+   }
+  },
+  {
+   "id": "direct-d02c990989d0ec8c5d76d8aa",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0ee88f0a9cfe9d9c69d9e655bb8b3c92403e00a8eb0ca16db99315c2cfb9b516",
+    "bytes": 11766,
+    "locator": "quote_1: bytes 5511..5767 sha256 4fc24b9dd80f48688a6ae1d98d829de671f1bd6620d9ac46cefea4ce4c975327"
+   },
+   "lean": "import Mathlib\n\n-- Rule 163 local output: bit 4l+2c+r of 163 (source, Section 1); true = 1, false = 0.\ndef r163Step (u : ℤ → Bool) : ℤ → Bool := fun i =>\n  Nat.testBit 163 (4 * (u (i - 1)).toNat + 2 * (u i).toNat + (u (i + 1)).toNat)\n\n-- u_t : t simultaneous updates of the row u_0\ndef r163Evol (u0 : ℤ → Bool) (t : ℕ) : ℤ → Bool := (r163Step)^[t] u0\n\n-- single seed: u_0(0)=1, u_0(i)=0 otherwise (source, Section 2)\ndef r163Seed : ℤ → Bool := fun i => decide (i = 0)\n\n-- central word u_n(-n) ... u_n(n)\ndef r163Central (n : ℕ) : List Bool :=\n  (List.range (2 * n + 1)).map (fun m => r163Evol r163Seed n ((m : ℤ) - n))\n\n-- value of the central word as a base-b numeral, rightmost digit least significant\ndef r163CVal (b n : ℕ) : ℕ := (r163Central n).foldl (fun a d => b * a + d.toNat) 0\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n →\n      r163Central n = [true, false, false] ++ (List.replicate (n - 1) [true, false]).flatten ∧\n      ∀ i : ℤ, (n : ℤ) < |i| → r163Evol r163Seed n i = true) ∧\n  ∀ b : ℕ, 2 ≤ b →\n    r163CVal b 0 = 1 ∧ r163CVal b 1 = b ^ 2 ∧\n    (∀ n : ℕ, 1 ≤ n → r163CVal b (n + 1) = b ^ 2 * r163CVal b n + b) ∧\n    (∀ n : ℕ, 1 ≤ n → (r163CVal b n : ℚ) =\n        (b : ℚ) ^ (2 * n) + b * (((b : ℚ) ^ (2 * (n - 1)) - 1) / ((b : ℚ) ^ 2 - 1))) ∧\n    (PowerSeries.mk (fun n => (r163CVal b n : ℚ)) *\n        ((1 - PowerSeries.X) * (1 - PowerSeries.C ((b : ℚ) ^ 2) * PowerSeries.X))\n      = 1 - PowerSeries.X + PowerSeries.C (b : ℚ) * PowerSeries.X ^ 2)\n",
+   "target_sha256": "38cc83256fb8121dbdcd31e1ef91bdd1b2cc6c64fd4fdf0f7d99591885326473",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "38cc83256fb8121dbdcd31e1ef91bdd1b2cc6c64fd4fdf0f7d99591885326473",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T12:52:59.716965476Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rule 163 as above, u_0(0)=1 and u_0(i)=0 for i!=0. Central word at time n is u_n(-n)...u_n(n) (at n=0 the single digit u_0(0)). C_b(n) is its value as a base-b numeral, rightmost digit least significant.",
+     "domains": "n natural, i integer, b integer >= 2; C_b(n) natural; series over the rationals.",
+     "quantifiers": "For all n>=1: central word equals 100(10)^(n-1) and u_n(i)=1 whenever |i|>n. For all integers b>=2: C_b(0)=1, C_b(1)=b^2, C_b(n+1)=b^2 C_b(n)+b for n>=1, C_b(n)=b^{2n}+b(b^{2(n-1)}-1)/(b^2-1) for n>=1, and sum C_b(n)x^n = (1-x+bx^2)/((1-x)(1-b^2x)).",
+     "assumptions": "Single seed initial condition; b>=2 integer for the numeral statements.",
+     "conclusions": "The row invariant, and the recurrence, closed form and ordinary generating function for the base-b value of the central word.",
+     "boundaries": "n=1 gives word 100 (empty sum in the closed form); n=0 gives C_b(0)=1 and is excluded from the word statement and the recurrence and closed form (closed form fails at n=0 as source notes for b=10). The generating function is identified as formal power series in Q[[x]], stated as the product with (1-x)(1-b^2x) equal to 1-x+bx^2 (the denominator is invertible).",
+     "nonvacuity": "Explicit: n=1 gives word 100 and n=2 gives 10010; the source script verifies the formulas through time 300 for b=2,3,10.",
+     "why_useful": "Proves OEIS conjectures of Hofmann (A392003), Barker and Yurramendi (A266753) and Barker and Spezia (A266752), and gives the full single-seed row at every time.",
+     "prerequisites": "Rule 163 truth table; induction on n for the row invariant; geometric sum and second-order recurrence for the series."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Single-seed Rule 163: the central word 100(10)^(n-1) and its base-b values",
+     "statement": "Run Rule 163 (as defined above) from $u_0(0)=1$ and $u_0(i)=0$ for $i≠0$. For every $n ≥ 1$ the word $u_n(-n)u_n(-n+1)\\cdots u_n(n)$ is $100(10)^{n-1}$ (the digits 1,0,0 followed by $n-1$ copies of 10), and $u_n(i)=1$ whenever $|i|>n$. For an integer $b ≥ 2$, let $C_b(n)$ be the value of this central word read as a base-$b$ numeral with the rightmost digit least significant (at $n=0$ it is the single digit $u_0(0)$). Then $C_b(0)=1$, $C_b(1)=b^2$, $C_b(n+1)=b^2C_b(n)+b$ for $n ≥ 1$, $C_b(n)=b^{2n}+b\\,(b^{2(n-1)}-1)/(b^2-1)$ for $n ≥ 1$, and in $\\mathbb{Q}[[x]]$, $\\sum_{n ≥ 0} C_b(n)x^n=(1-x+bx^2)/((1-x)(1-b^2x))$; formally, $(\\sum C_b(n)x^n)(1-x)(1-b^2x)=1-x+bx^2$.",
+     "motivation": "The single-seed evolution of Rule 163 is a basic example, and several conjectures in the OEIS ask for formulas for the numbers obtained by reading its central row in base 2 and base 10. An exact description of every row gives all of these formulas at once.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The formulas are the OEIS conjectures of Hofmann (A392003), Barker and Yurramendi (A266753) and Barker and Spezia (A266752), and the written proof builds on the OEIS tabulations. The base-two portion was also established in Genbox's formal proof.",
+     "contribution": "The proof shows by induction on $n$ that the row at time $n$ is the word $100(10)^{n-1}$ with ones outside, using the truth table of Rule 163. Appending the digits 10 multiplies the numeral by $b^2$ and adds $b$, which gives the recurrence. Summing the geometric series gives the closed form, and the series identity follows from the second-order recurrence."
+    },
+    "zh": {
+     "title": "单点种子的规则163：中心字 100(10)^(n-1) 及其b进制数值",
+     "statement": "从 $u_0(0)=1$、$i≠0$ 时 $u_0(i)=0$ 出发运行规则163（定义同上）。对每个 $n ≥ 1$，字 $u_n(-n)u_n(-n+1)\\cdots u_n(n)$ 为 $100(10)^{n-1}$（数字1,0,0之后接 $n-1$ 个10），且当 $|i|>n$ 时 $u_n(i)=1$。对整数 $b ≥ 2$，令 $C_b(n)$ 为该中心字按 $b$ 进制读出的数值（最右位为最低位；$n=0$ 时为单个数字 $u_0(0)$）。则 $C_b(0)=1$，$C_b(1)=b^2$，当 $n ≥ 1$ 时 $C_b(n+1)=b^2C_b(n)+b$，当 $n ≥ 1$ 时 $C_b(n)=b^{2n}+b\\,(b^{2(n-1)}-1)/(b^2-1)$，并且在 $\\mathbb{Q}[[x]]$ 中 $\\sum_{n ≥ 0} C_b(n)x^n=(1-x+bx^2)/((1-x)(1-b^2x))$；形式上即 $(\\sum C_b(n)x^n)(1-x)(1-b^2x)=1-x+bx^2$。",
+     "motivation": "规则163的单点种子演化是一个基本例子，OEIS中有若干猜想询问将其中心行按2进制和10进制读出的数的公式。对每一行的精确刻画可同时给出所有这些公式。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明。这些公式即OEIS中Hofmann（A392003）、Barker与Yurramendi（A266753）、Barker与Spezia（A266752）的猜想，书面证明以OEIS的列表数据为基础。其2进制部分也已在Genbox的形式化证明中得到。",
+     "contribution": "证明利用规则163的真值表，对 $n$ 归纳证明时刻 $n$ 的行是字 $100(10)^{n-1}$，其外侧全为1。在数字串末尾添加10相当于把数值乘以 $b^2$ 再加 $b$，由此得递推。对等比级数求和得到闭式，再由二阶递推得到级数恒等式。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained and concrete: an explicit row invariant checked by induction, followed by elementary algebra, so a newcomer can begin here.",
+     "zh": "该目标自成体系且具体：先用归纳验证显式的行不变量，再做初等代数运算，适合新人入手。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "r163Central lists u_n(-n..n), and the Lean compares it with [1,0,0] ++ (10)^(n-1) for n≥1 and u_n(i)=1 for |i|>n. The foldl b*a+d makes the rightmost digit least significant, and gives C_b(0)=1 and C_b(1)=b². The recurrence for n≥1, the closed form for n≥1 over ℚ (b²-1≠0; n-1 safe) and the series identity match the source for every b≥2."
+   },
+   "provenance": {
+    "whole_key": "ebc7dccc221bc59a3dd9ed64fe71623652375ac36fb4e4a108d9c907513c4b14",
+    "child_key": "4aad3eaa696b6c2fbe3eb79259b9254e46900ef07137ec2002eda50bce2e6574",
+    "whole_proposal_sha256": "56ece350f09cf94e0a3e2a2f004ba28638c69edd213815abacd72afe71522ced",
+    "whole_audit_sha256": "18c9abfddd7ff57f38f2b1696880b58635d2c9f61b37a4b9e1826e2cda594797",
+    "proposal_sha256": "9d2ccbbdca91ecd5496fa8b44ac0db6b8a679e958e538b9be214d3553543a6e4",
+    "audit_sha256": "c3f162aeb3f683e8b91614a714ecfe8d42de726b6cd290a3f01c53110eb593aa"
+   }
+  },
+  {
+   "id": "direct-9e6a17b0b11c86003c3e5bd2",
+   "candidate": "c4",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0ee88f0a9cfe9d9c69d9e655bb8b3c92403e00a8eb0ca16db99315c2cfb9b516",
+    "bytes": 11766,
+    "locator": "quote_1: bytes 7419..7664 sha256 4bea8300c6512dce4ebd0d78f0788a52bf0c7f9c777bc132d7f32fe486232807; quote_2: bytes 8134..8225 sha256 b77bcde77e55314080acb9b86b6b17344d7e85cfd4219da6a5994450dae15efe"
+   },
+   "lean": "import Mathlib\n\n-- Rule 163 local output: bit 4l+2c+r of 163 (source, Section 1); true = 1, false = 0.\ndef r163Step (u : ℤ → Bool) : ℤ → Bool := fun i =>\n  Nat.testBit 163 (4 * (u (i - 1)).toNat + 2 * (u i).toNat + (u (i + 1)).toNat)\n\n-- u_t : t simultaneous updates of the row u_0\ndef r163Evol (u0 : ℤ → Bool) (t : ℕ) : ℤ → Bool := (r163Step)^[t] u0\n\n-- single seed: u_0(0)=1, u_0(i)=0 otherwise (source, Section 2)\ndef r163Seed : ℤ → Bool := fun i => decide (i = 0)\n\n-- central word u_n(-n) ... u_n(n)\ndef r163Central (n : ℕ) : List Bool :=\n  (List.range (2 * n + 1)).map (fun m => r163Evol r163Seed n ((m : ℤ) - n))\n\n-- value of the central word as a base-b numeral, rightmost digit least significant\ndef r163CVal (b n : ℕ) : ℕ := (r163Central n).foldl (fun a d => b * a + d.toNat) 0\n\n-- Section 3: B(m) = (7*2^m - 9 + 5(-1)^m)/6 (Hofmann, A392003); P=A020988, Q=A072197, R=A002450\nnoncomputable def r163B (m : ℕ) : ℚ := (7 * 2 ^ m - 9 + 5 * (-1 : ℚ) ^ m) / 6\nnoncomputable def r163P (n : ℕ) : ℚ := 2 * (4 ^ n - 1) / 3\nnoncomputable def r163Q (n : ℕ) : ℚ := (10 * 4 ^ n - 1) / 3\nnoncomputable def r163R (n : ℕ) : ℚ := (4 ^ n - 1) / 3\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    (r163CVal 2 n : ℚ) = (7 * 4 ^ n - 4) / 6 ∧\n    r163B (2 * n) = (r163CVal 2 n : ℚ) ∧\n    (r163CVal 2 n : ℚ) - r163P n = 2 ^ (2 * n - 1) ∧\n    r163Q (n - 1) + r163R n = (r163CVal 2 n : ℚ)\n",
+   "target_sha256": "0ea046b53ef23a1c9e74b0aa9e767d48d578b991fafda78646c479957e9ae2db",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0ea046b53ef23a1c9e74b0aa9e767d48d578b991fafda78646c479957e9ae2db",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T12:54:47.031955901Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C_2(n) is the base-2 value of the central word of single-seed Rule 163 at time n (as in the single-seed theorem, formalized by r163CVal 2 n). B(m)=(7*2^m-9+5(-1)^m)/6; P(n)=A020988(n)=2(4^n-1)/3; Q(n)=A072197(n)=(10*4^n-1)/3; R(n)=A002450(n)=(4^n-1)/3, all over the rationals.",
+     "domains": "n natural number, n>=1; all values rational.",
+     "quantifiers": "For all n>=1: C_2(n)=(7*4^n-4)/6, B(2n)=C_2(n), C_2(n)-P(n)=2^(2n-1), and Q(n-1)+R(n)=C_2(n).",
+     "assumptions": "n>=1 only; C_2 is defined by the Rule 163 single seed evolution (no assumption on C_2 beyond its definition).",
+     "conclusions": "The four identities listed (closed form including n=1, Hofmann's even-subsequence identity, and the two Yurramendi representations).",
+     "boundaries": "n=1 included (C_2(1)=4, B(2)=4, P(1)=2, Q(0)=3... Q(0)+R(1)=3+1=4). n=0 excluded.",
+     "nonvacuity": "n=1: word 100 has value 4 = (28-4)/6; n=2: word 10010 has value 18 = (112-4)/6; so the identities are concrete and checkable.",
+     "why_useful": "Settles Hofmann's A392003 even-subsequence conjecture and the Barker/Yurramendi formulas in A266753, with corrected range n>0.",
+     "prerequisites": "The single-seed row invariant and closed form (Theorem on the single seed); elementary algebra."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Base-two readings of the single-seed Rule 163 central word: closed form, Hofmann's even-subsequence identity and Yurramendi's identities",
+     "statement": "Let $C_2(n)$ be the base-two value of the central word $100(10)^{n-1}$ of single-seed Rule 163 at time $n ≥ 1$. Define, over the rationals, $B(m)=(7\\cdot2^m-9+5(-1)^m)/6$, $P(n)=2(4^n-1)/3$ (OEIS A020988), $Q(n)=(10\\cdot4^n-1)/3$ (A072197) and $R(n)=(4^n-1)/3$ (A002450). Then for every $n ≥ 1$: $C_2(n)=(7\\cdot4^n-4)/6$; $B(2n)=C_2(n)$; $C_2(n)-P(n)=2^{2n-1}$; and $Q(n-1)+R(n)=C_2(n)$.",
+     "motivation": "These identities express the base-two readings of the single-seed evolution in terms of integer sequences listed in the OEIS. They settle the even-subsequence conjecture for A392003 and the Barker and Yurramendi formulas for A266753.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, from their single-seed theorem. The statements are conjectures of Hofmann (A392003) and of Barker and Yurramendi (A266753, in Price's entry) in the OEIS. The paper notes that the case $n=1$ lies beyond the empirical range $n>1$ stated by Barker. The base-two part was also formally proved by Genbox.",
+     "contribution": "Setting $b=2$ in the closed form for $C_b(n)$ gives $C_2(n)=(7\\cdot4^n-4)/6$ for all $n ≥ 1$. The remaining identities then follow by direct algebraic substitution, for example $m=2n$ in $B$ and the explicit formulas for $P,Q,R$. For instance $C_2(1)=4$ and $C_2(2)=18$."
+    },
+    "zh": {
+     "title": "单点种子规则163中心字的2进制读数：闭式、Hofmann偶数项子序列恒等式与Yurramendi恒等式",
+     "statement": "设 $C_2(n)$ 为单点种子规则163在时刻 $n ≥ 1$ 的中心字 $100(10)^{n-1}$ 的2进制数值。在有理数上定义 $B(m)=(7\\cdot2^m-9+5(-1)^m)/6$，$P(n)=2(4^n-1)/3$（OEIS A020988），$Q(n)=(10\\cdot4^n-1)/3$（A072197），$R(n)=(4^n-1)/3$（A002450）。则对每个 $n ≥ 1$：$C_2(n)=(7\\cdot4^n-4)/6$；$B(2n)=C_2(n)$；$C_2(n)-P(n)=2^{2n-1}$；$Q(n-1)+R(n)=C_2(n)$。",
+     "motivation": "这些恒等式把单点种子演化的2进制读数用OEIS中列出的整数序列表示出来，解决了A392003的偶数项子序列猜想以及A266753中Barker与Yurramendi的公式。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）由其单点种子定理证明。这些命题是OEIS中Hofmann（A392003）以及Barker与Yurramendi（A266753，Price条目中）的猜想。论文指出 $n=1$ 的情形超出了Barker所述的经验范围 $n>1$。其2进制部分也已由Genbox形式化证明。",
+     "contribution": "在 $C_b(n)$ 的闭式中取 $b=2$，得到对所有 $n ≥ 1$ 有 $C_2(n)=(7\\cdot4^n-4)/6$。其余恒等式随后由直接代数代入得到，例如在 $B$ 中取 $m=2n$ 并使用 $P,Q,R$ 的显式公式。例如 $C_2(1)=4$，$C_2(2)=18$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is elementary algebra once the single-seed closed form is known, and gives concrete numerical checks.",
+     "zh": "一旦知道单点种子闭式，它就是初等代数运算，并且便于做具体数值检验。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-d02c990989d0ec8c5d76d8aa"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The four identities C_2(n)=(7·4^n-4)/6, B(2n)=C_2(n), C_2(n)-P(n)=2^(2n-1) and Q(n-1)+R(n)=C_2(n) are stated for n≥1 over ℚ with the source's explicit formulas for B, P, Q, R. There are no truncated-subtraction problems because n≥1. Spot checks at n=1 and n=2 agree (4, 18). Statement is faithful to the source's stated range n≥1."
+   },
+   "provenance": {
+    "whole_key": "ebc7dccc221bc59a3dd9ed64fe71623652375ac36fb4e4a108d9c907513c4b14",
+    "child_key": "eaf777f31b06947f2f4a7281946d9b9a174e59710bc4e6b6c51d4399fd7bfa9a",
+    "whole_proposal_sha256": "56ece350f09cf94e0a3e2a2f004ba28638c69edd213815abacd72afe71522ced",
+    "whole_audit_sha256": "18c9abfddd7ff57f38f2b1696880b58635d2c9f61b37a4b9e1826e2cda594797",
+    "proposal_sha256": "736f4269965022957107883612dc7de09a365c27af389f15ac240e3671ce5735",
+    "audit_sha256": "6c248fcc901f1843cf78f3d061ee20c39e1cd21595ad8e70e50325ce7fa0e525"
+   }
+  },
+  {
+   "id": "direct-8764b4b52ca1351186dc8909",
+   "candidate": "c5",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0ee88f0a9cfe9d9c69d9e655bb8b3c92403e00a8eb0ca16db99315c2cfb9b516",
+    "bytes": 11766,
+    "locator": "quote_1: bytes 8356..8505 sha256 8d94cf9da89e009de24ecc1680cd8c267610c2f5499c88772c504dcaece38987; quote_2: bytes 8714..8862 sha256 90f7ed866e372ce37f3b0f8d1f6623debd03ce496d494f9144ba053887ab82c2"
+   },
+   "lean": "import Mathlib\n\n-- Rule 163 local output: bit 4l+2c+r of 163 (source, Section 1); true = 1, false = 0.\ndef r163Step (u : ℤ → Bool) : ℤ → Bool := fun i =>\n  Nat.testBit 163 (4 * (u (i - 1)).toNat + 2 * (u i).toNat + (u (i + 1)).toNat)\n\n-- u_t : t simultaneous updates of the row u_0\ndef r163Evol (u0 : ℤ → Bool) (t : ℕ) : ℤ → Bool := (r163Step)^[t] u0\n\n-- single seed: u_0(0)=1, u_0(i)=0 otherwise (source, Section 2)\ndef r163Seed : ℤ → Bool := fun i => decide (i = 0)\n\n-- central word u_n(-n) ... u_n(n)\ndef r163Central (n : ℕ) : List Bool :=\n  (List.range (2 * n + 1)).map (fun m => r163Evol r163Seed n ((m : ℤ) - n))\n\n-- value of the central word as a base-b numeral, rightmost digit least significant\ndef r163CVal (b n : ℕ) : ℕ := (r163Central n).foldl (fun a d => b * a + d.toNat) 0\n\n-- Section 3, A266752: base ten (b = 10)\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → (r163CVal 10 n : ℚ) = (991 * 100 ^ n - 100) / 990) ∧\n  (∀ n : ℕ, 2 < n → (r163CVal 10 n : ℚ) = 101 * (r163CVal 10 (n - 1) : ℚ) - 100 * (r163CVal 10 (n - 2) : ℚ)) ∧\n  PowerSeries.mk (fun n => (r163CVal 10 n : ℚ) / (n.factorial : ℚ)) =\n    PowerSeries.C (1 / 990 : ℚ) *\n      (PowerSeries.C 99 - PowerSeries.C 100 * PowerSeries.exp ℚ\n        + PowerSeries.C 991 * PowerSeries.rescale (100 : ℚ) (PowerSeries.exp ℚ))\n",
+   "target_sha256": "f6efadd3ce017bd693eaf6f6bc77dbba6eb82109735603e3554c3838f5bf89e4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f6efadd3ce017bd693eaf6f6bc77dbba6eb82109735603e3554c3838f5bf89e4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T12:54:54.479192946Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C_10(n) is the decimal value of the central word 100(10)^(n-1) (n>=1), C_10(0)=1 (r163CVal 10 n). The exponential generating function is the formal power series sum C_10(n) x^n/n! in Q[[x]]; e^x is PowerSeries.exp and e^{100x} is its rescaling by 100.",
+     "domains": "n natural; values rational; formal power series over Q.",
+     "quantifiers": "For all n>=1: C_10(n)=(991*100^n-100)/990; for all n>2: C_10(n)=101 C_10(n-1)-100 C_10(n-2); and the series identity holds.",
+     "assumptions": "None beyond the definition of C_10 from the single seed.",
+     "conclusions": "The closed form, the second-order recurrence with coefficients 101,-100, and sum_{n>=0} C_10(n) x^n/n! = (99-100e^x+991e^{100x})/990.",
+     "boundaries": "Closed form fails at n=0 (gives 9/10), which is why it is stated for n>=1; the EGF includes the degree-0 term C_10(0)=1 (the formula gives (99-100+991)/990=1). Recurrence for n>2 (n=2 excluded).",
+     "nonvacuity": "C_10(1)=100, C_10(2)=10010, C_10(3)=1001010 are consistent with (991*100^n-100)/990 and the recurrence 101*10010-100*100=1001010.",
+     "why_useful": "Proves the Barker and Spezia conjectures of OEIS A266752.",
+     "prerequisites": "The single-seed theorem (row invariant, closed form for general b)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Base-ten readings of the single-seed Rule 163 central word: closed form, recurrence with coefficients 101 and -100, and exponential generating function",
+     "statement": "Let $C_{10}(n)$ be the decimal value of the central word $100(10)^{n-1}$ of single-seed Rule 163 at time $n ≥ 1$ (so the word 100 has value one hundred), with $C_{10}(0)=1$. Then $C_{10}(n)=(991\\cdot100^n-100)/990$ for every $n ≥ 1$; $C_{10}(n)=101\\,C_{10}(n-1)-100\\,C_{10}(n-2)$ for every $n>2$; and in $\\mathbb{Q}[[x]]$, $\\sum_{n ≥ 0} C_{10}(n)\\,x^n/n!=(99-100e^x+991e^{100x})/990$, where $e^x$ is the exponential series and $e^{100x}$ is its rescaling $x\\mapsto100x$.",
+     "motivation": "The decimal readings of the single-seed evolution are listed in OEIS A266752, where a closed form, a recurrence and generating functions were conjectured.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, from their single-seed theorem. The formulas are conjectures of Barker and Spezia in OEIS A266752 (Price's entry). The recurrence is also formalized by caa1982.",
+     "contribution": "Taking $b=10$ in the closed form for $C_b(n)$ gives $C_{10}(n)=(991\\cdot100^n-100)/990$ for $n ≥ 1$; this formula fails at $n=0$ (it gives 9/10). The recurrence with coefficients 101 and -100 follows because $1$ and $100$ are the roots of the characteristic polynomial. Summing against $x^n/n!$ and adding the missing degree-zero term $1/10$ gives the exponential generating function."
+    },
+    "zh": {
+     "title": "单点种子规则163中心字的10进制读数：闭式、系数为101与-100的递推及指数生成函数",
+     "statement": "设 $C_{10}(n)$ 为单点种子规则163在时刻 $n ≥ 1$ 的中心字 $100(10)^{n-1}$ 的十进制数值（因此字100的值为一百），并令 $C_{10}(0)=1$。则对每个 $n ≥ 1$ 有 $C_{10}(n)=(991\\cdot100^n-100)/990$；对每个 $n>2$ 有 $C_{10}(n)=101\\,C_{10}(n-1)-100\\,C_{10}(n-2)$；并且在 $\\mathbb{Q}[[x]]$ 中 $\\sum_{n ≥ 0} C_{10}(n)\\,x^n/n!=(99-100e^x+991e^{100x})/990$，其中 $e^x$ 为指数级数，$e^{100x}$ 为其伸缩 $x\\mapsto100x$。",
+     "motivation": "单点种子演化的十进制读数列于OEIS A266752，其中曾猜想了闭式、递推和生成函数。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）由其单点种子定理证明。这些公式是OEIS A266752（Price条目）中Barker与Spezia的猜想。该递推也已由caa1982形式化。",
+     "contribution": "在 $C_b(n)$ 的闭式中取 $b=10$，得 $n ≥ 1$ 时 $C_{10}(n)=(991\\cdot100^n-100)/990$；该公式在 $n=0$ 时不成立（给出9/10）。系数101与-100的递推成立，因为1和100是特征多项式的根。对 $x^n/n!$ 求和并补上缺失的零次项 $1/10$，即得指数生成函数。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It specializes the single-seed theorem to $b=10$, with a formal power series identity as the one new ingredient.",
+     "zh": "它把单点种子定理特化到 $b=10$，唯一新增的内容是一个形式幂级数恒等式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-d02c990989d0ec8c5d76d8aa"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The closed form (991·100^n-100)/990 for n≥1, the recurrence 101,-100 for n>2 (cast to ℚ, indices safe), and the EGF (99-100e^x+991e^{100x})/990 are all faithfully stated. The EGF is stated as mk(C_10(n)/n!) = (1/990)(99-100 exp+991 exp(100x)) with rescale 100 exp. Degree 0 gives 1 and degree n≥1 gives (991·100^n-100)/990, as in the source."
+   },
+   "provenance": {
+    "whole_key": "ebc7dccc221bc59a3dd9ed64fe71623652375ac36fb4e4a108d9c907513c4b14",
+    "child_key": "2aea46583653a2ab834e6af49eb07f96c25272fe151d695ead907e90b2545495",
+    "whole_proposal_sha256": "56ece350f09cf94e0a3e2a2f004ba28638c69edd213815abacd72afe71522ced",
+    "whole_audit_sha256": "18c9abfddd7ff57f38f2b1696880b58635d2c9f61b37a4b9e1826e2cda594797",
+    "proposal_sha256": "1ae21d7ead4bf07d947fcd4a7a3226833cbffdd90d18a1b89612b975504b23f3",
+    "audit_sha256": "e308ce7c5f7b4e2b8cc5757c2a1b5b73a19240de21ca68aaf483f29e1cefaa10"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
