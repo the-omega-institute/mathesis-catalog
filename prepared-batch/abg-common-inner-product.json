@@ -1,0 +1,350 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "abg-common-inner-product",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25251268-a-negative-answer-to-the-moore-penrose-inverse-question-of-aouichaoui-bucha",
+  "revision": "79bc0b661f9fd9d7ada15d68dd97e846b4366728",
+  "tree": "2c7757a5b583f8e07f931c9eb587da5da7dbaeef"
+ },
+ "archive_sha256": "1047eb372ea2275d7d3be290b68cde0c0b766df0b4481ee748c44368709e2873",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25251268\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25251269\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9796, \"sha256\": \"1047eb372ea2275d7d3be290b68cde0c0b766df0b4481ee748c44368709e2873\", \"url\": \"/api/v1/collected-papers/abg-common-inner-product/files/source?version=2\"}, \"work\": \"abg-common-inner-product\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-48968cd1f0b003b0fb4e839b",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "c16347ee05f040f9af967ed457967c0aa70fa11ab900d0ef2847cea8f196b57d",
+    "bytes": 13617,
+    "locator": "quote_1: bytes 5185..5259 sha256 585a26e33d1250c64a3973a064c904d92134cffcab20e6147c03b5c81b74df43; quote_2: bytes 5324..5389 sha256 57f5b218f297ffc0c1ccc0a6828b51a0a2d10617cdad1e5f763933ac561202ff; quote_3: bytes 5419..5453 sha256 b56c4b0479e6f9d67607fa83d1f21acbb290da25b97193bb80757758a024a959; quote_4: bytes 5454..5503 sha256 3e2431e5cc1f31907c5c369ac8c8e09d9664c6f439f64ec9c73573c09f1da894"
+   },
+   "lean": "import Mathlib\n\n-- beta_m(T) = sum_{k=0}^m (-1)^(m-k) C(m,k) (T^*)^k T^k  (source §2)\ndef betaM {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ∑ k ∈ Finset.range (m + 1), ((-1 : ℂ) ^ (m - k) * (m.choose k : ℂ)) • (T.conjTranspose ^ k * T ^ k)\n\n-- m-partial isometry: T * beta_m(T) = 0\ndef IsMPartialIsometry {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  T * betaM m T = 0\n\n-- S_m = sum_{k=1}^m (-1)^(k-1) C(m,k) (T^*)^k T^(k-1)\ndef invS {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ∑ k ∈ Finset.Icc 1 m, ((-1 : ℂ) ^ (k - 1) * (m.choose k : ℂ)) • (T.conjTranspose ^ k * T ^ (k - 1))\n\n-- Moore–Penrose inverse w.r.t. the inner product <u,v>_G = v^* G u (G positive definite):\n-- Penrose equations, with TS and ST self-adjoint for G (i.e. G*(TS), G*(ST) Hermitian)\ndef IsMPInverseIn {n : ℕ} (G T S : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  T * S * T = T ∧ S * T * S = S ∧ (G * (T * S)).IsHermitian ∧ (G * (S * T)).IsHermitian\n\n-- \"S_m is the Moore–Penrose inverse of T in some inner product\"\ndef commonInnerProduct {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  ∃ G : Matrix (Fin n) (Fin n) ℂ, G.IsHermitian ∧\n    (∀ v : Fin n → ℂ, v ≠ 0 → 0 < (star v ⬝ᵥ (G.mulVec v)).re) ∧ IsMPInverseIn G T (invS m T)\n\n-- criterion (test): X = (ker T)^⊥, F = orthogonal projection onto ker T (original inner product),\n-- A x = F T x, B x = (I-F) T x\nnoncomputable def critCond {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  ∀ x ∈ (LinearMap.ker (Matrix.toEuclideanLin T))ᗮ,\n    (m : ℝ) * ‖(LinearMap.ker (Matrix.toEuclideanLin T)).starProjection (Matrix.toEuclideanLin T x)‖ ^ 2 ≤ ‖x‖ ^ 2 ∧\n    ((m : ℝ) * ‖(LinearMap.ker (Matrix.toEuclideanLin T)).starProjection (Matrix.toEuclideanLin T x)‖ ^ 2 = ‖x‖ ^ 2 →\n      Matrix.toEuclideanLin T x - (LinearMap.ker (Matrix.toEuclideanLin T)).starProjection (Matrix.toEuclideanLin T x) = 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n m : ℕ), 1 ≤ m → ∀ T : Matrix (Fin n) (Fin n) ℂ, IsMPartialIsometry m T →\n    (commonInnerProduct m T ↔ critCond m T)\n",
+   "target_sha256": "0e92d5f690909f54b7b34f3a3ca86c7e9a81d26162c3f0a50d09ff3b5f025563",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0e92d5f690909f54b7b34f3a3ca86c7e9a81d26162c3f0a50d09ff3b5f025563",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:51:43.657722600Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "T is an m-partial isometry if T beta_m(T)=0 where beta_m(T)=sum_{k=0}^m (-1)^{m-k} C(m,k) (T^*)^k T^k. S_m=sum_{k=1}^m (-1)^{k-1} C(m,k) (T^*)^k T^{k-1}. K=ker T, X=K^perp, F the orthogonal projection onto K, Q=I-F. A=F T|_X : X->K and B=Q T|_X : X->X. 'S_m is the Moore–Penrose inverse of T in some inner product g' means the four Penrose equations TST=T, STS=S, TS and ST g-self-adjoint hold. All adjoints, orthogonality and norms in (test) refer to the original inner product.",
+     "domains": "m a positive integer; T an operator on a finite-dimensional complex Hilbert space H (matrix in M_n(C) with standard inner product); x ranges over X.",
+     "quantifiers": "For all m>=1 and all finite-dimensional m-partial isometries T: [exists an inner product g on H such that S_m is the MP inverse of T w.r.t. g] iff [for all x in X: m||Ax||^2 <= ||x||^2, and (m||Ax||^2 = ||x||^2 implies Bx=0)].",
+     "assumptions": "m>=1; dim H<infinity; T m-partial isometry (T beta_m(T)=0). Nothing else.",
+     "conclusions": "Equivalence between existence of a common inner product making TS_m and S_mT orthogonal projections (Moore–Penrose) and the inequality m A^*A <= I on X with the equality-case condition Bx=0.",
+     "boundaries": "T=0 allowed (condition vacuous, S_m=0). Equality m||Ax||^2=||x||^2 is allowed only where Bx=0. n=0 trivial. Inner products g are arbitrary positive definite forms on H.",
+     "nonvacuity": "Instances exist: the paper's rank-one family (e.g. m=2, a=7/5, b=24/5, r=25, which fails the criterion; and r<2 cases such as the square-zero T with a=0, which satisfy it). Nonzero m-partial isometries exist (Corollary on rank one).",
+     "why_useful": "Gives the exact answer, in every order, to when the prescribed generalized inverse is Moore–Penrose for some inner product; yields the negative answer to Question 6 of Aouichaoui–Buchała–Garcia and the rank-one corollaries.",
+     "prerequisites": "Lemmas 2.1 and 2.8 of Aouichaoui–Buchała–Garcia (T S_m T=T, S_m T S_m=S_m, S_m T=I-F); spectral theorem; compactness argument for positivity of W+tE."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact criterion for the prescribed generalized inverse of an m-partial isometry to be Moore–Penrose in some inner product",
+     "statement": "Let $m\\ge 1$ and let $T$ be an operator on a finite-dimensional complex Hilbert space $H$ (a matrix in $M_n(\\mathbb C)$ with the standard inner product). Define $\\beta_m(T)=\\sum_{k=0}^m(-1)^{m-k}\\binom mk (T^*)^kT^k$; $T$ is an $m$-partial isometry if $T\\beta_m(T)=0$. Put $S_m=\\sum_{k=1}^m(-1)^{k-1}\\binom mk (T^*)^kT^{k-1}$. Let $K=\\ker T$, $X=K^\\perp$, $F$ the orthogonal projection onto $K$, $Q=I-F$, and define $A=FT|_X:X\\to K$ and $B=QT|_X:X\\to X$. All adjoints, orthogonality and norms refer to the original inner product. We say $S_m$ is the Moore–Penrose inverse of $T$ in an inner product $g$ on $H$ if $TS_mT=T$, $S_mTS_m=S_m$, and $TS_m$ and $S_mT$ are $g$-self-adjoint. Statement: for every $m\\ge1$ and every finite-dimensional $m$-partial isometry $T$, there exists an inner product $g$ on $H$ in which $S_m$ is the Moore–Penrose inverse of $T$ if and only if for every $x\\in X$: $m\\|Ax\\|^2\\le\\|x\\|^2$ (i.e. $mA^*A\\le I$), and whenever $m\\|Ax\\|^2=\\|x\\|^2$ we have $Bx=0$. The case $T=0$ is allowed (the condition is vacuous and $S_m=0$).",
+     "motivation": "Aouichaoui, Buchała and Garcia introduced the operator $S_m$ as a natural generalized inverse of an $m$-partial isometry and asked whether it is a Moore–Penrose inverse for a suitable inner product. This theorem answers the question completely, in every order $m$ and every finite dimension, by a checkable operator inequality.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in the note. It builds on Lemmas 2.1 and 2.8 and Example 2.4 of Aouichaoui–Buchała–Garcia (arXiv:2606.12865v1), whose Question 6 it answers.",
+     "contribution": "Using the identities $TS_mT=T$, $S_mTS_m=S_m$ and $S_mT=I-F$ from Aouichaoui–Buchała–Garcia, the Penrose conditions reduce to finding a positive form compatible with the splitting $K\\oplus X$. The spectral theorem and a compactness argument for positivity of a perturbed form $W+tE$ then show that such a form exists exactly when $mA^*A\\le I$ with the stated equality condition."
+    },
+    "zh": {
+     "title": "部分等距算子的指定广义逆在某个内积下成为摩尔–彭罗斯逆的精确判据",
+     "statement": "设 $m\\ge 1$，$T$ 为有限维复 Hilbert 空间 $H$ 上的算子（即 $M_n(\\mathbb C)$ 中的矩阵，配标准内积）。令 $\\beta_m(T)=\\sum_{k=0}^m(-1)^{m-k}\\binom mk (T^*)^kT^k$；若 $T\\beta_m(T)=0$，则称 $T$ 为 $m$-部分等距算子。记 $S_m=\\sum_{k=1}^m(-1)^{k-1}\\binom mk (T^*)^kT^{k-1}$。设 $K=\\ker T$，$X=K^\\perp$，$F$ 为到 $K$ 的正交投影，$Q=I-F$，并定义 $A=FT|_X:X\\to K$，$B=QT|_X:X\\to X$。所有伴随、正交性与范数均指原内积。若 $TS_mT=T$、$S_mTS_m=S_m$，且 $TS_m$ 与 $S_mT$ 关于 $H$ 上的内积 $g$ 自伴，则称 $S_m$ 是 $T$ 在内积 $g$ 下的 Moore–Penrose 逆。命题：对每个 $m\\ge1$ 及每个有限维 $m$-部分等距算子 $T$，存在 $H$ 上的内积 $g$ 使 $S_m$ 为 $T$ 在 $g$ 下的 Moore–Penrose 逆，当且仅当对一切 $x\\in X$ 有 $m\\|Ax\\|^2\\le\\|x\\|^2$（即 $mA^*A\\le I$），并且只要 $m\\|Ax\\|^2=\\|x\\|^2$ 就有 $Bx=0$。允许 $T=0$（此时条件为空，$S_m=0$）。",
+     "motivation": "Aouichaoui、Buchała 与 Garcia 引入了 $S_m$ 作为 $m$-部分等距算子的自然广义逆，并问它是否在某个合适的内积下成为 Moore–Penrose 逆。本定理用一个可检验的算子不等式，对任意阶 $m$ 与任意有限维情形完整回答了该问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在该短文中证明。它建立在 Aouichaoui–Buchała–Garcia（arXiv:2606.12865v1）的引理 2.1、引理 2.8 与例 2.4 之上，并回答了其中的问题 6。",
+     "contribution": "利用 Aouichaoui–Buchała–Garcia 给出的恒等式 $TS_mT=T$、$S_mTS_m=S_m$ 与 $S_mT=I-F$，Penrose 条件化为在分解 $K\\oplus X$ 下寻找相容的正定型。再由谱定理及对扰动型 $W+tE$ 正定性的紧性论证，证明这样的型存在当且仅当 $mA^*A\\le I$ 且满足所述等号条件。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the general theorem from which the other results follow, and its proof needs the spectral theorem and a compactness argument.",
+     "zh": "这是其余结果所依赖的一般定理，证明需要谱定理与紧性论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "betaM, invS and IsMPartialIsometry reproduce the source sums exactly (exponents m-k and k-1 never truncate). The encoding g(u,v)=v^*Gu with G Hermitian positive definite, and g-self-adjointness of M as G*M Hermitian (equivalent to M^*G=GM), is correct, and the four Penrose equations match. critCond uses X=(ker T)^perp, F=starProjection onto ker T, Ax=F(Tx), Bx=Tx-F(Tx), with the inequality and the equality-implies-Bx=0 clause exactly as in (test); quantifiers (all n, m>=1, all m-partial isometries, iff) match the theorem and the instances are nonvacuous."
+   },
+   "provenance": {
+    "whole_key": "4ab7f4b60472f2d7997ae08b57e902970fe14d8bed877f5fd5ec3b93ce9c3069",
+    "child_key": "822b1556f24b8e2943527f0f207830d90c980c4719f7d771986a4d42bbdbc0bb",
+    "whole_proposal_sha256": "0b05772613c7d2efc664ba72e3e881c4e769d7c598a8bdbf261d678cc9cc9448",
+    "whole_audit_sha256": "65ded52b113850db1566229ee79ab613c2447264ffd7891e067a3f402623ef89",
+    "proposal_sha256": "29df298371246bae76f55b5000c613cd923724abe81b4a01e4cadf1492bed2bf",
+    "audit_sha256": "4f0e843eadcbc19b91c09c5ed7b57c5c3f5e30ddb3ba0aee86818ea2cdd3bca0"
+   }
+  },
+  {
+   "id": "direct-c78468185f4799e026488b9a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "c16347ee05f040f9af967ed457967c0aa70fa11ab900d0ef2847cea8f196b57d",
+    "bytes": 13617,
+    "locator": "quote_1: bytes 8248..8317 sha256 e7ec4818da7461073152f01c02054d473161854fd79843ade82fa06e2db0cebb; quote_2: bytes 8318..8351 sha256 12a9e35cf8252ab2c83fbd0bcc0cf264ea514f3e0c68dddc0cfcf89fad377924"
+   },
+   "lean": "import Mathlib\n\n-- beta_m(T) = sum_{k=0}^m (-1)^(m-k) C(m,k) (T^*)^k T^k  (source §2)\ndef betaM {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ∑ k ∈ Finset.range (m + 1), ((-1 : ℂ) ^ (m - k) * (m.choose k : ℂ)) • (T.conjTranspose ^ k * T ^ k)\n\n-- m-partial isometry: T * beta_m(T) = 0\ndef IsMPartialIsometry {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  T * betaM m T = 0\n\n-- S_m = sum_{k=1}^m (-1)^(k-1) C(m,k) (T^*)^k T^(k-1)\ndef invS {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ∑ k ∈ Finset.Icc 1 m, ((-1 : ℂ) ^ (k - 1) * (m.choose k : ℂ)) • (T.conjTranspose ^ k * T ^ (k - 1))\n\n-- Moore–Penrose inverse w.r.t. the inner product <u,v>_G = v^* G u (G positive definite):\n-- Penrose equations, with TS and ST self-adjoint for G (i.e. G*(TS), G*(ST) Hermitian)\ndef IsMPInverseIn {n : ℕ} (G T S : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  T * S * T = T ∧ S * T * S = S ∧ (G * (T * S)).IsHermitian ∧ (G * (S * T)).IsHermitian\n\n-- \"S_m is the Moore–Penrose inverse of T in some inner product\"\ndef commonInnerProduct {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  ∃ G : Matrix (Fin n) (Fin n) ℂ, G.IsHermitian ∧\n    (∀ v : Fin n → ℂ, v ≠ 0 → 0 < (star v ⬝ᵥ (G.mulVec v)).re) ∧ IsMPInverseIn G T (invS m T)\n\n-- r = ||T||^2, operator norm w.r.t. the original (standard) inner product\nnoncomputable def opNormSq {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ) : ℝ :=\n  ‖(Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℂ)) T‖ ^ 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (T : Matrix (Fin n) (Fin n) ℂ), 2 ≤ n → T.rank = 1 → IsMPartialIsometry 2 T →\n    (commonInnerProduct 2 T ↔ opNormSq T < 2)\n",
+   "target_sha256": "916acf3293ad65e2f2ff912ced40810b76357d7828382ccad503a3072d17c73c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "916acf3293ad65e2f2ff912ced40810b76357d7828382ccad503a3072d17c73c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:51:51.668929247Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "2-partial isometry: T beta_2(T)=0 with beta_2(T)=I-2T^*T+(T^*)^2T^2. Prescribed inverse S=S_2=2T^*-(T^*)^2T. r=||T||^2 (operator norm squared in the original inner product). 'Admits the prescribed inverse in some inner product' means S is the Moore–Penrose inverse of T w.r.t. some inner product (Penrose equations with TS and ST self-adjoint for it).",
+     "domains": "n>=2; T a rank-one complex n×n matrix; r a positive real.",
+     "quantifiers": "For all n>=2 and all rank-one 2-partial isometries T on C^n: [exists an inner product making S Moore–Penrose] iff ||T||^2<2.",
+     "assumptions": "rank T = 1 and T is a 2-partial isometry; n>=2 as in the source's rank-one normal form.",
+     "conclusions": "Existence of a common inner product for S iff r<2. In particular for r>=2 (e.g. the authors' example with a^2=(1+sqrt5)/2, or r=25) the answer to Question 6 is no.",
+     "boundaries": "r=2 excluded (strict inequality); r=1/2 (square-zero case, a=0) included. r is automatically >=1/2.",
+     "nonvacuity": "Rank-one 2-partial isometries exist for every r>=1/2: |a|^2=2-1/r, b^2=(r-1)^2/r; e.g. r=25, a=7/5, b=24/5 (r>=2, no inner product) and a=0, r=1/2 (r<2, inner product exists).",
+     "why_useful": "Answers negatively the question of Aouichaoui–Buchała–Garcia (Question 6) and gives the exact threshold in rank one.",
+     "prerequisites": "Theorem on the exact criterion (c1) with m=2; rank-one normal form; Remark 2.6 of Aouichaoui–Buchała–Garcia."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Negative answer to Question 6: rank-one 2-partial isometries admit the inner product exactly when the squared norm is below 2",
+     "statement": "Let $n\\ge2$ and let $T$ be a rank-one complex $n\\times n$ matrix which is a 2-partial isometry, i.e. $T\\beta_2(T)=0$ with $\\beta_2(T)=I-2T^*T+(T^*)^2T^2$. Let $S=S_2=2T^*-(T^*)^2T$ and $r=\\|T\\|^2$ (squared operator norm in the standard inner product). Then there exists an inner product on $\\mathbb C^n$ in which $S$ is the Moore–Penrose inverse of $T$ (the Penrose equations $TST=T$, $STS=S$ hold and $TS$, $ST$ are self-adjoint for that inner product) if and only if $r<2$. In particular for $r\\ge2$ (for example $r=25$, $a=7/5$, $b=24/5$, or the example of the authors of the question with $a^2=(1+\\sqrt5)/2$) there is no such inner product.",
+     "motivation": "Question 6 of Aouichaoui, Buchała and Garcia asks whether, for a 2-partial isometry $T$, the operator $2T^*-T^{*2}T$ is the Moore–Penrose inverse of $T$ for some inner product. A single rank-one family settles this and shows the exact threshold.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their general criterion. The question (Question 6) and the example come from Aouichaoui–Buchała–Garcia (arXiv:2606.12865v1).",
+     "contribution": "Specializing the general criterion to $m=2$ and using the rank-one normal form $T=\\begin{pmatrix}a&0\\\\ b&0\\end{pmatrix}\\oplus0$ with $|a|^2=2-1/r$ and $b^2=(r-1)^2/r$, the condition $2A^*A\\le I$ with its equality clause becomes exactly $r<2$. Rank-one 2-partial isometries exist for every $r\\ge 1/2$, so both outcomes occur; for $r\\ge2$ the answer to Question 6 is negative."
+    },
+    "zh": {
+     "title": "问题 6 的否定回答：秩一 2-部分等距算子存在所需内积当且仅当范数平方小于 2",
+     "statement": "设 $n\\ge2$，$T$ 为秩一的复 $n\\times n$ 矩阵且是 2-部分等距算子，即 $T\\beta_2(T)=0$，其中 $\\beta_2(T)=I-2T^*T+(T^*)^2T^2$。令 $S=S_2=2T^*-(T^*)^2T$，$r=\\|T\\|^2$（标准内积下算子范数的平方）。则 $\\mathbb C^n$ 上存在一个内积使 $S$ 为 $T$ 的 Moore–Penrose 逆（Penrose 方程 $TST=T$、$STS=S$ 成立，且 $TS$、$ST$ 关于该内积自伴）当且仅当 $r<2$。特别地，当 $r\\ge2$ 时（例如 $r=25$、$a=7/5$、$b=24/5$，或问题提出者的例子 $a^2=(1+\\sqrt5)/2$）不存在这样的内积。",
+     "motivation": "Aouichaoui、Buchała 与 Garcia 的问题 6 问：对 2-部分等距算子 $T$，$2T^*-T^{*2}T$ 是否在某个内积下为 $T$ 的 Moore–Penrose 逆。一个秩一族即可解决此问题并给出精确阈值。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其一般判据的推论证明。问题（问题 6）及例子来自 Aouichaoui–Buchała–Garcia（arXiv:2606.12865v1）。",
+     "contribution": "将一般判据特化到 $m=2$，并利用秩一标准形 $T=\\begin{pmatrix}a&0\\\\ b&0\\end{pmatrix}\\oplus0$，其中 $|a|^2=2-1/r$，$b^2=(r-1)^2/r$，则条件 $2A^*A\\le I$ 连同等号条款恰好化为 $r<2$。对每个 $r\\ge 1/2$ 都存在秩一 2-部分等距算子，因此两种情形都会出现；当 $r\\ge2$ 时问题 6 的答案为否定。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a concrete, low-dimensional statement about explicit rank-one matrices, and it is the headline answer to the published question.",
+     "zh": "它是关于显式秩一矩阵的具体低维命题，也是对已发表问题的核心回答。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-48968cd1f0b003b0fb4e839b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Same faithful definitions with m=2 (S_2=2T^*-(T^*)^2T). r=||T||^2 is the squared operator norm via toEuclideanCLM, rank one is Matrix.rank=1 with n>=2 as in the source normal form, and the conclusion is the strict r<2 of the corollary. Rank-one 2-partial isometries with r in [1/2,infinity) exist, so the statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "4ab7f4b60472f2d7997ae08b57e902970fe14d8bed877f5fd5ec3b93ce9c3069",
+    "child_key": "15688b9541ae4ec14ec253ed20c0341cd77eaba3b6fa01f1b75cb9e0788c53ca",
+    "whole_proposal_sha256": "0b05772613c7d2efc664ba72e3e881c4e769d7c598a8bdbf261d678cc9cc9448",
+    "whole_audit_sha256": "65ded52b113850db1566229ee79ab613c2447264ffd7891e067a3f402623ef89",
+    "proposal_sha256": "be2bbaf00c9c414d51614757c319268b568a4fba03b82c455f03fa0791f5b373",
+    "audit_sha256": "e24d496498d754e9514d6755bd4adb36922df609ecf2fce8b4c9f6159c06c5e7"
+   }
+  },
+  {
+   "id": "direct-c486518afde1217e84439384",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "c16347ee05f040f9af967ed457967c0aa70fa11ab900d0ef2847cea8f196b57d",
+    "bytes": 13617,
+    "locator": "quote_1: bytes 9153..9221 sha256 2401c23a7d30af527932fc73c5debbda09cd4038a499b9c483bb76aeb6a32e3c; quote_2: bytes 9222..9269 sha256 a3f53b569f9a791f6eef4a43b8f39783f061b5cb6b9d0dbd0f16397a5c8eebdd; quote_3: bytes 9270..9335 sha256 d2adbe42cc0cd9ca74976e02561228c50b53b8f47be2a11b9d86a1794964c92d; quote_4: bytes 9336..9400 sha256 c2a2547a1b51e30f46cbb7df66d95ce1266412c75c3c8285480f2ddba6014d5c; quote_5: bytes 9449..9475 sha256 ca9a38342b1566409edf047137f8b0bb90ec1e058e84dbd5074f39d857c73553"
+   },
+   "lean": "import Mathlib\n\n-- beta_m(T) = sum_{k=0}^m (-1)^(m-k) C(m,k) (T^*)^k T^k  (source §2)\ndef betaM {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ∑ k ∈ Finset.range (m + 1), ((-1 : ℂ) ^ (m - k) * (m.choose k : ℂ)) • (T.conjTranspose ^ k * T ^ k)\n\n-- m-partial isometry: T * beta_m(T) = 0\ndef IsMPartialIsometry {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  T * betaM m T = 0\n\n-- S_m = sum_{k=1}^m (-1)^(k-1) C(m,k) (T^*)^k T^(k-1)\ndef invS {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ∑ k ∈ Finset.Icc 1 m, ((-1 : ℂ) ^ (k - 1) * (m.choose k : ℂ)) • (T.conjTranspose ^ k * T ^ (k - 1))\n\n-- Moore–Penrose inverse w.r.t. the inner product <u,v>_G = v^* G u (G positive definite):\n-- Penrose equations, with TS and ST self-adjoint for G (i.e. G*(TS), G*(ST) Hermitian)\ndef IsMPInverseIn {n : ℕ} (G T S : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  T * S * T = T ∧ S * T * S = S ∧ (G * (T * S)).IsHermitian ∧ (G * (S * T)).IsHermitian\n\n-- \"S_m is the Moore–Penrose inverse of T in some inner product\"\ndef commonInnerProduct {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  ∃ G : Matrix (Fin n) (Fin n) ℂ, G.IsHermitian ∧\n    (∀ v : Fin n → ℂ, v ≠ 0 → 0 < (star v ⬝ᵥ (G.mulVec v)).re) ∧ IsMPInverseIn G T (invS m T)\n\n-- r = ||T||^2, operator norm w.r.t. the original (standard) inner product\nnoncomputable def opNormSq {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ) : ℝ :=\n  ‖(Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℂ)) T‖ ^ 2\n\n-- For rank-one T: a = tr T, t = |a|^2, b^2 = r - |a|^2 (source §3 normal form).\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m →\n    (∀ (n : ℕ) (T : Matrix (Fin n) (Fin n) ℂ), 2 ≤ n → T.rank = 1 → IsMPartialIsometry m T →\n      (commonInnerProduct m T ↔\n        ((m : ℝ) * (opNormSq T - ‖T.trace‖ ^ 2) < 1 ∨ T.trace = 0))) ∧\n    (Odd m → ∀ (n : ℕ) (T : Matrix (Fin n) (Fin n) ℂ), 2 ≤ n → T.rank = 1 → IsMPartialIsometry m T →\n      commonInnerProduct m T) ∧\n    (Even m → ∃! τ : ℝ, 1 < τ ∧ τ < 2 ∧ (1 + (m : ℝ) * τ) * (τ - 1) ^ m = 1) ∧\n    (Even m → ∀ τ : ℝ, 1 < τ → τ < 2 → (1 + (m : ℝ) * τ) * (τ - 1) ^ m = 1 →\n      ∀ (n : ℕ) (T : Matrix (Fin n) (Fin n) ℂ), 2 ≤ n → T.rank = 1 → IsMPartialIsometry m T →\n        (commonInnerProduct m T ↔ ‖T.trace‖ ^ 2 < τ))\n",
+   "target_sha256": "f586b21eed8b94d162aa07c213ccc320b214f0d0c508cfd6c7cbd836508c5fb4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f586b21eed8b94d162aa07c213ccc320b214f0d0c508cfd6c7cbd836508c5fb4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:52:00.966600648Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A rank-one T on C^n (n>=2) has, in an orthonormal basis, form [[a,0],[b,0]] ⊕ 0 with a in C, b>=0, r=||T||^2=|a|^2+b^2>0; so a=tr T, t=|a|^2, b^2=r-|a|^2. m-partial isometry, S_m, 'Moore–Penrose in some inner product' as in the main criterion. tau_m (m even) is the unique root in (1,2) of (1+m tau)(tau-1)^m=1.",
+     "domains": "m>=1 integer; n>=2; T rank-one complex n×n matrix that is an m-partial isometry; a=tr T in C; t=|a|^2>=0; b>=0.",
+     "quantifiers": "For all m>=1: (i) for all rank-one m-partial isometries T, S_m is MP in some inner product iff m b^2<1 or a=0; (ii) if m odd this always holds; (iii) if m even, there is a unique tau_m in (1,2) with (1+m tau_m)(tau_m-1)^m=1 and it holds iff |a|^2<tau_m.",
+     "assumptions": "rank T=1, T m-partial isometry, n>=2.",
+     "conclusions": "The iff criterion, the unconditional existence for odd m, and for even m the exact condition 0<=t<tau_m together with existence/uniqueness of tau_m in (1,2).",
+     "boundaries": "a=0 (square-zero, mb^2=1) is allowed; for even m, t=1 with b=0 is allowed; t=tau_m excluded; m=2 gives tau_2=3/2.",
+     "nonvacuity": "Rank-one m-partial isometries exist for t in [0,1] (odd m) or [0,2) (even m) with b^2=t(1-t)^m/(1-(1-t)^m) (b^2=1/m at t=0), as in the source; e.g. m=2,t=49/25,b=24/5.",
+     "why_useful": "Shows the answer to the common inner product question is always yes for odd m in rank one, and no in general for even m, with a sharp threshold.",
+     "prerequisites": "Main criterion (c1), the identity h_m(t)=(1-(1-t)^m)/t, monotonicity of (1+mt)(t-1)^m on (1,2)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rank-one m-partial isometries: the criterion, all odd orders succeed, and a sharp cutoff for even orders",
+     "statement": "Fix $m\\ge1$, $n\\ge2$, and let $T$ be a rank-one complex $n\\times n$ matrix which is an $m$-partial isometry. In an orthonormal basis $T=\\begin{pmatrix}a&0\\\\ b&0\\end{pmatrix}\\oplus0$ with $a=\\operatorname{tr}T\\in\\mathbb C$, $b\\ge0$, $r=\\|T\\|^2=|a|^2+b^2>0$. With $S_m$ and 'Moore–Penrose in some inner product' as in the general criterion: (i) $S_m$ is the Moore–Penrose inverse of $T$ in some inner product if and only if $mb^2<1$ or $a=0$. (ii) If $m$ is odd, this always holds. (iii) If $m$ is even, there is a unique $\\tau_m\\in(1,2)$ with $(1+m\\tau_m)(\\tau_m-1)^m=1$, and the property holds if and only if $|a|^2<\\tau_m$. (For $m=2$, $\\tau_2=3/2$.)",
+     "motivation": "The general criterion is stated with operator inequalities; in rank one it becomes an explicit condition on the trace, which exhibits a parity phenomenon between odd and even orders and quantifies exactly where the answer to the Aouichaoui–Buchała–Garcia question switches from yes to no.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their general criterion, in the setting of the notion of $m$-partial isometry and the operator $S_m$ studied by Aouichaoui–Buchała–Garcia.",
+     "contribution": "In the rank-one normal form the criterion $mA^*A\\le I$ with its equality clause reduces to $mb^2<1$ or $a=0$. Writing $t=|a|^2$, admissibility gives $b^2=t(1-t)^m/(1-(1-t)^m)$, so the condition becomes a statement about $h_m(t)=(1-(1-t)^m)/t$. For odd $m$ it is automatic; for even $m$ monotonicity of $(1+mt)(t-1)^m$ on $(1,2)$ yields the unique root $\\tau_m$ as the sharp threshold."
+    },
+    "zh": {
+     "title": "秩一高阶部分等距算子：判据、奇数阶总成立、偶数阶存在尖锐临界值",
+     "statement": "固定 $m\\ge1$、$n\\ge2$，设 $T$ 为秩一的复 $n\\times n$ 矩阵且是 $m$-部分等距算子。在某组标准正交基下 $T=\\begin{pmatrix}a&0\\\\ b&0\\end{pmatrix}\\oplus0$，其中 $a=\\operatorname{tr}T\\in\\mathbb C$，$b\\ge0$，$r=\\|T\\|^2=|a|^2+b^2>0$。$S_m$ 及“在某个内积下为 Moore–Penrose 逆”的含义同一般判据。则：(i) $S_m$ 在某个内积下为 $T$ 的 Moore–Penrose 逆，当且仅当 $mb^2<1$ 或 $a=0$。(ii) 若 $m$ 为奇数，此性质总成立。(iii) 若 $m$ 为偶数，则存在唯一的 $\\tau_m\\in(1,2)$ 满足 $(1+m\\tau_m)(\\tau_m-1)^m=1$，且该性质成立当且仅当 $|a|^2<\\tau_m$。（对 $m=2$，$\\tau_2=3/2$。）",
+     "motivation": "一般判据以算子不等式表述；在秩一情形它化为关于迹的显式条件，显示出奇数阶与偶数阶之间的奇偶现象，并精确刻画了 Aouichaoui–Buchała–Garcia 所提问题的答案由“是”转为“否”的位置。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其一般判据的推论证明，所用的 $m$-部分等距算子与算子 $S_m$ 的概念来自 Aouichaoui–Buchała–Garcia 的研究。",
+     "contribution": "在秩一标准形下，判据 $mA^*A\\le I$ 及其等号条款化为 $mb^2<1$ 或 $a=0$。记 $t=|a|^2$，可容许性给出 $b^2=t(1-t)^m/(1-(1-t)^m)$，于是条件变为关于 $h_m(t)=(1-(1-t)^m)/t$ 的陈述。奇数 $m$ 时自动成立；偶数 $m$ 时利用 $(1+mt)(t-1)^m$ 在 $(1,2)$ 上的单调性得到唯一根 $\\tau_m$ 作为尖锐阈值。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a concrete corollary of the main criterion with an explicit, computable threshold, but it needs the one-variable analysis of $h_m$ and $\\tau_m$.",
+     "zh": "它是主判据的具体推论，阈值显式可算，但需要对 $h_m$ 与 $\\tau_m$ 做一元分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-48968cd1f0b003b0fb4e839b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean conjunction captures the source's assertions: iff 'm b^2<1 or a=0' with b^2=r-|tr T|^2 and a=tr T, always holds for odd m, existence and uniqueness of tau_m in (1,2) for even m, and the even-m equivalence with |tr T|^2<tau_m (t>=0 automatic). All are over rank-one m-partial isometries with n>=2, matching the source."
+   },
+   "provenance": {
+    "whole_key": "4ab7f4b60472f2d7997ae08b57e902970fe14d8bed877f5fd5ec3b93ce9c3069",
+    "child_key": "b841b149716ce8a1d37c8fea6047e7b2089e8e42bc03423a11f28e9bf55f7049",
+    "whole_proposal_sha256": "0b05772613c7d2efc664ba72e3e881c4e769d7c598a8bdbf261d678cc9cc9448",
+    "whole_audit_sha256": "65ded52b113850db1566229ee79ab613c2447264ffd7891e067a3f402623ef89",
+    "proposal_sha256": "158cec5341b420e81b0e87a615917cad2f227afb65bcb62affecdd1cedda8a8a",
+    "audit_sha256": "13028f250e83469f9169038a7ba197e37c1da246853a550c2bbd820063a1c779"
+   }
+  },
+  {
+   "id": "direct-263e7ae9750fc97c314dd78a",
+   "candidate": "c4",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "c16347ee05f040f9af967ed457967c0aa70fa11ab900d0ef2847cea8f196b57d",
+    "bytes": 13617,
+    "locator": "quote_1: bytes 10593..10685 sha256 d858c461c2d2d7d8ed4b129423665a7a5886b4a9cd7556a479e1b96a5652fa63"
+   },
+   "lean": "import Mathlib\n\n-- beta_m(T) = sum_{k=0}^m (-1)^(m-k) C(m,k) (T^*)^k T^k  (source §2)\ndef betaM {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  ∑ k ∈ Finset.range (m + 1), ((-1 : ℂ) ^ (m - k) * (m.choose k : ℂ)) • (T.conjTranspose ^ k * T ^ k)\n\n-- m-partial isometry: T * beta_m(T) = 0\ndef IsMPartialIsometry {n : ℕ} (m : ℕ) (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  T * betaM m T = 0\n\n-- h_m(t) = sum_{k=1}^m (-1)^(k-1) C(m,k) t^(k-1)  (source, rank-one part)\ndef hM (m : ℕ) (t : ℝ) : ℝ :=\n  ∑ k ∈ Finset.Icc 1 m, ((-1 : ℝ) ^ (k - 1) * (m.choose k : ℝ)) * t ^ (k - 1)\n\n-- rank-one matrices of trace a are similar to an m-partial isometry iff h_m(|a|^2)>0 and |a|^2 h_m(|a|^2) <= 1\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m → ∀ (n : ℕ), 2 ≤ n → ∀ A : Matrix (Fin n) (Fin n) ℂ, A.rank = 1 →\n    ((∃ P : (Matrix (Fin n) (Fin n) ℂ)ˣ,\n        IsMPartialIsometry m (((P⁻¹ : (Matrix (Fin n) (Fin n) ℂ)ˣ) : Matrix (Fin n) (Fin n) ℂ) * A *\n          (P : Matrix (Fin n) (Fin n) ℂ))) ↔\n      (0 < hM m (‖A.trace‖ ^ 2) ∧ ‖A.trace‖ ^ 2 * hM m (‖A.trace‖ ^ 2) ≤ 1))\n",
+   "target_sha256": "c6c332bfafaaef043bca26ad2544ec29877ec2ead446c48a33a532327a1b7b50",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c6c332bfafaaef043bca26ad2544ec29877ec2ead446c48a33a532327a1b7b50",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:53:15.857261162Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "h_m(t)=sum_{k=1}^m (-1)^{k-1} C(m,k) t^{k-1}. m-partial isometry: T beta_m(T)=0, beta_m(T)=sum_{k=0}^m (-1)^{m-k} C(m,k)(T^*)^k T^k. Similar: B=P^{-1}AP for an invertible P.",
+     "domains": "m>=1 integer; n>=2; A a rank-one complex n×n matrix; a=tr A in C.",
+     "quantifiers": "For all m>=1, n>=2 and rank-one A in M_n(C): [exists invertible P with P^{-1}AP an m-partial isometry] iff [h_m(|a|^2)>0 and |a|^2 h_m(|a|^2)<=1], a=tr A.",
+     "assumptions": "rank A=1, n>=2.",
+     "conclusions": "The stated equivalence; equivalently |a|<=1 for odd m and |a|<sqrt2 for even m.",
+     "boundaries": "a=0 allowed (h_m(0)=m>0, condition holds: single Jordan block of size two). Equality |a|^2 h_m(|a|^2)=1 allowed (b=0).",
+     "nonvacuity": "Rank-one matrices of every trace exist for n>=2; e.g. trace zero is realized (Example 2.3 of ABG) and the source gives b^2=1/h_m(|a|^2)-|a|^2 for admissible a.",
+     "why_useful": "Gives the exact rank-one similarity classification, the rank-one case of ABG Questions 1 and 5, and shows similarity alone can hold while the common inner product fails.",
+     "prerequisites": "Rank-one similarity classification by trace (range/kernel splitting, Jordan form), rank-one normal form with T^k=a^{k-1}T and r h_m(|a|^2)=1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rank-one matrices similar to an m-partial isometry: a trace criterion",
+     "statement": "Let $m\\ge1$, $n\\ge2$, let $A\\in M_n(\\mathbb C)$ have rank one, and let $a=\\operatorname{tr}A$. Define $h_m(t)=\\sum_{k=1}^m(-1)^{k-1}\\binom mk t^{k-1}$. Say $B$ is an $m$-partial isometry if $B\\beta_m(B)=0$ where $\\beta_m(B)=\\sum_{k=0}^m(-1)^{m-k}\\binom mk (B^*)^kB^k$. Then there is an invertible $P$ with $P^{-1}AP$ an $m$-partial isometry if and only if $h_m(|a|^2)>0$ and $|a|^2h_m(|a|^2)\\le1$. Equivalently, $|a|\\le1$ for odd $m$ and $|a|<\\sqrt2$ for even $m$. The case $a=0$ is allowed.",
+     "motivation": "This is the rank-one case of Aouichaoui–Buchała–Garcia's questions on which operators are similar to $m$-partial isometries. It shows that similarity can hold while the common inner product of the main criterion fails.",
+     "credit": "Obtained by Haobo Ma and Wenlin Zhang in the note, as a consequence of Theorem 4.2 and Examples 2.3, 4.3 and 4.4 of Aouichaoui–Buchała–Garcia, addressing the rank-one case of their Questions 1 and 5.",
+     "contribution": "A rank-one matrix is classified up to similarity by its trace, so one reduces to the rank-one normal form with $T^k=a^{k-1}T$. Then $T\\beta_m(T)=0$ becomes $r\\,h_m(|a|^2)=1$ with $r=\\|T\\|^2$, and an admissible $b^2=1/h_m(|a|^2)-|a|^2\\ge0$ exists exactly under the stated inequalities."
+    },
+    "zh": {
+     "title": "与高阶部分等距算子相似的秩一矩阵：迹判据",
+     "statement": "设 $m\\ge1$，$n\\ge2$，$A\\in M_n(\\mathbb C)$ 秩为一，$a=\\operatorname{tr}A$。定义 $h_m(t)=\\sum_{k=1}^m(-1)^{k-1}\\binom mk t^{k-1}$。若 $B\\beta_m(B)=0$（其中 $\\beta_m(B)=\\sum_{k=0}^m(-1)^{m-k}\\binom mk (B^*)^kB^k$），则称 $B$ 为 $m$-部分等距算子。则存在可逆矩阵 $P$ 使 $P^{-1}AP$ 为 $m$-部分等距算子，当且仅当 $h_m(|a|^2)>0$ 且 $|a|^2h_m(|a|^2)\\le1$。等价地，$m$ 为奇数时 $|a|\\le1$，$m$ 为偶数时 $|a|<\\sqrt2$。允许 $a=0$。",
+     "motivation": "这是 Aouichaoui–Buchała–Garcia 关于哪些算子与 $m$-部分等距算子相似这一问题的秩一情形。它表明相似性可以成立，而主判据中的公共内积却不存在。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在该短文中得到，是 Aouichaoui–Buchała–Garcia 的定理 4.2 以及例 2.3、4.3、4.4 的推论，针对其问题 1 与问题 5 的秩一情形。",
+     "contribution": "秩一矩阵在相似意义下由其迹分类，故可化为满足 $T^k=a^{k-1}T$ 的秩一标准形。此时 $T\\beta_m(T)=0$ 化为 $r\\,h_m(|a|^2)=1$（$r=\\|T\\|^2$），而可容许的 $b^2=1/h_m(|a|^2)-|a|^2\\ge0$ 恰在所述不等式下存在。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is self-contained and elementary (rank-one normal forms and a one-variable inequality), independent of the main criterion.",
+     "zh": "它自成一体且较初等（秩一标准形与一元不等式），不依赖主判据。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The source states that a rank-one matrix of trace a is similar to an m-partial isometry exactly when h_m(|a|^2)>0 and |a|^2 h_m(|a|^2)<=1. The Lean has hM as the source sum over Icc 1 m, similarity as a unit P with P^{-1}AP an m-partial isometry, A.rank=1, n>=2, and the same inequalities with the non-strict <=1. The a=0 and equality boundary cases agree with the source and the quote spans the actual manuscript text."
+   },
+   "provenance": {
+    "whole_key": "4ab7f4b60472f2d7997ae08b57e902970fe14d8bed877f5fd5ec3b93ce9c3069",
+    "child_key": "03e01f9530c785086433f9c87d966e8bac3c5d5fcffdd94414587ab553069954",
+    "whole_proposal_sha256": "0b05772613c7d2efc664ba72e3e881c4e769d7c598a8bdbf261d678cc9cc9448",
+    "whole_audit_sha256": "65ded52b113850db1566229ee79ab613c2447264ffd7891e067a3f402623ef89",
+    "proposal_sha256": "fba9f827025b33a9bd338b24ccc7d68991961c5b2a6295544d567a19591cb951",
+    "audit_sha256": "6b500a7875c35f0b39c6749e2067afca3e91bfb3a895fa6c9bcf2838effa691a"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

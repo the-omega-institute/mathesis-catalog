@@ -1,0 +1,438 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "martinez-largest-prime-commuting",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25251809-a-sharp-negative-answer-to-martinez-s-largest-prime-question-for-commuting",
+  "revision": "a6d8d3d08d3e407b2460049284af96b6dc370f55",
+  "tree": "e8941f4bdf768de773001966ab4d0598928229d8"
+ },
+ "archive_sha256": "bc19d6462b04f75614f2ea3a90d2bae7a36776a8c092d9e7e20e2402ab8db766",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7376, \"sha256\": \"bc19d6462b04f75614f2ea3a90d2bae7a36776a8c092d9e7e20e2402ab8db766\", \"url\": \"/api/v1/collected-papers/martinez-largest-prime-commuting/files/source?version=2\"}, \"work\": \"martinez-largest-prime-commuting\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-574e6726a52fe8a61ba66eeb",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3c7961a5bda6de80c496e966eb67cea566df0cec76b19b5782b8c442b02b5710",
+    "bytes": 11445,
+    "locator": "quote_1: bytes 2937..3013 sha256 b33cd5bf0a05df470d0ac6e9ed3347c52a8ca02c2d1ac15bbb217a6fd20b4748; quote_2: bytes 3056..3100 sha256 1c5dbda1b1df87e20d0e6b6df69bef7e83aa98162725d4b6f13d7bfb2076e8e3; quote_3: bytes 3250..3389 sha256 50267e34391248bd16506339c41e296409bd382bf83b099c648b09a425398bf6"
+   },
+   "lean": "import Mathlib\n\n-- Source: G_π = elements whose order has no prime divisor outside π (identity included)\ndef wpPi {G : Type} [Group G] (π : Set ℕ) (g : G) : Prop :=\n  ∀ p : ℕ, p.Prime → p ∣ orderOf g → p ∈ π\n\n-- Source: O_π(G) = largest normal π-subgroup, as the union of all normal subgroups consisting of π-elements\ndef wpOp (G : Type) [Group G] (π : Set ℕ) : Set G :=\n  {g | ∃ N : Subgroup G, N.Normal ∧ (∀ x ∈ N, wpPi π x) ∧ g ∈ N}\n\n-- Source: f_π(G,x) = |C_G(x) ∩ G_π| / |G_π|\nnoncomputable def wpF {G : Type} [Group G] (π : Set ℕ) (x : G) : ℚ :=\n  (Nat.card {y : G // wpPi π y ∧ Commute y x} : ℚ) / (Nat.card {y : G // wpPi π y} : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ π : Set ℕ, π.Nonempty → (∀ p ∈ π, p.Prime) →\n  ∀ (H K : Type) [Group H] [Group K] [Finite H] [Finite K],\n    (∀ (h : H) (a : K), wpPi π (h, a) ↔ (wpPi π h ∧ wpPi π a)) ∧\n    wpOp (H × K) π = wpOp H π ×ˢ wpOp K π ∧\n    (∀ (h : H) (a : K), wpPi π h → wpPi π a → wpF π (h, a) = wpF π h * wpF π a) ∧\n    ((∀ k : K, wpPi π k) →\n      wpOp (H × K) π = wpOp H π ×ˢ (Set.univ : Set K) ∧\n      (∀ (h : H) (a : K), wpPi π h →\n        wpF π (h, a) = wpF π h / ((Subgroup.centralizer ({a} : Set K)).index : ℚ)) ∧\n      (∀ h : H, wpPi π h → h ∉ wpOp H π → ∀ a : K,\n        (h, a) ∉ wpOp (H × K) π ∧ (wpF π (h, a) = wpF π h ↔ a ∈ Subgroup.center K)))\n",
+   "target_sha256": "575b329ed13966bd15599141393be130a21c5ab772a92d239bebdf4fe873d811",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "575b329ed13966bd15599141393be130a21c5ab772a92d239bebdf4fe873d811",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:56:04.467444770Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a finite group G and a set of primes π: G_π is the set of elements whose order has no prime divisor outside π (identity included); O_π(G) is the largest normal π-subgroup; C_G(x)_π = C_G(x) ∩ G_π; f_π(G,x) = |C_G(x)_π| / |G_π|. A π-group is a group all of whose elements are π-elements.",
+     "domains": "π a nonempty set of primes; H, K finite groups; h ∈ H_π, a ∈ K_π (in the π-group case a ∈ K arbitrary).",
+     "quantifiers": "For all π, all finite H, K: (i) (H×K)_π = H_π×K_π and O_π(H×K)=O_π(H)×O_π(K); (ii) for all h ∈ H_π, a ∈ K_π, f_π(H×K,(h,a)) = f_π(H,h) f_π(K,a); (iii) if K is a π-group then O_π(H×K) = O_π(H)×K, f_π(H×K,(h,a)) = f_π(H,h)/[K:C_K(a)], and for h ∈ H_π \\ O_π(H) and any a ∈ K, (h,a) ∉ O_π(H×K) and f_π(H×K,(h,a)) = f_π(H,h) iff a ∈ Z(K).",
+     "assumptions": "H, K finite; π a nonempty set of primes. Part (iii) assumes K is a π-group.",
+     "conclusions": "The listed product identities for G_π, O_π, f_π, and the central-element characterization of equality of fractions.",
+     "boundaries": "Trivial factors allowed (K=1 gives index 1). f_π(H,h)>0 always since h itself is a π-element centralizing h, so the numerator is at least 1; this is used for the iff.",
+     "nonvacuity": "Instances: H=S_3, K=C_q or D_{2q}, π={2,q} as in the paper's Corollary (sharp).",
+     "why_useful": "Explains why a central cyclic factor can raise the largest prime of the order without changing the commuting proportion; used to build the counterexamples.",
+     "prerequisites": "Elementary: order of (h,a) is lcm of orders; projections of normal π-subgroups are normal π-subgroups."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Direct-product formula for the π-core and the π-commuting fraction",
+     "statement": "Let π be a nonempty set of primes and G a finite group. Write $G_\\pi$ for the set of elements whose order has no prime divisor outside π (the identity included), $O_\\pi(G)$ for the largest normal π-subgroup, $C_G(x)_\\pi=C_G(x)\\cap G_\\pi$, and for $x\\in G_\\pi$ put $f_\\pi(G,x)=|C_G(x)_\\pi|/|G_\\pi|$. For finite groups H, K: (i) $(H\\times K)_\\pi=H_\\pi\\times K_\\pi$ and $O_\\pi(H\\times K)=O_\\pi(H)\\times O_\\pi(K)$. (ii) For $h\\in H_\\pi$, $a\\in K_\\pi$: $f_\\pi(H\\times K,(h,a))=f_\\pi(H,h)\\,f_\\pi(K,a)$. (iii) If K is a π-group, then $O_\\pi(H\\times K)=O_\\pi(H)\\times K$ and $f_\\pi(H\\times K,(h,a))=f_\\pi(H,h)/[K:C_K(a)]$; moreover for $h\\in H_\\pi\\setminus O_\\pi(H)$ and any $a\\in K$, $(h,a)\\notin O_\\pi(H\\times K)$, and $f_\\pi(H\\times K,(h,a))=f_\\pi(H,h)$ if and only if $a\\in Z(K)$.",
+     "motivation": "Martínez bounded the proportion of π-elements centralized by an element outside the π-core. To test whether the bound can be improved in terms of the primes dividing the element's order, one needs a way to change the order of an element without changing this proportion. A central factor does exactly that.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, by elementary arguments. It is used in their answer to Martínez's question.",
+     "contribution": "The order of $(h,a)$ is the lcm of the orders, so the π-elements of a product are the products of π-elements. Centralizers in a direct product are products of centralizers, which gives the multiplicativity of $f_\\pi$. Projections of normal π-subgroups are normal π-subgroups, which gives the core formula. The equality criterion follows because $f_\\pi(H,h)>0$ and $[K:C_K(a)]=1$ exactly when a is central."
+    },
+    "zh": {
+     "title": "π-核与π-交换比例的直积公式",
+     "statement": "设 π 为非空素数集，G 为有限群。记 $G_\\pi$ 为阶的素因子均属于 π 的元素集合（含单位元），$O_\\pi(G)$ 为最大的正规 π-子群，$C_G(x)_\\pi=C_G(x)\\cap G_\\pi$，对 $x\\in G_\\pi$ 令 $f_\\pi(G,x)=|C_G(x)_\\pi|/|G_\\pi|$。对有限群 H、K：(i) $(H\\times K)_\\pi=H_\\pi\\times K_\\pi$，且 $O_\\pi(H\\times K)=O_\\pi(H)\\times O_\\pi(K)$。(ii) 对 $h\\in H_\\pi$、$a\\in K_\\pi$：$f_\\pi(H\\times K,(h,a))=f_\\pi(H,h)\\,f_\\pi(K,a)$。(iii) 若 K 是 π-群，则 $O_\\pi(H\\times K)=O_\\pi(H)\\times K$，且 $f_\\pi(H\\times K,(h,a))=f_\\pi(H,h)/[K:C_K(a)]$；并且对 $h\\in H_\\pi\\setminus O_\\pi(H)$ 与任意 $a\\in K$，有 $(h,a)\\notin O_\\pi(H\\times K)$，且 $f_\\pi(H\\times K,(h,a))=f_\\pi(H,h)$ 当且仅当 $a\\in Z(K)$。",
+     "motivation": "Martínez 给出了核外元素所中心化的 π-元素比例的上界。要检验能否用元素阶的素因子改进该上界，就需要一种改变元素的阶而不改变该比例的办法，中心直积因子恰好可以做到这一点。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 用初等方法证明，用于他们对 Martínez 问题的解答。",
+     "contribution": "$(h,a)$ 的阶是两分量阶的最小公倍数，故直积的 π-元素就是 π-元素的乘积。直积中的中心化子是中心化子的乘积，由此得到 $f_\\pi$ 的乘性。正规 π-子群的投影仍是正规 π-子群，由此得到核的公式。由于 $f_\\pi(H,h)>0$，且 $[K:C_K(a)]=1$ 当且仅当 a 为中心元，故得到相等的判别准则。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is elementary and self-contained, and it is the tool behind the main counterexamples.",
+     "zh": "它初等且自足，是主要反例所依赖的工具。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "wpPi, wpOp (union of normal subgroups of pi-elements, equal to the largest normal pi-subgroup in the finite case) and wpF (Nat.card ratio in Q) match the source definitions of G_pi, O_pi and f_pi. The conjunction covers the product identities, the product formula for h in H_pi and a in K_pi, and the pi-group case (O_pi(H x K) = O_pi(H) x K, division by the centralizer index, and the 'iff a in Z(K)' clause under h in H_pi \\ O_pi(H)). Hypotheses are the source's and satisfiable, with no truncation problems since the ratio is in Q."
+   },
+   "provenance": {
+    "whole_key": "049ad3d3b7668a45d5add7f93edc28d628f020926a2dd1ddbf8c5e21b3565d65",
+    "child_key": "a0413d389e189d7b0e7446add9d42e06a35e3f0548d630165c84a66e76e52e9f",
+    "whole_proposal_sha256": "28201339ee6b85ff83780911b34f5742a96ae609531cfd06c37219f99a583185",
+    "whole_audit_sha256": "0f47001a451e24eaada255a244fe1d51a1385773cfec4087eee9a852cc48047a",
+    "proposal_sha256": "90813071ef18be82ed2d93556adb0f68cb8339d9bb88ab6537bd9a4775994173",
+    "audit_sha256": "9cc0019a0f23a505f36b944e2a45d4761f6b2892a018a3e34a6bc25e4c4c7282"
+   }
+  },
+  {
+   "id": "direct-ddd6e0fea5903afb5a26e575",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3c7961a5bda6de80c496e966eb67cea566df0cec76b19b5782b8c442b02b5710",
+    "bytes": 11445,
+    "locator": "quote_1: bytes 4032..4436 sha256 ec4750340270075cc3deba2ec9b73a5b32be3685ce0d8775b71327db0291a52c"
+   },
+   "lean": "import Mathlib\n\n-- Source: G_π = elements whose order has no prime divisor outside π (identity included)\ndef wpPi {G : Type} [Group G] (π : Set ℕ) (g : G) : Prop :=\n  ∀ p : ℕ, p.Prime → p ∣ orderOf g → p ∈ π\n\n-- Source: O_π(G) = largest normal π-subgroup, as the union of all normal subgroups consisting of π-elements\ndef wpOp (G : Type) [Group G] (π : Set ℕ) : Set G :=\n  {g | ∃ N : Subgroup G, N.Normal ∧ (∀ x ∈ N, wpPi π x) ∧ g ∈ N}\n\n-- Source: f_π(G,x) = |C_G(x) ∩ G_π| / |G_π|\nnoncomputable def wpF {G : Type} [Group G] (π : Set ℕ) (x : G) : ℚ :=\n  (Nat.card {y : G // wpPi π y ∧ Commute y x} : ℚ) / (Nat.card {y : G // wpPi π y} : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ q : ℕ, q.Prime → 5 ≤ q →\n  (∀ (K : Type) [Group K] [Finite K], (∀ k : K, wpPi ({2, q} : Set ℕ) k) →\n    ∀ a : K, orderOf a = q →\n      wpOp (Equiv.Perm (Fin 3) × K) {2, q} = (({1} : Set (Equiv.Perm (Fin 3))) ×ˢ (Set.univ : Set K)) ∧\n      ((Equiv.swap (0 : Fin 3) 1, a) ∉ wpOp (Equiv.Perm (Fin 3) × K) {2, q}) ∧\n      orderOf (Equiv.swap (0 : Fin 3) 1, a) = 2 * q ∧\n      wpF ({2, q} : Set ℕ) (Equiv.swap (0 : Fin 3) 1, a)\n        = 1 / (2 * ((Subgroup.centralizer ({a} : Set K)).index : ℚ))) ∧\n  (wpF ({2, q} : Set ℕ)\n      ((Equiv.swap (0 : Fin 3) 1, Multiplicative.ofAdd (1 : ZMod q)) :\n        Equiv.Perm (Fin 3) × Multiplicative (ZMod q)) = 1 / 2 ∧ (1 / 2 : ℚ) > 1 / q) ∧\n  (wpF ({2, q} : Set ℕ)\n      ((Equiv.swap (0 : Fin 3) 1, DihedralGroup.r (1 : ZMod q)) :\n        Equiv.Perm (Fin 3) × DihedralGroup q) = 1 / 4 ∧ (1 / 4 : ℚ) > 1 / q ∧\n    (DihedralGroup.r (1 : ZMod q) : DihedralGroup q) ∉ Subgroup.center (DihedralGroup q))\n",
+   "target_sha256": "7de03e35fa3bac2166f50628c2908d525f1db9dc937e504eb3efad8b11eda195",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7de03e35fa3bac2166f50628c2908d525f1db9dc937e504eb3efad8b11eda195",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:56:11.797481162Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G_π, O_π(G), f_π(G,x) as in c1; o(x) is element order. t=(12)∈S_3 is the transposition swapping 1,2 (swap 0 1 in Perm (Fin 3)). D_{2q} is the dihedral group of order 2q with rotation a of order q.",
+     "domains": "q a prime ≥ 5; π={2,q}; K a finite π-group; a∈K of order q.",
+     "quantifiers": "For all primes q≥5, for all finite π-groups K (π={2,q}) and all a∈K of order q, the four assertions hold in G=S_3×K; moreover for K=C_q and K=D_{2q} with a a rotation generator the fractions are 1/2 and 1/4, both >1/q, and in D_{2q} the element a is noncentral.",
+     "assumptions": "q≥5 prime; K finite π-group with element a of order q.",
+     "conclusions": "O_π(G)=1×K; (t,a)∉O_π(G); o((t,a))=2q; f_π(G,(t,a))=1/(2[K:C_K(a)]); and the concrete values 1/2 for C_q, 1/4 for D_{2q}, both exceeding 1/q; a noncentral in D_{2q}.",
+     "boundaries": "q=5 smallest case (q≥5 needed for 1/4>1/q). The case q=3 is excluded.",
+     "nonvacuity": "K=C_q and K=D_{2q} are explicit π-groups with element of order q; the paper also reports a finite check (q=5: 10 centralizing among 40 π-elements).",
+     "why_useful": "Gives the negative answer to Martínez's largest-prime question, with the sharp value 1/2 attained.",
+     "prerequisites": "Theorem on products (c1); O_π(S_3)=1; the four π-elements of S_3 are the identity and three transpositions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counterexamples in the product of the symmetric group on three points with a π-group",
+     "statement": "Let $q\\ge5$ be prime, $\\pi=\\{2,q\\}$, $t=(1\\,2)\\in S_3$, and K a finite π-group with an element a of order q. In $G=S_3\\times K$: $O_\\pi(G)=1\\times K$, $(t,a)\\notin O_\\pi(G)$, $o((t,a))=2q$, and $f_\\pi(G,(t,a))=\\dfrac1{2[K:C_K(a)]}$. In particular, for $K=C_q$ (a a generator) the value is $1/2>1/q$, and for $K=D_{2q}=\\langle a,s\\mid a^q=s^2=1,\\ sas^{-1}=a^{-1}\\rangle$ (a the rotation) it is $1/4>1/q$, with a noncentral in $D_{2q}$. Here $G_\\pi$, $O_\\pi$, $f_\\pi$ are as in the product formula (the π-elements, the largest normal π-subgroup, and the fraction of π-elements centralized).",
+     "motivation": "Martínez proved that an element outside the π-core centralizes at most a proportion $1/\\min\\pi$ of the π-elements, and asked whether $1/q$, with q the largest prime dividing the element's order, also works. This result answers that question in the negative.",
+     "credit": "Proved by Ma and Zhang using their product theorem. It answers the question of Martínez (arXiv:2307.09868v3, §4, after Theorem 4.7), whose Theorem A gives the bound $1/\\min\\pi$.",
+     "contribution": "Since $O_\\pi(S_3)=1$ and $S_3$ has four π-elements (the identity and three transpositions) with $f_\\pi(S_3,t)=1/2$, the product formula gives the core, the order $2q$, and the fraction $f_\\pi(S_3,t)/[K:C_K(a)]$. Taking $K=C_q$ gives the sharp value 1/2, which exceeds 1/q for every $q\\ge5$. The paper also reports a finite check for $q=5$ (10 centralizing elements among 40 π-elements)."
+    },
+    "zh": {
+     "title": "三次对称群与π-群直积中的反例",
+     "statement": "设 $q\\ge5$ 为素数，$\\pi=\\{2,q\\}$，$t=(1\\,2)\\in S_3$，K 为含有 q 阶元 a 的有限 π-群。在 $G=S_3\\times K$ 中：$O_\\pi(G)=1\\times K$，$(t,a)\\notin O_\\pi(G)$，$o((t,a))=2q$，且 $f_\\pi(G,(t,a))=\\dfrac1{2[K:C_K(a)]}$。特别地，取 $K=C_q$（a 为生成元）时该值为 $1/2>1/q$；取 $K=D_{2q}=\\langle a,s\\mid a^q=s^2=1,\\ sas^{-1}=a^{-1}\\rangle$（a 为旋转）时该值为 $1/4>1/q$，且 a 在 $D_{2q}$ 中非中心元。这里 $G_\\pi$、$O_\\pi$、$f_\\pi$ 的含义同直积公式（π-元素、最大正规 π-子群、被中心化的 π-元素比例）。",
+     "motivation": "Martínez 证明了核外元素至多中心化比例为 $1/\\min\\pi$ 的 π-元素，并问：若 q 为该元素的阶的最大素因子，$1/q$ 是否同样成立。本结果对此给出否定回答。",
+     "credit": "由 Ma 与 Zhang 利用其直积定理证明。它回答了 Martínez 的问题（arXiv:2307.09868v3，§4，定理 4.7 之后），其定理 A 给出了界 $1/\\min\\pi$。",
+     "contribution": "由于 $O_\\pi(S_3)=1$，且 $S_3$ 恰有四个 π-元素（单位元与三个对换），$f_\\pi(S_3,t)=1/2$，直积公式给出核、阶 $2q$ 以及比例 $f_\\pi(S_3,t)/[K:C_K(a)]$。取 $K=C_q$ 得到精确值 1/2，对每个 $q\\ge5$ 都大于 1/q。文中还对 $q=5$ 做了有限验证（40 个 π-元素中有 10 个被中心化）。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the paper's main result, with an explicit and checkable example, once the product formula is available.",
+     "zh": "这是本文的主要结果，在有直积公式的前提下，例子明确且易于验证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-574e6726a52fe8a61ba66eeb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The general part quantifies over primes q>=5, finite pi-groups K with pi={2,q} and a of order q, and states exactly O_pi(G)=1xK, (t,a) not in the core, o=2q and f=1/(2[K:C_K(a)]), with t = swap 0 1 in Perm(Fin 3). The concrete C_q and D_{2q} cases give 1/2 and 1/4, each > 1/q, and a = r 1 is noncentral in D_{2q}, as the corollary states. D_{2q} is Mathlib's DihedralGroup q of order 2q with rotation r 1, as in the source."
+   },
+   "provenance": {
+    "whole_key": "049ad3d3b7668a45d5add7f93edc28d628f020926a2dd1ddbf8c5e21b3565d65",
+    "child_key": "1a51543b1db0360426d23ef31749dddad73f7e9bb0c55590b09fde74adcd61ac",
+    "whole_proposal_sha256": "28201339ee6b85ff83780911b34f5742a96ae609531cfd06c37219f99a583185",
+    "whole_audit_sha256": "0f47001a451e24eaada255a244fe1d51a1385773cfec4087eee9a852cc48047a",
+    "proposal_sha256": "b590c4621f00a90ca90aea88ddae4bd111e2a15e7b5381e2a5d611e416398fe2",
+    "audit_sha256": "83691eb2446f34cc715722d7968db14f9fa7597e019e91233561fb59ecb3a471"
+   }
+  },
+  {
+   "id": "direct-ec0e445ab12e74f462a8edd2",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3c7961a5bda6de80c496e966eb67cea566df0cec76b19b5782b8c442b02b5710",
+    "bytes": 11445,
+    "locator": "quote_1: bytes 5742..5931 sha256 2f022b8bfb9278935e86d3c799488a170c9264de2dd972dd6473fe95fc54c40c"
+   },
+   "lean": "import Mathlib\n\n-- Source: G_π = elements whose order has no prime divisor outside π (identity included)\ndef wpPi {G : Type} [Group G] (π : Set ℕ) (g : G) : Prop :=\n  ∀ p : ℕ, p.Prime → p ∣ orderOf g → p ∈ π\n\n-- Source: O_π(G) = largest normal π-subgroup, as the union of all normal subgroups consisting of π-elements\ndef wpOp (G : Type) [Group G] (π : Set ℕ) : Set G :=\n  {g | ∃ N : Subgroup G, N.Normal ∧ (∀ x ∈ N, wpPi π x) ∧ g ∈ N}\n\n-- Source: f_π(G,x) = |C_G(x) ∩ G_π| / |G_π|\nnoncomputable def wpF {G : Type} [Group G] (π : Set ℕ) (x : G) : ℚ :=\n  (Nat.card {y : G // wpPi π y ∧ Commute y x} : ℚ) / (Nat.card {y : G // wpPi π y} : ℚ)\n\n-- greatest prime divisor P(n) of n\ndef wpP (n : ℕ) : ℕ := n.primeFactors.sup id\n\ndef wishpool_target_prop : Prop :=\n  (∀ q : ℕ, q.Prime → 5 ≤ q →\n    ∃ (G : Type) (_ : Group G) (_ : Finite G) (π : Set ℕ) (x : G),\n      IsSolvable G ∧ Subgroup.center G = ⊥ ∧ π.Nonempty ∧ (∀ p ∈ π, p.Prime) ∧\n      wpPi π x ∧ x ∉ wpOp G π ∧ wpP (orderOf x) = q ∧ wpF π x > 1 / (q : ℚ)) ∧\n  ¬ ∃ B : ℕ → ℝ, Filter.Tendsto B Filter.atTop (nhds 0) ∧\n    ∀ (G : Type) (_ : Group G) (_ : Finite G) (π : Set ℕ) (x : G),\n      IsSolvable G → Subgroup.center G = ⊥ → π.Nonempty → (∀ p ∈ π, p.Prime) →\n      wpPi π x → x ∉ wpOp G π → (wpF π x : ℝ) ≤ B (wpP (orderOf x))\n",
+   "target_sha256": "c54f5234d4ed07d9ad410ddf461a73c0ade0875663b971c4d4d1d73a5a8fef36",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c54f5234d4ed07d9ad410ddf461a73c0ade0875663b971c4d4d1d73a5a8fef36",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:56:19.028351679Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G_π, O_π(G), f_π(G,x) as in c1; P(n) is the largest prime divisor of n (here n=o(x)>1 since x∉O_π(G)).",
+     "domains": "q prime ≥5; G finite group; π a nonempty set of primes; x∈G; B a function ℕ→ℝ.",
+     "quantifiers": "(a) for every prime q≥5 there exist a finite solvable group G with Z(G)=1, a set π and x∈G_π\\O_π(G) with P(o(x))=q and f_π(G,x)>1/q; (b) there is no B:ℕ→ℝ with B(q)→0 such that for all finite solvable G with Z(G)=1, all π and all x∈G_π\\O_π(G), f_π(G,x) ≤ B(P(o(x))).",
+     "assumptions": "None beyond finiteness; solvable and trivial centre are part of the strengthened conclusion.",
+     "conclusions": "Existence of counterexamples to 1/q for every prime q≥5 (so Martínez's largest-prime question and Conjecture 6.23 of the thesis fail), and nonexistence of any vanishing bound.",
+     "boundaries": "q≥5 required; the bound B is only evaluated on arguments P(o(x)) which are ≥ 5 in the counterexamples; since B → 0 and counterexamples have f=1/4, contradiction.",
+     "nonvacuity": "G=S_3×D_{2q}, π={2,q}, x=(t,a): solvable, trivial centre, f=1/4>1/q (the S_3×K corollary and the proof of this corollary).",
+     "why_useful": "Shows the largest-prime strengthening of Martínez's Theorem A fails in a strong form.",
+     "prerequisites": "Corollary on S_3×K (c2); centre of D_{2q} is trivial for odd q; S_3×D_{2q} is solvable."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "No vanishing bound in the largest prime divisor of the order, even for solvable groups with trivial center",
+     "statement": "Let $P(n)$ denote the largest prime divisor of n. (a) For every prime $q\\ge5$ there exist a finite solvable group G with $Z(G)=1$, a nonempty set π of primes, and $x\\in G_\\pi\\setminus O_\\pi(G)$ with $P(o(x))=q$ and $f_\\pi(G,x)>1/q$. (b) There is no function $B:\\mathbb N\\to\\mathbb R$ with $B(q)\\to0$ as $q\\to\\infty$ such that $f_\\pi(G,x)\\le B(P(o(x)))$ for all finite solvable groups G with $Z(G)=1$, all nonempty π, and all $x\\in G_\\pi\\setminus O_\\pi(G)$. Here $G_\\pi$, $O_\\pi$, $f_\\pi$ are as in the product formula.",
+     "motivation": "One might hope for a weaker bound than $1/q$ that still tends to zero as the largest prime q grows. This shows that no such bound exists, even when the group is solvable and centerless, so passing to a center-free solvable group does not rescue the largest-prime question.",
+     "credit": "Proved by Ma and Zhang from their $S_3\\times K$ counterexamples. It answers Martínez's question and, as the paper states, refutes Conjecture 6.23 of Martínez Madrid's thesis. The Lean statement does not encode the part about removing the $F^*(G)$ π'-hypothesis of Martínez's Theorem B.",
+     "contribution": "Take $G=S_3\\times D_{2q}$, $\\pi=\\{2,q\\}$ and $x=(t,a)$. This group is solvable with trivial center (q odd), $x$ has order $2q$ and lies outside the core, and $f_\\pi(G,x)=1/4>1/q$. Since the value 1/4 occurs for every $q\\ge5$, no bound $B(q)\\to0$ can hold."
+    },
+    "zh": {
+     "title": "即使对中心平凡的可解群，也不存在随阶的最大素因子趋于零的上界",
+     "statement": "记 $P(n)$ 为 n 的最大素因子。(a) 对每个素数 $q\\ge5$，存在有限可解群 G（$Z(G)=1$）、非空素数集 π 以及 $x\\in G_\\pi\\setminus O_\\pi(G)$，使 $P(o(x))=q$ 且 $f_\\pi(G,x)>1/q$。(b) 不存在函数 $B:\\mathbb N\\to\\mathbb R$ 满足 $B(q)\\to0$（$q\\to\\infty$），使得对所有 $Z(G)=1$ 的有限可解群 G、所有非空 π 及所有 $x\\in G_\\pi\\setminus O_\\pi(G)$ 都有 $f_\\pi(G,x)\\le B(P(o(x)))$。这里 $G_\\pi$、$O_\\pi$、$f_\\pi$ 的含义同直积公式。",
+     "motivation": "人们或许希望有一个比 $1/q$ 弱、但仍随最大素因子 q 增大而趋于零的上界。本结果表明即使群可解且无中心，这样的上界也不存在，因此限制到无中心的可解群并不能挽救最大素因子问题。",
+     "credit": "由 Ma 与 Zhang 根据其 $S_3\\times K$ 反例证明。它回答了 Martínez 的问题，并如文中所述否定了 Martínez Madrid 学位论文中的猜想 6.23。Lean 陈述中未编码去掉 Martínez 定理 B 中 $F^*(G)$ 的 π'-假设这一部分。",
+     "contribution": "取 $G=S_3\\times D_{2q}$、$\\pi=\\{2,q\\}$、$x=(t,a)$。该群可解且中心平凡（q 为奇数），$x$ 的阶为 $2q$ 且在核外，$f_\\pi(G,x)=1/4>1/q$。由于对每个 $q\\ge5$ 都出现值 1/4，不可能存在 $B(q)\\to0$ 的上界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short corollary of the counterexamples, and it strengthens the negative answer.",
+     "zh": "它是反例的简短推论，并加强了否定性的回答。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-ddd6e0fea5903afb5a26e575"
+     },
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-574e6726a52fe8a61ba66eeb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean has (a) for every prime q>=5 a finite solvable group with trivial centre, a nonempty set pi of primes and x in G_pi \\ O_pi(G) with P(o(x))=q and f>1/q, and (b) no B:N->R tending to 0 that bounds f by B(P(o(x))) over all such solvable trivial-centre groups. This is the source's 'no bound ... tending to zero ... even when G is solvable with Z(G)=1', and (a) also gives the counterexample for every q. The restriction to solvable Z=1 in (b) makes the nonexistence stronger than the unrestricted statement, as the source says. The statement is non-vacuous (S_3 x D_{2q})."
+   },
+   "provenance": {
+    "whole_key": "049ad3d3b7668a45d5add7f93edc28d628f020926a2dd1ddbf8c5e21b3565d65",
+    "child_key": "7da622ffaa620e70b0213c60399fb5cecb75a2862b72164ceaa9b6d2de265435",
+    "whole_proposal_sha256": "28201339ee6b85ff83780911b34f5742a96ae609531cfd06c37219f99a583185",
+    "whole_audit_sha256": "0f47001a451e24eaada255a244fe1d51a1385773cfec4087eee9a852cc48047a",
+    "proposal_sha256": "1d41f159d60353b56a903f16a89399f6d9ec8ee54f83c96df220dea207a9649b",
+    "audit_sha256": "7c903856e0fd1e2bb054ce527f0f1d1e074b9bc28b1de08a80634ac983f19a6e"
+   }
+  },
+  {
+   "id": "direct-ee9c806de2f82b5c9a0fe5cd",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3c7961a5bda6de80c496e966eb67cea566df0cec76b19b5782b8c442b02b5710",
+    "bytes": 11445,
+    "locator": "quote_1: bytes 7090..7524 sha256 edba002027a7ce6f6a88f3932e2985a1e59faeadf572a3d6606dcbb5f99f4242"
+   },
+   "lean": "import Mathlib\n\n-- Source: G_π = elements whose order has no prime divisor outside π (identity included)\ndef wpPi {G : Type} [Group G] (π : Set ℕ) (g : G) : Prop :=\n  ∀ p : ℕ, p.Prime → p ∣ orderOf g → p ∈ π\n\n-- Source: O_π(G) = largest normal π-subgroup, as the union of all normal subgroups consisting of π-elements\ndef wpOp (G : Type) [Group G] (π : Set ℕ) : Set G :=\n  {g | ∃ N : Subgroup G, N.Normal ∧ (∀ x ∈ N, wpPi π x) ∧ g ∈ N}\n\n-- Source: f_π(G,x) = |C_G(x) ∩ G_π| / |G_π|\nnoncomputable def wpF {G : Type} [Group G] (π : Set ℕ) (x : G) : ℚ :=\n  (Nat.card {y : G // wpPi π y ∧ Commute y x} : ℚ) / (Nat.card {y : G // wpPi π y} : ℚ)\n\n-- greatest prime divisor P(n) of n\ndef wpP (n : ℕ) : ℕ := n.primeFactors.sup id\n\n-- (1) of the Proposition, for one group (ℓ = least prime divisor)\ndef wpA1 (π : Set ℕ) (G : Type) [Group G] : Prop :=\n  ∀ x : G, wpPi π x → x ∉ wpOp G π → wpF π x ≤ 1 / ((orderOf x).minFac : ℚ)\n\n-- (2) of the Proposition, for one group; N = O_π(G), u = xN\ndef wpA2 (π : Set ℕ) (G : Type) [Group G] : Prop :=\n  ∀ (N : Subgroup G) [N.Normal], (N : Set G) = wpOp G π →\n    ∀ x : G, wpPi π x → x ∉ N →\n      wpF π x ≤ 1 / (wpP (orderOf (QuotientGroup.mk x : G ⧸ N)) : ℚ)\n\n-- (3) of the Proposition, for one group\ndef wpA3 (π : Set ℕ) (H : Type) [Group H] : Prop :=\n  wpOp H π = {1} → ∀ v : H, ∀ r : ℕ, r.Prime → r ∈ π → orderOf v = r → wpF π v ≤ 1 / (r : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  let ok : Set ℕ → Prop := fun π => π.Nonempty ∧ ∀ p ∈ π, p.Prime\n  ((∀ π : Set ℕ, ok π → ∀ (G : Type) [Group G] [Finite G], wpA1 π G) ↔\n    (∀ π : Set ℕ, ok π → ∀ (G : Type) [Group G] [Finite G], wpA2 π G)) ∧\n  ((∀ π : Set ℕ, ok π → ∀ (G : Type) [Group G] [Finite G], wpA2 π G) ↔\n    (∀ π : Set ℕ, ok π → ∀ (H : Type) [Group H] [Finite H], wpA3 π H)) ∧\n  (∀ π : Set ℕ, ok π → ∀ (G : Type) [Group G] [Finite G], IsSolvable G →\n    wpA1 π G ∧ wpA2 π G ∧ wpA3 π G)\n",
+   "target_sha256": "7252a09c292e78da62b77304b1b8706cb76c6f1c83f055850d177b16cd5c8bad",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7252a09c292e78da62b77304b1b8706cb76c6f1c83f055850d177b16cd5c8bad",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:56:26.760062200Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G_π, O_π(G), f_π as in c1; for n>1, ℓ(n) and P(n) are the least and greatest prime divisors of n; xN is the image of x in G/N.",
+     "domains": "finite groups G, H; nonempty sets π of primes; x∈G_π; v∈H of prime order r.",
+     "quantifiers": "The three universally quantified assertions (1) all (π,G,x), (2) all (π,G,x) with N=O_π(G), (3) all (π,H,v) are logically equivalent; and each holds for all π and all finite solvable groups.",
+     "assumptions": "Finite groups, π nonempty set of primes; for (1),(2): x∈G_π\\O_π(G); for (3) O_π(H)=1 and v of prime order r∈π.",
+     "conclusions": "(1)⇔(2)⇔(3); and (1),(2),(3) hold in solvable groups.",
+     "boundaries": "x∉O_π(G) ensures o(xN)>1 so P and ℓ are defined; r=2 allowed.",
+     "nonvacuity": "Assertions are non-trivial instances e.g. S_3 with π={2,3}; the equivalence is between genuine universal statements and the solvable statement is a true known-type result.",
+     "why_useful": "Reduces the companion smallest-prime question to prime-order elements in groups with trivial π-core, and settles it for solvable groups.",
+     "prerequisites": "Martínez Theorem B (cited, F*(G/O_π) a π'-group case), Lemma 2.1(i) of Martínez (quotient inequality), power argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Reduction of the smallest-prime question to prime-order elements, and the solvable case",
+     "statement": "For $n>1$ let $\\ell(n)$ and $P(n)$ be the least and greatest prime divisors of n. The following are equivalent when quantified over all finite groups and all nonempty prime sets π: (1) for $x\\in G_\\pi\\setminus O_\\pi(G)$, $f_\\pi(G,x)\\le1/\\ell(o(x))$; (2) for $x\\in G_\\pi\\setminus N$, where $N=O_\\pi(G)$, $f_\\pi(G,x)\\le1/P(o(xN))$, with $xN$ the image of x in $G/N$; (3) if $O_\\pi(H)=1$ and $v\\in H$ has prime order $r\\in\\pi$, then $f_\\pi(H,v)\\le1/r$. Each of the assertions (1), (2), (3) holds for every nonempty π on the class of finite solvable groups.",
+     "motivation": "Martínez asked whether his bound $1/\\min\\pi$ can be improved to $1/\\ell(o(x))$, with the smallest prime dividing the element's order. This reduces that question to the simplest possible case, prime-order elements in groups with trivial π-core.",
+     "credit": "Proved by Ma and Zhang, building on Martínez's Theorem B and Lemma 2.1(i) (the quotient inequality). The Lean statement does not encode the final sentence about groups where $F^*(G/O_\\pi(G))$ is a π'-group.",
+     "contribution": "The proof passes to the quotient by $O_\\pi(G)$ using the quotient inequality, which gives the link between (1) and (2). A power argument replaces an element by a power of prime order, which links (2) and (3). The solvable case follows because the required bound holds there."
+    },
+    "zh": {
+     "title": "最小素因子问题到素数阶元素的归约及可解群情形",
+     "statement": "对 $n>1$，记 $\\ell(n)$、$P(n)$ 分别为 n 的最小与最大素因子。对所有有限群与所有非空素数集 π，下列断言等价：(1) 对 $x\\in G_\\pi\\setminus O_\\pi(G)$，$f_\\pi(G,x)\\le1/\\ell(o(x))$；(2) 对 $x\\in G_\\pi\\setminus N$（其中 $N=O_\\pi(G)$），$f_\\pi(G,x)\\le1/P(o(xN))$，$xN$ 为 x 在 $G/N$ 中的像；(3) 若 $O_\\pi(H)=1$ 且 $v\\in H$ 的阶为素数 $r\\in\\pi$，则 $f_\\pi(H,v)\\le1/r$。断言 (1)、(2)、(3) 对每个非空 π 在有限可解群类上都成立。",
+     "motivation": "Martínez 问其界 $1/\\min\\pi$ 能否改进为 $1/\\ell(o(x))$（元素阶的最小素因子）。本结果把该问题归约为最简单的情形：π-核平凡的群中的素数阶元素。",
+     "credit": "由 Ma 与 Zhang 证明，依赖 Martínez 的定理 B 与引理 2.1(i)（商群不等式）。Lean 陈述中未编码关于 $F^*(G/O_\\pi(G))$ 为 π'-群的最后一句。",
+     "contribution": "利用商群不等式过渡到模 $O_\\pi(G)$ 的商群，得到 (1) 与 (2) 的联系；用幂元论证把元素换成素数阶的幂，连接 (2) 与 (3)。可解群情形则因所需的界在其中成立而得到。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It relies on Martínez's Theorem B and a quotient argument, so it needs background beyond this note.",
+     "zh": "它依赖 Martínez 的定理 B 与商群论证，需要本文之外的背景知识。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "wpA1, wpA2 and wpA3 match assertions (1)-(3): minFac for l(o(x)), the sup of primeFactors for P(o(xN)) with N a normal subgroup whose carrier is O_pi, and (3) with O_pi(H)=1 and v of prime order r in pi. The equivalence over all finite groups and nonempty prime sets is stated as (1)<->(2) and (2)<->(3), and the solvable clause asserts all three for each solvable G. N exists (O_pi is a normal subgroup), so wpA2 is not vacuous. Since x is not in O_pi, o(xN)>1, so P is well defined."
+   },
+   "provenance": {
+    "whole_key": "049ad3d3b7668a45d5add7f93edc28d628f020926a2dd1ddbf8c5e21b3565d65",
+    "child_key": "98bc0fb89102f962e743885f60df76b3a3f40636efd3a6861fd1dc18be973d36",
+    "whole_proposal_sha256": "28201339ee6b85ff83780911b34f5742a96ae609531cfd06c37219f99a583185",
+    "whole_audit_sha256": "0f47001a451e24eaada255a244fe1d51a1385773cfec4087eee9a852cc48047a",
+    "proposal_sha256": "91f0774c297d8968f2fa526c869783c59b4de5cb781f730f56ce466b880003a0",
+    "audit_sha256": "252b0ff7e0152ddaf6f97a79cdcc74e9a123d8cce4f00685101d0bdfde1ba18c"
+   }
+  },
+  {
+   "id": "direct-118364e6d9796680c1c65971",
+   "candidate": "c5",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3c7961a5bda6de80c496e966eb67cea566df0cec76b19b5782b8c442b02b5710",
+    "bytes": 11445,
+    "locator": "quote_1: bytes 6764..6877 sha256 fb09e0e1ef524acd11b85af2f8197a6af51c1b9a779327a6a23a2ca54d2576b2"
+   },
+   "lean": "import Mathlib\n\n-- Source: G_π = elements whose order has no prime divisor outside π (identity included)\ndef wpPi {G : Type} [Group G] (π : Set ℕ) (g : G) : Prop :=\n  ∀ p : ℕ, p.Prime → p ∣ orderOf g → p ∈ π\n\n-- Source: O_π(G) = largest normal π-subgroup, as the union of all normal subgroups consisting of π-elements\ndef wpOp (G : Type) [Group G] (π : Set ℕ) : Set G :=\n  {g | ∃ N : Subgroup G, N.Normal ∧ (∀ x ∈ N, wpPi π x) ∧ g ∈ N}\n\n-- Source: f_π(G,x) = |C_G(x) ∩ G_π| / |G_π|\nnoncomputable def wpF {G : Type} [Group G] (π : Set ℕ) (x : G) : ℚ :=\n  (Nat.card {y : G // wpPi π y ∧ Commute y x} : ℚ) / (Nat.card {y : G // wpPi π y} : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ π : Set ℕ, π.Nonempty → (∀ p ∈ π, p.Prime) →\n  ∀ (G : Type) [Group G] [Finite G] (x : G),\n    wpPi π x → x ∉ wpOp G π → wpF π x ≤ 1 / ((orderOf x).minFac : ℚ)\n",
+   "target_sha256": "90445770acf0c7e9a51dc93f3ddbae323d789a68bdc8997b9fd595160b83fd0b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "90445770acf0c7e9a51dc93f3ddbae323d789a68bdc8997b9fd595160b83fd0b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:56:34.297658922Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "G_π, O_π(G), f_π as in c1; o(x) element order; the smallest prime dividing o(x) is Nat.minFac (o(x)) (o(x)>1 for x∉O_π).",
+     "domains": "π nonempty set of primes; G finite group; x∈G_π\\O_π(G).",
+     "quantifiers": "For all π, all finite G, all x∈G_π\\O_π(G): f_π(G,x) ≤ 1/ℓ(o(x)).",
+     "assumptions": "Finite G; π nonempty set of primes; x a π-element outside the π-core.",
+     "conclusions": "f_π(G,x) ≤ 1/ℓ(o(x)), ℓ the smallest prime divisor of o(x).",
+     "boundaries": "x ∉ O_π(G) excludes the identity (o=1).",
+     "nonvacuity": "Holds for solvable groups (paper, Proposition) and the product examples leave it intact; the quantifiers are satisfiable by any nontrivial element outside the core.",
+     "why_useful": "By the paper's reduction it is equivalent to the commuting bound 1/r for prime-order elements in groups with trivial π-core; open for nonsolvable groups.",
+     "prerequisites": "Martínez Theorem A and B; reduction (c4)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Martínez's companion question: smallest prime dividing the order",
+     "statement": "Is it true that for every nonempty set π of primes, every finite group G and every $x\\in G_\\pi\\setminus O_\\pi(G)$, $f_\\pi(G,x)\\le 1/\\ell(o(x))$, where $\\ell(o(x))$ is the smallest prime dividing the order $o(x)$ (which exceeds 1 since x is outside the core)? Here $G_\\pi$, $O_\\pi$, $f_\\pi$ are as in the product formula.",
+     "motivation": "Martínez's Theorem A bounds $f_\\pi(G,x)$ by $1/\\min\\pi$. Replacing $\\min\\pi$ by the smallest prime dividing $o(x)$ would be a sharper statement, and it is the natural companion of the largest-prime question that the paper settles negatively.",
+     "credit": "Posed as a question by Martínez (arXiv:2307.09868v3, p. 2: 'We do not know if Theorem A holds by replacing the smallest prime in π by the smallest prime dividing $o(x)$'). Ma and Zhang show it reduces to prime-order elements and holds for solvable groups, but leave the general case open.",
+     "contribution": "Known: the question is equivalent to the bound $1/r$ for prime-order elements r in groups with trivial π-core, and it holds for all solvable groups. Open: whether it holds for all finite groups."
+    },
+    "zh": {
+     "title": "Martínez 的伴随问题：阶的最小素因子",
+     "statement": "对每个非空素数集 π、每个有限群 G 及每个 $x\\in G_\\pi\\setminus O_\\pi(G)$，是否都有 $f_\\pi(G,x)\\le 1/\\ell(o(x))$？其中 $\\ell(o(x))$ 为阶 $o(x)$ 的最小素因子（因 x 在核外，$o(x)>1$）。这里 $G_\\pi$、$O_\\pi$、$f_\\pi$ 的含义同直积公式。",
+     "motivation": "Martínez 的定理 A 以 $1/\\min\\pi$ 为 $f_\\pi(G,x)$ 的上界。把 $\\min\\pi$ 换成 $o(x)$ 的最小素因子会得到更强的命题，它是本文已否定的最大素因子问题的自然伴随问题。",
+     "credit": "由 Martínez 提出（arXiv:2307.09868v3，第 2 页：“We do not know if Theorem A holds by replacing the smallest prime in π by the smallest prime dividing $o(x)$”）。Ma 与 Zhang 证明它可归约为素数阶元素的情形并在可解群中成立，但一般情形仍未解决。",
+     "contribution": "已知：该问题等价于 π-核平凡的群中素数阶元素 r 满足界 $1/r$，并且对所有可解群成立。未解决：它是否对所有有限群成立。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is an open question, open beyond the solvable case.",
+     "zh": "这是一个开放问题，在可解群之外仍未解决。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-ee9c806de2f82b5c9a0fe5cd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The source says 'We do not know if Theorem A holds by replacing the smallest prime in pi by the smallest prime dividing o(x)'. Theorem A is f_pi(G,x) <= 1/min(pi) for x outside O_pi, so the Lean (for all nonempty prime sets pi, finite G and x in G_pi \\ O_pi, f <= 1/minFac(o(x))) is the replaced statement. The paper only reduces it to prime-order elements in nonsolvable groups and leaves it open. The role open_question and the quote are correct, and the missing claim ids are fine because it is a question and not a claim."
+   },
+   "provenance": {
+    "whole_key": "049ad3d3b7668a45d5add7f93edc28d628f020926a2dd1ddbf8c5e21b3565d65",
+    "child_key": "50f2fa5fa49b060d5376a6d39d9525e0bc142524790a2d02d11a9ae43fa0a6f3",
+    "whole_proposal_sha256": "28201339ee6b85ff83780911b34f5742a96ae609531cfd06c37219f99a583185",
+    "whole_audit_sha256": "0f47001a451e24eaada255a244fe1d51a1385773cfec4087eee9a852cc48047a",
+    "proposal_sha256": "0cb3d676b2774c23f91642a7c03c9c423e1d5f1a333cc311645d416aa517abc1",
+    "audit_sha256": "e8e88825818781e79f45c060e25706555f4e5969aa97b12a9a2886d9fb25de0a"
+   },
+   "source_form": "open-question"
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
