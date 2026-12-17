@@ -1,0 +1,521 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "schiavo-2026-two-run-rent-or-buy",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25249746-answers-to-schiavo-s-questions-on-repeated-rent-or-buy",
+  "revision": "32591bd052930bda6725e292ece47ca8897e501e",
+  "tree": "463736d9b1ad25a03218a34c7eeea4406af75704"
+ },
+ "archive_sha256": "8414360c2e20cc24d95c3053e2883f1a791d2dffa8f9c93196341363f48c0119",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25249746\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25249747\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11384, \"sha256\": \"8414360c2e20cc24d95c3053e2883f1a791d2dffa8f9c93196341363f48c0119\", \"url\": \"/api/v1/collected-papers/schiavo-2026-two-run-rent-or-buy/files/source?version=2\"}, \"work\": \"schiavo-2026-two-run-rent-or-buy\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-7dee1a287068785bd7554051",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0f0004fc5baa78e927dcf8755dbe0458744aaf18bfc3256e0142e7dec9ed699d",
+    "bytes": 18672,
+    "locator": "quote_1: bytes 3856..3990 sha256 a07ea1163c3d91b73c0dd15c4ca99bcd86616a4a965c20e77f96cdaa0977d5f8"
+   },
+   "lean": "import Mathlib\n\n-- State of an online rule before call t: current rent h_t, accumulator acc (sum of rents on\n-- nonreset calls since the last reset), flag `used` (a decrease has already occurred),\n-- flag `crossed` (an ordinary crossing has already occurred).\nstructure RBState where\n  h : ℝ\n  acc : ℝ\n  used : Bool\n  crossed : Bool\n\ndef rbInit : RBState := ⟨0, 0, false, false⟩\n\n-- ordinary reset: acc + h_t ≥ K\nnoncomputable def rbOrd (K : ℝ) (s : RBState) : Bool := if K ≤ s.acc + s.h then true else false\n\n-- decrease at call t: t ≥ 3 and a_{t-1} < a_{t-2}\nnoncomputable def rbDec (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  if 3 ≤ t ∧ a (t - 1) < a (t - 2) then true else false\n\n-- mode 0: threshold rule; mode 1: drop-aware rule; mode 2: guarded rule G\n-- (G resets at the first decrease only if an ordinary crossing occurred on a strictly earlier call)\nnoncomputable def rbReset (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : Bool :=\n  if mode = 0 then rbOrd K s\n  else if mode = 1 then (rbOrd K s || rbDec a t)\n  else (rbOrd K s || (rbDec a t && !s.used && s.crossed))\n\nnoncomputable def rbNext (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : RBState :=\n  { h := (if rbReset mode K a t s then 0 else s.h) + a t\n    acc := if rbReset mode K a t s then 0 else s.acc + s.h\n    used := s.used || rbDec a t\n    crossed := s.crossed || rbOrd K s }\n\n-- state before call t (t ≥ 1); h_1 = 0, acc = 0 initially\nnoncomputable def rbState (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) : ℕ → RBState\n  | 0 => rbInit\n  | 1 => rbInit\n  | (n + 2) => rbNext mode K a (n + 1) (rbState mode K a (n + 1))\n\n-- the online schedule r_t of the rule\nnoncomputable def rbRule (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  rbReset mode K a t (rbState mode K a t)\n\n-- h_1 = 0, h_{t+1} = (1 - r_t) h_t + a_t\ndef rbH (a : ℕ → ℝ) (r : ℕ → Bool) : ℕ → ℝ\n  | 0 => 0\n  | 1 => 0\n  | (n + 2) => (if r (n + 1) then 0 else rbH a r (n + 1)) + a (n + 1)\n\n-- C_r = sum_{t=1}^T (h_t + K r_t)\nnoncomputable def rbCost (K : ℝ) (a : ℕ → ℝ) (r : ℕ → Bool) (T : ℕ) : ℝ :=\n  ∑ t ∈ Finset.Icc 1 T, (rbH a r t + K * (if r t then 1 else 0))\n\n-- P = number of maximal blocks of equal values of a_1..a_{T-1} (0 if T = 1)\nnoncomputable def rbRuns (a : ℕ → ℝ) (T : ℕ) : ℕ :=\n  if T ≤ 1 then 0 else 1 + ((Finset.Icc 1 (T - 2)).filter (fun t => a t ≠ a (t + 1))).card\n\n-- nonnegative increments a_1..a_{T-1}\ndef rbNonneg (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t < T → 0 ≤ a t\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : ℝ), 0 < K → ∀ (T : ℕ), 1 ≤ T → ∀ (a : ℕ → ℝ), rbNonneg a T → ∀ r : ℕ → Bool,\n    rbCost K a (rbRule 2 K a) T ≤ 3 * rbCost K a r T ∧\n    (rbRuns a T ≤ 2 → rbCost K a (rbRule 2 K a) T ≤ rbCost K a r T + 2 * K)\n",
+   "target_sha256": "146f809b7e849a26fc94d746f541a3824f4eb0ef5d83d04bb8f3437fd2b0d24c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "146f809b7e849a26fc94d746f541a3824f4eb0ef5d83d04bb8f3437fd2b0d24c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:57:30.721556416Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fix K>0, integer T>=1, nonnegative increments a_1..a_{T-1}. A schedule r assigns r_t in {0,1}. h_1=0, h_{t+1}=(1-r_t)h_t+a_t; cost C_r=sum_{t=1}^T (h_t+K r_t); OPT=min_r C_r. P = number of maximal constant blocks of the increments (P=0 for T=1). acc = sum of rents h_t on nonreset calls since the last reset (initially 0). Ordinary reset at call t iff acc+h_t>=K. A decrease at call t means t>=3 and a_{t-1}<a_{t-2}. Rule G takes r_1=0, resets at ordinary crossings, and additionally resets at the FIRST decrease only if an ordinary crossing occurred on a strictly earlier call (a simultaneous crossing costs one reset; a first decrease that triggers no reset still uses up the opportunity). C_G is the cost of G's schedule (online: r_t depends only on a_1..a_{t-1}).",
+     "domains": "K real >0; T natural >=1; a_t real >=0 for 1<=t<T; r arbitrary 0/1 schedule on calls 1..T (including a reset on call 1).",
+     "quantifiers": "For all K>0, T>=1, nonnegative increments a, and every schedule r: C_G <= 3 C_r, and (if P<=2) C_G <= C_r + 2K.",
+     "assumptions": "Nonnegative increments; K>0. The second bound requires P<=2.",
+     "conclusions": "C_G <= 3 C_r for every schedule r; if P<=2 then C_G <= C_r + 2K. Taking r optimal gives the same bounds against OPT.",
+     "boundaries": "T=1 (P=0) allowed: the single call costs G zero (h_1=0, r_1=0). Comparator may reset on call one. P=0,1,2 all covered by the additive bound; P>=3 only the factor-3 bound.",
+     "nonvacuity": "Hypotheses are satisfiable for any K>0 and nonnegative a, e.g. the paper's sharpness example: m>=2 increments x=2K/[m(m+1)] then one zero, where G pays 3K and never resetting costs K+mx.",
+     "why_useful": "Answers affirmatively Schiavo's third open question: a deterministic rule that is simultaneously constant-competitive (factor 3) and attains the optimal 2K additive loss on at most two runs. Factor 3 is shown sharp for G.",
+     "prerequisites": "Schiavo's cycle comparison (Proposition 6), Remark 9 (threshold rule loses at most K on one run), Theorem 18 (drop-aware loses at most 2K on two runs, reproved)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A guarded early-reset rule that is 3-competitive and loses at most 2K on two runs",
+     "statement": "Model: fix $K>0$ and an integer $T\\ge1$ with nonnegative increments $a_1,\\dots,a_{T-1}$. A schedule $r$ assigns $r_t\\in\\{0,1\\}$ to calls $t=1,\\dots,T$ (a reset on call 1 is allowed). The carry is $h_1=0$, $h_{t+1}=(1-r_t)h_t+a_t$, and the cost is $C_r=\\sum_{t=1}^T(h_t+Kr_t)$; $\\mathrm{OPT}=\\min_r C_r$. $P$ is the number of maximal constant blocks (runs) of the increments ($P=0$ if $T=1$). Let acc be the sum of rents $h_t$ paid on non-reset calls since the last reset (initially 0). The threshold rule sets $r_1=0$ and resets at call $t$ iff $\\mathrm{acc}+h_t\\ge K$ (an ordinary crossing). A decrease at call $t$ means $t\\ge3$ and $a_{t-1}<a_{t-2}$. Rule $G$ takes $r_1=0$, resets at ordinary crossings, and additionally resets at the FIRST decrease only if an ordinary crossing occurred on a strictly earlier call (a simultaneous crossing costs one reset; a first decrease that triggers no reset still uses up the opportunity). $G$ is online: $r_t$ depends only on $a_1,\\dots,a_{t-1}$. Claim: for all $K>0$, $T\\ge1$, nonnegative increments and every schedule $r$, $C_G\\le 3C_r$, and if $P\\le2$ then $C_G\\le C_r+2K$. In particular both bounds hold against OPT.",
+     "motivation": "Schiavo's threshold rule is 2-competitive but can lose nearly $3K$ on two runs, while the drop-aware rule (which also resets at every decrease) loses at most $2K$ on two runs but has unbounded competitive ratio. Schiavo's third open question asks for one deterministic rule achieving both a constant ratio and the optimal additive loss on two runs.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering the third open question of Schiavo's Section 5.B (arXiv:2611.06955). The proof builds on Schiavo's Proposition 6 (cycle comparison), Remark 9 (threshold rule loses at most $K$ on one run) and Theorem 18 (drop-aware rule loses at most $2K$ on two runs, reproved here).",
+     "contribution": "The paper gives rule $G$ with one guarded early reset at the first decrease and proves, by cycle comparison with an arbitrary schedule, the factor 3 against every schedule and the additive $2K$ bound when there are at most two runs. The factor 3 is shown sharp for $G$ (e.g. $m\\ge2$ increments $x=2K/[m(m+1)]$ followed by a zero: $G$ pays $3K$, while never resetting costs $K+mx$)."
+    },
+    "zh": {
+     "title": "带受限提前重置的规则:3-竞争且在至多两个常值段上损失至多 2K",
+     "statement": "模型:固定 $K>0$ 与整数 $T\\ge1$,以及非负增量 $a_1,\\dots,a_{T-1}$。调度 $r$ 为各次调用 $t=1,\\dots,T$ 指定 $r_t\\in\\{0,1\\}$(允许在第 1 次调用重置)。进位 $h_1=0$,$h_{t+1}=(1-r_t)h_t+a_t$,成本 $C_r=\\sum_{t=1}^T(h_t+Kr_t)$;$\\mathrm{OPT}=\\min_r C_r$。$P$ 为增量序列中极大常值段(run)的个数($T=1$ 时 $P=0$)。设 acc 为自上次重置以来在非重置调用上支付的租金 $h_t$ 之和(初始为 0)。阈值规则取 $r_1=0$,当且仅当 $\\mathrm{acc}+h_t\\ge K$ 时在第 $t$ 次调用重置(普通越过)。第 $t$ 次调用处的下降指 $t\\ge3$ 且 $a_{t-1}<a_{t-2}$。规则 $G$ 取 $r_1=0$,在普通越过处重置,并且仅当在严格更早的调用上已发生普通越过时,才在第一次下降处额外重置(同时越过只算一次重置;未触发重置的第一次下降也耗尽该机会)。$G$ 是在线的:$r_t$ 只依赖于 $a_1,\\dots,a_{t-1}$。命题:对所有 $K>0$、$T\\ge1$、非负增量及任意调度 $r$,$C_G\\le 3C_r$;若 $P\\le2$,则 $C_G\\le C_r+2K$。特别地,两个界对 OPT 亦成立。",
+     "motivation": "Schiavo 的阈值规则是 2-竞争的,但在两个常值段上可损失接近 $3K$;感知下降规则(在每次下降处也重置)在两个常值段上损失至多 $2K$,但竞争比无界。Schiavo 的第三个开放问题是:是否存在一个确定性规则,既有常数竞争比,又在两个常值段上达到最优加性损失。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回答 Schiavo 第 5.B 节的第三个开放问题(arXiv:2611.06955)。证明建立在 Schiavo 的命题 6(循环比较)、注记 9(阈值规则在一个常值段上损失至多 $K$)和定理 18(感知下降规则在两个常值段上损失至多 $2K$,此处重新证明)之上。",
+     "contribution": "论文给出在第一次下降处作一次受限提前重置的规则 $G$,通过与任意调度做循环比较,证明了对任意调度的 3 倍竞争界,以及至多两个常值段时的加性 $2K$ 界。因子 3 对 $G$ 是紧的(例如 $m\\ge2$ 个增量 $x=2K/[m(m+1)]$ 后接一个 0:$G$ 支付 $3K$,而从不重置的成本为 $K+mx$)。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The hardest result: a delicate case analysis of the guarded reset against arbitrary comparators.",
+     "zh": "最难的结果:需对受限重置与任意比较调度做精细的情形分析。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The state machine rbState/rbReset/rbNext reproduces the source: r_1=0, ordinary reset iff acc+h_t>=K, decrease iff t>=3 and a_{t-1}<a_{t-2}, and G's extra reset only at the first decrease and only if `crossed` was set on a strictly earlier call (`used` is set even when no reset happens; a simultaneous crossing is one reset). Costs, h-recursion and the run count P (0 for T=1) match, and the statement is the factor-3 bound for all r plus the additive 2K bound when P<=2, with K>0, T>=1, nonnegative increments."
+   },
+   "provenance": {
+    "whole_key": "eb9bb5a508923c5e0a4f81403fbb27bd6c8463bd092698ca0308904f8453f570",
+    "child_key": "f481c986a50ea828eb9a8a98d67229aa03eaa4d0fc9e1479175359da5c835f24",
+    "whole_proposal_sha256": "2d22da984d3ddb3871a1d94db4d56381669683c18c40d85ebb130ed48759fc2d",
+    "whole_audit_sha256": "1342ddafb975708a72a499c0d9fb638cbe5d39463db8624f8948752c2f93e01d",
+    "proposal_sha256": "2924151f32ea981324fdecc81c4980befe441293c44ea8a49266b5cb09fdc24f",
+    "audit_sha256": "22fc578745ddd96955f64eb7c9bad716386c9c349d30e100528d037bdb9abe02"
+   }
+  },
+  {
+   "id": "direct-65bb35e05e137db33010e004",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0f0004fc5baa78e927dcf8755dbe0458744aaf18bfc3256e0142e7dec9ed699d",
+    "bytes": 18672,
+    "locator": "quote_1: bytes 6360..6566 sha256 1e6e81ee991ed0d996fe3ff8cb63a30a071a5c7128055f1afe7e415c91649c4e"
+   },
+   "lean": "import Mathlib\n\n-- State of an online rule before call t: current rent h_t, accumulator acc (sum of rents on\n-- nonreset calls since the last reset), flag `used` (a decrease has already occurred),\n-- flag `crossed` (an ordinary crossing has already occurred).\nstructure RBState where\n  h : ℝ\n  acc : ℝ\n  used : Bool\n  crossed : Bool\n\ndef rbInit : RBState := ⟨0, 0, false, false⟩\n\n-- ordinary reset: acc + h_t ≥ K\nnoncomputable def rbOrd (K : ℝ) (s : RBState) : Bool := if K ≤ s.acc + s.h then true else false\n\n-- decrease at call t: t ≥ 3 and a_{t-1} < a_{t-2}\nnoncomputable def rbDec (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  if 3 ≤ t ∧ a (t - 1) < a (t - 2) then true else false\n\n-- mode 0: threshold rule; mode 1: drop-aware rule; mode 2: guarded rule G\nnoncomputable def rbReset (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : Bool :=\n  if mode = 0 then rbOrd K s\n  else if mode = 1 then (rbOrd K s || rbDec a t)\n  else (rbOrd K s || (rbDec a t && !s.used && s.crossed))\n\nnoncomputable def rbNext (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : RBState :=\n  { h := (if rbReset mode K a t s then 0 else s.h) + a t\n    acc := if rbReset mode K a t s then 0 else s.acc + s.h\n    used := s.used || rbDec a t\n    crossed := s.crossed || rbOrd K s }\n\n-- state before call t (t ≥ 1); h_1 = 0, acc = 0 initially\nnoncomputable def rbState (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) : ℕ → RBState\n  | 0 => rbInit\n  | 1 => rbInit\n  | (n + 2) => rbNext mode K a (n + 1) (rbState mode K a (n + 1))\n\n-- the online schedule r_t of the rule\nnoncomputable def rbRule (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  rbReset mode K a t (rbState mode K a t)\n\n-- h_1 = 0, h_{t+1} = (1 - r_t) h_t + a_t\ndef rbH (a : ℕ → ℝ) (r : ℕ → Bool) : ℕ → ℝ\n  | 0 => 0\n  | 1 => 0\n  | (n + 2) => (if r (n + 1) then 0 else rbH a r (n + 1)) + a (n + 1)\n\n-- C_r = sum_{t=1}^T (h_t + K r_t)\nnoncomputable def rbCost (K : ℝ) (a : ℕ → ℝ) (r : ℕ → Bool) (T : ℕ) : ℝ :=\n  ∑ t ∈ Finset.Icc 1 T, (rbH a r t + K * (if r t then 1 else 0))\n\n-- OPT = min_r C_r\nnoncomputable def rbOpt (K : ℝ) (a : ℕ → ℝ) (T : ℕ) : ℝ :=\n  sInf (Set.range fun r : ℕ → Bool => rbCost K a r T)\n\n-- P = number of maximal blocks of equal values of a_1..a_{T-1} (0 if T = 1)\nnoncomputable def rbRuns (a : ℕ → ℝ) (T : ℕ) : ℕ :=\n  if T ≤ 1 then 0 else 1 + ((Finset.Icc 1 (T - 2)).filter (fun t => a t ≠ a (t + 1))).card\n\n-- nonnegative / nondecreasing increments a_1..a_{T-1}\ndef rbNonneg (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t < T → 0 ≤ a t\ndef rbMono (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t + 1 < T → a t ≤ a (t + 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : ℝ), 0 < K →\n    (∀ (T : ℕ), 1 ≤ T → ∀ (a : ℕ → ℝ), rbNonneg a T →\n      rbCost K a (rbRule 1 K a) T ≤ rbOpt K a T + (rbRuns a T : ℝ) * K) ∧\n    (∀ (T : ℕ), 1 ≤ T → ∀ (a : ℕ → ℝ), rbNonneg a T → rbMono a T →\n      rbCost K a (rbRule 0 K a) T ≤ rbOpt K a T + (rbRuns a T : ℝ) * K) ∧\n    (∀ P : ℕ, 1 ≤ P →\n      IsLUB {x : ℝ | ∃ (T : ℕ) (a : ℕ → ℝ), 1 ≤ T ∧ rbNonneg a T ∧ rbMono a T ∧\n        rbRuns a T = P ∧ x = rbCost K a (rbRule 1 K a) T - rbOpt K a T} ((P : ℝ) * K) ∧\n      IsLUB {x : ℝ | ∃ (T : ℕ) (a : ℕ → ℝ), 1 ≤ T ∧ rbNonneg a T ∧ rbMono a T ∧\n        rbRuns a T = P ∧ x = rbCost K a (rbRule 0 K a) T - rbOpt K a T} ((P : ℝ) * K))\n",
+   "target_sha256": "94833d306f10b234047750b1f02e9b7abaa77fcf9c1b05cea47a1dddf9e9ee75",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "94833d306f10b234047750b1f02e9b7abaa77fcf9c1b05cea47a1dddf9e9ee75",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:57:38.134438309Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same model as in c1: cost C_r, OPT=min_r C_r, P = number of maximal constant blocks of the increments. Threshold rule: r_1=0, reset exactly when acc+h_t>=K. Drop-aware rule: also resets at every decrease (t>=3, a_{t-1}<a_{t-2}). The loss of a rule is C_rule - OPT. A session is (T, a_1..a_{T-1}) with nonnegative increments.",
+     "domains": "K>0 real; T>=1 natural; a_t>=0 real; P natural >=1 in the supremum clause.",
+     "quantifiers": "For fixed K>0: (i) for all sessions, C_drop <= OPT+PK; (ii) for all nondecreasing sessions, C_thr <= OPT+PK; (iii) for every P>=1, the supremum over nondecreasing sessions (all T and increments) with exactly P runs of C_drop-OPT equals PK, and likewise for C_thr-OPT.",
+     "assumptions": "Nonnegative increments; (ii) and (iii) nondecreasing increments.",
+     "conclusions": "Upper bounds C_drop<=OPT+PK (all sessions) and C_thr<=OPT+PK (nondecreasing); the supremum of the loss over nondecreasing sessions with P runs is exactly PK for each rule (least upper bound, not attained).",
+     "boundaries": "P=0 (T=1) loss is zero in the upper bounds; sup clause requires P>=1. Zero increments are allowed.",
+     "nonvacuity": "Sharpness family in the proof: runs of length N^{P-i+1} and rate 2K/[L(L+1)] for N->infinity give loss tending to PK, so the sets are nonempty.",
+     "why_useful": "Answers Schiavo's first two questions: the loss PK is sharp for the threshold rule on P increasing runs and the drop-aware rule enjoys PK on arbitrary runs (one reset price per run).",
+     "prerequisites": "Schiavo's relative values (Lemmas 7, 8, 14) and Theorems 16, 18 style potentials; constant-tail decomposition of cycles."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "One reset price per run: drop-aware rule loses at most P·K, sharp",
+     "statement": "Model: fix $K>0$ and an integer $T\\ge1$ with nonnegative increments $a_1,\\dots,a_{T-1}$. A schedule $r$ assigns $r_t\\in\\{0,1\\}$ to calls $t=1,\\dots,T$. The carry is $h_1=0$, $h_{t+1}=(1-r_t)h_t+a_t$, the cost is $C_r=\\sum_{t=1}^T(h_t+Kr_t)$, and $\\mathrm{OPT}=\\min_r C_r$. $P$ is the number of maximal constant blocks (runs) of the increments ($P=0$ if $T=1$). Let acc be the sum of rents $h_t$ on non-reset calls since the last reset. The threshold rule sets $r_1=0$ and resets at call $t$ iff $\\mathrm{acc}+h_t\\ge K$. A decrease at call $t$ means $t\\ge3$ and $a_{t-1}<a_{t-2}$; the drop-aware rule additionally resets at every decrease. The loss of a rule is its cost minus OPT. Claim, for fixed $K>0$: (i) on every session, $C_{\\mathrm{drop}}\\le \\mathrm{OPT}+PK$; (ii) on every nondecreasing session ($a_t\\le a_{t+1}$), $C_{\\mathrm{thr}}\\le \\mathrm{OPT}+PK$; (iii) for every $P\\ge1$, the supremum over all nondecreasing sessions (all $T$ and increments) with exactly $P$ runs of $C_{\\mathrm{drop}}-\\mathrm{OPT}$ equals $PK$, and likewise for $C_{\\mathrm{thr}}-\\mathrm{OPT}$ (a least upper bound, not attained).",
+     "motivation": "Schiavo's first two questions ask whether the loss $PK$ is sharp for the threshold rule on $P$ increasing runs and whether the drop-aware rule enjoys the same $PK$ bound on arbitrary runs, i.e. one reset price per run.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering Schiavo's first two open questions (arXiv:2611.06955); it uses Schiavo's relative-value lemmas (Lemmas 7, 8, 14) and potentials in the style of his Theorems 16 and 18.",
+     "contribution": "The proof decomposes cycles into constant tails and uses a comparator potential to show $C_{\\mathrm{drop}}\\le\\mathrm{OPT}+PK$, and the same for the threshold rule on nondecreasing data. Sharpness comes from families with runs of length $N^{P-i+1}$ and rate $2K/[L(L+1)]$ ($L$ the run length), whose loss tends to $PK$ as $N\\to\\infty$."
+    },
+    "zh": {
+     "title": "每个常值段一次重置代价:感知下降规则损失至多 P·K,且紧",
+     "statement": "模型:固定 $K>0$ 与整数 $T\\ge1$,以及非负增量 $a_1,\\dots,a_{T-1}$。调度 $r$ 为各次调用 $t=1,\\dots,T$ 指定 $r_t\\in\\{0,1\\}$。进位 $h_1=0$,$h_{t+1}=(1-r_t)h_t+a_t$,成本 $C_r=\\sum_{t=1}^T(h_t+Kr_t)$,$\\mathrm{OPT}=\\min_r C_r$。$P$ 为增量序列中极大常值段(run)的个数($T=1$ 时 $P=0$)。设 acc 为自上次重置以来在非重置调用上的租金 $h_t$ 之和。阈值规则取 $r_1=0$,当且仅当 $\\mathrm{acc}+h_t\\ge K$ 时在第 $t$ 次调用重置。第 $t$ 次调用处的下降指 $t\\ge3$ 且 $a_{t-1}<a_{t-2}$;感知下降规则在每次下降处额外重置。规则的损失为其成本减去 OPT。命题,固定 $K>0$:(i) 对每个会话,$C_{\\mathrm{drop}}\\le \\mathrm{OPT}+PK$;(ii) 对每个非递减会话($a_t\\le a_{t+1}$),$C_{\\mathrm{thr}}\\le \\mathrm{OPT}+PK$;(iii) 对每个 $P\\ge1$,在恰有 $P$ 个常值段的所有非递减会话(任意 $T$ 与增量)上,$C_{\\mathrm{drop}}-\\mathrm{OPT}$ 的上确界等于 $PK$,对 $C_{\\mathrm{thr}}-\\mathrm{OPT}$ 同样成立(为最小上界,不可取到)。",
+     "motivation": "Schiavo 的前两个问题问:损失 $PK$ 对阈值规则在 $P$ 个递增段上是否紧,以及感知下降规则在任意常值段上是否也有 $PK$ 界,即每个常值段一次重置代价。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回答 Schiavo 的前两个开放问题(arXiv:2611.06955);使用了 Schiavo 的相对值引理(引理 7、8、14)以及类似其定理 16、18 的势函数。",
+     "contribution": "证明将循环分解为常值尾部,并用比较者势函数证得 $C_{\\mathrm{drop}}\\le\\mathrm{OPT}+PK$,阈值规则在非递减数据上同理。紧性来自常值段长度为 $N^{P-i+1}$、速率为 $2K/[L(L+1)]$($L$ 为段长)的族,当 $N\\to\\infty$ 时损失趋于 $PK$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained and foundational: a clean bound with matching sharpness families, and the base for c3, c4 and c6.",
+     "zh": "自成一体且是基础性结果:界干净、有匹配的紧性例子,并是 c3、c4、c6 的基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Drop-aware (mode 1) and threshold (mode 0) rules, OPT as sInf over all schedules (a min, bounded below by 0), nondecreasing meaning a_t<=a_{t+1} on existing indices, and P via rbRuns agree with the source. The three conjuncts are exactly: C_drop<=OPT+PK on all sessions, C_thr<=OPT+PK on nondecreasing sessions, and IsLUB = PK for each P>=1 for both rules on nondecreasing sessions with P runs."
+   },
+   "provenance": {
+    "whole_key": "eb9bb5a508923c5e0a4f81403fbb27bd6c8463bd092698ca0308904f8453f570",
+    "child_key": "f12b79f62d7266bacc92fc18684d74fde2eba4c2d513c7f5425b8d5f5f81e938",
+    "whole_proposal_sha256": "2d22da984d3ddb3871a1d94db4d56381669683c18c40d85ebb130ed48759fc2d",
+    "whole_audit_sha256": "1342ddafb975708a72a499c0d9fb638cbe5d39463db8624f8948752c2f93e01d",
+    "proposal_sha256": "5cc90ad37eea9f432df5fd19d2829aef0abf0bcb359c1711dad7f747a93e63c3",
+    "audit_sha256": "28029af6e81e2bf5ad557e7c4ac29030b99f4b60f04f14b613d7badc87e39883"
+   }
+  },
+  {
+   "id": "direct-6abc0d8ed534a021fba01cf7",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0f0004fc5baa78e927dcf8755dbe0458744aaf18bfc3256e0142e7dec9ed699d",
+    "bytes": 18672,
+    "locator": "quote_1: bytes 10638..10967 sha256 7c8790864c798329770dbd6298690041cc59463e6bd1a4c897ad9435decadc10"
+   },
+   "lean": "import Mathlib\n\n-- State of an online rule before call t: current rent h_t, accumulator acc (sum of rents on\n-- nonreset calls since the last reset), flag `used` (a decrease has already occurred),\n-- flag `crossed` (an ordinary crossing has already occurred).\nstructure RBState where\n  h : ℝ\n  acc : ℝ\n  used : Bool\n  crossed : Bool\n\ndef rbInit : RBState := ⟨0, 0, false, false⟩\n\n-- ordinary reset: acc + h_t ≥ K\nnoncomputable def rbOrd (K : ℝ) (s : RBState) : Bool := if K ≤ s.acc + s.h then true else false\n\n-- decrease at call t: t ≥ 3 and a_{t-1} < a_{t-2}\nnoncomputable def rbDec (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  if 3 ≤ t ∧ a (t - 1) < a (t - 2) then true else false\n\n-- mode 0: threshold rule; mode 1: drop-aware rule; mode 2: guarded rule G\nnoncomputable def rbReset (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : Bool :=\n  if mode = 0 then rbOrd K s\n  else if mode = 1 then (rbOrd K s || rbDec a t)\n  else (rbOrd K s || (rbDec a t && !s.used && s.crossed))\n\nnoncomputable def rbNext (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : RBState :=\n  { h := (if rbReset mode K a t s then 0 else s.h) + a t\n    acc := if rbReset mode K a t s then 0 else s.acc + s.h\n    used := s.used || rbDec a t\n    crossed := s.crossed || rbOrd K s }\n\n-- state before call t (t ≥ 1); h_1 = 0, acc = 0 initially\nnoncomputable def rbState (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) : ℕ → RBState\n  | 0 => rbInit\n  | 1 => rbInit\n  | (n + 2) => rbNext mode K a (n + 1) (rbState mode K a (n + 1))\n\n-- the online schedule r_t of the rule\nnoncomputable def rbRule (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  rbReset mode K a t (rbState mode K a t)\n\n-- h_1 = 0, h_{t+1} = (1 - r_t) h_t + a_t\ndef rbH (a : ℕ → ℝ) (r : ℕ → Bool) : ℕ → ℝ\n  | 0 => 0\n  | 1 => 0\n  | (n + 2) => (if r (n + 1) then 0 else rbH a r (n + 1)) + a (n + 1)\n\n-- C_r = sum_{t=1}^T (h_t + K r_t)\nnoncomputable def rbCost (K : ℝ) (a : ℕ → ℝ) (r : ℕ → Bool) (T : ℕ) : ℝ :=\n  ∑ t ∈ Finset.Icc 1 T, (rbH a r t + K * (if r t then 1 else 0))\n\n-- OPT = min_r C_r\nnoncomputable def rbOpt (K : ℝ) (a : ℕ → ℝ) (T : ℕ) : ℝ :=\n  sInf (Set.range fun r : ℕ → Bool => rbCost K a r T)\n\n-- P = number of maximal blocks of equal values of a_1..a_{T-1} (0 if T = 1)\nnoncomputable def rbRuns (a : ℕ → ℝ) (T : ℕ) : ℕ :=\n  if T ≤ 1 then 0 else 1 + ((Finset.Icc 1 (T - 2)).filter (fun t => a t ≠ a (t + 1))).card\n\n-- P_- and P_+: numbers of decreases / increases among a_1..a_{T-1}\nnoncomputable def rbDecs (a : ℕ → ℝ) (T : ℕ) : ℕ :=\n  ((Finset.Icc 1 (T - 2)).filter (fun t => a (t + 1) < a t)).card\nnoncomputable def rbIncs (a : ℕ → ℝ) (T : ℕ) : ℕ :=\n  ((Finset.Icc 1 (T - 2)).filter (fun t => a t < a (t + 1))).card\n\n-- nonnegative / nonincreasing increments a_1..a_{T-1}\ndef rbNonneg (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t < T → 0 ≤ a t\ndef rbAnti (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t + 1 < T → a (t + 1) ≤ a t\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : ℝ), 0 < K →\n    (∀ P : ℕ, 1 ≤ P →\n      IsLUB {x : ℝ | ∃ (T : ℕ) (a : ℕ → ℝ), 1 ≤ T ∧ rbNonneg a T ∧ rbAnti a T ∧\n        rbRuns a T = P ∧ x = rbCost K a (rbRule 1 K a) T - rbOpt K a T} ((P : ℝ) * K)) ∧\n    (∀ b d u : ℝ, 0 ≤ b → 0 ≤ d → 0 ≤ u →\n      ((∀ (T : ℕ), 1 ≤ T → ∀ (a : ℕ → ℝ), rbNonneg a T →\n        rbCost K a (rbRule 1 K a) T ≤\n          rbOpt K a T + (b + d * (rbDecs a T : ℝ) + u * (rbIncs a T : ℝ)) * K) ↔\n        (1 ≤ b ∧ 1 ≤ d ∧ 1 ≤ u)))\n",
+   "target_sha256": "7be6bc4966e7c2a3fb90aea2085e37dcd2d126f1816a3fbe87e69c7583155343",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7be6bc4966e7c2a3fb90aea2085e37dcd2d126f1816a3fbe87e69c7583155343",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:57:45.665201265Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c2. P_- and P_+ are the numbers of decreases and increases between consecutive increments a_t,a_{t+1} (1<=t<=T-2), so P=1+P_-+P_+ for T>=2.",
+     "domains": "K>0; P natural >=1; (b,d,u) real in [0,infinity)^3; sessions T>=1, a_t>=0.",
+     "quantifiers": "For fixed K>0: (i) for each P>=1, the least upper bound of C_drop-OPT over nonincreasing sessions with P runs is PK; (ii) for all (b,d,u) in [0,inf)^3: [for every session, C_drop <= OPT+(b+dP_-+uP_+)K] iff [b>=1 and d>=1 and u>=1].",
+     "assumptions": "Nonnegative increments, K>0.",
+     "conclusions": "Sharpness on nonincreasing runs and exact characterisation of valid price triples.",
+     "boundaries": "T=1 session costs zero; b,d,u=0 allowed in domain (then false).",
+     "nonvacuity": "Sharpness family: m increments x=2K/[m(m+1)] then P-1 singleton runs x/2,...,x/2^{P-1}; loss tends to PK. The triple (1,1,1) is valid by c2.",
+     "why_useful": "Determines exactly which price triples of Schiavo's Table 1 hold for the drop-aware rule.",
+     "prerequisites": "Theorem on runs (c2) for the upper bound; sharpness families for increasing and decreasing runs."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Drop-aware rule: sharp P·K on nonincreasing sessions and exact price triples",
+     "statement": "Use the model of the runs result: fix $K>0$; sessions are $T\\ge1$ with nonnegative increments $a_1,\\dots,a_{T-1}$; $C_r=\\sum_t(h_t+Kr_t)$ with $h_1=0$, $h_{t+1}=(1-r_t)h_t+a_t$; $\\mathrm{OPT}=\\min_r C_r$; $P$ is the number of maximal constant blocks of the increments; the drop-aware rule resets whenever $\\mathrm{acc}+h_t\\ge K$ (acc = rents paid since the last reset) and also at every decrease ($t\\ge3$, $a_{t-1}<a_{t-2}$). Let $P_-$ and $P_+$ be the numbers of indices $1\\le t\\le T-2$ with $a_{t+1}<a_t$ and $a_t<a_{t+1}$ respectively, so $P=1+P_-+P_+$ for $T\\ge2$. Claim: (i) for each $P\\ge1$, the least upper bound of $C_{\\mathrm{drop}}-\\mathrm{OPT}$ over nonincreasing sessions ($a_{t+1}\\le a_t$) with exactly $P$ runs is $PK$; (ii) for $(b,d,u)\\in[0,\\infty)^3$, $C_{\\mathrm{drop}}\\le\\mathrm{OPT}+(b+dP_-+uP_+)K$ holds on every session if and only if $b\\ge1$, $d\\ge1$ and $u\\ge1$.",
+     "motivation": "Schiavo's Table 1 lists loss bounds of the form $(b+dP_-+uP_+)K$ with separate prices for the base, for decreases and for increases; the question is which triples are actually valid for the drop-aware rule.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their runs theorem, in the terminology of Schiavo's Table 1 (arXiv:2611.06955).",
+     "contribution": "The upper bound with $(1,1,1)$ follows from the runs theorem since $1+P_-+P_+=P$, and larger triples are weaker. Necessity of each of $b,d,u\\ge1$ comes from sharpness families: $m$ increments $x=2K/[m(m+1)]$ followed by $P-1$ singleton runs $x/2,\\dots,x/2^{P-1}$ for decreasing runs, and increasing families for the other prices; their losses tend to the claimed values."
+    },
+    "zh": {
+     "title": "感知下降规则:非递增会话上 P·K 的紧性与精确价格三元组",
+     "statement": "沿用常值段结果的模型:固定 $K>0$;会话为 $T\\ge1$ 及非负增量 $a_1,\\dots,a_{T-1}$;$C_r=\\sum_t(h_t+Kr_t)$,$h_1=0$,$h_{t+1}=(1-r_t)h_t+a_t$;$\\mathrm{OPT}=\\min_r C_r$;$P$ 为增量的极大常值段个数;感知下降规则在 $\\mathrm{acc}+h_t\\ge K$(acc 为自上次重置以来支付的租金)时重置,并在每次下降($t\\ge3$,$a_{t-1}<a_{t-2}$)处也重置。令 $P_-$、$P_+$ 分别为满足 $1\\le t\\le T-2$ 且 $a_{t+1}<a_t$、$a_t<a_{t+1}$ 的下标个数,故 $T\\ge2$ 时 $P=1+P_-+P_+$。命题:(i) 对每个 $P\\ge1$,在恰有 $P$ 个常值段的非递增会话($a_{t+1}\\le a_t$)上,$C_{\\mathrm{drop}}-\\mathrm{OPT}$ 的最小上界为 $PK$;(ii) 对 $(b,d,u)\\in[0,\\infty)^3$,$C_{\\mathrm{drop}}\\le\\mathrm{OPT}+(b+dP_-+uP_+)K$ 对每个会话成立,当且仅当 $b\\ge1$、$d\\ge1$ 且 $u\\ge1$。",
+     "motivation": "Schiavo 的表 1 列出形如 $(b+dP_-+uP_+)K$ 的损失界,对基础项、下降与上升分别设价格;问题是哪些三元组对感知下降规则真正成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其常值段定理的推论证明,采用 Schiavo 表 1 的术语(arXiv:2611.06955)。",
+     "contribution": "由于 $1+P_-+P_+=P$,常值段定理给出 $(1,1,1)$ 的上界,更大的三元组只会更弱。$b,d,u\\ge1$ 的必要性来自紧性族:$m$ 个增量 $x=2K/[m(m+1)]$ 后接 $P-1$ 个单点段 $x/2,\\dots,x/2^{P-1}$(递减段),以及递增族给出其他价格;其损失趋于所述值。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Follows from the runs theorem plus explicit sharpness families; approachable once c2 is understood.",
+     "zh": "在理解 c2 之后可由其加上显式紧性族得到,较易上手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-65bb35e05e137db33010e004"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The sharp-sup clause uses nonincreasing sessions (a_{t+1}<=a_t) with exactly P runs and IsLUB PK for the drop-aware rule. The iff over (b,d,u) in [0,inf)^3 correctly puts P_- = #decreases and P_+ = #increases among consecutive increments (the T-2 truncation is harmless: ranges are empty for T<=2) and requires validity on every session, matching 'b>=1, d>=1, u>=1'."
+   },
+   "provenance": {
+    "whole_key": "eb9bb5a508923c5e0a4f81403fbb27bd6c8463bd092698ca0308904f8453f570",
+    "child_key": "67a0db9d2fd370c73a02eb03533fe5a3b0ca327764c2e55a6ff804ac41795a2e",
+    "whole_proposal_sha256": "2d22da984d3ddb3871a1d94db4d56381669683c18c40d85ebb130ed48759fc2d",
+    "whole_audit_sha256": "1342ddafb975708a72a499c0d9fb638cbe5d39463db8624f8948752c2f93e01d",
+    "proposal_sha256": "7708f5f54f5ef462263f0d812c3e853c21366dfbbe02cc31a963e2c577e30796",
+    "audit_sha256": "795f93ca89afe10395cd1b0992fc1b14883592684946c804c9107165c26c2eb6"
+   }
+  },
+  {
+   "id": "direct-c187d09c9359fde49e781c6f",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0f0004fc5baa78e927dcf8755dbe0458744aaf18bfc3256e0142e7dec9ed699d",
+    "bytes": 18672,
+    "locator": "quote_1: bytes 11867..12167 sha256 b267d5c9596089e71c47ec7e861cbc750b3196aa972909e7da536dbb8789d513"
+   },
+   "lean": "import Mathlib\n\n-- State of an online rule before call t: current rent h_t, accumulator acc (sum of rents on\n-- nonreset calls since the last reset), flag `used` (a decrease has already occurred),\n-- flag `crossed` (an ordinary crossing has already occurred).\nstructure RBState where\n  h : ℝ\n  acc : ℝ\n  used : Bool\n  crossed : Bool\n\ndef rbInit : RBState := ⟨0, 0, false, false⟩\n\n-- ordinary reset: acc + h_t ≥ K\nnoncomputable def rbOrd (K : ℝ) (s : RBState) : Bool := if K ≤ s.acc + s.h then true else false\n\n-- decrease at call t: t ≥ 3 and a_{t-1} < a_{t-2}\nnoncomputable def rbDec (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  if 3 ≤ t ∧ a (t - 1) < a (t - 2) then true else false\n\n-- mode 0: threshold rule; mode 1: drop-aware rule; mode 2: guarded rule G\nnoncomputable def rbReset (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : Bool :=\n  if mode = 0 then rbOrd K s\n  else if mode = 1 then (rbOrd K s || rbDec a t)\n  else (rbOrd K s || (rbDec a t && !s.used && s.crossed))\n\nnoncomputable def rbNext (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : RBState :=\n  { h := (if rbReset mode K a t s then 0 else s.h) + a t\n    acc := if rbReset mode K a t s then 0 else s.acc + s.h\n    used := s.used || rbDec a t\n    crossed := s.crossed || rbOrd K s }\n\n-- state before call t (t ≥ 1); h_1 = 0, acc = 0 initially\nnoncomputable def rbState (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) : ℕ → RBState\n  | 0 => rbInit\n  | 1 => rbInit\n  | (n + 2) => rbNext mode K a (n + 1) (rbState mode K a (n + 1))\n\n-- the online schedule r_t of the rule\nnoncomputable def rbRule (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  rbReset mode K a t (rbState mode K a t)\n\n-- h_1 = 0, h_{t+1} = (1 - r_t) h_t + a_t\ndef rbH (a : ℕ → ℝ) (r : ℕ → Bool) : ℕ → ℝ\n  | 0 => 0\n  | 1 => 0\n  | (n + 2) => (if r (n + 1) then 0 else rbH a r (n + 1)) + a (n + 1)\n\n-- P = number of maximal blocks of equal values of a_1..a_{T-1} (0 if T = 1)\nnoncomputable def rbRuns (a : ℕ → ℝ) (T : ℕ) : ℕ :=\n  if T ≤ 1 then 0 else 1 + ((Finset.Icc 1 (T - 2)).filter (fun t => a t ≠ a (t + 1))).card\n\n-- billing of Remark 10: C'_r = sum_{t=1}^T (K r_t + (1 - r_t) h_t)\nnoncomputable def rbCost' (K : ℝ) (a : ℕ → ℝ) (r : ℕ → Bool) (T : ℕ) : ℝ :=\n  ∑ t ∈ Finset.Icc 1 T, (K * (if r t then 1 else 0) + (if r t then 0 else rbH a r t))\n-- OPT' = min_r C'_r\nnoncomputable def rbOpt' (K : ℝ) (a : ℕ → ℝ) (T : ℕ) : ℝ :=\n  sInf (Set.range fun r : ℕ → Bool => rbCost' K a r T)\n\n-- nonnegative / nondecreasing / nonincreasing increments a_1..a_{T-1}\ndef rbNonneg (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t < T → 0 ≤ a t\ndef rbMono (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t + 1 < T → a t ≤ a (t + 1)\ndef rbAnti (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t + 1 < T → a (t + 1) ≤ a t\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : ℝ), 0 < K →\n    (∀ (T : ℕ), 1 ≤ T → ∀ (a : ℕ → ℝ), rbNonneg a T →\n      rbCost' K a (rbRule 1 K a) T ≤ rbOpt' K a T + (rbRuns a T : ℝ) * K) ∧\n    (∀ (T : ℕ), 1 ≤ T → ∀ (a : ℕ → ℝ), rbNonneg a T → rbMono a T →\n      rbCost' K a (rbRule 0 K a) T ≤ rbOpt' K a T + (rbRuns a T : ℝ) * K) ∧\n    (∀ P : ℕ, 1 ≤ P →\n      IsLUB {x : ℝ | ∃ (T : ℕ) (a : ℕ → ℝ), 1 ≤ T ∧ rbNonneg a T ∧ rbMono a T ∧\n        rbRuns a T = P ∧ x = rbCost' K a (rbRule 1 K a) T - rbOpt' K a T} ((P : ℝ) * K) ∧\n      IsLUB {x : ℝ | ∃ (T : ℕ) (a : ℕ → ℝ), 1 ≤ T ∧ rbNonneg a T ∧ rbAnti a T ∧\n        rbRuns a T = P ∧ x = rbCost' K a (rbRule 1 K a) T - rbOpt' K a T} ((P : ℝ) * K) ∧\n      IsLUB {x : ℝ | ∃ (T : ℕ) (a : ℕ → ℝ), 1 ≤ T ∧ rbNonneg a T ∧ rbMono a T ∧\n        rbRuns a T = P ∧ x = rbCost' K a (rbRule 0 K a) T - rbOpt' K a T} ((P : ℝ) * K))\n",
+   "target_sha256": "f24d583e1e79e7bd080a6409072a5e810e50733fa22a6ec78b5295b9a9d825de",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f24d583e1e79e7bd080a6409072a5e810e50733fa22a6ec78b5295b9a9d825de",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:57:53.137351901Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same model as c2 but cost C'_r = sum_{t=1}^T (K r_t + (1-r_t) h_t) (rent paid only on nonreset calls); OPT' = min_r C'_r; decisions of the rules (online threshold/drop-aware) are the same as before. Loss = C'_rule - OPT'.",
+     "domains": "K>0; T>=1; a_t>=0; P>=1 in the sup clauses.",
+     "quantifiers": "For fixed K>0: for all sessions, C'_drop <= OPT'+PK; for all nondecreasing sessions C'_thr <= OPT'+PK; for each P>=1 the least upper bound of the primed loss over sessions with P runs is PK for drop-aware on nondecreasing, drop-aware on nonincreasing, and threshold on nondecreasing.",
+     "assumptions": "Nonnegative increments.",
+     "conclusions": "Upper bound PK and sharp supremum PK as stated.",
+     "boundaries": "P=0 / T=1: cost zero. Interpretation: loss relative to OPT' (the optimum under the same billing).",
+     "nonvacuity": "Sharpness families of the runs theorem and the price corollary have final carries tending to zero, so primed losses tend to PK.",
+     "why_useful": "Shows the PK bound is robust under Schiavo's alternative billing convention.",
+     "prerequisites": "Runs theorem (c2) and its comparator potential; price corollary families."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Alternative billing convention: loss at most P·K, still sharp",
+     "statement": "Use the session model and rules of the runs result (threshold rule: $r_1=0$, reset iff $\\mathrm{acc}+h_t\\ge K$; drop-aware rule: also reset at every decrease; $P$ = number of maximal constant blocks of the increments), but with the billing of Schiavo's Remark 10: $C'_r=\\sum_{t=1}^T\\bigl(Kr_t+(1-r_t)h_t\\bigr)$ (rent is paid only on non-reset calls), $\\mathrm{OPT}'=\\min_r C'_r$, the rules' decisions unchanged, and loss $=C'_{\\mathrm{rule}}-\\mathrm{OPT}'$. Fix $K>0$. Then $C'_{\\mathrm{drop}}\\le\\mathrm{OPT}'+PK$ on every session, and $C'_{\\mathrm{thr}}\\le\\mathrm{OPT}'+PK$ on every nondecreasing session. For each $P\\ge1$ the least upper bound of the primed loss over sessions with $P$ runs equals $PK$ for the drop-aware rule on nondecreasing sessions, for the drop-aware rule on nonincreasing sessions, and for the threshold rule on nondecreasing sessions.",
+     "motivation": "Schiavo's Remark 10 describes a second billing convention; one wants the $PK$ bounds to be robust under it.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their runs theorem, for the convention of Schiavo's Remark 10 (arXiv:2611.06955). The source does not name the benchmark; it is read here as the optimum under the same billing.",
+     "contribution": "The proof reuses the comparator potential of the runs theorem, bounding $C'_{\\mathrm{drop}}-C'_r$ for every comparator $r$. The sharpness families of the runs theorem and the price corollary have final carries tending to zero, so the primed losses also tend to $PK$."
+    },
+    "zh": {
+     "title": "另一种计费约定:损失至多 P·K,且仍然紧",
+     "statement": "沿用常值段结果的会话模型与规则(阈值规则:$r_1=0$,当 $\\mathrm{acc}+h_t\\ge K$ 时重置;感知下降规则:在每次下降处也重置;$P$ 为增量的极大常值段个数),但采用 Schiavo 注记 10 的计费:$C'_r=\\sum_{t=1}^T\\bigl(Kr_t+(1-r_t)h_t\\bigr)$(仅在非重置调用上支付租金),$\\mathrm{OPT}'=\\min_r C'_r$,规则的决策不变,损失 $=C'_{\\mathrm{rule}}-\\mathrm{OPT}'$。固定 $K>0$。则对每个会话 $C'_{\\mathrm{drop}}\\le\\mathrm{OPT}'+PK$,对每个非递减会话 $C'_{\\mathrm{thr}}\\le\\mathrm{OPT}'+PK$。对每个 $P\\ge1$,在有 $P$ 个常值段的会话上,带撇损失的最小上界等于 $PK$:适用于非递减会话上的感知下降规则、非递增会话上的感知下降规则,以及非递减会话上的阈值规则。",
+     "motivation": "Schiavo 的注记 10 描述了第二种计费约定;人们希望 $PK$ 界在该约定下依然稳健。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其常值段定理的推论证明,针对 Schiavo 注记 10 的约定(arXiv:2611.06955)。原文未指明基准,此处理解为同一计费下的最优值。",
+     "contribution": "证明复用常值段定理的比较者势函数,对每个比较调度 $r$ 界定 $C'_{\\mathrm{drop}}-C'_r$。常值段定理与价格推论中的紧性族其最终进位趋于零,故带撇损失同样趋于 $PK$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A robustness corollary of c2 and c3; needs their machinery but little new.",
+     "zh": "是 c2、c3 的稳健性推论;需要其工具,新增内容不多。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-65bb35e05e137db33010e004"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-6abc0d8ed534a021fba01cf7"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "rbCost' is exactly sum K r_t + (1-r_t) h_t with the same decision rules (modes 0/1). The statement gives the upper bounds for drop-aware (all sessions) and threshold (nondecreasing), and IsLUB=PK for drop-aware on nondecreasing and nonincreasing and threshold on nondecreasing sessions, which is the corollary's content."
+   },
+   "provenance": {
+    "whole_key": "eb9bb5a508923c5e0a4f81403fbb27bd6c8463bd092698ca0308904f8453f570",
+    "child_key": "6fb6b43fbbf7fb228f1e5bdfb6c5181e0e98d4d77ba710191c7008ce980564a6",
+    "whole_proposal_sha256": "2d22da984d3ddb3871a1d94db4d56381669683c18c40d85ebb130ed48759fc2d",
+    "whole_audit_sha256": "1342ddafb975708a72a499c0d9fb638cbe5d39463db8624f8948752c2f93e01d",
+    "proposal_sha256": "b78c5948bab60a40ff0579836700bf3e869c0894b33ce3e585df145ff3c443ae",
+    "audit_sha256": "37a7b33e23e958450306692ccf40a9621847ccd48d777a9165164672906e30ae"
+   }
+  },
+  {
+   "id": "direct-58a0cbf66a228ea21b844290",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0f0004fc5baa78e927dcf8755dbe0458744aaf18bfc3256e0142e7dec9ed699d",
+    "bytes": 18672,
+    "locator": "quote_1: bytes 13240..13435 sha256 b3efaaa362e314e22121e09a963b2ff578ceec5a0667e80884cf4988b3b42dc0"
+   },
+   "lean": "import Mathlib\n\n-- State of an online rule before call t: current rent h_t, accumulator acc (sum of rents on\n-- nonreset calls since the last reset), flag `used` (a decrease has already occurred),\n-- flag `crossed` (an ordinary crossing has already occurred).\nstructure RBState where\n  h : ℝ\n  acc : ℝ\n  used : Bool\n  crossed : Bool\n\ndef rbInit : RBState := ⟨0, 0, false, false⟩\n\n-- ordinary reset: acc + h_t ≥ K\nnoncomputable def rbOrd (K : ℝ) (s : RBState) : Bool := if K ≤ s.acc + s.h then true else false\n\n-- decrease at call t: t ≥ 3 and a_{t-1} < a_{t-2}\nnoncomputable def rbDec (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  if 3 ≤ t ∧ a (t - 1) < a (t - 2) then true else false\n\n-- mode 0: threshold rule; mode 1: drop-aware rule; mode 2: guarded rule G\nnoncomputable def rbReset (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : Bool :=\n  if mode = 0 then rbOrd K s\n  else if mode = 1 then (rbOrd K s || rbDec a t)\n  else (rbOrd K s || (rbDec a t && !s.used && s.crossed))\n\nnoncomputable def rbNext (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : RBState :=\n  { h := (if rbReset mode K a t s then 0 else s.h) + a t\n    acc := if rbReset mode K a t s then 0 else s.acc + s.h\n    used := s.used || rbDec a t\n    crossed := s.crossed || rbOrd K s }\n\n-- state before call t (t ≥ 1); h_1 = 0, acc = 0 initially\nnoncomputable def rbState (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) : ℕ → RBState\n  | 0 => rbInit\n  | 1 => rbInit\n  | (n + 2) => rbNext mode K a (n + 1) (rbState mode K a (n + 1))\n\n-- the online schedule r_t of the rule\nnoncomputable def rbRule (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  rbReset mode K a t (rbState mode K a t)\n\n-- h_1 = 0, h_{t+1} = (1 - r_t) h_t + a_t\ndef rbH (a : ℕ → ℝ) (r : ℕ → Bool) : ℕ → ℝ\n  | 0 => 0\n  | 1 => 0\n  | (n + 2) => (if r (n + 1) then 0 else rbH a r (n + 1)) + a (n + 1)\n\n-- C_r = sum_{t=1}^T (h_t + K r_t)\nnoncomputable def rbCost (K : ℝ) (a : ℕ → ℝ) (r : ℕ → Bool) (T : ℕ) : ℝ :=\n  ∑ t ∈ Finset.Icc 1 T, (rbH a r t + K * (if r t then 1 else 0))\n\n-- OPT = min_r C_r\nnoncomputable def rbOpt (K : ℝ) (a : ℕ → ℝ) (T : ℕ) : ℝ :=\n  sInf (Set.range fun r : ℕ → Bool => rbCost K a r T)\n\n-- P = number of maximal blocks of equal values of q_1..q_{T-1} (0 if T = 1)\nnoncomputable def rbRuns (a : ℕ → ℝ) (T : ℕ) : ℕ :=\n  if T ≤ 1 then 0 else 1 + ((Finset.Icc 1 (T - 2)).filter (fun t => a t ≠ a (t + 1))).card\n\n-- nonnegative increments\ndef rbNonneg (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t < T → 0 ≤ a t\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : ℝ), 0 < K → ∀ (T : ℕ), 1 ≤ T → ∀ (q a : ℕ → ℝ), rbNonneg q T → 1 ≤ rbRuns q T →\n    ∀ lam : ℝ, 1 ≤ lam →\n    (∀ t, 1 ≤ t → t < T → q t ≤ a t ∧ a t ≤ lam * q t) →\n    rbCost K a (rbRule 0 K a) T ≤ lam * (rbOpt K a T + (2 * (rbRuns q T : ℝ) - 1) * K)\n",
+   "target_sha256": "6788413f5836ea6246e894aff9d772a856378579af34623cd1a9ad3cc6fe8b9e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6788413f5836ea6246e894aff9d772a856378579af34623cd1a9ad3cc6fe8b9e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:58:00.540441037Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Model as in c1. P is the number of maximal constant blocks of q. The threshold rule is run on a (its own increments), C_thr(a) is its cost and OPT(a) the optimum on a.",
+     "domains": "K>0; T>=1; q_i>=0, a_i real for 1<=i<T; lambda>=1 real.",
+     "quantifiers": "For all K>0, T, nonnegative q with P>=1 runs, lambda>=1 and a with q_i<=a_i<=lambda q_i for all indices: C_thr(a) <= lambda(OPT(a)+(2P-1)K).",
+     "assumptions": "q nonnegative with at least one run (T>=2); envelope q_i<=a_i<=lambda q_i; lambda=1+epsilon>=1.",
+     "conclusions": "C_thr(a) <= lambda(OPT(a)+(2P-1)K).",
+     "boundaries": "lambda=1 gives a=q and the exact-run bound; zero entries of q force zero entries of a (a_i<=lambda*0); q identically zero allowed.",
+     "nonvacuity": "Take a=q any nonnegative sequence with P>=1 runs and lambda=1 (or any lambda>=1).",
+     "why_useful": "Answers Schiavo's fourth question by removing the extra epsilon K term of his Remark 11.",
+     "prerequisites": "Schiavo's potential and relative values, modified by discounting early reset choices; perturbation argument for zero entries."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Threshold rule on approximately constant runs: bound without the extra εK",
+     "statement": "Setting: $K>0$, $T\\ge2$, nonnegative $q_1,\\dots,q_{T-1}$ with $P\\ge1$ maximal constant blocks (runs), $\\lambda=1+\\varepsilon\\ge1$, and increments $a$ with $q_i\\le a_i\\le\\lambda q_i$ at every index. Costs are $C_r=\\sum_t(h_t+Kr_t)$ with $h_1=0$, $h_{t+1}=(1-r_t)h_t+a_t$. The threshold rule ($r_1=0$, reset at call $t$ iff acc$+h_t\\ge K$, where acc is the sum of rents paid since the last reset) is run on $a$, with cost $C_{\\mathrm{thr}}(a)$ and optimum $\\mathrm{OPT}(a)=\\min_r C_r$ computed on $a$. Claim: $C_{\\mathrm{thr}}(a)\\le\\lambda\\bigl(\\mathrm{OPT}(a)+(2P-1)K\\bigr)$.",
+     "motivation": "Real increments are rarely exactly constant on runs; Schiavo's Remark 11 handles perturbations but with an extra $\\varepsilon K$ term, and his fourth question asks whether it can be removed.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, improving Schiavo's Remark 11 and answering his fourth open question (arXiv:2611.06955).",
+     "contribution": "The proof modifies Schiavo's potential and relative values by discounting early reset choices, and handles zero entries of $q$ (which force zero entries of $a$) by a perturbation argument. The case $\\lambda=1$ recovers the exact-run bound."
+    },
+    "zh": {
+     "title": "阈值规则在近似常值段上:去掉额外 εK 项的界",
+     "statement": "设定:$K>0$,$T\\ge2$,非负 $q_1,\\dots,q_{T-1}$ 有 $P\\ge1$ 个极大常值段(run),$\\lambda=1+\\varepsilon\\ge1$,增量 $a$ 在每个下标满足 $q_i\\le a_i\\le\\lambda q_i$。成本 $C_r=\\sum_t(h_t+Kr_t)$,$h_1=0$,$h_{t+1}=(1-r_t)h_t+a_t$。阈值规则($r_1=0$,当 acc$+h_t\\ge K$ 时在第 $t$ 次调用重置,acc 为自上次重置以来支付的租金之和)在 $a$ 上运行,成本为 $C_{\\mathrm{thr}}(a)$,最优值 $\\mathrm{OPT}(a)=\\min_r C_r$ 均在 $a$ 上计算。命题:$C_{\\mathrm{thr}}(a)\\le\\lambda\\bigl(\\mathrm{OPT}(a)+(2P-1)K\\bigr)$。",
+     "motivation": "实际增量很少在各段内恰好为常数;Schiavo 的注记 11 处理了扰动,但带有额外的 $\\varepsilon K$ 项,他的第四个问题问该项能否去掉。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,改进 Schiavo 的注记 11 并回答其第四个开放问题(arXiv:2611.06955)。",
+     "contribution": "证明通过对早期重置选择做折扣来修改 Schiavo 的势函数与相对值,并用扰动论证处理 $q$ 中的零项(它迫使 $a$ 中对应项为零)。$\\lambda=1$ 时恢复精确常值段的界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Self-contained statement, but the proof needs a modified potential and a perturbation argument.",
+     "zh": "陈述自成一体,但证明需要修改势函数并做扰动论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Hypotheses (q nonnegative with P>=1 runs, lam>=1, q_i<=a_i<=lam q_i for all existing indices) and conclusion C_thr(a) <= lam(OPT(a)+(2P-1)K) with the threshold rule run on a and P counted on q are exactly as in the theorem. The hypotheses are satisfiable (a=q, lam=1) and nothing is added or dropped."
+   },
+   "provenance": {
+    "whole_key": "eb9bb5a508923c5e0a4f81403fbb27bd6c8463bd092698ca0308904f8453f570",
+    "child_key": "6fa5f22cc277c9fcd437f4b0595601e3b004c5cedcc3a82ed0740dd3b93a377b",
+    "whole_proposal_sha256": "2d22da984d3ddb3871a1d94db4d56381669683c18c40d85ebb130ed48759fc2d",
+    "whole_audit_sha256": "1342ddafb975708a72a499c0d9fb638cbe5d39463db8624f8948752c2f93e01d",
+    "proposal_sha256": "7bdcd8c38d9c094e67331e5284ec99a729eb7cf91e676e39d74985dfeca9b8ce",
+    "audit_sha256": "063820718aa25e1c7af776f065894e5f679bfaf60efdbd3249486c87720773cc"
+   }
+  },
+  {
+   "id": "direct-bfad8b07075516e08ef2c3a9",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0f0004fc5baa78e927dcf8755dbe0458744aaf18bfc3256e0142e7dec9ed699d",
+    "bytes": 18672,
+    "locator": "quote_1: bytes 16599..16726 sha256 8bf76f9edce433ef9ffc3665e3d5fa173f6a510581db038c243bae5ddb9c8575"
+   },
+   "lean": "import Mathlib\n\n-- State of an online rule before call t: current rent h_t, accumulator acc (sum of rents on\n-- nonreset calls since the last reset), flag `used` (a decrease has already occurred),\n-- flag `crossed` (an ordinary crossing has already occurred).\nstructure RBState where\n  h : ℝ\n  acc : ℝ\n  used : Bool\n  crossed : Bool\n\ndef rbInit : RBState := ⟨0, 0, false, false⟩\n\n-- ordinary reset: acc + h_t ≥ K\nnoncomputable def rbOrd (K : ℝ) (s : RBState) : Bool := if K ≤ s.acc + s.h then true else false\n\n-- decrease at call t: t ≥ 3 and a_{t-1} < a_{t-2}\nnoncomputable def rbDec (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  if 3 ≤ t ∧ a (t - 1) < a (t - 2) then true else false\n\n-- mode 0: threshold rule; mode 1: drop-aware rule; mode 2: guarded rule G\nnoncomputable def rbReset (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : Bool :=\n  if mode = 0 then rbOrd K s\n  else if mode = 1 then (rbOrd K s || rbDec a t)\n  else (rbOrd K s || (rbDec a t && !s.used && s.crossed))\n\nnoncomputable def rbNext (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) (s : RBState) : RBState :=\n  { h := (if rbReset mode K a t s then 0 else s.h) + a t\n    acc := if rbReset mode K a t s then 0 else s.acc + s.h\n    used := s.used || rbDec a t\n    crossed := s.crossed || rbOrd K s }\n\n-- state before call t (t ≥ 1); h_1 = 0, acc = 0 initially\nnoncomputable def rbState (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) : ℕ → RBState\n  | 0 => rbInit\n  | 1 => rbInit\n  | (n + 2) => rbNext mode K a (n + 1) (rbState mode K a (n + 1))\n\n-- the online schedule r_t of the rule\nnoncomputable def rbRule (mode : ℕ) (K : ℝ) (a : ℕ → ℝ) (t : ℕ) : Bool :=\n  rbReset mode K a t (rbState mode K a t)\n\n-- h_1 = 0, h_{t+1} = (1 - r_t) h_t + a_t\ndef rbH (a : ℕ → ℝ) (r : ℕ → Bool) : ℕ → ℝ\n  | 0 => 0\n  | 1 => 0\n  | (n + 2) => (if r (n + 1) then 0 else rbH a r (n + 1)) + a (n + 1)\n\n-- C_r = sum_{t=1}^T (h_t + K r_t)\nnoncomputable def rbCost (K : ℝ) (a : ℕ → ℝ) (r : ℕ → Bool) (T : ℕ) : ℝ :=\n  ∑ t ∈ Finset.Icc 1 T, (rbH a r t + K * (if r t then 1 else 0))\n\n-- OPT = min_r C_r\nnoncomputable def rbOpt (K : ℝ) (a : ℕ → ℝ) (T : ℕ) : ℝ :=\n  sInf (Set.range fun r : ℕ → Bool => rbCost K a r T)\n\n-- P = number of maximal blocks of equal values of q_1..q_{T-1} (0 if T = 1)\nnoncomputable def rbRuns (a : ℕ → ℝ) (T : ℕ) : ℕ :=\n  if T ≤ 1 then 0 else 1 + ((Finset.Icc 1 (T - 2)).filter (fun t => a t ≠ a (t + 1))).card\n\n-- nonnegative / nondecreasing increments\ndef rbNonneg (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t < T → 0 ≤ a t\ndef rbMono (a : ℕ → ℝ) (T : ℕ) : Prop := ∀ t, 1 ≤ t → t + 1 < T → a t ≤ a (t + 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : ℝ), 0 < K → ∀ (T : ℕ), 1 ≤ T → ∀ (q a : ℕ → ℝ), rbNonneg q T → 1 ≤ rbRuns q T →\n    ∀ lam : ℝ, 1 ≤ lam →\n    (∀ t, 1 ≤ t → t < T → q t ≤ a t ∧ a t ≤ lam * q t) →\n    rbMono q T →\n    rbCost K a (rbRule 0 K a) T ≤ lam * (rbOpt K a T + (rbRuns q T : ℝ) * K)\n",
+   "target_sha256": "8a970d8ed2fceb1a9a4584f53efe27b7a9c711b1ce2510bd6438d23dcd54e704",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8a970d8ed2fceb1a9a4584f53efe27b7a9c711b1ce2510bd6438d23dcd54e704",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:58:08.040694449Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c5; q nondecreasing means q_1<=q_2<=...<=q_{T-1}.",
+     "domains": "As in c5.",
+     "quantifiers": "For all K>0, T, nonnegative nondecreasing q with P>=1 runs, lambda>=1, a in the envelope: C_thr(a) <= lambda(OPT(a)+PK).",
+     "assumptions": "All hypotheses of c5 plus q nondecreasing.",
+     "conclusions": "C_thr(a) <= lambda(OPT(a)+PK).",
+     "boundaries": "lambda=1 recovers the exact nondecreasing bound of c2; zero rates included.",
+     "nonvacuity": "a=q nondecreasing with P>=1 runs, lambda=1.",
+     "why_useful": "Improves the perturbation bound for increasing runs from (2P-1)K to PK.",
+     "prerequisites": "c2's constant-tail argument and comparator bound OPT(q)>=F(q)-PK, and the approximate-run scaling argument of c5."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Approximate nondecreasing runs: improved bound λ(OPT+P·K)",
+     "statement": "Setting: $K>0$, $T\\ge2$, nonnegative $q_1,\\dots,q_{T-1}$ with $P\\ge1$ maximal constant blocks (runs), $\\lambda=1+\\varepsilon\\ge1$, and increments $a$ with $q_i\\le a_i\\le\\lambda q_i$ at every index. Costs are $C_r=\\sum_t(h_t+Kr_t)$ with $h_1=0$, $h_{t+1}=(1-r_t)h_t+a_t$. The threshold rule ($r_1=0$, reset iff acc$+h_t\\ge K$) is run on $a$, with cost $C_{\\mathrm{thr}}(a)$ and optimum $\\mathrm{OPT}(a)$ computed on $a$. Assume in addition that $q$ is nondecreasing ($q_1\\le\\dots\\le q_{T-1}$). Claim: $C_{\\mathrm{thr}}(a)\\le\\lambda\\bigl(\\mathrm{OPT}(a)+PK\\bigr)$.",
+     "motivation": "For increasing runs the exact bound is $PK$ rather than $(2P-1)K$, so the perturbation bound should improve accordingly.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, as a refinement of their approximate-run theorem.",
+     "contribution": "The proof combines the constant-tail argument and the comparator bound $\\mathrm{OPT}(q)\\ge F(q)-PK$ of the runs theorem with the scaling argument of the approximate-run theorem. For $\\lambda=1$ it recovers the nondecreasing bound of the runs theorem."
+    },
+    "zh": {
+     "title": "近似非递减常值段:改进的界 λ(OPT+P·K)",
+     "statement": "设定:$K>0$,$T\\ge2$,非负 $q_1,\\dots,q_{T-1}$ 有 $P\\ge1$ 个极大常值段(run),$\\lambda=1+\\varepsilon\\ge1$,增量 $a$ 在每个下标满足 $q_i\\le a_i\\le\\lambda q_i$。成本 $C_r=\\sum_t(h_t+Kr_t)$,$h_1=0$,$h_{t+1}=(1-r_t)h_t+a_t$。阈值规则($r_1=0$,当 acc$+h_t\\ge K$ 时重置)在 $a$ 上运行,成本 $C_{\\mathrm{thr}}(a)$,最优值 $\\mathrm{OPT}(a)$ 在 $a$ 上计算。另假设 $q$ 非递减($q_1\\le\\dots\\le q_{T-1}$)。命题:$C_{\\mathrm{thr}}(a)\\le\\lambda\\bigl(\\mathrm{OPT}(a)+PK\\bigr)$。",
+     "motivation": "对递增段,精确界为 $PK$ 而非 $(2P-1)K$,因此扰动界也应相应改进。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,是其近似常值段定理的改进。",
+     "contribution": "证明将常值段定理中的常值尾部论证与比较者界 $\\mathrm{OPT}(q)\\ge F(q)-PK$,同近似常值段定理的缩放论证相结合。$\\lambda=1$ 时恢复常值段定理中的非递减界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A refinement of c5 using c2's constant-tail argument.",
+     "zh": "是 c5 的改进,使用 c2 的常值尾部论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-65bb35e05e137db33010e004"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-58a0cbf66a228ea21b844290"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Same hypotheses as c5 plus q nondecreasing (rbMono q T), with conclusion C_thr(a) <= lam(OPT(a)+PK) where P=rbRuns q T. This is exactly the corollary under the theorem's hypotheses."
+   },
+   "provenance": {
+    "whole_key": "eb9bb5a508923c5e0a4f81403fbb27bd6c8463bd092698ca0308904f8453f570",
+    "child_key": "e44087c76f3c35b28f499fbffdfca75ba099520443e6d0adbf732aa2aed2b802",
+    "whole_proposal_sha256": "2d22da984d3ddb3871a1d94db4d56381669683c18c40d85ebb130ed48759fc2d",
+    "whole_audit_sha256": "1342ddafb975708a72a499c0d9fb638cbe5d39463db8624f8948752c2f93e01d",
+    "proposal_sha256": "2c6436ad633bf2b403721bfa9aff0c57ee5431d6a1fd4f6db207620d122edb3b",
+    "audit_sha256": "c30847b074dc475002e1e01b7fac4e8c6caa8880f774ba25d8ec9fbbafa6be58"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

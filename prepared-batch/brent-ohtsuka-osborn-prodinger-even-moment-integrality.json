@@ -1,0 +1,357 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "brent-ohtsuka-osborn-prodinger-even-moment-integrality",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25246849-proof-of-the-even-binomial-moment-conjecture-of-brent-ohtsuka-osborn-and",
+  "revision": "8e8f03ef8633104c3bab42ad53e1e998d20ede34",
+  "tree": "34436133a66e8d843a40d44472294394911500ef"
+ },
+ "archive_sha256": "dbd2b06c42fac0fa1a643011e47ff91c42252e265df88de9abb38364b6066b7b",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25246849\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25246850\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10900, \"sha256\": \"dbd2b06c42fac0fa1a643011e47ff91c42252e265df88de9abb38364b6066b7b\", \"url\": \"/api/v1/collected-papers/brent-ohtsuka-osborn-prodinger-even-moment-integrality/files/source?version=2\"}, \"work\": \"brent-ohtsuka-osborn-prodinger-even-moment-integrality\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-e6e9af5157ff40b3a5c38733",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6bd8847588cb5ec7bead1f5bbd203dffa36f00dba38e64bcf559f3a5ebfbd7f1",
+    "bytes": 13788,
+    "locator": "quote_1: bytes 4008..4134 sha256 35c56bdd16cfd49bc2fed4d69311188559c9187ccdbdce6568be8c347000fed1"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source: M_{a,b}(n) = 2^{-4n} sum_{i,j=-n}^n C(2n,n+i) C(2n,n+j) (i+j)^{2a} (i-j)^{2b}\nnoncomputable def moM (a b n : ℕ) : ℚ :=\n  ((2 : ℚ) ^ (4 * n))⁻¹ *\n    ∑ i ∈ Finset.Icc (-(n : ℤ)) n, ∑ j ∈ Finset.Icc (-(n : ℤ)) n,\n      ((Nat.choose (2 * n) (n + i).toNat : ℚ) * (Nat.choose (2 * n) (n + j).toNat : ℚ) *\n        ((i + j : ℤ) : ℚ) ^ (2 * a) * ((i - j : ℤ) : ℚ) ^ (2 * b))\n\n-- Source: falling factorial (X)_{\\underline k} = prod_{j=0}^{k-1} (X - j), over F_2\nnoncomputable def moFall2 (k : ℕ) : Polynomial (ZMod 2) :=\n  ∏ j ∈ Finset.range k, (Polynomial.X - Polynomial.C (j : ZMod 2))\n\ndef wishpool_target_prop : Prop :=\n  ∀ a b : ℕ,\n    (∃! P : Polynomial ℤ, ∀ n : ℕ,\n        ((P.eval (n : ℤ) : ℤ) : ℚ) = (2 : ℚ) ^ ((a + b) / 2) * moM a b n) ∧\n    (∀ P : Polynomial ℤ,\n      (∀ n : ℕ, ((P.eval (n : ℤ) : ℤ) : ℚ) = (2 : ℚ) ^ ((a + b) / 2) * moM a b n) →\n        P.natDegree = a + b ∧\n        P.leadingCoeff = (2 : ℤ) ^ ((a + b) / 2) *\n          (∏ j ∈ Finset.Icc 1 a, (2 * (j : ℤ) - 1)) * (∏ j ∈ Finset.Icc 1 b, (2 * (j : ℤ) - 1)) ∧\n        P.map (Int.castRingHom (ZMod 2)) =\n          (if (a + b) % 2 = 0 then moFall2 ((a + b) / 2)\n           else Polynomial.X * moFall2 ((a + b) / 2))) ∧\n    (∃ Q : Polynomial ℤ, ∀ n : ℕ,\n        ((Q.eval (n : ℤ) : ℤ) : ℚ) = ((2 ^ ((a + b) / 2) : ℕ) : ℚ) * moM a b n) ∧\n    (∀ D : ℕ, 0 < D →\n      (∃ Q : Polynomial ℤ, ∀ n : ℕ, ((Q.eval (n : ℤ) : ℤ) : ℚ) = (D : ℚ) * moM a b n) →\n        2 ^ ((a + b) / 2) ∣ D)\n",
+   "target_sha256": "31c6e054a48c1dc41592eacf064da70b0ecc7b9c224d81ed4cbe8c6ff6dbf504",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "31c6e054a48c1dc41592eacf064da70b0ecc7b9c224d81ed4cbe8c6ff6dbf504",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:51:42.968156989Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "M_{a,b}(n)=2^{-4n} sum_{i,j=-n}^n C(2n,n+i)C(2n,n+j)(i+j)^{2a}(i-j)^{2b}. (X)_{\\underline k}=prod_{j=0}^{k-1}(X-j) is the falling factorial; reduction mod 2 means mapping Z[X] to F_2[X]. 'Exact coefficient denominator of M_{a,b}' is the least positive integer D such that D*M_{a,b} (as a polynomial in n) has integer coefficients.",
+     "domains": "a,b are natural numbers (nonnegative integers); n ranges over natural numbers; s=a+b, h=floor(s/2); P is in Z[X].",
+     "quantifiers": "For all a,b>=0: there exists a unique P in Z[X] with P(n)=2^h M_{a,b}(n) for all n>=0; this P has degree s, leading coefficient 2^h prod_{j=1}^a(2j-1) prod_{j=1}^b(2j-1), reduction mod 2 equal to (X)_h if s=2h and X (X)_h if s=2h+1; and the minimal positive integer D with D M_{a,b} in Z[X] is 2^h.",
+     "assumptions": "None beyond a,b nonnegative integers (0^0=1, empty products 1).",
+     "conclusions": "Existence and uniqueness of the integer polynomial P_{a,b}; deg P=a+b; the stated leading coefficient; the mod-2 reduction; and that D>0 with D*M_{a,b} integer-coefficient polynomial implies 2^h | D (and D=2^h works). Case a=b=r gives the Brent–Ohtsuka–Osborn–Prodinger conjecture: 2^r 2^{-4n}W_{2r}(n) is an integer-coefficient polynomial, with reduction (X)_r.",
+     "boundaries": "a=b=0: M=1, P=1, h=0, degree 0, leading coeff 1 (empty products), reduction (X)_0=1. s=1: P=X-type with h=0, reduction X. n=0 included (M_{a,b}(0)=0^{2a}0^{2b}-type term; the paper notes terms with m>0 vanish at n=0). Odd s uses the X*(X)_h case.",
+     "nonvacuity": "The paper's example: for r=2, 2^{2-4n}W_4(n)=n(2n-1)(18n^2-33n+17), an integer polynomial of degree 4 whose reduction mod 2 is n(n+1)=(X)_2; M_{0,0}=1 gives P=1.",
+     "why_useful": "Settles the integrality conjecture (sharp exponent r of 2) and gives a uniform polynomial description of all mixed even moments, from which the recurrence and gcd results follow.",
+     "prerequisites": "Random-walk pairing with U_t=(eps_t+eta_t)/2, V_t=(eps_t-eta_t)/2; set-partition (moment) expansion M_{a,b}(n)=sum_m c_m 2^{-m}(2n)_m; parity of the pairing counts and binom(2a,4) = binom(a,2) mod 2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Integrality, degree, leading coefficient and mod-2 reduction of mixed binomial moments",
+     "statement": "For integers $a,b\\ge0$ and $n\\ge0$ let $M_{a,b}(n)=2^{-4n}\\sum_{i,j=-n}^{n}\\binom{2n}{n+i}\\binom{2n}{n+j}(i+j)^{2a}(i-j)^{2b}$ (with $0^0=1$). Put $s=a+b$, $h=\\lfloor s/2\\rfloor$. Then there is a unique $P_{a,b}\\in\\mathbb Z[X]$ with $P_{a,b}(n)=2^hM_{a,b}(n)$ for all $n\\ge0$. It has degree $s$, leading coefficient $2^h\\prod_{j=1}^a(2j-1)\\prod_{j=1}^b(2j-1)$, and its reduction mod 2 is $(X)_h=X(X-1)\\cdots(X-h+1)$ if $s=2h$ and $X\\,(X)_h$ if $s=2h+1$. Moreover the least positive integer $D$ such that $D\\,M_{a,b}$ is a polynomial in $n$ with integer coefficients is $2^h$. For $a=b=r$ this says $2^{r-4n}W_{2r}(n)$ is an integer-coefficient polynomial with reduction $(X)_r$, where $W_{2r}(n)=\\sum_{i,j}\\binom{2n}{n+i}\\binom{2n}{n+j}|i^2-j^2|^{2r}$.",
+     "motivation": "Brent, Ohtsuka, Osborn and Prodinger conjectured that the normalized double binomial moment $2^{r-4n}W_{2r}(n)$ is an integer polynomial in $n$. The mixed moments give a uniform description of all even moments of the difference of squares and show the power $2^r$ is sharp.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The case $a=b=r$ is the conjecture of Brent, Ohtsuka, Osborn and Prodinger (J. Integer Sequences 19, Article 16.3.7). The proof uses the paired-walk idea of the BOOP paper and the multivariate moment expansion of Di Nardo–Guarino–Senato.",
+     "contribution": "Pairing two random walks turns $i+j$ and $i-j$ into sums of independent four-direction steps. A set-partition (moment) expansion writes $M_{a,b}(n)=\\sum_m c_m2^{-m}(2n)_m$. Controlling the 2-adic valuations of the coefficients, with a parity count using $\\binom{2a}{4}\\equiv\\binom a2$ mod 2, gives integrality, degree, leading coefficient, the mod-2 reduction, and hence the sharp denominator."
+    },
+    "zh": {
+     "title": "混合二项矩的整性、次数、首项系数与模2约化",
+     "statement": "对整数 $a,b\\ge0$、$n\\ge0$，令 $M_{a,b}(n)=2^{-4n}\\sum_{i,j=-n}^{n}\\binom{2n}{n+i}\\binom{2n}{n+j}(i+j)^{2a}(i-j)^{2b}$（约定 $0^0=1$）。记 $s=a+b$，$h=\\lfloor s/2\\rfloor$。则存在唯一的 $P_{a,b}\\in\\mathbb Z[X]$，使得对所有 $n\\ge0$ 有 $P_{a,b}(n)=2^hM_{a,b}(n)$。其次数为 $s$，首项系数为 $2^h\\prod_{j=1}^a(2j-1)\\prod_{j=1}^b(2j-1)$，其模2约化当 $s=2h$ 时为 $(X)_h=X(X-1)\\cdots(X-h+1)$，当 $s=2h+1$ 时为 $X\\,(X)_h$。此外，使 $D\\,M_{a,b}$ 成为 $n$ 的整系数多项式的最小正整数 $D$ 为 $2^h$。当 $a=b=r$ 时，即 $2^{r-4n}W_{2r}(n)$ 是整系数多项式，其约化为 $(X)_r$，其中 $W_{2r}(n)=\\sum_{i,j}\\binom{2n}{n+i}\\binom{2n}{n+j}|i^2-j^2|^{2r}$。",
+     "motivation": "Brent、Ohtsuka、Osborn 和 Prodinger 猜想归一化的双二项矩 $2^{r-4n}W_{2r}(n)$ 是 $n$ 的整系数多项式。混合矩给出平方差所有偶数阶矩的统一描述，并表明 $2^r$ 这一幂次是最优的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。$a=b=r$ 的情形即 Brent、Ohtsuka、Osborn 与 Prodinger 的猜想（J. Integer Sequences 19, Article 16.3.7）。证明使用了 BOOP 论文的配对游走思想以及 Di Nardo–Guarino–Senato 的多元矩展开。",
+     "contribution": "配对两个随机游走，使 $i+j$ 与 $i-j$ 成为独立四方向步长之和。集合划分（矩）展开给出 $M_{a,b}(n)=\\sum_m c_m2^{-m}(2n)_m$。通过控制系数的2-adic赋值，并借助 $\\binom{2a}{4}\\equiv\\binom a2$ (mod 2) 的奇偶计数，得到整性、次数、首项系数、模2约化，从而得到最优分母。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The main theorem, from which the others follow; its statement is self-contained and small cases can be checked by hand.",
+     "zh": "主定理，其余结果均由此推出；陈述自成一体，小情形可手算验证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "moM matches the source definition of M_{a,b} (Icc sums over i,j, toNat safe since i>=-n, 0^0=1 via Lean pow). The statement gives unique integer polynomial P with P(n)=2^h M, degree a+b, the stated leading coefficient, and the mod-2 reduction with the s=2h / s=2h+1 split, with h=(a+b)/2 as natural floor. The denominator clause (2^h works and any positive D with D*M integral-coefficient polynomial is divisible by 2^h) is a faithful encoding of 'exact coefficient denominator'; no truncated-subtraction issues (2j-1 is computed in ℤ)."
+   },
+   "provenance": {
+    "whole_key": "67f97374bd81cecd44de1d9a3bf5002edb228657cbcc3b88cc13ac857a7a7919",
+    "child_key": "abfe0dbac8ce7715f16b4d3c23ecbf14ff8987396a89f2ef843b40078c745169",
+    "whole_proposal_sha256": "2b8ddeeee90910c85b4780b5702dbe666debf649a97f4fc4d50ad59336fbc5b3",
+    "whole_audit_sha256": "e640539a79c17f6d9130a417edfc386cfcc37ccf4eaa5cb3cc4da380b3ff5b7e",
+    "proposal_sha256": "0c6609a4bb01a9e71189978690fae5d832c2efde240d955bdd143714cbe962c9",
+    "audit_sha256": "ce9ffe6a3df635d291bea1131e298a9c9b576f1b7ab01179dda55f703f91c5c0"
+   }
+  },
+  {
+   "id": "direct-e7c8447e10d5fea6ab94821c",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6bd8847588cb5ec7bead1f5bbd203dffa36f00dba38e64bcf559f3a5ebfbd7f1",
+    "bytes": 13788,
+    "locator": "quote_1: bytes 8412..8487 sha256 dc454ab7c30050a84625986cbe4e53e9e5c0160257607633397666602fab662f"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source: M_{a,b}(n) = 2^{-4n} sum_{i,j=-n}^n C(2n,n+i) C(2n,n+j) (i+j)^{2a} (i-j)^{2b}\nnoncomputable def moM (a b n : ℕ) : ℚ :=\n  ((2 : ℚ) ^ (4 * n))⁻¹ *\n    ∑ i ∈ Finset.Icc (-(n : ℤ)) n, ∑ j ∈ Finset.Icc (-(n : ℤ)) n,\n      ((Nat.choose (2 * n) (n + i).toNat : ℚ) * (Nat.choose (2 * n) (n + j).toNat : ℚ) *\n        ((i + j : ℤ) : ℚ) ^ (2 * a) * ((i - j : ℤ) : ℚ) ^ (2 * b))\n\n-- Source: W_beta(n) = sum_{i,j=-n}^n C(2n,n+i) C(2n,n+j) |i^2-j^2|^beta  (0^0 = 1)\nnoncomputable def moW (β n : ℕ) : ℚ :=\n  ∑ i ∈ Finset.Icc (-(n : ℤ)) n, ∑ j ∈ Finset.Icc (-(n : ℤ)) n,\n    ((Nat.choose (2 * n) (n + i).toNat : ℚ) * (Nat.choose (2 * n) (n + j).toNat : ℚ) *\n      (|((i ^ 2 - j ^ 2 : ℤ) : ℚ)|) ^ β)\n\ndef wishpool_target_prop : Prop :=\n  (∀ a b : ℕ, 0 < a → 0 < b → ∃ P : Polynomial ℤ,\n      (∀ n : ℕ, ((P.eval (n : ℤ) : ℤ) : ℚ) = (2 : ℚ) ^ ((a + b) / 2) * moM a b n) ∧\n      P.IsPrimitive) ∧\n  (∀ r : ℕ, ∃ R : Polynomial ℤ,\n      (∀ n : ℕ, ((R.eval (n : ℤ) : ℤ) : ℚ) = (2 : ℚ) ^ (2 * r) * ((2 : ℚ) ^ (4 * n))⁻¹ * moW (2 * r) n) ∧\n      R.content = (2 : ℤ) ^ r)\n",
+   "target_sha256": "a1cfe084a1c93aa298054bd61017824f5dfb236d5269903d6a248babe52efaa6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a1cfe084a1c93aa298054bd61017824f5dfb236d5269903d6a248babe52efaa6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:51:50.939874480Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "M_{a,b}(n) as in Theorem 1; W_beta(n)=sum_{i,j=-n}^n C(2n,n+i)C(2n,n+j)|i^2-j^2|^beta; P_{a,b} the integer polynomial with P_{a,b}(n)=2^h M_{a,b}(n), h=floor((a+b)/2). The polynomial in (conv) is the integer polynomial equal to 2^{2r-4n}W_{2r}(n) (it equals 2^r P_{r,r}). Coefficient gcd = content (nonnegative generator).",
+     "domains": "a,b,r natural numbers; polynomials over Z.",
+     "quantifiers": "For all a,b>0 there is an integer polynomial P agreeing with 2^h M_{a,b} at all naturals and being primitive (gcd of coefficients 1); for all r>=0 there is an integer polynomial R agreeing with 2^{2r-4n}W_{2r}(n) at all naturals n with content exactly 2^r.",
+     "assumptions": "a>0 and b>0 for the first part; none for the second (r=0 gives polynomial 1).",
+     "conclusions": "gcd of coefficients of P_{a,b} is 1 for a,b>0; gcd of coefficients of the right side of (conv) is exactly 2^r.",
+     "boundaries": "a=0 or b=0 excluded in the first part (e.g. P_{0,b} may have even content, see Q_b). r=0: the polynomial is 1, content 1=2^0.",
+     "nonvacuity": "P_{a,b}(1)=2^{h-1} for a,b>0 (paper's proof); polynomial exists by Theorem 1; r=2 example n(2n-1)(18n^2-33n+17)·... has content 2^2 after scaling by 2^r.",
+     "why_useful": "Shows the power 2^r (equivalently the exponent in the conjecture) cannot be reduced: sharpness of the clearing denominator.",
+     "prerequisites": "Theorem 1 (existence of P_{a,b}, an odd coefficient), evaluation at n=1, and identity (conv) 2^{2r-4n}W_{2r}(n)=2^r P_{r,r}(n)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Coefficient gcd of the mixed moment polynomials, and content of the BOOP polynomial",
+     "statement": "With $M_{a,b}$, $h=\\lfloor (a+b)/2\\rfloor$ and $P_{a,b}\\in\\mathbb Z[X]$ with $P_{a,b}(n)=2^hM_{a,b}(n)$ as in the main theorem: if $a,b>0$, the coefficients of $P_{a,b}$ have greatest common divisor $1$. Also, for every $r\\ge0$ the integer polynomial $R$ with $R(n)=2^{2r-4n}W_{2r}(n)$ for all $n\\ge0$ (namely $2^rP_{r,r}$) has coefficient gcd exactly $2^r$, where $W_{2r}(n)=\\sum_{i,j=-n}^n\\binom{2n}{n+i}\\binom{2n}{n+j}|i^2-j^2|^{2r}$.",
+     "motivation": "This shows the power $2^r$ in the integrality conjecture cannot be lowered: the clearing denominator is sharp.",
+     "credit": "Proved by Ma and Zhang as a corollary of their main theorem; the identity for $2^{2r-4n}W_{2r}(n)$ is Theorem 9 of Brent–Ohtsuka–Osborn–Prodinger.",
+     "contribution": "Evaluating at $n=1$ gives $P_{a,b}(1)=2^{h-1}$ for $a,b>0$, while the main theorem supplies an odd coefficient; combining these yields primitivity. The content of $2^rP_{r,r}$ follows from the identity relating it to $W_{2r}$."
+    },
+    "zh": {
+     "title": "混合矩多项式的系数最大公因数与BOOP多项式的容度",
+     "statement": "沿用主定理中的 $M_{a,b}$、$h=\\lfloor (a+b)/2\\rfloor$ 以及满足 $P_{a,b}(n)=2^hM_{a,b}(n)$ 的 $P_{a,b}\\in\\mathbb Z[X]$：若 $a,b>0$，则 $P_{a,b}$ 的系数的最大公因数为 $1$。另外，对每个 $r\\ge0$，满足对所有 $n\\ge0$ 有 $R(n)=2^{2r-4n}W_{2r}(n)$ 的整系数多项式 $R$（即 $2^rP_{r,r}$）的系数最大公因数恰为 $2^r$，其中 $W_{2r}(n)=\\sum_{i,j=-n}^n\\binom{2n}{n+i}\\binom{2n}{n+j}|i^2-j^2|^{2r}$。",
+     "motivation": "这表明整性猜想中的幂次 $2^r$ 不能再降低：通分分母是最优的。",
+     "credit": "由 Ma 与 Zhang 作为主定理的推论证明；关于 $2^{2r-4n}W_{2r}(n)$ 的恒等式是 Brent–Ohtsuka–Osborn–Prodinger 的定理9。",
+     "contribution": "在 $n=1$ 处取值得 $a,b>0$ 时 $P_{a,b}(1)=2^{h-1}$，而主定理提供奇系数；二者结合得到本原性。$2^rP_{r,r}$ 的容度由其与 $W_{2r}$ 的恒等式得出。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the main theorem, giving sharpness.",
+     "zh": "主定理的简短推论，给出最优性。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e6e9af5157ff40b3a5c38733"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "First part: for a,b>0 there is an integer polynomial agreeing with 2^h M_{a,b} that is primitive, matching the corollary (the polynomial is unique so existential form is equivalent). Second part: R agrees with 2^{2r-4n}W_{2r}(n) at all n and has Polynomial.content equal to 2^r in ℤ, which is the gcd of coefficients; r=0 gives 1 consistent."
+   },
+   "provenance": {
+    "whole_key": "67f97374bd81cecd44de1d9a3bf5002edb228657cbcc3b88cc13ac857a7a7919",
+    "child_key": "cbb3a7dd14cf700f0a308acf16832c848c1333acdb5fa343ad6c0582d201c6f5",
+    "whole_proposal_sha256": "2b8ddeeee90910c85b4780b5702dbe666debf649a97f4fc4d50ad59336fbc5b3",
+    "whole_audit_sha256": "e640539a79c17f6d9130a417edfc386cfcc37ccf4eaa5cb3cc4da380b3ff5b7e",
+    "proposal_sha256": "2f64e662c857189067f956d7a40a5b29bc6c6967bf50d082b0e1e8cb6f7509a8",
+    "audit_sha256": "c1892240627684e57a6383ec1c5be23c72a6666c35545dc264a47d18dda8a1e2"
+   }
+  },
+  {
+   "id": "direct-660e87213aaf9d7b2a6f61f7",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6bd8847588cb5ec7bead1f5bbd203dffa36f00dba38e64bcf559f3a5ebfbd7f1",
+    "bytes": 13788,
+    "locator": "quote_1: bytes 9066..9170 sha256 e4c357cb31451259b0b9e9a0dfd921bb305cab63c08b345e1bf74caa302acc05"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source: Q_k(n) = 2^{k-2n} sum_{i=-n}^{n} C(2n,n+i) i^{2k}, evaluated at the argument m = 2n\n-- (here `moQ k m` is Q_k(m), with m a natural number).\nnoncomputable def moQ (k m : ℕ) : ℚ :=\n  (2 : ℚ) ^ k * ((2 : ℚ) ^ (2 * m))⁻¹ *\n    ∑ i ∈ Finset.Icc (-(m : ℤ)) m,\n      (Nat.choose (2 * m) (m + i).toNat : ℚ) * ((i : ℚ) ^ (2 * k))\n\n-- \"largest power of two dividing all coefficients of Q_b(2X)\" is 2^{ceil(b/2)}\ndef wishpool_target_prop : Prop :=\n  ∀ b : ℕ, ∃ R : Polynomial ℤ,\n    (∀ n : ℕ, ((R.eval (n : ℤ) : ℤ) : ℚ) = moQ b (2 * n)) ∧\n    (Polynomial.C ((2 : ℤ) ^ ((b + 1) / 2)) ∣ R) ∧\n    ¬ (Polynomial.C ((2 : ℤ) ^ ((b + 1) / 2 + 1)) ∣ R)\n",
+   "target_sha256": "569f15ff9b76ac6dcae1161e536d0ec52832949291b3e51d98a2c44e114176fa",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "569f15ff9b76ac6dcae1161e536d0ec52832949291b3e51d98a2c44e114176fa",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:52:00.229565370Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Q_k(n)=2^{k-2n} sum_{i=-n}^{n} C(2n,n+i) i^{2k} (Tuenter's integer polynomials in n); Q_b(2X) is the polynomial obtained by substituting 2X for n.",
+     "domains": "b natural number; evaluation points n natural; polynomial over Z.",
+     "quantifiers": "For all b>=0 there is an integer polynomial R with R(n)=Q_b(2n) for all natural n, 2^{ceil(b/2)} divides every coefficient, and 2^{ceil(b/2)+1} does not divide every coefficient.",
+     "assumptions": "None beyond b>=0.",
+     "conclusions": "The largest power of 2 dividing all coefficients of Q_b(2X) is exactly 2^{ceil(b/2)}.",
+     "boundaries": "b=0: Q_0=1, power 2^0 holds. Odd b: ceil gives (b+1)/2.",
+     "nonvacuity": "Q_b(2n)=2^{ceil(b/2)}P_{0,b}(n) with P_{0,b} an integer polynomial having an odd coefficient (Theorem 1); b=0 gives Q_0=1.",
+     "why_useful": "Gives the sharp 2-adic divisibility of the coefficients of Tuenter's polynomials in the doubled variable.",
+     "prerequisites": "Theorem 1 and the identity M_{0,b}(n)=2^{-b}Q_b(2n) (BOOP Theorem 1, even case at equal arguments)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "2-adic content of Tuenter's polynomial in the doubled variable",
+     "statement": "Let $Q_k(n)=2^{k-2n}\\sum_{i=-n}^{n}\\binom{2n}{n+i}i^{2k}$ (Tuenter's integer polynomials in $n$). For every $b\\ge0$, the largest power of two dividing all coefficients of the integer polynomial $Q_b(2X)$ is exactly $2^{\\lceil b/2\\rceil}$.",
+     "motivation": "Tuenter's polynomials $Q_k$ describe even central binomial moments; the sharp 2-adic divisibility of their coefficients in the variable $2X$ is a natural arithmetic refinement.",
+     "credit": "Proved by Ma and Zhang; uses Tuenter's polynomials as in Brent's paper and Theorem 1 of Brent–Ohtsuka–Osborn–Prodinger.",
+     "contribution": "One has $Q_b(2n)=2^{\\lceil b/2\\rceil}P_{0,b}(n)$ via $M_{0,b}(n)=2^{-b}Q_b(2n)$. Since $P_{0,b}$ is an integer polynomial with an odd coefficient (mod-2 reduction in the main theorem), the exact power of two is $2^{\\lceil b/2\\rceil}$."
+    },
+    "zh": {
+     "title": "Tuenter多项式在加倍变量下的2-adic容度",
+     "statement": "设 $Q_k(n)=2^{k-2n}\\sum_{i=-n}^{n}\\binom{2n}{n+i}i^{2k}$（Tuenter 的 $n$ 的整系数多项式）。对每个 $b\\ge0$，整系数多项式 $Q_b(2X)$ 的所有系数共同整除的最大2的幂恰为 $2^{\\lceil b/2\\rceil}$。",
+     "motivation": "Tuenter 多项式 $Q_k$ 描述中心二项式的偶数阶矩；其系数在变量 $2X$ 下的精确2-adic整除性是自然的算术精细化。",
+     "credit": "由 Ma 与 Zhang 证明；使用 Brent 论文中的 Tuenter 多项式以及 Brent–Ohtsuka–Osborn–Prodinger 的定理1。",
+     "contribution": "由 $M_{0,b}(n)=2^{-b}Q_b(2n)$ 得 $Q_b(2n)=2^{\\lceil b/2\\rceil}P_{0,b}(n)$。由于 $P_{0,b}$ 是带奇系数的整系数多项式（主定理的模2约化），故精确的2的幂为 $2^{\\lceil b/2\\rceil}$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A corollary of the main theorem with an easy reduction, though it needs the BOOP identity linking $M_{0,b}$ and $Q_b$.",
+     "zh": "主定理的推论，归约简单，但需要联系 $M_{0,b}$ 与 $Q_b$ 的BOOP恒等式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e6e9af5157ff40b3a5c38733"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "moQ k m is Tuenter's Q_k at natural argument m, and Q_b(2X) is encoded by R(n)=moQ b (2n) for all n. The conclusion that C(2^c) divides R but C(2^(c+1)) does not, with c=(b+1)/2=ceil(b/2), exactly says the largest power of two dividing all coefficients is 2^ceil(b/2). b=0 boundary is consistent."
+   },
+   "provenance": {
+    "whole_key": "67f97374bd81cecd44de1d9a3bf5002edb228657cbcc3b88cc13ac857a7a7919",
+    "child_key": "3234b97e03fe097bd661d6410962ee8b75373ecb6bcaf2701fa491a001b2daa2",
+    "whole_proposal_sha256": "2b8ddeeee90910c85b4780b5702dbe666debf649a97f4fc4d50ad59336fbc5b3",
+    "whole_audit_sha256": "e640539a79c17f6d9130a417edfc386cfcc37ccf4eaa5cb3cc4da380b3ff5b7e",
+    "proposal_sha256": "2cb333739c727d239b0631ea002595d092547813cabf0a997d32e847e9f14bb7",
+    "audit_sha256": "0323a8b84d91ee9f736af9b3bbcc5cae2ba34f257f742dd8f6a2ab179a6f03d2"
+   }
+  },
+  {
+   "id": "direct-86ba86b5f16e254bbe9b3c98",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6bd8847588cb5ec7bead1f5bbd203dffa36f00dba38e64bcf559f3a5ebfbd7f1",
+    "bytes": 13788,
+    "locator": "quote_1: bytes 9598..9662 sha256 95e9bb1068d58d110d8d77ac2920f9939732b145fe0adfb252485e3f28a259b7"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source: W_beta(n) = sum_{i,j=-n}^n C(2n,n+i) C(2n,n+j) |i^2-j^2|^beta  (0^0 = 1)\nnoncomputable def moW (β n : ℕ) : ℚ :=\n  ∑ i ∈ Finset.Icc (-(n : ℤ)) n, ∑ j ∈ Finset.Icc (-(n : ℤ)) n,\n    ((Nat.choose (2 * n) (n + i).toNat : ℚ) * (Nat.choose (2 * n) (n + j).toNat : ℚ) *\n      (|((i ^ 2 - j ^ 2 : ℤ) : ℚ)|) ^ β)\n\n-- (R(E) W)(n) = sum_k R_k W(n+k), the operator R(E) with E the forward shift\nnoncomputable def moApply (R : Polynomial ℚ) (w : ℕ → ℚ) (n : ℕ) : ℚ :=\n  ∑ k ∈ Finset.range (R.natDegree + 1), R.coeff k * w (n + k)\n\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ,\n    (∀ n : ℕ, moApply ((Polynomial.X - Polynomial.C (16 : ℚ)) ^ (2 * r + 1)) (moW (2 * r)) n = 0) ∧\n    (∀ R : Polynomial ℚ, R ≠ 0 → R.natDegree < 2 * r + 1 →\n      ¬ ∃ N : ℕ, ∀ n : ℕ, N ≤ n → moApply R (moW (2 * r)) n = 0) ∧\n    (∃ N : Polynomial ℚ,\n      PowerSeries.mk (fun n => moW (2 * r) n) *\n          (1 - PowerSeries.C (16 : ℚ) * PowerSeries.X) ^ (2 * r + 1) = (N : PowerSeries ℚ) ∧\n      ¬ ((1 - Polynomial.C (16 : ℚ) * Polynomial.X) ∣ N))\n",
+   "target_sha256": "e953c8db6f753274294f1f97c1addfa04efc014002cce25687eea0c16016c9e2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e953c8db6f753274294f1f97c1addfa04efc014002cce25687eea0c16016c9e2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:52:08.617086448Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "W_beta(n)=sum_{i,j=-n}^n C(2n,n+i)C(2n,n+j)|i^2-j^2|^beta (0^0=1); E is the forward shift (Ew)(n)=w(n+1); a constant-coefficient linear recurrence over Q of order k is R(E)w=0 for a nonzero R in Q[T] of degree k.",
+     "domains": "r natural; n natural; sequence W_{2r}:N->Q; R in Q[T]; the generating function is a formal power series over Q.",
+     "quantifiers": "For all r>=0: (E-16)^{2r+1}W_{2r}=0 for all n; for every nonzero R in Q[T] of degree < 2r+1 there is no N with (R(E)W_{2r})(n)=0 for all n>=N; and the reduced denominator of sum_n W_{2r}(n)z^n is (1-16z)^{2r+1}.",
+     "assumptions": "None beyond r>=0.",
+     "conclusions": "The displayed recurrence holds; no smaller-order recurrence with constant coefficients holds even eventually; the generating function equals N(z)/(1-16z)^{2r+1} with polynomial N not divisible by 1-16z.",
+     "boundaries": "r=0: W_0(n)=16^n, recurrence (E-16)W=0 of order 1, generating function 1/(1-16z). 'Eventually' covers recurrences valid only for n>=N.",
+     "nonvacuity": "r=1,2,3 correspond to OEIS A268148, A268152, A269877 with numerators 8z(1+48z), etc., as recorded in the paper.",
+     "why_useful": "Identifies the minimal linear recurrence and exact generating-function denominator of each even moment sequence.",
+     "prerequisites": "Theorem 1 (W_{2r}(n)=2^{-r}16^n P_{r,r}(n), degree 2r) and the series sum_n (n)_j t^n=j! t^j/(1-t)^{j+1}."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimal recurrence and generating-function denominator of the even moment sequences",
+     "statement": "Let $W_\\beta(n)=\\sum_{i,j=-n}^n\\binom{2n}{n+i}\\binom{2n}{n+j}|i^2-j^2|^\\beta$ and let $E$ be the forward shift. For every $r\\ge0$: $(E-16)^{2r+1}W_{2r}=0$; no nonzero constant-coefficient linear recurrence over $\\mathbb Q$ of order less than $2r+1$ holds for $W_{2r}$, even only for all sufficiently large $n$; and $\\sum_nW_{2r}(n)z^n=N(z)/(1-16z)^{2r+1}$ with $N$ a polynomial not divisible by $1-16z$, so the reduced denominator is $(1-16z)^{2r+1}$.",
+     "motivation": "Each even moment sequence satisfies a linear recurrence; the exact minimal one and the exact generating-function denominator identify these sequences (e.g. OEIS A268148, A268152, A269877 for $r=1,2,3$).",
+     "credit": "Proved by Ma and Zhang as a corollary of their main theorem.",
+     "contribution": "The main theorem gives $W_{2r}(n)=2^{-r}16^nP_{r,r}(n)$ with $P_{r,r}$ of degree exactly $2r$, so $W_{2r}$ is $16^n$ times a polynomial of degree $2r$. The recurrence and minimality follow from the shift operator on such sequences, and the denominator from $\\sum_n(n)_jt^n=j!\\,t^j/(1-t)^{j+1}$."
+    },
+    "zh": {
+     "title": "偶数阶矩序列的最小递推与母函数分母",
+     "statement": "设 $W_\\beta(n)=\\sum_{i,j=-n}^n\\binom{2n}{n+i}\\binom{2n}{n+j}|i^2-j^2|^\\beta$，$E$ 为前移算子。对每个 $r\\ge0$：$(E-16)^{2r+1}W_{2r}=0$；不存在阶数小于 $2r+1$ 的非零有理常系数线性递推对 $W_{2r}$ 成立（即使仅对充分大的 $n$ 成立）；且 $\\sum_nW_{2r}(n)z^n=N(z)/(1-16z)^{2r+1}$，其中 $N$ 为不被 $1-16z$ 整除的多项式，故既约分母为 $(1-16z)^{2r+1}$。",
+     "motivation": "每个偶数阶矩序列满足线性递推；精确的最小递推与母函数分母可用来刻画这些序列（如 $r=1,2,3$ 对应 OEIS A268148、A268152、A269877）。",
+     "credit": "由 Ma 与 Zhang 作为主定理的推论证明。",
+     "contribution": "主定理给出 $W_{2r}(n)=2^{-r}16^nP_{r,r}(n)$，其中 $P_{r,r}$ 的次数恰为 $2r$，故 $W_{2r}$ 是 $16^n$ 乘以 $2r$ 次多项式。递推及其最小性由此类序列上的移位算子得出，分母由 $\\sum_n(n)_jt^n=j!\\,t^j/(1-t)^{j+1}$ 得出。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the full polynomial description with exact degree, plus operator and generating-function arguments for minimality.",
+     "zh": "需要带精确次数的完整多项式描述，以及关于极小性的算子与母函数论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e6e9af5157ff40b3a5c38733"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "moApply R w n = sum R_k w(n+k) is R(E)w at n; the first conjunct is (E-16)^{2r+1}W_{2r}=0 for all n, the second says no nonzero rational polynomial of degree <2r+1 annihilates W_{2r} even eventually, matching 'smaller order'. The generating-function clause (series*(1-16z)^{2r+1}=N polynomial with (1-16z) not dividing N) is equivalent to reduced denominator exactly (1-16z)^{2r+1}, since that denominator has a single prime factor."
+   },
+   "provenance": {
+    "whole_key": "67f97374bd81cecd44de1d9a3bf5002edb228657cbcc3b88cc13ac857a7a7919",
+    "child_key": "a3c4f3f1797a4b4f9c7727456eb5500f0ce19ba30bec2b923b245bfe61d9a7ef",
+    "whole_proposal_sha256": "2b8ddeeee90910c85b4780b5702dbe666debf649a97f4fc4d50ad59336fbc5b3",
+    "whole_audit_sha256": "e640539a79c17f6d9130a417edfc386cfcc37ccf4eaa5cb3cc4da380b3ff5b7e",
+    "proposal_sha256": "6373f3ab5d2c08046c64621416a7dce8d6129aefe23ed0ebf1b87aee675404ac",
+    "audit_sha256": "4368c9fd6ec08a2253e351827025d32ee8d1cce2bc6819b724cc5aeb2ebf15e5"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

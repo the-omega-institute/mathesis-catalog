@@ -1,0 +1,280 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hiai-2025-problem-4-15-sharp-weighted-lin",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.24764905-sharp-matrix-mean-comparisons-for-hiai-s-problem-via-sra-s-weighted",
+  "revision": "163fbeb114527efa40d55f911ed108702c38e9d1",
+  "tree": "9b8f4f622d85ff6aae03ee81b210859946bee339"
+ },
+ "archive_sha256": "cbeeca9839ea2a51a8bad53c5068b99be7c5dec0b5732bc76fe98f4660d0b1c4",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.24764905\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.24764906\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8989, \"sha256\": \"cbeeca9839ea2a51a8bad53c5068b99be7c5dec0b5732bc76fe98f4660d0b1c4\", \"url\": \"/api/v1/collected-papers/hiai-2025-problem-4-15-sharp-weighted-lin/files/source?version=3\"}, \"work\": \"hiai-2025-problem-4-15-sharp-weighted-lin\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-32ba6f3fc0aa2f2e8ec4e5af",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "4e02396f292dbbc2343d0cb661419591944a674c4bea87cdc53e5bf7366e1ea0",
+    "bytes": 15963,
+    "locator": "quote_1: bytes 3296..3403 sha256 4933279ff8d707155531894a0fd6e2885a25e83fcb349f1f0d63e6fbb440ddb1; quote_2: bytes 3682..3756 sha256 9840d784fb269ebe4d38a70fe1a76e755c5cf91159f6505f5a274cb557d9ca28"
+   },
+   "lean": "import Mathlib\n\nopen scoped ComplexOrder\n\n-- Real power of a Hermitian matrix via continuous functional calculus\n-- (x ↦ x^r on the spectrum); for PSD matrices and r > 0 this is the usual power, 0^r = 0.\nnoncomputable def mpow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (r : ℝ) : Matrix (Fin n) (Fin n) ℂ :=\n  cfc (fun x : ℝ => x ^ r) A\n\n-- j-th largest eigenvalue (0-indexed, decreasing, with multiplicity) of a Hermitian matrix\nnoncomputable def eigN {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (j : ℕ) : ℝ :=\n  if h : M.IsHermitian ∧ j < n then\n    h.1.eigenvalues₀ ⟨j, by simpa using h.2⟩\n  else 0\n\n-- Hiai's R_{α,p} = (A^{ap/2} B^{bp} A^{ap/2})^{1/p}, a = 1-α, b = α\nnoncomputable def Rmean {n : ℕ} (α p : ℝ) (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  mpow (mpow A ((1 - α) * p / 2) * mpow B (α * p) * mpow A ((1 - α) * p / 2)) (1 / p)\n\n-- Hiai's M_{α,q} = (a A^q + b B^q)^{1/q}\nnoncomputable def Mmean {n : ℕ} (α q : ℝ) (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  mpow (((1 - α : ℝ) : ℂ) • mpow A q + ((α : ℝ) : ℂ) • mpow B q) (1 / q)\n\n-- ≤_λ : compare each eigenvalue\ndef specLE {n : ℕ} (X Y : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  ∀ j, j < n → eigN X j ≤ eigN Y j\n\n-- ≺_w : sums of the k largest eigenvalues, for every k ≤ n\ndef weakMaj {n : ℕ} (X Y : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  ∀ k, k ≤ n → ∑ j ∈ Finset.range k, eigN X j ≤ ∑ j ∈ Finset.range k, eigN Y j\n\ndef wishpool_target_prop : Prop :=\n  ∀ α p q : ℝ, 0 < α → α < 1 → 0 < p → 0 < q →\n    -- positive semidefinite inputs\n    ((∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.PosSemidef → B.PosSemidef →\n        specLE (Rmean α p A B) (Mmean α q A B)) ↔ (1 - α) * α * p ≤ q) ∧\n    ((∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.PosSemidef → B.PosSemidef →\n        weakMaj (Rmean α p A B) (Mmean α q A B)) ↔ (1 - α) * α * p ≤ q) ∧\n    ((∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.PosSemidef → B.PosSemidef →\n        (Rmean α p A B).trace.re ≤ (Mmean α q A B).trace.re) ↔ min 1 ((1 - α) * α * p) ≤ q) ∧\n    -- positive definite inputs\n    ((∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.PosDef → B.PosDef →\n        specLE (Rmean α p A B) (Mmean α q A B)) ↔ (1 - α) * α * p ≤ q) ∧\n    ((∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.PosDef → B.PosDef →\n        weakMaj (Rmean α p A B) (Mmean α q A B)) ↔ (1 - α) * α * p ≤ q) ∧\n    ((∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.PosDef → B.PosDef →\n        (Rmean α p A B).trace.re ≤ (Mmean α q A B).trace.re) ↔ min 1 ((1 - α) * α * p) ≤ q)\n",
+   "target_sha256": "96279a775b6376f7795a79152e2e67564678674cac954bb188ce76b787b5bae0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "96279a775b6376f7795a79152e2e67564678674cac954bb188ce76b787b5bae0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:51:39.407693842Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a=1-alpha, b=alpha. For PSD A, A^r (r>0) is the functional-calculus power. R_{alpha,p}=(A^{ap/2}B^{bp}A^{ap/2})^{1/p}, M_{alpha,q}=(aA^q+bB^q)^{1/q}. lambda_j = j-th largest eigenvalue with multiplicity. X <=_lambda Y means lambda_j(X)<=lambda_j(Y) for all j; X prec_w Y means the sum of the k largest eigenvalues of X is <= that of Y for every k.",
+     "domains": "alpha in (0,1); p,q>0 real; matrix size n any natural number; A,B complex n x n positive semidefinite (resp. positive definite).",
+     "quantifiers": "For all alpha in (0,1), p,q>0: [ (for all n and all PSD A,B: R<=_lambda M) iff q>=abp ] and [ (for all n, A, B: R prec_w M) iff q>=abp ] and [ (for all n, A, B: Tr R<=Tr M) iff q>=min{1,abp} ]; and the same three equivalences with PD A,B.",
+     "assumptions": "0<alpha<1, p>0, q>0 only.",
+     "conclusions": "Three equivalences between the universal matrix inequality and the parameter condition, for both PSD and PD input classes.",
+     "boundaries": "Endpoint q=abp included in the sufficient range; q=1 trace boundary handled by min; n=1 included (trivial case, the universal quantifier ranges over all sizes); zero matrices allowed in PSD class.",
+     "nonvacuity": "Hypotheses are satisfiable (e.g. alpha=1/2, p=q=1, rank-one projections in C^2 give the sharpness examples in the proof).",
+     "why_useful": "Resolves Hiai's Problem 4.15: closes the gaps in parameter ranges and shows eigenvalue order and weak majorization have the same region.",
+     "prerequisites": "The sharp endpoint lemma (Lemma 2), Jensen/max-min characterization, Hiai's Proposition 4.11 for q>=1 trace, 2x2 rank-one asymptotics."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact parameter ranges for comparing the weighted Renyi mean with the arithmetic power mean",
+     "statement": "Let $a=1-\\alpha$, $b=\\alpha$ with $0<\\alpha<1$. For positive semidefinite $A,B$, $R_{\\alpha,p}=(A^{ap/2}B^{bp}A^{ap/2})^{1/p}$ and $M_{\\alpha,q}=(aA^q+bB^q)^{1/q}$ (powers by functional calculus). Fix $p,q>0$. Write $X\\le_\\lambda Y$ if $\\lambda_j(X)\\le\\lambda_j(Y)$ for all $j$ (eigenvalues in decreasing order), and $X\\prec_w Y$ if the sum of the $k$ largest eigenvalues of $X$ is at most that of $Y$ for every $k$. Then: (i) $R_{\\alpha,p}\\le_\\lambda M_{\\alpha,q}$ for all sizes $n$ and all PSD $A,B$ if and only if $q\\ge \\alpha(1-\\alpha)p$; (ii) $R_{\\alpha,p}\\prec_w M_{\\alpha,q}$ for all $n$ and all PSD $A,B$ if and only if $q\\ge\\alpha(1-\\alpha)p$; (iii) $\\operatorname{Tr}R_{\\alpha,p}\\le\\operatorname{Tr}M_{\\alpha,q}$ for all $n$ and all PSD $A,B$ if and only if $q\\ge\\min\\{1,\\alpha(1-\\alpha)p\\}$. The same three equivalences hold when $A,B$ range over positive definite matrices.",
+     "motivation": "Hiai's Problem 4.15 asks for the exact parameter ranges in which the weighted Renyi mean is dominated by the arithmetic power mean in eigenvalue order, weak majorization and trace. Earlier results left gaps between known sufficient and necessary conditions.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers Hiai's Problem 4.15 (arXiv:2508.20309v2, §4.3), and builds on Sra's weighted singular-value inequality (Lin's conjecture), Hiai's necessary conditions and Hiai's trace results for $q\\ge1$.",
+     "contribution": "Sufficiency for eigenvalue order and weak majorization at $q=\\alpha(1-\\alpha)p$ follows from a sharp weighted singular-value inequality obtained by an inertia argument, which sharpens Sra's theorem; larger $q$ follows by monotonicity of power means. The trace case uses Hiai's result for $q\\ge1$ together with Jensen-type arguments. Necessity comes from rank-one $2\\times2$ examples whose asymptotics force the stated thresholds."
+    },
+    "zh": {
+     "title": "加权 Renyi 平均与算术幂平均比较的精确参数范围",
+     "statement": "设 $a=1-\\alpha$，$b=\\alpha$，$0<\\alpha<1$。对半正定 $A,B$，$R_{\\alpha,p}=(A^{ap/2}B^{bp}A^{ap/2})^{1/p}$，$M_{\\alpha,q}=(aA^q+bB^q)^{1/q}$（幂由函数演算定义）。固定 $p,q>0$。记 $X\\le_\\lambda Y$ 表示对所有 $j$ 有 $\\lambda_j(X)\\le\\lambda_j(Y)$（特征值按降序排列），$X\\prec_w Y$ 表示对每个 $k$，$X$ 的最大 $k$ 个特征值之和不超过 $Y$ 的。则：(i) 对所有阶数 $n$ 和所有半正定 $A,B$ 有 $R_{\\alpha,p}\\le_\\lambda M_{\\alpha,q}$，当且仅当 $q\\ge\\alpha(1-\\alpha)p$；(ii) 对所有 $n$ 和所有半正定 $A,B$ 有 $R_{\\alpha,p}\\prec_w M_{\\alpha,q}$，当且仅当 $q\\ge\\alpha(1-\\alpha)p$；(iii) 对所有 $n$ 和所有半正定 $A,B$ 有 $\\operatorname{Tr}R_{\\alpha,p}\\le\\operatorname{Tr}M_{\\alpha,q}$，当且仅当 $q\\ge\\min\\{1,\\alpha(1-\\alpha)p\\}$。当 $A,B$ 取正定矩阵时，同样的三个等价关系仍成立。",
+     "motivation": "Hiai 的问题 4.15 询问加权 Renyi 平均在特征值序、弱优超和迹意义下被算术幂平均控制的精确参数范围。已有结果在充分条件与必要条件之间留有空隙。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Hiai 的问题 4.15（arXiv:2508.20309v2，§4.3），并建立在 Sra 的加权奇异值不等式（Lin 猜想）、Hiai 的必要条件以及 Hiai 关于 $q\\ge1$ 的迹结果之上。",
+     "contribution": "在 $q=\\alpha(1-\\alpha)p$ 处，特征值序与弱优超的充分性来自由惯性论证得到的尖锐加权奇异值不等式（它加强了 Sra 的定理）；更大的 $q$ 由幂平均的单调性得到。迹的情形使用 Hiai 对 $q\\ge1$ 的结果以及 Jensen 型论证。必要性来自秩一的 $2\\times2$ 例子，其渐近行为迫使出现所述阈值。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem; it combines the sharp endpoint inequality with trace results and rank-one counterexamples.",
+     "zh": "这是主定理，综合了尖锐端点不等式、迹的结果与秩一反例。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a3ac32c4718fdd00e163d151"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mpow is cfc of x^r, which for PSD matrices and r>0 is the usual power with 0^r=0. Rmean and Mmean reproduce (A^{ap/2}B^{bp}A^{ap/2})^{1/p} and (aA^q+bB^q)^{1/q} with a=1-α and b=α. The thresholds (1-α)α p ≤ q and min 1 ((1-α)α p) ≤ q match the theorem. Both the PSD and PD input classes are covered, and the quantifier order (all α,p,q; then iff with the universal over n and A,B) matches the source. Trace is compared via real parts, which is harmless because the traces are real. Nothing is dropped, weakened or strengthened."
+   },
+   "provenance": {
+    "whole_key": "0edac4114efacda63b620cf1f6c9e345b7cd2cb7d30005174cc6d2d80379d338",
+    "child_key": "ef112796ace68789d6447d14f1bb9a6ef6a4b8969fecb3e08d662d1ef853b38f",
+    "whole_proposal_sha256": "3a7ed2e354b462ee0658c9826d5b21867177b9a3c4c51c2582ae28d7eb47ca3e",
+    "whole_audit_sha256": "b2d1fdb8f4ed02a2ce88f06b9dfbeb633f11b2a96b9cc4114756eaf75e7f7668",
+    "proposal_sha256": "965069119b543a4217e066890c7062bcad174817cf3fdfab3ba65ab8e0936bee",
+    "audit_sha256": "bb059623f8c59206e07d8c3a9797461bff87b77ec1f1d00bb8a741b2ba73e54b"
+   }
+  },
+  {
+   "id": "direct-a3ac32c4718fdd00e163d151",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "4e02396f292dbbc2343d0cb661419591944a674c4bea87cdc53e5bf7366e1ea0",
+    "bytes": 15963,
+    "locator": "quote_1: bytes 4745..4801 sha256 fba45c287d43af1d39f56b14cc8a2da81efb1297023e052d1b81de6d32f2c358"
+   },
+   "lean": "import Mathlib\n\nopen scoped ComplexOrder\n\n-- Real power of a Hermitian matrix via continuous functional calculus\n-- (x ↦ x^r on the spectrum); for PSD matrices and r > 0 this is the usual power, 0^r = 0.\nnoncomputable def mpow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (r : ℝ) : Matrix (Fin n) (Fin n) ℂ :=\n  cfc (fun x : ℝ => x ^ r) A\n\n-- j-th largest eigenvalue (0-indexed, decreasing, with multiplicity) of a Hermitian matrix\nnoncomputable def eigN {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (j : ℕ) : ℝ :=\n  if h : M.IsHermitian ∧ j < n then\n    h.1.eigenvalues₀ ⟨j, by simpa using h.2⟩\n  else 0\n\n-- singular values: σ_j(Z) = sqrt(λ_j(Z^* Z)), decreasing\nnoncomputable def sing {n : ℕ} (Z : Matrix (Fin n) (Fin n) ℂ) (j : ℕ) : ℝ :=\n  Real.sqrt (eigN (Z.conjTranspose * Z) j)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a b : ℝ, 0 < a → 0 < b → a + b = 1 →\n    ∀ (n : ℕ) (X Y : Matrix (Fin n) (Fin n) ℂ), X.PosSemidef → Y.PosSemidef →\n      ∀ j, j < n →\n        sing (mpow X (1 / (2 * b)) * mpow Y (1 / (2 * a))) j ^ (2 * a * b)\n          ≤ eigN (((a : ℝ) : ℂ) • X + ((b : ℝ) : ℂ) • Y) j\n",
+   "target_sha256": "16b877e03b020a6477a1df5d00ba2a6b0a4b3b0bbee8443de5fcf838bb5040b8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "16b877e03b020a6477a1df5d00ba2a6b0a4b3b0bbee8443de5fcf838bb5040b8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:51:47.255568098Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "sigma_j = j-th largest singular value, = sqrt(lambda_j(Z^*Z)); lambda_j = j-th largest eigenvalue of a Hermitian matrix; powers of PSD matrices by functional calculus.",
+     "domains": "a,b>0 real with a+b=1; n natural; X,Y complex n x n PSD; j an index among 1..n.",
+     "quantifiers": "For all a,b, all n, all PSD X,Y, all j: sigma_j(X^{1/(2b)}Y^{1/(2a)})^{2ab} <= lambda_j(aX+bY).",
+     "assumptions": "a,b>0, a+b=1, X,Y>=0.",
+     "conclusions": "sigma_j(X^{1/(2b)}Y^{1/(2a)})^{2ab} <= lambda_j(aX+bY) for every j.",
+     "boundaries": "X or Y singular allowed (continuity); a=b=1/2 is Drury's inequality; j ranges over all valid indices.",
+     "nonvacuity": "Satisfiable e.g. a=b=1/2, X=Y=I gives 1<=1.",
+     "why_useful": "Key step giving the sharp eigenvalue comparison at q=abp in the main theorem, sharpening Sra's exponent-1/2 theorem.",
+     "prerequisites": "Inertia/Sylvester congruence argument following Sra, Lowner-Heinz, scalar Jensen."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp weighted singular-value inequality against the weighted arithmetic mean",
+     "statement": "Let $a,b>0$ with $a+b=1$ and let $X,Y$ be positive semidefinite $n\\times n$ complex matrices. Then for every index $j$, $\\sigma_j\\big(X^{1/(2b)}Y^{1/(2a)}\\big)^{2ab}\\le\\lambda_j(aX+bY)$, where $\\sigma_j$ is the $j$-th largest singular value (the square root of $\\lambda_j(Z^*Z)$) and $\\lambda_j$ the $j$-th largest eigenvalue.",
+     "motivation": "This is the key step giving the sharp eigenvalue comparison at $q=\\alpha(1-\\alpha)p$ in the main theorem. For $a=b=1/2$ it is Drury's inequality, and it sharpens Sra's weighted singular-value theorem, which has exponent $1/2$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, adapting Sra's rank-reduction and inertia method (Sra, Theorem 1.1); the equal-weight case is Drury's inequality.",
+     "contribution": "The proof follows Sra's rank-reduction idea and uses an inertia (Sylvester congruence) argument to reach the sharp exponent $2ab$. It uses the Lowner-Heinz inequality and scalar Jensen. Singular inputs are handled by continuity."
+    },
+    "zh": {
+     "title": "加权奇异值与加权算术平均之间的尖锐不等式",
+     "statement": "设 $a,b>0$，$a+b=1$，$X,Y$ 为 $n\\times n$ 复半正定矩阵。则对每个指标 $j$，有 $\\sigma_j\\big(X^{1/(2b)}Y^{1/(2a)}\\big)^{2ab}\\le\\lambda_j(aX+bY)$，其中 $\\sigma_j$ 为第 $j$ 大奇异值（即 $\\lambda_j(Z^*Z)$ 的平方根），$\\lambda_j$ 为第 $j$ 大特征值。",
+     "motivation": "这是主定理中在 $q=\\alpha(1-\\alpha)p$ 处得到尖锐特征值比较的关键一步。当 $a=b=1/2$ 时即 Drury 不等式；它加强了指数为 $1/2$ 的 Sra 加权奇异值定理。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，改编自 Sra 的降秩与惯性方法（Sra，定理 1.1）；等权情形即 Drury 不等式。",
+     "contribution": "证明沿用 Sra 的降秩思想，并用惯性（Sylvester 合同）论证得到尖锐指数 $2ab$，同时使用 Lowner-Heinz 不等式与标量 Jensen 不等式。奇异的输入通过连续性处理。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained matrix inequality with a short statement; it is the engine of the main theorem.",
+     "zh": "陈述简短、相对独立的矩阵不等式，是主定理的核心引擎。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over a,b>0 with a+b=1, all n, PSD X,Y and all valid indices j<n (0-indexed). It states sing(X^{1/(2b)}Y^{1/(2a)}, j)^{2ab} ≤ eigN(aX+bY, j), exactly as in the source lemma. Singular values are defined as sqrt of the eigenvalues of Z*Z in decreasing order, which is the standard definition. The real-power encoding is correct for PSD matrices, X and Y may be singular as the source allows, and the case X=Y=I shows the statement is nonvacuous."
+   },
+   "provenance": {
+    "whole_key": "0edac4114efacda63b620cf1f6c9e345b7cd2cb7d30005174cc6d2d80379d338",
+    "child_key": "4065257eea5cfd2286856fc6d3b5f626c9fe59e6d8a78f1da87d2a06c0019134",
+    "whole_proposal_sha256": "3a7ed2e354b462ee0658c9826d5b21867177b9a3c4c51c2582ae28d7eb47ca3e",
+    "whole_audit_sha256": "b2d1fdb8f4ed02a2ce88f06b9dfbeb633f11b2a96b9cc4114756eaf75e7f7668",
+    "proposal_sha256": "dbfacf2743611bcf0b8aac353904d2605dfa8bb130ccb341b0f6686591033a3d",
+    "audit_sha256": "27f5b4a85180d1e33e44c37700c8d9e9055072f7c2dc7610de1d3820f09752f5"
+   }
+  },
+  {
+   "id": "direct-52f33006661188d9e7435de9",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "4e02396f292dbbc2343d0cb661419591944a674c4bea87cdc53e5bf7366e1ea0",
+    "bytes": 15963,
+    "locator": "quote_1: bytes 9487..9613 sha256 1c9dee00af3285d642f994ee315bba80e8fde14a042e87ff1abfcab71ebede2f"
+   },
+   "lean": "import Mathlib\n\nopen scoped ComplexOrder\n\n-- Real power of a Hermitian matrix via continuous functional calculus\n-- (x ↦ x^r on the spectrum); for PSD matrices and r > 0 this is the usual power, 0^r = 0.\nnoncomputable def mpow {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (r : ℝ) : Matrix (Fin n) (Fin n) ℂ :=\n  cfc (fun x : ℝ => x ^ r) A\n\n-- Hiai's R_{α,p} = (A^{ap/2} B^{bp} A^{ap/2})^{1/p}, a = 1-α, b = α\nnoncomputable def Rmean {n : ℕ} (α p : ℝ) (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  mpow (mpow A ((1 - α) * p / 2) * mpow B (α * p) * mpow A ((1 - α) * p / 2)) (1 / p)\n\n-- Hiai's M_{α,q} = (a A^q + b B^q)^{1/q}\nnoncomputable def Mmean {n : ℕ} (α q : ℝ) (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  mpow (((1 - α : ℝ) : ℂ) • mpow A q + ((α : ℝ) : ℂ) • mpow B q) (1 / q)\n\ndef wishpool_target_prop : Prop :=\n  ∀ α p q : ℝ, 0 < α → α < 1 → 0 < p → 0 < q → min 1 ((1 - α) * α * p) ≤ q →\n    ∀ (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ), A.PosSemidef → B.PosSemidef →\n      ((Rmean α p A B).trace.re = (Mmean α q A B).trace.re ↔ Rmean α p A B = Mmean α q A B) ∧\n      (Rmean α p A B = Mmean α q A B ↔ A = B)\n",
+   "target_sha256": "8ec2e6ad2845cd881c6bf76ae637685f8de325bb84e526d136cbda07a7c9174f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8ec2e6ad2845cd881c6bf76ae637685f8de325bb84e526d136cbda07a7c9174f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-17T00:51:55.166708229Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Trace range of Theorem 1: q >= min{1, abp}, with a=1-alpha, b=alpha; R_{alpha,p}, M_{alpha,q} as in the main theorem.",
+     "domains": "alpha in (0,1), p,q>0, n any size, A,B complex PSD n x n.",
+     "quantifiers": "For all alpha,p,q in range with q>=min{1,abp}, all n, all PSD A,B: Tr R = Tr M iff R = M iff A = B.",
+     "assumptions": "0<alpha<1, p,q>0, q>=min{1,alpha(1-alpha)p}; A,B PSD.",
+     "conclusions": "Equivalence of Tr R=Tr M, R=M and A=B.",
+     "boundaries": "A=B=0 and size-zero case included.",
+     "nonvacuity": "A=B satisfies all three conditions (R=M=A), so the statement is non-vacuous.",
+     "why_useful": "Extends Hiai's Proposition 4.14 to the sharp trace range.",
+     "prerequisites": "Theorem 1, Hiai's Proposition 4.14, strict concavity of log det."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Equality case in the trace range",
+     "statement": "Let $a=1-\\alpha$, $b=\\alpha$ with $0<\\alpha<1$, and for positive semidefinite $A,B$ let $R_{\\alpha,p}=(A^{ap/2}B^{bp}A^{ap/2})^{1/p}$ and $M_{\\alpha,q}=(aA^q+bB^q)^{1/q}$. Let $p,q>0$ with $q\\ge\\min\\{1,\\alpha(1-\\alpha)p\\}$, and let $A,B$ be positive semidefinite of any size. Then the following are equivalent: $\\operatorname{Tr}R_{\\alpha,p}=\\operatorname{Tr}M_{\\alpha,q}$; $R_{\\alpha,p}=M_{\\alpha,q}$; $A=B$.",
+     "motivation": "Once the trace inequality holds on the sharp range, one wants to know exactly when it is an equality. This extends Hiai's Proposition 4.14 to the sharp trace range.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending Hiai's Proposition 4.14.",
+     "contribution": "If $A=B$ then both means equal $A$, so all three conditions hold. The converse uses the trace theorem of the main result together with Hiai's Proposition 4.14 and strict concavity of $\\log\\det$ to force $A=B$ from trace equality, after which $R=M$ follows."
+    },
+    "zh": {
+     "title": "迹范围内的等号情形",
+     "statement": "设 $a=1-\\alpha$，$b=\\alpha$，$0<\\alpha<1$；对半正定 $A,B$，$R_{\\alpha,p}=(A^{ap/2}B^{bp}A^{ap/2})^{1/p}$，$M_{\\alpha,q}=(aA^q+bB^q)^{1/q}$。设 $p,q>0$ 且 $q\\ge\\min\\{1,\\alpha(1-\\alpha)p\\}$，$A,B$ 为任意阶半正定矩阵。则以下三条等价：$\\operatorname{Tr}R_{\\alpha,p}=\\operatorname{Tr}M_{\\alpha,q}$；$R_{\\alpha,p}=M_{\\alpha,q}$；$A=B$。",
+     "motivation": "迹不等式在尖锐范围内成立后，自然要问何时取等号。这把 Hiai 的命题 4.14 推广到整个尖锐的迹范围。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，推广了 Hiai 的命题 4.14。",
+     "contribution": "若 $A=B$，两个平均都等于 $A$，三个条件都成立。反之，利用主定理中的迹定理、Hiai 的命题 4.14 以及 $\\log\\det$ 的严格凹性，由迹相等推出 $A=B$，进而得 $R=M$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A natural follow-up to the main theorem; it needs the trace inequality first.",
+     "zh": "主定理的自然后续，需要先有迹不等式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-32ba6f3fc0aa2f2e8ec4e5af"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement assumes 0<α<1, p,q>0 and q ≥ min{1,abp}, then states Tr R = Tr M ↔ R = M and R = M ↔ A = B for all PSD A,B of any size. This is the full three-way equivalence of the corollary. The direction A=B → R=M holds with the rpow conventions, so the statement is nonvacuous and not trivially false. The hypotheses and the conclusion match the source."
+   },
+   "provenance": {
+    "whole_key": "0edac4114efacda63b620cf1f6c9e345b7cd2cb7d30005174cc6d2d80379d338",
+    "child_key": "d5e83a1b8b337df332d5cfaa91359f7054e74a66c3895434c2b1db1f901f7ee0",
+    "whole_proposal_sha256": "3a7ed2e354b462ee0658c9826d5b21867177b9a3c4c51c2582ae28d7eb47ca3e",
+    "whole_audit_sha256": "b2d1fdb8f4ed02a2ce88f06b9dfbeb633f11b2a96b9cc4114756eaf75e7f7668",
+    "proposal_sha256": "7e52862e087eb50d57ceea44e2696dd6b31763b51ef9ec4729aa6615f5389a99",
+    "audit_sha256": "9c54d899dd8b0a62846c9aacdcd7ec9d43f16c6d4170136b51d2803ade9330a0"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Transfer to spectral geometric means S_{alpha,p}, tilde S_{alpha,p}",
+   "reason": "not_formalizable_now: the statement involves Hiai's SG and tilde-SG means defined only in the cited paper (positive definite case via weighted geometric means, extended to s(A)>=s(B) by Hiai's cited extension), several parts rely on cited results (Hiai's Theorems 4.27, 4.29, 4.35, 4.37, Fiedler-Ptak) with unstated definitions, and the claim bundles many sub-statements (largest eigenvalue, weak log-majorization, majorization, trace, equal weights); a faithful self-contained Lean statement would require encoding the support-projection extension not defined in the manuscript."
+  }
+ ]
+}
