@@ -12,6 +12,7 @@ struct Git {
     uncertain_intent: bool,
     uncertain_post: Option<bool>,
     advance_after_intent: bool,
+    stale_read: Option<State>,
     altered_workflow: bool,
 }
 
@@ -48,6 +49,7 @@ impl Git {
                 uncertain_intent: false,
                 uncertain_post: None,
                 advance_after_intent: false,
+                stale_read: None,
                 altered_workflow: false,
             },
         )
@@ -148,6 +150,11 @@ impl Api for Git {
         Ok(Some(self.info.clone()))
     }
     fn state(&mut self, _: &str) -> Result<State> {
+        if self.writes > 0 {
+            if let Some(prior) = self.stale_read.take() {
+                return Ok(prior);
+            }
+        }
         Ok(self.current())
     }
     fn blob(&mut self, _: &str, entry: &Value) -> Result<Vec<u8>> {
@@ -191,6 +198,17 @@ impl Api for Git {
         }
         Ok(json!({"after":after}))
     }
+}
+
+#[test]
+fn stale_actions_intent_ref_waits_without_repeating_settings() {
+    let (_fixture, mut git) = Git::new();
+    git.stale_read = Some(git.current());
+    assert_eq!(git.reconcile().unwrap().unwrap()["state"], "verified");
+    assert!(git.stale_read.is_none());
+    assert_eq!((git.writes, git.posts), (1, 1));
+    git.reconcile().unwrap();
+    assert_eq!((git.writes, git.posts), (1, 1));
 }
 
 #[test]
