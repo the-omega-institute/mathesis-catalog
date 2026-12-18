@@ -233,15 +233,13 @@ pub(crate) fn reconcile(
         Some(remote.clone()),
         &BTreeMap::new(),
     )?;
-    let current = api.state(repo)?;
-    ensure(
-        current.parent == receipt["after"]
-            && current.entries.get(MARKER).is_some_and(|entry| {
-                entry["sha"] == blob_sha(&packed(&intent))
-                    && entry["type"] == "blob"
-                    && entry["mode"] == "100644"
-            }),
-        "paper Actions intent or branch advanced before its one settings request",
+    let current = confirm_settings_intent(
+        api,
+        repo,
+        &remote.parent,
+        &receipt,
+        MARKER,
+        &packed(&intent),
     )?;
     let fresh = api
         .repo(repo, false)?

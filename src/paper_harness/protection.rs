@@ -350,41 +350,7 @@ impl Bootstrap {
             Some(remote),
             &BTreeMap::new(),
         )?;
-        let after = s(&receipt["after"]);
-        full_sha(after)?;
-        ensure(
-            after != before,
-            "paper protection intent did not advance the branch",
-        )?;
-        // GitHub can still serve the exact pre-write ref after a successful CAS.
-        // Only its winner may wait for visibility. Never replay either write.
-        let mut delays = [250, 500, 1000, 2000, 4000].into_iter();
-        loop {
-            remote = api.state(repo)?;
-            ensure(
-                remote.branch == "main" && (remote.parent == after || remote.parent == before),
-                "paper default branch or commit changed after the protection intent; preserve owner work",
-            )?;
-            if remote.parent == after {
-                break;
-            }
-            let Some(delay) = delays.next() else {
-                return Err(Error::Uncertain(format!(
-                    "{repo}: protection intent {after} not visible after writing from {before}; no ruleset request sent"
-                )));
-            };
-            std::thread::sleep(std::time::Duration::from_millis(delay));
-        }
-        let saved = remote
-            .entries
-            .get(MARKER)
-            .ok_or_else(|| Error::Uncertain("paper protection intent ref not observed".into()))?;
-        ensure(
-            saved["sha"] == blob_sha(&intent)
-                && saved["mode"] == "100644"
-                && saved["type"] == "blob",
-            "paper protection intent ref changed before its one settings request",
-        )?;
+        remote = confirm_settings_intent(api, repo, &before, &receipt, MARKER, &intent)?;
         self.preserve_remote(api, repo, &remote, info, created)?;
         self.protection_source(api, repo, &remote)?;
         self.empty_for_protection(api, repo, &remote)?;

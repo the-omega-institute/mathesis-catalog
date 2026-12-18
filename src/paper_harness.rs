@@ -13,6 +13,51 @@ const SCHEMA: &str = "mathesis.paper-harness-bootstrap.v1";
 pub(crate) mod actions_policy;
 pub(crate) mod protection;
 pub use protection::MARKER as PROTECTION_MARKER;
+
+fn confirm_settings_intent(
+    api: &mut dyn Api,
+    repo: &str,
+    before: &str,
+    receipt: &Value,
+    marker: &str,
+    intent: &[u8],
+) -> Result<State> {
+    let after = s(&receipt["after"]);
+    full_sha(after)?;
+    ensure(
+        after != before,
+        "paper settings intent did not advance the branch",
+    )?;
+    // GitHub can still serve the exact pre-write ref after a successful CAS.
+    // Only its winner may wait for visibility. Never replay either write.
+    let mut delays = [250, 500, 1000, 2000, 4000].into_iter();
+    let remote = loop {
+        let state = api.state(repo)?;
+        ensure(
+            state.branch == "main" && (state.parent == after || state.parent == before),
+            "paper default branch or commit changed after the settings intent; preserve owner work",
+        )?;
+        if state.parent == after {
+            break state;
+        }
+        let Some(delay) = delays.next() else {
+            return Err(Error::Uncertain(format!(
+                    "{repo}: settings intent {after} not visible after writing from {before}; no settings request sent"
+                )));
+        };
+        std::thread::sleep(std::time::Duration::from_millis(delay));
+    };
+    let saved = remote
+        .entries
+        .get(marker)
+        .ok_or_else(|| Error::Uncertain("paper settings intent ref not observed".into()))?;
+    ensure(
+        saved["sha"] == blob_sha(intent) && saved["mode"] == "100644" && saved["type"] == "blob",
+        "paper settings intent ref changed before its one settings request",
+    )?;
+    Ok(remote)
+}
+
 const PATHS: [&str; 10] = [
     ".github/workflows/paper-proof.yml",
     ".github/workflows/paper-publish.yml",
