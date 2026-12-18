@@ -16,6 +16,8 @@ struct Git {
     uncertain_post: Option<bool>,
     advance_after_intent: bool,
     switch_after_intent: bool,
+    stale_reads: usize,
+    prior: Option<State>,
 }
 impl Git {
     fn head(&self) -> String {
@@ -103,6 +105,10 @@ impl Api for Git {
         }
     }
     fn state(&mut self, _: &str) -> Result<State> {
+        if self.stale_reads > 0 && self.files.contains_key(MARKER) {
+            self.stale_reads -= 1;
+            return Ok(self.prior.clone().unwrap());
+        }
         Ok(self.current())
     }
     fn blob(&mut self, _: &str, entry: &Value) -> Result<Vec<u8>> {
@@ -126,6 +132,7 @@ impl Api for Git {
         );
         assert!(managed(MARKER) && !managed("owner.txt") && modes.is_empty());
         self.intent_messages.push(message.into());
+        self.prior = Some(self.current());
         let before = self.head();
         self.files.extend(files.clone());
         self.sequence += 1;
@@ -303,6 +310,43 @@ fn single_use_rule_is_exact_and_capability_requires_real_protected_workflows() {
         other.intent_messages, api.intent_messages,
         "competing Git intents have sibling identities"
     );
+}
+
+#[test]
+fn stale_intent_readback_waits_only_for_the_winning_commit() {
+    let f = Fixture::new();
+    let bootstrap = f.install();
+    let mut git = Git {
+        stale_reads: 1,
+        ..Git::default()
+    };
+    let installed = git.protect(&bootstrap).unwrap();
+    assert_eq!(installed.remote.parent, git.head());
+    assert_eq!(git.intent_messages.len(), 1);
+    assert_eq!(git.posts, 1);
+
+    let mut racing = Git {
+        stale_reads: 1,
+        advance_after_intent: true,
+        ..Git::default()
+    };
+    assert!(racing.protect(&bootstrap).is_err());
+    assert_eq!(racing.posts, 0);
+}
+
+#[test]
+fn stale_intent_readback_expires_without_replaying_either_write() {
+    let f = Fixture::new();
+    let bootstrap = f.install();
+    let mut git = Git {
+        stale_reads: 6,
+        ..Git::default()
+    };
+    assert!(matches!(git.protect(&bootstrap), Err(Error::Uncertain(_))));
+    assert_eq!(git.stale_reads, 0);
+    assert!(git.protect(&bootstrap).is_err());
+    assert_eq!(git.posts, 0);
+    assert_eq!(git.intent_messages.len(), 1);
 }
 
 #[test]

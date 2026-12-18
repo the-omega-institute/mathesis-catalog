@@ -338,6 +338,7 @@ impl Bootstrap {
         ring::rand::SecureRandom::fill(&ring::rand::SystemRandom::new(), &mut nonce).map_err(
             |_| Error::Dependency("paper protection transition entropy unavailable".into()),
         )?;
+        let before = remote.parent.clone();
         let receipt = api.sync(
             repo,
             &BTreeMap::from([(MARKER.into(), intent.clone())]),
@@ -349,12 +350,31 @@ impl Bootstrap {
             Some(remote),
             &BTreeMap::new(),
         )?;
-        remote = api.state(repo)?;
-        full_sha(s(&receipt["after"]))?;
+        let after = s(&receipt["after"]);
+        full_sha(after)?;
         ensure(
-            remote.branch == "main" && remote.parent == receipt["after"],
-            "paper default branch or commit changed after the protection intent; preserve owner work",
+            after != before,
+            "paper protection intent did not advance the branch",
         )?;
+        // GitHub can still serve the exact pre-write ref after a successful CAS.
+        // Only its winner may wait for visibility. Never replay either write.
+        let mut delays = [250, 500, 1000, 2000, 4000].into_iter();
+        loop {
+            remote = api.state(repo)?;
+            ensure(
+                remote.branch == "main" && (remote.parent == after || remote.parent == before),
+                "paper default branch or commit changed after the protection intent; preserve owner work",
+            )?;
+            if remote.parent == after {
+                break;
+            }
+            let Some(delay) = delays.next() else {
+                return Err(Error::Uncertain(format!(
+                    "{repo}: protection intent {after} not visible after writing from {before}; no ruleset request sent"
+                )));
+            };
+            std::thread::sleep(std::time::Duration::from_millis(delay));
+        }
         let saved = remote
             .entries
             .get(MARKER)
