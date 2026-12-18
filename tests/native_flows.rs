@@ -1689,16 +1689,34 @@ fn current_repository_mapping_is_preserved_even_when_titles_or_doi_change() {
     let works = read(&root.join("works.json")).unwrap();
     let allowed = read(&root.join("publish.json")).unwrap();
     let (selected, eligible) = publisher::select_works(&config, &allowed, &works["works"]).unwrap();
-    let planned = publisher::plan_repositories(
+    let plan = publisher::plan_publication_repositories(
         &mapping,
-        &eligible,
+        eligible.clone(),
         &selected,
         s(&config["repository_naming"]),
     )
     .unwrap();
+    let planned = plan.mapping;
     for (work, name) in object(&mapping).unwrap() {
         assert_eq!(&planned[work], name);
     }
+    let pending: Vec<_> = plan
+        .deferred
+        .iter()
+        .map(|entry| {
+            assert_eq!(entry["status"], "awaiting_verified_doi");
+            let work = s(&entry["work"]);
+            assert!(mapping[work].is_null());
+            assert_eq!(entry["version"], selected[work]["current_version"]);
+            work
+        })
+        .collect();
+    let unmapped: Vec<_> = eligible
+        .iter()
+        .filter(|id| planned[*id].is_null())
+        .map(String::as_str)
+        .collect();
+    assert_eq!(pending, unmapped);
     collection::validate_aliases(&planned, &config["repository_aliases"]).unwrap();
 }
 #[test]
