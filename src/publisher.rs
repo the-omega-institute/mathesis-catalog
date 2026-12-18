@@ -137,6 +137,31 @@ pub fn select_works(
     }
     Ok((selected, eligible))
 }
+pub struct RepositoryPlan {
+    pub mapping: Value,
+    pub deferred: Vec<Value>,
+}
+
+/// Plan a whole publication batch after discovery. A saved catalog can contain
+/// public papers whose repository identity has not yet been verified.
+pub fn plan_publication_repositories(
+    mapping: &Value,
+    requested: Vec<String>,
+    selected: &BTreeMap<String, Value>,
+    naming: &str,
+) -> Result<RepositoryPlan> {
+    let (ready, deferred) = if naming == "doi-title-v1" {
+        split_doi_publications(mapping, &requested, selected)?
+    } else {
+        (requested, Vec::new())
+    };
+    Ok(RepositoryPlan {
+        mapping: plan_repositories(mapping, &ready, selected, naming)?,
+        deferred,
+    })
+}
+
+/// Strict allocation for identities that have already passed admission.
 pub fn plan_repositories(
     mapping: &Value,
     allowed: &[String],
@@ -458,7 +483,7 @@ pub fn prepare_with_archive_reports(
     };
     render(&source.join("repositories.json"), false)?;
     let works = read(&output.join("catalog/works.json"))?;
-    let (mut selected, mut eligible) = select_works(&config, &allowed, &works["works"])?;
+    let (mut selected, eligible) = select_works(&config, &allowed, &works["works"])?;
     let http = Http::new()?;
     let archives = archive_report.map(read).transpose()?;
     if let Some(report) = &archives {
@@ -472,8 +497,8 @@ pub fn prepare_with_archive_reports(
             &crate::archive::summary(report)?,
         )?;
     }
-    let mut deferred = Vec::new();
-    if config["repository_naming"] == "doi-title-v1" {
+    let naming = config["repository_naming"].as_str().unwrap_or("slug");
+    if naming == "doi-title-v1" {
         // Only allocate from freshly verified frozen artifacts. Archive metadata
         // cannot supply its own verification flag. Retained mappings need no
         // registry lookup and never change for a new title or manuscript version.
@@ -498,15 +523,12 @@ pub fn prepare_with_archive_reports(
             }
         }
         write(&stage.join("repository-naming-evidence.json"), &evidence)?;
-        (eligible, deferred) = split_doi_publications(&mapping, &eligible, &selected)?;
     }
+    let RepositoryPlan {
+        mapping: planned,
+        deferred,
+    } = plan_publication_repositories(&mapping, eligible, &selected, naming)?;
     write(&stage.join("repository-deferred.json"), &json!(deferred))?;
-    let planned = plan_repositories(
-        &mapping,
-        &eligible,
-        &selected,
-        config["repository_naming"].as_str().unwrap_or("slug"),
-    )?;
     write(&stage.join("planned-repositories.json"), &planned)?;
     collection::validate_aliases(&planned, &config["repository_aliases"])?;
     material_downloads(

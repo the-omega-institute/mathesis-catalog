@@ -66,16 +66,55 @@ fn missing_new_dois_defer_only_their_own_repositories() {
         "collected".into(),
         "retained".into(),
     ];
-    let (admitted, deferred) =
-        publisher::split_doi_publications(&mapping, &requested, &rows).unwrap();
-    assert_eq!(admitted, vec!["example", "retained"]);
+    let publisher::RepositoryPlan {
+        mapping: names,
+        deferred,
+    } = publisher::plan_publication_repositories(&mapping, requested, &rows, "doi-title-v1")
+        .unwrap();
     assert_eq!(deferred.len(), 2);
     assert_eq!(deferred[0]["responsibility"], "mathesis_accepted_archive");
     assert_eq!(deferred[1]["responsibility"], "upstream_publication");
-    let names = publisher::plan_repositories(&mapping, &admitted, &rows, "doi-title-v1").unwrap();
     assert_eq!(names["retained"], "original-repository");
     assert!(names["example"].is_string());
     assert!(names["collected"].is_null());
+    assert!(names["WP-2026-0007"].is_null());
+}
+
+#[test]
+fn deferred_repository_is_allocated_when_exact_evidence_arrives() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut row = verified_row(temp.path(), "Renewed evidence", 102, 100);
+    let evidence = row
+        .as_object_mut()
+        .unwrap()
+        .remove("repository_naming_evidence")
+        .unwrap();
+    let plan = |mapping: &Value, row: Value| {
+        publisher::plan_publication_repositories(
+            mapping,
+            vec!["example".into()],
+            &BTreeMap::from([("example".into(), row)]),
+            "doi-title-v1",
+        )
+        .unwrap()
+    };
+    let pending = plan(&json!({}), row.clone());
+    assert_eq!(pending.mapping, json!({}));
+    assert_eq!(pending.deferred.len(), 1);
+    assert_eq!(pending.deferred[0]["work"], "example");
+
+    row["repository_naming_evidence"] = evidence;
+    let ready = plan(&pending.mapping, row.clone());
+    assert!(ready.deferred.is_empty());
+    assert_eq!(
+        ready.mapping["example"],
+        "10.5281-zenodo.100-renewed-evidence"
+    );
+    row["title"] = json!("Revised title");
+    row["doi"] = Value::Null;
+    let retained = plan(&ready.mapping, row);
+    assert!(retained.deferred.is_empty());
+    assert_eq!(retained.mapping, ready.mapping);
 }
 
 #[test]
