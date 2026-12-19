@@ -1,0 +1,114 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "linear-k-tree-resistance",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25312391-the-straight-linear-k-tree-resistance-conjecture-of-barrett-evans-and",
+  "revision": "b9dbb5eaedca14b3704e9ebf66608303b1421ada",
+  "tree": "1592afd6337f79cc6e8c869f26b9802fba1ca5e0"
+ },
+ "archive_sha256": "35e6c71069b4ca61f7bccedcb413e9427d1187bfe56aec59fefa55f96e93423c",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25312391\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25312392\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9010, \"sha256\": \"35e6c71069b4ca61f7bccedcb413e9427d1187bfe56aec59fefa55f96e93423c\", \"url\": \"/api/v1/collected-papers/linear-k-tree-resistance/files/source?version=2\"}, \"work\": \"linear-k-tree-resistance\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-9262eaf6e6116479217a51c2",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "d1ca2f9ad96a47af3a10ddbd99c40ca2ba68847de8db625437a6364460b28367",
+    "bytes": 11269,
+    "locator": "quote_1: bytes 3164..3203 sha256 b616d89d84794898f56d76892808edd5636a717eec7f5459bf7cd810eeae6e7d; quote_2: bytes 3808..3854 sha256 9ed345e0d30838769a73534dba2cdaacae1ee6bcfdfbd8380efb3fbae0cb8a12"
+   },
+   "lean": "import Mathlib\n\n-- Conductance between vertices i and j (0-indexed; vertex i is the paper's vertex i+1) of the\n-- weighted straight linear k-tree: w_l on {i,i+l}, 1 ≤ l ≤ k; zero means absent edge.\ndef lktCond (w : ℕ → ℝ) (k : ℕ) (i j : ℕ) : ℝ :=\n  if i < j ∧ j - i ≤ k then w (j - i)\n  else if j < i ∧ i - j ≤ k then w (i - j) else 0\n\n-- R is the effective resistance between vertex 1 and vertex n: for any potential v solving\n-- Kirchhoff's equations for a unit current in at vertex 1 and out at vertex n,\n-- the potential difference is R.\ndef lktIsRes (w : ℕ → ℝ) (k n : ℕ) (R : ℝ) : Prop :=\n  ∀ v : ℕ → ℝ,\n    (∀ i, i < n → ∑ j ∈ Finset.range n, lktCond w k i j * (v i - v j)\n        = (if i = 0 then (1:ℝ) else 0) - (if i = n - 1 then (1:ℝ) else 0)) →\n    v 0 - v (n - 1) = R\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∀ w : ℕ → ℝ, 0 < w 1 → (∀ l, 2 ≤ l → l ≤ k → 0 ≤ w l) →\n  ∀ R : ℕ → ℝ, (∀ n, 2 ≤ n → lktIsRes w k n (R n)) →\n    let a : ℝ := w 1\n    let D : ℝ := ∑ l ∈ Finset.Icc 1 k, (l:ℝ)^2 * w l\n    Filter.Tendsto (fun n : ℕ => R (n+1) - R n) Filter.atTop (nhds (1 / D)) ∧\n    (D = a → ∀ n, 2 ≤ n → R n = ((n:ℝ) - 1) / a) ∧\n    (D ≠ a →\n      let r : ℕ := k - 1\n      let f : ℕ → ℝ := fun i =>\n        ∑ l ∈ Finset.Icc 1 k, w l * (l:ℝ) * max ((l:ℝ) - 1 - i) 0\n      let q : ℝ := 1 - a / D\n      let ρ : ℝ := (Real.sqrt D - Real.sqrt a) / (Real.sqrt D + Real.sqrt a)\n      let B : ℝ := 2 * ∑ i ∈ Finset.range r, f i\n      let C : ℝ := 2 * ∑ i ∈ Finset.range r, (f i)^2\n      ∃ β : ℝ,\n        (∀ n : ℕ, 2 * r + 1 ≤ n - 1 →\n          let N : ℕ := n - 1\n          let m : ℕ := (N - 1) / r - 1\n          |R n - (N:ℝ) / D - β|\n            ≤ 4 * (∑ i ∈ Finset.range r, (f i)^2) / (a * D^2) * min (q^m) (2 * ρ^m)) ∧\n        (B + C / D) / D^2 ≤ β ∧ β ≤ (B + C / a) / D^2)\n",
+   "target_sha256": "5c159c86fae3f5addc2e1c7c1c78c3119c6662f2431b47119aeef403c3509c9b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5c159c86fae3f5addc2e1c7c1c78c3119c6662f2431b47119aeef403c3509c9b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:07:18.701819736Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Graph on vertices 1..n (n>=2) with conductance w_l on every edge {i,i+l}, 1<=l<=k, 1<=i<=n-l. R_n is the effective resistance between vertices 1 and n (potential difference v_1-v_n when a unit current enters at 1 and leaves at n, v solving Kirchhoff's equations). a=w_1, D=sum_{l=1}^k l^2 w_l, r=k-1, f_i=sum_{l=1}^k w_l l (l-1-i)_+ with x_+=max(x,0), q=1-a/D, rho=(sqrt D - sqrt a)/(sqrt D + sqrt a), B=2 sum_{i<r} f_i, C=2 sum_{i<r} f_i^2, N=n-1, m=floor((N-1)/r)-1.",
+     "domains": "k integer >=1; w_1>0 real, w_2..w_k >=0 real; n integer >=2; beta real.",
+     "quantifiers": "For all k>=1 and all admissible conductances: the limit of R_{n+1}-R_n equals 1/D; if D=a then R_n=(n-1)/a for all n; otherwise there exists beta (depending only on the conductances) such that for all n with N=n-1>=2r+1 the error bound holds, and beta lies in the stated interval.",
+     "assumptions": "w_1>0, w_l>=0 for 2<=l<=k. In the error-bound case D≠a (equivalently D>a, which forces k>=2 so r>=1).",
+     "conclusions": "(i) lim_{n->inf}(R_{n+1}-R_n)=1/D. (ii) If D=a then R_n=(n-1)/a. (iii) If D>a there is beta with |R_n - N/D - beta| <= 4 sum_{i=0}^{r-1} f_i^2 /(a D^2) * min{q^m, 2 rho^m} for all N>=2r+1, and (B+C/D)/D^2 <= beta <= (B+C/a)/D^2.",
+     "boundaries": "k=1 (path) gives D=a and R_n=(n-1)/a. Some w_l (l>=2) may be zero. The error bound is asserted only for N>=2r+1, where m>=1.",
+     "nonvacuity": "Unit conductances w_l=1 (the straight linear k-tree of Barrett–Evans–Francis, Definition 43) satisfy the hypotheses; the graph is connected since w_1>0, so Kirchhoff's equations are solvable and R_n is well defined.",
+     "why_useful": "Proves Conjecture 44 of Barrett–Evans–Francis for every k (extending their k=2 and Evans–Hendel k=3 results), generalizes to weighted edges, and gives an explicit exponential rate for the boundary correction.",
+     "prerequisites": "Cut-current formulation R_n = 1^T Q_N^{-1} 1 with Q_N banded; spectral bounds aI<=Q_N<=DI; stabilization of c^T p(Q_N) c for polynomials p of bounded degree; Neumann-series and Chebyshev polynomial approximation of 1/x on [a,D]."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Endpoint resistance of the weighted straight linear k-tree: increments tend to 1/D, with an exponential error bound",
+     "statement": "Fix an integer $k\\ge1$ and conductances $w_1>0$, $w_2,\\dots,w_k\\ge0$. For $n\\ge2$ let $G_n$ be the graph on vertices $1,\\dots,n$ with an edge $\\{i,i+l\\}$ of conductance $w_l$ for every $1\\le l\\le k$, $1\\le i\\le n-l$. Let $R_n$ be the effective resistance between vertices $1$ and $n$ (the potential difference $v_1-v_n$ when unit current enters at $1$ and leaves at $n$, with $v$ solving Kirchhoff's equations). Put $a=w_1$, $D=\\sum_{l=1}^k l^2w_l$, $r=k-1$, $f_i=\\sum_{l=1}^k w_l\\,l\\,(l-1-i)_+$ (with $x_+=\\max(x,0)$), $q=1-a/D$, $\\rho=(\\sqrt D-\\sqrt a)/(\\sqrt D+\\sqrt a)$, $B=2\\sum_{i<r}f_i$, $C=2\\sum_{i<r}f_i^2$, $N=n-1$, $m=\\lfloor (N-1)/r\\rfloor-1$. Then:\n(i) $\\lim_{n\\to\\infty}(R_{n+1}-R_n)=1/D$.\n(ii) If $D=a$ (e.g. $k=1$), then $R_n=(n-1)/a$ for all $n$.\n(iii) If $D\\ne a$ (equivalently $D>a$, forcing $k\\ge2$, $r\\ge1$), there is a real $\\beta$, depending only on the conductances, such that for all $N\\ge 2r+1$: $|R_n-N/D-\\beta|\\le \\dfrac{4\\sum_{i=0}^{r-1}f_i^2}{aD^2}\\min\\{q^m,2\\rho^m\\}$, and $\\dfrac{B+C/D}{D^2}\\le\\beta\\le\\dfrac{B+C/a}{D^2}$.",
+     "motivation": "Barrett, Evans and Francis studied effective resistance in the straight linear k-tree (vertices 1..n, unit edges between vertices at distance at most k) and conjectured (Conjecture 44) that the endpoint resistance increments tend to 6/[k(k+1)(2k+1)]; this implies the maximum resistance grows without bound. The weighted version is a natural generalization and the explicit rate quantifies how quickly the resistance becomes affine in n.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note. It establishes Conjecture 44 of Barrett–Evans–Francis (arXiv:1712.05883) for every fixed k, extending their k=2 result (Theorem 30) and the k=3 result of Evans and Hendel (2025).",
+     "contribution": "The resistance is written in cut-current form as $R_n=\\mathbf 1^TQ_N^{-1}\\mathbf 1$ with a banded matrix $Q_N$ satisfying $aI\\le Q_N\\le DI$. Neumann-series and Chebyshev polynomial approximations of $1/x$ on $[a,D]$ reduce the problem to polynomials of bounded degree, whose quadratic forms stabilize as N grows. This gives the affine profile $N/D+\\beta$ with an exponentially small, explicit correction, and hence the limit $1/D$."
+    },
+    "zh": {
+     "title": "加权直线型 k-树端点电阻:增量趋于 1/D 及指数型误差界",
+     "statement": "固定整数 $k\\ge1$ 及电导 $w_1>0$,$w_2,\\dots,w_k\\ge0$。对 $n\\ge2$,令 $G_n$ 为顶点 $1,\\dots,n$ 上的图,对每个 $1\\le l\\le k$、$1\\le i\\le n-l$ 有边 $\\{i,i+l\\}$,电导为 $w_l$。令 $R_n$ 为顶点 $1$ 与 $n$ 之间的有效电阻(单位电流从 $1$ 流入、从 $n$ 流出,$v$ 满足基尔霍夫方程时的电势差 $v_1-v_n$)。记 $a=w_1$,$D=\\sum_{l=1}^k l^2w_l$,$r=k-1$,$f_i=\\sum_{l=1}^k w_l\\,l\\,(l-1-i)_+$(其中 $x_+=\\max(x,0)$),$q=1-a/D$,$\\rho=(\\sqrt D-\\sqrt a)/(\\sqrt D+\\sqrt a)$,$B=2\\sum_{i<r}f_i$,$C=2\\sum_{i<r}f_i^2$,$N=n-1$,$m=\\lfloor (N-1)/r\\rfloor-1$。则:\n(i) $\\lim_{n\\to\\infty}(R_{n+1}-R_n)=1/D$。\n(ii) 若 $D=a$(例如 $k=1$),则对所有 $n$ 有 $R_n=(n-1)/a$。\n(iii) 若 $D\\ne a$(等价于 $D>a$,从而 $k\\ge2$,$r\\ge1$),则存在仅依赖于电导的实数 $\\beta$,使得对所有 $N\\ge 2r+1$:$|R_n-N/D-\\beta|\\le \\dfrac{4\\sum_{i=0}^{r-1}f_i^2}{aD^2}\\min\\{q^m,2\\rho^m\\}$,且 $\\dfrac{B+C/D}{D^2}\\le\\beta\\le\\dfrac{B+C/a}{D^2}$。",
+     "motivation": "Barrett、Evans 与 Francis 研究了直线型 k-树(顶点 1..n,距离不超过 k 的顶点间有单位边)中的有效电阻,并猜想(猜想 44)端点电阻的增量趋于 6/[k(k+1)(2k+1)],由此可知最大电阻趋于无穷。加权版本是自然的推广,显式速率则刻画了电阻随 n 变为仿射函数的速度。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。该结果对每个固定的 k 证明了 Barrett–Evans–Francis(arXiv:1712.05883)的猜想 44,推广了他们的 k=2 结果(定理 30)以及 Evans 与 Hendel(2025)的 k=3 结果。",
+     "contribution": "将电阻写成割电流形式 $R_n=\\mathbf 1^TQ_N^{-1}\\mathbf 1$,其中带状矩阵 $Q_N$ 满足 $aI\\le Q_N\\le DI$。利用 Neumann 级数与 $[a,D]$ 上 $1/x$ 的 Chebyshev 多项式逼近,将问题化为有界次数多项式,其二次型随 N 增大而稳定。由此得到仿射轮廓 $N/D+\\beta$ 及指数小的显式修正,从而得到极限 $1/D$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the paper's only target and is self-contained: a concrete statement about a banded resistor network.",
+     "zh": "这是本文唯一的目标,且自成一体:关于带状电阻网络的具体命题。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean graph (conductance w_|i-j| for 1<=|i-j|<=k on 0-indexed vertices <n) matches the source graph, and R_n is pinned down as the potential difference under unit current from vertex 1 to n. a, D, f_i, q, rho, B, C, r, N, m are transcribed exactly; the Nat subtraction in m=(N-1)/r-1 and n-1 is safe because N>=2r+1 gives m>=1, and D≠a forces k>=2 so r>=1. The three conclusions (limit 1/D, D=a gives R_n=(n-1)/a, existential beta with the bound for all N>=2r+1 and the beta interval) match the theorem's quantifier structure and hypotheses (w_1>0, w_l>=0)."
+   },
+   "provenance": {
+    "whole_key": "bb0c9d7c1aa567f1494910ed136cf8c47b58a521158d4a6a844f3f3a8396ffb0",
+    "child_key": "2a75c43017bd5d3fb718a19abd9de6fd5cb494f077308abfc2be94d65310b82d",
+    "whole_proposal_sha256": "bcad4167bbd1dc965b41ce78ab26d8cd33b03d5e6d531d996541d024ec9c8059",
+    "whole_audit_sha256": "9f0564b4dd9ee6d44354d51fb10a39dbb79e034a88051e339b1c8cb0fd88929e",
+    "proposal_sha256": "838f8c538f57ae4b8fc97ed5a97acf12e7f02b4905032d73c90be431e2296201",
+    "audit_sha256": "074c6bd522492cf82ad9039f7e922d52bac6401a86e70f52cc01aca0be5b97e3"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s2"
+   ],
+   "title": "Unit-conductance corollary",
+   "reason": "trivial_specialization_of:c1"
+  }
+ ]
+}

@@ -1,0 +1,438 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "oeis-a102086-row-polynomial",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25314809-kurkov-s-row-identity-from-bacher-and-reutenauer-s-recurrences-and-weighted",
+  "revision": "aa625732e7cd46a12d631e8273ac988974156643",
+  "tree": "cba9f78d51a6a0d47e3512f33ed20fbdfd9f348a"
+ },
+ "archive_sha256": "02085d9a00ee71756da5d8feb5e5993ba4fc472eefe18ffbdcce9a16435ab06f",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25314809\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25314810\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9596, \"sha256\": \"02085d9a00ee71756da5d8feb5e5993ba4fc472eefe18ffbdcce9a16435ab06f\", \"url\": \"/api/v1/collected-papers/oeis-a102086-row-polynomial/files/source?version=2\"}, \"work\": \"oeis-a102086-row-polynomial\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-76df419a1aa90253fef52bb0",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6ee5f7734cedd48c3dd589672b6e9a47135c5349bd96c0ff0621118513abd94b",
+    "bytes": 13689,
+    "locator": "quote_1: bytes 3064..3121 sha256 90069a986c85494a8d9d0a220caef7a99f97e9a5f2b4ebb78a5703ac1debca0b"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source eq. (polynomial): P(a,a)=x^a, P(a,b)=0 for b>a, and for 0<=b<a\n-- P(a,b)=P(a,b-1)+w_b P(a-1,b) (with P(a,-1)=0).\ndef IsPTable {A : Type} [CommRing A] (w : ℕ → A) (P : ℕ → ℕ → A[X]) : Prop :=\n  (∀ a, P a a = X ^ a) ∧ (∀ a b, a < b → P a b = 0) ∧\n  (∀ a b, b < a → P a b = (if b = 0 then 0 else P a (b - 1)) + C (w b) * P (a - 1) b)\n\n-- Source eq. (triangle): T(n,n)=w_n, T(n,k)=(T^2)(n-1,k) for k<n, T lower triangular.\ndef IsTTable {A : Type} [CommRing A] (w : ℕ → A) (T : ℕ → ℕ → A) : Prop :=\n  (∀ n, T n n = w n) ∧ (∀ n k, n < k → T n k = 0) ∧\n  (∀ n k, k < n → T n k = ∑ j ∈ Finset.Icc k (n - 1), T (n - 1) j * T j k)\n\n-- Dyck paths as Bool lists (true = up, false = down); weight of an up step is\n-- w_{k+d} where d = number of down steps before it; down steps have weight 1.\ndef pathWeight {A : Type} [CommRing A] (w : ℕ → A) (k : ℕ) : List Bool → ℕ → A\n  | [], _ => 1\n  | true :: l, d => w (k + d) * pathWeight w k l d\n  | false :: l, d => pathWeight w k l (d + 1)\n\ndef IsDyckList (l : List Bool) : Prop :=\n  (∀ i, i ≤ l.length → (l.take i).count false ≤ (l.take i).count true) ∧\n  l.count true = l.count false\n\nopen Classical in\n-- D_k(m): sum of weights over Dyck paths of semilength m.\nnoncomputable def Dsum {A : Type} [CommRing A] (w : ℕ → A) (k m : ℕ) : A :=\n  ∑ v : List.Vector Bool (2 * m), if IsDyckList v.toList then pathWeight w k v.toList 0 else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (A : Type) [CommRing A] (w : ℕ → A),\n    (∃ (P : ℕ → ℕ → A[X]) (T : ℕ → ℕ → A), IsPTable w P ∧ IsTTable w T) ∧\n    (∀ P₁ P₂ : ℕ → ℕ → A[X], IsPTable w P₁ → IsPTable w P₂ → P₁ = P₂) ∧\n    (∀ T₁ T₂ : ℕ → ℕ → A, IsTTable w T₁ → IsTTable w T₂ → T₁ = T₂) ∧\n    (∀ (P : ℕ → ℕ → A[X]) (T : ℕ → ℕ → A), IsPTable w P → IsTTable w T →\n      ∀ n k, k ≤ n →\n        T n k = (P (n + 1) n).coeff k ∧ (P (n + 1) n).coeff k = w k * Dsum w k (n - k))\n",
+   "target_sha256": "6841fe87f5af72f37ca94e793cbfd2e63d830ed189913b98ff6e086bd57ae3a1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6841fe87f5af72f37ca94e793cbfd2e63d830ed189913b98ff6e086bd57ae3a1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:50.179921351Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A commutative ring with identity, w=(w_i) any sequence in A. T is lower triangular with T(n,n)=w_n and T(n,k)=(T^2)(n-1,k)=sum_{j=k}^{n-1}T(n-1,j)T(j,k) for 0<=k<n. P(a,a)=x^a, P(a,b)=0 outside 0<=b<=a, and P(a,b)=P(a,b-1)+w_b P(a-1,b) for 0<=b<a (so P(a,0)=w_0^a). A Dyck path of semilength m has m up and m down steps, starts and ends at height 0 and stays nonnegative. Fix k; an up step gets weight w_{k+d} if d down steps precede it, down steps weight 1. D_k(m) is the sum of path weights over Dyck paths of semilength m, D_k(0)=1.",
+     "domains": "A commutative ring, w : N -> A, n,k natural numbers, P(a,b) in A[x], T(n,k) in A.",
+     "quantifiers": "For every commutative ring A and sequence w: tables P and T exist and are unique; and for all 0<=k<=n, T(n,k)=[x^k]P(n+1,n)=w_k D_k(n-k).",
+     "assumptions": "Only that A is a commutative ring with identity and w is arbitrary; T is lower triangular, P vanishes above the diagonal.",
+     "conclusions": "Existence and uniqueness of P and T, and for 0<=k<=n the equalities T(n,k)=[x^k]P(n+1,n)=w_k D_k(n-k).",
+     "boundaries": "k=n included: all three equal w_n (empty remaining path). n=0 included. Entries above the diagonal are zero by convention.",
+     "nonvacuity": "Source takes A=Z, w_i=i+1 (Hanna/Kurkov recurrences of A102086); e.g. T(n,n-1)=w_{n-1}^2=n^2 from the single path of semilength one.",
+     "why_useful": "Proves Kurkov's OEIS conjecture on the row polynomial of A102086 and gives a combinatorial path interpretation for general weights.",
+     "prerequisites": "Induction constructing P and T; decomposition of Dyck paths at the last return to zero giving D_k(r)=sum_m D_k(m) w_{k+m} D_{k+m}(r-1-m)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Row identity for Hanna's triangle via weighted Dyck paths, with existence and uniqueness of the tables",
+     "statement": "Let $A$ be a commutative ring with identity and $w=(w_i)_{i\\ge0}$ any sequence in $A$. The triangle $T$ is lower triangular with $T(n,n)=w_n$ and $T(n,k)=(T^2)(n-1,k)=\\sum_{j=k}^{n-1}T(n-1,j)T(j,k)$ for $0\\le k<n$. The lattice table $P(a,b)\\in A[x]$ has $P(a,a)=x^a$, $P(a,b)=0$ outside $0\\le b\\le a$, and $P(a,b)=P(a,b-1)+w_bP(a-1,b)$ for $0\\le b<a$ (so $P(a,0)=w_0^a$). A Dyck path of semilength $m$ has $m$ up and $m$ down steps, starts and ends at height 0 and stays nonnegative. Fix $k$: an up step preceded by $d$ down steps has weight $w_{k+d}$, down steps have weight 1; $D_k(m)$ is the sum of the weights of all Dyck paths of semilength $m$ ($D_k(0)=1$). Claim: both tables $P$ and $T$ exist and are unique, and for all $0\\le k\\le n$, $T(n,k)=[x^k]P(n+1,n)=w_k\\,D_k(n-k)$.",
+     "motivation": "With $A=\\mathbb Z$, $w_i=i+1$, $T$ is Hanna's triangle A102086, and Kurkov conjectured in the OEIS that its $n$th row is the coefficient list of the polynomial $P(n+1,n)$ built by a second, lattice recurrence. The statement settles this and gives a combinatorial path interpretation for arbitrary weights.",
+     "credit": "Haobo Ma and Wenlin Zhang give the weighted Dyck path proof. The integer case was proved by Squee451 via a shift of the polynomial table and follows from Bacher and Reutenauer (2013, Sec. 11). The identity was conjectured by Kurkov in OEIS A102086.",
+     "contribution": "The tables are built by induction. Cutting a Dyck path at its last return to zero gives $D_k(r)=\\sum_m D_k(m)\\,w_{k+m}\\,D_{k+m}(r-1-m)$, which shows $w_kD_k(n-k)$ satisfies the matrix-square recurrence. The same path model satisfies the lattice recurrence for $P$, so both tables equal the path sums by uniqueness."
+    },
+    "zh": {
+     "title": "哈娜三角形的行恒等式:加权 Dyck 路径与表的存在唯一性",
+     "statement": "设 $A$ 为含单位元的交换环,$w=(w_i)_{i\\ge0}$ 为 $A$ 中任意序列。三角形 $T$ 为下三角,$T(n,n)=w_n$,且对 $0\\le k<n$ 有 $T(n,k)=(T^2)(n-1,k)=\\sum_{j=k}^{n-1}T(n-1,j)T(j,k)$。格点表 $P(a,b)\\in A[x]$ 满足 $P(a,a)=x^a$,在 $0\\le b\\le a$ 之外 $P(a,b)=0$,且对 $0\\le b<a$ 有 $P(a,b)=P(a,b-1)+w_bP(a-1,b)$(故 $P(a,0)=w_0^a$)。半长为 $m$ 的 Dyck 路径含 $m$ 个上步和 $m$ 个下步,起止高度为 0 且始终非负。固定 $k$:前面已有 $d$ 个下步的上步权重为 $w_{k+d}$,下步权重为 1;$D_k(m)$ 为所有半长 $m$ 的 Dyck 路径权重之和($D_k(0)=1$)。结论:表 $P$ 与 $T$ 存在且唯一,并且对所有 $0\\le k\\le n$,$T(n,k)=[x^k]P(n+1,n)=w_k\\,D_k(n-k)$。",
+     "motivation": "取 $A=\\mathbb Z$,$w_i=i+1$ 时,$T$ 即 OEIS A102086 中的 Hanna 三角形,Kurkov 在 OEIS 中猜想其第 $n$ 行恰为由另一格点递推定义的多项式 $P(n+1,n)$ 的系数。该命题证明了这一猜想,并对任意权重给出组合路径解释。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 给出加权 Dyck 路径证明。整数情形由 Squee451 通过多项式表的平移证明,也可由 Bacher 与 Reutenauer(2013,第 11 节)推出。该恒等式由 Kurkov 在 OEIS A102086 中提出猜想。",
+     "contribution": "通过归纳构造两个表。在最后一次回到零处切开 Dyck 路径,得 $D_k(r)=\\sum_m D_k(m)\\,w_{k+m}\\,D_{k+m}(r-1-m)$,由此 $w_kD_k(n-k)$ 满足矩阵平方递推;同一路径模型也满足 $P$ 的格点递推,由唯一性两表都等于路径和。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "This is the paper's main theorem and the foundation for the other targets; it is stated over any commutative ring and needs only elementary induction.",
+     "zh": "这是论文的主定理,其他目标均以它为基础;它在任意交换环上叙述,只需初等归纳。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsPTable and IsTTable transcribe the source recurrences exactly: P a a = X^a, P a b = 0 for a<b, and P a b = P a (b-1) + w_b P (a-1) b for b<a, with the b=0 term read as P(a,-1)=0, which gives P(a,0)=w_0^a as the source says. T has T n n = w n, vanishing above the diagonal, and the sum over Icc k (n-1). Dsum is defined from the path description (Bool lists, prefix down-count at most up-count, equal totals, up weight w_{k+d}, down weight 1), so D_k(0)=1. Existence, uniqueness over every commutative ring and weight sequence, and T=coeff=w_k*D_k(n-k) for k<=n are all stated, so the natural-number subtraction n-k is safe."
+   },
+   "provenance": {
+    "whole_key": "097e142a377a15acd94c729a68c7f5415d82c6ca75e1cd4730cd0776c22ded43",
+    "child_key": "688955de5349c62df2ee1820912fba78c6a9628f0a0dbeba75f368cc7687c884",
+    "whole_proposal_sha256": "eab546159376453f7d525642bcd2cd4deb037fff5a2653d290d92bc1175a2301",
+    "whole_audit_sha256": "285d6485e0662aebca60bbd55c4e2c48ab0915646a321d7bc775e6bbe7b63a31",
+    "proposal_sha256": "14e32e5cd1982784132f9e742871199f9582b8c9638ed2d32b372d90afe90b0b",
+    "audit_sha256": "5405dd557f35905f79c43d405ccaf0ab8d54c99448b36028f089cd8f837095f8"
+   }
+  },
+  {
+   "id": "direct-2838a53f39165616c93a7b3e",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6ee5f7734cedd48c3dd589672b6e9a47135c5349bd96c0ff0621118513abd94b",
+    "bytes": 13689,
+    "locator": "quote_1: bytes 4922..4983 sha256 779e5e957f3c86de7f2dd771c1587da1aefd4a4afc74938140a464d58785bde4"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source eq. (triangle): T(n,n)=w_n, T(n,k)=(T^2)(n-1,k) for k<n, T lower triangular.\ndef IsTTable {A : Type} [CommRing A] (w : ℕ → A) (T : ℕ → ℕ → A) : Prop :=\n  (∀ n, T n n = w n) ∧ (∀ n k, n < k → T n k = 0) ∧\n  (∀ n k, k < n → T n k = ∑ j ∈ Finset.Icc k (n - 1), T (n - 1) j * T j k)\n\n-- Identity in A[[z]]: the r-th term has z-order >= r, so the infinite sum is\n-- determined by its coefficient at z^M, which only involves r <= M.\ndef wishpool_target_prop : Prop :=\n  ∀ (A : Type) [CommRing A] (w : ℕ → A) (T : ℕ → ℕ → A), IsTTable w T →\n    ∀ (k M : ℕ),\n      PowerSeries.coeff M\n        (∑ r ∈ Finset.range (M + 1),\n          PowerSeries.C (T (k + r) k) * PowerSeries.X ^ r *\n            ∏ d ∈ Finset.range (r + 1), (1 - PowerSeries.C (w (k + d)) * PowerSeries.X))\n        = if M = 0 then w k else 0\n",
+   "target_sha256": "53339c10b270e9c11f4c91b601daae16f4e1e1c3d941fcde53a8603323aac7d0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "53339c10b270e9c11f4c91b601daae16f4e1e1c3d941fcde53a8603323aac7d0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:57.685586040Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "T is the lower triangular table of Theorem 1 for the weight sequence w (T(n,n)=w_n, T(n,k)=sum_{j=k}^{n-1}T(n-1,j)T(j,k)).",
+     "domains": "Commutative ring A, w : N -> A, k natural, formal power series ring A[[z]].",
+     "quantifiers": "For all A, w, and k>=0: the identity sum_{r>=0} T(k+r,k) z^r prod_{d=0}^r (1-w_{k+d} z) = w_k holds in A[[z]].",
+     "assumptions": "T is the matrix-square table for w; no other hypothesis.",
+     "conclusions": "sum_{r>=0} T(k+r,k) z^r prod_{d=0}^{r}(1-w_{k+d}z) = w_k in A[[z]]. The r-th term has order >= r so the sum converges formally; it is encoded as: for every M, the z^M coefficient of the partial sum over r<=M is w_k if M=0 and 0 otherwise.",
+     "boundaries": "k=0 and M=0 included (T(k,k)=w_k gives w_k). Terms r>M do not affect coefficient M.",
+     "nonvacuity": "Table T exists for any w (Theorem 1), e.g. A=Z, w_i=i+1.",
+     "why_useful": "Gives the column formula of A102086 (revision 19, FORMULA line 9) and a basis inversion characterising the columns uniquely.",
+     "prerequisites": "Theorem 1 (T(n,k)=w_k D_k(n-k)) and the first-drop decomposition of unrestricted weighted paths."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Column generating function identity for the matrix-square triangle",
+     "statement": "Let $A$ be a commutative ring, $w:\\mathbb N\\to A$, and $T$ the lower triangular table with $T(n,n)=w_n$ and $T(n,k)=\\sum_{j=k}^{n-1}T(n-1,j)T(j,k)$ for $k<n$. For every $k\\ge0$, in the formal power series ring $A[[z]]$, $\\sum_{r\\ge0}T(k+r,k)\\,z^r\\prod_{d=0}^{r}(1-w_{k+d}z)=w_k$. The $r$th term is divisible by $z^r$, so the sum converges formally; equivalently, for every $M$ the coefficient of $z^M$ in the partial sum over $r\\le M$ is $w_k$ if $M=0$ and $0$ otherwise.",
+     "motivation": "For $w_i=i+1$ this gives the column formula of OEIS A102086 (revision 19, FORMULA line 9) and shows the identity characterises each column uniquely by a basis inversion.",
+     "credit": "Ma and Zhang prove it by decomposing unrestricted weighted paths at the first step below zero; the identity is related to Petrov's basis inversion.",
+     "contribution": "Using $T(k+r,k)=w_kD_k(r)$ from the row identity, the product $\\prod_{d\\le r}(1-w_{k+d}z)$ is matched against a first-drop-below-zero decomposition of weighted paths, and the resulting alternating sum collapses to the constant $w_k$ coefficient by coefficient."
+    },
+    "zh": {
+     "title": "矩阵平方三角形的列生成函数恒等式",
+     "statement": "设 $A$ 为交换环,$w:\\mathbb N\\to A$,$T$ 为下三角表,$T(n,n)=w_n$,对 $k<n$ 有 $T(n,k)=\\sum_{j=k}^{n-1}T(n-1,j)T(j,k)$。则对每个 $k\\ge0$,在形式幂级数环 $A[[z]]$ 中,$\\sum_{r\\ge0}T(k+r,k)\\,z^r\\prod_{d=0}^{r}(1-w_{k+d}z)=w_k$。第 $r$ 项被 $z^r$ 整除,故和在形式意义下收敛;等价地,对每个 $M$,$r\\le M$ 的部分和中 $z^M$ 的系数当 $M=0$ 时为 $w_k$,否则为 $0$。",
+     "motivation": "取 $w_i=i+1$ 时,这给出 OEIS A102086(第 19 版,FORMULA 第 9 行)的列公式,并通过基底反演说明该恒等式唯一确定每一列。",
+     "credit": "Ma 与 Zhang 通过在路径首次低于零处分解无限制加权路径来证明;该恒等式与 Petrov 的基底反演相关。",
+     "contribution": "利用行恒等式 $T(k+r,k)=w_kD_k(r)$,将乘积 $\\prod_{d\\le r}(1-w_{k+d}z)$ 与加权路径的首次落到零以下分解对应,所得交错和逐系数坍缩为常数 $w_k$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A clean consequence of the path model, but it needs the row identity first.",
+     "zh": "这是路径模型的直接推论,但需要先有行恒等式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-76df419a1aa90253fef52bb0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The product over range(r+1) is d=0..r, matching prod_{d=0}^r (1-w_{k+d} z), and the term is T(k+r,k) z^r times that product. Terms with r>M do not affect coefficient M, so comparing coefficient M of the partial sum with the coefficient of the constant w_k (w_k at M=0, 0 otherwise) is equivalent to the formal identity. The hypothesis is only that T is the matrix-square table, as in the source."
+   },
+   "provenance": {
+    "whole_key": "097e142a377a15acd94c729a68c7f5415d82c6ca75e1cd4730cd0776c22ded43",
+    "child_key": "3af8058d27fe3f099f66311618b569cce8d0b45fc1d656d08826166c6cda275c",
+    "whole_proposal_sha256": "eab546159376453f7d525642bcd2cd4deb037fff5a2653d290d92bc1175a2301",
+    "whole_audit_sha256": "285d6485e0662aebca60bbd55c4e2c48ab0915646a321d7bc775e6bbe7b63a31",
+    "proposal_sha256": "c38b9b836dc3e5c54b10ce8f533dbd0309a1fe49deda1895a339d466c9e5ffb6",
+    "audit_sha256": "0871dcf96eeb42dc0db35e90c3d3b2392ebdfb2335c44b7bafd8b0ada4db4b67"
+   }
+  },
+  {
+   "id": "direct-f4e4b15508db89c483246b0f",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6ee5f7734cedd48c3dd589672b6e9a47135c5349bd96c0ff0621118513abd94b",
+    "bytes": 13689,
+    "locator": "quote_1: bytes 6345..6412 sha256 0927b1deb0fa1a381763ccd8220061ffcf918f6c196f40cda8c75ccfd43c02de"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source eq. (triangle): T(n,n)=w_n, T(n,k)=(T^2)(n-1,k) for k<n, T lower triangular.\ndef IsTTable {A : Type} [CommRing A] (w : ℕ → A) (T : ℕ → ℕ → A) : Prop :=\n  (∀ n, T n n = w n) ∧ (∀ n k, n < k → T n k = 0) ∧\n  (∀ n k, k < n → T n k = ∑ j ∈ Finset.Icc k (n - 1), T (n - 1) j * T j k)\n\n-- One pass for index d: v_r <- v_r + w_{k+d} v_{r-1} for r=d+1..M in increasing\n-- order (in place, so v_{r-1} is already the updated value when r-1 >= d+1).\ndef algStep {A : Type} [CommRing A] (w : ℕ → A) (k M d : ℕ) (v : ℕ → A) : ℕ → A\n  | 0 => v 0\n  | r + 1 => if d + 1 ≤ r + 1 ∧ r + 1 ≤ M then v (r + 1) + w (k + d) * algStep w k M d v r\n             else v (r + 1)\n\n-- State after processing d = 0, ..., j-1, starting from v_0 = w_k, v_r = 0 (r>=1).\ndef algRun {A : Type} [CommRing A] (w : ℕ → A) (k M : ℕ) : ℕ → ℕ → A\n  | 0 => fun r => if r = 0 then w k else 0\n  | j + 1 => algStep w k M j (algRun w k M j)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (A : Type) [CommRing A] (w : ℕ → A) (T : ℕ → ℕ → A), IsTTable w T →\n    ∀ (k M r : ℕ), r ≤ M → algRun w k M M r = T (k + r) k\n",
+   "target_sha256": "a08e0b0d2a8e9bf0258ce9168b051e81c00ee7f831f4a208e968aae46dad9409",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a08e0b0d2a8e9bf0258ce9168b051e81c00ee7f831f4a208e968aae46dad9409",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:11:06.019589169Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Algorithm: v_0=w_k, v_r=0 for 1<=r<=M. For d=0,...,M-1 perform, for r=d+1,...,M in increasing order and in place, v_r <- v_r + w_{k+d} v_{r-1} (so v_{r-1} is already updated when r-1>=d+1). T as in Theorem 1.",
+     "domains": "Commutative ring A, w : N -> A, k, M natural, 0<=r<=M.",
+     "quantifiers": "For all A, w, T (matrix-square table), k, M and 0<=r<=M, the final v_r equals T(k+r,k).",
+     "assumptions": "T satisfies the table recurrence for w.",
+     "conclusions": "After all passes d=0..M-1, v_r=T(k+r,k) for 0<=r<=M.",
+     "boundaries": "M=0: no passes, v_0=w_k=T(k,k). r=0 gives w_k always.",
+     "nonvacuity": "T exists for every w; e.g. w_i=i+1 gives Kurkov's list_column program.",
+     "why_useful": "Justifies an efficient O(M^2) column computation for A102086 entries.",
+     "prerequisites": "Theorem 1 and the encoding of Dyck paths by nondecreasing lists of down-step counts."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Kurkov's in-place column algorithm computes the column entries",
+     "statement": "Let $A$ be a commutative ring, $w:\\mathbb N\\to A$, $T$ the matrix-square table (as in the row identity), and $k,M\\in\\mathbb N$. Start with $v_0=w_k$ and $v_r=0$ for $1\\le r\\le M$. For $d=0,1,\\dots,M-1$ in turn, for $r=d+1,\\dots,M$ in increasing order, update in place $v_r\\leftarrow v_r+w_{k+d}\\,v_{r-1}$ (so $v_{r-1}$ is already updated when $r-1\\ge d+1$). After all passes, $v_r=T(k+r,k)$ for every $0\\le r\\le M$.",
+     "motivation": "For $w_i=i+1$ this justifies Kurkov's list_column program in OEIS A102086, computing a column of Hanna's triangle with $O(M^2)$ operations.",
+     "credit": "Ma and Zhang prove the correctness; the algorithm is Kurkov's list_column (OEIS A102086, PROG).",
+     "contribution": "Dyck paths are encoded by nondecreasing lists of down-step counts before each up step. Each pass $d$ adds the contribution of paths whose relevant up step has $d$ preceding downs, and by the row identity the final $v_r$ equals $w_kD_k(r)=T(k+r,k)$."
+    },
+    "zh": {
+     "title": "Kurkov 原地列算法计算列元素",
+     "statement": "设 $A$ 为交换环,$w:\\mathbb N\\to A$,$T$ 为矩阵平方表(同行恒等式),$k,M\\in\\mathbb N$。初始 $v_0=w_k$,$v_r=0$($1\\le r\\le M$)。依次对 $d=0,1,\\dots,M-1$,对 $r=d+1,\\dots,M$ 按递增顺序原地更新 $v_r\\leftarrow v_r+w_{k+d}\\,v_{r-1}$(当 $r-1\\ge d+1$ 时 $v_{r-1}$ 已被更新)。全部轮次结束后,对每个 $0\\le r\\le M$ 有 $v_r=T(k+r,k)$。",
+     "motivation": "取 $w_i=i+1$ 时,这证明了 OEIS A102086 中 Kurkov 的 list_column 程序的正确性,可用 $O(M^2)$ 次运算计算 Hanna 三角形的一列。",
+     "credit": "Ma 与 Zhang 证明其正确性;该算法即 Kurkov 的 list_column(OEIS A102086,PROG)。",
+     "contribution": "将 Dyck 路径编码为每个上步之前下步数构成的非降列表。第 $d$ 轮加入相关上步前有 $d$ 个下步的路径的贡献,由行恒等式,最终 $v_r$ 等于 $w_kD_k(r)=T(k+r,k)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete, computational statement that is easy to test, though its proof relies on the row identity.",
+     "zh": "这是易于检验的具体算法性陈述,但其证明依赖行恒等式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-76df419a1aa90253fef52bb0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "algStep implements one in-place pass in increasing r. For d+1<=r<=M it sets v_r to the old v_r plus w_{k+d} times the already-updated v_{r-1}, and for r=d it leaves v_{r-1} unchanged, as the in-place procedure does. algRun starts from v_0=w_k and v_r=0 and performs passes d=0..M-1, so algRun w k M M is the state after all passes. The conclusion v_r=T(k+r,k) for 0<=r<=M matches the corollary, including M=0."
+   },
+   "provenance": {
+    "whole_key": "097e142a377a15acd94c729a68c7f5415d82c6ca75e1cd4730cd0776c22ded43",
+    "child_key": "d692e179fe7c838486ae0c6591f70ceca4a1abc6706508f5600907adddf7d5f2",
+    "whole_proposal_sha256": "eab546159376453f7d525642bcd2cd4deb037fff5a2653d290d92bc1175a2301",
+    "whole_audit_sha256": "285d6485e0662aebca60bbd55c4e2c48ab0915646a321d7bc775e6bbe7b63a31",
+    "proposal_sha256": "a73fb443a432ff31fd2d7a90e824d4847debadb745e9e53c0f66e9750b527389",
+    "audit_sha256": "4510d76cbeb2733f70172a11382314e22928b4ef7ae464ccdc4eb11def74feb5"
+   }
+  },
+  {
+   "id": "direct-8e81e416a9827757f82fd125",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6ee5f7734cedd48c3dd589672b6e9a47135c5349bd96c0ff0621118513abd94b",
+    "bytes": 13689,
+    "locator": "quote_1: bytes 7427..7485 sha256 0478ddd50cde5b6dec14de847d25606e240c80729007f01186491e562847c07f"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source eq. (polynomial): P(a,a)=x^a, P(a,b)=0 for b>a, and for 0<=b<a\n-- P(a,b)=P(a,b-1)+w_b P(a-1,b) (with P(a,-1)=0).\ndef IsPTable {A : Type} [CommRing A] (w : ℕ → A) (P : ℕ → ℕ → A[X]) : Prop :=\n  (∀ a, P a a = X ^ a) ∧ (∀ a b, a < b → P a b = 0) ∧\n  (∀ a b, b < a → P a b = (if b = 0 then 0 else P a (b - 1)) + C (w b) * P (a - 1) b)\n\n-- Source eq. (triangle): T(n,n)=w_n, T(n,k)=(T^2)(n-1,k) for k<n, T lower triangular.\ndef IsTTable {A : Type} [CommRing A] (w : ℕ → A) (T : ℕ → ℕ → A) : Prop :=\n  (∀ n, T n n = w n) ∧ (∀ n k, n < k → T n k = 0) ∧\n  (∀ n k, k < n → T n k = ∑ j ∈ Finset.Icc k (n - 1), T (n - 1) j * T j k)\n\n-- Hanna's triangle A102316 as characterised in the source proof: first column 1,\n-- interior Q(n,k)=Q(n,k-1)+(k+1)Q(n-1,k), diagonal repeats the preceding entry.\ndef IsQTable (Q : ℕ → ℕ → ℤ) : Prop :=\n  (∀ n, Q n 0 = 1) ∧\n  (∀ n k, 0 < k → k < n → Q n k = Q n (k - 1) + ((k : ℤ) + 1) * Q (n - 1) k) ∧\n  (∀ n, 0 < n → Q n n = Q n (n - 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (Q : ℕ → ℕ → ℤ) (P : ℕ → ℕ → ℤ[X]) (T : ℕ → ℕ → ℤ),\n    IsQTable Q → IsPTable (fun i : ℕ => (i : ℤ) + 1) P → IsTTable (fun i : ℕ => (i : ℤ) + 1) T →\n    (∀ n k, k ≤ n → Q n k = (P (n + 1) k).eval 0) ∧ (∀ n, Q n n = T n 0)\n",
+   "target_sha256": "21378f8ffb85390c386671dfbf6bcb1d2c44362921546f6fa0f314aa62abcff1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "21378f8ffb85390c386671dfbf6bcb1d2c44362921546f6fa0f314aa62abcff1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:11:13.868050936Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "w_i=i+1 over Z. Q is Hanna's triangle A102316, encoded as in the source proof: first column Q(n,0)=1, interior Q(n,k)=Q(n,k-1)+(k+1)Q(n-1,k) for 0<k<n, and diagonal Q(n,n)=Q(n,n-1) for n>0. P and T as in Theorem 1 with these weights.",
+     "domains": "Integers; 0<=k<=n natural.",
+     "quantifiers": "For all Q, P, T satisfying their defining rules: for all 0<=k<=n, Q(n,k)=P(n+1,k)|_{x=0}, and for all n, Q(n,n)=T(n,0).",
+     "assumptions": "w_i=i+1; Q follows the A102316 rules as described.",
+     "conclusions": "Q(n,k)=P(n+1,k)(0) for 0<=k<=n and Q(n,n)=T(n,0).",
+     "boundaries": "n=0: Q(0,0)=1=T(0,0). Diagonal case k=n uses that x^n vanishes at 0 for n>0.",
+     "nonvacuity": "All three tables exist (Theorem 1 and recurrence determine Q row by row from Q(0,0)=1).",
+     "why_useful": "Identifies the diagonal of A102316 with the first column of A102086 (recorded in A082161) and connects to Callan's and Elvey Price-Fang-Wallner path models.",
+     "prerequisites": "Theorem 1 evaluated at x=0; recurrence of P."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The companion triangle A102316 is the constant term of the lattice polynomial table, and its diagonal is the first column of Hanna's triangle",
+     "statement": "Take $A=\\mathbb Z$, $w_i=i+1$, and $P,T$ as in the row identity. Let $Q$ be Hanna's triangle A102316 encoded by $Q(n,0)=1$; $Q(n,k)=Q(n,k-1)+(k+1)Q(n-1,k)$ for $0<k<n$; and $Q(n,n)=Q(n,n-1)$ for $n>0$. Then for all $0\\le k\\le n$, $Q(n,k)=P(n+1,k)\\big|_{x=0}$, and for all $n$, $Q(n,n)=T(n,0)$.",
+     "motivation": "It links the two OEIS triangles A102316 and A102086 and identifies the diagonal of the former with the first column of the latter, a fact recorded in A082161, connecting to Callan's and Elvey Price–Fang–Wallner path models.",
+     "credit": "Ma and Zhang; the diagonal identification was recorded in OEIS A082161 (Hanna, 2005).",
+     "contribution": "Evaluating the recurrence of $P$ at $x=0$ gives exactly the rules for $Q$ (the term $(n+1)P(n,n)$ vanishes at $x=0$ for $n>0$), so $Q(n,k)=P(n+1,k)(0)$ by induction. The diagonal claim then follows from the row identity at $k=0$."
+    },
+    "zh": {
+     "title": "伴随三角形 A102316 是格点多项式表的常数项,其对角线是 Hanna 三角形的第一列",
+     "statement": "取 $A=\\mathbb Z$,$w_i=i+1$,$P,T$ 同行恒等式。设 $Q$ 为 Hanna 三角形 A102316,按如下规则编码:$Q(n,0)=1$;对 $0<k<n$,$Q(n,k)=Q(n,k-1)+(k+1)Q(n-1,k)$;对 $n>0$,$Q(n,n)=Q(n,n-1)$。则对所有 $0\\le k\\le n$,$Q(n,k)=P(n+1,k)\\big|_{x=0}$,且对所有 $n$,$Q(n,n)=T(n,0)$。",
+     "motivation": "它联系了 OEIS 中的两个三角形 A102316 与 A102086,并指出前者的对角线即后者的第一列(记录于 A082161),与 Callan 以及 Elvey Price–Fang–Wallner 的路径模型相关。",
+     "credit": "Ma 与 Zhang;对角线的识别记录于 OEIS A082161(Hanna,2005)。",
+     "contribution": "在 $x=0$ 处计算 $P$ 的递推恰得到 $Q$ 的规则($n>0$ 时项 $(n+1)P(n,n)$ 在 $x=0$ 处为零),由归纳得 $Q(n,k)=P(n+1,k)(0)$;对角线结论再由 $k=0$ 的行恒等式得到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the row identity and the lattice recurrence, approachable once the main theorem is available.",
+     "zh": "这是行恒等式与格点递推的简短推论,在主定理给定后易于入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-76df419a1aa90253fef52bb0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "With w_i=i+1, evaluating the P recurrence at x=0 gives exactly the encoded rules. The first column is w_0^{n+1}=1, the interior rule holds, and the diagonal repeats the previous entry because the term (n+1)P(n,n) vanishes at x=0 for n>0. The Lean statement says Q(n,k)=P(n+1,k)(0) for k<=n and Q(n,n)=T(n,0), which is the corollary. It is non-vacuous, since Q is determined row by row from Q(0,0)=1."
+   },
+   "provenance": {
+    "whole_key": "097e142a377a15acd94c729a68c7f5415d82c6ca75e1cd4730cd0776c22ded43",
+    "child_key": "e09d1b9ff75b34da30cea6e3964ce826329df345d0257f86eebfeb656e0a48fe",
+    "whole_proposal_sha256": "eab546159376453f7d525642bcd2cd4deb037fff5a2653d290d92bc1175a2301",
+    "whole_audit_sha256": "285d6485e0662aebca60bbd55c4e2c48ab0915646a321d7bc775e6bbe7b63a31",
+    "proposal_sha256": "b6e93522d232f912f589b5ebb559afc217d57111b2fd01ea23ded52d0fba2eb6",
+    "audit_sha256": "9cfe98ccf5fe8150cb2b26d2f82a154cc0952d9d3e11d81e3cda500fb3b99909"
+   }
+  },
+  {
+   "id": "direct-534a8faa6d0d5d28fb970650",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6ee5f7734cedd48c3dd589672b6e9a47135c5349bd96c0ff0621118513abd94b",
+    "bytes": 13689,
+    "locator": "quote_1: bytes 9011..9069 sha256 c9f9536d52eea9bca11c6f5f92d6bb86dbed84e979434777949d798b5721c624"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source eq. (polynomial): P(a,a)=x^a, P(a,b)=0 for b>a, and for 0<=b<a\n-- P(a,b)=P(a,b-1)+w_b P(a-1,b) (with P(a,-1)=0).\ndef IsPTable {A : Type} [CommRing A] (w : ℕ → A) (P : ℕ → ℕ → A[X]) : Prop :=\n  (∀ a, P a a = X ^ a) ∧ (∀ a b, a < b → P a b = 0) ∧\n  (∀ a b, b < a → P a b = (if b = 0 then 0 else P a (b - 1)) + C (w b) * P (a - 1) b)\n\n-- Source eq. (triangle): T(n,n)=w_n, T(n,k)=(T^2)(n-1,k) for k<n, T lower triangular.\ndef IsTTable {A : Type} [CommRing A] (w : ℕ → A) (T : ℕ → ℕ → A) : Prop :=\n  (∀ n, T n n = w n) ∧ (∀ n k, n < k → T n k = 0) ∧\n  (∀ n k, k < n → T n k = ∑ j ∈ Finset.Icc k (n - 1), T (n - 1) j * T j k)\n\n-- B_m(t) of Bacher-Reutenauer eq. (4), evaluated at integers t: B_0(t)=t,\n-- B_{m+1}(t)=sum_{i=0}^m B_i(t+1) B_{m-i}(t+i+1). Any such family is unique.\ndef wishpool_target_prop : Prop :=\n  ∀ (B : ℕ → ℤ → ℤ), (∀ t, B 0 t = t) →\n    (∀ m t, B (m + 1) t = ∑ i ∈ Finset.range (m + 1), B i (t + 1) * B (m - i) (t + i + 1)) →\n    ∀ (P : ℕ → ℕ → ℤ[X]) (T : ℕ → ℕ → ℤ),\n      IsPTable (fun i : ℕ => (i : ℤ) + 1) P → IsTTable (fun i : ℕ => (i : ℤ) + 1) T →\n      ∀ N k, k ≤ N →\n        T N k = (-1) ^ (N - k + 1) * B (N - k) (-(N : ℤ) - 1) ∧\n        (-1) ^ (N - k + 1) * B (N - k) (-(N : ℤ) - 1) = (P (N + 1) N).coeff k\n",
+   "target_sha256": "8c46a7015753f8ce877d7eb7ab25e222f273732d342354c2b141712726b987c5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8c46a7015753f8ce877d7eb7ab25e222f273732d342354c2b141712726b987c5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:11:21.182583531Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "w_i=i+1 over Z; T, P as in Theorem 1. B_m(t) are the Bacher-Reutenauer polynomials with B_0(t)=t and B_{m+1}(t)=sum_{i=0}^m B_i(t+1) B_{m-i}(t+i+1) (their eq. (4)).",
+     "domains": "N,k natural with k<=N; t integer; values in Z.",
+     "quantifiers": "For every family B satisfying the recurrence, every N and 0<=k<=N: T(N,k)=(-1)^{N-k+1}B_{N-k}(-N-1)=[x^k]P(N+1,N).",
+     "assumptions": "B satisfies B_0(t)=t and eq. (4) for all integer t.",
+     "conclusions": "T(N,k)=(-1)^{N-k+1}B_{N-k}(-N-1) and this equals [x^k]P(N+1,N).",
+     "boundaries": "k=N: (-1)^1 B_0(-N-1)=N+1=T(N,N). N=0 included.",
+     "nonvacuity": "B is determined by the recurrence (B_1(t)=(t+1)^2 etc.); T,P exist by Theorem 1.",
+     "why_useful": "Shows Kurkov's identity follows from the published Bacher-Reutenauer recurrences by signed evaluation.",
+     "prerequisites": "Bacher-Reutenauer (2013) Sec. 11 equations (4), (6) and B_m(t)=(t+m)Q_{m+1,1}(t)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Specialisation of the Bacher–Reutenauer polynomials: signed evaluation gives Hanna's triangle",
+     "statement": "Let $w_i=i+1$ over $\\mathbb Z$, with $T,P$ as in the row identity. Let $B_m(t)$ be the Bacher–Reutenauer polynomials, $B_0(t)=t$ and $B_{m+1}(t)=\\sum_{i=0}^{m}B_i(t+1)\\,B_{m-i}(t+i+1)$ (their equation (4)). Then for all $0\\le k\\le N$, $T(N,k)=(-1)^{N-k+1}B_{N-k}(-N-1)=[x^k]P(N+1,N)$.",
+     "motivation": "It shows Kurkov's identity also follows from the published Bacher–Reutenauer recurrences by a signed evaluation, tying Hanna's triangle to their polynomial family.",
+     "credit": "Ma and Zhang, built on Bacher and Reutenauer (2013, Sec. 11).",
+     "contribution": "Evaluating $B_m$ at $-N-1$ with sign $(-1)^{m+1}$ and reversing the lattice recurrence turns eq. (4) into the matrix-square recurrence for $T$; the base case is $k=N$: $-B_0(-N-1)=N+1=T(N,N)$. The equality with $[x^k]P(N+1,N)$ comes from the row identity."
+    },
+    "zh": {
+     "title": "Bacher–Reutenauer 多项式的特化:带符号取值给出 Hanna 三角形",
+     "statement": "取 $\\mathbb Z$ 上 $w_i=i+1$,$T,P$ 同行恒等式。设 $B_m(t)$ 为 Bacher–Reutenauer 多项式,$B_0(t)=t$,$B_{m+1}(t)=\\sum_{i=0}^{m}B_i(t+1)\\,B_{m-i}(t+i+1)$(其方程 (4))。则对所有 $0\\le k\\le N$,$T(N,k)=(-1)^{N-k+1}B_{N-k}(-N-1)=[x^k]P(N+1,N)$。",
+     "motivation": "这表明 Kurkov 恒等式也可由已发表的 Bacher–Reutenauer 递推经带符号取值得到,把 Hanna 三角形与其多项式族联系起来。",
+     "credit": "Ma 与 Zhang,基于 Bacher 与 Reutenauer(2013,第 11 节)。",
+     "contribution": "在 $-N-1$ 处取 $B_m$ 的值并乘以 $(-1)^{m+1}$,再反转格点递推,方程 (4) 化为 $T$ 的矩阵平方递推;基础情形 $k=N$:$-B_0(-N-1)=N+1=T(N,N)$。与 $[x^k]P(N+1,N)$ 的相等由行恒等式给出。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It requires the external Bacher–Reutenauer polynomial family and a delicate signed reversal of the recurrences.",
+     "zh": "它需要外部的 Bacher–Reutenauer 多项式族以及对递推的精细带符号反转。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-76df419a1aa90253fef52bb0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The recurrence B 0 t = t and B (m+1) t = sum_{i<=m} B i (t+1) * B (m-i) (t+i+1) is transcribed correctly. The conclusion T N k = (-1)^(N-k+1) B_{N-k}(-N-1) = coeff_k P(N+1,N) matches the source. Hand checks agree: k=N gives -B_0(-N-1)=N+1=T(N,N), and N=1,k=0 gives B_1(-2)=1=T(1,0). Natural-number subtraction N-k is safe because k<=N. The w_i=i+1 specialization and the tables are as in Theorem 1."
+   },
+   "provenance": {
+    "whole_key": "097e142a377a15acd94c729a68c7f5415d82c6ca75e1cd4730cd0776c22ded43",
+    "child_key": "b46b668adb4ed95bc6e0421ff825bfcc49825dafc2bcf2e2058c22d8281936db",
+    "whole_proposal_sha256": "eab546159376453f7d525642bcd2cd4deb037fff5a2653d290d92bc1175a2301",
+    "whole_audit_sha256": "285d6485e0662aebca60bbd55c4e2c48ab0915646a321d7bc775e6bbe7b63a31",
+    "proposal_sha256": "0b043bb986cde99de22c0289c32432ba65c174775c05cc2d5b5437c1530bae60",
+    "audit_sha256": "be75174d6bc256926aaf3f152de88230de85308364a314a97e00e677dd064af8"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

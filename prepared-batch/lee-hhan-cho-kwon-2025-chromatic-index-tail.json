@@ -1,0 +1,189 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "lee-hhan-cho-kwon-2025-chromatic-index-tail",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25321308-the-sharp-chromatic-index-tail-scale-for-the-conjecture-of-lee-hhan-cho-and",
+  "revision": "814f7816979fe9d6317073ddf6d15f1e90cf7bdd",
+  "tree": "66203b5f876bdc72c7b90af406e3afbf69383d58"
+ },
+ "archive_sha256": "4c29da34dfcd044f22abb1546624e0dcbec26b9fa4ec51b1e4ea7a796b54ed96",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25321308\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25321309\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6626, \"sha256\": \"4c29da34dfcd044f22abb1546624e0dcbec26b9fa4ec51b1e4ea7a796b54ed96\", \"url\": \"/api/v1/collected-papers/lee-hhan-cho-kwon-2025-chromatic-index-tail/files/source?version=2\"}, \"work\": \"lee-hhan-cho-kwon-2025-chromatic-index-tail\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-dc9bf3e94175c170776537dd",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8037dcb8871bd120c816b3523dbf082464e047ec2c9829f78d23b1e34a300728",
+    "bytes": 8755,
+    "locator": "quote_1: bytes 3655..3880 sha256 dc2e5da71d023eab7fe233a134fb048a2c9ab868b4bce0d00b35ec4778da63ff"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: H(k,m,α) — α independent uniform draws of m-subsets of [k]; occurrences are\ndistinct even if subsets coincide. A colouring with q colours gives intersecting distinct\noccurrences different colours (chromatic index ≤ q). -/\ndef lhck_colorable {k α : ℕ} (S : Fin α → Finset (Fin k)) (q : ℕ) : Prop :=\n  ∃ f : Fin α → Fin q, ∀ i j, i ≠ j → (S i ∩ S j).Nonempty → f i ≠ f j\n\nopen Classical in\n/-- P[χ'(H(k,m,α)) > q] for natural q: fraction of the C(k,m)^α equally likely draws\nwith no proper colouring with q colours. -/\nnoncomputable def lhck_tail (k m α q : ℕ) : ℝ :=\n  (((Finset.univ : Finset (Fin α → {s : Finset (Fin k) // s.card = m})).filter\n      (fun S => ¬ lhck_colorable (fun i => (S i).1) q)).card : ℝ) / ((Nat.choose k m : ℝ) ^ α)\n\n/-- Parameters (eq:param): m = ⌈log₂ t⌉, k = ⌈3(t^(1+c)+2 log₂ t)⌉, α = ⌈β t^(2+c)⌉. -/\nnoncomputable def lhck_m (t : ℕ) : ℕ := ⌈Real.logb 2 (t : ℝ)⌉₊\nnoncomputable def lhck_k (c : ℝ) (t : ℕ) : ℕ :=\n  ⌈3 * ((t : ℝ) ^ (1 + c) + 2 * Real.logb 2 (t : ℝ))⌉₊\nnoncomputable def lhck_alpha (c β : ℝ) (t : ℕ) : ℕ := ⌈β * (t : ℝ) ^ (2 + c)⌉₊\n\n/-- χ'(H) > s for real s ≥ 0 iff no colouring with ⌊s⌋ colours. -/\ndef wishpool_target_prop : Prop :=\n  ∀ c β a : ℝ, 0 < c → 0 < β → 0 < a →\n    Filter.Tendsto\n      (fun t : ℕ =>\n        (-Real.logb 2 (lhck_tail (lhck_k c t) (lhck_m t) (lhck_alpha c β t)\n            ⌊a * (t : ℝ) ^ (1 + c) / Real.logb 2 (t : ℝ)⌋₊)) / (t : ℝ) ^ (1 + c))\n      Filter.atTop (nhds (a * c))\n",
+   "target_sha256": "525354b40455f9ae9becf669ce652fe88255bca9397bf76eeb610a9fe0a78eac",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "525354b40455f9ae9becf669ce652fe88255bca9397bf76eeb610a9fe0a78eac",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:05:06.447973389Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "H(k,m,alpha): alpha independent uniform draws from the m-element subsets of [k]; each draw is a distinct occurrence even if subsets coincide. chi'(H) is the least number of colours in an assignment giving intersecting occurrences different colours (chromatic number of the intersection graph on occurrences). Parameters for integer t>=2: ell=log_2 t, eps=2^{-t^{1+c}}, m=ceil(ell), k=ceil(3(t^{1+c}+2 ell)), alpha=ceil(beta t^{2+c}). H is H(k,m,alpha) with these parameters.",
+     "domains": "c, beta, a real positive constants; t a positive integer tending to infinity; k, m, alpha natural numbers as defined.",
+     "quantifiers": "For all c>0, beta>0, a>0: the limit as t->infinity (through integers) of -log_2 P[chi'(H)>a t^{1+c}/ell] / t^{1+c} exists and equals a*c.",
+     "assumptions": "Only c>0, beta>0, a>0 fixed; the model parameters are the stated functions of t.",
+     "conclusions": "lim_{t->infty} (-log_2 P[chi'(H) > a t^{1+c}/ell]) / t^{1+c} = a c.",
+     "boundaries": "Only large t matters (limit); for small t where m>k the model is degenerate and irrelevant. The threshold a t^{1+c}/ell is real, so chi'>s is equivalent to chi'>floor(s) for s>=0. The probability is positive for large t (the proof gives an explicit positive lower bound), so the logarithm is finite.",
+     "nonvacuity": "The parameters are satisfiable for every t>=2; the paper's example c=1, beta=3 and t a power of two gives integral source parameters. The proof gives positive lower bounds via a binomial-degree clique.",
+     "why_useful": "Gives the exact leading exponential tail of the chromatic index, yields the sharp quantile asymptotics (the corollary), and refutes the O(t log t) conjecture of Lee, Hhan, Cho and Kwon.",
+     "prerequisites": "Binomial vertex-degree distribution, clique lower bound for chi', greedy colouring bound chi' <= max degree + 1, union bounds, binomial coefficient and factorial estimates (r! >= (r/e)^r)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp exponential tail of the chromatic index of a random uniform hypergraph",
+     "statement": "Let $c,\\beta,a>0$ be fixed. For an integer $t\\ge2$ put $\\ell=\\log_2 t$, $m=\\lceil \\ell\\rceil$, $k=\\lceil 3(t^{1+c}+2\\ell)\\rceil$, $\\alpha=\\lceil \\beta t^{2+c}\\rceil$. Let $H$ be the random hypergraph obtained by $\\alpha$ independent uniform draws of an $m$-element subset of $[k]$; each draw is a distinct occurrence even if subsets coincide. $\\chi'(H)$ is the least number of colours that can be assigned to the occurrences so that any two distinct occurrences whose subsets intersect get different colours (the chromatic number of the intersection graph). Then $$\\lim_{t\\to\\infty}\\frac{-\\log_2\\Pr[\\chi'(H)>a\\,t^{1+c}/\\ell]}{t^{1+c}}=a c.$$ (Since $\\chi'$ is an integer, the event is the same as $\\chi'>\\lfloor a t^{1+c}/\\ell\\rfloor$.)",
+     "motivation": "Lee, Hhan, Cho and Kwon conjectured that the chromatic index of this random hypergraph is $O(t\\log t)$ except with probability $\\varepsilon=2^{-t^{1+c}}$. Determining the exact tail exponent tests this conjecture.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note. It responds to the conjecture of Lee, Hhan, Cho and Kwon (arXiv:2507.17871v3, Supplemental Material Section 4, after Eq. (87)).",
+     "contribution": "The lower bound on the tail comes from crowding at a single vertex: a vertex of large degree forces a clique in the intersection graph, and the binomial degree distribution gives an explicit positive probability. The upper bound uses greedy colouring (chromatic index at most maximum degree plus one) together with a union bound over vertices and binomial/factorial estimates. Both bounds give the same leading exponent $ac$."
+    },
+    "zh": {
+     "title": "随机均匀超图色指数的精确指数尾",
+     "statement": "设 $c,\\beta,a>0$ 固定。对整数 $t\\ge2$,令 $\\ell=\\log_2 t$,$m=\\lceil \\ell\\rceil$,$k=\\lceil 3(t^{1+c}+2\\ell)\\rceil$,$\\alpha=\\lceil \\beta t^{2+c}\\rceil$。设 $H$ 为随机超图:独立均匀地抽取 $\\alpha$ 次 $[k]$ 的 $m$ 元子集,每次抽取都是一个不同的出现(即使子集相同)。$\\chi'(H)$ 是能给这些出现染色、使任意两个子集相交的不同出现颜色不同所需的最少颜色数(交图的色数)。则 $$\\lim_{t\\to\\infty}\\frac{-\\log_2\\Pr[\\chi'(H)>a\\,t^{1+c}/\\ell]}{t^{1+c}}=a c.$$(因 $\\chi'$ 为整数,该事件等价于 $\\chi'>\\lfloor a t^{1+c}/\\ell\\rfloor$。)",
+     "motivation": "Lee、Hhan、Cho 与 Kwon 猜想该随机超图的色指数除概率 $\\varepsilon=2^{-t^{1+c}}$ 的情形外为 $O(t\\log t)$。确定精确的尾指数可检验这一猜想。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明,回应 Lee、Hhan、Cho 与 Kwon 的猜想(arXiv:2507.17871v3,补充材料第 4 节,式 (87) 之后)。",
+     "contribution": "尾概率下界来自单个顶点的拥挤:度数很大的顶点在交图中产生团,二项分布的度数给出明确的正概率。上界使用贪心染色(色指数至多为最大度加一)、对顶点的并集界以及二项系数/阶乘估计。两个界给出相同的主导指数 $ac$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the self-contained core theorem, with elementary tools (binomial degrees, greedy colouring, union bound).",
+     "zh": "这是自洽的核心定理,只用初等工具(二项度数、贪心染色、并集界)。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The tail is computed exactly as the proportion of the C(k,m)^α equally likely draws (functions Fin α → m-subsets of Fin k, occurrences distinct) admitting no proper colouring with ⌊s⌋ colours; this matches χ'>s since χ' is an integer, and the colouring condition (distinct intersecting occurrences get different colours) matches the source definition. The Tendsto of (-log₂ P)/t^{1+c} to a·c with all of c,β,a>0 universally quantified is exactly the theorem; the junk-value cases (P=0 giving logb 0 = 0) only occur at small t and do not affect the limit."
+   },
+   "provenance": {
+    "whole_key": "4d80edab5a3cf98dbe24d9f40e1d1ad0b2bee4ae360ad66ac12ba06fa6d5f667",
+    "child_key": "b1d8058cd4b6187b00c02f82ac99f5dbf2e4b640261d141360940acfb7a8d42c",
+    "whole_proposal_sha256": "db38ce95cc963c61a75471fe3ee842c541fb5e7de648a485d33159692a6bb312",
+    "whole_audit_sha256": "850ba36c6767a8532ae9cc372b26539c9eed6b65179dc9ae381ffb18a9acdd5f",
+    "proposal_sha256": "3d600db9bd94b5a8b4281134e4ad35e72711fdaa1786d285e5149ba19e485c68",
+    "audit_sha256": "7cca47bc3a2d6984f391ca059ab579d04c5eac12cd4e3c5538e73d18288f6944"
+   }
+  },
+  {
+   "id": "direct-ae999965b93aee9909c6821a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8037dcb8871bd120c816b3523dbf082464e047ec2c9829f78d23b1e34a300728",
+    "bytes": 8755,
+    "locator": "quote_1: bytes 5867..6053 sha256 bd1a7a326aab6b484f7f0380bff11e5c50a303560d2c4e936d921319d63e1477"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Source: H(k,m,α) — α independent uniform draws of m-subsets of [k]; occurrences are\ndistinct even if subsets coincide. A colouring with q colours gives intersecting distinct\noccurrences different colours (chromatic index ≤ q). -/\ndef lhck_colorable {k α : ℕ} (S : Fin α → Finset (Fin k)) (q : ℕ) : Prop :=\n  ∃ f : Fin α → Fin q, ∀ i j, i ≠ j → (S i ∩ S j).Nonempty → f i ≠ f j\n\nopen Classical in\n/-- P[χ'(H(k,m,α)) > q] for natural q: fraction of the C(k,m)^α equally likely draws\nwith no proper colouring with q colours. -/\nnoncomputable def lhck_tail (k m α q : ℕ) : ℝ :=\n  (((Finset.univ : Finset (Fin α → {s : Finset (Fin k) // s.card = m})).filter\n      (fun S => ¬ lhck_colorable (fun i => (S i).1) q)).card : ℝ) / ((Nat.choose k m : ℝ) ^ α)\n\n/-- Parameters (eq:param): m = ⌈log₂ t⌉, k = ⌈3(t^(1+c)+2 log₂ t)⌉, α = ⌈β t^(2+c)⌉. -/\nnoncomputable def lhck_m (t : ℕ) : ℕ := ⌈Real.logb 2 (t : ℝ)⌉₊\nnoncomputable def lhck_k (c : ℝ) (t : ℕ) : ℕ :=\n  ⌈3 * ((t : ℝ) ^ (1 + c) + 2 * Real.logb 2 (t : ℝ))⌉₊\nnoncomputable def lhck_alpha (c β : ℝ) (t : ℕ) : ℕ := ⌈β * (t : ℝ) ^ (2 + c)⌉₊\n\n/-- Q(t): least q with P[χ'(H) > q] < 2^{-t^{1+c}}. -/\nnoncomputable def lhck_Q (c β : ℝ) (t : ℕ) : ℕ :=\n  sInf {q : ℕ | lhck_tail (lhck_k c t) (lhck_m t) (lhck_alpha c β t) q\n      < (2 : ℝ) ^ (-((t : ℝ) ^ (1 + c)))}\n\ndef wishpool_target_prop : Prop :=\n  ∀ c β : ℝ, 0 < c → 0 < β →\n    Asymptotics.IsEquivalent Filter.atTop\n      (fun t : ℕ => (lhck_Q c β t : ℝ))\n      (fun t : ℕ => (t : ℝ) ^ (1 + c) / (c * Real.logb 2 (t : ℝ)))\n",
+   "target_sha256": "9c127a361788d901fcf8a55e4640daa38c1e3fdc684f7c2fc36ad2f9ab678359",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9c127a361788d901fcf8a55e4640daa38c1e3fdc684f7c2fc36ad2f9ab678359",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:05:13.782132711Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same model H(k,m,alpha) and parameters as in the main theorem (m=ceil(log2 t), k=ceil(3(t^{1+c}+2 log2 t)), alpha=ceil(beta t^{2+c})). Q(t) = least nonnegative integer q with P[chi'(H)>q] < 2^{-t^{1+c}}. ~ denotes asymptotic equivalence (ratio tends to 1).",
+     "domains": "c, beta positive reals; t integer tending to infinity; q natural number.",
+     "quantifiers": "For all c>0, beta>0: Q(t)/(t^{1+c}/(c log2 t)) -> 1 as t->infinity.",
+     "assumptions": "c>0, beta>0 fixed.",
+     "conclusions": "Q(t) ~ t^{1+c}/(c log_2 t); in particular Q(t)/(t log2 t) -> infinity, refuting the conjectured O(t log t) bound.",
+     "boundaries": "The defining set is nonempty (q=alpha gives probability 0), so Q(t) is well defined; in Lean sInf on N is used. Strict inequality < eps as in source.",
+     "nonvacuity": "Parameters are satisfiable, e.g. c=1, beta=3, t power of two gives integral parameters, per the source.",
+     "why_useful": "Pins down the sharp colour threshold at failure probability 2^{-t^{1+c}} and refutes the Lee–Hhan–Cho–Kwon conjecture.",
+     "prerequisites": "The main theorem (tail exponent) for a slightly below and above 1/c, and monotonicity of the tail in q."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Asymptotic size of the number of colours needed to colour a random uniform hypergraph except with exponentially small failure probability",
+     "statement": "With the same model and parameters $\\ell,m,k,\\alpha,H$ as in the tail-exponent theorem (fixed $c,\\beta>0$), let $Q(t)$ be the least nonnegative integer $q$ with $\\Pr[\\chi'(H)>q]<2^{-t^{1+c}}$ (such $q$ exists, e.g. $q=\\alpha$). Then $Q(t)\\sim t^{1+c}/(c\\log_2 t)$ as $t\\to\\infty$, i.e. the ratio tends to $1$. In particular $Q(t)/(t\\log_2 t)\\to\\infty$.",
+     "motivation": "The conjecture of Lee, Hhan, Cho and Kwon asserts an $O(t\\log t)$ colour threshold at failure probability $2^{-t^{1+c}}$; the sharp quantile asymptotics decide it.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note), as a consequence of their tail-exponent theorem; it refutes the conjecture of Lee, Hhan, Cho and Kwon (arXiv:2507.17871v3).",
+     "contribution": "Apply the tail-exponent theorem with $a$ slightly below and slightly above $1/c$ to sandwich $Q(t)$, using monotonicity of the tail in $q$. This gives $Q(t)\\sim t^{1+c}/(c\\log_2 t)$, which grows faster than $t\\log t$, refuting the conjecture."
+    },
+    "zh": {
+     "title": "随机均匀超图在指数小失败概率下所需染色数的渐近大小",
+     "statement": "在与尾指数定理相同的模型和参数 $\\ell,m,k,\\alpha,H$ 下(固定 $c,\\beta>0$),令 $Q(t)$ 为使 $\\Pr[\\chi'(H)>q]<2^{-t^{1+c}}$ 成立的最小非负整数 $q$(这样的 $q$ 存在,例如 $q=\\alpha$)。则当 $t\\to\\infty$ 时 $Q(t)\\sim t^{1+c}/(c\\log_2 t)$,即比值趋于 $1$。特别地 $Q(t)/(t\\log_2 t)\\to\\infty$。",
+     "motivation": "Lee、Hhan、Cho 与 Kwon 的猜想断言在失败概率 $2^{-t^{1+c}}$ 下颜色阈值为 $O(t\\log t)$;精确的分位数渐近可判定该猜想。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文),作为其尾指数定理的推论;它否定了 Lee、Hhan、Cho 与 Kwon 的猜想(arXiv:2507.17871v3)。",
+     "contribution": "对 $a$ 取略小于和略大于 $1/c$ 的值应用尾指数定理,并利用尾概率关于 $q$ 的单调性夹住 $Q(t)$,得到 $Q(t)\\sim t^{1+c}/(c\\log_2 t)$。它增长快于 $t\\log t$,从而否定该猜想。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A corollary of c1 that needs the tail theorem and a monotonicity sandwich argument.",
+     "zh": "这是 c1 的推论,需要尾指数定理和单调性夹逼论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-dc9bf3e94175c170776537dd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Q(t) is sInf of {q : ℕ | tail q < 2^{-t^{1+c}}}, with the same probability model; the set is nonempty (q=α gives probability 0), so sInf is the least element as in the source, with strict inequality as stated. The conclusion is IsEquivalent atTop of Q(t) and t^{1+c}/(c log₂ t), i.e. the source's ~, for all c,β>0; the 'in particular Q/(t ℓ)→∞' is a consequence and need not be separately encoded."
+   },
+   "provenance": {
+    "whole_key": "4d80edab5a3cf98dbe24d9f40e1d1ad0b2bee4ae360ad66ac12ba06fa6d5f667",
+    "child_key": "0b19b19777ba9ca8f8dd4d76e200f25dae06d837bbdf628476234fe0cf1bcfa3",
+    "whole_proposal_sha256": "db38ce95cc963c61a75471fe3ee842c541fb5e7de648a485d33159692a6bb312",
+    "whole_audit_sha256": "850ba36c6767a8532ae9cc372b26539c9eed6b65179dc9ae381ffb18a9acdd5f",
+    "proposal_sha256": "21f4da5638060ea1b98fa9ccb44bb8407d23d496982de5ce9f04eb97b2e49e0b",
+    "audit_sha256": "8874cfdbe83fd0298a73965b6f1d8cd28d195ce8d779745629a9788a9981fd0d"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

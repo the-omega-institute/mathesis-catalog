@@ -1,0 +1,274 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mps-cumulant-coefficient-nonvanishing",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25318347-strongly-log-concave-counterexamples-to-mansanarez-poly-and-swan-s-cumulant",
+  "revision": "ffbde6b565b6c84ce66f62860ac713ba0451bf89",
+  "tree": "18ec7ea5c3b234f327285bdc77f95386689194a7"
+ },
+ "archive_sha256": "f871fb3422024ca330219b4421ee08e49f050a4a524f162e134435a21f6c3eeb",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25318347\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25318348\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10689, \"sha256\": \"f871fb3422024ca330219b4421ee08e49f050a4a524f162e134435a21f6c3eeb\", \"url\": \"/api/v1/collected-papers/mps-cumulant-coefficient-nonvanishing/files/source?version=2\"}, \"work\": \"mps-cumulant-coefficient-nonvanishing\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: verify.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-ab35b5f55cd3bb97b67de698",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e2d0e7d6cd046631126a5cb04f453cf855237cd86095ce4d61cb7f641ed3ea79",
+    "bytes": 15524,
+    "locator": "quote_1: bytes 4706..4941 sha256 602f267f255a5265234e02e9f6cdc27e753884eafceb2e59209a0b348400e060"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory ProbabilityTheory\n\n-- Source: three-point law \\mu_p = (p/2)δ_{-1} + (1-p)δ_0 + (p/2)δ_1\nnoncomputable def mu3 (p : ℝ) : Measure ℝ :=\n  ENNReal.ofReal (p / 2) • Measure.dirac (-1 : ℝ) + ENNReal.ofReal (1 - p) • Measure.dirac (0 : ℝ)\n    + ENNReal.ofReal (p / 2) • Measure.dirac (1 : ℝ)\n\n-- Source: SMD = symmetric, all moments exist, determined among probability laws by its moments.\ndef IsSMD (μ : Measure ℝ) : Prop :=\n  IsProbabilityMeasure μ ∧ μ.map (fun x : ℝ => -x) = μ ∧\n  (∀ n : ℕ, Integrable (fun x : ℝ => x ^ n) μ) ∧\n  ∀ ν : Measure ℝ, IsProbabilityMeasure ν → (∀ n : ℕ, Integrable (fun x : ℝ => x ^ n) ν) →\n    (∀ n : ℕ, ∫ x, x ^ n ∂ν = ∫ x, x ^ n ∂μ) → ν = μ\n\n-- Source: K_j = j-th derivative at 0 of log E e^{tX} (equivalent to the characteristic-function\n-- definition when the mgf exists near 0).\nnoncomputable def cum (μ : Measure ℝ) (j : ℕ) : ℝ :=\n  iteratedDeriv j (cgf (fun x : ℝ => x) μ) 0\n\n-- Appendix A: D_j P = ∑_{i ≥ 1} T_{i+j} ∂P/∂T_i\nnoncomputable def Dop (j : ℕ) (P : MvPolynomial ℕ ℚ) : MvPolynomial ℕ ℚ :=\n  ∑ i ∈ P.vars.filter (fun i => 1 ≤ i), MvPolynomial.X (i + j) * MvPolynomial.pderiv i P\n\n-- L = (D_1^2 - D_2)/2\nnoncomputable def Lop (P : MvPolynomial ℕ ℚ) : MvPolynomial ℕ ℚ :=\n  MvPolynomial.C (1 / 2 : ℚ) * (Dop 1 (Dop 1 P) - Dop 2 P)\n\n-- H P = -1/2 ∑_i ∑_{ℓ=1}^{i-1} C(i,ℓ) T_{1+ℓ} T_{1+i-ℓ} ∂P/∂T_i\nnoncomputable def Hop (P : MvPolynomial ℕ ℚ) : MvPolynomial ℕ ℚ :=\n  - MvPolynomial.C (1 / 2 : ℚ) * ∑ i ∈ P.vars.filter (fun i => 1 ≤ i),\n    ∑ l ∈ Finset.Ico 1 i, MvPolynomial.C (Nat.choose i l : ℚ) * MvPolynomial.X (1 + l) *\n      MvPolynomial.X (1 + (i - l)) * MvPolynomial.pderiv i P\n\n-- Appendix A recurrence: R_2 = 0, R_{n+1} = -∑_{k=1}^{n-1} C(n,k) T_{1+k} T_{1+n-k} T_n + L R_n + H R_n (n ≥ 2)\nnoncomputable def Rpoly : ℕ → MvPolynomial ℕ ℚ\n  | 0 => 0\n  | 1 => 0\n  | 2 => 0\n  | (m + 3) =>\n    - ∑ k ∈ Finset.Ico 1 (m + 2), MvPolynomial.C (Nat.choose (m + 2) k : ℚ) *\n        MvPolynomial.X (1 + k) * MvPolynomial.X (1 + (m + 2 - k)) * MvPolynomial.X (m + 2)\n      + Lop (Rpoly (m + 2)) + Hop (Rpoly (m + 2))\n\n-- a_n = coefficient of the first power of T_n in R_{n+1}; 𝒜_n(X) = a_n(K_2(X),...,K_{n-1}(X)).\n-- Coefficient of T_n^1 = (∂/∂T_n R_{n+1}) evaluated at T_n = 0; other variables set to cumulants.\nnoncomputable def calA (μ : Measure ℝ) (n : ℕ) : ℝ :=\n  MvPolynomial.aeval (fun j : ℕ => if j = n then (0 : ℝ) else cum μ j)\n    (MvPolynomial.pderiv n (Rpoly (n + 1)))\n\nnoncomputable def Qpoly (p : ℝ) : ℝ := 56700 * p ^ 4 - 56700 * p ^ 3 + 18165 * p ^ 2 - 1950 * p + 41\n\ndef wishpool_target_prop : Prop :=\n  (∃ p : ℝ, 1 / 100 < p ∧ p < 1 / 20 ∧ Qpoly p = 0) ∧\n  ∀ p : ℝ, 1 / 100 < p → p < 1 / 20 → Qpoly p = 0 →\n    IsSMD (mu3 p) ∧\n    0 < cum (mu3 p) 2 ∧ 0 < cum (mu3 p) 4 ∧ 0 < cum (mu3 p) 6 ∧ cum (mu3 p) 8 < 0 ∧\n    calA (mu3 p) 6 < 0 ∧ calA (mu3 p) 8 < 0 ∧ calA (mu3 p) 10 = 0\n",
+   "target_sha256": "d6f8ed5b2a779057cea6bcde3d017512d8789e4c20fec9646d7eecbd117d9134",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d6f8ed5b2a779057cea6bcde3d017512d8789e4c20fec9646d7eecbd117d9134",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:20.758244898Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Q(p)=56700p^4-56700p^3+18165p^2-1950p+41. mu_p=(p/2)delta_{-1}+(1-p)delta_0+(p/2)delta_1 for 0<p<1; X_p ~ mu_p. SMD: symmetric, all moments exist, determined among probability laws on R by its moments. Cumulants K_j(X)=(-i)^j (log phi_X)^{(j)}(0); for these laws equivalently the j-th derivative at 0 of log E e^{tX}. Entropy-derivative polynomials R_n (Appendix A): R_2=0, R_{n+1}=-sum_{k=1}^{n-1} C(n,k) T_{1+k}T_{1+n-k}T_n + L R_n + H R_n, with D_jP=sum_{i>=1}T_{i+j} dP/dT_i, L=(D_1^2-D_2)/2, HP=-1/2 sum_i sum_{l=1}^{i-1} C(i,l) T_{1+l}T_{1+i-l} dP/dT_i. a_n is the coefficient of T_n^1 in R_{n+1} (a polynomial in T_2..T_{n-1}); A_n(X)=a_n(K_2(X),...,K_{n-1}(X)).",
+     "domains": "p real; X_p a real random variable with law mu_p; indices j and n natural numbers; polynomials R_n over Q in variables T_1,T_2,...",
+     "quantifiers": "(exists p in (1/100,1/20) with Q(p)=0) AND (for all p in (1/100,1/20) with Q(p)=0: mu_p is SMD and the listed sign conditions hold).",
+     "assumptions": "Only p in (1/100,1/20) and Q(p)=0.",
+     "conclusions": "A root of Q exists in (1/100,1/20); at every such root mu_p is SMD, K_2,K_4,K_6>0, K_8<0, A_6<0, A_8<0 and A_10=0. Hence Remark 3.31 of Mansanarez-Poly-Swan (every SMD law satisfies A_{2m}!=0 for all m>=3) is false.",
+     "boundaries": "Strict inequalities as stated; the open interval endpoints 1/100 and 1/20 excluded. A_10=0 is an equality, A_6 and A_8 are nonzero.",
+     "nonvacuity": "Q(1/100)=23260367/1000000>0 and Q(1/20)=-28513/1600<0 so a root exists in the interval (intermediate value theorem, as in the proof).",
+     "why_useful": "Gives an explicit finitely supported counterexample to the cumulant nonvanishing assertion (Remark 3.31) used as hypothesis of the MMSE identification theorem.",
+     "prerequisites": "Coefficient formulas A_6=-140K_4^2, A_8=-1008K_4K_6, A_10=-132(21K_6^2+20K_4K_8) for symmetric laws (MPS Thm 1.2/Remark 1.5, and Appendix A recurrence), moment-cumulant recursion, identity 21K_6^2+20K_4K_8=p^2Q(p), moment-determinacy via int x^2(x^2-1)^2 dnu=0."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A symmetric three-point law whose tenth cumulant coefficient vanishes while its sixth and eighth cumulant coefficients are negative",
+     "statement": "Let $\\mu_p=\\tfrac p2\\delta_{-1}+(1-p)\\delta_0+\\tfrac p2\\delta_1$ and $X_p\\sim\\mu_p$, and let $Q(p)=56700p^4-56700p^3+18165p^2-1950p+41$. The polynomials $R_n$ in $T_1,T_2,\\dots$ are defined by $R_2=0$ and $R_{n+1}=-\\sum_{k=1}^{n-1}\\binom nk T_{1+k}T_{1+n-k}T_n+LR_n+HR_n$, where $D_jP=\\sum_{i\\ge1}T_{i+j}\\,\\partial P/\\partial T_i$, $L=(D_1^2-D_2)/2$ and $HP=-\\tfrac12\\sum_i\\sum_{l=1}^{i-1}\\binom il T_{1+l}T_{1+i-l}\\,\\partial P/\\partial T_i$. Let $a_n$ be the coefficient of $T_n^1$ in $R_{n+1}$, and $A_n(X)=a_n(\\kappa_2(X),\\dots,\\kappa_{n-1}(X))$, with $\\kappa_j$ the cumulants. Claim: there is $p\\in(1/100,1/20)$ with $Q(p)=0$, and for every such $p$ the law $\\mu_p$ is SMD (symmetric, all moments finite, determined by its moments), $\\kappa_2,\\kappa_4,\\kappa_6>0$, $\\kappa_8<0$, and $A_6(X_p)<0$, $A_8(X_p)<0$, $A_{10}(X_p)=0$.",
+     "motivation": "Mansanarez, Poly and Swan's work on derivatives of entropy and the MMSE conjecture uses the assertion that for every symmetric moment-determinate law $A_{2m}\\ne0$ for all $m\\ge3$. An explicit finitely supported law tests this assertion.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It builds on the entropy-derivative polynomials and coefficient formulas of Mansanarez, Poly and Swan (arXiv:2311.04831v2) and on Ledoux's recurrence. It refutes their Remark 3.31.",
+     "contribution": "For symmetric laws $A_6=-140\\kappa_4^2$, $A_8=-1008\\kappa_4\\kappa_6$ and $A_{10}=-132(21\\kappa_6^2+20\\kappa_4\\kappa_8)$. For $\\mu_p$ one computes $21\\kappa_6^2+20\\kappa_4\\kappa_8=p^2Q(p)$, so $A_{10}=0$ exactly at roots of $Q$. The intermediate value theorem gives a root in $(1/100,1/20)$, where the signs of the cumulants give $A_6,A_8<0$. Moment determinacy follows from a moment identity for finitely supported laws."
+    },
+    "zh": {
+     "title": "对称三点分布:其第十阶累积量系数为零,而第六阶与第八阶累积量系数为负",
+     "statement": "设 $\\mu_p=\\tfrac p2\\delta_{-1}+(1-p)\\delta_0+\\tfrac p2\\delta_1$,$X_p\\sim\\mu_p$,并设 $Q(p)=56700p^4-56700p^3+18165p^2-1950p+41$。多项式 $R_n$(变量 $T_1,T_2,\\dots$)由 $R_2=0$ 及 $R_{n+1}=-\\sum_{k=1}^{n-1}\\binom nk T_{1+k}T_{1+n-k}T_n+LR_n+HR_n$ 定义,其中 $D_jP=\\sum_{i\\ge1}T_{i+j}\\,\\partial P/\\partial T_i$,$L=(D_1^2-D_2)/2$,$HP=-\\tfrac12\\sum_i\\sum_{l=1}^{i-1}\\binom il T_{1+l}T_{1+i-l}\\,\\partial P/\\partial T_i$。令 $a_n$ 为 $R_{n+1}$ 中 $T_n^1$ 的系数,$A_n(X)=a_n(\\kappa_2(X),\\dots,\\kappa_{n-1}(X))$,$\\kappa_j$ 为累积量。结论:存在 $p\\in(1/100,1/20)$ 使 $Q(p)=0$,且对每个这样的 $p$,$\\mu_p$ 是 SMD(对称、各阶矩有限、由矩唯一确定),$\\kappa_2,\\kappa_4,\\kappa_6>0$,$\\kappa_8<0$,并且 $A_6(X_p)<0$,$A_8(X_p)<0$,$A_{10}(X_p)=0$。",
+     "motivation": "Mansanarez、Poly 与 Swan 关于熵的导数与 MMSE 猜想的工作使用了如下断言:对每个对称矩确定分布,所有 $m\\ge3$ 都有 $A_{2m}\\ne0$。用一个显式的有限支撑分布来检验该断言。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。基于 Mansanarez、Poly 和 Swan(arXiv:2311.04831v2)的熵导数多项式及系数公式,以及 Ledoux 的递推。该结果否定了他们的 Remark 3.31。",
+     "contribution": "对对称分布有 $A_6=-140\\kappa_4^2$,$A_8=-1008\\kappa_4\\kappa_6$,$A_{10}=-132(21\\kappa_6^2+20\\kappa_4\\kappa_8)$。对 $\\mu_p$ 计算得 $21\\kappa_6^2+20\\kappa_4\\kappa_8=p^2Q(p)$,故 $A_{10}=0$ 恰在 $Q$ 的根处成立。由介值定理在 $(1/100,1/20)$ 中有根,此处累积量的符号给出 $A_6,A_8<0$。矩确定性由有限支撑分布的一个矩恒等式得到。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A concrete explicit three-point law and a finite computation with cumulants; the most self-contained.",
+     "zh": "具体的三点分布与有限的累积量计算,最为自成一体。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement has the existence of a root of Qpoly in (1/100,1/20) and then, for every such root, IsSMD (mu3 p), K2,K4,K6>0, K8<0, A6<0, A8<0, A10=0, exactly as Theorem 1. The Rpoly recurrence (R_2=0, R_{n+1}=-sum C(n,k)T_{1+k}T_{1+n-k}T_n+LR_n+HR_n, index ranges Ico 1 n) matches Appendix A, and calA takes dR_{n+1}/dT_n at T_n=0, which equals the T_n^1 coefficient because R_{n+1} is quadratic in T_n. The cumulants are defined from the cgf via iteratedDeriv, which the source states is equivalent. A and K are computed from the recurrence rather than from the printed formulas. Both conjuncts are satisfiable by the paper's IVT argument."
+   },
+   "provenance": {
+    "whole_key": "b35558cc07464c522a95b8ac7c78006068d90b6eff4211fd4ba65ac8d59e979a",
+    "child_key": "d3c8af2035e133a8da29ddb7606708940470edf65bb7cea8970d7f77e19f48c2",
+    "whole_proposal_sha256": "dd67eebca21241cd05b0422f17c71e5c64ae216b4d32a276346e555032d00bdc",
+    "whole_audit_sha256": "8aae741c5dbaaf2c4ecdee97b4e396e5a84cde48fa87ebbb7c96fead355c9d85",
+    "proposal_sha256": "2b4ebd12c49c781d30055b2583b86594a9ae3cfcec06e30fcd40ecf208c263a3",
+    "audit_sha256": "46791a6704ffd2185c3e1a0225c30bc5e75fd9e33ef6d599feac4f0b6572746e"
+   }
+  },
+  {
+   "id": "direct-6dfb5e9bb7da31f53d416baf",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e2d0e7d6cd046631126a5cb04f453cf855237cd86095ce4d61cb7f641ed3ea79",
+    "bytes": 15524,
+    "locator": "quote_1: bytes 7043..7377 sha256 3cb423bb3613d73fe686b9f52bc19754e17444ce86cb44b7d01bf47176520bba"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory ProbabilityTheory\n\n-- Source: three-point law \\mu_p = (p/2)δ_{-1} + (1-p)δ_0 + (p/2)δ_1\nnoncomputable def mu3 (p : ℝ) : Measure ℝ :=\n  ENNReal.ofReal (p / 2) • Measure.dirac (-1 : ℝ) + ENNReal.ofReal (1 - p) • Measure.dirac (0 : ℝ)\n    + ENNReal.ofReal (p / 2) • Measure.dirac (1 : ℝ)\n\n-- Source: SMD = symmetric, all moments exist, determined among probability laws by its moments.\ndef IsSMD (μ : Measure ℝ) : Prop :=\n  IsProbabilityMeasure μ ∧ μ.map (fun x : ℝ => -x) = μ ∧\n  (∀ n : ℕ, Integrable (fun x : ℝ => x ^ n) μ) ∧\n  ∀ ν : Measure ℝ, IsProbabilityMeasure ν → (∀ n : ℕ, Integrable (fun x : ℝ => x ^ n) ν) →\n    (∀ n : ℕ, ∫ x, x ^ n ∂ν = ∫ x, x ^ n ∂μ) → ν = μ\n\n-- Source: K_j = j-th derivative at 0 of log E e^{tX} (equivalent to the characteristic-function\n-- definition when the mgf exists near 0).\nnoncomputable def cum (μ : Measure ℝ) (j : ℕ) : ℝ :=\n  iteratedDeriv j (cgf (fun x : ℝ => x) μ) 0\n\n-- Appendix A: D_j P = ∑_{i ≥ 1} T_{i+j} ∂P/∂T_i\nnoncomputable def Dop (j : ℕ) (P : MvPolynomial ℕ ℚ) : MvPolynomial ℕ ℚ :=\n  ∑ i ∈ P.vars.filter (fun i => 1 ≤ i), MvPolynomial.X (i + j) * MvPolynomial.pderiv i P\n\n-- L = (D_1^2 - D_2)/2\nnoncomputable def Lop (P : MvPolynomial ℕ ℚ) : MvPolynomial ℕ ℚ :=\n  MvPolynomial.C (1 / 2 : ℚ) * (Dop 1 (Dop 1 P) - Dop 2 P)\n\n-- H P = -1/2 ∑_i ∑_{ℓ=1}^{i-1} C(i,ℓ) T_{1+ℓ} T_{1+i-ℓ} ∂P/∂T_i\nnoncomputable def Hop (P : MvPolynomial ℕ ℚ) : MvPolynomial ℕ ℚ :=\n  - MvPolynomial.C (1 / 2 : ℚ) * ∑ i ∈ P.vars.filter (fun i => 1 ≤ i),\n    ∑ l ∈ Finset.Ico 1 i, MvPolynomial.C (Nat.choose i l : ℚ) * MvPolynomial.X (1 + l) *\n      MvPolynomial.X (1 + (i - l)) * MvPolynomial.pderiv i P\n\n-- Appendix A recurrence: R_2 = 0, R_{n+1} = -∑_{k=1}^{n-1} C(n,k) T_{1+k} T_{1+n-k} T_n + L R_n + H R_n (n ≥ 2)\nnoncomputable def Rpoly : ℕ → MvPolynomial ℕ ℚ\n  | 0 => 0\n  | 1 => 0\n  | 2 => 0\n  | (m + 3) =>\n    - ∑ k ∈ Finset.Ico 1 (m + 2), MvPolynomial.C (Nat.choose (m + 2) k : ℚ) *\n        MvPolynomial.X (1 + k) * MvPolynomial.X (1 + (m + 2 - k)) * MvPolynomial.X (m + 2)\n      + Lop (Rpoly (m + 2)) + Hop (Rpoly (m + 2))\n\n-- a_n = coefficient of the first power of T_n in R_{n+1}; 𝒜_n(X) = a_n(K_2(X),...,K_{n-1}(X)).\n-- Coefficient of T_n^1 = (∂/∂T_n R_{n+1}) evaluated at T_n = 0; other variables set to cumulants.\nnoncomputable def calA (μ : Measure ℝ) (n : ℕ) : ℝ :=\n  MvPolynomial.aeval (fun j : ℕ => if j = n then (0 : ℝ) else cum μ j)\n    (MvPolynomial.pderiv n (Rpoly (n + 1)))\n\nnoncomputable def Qpoly (p : ℝ) : ℝ := 56700 * p ^ 4 - 56700 * p ^ 3 + 18165 * p ^ 2 - 1950 * p + 41\n\n-- Law of Y_σ = (X_p + σ Z)/√(p+σ²), Z standard Gaussian independent of X_p\nnoncomputable def lawY (p σ : ℝ) : Measure ℝ :=\n  Measure.map (fun q : ℝ × ℝ => (q.1 + σ * q.2) / Real.sqrt (p + σ ^ 2))\n    ((mu3 p).prod (gaussianReal 0 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : ℝ, 1 / 100 < p → p < 1 / 20 → Qpoly p = 0 → ∀ σ : ℝ, 0 < σ →\n    IsSMD (lawY p σ) ∧\n    variance (fun x : ℝ => x) (lawY p σ) = 1 ∧\n    (∃ f : ℝ → ℝ, AnalyticOn ℝ f Set.univ ∧ (∀ x, 0 < f x) ∧\n      lawY p σ = volume.withDensity (fun x => ENNReal.ofReal (f x))) ∧\n    (∀ m : ℝ, ∀ v : NNReal, lawY p σ ≠ gaussianReal m v) ∧\n    calA (lawY p σ) 6 < 0 ∧ calA (lawY p σ) 8 < 0 ∧ calA (lawY p σ) 10 = 0\n",
+   "target_sha256": "648bf4539e023b49069980172137cb0e679b6ce54b4a73aacc417ef3831f45ba",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "648bf4539e023b49069980172137cb0e679b6ce54b4a73aacc417ef3831f45ba",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:27.632956683Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same as c1 (Q, mu_p, SMD, cumulants K_j, polynomials R_n, a_n, A_n). Y_sigma=(X_p+sigma Z)/sqrt(p+sigma^2) with Z standard Gaussian independent of X_p.",
+     "domains": "p real root of Q in (1/100,1/20); sigma>0 real; Z ~ N(0,1) independent of X_p.",
+     "quantifiers": "for all p in (1/100,1/20) with Q(p)=0, for all sigma>0: the listed properties of Y_sigma hold.",
+     "assumptions": "Q(p)=0 with p in (1/100,1/20) (as in the main theorem); sigma>0.",
+     "conclusions": "The law of Y_sigma is SMD, has variance 1, has a density that is strictly positive and real analytic on R, is not Gaussian, and A_6(Y_sigma)<0, A_8(Y_sigma)<0, A_10(Y_sigma)=0.",
+     "boundaries": "sigma=0 excluded (law is then discrete without density). Variance exactly one.",
+     "nonvacuity": "Roots p exist by the main theorem (Q changes sign on [1/100,1/20]); every sigma>0 is allowed.",
+     "why_useful": "Gives smooth, strictly positive analytic density counterexamples to the nonvanishing assertion, which feed the strong log-concavity theorem.",
+     "prerequisites": "Main theorem (c1); mgf finiteness implies moment determinacy (Lin, Theorem 1); scaling K_j(Y)=d^{-j}K_j(X_p) for j>=3, with d=sqrt(p+sigma^2), and weights 8,10,12 of the products in the A formulas."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Gaussian smoothing with variance normalization keeps the cancellation and gives a positive analytic density",
+     "statement": "Let $p\\in(1/100,1/20)$ with $Q(p)=0$, $Z$ an independent standard Gaussian, $\\sigma>0$, and $Y_\\sigma=(X_p+\\sigma Z)/\\sqrt{p+\\sigma^2}$. Then the law of $Y_\\sigma$ is SMD, has variance one, has a strictly positive real analytic density on $\\mathbb R$, is not Gaussian, and satisfies $A_6(Y_\\sigma)<0$, $A_8(Y_\\sigma)<0$, $A_{10}(Y_\\sigma)=0$ (with $Q$, $X_p$, $A_n$ as in the three-point-law theorem).",
+     "motivation": "The nonvanishing assertion is meant for smooth densities, so the counterexample should be a smooth, strictly positive law with unit variance.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their main theorem, using a moment-determinacy criterion of G. D. Lin.",
+     "contribution": "Convolution with a Gaussian changes only the second cumulant, and scaling by $d=\\sqrt{p+\\sigma^2}$ multiplies $\\kappa_j$ by $d^{-j}$ for $j\\ge3$. The products in $A_6,A_8,A_{10}$ have weights 8, 10, 12, so the signs and the vanishing are preserved. A finite moment generating function gives moment determinacy, and the Gaussian mixture gives the analytic positive density."
+    },
+    "zh": {
+     "title": "高斯平滑与方差归一化保持消去现象,并给出正的解析密度",
+     "statement": "设 $p\\in(1/100,1/20)$ 且 $Q(p)=0$,$Z$ 为独立标准高斯,$\\sigma>0$,$Y_\\sigma=(X_p+\\sigma Z)/\\sqrt{p+\\sigma^2}$。则 $Y_\\sigma$ 的分布是 SMD,方差为 1,在 $\\mathbb R$ 上有严格正的实解析密度,不是高斯分布,且 $A_6(Y_\\sigma)<0$,$A_8(Y_\\sigma)<0$,$A_{10}(Y_\\sigma)=0$($Q$、$X_p$、$A_n$ 同三点分布定理)。",
+     "motivation": "非消失断言针对光滑密度,所以反例应当是方差为 1 的光滑、严格正的分布。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其主定理的推论证明,使用了 G. D. Lin 的矩确定性判据。",
+     "contribution": "与高斯卷积只改变二阶累积量,按 $d=\\sqrt{p+\\sigma^2}$ 缩放使 $j\\ge3$ 时 $\\kappa_j$ 乘以 $d^{-j}$。$A_6,A_8,A_{10}$ 中各乘积的权重为 8、10、12,故符号与等于零的性质保持不变。矩母函数有限给出矩确定性,高斯混合给出正的解析密度。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Needs the main theorem plus cumulant scaling and a moment-determinacy criterion.",
+     "zh": "需要主定理、累积量缩放以及矩确定性判据。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ab35b5f55cd3bb97b67de698"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean quantifies over roots p of Q in (1/100,1/20) and all sigma>0. It states that the law of Y_sigma, built as a pushforward of mu3 x N(0,1), is SMD, has variance 1, has a positive analytic density on all of R, is not Gaussian, and has A6<0, A8<0, A10=0. This is each conclusion of Corollary 2. The non-Gaussian clause says the law differs from every gaussianReal m v, which is the correct reading of non-Gaussian and is not vacuous. The shared definitions agree with c1."
+   },
+   "provenance": {
+    "whole_key": "b35558cc07464c522a95b8ac7c78006068d90b6eff4211fd4ba65ac8d59e979a",
+    "child_key": "d68f7c109e47e2fa3bb176216d7b77223771acb0a4df0286920147d80c44dbb8",
+    "whole_proposal_sha256": "dd67eebca21241cd05b0422f17c71e5c64ae216b4d32a276346e555032d00bdc",
+    "whole_audit_sha256": "8aae741c5dbaaf2c4ecdee97b4e396e5a84cde48fa87ebbb7c96fead355c9d85",
+    "proposal_sha256": "966dc8eebfcdefbdecd0e6e226ad8b27a184894d0930c39190e1ca6b908a8fb0",
+    "audit_sha256": "b0877b63791e98ef491e66e529535810e1c10e6282a71cf1cec5880ef1b213c7"
+   }
+  },
+  {
+   "id": "direct-819c3807e9009a9b8cfee907",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e2d0e7d6cd046631126a5cb04f453cf855237cd86095ce4d61cb7f641ed3ea79",
+    "bytes": 15524,
+    "locator": "quote_1: bytes 8590..9095 sha256 8e5589ef1ec953612c5b26b6812b9c563edacd70ef28c9899a1ca7f795f33bcc"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory ProbabilityTheory\n\n-- Source: three-point law \\mu_p = (p/2)δ_{-1} + (1-p)δ_0 + (p/2)δ_1\nnoncomputable def mu3 (p : ℝ) : Measure ℝ :=\n  ENNReal.ofReal (p / 2) • Measure.dirac (-1 : ℝ) + ENNReal.ofReal (1 - p) • Measure.dirac (0 : ℝ)\n    + ENNReal.ofReal (p / 2) • Measure.dirac (1 : ℝ)\n\n-- Law of (X_p + σ Z)/√(p+σ²), Z standard Gaussian independent of X_p\nnoncomputable def lawY (p σ : ℝ) : Measure ℝ :=\n  Measure.map (fun q : ℝ × ℝ => (q.1 + σ * q.2) / Real.sqrt (p + σ ^ 2))\n    ((mu3 p).prod (gaussianReal 0 1))\n\n-- Source: r = p/(1-p) · exp(-1/(2s))\nnoncomputable def rr (p s : ℝ) : ℝ := p / (1 - p) * Real.exp (-1 / (2 * s))\n\n-- f is a positive C² density of the law, with s = σ²\ndef IsDensityOf (p s : ℝ) (f : ℝ → ℝ) : Prop :=\n  ContDiff ℝ 2 f ∧ (∀ x, 0 < f x) ∧\n    lawY p (Real.sqrt s) = volume.withDensity (fun x => ENNReal.ofReal (f x))\n\n-- Source: least log-curvature = inf_y [-(log f)''(y)]\nnoncomputable def leastCurv (f : ℝ → ℝ) : ℝ :=\n  ⨅ y : ℝ, -iteratedDeriv 2 (fun x => Real.log (f x)) y\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : ℝ, 0 < p → p < 1 / 20 →\n    (∃! sst : ℝ, (1 / 4 < sst ∧ sst < 361 / 1440) ∧ 4 * sst * (1 - rr p sst ^ 2) = 1) ∧\n    ∀ sst : ℝ, (1 / 4 < sst ∧ sst < 361 / 1440) ∧ 4 * sst * (1 - rr p sst ^ 2) = 1 →\n    ∀ s : ℝ, 0 < s →\n      (∃ f : ℝ → ℝ, IsDensityOf p s f) ∧\n      ∀ f : ℝ → ℝ, IsDensityOf p s f →\n        leastCurv f = (p + s) * (1 / s - 1 / (4 * s ^ 2 * (1 - rr p s ^ 2))) ∧\n        (ConcaveOn ℝ Set.univ (fun x => Real.log (f x)) ↔ sst ≤ s) ∧\n        (0 < leastCurv f ↔ sst < s)\n",
+   "target_sha256": "a969e2110095c7b0f7e90a5537910673aa420beac8a36bae6bd8915228736734",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a969e2110095c7b0f7e90a5537910673aa420beac8a36bae6bd8915228736734",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:34.907406366Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a positive twice differentiable density f, least log-curvature is inf_y[-(log f)''(y)]; strong log-concavity means this infimum is positive; log-concave means log f concave. mu_p as in c1; r=r(p,s)=(p/(1-p)) e^{-1/(2s)}.",
+     "domains": "p real in (0,1/20); s=sigma^2>0 real; Z standard Gaussian independent of X_p.",
+     "quantifiers": "for all p in (0,1/20): there is a unique s_* in (1/4,361/1440) with 4 s_*(1-r(p,s_*)^2)=1; and for every s>0 the density of (X_p+sqrt(s)Z)/sqrt(p+s) has least log-curvature (p+s)(1/s-1/(4s^2(1-r^2))), is log-concave iff s>=s_*, and strongly log-concave iff s>s_*.",
+     "assumptions": "0<p<1/20, s>0.",
+     "conclusions": "Closed formula for least log-curvature; existence and uniqueness of the threshold s_*(p) in (1/4,361/1440); log-concavity iff s>=s_*; strong log-concavity iff s>s_*. (Consequently for p as in c1 and s>=361/1440 the cancellation occurs in a strongly log-concave density.)",
+     "boundaries": "Endpoint s=s_*: log-concave but not strongly (curvature exactly 0). Interval for s_* is open.",
+     "nonvacuity": "The smoothed law has a positive analytic density (explicit Gaussian mixture, see c2), so the density hypothesis is satisfiable; the statement also asserts existence of such a density.",
+     "why_useful": "Shows the smoothed counterexample family is strongly log-concave for s>s_*(p), so the failure of Remark 3.31 occurs inside strongly log-concave laws.",
+     "prerequisites": "Density g(x)=(1-p)/sqrt(2 pi s) e^{-x^2/(2s)}(1+r cosh(x/s)); formula (log g)''=-1/s+(1/s^2)(v+r^2)/(1+v)^2 with v=r cosh(x/s); algebraic identity for the maximum at v=1-2r^2; monotonicity of H(s)=4s(1-alpha^2 e^{-1/s}), alpha=p/(1-p)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact least log-curvature of the smoothed three-point law and the sharp strong log-concavity threshold",
+     "statement": "Let $0<p<1/20$, $s=\\sigma^2>0$, $Z$ an independent standard Gaussian, and $r=\\frac p{1-p}e^{-1/(2s)}$. The density $f$ of $(X_p+\\sqrt sZ)/\\sqrt{p+s}$ has least log-curvature $\\inf_y[-(\\log f)''(y)]=(p+s)\\bigl(\\frac1s-\\frac1{4s^2(1-r^2)}\\bigr)$. There is a unique $s_*(p)\\in(1/4,361/1440)$ with $4s_*(1-r^2)=1$, with $r$ evaluated at $s_*$. The density is log-concave exactly when $s\\ge s_*(p)$ and strongly log-concave exactly when $s>s_*(p)$.",
+     "motivation": "It shows the counterexample can be taken strongly log-concave, so the nonvanishing assertion fails even in that class.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the Gaussian-convolution log-Hessian identity of Brigati and Pedrotti.",
+     "contribution": "The smoothed density is proportional to $e^{-x^2/(2s)}(1+r\\cosh(x/s))$, and $(\\log g)''=-1/s+s^{-2}(v+r^2)/(1+v)^2$ with $v=r\\cosh(x/s)$. Maximizing over $v$ gives the least curvature, with the maximum at $v=1-2r^2$. Monotonicity of $H(s)=4s(1-\\alpha^2e^{-1/s})$ with $\\alpha=p/(1-p)$ gives the unique threshold."
+    },
+    "zh": {
+     "title": "平滑三点分布的精确最小对数曲率与强对数凹性的尖锐阈值",
+     "statement": "设 $0<p<1/20$,$s=\\sigma^2>0$,$Z$ 为独立标准高斯,$r=\\frac p{1-p}e^{-1/(2s)}$。$(X_p+\\sqrt sZ)/\\sqrt{p+s}$ 的密度 $f$ 的最小对数曲率为 $\\inf_y[-(\\log f)''(y)]=(p+s)\\bigl(\\frac1s-\\frac1{4s^2(1-r^2)}\\bigr)$。存在唯一的 $s_*(p)\\in(1/4,361/1440)$ 使 $4s_*(1-r^2)=1$($r$ 在 $s_*$ 处取值)。密度对数凹当且仅当 $s\\ge s_*(p)$,强对数凹当且仅当 $s>s_*(p)$。",
+     "motivation": "这说明反例可取为强对数凹的,因此非消失断言即使在该类分布中也不成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用了 Brigati 与 Pedrotti 的高斯卷积对数 Hessian 恒等式。",
+     "contribution": "平滑后的密度正比于 $e^{-x^2/(2s)}(1+r\\cosh(x/s))$,且 $(\\log g)''=-1/s+s^{-2}(v+r^2)/(1+v)^2$,其中 $v=r\\cosh(x/s)$。对 $v$ 求最大值(在 $v=1-2r^2$ 处取得)得最小曲率。$H(s)=4s(1-\\alpha^2e^{-1/s})$($\\alpha=p/(1-p)$)的单调性给出唯一的阈值。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires exact analysis of the log-curvature of a Gaussian mixture and a sharp threshold.",
+     "zh": "需要对高斯混合的对数曲率作精确分析并得到尖锐阈值。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-6dfb5e9bb7da31f53d416baf"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For 0<p<1/20 the Lean statement has a unique s* in (1/4,361/1440) with 4s*(1-r^2)=1, with rr = p/(1-p)exp(-1/(2s)) as in the source. For every s>0 it asserts that a positive C^2 density exists. For every such density the least curvature, an iInf of -(log f)'', equals (p+s)(1/s-1/(4s^2(1-r^2))), log f is concave iff s*<=s, and the curvature is positive iff s*<s. This matches the theorem, including the endpoint case. The iInf junk value is harmless because the formula equation pins the value, and the true infimum is finite. Quantifying over all C^2 densities is faithful because a continuous density is unique."
+   },
+   "provenance": {
+    "whole_key": "b35558cc07464c522a95b8ac7c78006068d90b6eff4211fd4ba65ac8d59e979a",
+    "child_key": "7ecea86308a79fbc2d9257c6eaff981ce715aed5c8680899ff05d794a91d0b26",
+    "whole_proposal_sha256": "dd67eebca21241cd05b0422f17c71e5c64ae216b4d32a276346e555032d00bdc",
+    "whole_audit_sha256": "8aae741c5dbaaf2c4ecdee97b4e396e5a84cde48fa87ebbb7c96fead355c9d85",
+    "proposal_sha256": "8f5fc9613bc0dc4d854e6566ae27d7eb81fe232e555e7201e99d9867f01d8879",
+    "audit_sha256": "df90047a0b526ef3ad8607d6423e7f0af9ad688a35b76d8c1a995f854858fc77"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

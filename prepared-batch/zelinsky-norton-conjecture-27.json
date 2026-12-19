@@ -1,0 +1,693 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "zelinsky-norton-conjecture-27",
+ "version": 4,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25400787-the-first-difference-asymptotic-for-zelinsky-s-norton-thresholds",
+  "revision": "db90d0c4c6077f6dc4c2e4a672da19c8bd65a808",
+  "tree": "574476fdcc3b2293c5270b87c81026d0737991bf"
+ },
+ "archive_sha256": "51162ca67a61ee25b5e5fe296af10d305ebde45eca02573a67a90b2499aa17be",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25400787\", \"current_version\": 4, \"doi\": \"10.5281/zenodo.25400788\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9159, \"sha256\": \"51162ca67a61ee25b5e5fe296af10d305ebde45eca02573a67a90b2499aa17be\", \"url\": \"/api/v1/collected-papers/zelinsky-norton-conjecture-27/files/source?version=4\"}, \"work\": \"zelinsky-norton-conjecture-27\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "unresolved candidate: c9"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-ecac4ba1408361198613c609",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v4/manuscript/note.tex",
+    "sha256": "f229f4d00a32dafd1de1a7340ccf6f956dbd3f26b5fe24e1f8fb8e5c46392730",
+    "bytes": 13586,
+    "locator": "quote_1: bytes 2388..2486 sha256 bfc8f6c6eb600ae707819eee729d5121c2de8c649f9739bea444acae42e11f32"
+   },
+   "lean": "import Mathlib\n\n-- p_n: the n-th prime, p_1 = 2 (source Section 1)\nnoncomputable def zp (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)\n\n-- a_alpha(n): least positive k with prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (source Section 1)\nnoncomputable def za (α : ℝ) (n : ℕ) : ℕ :=\n  sInf {k : ℕ | 0 < k ∧ α < ∏ i ∈ Finset.Icc n (n + k - 1), ((zp i : ℝ) / ((zp i : ℝ) - 1))}\n\n-- d_alpha(n) = a_alpha(n+1) - a_alpha(n), signed\nnoncomputable def zd (α : ℝ) (n : ℕ) : ℤ := (za α (n + 1) : ℤ) - (za α n : ℤ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ α : ℝ, 1 < α →\n    Filter.Tendsto (fun n : ℕ => (zd α n : ℝ) / (zp n : ℝ) ^ (α - 1)) Filter.atTop (nhds 1)\n",
+   "target_sha256": "eef53c2caef9e0d3165519880f2e13645b83d6ffb8c9eeafb2541c7006779134",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "eef53c2caef9e0d3165519880f2e13645b83d6ffb8c9eeafb2541c7006779134",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:19:05.025843407Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "p_n is the n-th prime with p_1=2. For alpha>1, a_alpha(n) is the least positive integer k such that prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (strict). d_alpha(n)=a_alpha(n+1)-a_alpha(n).",
+     "domains": "alpha real, alpha>1; n a positive integer.",
+     "quantifiers": "For all real alpha>1: d_alpha(n)/p_n^(alpha-1) -> 1 as n -> infinity.",
+     "assumptions": "Only alpha>1 fixed.",
+     "conclusions": "d_alpha(n) ~ p_n^(alpha-1), i.e. the ratio tends to 1.",
+     "boundaries": "alpha=2 included; alpha<=1 excluded (thresholds undefined/trivial). Thresholds exist since the product over all primes diverges.",
+     "nonvacuity": "Thresholds a_2(n) are tabulated (2,3,7,15,27,...) in the source, so d_alpha is a genuine sequence of positive integers for large n.",
+     "why_useful": "Proves Zelinsky's Conjecture 27 (d_alpha(n) > C eventually) in a sharp quantitative form and extends his alpha=2 divergence result.",
+     "prerequisites": "Mertens product estimate with Rosser-Schoenfeld error, prime number theorem (p_{n+1}/p_n -> 1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "First difference of Norton thresholds is asymptotic to the (alpha−1)-th power of the n-th prime",
+     "statement": "Let $p_n$ be the $n$-th prime ($p_1=2$). For real $\\alpha>1$ let $a_\\alpha(n)$ be the least positive integer $k$ with $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$ (strict inequality), and $d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$. For every real $\\alpha>1$, $d_\\alpha(n)/p_n^{\\alpha-1}\\to1$ as $n\\to\\infty$, i.e. $d_\\alpha(n)\\sim p_n^{\\alpha-1}$.",
+     "motivation": "Zelinsky's Conjecture 27 asks whether the first difference of the Norton thresholds tends to infinity; this gives a sharp quantitative form and extends his $\\alpha=2$ divergence result.",
+     "credit": "Proved by Ma and Zhang (this paper), answering Zelinsky's Conjecture 27 and extending his 2018 divergence result at $\\alpha=2$ (Proposition 54); it uses Zelinsky's Mertens-type estimate (Lemma 4) with Rosser–Schoenfeld error terms.",
+     "contribution": "The proof estimates the Mertens-type product over a window of consecutive primes using Rosser–Schoenfeld bounds, which locates the threshold $a_\\alpha(n)$ precisely in terms of $p_n$. Comparing consecutive windows and using $p_{n+1}/p_n\\to1$ from the prime number theorem gives the asymptotic for the difference."
+    },
+    "zh": {
+     "title": "Norton 阈值的一阶差分渐近于第 n 个素数的 (α−1) 次幂",
+     "statement": "设 $p_n$ 为第 $n$ 个素数（$p_1=2$）。对实数 $\\alpha>1$，令 $a_\\alpha(n)$ 为使 $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$（严格不等）成立的最小正整数 $k$，并令 $d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$。对每个实数 $\\alpha>1$，当 $n\\to\\infty$ 时 $d_\\alpha(n)/p_n^{\\alpha-1}\\to1$，即 $d_\\alpha(n)\\sim p_n^{\\alpha-1}$。",
+     "motivation": "Zelinsky 的猜想 27 问 Norton 阈值的一阶差分是否趋于无穷；本结果给出其精确的定量形式，并推广了他在 $\\alpha=2$ 的发散结果。",
+     "credit": "由 Ma 与 Zhang（本文）证明，回答了 Zelinsky 的猜想 27，并推广其 2018 年在 $\\alpha=2$ 的发散结果（命题 54）；证明使用 Zelinsky 的 Mertens 型估计（引理 4）及 Rosser–Schoenfeld 误差项。",
+     "contribution": "证明借助 Rosser–Schoenfeld 界估计连续素数窗口上的 Mertens 型乘积，从而用 $p_n$ 精确确定阈值 $a_\\alpha(n)$。比较相邻窗口并利用素数定理给出的 $p_{n+1}/p_n\\to1$，即得差分的渐近式。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the paper's main theorem and relies on sharp Mertens-type estimates; the other results mostly follow from it.",
+     "zh": "这是本文主要定理，依赖精细的 Mertens 型估计；其余结果多由它推出。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "za is the least positive k with the strict product inequality over Icc n (n+k-1), matching the source definition; zp is 1-indexed (nth Prime (n-1), p_1=2) and indices used are n>=1 so truncation is harmless. zd is the signed difference and the conclusion zd/p_n^(α-1) -> 1 for every real α>1 is the source's asymptotic equivalence."
+   },
+   "provenance": {
+    "whole_key": "d0bfeaa95c768af3bf60e0317bfddbb62f2a8518707749bec26d15e72ca16687",
+    "child_key": "f2ed276c18531521bc46cccb36ac4dd0c6eace36a6246a9dd80ac55a2cb00eed",
+    "whole_proposal_sha256": "b92dd4f2712025e6332679cfd2d987e69b53bae8696e5aea0c63e504949d9c0a",
+    "whole_audit_sha256": "8b09d20772233303f333cd0c280d48fc085bccd06a7cdd8f6085484a143f8f2d",
+    "proposal_sha256": "eb74b3174207d933c072ccd91e777d391fe6265d2b06f1c4951bb2530a28d452",
+    "audit_sha256": "7dc23dd7e088188cd79f042aa3d0640982e81160937d3a931628f27c5aad3c16"
+   }
+  },
+  {
+   "id": "direct-f5e269a3bdb7e9bca7675486",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v4/manuscript/note.tex",
+    "sha256": "f229f4d00a32dafd1de1a7340ccf6f956dbd3f26b5fe24e1f8fb8e5c46392730",
+    "bytes": 13586,
+    "locator": "quote_1: bytes 4533..4816 sha256 7af87804f652de207f7b4bab5c6ad493da0b153dfa0e29807a01fa185f19ec7e"
+   },
+   "lean": "import Mathlib\n\n-- p_n: the n-th prime, p_1 = 2 (source Section 1)\nnoncomputable def zp (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)\n\n-- a_alpha(n): least positive k with prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (source Section 1)\nnoncomputable def za (α : ℝ) (n : ℕ) : ℕ :=\n  sInf {k : ℕ | 0 < k ∧ α < ∏ i ∈ Finset.Icc n (n + k - 1), ((zp i : ℝ) / ((zp i : ℝ) - 1))}\n\n-- d_alpha(n) = a_alpha(n+1) - a_alpha(n), signed\nnoncomputable def zd (α : ℝ) (n : ℕ) : ℤ := (za α (n + 1) : ℤ) - (za α n : ℤ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ α : ℝ, 1 < α →\n    (Filter.Tendsto (fun X : ℝ =>\n        (Set.ncard {n : ℕ | 1 ≤ n ∧ 0 < zd α n ∧ (zd α n : ℝ) ≤ X} : ℝ) /\n          (Nat.primeCounting ⌊X ^ (1 / (α - 1))⌋₊ : ℝ)) Filter.atTop (nhds 1) ∧\n     Filter.Tendsto (fun X : ℝ =>\n        (Nat.primeCounting ⌊X ^ (1 / (α - 1))⌋₊ : ℝ) /\n          (X ^ (1 / (α - 1)) / ((1 / (α - 1)) * Real.log X))) Filter.atTop (nhds 1) ∧\n     (2 ≤ α → Filter.Tendsto (fun N : ℕ =>\n        (Set.ncard {m : ℕ | 1 ≤ m ∧ m ≤ N ∧ ∃ n : ℕ, 1 ≤ n ∧ zd α n = (m : ℤ)} : ℝ) / (N : ℝ))\n        Filter.atTop (nhds 0)))\n",
+   "target_sha256": "c336a3507026e35c506cbf17115da5446565466ce2e5d8ca1304289c90bacb50",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c336a3507026e35c506cbf17115da5446565466ce2e5d8ca1304289c90bacb50",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:21:46.204370203Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1; beta=1/(alpha-1); pi(y) the prime counting function (encoded as Nat.primeCounting of floor(y)); natural density of a set A of positive integers is lim |A cap [1,N]|/N. The 'positive values of d_alpha' means the set V = {m>=1 : m = d_alpha(n) for some n>=1} of distinct values, not the set of indices.",
+     "domains": "alpha real >1; X real tending to infinity; n positive integers.",
+     "quantifiers": "For all alpha>1: (count of n>=1 with 0<d_alpha(n)<=X)/pi(X^beta) -> 1 and pi(X^beta)/(X^beta/(beta log X)) -> 1 as X->infinity; and if alpha>=2 the set V of positive integers that occur as some d_alpha(n) (n>=1) has natural density 0.",
+     "assumptions": "alpha>1 fixed; density statement only for alpha>=2.",
+     "conclusions": "Both asymptotic equivalences, and density zero of the set of distinct positive values of d_alpha when alpha>=2 (hence infinitely many positive integers are omitted).",
+     "boundaries": "alpha=2 gives beta=1 and density zero; for alpha<2 (beta>1) no density claim. The counted set is finite for each X (follows from c1).",
+     "nonvacuity": "d_alpha takes positive values infinitely often by c1, so the counts are positive and pi(X^beta)>0 for large X.",
+     "why_useful": "Shows the first difference hits positive values only along a sparse, prime-indexed set; implies infinitely many positive integers are omitted for alpha>=2.",
+     "prerequisites": "Theorem (c1), prime number theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counting positive values of the first difference, and density zero for alpha at least 2",
+     "statement": "Let $p_n$ be the $n$-th prime ($p_1=2$). For real $\\alpha>1$ let $a_\\alpha(n)$ be the least positive integer $k$ with $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$ (strict), and $d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$. Let $\\beta=1/(\\alpha-1)$ and let $\\pi(y)$ count primes up to $y$. For every $\\alpha>1$, as $X\\to\\infty$, $\\#\\{n\\ge1:0<d_\\alpha(n)\\le X\\}\\sim\\pi(X^\\beta)\\sim X^\\beta/(\\beta\\log X)$ (the ratios tend to 1). Moreover, if $\\alpha\\ge2$, the set of distinct positive integers $m$ such that $m=d_\\alpha(n)$ for some $n\\ge1$ has natural density $0$ (its intersection with $[1,N]$ has size $o(N)$).",
+     "motivation": "It shows the first difference is positive only along a sparse, prime-indexed set, so infinitely many positive integers are omitted as values for $\\alpha\\ge2$ (relevant to Zelinsky's Question 5).",
+     "credit": "Proved by Ma and Zhang (this paper) as a corollary of their main asymptotic together with the prime number theorem.",
+     "contribution": "Using $d_\\alpha(n)\\sim p_n^{\\alpha-1}$, the indices with $d_\\alpha(n)\\le X$ essentially correspond to primes $p_n\\le X^\\beta$, giving the count $\\pi(X^\\beta)$ and then the prime number theorem form. For $\\alpha\\ge2$ the number of distinct positive values up to $X$ is $O(\\pi(X^\\beta))$, which is $o(X)$."
+    },
+    "zh": {
+     "title": "一阶差分正值的计数，以及指数不小于二时正值出现的零密度",
+     "statement": "设 $p_n$ 为第 $n$ 个素数（$p_1=2$）。对实数 $\\alpha>1$，令 $a_\\alpha(n)$ 为使 $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$（严格不等）成立的最小正整数 $k$，并令 $d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$。设 $\\beta=1/(\\alpha-1)$，$\\pi(y)$ 为不超过 $y$ 的素数个数。对每个 $\\alpha>1$，当 $X\\to\\infty$ 时 $\\#\\{n\\ge1:0<d_\\alpha(n)\\le X\\}\\sim\\pi(X^\\beta)\\sim X^\\beta/(\\beta\\log X)$（比值趋于 1）。此外，若 $\\alpha\\ge2$，则满足对某个 $n\\ge1$ 有 $m=d_\\alpha(n)$ 的不同正整数 $m$ 构成的集合具有自然密度 $0$（它与 $[1,N]$ 的交集大小为 $o(N)$）。",
+     "motivation": "这表明一阶差分仅沿稀疏的、由素数索引的集合取正值，因此当 $\\alpha\\ge2$ 时有无穷多个正整数不是其取值（与 Zelinsky 的问题 5 相关）。",
+     "credit": "由 Ma 与 Zhang（本文）作为其主要渐近结果与素数定理的推论证明。",
+     "contribution": "利用 $d_\\alpha(n)\\sim p_n^{\\alpha-1}$，满足 $d_\\alpha(n)\\le X$ 的下标基本对应素数 $p_n\\le X^\\beta$，得到计数 $\\pi(X^\\beta)$，再由素数定理得后一形式。当 $\\alpha\\ge2$ 时，不超过 $X$ 的不同正值个数为 $O(\\pi(X^\\beta))=o(X)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct corollary of the main theorem c1 combined with the prime number theorem.",
+     "zh": "是主要定理 c1 与素数定理的直接推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ecac4ba1408361198613c609"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The count conjunct uses Set.ncard of indices n>=1 with 0<d<=X divided by π(⌊X^β⌋), and the second conjunct is π/(X^β/(β log X)) -> 1, exactly as in the corollary. The density conjunct under 2≤α now concerns distinct values, matching the proof, and is not vacuous or false."
+   },
+   "provenance": {
+    "whole_key": "d0bfeaa95c768af3bf60e0317bfddbb62f2a8518707749bec26d15e72ca16687",
+    "child_key": "5e0c93443011642d7e8f753dbb80f510b301a5cf385d0b9e5585640fcc0e957f",
+    "whole_proposal_sha256": "b92dd4f2712025e6332679cfd2d987e69b53bae8696e5aea0c63e504949d9c0a",
+    "whole_audit_sha256": "8b09d20772233303f333cd0c280d48fc085bccd06a7cdd8f6085484a143f8f2d",
+    "proposal_sha256": "7bcb3947ee24d7405925c33837f6bc26a07ae2b601ac0c786e060354d9ef598e",
+    "audit_sha256": "a14050ab037a75176fa5a75f1fbefdca711e38142c425d50c1abb073ddf3b78d"
+   }
+  },
+  {
+   "id": "direct-112f1635a273ee9d795ccd97",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v4/manuscript/note.tex",
+    "sha256": "f229f4d00a32dafd1de1a7340ccf6f956dbd3f26b5fe24e1f8fb8e5c46392730",
+    "bytes": 13586,
+    "locator": "quote_1: bytes 5758..5906 sha256 d45fcca50b89bc8e34836ce420791863458018a7e4bdfba1eb7299e75df5325d"
+   },
+   "lean": "import Mathlib\n\n-- p_n: the n-th prime, p_1 = 2 (source Section 1)\nnoncomputable def zp (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)\n\n-- a_alpha(n): least positive k with prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (source Section 1)\nnoncomputable def za (α : ℝ) (n : ℕ) : ℕ :=\n  sInf {k : ℕ | 0 < k ∧ α < ∏ i ∈ Finset.Icc n (n + k - 1), ((zp i : ℝ) / ((zp i : ℝ) - 1))}\n\n-- d_alpha(n) = a_alpha(n+1) - a_alpha(n), signed\nnoncomputable def zd (α : ℝ) (n : ℕ) : ℤ := (za α (n + 1) : ℤ) - (za α n : ℤ)\n\ndef wishpool_target_prop : Prop :=\n  zd 2 1 = 1 ∧ zd 2 2 = 4 ∧ (∀ n : ℕ, 2 ≤ n → 4 ≤ zd 2 n) ∧\n  (∀ n : ℕ, 1 ≤ n → zd 2 n ≠ 2 ∧ zd 2 n ≠ 3)\n",
+   "target_sha256": "12136e2f032f8f691282451c000a0f71dcbd274cc6b5f91e10ddbb29bb918b78",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "12136e2f032f8f691282451c000a0f71dcbd274cc6b5f91e10ddbb29bb918b78",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:19:20.720030783Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1, with alpha=2.",
+     "domains": "n positive integer.",
+     "quantifiers": "d_2(1)=1, d_2(2)=4, and for all n>=2, d_2(n)>=4; hence for all n>=1, d_2(n) not in {2,3}.",
+     "assumptions": "None beyond alpha=2.",
+     "conclusions": "The stated values and the lower bound; values 2 and 3 never occur.",
+     "boundaries": "n=1 included in the final claim; the bound d_2(n)>=4 starts at n=2.",
+     "nonvacuity": "Source table: a_2 = 2,3,7,15,... giving differences 1,4,8,12,..., consistent with the statement.",
+     "why_useful": "Answers Zelinsky's Question 5 negatively at alpha=2 (not every positive integer is a value).",
+     "prerequisites": "Integral comparison for 1/(t-1) over primes in [P,6P] and a finite table of a_2(n) for primes up to 29."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Small first differences at threshold 2",
+     "statement": "Let $p_n$ be the $n$-th prime ($p_1=2$), $a_2(n)$ the least positive integer $k$ with $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>2$ (strict), and $d_2(n)=a_2(n+1)-a_2(n)$. Then $d_2(1)=1$, $d_2(2)=4$, and $d_2(n)\\ge4$ for all $n\\ge2$. Consequently $d_2(n)\\notin\\{2,3\\}$ for every $n\\ge1$.",
+     "motivation": "It answers Zelinsky's Question 5 negatively at $\\alpha=2$: not every positive integer occurs as a first difference.",
+     "credit": "Proved by Ma and Zhang (this paper), answering part of Zelinsky's Question 5.",
+     "contribution": "A comparison of $\\sum 1/(p-1)$ over primes in a window with an integral of $1/(t-1)$ gives $d_2(n)\\ge4$ for large $n$, and a finite table of $a_2(n)$ (values $2,3,7,15,27,\\dots$) handles primes up to 29."
+    },
+    "zh": {
+     "title": "阈值 2 处的小一阶差分",
+     "statement": "设 $p_n$ 为第 $n$ 个素数（$p_1=2$），$a_2(n)$ 为使 $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>2$（严格不等）成立的最小正整数 $k$，$d_2(n)=a_2(n+1)-a_2(n)$。则 $d_2(1)=1$，$d_2(2)=4$，且对所有 $n\\ge2$ 有 $d_2(n)\\ge4$。因此对每个 $n\\ge1$，$d_2(n)\\notin\\{2,3\\}$。",
+     "motivation": "它在 $\\alpha=2$ 时对 Zelinsky 的问题 5 给出否定回答：并非每个正整数都是一阶差分的取值。",
+     "credit": "由 Ma 与 Zhang（本文）证明，回答 Zelinsky 问题 5 的一部分。",
+     "contribution": "通过将窗口内素数上的 $\\sum 1/(p-1)$ 与 $1/(t-1)$ 的积分比较，得到大 $n$ 时 $d_2(n)\\ge4$，再用 $a_2(n)$（取值 $2,3,7,15,27,\\dots$）的有限表处理不超过 29 的素数。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained and elementary at $\\alpha=2$, with a finite verification plus a simple integral comparison.",
+     "zh": "在 $\\alpha=2$ 时自成一体且较初等，只需有限验证加简单的积分比较。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean states zd 2 1 = 1, zd 2 2 = 4, 4 ≤ zd 2 n for n≥2, and zd 2 n ∉ {2,3} for n≥1, exactly the proposition (a_2(1..3)=2,3,7 gives 1 and 4). Boundaries (n=1 included in the last claim, bound starting at n=2) match."
+   },
+   "provenance": {
+    "whole_key": "d0bfeaa95c768af3bf60e0317bfddbb62f2a8518707749bec26d15e72ca16687",
+    "child_key": "4473f244ca85fca763f2897b11f3d1486a09937157b455db37374b148d548f88",
+    "whole_proposal_sha256": "b92dd4f2712025e6332679cfd2d987e69b53bae8696e5aea0c63e504949d9c0a",
+    "whole_audit_sha256": "8b09d20772233303f333cd0c280d48fc085bccd06a7cdd8f6085484a143f8f2d",
+    "proposal_sha256": "82c1eee92ce337eca6d785e0060c21fd85b91d2c40393db607b1ab8ca172711e",
+    "audit_sha256": "a60dab7a0d52461a0001281cb6ff71c87e2747ad890851db4936d88856142ef7"
+   }
+  },
+  {
+   "id": "direct-e1d0bc2c778f9fde83c89367",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v4/manuscript/note.tex",
+    "sha256": "f229f4d00a32dafd1de1a7340ccf6f956dbd3f26b5fe24e1f8fb8e5c46392730",
+    "bytes": 13586,
+    "locator": "quote_1: bytes 8445..8624 sha256 2d9908c3ea32bcada887a62f101907f94ea9e5ea5871e82e4ab58963406720ba"
+   },
+   "lean": "import Mathlib\n\n-- p_n: the n-th prime, p_1 = 2 (source Section 1)\nnoncomputable def zp (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)\n\n-- a_alpha(n): least positive k with prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (source Section 1)\nnoncomputable def za (α : ℝ) (n : ℕ) : ℕ :=\n  sInf {k : ℕ | 0 < k ∧ α < ∏ i ∈ Finset.Icc n (n + k - 1), ((zp i : ℝ) / ((zp i : ℝ) - 1))}\n\n-- d_alpha(n) = a_alpha(n+1) - a_alpha(n), signed\nnoncomputable def zd (α : ℝ) (n : ℕ) : ℤ := (za α (n + 1) : ℤ) - (za α n : ℤ)\n\n-- f_alpha(n) = d_alpha(n) - d_alpha(n-1), n ≥ 2 (source Section 2)\nnoncomputable def zf (α : ℝ) (n : ℕ) : ℤ := zd α n - zd α (n - 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ α : ℝ, 1 < α →\n    Set.Infinite {n : ℕ | 2 ≤ n ∧ 0 < zf α n} ∧\n    (2 ≤ α → ∀ M : ℤ, ∃ n : ℕ, 2 ≤ n ∧ M < zf α n) ∧\n    (α < 2 → Set.Infinite {n : ℕ | 2 ≤ n ∧ zf α n ≤ 0})\n",
+   "target_sha256": "fe20975460804c1152227e45613443ae6543f0c2ba0408ab0bea4e4e6a8682f3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fe20975460804c1152227e45613443ae6543f0c2ba0408ab0bea4e4e6a8682f3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:19:28.776833885Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1; f_alpha(n)=d_alpha(n)-d_alpha(n-1) for n>=2.",
+     "domains": "alpha real >1; n integer >=2.",
+     "quantifiers": "For all alpha>1: infinitely many n with f_alpha(n)>0; if alpha>=2, for every M some n has f_alpha(n)>M; if alpha<2, infinitely many n with f_alpha(n)<=0.",
+     "assumptions": "alpha>1; case hypotheses alpha>=2 or alpha<2 for the respective parts.",
+     "conclusions": "The three stated properties.",
+     "boundaries": "alpha=2 falls in the unbounded-positive-values case only.",
+     "nonvacuity": "Follows from c1 (d_alpha grows like p_n^(alpha-1)); f_2 values 0 and -2 occur by c5.",
+     "why_useful": "Partly answers Zelinsky's questions on f_alpha.",
+     "prerequisites": "Theorem (c1), p_N ~ N log N, summation argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sign behaviour of second differences",
+     "statement": "Let $p_n$ be the $n$-th prime ($p_1=2$). For real $\\alpha>1$ let $a_\\alpha(n)$ be the least positive integer $k$ with $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$ (strict), $d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$, and $f_\\alpha(n)=d_\\alpha(n)-d_\\alpha(n-1)$ for $n\\ge2$ (integer-valued). For every $\\alpha>1$, $f_\\alpha(n)>0$ for infinitely many $n\\ge2$. If $\\alpha\\ge2$, the positive values of $f_\\alpha$ are unbounded (for every integer $M$ some $n\\ge2$ has $f_\\alpha(n)>M$). If $1<\\alpha<2$, $f_\\alpha(n)\\le0$ for infinitely many $n$.",
+     "motivation": "Partly answers Zelinsky's questions on the sign and growth of the second difference.",
+     "credit": "Proved by Ma and Zhang (this paper), partly answering Zelinsky's questions on $f_\\alpha$.",
+     "contribution": "From $d_\\alpha(n)\\sim p_n^{\\alpha-1}$ and $p_N\\sim N\\log N$, a summation argument shows $d_\\alpha$ cannot be eventually non-increasing, giving infinitely many positive $f_\\alpha$. For $\\alpha\\ge2$ the growth of $d_\\alpha$ forces unbounded positive jumps, while for $\\alpha<2$ the slower growth forces infinitely many non-positive values."
+    },
+    "zh": {
+     "title": "二阶差分的符号行为",
+     "statement": "设 $p_n$ 为第 $n$ 个素数（$p_1=2$）。对实数 $\\alpha>1$，令 $a_\\alpha(n)$ 为使 $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$（严格不等）成立的最小正整数 $k$，$d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$，并对 $n\\ge2$ 令 $f_\\alpha(n)=d_\\alpha(n)-d_\\alpha(n-1)$（整数值）。对每个 $\\alpha>1$，存在无穷多个 $n\\ge2$ 使 $f_\\alpha(n)>0$。若 $\\alpha\\ge2$，则 $f_\\alpha$ 的正值无界（对每个整数 $M$ 存在 $n\\ge2$ 使 $f_\\alpha(n)>M$）。若 $1<\\alpha<2$，则存在无穷多个 $n$ 使 $f_\\alpha(n)\\le0$。",
+     "motivation": "部分回答 Zelinsky 关于二阶差分符号与增长的问题。",
+     "credit": "由 Ma 与 Zhang（本文）证明，部分回答 Zelinsky 关于 $f_\\alpha$ 的问题。",
+     "contribution": "由 $d_\\alpha(n)\\sim p_n^{\\alpha-1}$ 与 $p_N\\sim N\\log N$，通过求和论证知 $d_\\alpha$ 不可能最终不增，故有无穷多个正的 $f_\\alpha$。$\\alpha\\ge2$ 时 $d_\\alpha$ 的增长迫使正跳跃无界，而 $\\alpha<2$ 时较慢的增长迫使出现无穷多个非正值。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Follows from c1 by a summation argument.",
+     "zh": "由 c1 通过求和论证得到。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ecac4ba1408361198613c609"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "zf α n = zd α n - zd α (n-1) for n>=2 matches f_α over signed integers. The three conclusions (infinitely many positive; for α≥2 positive values unbounded, encoded as ∀M ∃n≥2 with f>M; for α<2 infinitely many f≤0) mirror the corollary's case split."
+   },
+   "provenance": {
+    "whole_key": "d0bfeaa95c768af3bf60e0317bfddbb62f2a8518707749bec26d15e72ca16687",
+    "child_key": "f0ef48935f8f9173d0c8aa5a3d947cb6e0b7e3f60f351f27dc5c26ff2ff5ba58",
+    "whole_proposal_sha256": "b92dd4f2712025e6332679cfd2d987e69b53bae8696e5aea0c63e504949d9c0a",
+    "whole_audit_sha256": "8b09d20772233303f333cd0c280d48fc085bccd06a7cdd8f6085484a143f8f2d",
+    "proposal_sha256": "7a9317a1241a83ad029aa90242eb5891b3a4c82cc8811d0271c8ebe25b558743",
+    "audit_sha256": "ea0907cafd4ac773e14a460b50a938e5d4cd384e36883a467051d87b5c17e2a0"
+   }
+  },
+  {
+   "id": "direct-15a01888c0e5ce97e97c825b",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v4/manuscript/note.tex",
+    "sha256": "f229f4d00a32dafd1de1a7340ccf6f956dbd3f26b5fe24e1f8fb8e5c46392730",
+    "bytes": 13586,
+    "locator": "quote_1: bytes 9160..9248 sha256 1e953e66938436b5014186d6db74044268da7d08ab338d26fff662a6ffaeb207"
+   },
+   "lean": "import Mathlib\n\n-- p_n: the n-th prime, p_1 = 2 (source Section 1)\nnoncomputable def zp (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)\n\n-- a_alpha(n): least positive k with prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (source Section 1)\nnoncomputable def za (α : ℝ) (n : ℕ) : ℕ :=\n  sInf {k : ℕ | 0 < k ∧ α < ∏ i ∈ Finset.Icc n (n + k - 1), ((zp i : ℝ) / ((zp i : ℝ) - 1))}\n\n-- d_alpha(n) = a_alpha(n+1) - a_alpha(n), signed\nnoncomputable def zd (α : ℝ) (n : ℕ) : ℤ := (za α (n + 1) : ℤ) - (za α n : ℤ)\n\n-- f_alpha(n) = d_alpha(n) - d_alpha(n-1), n ≥ 2 (source Section 2)\nnoncomputable def zf (α : ℝ) (n : ℕ) : ℤ := zd α n - zd α (n - 1)\n\ndef wishpool_target_prop : Prop :=\n  zf 2 43 = 0 ∧ zf 2 47 = -2 ∧\n  ¬ (∀ m : ℕ, 2 ≤ m → m < 47 → (zp m : ℤ) - zp (m - 1) < (zp 47 : ℤ) - zp 46)\n",
+   "target_sha256": "7a237ffd8146a7f04b9da65290c3792e3faef3555dea71d7ccae98fbc7e47e35",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7a237ffd8146a7f04b9da65290c3792e3faef3555dea71d7ccae98fbc7e47e35",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:19:36.355713786Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c4. The gap preceding p_n is p_n-p_{n-1}; it is a record if strictly larger than every earlier gap.",
+     "domains": "Specific indices 43, 47; m ranges over integers in [2,46].",
+     "quantifiers": "f_2(43)=0 and f_2(47)=-2 and not (all earlier gaps p_m-p_{m-1}, 2<=m<47, are strictly less than p_47-p_46).",
+     "assumptions": "None.",
+     "conclusions": "The two values and that the gap p_47-p_46=12 is not a record (earlier gap 127-113=14).",
+     "boundaries": "Earlier gaps range over 2<=m<=46.",
+     "nonvacuity": "Source table gives a_2(42..48) = 3900,4112,4324,4775,5016,5255 certifying the values.",
+     "why_useful": "Shows second differences can vanish and be negative after a non-record gap, answering Zelinsky's Questions 2 and 4 (zero subquestion).",
+     "prerequisites": "Finite integer comparisons for the table of a_2(m)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact values of the second difference at the primes forty-three and forty-seven, following a prime gap that is not a record",
+     "statement": "Let $p_n$ be the $n$-th prime ($p_1=2$), $a_2(n)$ the least positive integer $k$ with $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>2$ (strict), $d_2(n)=a_2(n+1)-a_2(n)$ and $f_2(n)=d_2(n)-d_2(n-1)$ for $n\\ge2$. Then $f_2(43)=0$ and $f_2(47)=-2$, and the prime gap $p_{47}-p_{46}$ preceding $p_{47}$ is not a record, i.e. it is not strictly larger than every earlier gap $p_m-p_{m-1}$, $2\\le m\\le46$ (indeed $p_{47}-p_{46}=12$, while $127-113=14$).",
+     "motivation": "Shows that second differences can vanish and can be negative after a non-record gap, answering Zelinsky's Question 4 (the zero subquestion) and relating to Question 2.",
+     "credit": "Established by Ma and Zhang (this paper) by finite computation, in agreement with OEIS A001276/A001275; answers questions of Zelinsky.",
+     "contribution": "The values come from the table $a_2(42),\\dots,a_2(48)=3900,4112,4324,4775,5016,5255$, giving $f_2(43)=4324-2\\cdot4112+3900=0$ and $f_2(47)=5255-2\\cdot5016+4775=-2$. The non-record claim is a finite comparison of prime gaps."
+    },
+    "zh": {
+     "title": "在非记录素数间隙之后，素数四十三与四十七处二阶差分的确切取值",
+     "statement": "设 $p_n$ 为第 $n$ 个素数（$p_1=2$），$a_2(n)$ 为使 $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>2$（严格不等）成立的最小正整数 $k$，$d_2(n)=a_2(n+1)-a_2(n)$，并对 $n\\ge2$ 令 $f_2(n)=d_2(n)-d_2(n-1)$。则 $f_2(43)=0$，$f_2(47)=-2$，且 $p_{47}$ 之前的素数间隙 $p_{47}-p_{46}$ 不是记录，即它并不严格大于所有更早的间隙 $p_m-p_{m-1}$（$2\\le m\\le46$）（事实上 $p_{47}-p_{46}=12$，而 $127-113=14$）。",
+     "motivation": "表明二阶差分可以为零，也可以在非记录间隙之后为负，回答 Zelinsky 问题 4（零值子问题）并与问题 2 相关。",
+     "credit": "由 Ma 与 Zhang（本文）通过有限计算得到，与 OEIS A001276/A001275 一致；回答 Zelinsky 的问题。",
+     "contribution": "数值来自表 $a_2(42),\\dots,a_2(48)=3900,4112,4324,4775,5016,5255$，得 $f_2(43)=4324-2\\cdot4112+3900=0$，$f_2(47)=5255-2\\cdot5016+4775=-2$。非记录性是素数间隙的有限比较。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A finite computation that a newcomer can check directly.",
+     "zh": "是新手可直接核验的有限计算。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "From the source table, f_2(43)=4324-2*4112+3900=0 and f_2(47)=5255-2*5016+4775=-2, matching zf 2 43 = 0 and zf 2 47 = -2. The non-record claim is encoded as the negation of 'every earlier gap (2≤m<47) is strictly smaller than p_47-p_46', which is exactly 'not a record'."
+   },
+   "provenance": {
+    "whole_key": "d0bfeaa95c768af3bf60e0317bfddbb62f2a8518707749bec26d15e72ca16687",
+    "child_key": "5d637e8b1c1b6b34f707d934fbd79537a655e1ce6a81ed8577926bace253dc89",
+    "whole_proposal_sha256": "b92dd4f2712025e6332679cfd2d987e69b53bae8696e5aea0c63e504949d9c0a",
+    "whole_audit_sha256": "8b09d20772233303f333cd0c280d48fc085bccd06a7cdd8f6085484a143f8f2d",
+    "proposal_sha256": "e702734423615684bce97119d84657598d3ffe810ddb59f28728541e8125c1e2",
+    "audit_sha256": "86cb6dc94377b583a66df5f88d5d4574edbde3f3dd4ee2cd18bff73b31ce3cb4"
+   }
+  },
+  {
+   "id": "direct-c9ffcc16261ade9fe42ef892",
+   "candidate": "c6",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v4/manuscript/note.tex",
+    "sha256": "f229f4d00a32dafd1de1a7340ccf6f956dbd3f26b5fe24e1f8fb8e5c46392730",
+    "bytes": 13586,
+    "locator": "quote_1: bytes 10348..10511 sha256 8330ef0805e6f66077f6c60e875cc5bc0a32aa56fb6efa52b4952b4c87830479"
+   },
+   "lean": "import Mathlib\n\n-- p_n: the n-th prime, p_1 = 2 (source Section 1)\nnoncomputable def zp (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)\n\n-- a_alpha(n): least positive k with prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (source Section 1)\nnoncomputable def za (α : ℝ) (n : ℕ) : ℕ :=\n  sInf {k : ℕ | 0 < k ∧ α < ∏ i ∈ Finset.Icc n (n + k - 1), ((zp i : ℝ) / ((zp i : ℝ) - 1))}\n\n-- d_alpha(n) = a_alpha(n+1) - a_alpha(n), signed\nnoncomputable def zd (α : ℝ) (n : ℕ) : ℤ := (za α (n + 1) : ℤ) - (za α n : ℤ)\n\n-- f_alpha(n) = d_alpha(n) - d_alpha(n-1), n >= 2 (source Section 2)\nnoncomputable def zf (α : ℝ) (n : ℕ) : ℤ := zd α n - zd α (n - 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ α : ℝ, 1 < α → Set.Infinite {n : ℕ | 2 ≤ n ∧ zf α n < 0}\n",
+   "target_sha256": "262e35ef2a51547c5927b7e02f0ce10e249a9c49d8af38af543bfa4d96870ab2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "262e35ef2a51547c5927b7e02f0ce10e249a9c49d8af38af543bfa4d96870ab2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:21:53.819754225Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "p_n, a_alpha, d_alpha, f_alpha(n)=d_alpha(n)-d_alpha(n-1) (n>=2) as in c1, c4.",
+     "domains": "alpha real >1; n integer >=2.",
+     "quantifiers": "For every alpha>1, the set {n>=2 : f_alpha(n)<0} is infinite.",
+     "assumptions": "alpha>1 only.",
+     "conclusions": "f_alpha takes negative values infinitely often. The paper leaves this unsettled (it is only a question, not proposed as a conjecture); truth may depend on alpha, the universal form is chosen as the natural reading.",
+     "boundaries": "Strict negativity (f<0), not <=0; c4 only gives f<=0 infinitely often for alpha<2.",
+     "nonvacuity": "f_2(47)=-2 (c5), so negative values exist at alpha=2.",
+     "why_useful": "Part of Zelinsky's Question 4 on the sign pattern of second differences.",
+     "prerequisites": "c1 asymptotics and finer control of d_alpha."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Do infinitely many negative second differences occur?",
+     "statement": "Let $p_n$ be the $n$-th prime ($p_1=2$). For real $\\alpha>1$ let $a_\\alpha(n)$ be the least positive integer $k$ with $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$ (strict), $d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$, and $f_\\alpha(n)=d_\\alpha(n)-d_\\alpha(n-1)$ for $n\\ge2$. Open question: is it true that for every $\\alpha>1$ the set $\\{n\\ge2:f_\\alpha(n)<0\\}$ is infinite? (Universal reading of the question.)",
+     "motivation": "Part of Zelinsky's questions on the sign pattern of the second difference.",
+     "credit": "Posed by Zelinsky (Integers 23 (2023), A13); the paper of Ma and Zhang states it is not settled by their results.",
+     "contribution": "Known: $f_\\alpha>0$ infinitely often; for $\\alpha<2$, $f_\\alpha\\le0$ infinitely often; and $f_2(47)=-2$ is negative. Open: whether strictly negative values occur infinitely often."
+    },
+    "zh": {
+     "title": "是否出现无穷多个负的二阶差分？",
+     "statement": "设 $p_n$ 为第 $n$ 个素数（$p_1=2$）。对实数 $\\alpha>1$，令 $a_\\alpha(n)$ 为使 $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$（严格不等）成立的最小正整数 $k$，$d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$，并对 $n\\ge2$ 令 $f_\\alpha(n)=d_\\alpha(n)-d_\\alpha(n-1)$。开放问题：是否对每个 $\\alpha>1$，集合 $\\{n\\ge2:f_\\alpha(n)<0\\}$ 都是无穷的？（问题的全称读法。）",
+     "motivation": "属于 Zelinsky 关于二阶差分符号模式的问题。",
+     "credit": "由 Zelinsky 提出（Integers 23 (2023), A13）；Ma 与 Zhang 的论文指出其结果并未解决该问题。",
+     "contribution": "已知：$f_\\alpha>0$ 出现无穷多次；$\\alpha<2$ 时 $f_\\alpha\\le0$ 出现无穷多次；且 $f_2(47)=-2<0$。未解决：严格负值是否出现无穷多次。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Open question; the paper gives no resolution.",
+     "zh": "开放问题；论文未给出解答。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ecac4ba1408361198613c609"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The paper explicitly says it 'does not settle whether infinitely many negative values occur', so this is a genuine open question; Lean states infinitely many n≥2 with strictly negative f_α. Strict negativity and the n≥2 domain match the definition of f_α."
+   },
+   "provenance": {
+    "whole_key": "d0bfeaa95c768af3bf60e0317bfddbb62f2a8518707749bec26d15e72ca16687",
+    "child_key": "5b400ad439d5b7571564f80adad020d906b1662cffe5e0b113c82038ae11c524",
+    "whole_proposal_sha256": "b92dd4f2712025e6332679cfd2d987e69b53bae8696e5aea0c63e504949d9c0a",
+    "whole_audit_sha256": "8b09d20772233303f333cd0c280d48fc085bccd06a7cdd8f6085484a143f8f2d",
+    "proposal_sha256": "d6e05a05bf1577ec4e9434d970de883af2b59bbeab577763c195ea011f626aa2",
+    "audit_sha256": "36e6134a65498c23914236398f5cb9649b981e9eb9de6f47a937982defeffddb"
+   },
+   "source_form": "open-question"
+  },
+  {
+   "id": "direct-03c2a3988119838165507316",
+   "candidate": "c7",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v4/manuscript/note.tex",
+    "sha256": "f229f4d00a32dafd1de1a7340ccf6f956dbd3f26b5fe24e1f8fb8e5c46392730",
+    "bytes": 13586,
+    "locator": "quote_1: bytes 10348..10511 sha256 8330ef0805e6f66077f6c60e875cc5bc0a32aa56fb6efa52b4952b4c87830479"
+   },
+   "lean": "import Mathlib\n\n-- p_n: the n-th prime, p_1 = 2 (source Section 1)\nnoncomputable def zp (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)\n\n-- a_alpha(n): least positive k with prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (source Section 1)\nnoncomputable def za (α : ℝ) (n : ℕ) : ℕ :=\n  sInf {k : ℕ | 0 < k ∧ α < ∏ i ∈ Finset.Icc n (n + k - 1), ((zp i : ℝ) / ((zp i : ℝ) - 1))}\n\n-- d_alpha(n) = a_alpha(n+1) - a_alpha(n), signed\nnoncomputable def zd (α : ℝ) (n : ℕ) : ℤ := (za α (n + 1) : ℤ) - (za α n : ℤ)\n\n-- f_alpha(n) = d_alpha(n) - d_alpha(n-1), n >= 2 (source Section 2)\nnoncomputable def zf (α : ℝ) (n : ℕ) : ℤ := zd α n - zd α (n - 1)\n\n-- gap preceding p_n is a record: strictly larger than every earlier gap (source Section 2)\ndef zrec (n : ℕ) : Prop :=\n  ∀ m : ℕ, 2 ≤ m → m < n → ((zp m : ℤ) - (zp (m - 1) : ℤ)) < ((zp n : ℤ) - (zp (n - 1) : ℤ))\n\ndef wishpool_target_prop : Prop :=\n  ∀ α : ℝ, 1 < α → Set.Infinite {n : ℕ | 2 ≤ n ∧ zrec n ∧ 0 < zf α n}\n",
+   "target_sha256": "b65d50918f40e37df09e986e75182c3eea6583f7da80a7324b15c23416fb20e8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b65d50918f40e37df09e986e75182c3eea6583f7da80a7324b15c23416fb20e8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:22:00.796043445Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "As in c6; the gap preceding p_n is p_n-p_{n-1}, a record if strictly larger than every earlier gap p_m-p_{m-1}, 2<=m<n.",
+     "domains": "alpha real >1; n integer >=2.",
+     "quantifiers": "For every alpha>1, the set {n>=2 : gap preceding p_n is a record and f_alpha(n)>0} is infinite.",
+     "assumptions": "alpha>1 only.",
+     "conclusions": "Infinitely many indices n have a record gap before p_n and f_alpha(n)>0. Unsettled in the paper (only a question).",
+     "boundaries": "Gap record requires strict inequality; n=2 vacuously a record.",
+     "nonvacuity": "Records occur infinitely often (prime gaps are unbounded) so the set of record indices is infinite; whether f>0 on infinitely many is the question.",
+     "why_useful": "Relates to Zelinsky's Question 2 on record-setting gaps and sign of f_alpha.",
+     "prerequisites": "c1 and fine behaviour of prime gaps."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Do infinitely many record prime gaps give positive second differences?",
+     "statement": "Let $p_n$ be the $n$-th prime ($p_1=2$). For real $\\alpha>1$ let $a_\\alpha(n)$ be the least positive integer $k$ with $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$ (strict), $d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$, and $f_\\alpha(n)=d_\\alpha(n)-d_\\alpha(n-1)$ for $n\\ge2$. Open question: is it true that for every $\\alpha>1$ the set of $n\\ge2$ such that the gap $p_n-p_{n-1}$ is a record (strictly larger than every $p_m-p_{m-1}$ with $2\\le m<n$) and $f_\\alpha(n)>0$ is infinite? (Universal reading.)",
+     "motivation": "Relates to Zelinsky's Question 2 on record-setting prime gaps and the sign of $f_\\alpha$.",
+     "credit": "Posed by Zelinsky (Integers 23 (2023), A13); the paper of Ma and Zhang states it is not settled by their results.",
+     "contribution": "Record gaps occur infinitely often since prime gaps are unbounded, and $d_\\alpha\\sim p_n^{\\alpha-1}$ is known; whether $f_\\alpha>0$ at infinitely many record gaps is not settled."
+    },
+    "zh": {
+     "title": "是否有无穷多个记录素数间隙对应正的二阶差分？",
+     "statement": "设 $p_n$ 为第 $n$ 个素数（$p_1=2$）。对实数 $\\alpha>1$，令 $a_\\alpha(n)$ 为使 $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$（严格不等）成立的最小正整数 $k$，$d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$，并对 $n\\ge2$ 令 $f_\\alpha(n)=d_\\alpha(n)-d_\\alpha(n-1)$。开放问题：是否对每个 $\\alpha>1$，满足间隙 $p_n-p_{n-1}$ 为记录（严格大于所有 $2\\le m<n$ 的 $p_m-p_{m-1}$）且 $f_\\alpha(n)>0$ 的 $n\\ge2$ 构成的集合都是无穷的？（全称读法。）",
+     "motivation": "与 Zelinsky 关于记录素数间隙与 $f_\\alpha$ 符号的问题 2 相关。",
+     "credit": "由 Zelinsky 提出（Integers 23 (2023), A13）；Ma 与 Zhang 的论文指出其结果并未解决该问题。",
+     "contribution": "由于素数间隙无界，记录间隙出现无穷多次，且已知 $d_\\alpha\\sim p_n^{\\alpha-1}$；但 $f_\\alpha$ 在无穷多个记录间隙处为正是否成立尚未解决。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Open question; the paper gives no resolution.",
+     "zh": "开放问题；论文未给出解答。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ecac4ba1408361198613c609"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "'infinitely many record gaps give positive values' is encoded as infinitely many n≥2 with zrec n (gap p_n-p_{n-1} strictly larger than all earlier gaps m in [2,n)) and 0<f_α(n). This matches the paper's record definition and is explicitly left unsettled."
+   },
+   "provenance": {
+    "whole_key": "d0bfeaa95c768af3bf60e0317bfddbb62f2a8518707749bec26d15e72ca16687",
+    "child_key": "f41761f49e13e10604440693c11b5eb532144f0e588c232c77944ea5313d42d8",
+    "whole_proposal_sha256": "b92dd4f2712025e6332679cfd2d987e69b53bae8696e5aea0c63e504949d9c0a",
+    "whole_audit_sha256": "8b09d20772233303f333cd0c280d48fc085bccd06a7cdd8f6085484a143f8f2d",
+    "proposal_sha256": "c59e658fd0bd047804e5b2b1e0d9253fdca74377695adb707d8aa8ad4f92ef95",
+    "audit_sha256": "831df82b29251b6c4ae87c64202c4734e2d9dccabd6281277070fb36306915af"
+   },
+   "source_form": "open-question"
+  },
+  {
+   "id": "direct-f343d2da1eb242e4a9fd8391",
+   "candidate": "c8",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v4/manuscript/note.tex",
+    "sha256": "f229f4d00a32dafd1de1a7340ccf6f956dbd3f26b5fe24e1f8fb8e5c46392730",
+    "bytes": 13586,
+    "locator": "quote_1: bytes 10348..10511 sha256 8330ef0805e6f66077f6c60e875cc5bc0a32aa56fb6efa52b4952b4c87830479"
+   },
+   "lean": "import Mathlib\n\n-- p_n: the n-th prime, p_1 = 2 (source Section 1)\nnoncomputable def zp (n : ℕ) : ℕ := Nat.nth Nat.Prime (n - 1)\n\n-- a_alpha(n): least positive k with prod_{i=n}^{n+k-1} p_i/(p_i-1) > alpha (source Section 1)\nnoncomputable def za (α : ℝ) (n : ℕ) : ℕ :=\n  sInf {k : ℕ | 0 < k ∧ α < ∏ i ∈ Finset.Icc n (n + k - 1), ((zp i : ℝ) / ((zp i : ℝ) - 1))}\n\n-- d_alpha(n) = a_alpha(n+1) - a_alpha(n), signed\nnoncomputable def zd (α : ℝ) (n : ℕ) : ℤ := (za α (n + 1) : ℤ) - (za α n : ℤ)\n\n-- f_alpha(n) = d_alpha(n) - d_alpha(n-1), n >= 2 (source Section 2)\nnoncomputable def zf (α : ℝ) (n : ℕ) : ℤ := zd α n - zd α (n - 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ α : ℝ, 1 < α → ∀ z : ℤ, ∃ n : ℕ, 2 ≤ n ∧ zf α n = z\n",
+   "target_sha256": "ff583db370e19529a2ecd65479e00383801921b150ec9494d81c072b60051e02",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ff583db370e19529a2ecd65479e00383801921b150ec9494d81c072b60051e02",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:22:07.935604264Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "As in c6.",
+     "domains": "alpha real >1; z integer; n integer >=2.",
+     "quantifiers": "For every alpha>1 and every integer z there is n>=2 with f_alpha(n)=z.",
+     "assumptions": "alpha>1 only.",
+     "conclusions": "f_alpha is surjective onto the integers. Unsettled in the paper.",
+     "boundaries": "z=0 is attained at alpha=2 (f_2(43)=0, c5), z=-2 too.",
+     "nonvacuity": "Some values (0,-2 at alpha=2) are known attained, and c4 shows unbounded positive values for alpha>=2.",
+     "why_useful": "Part of Zelinsky's Question 4 (range of f).",
+     "prerequisites": "c1 and fine control of d_alpha."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Is every integer a value of the second difference?",
+     "statement": "Let $p_n$ be the $n$-th prime ($p_1=2$). For real $\\alpha>1$ let $a_\\alpha(n)$ be the least positive integer $k$ with $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$ (strict), $d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$, and $f_\\alpha(n)=d_\\alpha(n)-d_\\alpha(n-1)$ for $n\\ge2$. Open question: is it true that for every $\\alpha>1$ and every integer $z$ there is $n\\ge2$ with $f_\\alpha(n)=z$? (Universal reading; truth may depend on $\\alpha$.)",
+     "motivation": "Part of Zelinsky's question on the range of $f_\\alpha$.",
+     "credit": "Posed by Zelinsky (Integers 23 (2023), A13); the paper of Ma and Zhang states it is not settled by their results.",
+     "contribution": "Known: at $\\alpha=2$ the values $0$ and $-2$ occur, and for $\\alpha\\ge2$ the positive values are unbounded. Open: whether every integer is attained."
+    },
+    "zh": {
+     "title": "每个整数都是二阶差分的取值吗？",
+     "statement": "设 $p_n$ 为第 $n$ 个素数（$p_1=2$）。对实数 $\\alpha>1$，令 $a_\\alpha(n)$ 为使 $\\prod_{i=n}^{n+k-1} p_i/(p_i-1)>\\alpha$（严格不等）成立的最小正整数 $k$，$d_\\alpha(n)=a_\\alpha(n+1)-a_\\alpha(n)$，并对 $n\\ge2$ 令 $f_\\alpha(n)=d_\\alpha(n)-d_\\alpha(n-1)$。开放问题：是否对每个 $\\alpha>1$ 和每个整数 $z$，都存在 $n\\ge2$ 使 $f_\\alpha(n)=z$？（全称读法；真伪可能依赖于 $\\alpha$。）",
+     "motivation": "属于 Zelinsky 关于 $f_\\alpha$ 值域的问题。",
+     "credit": "由 Zelinsky 提出（Integers 23 (2023), A13）；Ma 与 Zhang 的论文指出其结果并未解决该问题。",
+     "contribution": "已知：$\\alpha=2$ 时取到 $0$ 与 $-2$，且 $\\alpha\\ge2$ 时正值无界。未解决：是否每个整数都被取到。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Open question; the paper gives no resolution.",
+     "zh": "开放问题；论文未给出解答。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ecac4ba1408361198613c609"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-e1d0bc2c778f9fde83c89367"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-15a01888c0e5ce97e97c825b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "'∀ α>1, ∀ z:ℤ, ∃ n≥2, zf α n = z' is the natural reading of 'every integer is attained' for f_α, and the paper says this is not settled. Domain n≥2 matches the definition of f_α."
+   },
+   "provenance": {
+    "whole_key": "d0bfeaa95c768af3bf60e0317bfddbb62f2a8518707749bec26d15e72ca16687",
+    "child_key": "b52ed9d19c2eaa96f8174f355018733d99e822df9d3b89541fcceba06406a7ff",
+    "whole_proposal_sha256": "b92dd4f2712025e6332679cfd2d987e69b53bae8696e5aea0c63e504949d9c0a",
+    "whole_audit_sha256": "8b09d20772233303f333cd0c280d48fc085bccd06a7cdd8f6085484a143f8f2d",
+    "proposal_sha256": "56d6e66fa95e536510f34e0ddf0c685a35c8c7d64a5e7faa42aa7b6798e6556c",
+    "audit_sha256": "d8218315bc4d9fed58592949b2686bbc9de2df314e391cd91f4d76bead7c383d"
+   },
+   "source_form": "open-question"
+  }
+ ],
+ "withheld": [
+  {
+   "candidate": "c9",
+   "title": "Omitted values of d_alpha for 1<alpha<2",
+   "reasons": [
+    "audit_gap",
+    "blocking_audit_issue"
+   ]
+  }
+ ],
+ "excluded": []
+}

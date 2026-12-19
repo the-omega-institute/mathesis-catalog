@@ -1,0 +1,289 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hanna-a174491",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25402061-polynomial-weights-in-hanna-s-denominator-conjecture-an-extension-of-su-s",
+  "revision": "c6c5a8736e266026c99a19c1704487b3a5b59488",
+  "tree": "ff76c1f3f2945779723d60434746268ab7203229"
+ },
+ "archive_sha256": "4dd5da6897ef582183348eac74964994837b3424e9b37f1a4d86f6c760dd7a00",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25402061\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25402062\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 14903, \"sha256\": \"4dd5da6897ef582183348eac74964994837b3424e9b37f1a4d86f6c760dd7a00\", \"url\": \"/api/v1/collected-papers/hanna-a174491/files/source?version=3\"}, \"work\": \"hanna-a174491\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-297b692ca4bbdf5d7217da9f",
+   "candidate": "c1",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "f90ef0fc6cb8425872045877a3fea69407b79d18d2b098da4ab0fca920ffd6c5",
+    "bytes": 15596,
+    "locator": "quote_1: bytes 7654..8101 sha256 df1a453db3e9e149b33ff1e85510bd18abf98031ac96349cb8f7087d0896d0f0"
+   },
+   "lean": "import Mathlib\n\n-- exp of a formal power series with zero leading coefficient: [x^n] exp f = sum_{k<=n} [x^n] f^k / k!\nnoncomputable def expCoeff (f : PowerSeries ℚ) (n : ℕ) : ℚ :=\n  ∑ k ∈ Finset.range (n + 1), PowerSeries.coeff n (f ^ k) / (k.factorial : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (q d : ℕ) (a : ℕ → ℕ), 2 ≤ q → 2 ≤ d →\n    (∃ k, 2 ≤ k ∧ k ≤ d ∧ 0 < a k) →\n    let P : ℕ → ℕ := fun m => ∑ k ∈ Finset.Icc 1 d, a k * m ^ k\n    let f : PowerSeries ℚ := PowerSeries.mk (fun m => if m = 0 then 0 else 1 / ((m : ℚ) * (q : ℚ) ^ P m))\n    let b : ℕ → ℚ := fun n => expCoeff f n\n    b 0 = 1 ∧ (∀ n, 0 < b n) ∧\n    (∀ n, 1 ≤ n → (b n).den = q ^ P n * ∏ p ∈ q.primeFactors, p ^ padicValNat p n) ∧\n    (∀ n, Nat.Coprime (b n).num.natAbs q)\n",
+   "target_sha256": "bb4a7f7ed2184f45313b1e1c34510182ad5e972794d43cfaee60e14e4bea3e97",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bb4a7f7ed2184f45313b1e1c34510182ad5e972794d43cfaee60e14e4bea3e97",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:02:23.138394161Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "den(z) is the positive denominator of a rational z in lowest terms; v_p is the p-adic valuation. F_{q,P}(x) = exp(sum_{m>=1} x^m/(m q^{P(m)})) is a formal power series over Q (exp of a series with zero constant term, exp f = sum_k f^k/k!), with coefficients b_n.",
+     "domains": "q an integer >= 2; d an integer >= 2; a_1..a_d nonnegative integers; P(t)=sum_{k=1}^d a_k t^k; n a natural number; p ranges over primes dividing q.",
+     "quantifiers": "For all q, d, (a_k) satisfying the hypotheses: b_0=1, for all n b_n>0, for all n>=1 den(b_n)=q^{P(n)} prod_{p|q} p^{v_p(n)}, and for all n>=0 the reduced numerator of b_n is coprime to q.",
+     "assumptions": "q>=2, d>=2, a_k nonnegative integers, at least one a_k with k>=2 positive. No constant term in P.",
+     "conclusions": "b_0=1; every b_n is positive; for n>=1 the reduced denominator equals q^{P(n)} times prod over primes p|q of p^{v_p(n)}; numerator of each b_n (including b_0) is coprime to q.",
+     "boundaries": "n=0: b_0=1 (denominator formula only for n>=1). The condition that some a_k with k>=2 is positive excludes the linear case P(t)=at, where the series is (1-x/q^a)^{-1} and the extra v_p(n) factor disappears. Numerator coprimality includes n=0.",
+     "nonvacuity": "Instance q=2, P(t)=t^2 (Hanna's A174491): b_1=1/2, b_2=5/32, b_3=19/512, b_4=1921/262144 as listed in the source, matching den = 2^{n^2+v_2(n)}.",
+     "why_useful": "Proves Hanna's denominator conjecture for A174491/A174490 (with Su's theorem), shows all numerators odd, and extends to arbitrary integer bases and polynomial weights.",
+     "prerequisites": "Local Euler-product criterion (Lemma, Su's Lemma 2.1), the recurrence n b_n = sum_j b_j q^{-P(n-j)}, the inequality P(n)-P(j)-P(n-j) >= 2j(n-j), Euler's theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Denominators and numerators of the exponential of a polynomially weighted logarithmic series",
+     "statement": "Let $q\\geq2$ be an integer and $P(t)=\\sum_{k=1}^d a_k t^k$ with $d\\geq2$, all $a_k$ nonnegative integers, and at least one $a_k$ with $k\\geq2$ positive (so $P$ has zero constant term). Define the formal power series $F_{q,P}(x)=\\exp\\big(\\sum_{m\\geq1}\\frac{x^m}{m\\,q^{P(m)}}\\big)=\\sum_{n\\geq0}b_nx^n$ over $\\mathbb{Q}$, where $\\exp f=\\sum_k f^k/k!$. Then $b_0=1$, every $b_n>0$, for $n\\geq1$ the reduced denominator is $\\mathrm{den}(b_n)=q^{P(n)}\\prod_{p\\mid q}p^{v_p(n)}$ (product over primes $p$ dividing $q$, $v_p$ the $p$-adic valuation), and the reduced numerator of every $b_n$ (including $b_0$) is coprime to $q$.",
+     "motivation": "For $q=2$, $P(t)=t^2$ this is Hanna's conjecture on OEIS A174491, that the coefficient of $x^n$ has denominator $2^{n^2+v_2(n)}$; it also shows all numerators in A174490 are odd. The note extends the known monomial-exponent case to arbitrary integer bases and polynomial weights.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It extends Su's Theorem 3.2 (monomial exponents), which settles Hanna's conjecture (A174491, Formula conjecture, revision 11), and uses Su's Lemma 2.1 (local Euler-product criterion).",
+     "contribution": "The recurrence $n b_n=\\sum_j b_j q^{-P(n-j)}$ is analysed prime by prime. For primes dividing $q$, a unique term of least valuation, using the inequality $P(n)-P(j)-P(n-j)\\geq 2j(n-j)$, fixes the exact valuation and the numerator coprimality. For primes not dividing $q$, the local Euler-product criterion (via Euler's theorem) shows they do not occur in denominators. Positivity is clear from the recurrence."
+    },
+    "zh": {
+     "title": "多项式加权对数级数的指数的分母与分子",
+     "statement": "设 $q\\geq2$ 为整数，$P(t)=\\sum_{k=1}^d a_k t^k$，其中 $d\\geq2$，所有 $a_k$ 为非负整数，且至少有一个 $k\\geq2$ 使 $a_k>0$（故 $P$ 常数项为零）。定义 $\\mathbb{Q}$ 上的形式幂级数 $F_{q,P}(x)=\\exp\\big(\\sum_{m\\geq1}\\frac{x^m}{m\\,q^{P(m)}}\\big)=\\sum_{n\\geq0}b_nx^n$，其中 $\\exp f=\\sum_k f^k/k!$。则 $b_0=1$，每个 $b_n>0$，对 $n\\geq1$ 既约分母为 $\\mathrm{den}(b_n)=q^{P(n)}\\prod_{p\\mid q}p^{v_p(n)}$（乘积取遍整除 $q$ 的素数 $p$，$v_p$ 为 $p$-进赋值），并且每个 $b_n$（包括 $b_0$）的既约分子与 $q$ 互素。",
+     "motivation": "当 $q=2$、$P(t)=t^2$ 时，这就是 OEIS A174491 上 Hanna 的猜想：$x^n$ 的系数的分母为 $2^{n^2+v_2(n)}$；同时说明 A174490 中所有分子均为奇数。本文把已知的单项式指数情形推广到任意整数底和多项式权重。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它推广了 Su 的定理 3.2（单项式指数情形，解决了 A174491 的 Hanna 公式猜想，修订版 11），并使用 Su 的引理 2.1（局部欧拉乘积判据）。",
+     "contribution": "对递推 $n b_n=\\sum_j b_j q^{-P(n-j)}$ 逐素数分析。对整除 $q$ 的素数，利用不等式 $P(n)-P(j)-P(n-j)\\geq 2j(n-j)$，递推中存在唯一赋值最小的项，从而确定精确赋值及分子互素性。对不整除 $q$ 的素数，用局部欧拉乘积判据（借助欧拉定理）说明其不出现在分母中。正性由递推直接得到。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem and requires both the valuation recurrence argument and the local criterion.",
+     "zh": "这是主定理，需要赋值递推论证与局部判据两部分。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a0eac8b06d99356bc1a5cba4"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over q>=2, d>=2, a:N->N with some a_k>0 for 2<=k<=d, defines P(m)=sum_{k=1..d} a_k m^k (zero constant term) and the series with coefficient 1/(m q^{P(m)}) for m>=1 and 0 at m=0. The exponential is the exact coefficientwise formula sum_{k<=n}[x^n]f^k/k!, valid since f has order >=1. The conclusions b_0=1, positivity for all n, den(b_n)=q^{P n}*prod_{p|q}p^{v_p(n)} for n>=1, and numerator coprime to q for all n (including 0) match the theorem exactly. No natural-subtraction or indexing pitfalls; hypotheses are satisfiable (q=2,P=t^2)."
+   },
+   "provenance": {
+    "whole_key": "65a033483dad5b0cf4fa4f5cbddc29dced88fb7d7289770317d6933a1205355e",
+    "child_key": "784f9f487ddb8758ae89675c401202d2d0a27f3c3c473c6fbb7bf6caa1931491",
+    "whole_proposal_sha256": "ebd5566540e43b620f01716423955e38b57cf2afffde5f49cc920e5ab3db4cc3",
+    "whole_audit_sha256": "0ac7723f7b41edb9a867a06a7c5ab76c94588b475a1032df83b7ee0bb5ae84a1",
+    "proposal_sha256": "bb55d8131558e3a982d63b02a764c12e80626168e733d4c833b61306b5b9d9e4",
+    "audit_sha256": "2a59566ff6a315ad24aea2148723c03a4e52922d35b5d22d1ff3e8428450224d"
+   }
+  },
+  {
+   "id": "direct-a0eac8b06d99356bc1a5cba4",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "f90ef0fc6cb8425872045877a3fea69407b79d18d2b098da4ab0fca920ffd6c5",
+    "bytes": 15596,
+    "locator": "quote_1: bytes 3696..3912 sha256 34c78fc95cc2bac742ed5a1322b49266cb4dc69f70ad32a0757f22f43738f34a"
+   },
+   "lean": "import Mathlib\n\n-- exp of a formal power series with zero leading coefficient: [x^n] exp f = sum_{k<=n} [x^n] f^k / k!\nnoncomputable def expCoeff (f : PowerSeries ℚ) (n : ℕ) : ℚ :=\n  ∑ k ∈ Finset.range (n + 1), PowerSeries.coeff n (f ^ k) / (k.factorial : ℚ)\n\n-- R_p = {a/b : p ∤ b}; membership expressed by p not dividing the reduced denominator.\ndef wishpool_target_prop : Prop :=\n  ∀ (p : ℕ), p.Prime → ∀ (w : ℕ → ℚ),\n    (∀ m, 1 ≤ m → ¬ p ∣ (w m).den) →\n    (∀ u s, 1 ≤ u → ¬ p ∣ u → 1 ≤ s →\n        ∃ z : ℚ, ¬ p ∣ z.den ∧ w (u * p ^ s) - w (u * p ^ (s - 1)) = (p : ℚ) ^ s * z) →\n    ∀ n, ¬ p ∣ (expCoeff (PowerSeries.mk (fun m => if m = 0 then 0 else w m / (m : ℚ))) n).den\n",
+   "target_sha256": "a5db5866816eaadc2de4da400ca915c476e805f4518431ea5c2868a380ff19e2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a5db5866816eaadc2de4da400ca915c476e805f4518431ea5c2868a380ff19e2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:02:30.102962592Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "R_p = {a/b in Q : p does not divide b}. Congruence mod p^s for elements of R_p means the difference lies in p^s R_p. exp is the formal exponential of a series with zero constant term.",
+     "domains": "p a prime; w_m rational for m>=1; u>=1 integer not divisible by p; s>=1.",
+     "quantifiers": "For every prime p and sequence (w_m)_{m>=1}: if all w_m are in R_p and w_{u p^s} = w_{u p^{s-1}} mod p^s for all u coprime to p, s>=1, then every coefficient of exp(sum w_m x^m/m) lies in R_p.",
+     "assumptions": "w_m in R_p for all m>=1; the congruence for all p∤u, s>=1.",
+     "conclusions": "All coefficients of the formal exponential belong to R_p, i.e. p does not divide any reduced denominator.",
+     "boundaries": "Coefficient of x^0 is 1. s>=1 only; u>=1.",
+     "nonvacuity": "Satisfied by w_m = q^{-m^r} at primes p∤q (shown in the source via Euler's theorem), e.g. w_m=2^{-m^2} at p=3.",
+     "why_useful": "Excludes every prime outside the base from the denominators in the main theorem.",
+     "prerequisites": "Moebius inversion, product formula exp(sum w_m x^m/m)=prod (1-x^d)^{-b_d}, p-adic integrality of binomial coefficients binom(b+h-1,h) for b in R_p."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Local Euler-product criterion for exponentials of weighted logarithmic series",
+     "statement": "Let $R_p=\\{a/b\\in\\mathbb{Q}: p\\nmid b\\}$ for a prime $p$. Suppose $w_m\\in R_p$ for all $m\\geq1$ and $w_{up^s}\\equiv w_{up^{s-1}}\\pmod{p^s}$ (difference in $p^sR_p$) for all $u\\geq1$ with $p\\nmid u$ and all $s\\geq1$. Then every coefficient of the formal power series $\\exp\\big(\\sum_{m\\geq1}w_mx^m/m\\big)$ lies in $R_p$, i.e. $p$ divides no reduced denominator.",
+     "motivation": "It lets one rule out every prime outside the base $q$ from the denominators in the main theorem, since $w_m=q^{-P(m)}$ satisfies the congruences at primes $p\\nmid q$ by Euler's theorem.",
+     "credit": "This is Su's Lemma 2.1; Ma and Zhang include a proof for completeness.",
+     "contribution": "By Möbius inversion one writes $\\exp(\\sum w_mx^m/m)=\\prod_d(1-x^d)^{-b_d}$ with $b_d$ in $R_p$ via the congruence hypothesis. Then $p$-adic integrality of the binomial coefficients $\\binom{b+h-1}{h}$ for $b\\in R_p$ shows each factor, hence the product, has coefficients in $R_p$."
+    },
+    "zh": {
+     "title": "加权对数级数指数的局部欧拉乘积判据",
+     "statement": "对素数 $p$，令 $R_p=\\{a/b\\in\\mathbb{Q}: p\\nmid b\\}$。设对所有 $m\\geq1$ 有 $w_m\\in R_p$，且对所有 $u\\geq1$（$p\\nmid u$）和 $s\\geq1$ 有 $w_{up^s}\\equiv w_{up^{s-1}}\\pmod{p^s}$（差属于 $p^sR_p$）。则形式幂级数 $\\exp\\big(\\sum_{m\\geq1}w_mx^m/m\\big)$ 的每个系数都属于 $R_p$，即 $p$ 不整除任何既约分母。",
+     "motivation": "借助它可把底数 $q$ 之外的所有素数排除在主定理的分母之外，因为由欧拉定理，$w_m=q^{-P(m)}$ 在 $p\\nmid q$ 时满足该同余条件。",
+     "credit": "这是 Su 的引理 2.1；Ma 与 Zhang 为完整起见给出了证明。",
+     "contribution": "利用 Möbius 反演，将 $\\exp(\\sum w_mx^m/m)$ 写成 $\\prod_d(1-x^d)^{-b_d}$，由同余假设可知 $b_d\\in R_p$。再由 $b\\in R_p$ 时二项式系数 $\\binom{b+h-1}{h}$ 的 $p$-进整性，得每个因子乃至乘积的系数都在 $R_p$ 中。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained, short to state, and needs only elementary $p$-adic and formal power series arguments.",
+     "zh": "它自成一体、表述简短，只需初等的 $p$-进与形式幂级数论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "R_p membership is faithfully encoded as p not dividing the reduced denominator, and the congruence mod p^s as difference = p^s*z with z in R_p, which is the source's definition. Hypotheses (w_m in R_p for m>=1; congruence for u>=1, p not dividing u, s>=1) and the conclusion (every coefficient of the formal exp lies in R_p) match the lemma; the series has zero constant term and the exp formula is exact. The hypotheses are satisfiable, e.g. w_m=q^{-m^2} at p not dividing q."
+   },
+   "provenance": {
+    "whole_key": "65a033483dad5b0cf4fa4f5cbddc29dced88fb7d7289770317d6933a1205355e",
+    "child_key": "bebda9ee17946bdf1abd6e4fa645d193aab1d6a6c5ca65b826ca322015e49aa4",
+    "whole_proposal_sha256": "ebd5566540e43b620f01716423955e38b57cf2afffde5f49cc920e5ab3db4cc3",
+    "whole_audit_sha256": "0ac7723f7b41edb9a867a06a7c5ab76c94588b475a1032df83b7ee0bb5ae84a1",
+    "proposal_sha256": "1ffdbe2fa5d4af4b211fcece3c6fc07e8aa2fe9c6f0ba213bdc0952a82e801d8",
+    "audit_sha256": "b0b6e6992574b12e8e00839a2f210ad97d0ae63784468a1fddd907e9ab6bb314"
+   }
+  },
+  {
+   "id": "direct-c675980f3ac49b881514fde9",
+   "candidate": "c3",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "f90ef0fc6cb8425872045877a3fea69407b79d18d2b098da4ab0fca920ffd6c5",
+    "bytes": 15596,
+    "locator": "quote_1: bytes 10066..10213 sha256 c68ef170e93498c1cada17bb0becf7ba48880575e2162910d1aa36fd74d9656f; quote_2: bytes 10283..10433 sha256 3bf3a9560135d836d6baa7edffe44b193e7e55308a6b05f9a41406b45a131caa"
+   },
+   "lean": "import Mathlib\n\n-- h(n) = 2^{v_2(n)}, sigma(n) = sum of divisors, s_2 = binary digit sum.\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n →\n      ((2 : ℚ) ^ padicValNat 2 n =\n        (1 / 2) * (1 / (((ArithmeticFunction.sigma 1 (2 * n) : ℕ) : ℚ) /\n            ((ArithmeticFunction.sigma 1 n : ℕ) : ℚ) - 2) + 1))) ∧\n  (∀ N : ℕ, 1 ≤ N →\n      ∏ n ∈ Finset.Icc 1 N, (2 : ℕ) ^ padicValNat 2 n = 2 ^ (N - (Nat.digits 2 N).sum)) ∧\n  Filter.Tendsto (fun N : ℕ => ((∏ n ∈ Finset.Icc 1 N, (2 : ℝ) ^ padicValNat 2 n) ^ (1 / (N : ℝ))))\n      Filter.atTop (nhds 2) ∧\n  Filter.Tendsto (fun N : ℕ => (N : ℝ) / ∑ n ∈ Finset.Icc 1 N, 1 / (2 : ℝ) ^ padicValNat 2 n)\n      Filter.atTop (nhds (3 / 2))\n",
+   "target_sha256": "3bd2feb9c86db3959d0dcd89b2dc1d1ea155e0c8ef301207e7c8151be62ceb1f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3bd2feb9c86db3959d0dcd89b2dc1d1ea155e0c8ef301207e7c8151be62ceb1f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:02:36.510613902Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "h(n)=2^{v_2(n)} for n>=1; sigma(n) is the sum of divisors of n; s_2(N) is the sum of the binary digits of N. Geometric mean of N terms is (prod h(n))^{1/N}; harmonic mean is N / sum 1/h(n).",
+     "domains": "n, N positive integers; limits as N -> infinity over reals.",
+     "quantifiers": "For all n>=1 the sigma identity; for all N>=1 the product identity; then limits as N->infinity.",
+     "assumptions": "None beyond n,N>=1.",
+     "conclusions": "(i) h(n) = (1/2)(1/(sigma(2n)/sigma(n)-2)+1); (ii) prod_{n<=N} h(n)=2^{N-s_2(N)}; (iii) geometric mean of h(1..N) tends to 2; (iv) harmonic mean tends to 3/2.",
+     "boundaries": "N=1: product 1 = 2^{1-1}. n=1: sigma(2)/sigma(1)-2=1, giving h(1)=1. Denominator sigma(2n)/sigma(n)-2 = 1/(2^{e+1}-1) is never zero.",
+     "nonvacuity": "n=2: sigma(4)/sigma(2)=7/3, minus 2 = 1/3, so (1/2)(3+1)=2=h(2). Fully explicit for all n.",
+     "why_useful": "Proves the Yanev and Bhatt formula statements of OEIS A006519, with the first identity previously proved by Fried.",
+     "prerequisites": "Multiplicativity of sigma, Legendre's formula sum v_2(n)=N-s_2(N), elementary limit estimates."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Dyadic identities for OEIS A006519: divisor-sum formula, product and mean limits",
+     "statement": "Let $h(n)=2^{v_2(n)}$ for $n\\geq1$, $\\sigma$ the sum-of-divisors function and $s_2(N)$ the binary digit sum of $N$. Then (i) for every $n\\geq1$, $h(n)=\\frac12\\Big(\\frac{1}{\\sigma(2n)/\\sigma(n)-2}+1\\Big)$; (ii) for every $N\\geq1$, $\\prod_{n=1}^Nh(n)=2^{N-s_2(N)}$; (iii) the geometric mean $(\\prod_{n\\leq N}h(n))^{1/N}$ tends to $2$ as $N\\to\\infty$; (iv) the harmonic mean $N/\\sum_{n\\leq N}1/h(n)$ tends to $3/2$.",
+     "motivation": "These settle the formula statements of OEIS A006519 (the highest power of 2 dividing $n$) attributed to Yanev and Bhatt, which arise as side results of the dyadic valuation analysis.",
+     "credit": "Proved by Ma and Zhang; identity (i), Yanev's formula conjecture (June 30, 2017), was previously proved by Fried (Theorem 2).",
+     "contribution": "Identity (i) follows from multiplicativity of $\\sigma$: if $v_2(n)=e$ then $\\sigma(2n)/\\sigma(n)-2=1/(2^{e+1}-1)$. Identity (ii) is Legendre's formula $\\sum_{n\\leq N}v_2(n)=N-s_2(N)$. The two limits follow from elementary estimates on $s_2(N)=O(\\log N)$ and on the average of $2^{-v_2(n)}$."
+    },
+    "zh": {
+     "title": "OEIS A006519 的二进恒等式：除数和公式、乘积与平均值极限",
+     "statement": "设 $h(n)=2^{v_2(n)}$（$n\\geq1$），$\\sigma$ 为除数和函数，$s_2(N)$ 为 $N$ 的二进制数字和。则 (i) 对每个 $n\\geq1$，$h(n)=\\frac12\\Big(\\frac{1}{\\sigma(2n)/\\sigma(n)-2}+1\\Big)$；(ii) 对每个 $N\\geq1$，$\\prod_{n=1}^Nh(n)=2^{N-s_2(N)}$；(iii) 几何平均 $(\\prod_{n\\leq N}h(n))^{1/N}$ 当 $N\\to\\infty$ 时趋于 $2$；(iv) 调和平均 $N/\\sum_{n\\leq N}1/h(n)$ 趋于 $3/2$。",
+     "motivation": "这些结果解决了 OEIS A006519（整除 $n$ 的 2 的最高次幂）中归于 Yanev 与 Bhatt 的公式陈述，它们是二进赋值分析的附带结果。",
+     "credit": "由 Ma 与 Zhang 证明；其中恒等式 (i)，即 Yanev 的公式猜想（2017 年 6 月 30 日），此前已由 Fried 证明（定理 2）。",
+     "contribution": "(i) 由 $\\sigma$ 的积性得出：若 $v_2(n)=e$，则 $\\sigma(2n)/\\sigma(n)-2=1/(2^{e+1}-1)$。(ii) 即 Legendre 公式 $\\sum_{n\\leq N}v_2(n)=N-s_2(N)$。两个极限由 $s_2(N)=O(\\log N)$ 及 $2^{-v_2(n)}$ 平均值的初等估计得到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Elementary but multi-part, with limits to formalize; independent of the main theorem.",
+     "zh": "内容初等但分为多部分且含极限；与主定理相互独立。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean conjunction encodes the sigma identity (cast to Q; the denominator is nonzero so no division-by-zero accident), the product identity 2^{N-s_2(N)} (natural subtraction is safe since s_2(N)<=N), the geometric mean limit via rpow with exponent 1/N, and the harmonic mean N/sum 1/h(n) tending to 3/2. These match the dyadic corollary. The Fried-proved first identity is still part of the corollary statement, so including it is faithful; role other_result is appropriate."
+   },
+   "provenance": {
+    "whole_key": "65a033483dad5b0cf4fa4f5cbddc29dced88fb7d7289770317d6933a1205355e",
+    "child_key": "0e74ba14465669b11ff3884feb0199e1c54e7cc16754a9ec4728ad6e0a095edb",
+    "whole_proposal_sha256": "ebd5566540e43b620f01716423955e38b57cf2afffde5f49cc920e5ab3db4cc3",
+    "whole_audit_sha256": "0ac7723f7b41edb9a867a06a7c5ab76c94588b475a1032df83b7ee0bb5ae84a1",
+    "proposal_sha256": "a9da9cddbea35acacc304c791f241e825534099b9f697800c7f5a1d407b0179a",
+    "audit_sha256": "58d5181ca242e456589e42ff383da7dff1bd3c81eb754b70aa8a99317256fd35"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s1"
+   ],
+   "title": "Su's theorem for monomial exponents q^{m^r}",
+   "reason": "trivial_specialization_of:c1 (P(t)=t^r, d=r, a_r=1; it is also Su's cited theorem, reproved here)"
+  },
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Hanna's A174491/A174490 case q=r=2",
+   "reason": "trivial_specialization_of:c1 (q=2, P(t)=t^2)"
+  },
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "Prime-power base corollary",
+   "reason": "trivial_specialization_of:c1 (q=p^a: primeFactors = {p}, v_p(q)-product reduces directly)"
+  }
+ ]
+}

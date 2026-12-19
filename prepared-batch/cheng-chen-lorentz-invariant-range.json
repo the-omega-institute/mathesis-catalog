@@ -1,0 +1,521 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "cheng-chen-lorentz-invariant-range",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25392954-sharp-spectral-bounds-for-cheng-and-chen-s-lorentz-invariant-range-theorem",
+  "revision": "5d16372fa5d6464a5037535327a0829847e5a365",
+  "tree": "4328f1d569263c43b517b9b5e906e69955dfed86"
+ },
+ "archive_sha256": "68ea240f906d18e02c723ffe85df646b69abd75cda2811bb2e2fe4c2ca14dc0c",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25392954\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25392955\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10719, \"sha256\": \"68ea240f906d18e02c723ffe85df646b69abd75cda2811bb2e2fe4c2ca14dc0c\", \"url\": \"/api/v1/collected-papers/cheng-chen-lorentz-invariant-range/files/source?version=2\"}, \"work\": \"cheng-chen-lorentz-invariant-range\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-d35201afac0558785798a539",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "fc7f83b33c65c57eb09327784ad5738ffa4400bef6644119d7796abc18f8bace",
+    "bytes": 19869,
+    "locator": "quote_1: bytes 3679..3823 sha256 cf0f8e99df478ed630de46afcca0f275b04017b28fd90d8d457981298f91df6c"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Source: eq:def, epsilon = [[0,1],[-1,0]]\ndef epsM : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]\n\n-- Source: E_n = epsilon^{\\otimes n}, entries are products of epsilon entries\ndef En (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, epsM (x i) (y i)\n\n-- Source: I_rho = Tr(rho^T E_n rho E_n)\ndef LInv (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : ℂ :=\n  Matrix.trace (ρᵀ * En n * ρ * En n)\n\n-- density matrix: positive semidefinite, trace one\ndef IsDens {ι : Type} [Fintype ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1\n\n-- spin flip Theta v = E_n conj(v)\ndef Theta (n : ℕ) (v : (Fin n → Fin 2) → ℂ) : (Fin n → Fin 2) → ℂ :=\n  En n *ᵥ star v\n\n-- purity Tr rho^2 (real part)\ndef Pur (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : ℝ :=\n  (Matrix.trace (ρ * ρ)).re\n\n-- B = E_n rho^T E_n^*\ndef Bflip (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) :\n    Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  En n * ρᵀ * (En n)ᴴ\n\n-- support = range of rho; condition supp rho ⟂ Theta(supp rho)\ndef SuppOrth (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : Prop :=\n  ∀ a b : (Fin n → Fin 2) → ℂ,\n    star (ρ *ᵥ a) ⬝ᵥ Theta n (ρ *ᵥ b) = 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, Odd n →\n    (∀ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ →\n      LInv n ρ = ((LInv n ρ).re : ℂ) ∧\n      -(LInv n ρ) = Matrix.trace (ρ * Bflip n ρ) ∧\n      0 ≤ -(LInv n ρ).re ∧\n      -(LInv n ρ).re ≤ min (Pur n ρ) (1 - Pur n ρ) ∧\n      min (Pur n ρ) (1 - Pur n ρ) ≤ 1 / 2) ∧\n    (∀ x : ℝ, (∃ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ ∧ LInv n ρ = (x : ℂ)) ↔\n      x ∈ Set.Icc (-1 / 2 : ℝ) 0) ∧\n    (∀ P : ℝ, P ∈ Set.Icc ((2 : ℝ) ^ n)⁻¹ 1 →\n      ∃ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ ∧ Pur n ρ = P ∧\n        -(LInv n ρ).re = min P (1 - P)) ∧\n    (∀ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ →\n      (LInv n ρ = (-1 / 2 : ℂ) ↔\n        ∃ v : (Fin n → Fin 2) → ℂ, star v ⬝ᵥ v = 1 ∧\n          ρ = (1 / 2 : ℂ) • (Matrix.vecMulVec v (star v) +\n              Matrix.vecMulVec (Theta n v) (star (Theta n v))))) ∧\n    (∀ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ →\n      (LInv n ρ = 0 ↔ SuppOrth n ρ)) ∧\n    (∀ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ → LInv n ρ = 0 →\n      ρ.rank ≤ 2 ^ (n - 1)) ∧\n    (∃ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ ∧ LInv n ρ = 0 ∧\n      ρ.rank = 2 ^ (n - 1))\n",
+   "target_sha256": "23cfd57ff15fa017a5ce60e921bf8d64ce3a636be92c5e8d5c692344c20123f4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "23cfd57ff15fa017a5ce60e921bf8d64ce3a636be92c5e8d5c692344c20123f4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:00:31.899480108Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "H_n=(C^2)^{\\otimes n}; epsilon=[[0,1],[-1,0]]; E_n=epsilon^{\\otimes n}; I_rho=Tr(rho^T E_n rho E_n); Theta v=E_n conj(v) (spin flip); B=E_n rho^T E_n^*; P=Tr rho^2; supp A = range of A. Density matrix = positive semidefinite with trace one.",
+     "domains": "n odd positive integer; rho density matrix on H_n (2^n x 2^n complex); v unit vector in H_n; P real.",
+     "quantifiers": "For all odd n: (for all density rho: I_rho real, 0 <= -I_rho = Tr(rho B) <= min{P,1-P} <= 1/2); the set of values of I_rho is exactly [-1/2,0]; for every P in [2^-n,1] there is rho with purity P and -I_rho = min{P,1-P}; for all rho: I_rho=-1/2 iff exists unit v with rho=(vv^*+(Theta v)(Theta v)^*)/2; I_rho=0 iff supp rho is orthogonal to Theta(supp rho); I_rho=0 implies rank rho <= 2^(n-1), and some rho with I_rho=0 has rank exactly 2^(n-1).",
+     "assumptions": "Only that n is odd and rho is a density matrix. No PPT or separability assumption.",
+     "conclusions": "The conjunction of the items listed under quantifiers.",
+     "boundaries": "n=1 is included (rank bound 1, attained by |0><0|). Endpoints -1/2 and 0 are attained. P=1 (pure states, invariant 0) and P=2^-n are included.",
+     "nonvacuity": "The family rho_p = p|0..0><0..0| + (1-p)|1..1><1..1| has I=-2p(1-p), filling [-1/2,0]; rho = |0><0| tensor 1/2^(n-1) has zero invariant and rank 2^(n-1).",
+     "why_useful": "Settles Cheng and Chen's Conjecture 24 for odd-qubit states with a new proof and classifies the extremal states and the sharp purity bound.",
+     "prerequisites": "Breuer positive-map lemma (c2), Hilbert-Schmidt Cauchy-Schwarz, spectral decomposition."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Range of the odd-qubit Lorentz invariant, with sharp purity bound and endpoint classification",
+     "statement": "Let $\\epsilon=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$, $E_n=\\epsilon^{\\otimes n}$ on $\\mathcal H_n=(\\mathbb C^2)^{\\otimes n}$, and for a density matrix $\\rho$ (positive semidefinite, trace one) set $I_\\rho=\\mathrm{Tr}(\\rho^T E_n\\rho E_n)$ and $P=\\mathrm{Tr}\\rho^2$. Let $n$ be odd, $\\Theta v=E_n\\bar v$ and $B=E_n\\rho^TE_n^*$. Then for every density matrix $\\rho$: $I_\\rho$ is real and $0\\le -I_\\rho=\\mathrm{Tr}(\\rho B)\\le\\min\\{P,1-P\\}\\le 1/2$; the set of values of $I_\\rho$ is exactly $[-1/2,0]$; for every $P\\in[2^{-n},1]$ some $\\rho$ of purity $P$ has $-I_\\rho=\\min\\{P,1-P\\}$; $I_\\rho=-1/2$ iff $\\rho=\\tfrac12(vv^*+(\\Theta v)(\\Theta v)^*)$ for a unit vector $v$; $I_\\rho=0$ iff $\\mathrm{supp}\\,\\rho\\perp\\Theta(\\mathrm{supp}\\,\\rho)$; $I_\\rho=0$ implies $\\mathrm{rank}\\,\\rho\\le 2^{n-1}$, and this rank is attained by some $\\rho$ with $I_\\rho=0$.",
+     "motivation": "The quantity $I_\\rho$ is a quadratic Lorentz invariant of an $n$-qubit state; Cheng and Chen conjectured that for odd $n$ it ranges exactly over $[-1/2,0]$, which bounds how entangled-looking such states can be under this invariant.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang via Breuer's positive map. The range $[-1/2,0]$ was proved by Cheng and Chen (Theorem 25 of arXiv:2605.19530v3), settling their Conjecture 24; the rank bound appears earlier in Cheng–Chen Lemma 21.",
+     "contribution": "The proof applies Breuer's positivity lemma (c2) to get $\\mathrm{Tr}\\,\\rho(1-\\rho-B)\\ge0$, i.e. the $1-P$ bound, and Hilbert–Schmidt Cauchy–Schwarz for the $P$ bound. Equality cases give the endpoint classification, and explicit families such as $p|0\\cdots0\\rangle\\langle0\\cdots0|+(1-p)|1\\cdots1\\rangle\\langle1\\cdots1|$ (with $I=-2p(1-p)$) fill the range."
+    },
+    "zh": {
+     "title": "奇数量子比特洛伦兹不变量的取值范围、紧的纯度界与端点态刻画",
+     "statement": "设 $\\epsilon=\\begin{pmatrix}0&1\\\\-1&0\\end{pmatrix}$,在 $\\mathcal H_n=(\\mathbb C^2)^{\\otimes n}$ 上令 $E_n=\\epsilon^{\\otimes n}$。对密度矩阵 $\\rho$(半正定、迹为一),记 $I_\\rho=\\mathrm{Tr}(\\rho^T E_n\\rho E_n)$,$P=\\mathrm{Tr}\\rho^2$。设 $n$ 为奇数,$\\Theta v=E_n\\bar v$,$B=E_n\\rho^TE_n^*$。则对每个密度矩阵 $\\rho$:$I_\\rho$ 为实数且 $0\\le -I_\\rho=\\mathrm{Tr}(\\rho B)\\le\\min\\{P,1-P\\}\\le 1/2$;$I_\\rho$ 的取值集合恰为 $[-1/2,0]$;对每个 $P\\in[2^{-n},1]$,存在纯度为 $P$ 的 $\\rho$ 使 $-I_\\rho=\\min\\{P,1-P\\}$;$I_\\rho=-1/2$ 当且仅当对某单位向量 $v$ 有 $\\rho=\\tfrac12(vv^*+(\\Theta v)(\\Theta v)^*)$;$I_\\rho=0$ 当且仅当 $\\mathrm{supp}\\,\\rho\\perp\\Theta(\\mathrm{supp}\\,\\rho)$;$I_\\rho=0$ 蕴含 $\\mathrm{rank}\\,\\rho\\le 2^{n-1}$,且该秩可被某个 $I_\\rho=0$ 的 $\\rho$ 取到。",
+     "motivation": "$I_\\rho$ 是 $n$ 量子比特态的二次洛伦兹不变量;Cheng 与 Chen 猜想 $n$ 为奇数时其取值范围恰为 $[-1/2,0]$,这限定了奇数量子比特态在该不变量下“看起来有多纠缠”。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 借助 Breuer 正映射证明。区间 $[-1/2,0]$ 已由 Cheng 与 Chen 证明(arXiv:2605.19530v3 定理 25),解决了其猜想 24;秩的上界见 Cheng–Chen 引理 21。",
+     "contribution": "证明用 Breuer 正性引理(c2)得到 $\\mathrm{Tr}\\,\\rho(1-\\rho-B)\\ge0$,即 $1-P$ 界,再用 Hilbert–Schmidt Cauchy–Schwarz 得 $P$ 界。取等情形给出端点态刻画,显式族如 $p|0\\cdots0\\rangle\\langle0\\cdots0|+(1-p)|1\\cdots1\\rangle\\langle1\\cdots1|$(此时 $I=-2p(1-p)$)填满整个区间。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The central theorem, but its proof needs the lemma c2; a good second target after the lemma.",
+     "zh": "这是核心定理,但证明依赖引理 c2,适合在引理之后攻克。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-3fb92f22ca6bfeabbe4e8e66"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "E_n is defined entrywise as the product of epsilon entries, which equals epsilon^{⊗n}. LInv is Tr(ρᵀ E ρ E) exactly as in eq:def, and Bflip, Theta, Pur and IsDens match the source. Each conjunct of Theorem 1 is present: reality of I, -I = Tr(ρB), the bounds 0 ≤ -I ≤ min{P,1-P} ≤ 1/2, the range equal to [-1/2,0], attainment at every P ∈ [2^-n,1], the iff for -1/2, the support-orthogonality iff for 0, the rank bound 2^(n-1), and attainment of that bound. The quantifiers are in the right order. n-1 is safe in ℕ because n is odd, so n ≥ 1. The support condition is encoded faithfully as ∀a b, <ρa, Θ(ρb)> = 0, with supp ρ = range ρ. The statement is not vacuous: ρ_p and |0><0|⊗1/2^(n-1) are witnesses."
+   },
+   "provenance": {
+    "whole_key": "df8e6be51354b33b24ee45f4c53f83e9abc9820eb80540d7b80d2b71c653bfac",
+    "child_key": "450f951d45d20466298615a9bda6782746fe2d3fbb29ca633063d22bcf8aa68a",
+    "whole_proposal_sha256": "4089d5a0828c7fd4323cbc5bb5050e9d0234ddc6be280cb32d898184e78d4d1f",
+    "whole_audit_sha256": "760e075330e3b562ee0d5b728221d653510c6e74c4a17232fa8018a7af6162cf",
+    "proposal_sha256": "5a23fff26b0cd1afbdcb0b1529b2cdfe00c551abb414842a5f87a536106485e0",
+    "audit_sha256": "20b5e6ffc9b9fa2d197a947c5bab59e70a8a06607f4b2844e045cd2e2b05e904"
+   }
+  },
+  {
+   "id": "direct-3fb92f22ca6bfeabbe4e8e66",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "fc7f83b33c65c57eb09327784ad5738ffa4400bef6644119d7796abc18f8bace",
+    "bytes": 19869,
+    "locator": "quote_1: bytes 4893..5052 sha256 efe30a127843b760e063577439391c21c0b9de9725faa72f0b13f4ebb1cfc143"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Source: Lemma (Breuer positivity): E unitary skew-symmetric, A density matrix\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ) (E : Matrix (Fin m) (Fin m) ℂ), E ∈ Matrix.unitaryGroup (Fin m) ℂ →\n    Eᵀ = -E →\n    ∀ A : Matrix (Fin m) (Fin m) ℂ, A.PosSemidef → A.trace = 1 →\n      (E * Aᵀ * Eᴴ).PosSemidef ∧ (E * Aᵀ * Eᴴ).trace = 1 ∧\n      Matrix.trace ((E * Aᵀ * Eᴴ) * (E * Aᵀ * Eᴴ)) = Matrix.trace (A * A) ∧\n      (1 - A - E * Aᵀ * Eᴴ).PosSemidef\n",
+   "target_sha256": "d89f7f87594eba5abdf893be261b5a50087bdfc250ee910c361d4b1ac98580eb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d89f7f87594eba5abdf893be261b5a50087bdfc250ee910c361d4b1ac98580eb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:00:40.363758683Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "B_E = E A^T E^*; density matrix = PSD with trace one. Standard Mathlib matrix vocabulary otherwise.",
+     "domains": "m natural number (dimension); E an m x m complex matrix; A an m x m complex matrix.",
+     "quantifiers": "For all m, all E unitary with E^T=-E, all density matrices A: B_E is a density matrix, Tr B_E^2=Tr A^2, and 1-A-B_E is PSD.",
+     "assumptions": "E unitary and skew-symmetric (E^T=-E); A PSD with trace 1.",
+     "conclusions": "B_E PSD with trace 1; Tr(B_E^2)=Tr(A^2); 1-A-B_E is positive semidefinite.",
+     "boundaries": "m=0 and m=1 (E=0 not unitary for m=1, so vacuous) are allowed; m=2 gives 1-A-B_E=0 for E=epsilon.",
+     "nonvacuity": "E=epsilon (2x2) or epsilon^{\\otimes n} for odd n are unitary skew-symmetric; any density matrix A works.",
+     "why_useful": "It is the engine of the proof of the main theorem (Tr rho(1-rho-B) >= 0 gives the 1-P bound).",
+     "prerequisites": "Spectral decomposition; z^T E z = 0 for skew E."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Breuer positivity for skew-symmetric unitaries",
+     "statement": "Let $E$ be an $m\\times m$ complex unitary matrix with $E^T=-E$, and $A$ a density matrix (positive semidefinite, trace one). Then $B_E=EA^TE^*$ is a density matrix, $\\mathrm{Tr}B_E^2=\\mathrm{Tr}A^2$, and $1-A-B_E$ is positive semidefinite.",
+     "motivation": "This is Breuer's positive map, the engine behind the range theorem: it yields the $1-P$ upper bound on $-I_\\rho$.",
+     "credit": "Breuer's positive map (PRL 97, 080501); Hall (Theorem 4) for general skew-symmetric unitaries; Butterley–Sudbery–Szulc Eq. (3.9). The note by Haobo Ma and Wenlin Zhang gives an elementary proof.",
+     "contribution": "Using the spectral decomposition $A=\\sum_j p_j u_ju_j^*$ and the fact $z^TEz=0$ for skew-symmetric $E$, the proof checks positivity of $1-A-B_E$ directly on vectors; the trace and purity identities follow from unitary invariance."
+    },
+    "zh": {
+     "title": "斜对称酉矩阵的 Breuer 正性",
+     "statement": "设 $E$ 为 $m\\times m$ 复酉矩阵且 $E^T=-E$,$A$ 为密度矩阵(半正定、迹为一)。则 $B_E=EA^TE^*$ 是密度矩阵,$\\mathrm{Tr}B_E^2=\\mathrm{Tr}A^2$,且 $1-A-B_E$ 半正定。",
+     "motivation": "这是 Breuer 正映射,是取值范围定理的核心工具:它给出 $-I_\\rho$ 的 $1-P$ 上界。",
+     "credit": "Breuer 正映射(PRL 97, 080501);Hall(定理 4)给出一般斜对称酉情形;Butterley–Sudbery–Szulc 式 (3.9)。Haobo Ma 与 Wenlin Zhang 的本文给出初等证明。",
+     "contribution": "利用谱分解 $A=\\sum_j p_j u_ju_j^*$ 以及斜对称 $E$ 满足 $z^TEz=0$,直接在向量上验证 $1-A-B_E$ 的正性;迹与纯度等式由酉不变性得出。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained matrix-analysis lemma with an elementary proof.",
+     "zh": "这是自足的矩阵分析引理,有初等证明。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over all m, over unitary E with Eᵀ = -E, and over density matrices A (PSD, trace 1). It concludes that B_E = E Aᵀ Eᴴ is PSD with trace 1, that Tr B_E² = Tr A², and that 1 - A - B_E is PSD. This is exactly Lemma 2. The cases m = 0 and m = 1 are harmlessly allowed, and the statement is satisfiable, for example with E = epsilon."
+   },
+   "provenance": {
+    "whole_key": "df8e6be51354b33b24ee45f4c53f83e9abc9820eb80540d7b80d2b71c653bfac",
+    "child_key": "18fdc10508db5bd50701d71fe6b007f45f97ba4ac736afa9a85b3dc4e556ae8c",
+    "whole_proposal_sha256": "4089d5a0828c7fd4323cbc5bb5050e9d0234ddc6be280cb32d898184e78d4d1f",
+    "whole_audit_sha256": "760e075330e3b562ee0d5b728221d653510c6e74c4a17232fa8018a7af6162cf",
+    "proposal_sha256": "4d317f1691af603cb95f4d260afd8b0a88eb9375a968c23649a84cd8a27a1a56",
+    "audit_sha256": "70c6f69ba1b007d9409b8782f4e7ac9eddbc1de5fb2a19bbe94a3a7507c32283"
+   }
+  },
+  {
+   "id": "direct-435e9ebb142c5ecddd5db240",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "fc7f83b33c65c57eb09327784ad5738ffa4400bef6644119d7796abc18f8bace",
+    "bytes": 19869,
+    "locator": "quote_1: bytes 9810..10003 sha256 26e4522158a9dbde89290cf5dd1651ac40dd902531eb9e19e5e5d445bf76a96c"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Source: eq:def\ndef epsM : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]\n\n-- E_n = epsilon^{\\otimes n}\ndef En (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, epsM (x i) (y i)\n\n-- I_rho = Tr(rho^T E_n rho E_n)\ndef LInv (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : ℂ :=\n  Matrix.trace (ρᵀ * En n * ρ * En n)\n\n-- eigenvalue list extended by zero, 0-indexed (ext l i = lambda_{i+1})\ndef ext {d : ℕ} (l : Fin d → ℝ) (i : ℕ) : ℝ := if h : i < d then l ⟨i, h⟩ else 0\n\n-- rho has spectrum l: rho = U diag(l) U^* with U an isometry (hence unitary, square)\ndef HasSpec (n : ℕ) (l : Fin (2 ^ n) → ℝ)\n    (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : Prop :=\n  ∃ U : Matrix (Fin n → Fin 2) (Fin (2 ^ n)) ℂ, Uᴴ * U = 1 ∧\n    ρ = U * Matrix.diagonal (fun i => ((l i : ℝ) : ℂ)) * Uᴴ\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, Odd n → ∀ l : Fin (2 ^ n) → ℝ, Antitone l → (∀ i, 0 ≤ l i) → ∑ i, l i = 1 →\n    {x : ℝ | ∃ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, HasSpec n l ρ ∧\n        LInv n ρ = ((-x : ℝ) : ℂ)} =\n      Set.Icc (2 * ∑ k ∈ Finset.range (2 ^ (n - 1)), ext l k * ext l (2 ^ n - 1 - k))\n              (2 * ∑ k ∈ Finset.range (2 ^ (n - 1)), ext l (2 * k) * ext l (2 * k + 1))\n",
+   "target_sha256": "a1dd3fdee9d8a0e5b3472750343acf06a69249866df75ebded6cf6d406a5a27d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a1dd3fdee9d8a0e5b3472750343acf06a69249866df75ebded6cf6d406a5a27d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:00:47.790637488Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "I_rho=Tr(rho^T E_n rho E_n) with E_n=epsilon^{\\otimes n}. A state has spectrum (lambda_i) if rho=U diag(lambda) U^* for a unitary U.",
+     "domains": "n odd positive; d=2^n; lambda_i real, nonincreasing, nonnegative, sum 1.",
+     "quantifiers": "For all odd n and all such spectra: {-I_rho : rho has spectrum lambda} = [2 sum_{k=1}^{d/2} lambda_k lambda_{d+1-k}, 2 sum_{k=1}^{d/2} lambda_{2k-1} lambda_{2k}].",
+     "assumptions": "lambda_1>=...>=lambda_d>=0, sum=1, n odd.",
+     "conclusions": "The set of values of -I_rho over states with the given spectrum equals the closed interval with the stated endpoints.",
+     "boundaries": "Degenerate spectra (e.g. pure state: both endpoints 0) included; n=1 gives the single value 2 lambda_1 lambda_2.",
+     "nonvacuity": "Any spectrum, e.g. (1/2,1/2,0,...): interval [0,1/2] per the note's rank-two discussion.",
+     "why_useful": "Shows neighbor pairing maximizes and opposite-end pairing minimizes the invariant, and that every intermediate value occurs; yields purity bounds.",
+     "prerequisites": "Unitary skew-symmetric matrix S, doubly stochastic W=|S|^2, rectangle bounds, path-connectedness of the unitary group."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact range of the negated invariant at a prescribed spectrum",
+     "statement": "Let $n$ be odd, $d=2^n$, and $\\lambda_1\\ge\\cdots\\ge\\lambda_d\\ge0$ with $\\sum_i\\lambda_i=1$. Here $I_\\rho=\\mathrm{Tr}(\\rho^TE_n\\rho E_n)$ with $E_n=\\epsilon^{\\otimes n}$. Among density matrices $\\rho=U\\mathrm{diag}(\\lambda)U^*$ with $U$ unitary, the set of values of $-I_\\rho$ is exactly the interval $\\big[\\,2\\sum_{k=1}^{d/2}\\lambda_k\\lambda_{d+1-k},\\ 2\\sum_{k=1}^{d/2}\\lambda_{2k-1}\\lambda_{2k}\\,\\big]$.",
+     "motivation": "It refines the global range $[-1/2,0]$ to each spectrum: pairing neighboring eigenvalues maximizes $-I_\\rho$ and pairing opposite ends minimizes it.",
+     "credit": "Haobo Ma and Wenlin Zhang.",
+     "contribution": "Writing $-I_\\rho$ through a unitary skew-symmetric matrix $S$ and the doubly stochastic matrix $W=|S|^2$, the endpoints follow from rectangle-type bounds on such pairings. Path-connectedness of the unitary group then gives every intermediate value."
+    },
+    "zh": {
+     "title": "给定谱时负不变量的精确取值范围",
+     "statement": "设 $n$ 为奇数,$d=2^n$,$\\lambda_1\\ge\\cdots\\ge\\lambda_d\\ge0$ 且 $\\sum_i\\lambda_i=1$。这里 $I_\\rho=\\mathrm{Tr}(\\rho^TE_n\\rho E_n)$,$E_n=\\epsilon^{\\otimes n}$。在所有 $\\rho=U\\mathrm{diag}(\\lambda)U^*$($U$ 酉)的密度矩阵中,$-I_\\rho$ 的取值集合恰为区间 $\\big[\\,2\\sum_{k=1}^{d/2}\\lambda_k\\lambda_{d+1-k},\\ 2\\sum_{k=1}^{d/2}\\lambda_{2k-1}\\lambda_{2k}\\,\\big]$。",
+     "motivation": "它把整体范围 $[-1/2,0]$ 细化到每个谱:相邻特征值配对使 $-I_\\rho$ 最大,首尾配对使其最小。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。",
+     "contribution": "通过酉斜对称矩阵 $S$ 与双随机矩阵 $W=|S|^2$ 表示 $-I_\\rho$,端点由此类配对的矩形型界得到;再由酉群的道路连通性得到所有中间值。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Hardest result: needs doubly stochastic arguments and sharpness constructions.",
+     "zh": "最难的结果:需要双随机矩阵论证与紧性构造。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-3fb92f22ca6bfeabbe4e8e66"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The spectrum is encoded as ρ = U diag(l) Uᴴ with UᴴU = 1. U is square, since |Fin n → Fin 2| = 2^n, so it is unitary. l is antitone, nonnegative and sums to 1, as in the source. The 0-indexed sums correspond to the source sums: λ_k λ_{d+1-k} for k = 1..d/2 becomes l_k l_{d-1-k} for k < 2^(n-1), and λ_{2k-1} λ_{2k} becomes l_{2k} l_{2k+1}. The ℕ subtraction 2^n-1-k never truncates, because k < 2^(n-1). The set of x with I_ρ = -x equals Icc of the two endpoints, so the conclusion is exactly the stated range of -I_ρ."
+   },
+   "provenance": {
+    "whole_key": "df8e6be51354b33b24ee45f4c53f83e9abc9820eb80540d7b80d2b71c653bfac",
+    "child_key": "2b1d5264813e037368b4c8e2cef13947e5bc4b458860e230e052dcaec47cc6f9",
+    "whole_proposal_sha256": "4089d5a0828c7fd4323cbc5bb5050e9d0234ddc6be280cb32d898184e78d4d1f",
+    "whole_audit_sha256": "760e075330e3b562ee0d5b728221d653510c6e74c4a17232fa8018a7af6162cf",
+    "proposal_sha256": "8060dd0b01c05ef4bf79d55efc2f117805751204e2edb7043a612e6b7954f7f1",
+    "audit_sha256": "136421f83b485bd9851bc79a790e1d11e4916d855ae7b5b7d0d01da309310bc4"
+   }
+  },
+  {
+   "id": "direct-9fee53f03fd610ff607e5789",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "fc7f83b33c65c57eb09327784ad5738ffa4400bef6644119d7796abc18f8bace",
+    "bytes": 19869,
+    "locator": "quote_1: bytes 12211..12311 sha256 c71a2bc547dd3c33f4a85160ebe1ec4dd0e2d13bb4f1ef023a9a39ae55527dce"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Source: eq:def\ndef epsM : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]\n\n-- E_n = epsilon^{\\otimes n}\ndef En (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, epsM (x i) (y i)\n\n-- I_rho = Tr(rho^T E_n rho E_n)\ndef LInv (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : ℂ :=\n  Matrix.trace (ρᵀ * En n * ρ * En n)\n\ndef IsDens {ι : Type} [Fintype ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1\n\n-- purity P = Tr rho^2\ndef Pur (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : ℝ :=\n  (Matrix.trace (ρ * ρ)).re\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, Odd n → ∀ P : ℝ, P ∈ Set.Icc ((2 : ℝ) ^ n)⁻¹ 1 →\n    IsLeast {x : ℝ | ∃ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ ∧\n        Pur n ρ = P ∧ LInv n ρ = ((-x : ℝ) : ℂ)}\n      (max 0 (2 / (2 : ℝ) ^ n - P)) ∧\n    IsGreatest {x : ℝ | ∃ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ ∧\n        Pur n ρ = P ∧ LInv n ρ = ((-x : ℝ) : ℂ)}\n      (min P (1 - P))\n",
+   "target_sha256": "ba889fcf9cdbf3eba4089037843ea72bb248dbb85bbf122d0d03f93589f2a92f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ba889fcf9cdbf3eba4089037843ea72bb248dbb85bbf122d0d03f93589f2a92f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:00:55.287105593Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "P=Tr rho^2; I_rho, E_n as in the source. The upper bound refers to the main theorem: -I_rho <= min{P,1-P} attained at every admissible purity.",
+     "domains": "n odd positive, d=2^n, P real in [1/d,1], rho density matrices of purity P.",
+     "quantifiers": "For all odd n and P in [1/d,1]: among density rho with Tr rho^2=P, the minimum of -I_rho is max{0,2/d-P}, and (with the main theorem) the maximum is min{P,1-P}.",
+     "assumptions": "n odd.",
+     "conclusions": "IsLeast of the set of values {-I_rho: purity P} is max{0,2/d-P}, and IsGreatest is min{P,1-P}.",
+     "boundaries": "P=1/d and P=1 included; for d=2 purity lies in [1/2,1].",
+     "nonvacuity": "The families sigma_u and rho_p of the paper give states at every purity in [1/d,1]; for d=2 the interval [1/d,1]=[1/2,1] is covered by the first family alone.",
+     "why_useful": "Gives sharp two-sided bounds on the invariant in terms of purity.",
+     "prerequisites": "Main theorem (c1), Cauchy-Schwarz on rho+B, explicit constructions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp purity bounds for the invariant",
+     "statement": "With $I_\\rho=\\mathrm{Tr}(\\rho^TE_n\\rho E_n)$, let $n$ be odd, $d=2^n$ and $P\\in[1/d,1]$. Among density matrices $\\rho$ with $\\mathrm{Tr}\\rho^2=P$, the minimum of $-I_\\rho$ equals $\\max\\{0,2/d-P\\}$ and the maximum equals $\\min\\{P,1-P\\}$; both are attained.",
+     "motivation": "It gives two-sided sharp bounds on the invariant in terms of the purity alone.",
+     "credit": "Haobo Ma and Wenlin Zhang; the upper bound comes from the main range theorem (c1).",
+     "contribution": "The lower bound follows from Cauchy–Schwarz applied to $\\rho+B$; sharpness comes from explicit families of states at every purity in $[1/d,1]$. The upper bound is the purity bound of c1."
+    },
+    "zh": {
+     "title": "不变量的紧纯度界",
+     "statement": "记 $I_\\rho=\\mathrm{Tr}(\\rho^TE_n\\rho E_n)$,设 $n$ 为奇数,$d=2^n$,$P\\in[1/d,1]$。在所有满足 $\\mathrm{Tr}\\rho^2=P$ 的密度矩阵 $\\rho$ 中,$-I_\\rho$ 的最小值为 $\\max\\{0,2/d-P\\}$,最大值为 $\\min\\{P,1-P\\}$,且均可取到。",
+     "motivation": "它仅用纯度就给出不变量的双侧紧界。",
+     "credit": "Haobo Ma 与 Wenlin Zhang;上界来自主取值范围定理(c1)。",
+     "contribution": "下界由对 $\\rho+B$ 的 Cauchy–Schwarz 得到;紧性来自在 $[1/d,1]$ 每个纯度上的显式态族。上界即 c1 中的纯度界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Needs the main theorem plus short constructions.",
+     "zh": "需要主定理加上简短的构造。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d35201afac0558785798a539"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For odd n and P ∈ [1/d,1], the Lean statement says the minimum of -I over density matrices of purity P is max{0, 2/d - P}. It also says the maximum is min{P, 1-P}. The source says the corollary together with Theorem 1 gives both sharp bounds at every purity. IsLeast and IsGreatest include attainment, which the source proves with explicit families. Pur is the real part of Tr ρ², which is real, so this is faithful."
+   },
+   "provenance": {
+    "whole_key": "df8e6be51354b33b24ee45f4c53f83e9abc9820eb80540d7b80d2b71c653bfac",
+    "child_key": "a7645d211119efff407c20b76856d8553faab6e9e4144ba8ac80274e1e926f93",
+    "whole_proposal_sha256": "4089d5a0828c7fd4323cbc5bb5050e9d0234ddc6be280cb32d898184e78d4d1f",
+    "whole_audit_sha256": "760e075330e3b562ee0d5b728221d653510c6e74c4a17232fa8018a7af6162cf",
+    "proposal_sha256": "6a611cedf1c3e98de5d50b2f60af40349a793d93012a9311938d8c8bea468aea",
+    "audit_sha256": "0b073e26364e33522d408c7cff957e3c47e81ec2e72643063426418ae61b8c4c"
+   }
+  },
+  {
+   "id": "direct-5364a46823133c3a07d13535",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "fc7f83b33c65c57eb09327784ad5738ffa4400bef6644119d7796abc18f8bace",
+    "bytes": 19869,
+    "locator": "quote_1: bytes 13387..13519 sha256 37c597d89b115df71ec13c8ec1185eaa735cdcd67a3f9b73f0aee636d1d18a78"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Source: eq:def\ndef epsM : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]\n\n-- E_n = epsilon^{\\otimes n}\ndef En (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, epsM (x i) (y i)\n\n-- I_rho = Tr(rho^T E_n rho E_n)\ndef LInv (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : ℂ :=\n  Matrix.trace (ρᵀ * En n * ρ * En n)\n\ndef IsDens {ι : Type} [Fintype ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1\n\n-- real values of I_rho over density matrices satisfying the predicate p\ndef RkRange (n : ℕ) (p : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ → Prop) : Set ℝ :=\n  {x : ℝ | ∃ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ ∧ p ρ ∧\n    LInv n ρ = (x : ℂ)}\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, Even n → 2 ≤ n →\n    RkRange n (fun _ => True) = Set.Icc 0 1 ∧\n    RkRange n (fun ρ => ρ.rank = 1) = Set.Icc 0 1 ∧\n    RkRange n (fun ρ => ρ.rank = 2) = Set.Ico 0 1) ∧\n  (∀ n : ℕ, Odd n →\n    RkRange n (fun ρ => ρ.rank = 1) = {0}) ∧\n  (∀ n : ℕ, Odd n → 3 ≤ n →\n    RkRange n (fun ρ => ρ.rank = 2) = Set.Icc (-1 / 2) 0) ∧\n  RkRange 1 (fun ρ => ρ.rank = 2) = Set.Ico (-1 / 2) 0\n",
+   "target_sha256": "bf688aa77953058f213ab77f00d793a9ce6144c5c6647fea4f415cf928aa01ae",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bf688aa77953058f213ab77f00d793a9ce6144c5c6647fea4f415cf928aa01ae",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:01:03.809150180Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "I_rho=Tr(rho^T E_n rho E_n), E_n=epsilon^{\\otimes n}; rank of rho; pure = rank one.",
+     "domains": "n even >=2 or odd; rho density matrices of the specified rank.",
+     "quantifiers": "For even n>=2: values of I over all states = [0,1]; over pure states = [0,1]; over rank-two states = [0,1). For odd n: pure states give {0}; rank-two states give [-1/2,0] if n>=3; for n=1 rank-two states give [-1/2,0).",
+     "assumptions": "Parity of n as stated.",
+     "conclusions": "The listed equalities of value sets.",
+     "boundaries": "n=1 handled separately (rank two = full rank, I=-2 det rho, never 0).",
+     "nonvacuity": "Explicit families in the proof: v=cos t|0..0>+sin t|1..1> gives sin^2(2t); rank-two mixtures; for n=1, rank-two spectra (p,1-p).",
+     "why_useful": "Records neighboring ranges of Cheng and Chen's Section 3.3 plus the one-qubit boundary case.",
+     "prerequisites": "Theorem on spectrum (c3), path connectedness of rank-two states."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Ranges of the invariant for even n, pure states and rank-two states",
+     "statement": "With $I_\\rho=\\mathrm{Tr}(\\rho^TE_n\\rho E_n)$: for even $n\\ge2$ the range of $I_\\rho$ is $[0,1]$ over all states and also over pure states, and $[0,1)$ over rank-two states. For odd $n$, pure states give $\\{0\\}$; rank-two states give $[-1/2,0]$ if $n\\ge3$ and $[-1/2,0)$ if $n=1$.",
+     "motivation": "These complete the picture around the odd-qubit theorem, including the even case and the one-qubit boundary case.",
+     "credit": "The even-$n$ pure-state and rank-two statements are in Cheng–Chen Lemmas 22–24 and Theorem 25; the note by Haobo Ma and Wenlin Zhang gives direct proofs and the one-qubit case.",
+     "contribution": "Explicit pure states $\\cos t|0\\cdots0\\rangle+\\sin t|1\\cdots1\\rangle$ give $\\sin^2 2t$ for even $n$. Rank-two cases use the spectrum theorem (c3) and path-connectedness; for $n=1$, $I=-2\\det\\rho$ never vanishes at rank two."
+    },
+    "zh": {
+     "title": "偶数 n、纯态与秩二态的不变量取值范围",
+     "statement": "记 $I_\\rho=\\mathrm{Tr}(\\rho^TE_n\\rho E_n)$:$n\\ge2$ 为偶数时,$I_\\rho$ 在全体态上及纯态上的取值范围均为 $[0,1]$,在秩二态上为 $[0,1)$。$n$ 为奇数时,纯态给出 $\\{0\\}$;秩二态在 $n\\ge3$ 时给出 $[-1/2,0]$,在 $n=1$ 时给出 $[-1/2,0)$。",
+     "motivation": "它们补全了奇数量子比特定理周围的图景,包括偶数情形与单量子比特的边界情形。",
+     "credit": "偶数 $n$ 的纯态与秩二结论见 Cheng–Chen 引理 22–24 及定理 25;Haobo Ma 与 Wenlin Zhang 的本文给出直接证明及单量子比特情形。",
+     "contribution": "偶数 $n$ 时显式纯态 $\\cos t|0\\cdots0\\rangle+\\sin t|1\\cdots1\\rangle$ 给出 $\\sin^2 2t$。秩二情形用谱定理(c3)与道路连通性;$n=1$ 时 $I=-2\\det\\rho$,秩二时不为零。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Several small explicit computations; accessible after c3.",
+     "zh": "由若干较小的显式计算组成,在 c3 之后较易入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-435e9ebb142c5ecddd5db240"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The four conjuncts mirror the four sentences of Proposition 5: even n ≥ 2 gives [0,1] on all states, [0,1] on pure states and [0,1) on rank two; odd n gives {0} on pure states; odd n ≥ 3 gives [-1/2,0] on rank two; n = 1 gives [-1/2,0) on rank two. RkRange asks for I_ρ = (x:ℂ) over density matrices of the given Matrix.rank, which also encodes reality. The interval types Icc and Ico match the source."
+   },
+   "provenance": {
+    "whole_key": "df8e6be51354b33b24ee45f4c53f83e9abc9820eb80540d7b80d2b71c653bfac",
+    "child_key": "bd6f9fadd14455e2c9eb827a4e2692e8d0975d9dea182df20b01c7d6bbbcce80",
+    "whole_proposal_sha256": "4089d5a0828c7fd4323cbc5bb5050e9d0234ddc6be280cb32d898184e78d4d1f",
+    "whole_audit_sha256": "760e075330e3b562ee0d5b728221d653510c6e74c4a17232fa8018a7af6162cf",
+    "proposal_sha256": "70eaa3641cc8f3b79f6c30866d8f9f53be33be263d1b0a50238a65c674f0c809",
+    "audit_sha256": "744d6c09e57b7360e414539f91166ff41e9a8e5836f24906633c56a3989af03d"
+   }
+  },
+  {
+   "id": "direct-149570d2c24da39214bb5a32",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "fc7f83b33c65c57eb09327784ad5738ffa4400bef6644119d7796abc18f8bace",
+    "bytes": 19869,
+    "locator": "quote_1: bytes 15311..15531 sha256 b7d861824a4f11ee8d17282c35e9ab446da3140473e13951d2be2c3b5894bfc2"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Source: eq:def\ndef epsM : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; -1, 0]\n\n-- E_n = epsilon^{\\otimes n}\ndef En (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  Matrix.of fun x y => ∏ i, epsM (x i) (y i)\n\n-- I_rho = Tr(rho^T E_n rho E_n)\ndef LInv (n : ℕ) (ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ) : ℂ :=\n  Matrix.trace (ρᵀ * En n * ρ * En n)\n\ndef IsDens {ι : Type} [Fintype ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1\n\n-- real values of I_rho over density matrices satisfying the predicate p\ndef RkRange (n : ℕ) (p : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ → Prop) : Set ℝ :=\n  {x : ℝ | ∃ ρ : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ, IsDens ρ ∧ p ρ ∧\n    LInv n ρ = (x : ℂ)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ n r : ℕ, 3 ≤ r → r ≤ 2 ^ n →\n    (Odd n → RkRange n (fun ρ => ρ.rank = r) =\n      (if r ≤ 2 ^ (n - 1) then Set.Ioc (-1 / 2) 0 else Set.Ioo (-1 / 2) 0)) ∧\n    (Even n → RkRange n (fun ρ => ρ.rank = r) =\n      (if r ≤ 2 ^ (n - 1) then Set.Ico 0 1 else Set.Ioo 0 1))\n",
+   "target_sha256": "64a11435fbe60ad69de31f26975ee62e44a0d4d62c1255cde93e0a7873392c18",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "64a11435fbe60ad69de31f26975ee62e44a0d4d62c1255cde93e0a7873392c18",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:01:10.890333832Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "I_rho=Tr(rho^T E_n rho E_n), rank of rho.",
+     "domains": "n natural number, r integer with 3<=r<=2^n; rho density matrices of rank exactly r.",
+     "quantifiers": "For all n and r with 3<=r<=2^n: if n odd, value set of I over rank-r states is (-1/2,0] when r<=2^(n-1), else (-1/2,0); if n even, [0,1) when r<=2^(n-1), else (0,1).",
+     "assumptions": "3<=r<=2^n.",
+     "conclusions": "The stated half-open/open intervals as exact value sets.",
+     "boundaries": "r=2^(n-1) falls in the first case; r=2^n (full rank) in the second.",
+     "nonvacuity": "Any n>=2 admits r=3 (n=2: 3<=4); proof exhibits rank-r states approaching endpoints.",
+     "why_useful": "Completes the rank-by-rank classification of the range.",
+     "prerequisites": "Main theorem (c1), zero-invariant support criterion, path connectedness of rank-r states."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Range of the invariant at exact rank r",
+     "statement": "With $I_\\rho=\\mathrm{Tr}(\\rho^TE_n\\rho E_n)$, fix $n$ and $3\\le r\\le 2^n$. Over density matrices of rank exactly $r$, the range of $I_\\rho$ for odd $n$ is $(-1/2,0]$ if $r\\le2^{n-1}$ and $(-1/2,0)$ otherwise; for even $n$ it is $[0,1)$ if $r\\le2^{n-1}$ and $(0,1)$ otherwise.",
+     "motivation": "It completes the rank-by-rank classification of the range of the invariant.",
+     "credit": "Haobo Ma and Wenlin Zhang.",
+     "contribution": "Using the main theorem (c1), the zero-invariant support criterion, and path-connectedness of rank-$r$ states, the proof shows the endpoint is attained exactly when the rank is small enough for a support orthogonal to its flip, and otherwise only approached."
+    },
+    "zh": {
+     "title": "精确秩为 r 时不变量的取值范围",
+     "statement": "记 $I_\\rho=\\mathrm{Tr}(\\rho^TE_n\\rho E_n)$,固定 $n$ 与 $3\\le r\\le 2^n$。在精确秩为 $r$ 的密度矩阵上,$n$ 为奇数时 $I_\\rho$ 的取值范围为:$r\\le2^{n-1}$ 时 $(-1/2,0]$,否则 $(-1/2,0)$;$n$ 为偶数时:$r\\le2^{n-1}$ 时 $[0,1)$,否则 $(0,1)$。",
+     "motivation": "它完成了不变量取值范围按秩的完整分类。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。",
+     "contribution": "利用主定理(c1)、零不变量的支撑准则及秩 $r$ 态集的道路连通性,证明端点仅当秩足够小、支撑可与其翻转正交时才取到,否则只能逼近。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the main theorem and a careful endpoint analysis in both parities.",
+     "zh": "需要主定理以及对两种奇偶性端点的细致分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d35201afac0558785798a539"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement quantifies over n and r with 3 ≤ r ≤ 2^n. For odd n the range is Ioc(-1/2,0) if r ≤ 2^(n-1) and Ioo(-1/2,0) otherwise. For even n it is Ico 0 1 if r ≤ 2^(n-1) and Ioo 0 1 otherwise. This is exactly Corollary 6. Rank is Matrix.rank = r, and the ℕ subtraction n-1 is harmless because r ≥ 3 forces n ≥ 2."
+   },
+   "provenance": {
+    "whole_key": "df8e6be51354b33b24ee45f4c53f83e9abc9820eb80540d7b80d2b71c653bfac",
+    "child_key": "f40113f2a21866550c02e6ec8b7f1a4b20473a82d1c05fad9bad414d95e91f36",
+    "whole_proposal_sha256": "4089d5a0828c7fd4323cbc5bb5050e9d0234ddc6be280cb32d898184e78d4d1f",
+    "whole_audit_sha256": "760e075330e3b562ee0d5b728221d653510c6e74c4a17232fa8018a7af6162cf",
+    "proposal_sha256": "36da6f08dd8259f11052aaccec06a4a6fb9dfc2d6d4f79b7bb1b2345008c23ec",
+    "audit_sha256": "7e99733cad245b6de92029a88be42b7ff00239b2b09a9595aeadaba2530ddc9f"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

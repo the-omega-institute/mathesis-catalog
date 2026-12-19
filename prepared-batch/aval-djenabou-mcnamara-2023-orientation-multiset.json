@@ -1,0 +1,533 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "aval-djenabou-mcnamara-2023-orientation-multiset",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25322911-recognition-from-one-orientation-extending-he-s-answer-to-aval-djenabou-and",
+  "revision": "8fcc6388b85f96e1caae86643dac3c27f2a4d937",
+  "tree": "ab5a2567f92fe2b4d42d196f5327fdae6671e4de"
+ },
+ "archive_sha256": "97a99cae8ff439fbfb38b1ca36cc6ebf682717b8444889edda978c395e370666",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25322911\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25322912\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9532, \"sha256\": \"97a99cae8ff439fbfb38b1ca36cc6ebf682717b8444889edda978c395e370666\", \"url\": \"/api/v1/collected-papers/aval-djenabou-mcnamara-2023-orientation-multiset/files/source?version=2\"}, \"work\": \"aval-djenabou-mcnamara-2023-orientation-multiset\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-67a35fdb500f7812e1449335",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "66564eaf95ab560e5336b3a2bf1228f828fa2e8e3de6f663d8c69eaa826f8ae8",
+    "bytes": 14480,
+    "locator": "quote_1: bytes 2538..2638 sha256 182621615a3c21eff56052e4a1002c1005ad1ad5a9c1946e0c989895f64593b6"
+   },
+   "lean": "import Mathlib\n\n-- Orientation of G (source: Section 1): D u v = true means the arc u → v; each edge gets exactly one direction.\ndef IsOrientation {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) : Prop :=\n  ∀ u v, (D u v = true → G.Adj u v) ∧ (G.Adj u v → (D u v = true ↔ D v u = false))\n\n-- number of ascents a_D(c): arcs u → v with c u < c v\ndef ascents {n : ℕ} (D : Fin n → Fin n → Bool) (c : Fin n → ℕ) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true ∧ c p.1 < c p.2)).card\n\n-- proper colorings with colors in ℤ_{>0}\ndef IsProperCol {n : ℕ} (G : SimpleGraph (Fin n)) (c : Fin n → ℕ) : Prop :=\n  (∀ v, 1 ≤ c v) ∧ ∀ u v, G.Adj u v → c u ≠ c v\n\n-- coefficient of t^a ∏ x_i^{e i} in X_D(x,t)\nnoncomputable def Xcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) (a : ℕ) : ℕ :=\n  Set.ncard {c : Fin n → ℕ | IsProperCol G c ∧ ascents D c = a ∧\n    ∀ i, (Finset.univ.filter (fun v => c v = i)).card = e i}\n\n-- the multiset M(G) of X_D over all orientations D of G\nopen Classical in\nnoncomputable def OMulti {n : ℕ} (G : SimpleGraph (Fin n)) :\n    Multiset ((ℕ → ℕ) → ℕ → ℕ) :=\n  ((Finset.univ : Finset (Fin n → Fin n → Bool)).filter (fun D => IsOrientation G D)).val.map\n    (fun D => Xcoef G D)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n n' : ℕ) (G : SimpleGraph (Fin n)) (G' : SimpleGraph (Fin n')),\n    0 < n → 0 < n' → G.IsTree → G'.IsTree → OMulti G = OMulti G' → Nonempty (G ≃g G')\n",
+   "target_sha256": "e3748c15727e383a4ffe0f6df2a080a7d3361e89eedc4eb9d13edaca57fb8305",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e3748c15727e383a4ffe0f6df2a080a7d3361e89eedc4eb9d13edaca57fb8305",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:54:31.614237249Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For an orientation D of a graph, a proper coloring is c: V -> Z_{>0} with distinct colors on adjacent vertices; an arc u->v is an ascent if c(u)<c(v); a_D(c) is the number of ascents. X_D(x,t)=sum over proper c of t^{a_D(c)} prod_v x_{c(v)}. M(T) is the multiset {{X_D : D orients T}}, one entry per orientation (repetitions counted); equality of the X_D is coefficientwise.",
+     "domains": "T, T' finite nonempty simple undirected trees (up to isomorphism, vertex set Fin n). Colors in positive integers.",
+     "quantifiers": "For all trees T, T': M(T)=M(T') implies T isomorphic to T'.",
+     "assumptions": "T and T' are finite, nonempty, simple trees; the multisets of full chromatic quasisymmetric functions over all orientations are equal.",
+     "conclusions": "T and T' are isomorphic as undirected graphs.",
+     "boundaries": "One-vertex tree included (single orientation, X = sum x_i). Multiset multiplicities matter.",
+     "nonvacuity": "Any tree, e.g. T=T' a path, satisfies the hypothesis; the paper verified all 2,143 orientations of trees on 1 to 5 vertices.",
+     "why_useful": "Answers Question 5.5 of Aval-Djenabou-McNamara affirmatively: the orientation multiset is a complete invariant of trees.",
+     "prerequisites": "Lemma on sources, Hasebe-Tsujie Theorem 1.3 (order quasisymmetric functions distinguish rooted trees)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Orientation multiset determines a tree",
+     "statement": "For an orientation $D$ of a graph, a proper coloring is $c:V\\to\\mathbb Z_{>0}$ with distinct colors on adjacent vertices; an arc $u\\to v$ is an ascent if $c(u)<c(v)$; $a_D(c)$ is the number of ascents. $X_D(x,t)=\\sum_c t^{a_D(c)}\\prod_v x_{c(v)}$ (sum over proper colorings). Let $M(T)$ be the multiset $\\{\\{X_D : D \\text{ orients } T\\}\\}$, one entry per orientation, repetitions counted, with equality of the $X_D$ taken coefficientwise. Theorem: for finite nonempty simple trees $T,T'$, if $M(T)=M(T')$ then $T\\cong T'$ as undirected graphs.",
+     "motivation": "Aval, Djenabou and McNamara asked (Question 5.5, Section 5.4) whether the multiset of chromatic quasisymmetric functions over all orientations of a tree determines the tree.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending Z. He (2026). It answers Question 5.5 of Aval–Djenabou–McNamara (2023) affirmatively, using their definitions and Hasebe–Tsujie (2017), Theorem 1.3.",
+     "contribution": "The top ascent coefficient $F_D$ detects outward orientations via the number of sources. For an outward orientation, $F_D$ is the strict order quasisymmetric function of the ancestor poset, which determines the rooted tree by Hasebe–Tsujie. Thus the multiset recovers a rooted tree, hence the tree."
+    },
+    "zh": {
+     "title": "定向多重集决定一棵树",
+     "statement": "对图的定向 $D$,正常染色是满足相邻顶点颜色不同的 $c:V\\to\\mathbb Z_{>0}$;弧 $u\\to v$ 称为上升,若 $c(u)<c(v)$;$a_D(c)$ 为上升弧数。$X_D(x,t)=\\sum_c t^{a_D(c)}\\prod_v x_{c(v)}$(对所有正常染色求和)。设 $M(T)$ 为多重集 $\\{\\{X_D : D\\text{ 为 }T\\text{ 的定向}\\}\\}$,每个定向对应一项,重数计入,$X_D$ 的相等按系数逐项理解。定理:对有限非空简单树 $T,T'$,若 $M(T)=M(T')$,则 $T\\cong T'$(作为无向图)。",
+     "motivation": "Aval、Djenabou 与 McNamara 在第 5.4 节的问题 5.5 中提出:树的所有定向的色拟对称函数所构成的多重集是否决定该树。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,推广了 Z. He (2026) 的结果。该结果肯定地回答了 Aval–Djenabou–McNamara (2023) 的问题 5.5,并使用了他们的定义以及 Hasebe–Tsujie (2017) 的定理 1.3。",
+     "contribution": "最高上升系数 $F_D$ 通过源点个数识别向外定向。对向外定向,$F_D$ 是祖先偏序的严格序拟对称函数,由 Hasebe–Tsujie 可决定有根树。因此该多重集可恢复有根树,进而恢复树本身。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The headline answer to the original question, but it relies on the recognition lemma and proposition.",
+     "zh": "这是对原问题的主要回答,但依赖识别引理与命题。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-2543a777770d23b02833759f"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-18f88a0b7299246fedf91f64"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsOrientation gives exactly one direction per edge and none off edges; Xcoef counts proper colorings with colors >=1 by (monomial profile e, ascent count a), which is coefficientwise equality of X_D(x,t) (infinite-support profiles give empty set, ncard 0, consistent). OMulti maps over the Finset of all orientations so multiplicities are counted, and the conclusion is graph isomorphism for nonempty trees on Fin n, exactly Theorem 1."
+   },
+   "provenance": {
+    "whole_key": "87daa29752d49be0fcd8bd432f87e3f068aec1b95e69b2f6a4866367069cb0f6",
+    "child_key": "90321771b276b36bfd8f77bb9a2c83d55a80b99106a9526c7acae95d16e2a553",
+    "whole_proposal_sha256": "2f85294f10728804e6a9d159566702205f23f8bb840282be23e08da41d929f5e",
+    "whole_audit_sha256": "1bb372064e324b22d66299f348d4d2c6ccfa9208edeabd512edbee72d43bb065",
+    "proposal_sha256": "0ad4b00f5e33f76697f4d22e6650c461681f29d06e8cd2f78597238844d15b7c",
+    "audit_sha256": "73131a10d5f832c8e0dadbd282753fb71ab5230e1fb381c02dbfe6341a30fe14"
+   }
+  },
+  {
+   "id": "direct-2543a777770d23b02833759f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "66564eaf95ab560e5336b3a2bf1228f828fa2e8e3de6f663d8c69eaa826f8ae8",
+    "bytes": 14480,
+    "locator": "quote_1: bytes 3312..3488 sha256 0d6dffb1bd07c7bd6408686a5b6bfca184e6ddd1151f08d1270a4a220a86f489"
+   },
+   "lean": "import Mathlib\n\n-- Orientation of G (source: Section 1): D u v = true means the arc u → v; each edge gets exactly one direction.\ndef IsOrientation {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) : Prop :=\n  ∀ u v, (D u v = true → G.Adj u v) ∧ (G.Adj u v → (D u v = true ↔ D v u = false))\n\n-- number of ascents a_D(c): arcs u → v with c u < c v\ndef ascents {n : ℕ} (D : Fin n → Fin n → Bool) (c : Fin n → ℕ) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true ∧ c p.1 < c p.2)).card\n\n-- number of arcs (= number of edges m)\ndef arcCount {n : ℕ} (D : Fin n → Fin n → Bool) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true)).card\n\n-- proper colorings with colors in ℤ_{>0}\ndef IsProperCol {n : ℕ} (G : SimpleGraph (Fin n)) (c : Fin n → ℕ) : Prop :=\n  (∀ v, 1 ≤ c v) ∧ ∀ u v, G.Adj u v → c u ≠ c v\n\n-- coefficient of t^a ∏ x_i^{e i} in X_D(x,t)\nnoncomputable def Xcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) (a : ℕ) : ℕ :=\n  Set.ncard {c : Fin n → ℕ | IsProperCol G c ∧ ascents D c = a ∧\n    ∀ i, (Finset.univ.filter (fun v => c v = i)).card = e i}\n\n-- top coefficient F_D = [t^m] X_D, m = number of edges\nnoncomputable def Fcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) : ℕ := Xcoef G D e (arcCount D)\n\n-- D is outward from root r\ndef OutwardFrom {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) (r : Fin n) : Prop :=\n  ∀ u v, D u v = true → G.dist r u + 1 = G.dist r v\n\n-- number of sources (vertices with no incoming arc)\ndef numSources {n : ℕ} (D : Fin n → Fin n → Bool) : ℕ :=\n  (Finset.univ.filter (fun v => ∀ u, D u v = false)).card\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool),\n    0 < n → G.IsTree → IsOrientation G D →\n    IsGreatest {k : ℕ | ∃ e : ℕ → ℕ, e 1 = k ∧ Fcoef G D e ≠ 0} (numSources D) ∧\n    (numSources D = 1 ↔ ∃ r, OutwardFrom G D r)\n",
+   "target_sha256": "9844c804a21f43c2fb27cbbe91c52c31a7857d87ffb489c0f90549f7398cef08",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9844c804a21f43c2fb27cbbe91c52c31a7857d87ffb489c0f90549f7398cef08",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:54:38.909644879Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F_D = [t^m] X_D, m the number of edges: the sum of coloring monomials where color strictly increases along every arc. A source is a vertex with no incoming arc. D is outward from r if every edge points away from r on the unique paths from r (encoded as dist(r,v)=dist(r,u)+1 for every arc u->v).",
+     "domains": "D an orientation of a finite nonempty tree.",
+     "quantifiers": "For every tree and orientation D: the maximum of the x_1-exponent over monomials with nonzero coefficient in F_D exists and equals the number of sources; and (number of sources = 1) iff there exists a root r with D outward from r.",
+     "assumptions": "D is an orientation of a finite nonempty tree (the paper's setting for the lemma).",
+     "conclusions": "Max x_1-exponent of F_D = number of sources of D; this equals 1 iff D is outward from some root.",
+     "boundaries": "One-vertex tree: m=0, F_D=sum x_i, one source, outward from its vertex.",
+     "nonvacuity": "Every tree has orientations, e.g. outward orientation with one source; F_D nonzero by topological-order coloring.",
+     "why_useful": "Recognizes outward orientations from F_D alone, which drives the main theorem.",
+     "prerequisites": "Acyclicity of tree orientations; uniqueness of tree paths."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Largest power of the first variable in the top coefficient equals the number of sources of the orientation",
+     "statement": "For an orientation $D$ with $m$ arcs, $F_D=[t^m]X_D$ is the sum of monomials $\\prod_v x_{c(v)}$ over proper colorings in which every arc is an ascent ($X_D$ as in the main theorem). A source is a vertex with no incoming arc. $D$ is outward from a root $r$ if every arc $u\\to v$ satisfies $\\mathrm{dist}(r,v)=\\mathrm{dist}(r,u)+1$. Lemma: for every orientation $D$ of a finite nonempty tree, the largest exponent of $x_1$ among monomials with nonzero coefficient in $F_D$ exists and equals the number of sources of $D$. This exponent is $1$ if and only if $D$ is outward from some root.",
+     "motivation": "It lets one recognize outward orientations from $F_D$ alone, which drives the main theorem.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the source-count idea is related to Hasebe–Tsujie Prop. 3.3 and Gillespie–Pappe–Salois.",
+     "contribution": "In a coloring where every arc is an ascent, any vertex colored 1 must be a source, and coloring all sources 1 is possible via a topological order, so the maximum is the source count. A tree orientation has exactly one source precisely when it is outward from that source."
+    },
+    "zh": {
+     "title": "最高系数中第一个变量的最大次数等于定向的源点个数",
+     "statement": "对有 $m$ 条弧的定向 $D$,$F_D=[t^m]X_D$ 是对所有每条弧都上升的正常染色的单项式 $\\prod_v x_{c(v)}$ 求和($X_D$ 同主定理)。源点是没有入弧的顶点。称 $D$ 从根 $r$ 向外,若每条弧 $u\\to v$ 满足 $\\mathrm{dist}(r,v)=\\mathrm{dist}(r,u)+1$。引理:对有限非空树的任意定向 $D$,$F_D$ 中系数非零的单项式里 $x_1$ 的最大指数存在,且等于 $D$ 的源点个数;该指数为 $1$ 当且仅当 $D$ 从某个根向外。",
+     "motivation": "它使人仅凭 $F_D$ 就能识别向外定向,这是主定理的关键。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;源点计数的想法与 Hasebe–Tsujie 命题 3.3 及 Gillespie–Pappe–Salois 相关。",
+     "contribution": "在每条弧都上升的染色中,染成 1 的顶点必为源点;按拓扑序可令所有源点都取 1,故最大指数为源点个数。树的定向恰有一个源点当且仅当它从该源点向外。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained and elementary, using only acyclicity and uniqueness of tree paths.",
+     "zh": "自成一体、较为初等,仅涉及无环性与树中路径的唯一性。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Fcoef is [t^m] X_D with m the arc count, numSources counts vertices with no incoming arc, and IsGreatest of the set of x_1-exponents over profiles with nonzero coefficient states that the maximum exists and equals the source count. The iff with existence of a root matches the lemma, including the one-vertex tree (vacuous OutwardFrom, one source)."
+   },
+   "provenance": {
+    "whole_key": "87daa29752d49be0fcd8bd432f87e3f068aec1b95e69b2f6a4866367069cb0f6",
+    "child_key": "dc488a824d2363a22bb5980d42ced5479cf12ebf832b9d0e3f3f908e7be1327b",
+    "whole_proposal_sha256": "2f85294f10728804e6a9d159566702205f23f8bb840282be23e08da41d929f5e",
+    "whole_audit_sha256": "1bb372064e324b22d66299f348d4d2c6ccfa9208edeabd512edbee72d43bb065",
+    "proposal_sha256": "97a42d8828f13a3f47fa60673e5f30074b8b4377833814f8c892e5f0ee1a8d52",
+    "audit_sha256": "1a575a92d798a65ddfea35c8d22ab209d4f15500dadafc4257f72a042fb8491b"
+   }
+  },
+  {
+   "id": "direct-18f88a0b7299246fedf91f64",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "66564eaf95ab560e5336b3a2bf1228f828fa2e8e3de6f663d8c69eaa826f8ae8",
+    "bytes": 14480,
+    "locator": "quote_1: bytes 5167..5345 sha256 3b482f4573da661f293e2991613e538a0699da57a5d6093c18be9cc6cc567df0"
+   },
+   "lean": "import Mathlib\n\n-- Orientation of G (source: Section 1): D u v = true means the arc u → v; each edge gets exactly one direction.\ndef IsOrientation {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) : Prop :=\n  ∀ u v, (D u v = true → G.Adj u v) ∧ (G.Adj u v → (D u v = true ↔ D v u = false))\n\n-- number of ascents a_D(c): arcs u → v with c u < c v\ndef ascents {n : ℕ} (D : Fin n → Fin n → Bool) (c : Fin n → ℕ) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true ∧ c p.1 < c p.2)).card\n\n-- number of arcs (= number of edges m)\ndef arcCount {n : ℕ} (D : Fin n → Fin n → Bool) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true)).card\n\n-- proper colorings with colors in ℤ_{>0}\ndef IsProperCol {n : ℕ} (G : SimpleGraph (Fin n)) (c : Fin n → ℕ) : Prop :=\n  (∀ v, 1 ≤ c v) ∧ ∀ u v, G.Adj u v → c u ≠ c v\n\n-- coefficient of t^a ∏ x_i^{e i} in X_D(x,t)\nnoncomputable def Xcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) (a : ℕ) : ℕ :=\n  Set.ncard {c : Fin n → ℕ | IsProperCol G c ∧ ascents D c = a ∧\n    ∀ i, (Finset.univ.filter (fun v => c v = i)).card = e i}\n\n-- top coefficient F_D = [t^m] X_D, m = number of edges\nnoncomputable def Fcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) : ℕ := Xcoef G D e (arcCount D)\n\n-- D is outward from root r\ndef OutwardFrom {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) (r : Fin n) : Prop :=\n  ∀ u v, D u v = true → G.dist r u + 1 = G.dist r v\n\n-- isomorphism of directed graphs\ndef DirIso {n m : ℕ} (D : Fin n → Fin n → Bool) (D' : Fin m → Fin m → Bool) : Prop :=\n  ∃ f : Fin n ≃ Fin m, ∀ u v, D u v = D' (f u) (f v)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n n' : ℕ) (G : SimpleGraph (Fin n)) (G' : SimpleGraph (Fin n'))\n    (D : Fin n → Fin n → Bool) (D' : Fin n' → Fin n' → Bool),\n    0 < n → 0 < n' → G.IsTree → G'.IsTree → IsOrientation G D → IsOrientation G' D' →\n    (∃ r, OutwardFrom G D r) → Fcoef G D = Fcoef G' D' → DirIso D D'\n",
+   "target_sha256": "021e0567ab0c5b64ad9046a068a98250da66666c3a90e3a888cdd8cef6317b2e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "021e0567ab0c5b64ad9046a068a98250da66666c3a90e3a888cdd8cef6317b2e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:54:45.729019913Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F_D = [t^m] X_D as in the source (strict-increase coloring generating function); D outward from a root r; directed isomorphism = vertex bijection preserving arcs.",
+     "domains": "T, T' finite trees (nonempty), D, D' orientations.",
+     "quantifiers": "For all trees T,T', all orientations D of T outward from some root, and all orientations D' of T': F_D=F_D' implies D, D' isomorphic.",
+     "assumptions": "D is outward from a root; D' arbitrary; F_D = F_D' as quasisymmetric functions.",
+     "conclusions": "D and D' are isomorphic as directed trees.",
+     "boundaries": "One-vertex trees included.",
+     "nonvacuity": "Take D'=D any outward orientation of any tree.",
+     "why_useful": "A single coefficient recognizes outward orientations; yields the main theorem and He's set result.",
+     "prerequisites": "Lemma on sources; Hasebe-Tsujie Theorem 1.3."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "An outward orientation is recognized by its top coefficient among all tree orientations",
+     "statement": "With $F_D=[t^m]X_D$ and outwardness as in the source lemma: let $D$ be an orientation of a finite nonempty tree $T$ that is outward from a root, and $D'$ any orientation of a finite nonempty tree $T'$. If $F_D=F_{D'}$, then $D$ and $D'$ are isomorphic as directed trees (a vertex bijection preserving arcs).",
+     "motivation": "A single coefficient suffices to recognize outward orientations; it yields the main theorem and He's set version.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang using Hasebe–Tsujie (2017), Theorem 1.3.",
+     "contribution": "By the source lemma, $F_{D'}=F_D$ forces $D'$ to have one source, so $D'$ is outward too. For outward orientations, $F_D$ is the strict order quasisymmetric function of the ancestor poset, and Hasebe–Tsujie's theorem says this determines the rooted tree, giving the isomorphism."
+    },
+    "zh": {
+     "title": "最高系数在所有树的定向中识别向外定向",
+     "statement": "记号 $F_D=[t^m]X_D$ 及向外的定义同源点引理。设 $D$ 是有限非空树 $T$ 的从某根向外的定向,$D'$ 是有限非空树 $T'$ 的任意定向。若 $F_D=F_{D'}$,则 $D$ 与 $D'$ 作为有向树同构(保持弧的顶点双射)。",
+     "motivation": "单个系数就足以识别向外定向;由此得到主定理及 He 的集合版本。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用 Hasebe–Tsujie (2017) 定理 1.3。",
+     "contribution": "由源点引理,$F_{D'}=F_D$ 迫使 $D'$ 只有一个源点,故 $D'$ 也向外。对向外定向,$F_D$ 是祖先偏序的严格序拟对称函数,由 Hasebe–Tsujie 定理它决定有根树,从而得到同构。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Core proposition combining the source lemma with the cited Hasebe–Tsujie theorem.",
+     "zh": "核心命题,结合源点引理与所引的 Hasebe–Tsujie 定理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-2543a777770d23b02833759f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Hypotheses: D outward from some root on a nonempty tree, D' an arbitrary orientation of a nonempty tree, Fcoef equal as functions of the profile; conclusion is a vertex bijection preserving arcs exactly. This is Proposition 3 as stated, with no dropped or added assumptions."
+   },
+   "provenance": {
+    "whole_key": "87daa29752d49be0fcd8bd432f87e3f068aec1b95e69b2f6a4866367069cb0f6",
+    "child_key": "95446455bfb35198e54921646315b0d972a44f01ec668d4fd0610fc4b614410b",
+    "whole_proposal_sha256": "2f85294f10728804e6a9d159566702205f23f8bb840282be23e08da41d929f5e",
+    "whole_audit_sha256": "1bb372064e324b22d66299f348d4d2c6ccfa9208edeabd512edbee72d43bb065",
+    "proposal_sha256": "ad75ab61dd2f7278e207aeb103b4a7fb6e1be8024995235e255f7f6b91faa6c6",
+    "audit_sha256": "b39c4168205ca1bed641541e36901ff97aa86639d80c6b8f76c396f69308f59e"
+   }
+  },
+  {
+   "id": "direct-5d680fc106cd48419cbe7bad",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "66564eaf95ab560e5336b3a2bf1228f828fa2e8e3de6f663d8c69eaa826f8ae8",
+    "bytes": 14480,
+    "locator": "quote_1: bytes 6176..6277 sha256 6c0c2b53be48f2340386bc6e57b5ebf69f543d2d2efa65ffbf330681136b19ec"
+   },
+   "lean": "import Mathlib\n\n-- Orientation of G (source: Section 1): D u v = true means the arc u → v; each edge gets exactly one direction.\ndef IsOrientation {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) : Prop :=\n  ∀ u v, (D u v = true → G.Adj u v) ∧ (G.Adj u v → (D u v = true ↔ D v u = false))\n\n-- number of ascents a_D(c): arcs u → v with c u < c v\ndef ascents {n : ℕ} (D : Fin n → Fin n → Bool) (c : Fin n → ℕ) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true ∧ c p.1 < c p.2)).card\n\n-- number of arcs (= number of edges m)\ndef arcCount {n : ℕ} (D : Fin n → Fin n → Bool) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true)).card\n\n-- proper colorings with colors in ℤ_{>0}\ndef IsProperCol {n : ℕ} (G : SimpleGraph (Fin n)) (c : Fin n → ℕ) : Prop :=\n  (∀ v, 1 ≤ c v) ∧ ∀ u v, G.Adj u v → c u ≠ c v\n\n-- coefficient of t^a ∏ x_i^{e i} in X_D(x,t)\nnoncomputable def Xcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) (a : ℕ) : ℕ :=\n  Set.ncard {c : Fin n → ℕ | IsProperCol G c ∧ ascents D c = a ∧\n    ∀ i, (Finset.univ.filter (fun v => c v = i)).card = e i}\n\n-- top coefficient F_D = [t^m] X_D, m = number of edges\nnoncomputable def Fcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) : ℕ := Xcoef G D e (arcCount D)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n n' : ℕ) (G : SimpleGraph (Fin n)) (G' : SimpleGraph (Fin n')),\n    0 < n → 0 < n' → G.IsTree → G'.IsTree →\n    {F | ∃ D, IsOrientation G D ∧ F = Fcoef G D} =\n      {F | ∃ D', IsOrientation G' D' ∧ F = Fcoef G' D'} →\n    Nonempty (G ≃g G')\n",
+   "target_sha256": "5ad707d0232c0d72efdfdaa6f3e541342f7e88fe195178b49590611ff5be8fa7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5ad707d0232c0d72efdfdaa6f3e541342f7e88fe195178b49590611ff5be8fa7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:54:53.201146944Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F_D top ascent coefficient [t^m] X_D, as in the source.",
+     "domains": "T, T' finite nonempty trees.",
+     "quantifiers": "For all trees T,T': {F_D : D orients T} = {F_D' : D' orients T'} as sets implies T isomorphic T'.",
+     "assumptions": "The two sets of top coefficients coincide.",
+     "conclusions": "T is isomorphic to T'.",
+     "boundaries": "One-vertex tree included.",
+     "nonvacuity": "T=T' gives equal sets.",
+     "why_useful": "Set-level (multiplicity-free) and top-coefficient-only version of the main theorem; recovers He's corollary.",
+     "prerequisites": "Proposition on single coefficient (outward orientation recognition)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Set of top coefficients over all orientations determines a tree",
+     "statement": "With $F_D=[t^m]X_D$ as above: for finite nonempty trees $T,T'$, if $\\{F_D : D\\text{ orients }T\\}=\\{F_{D'} : D'\\text{ orients }T'\\}$ as sets (repetitions discarded), then $T\\cong T'$.",
+     "motivation": "A multiplicity-free, top-coefficient-only version of the main theorem, recovering He's corollary.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the statement was proved by He (2026) by another argument.",
+     "contribution": "Take an outward orientation of $T$; its $F_D$ lies in the set for $T'$, so the single-coefficient proposition gives a directed-tree isomorphism with some orientation of $T'$, hence $T\\cong T'$."
+    },
+    "zh": {
+     "title": "所有定向的最高系数之集决定一棵树",
+     "statement": "记号 $F_D=[t^m]X_D$ 同上:对有限非空树 $T,T'$,若 $\\{F_D : D\\text{ 为 }T\\text{ 的定向}\\}=\\{F_{D'} : D'\\text{ 为 }T'\\text{ 的定向}\\}$(作为集合,忽略重复),则 $T\\cong T'$。",
+     "motivation": "主定理的无重数、仅用最高系数的版本,恢复了 He 的推论。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;该陈述 He (2026) 已用另一种论证证明。",
+     "contribution": "取 $T$ 的一个向外定向,其 $F_D$ 属于 $T'$ 对应的集合,由单系数命题得到与 $T'$ 某个定向的有向树同构,从而 $T\\cong T'$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short consequence of the proposition under a weaker hypothesis than the multiset version.",
+     "zh": "是该命题的简短推论,假设比多重集版本更弱。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-2543a777770d23b02833759f"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-18f88a0b7299246fedf91f64"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The sets of top-coefficient functions over all orientations (repetitions irrelevant for sets) are assumed equal for nonempty trees and the conclusion is graph isomorphism, matching Corollary 4. Fcoef uses each orientation's own arc count, as in the source."
+   },
+   "provenance": {
+    "whole_key": "87daa29752d49be0fcd8bd432f87e3f068aec1b95e69b2f6a4866367069cb0f6",
+    "child_key": "c5715fcfd6f1b9c0e341da16564820f5874d65e08f9a797b3633d155decabcec",
+    "whole_proposal_sha256": "2f85294f10728804e6a9d159566702205f23f8bb840282be23e08da41d929f5e",
+    "whole_audit_sha256": "1bb372064e324b22d66299f348d4d2c6ccfa9208edeabd512edbee72d43bb065",
+    "proposal_sha256": "ccbc642cf8095495a10123ccb8be504dc98adba3bc8461f3aa7be848f26724ae",
+    "audit_sha256": "c34ed9c53b35d55f0f90d80d96d43c7b2258283d635f09e407d777be68b1ea19"
+   }
+  },
+  {
+   "id": "direct-1e6ad11a7ddc2b9e3ac8bed6",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "66564eaf95ab560e5336b3a2bf1228f828fa2e8e3de6f663d8c69eaa826f8ae8",
+    "bytes": 14480,
+    "locator": "quote_1: bytes 7877..8074 sha256 f2c8152be9a73c39eb37d8adadc2cc4dcf9316fec1911ffeed77674c594214f8"
+   },
+   "lean": "import Mathlib\n\n-- Orientation of G (source: Section 1): D u v = true means the arc u → v; each edge gets exactly one direction.\ndef IsOrientation {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) : Prop :=\n  ∀ u v, (D u v = true → G.Adj u v) ∧ (G.Adj u v → (D u v = true ↔ D v u = false))\n\n-- number of ascents a_D(c): arcs u → v with c u < c v\ndef ascents {n : ℕ} (D : Fin n → Fin n → Bool) (c : Fin n → ℕ) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true ∧ c p.1 < c p.2)).card\n\n-- proper colorings with colors in ℤ_{>0}\ndef IsProperCol {n : ℕ} (G : SimpleGraph (Fin n)) (c : Fin n → ℕ) : Prop :=\n  (∀ v, 1 ≤ c v) ∧ ∀ u v, G.Adj u v → c u ≠ c v\n\n-- coefficient of t^a ∏ x_i^{e i} in X_D(x,t)\nnoncomputable def Xcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) (a : ℕ) : ℕ :=\n  Set.ncard {c : Fin n → ℕ | IsProperCol G c ∧ ascents D c = a ∧\n    ∀ i, (Finset.univ.filter (fun v => c v = i)).card = e i}\n\n-- every connected component has a root from which D points away (distance increases along arcs)\ndef OutwardForest {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) : Prop :=\n  ∃ roots : Fin n → Prop, (∀ v, ∃! r, roots r ∧ G.Reachable r v) ∧\n    ∀ u v, D u v = true → ∃ r, roots r ∧ G.dist r u + 1 = G.dist r v\n\n-- isomorphism of directed graphs\ndef DirIso {n m : ℕ} (D : Fin n → Fin n → Bool) (D' : Fin m → Fin m → Bool) : Prop :=\n  ∃ f : Fin n ≃ Fin m, ∀ u v, D u v = D' (f u) (f v)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n n' : ℕ) (G : SimpleGraph (Fin n)) (G' : SimpleGraph (Fin n'))\n    (D : Fin n → Fin n → Bool) (E : Fin n' → Fin n' → Bool),\n    0 < n → G.IsAcyclic → IsOrientation G D → OutwardForest G D → IsOrientation G' E →\n    Xcoef G D = Xcoef G' E → DirIso D E\n",
+   "target_sha256": "c1f96368c83c037dbcbbb950f41e5378018caeedbc9084e9f40fc099fe90aeea",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c1f96368c83c037dbcbbb950f41e5378018caeedbc9084e9f40fc099fe90aeea",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:01.286082479Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "X_D as in the source (full chromatic quasisymmetric function with variable t). Every component outward from a root: each connected component has a root r with every arc of that component pointing away from r. Directed graph isomorphism.",
+     "domains": "D an orientation of a finite nonempty forest; E an orientation of an arbitrary finite simple graph.",
+     "quantifiers": "For all D (outward forest), all finite simple graphs with orientation E: X_E=X_D implies E isomorphic to D.",
+     "assumptions": "D outward in every component; X_E = X_D coefficientwise.",
+     "conclusions": "E and D are isomorphic as directed graphs.",
+     "boundaries": "Single component reduces to tree case; isolated vertices are roots of trivial components.",
+     "nonvacuity": "E=D satisfies the hypotheses.",
+     "why_useful": "Extends recognition from trees to forests and to comparison with arbitrary graphs.",
+     "prerequisites": "Chromatic polynomial specialization, source-count lemma, Hasebe-Tsujie Theorem 1.3 applied after adjoining a minimum."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Recognition of rooted forests among orientations of all finite simple graphs",
+     "statement": "$X_D(x,t)$ is the full chromatic quasisymmetric function of an orientation, as in the main theorem. An orientation $D$ of a forest has every component outward from a root if each component has a root $r$ such that every arc of that component points away from $r$. Theorem: if $D$ is such an orientation of a finite nonempty forest and $E$ is an orientation of any finite simple graph with $X_E=X_D$ coefficientwise, then $E\\cong D$ as directed graphs.",
+     "motivation": "Extends recognition from trees to forests, and even against orientations of arbitrary graphs.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Hasebe–Tsujie (2017).",
+     "contribution": "The specialization to the chromatic polynomial and the source-count lemma control the structure of $E$. After adjoining a minimum element, Hasebe–Tsujie Theorem 1.3 applies to identify the rooted forest."
+    },
+    "zh": {
+     "title": "在所有有限简单图的定向中识别有根森林",
+     "statement": "$X_D(x,t)$ 为定向的完整色拟对称函数,同主定理。称森林的定向 $D$ 每个连通分支都向外,若每个分支有一个根 $r$,使该分支的每条弧都指离 $r$。定理:若 $D$ 是有限非空森林的这样的定向,$E$ 是任意有限简单图的定向且 $X_E=X_D$(逐系数),则 $E\\cong D$(作为有向图)。",
+     "motivation": "将识别从树推广到森林,甚至可与任意图的定向比较。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用 Hasebe–Tsujie (2017)。",
+     "contribution": "对色多项式的特化与源点计数引理控制了 $E$ 的结构;添加一个最小元后,可应用 Hasebe–Tsujie 定理 1.3 识别有根森林。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The most general statement, needing the source lemma and a reduction of forests to rooted trees.",
+     "zh": "最一般的陈述,需要源点引理及将森林化归为有根树的步骤。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-2543a777770d23b02833759f"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-18f88a0b7299246fedf91f64"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "OutwardForest requires a unique root per connected component and every arc to satisfy dist r u + 1 = dist r v for some root r; since Mathlib's dist is 0 on unreachable pairs, an arc cannot use a root outside its component, so this is faithful. E is an orientation of an arbitrary finite simple graph, the hypothesis is equality of full coefficient tables, and the conclusion is directed isomorphism (arc-preserving bijection), as in Theorem 5."
+   },
+   "provenance": {
+    "whole_key": "87daa29752d49be0fcd8bd432f87e3f068aec1b95e69b2f6a4866367069cb0f6",
+    "child_key": "ed839788e42a40e09663a4ce529b2b890179346ae00eeab133217723dee8c017",
+    "whole_proposal_sha256": "2f85294f10728804e6a9d159566702205f23f8bb840282be23e08da41d929f5e",
+    "whole_audit_sha256": "1bb372064e324b22d66299f348d4d2c6ccfa9208edeabd512edbee72d43bb065",
+    "proposal_sha256": "c58b4c9aae517f4583ed81943170776344de021aa6ed521e75cef16e1fd489cd",
+    "audit_sha256": "f2e5a4ef8633cc08d78911d524f110e3d8e0416ce7d59b17d832ba2cd2cde297"
+   }
+  },
+  {
+   "id": "direct-c0250d43fee9aadff8e2bff3",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "66564eaf95ab560e5336b3a2bf1228f828fa2e8e3de6f663d8c69eaa826f8ae8",
+    "bytes": 14480,
+    "locator": "quote_1: bytes 9614..9842 sha256 4334d7f168f474a98750117f257f5b882e38435b8be4d44d283043b3f476938b"
+   },
+   "lean": "import Mathlib\n\n-- Orientation of G (source: Section 1): D u v = true means the arc u → v; each edge gets exactly one direction.\ndef IsOrientation {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool) : Prop :=\n  ∀ u v, (D u v = true → G.Adj u v) ∧ (G.Adj u v → (D u v = true ↔ D v u = false))\n\n-- number of ascents a_D(c): arcs u → v with c u < c v\ndef ascents {n : ℕ} (D : Fin n → Fin n → Bool) (c : Fin n → ℕ) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => D p.1 p.2 = true ∧ c p.1 < c p.2)).card\n\n-- proper colorings with colors in ℤ_{>0}\ndef IsProperCol {n : ℕ} (G : SimpleGraph (Fin n)) (c : Fin n → ℕ) : Prop :=\n  (∀ v, 1 ≤ c v) ∧ ∀ u v, G.Adj u v → c u ≠ c v\n\n-- coefficient of t^a ∏ x_i^{e i} in X_D(x,t)\nnoncomputable def Xcoef {n : ℕ} (G : SimpleGraph (Fin n)) (D : Fin n → Fin n → Bool)\n    (e : ℕ → ℕ) (a : ℕ) : ℕ :=\n  Set.ncard {c : Fin n → ℕ | IsProperCol G c ∧ ascents D c = a ∧\n    ∀ i, (Finset.univ.filter (fun v => c v = i)).card = e i}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n n' : ℕ) (G : SimpleGraph (Fin n)) (H : SimpleGraph (Fin n')),\n    0 < n → G.IsAcyclic →\n    {F | ∃ D, IsOrientation G D ∧ F = Xcoef G D} =\n      {F | ∃ E, IsOrientation H E ∧ F = Xcoef H E} →\n    Nonempty (G ≃g H)\n",
+   "target_sha256": "aee1c528634653c2dc7c304ff48d651f8e4239c9ff158be70d8c8fdb5455762e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "aee1c528634653c2dc7c304ff48d651f8e4239c9ff158be70d8c8fdb5455762e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:10.387664857Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "X_D as in the source; the set is {X_D : D orients G}.",
+     "domains": "G a finite nonempty forest, H an arbitrary finite simple graph.",
+     "quantifiers": "For all forests G and finite simple graphs H: if the sets of X over all orientations coincide, then G is isomorphic to H.",
+     "assumptions": "G forest nonempty; sets equal. (Isomorphic graphs have equal sets by transport of colorings, the converse direction of 'invariant'.)",
+     "conclusions": "G and H are isomorphic as undirected graphs.",
+     "boundaries": "H may be empty graph or have cycles; hypotheses then force contradiction or isomorphism.",
+     "nonvacuity": "H=G gives equal sets.",
+     "why_useful": "Shows the invariant separates forests from every finite simple graph.",
+     "prerequisites": "Theorem on rooted forests (c5)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The set of orientation functions is a complete invariant of forests, even against arbitrary graphs",
+     "statement": "Let $G$ be a finite nonempty forest and $H$ a finite simple graph. If $\\{X_D : D\\text{ orients }G\\}=\\{X_E : E\\text{ orients }H\\}$ (with $X$ as in the main theorem), then $G\\cong H$ as undirected graphs. (The converse, that isomorphic graphs have equal sets, is routine.)",
+     "motivation": "Shows the invariant separates forests from every finite simple graph.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their forest theorem.",
+     "contribution": "Choose an outward orientation of $G$, rooting each component; its function lies in the set for $H$, so the forest theorem gives a directed isomorphism with an orientation of $H$, hence $G\\cong H$."
+    },
+    "zh": {
+     "title": "定向函数之集是森林的完全不变量,即使与任意图比较",
+     "statement": "设 $G$ 为有限非空森林,$H$ 为有限简单图。若 $\\{X_D : D\\text{ 为 }G\\text{ 的定向}\\}=\\{X_E : E\\text{ 为 }H\\text{ 的定向}\\}$($X$ 同主定理),则 $G\\cong H$(无向图)。(反向,即同构图有相同的集合,是显然的。)",
+     "motivation": "表明该不变量能把森林与任何有限简单图区分开。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其森林定理的推论证明。",
+     "contribution": "取 $G$ 的一个向外定向(每个分支选根);其函数属于 $H$ 对应的集合,由森林定理得到与 $H$ 某个定向的有向同构,故 $G\\cong H$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct corollary of the forest theorem.",
+     "zh": "森林定理的直接推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-1e6ad11a7ddc2b9e3ac8bed6"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For a nonempty forest G and arbitrary H, equality of the sets {X_D} over all orientations implies isomorphism, which is the substantive content of Corollary 6 and its 'even against arbitrary graphs' clause. The trivial converse is omitted but the statement remains the nontrivial direction; H on Fin 0 is correctly handled since the coefficient at e=0,a=0 differs."
+   },
+   "provenance": {
+    "whole_key": "87daa29752d49be0fcd8bd432f87e3f068aec1b95e69b2f6a4866367069cb0f6",
+    "child_key": "f6cb9df1a045121f81410f49f9ccfc33fb7fab57d362140cf74c469b70c22d46",
+    "whole_proposal_sha256": "2f85294f10728804e6a9d159566702205f23f8bb840282be23e08da41d929f5e",
+    "whole_audit_sha256": "1bb372064e324b22d66299f348d4d2c6ccfa9208edeabd512edbee72d43bb065",
+    "proposal_sha256": "877d0e9582cfaa85b8b29830a2af180255ddf06d10d5a9abd41f717f60bb5e16",
+    "audit_sha256": "76542de262d899c4fdb1ebfa06751f783539e2158c7b793758010b2031153af6"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

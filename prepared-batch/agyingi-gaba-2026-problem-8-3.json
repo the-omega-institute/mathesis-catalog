@@ -1,0 +1,357 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "agyingi-gaba-2026-problem-8-3",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25321916-smyth-completeness-and-iteration-on-unbounded-spaces-agyingi-and-gaba-s",
+  "revision": "9c98aa65b7e915f35635cb2e0bc50e6cd5d56b85",
+  "tree": "0d3d81966c15a0620e5ab86aa006d789602cfa3e"
+ },
+ "archive_sha256": "a44f9182329aca5c4673cc6e443b8b0ed4ae22e6054b65dee2707bc7482b45f9",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25321916\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25321917\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8116, \"sha256\": \"a44f9182329aca5c4673cc6e443b8b0ed4ae22e6054b65dee2707bc7482b45f9\", \"url\": \"/api/v1/collected-papers/agyingi-gaba-2026-problem-8-3/files/source?version=2\"}, \"work\": \"agyingi-gaba-2026-problem-8-3\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-072f651c86926f49c03b169b",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b84f5e4fc2e8f999077900e84016311882b60ad92d01c6a23910fed3b2322ed1",
+    "bytes": 15296,
+    "locator": "quote_1: bytes 3654..3734 sha256 66aee36df24b6645042bf21a981db35964fe537925a61d24bc9f0a447bcac409; quote_2: bytes 4217..4299 sha256 544c2c670ff4af70d1719028d6f94462033dca1f5da5025b6125254796f3caff; quote_3: bytes 4316..4378 sha256 6c091592e45821841796236e7fb043a27f4b21c7b24c303987aa4e432f62539d"
+   },
+   "lean": "import Mathlib\n\n-- quasi-metric with T0 condition (source, Setting)\ndef QM {X : Type} (d : X → X → ℝ) : Prop :=\n  (∀ x y, 0 ≤ d x y) ∧ (∀ x, d x x = 0) ∧ (∀ x y z, d x z ≤ d x y + d y z) ∧\n  (∀ x y, d x y = 0 → d y x = 0 → x = y)\n\n-- q-hyperconvexity (source, Setting)\ndef QHyper {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ (ι : Type) (c : ι → X) (r s : ι → ℝ), (∀ i, 0 ≤ r i) → (∀ i, 0 ≤ s i) →\n    (∀ i j, d (c i) (c j) ≤ r i + s j) →\n    ∃ z, ∀ i, d (c i) z ≤ r i ∧ d z (c i) ≤ s i\n\n-- symmetrization d^s\ndef dsym {X : Type} (d : X → X → ℝ) (x y : X) : ℝ := max (d x y) (d y x)\n\n-- supremum with respect to the order x ≤ y :⇔ d x y = 0\ndef IsSup {X : Type} (d : X → X → ℝ) (S : Set X) (s : X) : Prop :=\n  (∀ x ∈ S, d x s = 0) ∧ ∀ u, (∀ x ∈ S, d x u = 0) → d s u = 0\n\n-- bounded: all ordered pairwise distances have a common finite bound\ndef BddSet {X : Type} (d : X → X → ℝ) (S : Set X) : Prop :=\n  ∃ M : ℝ, ∀ x ∈ S, ∀ y ∈ S, d x y ≤ M\n\n-- left K-Cauchy net\ndef LeftK {X ι : Type} [Preorder ι] (d : X → X → ℝ) (x : ι → X) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ i0, ∀ i j, i0 ≤ i → i ≤ j → d (x i) (x j) < ε\n\n-- convergence in d^s\ndef Conv {X ι : Type} [Preorder ι] (d : X → X → ℝ) (x : ι → X) (l : X) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ i0, ∀ i, i0 ≤ i → dsym d (x i) l < ε\n\n-- Yoneda limit; tail suprema may be infinite, so computed in [0,∞]\ndef Yon {X ι : Type} [Preorder ι] (d : X → X → ℝ) (x : ι → X) (z : X) : Prop :=\n  ∀ w, ENNReal.ofReal (d z w) =\n    ⨅ i : ι, ⨆ j : ι, ⨆ (_ : i ≤ j), ENNReal.ofReal (d (x j) w)\n\ndef Nonexp {X : Type} (d : X → X → ℝ) (T : X → X) : Prop :=\n  ∀ x y, d (T x) (T y) ≤ d x y\n\ndef DirSet {X : Type} (d : X → X → ℝ) (E : Set X) : Prop :=\n  E.Nonempty ∧ ∀ x ∈ E, ∀ y ∈ E, ∃ z ∈ E, d x z = 0 ∧ d y z = 0\n\n-- a directed set viewed as a net indexed by itself converges to s in d^s\ndef ConvSet {X : Type} (d : X → X → ℝ) (E : Set X) (s : X) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ a ∈ E, ∀ x ∈ E, d a x = 0 → dsym d x s < ε\n\n-- (i)\ndef CI {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ x : ℕ → X, (∀ m n, m ≤ n → d (x m) (x n) = 0) → BddSet d (Set.range x) →\n    ∃ s, IsSup d (Set.range x) s ∧ Conv d x s\n\n-- (ii)\ndef CII {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ (ι : Type) [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι] (x : ι → X),\n    LeftK d x → BddSet d (Set.range x) → ∃ l, Conv d x l\n\n-- (iii)\ndef CIII {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ E : Set X, DirSet d E → BddSet d E → ∃ s, IsSup d E s ∧ ConvSet d E s\n\n-- (iv)\ndef CIV {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ T : X → X, Nonexp d T → ∀ E : Set X, DirSet d E → ∀ s, IsSup d E s →\n    IsSup d (T '' E) (T s)\n\n-- (v)\ndef CV {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ T : X → X, Nonexp d T → ∀ x : ℕ → X, (∀ m n, m ≤ n → d (x m) (x n) = 0) →\n    ∀ s, IsSup d (Set.range x) s → IsSup d (Set.range (T ∘ x)) (T s)\n\n-- (vi)\ndef CVI {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ T : X → X, Nonexp d T →\n    ∀ (ι : Type) [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι] (x : ι → X) (z : X),\n      LeftK d x → Yon d x z → Yon d (T ∘ x) (T z)\n\n-- (vi) tested only on nets with bounded range\ndef CVIb {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ T : X → X, Nonexp d T →\n    ∀ (ι : Type) [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι] (x : ι → X) (z : X),\n      LeftK d x → BddSet d (Set.range x) → Yon d x z → Yon d (T ∘ x) (T z)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (X : Type) (d : X → X → ℝ), QM d → QHyper d →\n    (CI d ↔ CII d) ∧ (CII d ↔ CIII d) ∧ (CIII d ↔ CIV d) ∧ (CIV d ↔ CV d) ∧\n    (CV d ↔ CVI d) ∧ (CVI d ↔ CVIb d)\n",
+   "target_sha256": "16518faf58be40418e096f8ab5220f86d58a640875cd097499eaba5365ee7507",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "16518faf58be40418e096f8ab5220f86d58a640875cd097499eaba5365ee7507",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:52:06.405940811Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Quasi-metric $d:X\\times X\\to[0,\\infty)$: $d(x,x)=0$, triangle inequality, and $d(x,y)=d(y,x)=0\\Rightarrow x=y$. $x\\le y$ iff $d(x,y)=0$; $d^s=\\max\\{d(x,y),d(y,x)\\}$. Bounded: all ordered pairwise distances have a common finite bound. $q$-hyperconvex: for every family $(c_i,r_i,s_i)$ with $r_i,s_i\\ge0$ and $d(c_i,c_j)\\le r_i+s_j$ there is $z$ with $d(c_i,z)\\le r_i$, $d(z,c_i)\\le s_i$ for all $i$. Nonexpansive: $d(Tx,Ty)\\le d(x,y)$. Nets: nonempty directed preorder index sets; left $K$-Cauchy: for each $\\varepsilon>0$ there is $i_0$ with $d(x_i,x_j)<\\varepsilon$ for $i_0\\le i\\le j$. Yoneda limit of a net: $z$ with $d(z,w)=\\inf_i\\sup_{j\\ge i}d(x_j,w)$ for all $w$ (suprema possibly infinite). A directed subset is a net indexed by itself; suprema are in the order $\\le$. Conditions (i)-(vi) as in the theorem.",
+     "domains": "$X$ a set (type), $d$ real-valued; index sets $\\iota$ are directed preordered sets (in Lean: Type 0); $T:X\\to X$.",
+     "quantifiers": "For every quasi-metric space $(X,d)$ that is $T_0$ and $q$-hyperconvex, the six conditions (i)-(vi) are pairwise equivalent, and (vi) is also equivalent to its version quantifying only over left K-Cauchy nets with bounded range. Inside each condition: for all sequences/nets/subsets/maps as stated.",
+     "assumptions": "$X$ is a $q$-hyperconvex $T_0$-quasi-metric space; no boundedness of $X$ is assumed.",
+     "conclusions": "(i)$\\Leftrightarrow$(ii)$\\Leftrightarrow$(iii)$\\Leftrightarrow$(iv)$\\Leftrightarrow$(v)$\\Leftrightarrow$(vi)$\\Leftrightarrow$(vi restricted to bounded-range nets).",
+     "boundaries": "Empty sets/nets excluded (nets nonempty, directed subsets nonempty). Bounded sets with a single point included. Infinite tail suprema in the Yoneda formula are allowed (handled in [0,infinity]). Spaces that are bounded are included (recovering the Agyingi-Gaba theorem).",
+     "nonvacuity": "Any bounded q-hyperconvex T0 space, e.g. the real line with $d(x,y)=\\max(x-y,0)$ (which is $q$-hyperconvex), or $\\ell^\\infty$ with the positive-part asymmetric norm as in the note's Problem 8.7 example, satisfies the hypotheses; both sides are nontrivial there.",
+     "why_useful": "Answers Problem 8.3 of Agyingi and Gaba: Theorem 6.5 generalizes to unbounded spaces when the convergence conditions are restricted to bounded ranges.",
+     "prerequisites": "Agyingi-Gaba Theorem 3.1 (bounded sets have sup/inf), Proposition 2.2(c), Theorem 2.3 (injectivity), Theorem 6.5 (bounded case)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Six equivalent convergence and continuity conditions in unbounded q-hyperconvex spaces",
+     "statement": "Setup: $d:X\\times X\\to[0,\\infty)$ is a quasi-metric ($d(x,x)=0$, triangle inequality, and $d(x,y)=d(y,x)=0\\Rightarrow x=y$, i.e. $T_0$). Write $x\\le y$ iff $d(x,y)=0$ and $d^s(x,y)=\\max\\{d(x,y),d(y,x)\\}$. A set is bounded if all distances $d(x,y)$ between its points have a common finite bound. $X$ is $q$-hyperconvex if for every family $(c_i,r_i,s_i)$ with $r_i,s_i\\ge0$ and $d(c_i,c_j)\\le r_i+s_j$ there is $z$ with $d(c_i,z)\\le r_i$ and $d(z,c_i)\\le s_i$ for all $i$. A map $T$ is nonexpansive if $d(Tx,Ty)\\le d(x,y)$. Nets are indexed by nonempty directed preordered sets; a net is left $K$-Cauchy if for every $\\varepsilon>0$ there is $i_0$ with $d(x_i,x_j)<\\varepsilon$ whenever $i_0\\le i\\le j$. A point $z$ is a Yoneda limit of a net if $d(z,w)=\\inf_i\\sup_{j\\ge i}d(x_j,w)$ for all $w$ (suprema possibly $+\\infty$).\n\nLet $X$ be a $q$-hyperconvex $T_0$-quasi-metric space, not assumed bounded. Then the following are equivalent: (i) every bounded increasing sequence converges in $d^s$ to its supremum; (ii) every bounded left $K$-Cauchy net converges in $d^s$; (iii) every bounded directed subset converges in $d^s$ to its supremum; (iv) every nonexpansive self-map preserves the supremum of each directed subset whose supremum exists; (v) every nonexpansive self-map preserves the supremum of each increasing sequence whose supremum exists; (vi) every nonexpansive self-map preserves Yoneda limits of left $K$-Cauchy nets. Moreover (vi) is equivalent to the same condition tested only on nets with bounded range.",
+     "motivation": "Agyingi and Gaba proved this equivalence for bounded spaces (their Theorem 6.5) and asked in Problem 8.3 what survives without boundedness. Unbounded examples such as asymmetric normed spaces are natural, so one wants the theorem there too.",
+     "credit": "Haobo Ma and Wenlin Zhang prove the result, answering Problem 8.3 of Agyingi and Gaba, and using Agyingi and Gaba's Theorems 2.3, 3.1 and 6.5.",
+     "contribution": "The proof restricts to bounded order intervals, which are themselves q-hyperconvex and bounded, and applies the bounded-case theorem there. Nonexpansive retractions onto the intervals, which come from injectivity (Theorem 2.3), transfer the continuity conditions between $X$ and the intervals. This shows that restricting the convergence conditions to bounded ranges recovers the full equivalence."
+    },
+    "zh": {
+     "title": "无界 q-超凸空间中六个等价的收敛与连续性条件",
+     "statement": "设定:$d:X\\times X\\to[0,\\infty)$ 为拟度量($d(x,x)=0$,三角不等式,且 $d(x,y)=d(y,x)=0\\Rightarrow x=y$,即 $T_0$)。记 $x\\le y$ 当且仅当 $d(x,y)=0$,$d^s(x,y)=\\max\\{d(x,y),d(y,x)\\}$。集合称为有界,若其中各点间的距离 $d(x,y)$ 有共同的有限上界。$X$ 称为 $q$-超凸的,若对任意满足 $r_i,s_i\\ge0$ 且 $d(c_i,c_j)\\le r_i+s_j$ 的族 $(c_i,r_i,s_i)$,存在 $z$ 使得对所有 $i$ 有 $d(c_i,z)\\le r_i$ 且 $d(z,c_i)\\le s_i$。映射 $T$ 称为非扩张的,若 $d(Tx,Ty)\\le d(x,y)$。网的指标集为非空定向预序集;网称为左 $K$-Cauchy 的,若对任意 $\\varepsilon>0$ 存在 $i_0$,使得 $i_0\\le i\\le j$ 时 $d(x_i,x_j)<\\varepsilon$。点 $z$ 称为网的 Yoneda 极限,若对所有 $w$ 有 $d(z,w)=\\inf_i\\sup_{j\\ge i}d(x_j,w)$(上确界可为 $+\\infty$)。\n\n设 $X$ 为 $q$-超凸 $T_0$-拟度量空间(不假定有界)。则下列条件等价:(i) 每个有界递增序列在 $d^s$ 下收敛到其上确界;(ii) 每个有界左 $K$-Cauchy 网在 $d^s$ 下收敛;(iii) 每个有界定向子集在 $d^s$ 下收敛到其上确界;(iv) 每个非扩张自映射保持其上确界存在的任意定向子集的上确界;(v) 每个非扩张自映射保持其上确界存在的任意递增序列的上确界;(vi) 每个非扩张自映射保持左 $K$-Cauchy 网的 Yoneda 极限。此外,(vi) 等价于仅对值域有界的网检验同一条件。",
+     "motivation": "Agyingi 与 Gaba 在有界空间中证明了该等价(其定理 6.5),并在问题 8.3 中询问去掉有界性后哪些结论仍然成立。非对称赋范空间等无界例子很自然,因此希望在其中也有此定理。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 证明了该结果,回答了 Agyingi 与 Gaba 的问题 8.3,并使用了 Agyingi 与 Gaba 的定理 2.3、3.1 和 6.5。",
+     "contribution": "证明限制到有界序区间,这些区间本身是有界的 q-超凸空间,从而可应用有界情形的定理。由内射性(定理 2.3)得到的到区间的非扩张收缩映射在 $X$ 与区间之间传递连续性条件。这表明把收敛条件限制在有界值域上即可恢复完整的等价。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The main result, but it needs the full setup and the bounded-case theorem of Agyingi and Gaba.",
+     "zh": "这是主要结果,但需要完整的设定以及 Agyingi 与 Gaba 的有界情形定理。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "QM, QHyper, IsSup, BddSet, LeftK, Conv and Yon follow the source's Setting section. Yon uses ENNReal so infinite tail suprema are allowed, as the source says, and the index range is j ≥ i. Conditions (i)-(vi) and the bounded-range version of (vi) are encoded faithfully. The directed-set conditions are DirSet with a self-indexed net, and 'converges to its supremum' is encoded as ∃ s, IsSup ∧ Conv. The statement is the chain of six iffs plus (vi) ↔ (vi bounded), which is exactly the theorem's equivalence claim. It leaves out the iteration sentence, which is covered separately as c2."
+   },
+   "provenance": {
+    "whole_key": "3cbe5e006a7562f1c3219e64f4a14e8357fc41b2070e13ea7ad2b8bcd11f5448",
+    "child_key": "f66475b9e3f5cbda12569507aae4e334fc953dbf9ac95d01a744b55a16bd2543",
+    "whole_proposal_sha256": "f766bb8d8b6e37db4c9cafbb3b4362812a2dfdbee120a11ffad497b25bef1f9d",
+    "whole_audit_sha256": "bfb10a5dcc194c564f81b0227fad059c0069a8591bc15770d1d5b12eef81d34f",
+    "proposal_sha256": "f80da26d63a674a7efe53717049e3813f365d5fdb43a65bc1f75149857f2709d",
+    "audit_sha256": "36227919d90e22bc8fd3e52688490d1d02c83525e283f764112836769c292752"
+   }
+  },
+  {
+   "id": "direct-315232b1c24abc9d4a2cf9b0",
+   "candidate": "c2",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b84f5e4fc2e8f999077900e84016311882b60ad92d01c6a23910fed3b2322ed1",
+    "bytes": 15296,
+    "locator": "quote_1: bytes 4379..4568 sha256 76ea739a62944f97a0675e9fe814b6b2f00ac0a0a76b1a8ccd4016c6076d8f2d"
+   },
+   "lean": "import Mathlib\n\n-- quasi-metric with T0 condition (source, Setting)\ndef QM {X : Type} (d : X → X → ℝ) : Prop :=\n  (∀ x y, 0 ≤ d x y) ∧ (∀ x, d x x = 0) ∧ (∀ x y z, d x z ≤ d x y + d y z) ∧\n  (∀ x y, d x y = 0 → d y x = 0 → x = y)\n\n-- q-hyperconvexity (source, Setting)\ndef QHyper {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ (ι : Type) (c : ι → X) (r s : ι → ℝ), (∀ i, 0 ≤ r i) → (∀ i, 0 ≤ s i) →\n    (∀ i j, d (c i) (c j) ≤ r i + s j) →\n    ∃ z, ∀ i, d (c i) z ≤ r i ∧ d z (c i) ≤ s i\n\n-- symmetrization d^s\ndef dsym {X : Type} (d : X → X → ℝ) (x y : X) : ℝ := max (d x y) (d y x)\n\n-- supremum with respect to the order x ≤ y :⇔ d x y = 0\ndef IsSup {X : Type} (d : X → X → ℝ) (S : Set X) (s : X) : Prop :=\n  (∀ x ∈ S, d x s = 0) ∧ ∀ u, (∀ x ∈ S, d x u = 0) → d s u = 0\n\n-- bounded: all ordered pairwise distances have a common finite bound\ndef BddSet {X : Type} (d : X → X → ℝ) (S : Set X) : Prop :=\n  ∃ M : ℝ, ∀ x ∈ S, ∀ y ∈ S, d x y ≤ M\n\n-- convergence in d^s\ndef Conv {X ι : Type} [Preorder ι] (d : X → X → ℝ) (x : ι → X) (l : X) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ i0, ∀ i, i0 ≤ i → dsym d (x i) l < ε\n\ndef Nonexp {X : Type} (d : X → X → ℝ) (T : X → X) : Prop :=\n  ∀ x y, d (T x) (T y) ≤ d x y\n\n-- condition (i): bounded increasing sequences converge in d^s to their supremum\ndef CI {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ x : ℕ → X, (∀ m n, m ≤ n → d (x m) (x n) = 0) → BddSet d (Set.range x) →\n    ∃ s, IsSup d (Set.range x) s ∧ Conv d x s\n\ndef wishpool_target_prop : Prop :=\n  ∀ (X : Type) (d : X → X → ℝ), QM d → QHyper d → CI d →\n    ∀ T : X → X, Nonexp d T → ∀ a : X, d a (T a) = 0 →\n      BddSet d (Set.range (fun n : ℕ => T^[n] a)) →\n      ∃ s, Conv d (fun n : ℕ => T^[n] a) s ∧ IsSup d (Set.range (fun n : ℕ => T^[n] a)) s ∧\n        T s = s ∧ d a s = 0 ∧ ∀ p, T p = p → d a p = 0 → d s p = 0\n",
+   "target_sha256": "640faab11bf667049a215b348d7683fc1b68fbd480115b68b1eb2d659feacf2a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "640faab11bf667049a215b348d7683fc1b68fbd480115b68b1eb2d659feacf2a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:52:14.420889843Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1; orbit $(T^na)_{n\\ge0}$; $\\le$ is $d(x,y)=0$; condition (i) of the theorem: every bounded increasing sequence converges in $d^s$ to its supremum.",
+     "domains": "$X$ a set with real-valued $d$; $T:X\\to X$; $a\\in X$; $n\\in\\mathbb N$.",
+     "quantifiers": "For all $q$-hyperconvex $T_0$ quasi-metric spaces satisfying the equivalent conditions, all nonexpansive $T$ and all $a$ with $a\\le Ta$ and bounded orbit: there exists $s$ with orbit $\\to s$ in $d^s$, $s=\\sup$ of the orbit, $s$ the least fixed point above $a$.",
+     "assumptions": "$X$ q-hyperconvex T0; equivalent conditions of the theorem (encoded as (i)); $T$ nonexpansive; $a\\le Ta$; orbit bounded.",
+     "conclusions": "The orbit converges in $d^s$ to its supremum $s$; $Ts=s$; $a\\le s$; and $s\\le p$ for every fixed point $p\\ge a$.",
+     "boundaries": "If $a$ is itself fixed the orbit is constant and $s=a$ (included).",
+     "nonvacuity": "Any bounded q-hyperconvex space satisfying (i), e.g. a compact real interval with $d(x,y)=\\max(x-y,0)$ and $T=\\mathrm{id}$ or any monotone 1-Lipschitz map, gives instances.",
+     "why_useful": "A Kleene/Tarski-style fixed point iteration theorem for nonexpansive maps on unbounded spaces.",
+     "prerequisites": "Equivalence of (i) and (v) in the theorem, monotonicity of nonexpansive maps."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Bounded orbit of a postfixed point converges to the least fixed point above it",
+     "statement": "Setup: $d:X\\times X\\to[0,\\infty)$ is a $T_0$ quasi-metric ($d(x,x)=0$, triangle inequality, $d(x,y)=d(y,x)=0\\Rightarrow x=y$). Write $x\\le y$ iff $d(x,y)=0$ and $d^s(x,y)=\\max\\{d(x,y),d(y,x)\\}$. A set is bounded if all distances between its points have a common finite bound. $q$-hyperconvex: for every family $(c_i,r_i,s_i)$ with $r_i,s_i\\ge0$ and $d(c_i,c_j)\\le r_i+s_j$ there is $z$ with $d(c_i,z)\\le r_i$ and $d(z,c_i)\\le s_i$ for all $i$. $T$ is nonexpansive if $d(Tx,Ty)\\le d(x,y)$.\n\nLet $X$ be a $q$-hyperconvex $T_0$-quasi-metric space satisfying condition (i) of the main equivalence (every bounded increasing sequence converges in $d^s$ to its supremum). Let $T$ be nonexpansive, $a\\in X$ with $a\\le Ta$, and suppose the orbit $(T^na)_{n\\ge0}$ is bounded. Then the orbit converges in $d^s$ to a point $s$ which is its supremum, $Ts=s$, $a\\le s$, and $s\\le p$ for every fixed point $p$ of $T$ with $a\\le p$. So $s$ is the least fixed point of $T$ above $a$.",
+     "motivation": "This is a Kleene/Tarski-style fixed-point iteration for nonexpansive maps, valid in possibly unbounded spaces. It shows that the iteration computes the least fixed point above the starting point.",
+     "credit": "Haobo Ma and Wenlin Zhang, as part of their main theorem, building on the setting of Agyingi and Gaba.",
+     "contribution": "Nonexpansive maps are monotone, so $a\\le Ta$ makes the orbit increasing. Being bounded, it converges in $d^s$ to its supremum $s$ by the equivalent conditions. Continuity of $T$ for suprema of increasing sequences, which is condition (v), gives $Ts=s$. Leastness follows because any fixed $p\\ge a$ is an upper bound of every $T^na$, hence of $s$."
+    },
+    "zh": {
+     "title": "后不动点的有界轨道收敛到其上方的最小不动点",
+     "statement": "设定:$d:X\\times X\\to[0,\\infty)$ 为 $T_0$ 拟度量($d(x,x)=0$,三角不等式,$d(x,y)=d(y,x)=0\\Rightarrow x=y$)。记 $x\\le y$ 当且仅当 $d(x,y)=0$,$d^s(x,y)=\\max\\{d(x,y),d(y,x)\\}$。集合有界指其中各点间距离有共同的有限上界。$q$-超凸:对任意满足 $r_i,s_i\\ge0$ 且 $d(c_i,c_j)\\le r_i+s_j$ 的族 $(c_i,r_i,s_i)$,存在 $z$ 使得对所有 $i$ 有 $d(c_i,z)\\le r_i$ 且 $d(z,c_i)\\le s_i$。$T$ 非扩张指 $d(Tx,Ty)\\le d(x,y)$。\n\n设 $X$ 为满足主等价定理条件 (i)(每个有界递增序列在 $d^s$ 下收敛到其上确界)的 $q$-超凸 $T_0$-拟度量空间。设 $T$ 非扩张,$a\\in X$ 满足 $a\\le Ta$,且轨道 $(T^na)_{n\\ge0}$ 有界。则轨道在 $d^s$ 下收敛到某点 $s$,$s$ 是该轨道的上确界,$Ts=s$,$a\\le s$,且对每个满足 $a\\le p$ 的不动点 $p$ 有 $s\\le p$。因此 $s$ 是 $T$ 在 $a$ 之上的最小不动点。",
+     "motivation": "这是适用于(可能无界的)空间中非扩张映射的 Kleene/Tarski 型不动点迭代,表明迭代能算出起点之上的最小不动点。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,作为其主定理的一部分,建立在 Agyingi 与 Gaba 的框架之上。",
+     "contribution": "非扩张映射是单调的,故 $a\\le Ta$ 使轨道递增。由等价条件,有界轨道在 $d^s$ 下收敛到其上确界 $s$。$T$ 对递增序列上确界的保持性(条件 (v))给出 $Ts=s$。任一不动点 $p\\ge a$ 是所有 $T^na$ 的上界,因而也是 $s$ 的上界,这给出最小性。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A concrete, self-contained iteration statement that a newcomer can attack using only monotonicity of nonexpansive maps and condition (i).",
+     "zh": "这是具体且自足的迭代命题,新手仅需非扩张映射的单调性和条件 (i) 即可入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-072f651c86926f49c03b169b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses are a q-hyperconvex T0 space, condition (i) standing for 'these conditions', T nonexpansive, a ≤ Ta (d a (Ta)=0) and a bounded orbit. The conclusion is the source's: the orbit converges in d^s to s, s is the supremum of the orbit, T s = s, a ≤ s, and s is below every fixed p ≥ a. The last two make s the least fixed point above a. Taking (i) as the representative of the equivalent conditions is legitimate, since (i) is equivalent to the rest by the theorem."
+   },
+   "provenance": {
+    "whole_key": "3cbe5e006a7562f1c3219e64f4a14e8357fc41b2070e13ea7ad2b8bcd11f5448",
+    "child_key": "b5f4a4e49b350c5b9134642a8a847ec61064e168e56fa4e80853c2c5b95a2f5c",
+    "whole_proposal_sha256": "f766bb8d8b6e37db4c9cafbb3b4362812a2dfdbee120a11ffad497b25bef1f9d",
+    "whole_audit_sha256": "bfb10a5dcc194c564f81b0227fad059c0069a8591bc15770d1d5b12eef81d34f",
+    "proposal_sha256": "bb4a10e01512dc861816efc4b4c3c9501750b09cbaf5ab8f752ec14a62697912",
+    "audit_sha256": "9f3e0c31cb4a84f5f6f239f562e0b6a15ff9b48a5f86492ecc57f722faaa8906"
+   }
+  },
+  {
+   "id": "direct-ca40f1591c1cd9cbcc32e5f6",
+   "candidate": "c3",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b84f5e4fc2e8f999077900e84016311882b60ad92d01c6a23910fed3b2322ed1",
+    "bytes": 15296,
+    "locator": "quote_1: bytes 9097..9335 sha256 c327704c0b1b484bb6ca8223493354c650e17098f7ef100ecdbe8ca7f7a6e9fd"
+   },
+   "lean": "import Mathlib\n\n-- quasi-metric with T0 condition (source, Setting)\ndef QM {X : Type} (d : X → X → ℝ) : Prop :=\n  (∀ x y, 0 ≤ d x y) ∧ (∀ x, d x x = 0) ∧ (∀ x y z, d x z ≤ d x y + d y z) ∧\n  (∀ x y, d x y = 0 → d y x = 0 → x = y)\n\n-- q-hyperconvexity (source, Setting)\ndef QHyper {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ (ι : Type) (c : ι → X) (r s : ι → ℝ), (∀ i, 0 ≤ r i) → (∀ i, 0 ≤ s i) →\n    (∀ i j, d (c i) (c j) ≤ r i + s j) →\n    ∃ z, ∀ i, d (c i) z ≤ r i ∧ d z (c i) ≤ s i\n\n-- symmetrization d^s\ndef dsym {X : Type} (d : X → X → ℝ) (x y : X) : ℝ := max (d x y) (d y x)\n\n-- supremum with respect to the order x ≤ y :⇔ d x y = 0\ndef IsSup {X : Type} (d : X → X → ℝ) (S : Set X) (s : X) : Prop :=\n  (∀ x ∈ S, d x s = 0) ∧ ∀ u, (∀ x ∈ S, d x u = 0) → d s u = 0\n\n-- bounded: all ordered pairwise distances have a common finite bound\ndef BddSet {X : Type} (d : X → X → ℝ) (S : Set X) : Prop :=\n  ∃ M : ℝ, ∀ x ∈ S, ∀ y ∈ S, d x y ≤ M\n\n-- left K-Cauchy net\ndef LeftK {X ι : Type} [Preorder ι] (d : X → X → ℝ) (x : ι → X) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ i0, ∀ i j, i0 ≤ i → i ≤ j → d (x i) (x j) < ε\n\n-- convergence in d^s\ndef Conv {X ι : Type} [Preorder ι] (d : X → X → ℝ) (x : ι → X) (l : X) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ i0, ∀ i, i0 ≤ i → dsym d (x i) l < ε\n\n-- Yoneda limit; tail suprema may be infinite, so computed in [0,∞]\ndef Yon {X ι : Type} [Preorder ι] (d : X → X → ℝ) (x : ι → X) (z : X) : Prop :=\n  ∀ w, ENNReal.ofReal (d z w) =\n    ⨅ i : ι, ⨆ j : ι, ⨆ (_ : i ≤ j), ENNReal.ofReal (d (x j) w)\n\n-- condition (i): bounded increasing sequences converge in d^s to their supremum\ndef CI {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ x : ℕ → X, (∀ m n, m ≤ n → d (x m) (x n) = 0) → BddSet d (Set.range x) →\n    ∃ s, IsSup d (Set.range x) s ∧ Conv d x s\n\ndef wishpool_target_prop : Prop :=\n  ∀ (X : Type) (d : X → X → ℝ), QM d → QHyper d → CI d →\n    ∀ (ι : Type) [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι] (x : ι → X), LeftK d x →\n      ((∃ l, Conv d x l) ↔ ∃ z, Yon d x z) ∧\n      ((∃ z, Yon d x z) ↔ ∃ i0 : ι, BddSet d (x '' {i | i0 ≤ i})) ∧\n      ((∃ i0 : ι, BddSet d (x '' {i | i0 ≤ i})) ↔\n        ∃ (z : X) (i0 : ι) (M : ℝ), ∀ i, i0 ≤ i → d (x i) z ≤ M) ∧\n      (∀ l z, Conv d x l → Yon d x z → z = l)\n",
+   "target_sha256": "8e127e32a3e37d085883c45457099b3165efca14ca87a92a6882fdca9d6623d2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8e127e32a3e37d085883c45457099b3165efca14ca87a92a6882fdca9d6623d2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:52:23.420359026Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1. A tail of a net is $\\{x_i: i\\ge i_0\\}$; bounded tail means the tail set is bounded in the sense above.",
+     "domains": "$X$ with $d$; nets indexed by directed nonempty preordered $\\iota$; $z\\in X$; $M\\in\\mathbb R$.",
+     "quantifiers": "For every left K-Cauchy net: (a) converges in $d^s$, (b) has a Yoneda limit, (c) $\\exists i_0$ with $\\{x_i:i\\ge i_0\\}$ bounded, (d) $\\exists z,i_0,M$ with $d(x_i,z)\\le M$ for $i\\ge i_0$ are equivalent; and any $d^s$-limit equals any Yoneda limit.",
+     "assumptions": "$X$ is q-hyperconvex T0 and satisfies the equivalent conditions of the main theorem (encoded as (i)).",
+     "conclusions": "Equivalence of (a)-(d) and agreement of the limits.",
+     "boundaries": "Bound in (d) is non-strict; any finite $M$.",
+     "nonvacuity": "Constant nets or monotone bounded sequences in a bounded q-hyperconvex space satisfying (i) give examples.",
+     "why_useful": "Shows boundedness in one direction suffices for convergence in unbounded spaces.",
+     "prerequisites": "Main theorem (ii), uniqueness of Yoneda limits."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Characterization of left K-Cauchy nets that converge in the symmetrized metric",
+     "statement": "Setup: $d:X\\times X\\to[0,\\infty)$ is a $T_0$ quasi-metric ($d(x,x)=0$, triangle inequality, $d(x,y)=d(y,x)=0\\Rightarrow x=y$). $d^s(x,y)=\\max\\{d(x,y),d(y,x)\\}$. A set is bounded if all distances between its points have a common finite bound. $q$-hyperconvex: for every family $(c_i,r_i,s_i)$ with $r_i,s_i\\ge0$ and $d(c_i,c_j)\\le r_i+s_j$ there is $z$ with $d(c_i,z)\\le r_i$ and $d(z,c_i)\\le s_i$ for all $i$. Nets are indexed by nonempty directed preordered sets; a net is left $K$-Cauchy if for every $\\varepsilon>0$ there is $i_0$ with $d(x_i,x_j)<\\varepsilon$ whenever $i_0\\le i\\le j$. A Yoneda limit of a net is a point $z$ with $d(z,w)=\\inf_i\\sup_{j\\ge i}d(x_j,w)$ for all $w$ (suprema possibly $+\\infty$).\n\nLet $X$ be a $q$-hyperconvex $T_0$-quasi-metric space satisfying condition (i) of the main equivalence. For a left $K$-Cauchy net $(x_i)$ the following are equivalent: (a) it converges in $d^s$; (b) it has a Yoneda limit; (c) some tail $\\{x_i:i\\ge i_0\\}$ is bounded; (d) there are $z\\in X$, an index $i_0$ and $M\\in\\mathbb R$ with $d(x_i,z)\\le M$ for all $i\\ge i_0$. Moreover any $d^s$-limit of the net equals any Yoneda limit.",
+     "motivation": "In an unbounded space a Cauchy net need not be bounded. The result says that eventual boundedness of the distances to a single point, in one direction, is exactly what is needed for convergence.",
+     "credit": "Haobo Ma and Wenlin Zhang, using the equivalent conditions of the main theorem, which extends Agyingi and Gaba's Theorem 6.5.",
+     "contribution": "The bounded-tail case reduces to the bounded left K-Cauchy nets of condition (ii). Conversely a $d^s$-convergent net has a bounded tail, and the one-sided bound in (d) together with the Cauchy property gives a bounded tail. Uniqueness of Yoneda limits and continuity of $d$ in $d^s$ show that the symmetric and Yoneda limits agree."
+    },
+    "zh": {
+     "title": "在对称化度量下收敛的左 K-Cauchy 网的刻画",
+     "statement": "设定:$d:X\\times X\\to[0,\\infty)$ 为 $T_0$ 拟度量($d(x,x)=0$,三角不等式,$d(x,y)=d(y,x)=0\\Rightarrow x=y$)。$d^s(x,y)=\\max\\{d(x,y),d(y,x)\\}$。集合有界指其中各点间距离有共同的有限上界。$q$-超凸:对任意满足 $r_i,s_i\\ge0$ 且 $d(c_i,c_j)\\le r_i+s_j$ 的族 $(c_i,r_i,s_i)$,存在 $z$ 使得对所有 $i$ 有 $d(c_i,z)\\le r_i$ 且 $d(z,c_i)\\le s_i$。网的指标集为非空定向预序集;网称为左 $K$-Cauchy 的,若对任意 $\\varepsilon>0$ 存在 $i_0$,使得 $i_0\\le i\\le j$ 时 $d(x_i,x_j)<\\varepsilon$。网的 Yoneda 极限是满足对所有 $w$ 有 $d(z,w)=\\inf_i\\sup_{j\\ge i}d(x_j,w)$ 的点 $z$(上确界可为 $+\\infty$)。\n\n设 $X$ 为满足主等价定理条件 (i) 的 $q$-超凸 $T_0$-拟度量空间。对左 $K$-Cauchy 网 $(x_i)$,下列条件等价:(a) 它在 $d^s$ 下收敛;(b) 它有 Yoneda 极限;(c) 某个尾部 $\\{x_i:i\\ge i_0\\}$ 有界;(d) 存在 $z\\in X$、指标 $i_0$ 与 $M\\in\\mathbb R$,使得对所有 $i\\ge i_0$ 有 $d(x_i,z)\\le M$。此外,该网的任一 $d^s$-极限都等于任一 Yoneda 极限。",
+     "motivation": "在无界空间中 Cauchy 网未必有界。该结果表明,最终到某一点的单向距离有界恰好是收敛所需的条件。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,使用主定理的等价条件,它推广了 Agyingi 与 Gaba 的定理 6.5。",
+     "contribution": "尾部有界的情形归结为条件 (ii) 中的有界左 K-Cauchy 网。反之 $d^s$-收敛的网有有界尾部,而 (d) 中的单向界结合 Cauchy 性给出有界尾部。Yoneda 极限的唯一性与 $d$ 关于 $d^s$ 的连续性表明对称极限与 Yoneda 极限一致。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Accessible once the nets and Yoneda limits are understood, and it builds on the main theorem.",
+     "zh": "理解网与 Yoneda 极限后即可着手,且依赖主定理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-072f651c86926f49c03b169b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For a left K-Cauchy net on a directed nonempty index set, the Lean statement chains convergence ↔ Yoneda limit exists ↔ bounded tail ↔ existence of z, i0, M with d(x_i,z) ≤ M on the tail. It also states that any d^s-limit equals any Yoneda limit. This matches the corollary, with (i) as the representative of the equivalent conditions. The bounded-tail set x '' {i | i0 ≤ i} and the one-directional bound d(x i) z ≤ M match the source."
+   },
+   "provenance": {
+    "whole_key": "3cbe5e006a7562f1c3219e64f4a14e8357fc41b2070e13ea7ad2b8bcd11f5448",
+    "child_key": "5662ed0d1bbbfe80811fe9ecaefbd0406229084ea48dcfda56c56404869ecddb",
+    "whole_proposal_sha256": "f766bb8d8b6e37db4c9cafbb3b4362812a2dfdbee120a11ffad497b25bef1f9d",
+    "whole_audit_sha256": "bfb10a5dcc194c564f81b0227fad059c0069a8591bc15770d1d5b12eef81d34f",
+    "proposal_sha256": "2751e356a32f1b7e223e7e13cc436970ce98d9081ac4e15dcdc50d90c2ceae9b",
+    "audit_sha256": "8a569f83e9e6bcc57f3e5208d1a0191d8ec1bedc21ac050917b95753d4e161de"
+   }
+  },
+  {
+   "id": "direct-6b5a744b3791c31e9860f54b",
+   "candidate": "c4",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b84f5e4fc2e8f999077900e84016311882b60ad92d01c6a23910fed3b2322ed1",
+    "bytes": 15296,
+    "locator": "quote_1: bytes 10034..10314 sha256 d807bc61c1910aa3fafe3a130a81dccb6791431a587fec77d74aad607793ee31"
+   },
+   "lean": "import Mathlib\n\n-- quasi-metric with T0 condition (source, Setting)\ndef QM {X : Type} (d : X → X → ℝ) : Prop :=\n  (∀ x y, 0 ≤ d x y) ∧ (∀ x, d x x = 0) ∧ (∀ x y z, d x z ≤ d x y + d y z) ∧\n  (∀ x y, d x y = 0 → d y x = 0 → x = y)\n\n-- q-hyperconvexity (source, Setting)\ndef QHyper {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ (ι : Type) (c : ι → X) (r s : ι → ℝ), (∀ i, 0 ≤ r i) → (∀ i, 0 ≤ s i) →\n    (∀ i j, d (c i) (c j) ≤ r i + s j) →\n    ∃ z, ∀ i, d (c i) z ≤ r i ∧ d z (c i) ≤ s i\n\n-- symmetrization d^s\ndef dsym {X : Type} (d : X → X → ℝ) (x y : X) : ℝ := max (d x y) (d y x)\n\n-- supremum with respect to the order x ≤ y :⇔ d x y = 0\ndef IsSup {X : Type} (d : X → X → ℝ) (S : Set X) (s : X) : Prop :=\n  (∀ x ∈ S, d x s = 0) ∧ ∀ u, (∀ x ∈ S, d x u = 0) → d s u = 0\n\n-- bounded: all ordered pairwise distances have a common finite bound\ndef BddSet {X : Type} (d : X → X → ℝ) (S : Set X) : Prop :=\n  ∃ M : ℝ, ∀ x ∈ S, ∀ y ∈ S, d x y ≤ M\n\n-- convergence in d^s\ndef Conv {X ι : Type} [Preorder ι] (d : X → X → ℝ) (x : ι → X) (l : X) : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ i0, ∀ i, i0 ≤ i → dsym d (x i) l < ε\n\ndef Nonexp {X : Type} (d : X → X → ℝ) (T : X → X) : Prop :=\n  ∀ x y, d (T x) (T y) ≤ d x y\n\n-- condition (i): bounded increasing sequences converge in d^s to their supremum\ndef CI {X : Type} (d : X → X → ℝ) : Prop :=\n  ∀ x : ℕ → X, (∀ m n, m ≤ n → d (x m) (x n) = 0) → BddSet d (Set.range x) →\n    ∃ s, IsSup d (Set.range x) s ∧ Conv d x s\n\ndef wishpool_target_prop : Prop :=\n  ∀ (X : Type) (d : X → X → ℝ), QM d → QHyper d → CI d →\n    ∀ T : X → X, Nonexp d T →\n      (∀ a : X, d a (T a) = 0 →\n        (BddSet d (Set.range (fun n : ℕ => T^[n] a)) ↔ ∃ p, T p = p ∧ d a p = 0)) ∧\n      (∃ R : X → X,\n        (∀ a : X, d a (T a) = 0 → BddSet d (Set.range (fun n : ℕ => T^[n] a)) →\n          Conv d (fun n : ℕ => T^[n] a) (R a) ∧ T (R a) = R a) ∧\n        (∀ p, T p = p → R p = p) ∧\n        (∀ a b : X, d a (T a) = 0 → BddSet d (Set.range (fun n : ℕ => T^[n] a)) →\n          d b (T b) = 0 → BddSet d (Set.range (fun n : ℕ => T^[n] b)) →\n          d (R a) (R b) ≤ d a b)) ∧\n      (∀ a : X, d a (T a) = 0 → ¬ BddSet d (Set.range (fun n : ℕ => T^[n] a)) →\n        (∀ m n : ℕ, m ≤ n → d (T^[m] a) a ≤ d (T^[n] a) a) ∧\n        ∀ M : ℝ, ∃ N : ℕ, ∀ n, N ≤ n → M ≤ d (T^[n] a) a)\n",
+   "target_sha256": "1d1be0d165ab4455f68c6f45cd615acc208d195b878ba5115c6e42c987aff225",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1d1be0d165ab4455f68c6f45cd615acc208d195b878ba5115c6e42c987aff225",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:52:31.021433137Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1; $P=\\{a: a\\le Ta,\\ (T^na)\\text{ bounded}\\}$; $R(a)=\\lim_n T^na$ in $d^s$.",
+     "domains": "$X$ with $d$; $T:X\\to X$ nonexpansive; $a,b\\in X$; $M\\in\\mathbb R$, $N\\in\\mathbb N$.",
+     "quantifiers": "For every nonexpansive $T$: (1) for all $a\\le Ta$, bounded orbit iff exists fixed $p\\ge a$; (2) there is $R:X\\to X$ with $R(a)=\\lim T^na$ and $R(a)$ fixed for $a\\in P$, $R(p)=p$ for fixed $p$, and $d(Ra,Rb)\\le d(a,b)$ on $P$; (3) for $a\\le Ta$ with unbounded orbit, $d(T^na,a)$ is nondecreasing and tends to infinity.",
+     "assumptions": "$X$ q-hyperconvex T0 satisfying the equivalent conditions of the theorem (encoded as (i)); $T$ nonexpansive.",
+     "conclusions": "As in quantifiers: the bounded-orbit characterization, $R$ restricted to $P$ is a nonexpansive retraction onto Fix(T) (fixed points lie in $P$), and divergence for unbounded orbits.",
+     "boundaries": "Fixed points have constant orbits so lie in $P$; Fix(T) empty is allowed (then P is empty and every postfixed orbit is unbounded).",
+     "nonvacuity": "Bounded spaces with (i) and any monotone nonexpansive map such as the identity give P = X.",
+     "why_useful": "Gives a retraction onto the fixed point set and a dichotomy for orbits.",
+     "prerequisites": "Main theorem, iteration conclusion (c2), continuity of d in d^s."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Nonexpansive retraction onto the fixed points from bounded orbits",
+     "statement": "Setup: $d:X\\times X\\to[0,\\infty)$ is a $T_0$ quasi-metric ($d(x,x)=0$, triangle inequality, $d(x,y)=d(y,x)=0\\Rightarrow x=y$). Write $x\\le y$ iff $d(x,y)=0$ and $d^s(x,y)=\\max\\{d(x,y),d(y,x)\\}$. A set is bounded if all distances between its points have a common finite bound. $q$-hyperconvex: for every family $(c_i,r_i,s_i)$ with $r_i,s_i\\ge0$ and $d(c_i,c_j)\\le r_i+s_j$ there is $z$ with $d(c_i,z)\\le r_i$ and $d(z,c_i)\\le s_i$ for all $i$. $T$ is nonexpansive if $d(Tx,Ty)\\le d(x,y)$.\n\nLet $X$ be a $q$-hyperconvex $T_0$-quasi-metric space satisfying condition (i) of the main equivalence, and $T$ nonexpansive. (1) For $a\\le Ta$, the orbit $(T^na)$ is bounded if and only if there is a fixed point $p$ of $T$ with $a\\le p$. (2) Let $P$ be the set of $a$ with $a\\le Ta$ and bounded orbit. There is a map $R:X\\to X$ with $R(a)=\\lim_n T^na$ in $d^s$ and $T(R(a))=R(a)$ for $a\\in P$, $R(p)=p$ for every fixed point $p$ (fixed points lie in $P$), and $d(R(a),R(b))\\le d(a,b)$ for $a,b\\in P$. So $R$ is a nonexpansive retraction of $P$ onto $\\mathrm{Fix}(T)$. (3) If $a\\le Ta$ and the orbit is unbounded, then $d(T^na,a)$ is nondecreasing in $n$ and tends to $\\infty$.",
+     "motivation": "It gives a canonical nonexpansive projection onto the fixed-point set of a nonexpansive map, together with a dichotomy for orbits of postfixed points: either they converge to a fixed point or they diverge.",
+     "credit": "Haobo Ma and Wenlin Zhang, using the iteration result and the main theorem on top of Agyingi and Gaba's framework.",
+     "contribution": "A bounded orbit converges to the least fixed point above $a$ by the iteration result, which gives (1) and the definition of $R$. Nonexpansiveness of $T^n$ gives $d(T^na,T^nb)\\le d(a,b)$, and passing to the limit using continuity of $d$ in $d^s$ yields nonexpansiveness of $R$ on $P$. For unbounded orbits, monotonicity and nonexpansiveness force $d(T^na,a)$ to increase without bound."
+    },
+    "zh": {
+     "title": "由有界轨道得到到不动点集的非扩张收缩映射",
+     "statement": "设定:$d:X\\times X\\to[0,\\infty)$ 为 $T_0$ 拟度量($d(x,x)=0$,三角不等式,$d(x,y)=d(y,x)=0\\Rightarrow x=y$)。记 $x\\le y$ 当且仅当 $d(x,y)=0$,$d^s(x,y)=\\max\\{d(x,y),d(y,x)\\}$。集合有界指其中各点间距离有共同的有限上界。$q$-超凸:对任意满足 $r_i,s_i\\ge0$ 且 $d(c_i,c_j)\\le r_i+s_j$ 的族 $(c_i,r_i,s_i)$,存在 $z$ 使得对所有 $i$ 有 $d(c_i,z)\\le r_i$ 且 $d(z,c_i)\\le s_i$。$T$ 非扩张指 $d(Tx,Ty)\\le d(x,y)$。\n\n设 $X$ 为满足主等价定理条件 (i) 的 $q$-超凸 $T_0$-拟度量空间,$T$ 非扩张。(1) 对 $a\\le Ta$,轨道 $(T^na)$ 有界当且仅当存在 $T$ 的不动点 $p$ 使 $a\\le p$。(2) 令 $P$ 为满足 $a\\le Ta$ 且轨道有界的 $a$ 之集。存在映射 $R:X\\to X$,使得对 $a\\in P$ 有 $R(a)=\\lim_n T^na$($d^s$ 下)且 $T(R(a))=R(a)$;对每个不动点 $p$ 有 $R(p)=p$(不动点属于 $P$);且对 $a,b\\in P$ 有 $d(R(a),R(b))\\le d(a,b)$。故 $R$ 是 $P$ 到 $\\mathrm{Fix}(T)$ 的非扩张收缩映射。(3) 若 $a\\le Ta$ 且轨道无界,则 $d(T^na,a)$ 关于 $n$ 不减且趋于 $\\infty$。",
+     "motivation": "它给出非扩张映射不动点集上的一个典范非扩张投影,以及后不动点轨道的二分性:要么收敛到不动点,要么发散。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,在 Agyingi 与 Gaba 的框架上使用迭代结果与主定理。",
+     "contribution": "由迭代结果,有界轨道收敛到 $a$ 之上的最小不动点,这给出 (1) 以及 $R$ 的定义。$T^n$ 的非扩张性给出 $d(T^na,T^nb)\\le d(a,b)$,利用 $d$ 关于 $d^s$ 的连续性取极限得到 $R$ 在 $P$ 上的非扩张性。对无界轨道,单调性与非扩张性迫使 $d(T^na,a)$ 无界递增。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It combines the iteration result, limits and a divergence dichotomy, so it is the longest argument.",
+     "zh": "它综合了迭代结果、极限与发散二分性,论证最长。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-072f651c86926f49c03b169b"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-315232b1c24abc9d4a2cf9b0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement has three parts. The first is the iff between a bounded orbit and a fixed point p ≥ a, for a ≤ Ta. The second is a retraction R, with R a the d^s-limit and fixed on P, R p = p on fixed points, and d(Ra,Rb) ≤ d(a,b) on P. The third is, for a ≤ Ta with an unbounded orbit, that d(T^n a,a) is nondecreasing and tends to infinity. This is the corollary's content. The 'increases to infinity' wording is encoded as monotone plus unbounded, which is faithful."
+   },
+   "provenance": {
+    "whole_key": "3cbe5e006a7562f1c3219e64f4a14e8357fc41b2070e13ea7ad2b8bcd11f5448",
+    "child_key": "d7b36755cde36b412be2fdfa787fe9fc5d34cbdc8020a6ced01e977a99548a89",
+    "whole_proposal_sha256": "f766bb8d8b6e37db4c9cafbb3b4362812a2dfdbee120a11ffad497b25bef1f9d",
+    "whole_audit_sha256": "bfb10a5dcc194c564f81b0227fad059c0069a8591bc15770d1d5b12eef81d34f",
+    "proposal_sha256": "51ae36fb4b2699774c1c5d082fb54ae43831152f141b354520214611d636b003",
+    "audit_sha256": "7eebb07af99f7af41d67e9405ce1c77e9bb30d5bb18135f35399e614c48aa976"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

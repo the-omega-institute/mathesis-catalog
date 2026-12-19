@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "baker-2014-quartic-operator-threshold",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25397543-answer-to-baker-s-open-problem-on-the-quartic-integral-operator",
+  "revision": "391d1a0ac6b8c21b16e64c617506904359857559",
+  "tree": "3bf32c0e1df1dfb781cc8a7200170ad2dec6e2cd"
+ },
+ "archive_sha256": "2516658265e2c2d9fc491194673434fb7774545e492c790db7bc7e0aef77ee63",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25397543\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25397544\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7008, \"sha256\": \"2516658265e2c2d9fc491194673434fb7774545e492c790db7bc7e0aef77ee63\", \"url\": \"/api/v1/collected-papers/baker-2014-quartic-operator-threshold/files/source?version=2\"}, \"work\": \"baker-2014-quartic-operator-threshold\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-d7b3aad04a09d2208c8406bd",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "454035dff39c5300696e63ef79d2d59068a84d5ee755f283b47d9e104f4c3787",
+    "bytes": 15095,
+    "locator": "quote_1: bytes 2387..2459 sha256 71a6e9c574e8529115d0a33d5a8302fb4f83132ee9c67c51e7924e525ce862e4; quote_2: bytes 2580..2650 sha256 06a4d7542f06f62331134bade259c1e7dcf2af343dfa0636047aaf15d527d8a1"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory\n\n-- Baker kernel k_a(x,y) = 1/(pi D_a(x,y)), D_a = 1+(x-y)^2+a(x^2+y^2)^2 (source Section 1)\nnoncomputable def bakerK (a x y : ℝ) : ℝ :=\n  1 / (Real.pi * (1 + (x - y) ^ 2 + a * (x ^ 2 + y ^ 2) ^ 2))\n\n-- quadratic form <f, T_a f> = ∫ conj(f x) * (∫ k_a(x,y) f(y) dy) dx\nnoncomputable def bakerForm (a : ℝ) (f : ℝ → ℂ) : ℂ :=\n  ∫ x, (starRingEnd ℂ) (f x) * ∫ y, (bakerK a x y : ℂ) * f y\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℝ, 0 < a →\n    (∀ f : ℝ → ℂ, MemLp f 2 volume → ∀ x : ℝ, Integrable (fun y => (bakerK a x y : ℂ) * f y)) ∧\n    ((∀ f : ℝ → ℂ, MemLp f 2 volume → 0 ≤ (bakerForm a f).re) ↔ a ≤ 1) ∧\n    ((∃ f : ℝ → ℂ, MemLp f 2 volume ∧ ¬ (f =ᵐ[volume] 0) ∧ ∃ μ : ℝ, μ < 0 ∧\n        ∀ᵐ x ∂volume, ∫ y, (bakerK a x y : ℂ) * f y = (μ : ℂ) * f x) ↔ 1 < a)\n",
+   "target_sha256": "94f6ada6e77be6d3884b58bd47affa91d3d21989b1872e2b8bfec256883ed09c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "94f6ada6e77be6d3884b58bd47affa91d3d21989b1872e2b8bfec256883ed09c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:39.919739658Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "k_a(x,y)=1/(pi D_a(x,y)), D_a(x,y)=1+(x-y)^2+a(x^2+y^2)^2. T_a is the integral operator f -> int k_a(x,y) f(y) dy on L^2(R;C). T_a>=0 means <f,T_a f> has nonnegative (real) value for all f. Lean: bakerK, bakerForm (quadratic form as iterated integral).",
+     "domains": "a real, a>0; f in L^2(R;C) (Lean: MemLp f 2 volume, f : R -> C); x real; eigenvalue mu real.",
+     "quantifiers": "For all a>0: (row integrability for every x and f) and (T_a>=0 iff a<=1) and (exists nonzero f in L^2 and mu<0 with T_a f = mu f iff a>1).",
+     "assumptions": "Only a>0.",
+     "conclusions": "Absolute convergence of the rows; T_a >= 0 iff a<=1; T_a has a negative eigenvalue iff a>1. The Lean encodes eigenvalue as an a.e. identity of the integral with mu*f for a nonzero (not a.e. 0) f in L^2.",
+     "boundaries": "a=1 is included in the positive range (K_1=C, positive semidefinite); a>1 strictly gives a negative eigenvalue. Positive means nonnegative form, as the paper says.",
+     "nonvacuity": "Every a>0 is allowed; the proof exhibits for a<=1 positivity and for a>1 an explicit negative Gram minor (e.g. nodes 0, ib with b^2=3/(2a)). Non-trivial L^2 functions exist.",
+     "why_useful": "Answers Baker's open problem (negative eigenvalue for 0<a<=12) and the quartic case of the Mityagin-Sobolev positivity question, with the sharp threshold a=1.",
+     "prerequisites": "Schur product theorem, Cauchy-kernel factorization, Hilbert-Schmidt/compact self-adjoint spectral theorem, holomorphic-kernel propagation of positivity (Neeb-Olafsson), Taylor coefficient argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Positivity of Baker's quartic integral operator holds exactly when the parameter is at most one, with a negative eigenvalue otherwise",
+     "statement": "For real $a>0$ let $k_a(x,y)=\\frac{1}{\\pi D_a(x,y)}$ with $D_a(x,y)=1+(x-y)^2+a(x^2+y^2)^2$, and let $T_a f(x)=\\int_{\\mathbb R}k_a(x,y)f(y)\\,dy$ on $L^2(\\mathbb R;\\mathbb C)$. Then for every $a>0$: the integrals defining $T_af(x)$ converge absolutely for every $x$ and every $f\\in L^2$; $\\langle f,T_af\\rangle\\ge 0$ for all $f\\in L^2$ if and only if $a\\le 1$ (so $a=1$ is positive); and there exist a nonzero $f\\in L^2$ and a real $\\mu<0$ with $T_af=\\mu f$ almost everywhere if and only if $a>1$.",
+     "motivation": "Baker asked (Open Problem, arXiv:1311.7094v2, §4.4) whether his normalized quartic integral operator has a negative eigenvalue for $0<a\\le 12$; the question is also the quartic case of the Mityagin–Sobolev positivity question for such kernels.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers Baker's open problem and uses Baker's operator, the Mityagin–Sobolev positivity question, Sra's determinant kernel theorem and the Neeb–Olafsson propagation theorem, as cited in the paper.",
+     "contribution": "For $a\\le1$ the kernel is factored through a Cauchy kernel, and positivity follows from the Schur product theorem and a series expansion. For $a>1$ a complex-strip Gram obstruction is used: an explicit Gram minor on nodes such as $0, ib$ with $b^2=3/(2a)$ is negative, and holomorphic-kernel propagation of positivity (Neeb–Olafsson) together with a Taylor coefficient argument shows the form cannot be positive. Since $T_a$ is a compact self-adjoint Hilbert–Schmidt operator, failure of positivity gives a negative eigenvalue."
+    },
+    "zh": {
+     "title": "Baker 四次积分算子当且仅当参数不超过一时半正定,否则存在负特征值",
+     "statement": "对实数 $a>0$,令 $k_a(x,y)=\\frac{1}{\\pi D_a(x,y)}$,其中 $D_a(x,y)=1+(x-y)^2+a(x^2+y^2)^2$,并在 $L^2(\\mathbb R;\\mathbb C)$ 上定义 $T_a f(x)=\\int_{\\mathbb R}k_a(x,y)f(y)\\,dy$。则对每个 $a>0$:对每个 $x$ 和每个 $f\\in L^2$,定义 $T_af(x)$ 的积分绝对收敛;对所有 $f\\in L^2$ 有 $\\langle f,T_af\\rangle\\ge 0$ 当且仅当 $a\\le 1$(即 $a=1$ 时为半正定);存在非零 $f\\in L^2$ 与实数 $\\mu<0$ 使得 $T_af=\\mu f$ 几乎处处成立,当且仅当 $a>1$。",
+     "motivation": "Baker 在公开问题(arXiv:1311.7094v2,§4.4)中提出:其归一化四次积分算子在 $0<a\\le 12$ 时是否有负特征值;该问题也是 Mityagin–Sobolev 关于此类核正定性问题的四次情形。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Baker 的公开问题,并使用了论文所引的 Baker 算子、Mityagin–Sobolev 正定性问题、Sra 行列式核定理以及 Neeb–Olafsson 传播定理。",
+     "contribution": "当 $a\\le1$ 时,将核通过 Cauchy 核分解,并利用 Schur 乘积定理与级数展开得到正定性。当 $a>1$ 时使用复带形区域的 Gram 障碍:在节点如 $0, ib$($b^2=3/(2a)$)上的显式 Gram 子式为负,再结合全纯核正定性的传播(Neeb–Olafsson)与 Taylor 系数论证,说明二次型不可能为正。由于 $T_a$ 是紧自伴 Hilbert–Schmidt 算子,正定性失败即给出负特征值。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the paper's main theorem and has a fully explicit, self-contained statement.",
+     "zh": "这是论文的主定理,陈述完全明确且自包含。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "bakerK matches k_a=1/(pi D_a) with D_a=1+(x-y)^2+a(x^2+y^2)^2, and the statement is quantified over all a>0 as in the source. The three conjuncts are row integrability for each x and L2 f, positivity iff a<=1 (a=1 included), and existence of a nonzero L2 eigenfunction with mu<0 iff a>1 (a.e. eigen-equation). This is the substantive threshold content, and the encoding has no truncation or indexing hazards. The omitted structural claims (compact, self-adjoint, unique realization) make it slightly weaker than the full theorem statement, but they are preliminaries and the omission is disclosed."
+   },
+   "provenance": {
+    "whole_key": "7d71188025f6a217de9cce51c489959f03b141ca62c56097ead478c44b7ebcde",
+    "child_key": "c228a54d1df138c49ebab9f283bf42c4fba49e6e3da85cfcf3b347f525eabc5d",
+    "whole_proposal_sha256": "567bce809acf1083df95de227a65133b05450a8141eabf1a724aaab1403b6a8c",
+    "whole_audit_sha256": "2b8ae4f40d24a88d05d398abb4d1e7364d922415ce181967548c95a244665f17",
+    "proposal_sha256": "f114eb1b5a83dfdc37a4909a7ebed684824c353843360e13c958e159df9d6971",
+    "audit_sha256": "748b589be010ba0699fa2e1552e131cf92f2735bcbff76bc16e1b2c322e95332"
+   }
+  },
+  {
+   "id": "direct-ad53ef9a60ba83312cfeeffd",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "454035dff39c5300696e63ef79d2d59068a84d5ee755f283b47d9e104f4c3787",
+    "bytes": 15095,
+    "locator": "quote_1: bytes 9004..9071 sha256 270de57001f55f7aa2dfe89b48c89e0f42a61d03a307cbdd75bf25bf781d7701"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory\n\n-- Baker kernel k_a(x,y) = 1/(pi D_a(x,y)), D_a = 1+(x-y)^2+a(x^2+y^2)^2 (source Section 1)\nnoncomputable def bakerK (a x y : ℝ) : ℝ :=\n  1 / (Real.pi * (1 + (x - y) ^ 2 + a * (x ^ 2 + y ^ 2) ^ 2))\n\n-- quadratic form <f, T_a f> = ∫ conj(f x) * (∫ k_a(x,y) f(y) dy) dx\nnoncomputable def bakerForm (a : ℝ) (f : ℝ → ℂ) : ℂ :=\n  ∫ x, (starRingEnd ℂ) (f x) * ∫ y, (bakerK a x y : ℂ) * f y\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℝ, 0 < a → a ≤ 1 →\n    ∀ f : ℝ → ℂ, MemLp f 2 volume → ¬ (f =ᵐ[volume] 0) →\n      0 < (bakerForm a f).re ∧ ¬ (∀ᵐ x ∂volume, ∫ y, (bakerK a x y : ℂ) * f y = 0)\n",
+   "target_sha256": "310f67cae5ec956da8a19a1012155b55b29b13a1703cf29d7b52e19332b9791d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "310f67cae5ec956da8a19a1012155b55b29b13a1703cf29d7b52e19332b9791d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:47.926708293Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same bakerK and bakerForm as c1. Injective means T_a f = 0 a.e. implies f = 0 a.e.",
+     "domains": "a real with 0<a<=1; f in L^2(R;C).",
+     "quantifiers": "For all a in (0,1], for all f in L^2 not a.e. zero: Re<f,T_a f> > 0 and T_a f is not a.e. zero.",
+     "assumptions": "0<a<=1, f nonzero in L^2.",
+     "conclusions": "<f,T_a f> > 0 (positive real), and T_a is injective (stated in Lean as: T_a f is not a.e. 0 for f not a.e. 0).",
+     "boundaries": "a=1 included. Injectivity follows from strict positivity (if T_a f=0 then the form is 0).",
+     "nonvacuity": "Nonzero L^2 functions exist for any a in (0,1]; the theorem asserts strict positivity there.",
+     "why_useful": "Upgrades positivity to strict positivity so that the operator is injective for 0<a<=1.",
+     "prerequisites": "Positive series expansion of K_a, Fubini, analyticity in d and Fourier uniqueness."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Strict positivity and injectivity of Baker's operator for a at most 1",
+     "statement": "With $T_a$ and $k_a$ as above ($D_a(x,y)=1+(x-y)^2+a(x^2+y^2)^2$), for every $a$ with $0<a\\le1$ and every $f\\in L^2(\\mathbb R;\\mathbb C)$ that is not almost everywhere zero, $\\langle f,T_af\\rangle>0$ (a positive real number). Consequently $T_af$ is not almost everywhere zero, i.e. $T_a$ is injective.",
+     "motivation": "Baker asked (Open Problem, arXiv:1311.7094v2, §4.4) about negative eigenvalues of this operator; strict positivity upgrades semidefiniteness to injectivity in the positive range $a\\le 1$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the kernel factorization from their main threshold theorem.",
+     "contribution": "The positive series expansion of $k_a$ from the Cauchy-kernel factorization is integrated against $f\\otimes\\bar f$ using Fubini. Analyticity in the shift variable and Fourier uniqueness then show the form vanishes only for $f=0$. Injectivity follows because $T_af=0$ would force the form to be $0$."
+    },
+    "zh": {
+     "title": "a 不超过 1 时 Baker 算子的严格正定性与单射性",
+     "statement": "设 $T_a$、$k_a$ 如上($D_a(x,y)=1+(x-y)^2+a(x^2+y^2)^2$),则对每个满足 $0<a\\le1$ 的 $a$ 以及每个不几乎处处为零的 $f\\in L^2(\\mathbb R;\\mathbb C)$,有 $\\langle f,T_af\\rangle>0$(正实数)。因此 $T_af$ 不几乎处处为零,即 $T_a$ 是单射。",
+     "motivation": "Baker 在公开问题(arXiv:1311.7094v2,§4.4)中询问了该算子的负特征值;严格正定性把半正定性提升为在正定范围 $a\\le 1$ 内的单射性。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用其主阈值定理中的核分解。",
+     "contribution": "由 Cauchy 核分解得到 $k_a$ 的正系数级数展开,利用 Fubini 定理对 $f\\otimes\\bar f$ 积分;再由平移变量的解析性与 Fourier 唯一性,得到二次型仅在 $f=0$ 时为零。若 $T_af=0$,则二次型为 $0$,故单射。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short strengthening of the positive half of the main theorem.",
+     "zh": "是主定理正定部分的简短加强。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d7b3aad04a09d2208c8406bd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For 0<a<=1 and every L2 f that is not a.e. zero, the Lean gives Re<f,T_a f> > 0, which is the source's <f,T_a f> > 0 since the form is real. It also gives that T_a f is not a.e. zero, which is injectivity (on classes). The boundary a=1 is included as in the source, and the hypotheses are satisfiable."
+   },
+   "provenance": {
+    "whole_key": "7d71188025f6a217de9cce51c489959f03b141ca62c56097ead478c44b7ebcde",
+    "child_key": "f734e00d40cf51191e27e9edb45f1edb660e0fdc0bbd6be256de2947909cd526",
+    "whole_proposal_sha256": "567bce809acf1083df95de227a65133b05450a8141eabf1a724aaab1403b6a8c",
+    "whole_audit_sha256": "2b8ae4f40d24a88d05d398abb4d1e7364d922415ce181967548c95a244665f17",
+    "proposal_sha256": "5f7e78d272e8987d36ac41f3c56118627fae1c5be74330f17dca07a648a1b810",
+    "audit_sha256": "175bfd83c35ed723d153c224e63b1a85201b5eb36e320d8e24001dd1472a934e"
+   }
+  },
+  {
+   "id": "direct-92532519d8450dd82fd91a54",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "454035dff39c5300696e63ef79d2d59068a84d5ee755f283b47d9e104f4c3787",
+    "bytes": 15095,
+    "locator": "quote_1: bytes 10521..10591 sha256 cd0ab0125f4953323a57002cda827325aad5292ba8557e67171eacd99021e686"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory\n\n-- Baker kernel k_a(x,y) = 1/(pi D_a(x,y)), D_a = 1+(x-y)^2+a(x^2+y^2)^2 (source Section 1)\nnoncomputable def bakerK (a x y : ℝ) : ℝ :=\n  1 / (Real.pi * (1 + (x - y) ^ 2 + a * (x ^ 2 + y ^ 2) ^ 2))\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℝ, 1 < a →\n    (∃ f : ℝ → ℂ, MemLp f 2 volume ∧ ¬ (f =ᵐ[volume] 0) ∧ (∀ᵐ x ∂volume, f (-x) = f x) ∧\n      ∃ μ : ℝ, μ < 0 ∧ ∀ᵐ x ∂volume, ∫ y, (bakerK a x y : ℂ) * f y = (μ : ℂ) * f x) ∧\n    (∃ f : ℝ → ℂ, MemLp f 2 volume ∧ ¬ (f =ᵐ[volume] 0) ∧ (∀ᵐ x ∂volume, f (-x) = -f x) ∧\n      ∃ μ : ℝ, μ < 0 ∧ ∀ᵐ x ∂volume, ∫ y, (bakerK a x y : ℂ) * f y = (μ : ℂ) * f x)\n",
+   "target_sha256": "be7e74bfa7acae3c81ca48124a173946c4360606b0c464442b5de19b92e195ca",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "be7e74bfa7acae3c81ca48124a173946c4360606b0c464442b5de19b92e195ca",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:55.437034740Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same bakerK as c1. Even/odd: f(-x)=f(x) a.e. / f(-x)=-f(x) a.e.",
+     "domains": "a real, a>1; f in L^2(R;C); mu real.",
+     "quantifiers": "For all a>1: (exists nonzero even f, mu<0 with T_a f = mu f) and (exists nonzero odd f, mu'<0 with T_a f = mu' f).",
+     "assumptions": "a>1.",
+     "conclusions": "Both the even and odd restrictions of T_a have a negative eigenvalue; hence at least two negative eigenvalues counting multiplicity (even and odd eigenvectors are orthogonal and linearly independent).",
+     "boundaries": "a=1 excluded (T_1 is positive). The two-eigenvalue count follows from the two parity eigenvectors.",
+     "nonvacuity": "Source gives explicit Gram minors, e.g. for K_+ at nodes 0, ib with b=1/sqrt a, determinant strictly negative.",
+     "why_useful": "Shows negative spectrum occurs in each parity sector, answering the finer Mityagin-Sobolev parity question.",
+     "prerequisites": "Main theorem's Gram criterion and bidisc Taylor argument, reflection commuting with T_a."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Negative eigenvalues in both even and odd sectors for a above 1",
+     "statement": "With $T_a$ and $k_a$ as above ($D_a(x,y)=1+(x-y)^2+a(x^2+y^2)^2$), for every $a>1$ there exist a nonzero even $f\\in L^2(\\mathbb R;\\mathbb C)$ (with $f(-x)=f(x)$ a.e.) and a real $\\mu<0$ with $T_af=\\mu f$ a.e., and likewise a nonzero odd $f$ (with $f(-x)=-f(x)$ a.e.) and a real $\\mu'<0$ with $T_af=\\mu' f$ a.e.",
+     "motivation": "Baker asked (Open Problem, arXiv:1311.7094v2, §4.4) about negative eigenvalues of this operator; this result addresses the finer parity version of the question, in the context of the Mityagin–Sobolev positivity question.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The reflection $x\\mapsto -x$ commutes with $T_a$, so $T_a$ restricts to the even and odd subspaces. The Gram criterion and bidisc Taylor argument of the main theorem are applied to each parity-symmetrized kernel, with explicit negative Gram minors (e.g. nodes $0, ib$ with $b=1/\\sqrt a$ for the even kernel). Thus each restriction fails positivity and, being compact self-adjoint, has a negative eigenvalue."
+    },
+    "zh": {
+     "title": "a 大于 1 时偶、奇子空间中均有负特征值",
+     "statement": "设 $T_a$、$k_a$ 如上($D_a(x,y)=1+(x-y)^2+a(x^2+y^2)^2$),则对每个 $a>1$,存在非零偶函数 $f\\in L^2(\\mathbb R;\\mathbb C)$(几乎处处 $f(-x)=f(x)$)与实数 $\\mu<0$ 使 $T_af=\\mu f$ 几乎处处成立;同样存在非零奇函数 $f$(几乎处处 $f(-x)=-f(x)$)与实数 $\\mu'<0$ 使 $T_af=\\mu' f$ 几乎处处成立。",
+     "motivation": "Baker 在公开问题(arXiv:1311.7094v2,§4.4)中询问了该算子的负特征值;此结果在 Mityagin–Sobolev 正定性问题的背景下回答了更精细的奇偶版本问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "反射 $x\\mapsto -x$ 与 $T_a$ 可交换,故 $T_a$ 限制在偶、奇子空间上。对每个奇偶对称化后的核应用主定理的 Gram 判据与双圆盘 Taylor 论证,并给出显式负 Gram 子式(如偶核取节点 $0, ib$,$b=1/\\sqrt a$)。因此每个限制都不正定,又因其紧自伴,故有负特征值。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the main theorem's machinery applied separately in each parity sector.",
+     "zh": "需要在每个奇偶子空间中分别运用主定理的方法。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d7b3aad04a09d2208c8406bd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every a>1 the Lean gives a nonzero even L2 eigenfunction (f(-x)=f(x) a.e.) with a negative real eigenvalue, and likewise an odd one. This is exactly the statement that each parity restriction of T_a has a negative eigenvalue. The second sentence of the corollary is a direct consequence and is reasonably left out."
+   },
+   "provenance": {
+    "whole_key": "7d71188025f6a217de9cce51c489959f03b141ca62c56097ead478c44b7ebcde",
+    "child_key": "168a01420926dacc8900a276bcf0e18545310d43f58cf382f021219800e29aae",
+    "whole_proposal_sha256": "567bce809acf1083df95de227a65133b05450a8141eabf1a724aaab1403b6a8c",
+    "whole_audit_sha256": "2b8ae4f40d24a88d05d398abb4d1e7364d922415ce181967548c95a244665f17",
+    "proposal_sha256": "0088bb0885a426b5fc2e919ee5a3b8606a1f74b821b5a56b36defb8f60173ab0",
+    "audit_sha256": "c9b744dbb6f4595060d7e3c9c81632d0b595bbacace6bd17f4adb712e088e769"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

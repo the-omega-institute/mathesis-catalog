@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hirche-george-nuradha-wilde-2026-faithful-conditional-gap",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25385604-powers-of-trace-distance-separate-complete-and-conditional-contraction",
+  "revision": "337095252dd3bdd53f130a1501138eb08042a126",
+  "tree": "fe7a533d0c44198a95a1666275f0cb8ce1e801eb"
+ },
+ "archive_sha256": "86e25b76acef9e8c415a09694a152c343f7209a7b64a5537c3f83e5bdaf6b433",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25385604\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25385605\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7532, \"sha256\": \"86e25b76acef9e8c415a09694a152c343f7209a7b64a5537c3f83e5bdaf6b433\", \"url\": \"/api/v1/collected-papers/hirche-george-nuradha-wilde-2026-faithful-conditional-gap/files/source?version=2\"}, \"work\": \"hirche-george-nuradha-wilde-2026-faithful-conditional-gap\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-69380bf7a62e35208e1012ec",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "dc81d3890c3664823c75895e004eceb62ec45aeac6cc7096c3a2be064a3ca968",
+    "bytes": 11518,
+    "locator": "quote_1: bytes 4022..4321 sha256 d3586fff6f992097cd3803b815d488bb23112d600345c48b45542693dcb6a003"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Trace norm ‖X‖₁ = Tr √(X*X), computed as the sum of singular values\n-- (square roots of eigenvalues of the Hermitian PSD matrix Xᴴ X).\nnoncomputable def trNorm {ι : Type} [Fintype ι] [DecidableEq ι] (X : Matrix ι ι ℂ) : ℝ :=\n  ∑ i, Real.sqrt ((Matrix.isHermitian_conjTranspose_mul_self X).eigenvalues i)\n\n-- T(ρ,σ) = ½‖ρ-σ‖₁\nnoncomputable def tdist {ι : Type} [Fintype ι] [DecidableEq ι] (ρ σ : Matrix ι ι ℂ) : ℝ :=\n  trNorm (ρ - σ) / 2\n\n-- density operators\ndef IsDens {ι : Type} [Fintype ι] [DecidableEq ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1\n\n-- a channel A → B given by Kraus operators K_k, acting as X ↦ ∑ K_k X K_kᴴ\ndef applyK {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (X : Matrix (Fin dA) (Fin dA) ℂ) : Matrix (Fin dB) (Fin dB) ℂ :=\n  ∑ k, K k * X * (K k)ᴴ\n\n-- trace preservation (completely positive by Kraus form)\ndef IsChan {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) : Prop :=\n  ∑ k, (K k)ᴴ * K k = 1\n\n-- id_R ⊗ M, with reference R = Fin r\ndef amplK {n dA dB : ℕ} (r : ℕ) (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (k : Fin n) :\n    Matrix (Fin r × Fin dB) (Fin r × Fin dA) ℂ :=\n  Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin r) (Fin r) ℂ) (K k)\n\ndef ampl {n dA dB : ℕ} (r : ℕ) (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (X : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) :\n    Matrix (Fin r × Fin dB) (Fin r × Fin dB) ℂ :=\n  ∑ k, amplK r K k * X * (amplK r K k)ᴴ\n\n-- reference marginal (partial trace over A)\ndef refMarg {r d : ℕ} (ρ : Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ) : Matrix (Fin r) (Fin r) ℂ :=\n  fun i j => ∑ a, ρ (i, a) (j, a)\n\n-- the three distances a, m, b of a pair on R ⊗ A\nnoncomputable def dA' {dA r : ℕ} (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ := tdist ρ σ\nnoncomputable def dM' {dA r : ℕ} (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ :=\n  tdist (refMarg ρ) (refMarg σ)\nnoncomputable def dB' {n dA dB r : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ := tdist (ampl r K ρ) (ampl r K σ)\n\n-- ratios (b/a)^p over pairs with m = 0 < a\ndef complSet {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (p : ℝ) : Set ℝ :=\n  {x | ∃ (r : ℕ) (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ), IsDens ρ ∧ IsDens σ ∧\n    dM' ρ σ = 0 ∧ 0 < dA' ρ σ ∧ x = (dB' K ρ σ / dA' ρ σ) ^ p}\n\n-- ratios (b^p-m^p)/(a^p-m^p) over pairs with a > m\nnoncomputable def condSet {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (p : ℝ) : Set ℝ :=\n  {x | ∃ (r : ℕ) (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ), IsDens ρ ∧ IsDens σ ∧\n    dM' ρ σ < dA' ρ σ ∧\n    x = (dB' K ρ σ ^ p - dM' ρ σ ^ p) / (dA' ρ σ ^ p - dM' ρ σ ^ p)}\n\n-- coefficients (sSup ∅ = 0 matches the source's empty-set convention)\nnoncomputable def etaC {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (p : ℝ) : ℝ :=\n  sSup (complSet K p)\nnoncomputable def etaD {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (p : ℝ) : ℝ :=\n  sSup (condSet K p)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n dA dB : ℕ) (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ), 0 < dA → 0 < dB → IsChan K →\n    (∀ p : ℝ, 0 < p → etaC K p = (etaC K 1) ^ p) ∧\n    (∀ p : ℝ, 1 ≤ p → etaD K p = etaD K 1) ∧\n    (∀ p : ℝ, 1 < p → 0 < etaD K 1 → etaD K 1 < 1 → ∀ x ∈ condSet K p, x < etaD K 1) ∧\n    (∀ p : ℝ, 0 < p → p < 1 → etaD K 1 ≤ etaD K p ∧ etaD K p ≤ (etaD K 1) ^ p)\n",
+   "target_sha256": "f7b770b12a77d7984415c3844a3182d81f0fa78d5621bfa9778fb0ecd8753abf",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f7b770b12a77d7984415c3844a3182d81f0fa78d5621bfa9778fb0ecd8753abf",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:04:57.875438095Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "T(rho,sigma)=(1/2)||rho-sigma||_1 with ||X||_1=Tr sqrt(X^*X); D_p=T^p. For a channel M:A->B and a pair rho,sigma on R(x)A, rho'=(id_R(x)M)(rho); a=T(rho,sigma), m=T(rho_R,sigma_R), b=T(rho',sigma'). Complete coefficient eta^c_{D_p}(M)=sup (b/a)^p over pairs with m=0<a. Conditional coefficient eta^Delta_{D_p}(M)=sup (b^p-m^p)/(a^p-m^p) over pairs with a>m. Suprema over all finite references R; empty sup is 0. Subscript T means p=1.",
+     "domains": "M a quantum channel between nonzero finite-dimensional Hilbert spaces (Lean: Kraus form with dA,dB>0); p real; references R finite-dimensional (Fin r); rho,sigma density matrices on R(x)A.",
+     "quantifiers": "For all channels M: (for all p>0 eta^c_{D_p}=(eta^c_T)^p) and, with k=eta^Delta_T(M): for all p>=1 eta^Delta_{D_p}=k; for all p>1, if 0<k<1 then every admissible ratio is <k; for all 0<p<1, k<=eta^Delta_{D_p}<=k^p.",
+     "assumptions": "M is a channel (CPTP). The strictness clause needs p>1 and 0<k<1.",
+     "conclusions": "eta^c_{D_p}=(eta^c_T)^p for p>0; eta^Delta_{D_p}=eta^Delta_T for p>=1; strict inequality of every conditional ratio below k for p>1, 0<k<1; k<=eta^Delta_{D_p}<=k^p for 0<p<1.",
+     "boundaries": "p=1 included in the equality statements; p=1 itself trivial. k=0 or k=1 excluded only from the strictness clause. Empty admissible sets give coefficient 0 in all cases.",
+     "nonvacuity": "Applies to every channel, e.g. the noisy binary measurement N_lambda of Section 2 where the coefficients are lambda^p and lambda; the sets are nonempty there.",
+     "why_useful": "Shows that faithful divergences D_p with p>1 separate complete and conditional contraction, answering the faithful-divergence question of Hirche et al.",
+     "prerequisites": "Data processing for trace distance (positive trace-preserving maps contract the trace norm), convexity of x^p, differentiability of x^p at 1 for the padding argument, and an integral comparison for p<1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Powers of trace distance: complete versus conditional contraction coefficients of any channel",
+     "statement": "Let $T(\\rho,\\sigma)=\\tfrac12\\|\\rho-\\sigma\\|_1$ and $D_p=T^p$. For a channel $\\mathcal M:A\\to B$ and states $\\rho,\\sigma$ on $R\\otimes A$ (any finite-dimensional reference $R$), let $\\rho'=(\\mathrm{id}_R\\otimes\\mathcal M)(\\rho)$ and similarly $\\sigma'$; put $a=T(\\rho,\\sigma)$, $m=T(\\rho_R,\\sigma_R)$, $b=T(\\rho',\\sigma')$. The complete coefficient is $\\eta^c_{D_p}(\\mathcal M)=\\sup (b/a)^p$ over pairs with $m=0<a$; the conditional coefficient is $\\eta^\\Delta_{D_p}(\\mathcal M)=\\sup (b^p-m^p)/(a^p-m^p)$ over pairs with $a>m$; an empty supremum is $0$. The subscript $T$ means $p=1$. Theorem: for every channel $\\mathcal M$ between nonzero finite-dimensional spaces, (i) $\\eta^c_{D_p}(\\mathcal M)=(\\eta^c_T(\\mathcal M))^p$ for all $p>0$; with $k=\\eta^\\Delta_T(\\mathcal M)$, (ii) $\\eta^\\Delta_{D_p}(\\mathcal M)=k$ for all $p\\ge1$; (iii) if $p>1$ and $0<k<1$, every admissible conditional ratio is strictly below $k$; (iv) for $0<p<1$, $k\\le\\eta^\\Delta_{D_p}(\\mathcal M)\\le k^p$.",
+     "motivation": "Hirche, George, Nuradha and Wilde asked whether a faithful divergence can have different complete and conditional contraction coefficients. Powers of trace distance are the simplest faithful candidates, and this result shows they separate the two coefficients.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, using the definitions and conventions of Hirche–George–Nuradha–Wilde and standard trace-norm contractivity.",
+     "contribution": "Raising the trace distance to the power $p$ raises the complete coefficient to the $p$-th power, because $m=0$ there. For the conditional coefficient, convexity of $x^p$ and data processing for trace distance give the bound $k$ for $p\\ge1$, and a padding argument (using differentiability of $x^p$ at 1) shows it is approached. For $p>1$ strictness follows from strict convexity, and for $p<1$ an integral comparison gives the two-sided bound."
+    },
+    "zh": {
+     "title": "迹距离的幂:任意信道的完全与条件收缩系数",
+     "statement": "设 $T(\\rho,\\sigma)=\\tfrac12\\|\\rho-\\sigma\\|_1$,$D_p=T^p$。对信道 $\\mathcal M:A\\to B$ 及 $R\\otimes A$ 上的态 $\\rho,\\sigma$($R$ 为任意有限维参考系),令 $\\rho'=(\\mathrm{id}_R\\otimes\\mathcal M)(\\rho)$,$\\sigma'$ 类似;记 $a=T(\\rho,\\sigma)$,$m=T(\\rho_R,\\sigma_R)$,$b=T(\\rho',\\sigma')$。完全系数 $\\eta^c_{D_p}(\\mathcal M)=\\sup (b/a)^p$,取遍满足 $m=0<a$ 的态对;条件系数 $\\eta^\\Delta_{D_p}(\\mathcal M)=\\sup (b^p-m^p)/(a^p-m^p)$,取遍满足 $a>m$ 的态对;空集上确界取 $0$。下标 $T$ 表示 $p=1$。定理:对任意非零有限维空间之间的信道 $\\mathcal M$,(i) 对所有 $p>0$,$\\eta^c_{D_p}(\\mathcal M)=(\\eta^c_T(\\mathcal M))^p$;记 $k=\\eta^\\Delta_T(\\mathcal M)$,(ii) 对所有 $p\\ge1$,$\\eta^\\Delta_{D_p}(\\mathcal M)=k$;(iii) 若 $p>1$ 且 $0<k<1$,则每个允许的条件比值都严格小于 $k$;(iv) 对 $0<p<1$,$k\\le\\eta^\\Delta_{D_p}(\\mathcal M)\\le k^p$。",
+     "motivation": "Hirche、George、Nuradha 和 Wilde 提出:忠实散度的完全与条件收缩系数能否不同。迹距离的幂是最简单的忠实候选,本结果表明它们能将两个系数区分开。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明,使用 Hirche–George–Nuradha–Wilde 的定义与约定以及迹范数收缩性的标准结果。",
+     "contribution": "由于此时 $m=0$,把迹距离取 $p$ 次幂使完全系数变为 $p$ 次幂。对条件系数,$x^p$ 的凸性与迹距离的数据处理不等式给出 $p\\ge1$ 时的上界 $k$,而填充论证(利用 $x^p$ 在 1 处可微)表明该界可被逼近。$p>1$ 时严格性来自严格凸性,$p<1$ 时通过积分比较得到双侧估计。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The central, self-contained theorem; it needs only trace-norm contractivity and convexity.",
+     "zh": "核心且自足的定理,只需迹范数收缩性与凸性。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions follow the source: trNorm is the sum of square roots of eigenvalues of X^†X, tdist is half of it, and D_p is T^p via rpow. complSet uses pairs with m=0<a and condSet uses pairs with a>m, with ratios (b/a)^p and (b^p-m^p)/(a^p-m^p), and suprema over all finite references Fin r. sSup of the empty set is 0, matching the source convention. The four conjuncts match the theorem: complete coefficient = (eta^c_T)^p for p>0, eta^Delta_{D_p}=eta^Delta_T for p>=1, every conditional ratio strictly below k for p>1 and 0<k<1, and k<=eta^Delta_{D_p}<=k^p for 0<p<1. Kraus form with sum K^†K=1 and dA,dB>0 faithfully encodes a channel between nonzero finite-dimensional spaces. The ratios are bounded by 1, so sSup is genuine."
+   },
+   "provenance": {
+    "whole_key": "23e4f9605f92de042fa4107a14d4a123ea7bf5f54c6ec9da31f82c80808d3f6f",
+    "child_key": "b491f2b8b1b15378389a0bab1aaec17db8a2e2683940d091f4069ae8f5284702",
+    "whole_proposal_sha256": "dc0ca554698c89914cf720966feb58348d33c14016d8fefddc3695d62c402ad1",
+    "whole_audit_sha256": "9166ff19c3489fef541fc06d161ded1ceba46195b78f09b917e588c82394d306",
+    "proposal_sha256": "12f67ef47fe33c90eebbd33ddb7e0a539cda15340eb63179cf5ca6f0f1dc1f82",
+    "audit_sha256": "854def431e9e5255f727d3ac5a3616c601293a2ec768fc31363de049fffd275f"
+   }
+  },
+  {
+   "id": "direct-0a896bd42998f0918709a2b1",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "dc81d3890c3664823c75895e004eceb62ec45aeac6cc7096c3a2be064a3ca968",
+    "bytes": 11518,
+    "locator": "quote_1: bytes 6729..6963 sha256 4b8286101e314802307857bc326f1961efd41fb569297130396c2ccb70c0ac11"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Trace norm ‖X‖₁ = Tr √(X*X), computed as the sum of singular values\n-- (square roots of eigenvalues of the Hermitian PSD matrix Xᴴ X).\nnoncomputable def trNorm {ι : Type} [Fintype ι] [DecidableEq ι] (X : Matrix ι ι ℂ) : ℝ :=\n  ∑ i, Real.sqrt ((Matrix.isHermitian_conjTranspose_mul_self X).eigenvalues i)\n\n-- T(ρ,σ) = ½‖ρ-σ‖₁\nnoncomputable def tdist {ι : Type} [Fintype ι] [DecidableEq ι] (ρ σ : Matrix ι ι ℂ) : ℝ :=\n  trNorm (ρ - σ) / 2\n\n-- density operators\ndef IsDens {ι : Type} [Fintype ι] [DecidableEq ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1\n\n-- a channel A → B given by Kraus operators K_k, acting as X ↦ ∑ K_k X K_kᴴ\ndef applyK {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (X : Matrix (Fin dA) (Fin dA) ℂ) : Matrix (Fin dB) (Fin dB) ℂ :=\n  ∑ k, K k * X * (K k)ᴴ\n\n-- trace preservation (completely positive by Kraus form)\ndef IsChan {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) : Prop :=\n  ∑ k, (K k)ᴴ * K k = 1\n\n-- id_R ⊗ M, with reference R = Fin r\ndef amplK {n dA dB : ℕ} (r : ℕ) (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (k : Fin n) :\n    Matrix (Fin r × Fin dB) (Fin r × Fin dA) ℂ :=\n  Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin r) (Fin r) ℂ) (K k)\n\ndef ampl {n dA dB : ℕ} (r : ℕ) (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (X : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) :\n    Matrix (Fin r × Fin dB) (Fin r × Fin dB) ℂ :=\n  ∑ k, amplK r K k * X * (amplK r K k)ᴴ\n\n-- reference marginal (partial trace over A)\ndef refMarg {r d : ℕ} (ρ : Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ) : Matrix (Fin r) (Fin r) ℂ :=\n  fun i j => ∑ a, ρ (i, a) (j, a)\n\n-- the three distances a, m, b of a pair on R ⊗ A\nnoncomputable def dA' {dA r : ℕ} (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ := tdist ρ σ\nnoncomputable def dM' {dA r : ℕ} (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ :=\n  tdist (refMarg ρ) (refMarg σ)\nnoncomputable def dB' {n dA dB r : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ := tdist (ampl r K ρ) (ampl r K σ)\n\n-- ratios (b/a)^p over pairs with m = 0 < a\ndef complSet {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (p : ℝ) : Set ℝ :=\n  {x | ∃ (r : ℕ) (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ), IsDens ρ ∧ IsDens σ ∧\n    dM' ρ σ = 0 ∧ 0 < dA' ρ σ ∧ x = (dB' K ρ σ / dA' ρ σ) ^ p}\n\n-- ratios (b^p-m^p)/(a^p-m^p) over pairs with a > m\nnoncomputable def condSet {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (p : ℝ) : Set ℝ :=\n  {x | ∃ (r : ℕ) (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ), IsDens ρ ∧ IsDens σ ∧\n    dM' ρ σ < dA' ρ σ ∧\n    x = (dB' K ρ σ ^ p - dM' ρ σ ^ p) / (dA' ρ σ ^ p - dM' ρ σ ^ p)}\n\n-- coefficients (sSup ∅ = 0 matches the source's empty-set convention)\nnoncomputable def etaC {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (p : ℝ) : ℝ :=\n  sSup (complSet K p)\nnoncomputable def etaD {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (p : ℝ) : ℝ :=\n  sSup (condSet K p)\n\n-- N_λ = λ M + (1-λ) R_ω, where M (Kraus family K0) maps two input states to states with\n-- orthogonal supports (product of the outputs is zero) and N_λ is given by Kraus family K'.\ndef wishpool_target_prop : Prop :=\n  ∀ (n0 n' dA dB : ℕ) (K0 : Fin n0 → Matrix (Fin dB) (Fin dA) ℂ)\n    (K' : Fin n' → Matrix (Fin dB) (Fin dA) ℂ),\n    0 < dA → 0 < dB → IsChan K0 → IsChan K' →\n    ∀ (ρ0 ρ1 : Matrix (Fin dA) (Fin dA) ℂ), IsDens ρ0 → IsDens ρ1 →\n      applyK K0 ρ0 * applyK K0 ρ1 = 0 →\n    ∀ (ω : Matrix (Fin dB) (Fin dB) ℂ), IsDens ω →\n    ∀ lam : ℝ, 0 ≤ lam → lam ≤ 1 →\n      (∀ X : Matrix (Fin dA) (Fin dA) ℂ,\n        applyK K' X = (lam : ℂ) • applyK K0 X + ((1 - lam : ℝ) : ℂ) • (X.trace • ω)) →\n      (∀ p : ℝ, 0 < p → etaC K' p = lam ^ p) ∧\n      (∀ p : ℝ, 1 ≤ p → etaD K' p = lam) ∧\n      (∀ p : ℝ, 0 < p → p < 1 → etaD K' p = lam ^ p) ∧\n      (∀ p : ℝ, 1 < p → 0 < lam → lam < 1 → lam ∉ condSet K' p)\n",
+   "target_sha256": "ab6b1d0db5b1d5aee4ab098397ab8d93e70a908136c45e3fa53150882fe9dcef",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ab6b1d0db5b1d5aee4ab098397ab8d93e70a908136c45e3fa53150882fe9dcef",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:05:04.882892368Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "N_lambda = lambda M + (1-lambda) R_omega with R_omega(X)=Tr(X) omega, where M:A->B is a channel sending two input states to states with orthogonal supports and omega is a state on B. Coefficients eta^c_{D_p}, eta^Delta_{D_p} as in the main theorem (D_p=T^p, T the trace distance).",
+     "domains": "A,B nonzero finite-dimensional; lambda in [0,1]; p>0 real; omega a density operator on B.",
+     "quantifiers": "For all such M, omega, lambda: for all p>0 eta^c=lambda^p; eta^Delta=lambda for p>=1 and lambda^p for 0<p<1; for all p>1 and 0<lambda<1 the value lambda is not attained by any admissible conditional ratio.",
+     "assumptions": "M is a channel with two input states whose outputs have orthogonal supports (Lean: product of output matrices is zero, which for PSD matrices is equivalent); omega is a state; 0<=lambda<=1. Unattainedness additionally needs p>1 and 0<lambda<1.",
+     "conclusions": "eta^c_{D_p}(N_lambda)=lambda^p for p>0; eta^Delta_{D_p}(N_lambda)=lambda (p>=1), lambda^p (0<p<1); lambda is not in the set of conditional ratios when p>1, 0<lambda<1.",
+     "boundaries": "lambda=0 and lambda=1 included in the coefficient equalities (0^p=0); excluded from unattainedness.",
+     "nonvacuity": "The paper's binary measurement example: A=B=C^2, M the dephasing measurement in the basis, omega=I/2; the basis states give orthogonal outputs.",
+     "why_useful": "Gives the explicit faithful example with complete coefficient lambda^p strictly smaller than conditional coefficient lambda for p>1.",
+     "prerequisites": "Main theorem (powers), the pointwise bound b<=(1-lambda)m+lambda a from the triangle inequality and data processing, and the Doeblin bound of Hirche et al."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Contraction coefficients of the replacement-component channel for powers of trace distance",
+     "statement": "Let $\\mathcal M:A\\to B$ be a channel with two input states whose outputs have orthogonal supports, $\\omega$ a state on $B$, $\\lambda\\in[0,1]$, and $\\mathcal N_\\lambda=\\lambda\\mathcal M+(1-\\lambda)\\mathcal R_\\omega$ with $\\mathcal R_\\omega(X)=\\mathrm{Tr}(X)\\,\\omega$. Coefficients are as in the main theorem ($D_p=T^p$, $T$ the trace distance). Then for all $p>0$, $\\eta^c_{D_p}(\\mathcal N_\\lambda)=\\lambda^p$; $\\eta^\\Delta_{D_p}(\\mathcal N_\\lambda)=\\lambda$ for $p\\ge1$ and $=\\lambda^p$ for $0<p<1$. Moreover, for $p>1$ and $0<\\lambda<1$, the value $\\lambda$ is not attained by any admissible conditional ratio.",
+     "motivation": "This explicit family, e.g. a noisy binary measurement with $\\omega=I/2$, gives a concrete faithful divergence with complete coefficient $\\lambda^p$ strictly smaller than conditional coefficient $\\lambda$ when $p>1$.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, from their main theorem and the replacement-channel bound of Hirche–George–Nuradha–Wilde (Proposition 2).",
+     "contribution": "The upper bounds come from the main theorem together with the pointwise bound $b\\le(1-\\lambda)m+\\lambda a$, obtained from the triangle inequality and data processing. Lower bounds use the orthogonal-support input pair, padded with a reference. Unattainedness for $p>1$ follows from strict convexity."
+    },
+    "zh": {
+     "title": "替换分量信道对迹距离幂的收缩系数",
+     "statement": "设 $\\mathcal M:A\\to B$ 为信道,存在两个输入态,其输出支撑正交;$\\omega$ 为 $B$ 上的态,$\\lambda\\in[0,1]$,$\\mathcal N_\\lambda=\\lambda\\mathcal M+(1-\\lambda)\\mathcal R_\\omega$,其中 $\\mathcal R_\\omega(X)=\\mathrm{Tr}(X)\\,\\omega$。系数定义同主定理($D_p=T^p$,$T$ 为迹距离)。则对所有 $p>0$,$\\eta^c_{D_p}(\\mathcal N_\\lambda)=\\lambda^p$;$p\\ge1$ 时 $\\eta^\\Delta_{D_p}(\\mathcal N_\\lambda)=\\lambda$,$0<p<1$ 时为 $\\lambda^p$。此外,当 $p>1$ 且 $0<\\lambda<1$ 时,没有任何允许的条件比值取到 $\\lambda$。",
+     "motivation": "这一显式族(如 $\\omega=I/2$ 的含噪二元测量)给出一个具体的忠实散度:当 $p>1$ 时完全系数 $\\lambda^p$ 严格小于条件系数 $\\lambda$。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明,基于其主定理以及 Hirche–George–Nuradha–Wilde 的替换信道界(命题 2)。",
+     "contribution": "上界来自主定理以及由三角不等式和数据处理得到的逐点界 $b\\le(1-\\lambda)m+\\lambda a$。下界使用输出支撑正交的输入态对并配以参考系填充。$p>1$ 时不可达性来自严格凸性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Applies the main theorem to an explicit channel family with extra pointwise estimates.",
+     "zh": "将主定理应用于显式信道族,并需额外的逐点估计。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-69380bf7a62e35208e1012ec"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over a channel K0 with two input states whose outputs have zero product, which for PSD matrices is equivalent to orthogonal supports. It also quantifies over a state omega and lam in [0,1], and takes K' to implement lam*M+(1-lam)R_omega. The conclusions match Corollary 2: etaC = lam^p for p>0, etaD = lam for p>=1, etaD = lam^p for 0<p<1, and lam not in condSet for p>1 and 0<lam<1. The boundary cases lam=0 and lam=1 are included in the equalities, as in the source, and the hypotheses are satisfiable (binary measurement, omega=I/2)."
+   },
+   "provenance": {
+    "whole_key": "23e4f9605f92de042fa4107a14d4a123ea7bf5f54c6ec9da31f82c80808d3f6f",
+    "child_key": "1ee9cdbbe67b5d7938da11612ba0c1d203b89e5a0947f9c12121070c03f441c1",
+    "whole_proposal_sha256": "dc0ca554698c89914cf720966feb58348d33c14016d8fefddc3695d62c402ad1",
+    "whole_audit_sha256": "9166ff19c3489fef541fc06d161ded1ceba46195b78f09b917e588c82394d306",
+    "proposal_sha256": "8f74c1f503e322950dbd89cd1212c82e6bb74ac25c32c652772f96ae426a88bc",
+    "audit_sha256": "fd861e83924d6b735cf2b6f4d5189fd018224a7a7d1f0b05e13acbd2044bf037"
+   }
+  },
+  {
+   "id": "direct-ef59fe05f7c69142302eaaca",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "dc81d3890c3664823c75895e004eceb62ec45aeac6cc7096c3a2be064a3ca968",
+    "bytes": 11518,
+    "locator": "quote_1: bytes 8727..8841 sha256 3d0ff614f2330c8d80ca8b27592dbf6ccbe086385466ca7b10fc7ed4312d1843; quote_2: bytes 8944..9005 sha256 80f6fa3a1a85a610bafe420d40d0b88f7137e9b853d4f3e311cba87424d4d843"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n-- Trace norm ‖X‖₁ = Tr √(X*X), computed as the sum of singular values\n-- (square roots of eigenvalues of the Hermitian PSD matrix Xᴴ X).\nnoncomputable def trNorm {ι : Type} [Fintype ι] [DecidableEq ι] (X : Matrix ι ι ℂ) : ℝ :=\n  ∑ i, Real.sqrt ((Matrix.isHermitian_conjTranspose_mul_self X).eigenvalues i)\n\n-- T(ρ,σ) = ½‖ρ-σ‖₁\nnoncomputable def tdist {ι : Type} [Fintype ι] [DecidableEq ι] (ρ σ : Matrix ι ι ℂ) : ℝ :=\n  trNorm (ρ - σ) / 2\n\n-- density operators\ndef IsDens {ι : Type} [Fintype ι] [DecidableEq ι] (ρ : Matrix ι ι ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1\n\n-- a channel A → B given by Kraus operators K_k, acting as X ↦ ∑ K_k X K_kᴴ\ndef applyK {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (X : Matrix (Fin dA) (Fin dA) ℂ) : Matrix (Fin dB) (Fin dB) ℂ :=\n  ∑ k, K k * X * (K k)ᴴ\n\n-- trace preservation (completely positive by Kraus form)\ndef IsChan {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) : Prop :=\n  ∑ k, (K k)ᴴ * K k = 1\n\n-- id_R ⊗ M, with reference R = Fin r\ndef amplK {n dA dB : ℕ} (r : ℕ) (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (k : Fin n) :\n    Matrix (Fin r × Fin dB) (Fin r × Fin dA) ℂ :=\n  Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin r) (Fin r) ℂ) (K k)\n\ndef ampl {n dA dB : ℕ} (r : ℕ) (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (X : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) :\n    Matrix (Fin r × Fin dB) (Fin r × Fin dB) ℂ :=\n  ∑ k, amplK r K k * X * (amplK r K k)ᴴ\n\n-- reference marginal (partial trace over A)\ndef refMarg {r d : ℕ} (ρ : Matrix (Fin r × Fin d) (Fin r × Fin d) ℂ) : Matrix (Fin r) (Fin r) ℂ :=\n  fun i j => ∑ a, ρ (i, a) (j, a)\n\n-- the three distances a, m, b of a pair on R ⊗ A\nnoncomputable def dA' {dA r : ℕ} (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ := tdist ρ σ\nnoncomputable def dM' {dA r : ℕ} (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ :=\n  tdist (refMarg ρ) (refMarg σ)\nnoncomputable def dB' {n dA dB r : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ)\n    (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ) : ℝ := tdist (ampl r K ρ) (ampl r K σ)\n\n-- values b² - m² over pairs on R ⊗ A (R = Fin r) with a² - m² = x\ndef profSet {n dA dB : ℕ} (K : Fin n → Matrix (Fin dB) (Fin dA) ℂ) (r : ℕ) (x : ℝ) : Set ℝ :=\n  {y | ∃ (ρ σ : Matrix (Fin r × Fin dA) (Fin r × Fin dA) ℂ), IsDens ρ ∧ IsDens σ ∧\n    dA' ρ σ ^ 2 - dM' ρ σ ^ 2 = x ∧ y = dB' K ρ σ ^ 2 - dM' ρ σ ^ 2}\n\n-- N_λ = λ M + (1-λ) R_ω, where M (Kraus family K0) maps two input states to states with\n-- orthogonal supports and N_λ is given by Kraus family K'.\ndef wishpool_target_prop : Prop :=\n  ∀ (n0 n' dA dB : ℕ) (K0 : Fin n0 → Matrix (Fin dB) (Fin dA) ℂ)\n    (K' : Fin n' → Matrix (Fin dB) (Fin dA) ℂ),\n    0 < dA → 0 < dB → IsChan K0 → IsChan K' →\n    ∀ (ρ0 ρ1 : Matrix (Fin dA) (Fin dA) ℂ), IsDens ρ0 → IsDens ρ1 →\n      applyK K0 ρ0 * applyK K0 ρ1 = 0 →\n    ∀ (ω : Matrix (Fin dB) (Fin dB) ℂ), IsDens ω →\n    ∀ lam : ℝ, 0 ≤ lam → lam ≤ 1 →\n      (∀ X : Matrix (Fin dA) (Fin dA) ℂ,\n        applyK K' X = (lam : ℂ) • applyK K0 X + ((1 - lam : ℝ) : ℂ) • (X.trace • ω)) →\n      ∀ x : ℝ, 0 ≤ x → x ≤ 1 →\n        IsGreatest (⋃ r : ℕ, profSet K' r x)\n          ((lam + (1 - lam) * Real.sqrt (1 - x)) ^ 2 - (1 - x)) ∧\n        ((lam + (1 - lam) * Real.sqrt (1 - x)) ^ 2 - (1 - x)) ∈ profSet K' 3 x\n",
+   "target_sha256": "c2777a5e911e69fcaef86429d78e63d5f9753a6788faff4da98f132bfd126793",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c2777a5e911e69fcaef86429d78e63d5f9753a6788faff4da98f132bfd126793",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:05:12.370336189Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Setting of the corollary: N_lambda=lambda M+(1-lambda)R_omega with M sending two input states to orthogonal-support outputs. For a pair rho,sigma on R(x)A: a=T(rho,sigma), m=T(rho_R,sigma_R), b=T(rho',sigma') after id_R(x)N_lambda. The profile is f(x)=[lambda+(1-lambda) sqrt(1-x)]^2-(1-x).",
+     "domains": "x in [0,1]; lambda in [0,1]; references R finite-dimensional.",
+     "quantifiers": "For all channels/settings and all x in [0,1]: the maximum over all finite references and all pairs with a^2-m^2=x of b^2-m^2 exists and equals f(x), and is attained with a 3-dimensional reference.",
+     "assumptions": "Same as the corollary: M channel with two inputs of orthogonal-support outputs, omega a state, 0<=lambda<=1.",
+     "conclusions": "f(x) is the greatest value of b^2-m^2 among pairs with a^2-m^2=x, and it is attained by a pair on a reference of dimension 3.",
+     "boundaries": "x=0 (value 0, a=b=m) and x=1 included; lambda endpoints included.",
+     "nonvacuity": "The binary measurement example with lambda=1/2: the paper's construction at m=1/2 gives b=3/4; the constraint set is nonempty for every x in [0,1] by the padded construction.",
+     "why_useful": "Gives an exact nonlinear data-processing-type bound for conditional squared distance, relevant to the nonlinear inequalities raised in Section 9 of Hirche et al.",
+     "prerequisites": "The pointwise bound b<=(1-lambda)m+lambda a, monotonicity of z/(1+z), and the padding construction with trivial reference."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp nonlinear profile for the conditional squared trace distance",
+     "statement": "In the setting of the previous result ($\\mathcal N_\\lambda=\\lambda\\mathcal M+(1-\\lambda)\\mathcal R_\\omega$, $\\mathcal M$ sending two input states to orthogonal-support outputs), with $a=T(\\rho,\\sigma)$, $m=T(\\rho_R,\\sigma_R)$, $b=T(\\rho',\\sigma')$ as above, for each $x\\in[0,1]$ the largest value of $b^2-m^2$ over all finite references and all state pairs with $a^2-m^2=x$ exists and equals $f(x)=\\big[\\lambda+(1-\\lambda)\\sqrt{1-x}\\big]^2-(1-x)$. It is attained with a three-dimensional reference.",
+     "motivation": "It gives an exact nonlinear data-processing-type bound for the conditional squared distance, relevant to the nonlinear inequalities raised in Section 9 of Hirche et al.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, following the nonlinear-inequality direction of Nuradha–George–Hirche.",
+     "contribution": "The upper bound follows from the pointwise bound $b\\le(1-\\lambda)m+\\lambda a$ and monotonicity of $z/(1+z)$. Sharpness is shown by an explicit padded construction with a three-dimensional classical reference that attains $f(x)$."
+    },
+    "zh": {
+     "title": "条件平方距离的精确非线性轮廓",
+     "statement": "在上一结果的设定下($\\mathcal N_\\lambda=\\lambda\\mathcal M+(1-\\lambda)\\mathcal R_\\omega$,$\\mathcal M$ 将两个输入态映为支撑正交的输出),$a=T(\\rho,\\sigma)$,$m=T(\\rho_R,\\sigma_R)$,$b=T(\\rho',\\sigma')$ 同前。对每个 $x\\in[0,1]$,在所有有限参考系及所有满足 $a^2-m^2=x$ 的态对上,$b^2-m^2$ 的最大值存在,且等于 $f(x)=\\big[\\lambda+(1-\\lambda)\\sqrt{1-x}\\big]^2-(1-x)$。该最大值可在三维参考系上取到。",
+     "motivation": "它给出条件平方距离的精确非线性数据处理型界,与 Hirche 等人第 9 节提出的非线性不等式相关。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明,沿用 Nuradha–George–Hirche 的非线性不等式方向。",
+     "contribution": "上界来自逐点界 $b\\le(1-\\lambda)m+\\lambda a$ 以及 $z/(1+z)$ 的单调性。精确性由带三维经典参考系的显式填充构造给出,该构造取到 $f(x)$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires an exact optimization and a sharp construction.",
+     "zh": "需要精确的优化与精细构造。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-0a896bd42998f0918709a2b1"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "profSet collects b^2-m^2 over density pairs on Fin r x A with a^2-m^2=x. IsGreatest of the union over all finite r then says that the source's formula [lam+(1-lam)sqrt(1-x)]^2-(1-x) is the largest value for every x in [0,1]. The Lean statement also asserts attainment at r=3. The setting hypotheses are the same as for c2 and are satisfiable. Pairs with a=m are included only when x=0, where the value 0 is the maximum, consistent with the source. The role other_result is reasonable."
+   },
+   "provenance": {
+    "whole_key": "23e4f9605f92de042fa4107a14d4a123ea7bf5f54c6ec9da31f82c80808d3f6f",
+    "child_key": "e6289eb491c3fa308745e5d27c3abc15500abac2e75bca46f7cdde540ab528ac",
+    "whole_proposal_sha256": "dc0ca554698c89914cf720966feb58348d33c14016d8fefddc3695d62c402ad1",
+    "whole_audit_sha256": "9166ff19c3489fef541fc06d161ded1ceba46195b78f09b917e588c82394d306",
+    "proposal_sha256": "2a8fd481b5085eb2f1dfa2a1fdca95d694bc3543b42aa1ea47111e2b9e29ba3b",
+    "audit_sha256": "82345dbd002aedef247db1471a36a59db1c0ec6bd874005472ca56ec51877b64"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

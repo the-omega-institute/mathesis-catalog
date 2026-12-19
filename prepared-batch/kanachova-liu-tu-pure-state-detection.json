@@ -1,0 +1,352 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "kanachova-liu-tu-pure-state-detection",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25388142-sharp-bounds-for-kanachova-liu-and-tu-s-pure-state-detection-conjecture",
+  "revision": "e22f88cff97935bbbb707b8f04083da99ffde896",
+  "tree": "719b4aa4a99fe049e887c9fc377f99dcf41b84a3"
+ },
+ "archive_sha256": "54a0b0addb1553aeda9bad360df8aed6ec1070eca622076acb4d9cc283b70523",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25388142\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25388143\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9557, \"sha256\": \"54a0b0addb1553aeda9bad360df8aed6ec1070eca622076acb4d9cc283b70523\", \"url\": \"/api/v1/collected-papers/kanachova-liu-tu-pure-state-detection/files/source?version=2\"}, \"work\": \"kanachova-liu-tu-pure-state-detection\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: verify.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-fb7d59116a22dabd1614b671",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "d2a3cc31a1d17e71dd4c4cfc3f3c3203ecaee0eae141bcdce2aecb4e18db90eb",
+    "bytes": 15679,
+    "locator": "quote_1: bytes 4024..4067 sha256 8e89dd9cb08a523b063506dad0827aaf65fb9331a6c2ded1620c6c4319efd31f"
+   },
+   "lean": "import Mathlib\n\nopen scoped Matrix ComplexOrder BigOperators\n\n-- Second-factor partial transposition, (X^{T_B})_{ij,kl} = X_{il,kj} (source, before eq. (map))\ndef ptB {n : ℕ} (X : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => X (p.1, q.2) (q.1, p.2)\n\n-- K = I_2 ⊗ U\ndef Kmat {n : ℕ} (U : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => if p.1 = q.1 then U p.2 q.2 else 0\n\n-- M(X) = (X + K X^{T_B} K^†)/2  (eq. (map))\nnoncomputable def Mmap{n : ℕ} (U : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ) :\n    Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  (1 / 2 : ℂ) • (X + Kmat U * ptB X * (Kmat U)ᴴ)\n\n-- the rank-one matrix ψψ^†\ndef projv {n : ℕ} (ψ : Fin 2 × Fin n → ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => ψ p * star (ψ q)\n\n-- product vector a ⊗ b\ndef IsProd {n : ℕ} (ψ : Fin 2 × Fin n → ℂ) : Prop :=\n  ∃ (a : Fin 2 → ℂ) (b : Fin n → ℂ), ψ = fun p => a p.1 * b p.2\n\n-- the qutrit matrix U of eq. (map)\ndef U3 : Matrix (Fin 3) (Fin 3) ℂ := !![0, 0, -1; 0, 1, 0; -1, 0, 0]\n\n-- Δ = Σ_{j<k} |u_j v_k - u_k v_j|^2 with u = row 0, v = row 1 (eq. (delta))\ndef Delta (ψ : Fin 2 × Fin 3 → ℂ) : ℝ :=\n  ∑ j : Fin 3, ∑ k : Fin 3,\n    if j < k then Complex.normSq (ψ (0, j) * ψ (1, k) - ψ (0, k) * ψ (1, j)) else 0\n\n-- N = ‖u‖^2 + ‖v‖^2\ndef Nn (ψ : Fin 2 × Fin 3 → ℂ) : ℝ := ∑ p, Complex.normSq (ψ p)\n\n-- η = (U \\bar v, -U \\bar u)\ndef eta (ψ : Fin 2 × Fin 3 → ℂ) : Fin 2 × Fin 3 → ℂ := fun p =>\n  if p.1 = 0 then (U3 *ᵥ (fun j => star (ψ (1, j)))) p.2\n  else -(U3 *ᵥ (fun j => star (ψ (0, j)))) p.2\n\ndef wishpool_target_prop : Prop :=\n  (∀ ψ : Fin 2 × Fin 3 → ℂ, ψ ≠ 0 →\n    star (eta ψ) ⬝ᵥ (Mmap U3 (projv ψ) *ᵥ eta ψ) = -((Delta ψ : ℝ) : ℂ) ∧\n    ∑ p, Complex.normSq (eta ψ p) = Nn ψ ∧\n    ∃ μ : ℝ, μ ≤ -Delta ψ / Nn ψ ∧ ∃ w : Fin 2 × Fin 3 → ℂ, w ≠ 0 ∧\n      Mmap U3 (projv ψ) *ᵥ w = (μ : ℂ) • w) ∧\n  (∀ ψ : Fin 2 × Fin 3 → ℂ, Nn ψ = 1 →\n    (¬ IsProd ψ → ∃ μ : ℝ, μ < 0 ∧ ∃ w : Fin 2 × Fin 3 → ℂ, w ≠ 0 ∧\n      Mmap U3 (projv ψ) *ᵥ w = (μ : ℂ) • w) ∧\n    ((Mmap U3 (projv ψ)).PosSemidef ↔ IsProd ψ))\n",
+   "target_sha256": "049a48749de71c885cdd6fc737e4657d5df7f1f6f25f7e78f080776318e31ab9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "049a48749de71c885cdd6fc737e4657d5df7f1f6f25f7e78f080776318e31ab9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:06:05.214647443Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Qutrit basis indexed 0,1,2. U = [[0,0,-1],[0,1,0],[-1,0,0]], K = I_2 (x) U, second-factor partial transpose (X^{T_B})_{ij,kl} = X_{il,kj}, M(X) = (X + K X^{T_B} K^dagger)/2. psi = |0>(x)u + |1>(x)v with u,v in C^3, N = |u|^2+|v|^2, Delta = sum_{0<=j<k<=2} |u_j v_k - u_k v_j|^2, eta = (U conj(v), -U conj(u)). Product vector: psi = a (x) b (equivalently rows u,v linearly dependent). Entangled = not product.",
+     "domains": "psi in C^2 (x) C^3 = functions Fin 2 x Fin 3 -> C; eigenvalues real; matrices are 6x6 complex.",
+     "quantifiers": "For all nonzero psi: identity, norm identity and existence of an eigenvalue <= -Delta/N (equivalently lambda_min <= -Delta/N, as M(psi psi^dagger) is Hermitian). For all normalized psi (N=1): if entangled there is a real negative eigenvalue with a nonzero eigenvector; M(psi psi^dagger) is PSD iff psi is a product vector.",
+     "assumptions": "psi nonzero for the identity part; N = 1 for the consequences. No other hypotheses.",
+     "conclusions": "eta^dagger M(psi psi^dagger) eta = -Delta, ||eta||^2 = N, lambda_min(M(psi psi^dagger)) <= -Delta/N; for normalized entangled psi M has a strictly negative real eigenvalue with nonzero eigenvector; for normalized psi, M(psi psi^dagger) is PSD iff psi is a product.",
+     "boundaries": "Delta = 0 exactly for product vectors (then bound reads lambda_min <= 0); u = 0 or v = 0 are product cases and covered; N = 1 normalization only for the consequences.",
+     "nonvacuity": "Entangled instance: psi = (|0>|0> + |1>|1>)/sqrt 2 has u=(1,0,0)/sqrt2, v=(0,1,0)/sqrt2, Delta = 1/2 > 0. Product instances also exist (e.g. |0>|0>).",
+     "why_useful": "Proves the Kanachova-Liu-Tu pure-state detection conjecture: the incomplete reconstruction never hides entanglement of a pure state, and gives an explicit witness vector eta valid in arbitrary coordinates.",
+     "prerequisites": "Complex Lagrange identity, Rayleigh quotient / Hermitian spectral theorem, symmetry and unitarity of U."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every entangled qubit-qutrit pure state is detected by the reconstruction map",
+     "statement": "Let $U=\\begin{pmatrix}0&0&-1\\\\0&1&0\\\\-1&0&0\\end{pmatrix}$ (a symmetric unitary on $\\mathbb C^3$), $K=I_2\\otimes U$, let $X^{T_B}$ be the partial transpose on the second factor, $(X^{T_B})_{ij,kl}=X_{il,kj}$, and $M(X)=\\tfrac12\\big(X+K X^{T_B}K^\\dagger\\big)$. Write a nonzero $\\psi\\in\\mathbb C^2\\otimes\\mathbb C^3$ as $\\psi=|0\\rangle\\otimes u+|1\\rangle\\otimes v$ with $u,v\\in\\mathbb C^3$, $N=\\|u\\|^2+\\|v\\|^2$, $\\Delta=\\sum_{0\\le j<k\\le 2}|u_jv_k-u_kv_j|^2$ and $\\eta=(U\\bar v,\\,-U\\bar u)$. Then $\\|\\eta\\|^2=N$, $\\eta^\\dagger M(\\psi\\psi^\\dagger)\\eta=-\\Delta$, and hence $M(\\psi\\psi^\\dagger)$ has a real eigenvalue $\\le-\\Delta/N$ (with a nonzero eigenvector). For normalized $\\psi$ ($N=1$): if $\\psi$ is not a product vector $a\\otimes b$, then $M(\\psi\\psi^\\dagger)$ has a strictly negative real eigenvalue with a nonzero eigenvector; and $M(\\psi\\psi^\\dagger)$ is positive semidefinite if and only if $\\psi$ is a product vector. (Here $\\Delta=0$ exactly for product vectors.)",
+     "motivation": "The Kanachova–Liu–Tu reconstruction recovers only 23 of the 35 spin parameters of a qubit–qutrit state. It is natural to ask whether the incomplete data can still reveal entanglement; for pure states the conjecture is that it always does.",
+     "credit": "Proved by the authors of the paper (Ma and Zhang). It settles the conjecture of Kanachova, Liu and Tu stated in Appendix G of arXiv:2609.11151.",
+     "contribution": "The proof exhibits an explicit witness vector $\\eta$ built from the amplitudes of $\\psi$ and uses the symmetry and unitarity of $U$ together with the complex Lagrange identity to show $\\eta^\\dagger M(\\psi\\psi^\\dagger)\\eta=-\\Delta$. The Rayleigh quotient then bounds the least eigenvalue by $-\\Delta/N$, which is negative exactly when the amplitude rows are linearly independent, i.e. when $\\psi$ is entangled. The witness is valid in arbitrary coordinates."
+    },
+    "zh": {
+     "title": "每个纠缠的量子比特–三能级纯态都能被重构映射检测到",
+     "statement": "设 $U=\\begin{pmatrix}0&0&-1\\\\0&1&0\\\\-1&0&0\\end{pmatrix}$（$\\mathbb C^3$ 上的对称酉矩阵），$K=I_2\\otimes U$，$X^{T_B}$ 为对第二个因子的部分转置，$(X^{T_B})_{ij,kl}=X_{il,kj}$，并令 $M(X)=\\tfrac12\\big(X+K X^{T_B}K^\\dagger\\big)$。把非零的 $\\psi\\in\\mathbb C^2\\otimes\\mathbb C^3$ 写成 $\\psi=|0\\rangle\\otimes u+|1\\rangle\\otimes v$，其中 $u,v\\in\\mathbb C^3$，$N=\\|u\\|^2+\\|v\\|^2$，$\\Delta=\\sum_{0\\le j<k\\le 2}|u_jv_k-u_kv_j|^2$，$\\eta=(U\\bar v,\\,-U\\bar u)$。则 $\\|\\eta\\|^2=N$，$\\eta^\\dagger M(\\psi\\psi^\\dagger)\\eta=-\\Delta$，因而 $M(\\psi\\psi^\\dagger)$ 有一个不超过 $-\\Delta/N$ 的实特征值（带非零特征向量）。对归一化的 $\\psi$（$N=1$）：若 $\\psi$ 不是乘积向量 $a\\otimes b$，则 $M(\\psi\\psi^\\dagger)$ 有一个严格为负的实特征值及非零特征向量；并且 $M(\\psi\\psi^\\dagger)$ 半正定当且仅当 $\\psi$ 是乘积向量。（这里 $\\Delta=0$ 当且仅当 $\\psi$ 为乘积向量。）",
+     "motivation": "Kanachova–Liu–Tu 的重构只能恢复量子比特–三能级态 35 个自旋参数中的 23 个。自然的问题是：这些不完整的数据是否仍能揭示纠缠；对纯态而言，猜想是总能做到。",
+     "credit": "由本文作者（Ma 和 Zhang）证明。它解决了 Kanachova、Liu 和 Tu 在 arXiv:2609.11151 附录 G 中提出的猜想。",
+     "contribution": "证明给出了由 $\\psi$ 的振幅构造的显式见证向量 $\\eta$，并利用 $U$ 的对称性与酉性以及复 Lagrange 恒等式证明 $\\eta^\\dagger M(\\psi\\psi^\\dagger)\\eta=-\\Delta$。再由 Rayleigh 商得到最小特征值不超过 $-\\Delta/N$，该值恰在振幅行线性无关（即 $\\psi$ 纠缠）时为负。该见证在任意坐标下均有效。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the paper's headline result and is concrete (fixed $2\\times3$ matrices, explicit witness vector); the proof is an algebraic identity plus the Rayleigh principle.",
+     "zh": "这是论文的核心结果，且十分具体（固定的 $2\\times3$ 矩阵、显式见证向量）；证明只需一个代数恒等式加 Rayleigh 原理。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "ptB (X (p.1,q.2) (q.1,p.2)), Kmat, Mmap, U3, Delta (sum over j<k of normSq(u_j v_k - u_k v_j)), Nn and eta (U conj v, -U conj u) transcribe eq. (map), (rows), (delta) exactly. The Lean statement has the identity, the norm identity and the eigenvalue bound for all nonzero psi. For normalized psi it has a strictly negative eigenvalue with nonzero eigenvector when psi is not a product, and PosSemidef iff IsProd. This is exactly Theorem 1. The hypotheses are satisfiable and the statement is not trivial."
+   },
+   "provenance": {
+    "whole_key": "d4fc76523de88b1fbe58ccc22e274b1d18e8d187c940f68a825d4cfeea04e74b",
+    "child_key": "ed5e8124fd777bc73a53190c3ff77ef195f690c69aea2b9d81cf4c9d596e170c",
+    "whole_proposal_sha256": "dce3a7d53e9eb30076526d1932c2405a33052071480f11693c99688b6560ae8d",
+    "whole_audit_sha256": "649b78b2fb32d5d5cc80269184c507ef7d6bafa77e80b91701218b7f7b31cc1f",
+    "proposal_sha256": "de4e19b02d359eb669c14d9fa961698c10d05f362eb68d724b348884bb975dc8",
+    "audit_sha256": "39bc8d25219d9565ccc2cb6074943ffcbed90470c6a61226a3d9ebbf42514036"
+   }
+  },
+  {
+   "id": "direct-748ff37f95dde32fb07df64b",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "d2a3cc31a1d17e71dd4c4cfc3f3c3203ecaee0eae141bcdce2aecb4e18db90eb",
+    "bytes": 15679,
+    "locator": "quote_1: bytes 6473..6504 sha256 c5255f995ddc10cacb7fdff1f3c34a6952e07eb5906e5006b5e6d3631cc4f7ec"
+   },
+   "lean": "import Mathlib\n\nopen scoped Matrix ComplexOrder BigOperators\n\n-- Second-factor partial transposition, (X^{T_B})_{ij,kl} = X_{il,kj}\ndef ptB {n : ℕ} (X : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => X (p.1, q.2) (q.1, p.2)\n\n-- K = I_2 ⊗ U\ndef Kmat {n : ℕ} (U : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => if p.1 = q.1 then U p.2 q.2 else 0\n\n-- M(X) = (X + K X^{T_B} K^†)/2  (eq. (map))\nnoncomputable def Mmap{n : ℕ} (U : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ) :\n    Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  (1 / 2 : ℂ) • (X + Kmat U * ptB X * (Kmat U)ᴴ)\n\ndef projv {n : ℕ} (ψ : Fin 2 × Fin n → ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => ψ p * star (ψ q)\n\ndef IsProd {n : ℕ} (ψ : Fin 2 × Fin n → ℂ) : Prop :=\n  ∃ (a : Fin 2 → ℂ) (b : Fin n → ℂ), ψ = fun p => a p.1 * b p.2\n\ndef U3 : Matrix (Fin 3) (Fin 3) ℂ := !![0, 0, -1; 0, 1, 0; -1, 0, 0]\n\ndef Nn (ψ : Fin 2 × Fin 3 → ℂ) : ℝ := ∑ p, Complex.normSq (ψ p)\n\n-- normalized product pure states a ⊗ b (‖a‖ = ‖b‖ = 1) as density matrices\ndef prodPureStates : Set (Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ) :=\n  {X | ∃ (a : Fin 2 → ℂ) (b : Fin 3 → ℂ), (∑ i, Complex.normSq (a i)) = 1 ∧\n    (∑ j, Complex.normSq (b j)) = 1 ∧ X = projv (fun p => a p.1 * b p.2)}\n\n-- separable states: convex hull of product pure states\ndef IsSep (σ : Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ) : Prop :=\n  σ ∈ convexHull ℝ prodPureStates\n\ndef wishpool_target_prop : Prop :=\n  ∀ σ : Matrix (Fin 2 × Fin 3) (Fin 2 × Fin 3) ℂ, IsSep σ →\n    ∀ ψ : Fin 2 × Fin 3 → ℂ, Nn ψ = 1 → ¬ IsProd ψ →\n      Mmap U3 σ ≠ Mmap U3 (projv ψ)\n",
+   "target_sha256": "8f00eadff122d33c04f7d56f4c81fd7b3b48234ff67b5aa94b001c2b1a05d9d7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8f00eadff122d33c04f7d56f4c81fd7b3b48234ff67b5aa94b001c2b1a05d9d7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:06:12.160659992Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "M, U, K, partial transpose as in the main theorem. Separable state: convex combination of product pure states a (x) b (normalized) density matrices, i.e. element of the convex hull over R of {|a b><a b|}.",
+     "domains": "sigma a 6x6 complex matrix; psi in C^2 (x) C^3 normalized.",
+     "quantifiers": "For all separable sigma and all normalized entangled psi: M(sigma) != M(psi psi^dagger).",
+     "assumptions": "sigma separable; psi normalized and not a product vector.",
+     "conclusions": "M(sigma) != M(psi psi^dagger); hence no separable state shares all 23 accessible parameters with such a vector.",
+     "boundaries": "Convex hull includes single product states; the statement about 23 accessible parameters is physical interpretation and is not formalized beyond equality of M.",
+     "nonvacuity": "Separable states exist (any normalized product state), entangled normalized vectors exist, e.g. the Bell-like vector (|00>+|11>)/sqrt2.",
+     "why_useful": "Shows that the reconstructed data certify entanglement against every separable state, not only for the reconstruction matrix itself.",
+     "prerequisites": "Main theorem (negative eigenvalue of M(psi psi^dagger)), PSD of M on product states, linearity of M."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "No separable state shares the reconstruction of an entangled pure state",
+     "statement": "With $M$, $U$, $K$ and the partial transpose as in the qubit–qutrit result, a separable state is a finite convex combination (real weights) of density matrices $|a\\otimes b\\rangle\\langle a\\otimes b|$ of normalized product vectors in $\\mathbb C^2\\otimes\\mathbb C^3$. For every separable $\\sigma$ and every normalized, non-product vector $\\psi\\in\\mathbb C^2\\otimes\\mathbb C^3$, $M(\\sigma)\\neq M(\\psi\\psi^\\dagger)$. Consequently no separable state shares the accessible reconstructed parameters of such a $\\psi$ (formalized as inequality of the reconstructions $M$).",
+     "motivation": "Detection of entanglement from the reconstruction matrix alone is meaningful only if the data also rule out every separable state that could have produced the same measurements, not merely if the reconstruction fails to be positive.",
+     "credit": "A corollary proved by the paper's authors (Ma and Zhang) from their main theorem on the Kanachova–Liu–Tu reconstruction.",
+     "contribution": "By linearity of $M$, $M(\\sigma)$ is a convex combination of the matrices $M$ of product pure states, each of which is positive semidefinite, so $M(\\sigma)\\succeq0$. By the main theorem, $M(\\psi\\psi^\\dagger)$ has a negative eigenvalue for entangled $\\psi$, so the two cannot be equal."
+    },
+    "zh": {
+     "title": "没有可分离态与纠缠纯态拥有相同的重构结果",
+     "statement": "沿用量子比特–三能级结果中的 $M$、$U$、$K$ 与部分转置。可分离态是 $\\mathbb C^2\\otimes\\mathbb C^3$ 中归一化乘积向量的密度矩阵 $|a\\otimes b\\rangle\\langle a\\otimes b|$ 的有限凸组合（实权重）。对每个可分离态 $\\sigma$ 和每个归一化的非乘积向量 $\\psi\\in\\mathbb C^2\\otimes\\mathbb C^3$，都有 $M(\\sigma)\\neq M(\\psi\\psi^\\dagger)$。因此没有可分离态与这样的 $\\psi$ 共享可获取的重构参数（形式化为重构 $M$ 不相等）。",
+     "motivation": "仅凭重构矩阵检测纠缠，只有当这些数据还能排除所有可能产生相同测量结果的可分离态时才有意义，而不仅仅是重构结果不为正。",
+     "credit": "由本文作者（Ma 和 Zhang）根据其关于 Kanachova–Liu–Tu 重构的主定理证明的推论。",
+     "contribution": "由 $M$ 的线性性，$M(\\sigma)$ 是乘积纯态的 $M$ 值的凸组合，而每个乘积纯态的 $M$ 值都是半正定的，故 $M(\\sigma)\\succeq0$。由主定理，纠缠的 $\\psi$ 的 $M(\\psi\\psi^\\dagger)$ 有负特征值，所以二者不可能相等。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the main detection theorem is available; it needs only linearity and the product-state positivity.",
+     "zh": "在主检测定理之后，这是一个简短的推论；只需线性性和乘积态的正性。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-fb7d59116a22dabd1614b671"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Separable states are taken as the real convex hull of normalized product pure density matrices, which is the source's 'convex combination of product pure states'. The conclusion Mmap U3 sigma != Mmap U3 (projv psi) for every normalized non-product psi is exactly the corollary's first sentence. Both the hypotheses and the conclusion are nonvacuous."
+   },
+   "provenance": {
+    "whole_key": "d4fc76523de88b1fbe58ccc22e274b1d18e8d187c940f68a825d4cfeea04e74b",
+    "child_key": "643304eb12e5fbdf5dabdac2d1c5e9cdb46e976430a5f8e08815da7edf171d53",
+    "whole_proposal_sha256": "dce3a7d53e9eb30076526d1932c2405a33052071480f11693c99688b6560ae8d",
+    "whole_audit_sha256": "649b78b2fb32d5d5cc80269184c507ef7d6bafa77e80b91701218b7f7b31cc1f",
+    "proposal_sha256": "104d46ff55a464ee2444a530a648cad7185d2518a063e22aba3add4c39c19f5f",
+    "audit_sha256": "b3f24322cf32c2f70dd970af17e7467419d447837cc80ad116cee5612a57e3c3"
+   }
+  },
+  {
+   "id": "direct-5c142ee1e93d183af71ee708",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "d2a3cc31a1d17e71dd4c4cfc3f3c3203ecaee0eae141bcdce2aecb4e18db90eb",
+    "bytes": 15679,
+    "locator": "quote_1: bytes 7719..7768 sha256 976d2b05b2a0fe3fcf25106401ed416074bbc9987f1e3ad5846437d6fe81e9e5"
+   },
+   "lean": "import Mathlib\n\nopen scoped Matrix ComplexOrder BigOperators\n\n-- Second-factor partial transposition, (X^{T_B})_{ij,kl} = X_{il,kj}\ndef ptB {n : ℕ} (X : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => X (p.1, q.2) (q.1, p.2)\n\n-- K = I_2 ⊗ U\ndef Kmat {n : ℕ} (U : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => if p.1 = q.1 then U p.2 q.2 else 0\n\n-- M(X) = (X + K X^{T_B} K^†)/2  (eq. (map), extended to C^2 ⊗ C^d)\nnoncomputable def Mmap{n : ℕ} (U : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ) :\n    Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  (1 / 2 : ℂ) • (X + Kmat U * ptB X * (Kmat U)ᴴ)\n\ndef projv {n : ℕ} (ψ : Fin 2 × Fin n → ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => ψ p * star (ψ q)\n\n-- least eigenvalue (for a Hermitian matrix all eigenvalues are real; this is the minimum)\nnoncomputable def lmin {m : Type} [Fintype m] [DecidableEq m] (X : Matrix m m ℂ) : ℝ :=\n  sInf {μ : ℝ | ∃ w : m → ℂ, w ≠ 0 ∧ X *ᵥ w = (μ : ℂ) • w}\n\n-- ψ = √λ |0⟩ a + √μ |1⟩ b\nnoncomputable def schmidtVec {n : ℕ} (lam mu : ℝ) (a b : Fin n → ℂ) : Fin 2 × Fin n → ℂ :=\n  fun p => if p.1 = 0 then ((Real.sqrt lam : ℝ) : ℂ) * a p.2 else ((Real.sqrt mu : ℝ) : ℂ) * b p.2\n\n-- a, b orthonormal, ⟨x,y⟩ = x^† y\ndef Orth {n : ℕ} (a b : Fin n → ℂ) : Prop :=\n  star a ⬝ᵥ a = 1 ∧ star b ⬝ᵥ b = 1 ∧ star a ⬝ᵥ b = 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 2 ≤ d → ∀ U : Matrix (Fin d) (Fin d) ℂ, Uᵀ = U → U * Uᴴ = 1 →\n  ∀ lam mu : ℝ, 0 ≤ lam → 0 ≤ mu → lam + mu = 1 →\n  ∀ D : ℝ, D = lam * mu →\n    (∀ a b : Fin d → ℂ, Orth a b →\n      -Real.sqrt D / 2 ≤ lmin (Mmap U (projv (schmidtVec lam mu a b))) ∧\n      lmin (Mmap U (projv (schmidtVec lam mu a b))) ≤ (1 - Real.sqrt (1 + 12 * D)) / 4) ∧\n    (∃ a b : Fin d → ℂ, Orth a b ∧\n      lmin (Mmap U (projv (schmidtVec lam mu a b))) = -Real.sqrt D / 2) ∧\n    (∃ a b : Fin d → ℂ, Orth a b ∧\n      lmin (Mmap U (projv (schmidtVec lam mu a b))) = (1 - Real.sqrt (1 + 12 * D)) / 4) ∧\n    (0 < D → ∀ a b : Fin d → ℂ, Orth a b →\n      (∀ h : (Mmap U (projv (schmidtVec lam mu a b))).IsHermitian,\n        (Finset.univ.filter (fun i => h.eigenvalues i < 0)).card = 1) ∧\n      (lmin (Mmap U (projv (schmidtVec lam mu a b))) = -Real.sqrt D / 2 ↔\n        (lam = mu ∨ star (U *ᵥ star b) ⬝ᵥ a = 0)))\n",
+   "target_sha256": "5c8f823c6ac880103c9066754024fd1d7101550f09e710be39cb8ec88af82e66",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5c8f823c6ac880103c9066754024fd1d7101550f09e710be39cb8ec88af82e66",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:06:19.098446310Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For d >= 2 and U a symmetric unitary on C^d: K = I_2 (x) U, M(X) = (X + K X^{T_B} K^dagger)/2 on C^2 (x) C^d. psi = sqrt(lambda)|0> a + sqrt(mu)|1> b with a,b orthonormal in C^d, lambda,mu >= 0, lambda+mu=1; D = lambda*mu; P = psi psi^dagger; Jb = U conj(b); <x,y> = x^dagger y. lambda_min = least (real) eigenvalue of the Hermitian matrix M(P).",
+     "domains": "d natural number >= 2; U in C^{d x d} symmetric unitary; lambda, mu real; a, b in C^d.",
+     "quantifiers": "For all d>=2, symmetric unitary U, weights lambda,mu: (i) for all orthonormal a,b the two bounds hold; (ii) there exist orthonormal a,b attaining the lower bound and there exist (possibly other) orthonormal a,b attaining the upper bound; (iii) if D>0, for all orthonormal a,b: M(P) has exactly one negative eigenvalue counted with multiplicity, and lambda_min equals the lower endpoint iff lambda = mu or <Jb,a> = 0.",
+     "assumptions": "U^T = U, U U^dagger = I; d >= 2; lambda, mu >= 0, lambda+mu = 1; a,b orthonormal. D>0 for the last two claims.",
+     "conclusions": "-sqrt(D)/2 <= lambda_min(M(P)) <= (1 - sqrt(1+12D))/4; both endpoints attained; for D>0 exactly one negative eigenvalue with multiplicity; lower endpoint equality iff lambda=mu or <Jb,a>=0.",
+     "boundaries": "D = 0 (lambda or mu zero): bounds read 0 <= lambda_min <= 0 and endpoints still attained (the paper says so explicitly); D = 1/4: both endpoints equal -1/4; the multiplicity and equality claims are only for D>0.",
+     "nonvacuity": "Hypotheses are satisfiable: d=2, U = I_2 or the antidiagonal matrix; lambda=mu=1/2, a=e_0, b=e_1. The paper constructs the attaining vectors from J-fixed orthonormal vectors.",
+     "why_useful": "Gives the exact range of the detection strength over all Schmidt bases, showing the quantitative negativity retained is at least a fraction tending to zero as D->0 and at most one half.",
+     "prerequisites": "Structure of B = K P^{T_B} K^dagger on span{|0>Jb,|1>Ja}, Rayleigh principle, 2x2 compression C(r)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp two-sided bounds on the least eigenvalue of the reconstruction at fixed Schmidt weights",
+     "statement": "Let $d\\ge2$, let $U$ be a symmetric unitary on $\\mathbb C^d$ ($U^T=U$, $UU^\\dagger=I$), $K=I_2\\otimes U$, $M(X)=\\tfrac12(X+KX^{T_B}K^\\dagger)$ on $\\mathbb C^2\\otimes\\mathbb C^d$. Let $\\lambda,\\mu\\ge0$ with $\\lambda+\\mu=1$, $D=\\lambda\\mu$, and $\\psi=\\sqrt\\lambda\\,|0\\rangle a+\\sqrt\\mu\\,|1\\rangle b$ with $a,b\\in\\mathbb C^d$ orthonormal, $P=\\psi\\psi^\\dagger$, $Jb=U\\bar b$, $\\langle x,y\\rangle=x^\\dagger y$. (i) For all orthonormal $a,b$: $-\\tfrac{\\sqrt D}{2}\\le\\lambda_{\\min}(M(P))\\le\\tfrac{1-\\sqrt{1+12D}}{4}$. (ii) There exist orthonormal $a,b$ attaining the lower bound and (possibly different) orthonormal $a,b$ attaining the upper bound, for every $D$ (including $D=0$, where both bounds read $0$). (iii) If $D>0$, then for all orthonormal $a,b$ the matrix $M(P)$ has exactly one negative eigenvalue (with multiplicity), and $\\lambda_{\\min}(M(P))$ equals the lower endpoint $-\\sqrt D/2$ if and only if $\\lambda=\\mu$ or $\\langle Jb,a\\rangle=0$.",
+     "motivation": "The qualitative detection theorem says the negative eigenvalue exists; a quantitative statement tells how strongly an entangled pure state is detected, and how that depends on the choice of Schmidt basis relative to the fixed symmetric unitary $U$.",
+     "credit": "Proved by the paper's authors (Ma and Zhang); it builds on the reconstruction map of Kanachova, Liu and Tu.",
+     "contribution": "The proof studies the operator $B=KP^{T_B}K^\\dagger$ on the span of $|0\\rangle Jb$ and $|1\\rangle Ja$, where the negative part of $M(P)$ lives, and applies the Rayleigh principle to a $2\\times2$ compression depending on a parameter $r$. Optimizing over $r$ gives the two endpoints, and explicit orthonormal vectors fixed by $J$ show both are attained. The case analysis of equality in the lower bound yields the criterion $\\lambda=\\mu$ or $\\langle Jb,a\\rangle=0$."
+    },
+    "zh": {
+     "title": "固定 Schmidt 权重下重构矩阵最小特征值的紧致双边界",
+     "statement": "设 $d\\ge2$，$U$ 为 $\\mathbb C^d$ 上的对称酉矩阵（$U^T=U$，$UU^\\dagger=I$），$K=I_2\\otimes U$，在 $\\mathbb C^2\\otimes\\mathbb C^d$ 上 $M(X)=\\tfrac12(X+KX^{T_B}K^\\dagger)$。设 $\\lambda,\\mu\\ge0$，$\\lambda+\\mu=1$，$D=\\lambda\\mu$，$\\psi=\\sqrt\\lambda\\,|0\\rangle a+\\sqrt\\mu\\,|1\\rangle b$，其中 $a,b\\in\\mathbb C^d$ 标准正交，$P=\\psi\\psi^\\dagger$，$Jb=U\\bar b$，$\\langle x,y\\rangle=x^\\dagger y$。(i) 对所有标准正交的 $a,b$：$-\\tfrac{\\sqrt D}{2}\\le\\lambda_{\\min}(M(P))\\le\\tfrac{1-\\sqrt{1+12D}}{4}$。(ii) 对每个 $D$（包括 $D=0$，此时两个界都等于 $0$），存在标准正交的 $a,b$ 取到下界，也存在（可能不同的）标准正交的 $a,b$ 取到上界。(iii) 若 $D>0$，则对所有标准正交的 $a,b$，$M(P)$ 恰有一个负特征值（计重数），并且 $\\lambda_{\\min}(M(P))$ 等于下端点 $-\\sqrt D/2$ 当且仅当 $\\lambda=\\mu$ 或 $\\langle Jb,a\\rangle=0$。",
+     "motivation": "定性的检测定理只说明负特征值存在；定量结果则说明纠缠纯态被检测的强度，以及它如何依赖于 Schmidt 基相对于固定对称酉矩阵 $U$ 的选取。",
+     "credit": "由本文作者（Ma 和 Zhang）证明；它建立在 Kanachova、Liu 和 Tu 的重构映射之上。",
+     "contribution": "证明研究算子 $B=KP^{T_B}K^\\dagger$ 在 $|0\\rangle Jb$ 与 $|1\\rangle Ja$ 张成的子空间上的作用（$M(P)$ 的负部分位于其中），并对依赖参数 $r$ 的 $2\\times2$ 压缩应用 Rayleigh 原理。对 $r$ 优化得到两个端点，由 $J$ 固定的显式标准正交向量说明两端点均可取到。对下界取等条件的分情况讨论给出判据 $\\lambda=\\mu$ 或 $\\langle Jb,a\\rangle=0$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the hardest target: general $d$ and $U$, two sharp bounds, attainment, and an equality characterization.",
+     "zh": "这是最难的目标：涉及一般的 $d$ 和 $U$、两个紧致界、可取到性以及取等刻画。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over d>=2, symmetric unitary U (Uᵀ=U, U*Uᴴ=1), lam,mu>=0 with lam+mu=1, and D=lam*mu. psi is sqrt(lam)|0>a + sqrt(mu)|1>b with a,b orthonormal. It has both two-sided bounds, an existential attaining the lower endpoint and another attaining the upper endpoint (attainment at D=0 is included), and, for D>0, exactly one negative eigenvalue counted with multiplicity via IsHermitian.eigenvalues. It also has the iff 'lower endpoint equality iff lam=mu or <Jb,a>=0', with Jb = U conj(b) and <x,y> = x^dagger y encoded as star(U *ᵥ star b) ⬝ᵥ a. All of this matches Theorem 2 of the source."
+   },
+   "provenance": {
+    "whole_key": "d4fc76523de88b1fbe58ccc22e274b1d18e8d187c940f68a825d4cfeea04e74b",
+    "child_key": "1c7b4f3e5ccc9940604034445ac1ebd940a5f4adb1d24b762be0c3c08e608f07",
+    "whole_proposal_sha256": "dce3a7d53e9eb30076526d1932c2405a33052071480f11693c99688b6560ae8d",
+    "whole_audit_sha256": "649b78b2fb32d5d5cc80269184c507ef7d6bafa77e80b91701218b7f7b31cc1f",
+    "proposal_sha256": "e3276b3c792b6ca3543211aac5849fa4108146b4206fd2592a95965e359c8119",
+    "audit_sha256": "90b0d015c1135907f999e21f667ac4e943cde25f9e2a19b5f5f9d21d96b5b674"
+   }
+  },
+  {
+   "id": "direct-e2a04ba91443ce8997494a7b",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "d2a3cc31a1d17e71dd4c4cfc3f3c3203ecaee0eae141bcdce2aecb4e18db90eb",
+    "bytes": 15679,
+    "locator": "quote_1: bytes 10837..10900 sha256 d59c5b4a2460008e46eab94a93da291de4f1ea4bba571afccb7bfcf780822e40"
+   },
+   "lean": "import Mathlib\n\nopen scoped Matrix ComplexOrder BigOperators\n\n-- Second-factor partial transposition, (X^{T_B})_{ij,kl} = X_{il,kj}\ndef ptB {n : ℕ} (X : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => X (p.1, q.2) (q.1, p.2)\n\n-- K = I_2 ⊗ U\ndef Kmat {n : ℕ} (U : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => if p.1 = q.1 then U p.2 q.2 else 0\n\n-- M(X) = (X + K X^{T_B} K^†)/2  (eq. (map), extended to C^2 ⊗ C^d)\nnoncomputable def Mmap{n : ℕ} (U : Matrix (Fin n) (Fin n) ℂ) (X : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ) :\n    Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  (1 / 2 : ℂ) • (X + Kmat U * ptB X * (Kmat U)ᴴ)\n\ndef projv {n : ℕ} (ψ : Fin 2 × Fin n → ℂ) : Matrix (Fin 2 × Fin n) (Fin 2 × Fin n) ℂ :=\n  Matrix.of fun p q => ψ p * star (ψ q)\n\n-- ψ = √λ |0⟩ a + √μ |1⟩ b\nnoncomputable def schmidtVec {n : ℕ} (lam mu : ℝ) (a b : Fin n → ℂ) : Fin 2 × Fin n → ℂ :=\n  fun p => if p.1 = 0 then ((Real.sqrt lam : ℝ) : ℂ) * a p.2 else ((Real.sqrt mu : ℝ) : ℂ) * b p.2\n\n-- a, b orthonormal, ⟨x,y⟩ = x^† y\ndef Orth {n : ℕ} (a b : Fin n → ℂ) : Prop :=\n  star a ⬝ᵥ a = 1 ∧ star b ⬝ᵥ b = 1 ∧ star a ⬝ᵥ b = 0\n\n-- ρ_p = p P + (1-p) I_{2d}/(2d), with P = ψψ^†\nnoncomputable def rhoP (d : ℕ) (p : ℝ) (P : Matrix (Fin 2 × Fin d) (Fin 2 × Fin d) ℂ) :\n    Matrix (Fin 2 × Fin d) (Fin 2 × Fin d) ℂ :=\n  (p : ℂ) • P + (((1 - p) / (2 * d) : ℝ) : ℂ) • (1 : Matrix (Fin 2 × Fin d) (Fin 2 × Fin d) ℂ)\n\n-- \"detected\" = reconstruction is not positive semidefinite (has a negative eigenvalue)\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 2 ≤ d → ∀ U : Matrix (Fin d) (Fin d) ℂ, Uᵀ = U → U * Uᴴ = 1 →\n  ∀ lam mu : ℝ, 0 ≤ lam → 0 ≤ mu → lam + mu = 1 →\n  ∀ D : ℝ, D = lam * mu →\n  ∀ p : ℝ, 0 ≤ p → p ≤ 1 →\n    (0 < D →\n      ((∀ a b : Fin d → ℂ, Orth a b →\n          ¬ (Mmap U (rhoP d p (projv (schmidtVec lam mu a b)))).PosSemidef) ↔\n        1 / (1 + ((d : ℝ) / 2) * (Real.sqrt (1 + 12 * D) - 1)) < p) ∧\n      (p ≤ 1 / (1 + ((d : ℝ) / 2) * (Real.sqrt (1 + 12 * D) - 1)) →\n        ∃ a b : Fin d → ℂ, Orth a b ∧\n          (Mmap U (rhoP d p (projv (schmidtVec lam mu a b)))).PosSemidef)) ∧\n    (D = 0 → ∀ a b : Fin d → ℂ, Orth a b →\n      (Mmap U (rhoP d p (projv (schmidtVec lam mu a b)))).PosSemidef)\n",
+   "target_sha256": "b9ce84b8009c19f785b9bab4a22b4c8521c6cf428345c588c300f4f7dcf272a6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b9ce84b8009c19f785b9bab4a22b4c8521c6cf428345c588c300f4f7dcf272a6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:06:26.371988857Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the previous result: M, U symmetric unitary on C^d, P = psi psi^dagger with Schmidt weights lambda,mu, D = lambda*mu. rho_p = pP + (1-p) I_{2d}/(2d). 'Detected' means M(rho_p) is not positive semidefinite (has a negative eigenvalue). Orientation = choice of orthonormal a,b.",
+     "domains": "d >= 2; p in [0,1]; lambda,mu >= 0 with sum 1; a,b orthonormal vectors in C^d.",
+     "quantifiers": "For all d,U,lambda,mu,p in [0,1]: if D>0, (every orientation detected) iff p > 1/(1+(d/2)(sqrt(1+12D)-1)); and if p is at most the threshold some orientation has PSD M(rho_p); if D=0, all orientations have PSD M(rho_p) for every p.",
+     "assumptions": "U symmetric unitary, d>=2, 0<=p<=1, D = lambda*mu; D>0 for the threshold part.",
+     "conclusions": "Detection in every Schmidt orientation holds iff p exceeds the threshold; at or below it some orientation is undetected; for D=0 nothing is detected.",
+     "boundaries": "p = threshold: not detected for some orientation (strict inequality); p=0 and p=1 included; D=0 treated separately (all PSD).",
+     "nonvacuity": "d=3, D=1/4 gives threshold 2/5 (source), recovering the cutoff of Kanachova-Liu-Tu for maximally entangled orientations; the threshold lies in (0,1) for all D>0.",
+     "why_useful": "Gives the exact fraction of a pure state above which detection survives white noise in every Schmidt basis.",
+     "prerequisites": "Sharp upper endpoint in the previous theorem, M fixes the identity, product case M(product) PSD."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact white-noise threshold for detection in every Schmidt orientation",
+     "statement": "In the setting of the sharp-bounds theorem ($d\\ge2$, $U$ symmetric unitary, $\\lambda,\\mu\\ge0$, $\\lambda+\\mu=1$, $D=\\lambda\\mu$, $P=\\psi\\psi^\\dagger$ with $\\psi=\\sqrt\\lambda|0\\rangle a+\\sqrt\\mu|1\\rangle b$, $a,b$ orthonormal), let $\\rho_p=pP+(1-p)\\,I_{2d}/(2d)$ with $0\\le p\\le1$. Say $\\rho_p$ is detected if $M(\\rho_p)$ is not positive semidefinite. If $D>0$, then $\\rho_p$ is detected for every orthonormal pair $a,b$ if and only if $p>\\dfrac{1}{1+\\frac d2\\left(\\sqrt{1+12D}-1\\right)}$; and if $p$ is at most this threshold, some orthonormal pair $a,b$ gives $M(\\rho_p)$ positive semidefinite. If $D=0$, then $M(\\rho_p)$ is positive semidefinite for all $p$ and all $a,b$.",
+     "motivation": "Realistic states are noisy. One wants the exact amount of white noise a pure entangled state can tolerate while the reconstruction still certifies entanglement regardless of the (unknown) orientation of its Schmidt basis.",
+     "credit": "Proved by the paper's authors (Ma and Zhang) from their sharp bounds; in the maximally entangled case it recovers Proposition 2 of Kanachova, Liu and Tu.",
+     "contribution": "Since $M$ fixes the identity, $M(\\rho_p)=pM(P)+\\frac{1-p}{2d}I$, so detection means $-p\\lambda_{\\min}(M(P))>\\frac{1-p}{2d}$. The sharp upper endpoint of the eigenvalue bound is the worst orientation, which gives the threshold. For $D=0$ the state is a product and $M$ of it is positive semidefinite."
+    },
+    "zh": {
+     "title": "对所有 Schmidt 取向均可检测的精确白噪声阈值",
+     "statement": "在紧致界定理的设定下（$d\\ge2$，$U$ 为对称酉矩阵，$\\lambda,\\mu\\ge0$，$\\lambda+\\mu=1$，$D=\\lambda\\mu$，$P=\\psi\\psi^\\dagger$，$\\psi=\\sqrt\\lambda|0\\rangle a+\\sqrt\\mu|1\\rangle b$，$a,b$ 标准正交），令 $\\rho_p=pP+(1-p)\\,I_{2d}/(2d)$，$0\\le p\\le1$。若 $M(\\rho_p)$ 不是半正定的，则称 $\\rho_p$ 被检测到。若 $D>0$，则对每一对标准正交的 $a,b$，$\\rho_p$ 都被检测到，当且仅当 $p>\\dfrac{1}{1+\\frac d2\\left(\\sqrt{1+12D}-1\\right)}$；并且若 $p$ 不超过该阈值，则存在某对标准正交的 $a,b$ 使 $M(\\rho_p)$ 半正定。若 $D=0$，则对所有 $p$ 和所有 $a,b$，$M(\\rho_p)$ 都是半正定的。",
+     "motivation": "现实中的态含有噪声。人们希望知道：在未知 Schmidt 基取向的情形下，纠缠纯态最多能容忍多少白噪声，而重构仍能证明纠缠。",
+     "credit": "由本文作者（Ma 和 Zhang）根据其紧致界证明；在最大纠缠情形下恢复了 Kanachova、Liu 和 Tu 的命题 2。",
+     "contribution": "由于 $M$ 保持单位矩阵不变，$M(\\rho_p)=pM(P)+\\frac{1-p}{2d}I$，因此检测等价于 $-p\\lambda_{\\min}(M(P))>\\frac{1-p}{2d}$。特征值界中紧致的上端点对应最坏取向，由此得到阈值。当 $D=0$ 时态为乘积态，其 $M$ 值半正定。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the sharp bounds with a clean closed-form threshold; approachable once the bounds are known.",
+     "zh": "紧致界的简短推论，阈值有简洁的闭式；在已知紧致界后易于入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-5c142ee1e93d183af71ee708"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "rhoP = p P + ((1-p)/(2d)) I matches rho_p, and 'detected' is not PosSemidef. For D>0 the Lean statement has: every orientation detected iff p > 1/(1+(d/2)(sqrt(1+12D)-1)); p at or below the threshold gives some orientation with PSD reconstruction; and D=0 gives PSD for all orientations and all p. These are exactly the corollary's three claims. I rederived the threshold from the upper endpoint, and it agrees."
+   },
+   "provenance": {
+    "whole_key": "d4fc76523de88b1fbe58ccc22e274b1d18e8d187c940f68a825d4cfeea04e74b",
+    "child_key": "c68028250c4b9b58b0498337ec0086e371154d3fd0423855ddef4a79ac2505d3",
+    "whole_proposal_sha256": "dce3a7d53e9eb30076526d1932c2405a33052071480f11693c99688b6560ae8d",
+    "whole_audit_sha256": "649b78b2fb32d5d5cc80269184c507ef7d6bafa77e80b91701218b7f7b31cc1f",
+    "proposal_sha256": "b69dc37c78eb9e8577650164010db4288661226e26488ff468b474b74d1f6fa8",
+    "audit_sha256": "ef22c6fbc5054fb7c7dfc7463e2ba178d9100b2c1f3ff7e52a603cf1d374bb58"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

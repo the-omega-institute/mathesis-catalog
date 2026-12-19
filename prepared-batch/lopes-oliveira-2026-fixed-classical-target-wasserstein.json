@@ -1,0 +1,439 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "lopes-oliveira-2026-fixed-classical-target-wasserstein",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25322334-lopes-oliveira-s-transport-question-an-obstruction-and-a-criterion-for-set",
+  "revision": "94828af9718574d9222189dd0321b01fdf29b0c7",
+  "tree": "5330e1039dcd3543b08c8b8d25ce60172afae859"
+ },
+ "archive_sha256": "8cc5383eb441632fe25db8e4f64f6b76f8783c0cc4b9a5713b68ac69bca9b150",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25322334\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25322335\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 15683, \"sha256\": \"8cc5383eb441632fe25db8e4f64f6b76f8783c0cc4b9a5713b68ac69bca9b150\", \"url\": \"/api/v1/collected-papers/lopes-oliveira-2026-fixed-classical-target-wasserstein/files/source?version=2\"}, \"work\": \"lopes-oliveira-2026-fixed-classical-target-wasserstein\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-f754af00cd3b42a5648a8e18",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "abe8f3c2f675b6a0cf88535ad6526866f1527938776b3abda7c4d23ce8a4d7a8",
+    "bytes": 23857,
+    "locator": "quote_1: bytes 6311..6378 sha256 2decd0c9f433f0703c56374164b5097cf0a6c55fcab13a2e1b736dafc6306ff4"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory\n\n/-- Source: $\\Omega_d=\\{1..d\\}^{\\mathbb N_{\\ge1}}$, coded as `ℕ → Fin d` (index shifted by one). -/\nabbrev Om (d : ℕ) := ℕ → Fin d\n\n/-- Source: shift $\\sigma(x_1,x_2,\\ldots)=(x_2,x_3,\\ldots)$. -/\ndef sh {d : ℕ} (x : Om d) : Om d := fun n => x (n + 1)\n\n/-- Source: ultrametric $r(x,y)=2^{-\\min\\{k\\ge1:x_k\\ne y_k\\}}$, $r(x,x)=0$ (index shifted). -/\nnoncomputable def rr {d : ℕ} (x y : Om d) : ℝ :=\n  open Classical in\n  if h : ∃ k, x k ≠ y k then (1 / 2 : ℝ) ^ (Nat.find h + 1) else 0\n\n/-- Source: $W_1(\\nu,\\rho)=\\inf$ of $\\int r\\,d\\pi$ over couplings $\\pi$. -/\nnoncomputable def W1 {d : ℕ} (ν ρ : Measure (Om d)) : ℝ :=\n  sInf {c : ℝ | ∃ π : Measure (Om d × Om d), IsProbabilityMeasure π ∧\n    π.map Prod.fst = ν ∧ π.map Prod.snd = ρ ∧ c = ∫ z, rr z.1 z.2 ∂π}\n\n/-- Source eq. (entropy): $h_{ni}(\\nu)=\\int -\\sum_j p_j\\log p_j\\,d\\nu$,\n$p_j=\\mathbb E_\\nu[1_{x_1=j}\\mid\\sigma^{-1}\\mathcal F]$. -/\nnoncomputable def hni {d : ℕ} (ν : Measure (Om d)) : ℝ :=\n  ∫ x, ∑ j : Fin d, Real.negMulLog\n    ((condExp (MeasurableSpace.comap (sh : Om d → Om d) inferInstance) ν\n      (Set.indicator {y : Om d | y 0 = j} (fun _ => (1 : ℝ)))) x) ∂ν\n\n/-- Source eq. (pressure): $P_{ni}(\\phi)=\\sup_\\nu(h_{ni}(\\nu)+\\int\\phi\\,d\\nu)$. -/\nnoncomputable def Pni {d : ℕ} (φ : Om d → ℝ) : ℝ :=\n  sSup {v : ℝ | ∃ ν : Measure (Om d), IsProbabilityMeasure ν ∧ v = hni ν + ∫ x, φ x ∂ν}\n\n/-- Source Section 2: $a=(1,1,\\ldots)$, $b=(2,1,1,\\ldots)$ (symbols shifted to `0,1`). -/\ndef ptA : Om 2 := fun _ => 0\ndef ptB : Om 2 := fun n => if n = 0 then 1 else 0\n\n/-- $\\nu_0=\\frac12\\delta_a+\\frac12\\delta_b$. -/\nnoncomputable def nu0 : Measure (Om 2) :=\n  (2 : ENNReal)⁻¹ • Measure.dirac ptA + (2 : ENNReal)⁻¹ • Measure.dirac ptB\n\n/-- $m=(\\frac12,\\frac12)^{\\otimes\\mathbb N}$. -/\nnoncomputable def mFair : Measure (Om 2) :=\n  Measure.infinitePi (fun _ : ℕ => Measure.uniformOfFinset (Finset.univ : Finset (Fin 2)))\n\ndef wishpool_target_prop : Prop :=\n  (IsProbabilityMeasure mFair ∧ mFair.map sh = mFair ∧\n    ∀ ρ : Measure (Om 2), IsProbabilityMeasure ρ → ρ.map sh = ρ →\n      (hni ρ + ∫ x, (-Real.log 2) ∂ρ ≤ hni mFair + ∫ x, (-Real.log 2) ∂mFair) ∧\n      (hni ρ + ∫ x, (-Real.log 2) ∂ρ = hni mFair + ∫ x, (-Real.log 2) ∂mFair → ρ = mFair)) ∧\n  Pni (fun _ : Om 2 => -Real.log 2) = 0 ∧\n  hni nu0 = Real.log 2 ∧\n  Pni (fun _ : Om 2 => -Real.log 2) - hni nu0 - ∫ x, (-Real.log 2) ∂nu0 = 0 ∧\n  W1 nu0 mFair = 1 / 6 ∧\n  (∀ ρ : Measure (Om 2), IsProbabilityMeasure ρ → ρ.map sh = ρ → 1 / 8 ≤ W1 nu0 ρ) ∧\n  (∀ C : ℝ, ¬ ∀ ν : Measure (Om 2), IsProbabilityMeasure ν →\n      W1 ν mFair ≤ C * Real.sqrt\n        (Pni (fun _ : Om 2 => -Real.log 2) - hni ν - ∫ x, (-Real.log 2) ∂ν))\n",
+   "target_sha256": "fb79060a6f4bae8e772324a41c4588afb1982d8b13a7c6ec484250966634c64c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fb79060a6f4bae8e772324a41c4588afb1982d8b13a7c6ec484250966634c64c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:29.001185662Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Omega_2={1,2}^{N>=1} with ultrametric r(x,y)=2^{-min{k: x_k != y_k}}; W_1(nu,rho)=inf over couplings pi of int r dpi; h_ni(nu)=int -sum_j p_j log p_j dnu with p_j=E_nu[1_{x_1=j} | sigma^{-1}F] (0 log 0=0); P_ni(phi)=sup over Borel probabilities nu of h_ni(nu)+int phi dnu. a=(1,1,...), b=(2,1,1,...), nu_0=(delta_a+delta_b)/2, m=fair Bernoulli product (1/2,1/2)^{⊗N}, phi = -log 2 constant. In Lean symbols are coded 0,1 and sequences are N -> Fin 2 (index shifted by one); m is Measure.infinitePi of the uniform law.",
+     "domains": "d=2; nu, rho Borel probability measures on Omega_2; C real; phi the constant function -log 2.",
+     "quantifiers": "m is invariant and, among invariant probabilities rho, the unique maximizer of h_ni+int phi; P_ni(phi)=0, h_ni(nu_0)=log 2, deficit(nu_0)=0; W_1(nu_0,m)=1/6; for every invariant probability rho, W_1(nu_0,rho)>=1/8; for every real C there is a probability nu with W_1(nu,m) > C sqrt(P_ni(phi)-h_ni(nu)-int phi dnu).",
+     "assumptions": "None beyond the fixed objects above. 'Invariant' means pushforward under sigma equals the measure. For invariant measures h_ni coincides with Kolmogorov-Sinai entropy (cited from Lopes-Oliveira), so 'invariant classical equilibrium' is encoded as the unique invariant maximizer of h_ni+int phi.",
+     "conclusions": "Unique invariant classical equilibrium is m; P_ni(phi)=0; h_ni(nu_0)=log 2; deficit of nu_0 is 0; W_1(nu_0,m)=1/6; W_1(nu_0,rho)>=1/8 for all invariant rho; hence the fixed-target estimate W_1(nu,mu_phi)<=C sqrt(deficit) fails for every finite real C.",
+     "boundaries": "C<=0 and C=0 are included in the failure (right side is 0 at nu_0). The all-ones future (probability zero under m) is irrelevant.",
+     "nonvacuity": "The objects are explicit (nu_0 is Example 45 of Lopes-Oliveira at maximal entropy); the source computes all quantities.",
+     "why_useful": "Shows keeping the classical equilibrium as a fixed target is impossible for non-invariant measures: the entire future can be changed without changing conditional first-symbol entropy.",
+     "prerequisites": "Pointwise entropy bound -t log t sums <= log 2 with equality at (1/2,1/2); h_ni = KS entropy on invariant measures (Lopes-Oliveira Thm 13); Kantorovich-type 1-Lipschitz test function for the 1/8 bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A zero-deficit two-point measure far from the fair Bernoulli equilibrium",
+     "statement": "Let $\\Omega_2=\\{1,2\\}^{\\mathbb N_{\\ge1}}$ with the ultrametric $r(x,y)=2^{-\\min\\{k:\\,x_k\\ne y_k\\}}$, and let $W_1(\\nu,\\rho)=\\inf_\\pi\\int r\\,d\\pi$ over couplings $\\pi$ of $\\nu,\\rho$. For a Borel probability $\\nu$ let $h_{ni}(\\nu)=\\int -\\sum_j p_j\\log p_j\\,d\\nu$ with $p_j=E_\\nu[\\mathbf 1_{x_1=j}\\mid\\sigma^{-1}\\mathcal F]$ (the conditional first-symbol entropy, $0\\log 0=0$), and $P_{ni}(\\phi)=\\sup_\\nu\\, h_{ni}(\\nu)+\\int\\phi\\,d\\nu$. Take $\\phi\\equiv-\\log 2$, $a=(1,1,1,\\dots)$, $b=(2,1,1,\\dots)$, $\\nu_0=(\\delta_a+\\delta_b)/2$, and $m$ the fair Bernoulli product measure $(1/2,1/2)^{\\otimes\\mathbb N}$. Then: $m$ is shift-invariant and is the unique invariant probability maximizing $h_{ni}+\\int\\phi$; $P_{ni}(\\phi)=0$; $h_{ni}(\\nu_0)=\\log 2$, so the deficit $P_{ni}(\\phi)-h_{ni}(\\nu_0)-\\int\\phi\\,d\\nu_0$ is $0$; $W_1(\\nu_0,m)=1/6$; and $W_1(\\nu_0,\\rho)\\ge 1/8$ for every invariant probability $\\rho$. Consequently, for every real $C$ there is a probability $\\nu$ with $W_1(\\nu,m)>C\\sqrt{P_{ni}(\\phi)-h_{ni}(\\nu)-\\int\\phi\\,d\\nu}$, so the fixed-target estimate fails.",
+     "motivation": "For invariant measures a transport estimate $W_1(\\nu,\\text{equilibrium})\\le C\\sqrt{\\text{pressure deficit}}$ is known. Lopes and Oliveira asked whether it extends to all Borel probabilities when entropy and pressure are replaced by their non-invariant (conditional first-symbol) versions. This result answers that question negatively when the classical equilibrium is kept as the fixed target.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The measure $\\nu_0$ is Example 45 of Lopes and Oliveira (arXiv:2611.13904), whose question the result answers.",
+     "contribution": "The proof computes the conditional first-symbol entropy of $\\nu_0$ and shows it equals the maximal value $\\log 2$, using the pointwise bound on $-\\sum t\\log t$ with equality at $(1/2,1/2)$. The obstruction is that the entire future can be changed without changing conditional first-symbol entropy. $W_1(\\nu_0,m)=1/6$ is computed directly. The lower bound $1/8$ for invariant $\\rho$ uses a 1-Lipschitz test function. Together these show the fixed-target estimate fails for every finite $C$."
+    },
+    "zh": {
+     "title": "与公平伯努利平衡态距离较远的零亏损双点测度",
+     "statement": "设 $\\Omega_2=\\{1,2\\}^{\\mathbb N_{\\ge1}}$，赋予超度量 $r(x,y)=2^{-\\min\\{k:\\,x_k\\ne y_k\\}}$，$W_1(\\nu,\\rho)=\\inf_\\pi\\int r\\,d\\pi$（对 $\\nu,\\rho$ 的所有耦合 $\\pi$ 取下确界）。对 Borel 概率测度 $\\nu$，令 $h_{ni}(\\nu)=\\int -\\sum_j p_j\\log p_j\\,d\\nu$，其中 $p_j=E_\\nu[\\mathbf 1_{x_1=j}\\mid\\sigma^{-1}\\mathcal F]$（条件首符号熵，约定 $0\\log 0=0$），并令 $P_{ni}(\\phi)=\\sup_\\nu\\, h_{ni}(\\nu)+\\int\\phi\\,d\\nu$。取 $\\phi\\equiv-\\log 2$，$a=(1,1,1,\\dots)$，$b=(2,1,1,\\dots)$，$\\nu_0=(\\delta_a+\\delta_b)/2$，$m$ 为公平伯努利乘积测度 $(1/2,1/2)^{\\otimes\\mathbb N}$。则：$m$ 是移位不变的，且是在不变概率测度中使 $h_{ni}+\\int\\phi$ 取最大值的唯一者；$P_{ni}(\\phi)=0$；$h_{ni}(\\nu_0)=\\log 2$，故 $\\nu_0$ 的压力亏损 $P_{ni}(\\phi)-h_{ni}(\\nu_0)-\\int\\phi\\,d\\nu_0$ 为 $0$；$W_1(\\nu_0,m)=1/6$；且对每个不变概率测度 $\\rho$ 有 $W_1(\\nu_0,\\rho)\\ge 1/8$。因此对每个实数 $C$，都存在概率测度 $\\nu$ 使 $W_1(\\nu,m)>C\\sqrt{P_{ni}(\\phi)-h_{ni}(\\nu)-\\int\\phi\\,d\\nu}$，即固定目标的估计不成立。",
+     "motivation": "对不变测度，已知有传输估计 $W_1(\\nu,\\text{平衡态})\\le C\\sqrt{\\text{压力亏损}}$。Lopes 与 Oliveira 提出问题：当把熵和压力换成非不变（条件首符号）版本时，该估计能否推广到所有 Borel 概率测度。本结果对“以经典平衡态为固定目标”的情形给出否定回答。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。测度 $\\nu_0$ 即 Lopes 与 Oliveira（arXiv:2611.13904）的例 45，本结果回答了他们提出的问题。",
+     "contribution": "证明计算了 $\\nu_0$ 的条件首符号熵，并利用 $-\\sum t\\log t$ 的逐点上界（在 $(1/2,1/2)$ 处取等）说明其等于最大值 $\\log 2$。障碍在于可以整体改变未来而不改变条件首符号熵。$W_1(\\nu_0,m)=1/6$ 通过直接计算得到，对不变 $\\rho$ 的下界 $1/8$ 使用 1-Lipschitz 检验函数。由此固定目标估计对任意有限 $C$ 都失败。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a fully explicit counterexample on the binary shift with concrete measures, so a newcomer can check every quantity by hand.",
+     "zh": "这是二元移位上带具体测度的显式反例，新手可以手工验证每个量。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean encoding follows the source definitions: Om 2 = ℕ → Fin 2, rr gives 2^{-(k+1)} for the 0-indexed first mismatch k (equal to 2^{-k'} for the 1-indexed k'), and W1, hni (condExp onto comap sh, negMulLog) and Pni are the source's coupling infimum, conditional first-symbol entropy and supremum. The conjuncts cover every assertion of Theorem 1: m is invariant and the unique invariant maximizer, Pni=0, hni ν0=log 2, deficit 0, W1=1/6, W1≥1/8 against every invariant ρ, and failure of the fixed-target bound for every real C (the C ≤ 0 boundary is included because C is quantified over all of ℝ). The statement is non-vacuous and not an encoding accident, since the objects are explicit and the failure is stated with μ_φ = m, which the first conjunct justifies."
+   },
+   "provenance": {
+    "whole_key": "499c2b766ad8dbf9a7698b5cf03038d6ae6c95d7aa9936e1845926aaaef6c63c",
+    "child_key": "eadaad277650b9f2dfca6cc8c3df022dc104bd637098eecaa32537c7296dc6bf",
+    "whole_proposal_sha256": "c6dc3d957ef033bee5f18e94bed0b7e1dc75a1cb8e826b411f929ccd9f3fc115",
+    "whole_audit_sha256": "f4f093a0a5ff3314a64d8a3fd5d1974882ae94f69502d7ac569d975174621619",
+    "proposal_sha256": "a01c6fedcc039cd6e5ade36aa825c5298121dab75406bbb8150db482db94c376",
+    "audit_sha256": "9ea13ca8524a58a608e22c900a5bab4e127ff8018b303fdd1808f3a921a001fd"
+   }
+  },
+  {
+   "id": "direct-a2dee24906fe249a4c7923e3",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "abe8f3c2f675b6a0cf88535ad6526866f1527938776b3abda7c4d23ce8a4d7a8",
+    "bytes": 23857,
+    "locator": "quote_1: bytes 9319..9443 sha256 a35967ea933d737f322f404a50520293011018243e9dc2130daf4ecf641075ab"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory\n\n/-- Source: $\\Omega_d=\\{1..d\\}^{\\mathbb N_{\\ge1}}$, coded as `ℕ → Fin d` (index shifted by one). -/\nabbrev Om (d : ℕ) := ℕ → Fin d\n\n/-- Source: shift $\\sigma(x_1,x_2,\\ldots)=(x_2,x_3,\\ldots)$. -/\ndef sh {d : ℕ} (x : Om d) : Om d := fun n => x (n + 1)\n\n/-- Prepending a symbol: the sequence $jt$. -/\ndef cons {d : ℕ} (i : Fin d) (t : Om d) : Om d := fun n =>\n  match n with\n  | 0 => i\n  | k + 1 => t k\n\n/-- Source: ultrametric $r(x,y)=2^{-\\min\\{k\\ge1:x_k\\ne y_k\\}}$, $r(x,x)=0$ (index shifted). -/\nnoncomputable def rr {d : ℕ} (x y : Om d) : ℝ :=\n  open Classical in\n  if h : ∃ k, x k ≠ y k then (1 / 2 : ℝ) ^ (Nat.find h + 1) else 0\n\n/-- Source: $W_1(\\nu,\\rho)=\\inf$ of $\\int r\\,d\\pi$ over couplings $\\pi$. -/\nnoncomputable def W1 {d : ℕ} (ν ρ : Measure (Om d)) : ℝ :=\n  sInf {c : ℝ | ∃ π : Measure (Om d × Om d), IsProbabilityMeasure π ∧\n    π.map Prod.fst = ν ∧ π.map Prod.snd = ρ ∧ c = ∫ z, rr z.1 z.2 ∂π}\n\n/-- Source: $W_1(\\nu,\\mathcal Z)=\\inf_{\\zeta\\in\\mathcal Z}W_1(\\nu,\\zeta)$. -/\nnoncomputable def W1S {d : ℕ} (ν : Measure (Om d)) (Z : Set (Measure (Om d))) : ℝ :=\n  sInf (W1 ν '' Z)\n\n/-- Source eq. (entropy): $h_{ni}(\\nu)=\\int -\\sum_j p_j\\log p_j\\,d\\nu$,\n$p_j=\\mathbb E_\\nu[1_{x_1=j}\\mid\\sigma^{-1}\\mathcal F]$. -/\nnoncomputable def hni {d : ℕ} (ν : Measure (Om d)) : ℝ :=\n  ∫ x, ∑ j : Fin d, Real.negMulLog\n    ((condExp (MeasurableSpace.comap (sh : Om d → Om d) inferInstance) ν\n      (Set.indicator {y : Om d | y 0 = j} (fun _ => (1 : ℝ)))) x) ∂ν\n\n/-- Source eq. (pressure): $P_{ni}(\\phi)=\\sup_\\nu(h_{ni}(\\nu)+\\int\\phi\\,d\\nu)$. -/\nnoncomputable def Pni {d : ℕ} (φ : Om d → ℝ) : ℝ :=\n  sSup {v : ℝ | ∃ ν : Measure (Om d), IsProbabilityMeasure ν ∧ v = hni ν + ∫ x, φ x ∂ν}\n\n/-- Source Section 3: $R\\eta=\\mathrm{Law}(I,T_1,T_2,\\ldots)$, $I\\sim u_d$, $T\\sim\\eta$ independent. -/\nnoncomputable def Rmap (d : ℕ) (η : Measure (Om d)) : Measure (Om d) :=\n  Measure.map (fun p : Fin d × Om d => cons p.1 p.2)\n    (((d : ENNReal)⁻¹ • (Measure.count : Measure (Fin d))).prod η)\n\n/-- Source: $\\mathcal Z_d=\\{R\\eta:\\eta\\in\\mathcal M_d\\}$. -/\ndef Zd (d : ℕ) : Set (Measure (Om d)) :=\n  {ζ | ∃ η : Measure (Om d), IsProbabilityMeasure η ∧ ζ = Rmap d η}\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 2 ≤ d →\n    (∀ c : ℝ, Pni (fun _ : Om d => c) = c + Real.log d ∧\n      ∀ ν : Measure (Om d), IsProbabilityMeasure ν →\n        (hni ν + ∫ _, c ∂ν = Pni (fun _ : Om d => c) ↔ ν ∈ Zd d)) ∧\n    (∀ ν : Measure (Om d), IsProbabilityMeasure ν →\n      W1S ν (Zd d) ≤ W1 ν (Rmap d (ν.map sh) ) ∧\n      W1 ν (Rmap d (ν.map sh)) ≤\n        1 / (2 * Real.sqrt 2) * Real.sqrt (Real.log d - hni ν)) ∧\n    (∀ c : ℝ, c < 1 / (2 * Real.sqrt 2) →\n      ¬ ∀ ν : Measure (Om 2), IsProbabilityMeasure ν →\n        W1S ν (Zd 2) ≤ c * Real.sqrt (Real.log 2 - hni ν)) ∧\n    (∀ c : ℝ, c < 1 / (2 * Real.sqrt 2) →\n      ¬ ∀ ν : Measure (Om 2), IsProbabilityMeasure ν →\n        W1 ν (Rmap 2 (ν.map sh)) ≤ c * Real.sqrt (Real.log 2 - hni ν))\n",
+   "target_sha256": "676b8a60a38548b6b9de6f94e898c2d754dd37d375f6f9183e1ec55557ddaa15",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "676b8a60a38548b6b9de6f94e898c2d754dd37d375f6f9183e1ec55557ddaa15",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:36.515521955Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1 for Omega_d (general d), r, W_1, h_ni, P_ni. u_d uniform law on {1..d}; for eta in M_d, R eta = Law(I,T_1,T_2,...) with I~u_d and T~eta independent; Z_d={R eta: eta in M_d}; W_1(nu,Z_d)=inf over zeta in Z_d of W_1(nu,zeta). sigma_* nu is the pushforward of nu under the shift.",
+     "domains": "d>=2 integer; c real; nu Borel probability on Omega_d.",
+     "quantifiers": "For all d>=2: for all real c, P_ni(c)=c+log d and (for every probability nu: nu maximizes h_ni+int c iff nu in Z_d); for all probabilities nu, with eta=sigma_*nu: W_1(nu,Z_d) <= W_1(nu,R eta) <= (1/(2 sqrt 2)) sqrt(log d - h_ni(nu)). Sharpness (d=2): for every constant c' < 1/(2 sqrt 2) there is a probability nu violating each of the two bounds with c' in place of 1/(2 sqrt 2).",
+     "assumptions": "d>=2; nu Borel probability. No other hypothesis.",
+     "conclusions": "Pressure formula, exact maximizing set Z_d, the chain of inequalities, and optimality of the constant 1/(2 sqrt 2) in both bounds already for d=2.",
+     "boundaries": "log d - h_ni(nu)=0 exactly when nu in Z_d, then the bound forces W_1(nu,R eta)=0. Equal first marginal case included.",
+     "nonvacuity": "Z_d is nonempty (e.g. R delta_a); the sharpness family nu_eps=(1/2+eps)delta_a+(1/2-eps)delta_b, 0<|eps|<1/2 gives ratio -> 1/(2 sqrt 2).",
+     "why_useful": "Replaces the failed fixed-target estimate with a sharp set-valued Pinsker-type transport bound (Wasserstein to the zero-deficit set) for non-invariant measures.",
+     "prerequisites": "Conditional maximal coupling, finite-alphabet Pinsker inequality, Cauchy-Schwarz; diameter of Omega_d is 1/2 in the first coordinate."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp transport bound to the zero-deficit set for constant potentials on full shifts",
+     "statement": "For $d\\ge2$ let $\\Omega_d=\\{1,\\dots,d\\}^{\\mathbb N_{\\ge1}}$ with $r$, $W_1$, $h_{ni}$, $P_{ni}$ as in the binary case. Let $u_d$ be the uniform law on $\\{1,\\dots,d\\}$, $\\mathcal M_d$ the Borel probabilities on $\\Omega_d$, and for $\\eta\\in\\mathcal M_d$ let $R\\eta=\\mathrm{Law}(I,T_1,T_2,\\dots)$ with $I\\sim u_d$ and $T\\sim\\eta$ independent. Put $Z_d=\\{R\\eta:\\eta\\in\\mathcal M_d\\}$ and $W_1(\\nu,Z_d)=\\inf_{\\zeta\\in Z_d}W_1(\\nu,\\zeta)$. For every real constant $c$: $P_{ni}(c)=c+\\log d$, and a probability $\\nu$ maximizes $h_{ni}+\\int c\\,d\\nu$ if and only if $\\nu\\in Z_d$. For every probability $\\nu$, with $\\eta=\\sigma_*\\nu$, $W_1(\\nu,Z_d)\\le W_1(\\nu,R\\eta)\\le \\frac{1}{2\\sqrt2}\\sqrt{\\log d-h_{ni}(\\nu)}$. The constant $1/(2\\sqrt2)$ is optimal already for $d=2$: for every $c'<1/(2\\sqrt2)$ there is a probability $\\nu$ violating each of the two bounds with $c'$ in place of $1/(2\\sqrt2)$.",
+     "motivation": "Since the fixed classical equilibrium cannot be the target (see the two-point example), one looks for a replacement. Measuring the distance to the whole set of zero-deficit measures gives a Pinsker-type transport estimate that is valid for all non-invariant probabilities.",
+     "credit": "Proved by the paper's authors, Ma and Zhang. It uses Pinsker's inequality (as in Sason–Verdú) and a conditional maximal coupling, and responds to the transport question of Lopes and Oliveira.",
+     "contribution": "The proof couples $\\nu$ with $R\\sigma_*\\nu$ conditionally on the future: given the tail, the first symbol is coupled maximally with the uniform law. The coupling cost is bounded using the diameter $1/2$ of $\\Omega_d$ and the finite-alphabet Pinsker inequality, and Cauchy–Schwarz turns the average into the stated square-root bound. A family $\\nu_\\varepsilon=(1/2+\\varepsilon)\\delta_a+(1/2-\\varepsilon)\\delta_b$ shows the constant cannot be improved."
+    },
+    "zh": {
+     "title": "全移位上常值位势到零亏损集的最优传输界",
+     "statement": "对 $d\\ge2$，令 $\\Omega_d=\\{1,\\dots,d\\}^{\\mathbb N_{\\ge1}}$，$r$、$W_1$、$h_{ni}$、$P_{ni}$ 与二元情形的定义相同。设 $u_d$ 为 $\\{1,\\dots,d\\}$ 上的均匀分布，$\\mathcal M_d$ 为 $\\Omega_d$ 上的 Borel 概率测度全体；对 $\\eta\\in\\mathcal M_d$，令 $R\\eta=\\mathrm{Law}(I,T_1,T_2,\\dots)$，其中 $I\\sim u_d$ 与 $T\\sim\\eta$ 相互独立。记 $Z_d=\\{R\\eta:\\eta\\in\\mathcal M_d\\}$，$W_1(\\nu,Z_d)=\\inf_{\\zeta\\in Z_d}W_1(\\nu,\\zeta)$。对任意实常数 $c$：$P_{ni}(c)=c+\\log d$，且概率测度 $\\nu$ 使 $h_{ni}+\\int c\\,d\\nu$ 最大当且仅当 $\\nu\\in Z_d$。对每个概率测度 $\\nu$，取 $\\eta=\\sigma_*\\nu$，有 $W_1(\\nu,Z_d)\\le W_1(\\nu,R\\eta)\\le \\frac{1}{2\\sqrt2}\\sqrt{\\log d-h_{ni}(\\nu)}$。常数 $1/(2\\sqrt2)$ 在 $d=2$ 时已是最优：对每个 $c'<1/(2\\sqrt2)$，存在概率测度 $\\nu$ 使两个不等式在以 $c'$ 代替 $1/(2\\sqrt2)$ 后都不成立。",
+     "motivation": "既然固定的经典平衡态不能作为目标（见双点例子），就需要寻找替代。度量到整个零亏损测度集的距离，可以得到对所有非不变概率测度都成立的 Pinsker 型传输估计。",
+     "credit": "由本文作者 Ma 与 Zhang 证明，使用了 Pinsker 不等式（如 Sason–Verdú）和条件最大耦合，回应了 Lopes 与 Oliveira 的传输问题。",
+     "contribution": "证明在给定未来的条件下，把 $\\nu$ 与 $R\\sigma_*\\nu$ 耦合：给定尾部，首符号与均匀分布做最大耦合。利用 $\\Omega_d$ 的直径 $1/2$ 和有限字母表 Pinsker 不等式控制耦合代价，再由 Cauchy–Schwarz 得到平方根界。族 $\\nu_\\varepsilon=(1/2+\\varepsilon)\\delta_a+(1/2-\\varepsilon)\\delta_b$ 说明该常数不可改进。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the central positive result and fairly self-contained, but it needs conditional couplings and Pinsker's inequality.",
+     "zh": "这是核心的正面结果，相对自成一体，但需要条件耦合与 Pinsker 不等式。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Rmap is the pushforward under prepending of (uniform on Fin d) × η, which is the source's R η, and Zd is the set of these over probability η. The Lean statement gives the pressure formula c+log d, the exact maximizing set Zd, the chain W1S ≤ W1(ν,R σ_*ν) ≤ (1/(2√2))√(log d − hni ν) for every probability ν and d ≥ 2, and sharpness at d=2 for both quantities as 'no c below 1/(2√2) works'. This is exactly 'the constant cannot be decreased ... already when d=2'. The truncation and sign issues are handled, since sqrt of a nonpositive argument is 0 and the deficit is ≥ 0 anyway."
+   },
+   "provenance": {
+    "whole_key": "499c2b766ad8dbf9a7698b5cf03038d6ae6c95d7aa9936e1845926aaaef6c63c",
+    "child_key": "dc82a1b512a652e9c7e742a6fd30526e59abb200a31777f356650c13e5723033",
+    "whole_proposal_sha256": "c6dc3d957ef033bee5f18e94bed0b7e1dc75a1cb8e826b411f929ccd9f3fc115",
+    "whole_audit_sha256": "f4f093a0a5ff3314a64d8a3fd5d1974882ae94f69502d7ac569d975174621619",
+    "proposal_sha256": "a13f2f5f6c1e88c8060ef042ce7fd0d85a9b9f0deb9c0cf5e255f8a1c24555a0",
+    "audit_sha256": "7fc240823c9efe55ed8e16a3986a842e3542d170cb98f3a0d2d72b749f0b9e9e"
+   }
+  },
+  {
+   "id": "direct-48124adb1ccf9f0a506cd75e",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "abe8f3c2f675b6a0cf88535ad6526866f1527938776b3abda7c4d23ce8a4d7a8",
+    "bytes": 23857,
+    "locator": "quote_1: bytes 13596..13660 sha256 22c134a9b9c43598e1a90f9540da7176c06438adfcc1cfef029309446dc71495"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory\n\n/-- Source: $\\Omega_d=\\{1..d\\}^{\\mathbb N_{\\ge1}}$, coded as `ℕ → Fin d` (index shifted by one). -/\nabbrev Om (d : ℕ) := ℕ → Fin d\n\n/-- Source: shift $\\sigma(x_1,x_2,\\ldots)=(x_2,x_3,\\ldots)$. -/\ndef sh {d : ℕ} (x : Om d) : Om d := fun n => x (n + 1)\n\n/-- Prepending a symbol: the sequence $jt$. -/\ndef cons {d : ℕ} (i : Fin d) (t : Om d) : Om d := fun n =>\n  match n with\n  | 0 => i\n  | k + 1 => t k\n\n/-- Source: ultrametric $r(x,y)=2^{-\\min\\{k\\ge1:x_k\\ne y_k\\}}$, $r(x,x)=0$ (index shifted). -/\nnoncomputable def rr {d : ℕ} (x y : Om d) : ℝ :=\n  open Classical in\n  if h : ∃ k, x k ≠ y k then (1 / 2 : ℝ) ^ (Nat.find h + 1) else 0\n\n/-- Source: $W_1(\\nu,\\rho)=\\inf$ of $\\int r\\,d\\pi$ over couplings $\\pi$. -/\nnoncomputable def W1 {d : ℕ} (ν ρ : Measure (Om d)) : ℝ :=\n  sInf {c : ℝ | ∃ π : Measure (Om d × Om d), IsProbabilityMeasure π ∧\n    π.map Prod.fst = ν ∧ π.map Prod.snd = ρ ∧ c = ∫ z, rr z.1 z.2 ∂π}\n\n/-- Source: $W_1(\\nu,\\mathcal Z)=\\inf_{\\zeta\\in\\mathcal Z}W_1(\\nu,\\zeta)$. -/\nnoncomputable def W1S {d : ℕ} (ν : Measure (Om d)) (Z : Set (Measure (Om d))) : ℝ :=\n  sInf (W1 ν '' Z)\n\n/-- Source eq. (entropy): $h_{ni}(\\nu)=\\int -\\sum_j p_j\\log p_j\\,d\\nu$,\n$p_j=\\mathbb E_\\nu[1_{x_1=j}\\mid\\sigma^{-1}\\mathcal F]$. -/\nnoncomputable def hni {d : ℕ} (ν : Measure (Om d)) : ℝ :=\n  ∫ x, ∑ j : Fin d, Real.negMulLog\n    ((condExp (MeasurableSpace.comap (sh : Om d → Om d) inferInstance) ν\n      (Set.indicator {y : Om d | y 0 = j} (fun _ => (1 : ℝ)))) x) ∂ν\n\n/-- Source eq. (pressure): $P_{ni}(\\phi)=\\sup_\\nu(h_{ni}(\\nu)+\\int\\phi\\,d\\nu)$. -/\nnoncomputable def Pni {d : ℕ} (φ : Om d → ℝ) : ℝ :=\n  sSup {v : ℝ | ∃ ν : Measure (Om d), IsProbabilityMeasure ν ∧ v = hni ν + ∫ x, φ x ∂ν}\n\n/-- Source: $R_q\\eta(dj,dt)=q_j(t)\\eta(dt)$ (with `q j t` $=q_j(t)$), pushed to $\\Omega_d$ by $(j,t)\\mapsto jt$. -/\nnoncomputable def Rq (d : ℕ) (q : Fin d → Om d → ℝ) (η : Measure (Om d)) : Measure (Om d) :=\n  Measure.map (fun p : Fin d × Om d => cons p.1 p.2)\n    (((Measure.count : Measure (Fin d)).prod η).withDensity\n      (fun p => ENNReal.ofReal (q p.1 p.2)))\n\n/-- Source: $\\mathcal Z_J=\\{R_J\\eta:\\eta\\in\\mathcal M_d\\}$, $R_J\\eta(dj,dt)=J(jt)\\eta(dt)$. -/\ndef ZJ (d : ℕ) (J : Om d → ℝ) : Set (Measure (Om d)) :=\n  {ζ | ∃ η : Measure (Om d), IsProbabilityMeasure η ∧ ζ = Rq d (fun j t => J (cons j t)) η}\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 2 ≤ d → ∀ J : Om d → ℝ,\n    (∀ x, 0 < J x) → (∃ C α : ℝ, 0 < α ∧ ∀ x y, |J x - J y| ≤ C * rr x y ^ α) →\n    (∀ t : Om d, ∑ j : Fin d, J (cons j t) = 1) →\n    Pni (fun x => Real.log (J x)) = 0 ∧\n    (∀ ν : Measure (Om d), IsProbabilityMeasure ν →\n      (hni ν + ∫ x, Real.log (J x) ∂ν = Pni (fun x => Real.log (J x)) ↔ ν ∈ ZJ d J)) ∧\n    (∀ ν : Measure (Om d), IsProbabilityMeasure ν →\n      W1S ν (ZJ d J) ≤ W1 ν (Rq d (fun j t => J (cons j t)) (ν.map sh)) ∧\n      W1 ν (Rq d (fun j t => J (cons j t)) (ν.map sh)) ≤\n        1 / (2 * Real.sqrt 2) * Real.sqrt (-hni ν - ∫ x, Real.log (J x) ∂ν)) ∧\n    ¬ ∃ μ : Measure (Om d), IsProbabilityMeasure μ ∧ ∃ C : ℝ,\n      ∀ ν : Measure (Om d), IsProbabilityMeasure ν →\n        W1 ν μ ≤ C * Real.sqrt (-hni ν - ∫ x, Real.log (J x) ∂ν)\n",
+   "target_sha256": "a99930e3fb25a6cf070dd69be0467dc09a9a2ec067b5ef4765ad720d2341331e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a99930e3fb25a6cf070dd69be0467dc09a9a2ec067b5ef4765ad720d2341331e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:44.284033019Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As c1/c2. For J: Omega_d->(0,inf) Holder with sum_j J(jt)=1 for all t, R_J eta(dj,dt)=J(jt) eta(dt) (law on Omega_d via (j,t)->jt) and Z_J={R_J eta: eta in M_d}.",
+     "domains": "d>=2; J positive Holder on Omega_d (w.r.t. r, some exponent alpha>0); nu Borel probability.",
+     "quantifiers": "For every d>=2 and every such J: P_ni(log J)=0; for all probabilities nu, nu maximizes h_ni+int log J iff nu in Z_J; for all nu, W_1(nu,Z_J) <= W_1(nu,R_J sigma_*nu) <= (1/(2 sqrt 2)) sqrt(-h_ni(nu)-int log J dnu); and there is no probability mu and finite C with W_1(nu,mu) <= C sqrt(-h_ni(nu)-int log J dnu) for all nu.",
+     "assumptions": "J>0, Holder continuous, sum_j J(jt)=1 for every t.",
+     "conclusions": "As in the quantifiers.",
+     "boundaries": "J=1/d recovers c2 with c=-log d. Zero deficit exactly on Z_J.",
+     "nonvacuity": "J = 1/d constant is an admissible normalized Jacobian; Bernoulli weights also work.",
+     "why_useful": "Extends the sharp set-valued bound to normalized Holder Jacobians and shows no single fixed target can work (nonuniqueness of zero-deficit laws).",
+     "prerequisites": "Conditional coupling and Pinsker for non-uniform positive q; relative entropy identity; Lopes-Oliveira Prop 20 and Thm 26."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Transport bound for normalized positive Hölder Jacobians",
+     "statement": "Let $d\\ge2$ and let $J:\\Omega_d\\to(0,\\infty)$ be Hölder continuous (for $r$, some exponent $\\alpha>0$) with $\\sum_j J(jt)=1$ for every $t\\in\\Omega_d$. For a probability $\\eta$ let $R_J\\eta$ be the law of $jt$ where $(j,t)$ has distribution $J(jt)\\,\\eta(dt)$ on $\\{1,\\dots,d\\}\\times\\Omega_d$, and let $Z_J=\\{R_J\\eta:\\eta\\in\\mathcal M_d\\}$. Then $P_{ni}(\\log J)=0$; a probability $\\nu$ maximizes $h_{ni}+\\int\\log J\\,d\\nu$ iff $\\nu\\in Z_J$; for every probability $\\nu$, $W_1(\\nu,Z_J)\\le W_1(\\nu,R_J\\sigma_*\\nu)\\le\\frac1{2\\sqrt2}\\sqrt{-h_{ni}(\\nu)-\\int\\log J\\,d\\nu}$; and there is no single probability $\\mu$ and finite $C$ with $W_1(\\nu,\\mu)\\le C\\sqrt{-h_{ni}(\\nu)-\\int\\log J\\,d\\nu}$ for all $\\nu$.",
+     "motivation": "Normalized Jacobians are the natural non-constant potentials in thermodynamic formalism, and the constant case is $J\\equiv1/d$. The result shows that the set-valued bound survives for them, while no fixed target works, because zero-deficit measures are not unique.",
+     "credit": "Stated by the paper's authors, Ma and Zhang, as a corollary of the same conditional coupling. It uses the relative entropy identity of Lopes and Mengue, Pinsker's inequality, and results of Lopes and Oliveira (Prop. 20, Thm. 26).",
+     "contribution": "The proof rewrites the deficit as a conditional relative entropy between the first-symbol law and $J$ and applies the conditional coupling of the constant case with non-uniform weights, followed by Pinsker. The identification of the maximizers with $Z_J$ comes from vanishing of this relative entropy. Non-uniqueness of zero-deficit laws excludes any fixed target."
+    },
+    "zh": {
+     "title": "归一化正 Hölder Jacobian 的传输界",
+     "statement": "设 $d\\ge2$，$J:\\Omega_d\\to(0,\\infty)$ 为 Hölder 连续（关于 $r$，某指数 $\\alpha>0$），且对每个 $t\\in\\Omega_d$ 有 $\\sum_j J(jt)=1$。对概率测度 $\\eta$，令 $R_J\\eta$ 为 $jt$ 的分布，其中 $(j,t)$ 在 $\\{1,\\dots,d\\}\\times\\Omega_d$ 上服从 $J(jt)\\,\\eta(dt)$；令 $Z_J=\\{R_J\\eta:\\eta\\in\\mathcal M_d\\}$。则 $P_{ni}(\\log J)=0$；概率测度 $\\nu$ 使 $h_{ni}+\\int\\log J\\,d\\nu$ 最大当且仅当 $\\nu\\in Z_J$；对每个概率测度 $\\nu$ 有 $W_1(\\nu,Z_J)\\le W_1(\\nu,R_J\\sigma_*\\nu)\\le\\frac1{2\\sqrt2}\\sqrt{-h_{ni}(\\nu)-\\int\\log J\\,d\\nu}$；并且不存在单个概率测度 $\\mu$ 和有限常数 $C$，使得对所有 $\\nu$ 都有 $W_1(\\nu,\\mu)\\le C\\sqrt{-h_{ni}(\\nu)-\\int\\log J\\,d\\nu}$。",
+     "motivation": "归一化 Jacobian 是热力学形式体系中自然的非常值位势，常值情形对应 $J\\equiv1/d$。结果表明集合值界对它们仍然成立，而由于零亏损测度不唯一，任何固定目标都不可行。",
+     "credit": "由本文作者 Ma 与 Zhang 作为同一条件耦合的推论给出。使用了 Lopes 与 Mengue 的相对熵恒等式、Pinsker 不等式，以及 Lopes 与 Oliveira 的结果（命题 20、定理 26）。",
+     "contribution": "证明把亏损改写为首符号分布相对于 $J$ 的条件相对熵，对常值情形的条件耦合加以非均匀权重的推广，再用 Pinsker 不等式。最大化测度恰为 $Z_J$ 来自该相对熵为零。零亏损测度的非唯一性排除了任何固定目标。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It extends the constant-potential bound by the same coupling idea, so it is best read after that case.",
+     "zh": "它用同一耦合思想推广常值位势情形，宜在后者之后阅读。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a2dee24906fe249a4c7923e3"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses (J>0, Hölder with some exponent, Σ_j J(jt)=1 for all t) are encoded faithfully, and Rq with density J(cons j t) against count × η is R_J η. The conclusions Pni(log J)=0, the maximizing set iff ZJ, the two-step bound with constant 1/(2√2), and 'no single fixed probability μ with any real C' all appear. The last conjunct reads the source's 'no single fixed probability can replace Z_J' as non-existence of μ and C, which is the natural reading."
+   },
+   "provenance": {
+    "whole_key": "499c2b766ad8dbf9a7698b5cf03038d6ae6c95d7aa9936e1845926aaaef6c63c",
+    "child_key": "10efa05273996b55cf2246452f3c10e920af8e14e9bbeaf9e9dac506bcd6a5e0",
+    "whole_proposal_sha256": "c6dc3d957ef033bee5f18e94bed0b7e1dc75a1cb8e826b411f929ccd9f3fc115",
+    "whole_audit_sha256": "f4f093a0a5ff3314a64d8a3fd5d1974882ae94f69502d7ac569d975174621619",
+    "proposal_sha256": "3678218506d51f61130a0ac41919c9af549670683e02037dc28bbae9107281e9",
+    "audit_sha256": "b7c94212a8a8fd75ec4fe6cd5c2b053bd2985e3fd62efa88269fe43b7cf62a8b"
+   }
+  },
+  {
+   "id": "direct-6d29d86b94eb346681e8ea3a",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "abe8f3c2f675b6a0cf88535ad6526866f1527938776b3abda7c4d23ce8a4d7a8",
+    "bytes": 23857,
+    "locator": "quote_1: bytes 16010..16079 sha256 15c98112f0c587c343c6cd815a639c6c3abd81febfcb3c07547d3a0351c620e0"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory\n\n/-- Source: $\\Omega_d=\\{1..d\\}^{\\mathbb N_{\\ge1}}$, coded as `ℕ → Fin d` (index shifted by one). -/\nabbrev Om (d : ℕ) := ℕ → Fin d\n\n/-- Source: shift $\\sigma(x_1,x_2,\\ldots)=(x_2,x_3,\\ldots)$. -/\ndef sh {d : ℕ} (x : Om d) : Om d := fun n => x (n + 1)\n\n/-- Prepending a symbol: the sequence $jt$. -/\ndef cons {d : ℕ} (i : Fin d) (t : Om d) : Om d := fun n =>\n  match n with\n  | 0 => i\n  | k + 1 => t k\n\n/-- Source: ultrametric $r(x,y)=2^{-\\min\\{k\\ge1:x_k\\ne y_k\\}}$, $r(x,x)=0$ (index shifted). -/\nnoncomputable def rr {d : ℕ} (x y : Om d) : ℝ :=\n  open Classical in\n  if h : ∃ k, x k ≠ y k then (1 / 2 : ℝ) ^ (Nat.find h + 1) else 0\n\n/-- Source: $W_1(\\nu,\\rho)=\\inf$ of $\\int r\\,d\\pi$ over couplings $\\pi$. -/\nnoncomputable def W1 {d : ℕ} (ν ρ : Measure (Om d)) : ℝ :=\n  sInf {c : ℝ | ∃ π : Measure (Om d × Om d), IsProbabilityMeasure π ∧\n    π.map Prod.fst = ν ∧ π.map Prod.snd = ρ ∧ c = ∫ z, rr z.1 z.2 ∂π}\n\n/-- Source: $W_1(\\nu,\\mathcal Z)=\\inf_{\\zeta\\in\\mathcal Z}W_1(\\nu,\\zeta)$. -/\nnoncomputable def W1S {d : ℕ} (ν : Measure (Om d)) (Z : Set (Measure (Om d))) : ℝ :=\n  sInf (W1 ν '' Z)\n\n/-- Source eq. (entropy): $h_{ni}(\\nu)=\\int -\\sum_j p_j\\log p_j\\,d\\nu$,\n$p_j=\\mathbb E_\\nu[1_{x_1=j}\\mid\\sigma^{-1}\\mathcal F]$. -/\nnoncomputable def hni {d : ℕ} (ν : Measure (Om d)) : ℝ :=\n  ∫ x, ∑ j : Fin d, Real.negMulLog\n    ((condExp (MeasurableSpace.comap (sh : Om d → Om d) inferInstance) ν\n      (Set.indicator {y : Om d | y 0 = j} (fun _ => (1 : ℝ)))) x) ∂ν\n\n/-- Source eq. (pressure): $P_{ni}(\\phi)=\\sup_\\nu(h_{ni}(\\nu)+\\int\\phi\\,d\\nu)$. -/\nnoncomputable def Pni {d : ℕ} (φ : Om d → ℝ) : ℝ :=\n  sSup {v : ℝ | ∃ ν : Measure (Om d), IsProbabilityMeasure ν ∧ v = hni ν + ∫ x, φ x ∂ν}\n\n/-- Source: $R_q\\eta(dj,dt)=q_j(t)\\eta(dt)$ (with `q j t` $=q_j(t)$), pushed to $\\Omega_d$ by $(j,t)\\mapsto jt$. -/\nnoncomputable def Rq (d : ℕ) (q : Fin d → Om d → ℝ) (η : Measure (Om d)) : Measure (Om d) :=\n  Measure.map (fun p : Fin d × Om d => cons p.1 p.2)\n    (((Measure.count : Measure (Fin d)).prod η).withDensity\n      (fun p => ENNReal.ofReal (q p.1 p.2)))\n\n/-- Source Section 4: $F(t)=\\log\\sum_j e^{\\phi(jt)}$. -/\nnoncomputable def Flog {d : ℕ} (φ : Om d → ℝ) (t : Om d) : ℝ :=\n  Real.log (∑ j : Fin d, Real.exp (φ (cons j t)))\n\n/-- Source: $M=\\max_t F(t)$. -/\nnoncomputable def Mmax {d : ℕ} (φ : Om d → ℝ) : ℝ := ⨆ t : Om d, Flog φ t\n\n/-- Source: $S=\\{t:F(t)=M\\}$. -/\ndef Sset {d : ℕ} (φ : Om d → ℝ) : Set (Om d) := {t | Flog φ t = Mmax φ}\n\n/-- Source: $q_j(t)=e^{\\phi(jt)-F(t)}$. -/\nnoncomputable def qfun {d : ℕ} (φ : Om d → ℝ) (j : Fin d) (t : Om d) : ℝ :=\n  Real.exp (φ (cons j t) - Flog φ t)\n\n/-- Source: $\\mathcal Z_\\phi=\\{R_q\\eta:\\eta\\in\\mathcal M_d,\\ \\eta(S)=1\\}$. -/\ndef Zphi {d : ℕ} (φ : Om d → ℝ) : Set (Measure (Om d)) :=\n  {ζ | ∃ η : Measure (Om d), IsProbabilityMeasure η ∧ η (Sset φ) = 1 ∧ ζ = Rq d (qfun φ) η}\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 2 ≤ d → ∀ φ : Om d → ℝ, Continuous φ →\n    Pni φ = Mmax φ ∧\n    (∀ ν : Measure (Om d),\n      ν ∈ Zphi φ ↔ (IsProbabilityMeasure ν ∧ hni ν + ∫ x, φ x ∂ν = Pni φ)) ∧\n    ∀ L : ℝ, 0 ≤ L → (∀ x y : Om d, |φ x - φ y| ≤ L * rr x y) →\n      ((∃ C : ℝ, 0 < C ∧ ∀ ν : Measure (Om d), IsProbabilityMeasure ν →\n          W1S ν (Zphi φ) ≤ C * Real.sqrt (Pni φ - hni ν - ∫ x, φ x ∂ν)) ↔\n        ∃ κ : ℝ, 0 < κ ∧ ∀ t : Om d,\n          κ * (sInf (rr t '' Sset φ)) ^ 2 ≤ Mmax φ - Flog φ t) ∧\n      (∀ κ : ℝ, 0 < κ →\n        (∀ t : Om d, κ * (sInf (rr t '' Sset φ)) ^ 2 ≤ Mmax φ - Flog φ t) →\n        ∀ ν : Measure (Om d), IsProbabilityMeasure ν →\n          W1S ν (Zphi φ) ≤ Real.sqrt (1 / 8 + (1 / 2 + L / 4) ^ 2 / κ) *\n            Real.sqrt (Pni φ - hni ν - ∫ x, φ x ∂ν))\n",
+   "target_sha256": "53a59fce009caa205c5c1e87986d27124fa3ff26382f965c51fcab4637b76fb3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "53a59fce009caa205c5c1e87986d27124fa3ff26382f965c51fcab4637b76fb3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:52.538745775Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As c1 (general d). For continuous phi: F(t)=log sum_j exp(phi(jt)), q_j(t)=exp(phi(jt)-F(t)), M=max_t F, S={t: F(t)=M}, g=M-F, R_q eta(dj,dt)=q_j(t) eta(dt), Z_phi={R_q eta: eta in M_d, eta(S)=1}, r(t,S)=min_{s in S} r(t,s). Lipschitz with constant L means |phi(x)-phi(y)|<=L r(x,y).",
+     "domains": "d>=2; phi: Omega_d->R continuous (resp. L-Lipschitz); kappa>0; C>0; nu Borel probability.",
+     "quantifiers": "For every continuous phi: P_ni(phi)=M and the maximizing set equals Z_phi. For every L-Lipschitz phi: (exists finite C>0 with W_1(nu,Z_phi) <= C sqrt(P_ni(phi)-h_ni(nu)-int phi dnu) for all nu) iff (exists kappa>0 with g(t) >= kappa r(t,S)^2 for all t); moreover if growth holds with kappa then the bound holds with C=sqrt(1/8+(1/2+L/4)^2/kappa).",
+     "assumptions": "phi continuous; for the equivalence, Lipschitz with constant L>=0 for r.",
+     "conclusions": "Pressure formula, description of the maximizing set, the iff criterion, and the explicit constant.",
+     "boundaries": "S is nonempty by compactness; points t in S give r(t,S)=0 and g=0. L=0 allowed.",
+     "nonvacuity": "Locally constant potentials in Examples 27/28 of Lopes-Oliveira satisfy the growth condition with kappa=4 (source); constant potentials give S=Omega_d.",
+     "why_useful": "Exactly characterizes when a Pinsker-type transport bound to the maximizing set exists for unnormalized potentials.",
+     "prerequisites": "Decomposition of the deficit into conditional relative entropy plus integral of g; conditional coupling (c2/c3); Lipschitz softmax estimate; Cauchy-Schwarz."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Criterion for a square-root deficit bound to the maximizing set for Lipschitz potentials",
+     "statement": "Let $d\\ge2$ and $\\phi:\\Omega_d\\to\\mathbb R$ continuous. Put $F(t)=\\log\\sum_j e^{\\phi(jt)}$, $q_j(t)=e^{\\phi(jt)-F(t)}$, $M=\\max_tF$, $S=\\{t:F(t)=M\\}$, $g=M-F$, $R_q\\eta(dj,dt)=q_j(t)\\eta(dt)$ (read as a law on $\\Omega_d$ via $(j,t)\\mapsto jt$), and $Z_\\phi=\\{R_q\\eta:\\eta\\in\\mathcal M_d,\\ \\eta(S)=1\\}$. Then $P_{ni}(\\phi)=M$ and the maximizing set of $h_{ni}+\\int\\phi\\,d\\nu$ is exactly $Z_\\phi$. If $\\phi$ is $L$-Lipschitz ($|\\phi(x)-\\phi(y)|\\le L\\,r(x,y)$, $L\\ge0$), then the following are equivalent: (i) there is a finite $C>0$ with $W_1(\\nu,Z_\\phi)\\le C\\sqrt{P_{ni}(\\phi)-h_{ni}(\\nu)-\\int\\phi\\,d\\nu}$ for all probabilities $\\nu$; (ii) there is $\\kappa>0$ with $g(t)\\ge\\kappa\\,r(t,S)^2$ for all $t$, where $r(t,S)=\\min_{s\\in S}r(t,s)$. Moreover, if the growth condition holds with $\\kappa$, the bound holds with $C=\\sqrt{1/8+(1/2+L/4)^2/\\kappa}$.",
+     "motivation": "For unnormalized potentials one asks exactly when a Pinsker-type transport bound to the maximizing set exists. The answer is quadratic growth of the conditional log-partition function away from its maximum.",
+     "credit": "Proved by the paper's authors, Ma and Zhang, building on their conditional coupling and the pressure framework of Lopes and Oliveira.",
+     "contribution": "The deficit is decomposed into a conditional relative entropy plus $\\int g\\,d\\eta$. The coupling of the constant case controls the first part, while a Lipschitz softmax estimate and Cauchy–Schwarz handle the displacement of the tail toward $S$, which gives sufficiency with an explicit constant. For necessity, a bound on the transport cost forces quadratic growth of $g$ near $S$."
+    },
+    "zh": {
+     "title": "Lipschitz 位势到最大化集的平方根亏损界的判据",
+     "statement": "设 $d\\ge2$，$\\phi:\\Omega_d\\to\\mathbb R$ 连续。令 $F(t)=\\log\\sum_j e^{\\phi(jt)}$，$q_j(t)=e^{\\phi(jt)-F(t)}$，$M=\\max_tF$，$S=\\{t:F(t)=M\\}$，$g=M-F$，$R_q\\eta(dj,dt)=q_j(t)\\eta(dt)$（通过 $(j,t)\\mapsto jt$ 视为 $\\Omega_d$ 上的分布），$Z_\\phi=\\{R_q\\eta:\\eta\\in\\mathcal M_d,\\ \\eta(S)=1\\}$。则 $P_{ni}(\\phi)=M$，且 $h_{ni}+\\int\\phi\\,d\\nu$ 的最大化集恰为 $Z_\\phi$。若 $\\phi$ 是 $L$-Lipschitz 的（$|\\phi(x)-\\phi(y)|\\le L\\,r(x,y)$，$L\\ge0$），则下列等价：(i) 存在有限 $C>0$，使对所有概率测度 $\\nu$ 有 $W_1(\\nu,Z_\\phi)\\le C\\sqrt{P_{ni}(\\phi)-h_{ni}(\\nu)-\\int\\phi\\,d\\nu}$；(ii) 存在 $\\kappa>0$，使对所有 $t$ 有 $g(t)\\ge\\kappa\\,r(t,S)^2$，其中 $r(t,S)=\\min_{s\\in S}r(t,s)$。此外，若增长条件以 $\\kappa$ 成立，则该界在 $C=\\sqrt{1/8+(1/2+L/4)^2/\\kappa}$ 时成立。",
+     "motivation": "对未归一化的位势，问题是何时存在到最大化集的 Pinsker 型传输界。答案是条件对数配分函数在远离最大值处具有二次增长。",
+     "credit": "由本文作者 Ma 与 Zhang 证明，建立在他们的条件耦合以及 Lopes 与 Oliveira 的压力框架之上。",
+     "contribution": "把亏损分解为条件相对熵加 $\\int g\\,d\\eta$。常值情形的耦合控制第一部分，而 Lipschitz softmax 估计与 Cauchy–Schwarz 处理尾部向 $S$ 的位移，由此得到带显式常数的充分性。必要性则由传输代价的界推出 $g$ 在 $S$ 附近的二次增长。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the most general and technical statement, combining the coupling argument with a two-sided analysis of the log-partition function.",
+     "zh": "这是最一般也最技术性的结论，结合了耦合论证与对数配分函数的双向分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a2dee24906fe249a4c7923e3"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-48124adb1ccf9f0a506cd75e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Flog, Mmax (iSup, bounded since φ is continuous on a compact space), Sset, qfun and Zphi follow the source definitions, with r(t,S) as sInf over the compact S, which equals the min. The Lean statement has the pressure formula Pni=M and the maximizing-set characterization for continuous φ. For L-Lipschitz φ it has the iff between the existence of C>0 satisfying the sqrt-deficit bound and the existence of κ>0 satisfying quadratic growth, plus the explicit constant sqrt(1/8+(1/2+L/4)²/κ) under growth with κ. Quantifier order and the L≥0 assumption match the source."
+   },
+   "provenance": {
+    "whole_key": "499c2b766ad8dbf9a7698b5cf03038d6ae6c95d7aa9936e1845926aaaef6c63c",
+    "child_key": "4f1dba5aa8ed7f16dca63b03f52fc7b1523c6168cc06adf490f806027cddf8d2",
+    "whole_proposal_sha256": "c6dc3d957ef033bee5f18e94bed0b7e1dc75a1cb8e826b411f929ccd9f3fc115",
+    "whole_audit_sha256": "f4f093a0a5ff3314a64d8a3fd5d1974882ae94f69502d7ac569d975174621619",
+    "proposal_sha256": "70717cf753f88dd2a0fa0eff42fb6e624d40e70e53e1121f635ff2ab4bda21a5",
+    "audit_sha256": "1e118919bc9a8392ccb321f0cb6aa79d200498b4abe32dcc30d3a5089f7aa0ca"
+   }
+  },
+  {
+   "id": "direct-13e30d25f722d1d36cc6e2f6",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "abe8f3c2f675b6a0cf88535ad6526866f1527938776b3abda7c4d23ce8a4d7a8",
+    "bytes": 23857,
+    "locator": "quote_1: bytes 19060..19128 sha256 0f97a8ad6683fd574a27f2f66fe81c24d299202b23ba5b1fd2885cf381f41a50"
+   },
+   "lean": "import Mathlib\n\nopen MeasureTheory\n\n/-- Source: $\\Omega_d=\\{1..d\\}^{\\mathbb N_{\\ge1}}$, coded as `ℕ → Fin d` (index shifted by one). -/\nabbrev Om (d : ℕ) := ℕ → Fin d\n\n/-- Source: shift $\\sigma(x_1,x_2,\\ldots)=(x_2,x_3,\\ldots)$. -/\ndef sh {d : ℕ} (x : Om d) : Om d := fun n => x (n + 1)\n\n/-- Prepending a symbol: the sequence $jt$. -/\ndef cons {d : ℕ} (i : Fin d) (t : Om d) : Om d := fun n =>\n  match n with\n  | 0 => i\n  | k + 1 => t k\n\n/-- Source: ultrametric $r(x,y)=2^{-\\min\\{k\\ge1:x_k\\ne y_k\\}}$, $r(x,x)=0$ (index shifted). -/\nnoncomputable def rr {d : ℕ} (x y : Om d) : ℝ :=\n  open Classical in\n  if h : ∃ k, x k ≠ y k then (1 / 2 : ℝ) ^ (Nat.find h + 1) else 0\n\n/-- Source: $W_1(\\nu,\\rho)=\\inf$ of $\\int r\\,d\\pi$ over couplings $\\pi$. -/\nnoncomputable def W1 {d : ℕ} (ν ρ : Measure (Om d)) : ℝ :=\n  sInf {c : ℝ | ∃ π : Measure (Om d × Om d), IsProbabilityMeasure π ∧\n    π.map Prod.fst = ν ∧ π.map Prod.snd = ρ ∧ c = ∫ z, rr z.1 z.2 ∂π}\n\n/-- Source: $W_1(\\nu,\\mathcal Z)=\\inf_{\\zeta\\in\\mathcal Z}W_1(\\nu,\\zeta)$. -/\nnoncomputable def W1S {d : ℕ} (ν : Measure (Om d)) (Z : Set (Measure (Om d))) : ℝ :=\n  sInf (W1 ν '' Z)\n\n/-- Source eq. (entropy): $h_{ni}(\\nu)=\\int -\\sum_j p_j\\log p_j\\,d\\nu$,\n$p_j=\\mathbb E_\\nu[1_{x_1=j}\\mid\\sigma^{-1}\\mathcal F]$. -/\nnoncomputable def hni {d : ℕ} (ν : Measure (Om d)) : ℝ :=\n  ∫ x, ∑ j : Fin d, Real.negMulLog\n    ((condExp (MeasurableSpace.comap (sh : Om d → Om d) inferInstance) ν\n      (Set.indicator {y : Om d | y 0 = j} (fun _ => (1 : ℝ)))) x) ∂ν\n\n/-- Source eq. (pressure): $P_{ni}(\\phi)=\\sup_\\nu(h_{ni}(\\nu)+\\int\\phi\\,d\\nu)$. -/\nnoncomputable def Pni {d : ℕ} (φ : Om d → ℝ) : ℝ :=\n  sSup {v : ℝ | ∃ ν : Measure (Om d), IsProbabilityMeasure ν ∧ v = hni ν + ∫ x, φ x ∂ν}\n\n/-- Source: $R_q\\eta(dj,dt)=q_j(t)\\eta(dt)$ (with `q j t` $=q_j(t)$), pushed to $\\Omega_d$ by $(j,t)\\mapsto jt$. -/\nnoncomputable def Rq (d : ℕ) (q : Fin d → Om d → ℝ) (η : Measure (Om d)) : Measure (Om d) :=\n  Measure.map (fun p : Fin d × Om d => cons p.1 p.2)\n    (((Measure.count : Measure (Fin d)).prod η).withDensity\n      (fun p => ENNReal.ofReal (q p.1 p.2)))\n\n/-- Source Section 4: $F(t)=\\log\\sum_j e^{\\phi(jt)}$. -/\nnoncomputable def Flog {d : ℕ} (φ : Om d → ℝ) (t : Om d) : ℝ :=\n  Real.log (∑ j : Fin d, Real.exp (φ (cons j t)))\n\n/-- Source: $M=\\max_t F(t)$. -/\nnoncomputable def Mmax {d : ℕ} (φ : Om d → ℝ) : ℝ := ⨆ t : Om d, Flog φ t\n\n/-- Source: $S=\\{t:F(t)=M\\}$. -/\ndef Sset {d : ℕ} (φ : Om d → ℝ) : Set (Om d) := {t | Flog φ t = Mmax φ}\n\n/-- Source: $q_j(t)=e^{\\phi(jt)-F(t)}$. -/\nnoncomputable def qfun {d : ℕ} (φ : Om d → ℝ) (j : Fin d) (t : Om d) : ℝ :=\n  Real.exp (φ (cons j t) - Flog φ t)\n\n/-- Source: $\\mathcal Z_\\phi=\\{R_q\\eta:\\eta\\in\\mathcal M_d,\\ \\eta(S)=1\\}$. -/\ndef Zphi {d : ℕ} (φ : Om d → ℝ) : Set (Measure (Om d)) :=\n  {ζ | ∃ η : Measure (Om d), IsProbabilityMeasure η ∧ η (Sset φ) = 1 ∧ ζ = Rq d (qfun φ) η}\n\n/-- Source Corollary 5: $\\phi(jt)=-\\log d-r(t,a)^p$ with $a=(1,1,\\ldots)$ (here `fun _ => 0`);\nas a function of $x=jt$, $t=\\sigma x$. -/\nnoncomputable def phiFlat (d : ℕ) (a : Om d) (p : ℝ) (x : Om d) : ℝ :=\n  -Real.log d - (rr (sh x) a) ^ p\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, ∀ hd : 2 ≤ d, ∀ p : ℝ, 2 < p →\n    (∃! ν : Measure (Om d), IsProbabilityMeasure ν ∧\n      hni ν + ∫ x, phiFlat d (fun _ => ⟨0, by omega⟩) p x ∂ν =\n        Pni (phiFlat d (fun _ => ⟨0, by omega⟩) p)) ∧\n    ¬ ∃ C : ℝ, 0 < C ∧ ∀ ν : Measure (Om d), IsProbabilityMeasure ν →\n      W1S ν (Zphi (phiFlat d (fun _ => ⟨0, by omega⟩) p)) ≤\n        C * Real.sqrt (Pni (phiFlat d (fun _ => ⟨0, by omega⟩) p) - hni ν\n          - ∫ x, phiFlat d (fun _ => ⟨0, by omega⟩) p x ∂ν)\n",
+   "target_sha256": "56547055e9030d64e95d72f94c4724d5c0b1a745b45cc4e83ad96b9fd7839e2d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "56547055e9030d64e95d72f94c4724d5c0b1a745b45cc4e83ad96b9fd7839e2d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:10:59.736560152Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As c4. phi(jt)=-log d - r(t,a)^p with a=(1,1,...), t=sigma(jt).",
+     "domains": "d>=2 integer, p real >2; nu probability on Omega_d.",
+     "quantifiers": "For all d>=2 and real p>2: there is exactly one maximizer of h_ni+int phi among probabilities, and there is no finite C>0 with W_1(nu,Z_phi)<=C sqrt(P_ni(phi)-h_ni(nu)-int phi dnu) for all probabilities nu.",
+     "assumptions": "d>=2, p>2.",
+     "conclusions": "Unique ni-maximizer and failure of (eq:general).",
+     "boundaries": "p=2 is excluded (quadratic growth holds there); p>2 strict.",
+     "nonvacuity": "phi is Lipschitz (source); the maximizer R delta_a exists. The test family t_n differing from a only at coordinate n gives deficit 2^{-np} and cost 2^{-n-1}.",
+     "why_useful": "Shows no universal extension of the set-valued bound to unnormalized Lipschitz potentials.",
+     "prerequisites": "Theorem of c4 (criterion), F(t)=-r(t,a)^p, S={a}."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Flat-maximum Lipschitz potentials admit no square-root bound",
+     "statement": "Let $d\\ge2$, $p>2$ real, $a=(1,1,\\dots)$, and define $\\phi(jt)=-\\log d-r(t,a)^p$ (with $t=\\sigma(jt)$). Then $h_{ni}+\\int\\phi\\,d\\nu$ has exactly one maximizing probability measure, and there is no finite $C>0$ such that $W_1(\\nu,Z_\\phi)\\le C\\sqrt{P_{ni}(\\phi)-h_{ni}(\\nu)-\\int\\phi\\,d\\nu}$ for all probabilities $\\nu$. Here $Z_\\phi$ is the set defined in the criterion for Lipschitz potentials, with maximum set $S=\\{a\\}$.",
+     "motivation": "It shows that the set-valued bound cannot be extended to all unnormalized Lipschitz potentials, even when the maximizer is unique, because the maximum can be too flat.",
+     "credit": "Proved by the paper's authors, Ma and Zhang, as a corollary of their criterion for Lipschitz potentials.",
+     "contribution": "Here $F(t)=-r(t,a)^p$ and $S=\\{a\\}$, so quadratic growth fails when $p>2$ and the criterion rules out any bound. Concretely, the test points $t_n$ differing from $a$ only at coordinate $n$ have deficit of order $2^{-np}$ but transport cost of order $2^{-n-1}$, whose ratio to the square root of the deficit is unbounded."
+    },
+    "zh": {
+     "title": "平坦极大值的 Lipschitz 位势不存在平方根界",
+     "statement": "设 $d\\ge2$，实数 $p>2$，$a=(1,1,\\dots)$，定义 $\\phi(jt)=-\\log d-r(t,a)^p$（其中 $t=\\sigma(jt)$）。则 $h_{ni}+\\int\\phi\\,d\\nu$ 恰有一个最大化概率测度，并且不存在有限 $C>0$ 使得对所有概率测度 $\\nu$ 都有 $W_1(\\nu,Z_\\phi)\\le C\\sqrt{P_{ni}(\\phi)-h_{ni}(\\nu)-\\int\\phi\\,d\\nu}$。这里 $Z_\\phi$ 是 Lipschitz 位势判据中定义的集合，其极大值集为 $S=\\{a\\}$。",
+     "motivation": "它说明集合值界不能推广到所有未归一化 Lipschitz 位势，即使最大化测度唯一，因为极大值可能过于平坦。",
+     "credit": "由本文作者 Ma 与 Zhang 作为其 Lipschitz 位势判据的推论证明。",
+     "contribution": "此处 $F(t)=-r(t,a)^p$，$S=\\{a\\}$，当 $p>2$ 时二次增长不成立，因此判据排除了任何此类界。具体地，仅在第 $n$ 个坐标处与 $a$ 不同的检验点 $t_n$ 的亏损量级为 $2^{-np}$，而传输代价量级为 $2^{-n-1}$，其与亏损平方根之比无界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short explicit example once the criterion is known, with a concrete test family.",
+     "zh": "在已知判据后，这是带具体检验族的简短显式例子。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-6d29d86b94eb346681e8ea3a"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "phiFlat d a p x = −log d − r(σx,a)^p with a the constant sequence at symbol 0 reproduces φ(jt) = −log d − r(t,a)^p, and the real power rpow is fine because rr ≥ 0 and p > 2. The conclusion is a unique probability maximizer of hni+∫φ together with the non-existence of any C>0 with the W1S-to-Zphi sqrt-deficit estimate, matching 'unique ni-maximizer but admits no estimate (eq:general)'. The hypotheses d≥2 and p>2 are as in the source, and Zphi is the c4 definition, as the source requires."
+   },
+   "provenance": {
+    "whole_key": "499c2b766ad8dbf9a7698b5cf03038d6ae6c95d7aa9936e1845926aaaef6c63c",
+    "child_key": "06941c572143970e8c5af32dd3ef4e3a70b10e7cb5a3e51619494c4efbfbd1d3",
+    "whole_proposal_sha256": "c6dc3d957ef033bee5f18e94bed0b7e1dc75a1cb8e826b411f929ccd9f3fc115",
+    "whole_audit_sha256": "f4f093a0a5ff3314a64d8a3fd5d1974882ae94f69502d7ac569d975174621619",
+    "proposal_sha256": "e84724ead4301a10347c76216cdf1f57ef9dc6b2fac1f469ccd42e4a544c9465",
+    "audit_sha256": "a3ffe2df7fcf31fa34212fa93a46bc212e3f9b74bc524ebc845b91dfb9b93dac"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

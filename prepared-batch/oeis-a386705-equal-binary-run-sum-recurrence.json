@@ -1,0 +1,348 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "oeis-a386705-equal-binary-run-sum-recurrence",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25398395-xausa-s-matched-run-sum-and-its-extensions",
+  "revision": "ecb3bdf176aca0b373a7559aa6caf8f8e82c183b",
+  "tree": "de732112ddea2ad2145328a1bb4aabb92fe93c91"
+ },
+ "archive_sha256": "9f13fe523ddafccd3a71db2842e73edff9632b17a960cd0b6bf16c9399f03c75",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25398395\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25398396\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8973, \"sha256\": \"9f13fe523ddafccd3a71db2842e73edff9632b17a960cd0b6bf16c9399f03c75\", \"url\": \"/api/v1/collected-papers/oeis-a386705-equal-binary-run-sum-recurrence/files/source?version=2\"}, \"work\": \"oeis-a386705-equal-binary-run-sum-recurrence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-6b85f718a4c4919cbd9d6b34",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6240df63700b9865f9222b34538dc027d8d68aef199ab6eb028eeee07e5b265c",
+    "bytes": 10497,
+    "locator": "quote_1: bytes 2399..2464 sha256 6e9929ff6369d0d3af2c97d8dbb306a1badd5f89fa94752536e0227386207070; quote_2: bytes 2562..2617 sha256 5e6d2b2a1b642b251c3e20d3f2ccc27a8b4c62e54bfae01c837b8afd6f78f009; quote_3: bytes 2630..2694 sha256 36b9e430189177c888a3df3857eba27ae686c6014542783b8e4fdbb03263ac44"
+   },
+   "lean": "import Mathlib\n\n-- Paired word: one pair (b-1)^(k+p) 0^(k+q), written most-significant digit first (Section 2).\ndef pairW (b p q k : ℕ) : List ℕ := List.replicate (k + p) (b - 1) ++ List.replicate (k + q) 0\n\n-- Concatenation of pairs with parameter list ks.\ndef wordW (b p q : ℕ) (ks : List ℕ) : List ℕ := (ks.map (pairW b p q)).flatten\n\n-- N has canonical base-b digit word (big-endian) equal to a concatenation of j pairs, of total length L.\ndef IsRun (b p q L j N : ℕ) : Prop :=\n  ∃ ks : List ℕ, ks.length = j ∧ (∀ k ∈ ks, 1 ≤ k) ∧\n    Nat.digits b N = (wordW b p q ks).reverse ∧ (wordW b p q ks).length = L\n\nopen Classical in\n-- The set of integers of length 2n (binary, p = q = 0), any number of pairs.\nnoncomputable def runSet2 (n : ℕ) : Finset ℕ :=\n  (Finset.range (2 ^ (2 * n))).filter (fun N => ∃ j, IsRun 2 0 0 (2 * n) j N)\n\n-- a_n : sum of those integers (a_0 = 0 from the empty word).\nnoncomputable def aSeq (n : ℕ) : ℕ := ∑ N ∈ runSet2 n, N\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → (runSet2 n).card = 2 ^ (n - 1)) ∧\n  (PowerSeries.mk (fun n => ((aSeq n : ℕ) : ℚ)) *\n      ((1 - 2 * PowerSeries.X) ^ 2 * (1 - 8 * PowerSeries.X))\n    = 2 * PowerSeries.X * (1 - PowerSeries.X)) ∧\n  (∀ n : ℕ, ((aSeq n : ℕ) : ℚ) = (7 * 8 ^ n - (7 + 3 * (n : ℚ)) * 2 ^ n) / 18) ∧\n  aSeq 1 = 2 ∧ aSeq 2 = 22 ∧ aSeq 3 = 192 ∧\n  (∀ n : ℕ, (aSeq (n + 4) : ℤ) = 12 * aSeq (n + 3) - 36 * aSeq (n + 2) + 32 * aSeq (n + 1))\n",
+   "target_sha256": "78ffd28e9d6787f02f0d37f5ffd7f26fb4da08ffa357056ec5018ff1df36c94f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "78ffd28e9d6787f02f0d37f5ffd7f26fb4da08ffa357056ec5018ff1df36c94f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:14:34.354123216Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For n>=1, a_n is the sum of the distinct positive even integers whose canonical binary expansion has length 2n and in which each maximal zero run matches the length of the immediately preceding maximal one run; a_0=0. In Lean such a word is encoded (as in Section 2 of the paper) as a concatenation of blocks 1^k 0^k with k>=1 (big-endian digit list), via Nat.digits 2 N = reverse of that list. This is equivalent to the matched-run description because such a word starts with 1, ends with 0, and runs alternate (paper's proof).",
+     "domains": "n a natural number; a_n natural numbers; generating function in Q[[z]]; recurrence in the integers.",
+     "quantifiers": "For all n>=1 the count is 2^(n-1); the series identity A(z)(1-2z)^2(1-8z)=2z(1-z); for all n>=0 the closed form; a_1=2,a_2=22,a_3=192; for all n>=4 a_n=12a_{n-1}-36a_{n-2}+32a_{n-3}.",
+     "assumptions": "None beyond the definition of a_n.",
+     "conclusions": "Number of such integers of length 2n is 2^(n-1); A(z)=2z(1-z)/((1-2z)^2(1-8z)) (stated as cleared denominator); a_n=(7*8^n-(7+3n)2^n)/18; initial values and the order-3 recurrence for n>=4.",
+     "boundaries": "n=0 is the empty word with a_0=0 (closed form holds there too, as the paper notes); the counting claim is only for n>=1; the recurrence starts at n=4.",
+     "nonvacuity": "a_1=2 (binary 10), a_2=22 (1010 and 1100 give 10+12), a_3=192 are explicit instances in the source; there are 2^(n-1) >=1 integers for each n>=1.",
+     "why_useful": "Proves the empirical recurrence in OEIS A386705 and supplies a closed form.",
+     "prerequisites": "Bijection between such words and compositions of n; value formula (4^k-2^k)4^r+v for the first pair plus tail; partial fractions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Count, generating function, closed form and recurrence for Xausa's matched-run sums (A386705)",
+     "statement": "For $n\\ge1$ let $a_n$ be the sum of the distinct positive even integers whose binary expansion has length $2n$ and in which every maximal zero run has the same length as the maximal one run immediately before it. Equivalently, the binary word (most significant digit first) is a concatenation of blocks $1^k0^k$ with $k\\ge1$. Set $a_0=0$. Then: (i) for $n\\ge1$ there are exactly $2^{n-1}$ such integers; (ii) the generating function $A(z)=\\sum_{n\\ge0}a_nz^n$ satisfies $A(z)(1-2z)^2(1-8z)=2z(1-z)$ in $\\mathbb{Q}[[z]]$, i.e. $A(z)=\\frac{2z(1-z)}{(1-2z)^2(1-8z)}$; (iii) for all $n\\ge0$, $a_n=\\frac{7\\cdot 8^n-(7+3n)2^n}{18}$; (iv) $a_1=2$, $a_2=22$, $a_3=192$, and for all $n\\ge4$, $a_n=12a_{n-1}-36a_{n-2}+32a_{n-3}$.",
+     "motivation": "OEIS A386705 lists a conjectural linear recurrence for these sums, found empirically by Paolo Xausa. The result turns that observation into a theorem and gives an explicit closed form.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The recurrence was conjectured by Paolo Xausa in OEIS A386705. The paper credits the composition viewpoint to J. T. Rascoe (comments at A166751).",
+     "contribution": "The proof sets up a bijection between such words of length $2n$ and compositions of $n$ (each block $1^k0^k$ corresponds to a part $k$). It computes the value of a word as the value of its first block plus a shifted tail, using $(4^k-2^k)4^r+v$. This gives a linear equation for the generating function, whose partial fractions yield the closed form and the order-3 recurrence."
+    },
+    "zh": {
+     "title": "Xausa 匹配游程和（A386705）的计数、母函数、闭式与递推",
+     "statement": "对 $n\\ge1$，令 $a_n$ 为所有不同的正偶数之和，这些正偶数的二进制展开长度为 $2n$，且每个极大 0 游程的长度都等于紧邻其前的极大 1 游程的长度。等价地，二进制字（高位在前）是若干块 $1^k0^k$（$k\\ge1$）的串联。令 $a_0=0$。则：(i) 当 $n\\ge1$ 时恰有 $2^{n-1}$ 个这样的整数；(ii) 母函数 $A(z)=\\sum_{n\\ge0}a_nz^n$ 在 $\\mathbb{Q}[[z]]$ 中满足 $A(z)(1-2z)^2(1-8z)=2z(1-z)$，即 $A(z)=\\frac{2z(1-z)}{(1-2z)^2(1-8z)}$；(iii) 对所有 $n\\ge0$，$a_n=\\frac{7\\cdot 8^n-(7+3n)2^n}{18}$；(iv) $a_1=2$，$a_2=22$，$a_3=192$，且对所有 $n\\ge4$，$a_n=12a_{n-1}-36a_{n-2}+32a_{n-3}$。",
+     "motivation": "OEIS A386705 中列出了这些和的一个猜想线性递推，由 Paolo Xausa 通过经验发现。本结果把该观察变成定理，并给出显式闭式。",
+     "credit": "由论文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明。该递推由 Paolo Xausa 在 OEIS A386705 中猜想。论文把组合（composition）视角归功于 J. T. Rascoe（A166751 的评论）。",
+     "contribution": "证明建立了长度为 $2n$ 的此类字与 $n$ 的组合之间的双射（块 $1^k0^k$ 对应部分 $k$）。利用 $(4^k-2^k)4^r+v$ 把一个字的值表示为首块的值加上移位后的尾部，由此得到母函数的线性方程。再通过部分分式得到闭式和三阶递推。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the paper's headline, self-contained result, and it settles the original OEIS conjecture with an elementary bijection and partial fractions.",
+     "zh": "这是论文的核心且自成一体的结果，用初等双射和部分分式解决了最初的 OEIS 猜想。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean conjunction covers every part of Theorem 1: the count 2^(n-1) for n>=1, the series identity in cleared-denominator form (the denominator (1-2X)^2(1-8X) is a unit in Q[[X]]), the closed form for all n (the source says it also holds at n=0, where a_0=0), the values a_1=2, a_2=22, a_3=192, and the order-3 recurrence for n>=4. The recurrence is indexed as n+4 and cast to Z, so there is no truncated-subtraction problem. The set is nonempty, and the set for n=0 is {0}, consistent with a_0=0. The statement is faithful."
+   },
+   "provenance": {
+    "whole_key": "841a43ad7e4566fbcc89bf8f144ad35bb0369eaca97ca9ed0a6de47b2020d1d5",
+    "child_key": "88d7377051591b8af281d6bea5fe82d5009ea9526d4fb43c3660b230fc13d20c",
+    "whole_proposal_sha256": "a2837b590bf2ff1fe4d369e7328b51a86f5aeabb613322139c3074023e90554a",
+    "whole_audit_sha256": "55380a4310432df3f95189efccc80c55002433f0098daf8ff850f2999ff1b5bb",
+    "proposal_sha256": "d6753b30e207260a2ed543fafe4493ec8080f4773b9e03f5d4a4b1da69e00dc1",
+    "audit_sha256": "d43a990d09fd345761e114c018a76bafac4f8afb3133587a2150e3235d0c3833"
+   }
+  },
+  {
+   "id": "direct-b0f00ceea56e0dc28f7643b8",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6240df63700b9865f9222b34538dc027d8d68aef199ab6eb028eeee07e5b265c",
+    "bytes": 10497,
+    "locator": "quote_1: bytes 5615..5689 sha256 d67f724023b187c8038957a18375d73c40d113bb3c55caa22bd46da51f7e2345; quote_2: bytes 5705..5827 sha256 5fd0e08c81953ba14b5609240b6afbae6e2b3140780d8142986bc9c854e3395a"
+   },
+   "lean": "import Mathlib\n\n-- Paired word: one pair (b-1)^(k+p) 0^(k+q), most-significant digit first (Section 2).\ndef pairW (b p q k : ℕ) : List ℕ := List.replicate (k + p) (b - 1) ++ List.replicate (k + q) 0\n\n-- Concatenation of pairs with parameter list ks.\ndef wordW (b p q : ℕ) (ks : List ℕ) : List ℕ := (ks.map (pairW b p q)).flatten\n\n-- N has canonical base-b digit word equal to a concatenation of j pairs (k_i ≥ 1) of total length L.\ndef IsRun (b p q L j N : ℕ) : Prop :=\n  ∃ ks : List ℕ, ks.length = j ∧ (∀ k ∈ ks, 1 ≤ k) ∧\n    Nat.digits b N = (wordW b p q ks).reverse ∧ (wordW b p q ks).length = L\n\nopen Classical in\n-- c_{L,j}: number of such integers (empty word included: c_{0,0} = 1).\nnoncomputable def cnt (b p q L j : ℕ) : ℕ :=\n  ((Finset.range (b ^ L)).filter (IsRun b p q L j)).card\n\nopen Classical in\n-- s_{L,j}: their sum (s_{0,0} = 0).\nnoncomputable def sm (b p q L j : ℕ) : ℕ :=\n  ∑ N ∈ (Finset.range (b ^ L)).filter (IsRun b p q L j), N\n\n-- 1/(1 - c x^2) as a power series in x.\nnoncomputable def geo2 (c : ℚ) : PowerSeries ℚ :=\n  PowerSeries.mk (fun n => if Even n then c ^ (n / 2) else 0)\n\n-- Bivariate series: outer variable u, coefficients power series in x.\nnoncomputable def Cser (b p q : ℕ) : PowerSeries (PowerSeries ℚ) :=\n  PowerSeries.mk (fun j => PowerSeries.mk (fun L => (cnt b p q L j : ℚ)))\n\nnoncomputable def Sser (b p q : ℕ) : PowerSeries (PowerSeries ℚ) :=\n  PowerSeries.mk (fun j => PowerSeries.mk (fun L => (sm b p q L j : ℚ)))\n\n-- B(x) = x^(2+d)/(1-x^2)\nnoncomputable def Bx (d : ℕ) : PowerSeries ℚ := PowerSeries.X ^ (2 + d) * geo2 1\n\n-- V(x) = b^(2+d) x^(2+d)/(1-b^2 x^2) - b^(1+q) x^(2+d)/(1-b x^2)\nnoncomputable def Vx (b q d : ℕ) : PowerSeries ℚ :=\n  PowerSeries.C ((b : ℚ) ^ (2 + d)) * PowerSeries.X ^ (2 + d) * geo2 ((b : ℚ) ^ 2)\n  - PowerSeries.C ((b : ℚ) ^ (1 + q)) * PowerSeries.X ^ (2 + d) * geo2 (b : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ b p q : ℕ, 2 ≤ b →\n    -- C = 1/(1-uB(x)),  S = uV/((1-uB(x))(1-uB(bx))), stated as cleared denominators\n    -- (denominators have leading coefficient 1, hence are units)\n    Cser b p q * (1 - PowerSeries.X * PowerSeries.C (Bx (p + q))) = 1 ∧\n    Sser b p q * ((1 - PowerSeries.X * PowerSeries.C (Bx (p + q))) *\n        (1 - PowerSeries.X * PowerSeries.C (PowerSeries.rescale (b : ℚ) (Bx (p + q)))))\n      = PowerSeries.X * PowerSeries.C (Vx b q (p + q)) ∧\n    ∀ L j : ℕ, 1 ≤ j →\n      cnt b p q L j =\n        if (p + q) * j ≤ L ∧ Even (L - (p + q) * j) ∧ j ≤ (L - (p + q) * j) / 2\n        then Nat.choose ((L - (p + q) * j) / 2 - 1) (j - 1) else 0\n",
+   "target_sha256": "b89f6272b4f063b9a73b999e2e704906671c36a06986fb079f03c8f8d09c9324",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b89f6272b4f063b9a73b999e2e704906671c36a06986fb079f03c8f8d09c9324",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:14:42.681666194Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Base b>=2, p,q>=0. Pair with parameter k>=1 is the digit word (b-1)^(k+p) 0^(k+q). The integers considered have canonical base-b digit word a concatenation of such pairs (empty word allowed, value 0). c_{L,j} = number of such integers of length L with j pairs, s_{L,j} their sum; C(x,u)=sum c_{L,j}x^L u^j, S(x,u)=sum s_{L,j}x^L u^j. d=p+q, B(x)=x^{2+d}/(1-x^2), V(x)=b^{2+d}x^{2+d}/(1-b^2x^2) - b^{1+q}x^{2+d}/(1-bx^2); B(bx) is the substitution x->bx.",
+     "domains": "b,p,q,L,j natural numbers with b>=2; formal power series over Q in x and u.",
+     "quantifiers": "For all b>=2, p, q: the two series identities; and for all L and all j>=1 the count formula.",
+     "assumptions": "b>=2; p,q>=0.",
+     "conclusions": "C=1/(1-uB(x)); S=uV(x)/((1-uB(x))(1-uB(bx))); for j>=1 with m=(L-dj)/2: c_{L,j}=C(m-1,j-1) if m is an integer with m>=j, else 0.",
+     "boundaries": "j=0 is excluded from the count formula (only the empty word, c_{0,0}=1); d=0 allowed; L<dj gives 0.",
+     "nonvacuity": "p=q=0,b=2,u=1 recovers Theorem 1 of the paper; cases (b,p,q)=(2,0,1),(2,1,0) are used in Corollary 3.",
+     "why_useful": "Unified count and sum generating function for all bases and offsets; yields the A386705 series and the A387269/A387270 row sums.",
+     "prerequisites": "Unique decomposition of the word into pairs by maximal runs; compositions counting; C=1+uBC and S=uV C(bx,u)+uB S."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Bivariate generating functions for counts and sums of paired-run integers in any base",
+     "statement": "Fix a base $b\\ge2$ and integers $p,q\\ge0$; put $d=p+q$. For $k\\ge1$, a pair with parameter $k$ is the digit word $(b-1)^{k+p}0^{k+q}$ (digit $b-1$ repeated $k+p$ times, then digit $0$ repeated $k+q$ times). Consider the integers whose canonical base-$b$ digit word (most significant first) is a concatenation of such pairs; the empty word is allowed and has value $0$. Let $c_{L,j}$ be the number of such integers of length $L$ built from $j$ pairs, and $s_{L,j}$ their sum. Define $C(x,u)=\\sum c_{L,j}x^Lu^j$ and $S(x,u)=\\sum s_{L,j}x^Lu^j$. Let $B(x)=\\frac{x^{2+d}}{1-x^2}$ and $V(x)=\\frac{b^{2+d}x^{2+d}}{1-b^2x^2}-\\frac{b^{1+q}x^{2+d}}{1-bx^2}$. Then $C(x,u)=\\frac{1}{1-uB(x)}$ and $S(x,u)=\\frac{uV(x)}{(1-uB(x))(1-uB(bx))}$, where $B(bx)$ means substituting $x\\mapsto bx$ (formal power series over $\\mathbb{Q}$). Moreover, for $j\\ge1$ put $m=(L-dj)/2$: if $m$ is an integer with $m\\ge j$ then $c_{L,j}=\\binom{m-1}{j-1}$, and otherwise $c_{L,j}=0$.",
+     "motivation": "It places the base-2, equal-run case of A386705 in one framework covering all bases and run-length offsets. It also supplies the tools needed for the row sums of A387269 and A387270.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The paper generalizes the case in Paolo Xausa's OEIS A386705 and credits no other prior result for this theorem.",
+     "contribution": "Each integer decomposes uniquely into pairs by reading its maximal runs. This gives the functional equations $C=1+uBC$ and $S=uV\\,C(bx,u)+uB\\,S$. Solving them gives the two formulas, and extracting coefficients of $C$ gives the binomial count through compositions. Setting $b=2$, $p=q=0$, $u=1$ recovers the A386705 series."
+    },
+    "zh": {
+     "title": "任意进制下配对游程整数的计数与求和二元母函数",
+     "statement": "固定进制 $b\\ge2$ 及整数 $p,q\\ge0$，记 $d=p+q$。对 $k\\ge1$，参数为 $k$ 的一对是数字字 $(b-1)^{k+p}0^{k+q}$（数字 $b-1$ 重复 $k+p$ 次，随后数字 $0$ 重复 $k+q$ 次）。考虑其规范 $b$ 进制数字字（高位在前）为若干此类对之串联的整数；允许空字，其值为 $0$。令 $c_{L,j}$ 为由 $j$ 对构成、长度为 $L$ 的此类整数的个数，$s_{L,j}$ 为它们的和。定义 $C(x,u)=\\sum c_{L,j}x^Lu^j$，$S(x,u)=\\sum s_{L,j}x^Lu^j$。令 $B(x)=\\frac{x^{2+d}}{1-x^2}$，$V(x)=\\frac{b^{2+d}x^{2+d}}{1-b^2x^2}-\\frac{b^{1+q}x^{2+d}}{1-bx^2}$。则 $C(x,u)=\\frac{1}{1-uB(x)}$，$S(x,u)=\\frac{uV(x)}{(1-uB(x))(1-uB(bx))}$，其中 $B(bx)$ 表示代换 $x\\mapsto bx$（$\\mathbb{Q}$ 上的形式幂级数）。此外，对 $j\\ge1$ 令 $m=(L-dj)/2$：若 $m$ 为整数且 $m\\ge j$，则 $c_{L,j}=\\binom{m-1}{j-1}$，否则 $c_{L,j}=0$。",
+     "motivation": "它把 A386705 的二进制等长游程情形纳入一个涵盖所有进制与游程长度偏移的统一框架，并为 A387269 与 A387270 的行和提供所需工具。",
+     "credit": "由论文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明。论文推广了 Paolo Xausa 的 OEIS A386705 中的情形，未归功于其他前人结果。",
+     "contribution": "通过读取极大游程，每个整数可唯一分解为若干对。由此得到函数方程 $C=1+uBC$ 与 $S=uV\\,C(bx,u)+uB\\,S$。解这两个方程得到两个公式，再通过组合提取 $C$ 的系数得到二项式计数。取 $b=2$，$p=q=0$，$u=1$ 即还原 A386705 的级数。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the general theorem behind the paper's other results, but it needs more bookkeeping (two series variables, general parameters) than the base case.",
+     "zh": "它是论文其他结果背后的一般性定理，但与基础情形相比，需要处理更多细节（两个级数变量与一般参数）。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The pair word (b-1)^(k+p) 0^(k+q), the digit-list encoding, B, V (with geo2 for 1/(1-cx^2)) and B(bx) as PowerSeries.rescale b B all match the source. Cser and Sser are series in u (outer) with coefficients in Q[[x]] (inner), so u*B(x) is X*C(B). The cleared-denominator forms C*(1-uB)=1 and S*((1-uB(x))(1-uB(bx)))=uV are equivalent to the quotients because the denominators have constant term 1. The count formula is stated for j>=1 with guards d*j<=L, evenness of L-dj and j<=m, which gives the source's 'm an integer with m>=j, else 0' without truncated-subtraction errors. The hypotheses b>=2 and p,q arbitrary naturals match the source. The empty word is included at j=0, L=0."
+   },
+   "provenance": {
+    "whole_key": "841a43ad7e4566fbcc89bf8f144ad35bb0369eaca97ca9ed0a6de47b2020d1d5",
+    "child_key": "4e99fde1c58604f244a9aa0dcc796c2c974a88d3e076f8f47cd5b7a4b80593e8",
+    "whole_proposal_sha256": "a2837b590bf2ff1fe4d369e7328b51a86f5aeabb613322139c3074023e90554a",
+    "whole_audit_sha256": "55380a4310432df3f95189efccc80c55002433f0098daf8ff850f2999ff1b5bb",
+    "proposal_sha256": "3af17f77b5b675c6c1e99ff7874c6c6b5d1b2715da1a3d51b859fa265da302ce",
+    "audit_sha256": "1fa35545eda0905a5e4dce6c9b7732ba68d9d6c15f2ac114d4f597ff400fc966"
+   }
+  },
+  {
+   "id": "direct-251448303e0aac73c0e54958",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6240df63700b9865f9222b34538dc027d8d68aef199ab6eb028eeee07e5b265c",
+    "bytes": 10497,
+    "locator": "quote_1: bytes 7195..7275 sha256 b87a10403c770c93f7d9b9d567c86373dac92292319dda3b52518e160f6ea9b8; quote_2: bytes 7279..7364 sha256 81e4acbd649c06bcc6a40a190d15cdafe008cdeadc75d0e4944f4e6d513eddb6"
+   },
+   "lean": "import Mathlib\n\n-- Paired word: one pair (b-1)^(k+p) 0^(k+q), most-significant digit first (Section 2).\ndef pairW (b p q k : ℕ) : List ℕ := List.replicate (k + p) (b - 1) ++ List.replicate (k + q) 0\n\ndef wordW (b p q : ℕ) (ks : List ℕ) : List ℕ := (ks.map (pairW b p q)).flatten\n\n-- N has canonical base-b digit word equal to a concatenation of pairs (k_i ≥ 1) of total length L\n-- (any number of pairs; the empty word gives N = 0 at L = 0).\ndef InRow (b p q L N : ℕ) : Prop :=\n  ∃ ks : List ℕ, (∀ k ∈ ks, 1 ≤ k) ∧\n    Nat.digits b N = (wordW b p q ks).reverse ∧ (wordW b p q ks).length = L\n\nopen Classical in\nnoncomputable def rowSet (b p q L : ℕ) : Finset ℕ :=\n  (Finset.range (b ^ L)).filter (InRow b p q L)\n\n-- Row sum of length L (A387269 : (b,p,q) = (2,0,1); A387270 : (b,p,q) = (2,1,0)).\nnoncomputable def rowSum (b p q L : ℕ) : ℕ := ∑ N ∈ rowSet b p q L, N\n\nnoncomputable def Dpoly : PowerSeries ℚ :=\n  (1 - 2 * PowerSeries.X ^ 2) * (1 - PowerSeries.X ^ 2 - PowerSeries.X ^ 3) *\n    (1 - 4 * PowerSeries.X ^ 2 - 8 * PowerSeries.X ^ 3)\n\ndef wishpool_target_prop : Prop :=\n  PowerSeries.mk (fun L => ((rowSum 2 0 1 L : ℕ) : ℚ)) * Dpoly\n      = 4 * PowerSeries.X ^ 3 * (1 - PowerSeries.X ^ 2) ∧\n  PowerSeries.mk (fun L => ((rowSum 2 1 0 L : ℕ) : ℚ)) * Dpoly\n      = 2 * PowerSeries.X ^ 3 * (3 - 4 * PowerSeries.X ^ 2) * (1 - PowerSeries.X ^ 2) ∧\n  PowerSeries.mk (fun L => (((rowSet 2 0 1 L).card : ℕ) : ℚ)) *\n      (1 - PowerSeries.X ^ 2 - PowerSeries.X ^ 3) = 1 - PowerSeries.X ^ 2 ∧\n  PowerSeries.mk (fun L => (((rowSet 2 1 0 L).card : ℕ) : ℚ)) *\n      (1 - PowerSeries.X ^ 2 - PowerSeries.X ^ 3) = 1 - PowerSeries.X ^ 2\n",
+   "target_sha256": "6d51322279357297dd2eb4d379ac8923613aba6ad0d06784b5a6f5a7ae9dcb1f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6d51322279357297dd2eb4d379ac8923613aba6ad0d06784b5a6f5a7ae9dcb1f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:14:50.720715680Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A387269 and A387270 correspond to (b,p,q)=(2,0,1) and (2,1,0) in the pair model (b-1)^(k+p)0^(k+q), as stated in the paper from their OEIS Name fields. S_+/S_- are the generating functions (variable x^L) of the sum of all integers of length L in each family (any number of pairs; empty word at L=0 with value 0). D(x)=(1-2x^2)(1-x^2-x^3)(1-4x^2-8x^3).",
+     "domains": "Formal power series over Q; L natural.",
+     "quantifiers": "Identities of formal power series in x.",
+     "assumptions": "The identification of the OEIS sequences with the parameters (2,0,1) and (2,1,0), taken from the paper.",
+     "conclusions": "S_+=4x^3(1-x^2)/D, S_-=2x^3(3-4x^2)(1-x^2)/D, and the count series of both families (with the empty word) is (1-x^2)/(1-x^2-x^3).",
+     "boundaries": "L=0 contributes the empty word (count 1, sum 0).",
+     "nonvacuity": "Both families are infinite and nonempty (e.g. 1 0 0 = 4 in family (2,0,1) at length 3; 110 = 6 in family (2,1,0)).",
+     "why_useful": "Row-sum series for two OEIS sequences.",
+     "prerequisites": "Theorem 2 of the paper with u=1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Row-sum generating functions for OEIS A387269 and A387270",
+     "statement": "Let family $(+)$ be the integers whose binary word is a concatenation (possibly empty) of blocks $1^k0^{k+1}$, $k\\ge1$. Let family $(-)$ be the integers whose binary word is a concatenation of blocks $1^{k+1}0^k$, $k\\ge1$. These are the pair model with $(b,p,q)=(2,0,1)$ and $(2,1,0)$. Let $S_+(x)$ and $S_-(x)$ be the generating functions, in $x^L$, of the sum of all integers of binary length $L$ in each family; the empty word contributes length $0$ and value $0$. Let $D(x)=(1-2x^2)(1-x^2-x^3)(1-4x^2-8x^3)$. Then $S_+(x)=\\frac{4x^3(1-x^2)}{D(x)}$ and $S_-(x)=\\frac{2x^3(3-4x^2)(1-x^2)}{D(x)}$. Both families have the same length-count series (empty word included), $\\frac{1-x^2}{1-x^2-x^3}$.",
+     "motivation": "A387269 and A387270 are OEIS sequences whose row sums by length were not given in closed generating-function form. The corollary gives their rational generating functions.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, as a corollary of their bivariate theorem. The two OEIS sequences are by A. C. Saygili. The paper reads the parameters $(2,0,1)$ and $(2,1,0)$ off their OEIS Name fields.",
+     "contribution": "The proof sets $u=1$ in the bivariate count and sum formulas for $(b,p,q)=(2,0,1)$ and $(2,1,0)$. It then simplifies the resulting rational functions to the stated forms with the common denominator $D(x)$. The length-count series is the same for both families because the two pair types have the same total lengths."
+    },
+    "zh": {
+     "title": "OEIS A387269 与 A387270 的行和母函数",
+     "statement": "令族 $(+)$ 为二进制字是块 $1^k0^{k+1}$（$k\\ge1$）的串联（可为空）的整数；族 $(-)$ 为二进制字是块 $1^{k+1}0^k$（$k\\ge1$）的串联的整数。它们分别是配对模型中 $(b,p,q)=(2,0,1)$ 与 $(2,1,0)$ 的情形。令 $S_+(x)$ 与 $S_-(x)$ 分别为各族中二进制长度为 $L$ 的全部整数之和关于 $x^L$ 的母函数；空字对应长度 $0$、值 $0$。令 $D(x)=(1-2x^2)(1-x^2-x^3)(1-4x^2-8x^3)$。则 $S_+(x)=\\frac{4x^3(1-x^2)}{D(x)}$，$S_-(x)=\\frac{2x^3(3-4x^2)(1-x^2)}{D(x)}$。两族具有相同的按长度计数的级数（含空字）$\\frac{1-x^2}{1-x^2-x^3}$。",
+     "motivation": "A387269 与 A387270 是 OEIS 中的数列，其按长度的行和此前没有闭式母函数形式。该推论给出了它们的有理母函数。",
+     "credit": "由论文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）作为其二元母函数定理的推论证明。这两个 OEIS 数列由 A. C. Saygili 给出。论文根据其 OEIS Name 字段确定参数 $(2,0,1)$ 与 $(2,1,0)$。",
+     "contribution": "证明对 $(b,p,q)=(2,0,1)$ 与 $(2,1,0)$ 在二元计数与求和公式中取 $u=1$，再把所得有理函数化简为公共分母为 $D(x)$ 的所述形式。两族的长度计数级数相同，因为两种对的总长度相同。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a direct but computation-heavy specialization of the general bivariate theorem.",
+     "zh": "它是一般二元定理的直接特化，但计算量较大。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-b0f00ceea56e0dc28f7643b8"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "rowSet and rowSum sum all integers of length L over any number of pairs, with the empty word at L=0 contributing 0, as in the source. The three identities (two sum series times D, and the count series times 1-x^2-x^3 equal to 1-x^2) are stated in cleared-denominator form, and D is a unit. The count identity is given for both families, matching 'their common length-count series'. The parameters are assigned to the right sequences. The statement is faithful."
+   },
+   "provenance": {
+    "whole_key": "841a43ad7e4566fbcc89bf8f144ad35bb0369eaca97ca9ed0a6de47b2020d1d5",
+    "child_key": "b30e7b27ac6aa56caabbb53c983325b0280c1fe6ad3e789056b3a54a1d4e549c",
+    "whole_proposal_sha256": "a2837b590bf2ff1fe4d369e7328b51a86f5aeabb613322139c3074023e90554a",
+    "whole_audit_sha256": "55380a4310432df3f95189efccc80c55002433f0098daf8ff850f2999ff1b5bb",
+    "proposal_sha256": "bc028e0543625dee4840162ff25dec8ec1d09ddf8242fd0e577be98a8044eca8",
+    "audit_sha256": "e57348b8de0408c13d0bb6778ce9336edc32ca4b2b591ef62c8c0e25706fc872"
+   }
+  },
+  {
+   "id": "direct-89d6672701abcd92c5fd76f6",
+   "candidate": "c4",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6240df63700b9865f9222b34538dc027d8d68aef199ab6eb028eeee07e5b265c",
+    "bytes": 10497,
+    "locator": "quote_1: bytes 8509..8604 sha256 3d48b499b393650a566ed8d167977125f5814ca05c940b0f2c42478ad58b7ace"
+   },
+   "lean": "import Mathlib\n\n-- Paired word: one pair (b-1)^(k+p) 0^(k+q), most-significant digit first (Section 2).\ndef pairW (b p q k : ℕ) : List ℕ := List.replicate (k + p) (b - 1) ++ List.replicate (k + q) 0\n\ndef wordW (b p q : ℕ) (ks : List ℕ) : List ℕ := (ks.map (pairW b p q)).flatten\n\n-- N is a positive integer whose canonical base-b word is a nonempty concatenation of pairs.\ndef InSeq (b p q N : ℕ) : Prop :=\n  ∃ ks : List ℕ, ks ≠ [] ∧ (∀ k ∈ ks, 1 ≤ k) ∧ Nat.digits b N = (wordW b p q ks).reverse\n\n-- r-th term (r ≥ 1) in increasing order: A387269 = (2,0,1), A387270 = (2,1,0).\nnoncomputable def term (b p q r : ℕ) : ℕ := Nat.nth (InSeq b p q) (r - 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 1 ≤ r → term 2 0 1 r = term 2 1 0 r &&& (2 * term 2 1 0 r)\n",
+   "target_sha256": "5d28186839b14d8073b2c7da9a5ad10075ac4ecae970731691a42881273a0ef7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5d28186839b14d8073b2c7da9a5ad10075ac4ecae970731691a42881273a0ef7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:14:57.769362414Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "t_+(r), t_-(r): r-th term (r>=1) in increasing order of the sets of positive integers whose canonical binary word is a nonempty concatenation of blocks 1^k0^{k+1} (resp. 1^{k+1}0^k), k>=1, i.e. (b,p,q)=(2,0,1) resp. (2,1,0). & is bitwise AND.",
+     "domains": "r positive integer; terms natural numbers.",
+     "quantifiers": "For all r>=1.",
+     "assumptions": "None.",
+     "conclusions": "t_+(r) = t_-(r) AND (2 t_-(r)).",
+     "boundaries": "Indexing starts at r=1 (Nat.nth index r-1).",
+     "nonvacuity": "First terms: t_-(1)=6 (110), 6 AND 12 = 4 = t_+(1) (100).",
+     "why_useful": "Proves the termwise bitwise-AND identity noted in A387269 via an order-preserving bijection.",
+     "prerequisites": "Pair representation; order preservation of the block map across and within lengths."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Termwise bitwise-AND identity between A387269 and A387270",
+     "statement": "Let $t_+(r)$ be the $r$-th smallest positive integer, for $r\\ge1$, whose binary word is a nonempty concatenation of blocks $1^k0^{k+1}$ with $k\\ge1$. Let $t_-(r)$ be the $r$-th smallest positive integer whose binary word is a nonempty concatenation of blocks $1^{k+1}0^k$ with $k\\ge1$. Then for every $r\\ge1$, $t_+(r)=t_-(r)\\mathbin{\\&}(2\\,t_-(r))$, where $\\&$ is bitwise AND. For example, $t_-(1)=6=110_2$ and $6\\mathbin{\\&}12=4=100_2=t_+(1)$.",
+     "motivation": "The identity was observed in the OEIS entry A387269 as a pattern in the data. It links the two sequences term by term.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The identity is observed in OEIS A387269. The paper proves it in prose after the corollary on row sums.",
+     "contribution": "The proof uses the pair representation of both families and an order-preserving bijection between them. The bijection preserves order across lengths and within each length. Doubling a word of the second family and taking the AND with the original deletes one $1$ from the end of each $1$-run, which yields the corresponding word of the first family."
+    },
+    "zh": {
+     "title": "A387269 与 A387270 之间逐项的按位与恒等式",
+     "statement": "对 $r\\ge1$，令 $t_+(r)$ 为二进制字是块 $1^k0^{k+1}$（$k\\ge1$）的非空串联的第 $r$ 小正整数；令 $t_-(r)$ 为二进制字是块 $1^{k+1}0^k$（$k\\ge1$）的非空串联的第 $r$ 小正整数。则对每个 $r\\ge1$，$t_+(r)=t_-(r)\\mathbin{\\&}(2\\,t_-(r))$，其中 $\\&$ 为按位与。例如 $t_-(1)=6=110_2$，$6\\mathbin{\\&}12=4=100_2=t_+(1)$。",
+     "motivation": "该恒等式是在 OEIS 条目 A387269 中作为数据规律观察到的。它把两个数列逐项联系起来。",
+     "credit": "由论文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明。该恒等式在 OEIS A387269 中被观察到。论文在行和推论之后以文字形式给出证明。",
+     "contribution": "证明利用两族的配对表示及二者之间保序的双射，该双射在不同长度之间和同一长度内部都保持顺序。把第二族的字乘以 2 再与原字按位与，会删去每个 $1$ 游程末尾的一个 $1$，从而得到第一族中对应的字。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the pair representation and an order-preserving bijection across and within lengths, and the sequences are defined by an increasing enumeration.",
+     "zh": "它需要配对表示以及跨长度与同长度内的保序双射，且数列由递增枚举定义。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-b0f00ceea56e0dc28f7643b8"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "InSeq is the set of positive integers whose digits are a nonempty concatenation of blocks 1^k0^(k+p) with k>=1, with (p,q) = (0,1) for t_+ and (1,0) for t_-. term uses Nat.nth at index r-1, which is the r-th term in increasing order, and the sets are infinite, so nth is meaningful. The conclusion t_+(r) = t_-(r) &&& (2*t_-(r)) for all r>=1 is exactly the source's identity. A check on the first terms gives t_-(1)=6 and 6 AND 12 = 4 = t_+(1)."
+   },
+   "provenance": {
+    "whole_key": "841a43ad7e4566fbcc89bf8f144ad35bb0369eaca97ca9ed0a6de47b2020d1d5",
+    "child_key": "667b759f148d4ca4b33e4579d6917e1f4c7933c801e1e2ad0d5dc3422cdae485",
+    "whole_proposal_sha256": "a2837b590bf2ff1fe4d369e7328b51a86f5aeabb613322139c3074023e90554a",
+    "whole_audit_sha256": "55380a4310432df3f95189efccc80c55002433f0098daf8ff850f2999ff1b5bb",
+    "proposal_sha256": "3d61f91dafc41666b28e488b6fd54ee1dc09b569af9cf5544d028aca17d36ab3",
+    "audit_sha256": "e6682cf2802bea52c40f45121cac726f8823802fc6b7d73eb6462c939e593faa"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

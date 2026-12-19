@@ -1,0 +1,516 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "paleta-2026-problem-57-unbounded-repair-spread",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25325034-unbounded-spread-in-perfect-code-repair-costs-answering-paleta-s-question",
+  "revision": "46df952c363c27a4162d0f3081970de12bb3a4ee",
+  "tree": "a852832f7bb7d60ccbc0e2a5d1648048208b69ea"
+ },
+ "archive_sha256": "768a051c101d5af91a79dfc821099bc31309c33042f7fba61f38b5577eb90264",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25325034\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25325035\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9728, \"sha256\": \"768a051c101d5af91a79dfc821099bc31309c33042f7fba61f38b5577eb90264\", \"url\": \"/api/v1/collected-papers/paleta-2026-problem-57-unbounded-repair-spread/files/source?version=2\"}, \"work\": \"paleta-2026-problem-57-unbounded-repair-spread\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-348a6d0fbdff405368e4e478",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "900db8810b2cfaeb6ea6934aae328f1d9ce71b5f3b91b686151f99d64226ef89",
+    "bytes": 15601,
+    "locator": "quote_1: bytes 3488..3788 sha256 3afa8d22a4fe2e7e26533973689fd73ae4bcc9b03ba0cc60c495e256f68ae23f"
+   },
+   "lean": "import Mathlib\n\n-- Perfect code (source §1): every closed neighborhood meets D exactly once.\ndef PerfectCode {V : Type} (G : SimpleGraph V) (D : Set V) : Prop :=\n  ∀ v, ∃! c, c ∈ D ∧ (c = v ∨ G.Adj v c)\n\n-- Worst repair cost over a family Hs of modified graphs (same vertex set):\n-- max_{H in Hs} min_{F perfect in H} |D Δ F| equals m (finite m forces every H repairable).\ndef WorstCost {V : Type} (Hs : Set (SimpleGraph V)) (D : Set V) (m : ℕ) : Prop :=\n  (∀ H ∈ Hs, ∃ F, PerfectCode H F ∧ (symmDiff D F).ncard ≤ m) ∧\n  ∃ H ∈ Hs, ∀ F, PerfectCode H F → m ≤ (symmDiff D F).ncard\n\n-- single edge deletions G - e (all vertices retained)\ndef singleDel {V : Type} (G : SimpleGraph V) : Set (SimpleGraph V) :=\n  {H | ∃ e ∈ G.edgeSet, H = G.deleteEdges {e}}\n\n-- G_{d,k}: k cliques T_i of size d-1 (i in Z/k), connectors b_i, c_i;\n-- b_i joined to all of T_i, c_i to all of T_{i+1}, b_i ~ c_i.\nabbrev Vtx (d k : ℕ) : Type := (Fin k × Fin (d - 1)) ⊕ (Fin k ⊕ Fin k)\n\ndef cliqueChain (d k : ℕ) : SimpleGraph (Vtx d k) :=\n  SimpleGraph.fromRel (fun x y => match x, y with\n    | .inl (i, s), .inl (j, t) => i = j ∧ s ≠ t\n    | .inl (i, _), .inr (.inl j) => i = j\n    | .inl (i, _), .inr (.inr j) => i.val = (j.val + 1) % k\n    | .inr (.inl i), .inr (.inr j) => i = j\n    | _, _ => False)\n\ndef codeB (d k : ℕ) : Set (Vtx d k) := {x | ∃ i, x = .inr (.inl i)}\ndef codeC (d k : ℕ) : Set (Vtx d k) := {x | ∃ i, x = .inr (.inr i)}\ndef transv (d k : ℕ) (f : Fin k → Fin (d - 1)) : Set (Vtx d k) := {x | ∃ i, x = .inl (i, f i)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k →\n    (cliqueChain 4 k).Connected ∧\n    (∀ v, ((cliqueChain 4 k).neighborSet v).ncard = 4) ∧\n    (∀ D, PerfectCode (cliqueChain 4 k) D ↔\n      (D = codeB 4 k ∨ D = codeC 4 k ∨ ∃ f, D = transv 4 k f)) ∧\n    (∀ e ∈ (cliqueChain 4 k).edgeSet, ∃ F, PerfectCode ((cliqueChain 4 k).deleteEdges {e}) F) ∧\n    (∀ f, WorstCost (singleDel (cliqueChain 4 k)) (transv 4 k f) 2) ∧\n    WorstCost (singleDel (cliqueChain 4 k)) (codeB 4 k) (2 * k) ∧\n    WorstCost (singleDel (cliqueChain 4 k)) (codeC 4 k) (2 * k)\n",
+   "target_sha256": "027e38aa7e4809c032c7bbc49088e40db207c46ad7d700890d407350bcdad9e2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "027e38aa7e4809c032c7bbc49088e40db207c46ad7d700890d407350bcdad9e2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:16:21.288088496Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Finite simple graphs. A perfect code of G is a vertex set meeting each closed neighborhood N[v]=\\{v\\}\\cup N(v) exactly once. For an initial code D and edge e: r(G,D;e)=min over perfect codes F of G-e (G-e keeps all vertices) of |D triangle F| (infinite if none); R(G,D)=max over edges e of r(G,D;e). G is fully edge-repairable if every G-e has a perfect code. G_k (k>=1): k disjoint triangles T_i, i in Z/k; two extra vertices b_i,c_i for each i; b_i is joined to every vertex of T_i, c_i to every vertex of T_{i+1}, and b_i to c_i; no other edges. B={b_i}, C={c_i}; a transversal is a set with exactly one vertex from each T_i and no other vertex.",
+     "domains": "k is a natural number >= 1; indices i in Z/kZ; D ranges over vertex sets of G_k; costs are natural numbers.",
+     "quantifiers": "For all k>=1: G_k is connected and 4-regular; for all vertex sets D, D is a perfect code iff D=B or D=C or D is a transversal; for every edge e, G_k-e has a perfect code; for every transversal D, R(G_k,D)=2; R(G_k,B)=R(G_k,C)=2k; consequently R_min=2, R_max=2k, spread 2k-2.",
+     "assumptions": "Only k>=1 (for k=1 the neighbors are still distinct, G_1 has 5 vertices).",
+     "conclusions": "Connected, 4-regular (order 5k), perfect codes exactly B, C and transversals, fully edge-repairable, worst cost 2 for each transversal and 2k for B and for C, hence R_min(G_k)=2, R_max(G_k)=2k and spread 2k-2.",
+     "boundaries": "k=1 included (2k=2, so spread 0). Worst cost 2k attained at the edge b_i c_i, which hits both B and C. Edges avoiding the code cost 0 but the worst is the max.",
+     "nonvacuity": "G_k is explicitly constructed for every k>=1; the paper's finite checks cover k=1..4 (verify.py), and transversals, B and C are explicit perfect codes.",
+     "why_useful": "Gives connected fully edge-repairable quartic graphs with arbitrarily large repair-cost spread 2k-2, answering the unboundedness clause of Paleta's Problem 57.",
+     "prerequisites": "Paleta's Theorem 42 (codes of G-e are exactly the codes of G avoiding both endpoints of e); elementary closed-neighborhood counting equations."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Perfect codes and edge-deletion repair costs in an explicit family of quartic graphs",
+     "statement": "Finite simple graphs. A perfect code is a vertex set meeting every closed neighborhood $N[v]$ exactly once. For an edge $e$, $r(G,D;e)=\\min_F|D\\triangle F|$ over perfect codes $F$ of $G-e$ (all vertices kept; infinite if none), and $R(G,D)=\\max_e r(G,D;e)$. $G$ is fully edge-repairable if every $G-e$ has a perfect code. $G_k$ ($k\\ge1$): $k$ disjoint triangles $T_i$ ($i\\in\\mathbb Z/k$) plus vertices $b_i,c_i$; $b_i$ is adjacent to all of $T_i$, $c_i$ to all of $T_{i+1}$, and $b_i\\sim c_i$. $B=\\{b_i\\}$, $C=\\{c_i\\}$; a transversal has exactly one vertex from each $T_i$ and nothing else. Claim: for every $k\\ge1$, $G_k$ is connected, 4-regular and fully edge-repairable; its perfect codes are exactly $B$, $C$ and the transversals; $R(G_k,D)=2$ for every transversal $D$ and $R(G_k,B)=R(G_k,C)=2k$. Hence $R_{\\min}=2$, $R_{\\max}=2k$ and the spread $R_{\\max}-R_{\\min}$ is $2k-2$.",
+     "motivation": "Paleta asked (Problem 57) whether the spread of repair costs of perfect codes under single edge deletion can be unbounded among fully edge-repairable regular graphs. This family gives an explicit answer.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note). It answers the unboundedness clause of Paleta's Problem 57 (arXiv:2611.41121v1) and uses Paleta's Theorem 42 (the perfect codes of $G-e$ are the perfect codes of $G$ avoiding both endpoints of $e$).",
+     "contribution": "Closed-neighborhood counting equations force every perfect code to be $B$, $C$ or a transversal. A transversal is repaired by changing one triangle choice (cost 2), while the edge $b_ic_i$ kills both $B$ and $C$ and forces replacing the whole connector code (cost $2k$)."
+    },
+    "zh": {
+     "title": "一族显式四正则图的完美码与删边修复代价",
+     "statement": "有限简单图。完美码是与每个闭邻域 $N[v]$ 恰好相交于一点的顶点集。对边 $e$,$r(G,D;e)=\\min_F|D\\triangle F|$,其中 $F$ 取遍 $G-e$(保留所有顶点)的完美码(无则为无穷),$R(G,D)=\\max_e r(G,D;e)$。若每个 $G-e$ 都有完美码,则称 $G$ 完全边可修复。$G_k$($k\\ge1$):$k$ 个不相交三角形 $T_i$($i\\in\\mathbb Z/k$)加顶点 $b_i,c_i$;$b_i$ 与 $T_i$ 的所有顶点相邻,$c_i$ 与 $T_{i+1}$ 的所有顶点相邻,且 $b_i\\sim c_i$。$B=\\{b_i\\}$,$C=\\{c_i\\}$;截取集恰含每个 $T_i$ 的一个顶点且无其他顶点。断言:对每个 $k\\ge1$,$G_k$ 连通、4-正则且完全边可修复;其完美码恰为 $B$、$C$ 与各截取集;每个截取集 $D$ 有 $R(G_k,D)=2$,且 $R(G_k,B)=R(G_k,C)=2k$。因此 $R_{\\min}=2$,$R_{\\max}=2k$,差距 $R_{\\max}-R_{\\min}$ 为 $2k-2$。",
+     "motivation": "Paleta 提出(问题 57):在完全边可修复的正则图中,完美码在单边删除下的修复代价差距是否可以无界。该图族给出了明确回答。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang(本文)证明。它回答了 Paleta 问题 57(arXiv:2611.41121v1)中的无界性部分,并使用了 Paleta 的定理 42($G-e$ 的完美码恰为 $G$ 中避开 $e$ 两个端点的完美码)。",
+     "contribution": "通过闭邻域计数方程,每个完美码必为 $B$、$C$ 或截取集。截取集只需改变一个三角形中的选择即可修复(代价 2),而删除边 $b_ic_i$ 同时破坏 $B$ 与 $C$,必须整体替换连接顶点码(代价 $2k$)。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained explicit construction and the core of the paper; the other results build on it.",
+     "zh": "自成一体的显式构造,是全文核心,其余结果均以其为基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "cliqueChain 4 k (Fin 3 cliques, b_i adjacent to T_i, c_i adjacent to T_{(i+1)%k}, b_i~c_i, symmetrized via fromRel) is exactly G_k, including k=1. PerfectCode is the exact closed-neighborhood-exactly-once definition, and WorstCost m (every G-e repairable within m, some e forcing at least m) is exactly max_e min_F |D Δ F| = m. Connectivity, 4-regularity, the code classification, full edge-repairability and the worst costs 2 / 2k / 2k match the theorem for every k>=1."
+   },
+   "provenance": {
+    "whole_key": "27572c10f259b44255b26e5777b1109f9bb20278dfe3f6b59750a8035b42e122",
+    "child_key": "bd3a897b09c6c158faa605c7b4d9851e7eb7672c003833fae1e1a11c5aa880e3",
+    "whole_proposal_sha256": "7691e56656b6c8631dbebe10bba225b4f7f61101997223bb52d2f4204feb875f",
+    "whole_audit_sha256": "885047612083cbed6bd1dc26513b944d3a5124c7e3e834ef83a43519164e7f6c",
+    "proposal_sha256": "9429c405f7c1a86e6c9dcb8112cb30dd679e7b67fbf1cdd05e7b919457144f85",
+    "audit_sha256": "11f59107a5bfdb4ae653fd592e64b5729dfc2fcf2dd78c957999690372eebdfd"
+   }
+  },
+  {
+   "id": "direct-e19b280efeab565e4bcad477",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "900db8810b2cfaeb6ea6934aae328f1d9ce71b5f3b91b686151f99d64226ef89",
+    "bytes": 15601,
+    "locator": "quote_1: bytes 6703..7047 sha256 9a60193d688738ba9e560d07794e5af73e13de12cdd36534868411553db3d08f"
+   },
+   "lean": "import Mathlib\n\n-- Perfect code (source §1): every closed neighborhood meets D exactly once.\ndef PerfectCode {V : Type} (G : SimpleGraph V) (D : Set V) : Prop :=\n  ∀ v, ∃! c, c ∈ D ∧ (c = v ∨ G.Adj v c)\n\n-- Worst repair cost over a family Hs of modified graphs (same vertex set):\n-- max_{H in Hs} min_{F perfect in H} |D Δ F| equals m (finite m forces every H repairable).\ndef WorstCost {V : Type} (Hs : Set (SimpleGraph V)) (D : Set V) (m : ℕ) : Prop :=\n  (∀ H ∈ Hs, ∃ F, PerfectCode H F ∧ (symmDiff D F).ncard ≤ m) ∧\n  ∃ H ∈ Hs, ∀ F, PerfectCode H F → m ≤ (symmDiff D F).ncard\n\n-- single edge deletions G - e (all vertices retained)\ndef singleDel {V : Type} (G : SimpleGraph V) : Set (SimpleGraph V) :=\n  {H | ∃ e ∈ G.edgeSet, H = G.deleteEdges {e}}\n\n-- G_{d,k}: k cliques T_i of size d-1 (i in Z/k), connectors b_i, c_i;\n-- b_i joined to all of T_i, c_i to all of T_{i+1}, b_i ~ c_i.\nabbrev Vtx (d k : ℕ) : Type := (Fin k × Fin (d - 1)) ⊕ (Fin k ⊕ Fin k)\n\ndef cliqueChain (d k : ℕ) : SimpleGraph (Vtx d k) :=\n  SimpleGraph.fromRel (fun x y => match x, y with\n    | .inl (i, s), .inl (j, t) => i = j ∧ s ≠ t\n    | .inl (i, _), .inr (.inl j) => i = j\n    | .inl (i, _), .inr (.inr j) => i.val = (j.val + 1) % k\n    | .inr (.inl i), .inr (.inr j) => i = j\n    | _, _ => False)\n\ndef codeB (d k : ℕ) : Set (Vtx d k) := {x | ∃ i, x = .inr (.inl i)}\ndef codeC (d k : ℕ) : Set (Vtx d k) := {x | ∃ i, x = .inr (.inr i)}\ndef transv (d k : ℕ) (f : Fin k → Fin (d - 1)) : Set (Vtx d k) := {x | ∃ i, x = .inl (i, f i)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ d k : ℕ, 2 ≤ d → 1 ≤ k →\n    (cliqueChain d k).Connected ∧\n    (∀ v, ((cliqueChain d k).neighborSet v).ncard = d) ∧\n    Nat.card (Vtx d k) = (d + 1) * k ∧\n    (∀ e ∈ (cliqueChain d k).edgeSet, ∃ F, PerfectCode ((cliqueChain d k).deleteEdges {e}) F) ∧\n    WorstCost (singleDel (cliqueChain d k)) (codeB d k) (2 * k) ∧\n    WorstCost (singleDel (cliqueChain d k)) (codeC d k) (2 * k) ∧\n    (4 ≤ d → ∀ f, WorstCost (singleDel (cliqueChain d k)) (transv d k f) 2) ∧\n    (d ≤ 3 → ∀ f, WorstCost (singleDel (cliqueChain d k)) (transv d k f) (2 * k)) ∧\n    (4 ≤ d →\n      ∀ (V : Type) [Finite V] (H : SimpleGraph V),\n        Nat.card V = (d + 1) * k →\n        (∀ v, (H.neighborSet v).ncard = d) →\n        (∀ e ∈ H.edgeSet, ∃ F, PerfectCode (H.deleteEdges {e}) F) →\n        ∀ (D D' : Set V) (m m' : ℕ),\n          PerfectCode H D → PerfectCode H D' →\n          WorstCost (singleDel H) D m → WorstCost (singleDel H) D' m' →\n          m' + 2 ≤ m + 2 * k)\n",
+   "target_sha256": "64dff1cc15dd85a669b493deb67c5889e5fbf43e4013f2d26daac274fd0884e9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "64dff1cc15dd85a669b493deb67c5889e5fbf43e4013f2d26daac274fd0884e9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:16:28.248769278Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Perfect code, repair cost r, worst cost R(G,D), fully edge-repairable, spread, B, C, transversal as in the quartic case. G_{d,k}: replace each triangle T_i by a clique of size d-1 (keeping the edges to b_i, c_i as before); G_{4,k}=G_k.",
+     "domains": "d, k natural numbers with d>=2, k>=1; for the maximality part, H is any finite simple graph with (d+1)k vertices.",
+     "quantifiers": "For all d>=2, k>=1: G_{d,k} is connected, d-regular, fully edge-repairable on (d+1)k vertices; R(G_{d,k},B)=R(G_{d,k},C)=2k; for d>=4 every transversal has worst cost 2; for d in {2,3} every transversal has worst cost 2k. For d>=4: for every finite d-regular fully edge-repairable graph H of order (d+1)k and all perfect codes D, D' of H, R(H,D')-R(H,D) <= 2k-2 (so 2k-2 is the maximum spread, attained by G_{d,k}).",
+     "assumptions": "d>=2, k>=1. For the maximality: H d-regular, order (d+1)k, fully edge-repairable.",
+     "conclusions": "As listed: structure of G_{d,k}, worst costs of connector codes and transversals, and maximality of spread 2k-2 for d>=4.",
+     "boundaries": "d=2 (cliques of one vertex) and d=3 (cliques of size 2) included, where transversals also have worst cost 2k so spread 0; d=4 recovers the main theorem; k=1 included.",
+     "nonvacuity": "G_{d,k} explicit; verify.py checks single-edge deletion for 2<=d<=7, 1<=k<=4.",
+     "why_useful": "Shows the spread phenomenon in every degree d>=4 and that Paleta's regular-graph bounds [2,2k] are attained at every order divisible by d+1.",
+     "prerequisites": "Theorem on G_k and its proof; Paleta's Theorem 42 and Corollary 43 (all code-wise worst costs lie in [2,2k] for fully edge-repairable d-regular graphs of order (d+1)k)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Higher-degree generalization of the quartic family and the sharp maximal repair-cost spread",
+     "statement": "Perfect codes, $R(G,D)$, full edge-repairability, $B$, $C$, transversals are as for $G_k$ (a perfect code meets every closed neighborhood exactly once; $R(G,D)=\\max_e\\min_F|D\\triangle F|$ over perfect codes $F$ of $G-e$). $G_{d,k}$ ($d\\ge2$, $k\\ge1$) is obtained from $G_k$ by replacing each triangle $T_i$ by a clique of size $d-1$, with the edges to $b_i,c_i$ as before; $G_{4,k}=G_k$. Claim: $G_{d,k}$ is connected, $d$-regular and fully edge-repairable on $(d+1)k$ vertices; $R(G_{d,k},B)=R(G_{d,k},C)=2k$; every transversal has worst cost 2 for $d\\ge4$ and $2k$ for $d=2,3$. For $d\\ge4$, for every finite $d$-regular fully edge-repairable graph $H$ of order $(d+1)k$ and all perfect codes $D,D'$ of $H$, $R(H,D')-R(H,D)\\le 2k-2$; so $2k-2$ is the maximum spread, attained by $G_{d,k}$.",
+     "motivation": "Shows the spread phenomenon occurs in every degree $d\\ge4$ and that Paleta's regular-graph bounds $[2,2k]$ are attained at every order divisible by $d+1$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note); the maximality part relies on Paleta's Corollary 43 (arXiv:2611.41121v1).",
+     "contribution": "The proof repeats the $G_k$ analysis with larger cliques: connector codes still need full replacement, while for $d\\ge4$ a clique gives at least three mutual twins so transversals are repaired at cost 2. Maximality follows because Paleta's Corollary 43 places all worst costs in $[2,2k]$."
+    },
+    "zh": {
+     "title": "四正则图族的高次数推广及修复代价差距的最优上界",
+     "statement": "完美码、$R(G,D)$、完全边可修复、$B$、$C$、截取集的定义同 $G_k$(完美码与每个闭邻域恰好相交于一点;$R(G,D)=\\max_e\\min_F|D\\triangle F|$,$F$ 取遍 $G-e$ 的完美码)。$G_{d,k}$($d\\ge2$,$k\\ge1$)由 $G_k$ 将每个三角形 $T_i$ 换成大小为 $d-1$ 的团得到(与 $b_i,c_i$ 的连边同前);$G_{4,k}=G_k$。断言:$G_{d,k}$ 连通、$d$-正则、完全边可修复,阶为 $(d+1)k$;$R(G_{d,k},B)=R(G_{d,k},C)=2k$;每个截取集的最坏代价在 $d\\ge4$ 时为 2,在 $d=2,3$ 时为 $2k$。对 $d\\ge4$,任意 $(d+1)k$ 阶有限 $d$-正则完全边可修复图 $H$ 及其所有完美码 $D,D'$ 满足 $R(H,D')-R(H,D)\\le 2k-2$;故 $2k-2$ 是最大差距,并由 $G_{d,k}$ 达到。",
+     "motivation": "说明差距现象在每个次数 $d\\ge4$ 都会出现,且 Paleta 的正则图界 $[2,2k]$ 在每个能被 $d+1$ 整除的阶数都可取到。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang(本文)证明;最大性部分依赖 Paleta 的推论 43(arXiv:2611.41121v1)。",
+     "contribution": "证明沿用 $G_k$ 的分析:连接顶点码仍需整体替换;当 $d\\ge4$ 时团中至少有三个互为孪生的顶点,故截取集代价为 2。最大性由 Paleta 推论 43(所有最坏代价落在 $[2,2k]$)得出。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Extends the main construction to all degrees and adds a sharpness statement.",
+     "zh": "把主构造推广到所有次数,并给出最优性。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-348a6d0fbdff405368e4e478"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "cliqueChain d k with Fin (d-1) cliques is G_{d,k}, and d-1 involves no truncation since d>=2. Connectedness, d-regularity, order (d+1)k, full repairability, worst cost 2k for B and C, and transversal costs 2 (d>=4) or 2k (d=2,3) match the corollary. The maximality clause, m'+2 <= m+2k for all finite d-regular fully edge-repairable H of order (d+1)k and all pairs of perfect codes with exact worst costs, says spread <= 2k-2 without truncated subtraction. Together with the attainment conjuncts it says 2k-2 is the maximum, as in the source."
+   },
+   "provenance": {
+    "whole_key": "27572c10f259b44255b26e5777b1109f9bb20278dfe3f6b59750a8035b42e122",
+    "child_key": "f5946cc4ba9a64b7a7b587d9d9ca67de0ea786ecb129b3effe484e08fcc1c717",
+    "whole_proposal_sha256": "7691e56656b6c8631dbebe10bba225b4f7f61101997223bb52d2f4204feb875f",
+    "whole_audit_sha256": "885047612083cbed6bd1dc26513b944d3a5124c7e3e834ef83a43519164e7f6c",
+    "proposal_sha256": "99fa84f660b824ef088aa31b8cf511df1e032d1d239568cb79aa0227072c2442",
+    "audit_sha256": "b88d33bb2ae0c1a55e52de3dafbfa91b3ffc1b3c41cdb3acfe24b95f9ccce76f"
+   }
+  },
+  {
+   "id": "direct-9d38d164531faa4c0dd9787f",
+   "candidate": "c3",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "900db8810b2cfaeb6ea6934aae328f1d9ce71b5f3b91b686151f99d64226ef89",
+    "bytes": 15601,
+    "locator": "quote_1: bytes 9072..9393 sha256 4f25760a88f499da586df2148082cdb288c046614fdbc424e08008da7925cc85"
+   },
+   "lean": "import Mathlib\n\n-- Perfect code (source §1): every closed neighborhood meets D exactly once.\ndef PerfectCode {V : Type} (G : SimpleGraph V) (D : Set V) : Prop :=\n  ∀ v, ∃! c, c ∈ D ∧ (c = v ∨ G.Adj v c)\n\n-- Closed neighborhood N[w].\ndef closedNbhd {V : Type} (G : SimpleGraph V) (w : V) : Set V := {x | x = w ∨ G.Adj w x}\n\n-- Worst repair cost over a family Hs of modified graphs (same vertex set).\ndef WorstCost {V : Type} (Hs : Set (SimpleGraph V)) (D : Set V) (m : ℕ) : Prop :=\n  (∀ H ∈ Hs, ∃ F, PerfectCode H F ∧ (symmDiff D F).ncard ≤ m) ∧\n  ∃ H ∈ Hs, ∀ F, PerfectCode H F → m ≤ (symmDiff D F).ncard\n\n-- single edge deletions G - e (all vertices retained)\ndef singleDel {V : Type} (G : SimpleGraph V) : Set (SimpleGraph V) :=\n  {H | ∃ e ∈ G.edgeSet, H = G.deleteEdges {e}}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Finite V] (G : SimpleGraph V) (d : ℕ), 2 ≤ d →\n    (∀ v, (G.neighborSet v).ncard = d) → (∃ u v, G.Adj u v) →\n    (∀ D, PerfectCode G D →\n      (WorstCost (singleDel G) D 2 ↔\n        ∀ u ∈ D, ∃ w₁ w₂, w₁ ≠ w₂ ∧ w₁ ≠ u ∧ w₂ ≠ u ∧\n          closedNbhd G w₁ = closedNbhd G u ∧ closedNbhd G w₂ = closedNbhd G u)) ∧\n    ((∃ D, PerfectCode G D) →\n      (∀ e ∈ G.edgeSet, ∃ F, PerfectCode (G.deleteEdges {e}) F) →\n      ((∀ D, PerfectCode G D → WorstCost (singleDel G) D 2) ↔\n        ∀ D, PerfectCode G D → ∀ u ∈ D, ∃ w₁ w₂, w₁ ≠ w₂ ∧ w₁ ≠ u ∧ w₂ ≠ u ∧\n          closedNbhd G w₁ = closedNbhd G u ∧ closedNbhd G w₂ = closedNbhd G u))\n",
+   "target_sha256": "1b574417b0220b25a088a241a794aa459c1799a7a21ae4aba88e38c5b4dc4696",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1b574417b0220b25a088a241a794aa459c1799a7a21ae4aba88e38c5b4dc4696",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:16:35.591001274Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Perfect code, closed neighborhood N[v], repair cost R(G,D)=max_e min_F |D triangle F| over perfect codes F of G-e (infinite if some G-e has none), fully edge-repairable, R_min, R_max as in the source.",
+     "domains": "G finite simple graph, d natural number >=2, D a vertex set.",
+     "quantifiers": "For all finite d-regular G (d>=2) with an edge and all perfect codes D: R(G,D)=2 iff for every u in D there exist two distinct vertices w1,w2, both different from u, with N[w1]=N[w2]=N[u]. Hence (when G is fully edge-repairable with a perfect code) R_min=R_max=2 iff the condition holds for every perfect code.",
+     "assumptions": "G finite, d-regular, d>=2, has an edge; D perfect code. For the 'in particular': G fully edge-repairable and has a perfect code.",
+     "conclusions": "Equivalence of R(G,D)=2 with the twin condition; and the extrema statement.",
+     "boundaries": "R(G,D)=2 means exactly 2 (not <=2); infinite costs are not 2. Twins must be distinct from u and from each other.",
+     "nonvacuity": "Applies e.g. to transversals of G_k for k>=1 (cliques of size >=3 give two twins of each selected vertex), where R=2, and to B in G_k where it fails (R=2k).",
+     "why_useful": "Characterizes graphs/codes with minimal repair cost 2 and gives examples with equal extrema beyond the transitivity condition of Paleta's Corollary 52.",
+     "prerequisites": "Paleta's Theorem 24, Corollary 25, Theorem 42, Corollary 43."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Cost-two criterion via closed-neighborhood twins",
+     "statement": "Finite simple graphs; a perfect code meets every closed neighborhood $N[v]$ exactly once; $R(G,D)=\\max_e\\min_F|D\\triangle F|$ over perfect codes $F$ of $G-e$ (infinite if some $G-e$ has none). Let $G$ be a finite $d$-regular graph, $d\\ge2$, with an edge, and $D$ a perfect code. Then $R(G,D)=2$ if and only if every vertex $u\\in D$ has at least two other vertices $w$ with $N[w]=N[u]$. In particular, the finite extrema $R_{\\min}=R_{\\max}=2$ hold exactly when this condition holds for every perfect code of $G$.",
+     "motivation": "Characterizes when the minimal repair cost 2 occurs, and gives examples with equal extrema beyond the transitivity condition of Paleta's Corollary 52.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), as a specialization of Paleta's cost-two criterion (Theorem 24, Corollary 25; arXiv:2611.41121v1).",
+     "contribution": "Specializes Paleta's cost-two criterion to regular graphs using Theorem 42 and Corollary 43. A vertex with two closed twins can be swapped for either twin to repair a deleted edge at cost 2; without them, repair needs a larger change."
+    },
+    "zh": {
+     "title": "基于闭邻域孪生点的代价为二判据",
+     "statement": "有限简单图;完美码与每个闭邻域 $N[v]$ 恰好相交于一点;$R(G,D)=\\max_e\\min_F|D\\triangle F|$,$F$ 取遍 $G-e$ 的完美码(若某个 $G-e$ 没有完美码则为无穷)。设 $G$ 为有限 $d$-正则图($d\\ge2$)且有边,$D$ 为完美码。则 $R(G,D)=2$ 当且仅当每个 $u\\in D$ 至少有两个其他顶点 $w$ 满足 $N[w]=N[u]$。特别地,有限极值 $R_{\\min}=R_{\\max}=2$ 恰当 $G$ 的每个完美码都满足该条件。",
+     "motivation": "刻画最小修复代价 2 何时出现,并给出超出 Paleta 推论 52 的传递性条件的极值相等的例子。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang(本文)证明,是 Paleta 代价为二判据(定理 24、推论 25;arXiv:2611.41121v1)的特化。",
+     "contribution": "利用定理 42 与推论 43 将 Paleta 的代价为二判据特化到正则图。拥有两个闭孪生点的顶点可换成任一孪生点来以代价 2 修复被删的边;否则修复需要更大的改动。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Clean general criterion, independent of the $G_k$ analysis.",
+     "zh": "独立于 $G_k$ 分析的简洁一般判据。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement quantifies over finite d-regular G (d>=2) with an edge and over perfect codes D. R(G,D)=2 is WorstCost (singleDel G) D 2, which is exact and excludes infinite cost. The twin condition (two distinct vertices w1,w2, both different from u, with N[w]=N[u]) is 'at least two other vertices with the same closed neighborhood'. The 'in particular' clause is rendered as the equivalence for all codes under the standing hypotheses of existence of a code and full repairability, which the source needs for the extrema to be defined."
+   },
+   "provenance": {
+    "whole_key": "27572c10f259b44255b26e5777b1109f9bb20278dfe3f6b59750a8035b42e122",
+    "child_key": "ab33eaf03f2b5093184278493ed3f91d40d8ed73a68935ef176e52bf43355972",
+    "whole_proposal_sha256": "7691e56656b6c8631dbebe10bba225b4f7f61101997223bb52d2f4204feb875f",
+    "whole_audit_sha256": "885047612083cbed6bd1dc26513b944d3a5124c7e3e834ef83a43519164e7f6c",
+    "proposal_sha256": "e29174be98ab739d264aa430b745fa33ca7276a36166297604abc274b4237be5",
+    "audit_sha256": "51bdf05225eb86f2bfad3c40ce493b29adaf5ca25134466e19c7dff1511523d5"
+   }
+  },
+  {
+   "id": "direct-f40daa409f7110364b397e21",
+   "candidate": "c4",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "900db8810b2cfaeb6ea6934aae328f1d9ce71b5f3b91b686151f99d64226ef89",
+    "bytes": 15601,
+    "locator": "quote_1: bytes 10347..10556 sha256 574d3194b90498a7d58349ba66d6c43d1c75de496ec4aafd638089bfffc75b71"
+   },
+   "lean": "import Mathlib\n\n-- Perfect code (source §1): every closed neighborhood meets D exactly once.\ndef PerfectCode {V : Type} (G : SimpleGraph V) (D : Set V) : Prop :=\n  ∀ v, ∃! c, c ∈ D ∧ (c = v ∨ G.Adj v c)\n\n-- Worst repair cost over a family Hs of modified graphs (same vertex set).\ndef WorstCost {V : Type} (Hs : Set (SimpleGraph V)) (D : Set V) (m : ℕ) : Prop :=\n  (∀ H ∈ Hs, ∃ F, PerfectCode H F ∧ (symmDiff D F).ncard ≤ m) ∧\n  ∃ H ∈ Hs, ∀ F, PerfectCode H F → m ≤ (symmDiff D F).ncard\n\n-- G_{d,k}: k cliques T_i of size d-1 (i in Z/k), connectors b_i, c_i;\n-- b_i joined to all of T_i, c_i to all of T_{i+1}, b_i ~ c_i.\nabbrev Vtx (d k : ℕ) : Type := (Fin k × Fin (d - 1)) ⊕ (Fin k ⊕ Fin k)\n\ndef cliqueChain (d k : ℕ) : SimpleGraph (Vtx d k) :=\n  SimpleGraph.fromRel (fun x y => match x, y with\n    | .inl (i, s), .inl (j, t) => i = j ∧ s ≠ t\n    | .inl (i, _), .inr (.inl j) => i = j\n    | .inl (i, _), .inr (.inr j) => i.val = (j.val + 1) % k\n    | .inr (.inl i), .inr (.inr j) => i = j\n    | _, _ => False)\n\n-- simultaneous failure of two distinct edges\ndef twoDel {V : Type} (G : SimpleGraph V) : Set (SimpleGraph V) :=\n  {H | ∃ S ⊆ G.edgeSet, S.ncard = 2 ∧ H = G.deleteEdges S}\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k →\n    (∀ S ⊆ (cliqueChain 4 k).edgeSet, S.ncard = 2 →\n      ∃ F, PerfectCode ((cliqueChain 4 k).deleteEdges S) F) ∧\n    (∀ D, PerfectCode (cliqueChain 4 k) D → WorstCost (twoDel (cliqueChain 4 k)) D (2 * k)) ∧\n    (∃ S ⊆ (cliqueChain 4 k).edgeSet, S.ncard = 3 ∧\n      ¬ ∃ F, PerfectCode ((cliqueChain 4 k).deleteEdges S) F)\n",
+   "target_sha256": "b9371524e39829ffcc86cb225d0ca1a8d75fdcce6836b819bb0cb505703648c8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b9371524e39829ffcc86cb225d0ca1a8d75fdcce6836b819bb0cb505703648c8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:16:42.992999357Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G_k as in the main theorem (k triangles with connector pairs b_i,c_i; d=4). Failure of an edge set S means deleting S, keeping all vertices. Worst cost over pairs = max over 2-element edge sets S of min over perfect codes F of G_k-S of |D triangle F|.",
+     "domains": "k>=1; S a set of edges of G_k; D a perfect code of G_k.",
+     "quantifiers": "For all k>=1: for every set S of two distinct edges, G_k-S has a perfect code; for every perfect code D the worst cost over such S equals 2k; there exists a set S of three edges with G_k-S having no perfect code.",
+     "assumptions": "k>=1. 'Pairs' are read as two distinct edges.",
+     "conclusions": "Full repairability under double failures, worst cost exactly 2k for every initial code, and a three-edge deletion with no perfect code.",
+     "boundaries": "k=1 included. Pairs of distinct edges; single failures not covered (see main theorem).",
+     "nonvacuity": "G_k has many edges; verify.py checks all pairs and the triple for d=4, 1<=k<=4.",
+     "why_useful": "Shows that under two failures the spread collapses (every code costs 2k) and that three failures can destroy all perfect codes.",
+     "prerequisites": "Main theorem classification of codes; counting identity 5k=5|F|-sum deg_S(v); Paleta's endpoint-distance framework."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Repair cost when two edges fail at once in the explicit quartic graph family",
+     "statement": "Perfect codes meet every closed neighborhood exactly once. $G_k$ ($k\\ge1$): $k$ disjoint triangles $T_i$ ($i\\in\\mathbb Z/k$) plus vertices $b_i,c_i$; $b_i$ is adjacent to all of $T_i$, $c_i$ to all of $T_{i+1}$, and $b_i\\sim c_i$. Failure of an edge set $S$ means deleting $S$ with all vertices kept; the worst cost over pairs is the maximum over 2-element edge sets $S$ of $\\min_F|D\\triangle F|$ over perfect codes $F$ of $G_k-S$. Claim: for every $k\\ge1$ and every set $S$ of two distinct edges, $G_k-S$ has a perfect code; for every perfect code $D$ of $G_k$ the worst cost over all such $S$ is exactly $2k$; and some set of three edges leaves $G_k-S$ without a perfect code.",
+     "motivation": "Tests how the single-failure spread behaves under several simultaneous failures.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), building on Paleta's Section 6.1 (arXiv:2611.41121v1).",
+     "contribution": "With two failures the spread collapses: every initial code has worst cost $2k$. A counting identity $5k=5|F|-\\sum_v \\deg_S(v)$ restricts the possible codes, and an explicit three-edge deletion leaves no perfect code."
+    },
+    "zh": {
+     "title": "显式四正则图族中两条边同时失效的修复代价",
+     "statement": "完美码与每个闭邻域恰好相交于一点。$G_k$($k\\ge1$):$k$ 个不相交三角形 $T_i$($i\\in\\mathbb Z/k$)加顶点 $b_i,c_i$;$b_i$ 与 $T_i$ 的所有顶点相邻,$c_i$ 与 $T_{i+1}$ 的所有顶点相邻,且 $b_i\\sim c_i$。边集 $S$ 失效指删除 $S$ 而保留所有顶点;两边失效下的最坏代价为在所有两元边集 $S$ 上对 $G_k-S$ 的完美码 $F$ 取 $\\min_F|D\\triangle F|$ 的最大值。断言:对每个 $k\\ge1$ 及任意两条不同边组成的 $S$,$G_k-S$ 有完美码;对 $G_k$ 的每个完美码 $D$,所有此类 $S$ 上的最坏代价恰为 $2k$;并且存在三条边的集合 $S$ 使 $G_k-S$ 没有完美码。",
+     "motivation": "检验单边失效下的差距在多处同时失效时的表现。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang(本文)证明,建立在 Paleta 第 6.1 节(arXiv:2611.41121v1)之上。",
+     "contribution": "两处失效时差距消失:每个初始码的最坏代价都是 $2k$。计数恒等式 $5k=5|F|-\\sum_v \\deg_S(v)$ 限制了可能的码,并有显式的三边删除使完美码不存在。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the full code classification plus a case analysis over edge pairs.",
+     "zh": "需要完整的码分类以及对边对的分情况讨论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-348a6d0fbdff405368e4e478"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Two simultaneous failures are edge sets S ⊆ edgeSet with ncard 2, and the failed graph is deleteEdges S. Every such graph has a perfect code, WorstCost over twoDel equals 2k for every perfect code D, and some 3-edge S leaves no perfect code, which is the corollary as stated. Reading 'pairs' as two distinct edges is the natural reading and matches the proof."
+   },
+   "provenance": {
+    "whole_key": "27572c10f259b44255b26e5777b1109f9bb20278dfe3f6b59750a8035b42e122",
+    "child_key": "7acce9894fafef813b1be8144fe7493b4c8b1a322dc288ed1e44f20488b90246",
+    "whole_proposal_sha256": "7691e56656b6c8631dbebe10bba225b4f7f61101997223bb52d2f4204feb875f",
+    "whole_audit_sha256": "885047612083cbed6bd1dc26513b944d3a5124c7e3e834ef83a43519164e7f6c",
+    "proposal_sha256": "87145af93e9bcf4d74500c9ac1776673b4615c6ef1e4dca6f4b7f0a8b23b7092",
+    "audit_sha256": "41a5275a9aa8c23624b877a3ca6f0c2f53d17a8816f5263136073884accde523"
+   }
+  },
+  {
+   "id": "direct-e44bd31b2e49aee3a37836bf",
+   "candidate": "c5",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "900db8810b2cfaeb6ea6934aae328f1d9ce71b5f3b91b686151f99d64226ef89",
+    "bytes": 15601,
+    "locator": "quote_1: bytes 12119..12400 sha256 92cc5557d42e4bdc8832431c5370fb828e8dcdb4dcb8c564f8e088adafb61acd"
+   },
+   "lean": "import Mathlib\n\n-- Perfect code (source §1): every closed neighborhood meets D exactly once.\ndef PerfectCode {V : Type} (G : SimpleGraph V) (D : Set V) : Prop :=\n  ∀ v, ∃! c, c ∈ D ∧ (c = v ∨ G.Adj v c)\n\n-- Worst repair cost over a family Hs of modified graphs (same vertex set).\ndef WorstCost {V : Type} (Hs : Set (SimpleGraph V)) (D : Set V) (m : ℕ) : Prop :=\n  (∀ H ∈ Hs, ∃ F, PerfectCode H F ∧ (symmDiff D F).ncard ≤ m) ∧\n  ∃ H ∈ Hs, ∀ F, PerfectCode H F → m ≤ (symmDiff D F).ncard\n\n-- G_{d,k}: k cliques T_i of size d-1 (i in Z/k), connectors b_i, c_i;\n-- b_i joined to all of T_i, c_i to all of T_{i+1}, b_i ~ c_i.\nabbrev Vtx (d k : ℕ) : Type := (Fin k × Fin (d - 1)) ⊕ (Fin k ⊕ Fin k)\n\ndef cliqueChain (d k : ℕ) : SimpleGraph (Vtx d k) :=\n  SimpleGraph.fromRel (fun x y => match x, y with\n    | .inl (i, s), .inl (j, t) => i = j ∧ s ≠ t\n    | .inl (i, _), .inr (.inl j) => i = j\n    | .inl (i, _), .inr (.inr j) => i.val = (j.val + 1) % k\n    | .inr (.inl i), .inr (.inr j) => i = j\n    | _, _ => False)\n\ndef codeB (d k : ℕ) : Set (Vtx d k) := {x | ∃ i, x = .inr (.inl i)}\ndef codeC (d k : ℕ) : Set (Vtx d k) := {x | ∃ i, x = .inr (.inr i)}\ndef transv (d k : ℕ) (f : Fin k → Fin (d - 1)) : Set (Vtx d k) := {x | ∃ i, x = .inl (i, f i)}\n\n-- single nonedge insertions G + uv\ndef singleIns {V : Type} (G : SimpleGraph V) : Set (SimpleGraph V) :=\n  {H | ∃ u v, u ≠ v ∧ ¬ G.Adj u v ∧ H = G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}}\n\n-- Worst cost of deleting a vertex x: repair on the surviving vertices G - x,\n-- compared with D restricted to the surviving vertices; max over x.\ndef VDelWorst {V : Type} (G : SimpleGraph V) (D : Set V) (m : ℕ) : Prop :=\n  (∀ x : V, ∃ F : Set ↥{y : V | y ≠ x}, PerfectCode (G.induce {y : V | y ≠ x}) F ∧\n      (symmDiff (Subtype.val ⁻¹' D : Set ↥{y : V | y ≠ x}) F).ncard ≤ m) ∧\n  ∃ x : V, ∀ F : Set ↥{y : V | y ≠ x}, PerfectCode (G.induce {y : V | y ≠ x}) F →\n      m ≤ (symmDiff (Subtype.val ⁻¹' D : Set ↥{y : V | y ≠ x}) F).ncard\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k →\n    (∀ H ∈ singleIns (cliqueChain 4 k), ∃ F, PerfectCode H F) ∧\n    (∀ x : Vtx 4 k, ∃ F : Set ↥{y : Vtx 4 k | y ≠ x},\n        PerfectCode ((cliqueChain 4 k).induce {y : Vtx 4 k | y ≠ x}) F) ∧\n    (2 ≤ k →\n      (∀ f, WorstCost (singleIns (cliqueChain 4 k)) (transv 4 k f) 4) ∧\n      WorstCost (singleIns (cliqueChain 4 k)) (codeB 4 k) (2 * k) ∧\n      WorstCost (singleIns (cliqueChain 4 k)) (codeC 4 k) (2 * k)) ∧\n    (∀ f, VDelWorst (cliqueChain 4 k) (transv 4 k f) 1) ∧\n    VDelWorst (cliqueChain 4 k) (codeB 4 k) (2 * k - 1) ∧\n    VDelWorst (cliqueChain 4 k) (codeC 4 k) (2 * k - 1)\n",
+   "target_sha256": "74b91d45d5e9638071ef8b24aa4a8f8b6e751d8b85b621dc09a26041ff15d8f8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "74b91d45d5e9638071ef8b24aa4a8f8b6e751d8b85b621dc09a26041ff15d8f8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:16:51.051666351Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G_k as in the main theorem. Insertion of a nonedge uv gives G_k+uv with all vertices; vertex deletion of x gives the induced graph on V minus x. Insertion cost for an initial code D: max over nonedges uv of min over perfect codes F of G_k+uv of |D triangle F|. Vertex-deletion cost: max over x of min over perfect codes F of G_k-x of |(D minus x) triangle F| (surviving vertices only).",
+     "domains": "k>=1 (insertion costs for k>=2); D a perfect code of G_k (transversal or connector code B or C).",
+     "quantifiers": "For all k>=1: every G_k+uv (uv nonedge) and every G_k-x has a perfect code. For all k>=2: worst insertion cost is 4 for every transversal and 2k for B and for C. For all k>=1: worst vertex-deletion cost is 1 for every transversal and 2k-1 for B and for C.",
+     "assumptions": "k>=1 generally; k>=2 for insertion costs.",
+     "conclusions": "Repairability of every single insertion and vertex deletion, and the exact worst costs listed.",
+     "boundaries": "Insertion costs only claimed for k>=2 (for k=1 not stated); vertex deletion for all k>=1 including k=1 where connector cost is 1.",
+     "nonvacuity": "G_k has nonedges (e.g. between distinct triangles) and vertices; verify.py checks d=4, 1<=k<=4.",
+     "why_useful": "Complements the edge-deletion spread by showing different cost profiles for other failure models.",
+     "prerequisites": "Main theorem classification; counting identities 5k=5|F|+|F∩{u,v}| and 5k-1=5|F|-|F∩N(x)|; Paleta's Section 6.1 distances."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Repair costs under edge insertion and vertex deletion in the explicit quartic graph family",
+     "statement": "Perfect codes meet every closed neighborhood exactly once; $G_k$, $B$, $C$ and transversals are as in the $G_k$ theorem ($k$ triangles $T_i$ with connectors $b_i,c_i$, $4$-regular). Inserting a nonedge $uv$ gives $G_k+uv$ on all vertices, with cost $\\max_{uv}\\min_F|D\\triangle F|$ over perfect codes $F$ of $G_k+uv$. Deleting a vertex $x$ gives the induced graph on $V\\setminus\\{x\\}$, with cost $\\max_x\\min_F|(D\\setminus\\{x\\})\\triangle F|$ over perfect codes $F$ of $G_k-x$. Claim: every $G_k+uv$ and every $G_k-x$ has a perfect code. For $k\\ge2$ the worst insertion cost is 4 for each transversal and $2k$ for $B$ and for $C$. For all $k\\ge1$ the worst vertex-deletion cost is 1 for each transversal and $2k-1$ for $B$ and for $C$.",
+     "motivation": "Complements the edge-deletion spread with other failure models.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), using Paleta's Section 6.1 framework (arXiv:2611.41121v1).",
+     "contribution": "Uses the code classification of $G_k$ and the counting identities $5k=5|F|+|F\\cap\\{u,v\\}|$ and $5k-1=5|F|-|F\\cap N(x)|$ to determine all repairs, giving cost profiles different from edge deletion."
+    },
+    "zh": {
+     "title": "显式四正则图族在加边与删点下的修复代价",
+     "statement": "完美码与每个闭邻域恰好相交于一点;$G_k$、$B$、$C$ 与截取集同 $G_k$ 定理($k$ 个三角形 $T_i$ 加连接顶点 $b_i,c_i$,4-正则)。插入非边 $uv$ 得到保留全部顶点的 $G_k+uv$,代价为对 $G_k+uv$ 的完美码 $F$ 取 $\\max_{uv}\\min_F|D\\triangle F|$。删除顶点 $x$ 得到 $V\\setminus\\{x\\}$ 上的诱导子图,代价为对 $G_k-x$ 的完美码 $F$ 取 $\\max_x\\min_F|(D\\setminus\\{x\\})\\triangle F|$。断言:每个 $G_k+uv$ 与每个 $G_k-x$ 都有完美码。当 $k\\ge2$ 时,最坏加边代价对每个截取集为 4,对 $B$ 和 $C$ 为 $2k$。对所有 $k\\ge1$,最坏删点代价对每个截取集为 1,对 $B$ 和 $C$ 为 $2k-1$。",
+     "motivation": "以其他失效模型补充边删除下的差距结果。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang(本文)证明,使用了 Paleta 第 6.1 节的框架(arXiv:2611.41121v1)。",
+     "contribution": "利用 $G_k$ 的码分类以及计数恒等式 $5k=5|F|+|F\\cap\\{u,v\\}|$ 和 $5k-1=5|F|-|F\\cap N(x)|$ 确定全部修复方式,得到与边删除不同的代价形态。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires case analysis over all nonedges and vertices.",
+     "zh": "需要对所有非边和顶点分情况分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-348a6d0fbdff405368e4e478"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "singleIns ranges over all nonedges uv (u≠v, not adjacent) and adds the edge. The worst costs 4 for every transversal and 2k for B and C are stated for k>=2, as in the source. Repairability is stated for all k>=1 and is vacuous for insertion at k=1 since G_1 is K5. Vertex deletion uses the induced graph on V∖{x} with D restricted by preimage. VDelWorst is the max over x of the min symmetric difference on surviving vertices, with values 1 for transversals and 2k-1 for B and C for every k>=1, and 2k-1 involves no truncation."
+   },
+   "provenance": {
+    "whole_key": "27572c10f259b44255b26e5777b1109f9bb20278dfe3f6b59750a8035b42e122",
+    "child_key": "d93239ea0b3477e459d43b6e7edebf18bda2e0a6ec8a5ada88c60b154ae2d629",
+    "whole_proposal_sha256": "7691e56656b6c8631dbebe10bba225b4f7f61101997223bb52d2f4204feb875f",
+    "whole_audit_sha256": "885047612083cbed6bd1dc26513b944d3a5124c7e3e834ef83a43519164e7f6c",
+    "proposal_sha256": "f4f12f3261111a50ea7dfbbb4d228982fe2deaf98cdad029eded9a0b519b55a4",
+    "audit_sha256": "64c4b3b4ff5cb9fd67e285ffa26e4ab88bddcee3f1ee29174d0702d9e7317464"
+   }
+  },
+  {
+   "id": "direct-12ac08d90a9cd5f079adf101",
+   "candidate": "c6",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "900db8810b2cfaeb6ea6934aae328f1d9ce71b5f3b91b686151f99d64226ef89",
+    "bytes": 15601,
+    "locator": "quote_1: bytes 6251..6373 sha256 3c53b4be4aa3be8299f08f740b52da48e9aad72f1d731affb14f3250d23040c6"
+   },
+   "lean": "import Mathlib\n\n-- Perfect code (source §1): every closed neighborhood meets D exactly once.\ndef PerfectCode {V : Type} (G : SimpleGraph V) (D : Set V) : Prop :=\n  ∀ v, ∃! c, c ∈ D ∧ (c = v ∨ G.Adj v c)\n\n-- Worst repair cost over a family Hs of modified graphs (same vertex set):\n-- max_{H in Hs} min_{F perfect in H} |D Δ F| equals m (finite m forces every H repairable).\ndef WorstCost {V : Type} (Hs : Set (SimpleGraph V)) (D : Set V) (m : ℕ) : Prop :=\n  (∀ H ∈ Hs, ∃ F, PerfectCode H F ∧ (symmDiff D F).ncard ≤ m) ∧\n  ∃ H ∈ Hs, ∀ F, PerfectCode H F → m ≤ (symmDiff D F).ncard\n\n-- single edge deletions G - e (all vertices retained)\ndef singleDel {V : Type} (G : SimpleGraph V) : Set (SimpleGraph V) :=\n  {H | ∃ e ∈ G.edgeSet, H = G.deleteEdges {e}}\n\n-- Corollary (cor:spread): spread R_max - R_min > M iff two perfect codes D, D' have\n-- finite worst costs m, m' with m' > m + M (R_max/R_min range over perfect codes).\ndef wishpool_target_prop : Prop :=\n  ∀ M : ℕ, ∃ (n : ℕ) (G : SimpleGraph (Fin n)),\n    G.Connected ∧\n    (∀ v, (G.neighborSet v).ncard = 4) ∧\n    (∀ e ∈ G.edgeSet, ∃ F, PerfectCode (G.deleteEdges {e}) F) ∧\n    ∃ (D D' : Set (Fin n)) (m m' : ℕ),\n      PerfectCode G D ∧ PerfectCode G D' ∧\n      WorstCost (singleDel G) D m ∧ WorstCost (singleDel G) D' m' ∧\n      m + M < m'\n",
+   "target_sha256": "b7d784a89eda954f6980f7dd0132c888d55808601fd35cfda051bb0c27ea097c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b7d784a89eda954f6980f7dd0132c888d55808601fd35cfda051bb0c27ea097c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:18:18.577870636Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Perfect code: vertex set meeting every closed neighborhood exactly once. R(G,D)=max over edges e of min over perfect codes F of G-e (all vertices kept) of |D triangle F|. R_min(G), R_max(G) are the min and max of R(G,D) over perfect codes D; spread = R_max-R_min. Fully edge-repairable: every G-e has a perfect code.",
+     "domains": "M a natural number; G a finite simple graph (encoded on Fin n); D, D' vertex sets; costs natural numbers.",
+     "quantifiers": "For all M>=0 there exists a finite graph G that is connected, 4-regular, fully edge-repairable, with R_max(G)-R_min(G)>M, i.e. there are perfect codes D, D' with R(G,D)=m, R(G,D')=m' and m' > m+M.",
+     "assumptions": "None beyond M a natural number.",
+     "conclusions": "Existence of such a graph for every M.",
+     "boundaries": "M=0 included (spread >0). Since G is fully edge-repairable all costs are finite.",
+     "nonvacuity": "G_k with k=M+2 (Theorem on G_k) is an explicit witness with spread 2k-2=2M+2.",
+     "why_useful": "Answers the unboundedness clause of Paleta's Problem 57.",
+     "prerequisites": "The theorem on G_k (c1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unbounded repair-cost spread among connected fully edge-repairable quartic graphs",
+     "statement": "A perfect code meets every closed neighborhood exactly once. $R(G,D)=\\max_e\\min_F|D\\triangle F|$ over edges $e$ and perfect codes $F$ of $G-e$ (all vertices kept). $R_{\\min}(G)$, $R_{\\max}(G)$ are the minimum and maximum of $R(G,D)$ over perfect codes $D$; the spread is $R_{\\max}-R_{\\min}$. $G$ is fully edge-repairable if every $G-e$ has a perfect code. Claim: for every integer $M\\ge0$ there is a finite connected, 4-regular, fully edge-repairable graph whose spread exceeds $M$.",
+     "motivation": "This is the unboundedness question posed in Paleta's Problem 57.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), as a corollary of their $G_k$ theorem. It answers Paleta's Problem 57 (arXiv:2611.41121v1).",
+     "contribution": "Take $G_k$ with $k=M+2$; by the $G_k$ theorem its spread is $2k-2=2M+2>M$."
+    },
+    "zh": {
+     "title": "连通完全边可修复四正则图的修复代价差距无界",
+     "statement": "完美码与每个闭邻域恰好相交于一点。$R(G,D)=\\max_e\\min_F|D\\triangle F|$,其中 $e$ 取遍边,$F$ 取遍 $G-e$(保留所有顶点)的完美码。$R_{\\min}(G)$、$R_{\\max}(G)$ 为 $R(G,D)$ 在完美码 $D$ 上的最小、最大值;差距为 $R_{\\max}-R_{\\min}$。若每个 $G-e$ 都有完美码,则 $G$ 完全边可修复。断言:对每个整数 $M\\ge0$,存在有限的连通、4-正则、完全边可修复图,其差距大于 $M$。",
+     "motivation": "这是 Paleta 问题 57 中提出的无界性问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang(本文)证明,是其 $G_k$ 定理的推论。它回答了 Paleta 的问题 57(arXiv:2611.41121v1)。",
+     "contribution": "取 $k=M+2$ 的 $G_k$,由 $G_k$ 定理其差距为 $2k-2=2M+2>M$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Immediate corollary once the $G_k$ theorem is known.",
+     "zh": "在 $G_k$ 定理基础上是直接推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-348a6d0fbdff405368e4e478"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every M there is a graph on Fin n that is connected, 4-regular and fully edge-repairable, with perfect codes D, D' of exact finite worst costs m, m' and m+M<m'. Since all costs are finite, R_max-R_min>M holds iff such a pair exists, so this is exactly Corollary spread. This repairs the earlier gap, because the headline unboundedness result is now a target."
+   },
+   "provenance": {
+    "whole_key": "27572c10f259b44255b26e5777b1109f9bb20278dfe3f6b59750a8035b42e122",
+    "child_key": "154fb33d585237af82a7ba654bce5f3e99bde2134d5704ab7fe6cad87e9972a6",
+    "whole_proposal_sha256": "7691e56656b6c8631dbebe10bba225b4f7f61101997223bb52d2f4204feb875f",
+    "whole_audit_sha256": "885047612083cbed6bd1dc26513b944d3a5124c7e3e834ef83a43519164e7f6c",
+    "proposal_sha256": "4d7e8edba6fc79440b30e303ec850dc606ede032eb5e4e07bd7ba8f39935f1bd",
+    "audit_sha256": "341414457a9e7456e25f4e496b4b7570569bb150e976d64b1f8a443e5f399754"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
