@@ -1,0 +1,204 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "aguilar-2019-twin-graphs",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25337387-aguilar-s-twin-graph-conjecture-and-the-small-orders",
+  "revision": "79aac8a19f3a86cb37e974c9d7eff98158c29b41",
+  "tree": "e4b042eaa6e463c28702abbc53453082817c1e89"
+ },
+ "archive_sha256": "a4de63a84df4880621888eed1eae5488b6181064f0b5974420c1c3a532244aae",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25337387\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25337388\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10934, \"sha256\": \"a4de63a84df4880621888eed1eae5488b6181064f0b5974420c1c3a532244aae\", \"url\": \"/api/v1/collected-papers/aguilar-2019-twin-graphs/files/source?version=2\"}, \"work\": \"aguilar-2019-twin-graphs\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-2d0a85e2c0858f6b75deb282",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "20cf9286b7c56862209394c805706fa85fe5f5906467381a5947603416c0c1cf",
+    "bytes": 17972,
+    "locator": "quote_1: bytes 3310..3494 sha256 f6a557d808689528f4f47f2d9f9298484a113ac124a017b7d02143e7eb371d42"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Twin pairs: unordered pairs u<v with N(u)\\{v} = N(v)\\{u} (source, Section 1). -/\nnoncomputable def twinPairCount {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  {p : Fin n × Fin n | p.1 < p.2 ∧ G.neighborSet p.1 \\ {p.2} = G.neighborSet p.2 \\ {p.1}}.ncard\n\nopen Classical in\n/-- Laplacian L = D - A has n distinct real eigenvalues (charpoly splits over ℝ with distinct roots). -/\nnoncomputable def SimpleLapSpectrum {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=\n  ∃ ev : Fin n → ℝ, Function.Injective ev ∧\n    (G.lapMatrix ℝ).charpoly = ∏ i, (Polynomial.X - Polynomial.C (ev i))\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 7 ≤ n → ∃ G : SimpleGraph (Fin n), G.Connected ∧ SimpleLapSpectrum G ∧\n    twinPairCount G = (n - 1) / 2\n",
+   "target_sha256": "7443e31110c98d9e65b6b50a08b420f4c32904237942565c0eadee07f9ece8a3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7443e31110c98d9e65b6b50a08b420f4c32904237942565c0eadee07f9ece8a3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:50:22.221728859Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Vertices u != v of a simple graph are twins if N(u)\\{v} = N(v)\\{u}. A twin pair is an unordered pair of twins; the twin-pair count is the number of such unordered pairs. The Laplacian is L = D - A. 'n distinct real eigenvalues' means the characteristic polynomial of L is a product of n linear factors with pairwise distinct real roots.",
+     "domains": "n is a natural number, n >= 7; the graph is a finite simple undirected graph on n vertices.",
+     "quantifiers": "For all n >= 7, there exists a graph G on n vertices such that G is connected, the Laplacian has n distinct real eigenvalues, and the twin-pair count equals floor((n-1)/2).",
+     "assumptions": "Only n >= 7.",
+     "conclusions": "Existence of a connected simple graph on n vertices with simple Laplacian spectrum and exactly floor((n-1)/2) twin pairs.",
+     "boundaries": "n = 7 is included (floor = 3); n < 7 is not covered by this statement (see the corollary for small orders).",
+     "nonvacuity": "The paper constructs explicit witnesses G_k (doubled antiregular graph plus apex) at n=2k+1 and cones them at n=2k+2, k>=3; finite checks for n=7..24 are reported.",
+     "why_useful": "Settles Aguilar's conjecture; the witnesses attain the maximum number of twin pairs with simple spectrum, and give a family with a controllable binary input at every n>=7.",
+     "prerequisites": "Antiregular graph Laplacian spectrum, quotient (pair-constant) analysis, a mod-4 determinant argument, cone spectrum under connected complement, disjointness of twin pairs in simple-spectrum graphs."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Connected graphs with distinct Laplacian eigenvalues and the maximum number of twin pairs exist for every order at least 7",
+     "statement": "Two distinct vertices $u,v$ of a simple graph are twins if $N(u)\\setminus\\{v\\}=N(v)\\setminus\\{u\\}$; a twin pair is an unordered pair of twins. The Laplacian is $L=D-A$. Claim: for every integer $n\\ge 7$ there exists a connected finite simple graph $G$ on $n$ vertices such that the characteristic polynomial of its Laplacian splits into $n$ linear factors with pairwise distinct real roots (simple Laplacian spectrum), and the number of twin pairs of $G$ is exactly $\\lfloor (n-1)/2\\rfloor$.",
+     "motivation": "Aguilar's work on strong uncontrollability of network topologies under Laplacian dynamics defines twin graphs: graphs with simple Laplacian spectrum and the maximum possible number, $\\lfloor (n-1)/2\\rfloor$, of twin pairs. Whether such graphs exist at every large order was left as a conjecture after Definition III.1 of that paper.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It resolves a conjecture of Aguilar (arXiv:1911.06398v1, p. 5, after Definition III.1), and uses join/cone spectrum results of Aguilar.",
+     "contribution": "At odd orders the proof doubles a rooted antiregular graph and separates the eigenvalues coming from pair differences from the quotient spectrum, using a mod-4 determinant argument. At even orders it adds a universal vertex (a cone), whose spectrum is controlled because the complement is connected. Twin pairs in simple-spectrum graphs are disjoint, which gives the exact count. Finite checks for n=7..24 are also reported."
+    },
+    "zh": {
+     "title": "阶数至少为七时,总存在拉普拉斯特征值互异且孪生对数最大的连通图",
+     "statement": "简单图中两个不同顶点 $u,v$ 称为孪生点,若 $N(u)\\setminus\\{v\\}=N(v)\\setminus\\{u\\}$;孪生对是无序的孪生点对。拉普拉斯矩阵为 $L=D-A$。命题:对每个整数 $n\\ge 7$,存在 $n$ 个顶点的连通有限简单图 $G$,其拉普拉斯矩阵的特征多项式分解为 $n$ 个互异实根的一次因子(拉普拉斯谱单),且 $G$ 的孪生对数恰为 $\\lfloor (n-1)/2\\rfloor$。",
+     "motivation": "Aguilar 在研究拉普拉斯动力学下网络拓扑的强不可控性时定义了孪生图:拉普拉斯谱单且孪生对数达到最大值 $\\lfloor (n-1)/2\\rfloor$ 的图。该文在定义 III.1 之后猜想此类图在每个较大阶数都存在。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明,解决了 Aguilar 的猜想(arXiv:1911.06398v1,第5页,定义 III.1 之后),并使用了 Aguilar 关于图的联结/锥谱的结果。",
+     "contribution": "奇数阶时,证明将带根反正则图加倍,利用模4行列式论证把由孪生对差产生的特征值与商谱分离。偶数阶时添加一个全局顶点(锥),因补图连通而可控制其谱。简单谱图中孪生对互不相交,从而给出精确计数。文中还对 n=7..24 做了有限验证。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem and needs the antiregular-graph spectral analysis and the mod-4 argument.",
+     "zh": "这是主定理,需要反正则图的谱分析和模4论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over n>=7, a SimpleGraph on Fin n that is connected, has charpoly of lapMatrix (D-A) split over R with injective roots, and twinPairCount = (n-1)/2. Twin pairs are counted as pairs p.1<p.2 with N(u)\\{v}=N(v)\\{u}, exactly the source definition; natural division is the exact floor, and with n>=7 there is no truncation issue. The statement is non-vacuous and matches Theorem 1."
+   },
+   "provenance": {
+    "whole_key": "7ff30bff91308c0180584c888583e100abe474f3d45c97209bbc17de1574fe52",
+    "child_key": "17a69981fc73308ced77d82ffae0a45db67fa0156bdcbf6772a379e0fe2b58c1",
+    "whole_proposal_sha256": "a56d6794449914893b0c8fcbcab5170b106fd9407cfd557052da9b0c7c8ee44b",
+    "whole_audit_sha256": "0477f0379508e0388f7e0040db7cde31eaecf7f916397951cee207d25877f523",
+    "proposal_sha256": "4fbdc3d229f8dff72662f78b5b0f703b6362b77943858c3989e126213bf4ccbd",
+    "audit_sha256": "1c63713c93dcd0cd802ec46228f877335b77163e846d08f38bfab608fe499e18"
+   }
+  },
+  {
+   "id": "direct-ccec2edafa2ae5945a37be15",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "20cf9286b7c56862209394c805706fa85fe5f5906467381a5947603416c0c1cf",
+    "bytes": 17972,
+    "locator": "quote_1: bytes 9094..9278 sha256 786cb605d42f95051a01807da8f2ea8eae337b234638d6dc3ff895f23c192786"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Twin pairs: unordered pairs u<v with N(u)\\{v} = N(v)\\{u} (source, Section 1). -/\nnoncomputable def twinPairCount {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  {p : Fin n × Fin n | p.1 < p.2 ∧ G.neighborSet p.1 \\ {p.2} = G.neighborSet p.2 \\ {p.1}}.ncard\n\nopen Classical in\n/-- Laplacian L = D - A has n distinct real eigenvalues (charpoly splits over ℝ with distinct roots). -/\nnoncomputable def SimpleLapSpectrum {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=\n  ∃ ev : Fin n → ℝ, Function.Injective ev ∧\n    (G.lapMatrix ℝ).charpoly = ∏ i, (Polynomial.X - Polynomial.C (ev i))\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → n ≠ 2 → ∃ G : SimpleGraph (Fin n), G.Connected ∧ SimpleLapSpectrum G ∧\n    twinPairCount G = (n - 1) / 2\n",
+   "target_sha256": "0aaac786862bcca80b56549287da7247fb465dc872c059ecb040688b7ce45448",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0aaac786862bcca80b56549287da7247fb465dc872c059ecb040688b7ce45448",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:50:30.279633980Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A connected twin graph on n vertices (Aguilar Def. III.1 as described in the note) is a connected simple graph with simple Laplacian spectrum and exactly floor((n-1)/2) twin pairs; twins as in c1.",
+     "domains": "n is a positive natural number; graphs are finite simple graphs on n vertices.",
+     "quantifiers": "For all n >= 1 with n != 2, there exists a connected simple graph on n vertices with n distinct real Laplacian eigenvalues and exactly floor((n-1)/2) twin pairs.",
+     "assumptions": "n >= 1 and n != 2.",
+     "conclusions": "Existence of connected twin graphs at all positive orders except 2 (order 2 has only K_2, with one twin pair instead of 0), in particular at n = 3,4,5,6.",
+     "boundaries": "n=1 (single vertex, 0 pairs) included; n=2 excluded and indeed fails; n>=7 follows from the main theorem.",
+     "nonvacuity": "Explicit examples: P_3, triangle with a leaf, and two order-5 and order-6 graphs with listed simple spectra; order 1 is the singleton graph.",
+     "why_useful": "Corrects the zero counts reported in Aguilar's paper for orders 3-6 and completes the existence picture.",
+     "prerequisites": "Main theorem for n>=7; explicit small-order spectra computations."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Connected graphs with distinct Laplacian eigenvalues and the maximum number of twin pairs exist at every positive order except 2",
+     "statement": "Two distinct vertices $u,v$ of a simple graph are twins if $N(u)\\setminus\\{v\\}=N(v)\\setminus\\{u\\}$; a twin pair is an unordered pair of twins. The Laplacian is $L=D-A$. Claim: for every integer $n\\ge1$ with $n\\ne2$ there exists a connected finite simple graph on $n$ vertices whose Laplacian has $n$ pairwise distinct real eigenvalues and which has exactly $\\lfloor (n-1)/2\\rfloor$ twin pairs. (At $n=2$ the only connected graph $K_2$ has one twin pair, not $0$.)",
+     "motivation": "Aguilar's paper reported zero counts of such twin graphs at orders 3 to 6. Together with the main theorem, this gives the complete picture of existence at all orders.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, who correct the counts reported by Aguilar (arXiv:1911.06398v1, p. 5, Definition III.1).",
+     "contribution": "Order 1 is the single vertex. Orders 3 to 6 are handled by explicit graphs with listed simple spectra (for example the path $P_3$ and a triangle with a pendant vertex). Orders at least 7 follow from the main theorem. Order 2 fails because $K_2$ is the only connected graph."
+    },
+    "zh": {
+     "title": "除阶数 2 外,每个正阶数都存在拉普拉斯特征值互异且孪生对数最大的连通图",
+     "statement": "简单图中两个不同顶点 $u,v$ 称为孪生点,若 $N(u)\\setminus\\{v\\}=N(v)\\setminus\\{u\\}$;孪生对是无序的孪生点对。拉普拉斯矩阵为 $L=D-A$。命题:对每个整数 $n\\ge1$ 且 $n\\ne2$,存在 $n$ 个顶点的连通有限简单图,其拉普拉斯矩阵有 $n$ 个互异实特征值,且恰有 $\\lfloor (n-1)/2\\rfloor$ 个孪生对。(当 $n=2$ 时唯一的连通图 $K_2$ 有一个孪生对,而非 $0$ 个。)",
+     "motivation": "Aguilar 的论文报告了阶数 3 至 6 时此类孪生图的个数为零。结合主定理,这给出了所有阶数下存在性的完整图景。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明,纠正了 Aguilar 所报告的计数(arXiv:1911.06398v1,第5页,定义 III.1)。",
+     "contribution": "1 阶为单顶点图;3 至 6 阶由给出简单谱的显式图(如路径 $P_3$ 与带悬挂点的三角形)处理;7 阶及以上由主定理得出;2 阶失败,因为唯一的连通图是 $K_2$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained at small orders: explicit graphs can be checked by hand.",
+     "zh": "小阶数情形自成一体,显式图可以手工验证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-2d0a85e2c0858f6b75deb282"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement is the same existence predicate as c1 over all positive n other than 2, which is the corollary's content given its proof (order 1 singleton with 0 pairs, K_2 fails at order 2, explicit examples at 3-6, theorem for >=7). Boundary cases n=1 ((1-1)/2=0) and n=3..6 (floors 1,1,2,2) are handled correctly with no truncated-subtraction problem."
+   },
+   "provenance": {
+    "whole_key": "7ff30bff91308c0180584c888583e100abe474f3d45c97209bbc17de1574fe52",
+    "child_key": "c1cf30209816574b242120b24e334ee3c4aff5b3202dd965a6ac986559678027",
+    "whole_proposal_sha256": "a56d6794449914893b0c8fcbcab5170b106fd9407cfd557052da9b0c7c8ee44b",
+    "whole_audit_sha256": "0477f0379508e0388f7e0040db7cde31eaecf7f916397951cee207d25877f523",
+    "proposal_sha256": "7c8255565a8d94b1701bdd124ccd4d665641b388899094daa4955799a4dfe62d",
+    "audit_sha256": "1353d04f0fae22431d0d883e478c5c19e037dead5f7a9c6378328ad81f1009f7"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Strong uncontrollability criterion for twin graphs",
+   "reason": "not_formalizable_now: requires a bespoke formalization of strong uncontrollability (no binary input with full-rank controllability matrix), the pair-constant subspace W and singleton vertices; no faithful compact Lean encoding was produced within this pass."
+  },
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Coning and binary controllability corollary",
+   "reason": "not_formalizable_now: depends on the same controllability framework plus the constructed witness family and minimality of independent vertex inputs; no faithful compact Lean encoding was produced within this pass."
+  }
+ ]
+}

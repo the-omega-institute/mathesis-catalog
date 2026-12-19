@@ -1,0 +1,284 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "toth-pitrik-2026-separable-decomposition-triangle",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25341315-unbounded-triangle-defects-for-the-toth-pitrik-decomposition-and-separable",
+  "revision": "fd368a3a815be8512ef73231738e546ef7e8229d",
+  "tree": "df1c4b9dbe07741c143a606d7bf600b3206438ba"
+ },
+ "archive_sha256": "9490d886693b0ae69af983992c2062b834fffefd6da943b47538578cc1a1076d",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25341315\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25341316\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8351, \"sha256\": \"9490d886693b0ae69af983992c2062b834fffefd6da943b47538578cc1a1076d\", \"url\": \"/api/v1/collected-papers/toth-pitrik-2026-separable-decomposition-triangle/files/source?version=2\"}, \"work\": \"toth-pitrik-2026-separable-decomposition-triangle\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-00f0000a6348c60461c75b18",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ff6f46e7c76e32a34a7748cd5a915da267b1b127b493eb13f995a0ff6fd38083",
+    "bytes": 13973,
+    "locator": "quote_1: bytes 4847..4965 sha256 79edd4c127ed56a2f2188d5f63d9574133bbf5099a6f8c3e8c5786ee4f5d1ac2"
+   },
+   "lean": "import Mathlib\n\nopen scoped ComplexOrder\n\n/-- Expectation vector `m(u) = (u^* H_n u)_n` (source, Sec. 1). -/\nnoncomputable def wpM {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ) (u : Fin 6 → ℂ) : Fin N → ℝ :=\n  fun n => (dotProduct (star u) (Matrix.mulVec (H n) u)).re\n\n/-- Pure-state cost `c(u,v) = ‖m(u)-m(v)‖²/2` (source, Sec. 1). -/\nnoncomputable def wpC {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ) (u v : Fin 6 → ℂ) : ℝ :=\n  (∑ n, (wpM H u n - wpM H v n) ^ 2) / 2\n\n/-- Values of ensemble costs over finite ensembles of unit vectors with common weights and\nmarginals `ρ`, `σ` (source, Eq. cost). -/\ndef wpEns (cost : (Fin 6 → ℂ) → (Fin 6 → ℂ) → ℝ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : Set ℝ :=\n  {t | ∃ (n : ℕ) (p : Fin n → ℝ) (u v : Fin n → Fin 6 → ℂ),\n    (∀ k, 0 ≤ p k) ∧ ∑ k, p k = 1 ∧\n    (∀ k, ∑ i, ‖u k i‖ ^ 2 = 1) ∧ (∀ k, ∑ i, ‖v k i‖ ^ 2 = 1) ∧\n    ∑ k, (p k : ℂ) • Matrix.vecMulVec (u k) (star (u k)) = ρ ∧\n    ∑ k, (p k : ℂ) • Matrix.vecMulVec (v k) (star (v k)) = σ ∧\n    t = ∑ k, p k * cost (u k) (v k)}\n\n/-- Squared decomposition distance, Eq. (83): infimum (= minimum) over finite ensembles. -/\nnoncomputable def wpDecompSq {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : ℝ :=\n  sInf (wpEns (wpC H) ρ σ)\n\n/-- Density matrix of rank two. -/\ndef wpRank2State (ρ : Matrix (Fin 6) (Fin 6) ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1 ∧ ρ.rank = 2\n\ndef wishpool_target_prop : Prop :=\n  ∃ (H : Fin 7 → Matrix (Fin 6) (Fin 6) ℂ), (∀ n, (H n).IsHermitian) ∧\n    ∃ ρA ρB ρC : Matrix (Fin 6) (Fin 6) ℂ,\n      wpRank2State ρA ∧ wpRank2State ρB ∧ wpRank2State ρC ∧\n      wpDecompSq H ρA ρB = 1 / 2 ∧ wpDecompSq H ρB ρC = 1 / 2 ∧ wpDecompSq H ρA ρC = 3 ∧\n      Real.sqrt (wpDecompSq H ρA ρC) >\n        Real.sqrt (wpDecompSq H ρA ρB) + Real.sqrt (wpDecompSq H ρB ρC)\n",
+   "target_sha256": "824b65536e50334c092c4af0b693c7052c548d334870486388af3affc730a9d7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "824b65536e50334c092c4af0b693c7052c548d334870486388af3affc730a9d7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:15:52.971086502Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For Hermitian H_1..H_N on C^d and a unit vector u, m(u)=(u^*H_n u)_n and c(u,v)=||m(u)-m(v)||_2^2/2. The squared decomposition distance (Eq. (83) of Tóth–Pitrik) is D(rho,sigma)^2 = min{ sum_k p_k c(u_k,v_k) : sum_k p_k P_{u_k}=rho, sum_k p_k P_{v_k}=sigma }, over finite ensembles of unit vectors with common probability weights p_k, P_u=uu^*. The note shows the minimum equals the infimum over finite ensembles (Caratheodory compactness), so the Lean encoding uses sInf.",
+     "domains": "H_n: 7 Hermitian 6x6 complex matrices; rho_A, rho_B, rho_C: 6x6 density matrices of rank 2; ensembles of unit vectors in C^6 with real weights.",
+     "quantifiers": "There exist 7 Hermitian observables on C^6 and there exist three rank-two density matrices such that the three squared distances take the stated values.",
+     "assumptions": "None beyond existence: observables Hermitian, states positive semidefinite, trace one, rank two.",
+     "conclusions": "D(rho_A,rho_B)^2 = D(rho_B,rho_C)^2 = 1/2 and D(rho_A,rho_C)^2 = 3, hence D(A,C)=sqrt3 > sqrt(1/2)+sqrt(1/2)=D(A,B)+D(B,C): the triangle inequality with midpoint rho_B fails.",
+     "boundaries": "Distances are positive; the midpoint is mixed (rank two), consistent with the pure-midpoint theorem of Tóth–Pitrik. Squared distances are asserted; the failing inequality is on the square roots.",
+     "nonvacuity": "Explicit instance in the proof: C^6 = three orthogonal 2-dim blocks A,B,C, rho_U = Pi_U/2, six block-diagonal Pauli observables (X,X,0),(Y,Z,0),(Z,0,0),(0,Y,X),(0,0,Y),(0,0,Z) and L=0Pi_A+Pi_B+2Pi_C; a Python witness check is also supplied.",
+     "why_useful": "Gives a negative answer to the general triangle question for the Tóth–Pitrik decomposition distance, showing the distance is not a metric in general.",
+     "prerequisites": "Definition Eq. (83) of Tóth–Pitrik; support argument (ensemble vectors lie in the block); explicit optimal pairings and a lower bound via disjoint-support coordinates."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The triangle inequality fails for the decomposition distance (a six-dimensional example)",
+     "statement": "For Hermitian matrices $H_1,\\dots,H_N$ on $\\mathbb C^d$ and a unit vector $u$, put $m(u)=(u^*H_nu)_{n}$ and $c(u,v)=\\|m(u)-m(v)\\|_2^2/2$. For density matrices $\\rho,\\sigma$ the squared decomposition distance (Eq. (83) of Tóth–Pitrik) is $D(\\rho,\\sigma)^2=\\min\\{\\sum_k p_k\\,c(u_k,v_k)\\}$ over finite ensembles of unit vectors with common probability weights $p_k$ such that $\\sum_k p_kP_{u_k}=\\rho$ and $\\sum_k p_kP_{v_k}=\\sigma$, where $P_u=uu^*$. (The note shows this minimum equals the infimum over finite ensembles, which is what the Lean target uses.) Claim: there exist seven Hermitian observables on $\\mathbb C^6$ and three rank-two density matrices $\\rho_A,\\rho_B,\\rho_C$ with $D(\\rho_A,\\rho_B)^2=D(\\rho_B,\\rho_C)^2=1/2$ and $D(\\rho_A,\\rho_C)^2=3$. Hence $D(\\rho_A,\\rho_C)=\\sqrt3>\\sqrt{1/2}+\\sqrt{1/2}=D(\\rho_A,\\rho_B)+D(\\rho_B,\\rho_C)$, so the triangle inequality fails.",
+     "motivation": "Tóth and Pitrik's decomposition distance for quantum states was known to satisfy the triangle inequality when the middle state is pure. Whether it holds in general was left open. The result shows the distance is not a metric in general, even with a mixed middle state.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, by an explicit construction. It answers the general triangle question for the Tóth–Pitrik decomposition distance (arXiv:2506.14523, §III.C.3, Eq. (114) for Eq. (83)).",
+     "contribution": "Take $\\mathbb C^6$ as three orthogonal 2-dimensional blocks $A,B,C$ and let $\\rho_U=\\Pi_U/2$. Use six block-diagonal Pauli observables together with one observable $L=0\\cdot\\Pi_A+\\Pi_B+2\\Pi_C$. Ensemble vectors for $\\rho_U$ must lie in block $U$. Explicit pairings give the upper bounds $1/2$, $1/2$ and $3$. A lower bound using coordinates with disjoint supports shows these are exact."
+    },
+    "zh": {
+     "title": "分解距离的三角不等式失效(六维反例)",
+     "statement": "设 $H_1,\\dots,H_N$ 为 $\\mathbb C^d$ 上的厄米矩阵,$u$ 为单位向量,令 $m(u)=(u^*H_nu)_{n}$,$c(u,v)=\\|m(u)-m(v)\\|_2^2/2$。对密度矩阵 $\\rho,\\sigma$,平方分解距离(Tóth–Pitrik 式 (83))为 $D(\\rho,\\sigma)^2=\\min\\{\\sum_k p_k\\,c(u_k,v_k)\\}$,其中取遍具有共同概率权重 $p_k$ 的单位向量有限系综,满足 $\\sum_k p_kP_{u_k}=\\rho$,$\\sum_k p_kP_{v_k}=\\sigma$,$P_u=uu^*$。(该注记证明此最小值等于有限系综上的下确界,Lean 目标采用下确界。)命题:存在 $\\mathbb C^6$ 上的七个厄米可观测量和三个秩为二的密度矩阵 $\\rho_A,\\rho_B,\\rho_C$,使得 $D(\\rho_A,\\rho_B)^2=D(\\rho_B,\\rho_C)^2=1/2$,$D(\\rho_A,\\rho_C)^2=3$。因此 $D(\\rho_A,\\rho_C)=\\sqrt3>\\sqrt{1/2}+\\sqrt{1/2}=D(\\rho_A,\\rho_B)+D(\\rho_B,\\rho_C)$,三角不等式不成立。",
+     "motivation": "Tóth 与 Pitrik 的量子态分解距离已知在中间态为纯态时满足三角不等式,一般情形是否成立此前未解决。该结果表明,即使中间态为混态,该距离一般也不是度量。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 通过显式构造证明。它回答了 Tóth–Pitrik 分解距离的一般三角不等式问题(arXiv:2506.14523,§III.C.3,式 (114),对应式 (83))。",
+     "contribution": "把 $\\mathbb C^6$ 分成三个相互正交的二维块 $A,B,C$,令 $\\rho_U=\\Pi_U/2$。使用六个分块对角的 Pauli 可观测量,再加上 $L=0\\cdot\\Pi_A+\\Pi_B+2\\Pi_C$。$\\rho_U$ 的系综向量必须落在块 $U$ 内。显式配对给出上界 $1/2$、$1/2$ 和 $3$。利用支撑不交的坐标给出下界,证明这些值精确成立。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the self-contained core example: one explicit finite construction, and the other two targets build on it.",
+     "zh": "这是自足的核心例子,只需一个显式的有限构造,其余两个目标都建立在它之上。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean ensemble set encodes exactly the note's finite common-weight ensembles of unit vectors with marginals sum p_k u_k u_k^* = rho, sigma, and cost sum p_k c(u_k,v_k), c = ||m(u)-m(v)||^2/2 with m(u)_n = Re(u^* H_n u). The existential over seven Hermitian 6x6 matrices and three PSD trace-one rank-two states, the values 1/2, 1/2, 3 and the strict sqrt inequality match Theorem 1 and its 'in particular'. The set is nonempty (product weights), so the sInf is not a junk value, and the hypotheses are satisfiable by the explicit block construction."
+   },
+   "provenance": {
+    "whole_key": "61297a748e9d3241eec13625031e80cbc517296f9a50cc0c200c93e4cfb00cd3",
+    "child_key": "b01e1f3e4f7cd3dbfd9267180a4d519612274ed01afface5d12d8c45559f5404",
+    "whole_proposal_sha256": "50664cdf005b94a1a9f23ffc6b8b5ed384b44bfdaa18c6324fd03b486c18aee5",
+    "whole_audit_sha256": "ad427fe128e8cfbeb4d10501bf69f64a306588d3ca5b328f8532b6db40975060",
+    "proposal_sha256": "8888fa139ebb594b79ae65d4a8dc99705d8c80281d65f611f8f3b06c5ec501ae",
+    "audit_sha256": "5b2c1a35d269c9f2f8e46ef114ed210e8313bda853b4639eb1726e66d805de06"
+   }
+  },
+  {
+   "id": "direct-8d532c1f027543eb66b9c17d",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ff6f46e7c76e32a34a7748cd5a915da267b1b127b493eb13f995a0ff6fd38083",
+    "bytes": 13973,
+    "locator": "quote_1: bytes 6836..6959 sha256 b9f46ec0b8fa0bdcfded542f3152b8645f80a6724c5a55f726698fd9239f5a16"
+   },
+   "lean": "import Mathlib\n\nopen scoped ComplexOrder\n\n/-- Expectation vector `m(u) = (u^* H_n u)_n` (source, Sec. 1). -/\nnoncomputable def wpM {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ) (u : Fin 6 → ℂ) : Fin N → ℝ :=\n  fun n => (dotProduct (star u) (Matrix.mulVec (H n) u)).re\n\n/-- Pure-state cost `c(u,v) = ‖m(u)-m(v)‖²/2` (source, Sec. 1). -/\nnoncomputable def wpC {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ) (u v : Fin 6 → ℂ) : ℝ :=\n  (∑ n, (wpM H u n - wpM H v n) ^ 2) / 2\n\n/-- Variance term `V(u) = ∑_n (u^* H_n^2 u - (u^* H_n u)^2)` (source, Eq. variance). -/\nnoncomputable def wpV {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ) (u : Fin 6 → ℂ) : ℝ :=\n  ∑ n, ((dotProduct (star u) (Matrix.mulVec (H n * H n) u)).re - (wpM H u n) ^ 2)\n\n/-- Values of ensemble costs over finite ensembles of unit vectors with common weights and\nmarginals `ρ`, `σ` (source, Eq. cost). -/\ndef wpEns (cost : (Fin 6 → ℂ) → (Fin 6 → ℂ) → ℝ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : Set ℝ :=\n  {t | ∃ (n : ℕ) (p : Fin n → ℝ) (u v : Fin n → Fin 6 → ℂ),\n    (∀ k, 0 ≤ p k) ∧ ∑ k, p k = 1 ∧\n    (∀ k, ∑ i, ‖u k i‖ ^ 2 = 1) ∧ (∀ k, ∑ i, ‖v k i‖ ^ 2 = 1) ∧\n    ∑ k, (p k : ℂ) • Matrix.vecMulVec (u k) (star (u k)) = ρ ∧\n    ∑ k, (p k : ℂ) • Matrix.vecMulVec (v k) (star (v k)) = σ ∧\n    t = ∑ k, p k * cost (u k) (v k)}\n\n/-- Squared decomposition distance, Eq. (83): infimum (= minimum) over finite ensembles. -/\nnoncomputable def wpDecompSq {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : ℝ :=\n  sInf (wpEns (wpC H) ρ σ)\n\n/-- Raw squared separable distance (Eq. (23)): mixtures of pure product states with marginals\n`ρ`, `σ`; cost on `P_u ⊗ P_v` is `c(u,v) + (V(u)+V(v))/2` (source, Eq. variance). -/\nnoncomputable def wpRawSepSq {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : ℝ :=\n  sInf (wpEns (fun u v => wpC H u v + (wpV H u + wpV H v) / 2) ρ σ)\n\n/-- Squared modified separable distance, Eq. (90): subtract the mean self-cost. -/\nnoncomputable def wpSepSq {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : ℝ :=\n  wpRawSepSq H ρ σ - (wpRawSepSq H ρ ρ + wpRawSepSq H σ σ) / 2\n\n/-- Density matrix of rank two. -/\ndef wpRank2State (ρ : Matrix (Fin 6) (Fin 6) ℂ) : Prop :=\n  ρ.PosSemidef ∧ ρ.trace = 1 ∧ ρ.rank = 2\n\ndef wishpool_target_prop : Prop :=\n  ∃ (H : Fin 7 → Matrix (Fin 6) (Fin 6) ℂ), (∀ n, (H n).IsHermitian) ∧\n    ∃ ρA ρB ρC : Matrix (Fin 6) (Fin 6) ℂ,\n      wpRank2State ρA ∧ wpRank2State ρB ∧ wpRank2State ρC ∧\n      wpDecompSq H ρA ρB = 1 / 2 ∧ wpDecompSq H ρB ρC = 1 / 2 ∧ wpDecompSq H ρA ρC = 3 ∧\n      wpSepSq H ρA ρB = 1 / 2 ∧ wpSepSq H ρB ρC = 1 / 2 ∧ wpSepSq H ρA ρC = 3 ∧\n      Real.sqrt (wpSepSq H ρA ρC) >\n        Real.sqrt (wpSepSq H ρA ρB) + Real.sqrt (wpSepSq H ρB ρC)\n",
+   "target_sha256": "ddaa3b6c62da5a4f60d53fe30eeb0b8f0492bc38620677786fc0ceada9cfdaca",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ddaa3b6c62da5a4f60d53fe30eeb0b8f0492bc38620677786fc0ceada9cfdaca",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:16:00.459552295Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1 for c, m, P_u. Raw separable squared distance (Eq. (23)): infimum over finite mixtures of pure product states P_u⊗P_v with marginals rho, sigma of the cost c(u,v)+(V(u)+V(v))/2, V(u)=sum_n(u^*H_n^2 u-(u^*H_n u)^2). Modified separable squared distance (Eq. (90)): raw(rho,sigma)^2 minus the mean of the two self-costs raw(rho,rho)^2, raw(sigma,sigma)^2 (the note's wording: 'subtracting the mean self-cost'). Mixtures of product states are equivalent to common-weight ensembles after spectral refinement.",
+     "domains": "As in c1: 7 Hermitian 6x6 matrices, rank-two density matrices on C^6.",
+     "quantifiers": "There exist the seven observables and three rank-two states (the same triple as c1) with the stated decomposition and separable distances.",
+     "assumptions": "None beyond existence; Hermitian observables, rank-two density matrices.",
+     "conclusions": "Both the decomposition and modified separable squared distances equal 1/2, 1/2, 3 for pairs (A,B),(B,C),(A,C), so the triangle inequality with midpoint rho_B fails for the separable distance too.",
+     "boundaries": "Self-distances are subtracted via mean self-cost, each raw self-cost equals 2 on every block.",
+     "nonvacuity": "Same explicit block/Pauli construction as c1; in each block V(u)=3-(x^2+y^2+z^2)=2.",
+     "why_useful": "Shows the failure of metricity is not specific to the decomposition distance but also affects the modified separable distance.",
+     "prerequisites": "c1 (theorem), the cost expansion Eq. (variance), support argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The same counterexample breaks the triangle inequality for the modified separable distance",
+     "statement": "Use $m$, $c$, $P_u$ as in the decomposition-distance target. For a unit vector $u$ let $V(u)=\\sum_n\\big(u^*H_n^2u-(u^*H_nu)^2\\big)$. The raw separable squared distance (Eq. (23)) of $\\rho,\\sigma$ is the infimum, over finite mixtures of pure product states $P_u\\otimes P_v$ with marginals $\\rho$ and $\\sigma$, of the mixture average of $c(u,v)+(V(u)+V(v))/2$. The modified separable squared distance (Eq. (90)) is the raw one minus the mean of the two self-costs: $\\mathrm{raw}(\\rho,\\sigma)^2-\\tfrac12\\big(\\mathrm{raw}(\\rho,\\rho)^2+\\mathrm{raw}(\\sigma,\\sigma)^2\\big)$. Claim: for the same seven Hermitian observables on $\\mathbb C^6$ and the same three rank-two states as in the decomposition-distance target, both the decomposition and the modified separable squared distances equal $1/2$, $1/2$, $3$ for the pairs $(A,B),(B,C),(A,C)$. So the triangle inequality $D(A,C)\\le D(A,B)+D(B,C)$ also fails for the modified separable distance.",
+     "motivation": "Tóth and Pitrik introduced the separable variant alongside the decomposition distance. One asks whether it is a metric. This shows the failure of metricity is not specific to the decomposition distance.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It uses the Tóth–Pitrik definitions (Eqs. (23) and (90)) and the paper's main counterexample. The exact form of Eq. (90) is taken from the note's description of it.",
+     "contribution": "On each block the variance term is $V(u)=3-(x^2+y^2+z^2)=2$, so every raw self-cost equals 2 and the self-cost subtraction exactly cancels the added variance. Raw separable distance is then decomposition distance plus 2, so the modified values coincide with $1/2$, $1/2$, $3$. The support argument from the main counterexample carries over unchanged."
+    },
+    "zh": {
+     "title": "同一反例也使修正可分距离的三角不等式失效",
+     "statement": "沿用分解距离目标中的 $m$、$c$、$P_u$。对单位向量 $u$,令 $V(u)=\\sum_n\\big(u^*H_n^2u-(u^*H_nu)^2\\big)$。$\\rho,\\sigma$ 的原始可分平方距离(式 (23))定义为:对边缘分别为 $\\rho,\\sigma$ 的纯乘积态 $P_u\\otimes P_v$ 的有限混合,取 $c(u,v)+(V(u)+V(v))/2$ 的混合平均值,再取下确界。修正可分平方距离(式 (90))等于原始距离减去两个自代价的平均:$\\mathrm{raw}(\\rho,\\sigma)^2-\\tfrac12\\big(\\mathrm{raw}(\\rho,\\rho)^2+\\mathrm{raw}(\\sigma,\\sigma)^2\\big)$。命题:对与分解距离目标相同的七个 $\\mathbb C^6$ 上厄米可观测量和相同的三个秩二态,分解平方距离与修正可分平方距离在 $(A,B),(B,C),(A,C)$ 三对上都等于 $1/2$、$1/2$、$3$。因此三角不等式 $D(A,C)\\le D(A,B)+D(B,C)$ 对修正可分距离同样不成立。",
+     "motivation": "Tóth 与 Pitrik 在分解距离之外引入了可分变体,自然要问它是否为度量。该结果表明度量性的失效并非分解距离所特有。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。它使用 Tóth–Pitrik 的定义(式 (23) 与 (90))以及本文的主反例。式 (90) 的具体形式依据该注记对它的描述。",
+     "contribution": "在每个块上方差项为 $V(u)=3-(x^2+y^2+z^2)=2$,所以每个原始自代价都等于 2,减去自代价平均恰好抵消附加的方差。于是原始可分距离等于分解距离加 2,修正后的值与 $1/2$、$1/2$、$3$ 一致。主反例中的支撑论证原样适用。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It needs the main example first, then a short variance computation for the separable cost.",
+     "zh": "需先理解主反例,再做一个关于可分代价的简短方差计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-00f0000a6348c60461c75b18"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement conjoins the decomposition values with the modified separable values 1/2, 1/2, 3 for the same existential triple and observables, and the strict sqrt violation for the separable distance, which is exactly 'same triple and observables also violate the triangle inequality for sep, with the same three distances'. The variance term V and the self-cost subtraction match the proof of Corollary 2. Subtraction in ℝ avoids truncation problems."
+   },
+   "provenance": {
+    "whole_key": "61297a748e9d3241eec13625031e80cbc517296f9a50cc0c200c93e4cfb00cd3",
+    "child_key": "b29590418896a34d2b91d428ebefe6202868d84ac5e63b99d16e6bedda02f6dc",
+    "whole_proposal_sha256": "50664cdf005b94a1a9f23ffc6b8b5ed384b44bfdaa18c6324fd03b486c18aee5",
+    "whole_audit_sha256": "ad427fe128e8cfbeb4d10501bf69f64a306588d3ca5b328f8532b6db40975060",
+    "proposal_sha256": "ab19aececd205f3f295d12d0f9a618cee7f53694382312e3b7e03bff2f2afe4e",
+    "audit_sha256": "33728e45e309c94ca266c22fbfb13aa6f47ea1fbb93fd769b10b837a8fd4912c"
+   }
+  },
+  {
+   "id": "direct-5db6e56412fd8bb7d3b6f902",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ff6f46e7c76e32a34a7748cd5a915da267b1b127b493eb13f995a0ff6fd38083",
+    "bytes": 13973,
+    "locator": "quote_1: bytes 8074..8249 sha256 790ba510aecf62867c306a186290f35137012dacc020a2ba91db811ba71181ff"
+   },
+   "lean": "import Mathlib\n\nopen scoped ComplexOrder\n\n/-- Expectation vector `m(u) = (u^* H_n u)_n` (source, Sec. 1). -/\nnoncomputable def wpM {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ) (u : Fin 6 → ℂ) : Fin N → ℝ :=\n  fun n => (dotProduct (star u) (Matrix.mulVec (H n) u)).re\n\n/-- Pure-state cost `c(u,v) = ‖m(u)-m(v)‖²/2` (source, Sec. 1). -/\nnoncomputable def wpC {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ) (u v : Fin 6 → ℂ) : ℝ :=\n  (∑ n, (wpM H u n - wpM H v n) ^ 2) / 2\n\n/-- Variance term `V(u) = ∑_n (u^* H_n^2 u - (u^* H_n u)^2)` (source, Eq. variance). -/\nnoncomputable def wpV {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ) (u : Fin 6 → ℂ) : ℝ :=\n  ∑ n, ((dotProduct (star u) (Matrix.mulVec (H n * H n) u)).re - (wpM H u n) ^ 2)\n\n/-- Values of ensemble costs over finite ensembles of unit vectors with common weights and\nmarginals `ρ`, `σ` (source, Eq. cost). -/\ndef wpEns (cost : (Fin 6 → ℂ) → (Fin 6 → ℂ) → ℝ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : Set ℝ :=\n  {t | ∃ (n : ℕ) (p : Fin n → ℝ) (u v : Fin n → Fin 6 → ℂ),\n    (∀ k, 0 ≤ p k) ∧ ∑ k, p k = 1 ∧\n    (∀ k, ∑ i, ‖u k i‖ ^ 2 = 1) ∧ (∀ k, ∑ i, ‖v k i‖ ^ 2 = 1) ∧\n    ∑ k, (p k : ℂ) • Matrix.vecMulVec (u k) (star (u k)) = ρ ∧\n    ∑ k, (p k : ℂ) • Matrix.vecMulVec (v k) (star (v k)) = σ ∧\n    t = ∑ k, p k * cost (u k) (v k)}\n\n/-- Squared decomposition distance, Eq. (83): infimum (= minimum) over finite ensembles. -/\nnoncomputable def wpDecompSq {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : ℝ :=\n  sInf (wpEns (wpC H) ρ σ)\n\n/-- Raw squared separable distance (Eq. (23)): mixtures of pure product states with marginals\n`ρ`, `σ`; cost on `P_u ⊗ P_v` is `c(u,v) + (V(u)+V(v))/2` (source, Eq. variance). -/\nnoncomputable def wpRawSepSq {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : ℝ :=\n  sInf (wpEns (fun u v => wpC H u v + (wpV H u + wpV H v) / 2) ρ σ)\n\n/-- Squared modified separable distance, Eq. (90): subtract the mean self-cost. -/\nnoncomputable def wpSepSq {N : ℕ} (H : Fin N → Matrix (Fin 6) (Fin 6) ℂ)\n    (ρ σ : Matrix (Fin 6) (Fin 6) ℂ) : ℝ :=\n  wpRawSepSq H ρ σ - (wpRawSepSq H ρ ρ + wpRawSepSq H σ σ) / 2\n\n/-- The states `ρ_U = Π_U / 2` for the three orthogonal two-dimensional blocks `U = 0,1,2`\n(`A,B,C`) of `ℂ^6`; block `U` is spanned by basis vectors `2U, 2U+1`. -/\nnoncomputable def wpRho (U : ℕ) : Matrix (Fin 6) (Fin 6) ℂ :=\n  Matrix.diagonal (fun i : Fin 6 => if i.val / 2 = U then (1 / 2 : ℂ) else 0)\n\n/-- A full Hilbert-Schmidt orthogonal basis of traceless Hermitian observables (35 nonzero,\npairwise orthogonal, traceless Hermitian matrices) realising the claimed distances. -/\ndef wpGood (ε : ℝ) (G : Fin 35 → Matrix (Fin 6) (Fin 6) ℂ) : Prop :=\n  (∀ i, (G i).IsHermitian) ∧ (∀ i, (G i).trace = 0) ∧ (∀ i, G i ≠ 0) ∧\n  (∀ i j, i ≠ j → (G i * G j).trace = 0) ∧\n  (wpDecompSq G (wpRho 0) (wpRho 1) = ε ^ 2 ∧ wpDecompSq G (wpRho 1) (wpRho 2) = ε ^ 2 ∧\n    wpDecompSq G (wpRho 0) (wpRho 2) = 1 + ε ^ 2) ∧\n  (wpSepSq G (wpRho 0) (wpRho 1) = ε ^ 2 ∧ wpSepSq G (wpRho 1) (wpRho 2) = ε ^ 2 ∧\n    wpSepSq G (wpRho 0) (wpRho 2) = 1 + ε ^ 2)\n\ndef wishpool_target_prop : Prop :=\n  (∀ ε : ℝ, 0 < ε → ∃ G : Fin 35 → Matrix (Fin 6) (Fin 6) ℂ, wpGood ε G) ∧\n  (∀ M : ℝ, ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ →\n    ∀ G : Fin 35 → Matrix (Fin 6) (Fin 6) ℂ, wpGood ε G →\n      M < Real.sqrt (wpDecompSq G (wpRho 0) (wpRho 2)) /\n            (Real.sqrt (wpDecompSq G (wpRho 0) (wpRho 1)) +\n              Real.sqrt (wpDecompSq G (wpRho 1) (wpRho 2))) ∧\n      M < Real.sqrt (wpSepSq G (wpRho 0) (wpRho 2)) /\n            (Real.sqrt (wpSepSq G (wpRho 0) (wpRho 1)) +\n              Real.sqrt (wpSepSq G (wpRho 1) (wpRho 2))))\n",
+   "target_sha256": "ed43dcd022f258f2ad7df730ac6797aebf48f2d369ea6de1adbade54ab5e457e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ed43dcd022f258f2ad7df730ac6797aebf48f2d369ea6de1adbade54ab5e457e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T07:16:07.938488763Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Decomposition and modified separable squared distances as in c1, c2, for an observable family of 35 traceless Hermitian matrices on C^6 (orthogonal basis for the real HS inner product tr(HG)). States: rho_U = Pi_U/2 for the three orthogonal two-dimensional coordinate blocks A,B,C of C^6 (those of the main theorem).",
+     "domains": "epsilon > 0 real; 35 Hermitian 6x6 complex traceless matrices.",
+     "quantifiers": "For every epsilon>0 there exists an orthogonal basis G_1..G_35 such that the distances for D = decomp and D = sep take the stated values; the ratio D(A,C)/(D(A,B)+D(B,C)) = sqrt(1+eps^2)/(2 eps) tends to infinity as epsilon -> 0.",
+     "assumptions": "epsilon > 0 only.",
+     "conclusions": "D(A,B)^2 = D(B,C)^2 = epsilon^2 and D(A,C)^2 = 1+epsilon^2 for both D; the triangle ratio is unbounded as epsilon→0.",
+     "boundaries": "epsilon strictly positive (epsilon=0 would not give a basis/injective map).",
+     "nonvacuity": "Constructed from the six Pauli-block observables rescaled to sqrt(tr K_i^2 + eps^2) G_i and eps G_i for the remaining 29 basis elements; Parseval adds eps^2(1-|u^*v|^2) to the cost.",
+     "why_useful": "Shows the unbounded failure of the triangle inequality persists with an injective expectation map (a complete observable basis), so equal normalization is needed.",
+     "prerequisites": "c1's construction with L removed, Parseval on the traceless subspace, variance computation (added variance 5 eps^2 per vector)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unbounded triangle ratio for weighted complete orthogonal observable bases",
+     "statement": "Take the three orthogonal two-dimensional coordinate blocks $A,B,C$ of $\\mathbb C^6$ and the states $\\rho_U=\\Pi_U/2$ of the main counterexample. Let the observable family be 35 traceless Hermitian $6\\times6$ matrices $G_1,\\dots,G_{35}$ that are pairwise orthogonal for the real Hilbert–Schmidt inner product $\\mathrm{tr}(HG)$, so they form an orthogonal basis of the traceless Hermitian matrices. Claim: for every $\\varepsilon>0$ there is such a basis for which both the decomposition distance and the modified separable distance $D$ satisfy $D(A,B)^2=D(B,C)^2=\\varepsilon^2$ and $D(A,C)^2=1+\\varepsilon^2$. The triangle ratio is $D(A,C)/(D(A,B)+D(B,C))=\\sqrt{1+\\varepsilon^2}/(2\\varepsilon)$, which tends to infinity as $\\varepsilon\\to0$.",
+     "motivation": "The first counterexample uses only seven observables, so the expectation map is not injective. The question is whether the failure persists for a complete observable basis, where the map is injective. It does, and the ratio can be made arbitrarily large. So metricity needs equal normalization of the basis, the case covered by Miller's theorem.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, extending their six-dimensional example. The paper notes that Miller's metricity theorem covers the equally normalized basis case.",
+     "contribution": "Start from the six Pauli-block observables of the main example with $L$ removed. Rescale them to $\\sqrt{\\mathrm{tr}K_i^2+\\varepsilon^2}\\,G_i$ and use $\\varepsilon G_i$ for the remaining 29 basis elements. By Parseval on the traceless subspace, the complete basis adds $\\varepsilon^2(1-|u^*v|^2)$ to the cost. Each vector also gains variance $5\\varepsilon^2$, which cancels in the modified separable distance. This gives the stated squared distances for both distances."
+    },
+    "zh": {
+     "title": "加权完备正交可观测量基下三角比无界",
+     "statement": "取 $\\mathbb C^6$ 的三个相互正交的二维坐标块 $A,B,C$,以及主反例中的态 $\\rho_U=\\Pi_U/2$。可观测量族取 35 个无迹厄米 $6\\times6$ 矩阵 $G_1,\\dots,G_{35}$,在实 Hilbert–Schmidt 内积 $\\mathrm{tr}(HG)$ 下两两正交,即构成无迹厄米矩阵的正交基。命题:对任意 $\\varepsilon>0$,存在这样的基,使得分解距离与修正可分距离 $D$ 都满足 $D(A,B)^2=D(B,C)^2=\\varepsilon^2$,$D(A,C)^2=1+\\varepsilon^2$。三角比 $D(A,C)/(D(A,B)+D(B,C))=\\sqrt{1+\\varepsilon^2}/(2\\varepsilon)$,当 $\\varepsilon\\to0$ 时趋于无穷。",
+     "motivation": "第一个反例只用七个可观测量,期望值映射不是单射。问题是对完备可观测量基(此时映射为单射)失效是否仍然存在。结果是仍然存在,且三角比可任意大。因此度量性需要基的等归一化,即 Miller 定理所涵盖的情形。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明,推广了他们的六维例子。文中指出 Miller 的度量性定理涵盖等归一化基的情形。",
+     "contribution": "从主例中去掉 $L$ 的六个 Pauli 分块可观测量出发,将其重标度为 $\\sqrt{\\mathrm{tr}K_i^2+\\varepsilon^2}\\,G_i$,其余 29 个基元取 $\\varepsilon G_i$。由无迹子空间上的 Parseval 恒等式,完备基给代价增加 $\\varepsilon^2(1-|u^*v|^2)$。每个向量还增加方差 $5\\varepsilon^2$,它在修正可分距离中相互抵消。由此得到两种距离的上述平方距离值。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs a full 35-element orthogonal basis, a Parseval computation and a limit in $\\varepsilon$, on top of the earlier examples.",
+     "zh": "在前面例子的基础上,还需要完整的 35 元正交基、Parseval 计算以及对 $\\varepsilon$ 的极限分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-00f0000a6348c60461c75b18"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-8d532c1f027543eb66b9c17d"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every eps>0 the Lean gives 35 nonzero, Hermitian, traceless, pairwise HS-orthogonal matrices, which by dimension count is a full orthogonal basis of the traceless Hermitian 6x6 matrices. It gives exactly the stated distance values for both decomposition and separable squared distances on the explicit states rho_U = Pi_U/2 (diagonal, block index i/2). The unboundedness of the ratio D(A,C)/(D(A,B)+D(B,C)) for both distances is stated with positive denominators, so it matches the theorem."
+   },
+   "provenance": {
+    "whole_key": "61297a748e9d3241eec13625031e80cbc517296f9a50cc0c200c93e4cfb00cd3",
+    "child_key": "c31fe31c9a59be7ec68ebdc5b52344471d9165501c7b5f8f77e4dc9e55a35935",
+    "whole_proposal_sha256": "50664cdf005b94a1a9f23ffc6b8b5ed384b44bfdaa18c6324fd03b486c18aee5",
+    "whole_audit_sha256": "ad427fe128e8cfbeb4d10501bf69f64a306588d3ca5b328f8532b6db40975060",
+    "proposal_sha256": "104459cab15510165c43d8b0563798d9ba5f5eb6f1d54675892a75cdabd5e9fe",
+    "audit_sha256": "82942f88758cfd36c81259ce54b0b424006d080253f57162f2dca021b29cc6f1"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Unbounded triangle ratio for the Beatty–Stilck França order-p pure-state coupling distance",
+   "reason": "not_formalizable_now: the statement depends on the external Definitions 8–9 of Beatty and Stilck França (one-step pure-state coupling distance), which are not given in the manuscript; only a sketch (minimize mean of c^{p/2} over common-weight plans, p-th root) is in the proof, so a faithful target cannot be stated from the source alone."
+  }
+ ]
+}

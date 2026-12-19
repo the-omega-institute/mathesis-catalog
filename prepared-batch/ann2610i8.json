@@ -1,0 +1,719 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "ann2610i8",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25329933-proof-of-the-two-contrast-young-conjecture-of-abed-nikolaeva-and-novikov",
+  "revision": "5b39944f14a46ca6ab41466d589d6977a6828e3e",
+  "tree": "41b23b1b8bd2ba1cf02b273322fe3052a029f000"
+ },
+ "archive_sha256": "92de6d762edf28b09da3d666d17faafa2c31e61fd97e9135d796bb26d9699bfa",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25329933\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25329934\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8328, \"sha256\": \"92de6d762edf28b09da3d666d17faafa2c31e61fd97e9135d796bb26d9699bfa\", \"url\": \"/api/v1/collected-papers/ann2610i8/files/source?version=1\"}, \"work\": \"ann2610i8\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-464f422e82dd2a9a0bb3c325",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b46e6bd6ea6c57fa2d73ede70c10b1214bc3186fa91695ece92376b1f8a6cf57",
+    "bytes": 18304,
+    "locator": "quote_1: bytes 2894..3211 sha256 5a33584d5bf899f4f4f433bad0ee4303451daa62cbf77274eff1ab4d1add9b19"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n/-- complex n×n matrices -/\nabbrev Mx (n : ℕ) := Matrix (Fin n) (Fin n) ℂ\n\n/-- `M` and `m` are the largest and smallest eigenvalues of the Hermitian matrix `T`. -/\ndef ExtEig {n : ℕ} (T : Mx n) (M m : ℝ) : Prop :=\n  ∃ h : T.IsHermitian, IsGreatest (Set.range h.eigenvalues) M ∧ IsLeast (Set.range h.eigenvalues) m\n\n/-- Michelson contrast `OMC(T) = (M-m)/(M+m)` of a nonzero positive semidefinite `T`\n(source §1). -/\ndef OmcIs {n : ℕ} (T : Mx n) (d : ℝ) : Prop :=\n  ∃ M m : ℝ, ExtEig T M m ∧ (M - m) / (M + m) = d\n\n/-- `M = |X| = (X^* X)^{1/2}`: the unique positive semidefinite square root of `X^* X`. -/\ndef IsAbs {n : ℕ} (X M : Mx n) : Prop := M.PosSemidef ∧ M * M = Xᴴ * X\n\n/-- `φ_ρ(X) = Tr(ρ X)` (source §1), real part (arguments are Hermitian). -/\nnoncomputable def wtr {n : ℕ} (ρ X : Mx n) : ℝ := (ρ * X).trace.re\n\n/-- Theorem 1: `V_n(δ,δ')` (supremum of `L/R - 1`) is attained and equals the formula. -/\ndef wishpool_target_prop : Prop :=\n  ∀ r e : ℕ, 1 ≤ r → e ≤ 1 → ∀ δ δ' : ℝ, 0 ≤ δ → δ < 1 → 0 ≤ δ' → δ' ≤ 1 →\n    IsGreatest\n      {v : ℝ | ∃ (ρ A B Ma Mb Mab : Mx (2 * r + e)),\n        ρ.PosDef ∧ A ≠ 0 ∧ B ≠ 0 ∧ OmcIs ρ δ ∧\n        IsAbs A Ma ∧ IsAbs B Mb ∧ OmcIs Ma δ' ∧ OmcIs Mb δ' ∧ IsAbs (A * Bᴴ) Mab ∧\n        v = wtr ρ Mab / ((wtr ρ (Aᴴ * A) + wtr ρ (Bᴴ * B)) / 2) - 1}\n      ((r : ℝ) * ((1 + δ) / (1 - δ) - 1) * (1 - ((1 - δ') / (1 + δ')) ^ 2) /\n        ((r : ℝ) * (1 + (1 + δ) / (1 - δ) * ((1 - δ') / (1 + δ')) ^ 2)\n          + (e : ℝ) * ((1 - δ') / (1 + δ')) ^ 2))\n",
+   "target_sha256": "b3ab7d0f63b19b57f8d7be2518489dd351cb48e6203b068fe2cd5a536d2c78e9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b3ab7d0f63b19b57f8d7be2518489dd351cb48e6203b068fe2cd5a536d2c78e9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:12.946981217Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For nonzero PSD T with largest/smallest eigenvalues M, m: OMC(T)=(M-m)/(M+m). |X|=(X^*X)^{1/2}. phi_rho(X)=Tr(rho X). For nonzero A,B in M_n(C): L=phi_rho(|AB^*|), R=(phi_rho(A^*A)+phi_rho(B^*B))/2 (>0). V_n(delta,delta') is the supremum of L/R-1 over all triples (rho,A,B) with rho>0 (any trace), OMC(rho)=delta, OMC(|A|)=OMC(|B|)=delta'. kappa=(1+delta)/(1-delta), l'=(1-delta')/(1+delta').",
+     "domains": "r a positive integer, e in {0,1}, n=2r+e; delta in [0,1), delta' in [0,1] real; rho positive definite, A,B nonzero complex n x n matrices.",
+     "quantifiers": "For all r>=1, e in {0,1}, delta in [0,1), delta' in [0,1]: the supremum of L/R-1 over all admissible triples is attained and equals r(kappa-1)(1-l'^2)/(r(1+kappa l'^2)+e l'^2).",
+     "assumptions": "rho>0 positive definite with OMC(rho)=delta; A,B nonzero with OMC(|A|)=OMC(|B|)=delta'. No further hypotheses.",
+     "conclusions": "The set of values L/R-1 has a greatest element, equal to the displayed closed form (for e=0 this is 4 delta delta'/(1+delta'^2-2 delta delta')).",
+     "boundaries": "delta=0 gives 0; delta'=0 gives 0; delta'=1 (l'=0) gives kappa-1 in both parities (|A| singular allowed since only the contrast is prescribed); delta' in {0,1} and delta=0 included. e=1 (odd n) strictly smaller than the even value for delta>0, 0<delta'<1.",
+     "nonvacuity": "Source gives explicit extremizers: r copies of rho_0=diag(kappa,1), A_0=B_0=[[0,1],[l',0]], plus the block (1,l',l') when e=1, attaining the value. Triples exist for every parameter in range.",
+     "why_useful": "Settles the Abed-Nikolaeva-Novikov conjecture (Conjecture 11.1 final clause): the two-contrast Young bound of their Prop. 5.22 is sharp for even n, and gives the exact odd-dimensional loss.",
+     "prerequisites": "Proposition on fixed density (C_rho(l'^2)), Lemma on unitary orbits (Ky Fan type bound a_k>=phi(P)>=b_k), the explicit examples of ANN Proposition 5.22."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact maximal violation for prescribed density and modulus contrasts",
+     "statement": "Notation: $|X|=(X^*X)^{1/2}$, $\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$; for a nonzero positive semidefinite $T$ with largest and smallest eigenvalues $M,m$, the contrast is $\\mathrm{OMC}(T)=(M-m)/(M+m)$. Let $n=2r+e$ with $r\\ge1$, $e\\in\\{0,1\\}$, $0\\le\\delta<1$, $0\\le\\delta'\\le1$, $\\kappa=(1+\\delta)/(1-\\delta)$, $\\ell'=(1-\\delta')/(1+\\delta')$. For nonzero $A,B\\in M_n(\\mathbb C)$ put $L=\\varphi_\\rho(|AB^*|)$ and $R=\\tfrac12(\\varphi_\\rho(A^*A)+\\varphi_\\rho(B^*B))$. Consider the set of values $L/R-1$ over all positive definite $\\rho$ (any trace) with $\\mathrm{OMC}(\\rho)=\\delta$ and all nonzero $A,B$ with $\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=\\delta'$. This set has a greatest element $V_n(\\delta,\\delta')$, and $V_n(\\delta,\\delta')=\\dfrac{r(\\kappa-1)(1-\\ell'^2)}{r(1+\\kappa\\ell'^2)+e\\ell'^2}$. For even $n$ ($e=0$) this equals $4\\delta\\delta'/(1+\\delta'^2-2\\delta\\delta')$.",
+     "motivation": "A trace-type inequality compares $\\mathrm{Tr}(\\rho|AB^*|)$ with the average of $\\mathrm{Tr}(\\rho A^*A)$ and $\\mathrm{Tr}(\\rho B^*B)$. One asks how large the violation can be when the density and the moduli have prescribed contrast. This is the Ma–Zhang note's answer to the final clause of Conjecture 11.1 of Abed, Nikolaeva and Novikov (arXiv:2610.34388).",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It settles the conjecture of Abed, Nikolaeva and Novikov (arXiv:2610.34388, Conjecture 11.1, final clause) that their Proposition 5.22 bound is sharp in even dimension; it builds on their setup (Table 3 item 8) and on Ky Fan type trace minimization principles (Liang–Wang–Zhang–Li).",
+     "contribution": "For fixed $\\rho$ the maximum is the spectral ratio $C_\\rho(\\ell'^2)$, obtained by comparing weighted traces on subspaces of equal dimension. Maximizing this over densities of contrast $\\delta$ gives the closed form. The extremizers are $r$ copies of $\\rho_0=\\mathrm{diag}(\\kappa,1)$ with $A_0=B_0=\\begin{pmatrix}0&1\\\\ \\ell'&0\\end{pmatrix}$, plus a block $(1,\\ell',\\ell')$ when $n$ is odd. Odd dimension loses strictly for $\\delta>0$, $0<\\delta'<1$."
+    },
+    "zh": {
+     "title": "给定密度与模对比度时最大违背量的精确值",
+     "statement": "记号：$|X|=(X^*X)^{1/2}$，$\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$；对非零半正定 $T$（最大、最小特征值为 $M,m$），对比度为 $\\mathrm{OMC}(T)=(M-m)/(M+m)$。设 $n=2r+e$，$r\\ge1$，$e\\in\\{0,1\\}$，$0\\le\\delta<1$，$0\\le\\delta'\\le1$，$\\kappa=(1+\\delta)/(1-\\delta)$，$\\ell'=(1-\\delta')/(1+\\delta')$。对非零 $A,B\\in M_n(\\mathbb C)$，记 $L=\\varphi_\\rho(|AB^*|)$，$R=\\tfrac12(\\varphi_\\rho(A^*A)+\\varphi_\\rho(B^*B))$。考虑所有正定 $\\rho$（迹任意，$\\mathrm{OMC}(\\rho)=\\delta$）及所有非零 $A,B$（$\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=\\delta'$）所得的 $L/R-1$ 的值集。该集合有最大元 $V_n(\\delta,\\delta')$，且 $V_n(\\delta,\\delta')=\\dfrac{r(\\kappa-1)(1-\\ell'^2)}{r(1+\\kappa\\ell'^2)+e\\ell'^2}$。偶数维（$e=0$）时等于 $4\\delta\\delta'/(1+\\delta'^2-2\\delta\\delta')$。",
+     "motivation": "迹型不等式比较 $\\mathrm{Tr}(\\rho|AB^*|)$ 与 $\\mathrm{Tr}(\\rho A^*A)$、$\\mathrm{Tr}(\\rho B^*B)$ 的平均。问题是当密度与模的对比度给定时，违背量最大可达多少。这是 Ma–Zhang 论文对 Abed、Nikolaeva、Novikov（arXiv:2610.34388）猜想 11.1 末句的回答。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它解决了 Abed、Nikolaeva、Novikov（arXiv:2610.34388，猜想 11.1 末句）关于其命题 5.22 的界在偶数维尖锐的猜想；证明基于其设定（表 3 第 8 项）及 Ky Fan 型迹极小原理（Liang–Wang–Zhang–Li）。",
+     "contribution": "固定 $\\rho$ 时最大值为谱比 $C_\\rho(\\ell'^2)$，通过比较等维子空间上的加权迹得到。再对对比度为 $\\delta$ 的密度取最大即得闭式。极值元为 $r$ 个 $\\rho_0=\\mathrm{diag}(\\kappa,1)$、$A_0=B_0=\\begin{pmatrix}0&1\\\\ \\ell'&0\\end{pmatrix}$ 的直和，奇数维再补一块 $(1,\\ell',\\ell')$。当 $\\delta>0$、$0<\\delta'<1$ 时奇数维严格更小。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the headline result, but its proof uses the orbit lemma and the fixed-density proposition.",
+     "zh": "这是主结果，但其证明依赖轨道引理与固定密度命题。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-aab30874e957f1b872de83eb"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-7053192851b81026d3a2067b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean set is exactly {L/R-1} over rho PosDef with OMC rho = delta, nonzero A,B with OMC|A|=OMC|B|=delta', where |X| is the PSD square root (IsAbs, unique), phi_rho is Re Tr(rho X), and the sup is stated as IsGreatest of the exact formula. This matches the source's V_n definition and its claim that 'the maximum is' that value. The quantifier ranges (r>=1, e in {0,1}, delta in [0,1), delta' in [0,1]) and the endpoint cases (delta'=1 with singular moduli) agree with the source. The extremizers in the proof show the set is nonempty and attains the value."
+   },
+   "provenance": {
+    "whole_key": "db7e49a59e43a9a9d72ce1041cfee4ecf0dd1d156ccdfc4f88f9f462ad06fbaf",
+    "child_key": "234074b3e0af6e63ea8515356bb59f3e19b481404dc86960a5ed01a92791f4cd",
+    "whole_proposal_sha256": "e810db300c138b1ac7fc7c3f506d02fb281ae19bcffd464101e10dcab7987c6d",
+    "whole_audit_sha256": "b44065f264beff8b5d6c48f535e81d0046c6c75d05040480f131ff6ae3b0661d",
+    "proposal_sha256": "260a3a4142bb15a2e86aa4a945e1fb2c766c3be767091f9ab90369aae0bd6412",
+    "audit_sha256": "ba7faf0c0f965e5a15c73546dab5b513f0b287dc1eb542517b95802f58178853"
+   }
+  },
+  {
+   "id": "direct-aab30874e957f1b872de83eb",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b46e6bd6ea6c57fa2d73ede70c10b1214bc3186fa91695ece92376b1f8a6cf57",
+    "bytes": 18304,
+    "locator": "quote_1: bytes 4053..4185 sha256 82fab199af112039f6450cda2a0c3ff57911ff8dda00b6a851476851e71ece91"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n/-- complex n×n matrices -/\nabbrev Mx (n : ℕ) := Matrix (Fin n) (Fin n) ℂ\n\n/-- `M` and `m` are the largest and smallest eigenvalues of the Hermitian matrix `T`. -/\ndef ExtEig {n : ℕ} (T : Mx n) (M m : ℝ) : Prop :=\n  ∃ h : T.IsHermitian, IsGreatest (Set.range h.eigenvalues) M ∧ IsLeast (Set.range h.eigenvalues) m\n\n/-- `φ_ρ(X) = Tr(ρ X)` (source §1), real part (arguments are Hermitian). -/\nnoncomputable def wtr {n : ℕ} (ρ X : Mx n) : ℝ := (ρ * X).trace.re\n\n/-- `i`-th (0-indexed) eigenvalue of a Hermitian matrix in decreasing order (`0` out of range). -/\nnoncomputable def lam {n : ℕ} (ρ : Mx n) (i : ℕ) : ℝ :=\n  if h : ρ.IsHermitian then\n    (if hi : i < Fintype.card (Fin n) then h.eigenvalues₀ ⟨i, hi⟩ else 0)\n  else 0\n\n/-- `a_k`: sum of the `k` largest eigenvalues. -/\nnoncomputable def aSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.range k, lam ρ i\n\n/-- `b_k`: sum of the `k` smallest eigenvalues (for `k ≤ n`). -/\nnoncomputable def bSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.Ico (n - k) n, lam ρ i\n\n/-- The finite set of fractions in source eq. (C), `k = 1..⌊n/2⌋`, with `S = Tr ρ`. -/\nnoncomputable def Cset {n : ℕ} (ρ : Mx n) (t : ℝ) : Set ℝ :=\n  {c | ∃ k : ℕ, 1 ≤ k ∧ k ≤ n / 2 ∧\n    c = (t * ρ.trace.re + (1 - t) * aSum ρ k) / (t * ρ.trace.re + (1 - t) * bSum ρ k)}\n\n/-- `C_ρ(t)` = maximum of the finite nonempty set `Cset` (for `n ≥ 2`). -/\nnoncomputable def Cfun {n : ℕ} (ρ : Mx n) (t : ℝ) : ℝ := sSup (Cset ρ t)\n\n/-- Lemma (orbit): max of `φ_ρ(W H W^*)/φ_ρ(H)` over `H ≥ 0` with extreme eigenvalues `1, t`\nand unitary `W` is `C_ρ(t)`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n → ∀ ρ : Mx n, ρ.PosDef → ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n    IsGreatest\n      {x : ℝ | ∃ H W : Mx n, H.PosSemidef ∧ ExtEig H 1 t ∧ W ∈ Matrix.unitaryGroup (Fin n) ℂ ∧\n        x = wtr ρ (W * H * Wᴴ) / wtr ρ H}\n      (Cfun ρ t)\n",
+   "target_sha256": "71603f9243f7602004081fcf5ff96251e20f8710059a40e50de327b011c306d3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "71603f9243f7602004081fcf5ff96251e20f8710059a40e50de327b011c306d3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:20.144624356Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "rho>0 with eigenvalues lambda_1>=...>=lambda_n>0, n>=2; S=Tr rho; a_k=sum of the k largest, b_k=sum of the k smallest eigenvalues; C_rho(t)=max_{1<=k<=floor(n/2)} (tS+(1-t)a_k)/(tS+(1-t)b_k). phi_rho(X)=Tr(rho X). 'Extreme eigenvalues 1,t' means largest eigenvalue 1 and smallest eigenvalue t.",
+     "domains": "n>=2 integer; rho positive definite n x n complex; t real in [0,1]; H positive semidefinite n x n; W unitary n x n.",
+     "quantifiers": "For all n>=2, rho>0, t in [0,1]: the maximum over all pairs (H,W) of phi_rho(W H W^*)/phi_rho(H) exists and equals C_rho(t).",
+     "assumptions": "H>=0 with largest eigenvalue 1 and smallest eigenvalue t (so phi_rho(H)>0); W unitary.",
+     "conclusions": "The set of ratios is attained at a greatest element and that value is C_rho(t).",
+     "boundaries": "t=1 forces H=I and ratio 1=C_rho(1); t=0 allowed (H singular).",
+     "nonvacuity": "H=tI+(1-t)P with P a projection onto the last k eigenvectors of rho and W reversing the eigenbasis (source proof of equality) gives pairs; n>=2 makes the index range nonempty.",
+     "why_useful": "Reduces the fixed-density two-contrast problem to a clean spectral ratio; used for Proposition fixed, power version and Young constants.",
+     "prerequisites": "Decomposition of H into spectral layers tI+(1-t)P_k, Ky Fan principle b_k<=phi(P)<=a_k, the complement identities a_{n-k}=S-b_k."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Orbit lemma: largest weighted-trace ratio under unitary conjugation",
+     "statement": "Let $n\\ge2$, $\\rho>0$ an $n\\times n$ matrix with eigenvalues $\\lambda_1\\ge\\dots\\ge\\lambda_n$, $S=\\operatorname{Tr}\\rho$, $a_k$ (resp. $b_k$) the sum of the $k$ largest (resp. smallest) eigenvalues, $\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$, and $C_\\rho(t)=\\max_{1\\le k\\le\\lfloor n/2\\rfloor}\\frac{tS+(1-t)a_k}{tS+(1-t)b_k}$ for $t\\in[0,1]$. Among all positive semidefinite $H$ with largest eigenvalue $1$ and smallest eigenvalue $t$ and all unitaries $W$, the ratio $\\varphi_\\rho(WHW^*)/\\varphi_\\rho(H)$ has a greatest value, and it equals $C_\\rho(t)$.",
+     "motivation": "It reduces the contrast-constrained trace problem to a clean spectral quantity of $\\rho$, and is the engine for all later results of the paper.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the Ky Fan type principle (Liang–Wang–Zhang–Li).",
+     "contribution": "Write $H$ as a combination of layers $tI+(1-t)P_k$ of spectral projections and bound each layer using $b_k\\le\\varphi_\\rho(P)\\le a_k$ for rank-$k$ projections $P$, together with the complement identities $a_{n-k}=S-b_k$. Equality is attained by $H=tI+(1-t)P$, with $P$ the projection onto the last $k$ eigenvectors of $\\rho$ and $W$ reversing the eigenbasis."
+    },
+    "zh": {
+     "title": "轨道引理：酉共轭下加权迹比的最大值",
+     "statement": "设 $n\\ge2$，$\\rho>0$ 为 $n\\times n$ 矩阵，特征值 $\\lambda_1\\ge\\dots\\ge\\lambda_n$，$S=\\operatorname{Tr}\\rho$，$a_k$（$b_k$）为最大（最小）的 $k$ 个特征值之和，$\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$，对 $t\\in[0,1]$ 记 $C_\\rho(t)=\\max_{1\\le k\\le\\lfloor n/2\\rfloor}\\frac{tS+(1-t)a_k}{tS+(1-t)b_k}$。在所有最大特征值为 $1$、最小特征值为 $t$ 的半正定 $H$ 与所有酉矩阵 $W$ 中，比值 $\\varphi_\\rho(WHW^*)/\\varphi_\\rho(H)$ 有最大值，且等于 $C_\\rho(t)$。",
+     "motivation": "它把带对比度约束的迹问题化为 $\\rho$ 的一个干净的谱量，是本文后续所有结果的核心。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，使用了 Ky Fan 型原理（Liang–Wang–Zhang–Li）。",
+     "contribution": "把 $H$ 写成谱投影分层 $tI+(1-t)P_k$ 的组合，对秩 $k$ 投影 $P$ 用 $b_k\\le\\varphi_\\rho(P)\\le a_k$ 估计每一层，并用补恒等式 $a_{n-k}=S-b_k$。取 $H=tI+(1-t)P$（$P$ 为 $\\rho$ 最后 $k$ 个特征向量上的投影）且 $W$ 反转特征基时取等。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained linear-algebra statement about eigenvalue sums and unitary orbits.",
+     "zh": "这是关于特征值和与酉轨道的自足线性代数命题。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean takes rho PosDef, n>=2, t in [0,1], H PSD with largest eigenvalue 1 and smallest t, W unitary, and states IsGreatest of the ratios phi(WHW*)/phi(H) with value Cfun rho t. a_k and b_k are built from the antitone eigenvalues₀ (k largest and k smallest), and k runs over 1..n/2 with floor division, as in eq:C. The denominator phi(H) is positive because H has largest eigenvalue 1, so there is no division accident, and the t=0 and t=1 boundaries are included."
+   },
+   "provenance": {
+    "whole_key": "db7e49a59e43a9a9d72ce1041cfee4ecf0dd1d156ccdfc4f88f9f462ad06fbaf",
+    "child_key": "8c91367b4da5841e42ec29ac72d0bda3bcc8d35850073f409d55b336755eaaa8",
+    "whole_proposal_sha256": "e810db300c138b1ac7fc7c3f506d02fb281ae19bcffd464101e10dcab7987c6d",
+    "whole_audit_sha256": "b44065f264beff8b5d6c48f535e81d0046c6c75d05040480f131ff6ae3b0661d",
+    "proposal_sha256": "83433cf6f3ed5571b529d362e7e6cd1043fa6c63b84aba1a163070e31266407f",
+    "audit_sha256": "7c580b60db6a768938ee0ee2e8b2d490b18802fec137e7cd6cdecbf614a8c1b3"
+   }
+  },
+  {
+   "id": "direct-7053192851b81026d3a2067b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b46e6bd6ea6c57fa2d73ede70c10b1214bc3186fa91695ece92376b1f8a6cf57",
+    "bytes": 18304,
+    "locator": "quote_1: bytes 5766..5885 sha256 1e55c06949f51c93739de13b29b88ca0a518d52e755f895945684efa0a1469a6"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n/-- complex n×n matrices -/\nabbrev Mx (n : ℕ) := Matrix (Fin n) (Fin n) ℂ\n\n/-- `M` and `m` are the largest and smallest eigenvalues of the Hermitian matrix `T`. -/\ndef ExtEig {n : ℕ} (T : Mx n) (M m : ℝ) : Prop :=\n  ∃ h : T.IsHermitian, IsGreatest (Set.range h.eigenvalues) M ∧ IsLeast (Set.range h.eigenvalues) m\n\n/-- Michelson contrast `OMC(T) = (M-m)/(M+m)` of a nonzero positive semidefinite `T`\n(source §1). -/\ndef OmcIs {n : ℕ} (T : Mx n) (d : ℝ) : Prop :=\n  ∃ M m : ℝ, ExtEig T M m ∧ (M - m) / (M + m) = d\n\n/-- `M = |X| = (X^* X)^{1/2}`: the unique positive semidefinite square root of `X^* X`. -/\ndef IsAbs {n : ℕ} (X M : Mx n) : Prop := M.PosSemidef ∧ M * M = Xᴴ * X\n\n/-- `φ_ρ(X) = Tr(ρ X)` (source §1), real part (arguments are Hermitian). -/\nnoncomputable def wtr {n : ℕ} (ρ X : Mx n) : ℝ := (ρ * X).trace.re\n\n/-- `i`-th (0-indexed) eigenvalue of a Hermitian matrix in decreasing order (`0` out of range). -/\nnoncomputable def lam {n : ℕ} (ρ : Mx n) (i : ℕ) : ℝ :=\n  if h : ρ.IsHermitian then\n    (if hi : i < Fintype.card (Fin n) then h.eigenvalues₀ ⟨i, hi⟩ else 0)\n  else 0\n\n/-- `a_k`: sum of the `k` largest eigenvalues. -/\nnoncomputable def aSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.range k, lam ρ i\n\n/-- `b_k`: sum of the `k` smallest eigenvalues (for `k ≤ n`). -/\nnoncomputable def bSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.Ico (n - k) n, lam ρ i\n\n/-- The finite set of fractions in source eq. (C), `k = 1..⌊n/2⌋`, with `S = Tr ρ`. -/\nnoncomputable def Cset {n : ℕ} (ρ : Mx n) (t : ℝ) : Set ℝ :=\n  {c | ∃ k : ℕ, 1 ≤ k ∧ k ≤ n / 2 ∧\n    c = (t * ρ.trace.re + (1 - t) * aSum ρ k) / (t * ρ.trace.re + (1 - t) * bSum ρ k)}\n\n/-- `C_ρ(t)` = maximum of the finite nonempty set `Cset` (for `n ≥ 2`). -/\nnoncomputable def Cfun {n : ℕ} (ρ : Mx n) (t : ℝ) : ℝ := sSup (Cset ρ t)\n\n/-- Proposition: at fixed `ρ > 0` and common modulus contrast `δ'`,\n`max L/R = C_ρ(ℓ'^2)`, `ℓ' = (1-δ')/(1+δ')`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n → ∀ ρ : Mx n, ρ.PosDef → ∀ δ' : ℝ, 0 ≤ δ' → δ' ≤ 1 →\n    IsGreatest\n      {x : ℝ | ∃ (A B Ma Mb Mab : Mx n),\n        A ≠ 0 ∧ B ≠ 0 ∧ IsAbs A Ma ∧ IsAbs B Mb ∧ OmcIs Ma δ' ∧ OmcIs Mb δ' ∧\n        IsAbs (A * Bᴴ) Mab ∧\n        x = wtr ρ Mab / ((wtr ρ (Aᴴ * A) + wtr ρ (Bᴴ * B)) / 2)}\n      (Cfun ρ (((1 - δ') / (1 + δ')) ^ 2))\n",
+   "target_sha256": "d26c55cb131d042f878ef6511e0f6f4f018a5de4a7ff04c7d59105226a78dfc6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d26c55cb131d042f878ef6511e0f6f4f018a5de4a7ff04c7d59105226a78dfc6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:27.786722632Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the orbit lemma: C_rho(t) via sorted eigenvalues of rho (a_k, b_k, S); L=phi_rho(|AB^*|), R=(phi_rho(A^*A)+phi_rho(B^*B))/2; OMC; l'=(1-delta')/(1+delta').",
+     "domains": "n>=2; rho positive definite n x n fixed; delta' in [0,1]; A,B nonzero complex n x n.",
+     "quantifiers": "For all n>=2, rho>0, delta' in [0,1]: max over (A,B) with OMC(|A|)=OMC(|B|)=delta' of L/R equals C_rho(l'^2).",
+     "assumptions": "rho>0 fixed (arbitrary trace); A,B nonzero with common modulus contrast delta'.",
+     "conclusions": "The set of values L/R has greatest element C_rho(l'^2).",
+     "boundaries": "delta'=0 (l'=1): C_rho(1)=1; delta'=1 (l'=0) included with C_rho(0)=max a_k/b_k.",
+     "nonvacuity": "Source: A=B=W H^{1/2} for optimizing (H,W) of the orbit lemma has the required contrast; also A_0=B_0 example.",
+     "why_useful": "Gives the exact sharp constant at fixed density, answers the question after ANN Lemma 3.6 for item 8, and feeds the theorem on the double maximum.",
+     "prerequisites": "Orbit lemma; square (U^*A-B)(U^*A-B)^*>=0 with polar decomposition AB^*=U|AB^*|."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Maximum of the ratio of the two sides for a fixed density",
+     "statement": "Notation as in the orbit lemma: $C_\\rho(t)$ is defined from the eigenvalues of $\\rho>0$, $\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$, $|X|=(X^*X)^{1/2}$, and $\\mathrm{OMC}(T)=(M-m)/(M+m)$ for the largest and smallest eigenvalues $M,m$ of a nonzero positive semidefinite $T$. Let $n\\ge2$, $\\rho>0$ fixed, $\\delta'\\in[0,1]$, $\\ell'=(1-\\delta')/(1+\\delta')$. For nonzero $A,B$ put $L=\\varphi_\\rho(|AB^*|)$, $R=\\tfrac12(\\varphi_\\rho(A^*A)+\\varphi_\\rho(B^*B))$. Over nonzero $A,B$ with $\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=\\delta'$, the ratio $L/R$ has a greatest value, equal to $C_\\rho(\\ell'^2)$.",
+     "motivation": "It gives the exact sharp constant at fixed density, answering the question left after Lemma 3.6 (item 8) of Abed, Nikolaeva and Novikov.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on the setup of Abed, Nikolaeva and Novikov (Table 3 item 8, §3.8).",
+     "contribution": "With the polar decomposition $AB^*=U|AB^*|$, positivity of $(U^*A-B)(U^*A-B)^*$ bounds $L$ by $R$ times a unitary-orbit ratio, which the orbit lemma bounds by $C_\\rho(\\ell'^2)$. Equality uses $A=B=WH^{1/2}$ for an optimizing pair $(H,W)$ of the orbit lemma."
+    },
+    "zh": {
+     "title": "固定密度下两侧之比的最大值",
+     "statement": "记号同轨道引理：$C_\\rho(t)$ 由正定 $\\rho$ 的特征值定义，$\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$，$|X|=(X^*X)^{1/2}$，非零半正定 $T$ 的对比度 $\\mathrm{OMC}(T)=(M-m)/(M+m)$（$M,m$ 为最大、最小特征值）。设 $n\\ge2$，$\\rho>0$ 固定，$\\delta'\\in[0,1]$，$\\ell'=(1-\\delta')/(1+\\delta')$。对非零 $A,B$ 记 $L=\\varphi_\\rho(|AB^*|)$，$R=\\tfrac12(\\varphi_\\rho(A^*A)+\\varphi_\\rho(B^*B))$。在满足 $\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=\\delta'$ 的非零 $A,B$ 上，$L/R$ 有最大值，等于 $C_\\rho(\\ell'^2)$。",
+     "motivation": "它给出固定密度下的精确尖锐常数，回答了 Abed、Nikolaeva、Novikov 引理 3.6（第 8 项）之后留下的问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，建立在 Abed、Nikolaeva、Novikov 的设定之上（表 3 第 8 项，§3.8）。",
+     "contribution": "利用极分解 $AB^*=U|AB^*|$ 及 $(U^*A-B)(U^*A-B)^*\\ge0$，把 $L$ 以 $R$ 乘一个酉轨道比来控制，再由轨道引理得上界 $C_\\rho(\\ell'^2)$。取等时用轨道引理最优对 $(H,W)$ 的 $A=B=WH^{1/2}$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct application of the orbit lemma once the polar-decomposition step is seen.",
+     "zh": "看清极分解步骤后，是轨道引理的直接应用。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-aab30874e957f1b872de83eb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean set is L/R over nonzero A,B with OMC|A|=OMC|B|=delta' at fixed PosDef rho, and its greatest element is Cfun rho (l'^2). This is the source's proposition, with rho fixed of arbitrary trace and the endpoints delta' in {0,1} included. The nonzero A,B and the modulus encoding are as in c1, so the statement is faithful."
+   },
+   "provenance": {
+    "whole_key": "db7e49a59e43a9a9d72ce1041cfee4ecf0dd1d156ccdfc4f88f9f462ad06fbaf",
+    "child_key": "64a72a96ae4434065ff4003d7e42d0b1de06c89b88ae9fe10b7afe81add66fd7",
+    "whole_proposal_sha256": "e810db300c138b1ac7fc7c3f506d02fb281ae19bcffd464101e10dcab7987c6d",
+    "whole_audit_sha256": "b44065f264beff8b5d6c48f535e81d0046c6c75d05040480f131ff6ae3b0661d",
+    "proposal_sha256": "4bbdcf6acc17523cdefef121a0345db8714de44df16a2017ed8a170a1f3a4c3e",
+    "audit_sha256": "35b2145a0c62af3a1f9f10241a6c29689365e372170f886659f5e981a577fde1"
+   }
+  },
+  {
+   "id": "direct-b1d77fa62ff818bd13193484",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b46e6bd6ea6c57fa2d73ede70c10b1214bc3186fa91695ece92376b1f8a6cf57",
+    "bytes": 18304,
+    "locator": "quote_1: bytes 8797..9121 sha256 8cc4cf147d67a1ffd74660159afccbc4f23be0dff9b793d855a0b3621d6c10c8"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n/-- complex n×n matrices -/\nabbrev Mx (n : ℕ) := Matrix (Fin n) (Fin n) ℂ\n\n/-- `M` and `m` are the largest and smallest eigenvalues of the Hermitian matrix `T`. -/\ndef ExtEig {n : ℕ} (T : Mx n) (M m : ℝ) : Prop :=\n  ∃ h : T.IsHermitian, IsGreatest (Set.range h.eigenvalues) M ∧ IsLeast (Set.range h.eigenvalues) m\n\n/-- Michelson contrast `OMC(T) = (M-m)/(M+m)` of a nonzero positive semidefinite `T`\n(source §1). -/\ndef OmcIs {n : ℕ} (T : Mx n) (d : ℝ) : Prop :=\n  ∃ M m : ℝ, ExtEig T M m ∧ (M - m) / (M + m) = d\n\n/-- `M = |X| = (X^* X)^{1/2}`: the unique positive semidefinite square root of `X^* X`. -/\ndef IsAbs {n : ℕ} (X M : Mx n) : Prop := M.PosSemidef ∧ M * M = Xᴴ * X\n\n/-- `φ_ρ(X) = Tr(ρ X)` (source §1), real part (arguments are Hermitian). -/\nnoncomputable def wtr {n : ℕ} (ρ X : Mx n) : ℝ := (ρ * X).trace.re\n\n/-- `P` is an orthogonal projection of rank `r`. -/\ndef IsProjRank {n : ℕ} (P : Mx n) (r : ℕ) : Prop :=\n  Pᴴ = P ∧ P * P = P ∧ P.trace = (r : ℂ)\n\n/-- Corollary (equality in the interior): with `ρ` scaled to smallest eigenvalue `1`\n(largest `κ`) and `‖B‖ = 1`, equality in the theorem holds iff the stated structure holds. -/\ndef wishpool_target_prop : Prop :=\n  ∀ r e : ℕ, 1 ≤ r → e ≤ 1 → ∀ δ δ' : ℝ, 0 < δ → δ < 1 → 0 < δ' → δ' < 1 →\n    ∀ (ρ A B Ma Mb Mab : Mx (2 * r + e)),\n      ρ.PosDef → ExtEig ρ ((1 + δ) / (1 - δ)) 1 →\n      A ≠ 0 → B ≠ 0 → IsAbs A Ma → IsAbs B Mb → OmcIs Ma δ' → OmcIs Mb δ' →\n      (∃ m : ℝ, ExtEig Mb 1 m) → IsAbs (A * Bᴴ) Mab →\n      (wtr ρ Mab / ((wtr ρ (Aᴴ * A) + wtr ρ (Bᴴ * B)) / 2) - 1 =\n        (r : ℝ) * ((1 + δ) / (1 - δ) - 1) * (1 - ((1 - δ') / (1 + δ')) ^ 2) /\n          ((r : ℝ) * (1 + (1 + δ) / (1 - δ) * ((1 - δ') / (1 + δ')) ^ 2)\n            + (e : ℝ) * ((1 - δ') / (1 + δ')) ^ 2) ↔\n        ∃ P Q : Mx (2 * r + e), IsProjRank P r ∧ IsProjRank Q r ∧ P * Q = 0 ∧\n          ρ = 1 + (((1 + δ) / (1 - δ) - 1 : ℝ) : ℂ) • P ∧\n          Aᴴ * A = (((((1 - δ') / (1 + δ')) ^ 2 : ℝ) : ℂ)) • (1 : Mx (2 * r + e))\n            + (((1 - ((1 - δ') / (1 + δ')) ^ 2 : ℝ) : ℂ)) • Q ∧\n          Bᴴ * B = (((((1 - δ') / (1 + δ')) ^ 2 : ℝ) : ℂ)) • (1 : Mx (2 * r + e))\n            + (((1 - ((1 - δ') / (1 + δ')) ^ 2 : ℝ) : ℂ)) • Q ∧\n          B * Bᴴ = (((((1 - δ') / (1 + δ')) ^ 2 : ℝ) : ℂ)) • (1 : Mx (2 * r + e))\n            + (((1 - ((1 - δ') / (1 + δ')) ^ 2 : ℝ) : ℂ)) • P)\n",
+   "target_sha256": "5dfd3cc942acb68fd2ec2a9f3a1b4ca5421d12ae62719889f0fe7b776b00fa8c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5dfd3cc942acb68fd2ec2a9f3a1b4ca5421d12ae62719889f0fe7b776b00fa8c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:36.250887764Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the theorem: OMC, |X|, phi_rho, kappa, l', and eq:all denotes V_n(delta,delta')=r(kappa-1)(1-l'^2)/(r(1+kappa l'^2)+e l'^2). Equality means L/R-1 equals that value. t=l'^2.",
+     "domains": "r>=1, e in {0,1}, n=2r+e; delta in (0,1), delta' in (0,1); rho positive definite scaled with smallest eigenvalue 1 (largest kappa); A,B nonzero n x n with OMC(|A|)=OMC(|B|)=delta' and operator norm ||B||=1; P,Q orthogonal projections.",
+     "quantifiers": "For all parameters and all such (rho,A,B): L/R-1 equals the value iff there exist orthogonal projections P,Q of rank r with PQ=0 and the four displayed identities.",
+     "assumptions": "delta>0, 0<delta'<1; rho>0 with min eigenvalue 1; ||B||=1 (largest eigenvalue of |B| is 1); A,B nonzero with common contrast delta'.",
+     "conclusions": "Equality iff rho=I+(kappa-1)P, A^*A=B^*B=tI+(1-t)Q, BB^*=tI+(1-t)P for some rank-r projections P,Q with PQ=0.",
+     "boundaries": "Endpoints delta=0, delta'=0,1 excluded (degenerate maximizers). e=1 allowed: then P,Q of rank r leave one extra dimension in kernel of P+Q.",
+     "nonvacuity": "Source theorem's explicit extremizers (r copies of the 2x2 block, plus (1,l',l') when e=1) are of this form, so the equality case is non-empty.",
+     "why_useful": "Rigid description of all extremizers of the two-contrast bound in the interior range.",
+     "prerequisites": "Theorem (value of V_n), orbit lemma and its equality analysis, fixed-density proposition and its equality condition U^*A=B."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Equality cases for interior contrasts",
+     "statement": "Let $n=2r+e$, $0<\\delta<1$, $0<\\delta'<1$, $\\kappa=(1+\\delta)/(1-\\delta)$, $\\ell'=(1-\\delta')/(1+\\delta')$, $t=\\ell'^2$; $L,R,\\mathrm{OMC}$ as in the exact-maximum theorem. Take $\\rho>0$ scaled to smallest eigenvalue $1$ with $\\mathrm{OMC}(\\rho)=\\delta$, and nonzero $A,B$ with $\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=\\delta'$ and operator norm $\\|B\\|=1$. Then $L/R-1=\\dfrac{r(\\kappa-1)(1-t)}{r(1+\\kappa t)+et}$ if and only if there are orthogonal projections $P,Q$ of rank $r$ with $PQ=0$ such that $\\rho=I+(\\kappa-1)P$, $A^*A=B^*B=tI+(1-t)Q$, and $BB^*=tI+(1-t)P$.",
+     "motivation": "Knowing all extremizers shows that the bound is rigid and that maximizing triples have a simple block structure.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The equality analysis of the orbit lemma and of the fixed-density proposition (condition $U^*A=B$) forces $A^*A=B^*B$ and the layered form of the moduli. Equality in the maximization over $\\rho$ then forces $\\rho=I+(\\kappa-1)P$ with $P$ of rank $r$ orthogonal to $Q$."
+    },
+    "zh": {
+     "title": "内部对比度下的取等刻画",
+     "statement": "设 $n=2r+e$，$0<\\delta<1$，$0<\\delta'<1$，$\\kappa=(1+\\delta)/(1-\\delta)$，$\\ell'=(1-\\delta')/(1+\\delta')$，$t=\\ell'^2$；$L,R,\\mathrm{OMC}$ 同精确最大值定理。取最小特征值归一为 $1$ 的正定 $\\rho$（$\\mathrm{OMC}(\\rho)=\\delta$）及非零 $A,B$（$\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=\\delta'$，算子范数 $\\|B\\|=1$）。则 $L/R-1=\\dfrac{r(\\kappa-1)(1-t)}{r(1+\\kappa t)+et}$ 当且仅当存在秩均为 $r$、满足 $PQ=0$ 的正交投影 $P,Q$，使 $\\rho=I+(\\kappa-1)P$，$A^*A=B^*B=tI+(1-t)Q$，$BB^*=tI+(1-t)P$。",
+     "motivation": "知道全部极值元说明该界是刚性的，极大三元组具有简单的分块结构。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "轨道引理与固定密度命题的取等分析（条件 $U^*A=B$）迫使 $A^*A=B^*B$ 并给出模的分层形式；对 $\\rho$ 最大化的取等再迫使 $\\rho=I+(\\kappa-1)P$，其中 $P$ 秩为 $r$ 且与 $Q$ 正交。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the value theorem together with the equality analysis of both lemmas.",
+     "zh": "它需要数值定理及两个引理的取等分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-464f422e82dd2a9a0bb3c325"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-aab30874e957f1b872de83eb"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-7053192851b81026d3a2067b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean hypotheses reproduce the source normalisations: delta>0, 0<delta'<1, rho with smallest eigenvalue 1 (largest kappa), and the largest eigenvalue of |B| equal to 1 (operator norm). The iff is between equality in eq:all and the existence of rank-r orthogonal projections P,Q with PQ=0 and the four displayed identities, written with the real scalars t and 1-t. Not normalising A separately is consistent with the source, since A*A=B*B is part of the right-hand side. The extremizers show the equality case is nonempty."
+   },
+   "provenance": {
+    "whole_key": "db7e49a59e43a9a9d72ce1041cfee4ecf0dd1d156ccdfc4f88f9f462ad06fbaf",
+    "child_key": "11b90bfc23bd70beb9861b18c1205774b1be98b0fc7c091b03ece6affc629710",
+    "whole_proposal_sha256": "e810db300c138b1ac7fc7c3f506d02fb281ae19bcffd464101e10dcab7987c6d",
+    "whole_audit_sha256": "b44065f264beff8b5d6c48f535e81d0046c6c75d05040480f131ff6ae3b0661d",
+    "proposal_sha256": "6d437cc9257e6683ef3eeb336fe77d61251f8185bdd499bc6e93646fc38fef88",
+    "audit_sha256": "64ae408903b6ee2a445c21959dc96dd4b0c4be016beace7b58cd508aa00dfb3d"
+   }
+  },
+  {
+   "id": "direct-e6b850bfec6ffe02da702e95",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b46e6bd6ea6c57fa2d73ede70c10b1214bc3186fa91695ece92376b1f8a6cf57",
+    "bytes": 18304,
+    "locator": "quote_1: bytes 10221..10454 sha256 bc051cec3456f66dabc5cbea75f97ec84d88d099e5483f6f7cdd2d079ae43061"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n/-- complex n×n matrices -/\nabbrev Mx (n : ℕ) := Matrix (Fin n) (Fin n) ℂ\n\n/-- `M` and `m` are the largest and smallest eigenvalues of the Hermitian matrix `T`. -/\ndef ExtEig {n : ℕ} (T : Mx n) (M m : ℝ) : Prop :=\n  ∃ h : T.IsHermitian, IsGreatest (Set.range h.eigenvalues) M ∧ IsLeast (Set.range h.eigenvalues) m\n\n/-- Michelson contrast `OMC(T) = (M-m)/(M+m)` of a nonzero positive semidefinite `T`\n(source §1). -/\ndef OmcIs {n : ℕ} (T : Mx n) (d : ℝ) : Prop :=\n  ∃ M m : ℝ, ExtEig T M m ∧ (M - m) / (M + m) = d\n\n/-- `M = |X| = (X^* X)^{1/2}`: the unique positive semidefinite square root of `X^* X`. -/\ndef IsAbs {n : ℕ} (X M : Mx n) : Prop := M.PosSemidef ∧ M * M = Xᴴ * X\n\n/-- `φ_ρ(X) = Tr(ρ X)` (source §1), real part (arguments are Hermitian). -/\nnoncomputable def wtr {n : ℕ} (ρ X : Mx n) : ℝ := (ρ * X).trace.re\n\n/-- `i`-th (0-indexed) eigenvalue of a Hermitian matrix in decreasing order (`0` out of range). -/\nnoncomputable def lam {n : ℕ} (ρ : Mx n) (i : ℕ) : ℝ :=\n  if h : ρ.IsHermitian then\n    (if hi : i < Fintype.card (Fin n) then h.eigenvalues₀ ⟨i, hi⟩ else 0)\n  else 0\n\n/-- `a_k`: sum of the `k` largest eigenvalues. -/\nnoncomputable def aSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.range k, lam ρ i\n\n/-- `b_k`: sum of the `k` smallest eigenvalues (for `k ≤ n`). -/\nnoncomputable def bSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.Ico (n - k) n, lam ρ i\n\n/-- The finite set of fractions in source eq. (C), `k = 1..⌊n/2⌋`, with `S = Tr ρ`. -/\nnoncomputable def Cset {n : ℕ} (ρ : Mx n) (t : ℝ) : Set ℝ :=\n  {c | ∃ k : ℕ, 1 ≤ k ∧ k ≤ n / 2 ∧\n    c = (t * ρ.trace.re + (1 - t) * aSum ρ k) / (t * ρ.trace.re + (1 - t) * bSum ρ k)}\n\n/-- `C_ρ(t)` = maximum of the finite nonempty set `Cset` (for `n ≥ 2`). -/\nnoncomputable def Cfun {n : ℕ} (ρ : Mx n) (t : ℝ) : ℝ := sSup (Cset ρ t)\n\n/-- Corollary (singular density), three parts. Nonzero positive semidefinite singular `ρ`,\ntriples with `A,B ≠ 0` and `R > 0`. -/\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 2 ≤ n → ∀ ρ : Mx n, ρ.PosSemidef → ρ ≠ 0 → ¬ ρ.PosDef →\n    (∀ δ' : ℝ, 0 ≤ δ' → δ' < 1 →\n      IsGreatest\n        {x : ℝ | ∃ (A B Ma Mb Mab : Mx n),\n          A ≠ 0 ∧ B ≠ 0 ∧ IsAbs A Ma ∧ IsAbs B Mb ∧ OmcIs Ma δ' ∧ OmcIs Mb δ' ∧\n          IsAbs (A * Bᴴ) Mab ∧ 0 < (wtr ρ (Aᴴ * A) + wtr ρ (Bᴴ * B)) / 2 ∧\n          x = wtr ρ Mab / ((wtr ρ (Aᴴ * A) + wtr ρ (Bᴴ * B)) / 2)}\n        (Cfun ρ (((1 - δ') / (1 + δ')) ^ 2))) ∧\n    (∀ K : ℝ, ∃ (A B Ma Mb Mab : Mx n),\n          A ≠ 0 ∧ B ≠ 0 ∧ IsAbs A Ma ∧ IsAbs B Mb ∧ OmcIs Ma 1 ∧ OmcIs Mb 1 ∧\n          IsAbs (A * Bᴴ) Mab ∧ 0 < (wtr ρ (Aᴴ * A) + wtr ρ (Bᴴ * B)) / 2 ∧\n          K < wtr ρ Mab / ((wtr ρ (Aᴴ * A) + wtr ρ (Bᴴ * B)) / 2))) ∧\n  (∀ n : ℕ, 2 ≤ n → ∀ δ' : ℝ, 0 ≤ δ' → δ' < 1 →\n    IsGreatest\n      {c : ℝ | ∃ ρ : Mx n, ρ.PosSemidef ∧ ρ ≠ 0 ∧ ¬ ρ.PosDef ∧\n        c = Cfun ρ (((1 - δ') / (1 + δ')) ^ 2)}\n      (1 / (((1 - δ') / (1 + δ')) ^ 2)))\n",
+   "target_sha256": "01db59340dcf9c3b9051cd822cdfba5e7000c706ab57ac34c0040cb5078e22a3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "01db59340dcf9c3b9051cd822cdfba5e7000c706ab57ac34c0040cb5078e22a3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:44.562477111Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C_rho(t) as in the orbit lemma, using the eigenvalues of rho>=0 (some may be 0): a_k, b_k, S=Tr rho, C_rho(t)=max_{k<=floor(n/2)} (tS+(1-t)a_k)/(tS+(1-t)b_k). L,R as before; t=l'^2=((1-delta')/(1+delta'))^2.",
+     "domains": "n>=2; rho positive semidefinite, nonzero, singular (not positive definite); delta' in [0,1); A,B nonzero n x n with OMC(|A|)=OMC(|B|)=delta' and R>0.",
+     "quantifiers": "(i) For all n>=2, singular nonzero PSD rho, delta' in [0,1): max of L/R over admissible A,B with R>0 equals C_rho(t). (ii) For all n>=2, delta' in [0,1): the maximum over singular nonzero PSD rho of C_rho(t) is 1/t. (iii) For all n>=2, singular nonzero PSD rho, and every real K, there exist A,B with OMC(|A|)=OMC(|B|)=1, R>0 and L/R>K (unboundedness at t=0).",
+     "assumptions": "rho>=0 nonzero singular; restriction R>0; t>0 for (i),(ii); t=0 i.e. delta'=1 for (iii).",
+     "conclusions": "(i) max L/R=C_rho(t); (ii) sup over such rho of C_rho(t) is attained and equals 1/t; (iii) L/R is unbounded above.",
+     "boundaries": "t=1 (delta'=0) gives 1=1/t; t=0 handled by (iii); R>0 is automatic in the positive-definite case but a real restriction here.",
+     "nonvacuity": "Rank-one density attains 1/t (numerator S, denominator tS); for t=0 the source gives A=B=u(sqrt(1-h) v+sqrt(h) u)^* with R=hL.",
+     "why_useful": "Extends the fixed-density theory beyond rho>0 and shows the t=0 failure mode of boundedness.",
+     "prerequisites": "Orbit lemma and fixed-density proposition (tS>0 for t>0), rank-one computation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Singular densities: attained maximum, supremum equal to the reciprocal of the contrast, and unboundedness at zero contrast",
+     "statement": "Let $\\rho\\ge0$ be nonzero and singular (eigenvalues may be $0$), with $S=\\operatorname{Tr}\\rho$, $a_k,b_k$ the sums of its $k$ largest and smallest eigenvalues, and $C_\\rho(t)=\\max_{1\\le k\\le\\lfloor n/2\\rfloor}\\frac{tS+(1-t)a_k}{tS+(1-t)b_k}$. Let $t=\\ell'^2=((1-\\delta')/(1+\\delta'))^2$, and for nonzero $A,B$ let $L=\\varphi_\\rho(|AB^*|)$, $R=\\tfrac12(\\varphi_\\rho(A^*A)+\\varphi_\\rho(B^*B))$, with $\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$. (i) For $n\\ge2$ and $\\delta'\\in[0,1)$, over nonzero $A,B$ with $\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=\\delta'$ and $R>0$, the maximum of $L/R$ is $C_\\rho(t)$. (ii) The maximum of $C_\\rho(t)$ over all such singular $\\rho$ is attained and equals $1/t$. (iii) For $\\delta'=1$ ($t=0$) and every such $\\rho$, $L/R$ is unbounded above over nonzero $A,B$ with $\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=1$ and $R>0$.",
+     "motivation": "It extends the fixed-density theory beyond positive definite $\\rho$ and exhibits the failure of boundedness at $t=0$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "For $t>0$ the orbit lemma and the fixed-density argument carry over because $tS>0$. A rank-one density gives numerator $S$ and denominator $tS$, so $1/t$ is attained. For $t=0$ the note builds $A=B=u(\\sqrt{1-h}\\,v+\\sqrt h\\,u)^*$ with $R=hL$ and lets $h\\to0$."
+    },
+    "zh": {
+     "title": "奇异密度：可取到的最大值、等于对比度倒数的上确界，以及对比度为零时无界",
+     "statement": "设 $\\rho\\ge0$ 非零且奇异（特征值可为 $0$），$S=\\operatorname{Tr}\\rho$，$a_k,b_k$ 为其最大、最小 $k$ 个特征值之和，$C_\\rho(t)=\\max_{1\\le k\\le\\lfloor n/2\\rfloor}\\frac{tS+(1-t)a_k}{tS+(1-t)b_k}$。令 $t=\\ell'^2=((1-\\delta')/(1+\\delta'))^2$，对非零 $A,B$ 记 $L=\\varphi_\\rho(|AB^*|)$，$R=\\tfrac12(\\varphi_\\rho(A^*A)+\\varphi_\\rho(B^*B))$，$\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$。(i) 对 $n\\ge2$、$\\delta'\\in[0,1)$，在满足 $\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=\\delta'$ 且 $R>0$ 的非零 $A,B$ 上，$L/R$ 的最大值为 $C_\\rho(t)$。(ii) 对所有此类奇异 $\\rho$，$C_\\rho(t)$ 的最大值可达且等于 $1/t$。(iii) 当 $\\delta'=1$（$t=0$）时，对任意此类 $\\rho$，在 $\\mathrm{OMC}(|A|)=\\mathrm{OMC}(|B|)=1$、$R>0$ 的非零 $A,B$ 上 $L/R$ 无上界。",
+     "motivation": "它把固定密度理论推广到非正定 $\\rho$，并展示 $t=0$ 时有界性失效。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "当 $t>0$ 时，由于 $tS>0$，轨道引理与固定密度论证照常成立。秩一密度的分子为 $S$、分母为 $tS$，故取到 $1/t$。$t=0$ 时构造 $A=B=u(\\sqrt{1-h}\\,v+\\sqrt h\\,u)^*$，使 $R=hL$，令 $h\\to0$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short extension of the fixed-density result with an explicit rank-one example.",
+     "zh": "是固定密度结果的简短推广，带显式秩一例子。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-aab30874e957f1b872de83eb"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-7053192851b81026d3a2067b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The three conjuncts (i) max L/R = C_rho(t) for nonzero singular PSD rho with R>0 and t>0, (ii) the maximum over such rho of C_rho(t) is 1/t, attained, and (iii) unboundedness at delta'=1 (t=0) at fixed rho, each correspond to a sentence of the source corollary. Singular density is encoded as PosSemidef, nonzero and not PosDef, and R>0 is kept as an explicit restriction. The Lean uses delta'<1 for (i) and (ii), matching t>0, and OMC=1 for (iii), matching the source's rank-one construction."
+   },
+   "provenance": {
+    "whole_key": "db7e49a59e43a9a9d72ce1041cfee4ecf0dd1d156ccdfc4f88f9f462ad06fbaf",
+    "child_key": "5aa57473134258166603fa7299ecff57d147f44502ab93888cd77ef178b7a40c",
+    "whole_proposal_sha256": "e810db300c138b1ac7fc7c3f506d02fb281ae19bcffd464101e10dcab7987c6d",
+    "whole_audit_sha256": "b44065f264beff8b5d6c48f535e81d0046c6c75d05040480f131ff6ae3b0661d",
+    "proposal_sha256": "4b1f0394e3f29de6762b6661023640bd383d9f0f3d6f138ccceb348cd3f7f82c",
+    "audit_sha256": "7bf1460e9f2b7ac93357d989195e4e36f05b4084872e514f53a129895f2780b6"
+   }
+  },
+  {
+   "id": "direct-a43ad62b759eb68c92b1b06a",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b46e6bd6ea6c57fa2d73ede70c10b1214bc3186fa91695ece92376b1f8a6cf57",
+    "bytes": 18304,
+    "locator": "quote_1: bytes 11044..11338 sha256 152d9401a6f48f0b2a5e86170843c7ffb101e7f3133b0e92be0c179e3a6a830a"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n/-- complex n×n matrices -/\nabbrev Mx (n : ℕ) := Matrix (Fin n) (Fin n) ℂ\n\n/-- `M` and `m` are the largest and smallest eigenvalues of the Hermitian matrix `T`. -/\ndef ExtEig {n : ℕ} (T : Mx n) (M m : ℝ) : Prop :=\n  ∃ h : T.IsHermitian, IsGreatest (Set.range h.eigenvalues) M ∧ IsLeast (Set.range h.eigenvalues) m\n\n/-- Michelson contrast `OMC(T) = (M-m)/(M+m)` of a nonzero positive semidefinite `T`\n(source §1). -/\ndef OmcIs {n : ℕ} (T : Mx n) (d : ℝ) : Prop :=\n  ∃ M m : ℝ, ExtEig T M m ∧ (M - m) / (M + m) = d\n\n/-- `M = |X| = (X^* X)^{1/2}`: the unique positive semidefinite square root of `X^* X`. -/\ndef IsAbs {n : ℕ} (X M : Mx n) : Prop := M.PosSemidef ∧ M * M = Xᴴ * X\n\n/-- `φ_ρ(X) = Tr(ρ X)` (source §1), real part (arguments are Hermitian). -/\nnoncomputable def wtr {n : ℕ} (ρ X : Mx n) : ℝ := (ρ * X).trace.re\n\n/-- `i`-th (0-indexed) eigenvalue of a Hermitian matrix in decreasing order (`0` out of range). -/\nnoncomputable def lam {n : ℕ} (ρ : Mx n) (i : ℕ) : ℝ :=\n  if h : ρ.IsHermitian then\n    (if hi : i < Fintype.card (Fin n) then h.eigenvalues₀ ⟨i, hi⟩ else 0)\n  else 0\n\n/-- `a_k`: sum of the `k` largest eigenvalues. -/\nnoncomputable def aSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.range k, lam ρ i\n\n/-- `b_k`: sum of the `k` smallest eigenvalues (for `k ≤ n`). -/\nnoncomputable def bSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.Ico (n - k) n, lam ρ i\n\n/-- The finite set of fractions in source eq. (C), `k = 1..⌊n/2⌋`, with `S = Tr ρ`. -/\nnoncomputable def Cset {n : ℕ} (ρ : Mx n) (t : ℝ) : Set ℝ :=\n  {c | ∃ k : ℕ, 1 ≤ k ∧ k ≤ n / 2 ∧\n    c = (t * ρ.trace.re + (1 - t) * aSum ρ k) / (t * ρ.trace.re + (1 - t) * bSum ρ k)}\n\n/-- `C_ρ(t)` = maximum of the finite nonempty set `Cset` (for `n ≥ 2`). -/\nnoncomputable def Cfun {n : ℕ} (ρ : Mx n) (t : ℝ) : ℝ := sSup (Cset ρ t)\n\n/-- `M^q` for a Hermitian (positive semidefinite) `M`, via the Hermitian functional calculus\n(`x ↦ x^q`, real power). -/\nnoncomputable def powq {n : ℕ} (M : Mx n) (q : ℝ) : Mx n :=\n  if h : M.IsHermitian then h.cfc (fun x => x ^ q) else 0\n\n/-- The set of ratios `φ_ρ(|X^*|^q)/φ_ρ(|X|^q)` over `X ≠ 0` with `OMC(|X|) = δ'`. -/\ndef PowSet {n : ℕ} (ρ : Mx n) (q δ' : ℝ) : Set ℝ :=\n  {x : ℝ | ∃ X Mx' Mxs : Mx n, X ≠ 0 ∧ IsAbs X Mx' ∧ OmcIs Mx' δ' ∧ IsAbs Xᴴ Mxs ∧\n    x = wtr ρ (powq Mxs q) / wtr ρ (powq Mx' q)}\n\n/-- Corollary (item 26). -/\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 2 ≤ n → ∀ ρ : Mx n, ρ.PosDef → ∀ q : ℝ, 0 < q → ∀ δ' : ℝ, 0 ≤ δ' → δ' ≤ 1 →\n    IsGreatest (PowSet ρ q δ') (Cfun ρ (((1 - δ') / (1 + δ')) ^ q)) ∧\n    IsLeast (PowSet ρ q δ') (Cfun ρ (((1 - δ') / (1 + δ')) ^ q))⁻¹) ∧\n  (∀ r e : ℕ, 1 ≤ r → e ≤ 1 → ∀ q : ℝ, 0 < q → ∀ δ δ' : ℝ, 0 ≤ δ → δ < 1 → 0 ≤ δ' → δ' ≤ 1 →\n    IsGreatest\n      {x : ℝ | ∃ ρ : Mx (2 * r + e), ρ.PosDef ∧ OmcIs ρ δ ∧ x ∈ PowSet ρ q δ'}\n      (1 + (r : ℝ) * ((1 + δ) / (1 - δ) - 1) * (1 - ((1 - δ') / (1 + δ')) ^ q) /\n        ((r : ℝ) * (1 + (1 + δ) / (1 - δ) * ((1 - δ') / (1 + δ')) ^ q)\n          + (e : ℝ) * ((1 - δ') / (1 + δ')) ^ q)))\n",
+   "target_sha256": "4d891541eecf099193cab544862164ad13cc232f4a2ca6f56ac901372dc0ac4e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4d891541eecf099193cab544862164ad13cc232f4a2ca6f56ac901372dc0ac4e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:52.608459745Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C_rho(t) as in the orbit lemma; |X|^q the real power of the PSD |X|=(X^*X)^{1/2}; |X^*|=(XX^*)^{1/2}; l'=(1-delta')/(1+delta'); eq:all = r(kappa-1)(1-l'^2)/(r(1+kappa l'^2)+e l'^2), so the density-maximum is 1 + r(kappa-1)(1-s)/(r(1+kappa s)+e s) with s=l'^q.",
+     "domains": "n>=2; rho positive definite; q>0 real; delta' in [0,1]; X nonzero complex n x n; for the second part n=2r+e, r>=1, e in {0,1}, delta in [0,1).",
+     "quantifiers": "(i) For all n>=2, rho>0, q>0, delta' in [0,1]: the set of ratios over X≠0 with OMC(|X|)=delta' has greatest element C_rho(l'^q) and least element C_rho(l'^q)^{-1}. (ii) For all r>=1, e, q>0, delta, delta': over all rho>0 with OMC(rho)=delta and all such X, the ratio has maximum 1 + r(kappa-1)(1-s)/(r(1+kappa s)+e s), s=l'^q.",
+     "assumptions": "rho>0; X≠0 with OMC(|X|)=delta'; q>0.",
+     "conclusions": "Max and min at fixed rho are C_rho(l'^q) and its reciprocal; max over densities of contrast delta is the stated closed form.",
+     "boundaries": "delta'=1 (s=0) included (q>0 so 0^q=0); delta'=0 gives ratio 1; q=2 recovers the theorem's quantity.",
+     "nonvacuity": "Every pair (H,W) of the orbit lemma arises as X=W H^{1/q} (source proof).",
+     "why_useful": "Sharp constant for the power-moduli inequality (item 26) at prescribed modulus contrast.",
+     "prerequisites": "Orbit lemma with t=l'^q, polar decomposition X=W|X| so |X^*|^q=W|X|^qW^*, the theorem's maximization over rho for all t."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Power form: sharp ratio of weighted traces of a power of the adjoint's modulus and a power of the modulus",
+     "statement": "Let $n\\ge2$, $\\rho>0$ with $C_\\rho(t)=\\max_{1\\le k\\le\\lfloor n/2\\rfloor}\\frac{tS+(1-t)a_k}{tS+(1-t)b_k}$ ($S=\\operatorname{Tr}\\rho$, $a_k,b_k$ the sums of the $k$ largest and smallest eigenvalues), $q>0$, $\\delta'\\in[0,1]$, $\\ell'=(1-\\delta')/(1+\\delta')$, $|X|=(X^*X)^{1/2}$, $|X^*|=(XX^*)^{1/2}$, $\\varphi_\\rho(Y)=\\operatorname{Tr}(\\rho Y)$. (i) Over nonzero $X$ with $\\mathrm{OMC}(|X|)=\\delta'$, the ratio $\\varphi_\\rho(|X^*|^q)/\\varphi_\\rho(|X|^q)$ has greatest value $C_\\rho(\\ell'^q)$ and least value $C_\\rho(\\ell'^q)^{-1}$. (ii) For $n=2r+e$, $\\delta\\in[0,1)$, $\\kappa=(1+\\delta)/(1-\\delta)$, $s=\\ell'^q$: over all $\\rho>0$ with $\\mathrm{OMC}(\\rho)=\\delta$ and all such $X$, the greatest value of the ratio is $1+\\dfrac{r(\\kappa-1)(1-s)}{r(1+\\kappa s)+es}$.",
+     "motivation": "It gives the sharp constant for the power-moduli inequality (item 26) at prescribed modulus contrast; $q=2$ recovers the quantity of the main theorem.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Theorem 5.7 of Abed, Nikolaeva and Novikov.",
+     "contribution": "With the polar decomposition $X=W|X|$ one has $|X^*|^q=W|X|^qW^*$, so every pair $(H,W)$ of the orbit lemma arises with $H=|X|^q$, whose extreme-eigenvalue ratio is $\\ell'^q$. The orbit lemma with $t=\\ell'^q$ gives (i), and the maximization over $\\rho$ from the main theorem, with $\\ell'^2$ replaced by $\\ell'^q$, gives (ii)."
+    },
+    "zh": {
+     "title": "幂形式：伴随算子模的幂与模的幂的加权迹之比的尖锐值",
+     "statement": "设 $n\\ge2$，$\\rho>0$，$C_\\rho(t)=\\max_{1\\le k\\le\\lfloor n/2\\rfloor}\\frac{tS+(1-t)a_k}{tS+(1-t)b_k}$（$S=\\operatorname{Tr}\\rho$，$a_k,b_k$ 为最大、最小 $k$ 个特征值之和），$q>0$，$\\delta'\\in[0,1]$，$\\ell'=(1-\\delta')/(1+\\delta')$，$|X|=(X^*X)^{1/2}$，$|X^*|=(XX^*)^{1/2}$，$\\varphi_\\rho(Y)=\\operatorname{Tr}(\\rho Y)$。(i) 在 $\\mathrm{OMC}(|X|)=\\delta'$ 的非零 $X$ 上，比值 $\\varphi_\\rho(|X^*|^q)/\\varphi_\\rho(|X|^q)$ 的最大值为 $C_\\rho(\\ell'^q)$，最小值为其倒数。(ii) 设 $n=2r+e$，$\\delta\\in[0,1)$，$\\kappa=(1+\\delta)/(1-\\delta)$，$s=\\ell'^q$：对所有 $\\mathrm{OMC}(\\rho)=\\delta$ 的 $\\rho>0$ 及此类 $X$，比值的最大值为 $1+\\dfrac{r(\\kappa-1)(1-s)}{r(1+\\kappa s)+es}$。",
+     "motivation": "它给出幂模不等式（第 26 项）在给定模对比度下的尖锐常数；$q=2$ 时还原主定理中的量。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，使用了 Abed、Nikolaeva、Novikov 的定理 5.7。",
+     "contribution": "由极分解 $X=W|X|$ 得 $|X^*|^q=W|X|^qW^*$，故轨道引理的每个 $(H,W)$ 都以 $H=|X|^q$ 出现，其极端特征值之比为 $\\ell'^q$。取 $t=\\ell'^q$ 的轨道引理给出 (i)，主定理中对 $\\rho$ 的最大化（把 $\\ell'^2$ 换成 $\\ell'^q$）给出 (ii)。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct corollary of the orbit lemma and the density maximization.",
+     "zh": "是轨道引理与对密度最大化的直接推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-464f422e82dd2a9a0bb3c325"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-aab30874e957f1b872de83eb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "PowSet encodes X≠0, |X|=Mx', OMC|X|=delta', |X*| via IsAbs of Xᴴ, and powers via the functional calculus with real rpow, which is correct for q>0 including zero eigenvalues. The fixed-rho part gives IsGreatest = C_rho(l'^q) and IsLeast = its reciprocal. The density part gives the maximum 1 + the eq:all expression with l'^2 replaced by s=l'^q, as the source says. The ranges (q>0, delta' in [0,1], delta in [0,1)) agree with the source."
+   },
+   "provenance": {
+    "whole_key": "db7e49a59e43a9a9d72ce1041cfee4ecf0dd1d156ccdfc4f88f9f462ad06fbaf",
+    "child_key": "378a7d5bf94990224e62d4ab897483c3c30c39a4cea0add3bbe643a6f6f01af8",
+    "whole_proposal_sha256": "e810db300c138b1ac7fc7c3f506d02fb281ae19bcffd464101e10dcab7987c6d",
+    "whole_audit_sha256": "b44065f264beff8b5d6c48f535e81d0046c6c75d05040480f131ff6ae3b0661d",
+    "proposal_sha256": "d9385af60bdb60900f330df3e6b8d898d800e080b8540e59c4153db0847cc10e",
+    "audit_sha256": "e6c067187f6665e6bafd4a3057709e6d451f9c18b6b4e5712b78be69c400e747"
+   }
+  },
+  {
+   "id": "direct-1982771945427e2dfb460a31",
+   "candidate": "c7",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b46e6bd6ea6c57fa2d73ede70c10b1214bc3186fa91695ece92376b1f8a6cf57",
+    "bytes": 18304,
+    "locator": "quote_1: bytes 12046..12211 sha256 aa0f0f1da9f7efed167ac7ec5052c9780a351911c3e0e103394f415f0dfd180c"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n/-- complex n×n matrices -/\nabbrev Mx (n : ℕ) := Matrix (Fin n) (Fin n) ℂ\n\n/-- `M = |X| = (X^* X)^{1/2}`: the unique positive semidefinite square root of `X^* X`. -/\ndef IsAbs {n : ℕ} (X M : Mx n) : Prop := M.PosSemidef ∧ M * M = Xᴴ * X\n\n/-- `φ_ρ(X) = Tr(ρ X)` (source §1), real part (arguments are Hermitian). -/\nnoncomputable def wtr {n : ℕ} (ρ X : Mx n) : ℝ := (ρ * X).trace.re\n\n/-- `i`-th (0-indexed) eigenvalue of a Hermitian matrix in decreasing order (`0` out of range).\nApplied to `|A|` it gives the singular values `s_i(A)` in decreasing order. -/\nnoncomputable def lam {n : ℕ} (ρ : Mx n) (i : ℕ) : ℝ :=\n  if h : ρ.IsHermitian then\n    (if hi : i < Fintype.card (Fin n) then h.eigenvalues₀ ⟨i, hi⟩ else 0)\n  else 0\n\n/-- `M^q` for a Hermitian (positive semidefinite) `M`, via the Hermitian functional calculus\n(`x ↦ x^q`, real power). -/\nnoncomputable def powq {n : ℕ} (M : Mx n) (q : ℝ) : Mx n :=\n  if h : M.IsHermitian then h.cfc (fun x => x ^ q) else 0\n\n/-- Lemma (Hölder-type estimate): `φ(|AB|) ≤ (Σ λ_i s_i(A)^p)^{1/p} φ(|B|^q)^{1/q}`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, ∀ ρ : Mx n, ρ.PosDef → ∀ p q : ℝ, 1 < p → 1 < q → 1 / p + 1 / q = 1 →\n    ∀ A B Mab Ma Mb : Mx n, IsAbs (A * B) Mab → IsAbs A Ma → IsAbs B Mb →\n      wtr ρ Mab ≤\n        (∑ i ∈ Finset.range n, lam ρ i * (lam Ma i) ^ p) ^ (1 / p) *\n          (wtr ρ (powq Mb q)) ^ (1 / q)\n",
+   "target_sha256": "113c722bdc3c18c3aa708683e2436612dce0c02e4eafc2edef2f76d352365458",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "113c722bdc3c18c3aa708683e2436612dce0c02e4eafc2edef2f76d352365458",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:55:59.865453254Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "lambda_1>=...>=lambda_n>0 eigenvalues of rho; s_1(A)>=...>=s_n(A) singular values of A (eigenvalues of |A|); phi_rho(X)=Tr(rho X); |B|^q real power of |B|.",
+     "domains": "n>=1; rho>0 positive definite; p,q real with 1<p,q<infinity, 1/p+1/q=1; A,B arbitrary complex n x n matrices.",
+     "quantifiers": "For all n, rho>0, conjugate p,q>1, and all A,B: the inequality holds.",
+     "assumptions": "rho>0; 1<p,q<infinity; 1/p+1/q=1. A,B arbitrary (may be singular or zero).",
+     "conclusions": "phi_rho(|AB|) <= (sum_i lambda_i s_i(A)^p)^{1/p} * phi_rho(|B|^q)^{1/q}, with decreasing orderings paired index by index.",
+     "boundaries": "Singular A or B allowed (proved via epsilon regularization); A=0 or B=0 gives 0<=0 trivially.",
+     "nonvacuity": "Holds for all matrices; for A=B=I it reads Tr rho <= (Tr rho)^{1/p}(Tr rho)^{1/q}, an equality, so it is nontrivial.",
+     "why_useful": "Refines ANN Lemma 5.18 by retaining eigenvalues of rho; the key step to the sharp Young-type constants.",
+     "prerequisites": "Projection bound of the orbit lemma, min-max principle, Gram matrix identity, layer-cake integral, scalar Hölder, ANN Lemma 5.18."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Hölder-type estimate with eigenvalue weights",
+     "statement": "Let $\\rho>0$ be $n\\times n$ with eigenvalues $\\lambda_1\\ge\\dots\\ge\\lambda_n$, let $s_1(A)\\ge\\dots\\ge s_n(A)$ be the singular values of $A$ (eigenvalues of $|A|=(A^*A)^{1/2}$), $\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$, and let $p,q>1$ with $1/p+1/q=1$. For all complex $n\\times n$ matrices $A,B$: $\\varphi_\\rho(|AB|)\\le\\Big(\\sum_{i=1}^n\\lambda_i s_i(A)^p\\Big)^{1/p}\\varphi_\\rho(|B|^q)^{1/q}$.",
+     "motivation": "It refines Lemma 5.18 of Abed, Nikolaeva and Novikov by keeping the eigenvalues of $\\rho$, which is the key step toward sharp Young-type constants.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; it refines Lemma 5.18 of Abed, Nikolaeva and Novikov.",
+     "contribution": "The proof combines the projection bound from the orbit lemma, the min–max principle and a Gram matrix identity, then a layer-cake integral and the scalar Hölder inequality. Singular $A,B$ are handled by $\\varepsilon$-regularization."
+    },
+    "zh": {
+     "title": "带特征值权的 Hölder 型估计",
+     "statement": "设 $\\rho>0$ 为 $n\\times n$ 矩阵，特征值 $\\lambda_1\\ge\\dots\\ge\\lambda_n$；$s_1(A)\\ge\\dots\\ge s_n(A)$ 为 $A$ 的奇异值（即 $|A|=(A^*A)^{1/2}$ 的特征值）；$\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$；$p,q>1$，$1/p+1/q=1$。对任意复 $n\\times n$ 矩阵 $A,B$：$\\varphi_\\rho(|AB|)\\le\\Big(\\sum_{i=1}^n\\lambda_i s_i(A)^p\\Big)^{1/p}\\varphi_\\rho(|B|^q)^{1/q}$。",
+     "motivation": "它通过保留 $\\rho$ 的特征值，改进了 Abed、Nikolaeva、Novikov 的引理 5.18，是通向尖锐 Young 型常数的关键一步。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；改进了 Abed、Nikolaeva、Novikov 的引理 5.18。",
+     "contribution": "证明结合轨道引理的投影界、极小极大原理与 Gram 矩阵恒等式，再用层饼积分与标量 Hölder 不等式；奇异的 $A,B$ 通过 $\\varepsilon$ 正则化处理。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A general inequality valid for all matrices, needed for the Young constants.",
+     "zh": "对所有矩阵成立的一般不等式，是 Young 常数所需。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-aab30874e957f1b872de83eb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean inequality is phi(|AB|) <= (sum_i lam_i(rho) lam_i(|A|)^p)^(1/p) * phi(|B|^q)^(1/q), with both eigenvalue lists in decreasing order. Here lam_i(|A|) are the singular values s_i(A), and A,B are arbitrary matrices, with p,q>1 and 1/p+1/q=1. This is exactly eq:holder, and rho PosDef matches the stated 'rho>0'."
+   },
+   "provenance": {
+    "whole_key": "db7e49a59e43a9a9d72ce1041cfee4ecf0dd1d156ccdfc4f88f9f462ad06fbaf",
+    "child_key": "8e9f83ac91b199f951ab61c0d7f6c0eda5fb0ee1f10e7b575d1811b809e50edf",
+    "whole_proposal_sha256": "e810db300c138b1ac7fc7c3f506d02fb281ae19bcffd464101e10dcab7987c6d",
+    "whole_audit_sha256": "b44065f264beff8b5d6c48f535e81d0046c6c75d05040480f131ff6ae3b0661d",
+    "proposal_sha256": "615578976fd2c91d47665e2c07679402a2ed7ef6d6e2bb722534d1c5af9485d3",
+    "audit_sha256": "53aac3669317c83113557f629759f3c57b52e945f45cd5a6934ce5be676d502f"
+   }
+  },
+  {
+   "id": "direct-c8457f8ed8462fd4a860ada3",
+   "candidate": "c8",
+   "claims": [
+    "s8"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b46e6bd6ea6c57fa2d73ede70c10b1214bc3186fa91695ece92376b1f8a6cf57",
+    "bytes": 18304,
+    "locator": "quote_1: bytes 14799..15157 sha256 6c8072246bc2b5bbd99ab3a1da648d82085bf196fb69e43e244a839a7d927121"
+   },
+   "lean": "import Mathlib\n\nopen Matrix ComplexOrder\n\n/-- complex n×n matrices -/\nabbrev Mx (n : ℕ) := Matrix (Fin n) (Fin n) ℂ\n\n/-- `M` and `m` are the largest and smallest eigenvalues of the Hermitian matrix `T`. -/\ndef ExtEig {n : ℕ} (T : Mx n) (M m : ℝ) : Prop :=\n  ∃ h : T.IsHermitian, IsGreatest (Set.range h.eigenvalues) M ∧ IsLeast (Set.range h.eigenvalues) m\n\n/-- Michelson contrast `OMC(T) = (M-m)/(M+m)` of a nonzero positive semidefinite `T`\n(source §1). -/\ndef OmcIs {n : ℕ} (T : Mx n) (d : ℝ) : Prop :=\n  ∃ M m : ℝ, ExtEig T M m ∧ (M - m) / (M + m) = d\n\n/-- `M = |X| = (X^* X)^{1/2}`: the unique positive semidefinite square root of `X^* X`. -/\ndef IsAbs {n : ℕ} (X M : Mx n) : Prop := M.PosSemidef ∧ M * M = Xᴴ * X\n\n/-- `φ_ρ(X) = Tr(ρ X)` (source §1), real part (arguments are Hermitian). -/\nnoncomputable def wtr {n : ℕ} (ρ X : Mx n) : ℝ := (ρ * X).trace.re\n\n/-- `i`-th (0-indexed) eigenvalue of a Hermitian matrix in decreasing order (`0` out of range). -/\nnoncomputable def lam {n : ℕ} (ρ : Mx n) (i : ℕ) : ℝ :=\n  if h : ρ.IsHermitian then\n    (if hi : i < Fintype.card (Fin n) then h.eigenvalues₀ ⟨i, hi⟩ else 0)\n  else 0\n\n/-- `a_k`: sum of the `k` largest eigenvalues. -/\nnoncomputable def aSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.range k, lam ρ i\n\n/-- `b_k`: sum of the `k` smallest eigenvalues (for `k ≤ n`). -/\nnoncomputable def bSum {n : ℕ} (ρ : Mx n) (k : ℕ) : ℝ := ∑ i ∈ Finset.Ico (n - k) n, lam ρ i\n\n/-- The finite set of fractions in source eq. (C), `k = 1..⌊n/2⌋`, with `S = Tr ρ`. -/\nnoncomputable def Cset {n : ℕ} (ρ : Mx n) (t : ℝ) : Set ℝ :=\n  {c | ∃ k : ℕ, 1 ≤ k ∧ k ≤ n / 2 ∧\n    c = (t * ρ.trace.re + (1 - t) * aSum ρ k) / (t * ρ.trace.re + (1 - t) * bSum ρ k)}\n\n/-- `C_ρ(t)` = maximum of the finite nonempty set `Cset` (for `n ≥ 2`). -/\nnoncomputable def Cfun {n : ℕ} (ρ : Mx n) (t : ℝ) : ℝ := sSup (Cset ρ t)\n\n/-- `M^q` for a Hermitian (positive semidefinite) `M`, via the Hermitian functional calculus\n(`x ↦ x^q`, real power). -/\nnoncomputable def powq {n : ℕ} (M : Mx n) (q : ℝ) : Mx n :=\n  if h : M.IsHermitian then h.cfc (fun x => x ^ q) else 0\n\n/-- Denominator `a^{1/p} b^{1/q}`. -/\nnoncomputable def geoDen (p q a b : ℝ) : ℝ := a ^ (1 / p) * b ^ (1 / q)\n\n/-- Denominator `a/p + b/q`. -/\nnoncomputable def ariDen (p q a b : ℝ) : ℝ := a / p + b / q\n\n/-- Ratios `φ_ρ(|X(A,B)|) / den(a,b)` over nonzero `A,B` where `a = φ_ρ(|A|^p)`,\n`b = φ_ρ(|B|^q)` and each of `|A|^p`, `|B|^q` has (smallest eigenvalue)/(largest) `= t`. -/\ndef MS {n : ℕ} (ρ : Mx n) (p q t : ℝ) (X : Mx n → Mx n → Mx n) (den : ℝ → ℝ → ℝ) : Set ℝ :=\n  {v : ℝ | ∃ A B Ma Mb Mx' : Mx n, A ≠ 0 ∧ B ≠ 0 ∧ IsAbs A Ma ∧ IsAbs B Mb ∧\n    IsAbs (X A B) Mx' ∧\n    (∃ M m : ℝ, 0 < M ∧ ExtEig (powq Ma p) M m ∧ m = t * M) ∧\n    (∃ M m : ℝ, 0 < M ∧ ExtEig (powq Mb q) M m ∧ m = t * M) ∧\n    v = wtr ρ Mx' / den (wtr ρ (powq Ma p)) (wtr ρ (powq Mb q))}\n\n/-- The same ratios, with `ρ` ranging over positive definite densities of contrast `δ`. -/\ndef MSd (n : ℕ) (δ p q t : ℝ) (X : Mx n → Mx n → Mx n) (den : ℝ → ℝ → ℝ) : Set ℝ :=\n  {v : ℝ | ∃ ρ : Mx n, ρ.PosDef ∧ OmcIs ρ δ ∧ v ∈ MS ρ p q t X den}\n\n/-- Corollary (matched powers): sharp constants for `|AB|`, `|AB^*|`, `|A^*B|`, with both\ndenominators, at fixed `ρ > 0` and at prescribed density contrast `δ`. -/\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 2 ≤ n → ∀ ρ : Mx n, ρ.PosDef → ∀ p q : ℝ, 1 < p → 1 < q → 1 / p + 1 / q = 1 →\n    ∀ t : ℝ, 0 ≤ t → t ≤ 1 →\n      IsGreatest (MS ρ p q t (fun A B => A * B) (geoDen p q)) (Cfun ρ t ^ (1 / p)) ∧\n      IsGreatest (MS ρ p q t (fun A B => A * B) (ariDen p q)) (Cfun ρ t ^ (1 / p)) ∧\n      IsGreatest (MS ρ p q t (fun A B => A * Bᴴ) (geoDen p q)) (Cfun ρ t) ∧\n      IsGreatest (MS ρ p q t (fun A B => A * Bᴴ) (ariDen p q)) (Cfun ρ t) ∧\n      IsGreatest (MS ρ p q t (fun A B => Aᴴ * B) (geoDen p q)) (Cfun ρ t ^ (1 / p)) ∧\n      IsGreatest (MS ρ p q t (fun A B => Aᴴ * B) (ariDen p q)) (Cfun ρ t ^ (1 / p))) ∧\n  (∀ r e : ℕ, 1 ≤ r → e ≤ 1 → ∀ p q : ℝ, 1 < p → 1 < q → 1 / p + 1 / q = 1 →\n    ∀ δ t : ℝ, 0 ≤ δ → δ < 1 → 0 ≤ t → t ≤ 1 →\n      (∀ den : ℝ → ℝ → ℝ, (den = geoDen p q ∨ den = ariDen p q) →\n        IsGreatest (MSd (2 * r + e) δ p q t (fun A B => A * B) den)\n          ((1 + (r : ℝ) * ((1 + δ) / (1 - δ) - 1) * (1 - t) /\n            ((r : ℝ) * (1 + (1 + δ) / (1 - δ) * t) + (e : ℝ) * t)) ^ (1 / p)) ∧\n        IsGreatest (MSd (2 * r + e) δ p q t (fun A B => Aᴴ * B) den)\n          ((1 + (r : ℝ) * ((1 + δ) / (1 - δ) - 1) * (1 - t) /\n            ((r : ℝ) * (1 + (1 + δ) / (1 - δ) * t) + (e : ℝ) * t)) ^ (1 / p)) ∧\n        IsGreatest (MSd (2 * r + e) δ p q t (fun A B => A * Bᴴ) den)\n          (1 + (r : ℝ) * ((1 + δ) / (1 - δ) - 1) * (1 - t) /\n            ((r : ℝ) * (1 + (1 + δ) / (1 - δ) * t) + (e : ℝ) * t))))\n",
+   "target_sha256": "eec4bfcdcdb5294daf32ac84035bcbb9a52b9277fd2d028eda0e664f25c88236",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "eec4bfcdcdb5294daf32ac84035bcbb9a52b9277fd2d028eda0e664f25c88236",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T06:56:08.034244229Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a=phi_rho(|A|^p), b=phi_rho(|B|^q); t in [0,1] is the ratio of smallest to largest eigenvalue of each of |A|^p and |B|^q; C_rho(t) as in the orbit lemma; kappa=(1+delta)/(1-delta); n=2r+e.",
+     "domains": "n>=2; rho positive definite; p,q real >1 with 1/p+1/q=1; t in [0,1]; A,B nonzero n x n; for density-contrast part r>=1, e in {0,1}, delta in [0,1).",
+     "quantifiers": "For all n>=2, rho>0, conjugate p,q>1, t in [0,1]: the maximum over admissible (A,B) of phi(|AB|)/(a^{1/p}b^{1/q}) is C_rho(t)^{1/p}; of phi(|AB^*|)/(a^{1/p}b^{1/q}) is C_rho(t); same values with denominator a/p+b/q; the value C_rho(t)^{1/p} also for |A^*B| (both denominators). For prescribed density contrast delta (max over rho too, n=2r+e) the same with C_rho(t) replaced by 1+r(kappa-1)(1-t)/(r(1+kappa t)+e t).",
+     "assumptions": "Both |A|^p and |B|^q have smallest/largest eigenvalue ratio exactly t; A,B nonzero; rho>0.",
+     "conclusions": "All the stated maxima exist and equal the stated values; with the arithmetic denominator a/p+b/q the sharp constants are unchanged.",
+     "boundaries": "t=0 and t=1 included; p=q=2 matches the original condition t=l'^2.",
+     "nonvacuity": "Source gives optimizers: A=WH^{1/p}, B=H^{1/q}W^* (for AB) or B=WH^{1/q} (for AB^*) from optimizing (H,W) of the orbit lemma, with rescaling of B so b=a for the arithmetic denominator.",
+     "why_useful": "Sharp constants for two forms of Young's inequality for weighted traces at matched modulus contrast, extending the square-root relation of ANN Remark 5.21.",
+     "prerequisites": "Holder-type lemma, orbit lemma, power corollary, theorem's maximization over rho, scalar Young inequality."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp constants for Young's inequality at matched contrast",
+     "statement": "Let $n\\ge2$, $\\rho>0$ with $C_\\rho(t)=\\max_{1\\le k\\le\\lfloor n/2\\rfloor}\\frac{tS+(1-t)a_k}{tS+(1-t)b_k}$ as in the orbit lemma, $p,q>1$ with $1/p+1/q=1$, $t\\in[0,1]$, $\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$. For nonzero $A,B$ such that $|A|^p$ and $|B|^q$ both have ratio of smallest to largest eigenvalue exactly $t$, put $a=\\varphi_\\rho(|A|^p)$, $b=\\varphi_\\rho(|B|^q)$. Then the greatest value of $\\varphi_\\rho(|AB|)/(a^{1/p}b^{1/q})$ is $C_\\rho(t)^{1/p}$, and that of $\\varphi_\\rho(|AB^*|)/(a^{1/p}b^{1/q})$ is $C_\\rho(t)$. The same greatest values hold with denominator $a/p+b/q$, and $C_\\rho(t)^{1/p}$ also holds for $|A^*B|$. If $\\rho$ ranges over densities with $\\mathrm{OMC}(\\rho)=\\delta$, with $n=2r+e$ and $\\kappa=(1+\\delta)/(1-\\delta)$, then $C_\\rho(t)$ is replaced by $1+\\dfrac{r(\\kappa-1)(1-t)}{r(1+\\kappa t)+et}$.",
+     "motivation": "Young's inequality for weighted traces becomes sharp once the moduli have matched contrast, extending the square-root relation of Remark 5.21 of Abed, Nikolaeva and Novikov.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Lemma 5.18 and Remark 5.21 of Abed, Nikolaeva and Novikov.",
+     "contribution": "The Hölder-type estimate gives the upper bounds, and the orbit lemma plus the density maximization give the constants. Optimizers are $A=WH^{1/p}$, $B=H^{1/q}W^*$ (for $|AB|$) or $B=WH^{1/q}$ (for $|AB^*|$) from an optimizing pair $(H,W)$, with $B$ rescaled so that $b=a$ for the arithmetic denominator."
+    },
+    "zh": {
+     "title": "对比度匹配时 Young 不等式的尖锐常数",
+     "statement": "设 $n\\ge2$，$\\rho>0$，$C_\\rho(t)=\\max_{1\\le k\\le\\lfloor n/2\\rfloor}\\frac{tS+(1-t)a_k}{tS+(1-t)b_k}$（同轨道引理），$p,q>1$，$1/p+1/q=1$，$t\\in[0,1]$，$\\varphi_\\rho(X)=\\operatorname{Tr}(\\rho X)$。对非零 $A,B$，若 $|A|^p$ 与 $|B|^q$ 的最小与最大特征值之比均恰为 $t$，记 $a=\\varphi_\\rho(|A|^p)$，$b=\\varphi_\\rho(|B|^q)$。则 $\\varphi_\\rho(|AB|)/(a^{1/p}b^{1/q})$ 的最大值为 $C_\\rho(t)^{1/p}$，$\\varphi_\\rho(|AB^*|)/(a^{1/p}b^{1/q})$ 的最大值为 $C_\\rho(t)$。分母换为 $a/p+b/q$ 时最大值相同；对 $|A^*B|$ 也有 $C_\\rho(t)^{1/p}$。当 $\\rho$ 取遍 $\\mathrm{OMC}(\\rho)=\\delta$ 的密度（$n=2r+e$，$\\kappa=(1+\\delta)/(1-\\delta)$）时，$C_\\rho(t)$ 换为 $1+\\dfrac{r(\\kappa-1)(1-t)}{r(1+\\kappa t)+et}$。",
+     "motivation": "当模的对比度匹配时，加权迹的 Young 不等式变得尖锐，推广了 Abed、Nikolaeva、Novikov 注记 5.21 中的平方根关系。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，建立在 Abed、Nikolaeva、Novikov 的引理 5.18 与注记 5.21 之上。",
+     "contribution": "Hölder 型估计给出上界，轨道引理与对密度的最大化给出常数。极值元取自最优对 $(H,W)$：$A=WH^{1/p}$，$B=H^{1/q}W^*$（对 $|AB|$）或 $B=WH^{1/q}$（对 $|AB^*|$）；算术平均分母时将 $B$ 重新缩放使 $b=a$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It assembles the Hölder estimate, orbit lemma, power corollary and density maximization, with several variants.",
+     "zh": "它综合 Hölder 估计、轨道引理、幂推论与密度最大化，并含多个变体。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-464f422e82dd2a9a0bb3c325"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-aab30874e957f1b872de83eb"
+     },
+     {
+      "entry_id": "c6",
+      "target_identity": "direct-a43ad62b759eb68c92b1b06a"
+     },
+     {
+      "entry_id": "c7",
+      "target_identity": "direct-1982771945427e2dfb460a31"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "MS encodes nonzero A,B with the smallest/largest eigenvalue ratio of |A|^p and of |B|^q equal to t, a=phi(|A|^p), b=phi(|B|^q), and the ratio phi(|X|)/den with den = a^(1/p) b^(1/q) or a/p+b/q. The maxima are C^(1/p) for AB and A*B and C for AB*, as in the source. The density-contrast version replaces C_rho(t) by 1+r(kappa-1)(1-t)/(r(1+kappa t)+e t), raised to 1/p for AB and A*B, over PosDef rho with OMC delta. The conjunction covers every assertion of the corollary, and the conjuncts are consistent with the proof (the arithmetic-mean bound is dominated by the geometric one, and rescaling B makes b=a)."
+   },
+   "provenance": {
+    "whole_key": "db7e49a59e43a9a9d72ce1041cfee4ecf0dd1d156ccdfc4f88f9f462ad06fbaf",
+    "child_key": "1950656292eff1f9fce061326d5988d797250ca004d674f48b048e777fb95d5c",
+    "whole_proposal_sha256": "e810db300c138b1ac7fc7c3f506d02fb281ae19bcffd464101e10dcab7987c6d",
+    "whole_audit_sha256": "b44065f264beff8b5d6c48f535e81d0046c6c75d05040480f131ff6ae3b0661d",
+    "proposal_sha256": "c32d49cd43ec01138a4920ef4e336429a202fb80d3e6f14f422eabf771ddffcf",
+    "audit_sha256": "866eb980b26722b412327ae1af8c60145f83b866af65c76f91ca82eac39be8f5"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
