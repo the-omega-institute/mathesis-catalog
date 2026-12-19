@@ -1,0 +1,432 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "manna-mandal-2026-sylow-bounds",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25417428-unbounded-violations-of-the-sylow-child-bound-in-manna-and-mandal-s",
+  "revision": "82a9c2c83cc4cecc4b8ee650fd7c0390d09eeb45",
+  "tree": "ca88d7231e746feb06139a094d0abc4da529bd63"
+ },
+ "archive_sha256": "1272764203b10b676683f088896e5758a784ff6a2e368d081c23d0edc4cc2c33",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25417428\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25417429\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 5590, \"sha256\": \"1272764203b10b676683f088896e5758a784ff6a2e368d081c23d0edc4cc2c33\", \"url\": \"/api/v1/collected-papers/manna-mandal-2026-sylow-bounds/files/source?version=2\"}, \"work\": \"manna-mandal-2026-sylow-bounds\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-ba57c5197b8dc76152ac7846",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "09daaeca7382f8824650341ec37fc3d756ad92b00fed520f1010fe75e96447d1",
+    "bytes": 12398,
+    "locator": "quote_1: bytes 4534..4568 sha256 8db1da33f1ebfe205e596943830094979dd7f05314e6d595a5bc490ea1a54fc3; quote_2: bytes 4714..4784 sha256 45d07720f45f99836b3dbc3fdcffe9cdd569ece2c34db3829956ee38a06e23d4"
+   },
+   "lean": "import Mathlib\n\n-- Number of children of C inside Q: cyclic D with C ≤ D ≤ Q and [D:C] = p\n-- (source, Section 1; N_p(P) = c_P(1)).\nnoncomputable def childCount{G : Type} [Group G] (p : ℕ) (Q C : Subgroup G) : ℕ :=\n  Set.ncard {D : Subgroup G | D ≤ Q ∧ IsCyclic D ∧ C ≤ D ∧ C.relIndex D = p}\n\n-- Source Section 2: cyclic shift s, vector u, and multiplication on A × {0..p-1}.\ndef smShift (p a : ℕ) [NeZero p] (i : ℕ) (w : ZMod p → ZMod (p ^ a)) : ZMod p → ZMod (p ^ a) :=\n  fun k => w (k - (i : ZMod p))\n\ndef smU (p a : ℕ) [NeZero p] : ZMod p → ZMod (p ^ a) := fun _ => ((p ^ (a - 1) : ℕ) : ZMod (p ^ a))\n\ndef smMul (p a : ℕ) [NeZero p] (x y : (ZMod p → ZMod (p ^ a)) × ℕ) :\n    (ZMod p → ZMod (p ^ a)) × ℕ :=\n  (x.1 + smShift p a x.2 y.1 + ((x.2 + y.2) / p) • smU p a, (x.2 + y.2) % p)\n\ndef wishpool_target_prop : Prop :=\n  (∀ p : ℕ, p.Prime → Odd p →\n    Filter.Tendsto (fun a : ℕ =>\n      (((p : ℝ) ^ (p - 1)) ^ a + (p : ℝ) ^ (p - 1)) / p /\n        (2 * ((p : ℝ) - 1) * (((p : ℝ) ^ (p - 1) - 1) / ((p : ℝ) - 1) + 1) - 1))\n      Filter.atTop Filter.atTop) ∧\n  ∀ (p a : ℕ) (hp : p.Prime), Odd p → 2 ≤ a →\n    haveI : NeZero p := ⟨hp.ne_zero⟩\n    ∀ (G : Type) [Group G] (e : G → (ZMod p → ZMod (p ^ a)) × ℕ),\n      Function.Injective e →\n      Set.range e = {x | (∑ i, x.1 i = 0) ∧ x.2 < p} →\n      (∀ x y, e (x * y) = smMul p a (e x) (e y)) →\n      ∀ g : G, e g = (smU p a, 0) →\n        Nat.card G = p * (p ^ (p - 1)) ^ a ∧\n        childCount p (⊤ : Subgroup G) ⊥ = (p ^ (p - 1) - 1) / (p - 1) ∧\n        childCount p (⊤ : Subgroup G) (Subgroup.zpowers g) = ((p ^ (p - 1)) ^ a + p ^ (p - 1)) / p ∧\n        (∀ D : Subgroup G, IsCyclic D → D ≠ ⊥ → D ≠ Subgroup.zpowers g →\n          childCount p (⊤ : Subgroup G) D ≤ p ^ (p - 1) / p) ∧\n        (let m := (p ^ (p - 1) - 1) / (p - 1) + 1\n         Group.IsNilpotent (G × Multiplicative (ZMod m)) ∧\n         Odd (Nat.card (G × Multiplicative (ZMod m))) ∧\n         (∀ q : ℕ, q.Prime → ∀ Q : Sylow q (G × Multiplicative (ZMod m)),\n            childCount q (Q : Subgroup (G × Multiplicative (ZMod m))) ⊥ ≤\n              2 * (Nat.card (G × Multiplicative (ZMod m)) / Nat.card Q)) ∧\n         (∀ Q : Sylow p (G × Multiplicative (ZMod m)),\n            2 * Nat.totient (Nat.card ((Subgroup.zpowers g).map (MonoidHom.inl G (Multiplicative (ZMod m))))) *\n                (Nat.card (G × Multiplicative (ZMod m)) / Nat.card Q) ≤\n              childCount p (Q : Subgroup (G × Multiplicative (ZMod m)))\n                ((Subgroup.zpowers g).map (MonoidHom.inl G (Multiplicative (ZMod m))))))\n",
+   "target_sha256": "7c90a64dd34bd95896dc9360da59a6e18e4c725ab0045854af413ef11b5e91e6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7c90a64dd34bd95896dc9360da59a6e18e4c725ab0045854af413ef11b5e91e6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:30:20.013459888Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fix an odd prime p and integer a>=2; R=Z/p^aZ, B=p^{p-1}, A={v in R^p : sum v_i=0}, u=p^{a-1}(1,...,1) in A. s is the cyclic right shift of coordinates. P=A x {0,...,p-1} with (v,i)(w,j)=(v+s^i w+floor((i+j)/p)u, (i+j) mod p). C=<u> (A identified with A x {0}). For a cyclic subgroup C' of a p-group Q, a child is a cyclic D<=Q containing C' with [D:C']=p; c_Q(C') is the number of children and N_p(Q)=c_Q(1) the number of subgroups of order p. (H1): N_p(Q)<=2 m_p for each Sylow p-subgroup Q of K, m_p=|K|/|Q|. (H2): c_Q(C')<=2 phi(|C'|) m_p-1 for each nontrivial cyclic C'<=Q. N=(B-1)/(p-1), M=(B^a+B)/p, m=N+1.",
+     "domains": "p an odd prime, a an integer >=2 (for the ratio statement, a ranges over naturals tending to infinity with p fixed). P is any group isomorphic (as in the Lean encoding: via an injective map onto the stated carrier compatible with the product) to the displayed group; K=P x Z_m.",
+     "quantifiers": "For all odd primes p and all a>=2, for the group P: |P|=pB^a; N_p(P)=N; c_P(C)=M; for every nontrivial cyclic D<=P with D!=C, c_P(D)<=B/p; K=P x Z_m is nilpotent of odd order, satisfies (H1) at every prime, and violates (H2) at C. For fixed p, M/(2(p-1)m-1) -> infinity as a -> infinity.",
+     "assumptions": "p odd prime; a>=2. Nothing else.",
+     "conclusions": "|P|=p B^a; N_p(P)=(B-1)/(p-1); c_P(C)=(B^a+B)/p; c_P(D)<=B/p for all nontrivial cyclic D<=P, D!=C; K=P x Z_{N+1} is nilpotent, of odd order, satisfies (H1) for all primes, and c_P(C) >= 2(p-1)m (i.e. not <= 2 phi(p) m - 1), where m=N+1 is the Sylow index; and the ratio M/(2(p-1)m-1) tends to infinity as a->infinity.",
+     "boundaries": "a=2, p=3 recovers Levinstein's example (N=4, m=5, M=30 > 19). a=1 is excluded (the image of multiplication by p would not contain u). D=C is excluded from the bound c_P(D)<=B/p; D trivial gives N_p(P), treated separately.",
+     "nonvacuity": "The paper verifies associativity and that P is a group; p=3, a=2 gives the explicit group of order 243 with N=4, m=5, M=30 matching Levinstein's example, so the hypotheses on the encoding G are satisfiable.",
+     "why_useful": "Shows (H1) does not imply (H2), answering the second question of Manna and Mandal's Problem 7.10 negatively, and that the violation is unbounded in terms of p, the root count N_p and the Sylow index.",
+     "prerequisites": "Elementary group theory: power maps on the abelian subgroup A, counting roots of elements, structure of cyclic p-groups, Sylow decomposition of nilpotent groups."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unbounded violation of the child bound (H2) while (H1) holds, for every odd prime",
+     "statement": "For a cyclic subgroup $C'$ of a $p$-group $Q$, a child of $C'$ is a cyclic subgroup $D\\le Q$ containing $C'$ with $[D:C']=p$; $c_Q(C')$ is the number of children and $N_p(Q)=c_Q(1)$ the number of subgroups of order $p$. For a group $K$ with Sylow $p$-subgroup $Q$, $m_p=|K|/|Q|$. (H1): $N_p(Q)\\le 2m_p$ for each Sylow $p$-subgroup $Q$. (H2): $c_Q(C')\\le 2\\varphi(|C'|)m_p-1$ for each nontrivial cyclic $C'\\le Q$. Let $p$ be an odd prime, $a\\ge2$, $R=\\mathbb Z/p^a\\mathbb Z$, $B=p^{p-1}$, $A=\\{v\\in R^p:\\sum v_i=0\\}$, $u=p^{a-1}(1,\\dots,1)\\in A$, and $s$ the cyclic right shift of coordinates. $P=A\\times\\{0,\\dots,p-1\\}$ with $(v,i)(w,j)=(v+s^iw+\\lfloor (i+j)/p\\rfloor u,\\ (i+j)\\bmod p)$, and $C=\\langle u\\rangle$ of order $p$. Put $N=(B-1)/(p-1)$, $M=(B^a+B)/p$, $m=N+1$. Then $|P|=pB^a$; $N_p(P)=N$; $c_P(C)=M$; $c_P(D)\\le B/p$ for every nontrivial cyclic $D\\le P$ with $D\\ne C$; and $K=P\\times\\mathbb Z_m$ is nilpotent of odd order and satisfies (H1) at every prime (the Sylow index at $p$ is $m$), while (H2) fails at $C$: $c_P(C)\\ge 2(p-1)m$. Moreover, for fixed $p$, $M/(2(p-1)m-1)\\to\\infty$ as $a\\to\\infty$.",
+     "motivation": "Manna and Mandal ask (Problem 7.10) whether the Sylow-count condition (H1) forces the child-count condition (H2), which is tied to Hamiltonian cycles in the prime index elements graph of $K\\times\\mathbb Z_2$. A negative answer, especially an unbounded one, shows (H2) is genuinely independent of (H1).",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It extends Levinstein's counterexample (the case $p=3$, $a=2$, Theorem 1 there) to every odd prime, and answers the second question of Manna and Mandal's Problem 7.10 negatively.",
+     "contribution": "A cyclic permutation of coordinates makes the $p$-th power map constant on each nontrivial coset of the abelian subgroup $A$, which allows exact counting of $p$-th roots. Hence $N_p(P)$ stays fixed while the central subgroup $C$ of order $p$ has $M$ cyclic overgroups of order $p^2$, and every other nontrivial cyclic subgroup has few children. Taking $K=P\\times\\mathbb Z_m$ with $m=N+1$ makes (H1) hold, and letting $a\\to\\infty$ makes the violation of (H2) unbounded."
+    },
+    "zh": {
+     "title": "对每个奇素数,(H1) 成立而子数界 (H2) 的违背无界",
+     "statement": "对 $p$-群 $Q$ 的循环子群 $C'$,其“子”指满足 $C'\\le D\\le Q$、$D$ 循环且 $[D:C']=p$ 的子群 $D$;$c_Q(C')$ 为其个数,$N_p(Q)=c_Q(1)$ 为 $p$ 阶子群个数。对群 $K$ 的 Sylow $p$-子群 $Q$,记 $m_p=|K|/|Q|$。(H1):每个 Sylow $p$-子群满足 $N_p(Q)\\le 2m_p$。(H2):$Q$ 的每个非平凡循环子群 $C'$ 满足 $c_Q(C')\\le 2\\varphi(|C'|)m_p-1$。设 $p$ 为奇素数,$a\\ge2$,$R=\\mathbb Z/p^a\\mathbb Z$,$B=p^{p-1}$,$A=\\{v\\in R^p:\\sum v_i=0\\}$,$u=p^{a-1}(1,\\dots,1)\\in A$,$s$ 为坐标的循环右移。$P=A\\times\\{0,\\dots,p-1\\}$,乘法 $(v,i)(w,j)=(v+s^iw+\\lfloor (i+j)/p\\rfloor u,\\ (i+j)\\bmod p)$,$C=\\langle u\\rangle$ 为 $p$ 阶子群。令 $N=(B-1)/(p-1)$,$M=(B^a+B)/p$,$m=N+1$。则 $|P|=pB^a$;$N_p(P)=N$;$c_P(C)=M$;对每个非平凡循环子群 $D\\le P$,$D\\ne C$,有 $c_P(D)\\le B/p$;且 $K=P\\times\\mathbb Z_m$ 幂零、阶为奇数、在每个素数处满足 (H1)($p$ 处 Sylow 指数为 $m$),但 (H2) 在 $C$ 处失败:$c_P(C)\\ge 2(p-1)m$。此外,对固定的 $p$,当 $a\\to\\infty$ 时 $M/(2(p-1)m-1)\\to\\infty$。",
+     "motivation": "Manna 与 Mandal 提出(问题 7.10):Sylow 计数条件 (H1) 是否蕴含子数条件 (H2);后者与 $K\\times\\mathbb Z_2$ 的素数指数元素图中的哈密顿圈相关。否定的回答(尤其是无界的反例)说明 (H2) 确实独立于 (H1)。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它把 Levinstein 的反例($p=3$,$a=2$,该文定理 1)推广到每个奇素数,并否定地回答了 Manna 与 Mandal 问题 7.10 的第二个问题。",
+     "contribution": "坐标的循环置换使 $p$ 次幂映射在阿贝尔子群 $A$ 的每个非平凡陪集上为常值,从而可精确计数 $p$ 次根。因此 $N_p(P)$ 保持固定,而 $p$ 阶中心子群 $C$ 有 $M$ 个 $p^2$ 阶循环扩张,其他非平凡循环子群的子数都很少。取 $K=P\\times\\mathbb Z_m$,$m=N+1$ 使 (H1) 成立;令 $a\\to\\infty$ 则 (H2) 的违背无界。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The main construction; it needs the explicit group and exact root counting.",
+     "zh": "核心构造,需要显式群与精确的根计数。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The group P is encoded by any group G with an injective map e onto the carrier {sum=0, i<p} obeying the source product (shift (s w)_k=w_{k-i}, carry floor((i+j)/p)*u). This determines P up to isomorphism, so the statement is about P. childCount matches the source definition of children (and N_p=c(1)). All conclusions are present: order, N_p, c_P(C)=M, the bound B/p for D≠C nontrivial, nilpotent, odd, (H1) at every prime and Sylow, violation of (H2) at C (2φm ≤ count, equivalent to count>2φm-1), and the ratio tending to infinity. The hypotheses p odd prime, a≥2 are exactly the source's; the nat divisions are exact."
+   },
+   "provenance": {
+    "whole_key": "1909d52355d51d7ffa0ec8da84a259966e24058e756afd2fad17f28e04f16d93",
+    "child_key": "fbeb2396bb140deac8d6876d1f6768b6aff9670c17ca95953a3410f3989429b1",
+    "whole_proposal_sha256": "8e46c463d41d5675e5b941a118973e4a754dd1f6350c1eb3349ad1893691e8fd",
+    "whole_audit_sha256": "fbe7be4fe4f26484ac9445bf4051dfe3f2ccfc5f98a828d784b8f0269251bc39",
+    "proposal_sha256": "94d1e75fe508f705018f7e0eb731ec1cf2aa1401ab2102b51713da7bf18bf3ae",
+    "audit_sha256": "26c8b6c111069dc8f2027b5b550e5294e00ce2482dd17b7b5541291f2b7ba0fb"
+   }
+  },
+  {
+   "id": "direct-93736d8ba1ae2a4a5f1f0e58",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "09daaeca7382f8824650341ec37fc3d756ad92b00fed520f1010fe75e96447d1",
+    "bytes": 12398,
+    "locator": "quote_1: bytes 6371..6439 sha256 8a0809331a28492676620ce3991710d217918415d5c10b507e4f567e561daa25; quote_2: bytes 6440..6510 sha256 0d3bc9e0505f97f8a10b1358f7c7e2d71ecfb114aa8326f82b518b7e0f1da5a7"
+   },
+   "lean": "import Mathlib\n\n-- Prime index elements graph: x ~ y iff x ≠ y and <x> has prime index in <y> or vice versa\n-- (source, Section 1).\ndef pieRel {G : Type} [Group G] (x y : G) : Prop :=\n  Subgroup.zpowers x ≤ Subgroup.zpowers y ∧\n    ((Subgroup.zpowers x).relIndex (Subgroup.zpowers y)).Prime\n\ndef pieGraph (G : Type) [Group G] : SimpleGraph G := SimpleGraph.fromRel pieRel\n\n-- Hamiltonian path / cycle as an enumeration of all vertices.\ndef HamPath (G : Type) [Group G] : Prop :=\n  ∃ f : Fin (Nat.card G) → G, Function.Bijective f ∧\n    ∀ i j : Fin (Nat.card G), j.val = i.val + 1 → (pieGraph G).Adj (f i) (f j)\n\ndef HamCycle (G : Type) [Group G] : Prop :=\n  3 ≤ Nat.card G ∧ ∃ f : Fin (Nat.card G) → G, Function.Bijective f ∧\n    (∀ i j : Fin (Nat.card G), j.val = i.val + 1 → (pieGraph G).Adj (f i) (f j)) ∧\n    (∀ i j : Fin (Nat.card G), i.val = 0 → j.val = Nat.card G - 1 → (pieGraph G).Adj (f i) (f j))\n\n-- Source Section 2: cyclic shift s, vector u, and multiplication on A × {0..p-1}.\ndef smShift (p a : ℕ) [NeZero p] (i : ℕ) (w : ZMod p → ZMod (p ^ a)) : ZMod p → ZMod (p ^ a) :=\n  fun k => w (k - (i : ZMod p))\n\ndef smU (p a : ℕ) [NeZero p] : ZMod p → ZMod (p ^ a) := fun _ => ((p ^ (a - 1) : ℕ) : ZMod (p ^ a))\n\ndef smMul (p a : ℕ) [NeZero p] (x y : (ZMod p → ZMod (p ^ a)) × ℕ) :\n    (ZMod p → ZMod (p ^ a)) × ℕ :=\n  (x.1 + smShift p a x.2 y.1 + ((x.2 + y.2) / p) • smU p a, (x.2 + y.2) % p)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (p a : ℕ) (hp : p.Prime), Odd p → 2 ≤ a →\n    haveI : NeZero p := ⟨hp.ne_zero⟩\n    ∀ (G : Type) [Group G] (e : G → (ZMod p → ZMod (p ^ a)) × ℕ),\n      Function.Injective e →\n      Set.range e = {x | (∑ i, x.1 i = 0) ∧ x.2 < p} →\n      (∀ x y, e (x * y) = smMul p a (e x) (e y)) →\n      ∀ t : ℕ, 1 ≤ t → Odd t → Nat.Coprime t p →\n        (HamPath (G × Multiplicative (ZMod t) × Multiplicative (ZMod 2)) ↔\n          HamCycle (G × Multiplicative (ZMod t) × Multiplicative (ZMod 2))) ∧\n        (HamCycle (G × Multiplicative (ZMod t) × Multiplicative (ZMod 2)) ↔\n          ((p ^ (p - 1)) ^ a + p ^ (p - 1)) / p < 2 * (p - 1) * t)\n",
+   "target_sha256": "ddc672e944360ee7877b5bda5205dc7b07fe2fbb3700bc20b589fff40a8d4082",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ddc672e944360ee7877b5bda5205dc7b07fe2fbb3700bc20b589fff40a8d4082",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:30:30.778660149Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Gamma(G): prime index elements graph; distinct x,y adjacent iff the cyclic subgroup generated by one has prime index in that generated by the other. P, M as in the main theorem (P the group of order p B^a with B=p^{p-1}, M=(B^a+B)/p). Hamiltonian path: enumeration of all vertices with consecutive ones adjacent; Hamiltonian cycle: additionally the last is adjacent to the first (and at least 3 vertices).",
+     "domains": "p odd prime, a>=2, t odd integer >=1 coprime to p; graph on the finite group P x Z_t x Z_2.",
+     "quantifiers": "For all odd primes p, a>=2 and odd t>=1 prime to p: (Gamma has a Hamiltonian path iff it has a Hamiltonian cycle) and (it has a Hamiltonian cycle iff M<2(p-1)t).",
+     "assumptions": "t odd, t>=1, gcd(t,p)=1.",
+     "conclusions": "Hamiltonian path <-> Hamiltonian cycle <-> M<2(p-1)t.",
+     "boundaries": "t=1 allowed (Z_1 trivial). Equality M=2(p-1)t is impossible since p|M and p does not divide 2(p-1)t.",
+     "nonvacuity": "p=3,a=2 gives M=30; t=5 (odd, prime to 3) gives 2(p-1)t=20<30 so no Hamiltonian cycle, while t=17 gives 68>30 so one exists; both sides of the equivalence are nontrivial.",
+     "why_useful": "Gives the exact Hamiltonicity threshold for the family and a positive answer to the third question of Problem 7.10 within it.",
+     "prerequisites": "Main theorem's child counts; the cyclic complement criterion of Manna and Mandal [MM, Theorem 7.7]; a deletion/connected-component counting argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact Hamiltonicity threshold for the product of the group P, a cyclic group of odd order, and the group of order two",
+     "statement": "The prime index elements graph $\\Gamma(G)$ has vertex set $G$, with distinct $x,y$ adjacent iff the cyclic subgroup generated by one has prime index in the one generated by the other. A Hamiltonian path is an enumeration of all vertices with consecutive ones adjacent; a Hamiltonian cycle additionally has the last adjacent to the first (at least 3 vertices). With $P$, $B=p^{p-1}$ and $M=(B^a+B)/p$ as in the main construction ($p$ an odd prime, $a\\ge2$), let $t\\ge1$ be odd and coprime to $p$. Then $\\Gamma(P\\times\\mathbb Z_t\\times\\mathbb Z_2)$ has a Hamiltonian path iff it has a Hamiltonian cycle iff $M<2(p-1)t$.",
+     "motivation": "Manna and Mandal relate Hamiltonicity of $\\Gamma(K\\times\\mathbb Z_2)$ to child-count bounds for odd nilpotent $K$ (their Problem 7.10). This family gives the exact threshold, showing how the child count $M$ controls Hamiltonicity.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Manna and Mandal's cyclic complement criterion (their Theorem 7.7).",
+     "contribution": "The child counts of the main construction give, after deleting suitable vertices, a component-counting obstruction when $M\\ge 2(p-1)t$. In the other direction the cyclic complement criterion supplies a Hamiltonian cycle when $M<2(p-1)t$. Equality cannot occur since $p\\mid M$ but $p\\nmid 2(p-1)t$."
+    },
+    "zh": {
+     "title": "一个素数幂阶群、奇数阶循环群与二阶群之积的哈密顿性的精确阈值",
+     "statement": "素数指数元素图 $\\Gamma(G)$ 的顶点集为 $G$,不同的 $x,y$ 相邻当且仅当其中一个生成的循环子群在另一个生成的循环子群中的指数为素数。哈密顿路是枚举所有顶点使相邻者均相邻;哈密顿圈还要求末点与首点相邻(至少3个顶点)。设 $P$、$B=p^{p-1}$、$M=(B^a+B)/p$ 如主构造($p$ 奇素数,$a\\ge2$),$t\\ge1$ 为与 $p$ 互素的奇数。则 $\\Gamma(P\\times\\mathbb Z_t\\times\\mathbb Z_2)$ 有哈密顿路当且仅当有哈密顿圈当且仅当 $M<2(p-1)t$。",
+     "motivation": "Manna 与 Mandal 把 $\\Gamma(K\\times\\mathbb Z_2)$($K$ 为奇数阶幂零群)的哈密顿性与子数界联系起来(问题 7.10)。该族给出精确阈值,显示子数 $M$ 如何控制哈密顿性。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用了 Manna 与 Mandal 的循环补判据(其定理 7.7)。",
+     "contribution": "主构造的子数在删去适当顶点后,当 $M\\ge 2(p-1)t$ 时给出连通分支计数的障碍;反之当 $M<2(p-1)t$ 时循环补判据给出哈密顿圈。由于 $p\\mid M$ 而 $p\\nmid 2(p-1)t$,等号不可能成立。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Builds on the child counts of the main result and a known criterion.",
+     "zh": "依赖主结果的子数与已知判据。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ba57c5197b8dc76152ac7846"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Graph, Hamiltonian path and cycle (bijective enumeration, wrap-around adjacency, at least 3 vertices) match the source's prime index elements graph. The statement is (Path<->Cycle) and (Cycle<->M<2(p-1)t) with t odd, >=1, coprime to p, which is the corollary's claim. P is encoded as in c1."
+   },
+   "provenance": {
+    "whole_key": "1909d52355d51d7ffa0ec8da84a259966e24058e756afd2fad17f28e04f16d93",
+    "child_key": "4ecf1464b3227ce5bf4462dc3be290da890a52bf1f83ddab6aae5459241c3bff",
+    "whole_proposal_sha256": "8e46c463d41d5675e5b941a118973e4a754dd1f6350c1eb3349ad1893691e8fd",
+    "whole_audit_sha256": "fbe7be4fe4f26484ac9445bf4051dfe3f2ccfc5f98a828d784b8f0269251bc39",
+    "proposal_sha256": "f854debb6e3e40e6820363fdd8459db0e816d0c8cbcd5cebd27ddaad42f66929",
+    "audit_sha256": "d7f12cfefcd66b52ef50dd59268c7c087f17fde7d841ac4cc34b7ff1a6f6f8e2"
+   }
+  },
+  {
+   "id": "direct-a4bc0051688fa28dc68d3743",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "09daaeca7382f8824650341ec37fc3d756ad92b00fed520f1010fe75e96447d1",
+    "bytes": 12398,
+    "locator": "quote_1: bytes 7716..7779 sha256 1ad38e1aac0c538579f308abc71d20b2bd5ca3a3ae5e2819080e59c20ec00d31; quote_2: bytes 7780..7833 sha256 7fec8dc9b10c7b7baa284377f69356156ccfaabff0aeddb8fe79b807bed6430c"
+   },
+   "lean": "import Mathlib\n\n-- Number of children of C inside Q: cyclic D with C ≤ D ≤ Q and [D:C] = p (source, Section 1).\nnoncomputable def childCount {G : Type} [Group G] (p : ℕ) (Q C : Subgroup G) : ℕ :=\n  Set.ncard {D : Subgroup G | D ≤ Q ∧ IsCyclic D ∧ C ≤ D ∧ C.relIndex D = p}\n\n-- Prime index elements graph (source, Section 1).\ndef pieRel {G : Type} [Group G] (x y : G) : Prop :=\n  Subgroup.zpowers x ≤ Subgroup.zpowers y ∧\n    ((Subgroup.zpowers x).relIndex (Subgroup.zpowers y)).Prime\n\ndef pieGraph (G : Type) [Group G] : SimpleGraph G := SimpleGraph.fromRel pieRel\n\ndef HamPath (G : Type) [Group G] : Prop :=\n  ∃ f : Fin (Nat.card G) → G, Function.Bijective f ∧\n    ∀ i j : Fin (Nat.card G), j.val = i.val + 1 → (pieGraph G).Adj (f i) (f j)\n\n-- (H1) and (H2) for all Sylow subgroups (H2 as c ≤ 2φ m - 1, i.e. c < 2φ m).\ndef condH1 (K : Type) [Group K] : Prop :=\n  ∀ q : ℕ, q.Prime → ∀ Q : Sylow q K,\n    childCount q (Q : Subgroup K) ⊥ ≤ 2 * (Nat.card K / Nat.card Q)\n\ndef condH2 (K : Type) [Group K] : Prop :=\n  ∀ q : ℕ, q.Prime → ∀ Q : Sylow q K, ∀ C : Subgroup K, C ≤ (Q : Subgroup K) → IsCyclic C → C ≠ ⊥ →\n    childCount q (Q : Subgroup K) C < 2 * Nat.totient (Nat.card C) * (Nat.card K / Nat.card Q)\n\ndef wishpool_target_prop : Prop :=\n  condH1 ((Fin 4 → Multiplicative (ZMod 3)) × (Fin 2 → Multiplicative (ZMod 5))) ∧\n  condH2 ((Fin 4 → Multiplicative (ZMod 3)) × (Fin 2 → Multiplicative (ZMod 5))) ∧\n  ¬ HamPath (((Fin 4 → Multiplicative (ZMod 3)) × (Fin 2 → Multiplicative (ZMod 5))) ×\n      Multiplicative (ZMod 2))\n",
+   "target_sha256": "78c7f51f9904013a902589f171fad3cb24b3bf835311ea766cfec919a6d99c4d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "78c7f51f9904013a902589f171fad3cb24b3bf835311ea766cfec919a6d99c4d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:30:40.834004158Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "(H1), (H2) as in Manna and Mandal for every prime q dividing |K| with Sylow q-subgroup Q and m_q=|K|/|Q|: N_q(Q)<=2m_q and c_Q(C)<=2 phi(|C|) m_q -1 for each nontrivial cyclic C<=Q. Children and Gamma as in the paper (Gamma: prime index elements graph). Hamiltonian path: an ordering of all vertices with consecutive ones adjacent.",
+     "domains": "K=(Z_3)^4 x (Z_5)^2, an abelian group of order 81*25; Gamma on K x Z_2.",
+     "quantifiers": "Both (H1) and (H2) hold for all primes and all relevant subgroups; and there is no Hamiltonian path in Gamma(K x Z_2).",
+     "assumptions": "None beyond the specific group K.",
+     "conclusions": "(H1) and (H2) hold for K, and Gamma(K x Z_2) has no Hamiltonian path.",
+     "boundaries": "In an elementary abelian group every nontrivial cyclic subgroup has order q and no children, so (H2) is trivial; (H1) counts lines: 40<=2*25 and 6<=2*81.",
+     "nonvacuity": "K is an explicit finite group; the source computes 40 and 6 lines and 240 pairs against 211 allowed pieces.",
+     "why_useful": "Shows (H1) and (H2) together are not sufficient for a Hamiltonian cycle/path, answering the first question of Problem 7.10 negatively.",
+     "prerequisites": "Counting of lines in vector spaces and a deletion/component-counting argument on Gamma."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Conditions (H1) and (H2) both hold for the group of order 81·25 but there is no Hamiltonian path",
+     "statement": "For a cyclic subgroup $C'$ of a $q$-group $Q$, a child is a cyclic $D\\le Q$ containing $C'$ with $[D:C']=q$; $c_Q(C')$ counts children and $N_q(Q)=c_Q(1)$. For $K$ with Sylow $q$-subgroup $Q$, $m_q=|K|/|Q|$. (H1): $N_q(Q)\\le 2m_q$. (H2): $c_Q(C')\\le 2\\varphi(|C'|)m_q-1$ for each nontrivial cyclic $C'\\le Q$. The prime index elements graph $\\Gamma(G)$ has vertex set $G$, distinct $x,y$ adjacent iff the cyclic subgroup generated by one has prime index in the one generated by the other; a Hamiltonian path is an enumeration of all vertices with consecutive ones adjacent. Let $K=\\mathbb Z_3^4\\times\\mathbb Z_5^2$. Then (H1) and (H2) hold for $K$ at all primes, yet $\\Gamma(K\\times\\mathbb Z_2)$ has no Hamiltonian path.",
+     "motivation": "It shows that (H1) and (H2) together are not sufficient for Hamiltonicity, answering the first question of Manna and Mandal's Problem 7.10.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; related to the conditions in Manna and Mandal's Theorem 7.6.",
+     "contribution": "In an elementary abelian group every nontrivial cyclic subgroup has prime order and no children, so (H2) is trivial, and (H1) is a count of lines: $40\\le 2\\cdot25$ and $6\\le2\\cdot81$. A deletion and component-counting argument on $\\Gamma(K\\times\\mathbb Z_2)$ (240 pairs against 211 allowed pieces) then rules out a Hamiltonian path."
+    },
+    "zh": {
+     "title": "(H1) 与 (H2) 对 81·25 阶群均成立但无哈密顿路",
+     "statement": "对 $q$-群 $Q$ 的循环子群 $C'$,“子”指满足 $C'\\le D\\le Q$、$D$ 循环且 $[D:C']=q$ 的子群 $D$;$c_Q(C')$ 为其个数,$N_q(Q)=c_Q(1)$。对 $K$ 的 Sylow $q$-子群 $Q$,$m_q=|K|/|Q|$。(H1):$N_q(Q)\\le 2m_q$。(H2):$Q$ 的每个非平凡循环子群 $C'$ 满足 $c_Q(C')\\le 2\\varphi(|C'|)m_q-1$。素数指数元素图 $\\Gamma(G)$ 的顶点集为 $G$,不同的 $x,y$ 相邻当且仅当其中一个生成的循环子群在另一个生成的循环子群中的指数为素数;哈密顿路是枚举所有顶点使相邻者均相邻。设 $K=\\mathbb Z_3^4\\times\\mathbb Z_5^2$。则 $K$ 在所有素数处满足 (H1) 与 (H2),但 $\\Gamma(K\\times\\mathbb Z_2)$ 没有哈密顿路。",
+     "motivation": "说明 (H1) 与 (H2) 合起来仍不足以保证哈密顿性,否定地回答了 Manna 与 Mandal 问题 7.10 的第一个问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;与 Manna 和 Mandal 定理 7.6 中的条件相关。",
+     "contribution": "初等阿贝尔群的每个非平凡循环子群阶为素数且无“子”,故 (H2) 平凡;(H1) 即直线计数:$40\\le 2\\cdot25$,$6\\le2\\cdot81$。对 $\\Gamma(K\\times\\mathbb Z_2)$ 作删点与分支计数(240 对比 211 个允许的片段)即排除哈密顿路。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A single explicit abelian group with elementary counting; the most self-contained target.",
+     "zh": "单个显式阿贝尔群与初等计数,最自包含。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "K=(Z_3)^4 x (Z_5)^2 is encoded faithfully. (H1) and (H2) are quantified over all primes and Sylow subgroups, with (H2) as count<2*phi*m, equivalent to <=2*phi*m-1. The conclusion that no Hamiltonian path exists in Gamma(K x Z_2) is the negation of the bijective-enumeration definition, matching the source."
+   },
+   "provenance": {
+    "whole_key": "1909d52355d51d7ffa0ec8da84a259966e24058e756afd2fad17f28e04f16d93",
+    "child_key": "cd7794ed2e09b6764d75bc68e6674bc73dce925c8dda6b099b8f16603f98e1ab",
+    "whole_proposal_sha256": "8e46c463d41d5675e5b941a118973e4a754dd1f6350c1eb3349ad1893691e8fd",
+    "whole_audit_sha256": "fbe7be4fe4f26484ac9445bf4051dfe3f2ccfc5f98a828d784b8f0269251bc39",
+    "proposal_sha256": "55c2c2b02e54ba2b48e95e89af7680e699f0e6c14062f83af90ad9ca83d0469d",
+    "audit_sha256": "6c24b4c03a361b1f71141318e94992f9cb4272e9431488a86cd28bff943c1687"
+   }
+  },
+  {
+   "id": "direct-b5e2ce75c1dcd3a82ee61455",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "09daaeca7382f8824650341ec37fc3d756ad92b00fed520f1010fe75e96447d1",
+    "bytes": 12398,
+    "locator": "quote_1: bytes 9162..9240 sha256 1aec0cd83cc8d340b4a247d2986aadc9caac3c768a697b284d954a8de3befc55"
+   },
+   "lean": "import Mathlib\n\n-- Number of children of C inside Q: cyclic D with C ≤ D ≤ Q and [D:C] = p (source, Section 1).\nnoncomputable def childCount {G : Type} [Group G] (p : ℕ) (Q C : Subgroup G) : ℕ :=\n  Set.ncard {D : Subgroup G | D ≤ Q ∧ IsCyclic D ∧ C ≤ D ∧ C.relIndex D = p}\n\n-- Source Section 4: the algebra J over F_3 with basis X, Y, X^2, XY, Y^2, z (coordinates 0..5).\n-- Nonzero basis products: X·X = X², X·Y = XY, Y·Y = Y², X·X² = X²·X = z,\n-- X·Y² = (XY)·Y = Y·Y² = Y²·Y = -z; all other products of basis elements vanish.\ndef jProd (u v : Fin 6 → ZMod 3) : Fin 6 → ZMod 3 :=\n  ![0, 0, u 0 * v 0, u 0 * v 1, u 1 * v 1,\n    u 0 * v 2 + u 2 * v 0 - u 0 * v 4 - u 3 * v 1 - u 1 * v 4 - u 4 * v 1]\n\n-- The group P = 1 + J is encoded by e : G → J, 1 + u ↦ u, with (1+u)(1+v) = 1 + u + v + uv.\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 1 ≤ d →\n    ∀ (G : Type) [Group G] (e : G → (Fin 6 → ZMod 3)),\n      Function.Bijective e →\n      (∀ x y, e (x * y) = e x + e y + jProd (e x) (e y)) →\n      ∀ g : G, e g = ![0, 0, 0, 0, 0, 1] →\n        let m := (81 ^ d + 11) / 4\n        let K := (Fin d → G) × Multiplicative (ZMod m)\n        let C : Subgroup K := Subgroup.zpowers ((fun _ => g), 1)\n        Group.IsNilpotent K ∧ Odd (Nat.card K) ∧\n        (∀ q : ℕ, q.Prime → ∀ Q : Sylow q K,\n          childCount q (Q : Subgroup K) ⊥ ≤ 2 * (Nat.card K / Nat.card Q)) ∧\n        (∀ Q : Sylow 3 K,\n          childCount 3 (Q : Subgroup K) C = 324 ^ d / 3 ∧\n          2 * Nat.totient (Nat.card C) * (Nat.card K / Nat.card Q) = 81 ^ d + 11 ∧\n          81 ^ d + 10 < childCount 3 (Q : Subgroup K) C) ∧\n        Filter.Tendsto (fun n : ℕ => ((324 : ℝ) ^ n / 3) / ((81 : ℝ) ^ n + 10))\n          Filter.atTop Filter.atTop\n",
+   "target_sha256": "3b17ede71c9d6ab55f73d226b4bc29756b2f2c28ba84915b84a4b59f7b658636",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3b17ede71c9d6ab55f73d226b4bc29756b2f2c28ba84915b84a4b59f7b658636",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:30:51.728635366Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "J is the associative algebra over F_3 with basis X,Y,X^2,XY,Y^2,z (no identity) with nonzero basis products X*X=X^2, X*Y=XY, Y*Y=Y^2, X*X^2=X^2*X=z, X*Y^2=(XY)*Y=Y*Y^2=Y^2*Y=-z. P=1+J with (1+u)(1+v)=1+u+v+uv, a group of order 3^6; g=1+z is central of order 3. Children, (H1), (H2) as in c1.",
+     "domains": "d integer >=1; m=(81^d+11)/4 (exact integer); K=P^d x Z_m; C=<(g,...,g)> in P^d.",
+     "quantifiers": "For every d>=1: K is nilpotent of odd order and satisfies (H1) at all primes; for C=<(g,...,g)>, c_{P^d}(C)=324^d/3 > 81^d+10 = 2 phi(|C|) m - 1; the ratio of child count to 81^d+10 tends to infinity.",
+     "assumptions": "d>=1.",
+     "conclusions": "K nilpotent, |K| odd, (H1) for all primes, c_{P^d}(C)=324^d/3, 2 phi(3) m = 81^d+11 so the bound is 81^d+10, and 324^d/3 > 81^d+10; ratio (324^d/3)/(81^d+10) -> infinity.",
+     "boundaries": "d=1: child count 108 vs bound 91 (ratio 108/91). m is an odd integer prime to 3 for all d.",
+     "nonvacuity": "P is an explicit group of order 729 (source verifies associativity and counts by enumeration); d=1 gives the concrete numbers 108>91.",
+     "why_useful": "A second, independent family with unbounded (H2) violation while (H1) holds, using a group of order 3^6 and direct powers.",
+     "prerequisites": "Cube-power computation (1+u)^3=1+u^3 in characteristic 3; counting roots coordinatewise; Sylow decomposition of nilpotent groups."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unbounded violation of the child bound from direct powers of a particular group of prime-power order",
+     "statement": "Children, $c_Q$, $N_q$, $m_q$, (H1) and (H2) are as in the main construction: a child of a cyclic $C'\\le Q$ is a cyclic $D\\le Q$ containing $C'$ with $[D:C']$ the prime; (H1): $N_q(Q)\\le 2m_q$; (H2): $c_Q(C')\\le 2\\varphi(|C'|)m_q-1$ for nontrivial cyclic $C'$. Let $J$ be the associative $\\mathbb F_3$-algebra without identity with basis $X,Y,X^2,XY,Y^2,z$ and nonzero basis products $X\\cdot X=X^2$, $X\\cdot Y=XY$, $Y\\cdot Y=Y^2$, $X\\cdot X^2=X^2\\cdot X=z$, and $X\\cdot Y^2=XY\\cdot Y=Y\\cdot Y^2=Y^2\\cdot Y=-z$ (all other basis products zero). $P=1+J$ with $(1+u)(1+v)=1+u+v+uv$ is a group of order $3^6$, and $g=1+z$ is central of order 3. For $d\\ge1$ let $m=(81^d+11)/4$ and $K=P^d\\times\\mathbb Z_m$. Then $K$ is nilpotent of odd order and satisfies (H1) at all primes. For $C=\\langle(g,\\dots,g)\\rangle\\le P^d$ (order 3), $c_{P^d}(C)=324^d/3$, while $2\\varphi(3)m=81^d+11$, so the (H2) bound is $81^d+10$ and $324^d/3>81^d+10$. The ratio $(324^d/3)/(81^d+10)\\to\\infty$ as $d\\to\\infty$.",
+     "motivation": "A second, independent family showing that (H1) does not imply (H2), by an unbounded factor, using a fixed small $3$-group and direct powers rather than a growing exponent.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "In characteristic 3, $(1+u)^3=1+u^3$, so cube roots in $P$ can be computed explicitly, and counting roots coordinatewise in $P^d$ gives $c_{P^d}(C)=324^d/3$. The choice $m=(81^d+11)/4$ keeps (H1) true via the Sylow decomposition of the nilpotent group $K$. For $d=1$ the counts are $108>91$."
+    },
+    "zh": {
+     "title": "由某个素数幂阶群的直接幂得到子数界的无界违背",
+     "statement": "“子”、$c_Q$、$N_q$、$m_q$、(H1)、(H2) 同主构造:循环子群 $C'\\le Q$ 的子是包含 $C'$ 且指数为该素数的循环子群 $D\\le Q$;(H1):$N_q(Q)\\le 2m_q$;(H2):非平凡循环子群 $C'$ 满足 $c_Q(C')\\le 2\\varphi(|C'|)m_q-1$。设 $J$ 为 $\\mathbb F_3$ 上无单位元的结合代数,基为 $X,Y,X^2,XY,Y^2,z$,非零基乘积为 $X\\cdot X=X^2$,$X\\cdot Y=XY$,$Y\\cdot Y=Y^2$,$X\\cdot X^2=X^2\\cdot X=z$,$X\\cdot Y^2=XY\\cdot Y=Y\\cdot Y^2=Y^2\\cdot Y=-z$(其余基乘积为零)。$P=1+J$,乘法 $(1+u)(1+v)=1+u+v+uv$,是 $3^6$ 阶群,$g=1+z$ 为 3 阶中心元。对 $d\\ge1$,令 $m=(81^d+11)/4$,$K=P^d\\times\\mathbb Z_m$。则 $K$ 幂零、阶为奇数,且在所有素数处满足 (H1)。对 $C=\\langle(g,\\dots,g)\\rangle\\le P^d$(3 阶),$c_{P^d}(C)=324^d/3$,而 $2\\varphi(3)m=81^d+11$,故 (H2) 的界为 $81^d+10$,且 $324^d/3>81^d+10$。当 $d\\to\\infty$ 时比值 $(324^d/3)/(81^d+10)\\to\\infty$。",
+     "motivation": "第二个独立的族,说明 (H1) 不蕴含 (H2) 且违背无界;这里使用固定的小 $3$-群及其直接幂,而非增长的指数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "在特征 3 下 $(1+u)^3=1+u^3$,故可显式计算 $P$ 中的立方根,逐坐标计数得 $c_{P^d}(C)=324^d/3$。取 $m=(81^d+11)/4$,经幂零群 $K$ 的 Sylow 分解保证 (H1) 成立。$d=1$ 时数值为 $108>91$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Concrete algebra over F_3 but a lengthy explicit computation.",
+     "zh": "在 F_3 上的具体代数,但计算较冗长。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The product jProd matches the source's nonzero basis products (XX, XY, YY, X*X^2, X^2*X = z; X*Y^2, XY*Y, Y*Y^2, Y^2*Y = -z; all others zero, including Y*X). This gives the group 1+J, g=1+z, and K=P^d x Z_m with m=(81^d+11)/4. The conclusions are nilpotent, odd order, (H1), count=324^d/3, 2*phi(3)*m=81^d+11, strict inequality and the ratio limit. All are present and correctly stated for the Sylow 3-subgroup of K."
+   },
+   "provenance": {
+    "whole_key": "1909d52355d51d7ffa0ec8da84a259966e24058e756afd2fad17f28e04f16d93",
+    "child_key": "25dc41dae776b02d86df1adba4e302be77f75787fa594b72d72fc89aba0598b7",
+    "whole_proposal_sha256": "8e46c463d41d5675e5b941a118973e4a754dd1f6350c1eb3349ad1893691e8fd",
+    "whole_audit_sha256": "fbe7be4fe4f26484ac9445bf4051dfe3f2ccfc5f98a828d784b8f0269251bc39",
+    "proposal_sha256": "2e7684b80780feb173515192396641e28d502698d2e0a65a1c4281b7a5f6e7d0",
+    "audit_sha256": "7d63ad8c4a5ce1eeaea9a8bc047a8e384d2e3812605a87f304a367b62d1cfab6"
+   }
+  },
+  {
+   "id": "direct-76e6b12bba66c9f8e61e7f97",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "09daaeca7382f8824650341ec37fc3d756ad92b00fed520f1010fe75e96447d1",
+    "bytes": 12398,
+    "locator": "quote_1: bytes 10517..10583 sha256 6e340daca619e8916deaaf75250683527e3e8121216f4ffdd2b50458e0f3f9a8"
+   },
+   "lean": "import Mathlib\n\n-- Prime index elements graph (source, Section 1).\ndef pieRel {G : Type} [Group G] (x y : G) : Prop :=\n  Subgroup.zpowers x ≤ Subgroup.zpowers y ∧\n    ((Subgroup.zpowers x).relIndex (Subgroup.zpowers y)).Prime\n\ndef pieGraph (G : Type) [Group G] : SimpleGraph G := SimpleGraph.fromRel pieRel\n\ndef HamPath (G : Type) [Group G] : Prop :=\n  ∃ f : Fin (Nat.card G) → G, Function.Bijective f ∧\n    ∀ i j : Fin (Nat.card G), j.val = i.val + 1 → (pieGraph G).Adj (f i) (f j)\n\n-- Source Section 4: the algebra J over F_3 with basis X, Y, X^2, XY, Y^2, z (coordinates 0..5).\ndef jProd (u v : Fin 6 → ZMod 3) : Fin 6 → ZMod 3 :=\n  ![0, 0, u 0 * v 0, u 0 * v 1, u 1 * v 1,\n    u 0 * v 2 + u 2 * v 0 - u 0 * v 4 - u 3 * v 1 - u 1 * v 4 - u 4 * v 1]\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 1 ≤ d →\n    ∀ (G : Type) [Group G] (e : G → (Fin 6 → ZMod 3)),\n      Function.Bijective e →\n      (∀ x y, e (x * y) = e x + e y + jProd (e x) (e y)) →\n      ¬ HamPath (((Fin d → G) × Multiplicative (ZMod ((81 ^ d + 11) / 4))) × Multiplicative (ZMod 2))\n",
+   "target_sha256": "034da84c3f7ec40c8d4ea1f6a4115b35d2c06c7e3c80a13d9286a28f8f456024",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "034da84c3f7ec40c8d4ea1f6a4115b35d2c06c7e3c80a13d9286a28f8f456024",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:31:03.649941951Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c4: J, P=1+J, K=P^d x Z_m with m=(81^d+11)/4; Gamma the prime index elements graph; Hamiltonian path an ordering of all vertices with consecutive ones adjacent.",
+     "domains": "d integer >=1; Gamma on the finite group K x Z_2.",
+     "quantifiers": "For all d>=1, Gamma(K x Z_2) has no Hamiltonian path.",
+     "assumptions": "d>=1.",
+     "conclusions": "Gamma(K x Z_2) has no Hamiltonian path.",
+     "boundaries": "d=1 included (108 children exceed 4m=91 allowed).",
+     "nonvacuity": "K x Z_2 is an explicit finite group; for d=1, m=23, the child count is 108 while the deletion argument would need 108 <= 4m = 92 (the source's computation).",
+     "why_useful": "Shows that the (H2) violation in the 3-group family genuinely obstructs a Hamiltonian path, for all d.",
+     "prerequisites": "The deletion/component-counting argument of Corollary 2 (c2) and the child count of Proposition 4 (c4)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "No Hamiltonian path for the examples built from powers of the 3-group",
+     "statement": "The prime index elements graph $\\Gamma(G)$ has vertex set $G$, with distinct $x,y$ adjacent iff the cyclic subgroup generated by one has prime index in the one generated by the other; a Hamiltonian path is an enumeration of all vertices with consecutive ones adjacent. Let $J$ be the associative $\\mathbb F_3$-algebra without identity with basis $X,Y,X^2,XY,Y^2,z$ and nonzero basis products $X\\cdot X=X^2$, $X\\cdot Y=XY$, $Y\\cdot Y=Y^2$, $X\\cdot X^2=X^2\\cdot X=z$, and $X\\cdot Y^2=XY\\cdot Y=Y\\cdot Y^2=Y^2\\cdot Y=-z$ (all other basis products zero), $P=1+J$ with $(1+u)(1+v)=1+u+v+uv$ (a group of order $3^6$), and for $d\\ge1$, $m=(81^d+11)/4$, $K=P^d\\times\\mathbb Z_m$. Then for every $d\\ge1$, $\\Gamma(K\\times\\mathbb Z_2)$ has no Hamiltonian path.",
+     "motivation": "It shows that the violation of (H2) in the $3$-group family genuinely obstructs Hamiltonicity, not merely a technical condition.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The deletion and component-counting argument used for the threshold result is applied with the child count $324^d/3$ of the previous target, which exceeds the number of pieces allowed by $m$. For $d=1$, $m=23$ and the 108 children exceed the bound."
+    },
+    "zh": {
+     "title": "由 3-群的幂构造的例子没有哈密顿路",
+     "statement": "素数指数元素图 $\\Gamma(G)$ 的顶点集为 $G$,不同的 $x,y$ 相邻当且仅当其中一个生成的循环子群在另一个生成的循环子群中的指数为素数;哈密顿路是枚举所有顶点使相邻者均相邻。设 $J$ 为 $\\mathbb F_3$ 上无单位元的结合代数,基为 $X,Y,X^2,XY,Y^2,z$,非零基乘积为 $X\\cdot X=X^2$,$X\\cdot Y=XY$,$Y\\cdot Y=Y^2$,$X\\cdot X^2=X^2\\cdot X=z$,$X\\cdot Y^2=XY\\cdot Y=Y\\cdot Y^2=Y^2\\cdot Y=-z$(其余为零),$P=1+J$,乘法 $(1+u)(1+v)=1+u+v+uv$($3^6$ 阶群),对 $d\\ge1$,$m=(81^d+11)/4$,$K=P^d\\times\\mathbb Z_m$。则对每个 $d\\ge1$,$\\Gamma(K\\times\\mathbb Z_2)$ 没有哈密顿路。",
+     "motivation": "说明该 $3$-群族中 (H2) 的违背确实阻碍哈密顿性,而不只是技术性条件。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "把阈值结果所用的删点与分支计数论证应用于上一目标的子数 $324^d/3$,它超过由 $m$ 允许的片段数。$d=1$ 时 $m=23$,108 个子超出界。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Combines the child count of the previous target with the deletion argument.",
+     "zh": "结合上一目标的子数与删点论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-b5e2ce75c1dcd3a82ee61455"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-93736d8ba1ae2a4a5f1f0e58"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Same encoding of P, K and m as c4. The conclusion is the negation of a Hamiltonian path in Gamma(K x Z_2) for all d>=1, exactly Corollary 5. No hypotheses are added or dropped."
+   },
+   "provenance": {
+    "whole_key": "1909d52355d51d7ffa0ec8da84a259966e24058e756afd2fad17f28e04f16d93",
+    "child_key": "a911e466b631d0d3833f2a15859a805f2db77542faf75c861b1daf4284d63289",
+    "whole_proposal_sha256": "8e46c463d41d5675e5b941a118973e4a754dd1f6350c1eb3349ad1893691e8fd",
+    "whole_audit_sha256": "fbe7be4fe4f26484ac9445bf4051dfe3f2ccfc5f98a828d784b8f0269251bc39",
+    "proposal_sha256": "ca6e0a41918812fa7838d6308fa51a85f83a41e85ea0d2e8af27209e1749a1a1",
+    "audit_sha256": "642690bc5bbfc02c186265780307db91058e82dd1cf7d3003b342053a5f1268a"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

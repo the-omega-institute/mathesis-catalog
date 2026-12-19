@@ -1,0 +1,510 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "froese-george-2026-path-cover-rank-question-1",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25420384-rank-valleys-and-recognition-of-path-cover-lattices-froese-and-george-s",
+  "revision": "a76a40e21996d26ea6970384c74e579db17b23c7",
+  "tree": "4b17e15bda63443e4bdd4ef6cd22b15c12a5c413"
+ },
+ "archive_sha256": "38447dd030c398f087cd3b2f223aad786bcd1eb24cd001f2cacf77e1f5fdad24",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9557, \"sha256\": \"38447dd030c398f087cd3b2f223aad786bcd1eb24cd001f2cacf77e1f5fdad24\", \"url\": \"/api/v1/collected-papers/froese-george-2026-path-cover-rank-question-1/files/source?version=1\"}, \"work\": \"froese-george-2026-path-cover-rank-question-1\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-fc12ffe21e0abee8e2a6a22b",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2fd533b71efab0c8feb9408547196454af25952010c47c7472566ee4b93116bf",
+    "bytes": 15698,
+    "locator": "quote_1: bytes 4124..4550 sha256 cb9c2c4575a20f4bd6c5f7b219046a070177ff5d84c9ce6cbafd6e4db4fa3be8"
+   },
+   "lean": "import Mathlib\n\n-- Saturated paths from the root o to v in a finite poset (source: gamma(v), Section 1;\n-- the trivial path at o is `nil`; appending a cover step is `cons`).\ninductive PCPath {P : Type} [PartialOrder P] (o : P) : P → Type\n  | nil : PCPath o o\n  | cons {u v : P} : PCPath o u → u ⋖ v → PCPath o v\n\n-- Members of cs(P) (Section 1): a partition A_v of each path set gamma(v), such that\n-- appending an edge u ⋖ v sends each block of A_u into one block of A_v.\nstructure PCFam {P : Type} [PartialOrder P] (o : P) where\n  part : ∀ v : P, Setoid (PCPath o v)\n  compat : ∀ {u v : P} (h : u ⋖ v) (x y : PCPath o u),\n    (part u).r x y → (part v).r (PCPath.cons x h) (PCPath.cons y h)\n\n-- Rank rho(A) = sum_v (|A_v| - 1)  (|A_v| ≥ 1 since gamma(v) is nonempty).\nnoncomputable def PCFam.rank {P : Type} [PartialOrder P] {o : P} (A : PCFam o) : ℕ :=\n  ∑ᶠ v : P, (Nat.card (Quotient (A.part v)) - 1)\n\n-- The base P(F) for a rooted forest F on vertex type V with ancestry relation `le`\n-- (le y x : y is an ancestor-or-equal of x).  Elements are encoded as sets:\n-- bottom = ∅, a = {inl true}, b = {inl false}, x ∈ F ↦ {a,b} ∪ {ancestors-or-self of x},\n-- ordered by inclusion: bottom < a,b (incomparable) < every forest vertex, forest ordered by ancestry.\nopen Classical in\nnoncomputable def FGEnc {V : Type} [Fintype V] (le : V → V → Prop) (x : V) : Finset (Bool ⊕ V) :=\n  Finset.univ.filter (fun z : Bool ⊕ V => match z with | Sum.inl _ => True | Sum.inr y => le y x)\n\nabbrev FGBase {V : Type} [Fintype V] (le : V → V → Prop) : Type :=\n  {S : Finset (Bool ⊕ V) // S = ∅ ∨ S = {Sum.inl true} ∨ S = {Sum.inl false} ∨ ∃ x, S = FGEnc le x}\n\ndef FGRoot {V : Type} [Fintype V] (le : V → V → Prop) : FGBase le := ⟨∅, Or.inl rfl⟩\n\n-- Two chains on p, q vertices; h leaves cover the last vertex of the first chain, l leaves\n-- cover the last vertex of the second.  `broomLe x y`: x is an ancestor-or-equal of y.\n-- vertex types: chain1 (Fin p) | chain2 (Fin q) | leaves of chain1 (Fin h) | leaves of chain2 (Fin l)\nabbrev BroomV (p q h l : ℕ) : Type := Fin p ⊕ Fin q ⊕ Fin h ⊕ Fin l\n\ndef broomLe (p q h l : ℕ) : BroomV p q h l → BroomV p q h l → Prop\n  | Sum.inl i, Sum.inl j => i ≤ j\n  | Sum.inl _, Sum.inr (Sum.inr (Sum.inl _)) => True\n  | Sum.inr (Sum.inl i), Sum.inr (Sum.inl j) => i ≤ j\n  | Sum.inr (Sum.inl _), Sum.inr (Sum.inr (Sum.inr _)) => True\n  | Sum.inr (Sum.inr (Sum.inl a)), Sum.inr (Sum.inr (Sum.inl b)) => a = b\n  | Sum.inr (Sum.inr (Sum.inr a)), Sum.inr (Sum.inr (Sum.inr b)) => a = b\n  | _, _ => False\n\n-- r_k : number of members of cs(P(F)) of rank k.\nnoncomputable def broomRank (p q h l k : ℕ) : ℕ :=\n  Nat.card {A : PCFam (FGRoot (broomLe p q h l)) // A.rank = k}\n\ndef wishpool_target_prop : Prop :=\n  (∀ p q h l : ℕ, 0 < p → 0 < q → 0 < h → 0 < l → l ≤ p → h ≤ q → ∀ j : ℕ,\n    broomRank p q h l (p + q + j) =\n      (h + l).choose j + ∑ i ∈ Finset.Ioc j (h + l), (h.choose i + l.choose i)) ∧\n  (∀ p q : ℕ, 2 ≤ p → 3 ≤ q →\n    broomRank p q 3 2 (p + q) = 11 ∧ broomRank p q 3 2 (p + q + 1) = 10 ∧\n      broomRank p q 3 2 (p + q + 2) = 11) ∧\n  (∀ p q : ℕ, 3 ≤ p → 3 ≤ q →\n    broomRank p q 3 3 (p + q) = 15 ∧ broomRank p q 3 3 (p + q + 1) = 14 ∧\n      broomRank p q 3 3 (p + q + 2) = 17)\n",
+   "target_sha256": "1178d9c86c3e1d0c830472d055c3a9b8f3b95846bc803b8500aa8cebe3fd4e36",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1178d9c86c3e1d0c830472d055c3a9b8f3b95846bc803b8500aa8cebe3fd4e36",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:19:02.464644095Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "cs(P): for a finite poset P with least element 0-hat, gamma(v) is the set of saturated paths from 0-hat to v (trivial path at 0-hat). A member A of cs(P) assigns a partition A_v of gamma(v) to each v such that for each cover u<.v appending v sends each block of A_u into one block of A_v. Finer partitions are higher. Rank rho(A)=sum_v(|A_v|-1); r_k=#{A: rho(A)=k}. For a rooted forest F (ordered by ancestry), P(F) adjoins 0-hat and two incomparable atoms a,b, and makes each root cover both a and b. F here is two chains of p and q vertices, the first chain having h extra leaves covering its last vertex, the second having l extra leaves covering its last vertex (the p-chain gets h leaves, the q-chain gets l leaves).",
+     "domains": "p,q,h,l positive natural numbers; j natural number; binomials are natural-number binomial coefficients (zero out of range); r_k natural numbers.",
+     "quantifiers": "For all positive p,q,h,l with p>=l and q>=h, for all j>=0: r_{p+q+j} = C(h+l,j) + sum_{i>j}(C(h,i)+C(l,i)). Then the numerical values: for (h,l)=(3,2) the counts r_s,r_{s+1},r_{s+2} are 11,10,11; for (3,3) they are 15,14,17.",
+     "assumptions": "p>=l, q>=h, all parameters positive; s=p+q. The numerical instances implicitly require the same hypotheses (p>=2,q>=3 for (3,2); p,q>=3 for (3,3)).",
+     "conclusions": "The displayed formula for the number of elements of cs(P(F)) of rank s+j, and the stated values.",
+     "boundaries": "j=0 gives r_s = 1 + sum_{i>0}(C(h,i)+C(l,i)); for j>h+l the formula gives 0. Equalities p=l and q=h are allowed.",
+     "nonvacuity": "Instances (h,l)=(3,2) with p=2,q=3 and (3,3) with p=q=3 are given explicitly in the paper; the hypotheses are satisfiable.",
+     "why_useful": "Gives explicit rank counts of path-cover lattices, producing a strict valley 11,10,11 that refutes log-concavity and unimodality (Froese-George Question 1).",
+     "prerequisites": "Froese-George's path-split description of cs(P) and the downset description (Section 1: separated vertices of F form a downset, rank = number of separated vertices); Brown's two-broom count."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rank counts of the two-broom path-cover lattice",
+     "statement": "For a finite poset $P$ with least element $\\hat0$, let $\\gamma(v)$ be the set of saturated paths from $\\hat0$ to $v$ (the trivial path at $\\hat0$). An element $A$ of $\\mathrm{cs}(P)$ assigns to each $v$ a partition $A_v$ of $\\gamma(v)$ such that, for every cover $u\\lessdot v$, appending $v$ sends each block of $A_u$ into a single block of $A_v$. Finer partitions are higher. The rank is $\\rho(A)=\\sum_v(|A_v|-1)$, and $r_k=\\#\\{A:\\rho(A)=k\\}$. For a rooted forest $F$ (ordered by ancestry), $P(F)$ adjoins $\\hat0$ and two incomparable atoms $a,b$, and each root of $F$ covers both $a$ and $b$. Let $F$ be two chains on $p$ and $q$ vertices, where the $p$-chain has $h$ extra leaves covering its last vertex and the $q$-chain has $l$ extra leaves covering its last vertex. Assume $p,q,h,l\\ge1$, $p\\ge l$, $q\\ge h$, and put $s=p+q$. Then for all $j\\ge0$: $r_{s+j}=\\binom{h+l}{j}+\\sum_{i>j}\\left(\\binom hi+\\binom li\\right)$, with out-of-range binomial coefficients equal to zero. In particular, for $(h,l)=(3,2)$ the values $r_s,r_{s+1},r_{s+2}$ are $11,10,11$, and for $(3,3)$ they are $15,14,17$ (under the same hypotheses, e.g. $p\\ge2,q\\ge3$, resp. $p,q\\ge3$).",
+     "motivation": "Froese and George asked whether the rank sizes of path-cover lattices are always log-concave or at least unimodal. An explicit rank-count formula for a simple family of bases is what is needed to exhibit a strict valley and so answer that question.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It specializes Brown's (2019) two-broom count, which builds on the rooted-tree example of Jacobson, Kézdy and Seif (1995), and uses the downset description of Froese and George.",
+     "contribution": "The proof uses the downset description of path-cover lattices of $P(F)$: elements correspond to sets of separated vertices of $F$ forming a downset, and the rank is the number of separated vertices. It then counts these downsets of the two-broom forest by size, using the hypotheses $p\\ge l$, $q\\ge h$ to control how many leaves can be separated, which gives the binomial formula."
+    },
+    "zh": {
+     "title": "双扫帚路径覆盖格的秩计数",
+     "statement": "对有最小元 $\\hat0$ 的有限偏序集 $P$，令 $\\gamma(v)$ 为从 $\\hat0$ 到 $v$ 的饱和路径之集（在 $\\hat0$ 处为平凡路径）。$\\mathrm{cs}(P)$ 的元素 $A$ 为每个 $v$ 指定 $\\gamma(v)$ 的一个划分 $A_v$，使得对每个覆盖关系 $u\\lessdot v$，在路径末端添加 $v$ 把 $A_u$ 的每个块映入 $A_v$ 的某一个块。越细的划分越高。秩为 $\\rho(A)=\\sum_v(|A_v|-1)$，$r_k=\\#\\{A:\\rho(A)=k\\}$。对按祖先关系排序的有根森林 $F$，$P(F)$ 添加 $\\hat0$ 与两个不可比的原子 $a,b$，且 $F$ 的每个根同时覆盖 $a$ 和 $b$。设 $F$ 为分别有 $p$ 与 $q$ 个顶点的两条链，其中 $p$-链的最后一个顶点上覆盖有 $h$ 个额外叶子，$q$-链的最后一个顶点上覆盖有 $l$ 个额外叶子。设 $p,q,h,l\\ge1$，$p\\ge l$，$q\\ge h$，并令 $s=p+q$。则对所有 $j\\ge0$：$r_{s+j}=\\binom{h+l}{j}+\\sum_{i>j}\\left(\\binom hi+\\binom li\\right)$，其中超出范围的二项式系数取零。特别地，当 $(h,l)=(3,2)$ 时 $r_s,r_{s+1},r_{s+2}$ 为 $11,10,11$；当 $(3,3)$ 时为 $15,14,17$（假设条件相同，例如分别要求 $p\\ge2,q\\ge3$ 与 $p,q\\ge3$）。",
+     "motivation": "Froese 和 George 问路径覆盖格的秩大小序列是否总是对数凹的，或至少是单峰的。要回答这一问题，需要对一族简单的底集给出显式的秩计数公式，从而构造出严格的“谷”。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它特化了 Brown（2019）的双扫帚计数，后者基于 Jacobson、Kézdy 和 Seif（1995）的有根树例子，并使用了 Froese 与 George 的下集刻画。",
+     "contribution": "证明使用 $P(F)$ 的路径覆盖格的下集刻画：其元素对应 $F$ 中构成下集的“分离顶点”之集，秩即分离顶点的个数。然后按大小统计双扫帚森林的这些下集，并利用假设 $p\\ge l$、$q\\ge h$ 控制可被分离的叶子数目，由此得到二项式公式。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a concrete, self-contained counting statement with explicit numbers, and it is the engine behind the main counterexample.",
+     "zh": "这是一个具体、自足的计数命题，带有明确数值，并且是主要反例背后的核心引理。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "cs(P) is encoded literally (saturated cover paths from the root, a setoid per path set, edge compatibility, rank = sum of (#blocks-1)), and P(F) is the inclusion order on {empty,{a},{b},{a,b} plus ancestors-or-self}, which is bottom < incomparable a,b < forest with roots covering both. The chain on p vertices carries h leaves and the chain on q carries l, which matches the proof (first chain lacking d vertices forces j+d <= l leaves from the second chain, needing p>=l). The range j>=0, the hypotheses, and the sum over Ioc j (h+l) (higher terms vanish) match the source."
+   },
+   "provenance": {
+    "whole_key": "a6d1dea3597cb2ac13a53cd632e4302286e51d4622553317b2b87d4705a29862",
+    "child_key": "3ab51c3306b8d41973651df6ee02380528e229449f7af61b3e8fa4543b2c6954",
+    "whole_proposal_sha256": "1aae04723aab476a201115ee8fcf2644e85688224bccc7512184f026826d20f7",
+    "whole_audit_sha256": "9587198a036151d35dbd0dec33afc5bd48f9502cf331a88279e6c96edb2bde95",
+    "proposal_sha256": "92d500c60f02db4377b269a9f06016a6eb7e14157a50b4fa3886dec3c671ea3d",
+    "audit_sha256": "8c45afcbcc250a8a319b7a1d81457b7ac94d66ec5ce0e89172cb65660bd3a7de"
+   }
+  },
+  {
+   "id": "direct-627962c0f8171f265a34f416",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2fd533b71efab0c8feb9408547196454af25952010c47c7472566ee4b93116bf",
+    "bytes": 15698,
+    "locator": "quote_1: bytes 4885..5005 sha256 fcb4bb37141a1af74697f56573f4ab42415d143df93260df1cd8bece4c67668b"
+   },
+   "lean": "import Mathlib\n\n-- Saturated paths from the root o to v in a finite poset (source: gamma(v), Section 1).\ninductive PCPath {P : Type} [PartialOrder P] (o : P) : P → Type\n  | nil : PCPath o o\n  | cons {u v : P} : PCPath o u → u ⋖ v → PCPath o v\n\n-- Members of cs(P) (Section 1).\nstructure PCFam {P : Type} [PartialOrder P] (o : P) where\n  part : ∀ v : P, Setoid (PCPath o v)\n  compat : ∀ {u v : P} (h : u ⋖ v) (x y : PCPath o u),\n    (part u).r x y → (part v).r (PCPath.cons x h) (PCPath.cons y h)\n\n-- Order of cs(P): finer partitions are higher, so A ≤ B iff B refines A.\ndef PCFam.le {P : Type} [PartialOrder P] {o : P} (A B : PCFam o) : Prop :=\n  ∀ v x y, (B.part v).r x y → (A.part v).r x y\n\n-- Rank rho(A) = sum_v (|A_v| - 1).\nnoncomputable def PCFam.rank {P : Type} [PartialOrder P] {o : P} (A : PCFam o) : ℕ :=\n  ∑ᶠ v : P, (Nat.card (Quotient (A.part v)) - 1)\n\n-- The base P(F) of Section 1 for a rooted forest F with ancestry relation `le`\n-- (encoded as sets ordered by inclusion; see lean notes).\nopen Classical in\nnoncomputable def FGEnc {V : Type} [Fintype V] (le : V → V → Prop) (x : V) : Finset (Bool ⊕ V) :=\n  Finset.univ.filter (fun z : Bool ⊕ V => match z with | Sum.inl _ => True | Sum.inr y => le y x)\n\nabbrev FGBase {V : Type} [Fintype V] (le : V → V → Prop) : Type :=\n  {S : Finset (Bool ⊕ V) // S = ∅ ∨ S = {Sum.inl true} ∨ S = {Sum.inl false} ∨ ∃ x, S = FGEnc le x}\n\ndef FGRoot {V : Type} [Fintype V] (le : V → V → Prop) : FGBase le := ⟨∅, Or.inl rfl⟩\n\n-- Two chains on p, q vertices with h, l extra leaves on their last vertices (Theorem 1).\nabbrev BroomV (p q h l : ℕ) : Type := Fin p ⊕ Fin q ⊕ Fin h ⊕ Fin l\n\ndef broomLe (p q h l : ℕ) : BroomV p q h l → BroomV p q h l → Prop\n  | Sum.inl i, Sum.inl j => i ≤ j\n  | Sum.inl _, Sum.inr (Sum.inr (Sum.inl _)) => True\n  | Sum.inr (Sum.inl i), Sum.inr (Sum.inl j) => i ≤ j\n  | Sum.inr (Sum.inl _), Sum.inr (Sum.inr (Sum.inr _)) => True\n  | Sum.inr (Sum.inr (Sum.inl a)), Sum.inr (Sum.inr (Sum.inl b)) => a = b\n  | Sum.inr (Sum.inr (Sum.inr a)), Sum.inr (Sum.inr (Sum.inr b)) => a = b\n  | _, _ => False\n\nnoncomputable def broomRank (p q h l k : ℕ) : ℕ :=\n  Nat.card {A : PCFam (FGRoot (broomLe p q h l)) // A.rank = k}\n\ndef LogConcaveSeq (r : ℕ → ℕ) : Prop := ∀ k : ℕ, 1 ≤ k → r (k - 1) * r (k + 1) ≤ r k ^ 2\n\ndef UnimodalSeq (r : ℕ → ℕ) : Prop :=\n  ∃ m : ℕ, (∀ i j : ℕ, i ≤ j → j ≤ m → r i ≤ r j) ∧ (∀ i j : ℕ, m ≤ i → i ≤ j → r j ≤ r i)\n\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 13 ≤ N → ∃ p q h l : ℕ, 0 < p ∧ 0 < q ∧ 0 < h ∧ 0 < l ∧ l ≤ p ∧ h ≤ q ∧\n    Nat.card (FGBase (broomLe p q h l)) = N ∧\n    (∃ inst : DistribLattice (PCFam (FGRoot (broomLe p q h l))),\n      ∀ A B : PCFam (FGRoot (broomLe p q h l)),\n        (letI := inst; A ≤ B) ↔ PCFam.le A B) ∧\n    ¬ LogConcaveSeq (broomRank p q h l) ∧ ¬ UnimodalSeq (broomRank p q h l)\n",
+   "target_sha256": "b562036e7e6ad8cc6df973c3737fd79cccd6b696a9e828c1e60431ed36bfaab4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b562036e7e6ad8cc6df973c3737fd79cccd6b696a9e828c1e60431ed36bfaab4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:19:11.321643736Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1: cs(P), rank sizes r_k, the base P(F) for the two-chain-with-leaves forest F. A sequence r is log-concave if r_k^2 >= r_{k-1} r_{k+1} for all k>=1; unimodal if it weakly increases up to some index and weakly decreases afterwards.",
+     "domains": "N natural number; base P a finite rooted poset with N elements; ranks r_k natural numbers.",
+     "quantifiers": "For all N>=13 there exists a base P with |P|=N such that cs(P) is a distributive lattice and the sequence (r_k) is neither log-concave nor unimodal.",
+     "assumptions": "N>=13 only.",
+     "conclusions": "Existence of an N-element base (the proof takes (h,l,p,q)=(3,2,2,N-10), N=3+s+h+l) with distributive cs(P) whose rank sequence has a strict dip 11,10,11, hence fails both log-concavity (10^2<11^2) and unimodality.",
+     "boundaries": "N=13 is the smallest case (Jacobson-Kezdy-Seif/Brown tree). All larger N are included.",
+     "nonvacuity": "Explicit: N=13 with (p,q,h,l)=(2,3,3,2) gives ranks 11,10,11 at s,s+1,s+2.",
+     "why_useful": "Negatively answers Froese and George's Question 1 on log-concavity/unimodality of path-cover ranks, even within distributive lattices.",
+     "prerequisites": "The rank formula of Theorem 1 (c1); distributivity from the downset description of Section 1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Distributive path-cover lattices with non-log-concave, non-unimodal ranks for every base size at least 13",
+     "statement": "Let $\\mathrm{cs}(P)$ and its rank sizes $r_k$ be as in the two-broom statement. A sequence $r$ is log-concave if $r_k^2\\ge r_{k-1}r_{k+1}$ for all $k\\ge1$, and unimodal if it weakly increases up to some index and weakly decreases afterwards. For every $N\\ge13$ there is an $N$-element base $P$ such that $\\mathrm{cs}(P)$ is a distributive lattice and the sequence $(r_k)$ is neither log-concave nor unimodal. The witness is a two-broom base $P(F)$ with $(h,l,p,q)=(3,2,2,N-10)$, so $N=3+s+h+l$.",
+     "motivation": "This answers Froese and George's Question 1 (are the ranks of path-cover lattices log-concave or unimodal?) in the negative, even among distributive path-cover lattices.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It transfers the rooted-tree example of Jacobson, Kézdy and Seif (1995), as given by Brown (2019), to path covers, and answers Question 1 of Froese and George.",
+     "contribution": "The rank formula for the two-broom base gives consecutive rank sizes $11,10,11$ at $s,s+1,s+2$. This is a strict dip, so $10^2<11\\cdot11$ and unimodality fails. Distributivity follows from the downset description of the path-cover lattice of a forest base. Taking $q=N-10$ realizes every $N\\ge13$, with $N=13$ the smallest case."
+    },
+    "zh": {
+     "title": "对每个不小于 13 的底集大小都存在秩序列既非对数凹又非单峰的分配型路径覆盖格",
+     "statement": "设 $\\mathrm{cs}(P)$ 及其秩大小 $r_k$ 如双扫帚命题中所定义。序列 $r$ 称为对数凹，若对所有 $k\\ge1$ 有 $r_k^2\\ge r_{k-1}r_{k+1}$；称为单峰，若它先弱递增到某个指标，之后弱递减。对每个 $N\\ge13$，存在一个 $N$ 元素的底集 $P$，使得 $\\mathrm{cs}(P)$ 是分配格，且序列 $(r_k)$ 既不是对数凹的也不是单峰的。见证为双扫帚底集 $P(F)$，参数为 $(h,l,p,q)=(3,2,2,N-10)$，此时 $N=3+s+h+l$。",
+     "motivation": "这在否定的方向上回答了 Froese 和 George 的问题 1（路径覆盖格的秩是否对数凹或单峰？），即使限制在分配型路径覆盖格内也是如此。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它把 Jacobson、Kézdy 和 Seif（1995）的有根树例子（如 Brown（2019）所给出）移植到路径覆盖上，并回答了 Froese 与 George 的问题 1。",
+     "contribution": "双扫帚底集的秩公式给出在 $s,s+1,s+2$ 处连续的秩大小 $11,10,11$。这是严格的下陷，故 $10^2<11\\cdot11$，单峰性也不成立。分配性来自森林底集的路径覆盖格的下集刻画。取 $q=N-10$ 即可实现每个 $N\\ge13$，其中 $N=13$ 是最小情形。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the headline answer to Question 1, but it needs the rank formula and the downset description first.",
+     "zh": "这是对问题 1 的主要回答，但需要先掌握秩公式与下集刻画。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-fc12ffe21e0abee8e2a6a22b"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-b7ba2ba3e9359b8fd4be984a"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For each N>=13 the Lean gives a broom base with Nat.card = 3+p+q+h+l = N, a DistribLattice structure whose order is refinement, and a rank sequence that is not log-concave and not unimodal under the standard definitions. The proof's witness (3,2,2,N-10) satisfies the side conditions, so the statement is non-vacuous and faithful."
+   },
+   "provenance": {
+    "whole_key": "a6d1dea3597cb2ac13a53cd632e4302286e51d4622553317b2b87d4705a29862",
+    "child_key": "d49601842545513b5c036a262cf9ad9caa014e4aa320aa37905e6fb49269920e",
+    "whole_proposal_sha256": "1aae04723aab476a201115ee8fcf2644e85688224bccc7512184f026826d20f7",
+    "whole_audit_sha256": "9587198a036151d35dbd0dec33afc5bd48f9502cf331a88279e6c96edb2bde95",
+    "proposal_sha256": "243ba8487d13bdef3d6d148e697e0d8963f34bab90f037b75046b47f0bb6fb3c",
+    "audit_sha256": "641c189052960d0cd6498a47042eee23ce25fbbeaae8b704c882ebffc9230abe"
+   }
+  },
+  {
+   "id": "direct-b7ba2ba3e9359b8fd4be984a",
+   "candidate": "c3",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2fd533b71efab0c8feb9408547196454af25952010c47c7472566ee4b93116bf",
+    "bytes": 15698,
+    "locator": "quote_1: bytes 10723..10799 sha256 5b34d12b6429033730fdb7735bcd5e1c23466dcc24571b434e09ebb988bb52d7"
+   },
+   "lean": "import Mathlib\n\n-- Saturated paths from the root o to v in a finite poset (source: gamma(v), Section 1).\ninductive PCPath {P : Type} [PartialOrder P] (o : P) : P → Type\n  | nil : PCPath o o\n  | cons {u v : P} : PCPath o u → u ⋖ v → PCPath o v\n\n-- Members of cs(P) (Section 1).\nstructure PCFam {P : Type} [PartialOrder P] (o : P) where\n  part : ∀ v : P, Setoid (PCPath o v)\n  compat : ∀ {u v : P} (h : u ⋖ v) (x y : PCPath o u),\n    (part u).r x y → (part v).r (PCPath.cons x h) (PCPath.cons y h)\n\n-- Order of cs(P): finer partitions are higher, so A ≤ B iff B refines A.\ndef PCFam.le {P : Type} [PartialOrder P] {o : P} (A B : PCFam o) : Prop :=\n  ∀ v x y, (B.part v).r x y → (A.part v).r x y\n\ndef wishpool_target_prop : Prop :=\n  ∀ (L : Type) [Lattice L] [Finite L],\n    ((∃ (P : Type) (_ : Fintype P) (_ : PartialOrder P) (o : P), (∀ x : P, o ≤ x) ∧\n        ∃ e : L ≃ PCFam o, ∀ a b : L, a ≤ b ↔ PCFam.le (e a) (e b)) ∧\n      (∀ a b c : L, a ⊓ (b ⊔ c) = (a ⊓ b) ⊔ (a ⊓ c))) ↔\n    ∃ (F : Type) (_ : Fintype F) (_ : PartialOrder F),\n      (∀ x y z : F, y ≤ x → z ≤ x → y ≤ z ∨ z ≤ y) ∧ Nonempty (L ≃o LowerSet F)\n",
+   "target_sha256": "ddb9abb5db97bac55981202e57f38878c4f6908a9d00770408695359760e2d64",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ddb9abb5db97bac55981202e57f38878c4f6908a9d00770408695359760e2d64",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:19:20.026034020Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "cs(P) as in c1. A rooted forest is a finite poset (ancestry order) in which the set of predecessors of each element is a chain. The downset lattice is the lattice of lower sets ordered by inclusion.",
+     "domains": "L a finite lattice; P a finite poset with least element; F a finite forest.",
+     "quantifiers": "For every finite lattice L: (L is isomorphic to cs(P) for some finite rooted poset P and L is distributive) iff L is isomorphic to the lattice of downsets of some finite rooted forest F.",
+     "assumptions": "L finite lattice; P finite with least element.",
+     "conclusions": "Equivalence between being a distributive path-cover lattice and being a forest downset lattice.",
+     "boundaries": "Empty forest gives the one-element lattice, realized by P={0-hat}.",
+     "nonvacuity": "Section 1 constructs P(F) with cs(P(F)) the downset lattice of F (e.g. F a single vertex gives a 2-element lattice).",
+     "why_useful": "Pins down exactly which path-cover lattices are distributive, recovering the Froese-George description.",
+     "prerequisites": "Theorem 2 (recognition) plus Section 1's downset description; Froese-George Theorem 4 and Remark 4."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Distributive path-cover lattices are exactly downset lattices of rooted forests",
+     "statement": "A rooted forest is a finite poset (ordered by ancestry) in which the set of predecessors of each element is a chain. Its downset lattice is the lattice of lower sets ordered by inclusion. For every finite lattice $L$: $L$ is isomorphic to $\\mathrm{cs}(P)$ for some finite poset $P$ with least element and $L$ is distributive, if and only if $L$ is isomorphic to the lattice of downsets of some finite rooted forest.",
+     "motivation": "It identifies exactly which path-cover lattices are distributive. This is the structural tool for producing distributive counterexamples to log-concavity.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, who say it recovers Theorem 4 and Remark 4 of Froese and George.",
+     "contribution": "One direction uses the construction $P(F)$, whose path-cover lattice is the downset lattice of $F$. The other direction uses the recognition theorem to show that a distributive path-cover lattice must come from a forest base. The empty forest gives the one-element lattice, realized by $P=\\{\\hat0\\}$."
+    },
+    "zh": {
+     "title": "分配型路径覆盖格恰为有根森林的下集格",
+     "statement": "有根森林是有限偏序集（按祖先关系排序），其中每个元素的前驱集合都是一条链。它的下集格是按包含关系排序的下集构成的格。对每个有限格 $L$：$L$ 同构于某个有最小元的有限偏序集 $P$ 的 $\\mathrm{cs}(P)$ 且 $L$ 是分配格，当且仅当 $L$ 同构于某个有限有根森林的下集格。",
+     "motivation": "它精确地确定了哪些路径覆盖格是分配格，是构造对数凹性的分配型反例的结构工具。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，他们指出这恢复了 Froese 与 George 的定理 4 和注记 4。",
+     "contribution": "一个方向使用构造 $P(F)$，其路径覆盖格正是 $F$ 的下集格。另一个方向使用识别定理，证明分配型路径覆盖格必来自森林底集。空森林给出单元素格，由 $P=\\{\\hat0\\}$ 实现。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A clean structural classification, but its hard direction relies on the recognition theorem.",
+     "zh": "这是一个清晰的结构分类，但其较难的方向依赖识别定理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c6",
+      "target_identity": "direct-bf0e57a1d95a2e8dcd457b49"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean says that for every finite lattice L, (L order-isomorphic to cs(P) for a finite poset with least element, and L distributive) iff L is order-isomorphic to LowerSet F for a finite forest (principal downsets are chains). This is the corollary, with the forest ordered by ancestry so that downsets contain all predecessors as in Section 1. Order bijection is equivalent to lattice isomorphism."
+   },
+   "provenance": {
+    "whole_key": "a6d1dea3597cb2ac13a53cd632e4302286e51d4622553317b2b87d4705a29862",
+    "child_key": "92ed10ba652ec7caf32fff576eb2b9044dfe4519957e600522d3db91426002c3",
+    "whole_proposal_sha256": "1aae04723aab476a201115ee8fcf2644e85688224bccc7512184f026826d20f7",
+    "whole_audit_sha256": "9587198a036151d35dbd0dec33afc5bd48f9502cf331a88279e6c96edb2bde95",
+    "proposal_sha256": "a183222ac989065400612960aaeda97410dc1504fbfe088dd3493b7a25e4a7f3",
+    "audit_sha256": "2ab8ee8386439c9ec4b226167df43bd514afbcc3981a1472f57dc0ab63a47cc2"
+   }
+  },
+  {
+   "id": "direct-0fc210b3a69c7b21b72f350a",
+   "candidate": "c4",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2fd533b71efab0c8feb9408547196454af25952010c47c7472566ee4b93116bf",
+    "bytes": 15698,
+    "locator": "quote_1: bytes 11943..12238 sha256 d40a12e7846627de1fe10e58716642cf9e05ff8b558212c22039ca35c3b63f6e"
+   },
+   "lean": "import Mathlib\n\n-- Saturated paths from the root o to v in a finite poset (source: gamma(v), Section 1).\ninductive PCPath {P : Type} [PartialOrder P] (o : P) : P → Type\n  | nil : PCPath o o\n  | cons {u v : P} : PCPath o u → u ⋖ v → PCPath o v\n\n-- Members of cs(P) (Section 1).\nstructure PCFam {P : Type} [PartialOrder P] (o : P) where\n  part : ∀ v : P, Setoid (PCPath o v)\n  compat : ∀ {u v : P} (h : u ⋖ v) (x y : PCPath o u),\n    (part u).r x y → (part v).r (PCPath.cons x h) (PCPath.cons y h)\n\n-- Order of cs(P): finer partitions are higher, so A ≤ B iff B refines A.\ndef PCFam.le {P : Type} [PartialOrder P] {o : P} (A B : PCFam o) : Prop :=\n  ∀ v x y, (B.part v).r x y → (A.part v).r x y\n\nopen Classical in\n-- \"Special\" subgroups of ∏_v Sym(γ(v)) (Corollary): generated by the single-coordinate\n-- transpositions they contain, and closed under extending such a transposition along an edge\n-- (swap the two extended paths at the next vertex, fix everything else).\ndef PCSpecial {P : Type} [PartialOrder P] (o : P)\n    (H : Subgroup (∀ v : P, Equiv.Perm (PCPath o v))) : Prop :=\n  H = Subgroup.closure {g | ∃ (v : P) (p q : PCPath o v), p ≠ q ∧\n      g = Pi.mulSingle v (Equiv.swap p q) ∧ g ∈ H} ∧\n  ∀ (u v : P) (h : u ⋖ v) (p q : PCPath o u), p ≠ q →\n    Pi.mulSingle u (Equiv.swap p q) ∈ H →\n    Pi.mulSingle v (Equiv.swap (PCPath.cons p h) (PCPath.cons q h)) ∈ H\n\ndef wishpool_target_prop : Prop :=\n  ∀ (P : Type) (_ : Fintype P) (_ : PartialOrder P) (o : P), (∀ x : P, o ≤ x) →\n    ∃ e : PCFam o ≃ {H : Subgroup (∀ v : P, Equiv.Perm (PCPath o v)) // PCSpecial o H},\n      ∀ A B : PCFam o, PCFam.le A B ↔ (e B).1 ≤ (e A).1\n",
+   "target_sha256": "1ed8d5b9e65456a4717594970356d80051e0a2bef6a29ef64ff930ae033f3ee8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1ed8d5b9e65456a4717594970356d80051e0a2bef6a29ef64ff930ae033f3ee8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:19:28.836708914Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "cs(P) as in c1. A subgroup H of the product of the symmetric groups Sym(gamma(v)) is special if it is generated by the single-coordinate transpositions it contains, and is closed under extending a transposition (p q) at u along an edge u<.v to the transposition swapping the two extended paths at v (everything else fixed).",
+     "domains": "P finite poset with least element; H subgroup of the product over v of Sym(gamma(v)).",
+     "quantifiers": "For every finite rooted poset P there is a bijection between cs(P) and the set of special subgroups reversing the order.",
+     "assumptions": "P finite with least element.",
+     "conclusions": "Order-reversing bijection (finer partition ↔ smaller subgroup is the order-preserving direction of inclusion reversed relative to the lattice order, i.e. A<=B iff H_B ⊆ H_A).",
+     "boundaries": "Trivial coordinates (single-path vertices) have trivial symmetric group; P={0-hat} gives one family and the trivial subgroup.",
+     "nonvacuity": "Any P with a vertex of at least two paths gives nontrivial examples; e.g. a diamond.",
+     "why_useful": "Gives the special-subobject correspondence sought by Froese and George in Section 4.",
+     "prerequisites": "The block/permutation correspondence of partitions; compatibility ↔ extension closure."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Path covers correspond to special subgroups of the product of permutation groups",
+     "statement": "For a finite poset $P$ with least element, consider the product $\\prod_v \\mathrm{Sym}(\\gamma(v))$ of the symmetric groups on the path sets. A subgroup $H$ is special if it is generated by the single-coordinate transpositions it contains, and it is closed under extending a transposition $(p\\ q)$ at $u$ along an edge $u\\lessdot v$ to the transposition at $v$ swapping the two extended paths (everything else fixed). There is a bijection between $\\mathrm{cs}(P)$ and the set of special subgroups that reverses order: $A\\le B$ (B refines A) iff $H_B\\subseteq H_A$.",
+     "motivation": "Froese and George looked for a description of path covers as special subobjects of a group. This gives the algebraic correspondence.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering a question of Froese and George.",
+     "contribution": "A partition of a path set corresponds to the subgroup generated by transpositions within its blocks. Compatibility of the family along edges translates into closure of the subgroup under extending transpositions along edges. Together these give the order-reversing bijection."
+    },
+    "zh": {
+     "title": "路径覆盖对应于置换群乘积的特殊子群",
+     "statement": "对有最小元的有限偏序集 $P$，考虑路径集上对称群的乘积 $\\prod_v \\mathrm{Sym}(\\gamma(v))$。子群 $H$ 称为特殊的，如果它由其所含的单坐标对换生成，并且对沿边 $u\\lessdot v$ 延拓对换封闭，即 $u$ 处的对换 $(p\\ q)$ 延拓为 $v$ 处交换这两条延拓路径的对换（其余不动）。$\\mathrm{cs}(P)$ 与特殊子群之集之间存在一个反序双射：$A\\le B$（B 细化 A）当且仅当 $H_B\\subseteq H_A$。",
+     "motivation": "Froese 和 George 曾寻求将路径覆盖描述为某个群的特殊子对象。这给出了该代数对应。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，回答了 Froese 与 George 的一个问题。",
+     "contribution": "路径集的一个划分对应于由其块内对换生成的子群。沿边的族相容性转化为子群对沿边延拓对换的封闭性。二者合起来给出反序双射。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct translation between partitions and subgroups. It is approachable but independent of the main counterexample.",
+     "zh": "这是划分与子群之间的直接翻译，较易入手，但与主要反例无关。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "PCSpecial says H is the closure of the single-coordinate transpositions Pi.mulSingle v (swap p q) lying in H and is closed under extending such a transposition along a cover to the swap of the two extended paths. The order reversal (A<=B iff e B <= e A, finer = higher) matches the source's convention and proof."
+   },
+   "provenance": {
+    "whole_key": "a6d1dea3597cb2ac13a53cd632e4302286e51d4622553317b2b87d4705a29862",
+    "child_key": "03882e323befbb2809a3ef8f39823985c345681d41acff1da7532414baee36f2",
+    "whole_proposal_sha256": "1aae04723aab476a201115ee8fcf2644e85688224bccc7512184f026826d20f7",
+    "whole_audit_sha256": "9587198a036151d35dbd0dec33afc5bd48f9502cf331a88279e6c96edb2bde95",
+    "proposal_sha256": "bd3fab5a566246bfef9c0834d991a3b4b600114e5571f7dc819d6756964f791a",
+    "audit_sha256": "b1d04535897f0f825af0d0ec12647f8bfd52decc5e70c8669ede9b323a0f6352"
+   }
+  },
+  {
+   "id": "direct-1d3fb40b8854b65819df0539",
+   "candidate": "c5",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2fd533b71efab0c8feb9408547196454af25952010c47c7472566ee4b93116bf",
+    "bytes": 15698,
+    "locator": "quote_1: bytes 13373..13742 sha256 cf064869974153b6986092c681adc2d7dded6453b67c83c550057498bb7c2c81"
+   },
+   "lean": "import Mathlib\n\n-- Saturated paths from the root o to v in a finite poset (source: gamma(v), Section 1).\ninductive PCPath {P : Type} [PartialOrder P] (o : P) : P → Type\n  | nil : PCPath o o\n  | cons {u v : P} : PCPath o u → u ⋖ v → PCPath o v\n\n-- Members of cs(P) (Section 1).\nstructure PCFam {P : Type} [PartialOrder P] (o : P) where\n  part : ∀ v : P, Setoid (PCPath o v)\n  compat : ∀ {u v : P} (h : u ⋖ v) (x y : PCPath o u),\n    (part u).r x y → (part v).r (PCPath.cons x h) (PCPath.cons y h)\n\n-- Order of cs(P): finer partitions are higher, so A ≤ B iff B refines A.\ndef PCFam.le {P : Type} [PartialOrder P] {o : P} (A B : PCFam o) : Prop :=\n  ∀ v x y, (B.part v).r x y → (A.part v).r x y\n\n-- A → B (Section 3): every edge extension sends each A_u-block into a single B_v-block.\ndef PCFam.arrow {P : Type} [PartialOrder P] {o : P} (A B : PCFam o) : Prop :=\n  ∀ {u v : P} (h : u ⋖ v) (x y : PCPath o u),\n    (A.part u).r x y → (B.part v).r (PCPath.cons x h) (PCPath.cons y h)\n\n-- b(C): number of B_v-blocks contained in the A_v-block C (C given as a class of A_v).\nnoncomputable def PCFam.bcount {P : Type} [PartialOrder P] {o : P} (A B : PCFam o) (v : P)\n    (C : Quotient (A.part v)) : ℕ :=\n  Set.ncard ((fun x => (Quotient.mk (B.part v) x)) '' {x | Quotient.mk (A.part v) x = C})\n\n-- The product formula of Theorem 6 (value of mu(A,B) when A → B).\nnoncomputable def PCFam.mobProd {P : Type} [PartialOrder P] {o : P} (A B : PCFam o) : ℤ :=\n  ∏ᶠ v : P, ∏ᶠ C : Quotient (A.part v),\n    (-1 : ℤ) ^ (A.bcount B v C - 1) * ((A.bcount B v C - 1).factorial : ℤ)\n\n-- mu is characterised by mu(A,A) = 1 and sum_{A ≤ D ≤ B} mu(A,D) = 0 for A < B.\nopen Classical in\ndef wishpool_target_prop : Prop :=\n  ∀ (P : Type) (_ : Fintype P) (_ : PartialOrder P) (o : P), (∀ x : P, o ≤ x) →\n    ∀ μ : PCFam o → PCFam o → ℤ,\n      (∀ A : PCFam o, μ A A = 1) →\n      (∀ A B : PCFam o, PCFam.le A B → A ≠ B →\n        ∑ᶠ D : PCFam o, (if PCFam.le A D ∧ PCFam.le D B then μ A D else 0) = 0) →\n      ∀ A B : PCFam o, PCFam.le A B →\n        μ A B = if PCFam.arrow A B then PCFam.mobProd A B else 0\n",
+   "target_sha256": "bd5a6b3b45cd654473af9b6de0ce6d6b9972fd371f4ba49dc23c75ccd81f5b6c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bd5a6b3b45cd654473af9b6de0ce6d6b9972fd371f4ba49dc23c75ccd81f5b6c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:19:37.766926531Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "cs(P) as in c1. For A<=B (B refines A) and a block C of A_v, b(C) is the number of B_v-blocks contained in C. A→B means every edge extension sends each A_u-block into a single B_v-block. mu is the Möbius function of the poset cs(P).",
+     "domains": "P finite poset with least element; A,B in cs(P) with A<=B; mu integer valued.",
+     "quantifiers": "For every finite rooted poset P and all A<=B in cs(P): mu(A,B) equals the product (if A→B) or 0 (otherwise).",
+     "assumptions": "A<=B in cs(P).",
+     "conclusions": "The product formula; the 'in particular' statement (bottom-to-top value zero unless every vertex with several paths is maximal, in which case one factor per such vertex with b(C)=|gamma(v)|) follows by specialization and is not separately formalized.",
+     "boundaries": "A=B gives empty/trivial blocks b(C)=1 and mu=1 (A→A holds). Vertices with single path contribute factor 1.",
+     "nonvacuity": "Any P gives cs(P) nonempty; e.g. a base with a vertex having 2 paths gives mu=-1 on its cover relation.",
+     "why_useful": "Answers the Möbius function question of Froese and George for all intervals, directly from the base.",
+     "prerequisites": "Möbius function of partition lattices (signed factorial), product recurrence, structure of compatible families."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Möbius function of every interval of a path-cover lattice",
+     "statement": "Let $P$ be a finite poset with least element and $A\\le B$ in $\\mathrm{cs}(P)$ (B refines A). For a block $C$ of $A_v$, let $b(C)$ be the number of blocks of $B_v$ contained in $C$. Write $A\\to B$ if every edge extension sends each $A_u$-block into a single $B_v$-block. Then the Möbius function satisfies $\\mu(A,B)=\\prod_{v\\in P}\\prod_{C\\in A_v}(-1)^{b(C)-1}(b(C)-1)!$ if $A\\to B$, and $\\mu(A,B)=0$ otherwise. In particular, the bottom-to-top value is zero unless every vertex with several paths is maximal, and when this holds the product has one factor per vertex with $b(C)=|\\gamma(v)|$.",
+     "motivation": "Froese and George asked for the Möbius function of path-cover lattices. This gives it for every interval directly from the base.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering the Möbius-function question of Froese and George.",
+     "contribution": "The proof reduces to the known Möbius function of partition lattices, whose values are signed factorials, and combines it with the product recurrence. The compatibility condition decides when the interval factors this way. When it fails the value is zero."
+    },
+    "zh": {
+     "title": "路径覆盖格每个区间的 Möbius 函数",
+     "statement": "设 $P$ 为有最小元的有限偏序集，$A\\le B$ 属于 $\\mathrm{cs}(P)$（B 细化 A）。对 $A_v$ 的块 $C$，令 $b(C)$ 为 $B_v$ 中包含于 $C$ 的块的个数。若每个边延拓都把每个 $A_u$ 的块映入某个 $B_v$ 的单一块，记作 $A\\to B$。则 Möbius 函数满足：若 $A\\to B$，则 $\\mu(A,B)=\\prod_{v\\in P}\\prod_{C\\in A_v}(-1)^{b(C)-1}(b(C)-1)!$；否则 $\\mu(A,B)=0$。特别地，自底至顶的值为零，除非每个有多于一条路径的顶点都是极大元；当此条件成立时，乘积对每个顶点有一个因子，其中 $b(C)=|\\gamma(v)|$。",
+     "motivation": "Froese 和 George 询问过路径覆盖格的 Möbius 函数。这里直接由底集给出每个区间的值。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，回答了 Froese 与 George 关于 Möbius 函数的问题。",
+     "contribution": "证明归结为划分格已知的 Möbius 函数（带符号的阶乘），并结合乘积递推。相容性条件决定区间是否以此方式分解。条件不成立时值为零。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "An explicit formula whose proof uses classical partition-lattice facts. It is self-contained but technical to state.",
+     "zh": "这是一个显式公式，其证明使用经典的划分格事实，自足但表述较技术性。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mu is characterized by mu(A,A)=1 and the zero-sum recurrence, which determines it uniquely on A<=B, and the conclusion is the displayed case formula with b(C) the number of B_v-blocks in the A_v-block C (>=1, no truncation) and A->B the edge condition. This is exactly the main displayed statement of Theorem 3; hypotheses are satisfiable by the true Möbius function."
+   },
+   "provenance": {
+    "whole_key": "a6d1dea3597cb2ac13a53cd632e4302286e51d4622553317b2b87d4705a29862",
+    "child_key": "845ea17d80ee618f5204939c3bcb1c992057f94e57f330535b80bde32cce4c6f",
+    "whole_proposal_sha256": "1aae04723aab476a201115ee8fcf2644e85688224bccc7512184f026826d20f7",
+    "whole_audit_sha256": "9587198a036151d35dbd0dec33afc5bd48f9502cf331a88279e6c96edb2bde95",
+    "proposal_sha256": "68122fd198df32f5b863be6fd3647a82a8861f8eb0fdb5cc66ffa4de36a26030",
+    "audit_sha256": "2da0555fc9d4f94adecefc56a0ee783ce17ba6efa413ba179a916cc9595ad72c"
+   }
+  },
+  {
+   "id": "direct-bf0e57a1d95a2e8dcd457b49",
+   "candidate": "c6",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2fd533b71efab0c8feb9408547196454af25952010c47c7472566ee4b93116bf",
+    "bytes": 15698,
+    "locator": "quote_1: bytes 6923..7031 sha256 458086fe9c17b65e189c0ff41aabe414dc121d87d132a63bf247208d57bab1b0"
+   },
+   "lean": "import Mathlib\n\n-- Saturated paths from the root o to v in a finite poset (source: gamma(v), Section 1).\ninductive PCPath {P : Type} [PartialOrder P] (o : P) : P → Type\n  | nil : PCPath o o\n  | cons {u v : P} : PCPath o u → u ⋖ v → PCPath o v\n\n-- Members of cs(P) (Section 1).\nstructure PCFam {P : Type} [PartialOrder P] (o : P) where\n  part : ∀ v : P, Setoid (PCPath o v)\n  compat : ∀ {u v : P} (h : u ⋖ v) (x y : PCPath o u),\n    (part u).r x y → (part v).r (PCPath.cons x h) (PCPath.cons y h)\n\n-- Order of cs(P): finer partitions are higher, so A ≤ B iff B refines A.\ndef PCFam.le {P : Type} [PartialOrder P] {o : P} (A B : PCFam o) : Prop :=\n  ∀ v x y, (B.part v).r x y → (A.part v).r x y\n\n-- Lattice congruence: an equivalence relation preserved by meet and join (Section 3).\ndef IsCong {L : Type} [Lattice L] (r : L → L → Prop) : Prop :=\n  Equivalence r ∧ ∀ a b c d, r a b → r c d → r (a ⊓ c) (b ⊓ d) ∧ r (a ⊔ c) (b ⊔ d)\n\n-- Maximal proper congruence.\ndef IsMaxProperCong {L : Type} [Lattice L] (r : L → L → Prop) : Prop :=\n  IsCong r ∧ (∃ a b, ¬ r a b) ∧\n    ∀ s : L → L → Prop, IsCong s → (∃ a b, ¬ s a b) → (∀ a b, r a b → s a b) → ∀ a b, s a b → r a b\n\n-- Order of Part(X): bottom is one block, top is discrete; s ≤ t iff t refines s.\ndef PartLE {X : Type} (s t : Setoid X) : Prop := ∀ a b, t.r a b → s.r a b\n\n-- u < v in V: u ≠ v and no x has pi_u(x) bottom and pi_v(x) top.\ndef RecogLt {L V : Type} [Lattice L] (κ : V → L → L → Prop) (u v : V) : Prop :=\n  u ≠ v ∧ ¬ ∃ x : L, (∀ y, κ u (x ⊓ y) x) ∧ (∀ y, κ v (x ⊔ y) x)\n\ndef RCover {V : Type} (lt : V → V → Prop) (u v : V) : Prop :=\n  lt u v ∧ ∀ w, lt u w → ¬ lt w v\n\n-- φ identifies the quotient of L by κ with Part(X) (X finite with at least two points).\ndef RecogIdent {L : Type} [Lattice L] (κ : L → L → Prop) (X : Type) (φ : L → Setoid X) : Prop :=\n  (∀ x y, κ x y ↔ φ x = φ y) ∧ Function.Surjective φ ∧\n  (∀ x y, κ (x ⊓ y) x ↔ PartLE (φ x) (φ y)) ∧ Finite X ∧ 2 ≤ Nat.card X\n\n-- Composites of the injections f along saturated chains of V.\ninductive RChain {V : Type} (lt : V → V → Prop) {X : V → Type} (f : ∀ u v, X u → X v) :\n    ∀ u v : V, (X u → X v) → Prop\n  | single {u v : V} : RCover lt u v → RChain lt f u v (f u v)\n  | cons {u w v : V} {g : X w → X v} : RCover lt u w → RChain lt f w v g →\n      RChain lt f u v (g ∘ f u w)\n\n-- Test 1 of Section 3.\ndef RecogTest1 {L V : Type} [Lattice L] (κ : V → L → L → Prop) : Prop :=\n  (∀ x y, (∀ v, κ v x y) → x = y) ∧\n  (∀ u v, RecogLt κ u v → ¬ RecogLt κ v u) ∧\n  (∀ u v w, RecogLt κ u v → RecogLt κ v w → RecogLt κ u w) ∧\n  ∀ v, ∃ (X : Type) (φ : L → Setoid X), RecogIdent (κ v) X φ\n\n-- Test 2 of Section 3.\ndef RecogTest2 {L V : Type} [Lattice L] (κ : V → L → L → Prop) : Prop :=\n  ∃ (X : V → Type) (φ : ∀ v, L → Setoid (X v)) (f : ∀ u v, X u → X v),\n    (∀ v, RecogIdent (κ v) (X v) (φ v)) ∧\n    (∀ u v, RCover (RecogLt κ) u v → Function.Injective (f u v)) ∧\n    (∀ u u' v, RCover (RecogLt κ) u v → RCover (RecogLt κ) u' v → u ≠ u' →\n      Disjoint (Set.range (f u v)) (Set.range (f u' v))) ∧\n    ∀ u v, u ≠ v → ∀ (A : Setoid (X u)) (B : Setoid (X v)),\n      (∃ x : L, φ u x = A ∧ φ v x = B) ↔\n      ((RecogLt κ u v → ∀ g, RChain (RecogLt κ) f u v g → ∀ a b, A.r a b → B.r (g a) (g b)) ∧\n       (RecogLt κ v u → ∀ g, RChain (RecogLt κ) f v u g → ∀ a b, B.r a b → A.r (g a) (g b)))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (L : Type) [Lattice L] [Finite L] [Nonempty L],\n    (∃ (P : Type) (_ : Fintype P) (_ : PartialOrder P) (o : P), (∀ x : P, o ≤ x) ∧\n        ∃ e : L ≃ PCFam o, ∀ a b : L, a ≤ b ↔ PCFam.le (e a) (e b)) ↔\n    ∃ (V : Type) (_ : Finite V) (κ : V → L → L → Prop),\n      Function.Injective κ ∧ (∀ r, IsMaxProperCong r ↔ ∃ v, κ v = r) ∧\n      RecogTest1 κ ∧ RecogTest2 κ\n",
+   "target_sha256": "ab787152b88130d9ab88c6061f949d1694bd6efb212b18166585e3ef6ede10c6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ab787152b88130d9ab88c6061f949d1694bd6efb212b18166585e3ef6ede10c6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:22:29.328612548Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "cs(P) as in c1. Part(X): partitions of X, bottom = one block, top = discrete (finer is higher). A lattice congruence is an equivalence relation preserved by meet and join. The maximal proper congruences of L are indexed by v in V with quotient maps pi_v. For distinct u,v: u<v iff no x in L has pi_u(x) bottom and pi_v(x) top. Test 1: the pi_v jointly separate points, < is a strict partial order, and each quotient is isomorphic to Part(X_v) for a finite X_v with |X_v|>=2. Test 2: there are identifications of the quotients with Part(X_v) and injections f_uv: X_u -> X_v for covers u<.v in V, with disjoint incoming images at each v, such that for every pair of distinct indices the image of (pi_u,pi_v) is exactly: the full product if u,v incomparable; if u<v, all pairs (A_u,A_v) such that every composite of the f along a saturated chain from u to v sends each A_u-block into an A_v-block. One simultaneous choice works for all pairs.",
+     "domains": "L a finite (nonempty) lattice; V the finite index set of maximal proper congruences; X_v finite sets; P finite poset with least element.",
+     "quantifiers": "For every finite lattice L: (exists finite rooted poset P with L isomorphic to cs(P)) iff (the maximal proper congruences are indexed by V and Test 1 holds and there exist identifications phi_v, injections f_uv satisfying the disjointness and pair-image conditions of Test 2).",
+     "assumptions": "L finite lattice (nonempty, as every cs(P) is nonempty).",
+     "conclusions": "Equivalence between L being a path-cover lattice and L passing Tests 1 and 2.",
+     "boundaries": "One-element lattice: no proper congruences, V empty, tests hold vacuously, and L = cs({0-hat}). Tests are stated only for distinct index pairs; incomparable pairs require the full product.",
+     "nonvacuity": "Both sides hold for any cs(P), e.g. P={0-hat} or a base with a vertex having two paths (L = Part of a 2-point set).",
+     "why_useful": "Gives a finite test deciding from the lattice alone whether it is a path-cover lattice, answering Froese-George Question 2, and recovers the base poset with path counts.",
+     "prerequisites": "Simplicity of partition lattices, distributivity of the congruence lattice (via the majority term), compatible families form a sublattice of the product, and the pair-image extension argument given in the proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Recognition theorem: a finite lattice is a path-cover lattice iff it passes two congruence tests",
+     "statement": "Let $L$ be a finite nonempty lattice. For a set $X$, $\\mathrm{Part}(X)$ is the lattice of partitions of $X$ (bottom is one block, top is discrete; finer is higher). The maximal proper congruences of $L$ are indexed by a finite set $V$, with quotient maps $\\pi_v$. For distinct $u,v$, write $u<v$ iff no $x\\in L$ has $\\pi_u(x)$ bottom and $\\pi_v(x)$ top. Test 1: the $\\pi_v$ jointly separate points, $<$ is a strict partial order, and each quotient is isomorphic to $\\mathrm{Part}(X_v)$ for a finite $X_v$ with $|X_v|\\ge2$. Test 2: there are identifications of the quotients with $\\mathrm{Part}(X_v)$ and injections $f_{uv}:X_u\\to X_v$ for covers $u\\lessdot v$, with disjoint incoming images at each $v$, such that for every pair of distinct indices the image of $(\\pi_u,\\pi_v)$ is exactly the following. For incomparable $u,v$ it is the full product. For $u<v$ it is all pairs $(A_u,A_v)$ such that every composite of the $f$ along a saturated chain from $u$ to $v$ sends each $A_u$-block into an $A_v$-block. One simultaneous choice works for all pairs. Then $L\\cong\\mathrm{cs}(P)$ for some finite poset $P$ with least element if and only if $L$ passes both tests.",
+     "motivation": "Froese and George's Question 2 asks which finite lattices are path-cover lattices. This gives a finite test applied to the lattice alone, and recovers the base poset with its path counts.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering Question 2 of Froese and George and recovering the path-count poset of their Proposition 7.",
+     "contribution": "The proof uses that partition lattices are simple, so the maximal proper congruences of $\\mathrm{cs}(P)$ come from the vertices. It also uses that the congruence lattice is distributive (via a majority term) and that compatible families form a sublattice of the product of partition lattices. A pair-image extension argument shows the tests suffice to rebuild the base and the compatible-family structure."
+    },
+    "zh": {
+     "title": "识别定理：有限格是路径覆盖格当且仅当通过两项同余检验",
+     "statement": "设 $L$ 为有限非空格。对集合 $X$，$\\mathrm{Part}(X)$ 为 $X$ 的划分格（底为单块，顶为离散划分；越细越高）。$L$ 的极大真同余由有限集 $V$ 标号，商映射为 $\\pi_v$。对不同的 $u,v$，记 $u<v$ 当且仅当不存在 $x\\in L$ 使 $\\pi_u(x)$ 为底而 $\\pi_v(x)$ 为顶。检验 1：各 $\\pi_v$ 联合分离点，$<$ 是严格偏序，且每个商同构于某个有限集 $X_v$（$|X_v|\\ge2$）的 $\\mathrm{Part}(X_v)$。检验 2：存在商与 $\\mathrm{Part}(X_v)$ 的等同，以及对覆盖 $u\\lessdot v$ 的单射 $f_{uv}:X_u\\to X_v$，在每个 $v$ 处其入像互不相交，并且对每对不同指标，$(\\pi_u,\\pi_v)$ 的像恰为：若 $u,v$ 不可比，则为全乘积；若 $u<v$，则为所有满足下述条件的对 $(A_u,A_v)$：沿从 $u$ 到 $v$ 的任一饱和链的 $f$ 的复合都把 $A_u$ 的每个块映入某个 $A_v$ 的块。同一选择对所有对同时适用。则 $L\\cong\\mathrm{cs}(P)$（某个有最小元的有限偏序集 $P$）当且仅当 $L$ 通过两项检验。",
+     "motivation": "Froese 和 George 的问题 2 问哪些有限格是路径覆盖格。这里给出仅依赖于格本身的有限检验，并恢复带路径计数的底偏序集。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，回答了 Froese 与 George 的问题 2，并恢复了他们命题 7 中的路径计数偏序集。",
+     "contribution": "证明利用划分格是单的，从而 $\\mathrm{cs}(P)$ 的极大真同余来自顶点；还利用同余格是分配的（通过多数项）以及相容族构成划分格乘积的子格。一个像对延拓的论证表明这些检验足以重建底集与相容族结构。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the most technical statement, involving congruence lattices and simultaneous choices of identifications.",
+     "zh": "这是最技术性的命题，涉及同余格以及同时选取等同映射。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Congruences are equivalences preserved by meet and join; bottom/top of pi_u(x) are encoded as x⊓y ≡ x resp. x⊔y ≡ x for all y, and u<v as u≠v with no x bottom at u and top at v, exactly as in the source. Test 1 (separation, strict order, quotient order-isomorphic to Part(X_v) with |X_v|>=2) and Test 2 (simultaneous identifications and injections on covers, disjoint incoming images, pair image iff the chain-composite condition, full product for incomparable) are encoded faithfully, and the one-element lattice (V empty) works as the source says. The iff with existence of finite rooted P and an order isomorphism is the theorem."
+   },
+   "provenance": {
+    "whole_key": "a6d1dea3597cb2ac13a53cd632e4302286e51d4622553317b2b87d4705a29862",
+    "child_key": "f337c741fd9e25aaff0418c9c4f4fdefbcf6e2fd745c0bed7121f3ec740b128b",
+    "whole_proposal_sha256": "1aae04723aab476a201115ee8fcf2644e85688224bccc7512184f026826d20f7",
+    "whole_audit_sha256": "9587198a036151d35dbd0dec33afc5bd48f9502cf331a88279e6c96edb2bde95",
+    "proposal_sha256": "5c694d8c672403cfdc1296f7ad10dbb9c0545f06b51c4192b3ab23b1e292433d",
+    "audit_sha256": "afb5fe2ee923a15be0b01d4f8913b40f2b77eca750c28b07c8737cbbaff1ca19"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

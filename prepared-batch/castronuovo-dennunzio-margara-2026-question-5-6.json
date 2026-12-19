@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "castronuovo-dennunzio-margara-2026-question-5-6",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25421015-two-copies-per-variable-on-the-line-one-on-a-ring-the-simple-seed-questions",
+  "revision": "16a58127b1421cadb347c763ef2de9d937af2372",
+  "tree": "29e31ccb02bc3175cc1cca3a22d964090d5ced25"
+ },
+ "archive_sha256": "c74e08c0e31f5fd1bb8da5be255163bd4e347aca4801834911cf9aa94128a1f4",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6755, \"sha256\": \"c74e08c0e31f5fd1bb8da5be255163bd4e347aca4801834911cf9aa94128a1f4\", \"url\": \"/api/v1/collected-papers/castronuovo-dennunzio-margara-2026-question-5-6/files/source?version=2\"}, \"work\": \"castronuovo-dennunzio-margara-2026-question-5-6\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-2170fe5aa4b1d3e4327c9521",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3c8475b82592e16b07e4f3639c6fc24bf32c158d4c7ebc77c5c2661cfbe982a7",
+    "bytes": 12069,
+    "locator": "quote_1: bytes 3159..3397 sha256 9c8a0e6fb3eb93ac8fc45f20408ee8af0e7c97fca04c9e339880a693e68e705e; quote_2: bytes 3536..3653 sha256 a7e9490eb82de8830743ee750fcd059ef9634395925a19c3ff563bb3bf1aa562"
+   },
+   "lean": "import Mathlib\n\n-- Source: rule phi(a,b,c,d) = (not a) and ((b and not c) or d)\ndef phi (a b c d : Bool) : Bool := !a && ((b && !c) || d)\n\n-- Letters of a seed: projection j (inl j) or a fixed bit (inr b)\nabbrev Letter (k : ℕ) := Fin k ⊕ Bool\n\ndef evalL {k : ℕ} (a : Fin k → Bool) : Letter k → Bool := Sum.elim a id\n\n-- P_i^{t+1} = phi(P_{i-1}^t, P_i^t, P_{i+1}^t, P_{i+2}^t), pointwise on B^k\ndef stepL (c : ℤ → Bool) : ℤ → Bool := fun i => phi (c (i-1)) (c i) (c (i+1)) (c (i+2))\n\ndef lineP {k : ℕ} (s : ℤ → Letter k) (t : ℕ) (i : ℤ) : (Fin k → Bool) → Bool :=\n  fun a => (stepL^[t]) (fun j => evalL a (s j)) i\n\n-- line seed: agrees with one fixed bit outside a finite set\ndef LineSeed {k : ℕ} (s : ℤ → Letter k) : Prop := ∃ b : Bool, {j | s j ≠ Sum.inr b}.Finite\n\n-- complete: every Boolean function occurs at some site and time t ≥ 0\ndef LineComplete {k : ℕ} (s : ℤ → Letter k) : Prop :=\n  ∀ g : (Fin k → Bool) → Bool, ∃ (i : ℤ) (t : ℕ), lineP s t i = g\n\n-- ring of N cells\ndef stepR {N : ℕ} (c : ZMod N → Bool) : ZMod N → Bool :=\n  fun i => phi (c (i-1)) (c i) (c (i+1)) (c (i+2))\n\ndef ringP {k N : ℕ} (s : ZMod N → Letter k) (t : ℕ) (i : ZMod N) : (Fin k → Bool) → Bool :=\n  fun a => (stepR^[t]) (fun j => evalL a (s j)) i\n\ndef RingComplete {k N : ℕ} (s : ZMod N → Letter k) : Prop :=\n  ∀ g : (Fin k → Bool) → Bool, ∃ (i : ZMod N) (t : ℕ), ringP s t i = g\n\n-- simple: each projection occurs exactly once\ndef LineSimple {k : ℕ} (s : ℤ → Letter k) : Prop := ∀ j : Fin k, ∃! i, s i = Sum.inl j\n\ndef RingSimple {k N : ℕ} (s : ZMod N → Letter k) : Prop := ∀ j : Fin k, ∃! i, s i = Sum.inl j\n\n-- seeds from the paper, x = inl 0, y = inl 1; zero background\ndef wordSeed (w : List (Letter 2)) : ℤ → Letter 2 :=\n  fun i => if 0 ≤ i ∧ i < w.length then w.getD i.toNat (Sum.inr false) else Sum.inr false\n\n-- line word 1xy001xy001001\ndef lineWord : List (Letter 2) :=\n  [Sum.inr true, Sum.inl 0, Sum.inl 1, Sum.inr false, Sum.inr false, Sum.inr true,\n   Sum.inl 0, Sum.inl 1, Sum.inr false, Sum.inr false, Sum.inr true, Sum.inr false,\n   Sum.inr false, Sum.inr true]\n\n-- ring word xy001\ndef ringWord : List (Letter 2) :=\n  [Sum.inl 0, Sum.inl 1, Sum.inr false, Sum.inr false, Sum.inr true]\n\ndef wishpool_target_prop : Prop :=\n  -- parity necessity on the line and on even rings\n  (∀ (k : ℕ), 2 ≤ k → ∀ s : ℤ → Letter k, LineSeed s → LineComplete s →\n    ∀ j : Fin k, (∃ i : ℤ, Even i ∧ s i = Sum.inl j) ∧ (∃ i : ℤ, Odd i ∧ s i = Sum.inl j)) ∧\n  (∀ (k N : ℕ), 2 ≤ k → 4 ≤ N → Even N → ∀ s : ZMod N → Letter k, RingComplete s →\n    ∀ j : Fin k, (∃ i : ZMod N, Even i.val ∧ s i = Sum.inl j) ∧\n      (∃ i : ZMod N, Odd i.val ∧ s i = Sum.inl j)) ∧\n  -- explicit complete seeds by time five\n  (LineSeed (wordSeed lineWord) ∧ LineSimple (wordSeed lineWord) ∧\n    ∀ g : (Fin 2 → Bool) → Bool, ∃ (i : ℤ) (t : ℕ), t ≤ 5 ∧ lineP (wordSeed lineWord) t i = g) ∧\n  (RingSimple (fun i : ZMod 5 => ringWord.getD i.val (Sum.inr false)) ∧ ∀ g : (Fin 2 → Bool) → Bool, ∃ (i : ZMod 5) (t : ℕ), t ≤ 5 ∧\n      ringP (fun i : ZMod 5 => ringWord.getD i.val (Sum.inr false)) t i = g) ∧\n  -- consequence: no simple complete line seed for k = 2\n  (¬ ∃ s : ℤ → Letter 2, LineSeed s ∧ LineSimple s ∧ LineComplete s)\n",
+   "target_sha256": "9e9108b452c174e18c6af934851c922f8524f74e2353aa4aa90a1150e8f21ced",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9e9108b452c174e18c6af934851c922f8524f74e2353aa4aa90a1150e8f21ced",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:05:33.888428080Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rule $\\varphi(a,b,c,d)=\\neg a\\land((b\\land\\neg c)\\lor d)$ with $P_i^{t+1}=\\varphi(P_{i-1}^t,P_i^t,P_{i+1}^t,P_{i+2}^t)$ applied pointwise on $B^k$, $B=\\{0,1\\}$. A seed assigns to each site a letter: constant 0, constant 1, or a coordinate projection; on $\\mathbb Z$ it equals one constant outside a finite set; on a ring of $N$ cells indices are mod $N$, $N\\ge 4$. $P_i^t\\in\\mathcal B_k$ is the Boolean function at site $i$, time $t$. A seed is complete if every function $B^k\\to B$ equals some $P_i^t$ ($t\\ge0$). Simple: each projection occurs exactly once. Line seeds: $x=$ projection 0, $y=$ projection 1; seeds $1xy001xy001001$ at sites 0..13 on zero background and $xy001$ on the five-cell ring.",
+     "domains": "$k\\in\\mathbb N$, $k\\ge2$; sites $i\\in\\mathbb Z$ (line) or $\\mathbb Z/N$ with $N$ even (ring); times $t\\in\\mathbb N$; projections $j\\in\\{0,..,k-1\\}$.",
+     "quantifiers": "For all $k\\ge2$, all (finite-support-over-constant) line seeds that are complete, and every projection $j$, there is an even site and an odd site carrying $j$; same for every complete seed on every even ring; the two explicit seeds are complete at times $\\le5$; consequently no simple complete line seed exists for $k=2$.",
+     "assumptions": "Line seed agrees with a constant outside a finite set; ring size even and at least 4 for the parity claim. The Lean target uses $N\\ge4$ ($N$ at least the rule arity) as the source states.",
+     "conclusions": "(i) completeness forces each projection at both an even and an odd site, on the line and on even rings; (ii) the displayed line seed and ring seed realize all 16 functions of two variables by time 5; (iii) hence 2-universal, strongly cyclically 2-universal, but not strongly 2-universal on the line (no simple complete line seed for $k=2$).",
+     "boundaries": "Time $t=0$ included; the parity claim for ring requires even $N$ only; $k=2$ is the smallest case, and $k\\ge2$ is assumed (for $k=1$ not claimed).",
+     "nonvacuity": "The explicit seeds are complete by the source's table (verified in verify.py), so completeness is attained; the parity conclusion is realized by the line word with $x$ at 1,6 and $y$ at 2,7.",
+     "why_useful": "Settles Questions 5.6 and 5.9 of Castronuovo–Dennunzio–Margara: a rule where simple seeds suffice on a ring but not on the line, with a sharp lower bound of two copies per input on the line.",
+     "prerequisites": "Alternating order argument ($\\varphi$ nondecreasing in $b,d$, nonincreasing in $a,c$; order reversal on odd coordinates, cf. Sontag), the XOR obstruction, and an explicit hexadecimal orbit computation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Each input is needed at both parities for a complete seed; explicit complete line and ring seeds; no simple complete line seed for two variables",
+     "statement": "Let $B=\\{0,1\\}$ and $\\varphi(a,b,c,d)=\\neg a\\land((b\\land\\neg c)\\lor d)$. A configuration is a row of Boolean functions $P_i^t:B^k\\to B$ ($t$ is time), updated pointwise by $P_i^{t+1}=\\varphi(P_{i-1}^t,P_i^t,P_{i+1}^t,P_{i+2}^t)$. A seed assigns to each site a letter: constant 0, constant 1, or a coordinate projection $x_j$. On the line $\\mathbb Z$ a seed equals one constant outside a finite set; on a ring of $N$ cells indices are mod $N$ ($N\\ge4$). A seed is complete if every function $B^k\\to B$ equals some $P_i^t$ with $t\\ge0$. A seed is simple if each projection occurs exactly once. Claims: (i) for every $k\\ge2$, every complete line seed, and every complete seed on an even ring ($N\\ge4$), each projection $x_j$ occurs at some even site and at some odd site. (ii) For $k=2$, with $x,y$ the two projections, the line seed $1xy001xy001001$ at sites $0,\\dots,13$ on zero background and the five-cell ring seed $xy001$ are both complete, with all 16 functions appearing by time 5; both are simple in the sense stated in the formal target. (iii) Consequently no simple complete line seed exists for $k=2$.",
+     "motivation": "Castronuovo, Dennunzio and Margara ask whether a cellular automaton orbit can realize every Boolean function from a seed with a single copy of each input, on the line and on rings. This result gives a rule for which a ring seed with one copy of each input suffices, while on the line two copies are needed, separating the two settings.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers Questions 5.6 and 5.9 of Castronuovo, Dennunzio and Margara (arXiv:2610.34096) and uses the sign-assignment idea for monotone networks from Sontag.",
+     "contribution": "The rule is nondecreasing in $b,d$ and nonincreasing in $a,c$. Reversing the order on odd coordinates makes the dynamics monotone for an alternating order, so a projection occurring only at one parity cannot yield an XOR-type function; this forces both parities. The explicit seeds are checked by direct orbit computation, giving all 16 two-variable functions by time five."
+    },
+    "zh": {
+     "title": "完备种子要求每个输入在奇偶两种格点上都出现;显式完备的直线与环种子;两变量不存在简单完备直线种子",
+     "statement": "设 $B=\\{0,1\\}$,$\\varphi(a,b,c,d)=\\neg a\\land((b\\land\\neg c)\\lor d)$。构形是一行布尔函数 $P_i^t:B^k\\to B$($t$ 为时间),按 $P_i^{t+1}=\\varphi(P_{i-1}^t,P_i^t,P_{i+1}^t,P_{i+2}^t)$ 逐点更新。种子给每个格点指定一个字母:常数 0、常数 1 或坐标投影 $x_j$。在直线 $\\mathbb Z$ 上,种子在一个有限集合之外等于同一常数;在 $N$ 格的环上指标取模 $N$($N\\ge4$)。若每个函数 $B^k\\to B$ 都等于某个 $P_i^t$($t\\ge0$),则种子是完备的。若每个投影恰好出现一次,则种子是简单的。结论:(i) 对每个 $k\\ge2$,每个完备的直线种子以及偶数环($N\\ge4$)上的每个完备种子,每个投影 $x_j$ 都在某个偶数格点和某个奇数格点上出现。(ii) 对 $k=2$,记 $x,y$ 为两个投影,零背景上位于格点 $0,\\dots,13$ 的直线种子 $1xy001xy001001$ 与五格环种子 $xy001$ 都是完备的,16 个函数均在时间 5 之前出现;两者在形式化目标所述意义下都是简单的。(iii) 因此 $k=2$ 时不存在简单的完备直线种子。",
+     "motivation": "Castronuovo、Dennunzio 与 Margara 问:元胞自动机的轨道能否从每个输入只含一份拷贝的种子实现所有布尔函数,在直线与环上分别如何。该结果给出一条规则:环上每个输入一份拷贝即可,而直线上需要两份,从而区分了两种情形。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Castronuovo、Dennunzio 与 Margara(arXiv:2610.34096)的问题 5.6 与 5.9,并使用了 Sontag 关于单调网络的符号指派思想。",
+     "contribution": "该规则对 $b,d$ 非减,对 $a,c$ 非增。在奇数坐标上反转序后,动力学对交错序是单调的,因此只在单一奇偶性出现的投影无法产生异或型函数,从而两种奇偶性都必需。显式种子通过直接计算轨道验证,在时间 5 之前得到全部 16 个二元函数。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The parity obstruction and the explicit seeds are the paper's main theorem, and the other results build on it.",
+     "zh": "奇偶性障碍与显式种子是论文的主定理,其余结果都建立在它之上。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement encodes the rule, seeds (finite deviation from a constant on the line, ZMod N with N even, N>=4 on rings), orbit functions and completeness as in the source. It states parity necessity on line and even rings, both explicit seeds (now with LineSeed/RingSimple/LineSimple conjuncts, resolving the earlier gap) complete by t<=5, and non-existence of a simple complete line seed for k=2, which together give the theorem's final sentence."
+   },
+   "provenance": {
+    "whole_key": "eaee7da4ae113641804f42a840d52ea17b4ecb8dfd5f7cd8a8f4557482fca586",
+    "child_key": "60e7a03f51d76be4fbc1b8a513e9e35f4262ebbdf67cbbbfd81a9a76a8eddc86",
+    "whole_proposal_sha256": "4d9ef2999d0ae61d44e0d0868b69fc83ef4351700d183722072fb5638987682e",
+    "whole_audit_sha256": "bb0cc78f34cf7afe9a861a88fa5f2b4403ebb6442b9ce28bc83133552d608c2a",
+    "proposal_sha256": "76f6db6ea65a3ce1ae1860aa920ff598d119a10911e8239f80801ca67288c72c",
+    "audit_sha256": "f81048c1c34f82135840620971af4e2cfdb115a75c7d3b29972fc8c9abf69f6a"
+   }
+  },
+  {
+   "id": "direct-be5926500cd8fe9f2861339a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3c8475b82592e16b07e4f3639c6fc24bf32c158d4c7ebc77c5c2661cfbe982a7",
+    "bytes": 12069,
+    "locator": "quote_1: bytes 6669..6881 sha256 ace010005854d01823002700e34f46e7badc0c03788552c2ca6262234e9a5c41"
+   },
+   "lean": "import Mathlib\n\n-- Source: rule phi(a,b,c,d) = (not a) and ((b and not c) or d)\ndef phi (a b c d : Bool) : Bool := !a && ((b && !c) || d)\n\n-- Letters of a seed: projection j (inl j) or a fixed bit (inr b)\nabbrev Letter (k : ℕ) := Fin k ⊕ Bool\n\ndef evalL {k : ℕ} (a : Fin k → Bool) : Letter k → Bool := Sum.elim a id\n\n-- P_i^{t+1} = phi(P_{i-1}^t, P_i^t, P_{i+1}^t, P_{i+2}^t), pointwise on B^k\ndef stepL (c : ℤ → Bool) : ℤ → Bool := fun i => phi (c (i-1)) (c i) (c (i+1)) (c (i+2))\n\ndef lineP {k : ℕ} (s : ℤ → Letter k) (t : ℕ) (i : ℤ) : (Fin k → Bool) → Bool :=\n  fun a => (stepL^[t]) (fun j => evalL a (s j)) i\n\n-- line seed: agrees with one fixed bit outside a finite set\ndef LineSeed {k : ℕ} (s : ℤ → Letter k) : Prop := ∃ b : Bool, {j | s j ≠ Sum.inr b}.Finite\n\n-- ring of N cells\ndef stepR {N : ℕ} (c : ZMod N → Bool) : ZMod N → Bool :=\n  fun i => phi (c (i-1)) (c i) (c (i+1)) (c (i+2))\n\ndef ringP {k N : ℕ} (s : ZMod N → Letter k) (t : ℕ) (i : ZMod N) : (Fin k → Bool) → Bool :=\n  fun a => (stepR^[t]) (fun j => evalL a (s j)) i\n\n-- simple: each projection occurs exactly once\ndef LineSimple {k : ℕ} (s : ℤ → Letter k) : Prop := ∀ j : Fin k, ∃! i, s i = Sum.inl j\ndef RingSimple {k N : ℕ} (s : ZMod N → Letter k) : Prop := ∀ j : Fin k, ∃! i, s i = Sum.inl j\n\ndef wishpool_target_prop : Prop :=\n  (∀ s : ℤ → Letter 2, LineSeed s → LineSimple s →\n    {g : (Fin 2 → Bool) → Bool | ∃ (i : ℤ) (t : ℕ), lineP s t i = g}.ncard ≤ 10) ∧\n  (∀ (N : ℕ), 4 ≤ N → Even N → ∀ s : ZMod N → Letter 2, RingSimple s →\n    {g : (Fin 2 → Bool) → Bool | ∃ (i : ZMod N) (t : ℕ), ringP s t i = g}.ncard ≤ 10) ∧\n  (∃ s : ℤ → Letter 2, LineSeed s ∧ LineSimple s ∧\n    (∃ i j : ℤ, s i = Sum.inl 0 ∧ s j = Sum.inl 1 ∧ (Even i ↔ Even j)) ∧\n    {g : (Fin 2 → Bool) → Bool | ∃ (i : ℤ) (t : ℕ), lineP s t i = g}.ncard = 10) ∧\n  (∃ s : ℤ → Letter 2, LineSeed s ∧ LineSimple s ∧\n    (∃ i j : ℤ, s i = Sum.inl 0 ∧ s j = Sum.inl 1 ∧ ¬ (Even i ↔ Even j)) ∧\n    {g : (Fin 2 → Bool) → Bool | ∃ (i : ℤ) (t : ℕ), lineP s t i = g}.ncard = 10)\n",
+   "target_sha256": "8606387607a41cf0fb47ce97165b976f9fa51707fdf70be231da5705ce56e7a5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8606387607a41cf0fb47ce97165b976f9fa51707fdf70be231da5705ce56e7a5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:04:15.856953419Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same rule $\\varphi$, seeds, simple seeds and orbit functions $P_i^t$ as in the paper. A seed 'realizes' the set of functions $\\{P_i^t: i,t\\ge0\\}$ (all sites, times $t\\ge0$).",
+     "domains": "Seeds with letters in $\\{0,1,x,y\\}$ ($x,y$ the two projections), on $\\mathbb Z$ or on $\\mathbb Z/N$ with $N$ even ($N\\ge4$); sites and times as before.",
+     "quantifiers": "For every simple seed on the line or on every even ring, the number of realized functions is $\\le10$. There exist a simple line seed with projections at same-parity sites and one with opposite-parity sites realizing exactly ten functions.",
+     "assumptions": "Seed is simple (each projection exactly once); line seed is eventually constant; ring is even.",
+     "conclusions": "At most 10 of the 16 binary Boolean functions are realized; the bound 10 is attained on the line in both parity configurations (seeds $x0y11101$ and $1xy001$ on zero background).",
+     "boundaries": "Bound includes constants 0 and 1; ten = 6+6-2 from monotone/antitone functions after complementing odd-site variables.",
+     "nonvacuity": "The source exhibits $x0y11101$ (same parity, realizing 013578ACEF) and $1xy001$ (opposite parity, realizing 02345ABCDF), each with ten functions.",
+     "why_useful": "Shows the ten-function limit is sharp, so the rule's inability to be strongly 2-universal on the line is as strong as possible within this approach.",
+     "prerequisites": "Alternating-order monotonicity argument from the proof of Theorem 1; classification of monotone binary Boolean functions; the displayed orbit tables."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Simple two-variable seeds realize at most ten Boolean functions, and ten is attained on the line",
+     "statement": "Use the rule $\\varphi(a,b,c,d)=\\neg a\\land((b\\land\\neg c)\\lor d)$, the update $P_i^{t+1}=\\varphi(P_{i-1}^t,P_i^t,P_{i+1}^t,P_{i+2}^t)$ applied pointwise to Boolean functions, and seeds with letters $0$, $1$ and the projections $x,y$ of $B^2$ (on the line, equal to a constant outside a finite set; on a ring of $N$ cells, $N$ even, $N\\ge4$). A seed is simple if each of $x,y$ occurs exactly once. A seed realizes the set $\\{P_i^t: i,\\ t\\ge0\\}$ of functions $B^2\\to B$. Then every simple seed on the line, and every simple seed on an even ring, realizes at most 10 of the 16 functions. The bound 10 is attained on the line both when the sites of $x$ and $y$ have the same parity and when they have opposite parities.",
+     "motivation": "After showing that simple line seeds cannot be complete, it is natural to ask how far from complete they must be. Ten of sixteen functions is the exact limit.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the alternating-order argument of their main theorem, in the framework of Castronuovo, Dennunzio and Margara.",
+     "contribution": "After complementing the variables at odd sites, every realized function is monotone or antitone; counting binary monotone and antitone functions gives $6+6-2=10$, including the constants. Sharpness is shown by the seeds $x0y11101$ (same parity) and $1xy001$ (opposite parity) on zero background, each of which realizes exactly ten functions by the displayed orbit tables."
+    },
+    "zh": {
+     "title": "简单的两变量种子至多实现十个布尔函数,且在直线上可取到十个",
+     "statement": "使用规则 $\\varphi(a,b,c,d)=\\neg a\\land((b\\land\\neg c)\\lor d)$,对布尔函数逐点应用更新 $P_i^{t+1}=\\varphi(P_{i-1}^t,P_i^t,P_{i+1}^t,P_{i+2}^t)$,种子的字母为 $0$、$1$ 以及 $B^2$ 的投影 $x,y$(直线上在有限集合之外等于某个常数;环有 $N$ 格,$N$ 为偶数且 $N\\ge4$)。若 $x,y$ 各恰好出现一次,则种子是简单的。种子实现函数 $B^2\\to B$ 的集合 $\\{P_i^t: i,\\ t\\ge0\\}$。则直线上的每个简单种子以及偶数环上的每个简单种子,至多实现 16 个函数中的 10 个。该上界 10 在直线上可以取到,既可在 $x$ 与 $y$ 所在格点奇偶性相同时取到,也可在奇偶性相反时取到。",
+     "motivation": "在证明简单直线种子不可能完备之后,自然要问它们离完备有多远。十六个函数中的十个恰为精确极限。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用其主定理中的交错序论证,框架来自 Castronuovo、Dennunzio 与 Margara。",
+     "contribution": "将奇数格点上的变量取补之后,每个被实现的函数都是单调或反单调的;对二元单调与反单调函数计数得 $6+6-2=10$(含常数)。sharpness 由零背景上的种子 $x0y11101$(同奇偶)与 $1xy001$(异奇偶)给出,按文中的轨道表,两者各自恰好实现十个函数。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the full alternating-order monotonicity argument, a classification count, and orbit computations for two sharpness seeds.",
+     "zh": "它需要完整的交错序单调性论证、分类计数以及两个种子的轨道计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-2170fe5aa4b1d3e4327c9521"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The bound ncard <= 10 is stated for simple line seeds and simple seeds on even rings (N>=4), over all sites and t>=0. Sharpness is stated by existence of simple line seeds with same-parity and opposite-parity projection sites realizing exactly ten functions, as in the corollary."
+   },
+   "provenance": {
+    "whole_key": "eaee7da4ae113641804f42a840d52ea17b4ecb8dfd5f7cd8a8f4557482fca586",
+    "child_key": "0ca09f34a8c2011ccc1634ac73df5407fad03f73a6211d4d527cc03e92ed8b1d",
+    "whole_proposal_sha256": "4d9ef2999d0ae61d44e0d0868b69fc83ef4351700d183722072fb5638987682e",
+    "whole_audit_sha256": "bb0cc78f34cf7afe9a861a88fa5f2b4403ebb6442b9ce28bc83133552d608c2a",
+    "proposal_sha256": "6102c965f2508768fd0dffc9a46de36ca55d3a3a4e92ffc0721a3f80f1c5cb09",
+    "audit_sha256": "207d4d7ee4cd963d8150968741117a6e1bed6e5640d54393ed841ab755a3c736"
+   }
+  },
+  {
+   "id": "direct-17909e24f534557fb978c45d",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3c8475b82592e16b07e4f3639c6fc24bf32c158d4c7ebc77c5c2661cfbe982a7",
+    "bytes": 12069,
+    "locator": "quote_1: bytes 9614..9804 sha256 92fa5d6beb21a61ecd63e79165065505412e0467e13de6f013fdfcb7aa51ce67"
+   },
+   "lean": "import Mathlib\n\n-- Source: rule phi(a,b,c,d) = (not a) and ((b and not c) or d)\ndef phi (a b c d : Bool) : Bool := !a && ((b && !c) || d)\n\n-- Letters of a seed: projection j (inl j) or a fixed bit (inr b)\nabbrev Letter (k : ℕ) := Fin k ⊕ Bool\n\ndef evalL {k : ℕ} (a : Fin k → Bool) : Letter k → Bool := Sum.elim a id\n\n-- P_i^{t+1} = phi(P_{i-1}^t, P_i^t, P_{i+1}^t, P_{i+2}^t), pointwise on B^k\ndef stepL (c : ℤ → Bool) : ℤ → Bool := fun i => phi (c (i-1)) (c i) (c (i+1)) (c (i+2))\n\ndef lineP {k : ℕ} (s : ℤ → Letter k) (t : ℕ) (i : ℤ) : (Fin k → Bool) → Bool :=\n  fun a => (stepL^[t]) (fun j => evalL a (s j)) i\n\n-- line seed: agrees with one fixed bit outside a finite set\ndef LineSeed {k : ℕ} (s : ℤ → Letter k) : Prop := ∃ b : Bool, {j | s j ≠ Sum.inr b}.Finite\n\n-- complete: every Boolean function occurs at some site and time t ≥ 0\ndef LineComplete {k : ℕ} (s : ℤ → Letter k) : Prop :=\n  ∀ g : (Fin k → Bool) → Bool, ∃ (i : ℤ) (t : ℕ), lineP s t i = g\n\n-- simple: each projection occurs exactly once\ndef LineSimple {k : ℕ} (s : ℤ → Letter k) : Prop := ∀ j : Fin k, ∃! i, s i = Sum.inl j\n\n-- Boolean terms built from variables, constants and phi\ninductive PTerm (n : ℕ) : Type\n  | var : Fin n → PTerm n\n  | lit : Bool → PTerm n\n  | app : PTerm n → PTerm n → PTerm n → PTerm n → PTerm n\n\ndef PTerm.eval {n : ℕ} (a : Fin n → Bool) : PTerm n → Bool\n  | .var j => a j\n  | .lit b => b\n  | .app p q r s => phi (p.eval a) (q.eval a) (r.eval a) (s.eval a)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (n : ℕ) (f : (Fin n → Bool) → Bool), ∃ T : PTerm n, ∀ a, T.eval a = f a) ∧\n  ∃ s : ℤ → Letter 2, LineSeed s ∧ LineSimple s ∧ ¬ LineComplete s ∧\n    ∀ (t : ℕ) (a b : Fin 2 → Bool), a ≠ b →\n      (stepL^[t]) (fun j => evalL a (s j)) ≠ (stepL^[t]) (fun j => evalL b (s j))\n",
+   "target_sha256": "3d6c1d68a2c7833d8371776ca4a47e1265cd3b3a6377ef301b02817de87bdced",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3d6c1d68a2c7833d8371776ca4a47e1265cd3b3a6377ef301b02817de87bdced",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:04:27.766762252Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rule, seeds and evaluation as in the paper. 'Evaluated configuration' for an input assignment $a\\in B^2$ at time $t$ is the configuration obtained by substituting $a$ into the seed and evolving $t$ steps. Functional completeness of $\\varphi$ with constants: every Boolean function of $n$ variables is a term built from variables, constants 0,1 and $\\varphi$.",
+     "domains": "Simple line seed with $k=2$; $t\\in\\mathbb N$; assignments in $B^2$; $n\\in\\mathbb N$ for functional completeness.",
+     "quantifiers": "$\\varphi$ with constants is functionally complete (every $n$, every function), and there exists a simple line seed which is not complete and such that for all $t$ and all distinct assignments $a\\neq b$ the evolved configurations differ.",
+     "assumptions": "None beyond simplicity and eventually-constant seed.",
+     "conclusions": "Existence of such an incomplete seed; witnessed by $x$ at 0 and $y$ at 2 on a zero background.",
+     "boundaries": "$t=0$ included (distinct since projections differ); the seed is incomplete by Theorem 1 (parity).",
+     "nonvacuity": "Explicit seed $x0y$ on zero background: $P^t_{-2t}=x$ and $P^t_2=y$ recover the input pair at every time.",
+     "why_useful": "Answers the two-variable analogue of the general part of Question 5.5: distinct evaluations do not force completeness even when the rule with constants is functionally complete.",
+     "prerequisites": "Theorem 1 parity obstruction; substitutions $\\varphi(a,0,0,1)=\\neg a$, $\\varphi(\\neg a,b,0,0)=a\\land b$ and disjunctive normal form."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "An incomplete simple line seed whose evolved configurations stay pairwise distinct, for a functionally complete rule",
+     "statement": "Use the rule $\\varphi(a,b,c,d)=\\neg a\\land((b\\land\\neg c)\\lor d)$ and line seeds with letters $0$, $1$, $x$, $y$ (equal to a constant outside a finite set), simple when $x,y$ each occur exactly once. (a) $\\varphi$ together with the constants 0 and 1 is functionally complete: for every $n$, every Boolean function of $n$ variables is a term built from variables, constants and $\\varphi$. (b) There is a simple line seed that is not complete, yet for every time $t$ and every pair of distinct assignments $a\\ne b$ in $B^2$, the configurations obtained by substituting $a$ and $b$ into the seed and evolving $t$ steps are different. A witness is $x$ at site 0 and $y$ at site 2 on a zero background.",
+     "motivation": "One might expect pairwise distinct evaluated configurations to force completeness. This shows that it does not, even for a rule that is functionally complete with constants.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It addresses the two-variable analogue of Question 5.5 of Castronuovo, Dennunzio and Margara, which the paper cites and does not pose.",
+     "contribution": "Functional completeness follows from $\\varphi(a,0,0,1)=\\neg a$ and $\\varphi(\\neg a,b,0,0)=a\\land b$, giving negation and conjunction and hence all functions via normal forms. For the seed $x0y$, the inputs are recovered from sites $-2t$ and $2$ at time $t$, so distinct assignments stay distinct, while incompleteness follows from the parity theorem."
+    },
+    "zh": {
+     "title": "对函数完备的规则,存在不完备的简单直线种子,其演化构形始终两两不同",
+     "statement": "使用规则 $\\varphi(a,b,c,d)=\\neg a\\land((b\\land\\neg c)\\lor d)$ 以及字母为 $0$、$1$、$x$、$y$ 的直线种子(在有限集合之外等于某个常数),当 $x,y$ 各恰好出现一次时种子是简单的。(a) $\\varphi$ 加上常数 0 与 1 是函数完备的:对每个 $n$,每个 $n$ 元布尔函数都是由变量、常数与 $\\varphi$ 构成的项。(b) 存在一个不完备的简单直线种子,使得对每个时间 $t$ 及 $B^2$ 中任意两个不同的赋值 $a\\ne b$,把 $a$ 与 $b$ 代入种子并演化 $t$ 步所得构形互不相同。一个例子是零背景上格点 0 处为 $x$、格点 2 处为 $y$ 的种子。",
+     "motivation": "人们可能以为求值构形两两不同会迫使种子完备。该结果表明并非如此,即使规则加常数后是函数完备的也如此。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它针对 Castronuovo、Dennunzio 与 Margara 问题 5.5 的两变量类比,该问题由论文引用而非由论文提出。",
+     "contribution": "由 $\\varphi(a,0,0,1)=\\neg a$ 与 $\\varphi(\\neg a,b,0,0)=a\\land b$ 得到否定与合取,再由范式得到所有函数,即函数完备。对种子 $x0y$,时间 $t$ 时可在格点 $-2t$ 与 $2$ 处读出输入,因此不同赋值保持不同,而不完备性来自奇偶性定理。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Once the parity theorem is known, this is a short self-contained counterexample.",
+     "zh": "在已知奇偶性定理的前提下,这是一个简短的反例。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-2170fe5aa4b1d3e4327c9521"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement gives functional completeness of phi with constants via a term type for every n, and a simple eventually-constant incomplete line seed whose evolved configurations for distinct assignments differ at every t. This is exactly the corollary; the witness x0y on zero background shows satisfiability."
+   },
+   "provenance": {
+    "whole_key": "eaee7da4ae113641804f42a840d52ea17b4ecb8dfd5f7cd8a8f4557482fca586",
+    "child_key": "f0604c01c70259066fd5ad33275cd186846538773efcd3fa0d09fecd7ad3a026",
+    "whole_proposal_sha256": "4d9ef2999d0ae61d44e0d0868b69fc83ef4351700d183722072fb5638987682e",
+    "whole_audit_sha256": "bb0cc78f34cf7afe9a861a88fa5f2b4403ebb6442b9ce28bc83133552d608c2a",
+    "proposal_sha256": "c2a020d32e8e3bda4085bed7706c8f5add38b29fc59adb8c3e93e6ffa5f58d79",
+    "audit_sha256": "08610951f44b56d47a5e696652d9920452c80cb1e96bc7a9257d7ae8ba7f8cf6"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

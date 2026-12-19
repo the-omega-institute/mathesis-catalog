@@ -1,0 +1,362 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "fernando-doubled-triangle-minimum-fold",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25417143-the-second-fold-count-on-doubled-triangles-extending-johnson-s-uniqueness",
+  "revision": "51e7bfabb24b6bd3fffc07f775f33ab73a1183cd",
+  "tree": "b9fd194c788b8dd70f46ccdbac0eb6f91c5fc77a"
+ },
+ "archive_sha256": "e444b989ef10dc5531d2cc727b87745e472c1ee1cd7e88e6b82944768db7e914",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25417143\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25417144\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6695, \"sha256\": \"e444b989ef10dc5531d2cc727b87745e472c1ee1cd7e88e6b82944768db7e914\", \"url\": \"/api/v1/collected-papers/fernando-doubled-triangle-minimum-fold/files/source?version=2\"}, \"work\": \"fernando-doubled-triangle-minimum-fold\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-05442bf020b2c2c98e55a9c5",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "847fcac40d7f21a73c0238133459155d696feef16d11a72723eecf7b6bd84eed",
+    "bytes": 11518,
+    "locator": "quote_1: bytes 3473..3747 sha256 3d727bc26e3ac79acc1ca43e90b79ad1d73f6acce1d699bc3331a2714088768c"
+   },
+   "lean": "import Mathlib\n\n-- Faces of T(n): (sheet, x, y, up). up = true: unit triangle with vertices (x,y),(x+1,y),(x,y+1);\n-- up = false: vertices (x+1,y+1),(x+1,y),(x,y+1). Sheet 0 = front, sheet 1 = back (source, Section 1).\nabbrev DFace (n : ℕ) : Type :=\n  {f : Fin 2 × ℤ × ℤ × Bool // 0 ≤ f.2.1 ∧ 0 ≤ f.2.2.1 ∧ f.2.1 + f.2.2.1 + (if f.2.2.2 then 1 else 2) ≤ (n : ℤ)}\n\ndef faceVerts (x y : ℤ) (u : Bool) : List (ℤ × ℤ) :=\n  if u then [(x, y), (x + 1, y), (x, y + 1)] else [(x + 1, y + 1), (x + 1, y), (x, y + 1)]\n\n-- seam (boundary of the triangle) vertices are shared by the two sheets\ndef IsSeamV (n : ℕ) (v : ℤ × ℤ) : Prop := v.1 = 0 ∨ v.2 = 0 ∨ v.1 + v.2 = (n : ℤ)\n\ndef InTri (n : ℕ) (v : ℤ × ℤ) : Prop := 0 ≤ v.1 ∧ 0 ≤ v.2 ∧ v.1 + v.2 ≤ (n : ℤ)\n\n-- face f is incident to the vertex of T(n) given by lattice point v (on sheet s if v is interior)\ndef incV (n : ℕ) (v : ℤ × ℤ) (s : Fin 2) (f : DFace n) : Prop :=\n  v ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧ (IsSeamV n v ∨ f.1.1 = s)\n\n-- good: at every vertex, number of black faces = number of white faces mod 3 (source Section 1; black = true)\ndef IsGood (n : ℕ) (C : DFace n → Bool) : Prop :=\n  ∀ v : ℤ × ℤ, InTri n v → ∀ s : Fin 2,\n    (3 : ℤ) ∣ ((Set.ncard {f : DFace n | incV n v s f ∧ C f = true} : ℤ)\n      - (Set.ncard {f : DFace n | incV n v s f ∧ C f = false} : ℤ))\n\ndef edgeDir (a b : ℤ × ℤ) : Prop := b - a = (1, 0) ∨ b - a = (0, 1) ∨ b - a = (1, -1)\n\n-- an edge of the subdivision lying on the seam (shared by both sheets)\ndef IsSeamE (n : ℕ) (a b : ℤ × ℤ) : Prop :=\n  (a.1 = 0 ∧ b.1 = 0) ∨ (a.2 = 0 ∧ b.2 = 0) ∨ (a.1 + a.2 = (n : ℤ) ∧ b.1 + b.2 = (n : ℤ))\n\ndef incE (n : ℕ) (a b : ℤ × ℤ) (s : Fin 2) (f : DFace n) : Prop :=\n  edgeDir a b ∧ a ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧ b ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧\n    (IsSeamE n a b ∨ f.1.1 = s)\n\n-- edges of T(n) are triples (a, b, s) (seam edges are represented with s = 0); a fold is an edge\n-- whose two incident faces have different colors; each edge is counted once.\ndef foldSet (n : ℕ) (C : DFace n → Bool) : Set ((ℤ × ℤ) × (ℤ × ℤ) × Fin 2) :=\n  {e | (IsSeamE n e.1 e.2.1 → e.2.2 = 0) ∧\n    ∃ f g : DFace n, incE n e.1 e.2.1 e.2.2 f ∧ incE n e.1 e.2.1 e.2.2 g ∧ C f ≠ C g}\n\n-- f(C): number of folds\nnoncomputable def foldCount (n : ℕ) (C : DFace n → Bool) : ℕ := Set.ncard (foldSet n C)\n\n-- the coloring B_n: black front, white back\ndef Bcol (n : ℕ) : DFace n → Bool := fun f => decide (f.1.1 = 0)\n\n-- exchange the colors of the faces (front and back) incident at the corner v\ndef cornerSwap (n : ℕ) (C : DFace n → Bool) (v : ℤ × ℤ) : DFace n → Bool :=\n  fun f => if v ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 then !C f else C f\n\ndef IsCornerPt (n : ℕ) (v : ℤ × ℤ) : Prop := v = (0, 0) ∨ v = ((n : ℤ), 0) ∨ v = (0, (n : ℤ))\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → ∀ C : DFace n → Bool, IsGood n C →\n      (foldCount n C = 3 * n ↔ (C = Bcol n ∨ C = fun f => !(Bcol n f)))) ∧\n  (∀ n : ℕ, 2 ≤ n →\n    (∀ C : DFace n → Bool, IsGood n C → C ≠ Bcol n → C ≠ (fun f => !(Bcol n f)) →\n        3 * n + 2 ≤ foldCount n C) ∧\n    ({C : DFace n → Bool | IsGood n C ∧ foldCount n C = 3 * n + 2} =\n      {C | ∃ M : DFace n → Bool, (M = Bcol n ∨ M = fun f => !(Bcol n f)) ∧\n          ∃ v : ℤ × ℤ, IsCornerPt n v ∧ C = cornerSwap n M v}) ∧\n    Set.ncard {C : DFace n → Bool | IsGood n C ∧ foldCount n C = 3 * n + 2} = 6)\n",
+   "target_sha256": "2673b595699f8738b7273126c498be83e3da6a180010fbe755cb8fd917a2a80e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2673b595699f8738b7273126c498be83e3da6a180010fbe755cb8fd917a2a80e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:11:53.091885710Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "T(n): subdivide an equilateral triangle of integer side n into unit triangles and glue two copies (front and back sheets) pointwise along the boundary (the seam); faces are the 2n^2 unit triangles. A fold is an edge between faces of different colors, each edge counted once (even if two faces share several edges); f(C) = number of folds. A black/white face coloring is good if at each vertex the numbers of black and white incident faces agree mod 3. B_n = black front, white back. A corner swap exchanges the colors of the front and back unit triangles at one chosen corner.",
+     "domains": "n a natural number; C a function from the 2n^2 faces to {black, white}.",
+     "quantifiers": "For all n>=1 and all good C: f(C)=3n iff C is B_n or its global color swap. For all n>=2: every good C other than those two has f(C)>=3n+2, and the good colorings with f(C)=3n+2 are exactly the colorings obtained by one corner swap (3 corners) from either of the two minimizers (6 colorings).",
+     "assumptions": "C is good; n>=1 for the first part, n>=2 for the second and third.",
+     "conclusions": "(i) f(C)=3n iff C in {B_n, swap B_n}; (ii) for n>=2 every other good coloring has f>=3n+2; (iii) the set of good colorings with f=3n+2 equals the set of one-corner swaps of the two minimizers, and has exactly six elements.",
+     "boundaries": "n=1: only the first part (the corner condition forces the two minimizers); n>=2 required for the 3n+2 statements (for n=1 the corner swaps coincide with the minimizers' swaps, so six distinct colorings fail). Corner swaps are at the three corners.",
+     "nonvacuity": "B_n is good (source Section 1) with exactly 3n seam folds; the six corner-swapped colorings exist for n>=2 (verified exhaustively for n=2,3 by the accompanying check.py).",
+     "why_useful": "Resolves the second Question of Fernando et al. beyond Johnson's uniqueness theorem: identifies the second-smallest fold count 3n+2 and all its extremal colorings.",
+     "prerequisites": "Fernando et al. minimum 3n and fold-count formula; Johnson's uniqueness theorem; the strip proposition (Proposition 2) of the paper."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimum and second-smallest fold counts of good colorings of the doubled triangle",
+     "statement": "$T(n)$ is obtained by subdividing an equilateral triangle of integer side $n$ into unit triangles and gluing two copies (front and back sheets) pointwise along the boundary; its faces are the $2n^2$ unit triangles. A fold is an edge between faces of different colors (each edge counted once); $f(C)$ is the number of folds. A black/white coloring of the faces is good if at every vertex the numbers of black and white incident faces agree mod 3. $B_n$ is the coloring with front sheet black and back sheet white; a corner swap exchanges the colors of the front and back unit triangles at one corner. Theorem: for $n\\ge1$, a good coloring $C$ has $f(C)=3n$ if and only if $C$ is $B_n$ or its global color swap. For $n\\ge2$, every other good coloring has $f(C)\\ge 3n+2$, and the good colorings with $f(C)=3n+2$ are exactly the six colorings obtained from either minimizer by one corner swap (3 corners, 2 minimizers).",
+     "motivation": "Fernando et al. showed the minimum fold count is $3n$ and asked (second Question) whether the minimizer is unique; Johnson proved uniqueness. The natural next step is to find the second-smallest fold count and its extremal colorings.",
+     "credit": "Haobo Ma and Wenlin Zhang. The minimizer part extends Johnson's Theorem 1 and builds on Fernando, Dhananjaya, Ranasinghe and Priyadarshani (Theorem 1.1, Lemmas 4.2-4.3).",
+     "contribution": "The proof tracks color changes on the three boundary rings, using the identity $f(C)-3n=\\sum_R (m(R)-2)/2$ from Fernando et al. A ring with exactly two changes forces a strip structure (c2), and colorings outside that family have at least $3n+4$ folds (c4). Combining these gives the second value $3n+2$ and the six extremal colorings."
+    },
+    "zh": {
+     "title": "双层三角形上好染色的最小与次小折痕数",
+     "statement": "$T(n)$ 是把边长为整数 $n$ 的正三角形剖分为单位三角形,并取两份(正面与背面)沿边界逐点粘合所得;其面为 $2n^2$ 个单位三角形。折痕是连接两个不同颜色面的边(每条边只计一次);$f(C)$ 为折痕数。黑白面染色称为好的,若在每个顶点处,相邻黑色面与白色面的个数模 3 同余。$B_n$ 为正面全黑、背面全白的染色;角交换指交换某个角处正面与背面单位三角形的颜色。定理:对 $n\\ge1$,好染色 $C$ 满足 $f(C)=3n$ 当且仅当 $C$ 为 $B_n$ 或其整体换色。对 $n\\ge2$,其余好染色都有 $f(C)\\ge 3n+2$,且 $f(C)=3n+2$ 的好染色恰为由任一极小染色经一次角交换得到的六个染色(3 个角、2 个极小染色)。",
+     "motivation": "Fernando 等人证明最小折痕数为 $3n$ 并提出(第二个问题)极小染色是否唯一;Johnson 证明了唯一性。自然的下一步是确定次小折痕数及其极值染色。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。极小部分推广了 Johnson 的定理 1,并建立在 Fernando、Dhananjaya、Ranasinghe 与 Priyadarshani 的工作(定理 1.1,引理 4.2-4.3)之上。",
+     "contribution": "证明跟踪三个边界环上的颜色变化数,使用 Fernando 等人的恒等式 $f(C)-3n=\\sum_R (m(R)-2)/2$。恰有两次变化的环迫使染色具有条带结构(c2),而该族之外的染色至少有 $3n+4$ 个折痕(c4)。综合得到次小值 $3n+2$ 及六个极值染色。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The main theorem; it relies on the strip structure and the outside bound.",
+     "zh": "主定理,依赖条带结构与外部下界。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-c5402e6ffc5a6538dad19e69"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-c60c63eaaea8be676930cc6e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean model of T(n) (faces (sheet,x,y,up) with the up/down vertex lists, seam vertices and seam edges shared by both sheets, interior ones per sheet) matches the source gluing. Goodness is black minus white ≡ 0 mod 3 at every vertex, and folds are edges counted once with seam edges normalised to s=0, so n=1 gives 3 = 3n folds as in the source. The statement has the iff for n≥1, the lower bound 3n+2 for n≥2, and set equality plus ncard = 6 for the f=3n+2 colorings, with corner swap flipping both faces at a corner. This is exactly Theorem 1 and its boundary conventions are right."
+   },
+   "provenance": {
+    "whole_key": "35dd12536034a803e746ddd0a3b922535e086b86fccf7f74f77727b5f5343e65",
+    "child_key": "ab3c702fb07a604d0888976d88873ea4df57dfb871527e48f6e560149af811e4",
+    "whole_proposal_sha256": "8e3d20bb255ea12afbdd46b2cdd3bf67cab64ded0f13dbfde8f9dbc42c41b892",
+    "whole_audit_sha256": "f7b2d1e16fb8c0aa458887b8b9d61dd8cb30568ee65a327c1d8f12f9ffbed3c8",
+    "proposal_sha256": "708a0df60e6a2e3c9ee980d2eff844f43f5179e65476856ac7708481fe7bbc2d",
+    "audit_sha256": "af9db551ae54c4ed2f842b1cb32cc50cd7edf40b3cbb36c8208710d4e1fc4b36"
+   }
+  },
+  {
+   "id": "direct-c5402e6ffc5a6538dad19e69",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "847fcac40d7f21a73c0238133459155d696feef16d11a72723eecf7b6bd84eed",
+    "bytes": 11518,
+    "locator": "quote_1: bytes 5958..6191 sha256 b05680f4b0288ca9b6060c442c5f81188e830390388de331bf2c9fafd9d03e43"
+   },
+   "lean": "import Mathlib\n\n-- Faces of T(n): (sheet, x, y, up). up = true: unit triangle with vertices (x,y),(x+1,y),(x,y+1);\n-- up = false: vertices (x+1,y+1),(x+1,y),(x,y+1). Sheet 0 = front, sheet 1 = back (source, Section 1).\nabbrev DFace (n : ℕ) : Type :=\n  {f : Fin 2 × ℤ × ℤ × Bool // 0 ≤ f.2.1 ∧ 0 ≤ f.2.2.1 ∧ f.2.1 + f.2.2.1 + (if f.2.2.2 then 1 else 2) ≤ (n : ℤ)}\n\ndef faceVerts (x y : ℤ) (u : Bool) : List (ℤ × ℤ) :=\n  if u then [(x, y), (x + 1, y), (x, y + 1)] else [(x + 1, y + 1), (x + 1, y), (x, y + 1)]\n\n-- seam (boundary of the triangle) vertices are shared by the two sheets\ndef IsSeamV (n : ℕ) (v : ℤ × ℤ) : Prop := v.1 = 0 ∨ v.2 = 0 ∨ v.1 + v.2 = (n : ℤ)\n\ndef InTri (n : ℕ) (v : ℤ × ℤ) : Prop := 0 ≤ v.1 ∧ 0 ≤ v.2 ∧ v.1 + v.2 ≤ (n : ℤ)\n\n-- face f is incident to the vertex of T(n) given by lattice point v (on sheet s if v is interior)\ndef incV (n : ℕ) (v : ℤ × ℤ) (s : Fin 2) (f : DFace n) : Prop :=\n  v ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧ (IsSeamV n v ∨ f.1.1 = s)\n\n-- good: at every vertex, number of black faces = number of white faces mod 3 (source Section 1; black = true)\ndef IsGood (n : ℕ) (C : DFace n → Bool) : Prop :=\n  ∀ v : ℤ × ℤ, InTri n v → ∀ s : Fin 2,\n    (3 : ℤ) ∣ ((Set.ncard {f : DFace n | incV n v s f ∧ C f = true} : ℤ)\n      - (Set.ncard {f : DFace n | incV n v s f ∧ C f = false} : ℤ))\n\ndef edgeDir (a b : ℤ × ℤ) : Prop := b - a = (1, 0) ∨ b - a = (0, 1) ∨ b - a = (1, -1)\n\n-- an edge of the subdivision lying on the seam (shared by both sheets)\ndef IsSeamE (n : ℕ) (a b : ℤ × ℤ) : Prop :=\n  (a.1 = 0 ∧ b.1 = 0) ∨ (a.2 = 0 ∧ b.2 = 0) ∨ (a.1 + a.2 = (n : ℤ) ∧ b.1 + b.2 = (n : ℤ))\n\ndef incE (n : ℕ) (a b : ℤ × ℤ) (s : Fin 2) (f : DFace n) : Prop :=\n  edgeDir a b ∧ a ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧ b ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧\n    (IsSeamE n a b ∨ f.1.1 = s)\n\n-- edges of T(n) are triples (a, b, s) (seam edges are represented with s = 0); a fold is an edge\n-- whose two incident faces have different colors; each edge is counted once.\ndef foldSet (n : ℕ) (C : DFace n → Bool) : Set ((ℤ × ℤ) × (ℤ × ℤ) × Fin 2) :=\n  {e | (IsSeamE n e.1 e.2.1 → e.2.2 = 0) ∧\n    ∃ f g : DFace n, incE n e.1 e.2.1 e.2.2 f ∧ incE n e.1 e.2.1 e.2.2 g ∧ C f ≠ C g}\n\n-- f(C): number of folds\nnoncomputable def foldCount (n : ℕ) (C : DFace n → Bool) : ℕ := Set.ncard (foldSet n C)\n\n-- colour of the face (s,x,y,u); false if it is not a face\ndef colAt (n : ℕ) (C : DFace n → Bool) (s : Fin 2) (x y : ℤ) (u : Bool) : Bool :=\n  if h : 0 ≤ x ∧ 0 ≤ y ∧ x + y + (if u then 1 else 2) ≤ (n : ℤ) then C ⟨(s, x, y, u), h⟩ else false\n\n-- number of color changes m(X_0) on the circuit: front chain (increasing y, alternately up/down\n-- starting with up, 2n-1 faces) followed by back chain (decreasing y), cyclically.\n-- g s k y u is the colour accessor; only the strip k = 0 is used.\ndef ringM (n : ℕ) (g : Fin 2 → ℤ → ℤ → Bool → Bool) : ℕ :=\n  let L := 2 * (2 * n - 1)\n  let r : ℕ → Bool := fun i =>\n    if i < 2 * n - 1 then g 0 0 ((i / 2 : ℕ) : ℤ) (decide (i % 2 = 0))\n    else g 1 0 (((L - 1 - i) / 2 : ℕ) : ℤ) (decide ((L - 1 - i) % 2 = 0))\n  ((Finset.range L).filter (fun i => r i ≠ r ((i + 1) % L))).card\n\n-- front chain of X_k has a single color c k and the back chain the opposite color\ndef stripsOf (n : ℕ) (C : DFace n → Bool) (c : ℕ → Bool) : Prop :=\n  ∀ k : ℕ, k < n → ∀ i : ℕ, i < 2 * (n - k) - 1 →\n    colAt n C 0 (k : ℤ) ((i / 2 : ℕ) : ℤ) (decide (i % 2 = 0)) = c k ∧\n    colAt n C 1 (k : ℤ) ((i / 2 : ℕ) : ℤ) (decide (i % 2 = 0)) = !(c k)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → ∀ C : DFace n → Bool, IsGood n C →\n    (ringM n (fun s _ y u => colAt n C s 0 y u) = 2 ↔ ∃ c : ℕ → Bool, stripsOf n C c)) ∧\n  (∀ n : ℕ, 1 ≤ n → ∀ c : ℕ → Bool, ∃ C : DFace n → Bool, IsGood n C ∧ stripsOf n C c ∧\n    foldCount n C = 3 * n + 2 * ∑ k ∈ (Finset.Ico 1 n).filter (fun k => c (k - 1) ≠ c k), (n - k))\n",
+   "target_sha256": "c5891e08d6e981ed0eea9178e6180794dd244dc17ead684932da9126897e6e18",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c5891e08d6e981ed0eea9178e6180794dd244dc17ead684932da9126897e6e18",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:12:02.913315676Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Lattice coordinates x,y, z=n-x-y. For 0<=k<n the strip k<=x<=k+1 on each sheet is a chain of 2(n-k)-1 faces ordered by increasing y, alternately up and down, starting and ending with an up face. The ring X_k follows the front chain and returns along the back chain (closing across the seam at z=0 and y=0). m(R) = number of color changes around the circuit R. Good, fold: as in the main theorem.",
+     "domains": "n>=1; C a coloring of the 2n^2 faces; c_0..c_{n-1} a binary word.",
+     "quantifiers": "For all n and good C: m(X_0)=2 iff there is a word c such that for every k<n the front chain of X_k has color c_k and the back chain the opposite color. For all n and every word c there is a good coloring with that strip structure and f(C) = 3n + 2*sum_{1<=k<n, c_{k-1}!=c_k}(n-k).",
+     "assumptions": "C good (first part); none beyond n>=1 for the second part.",
+     "conclusions": "The equivalence of the ring condition with the strip structure, and existence of a good coloring for every word with the stated fold count.",
+     "boundaries": "k ranges over 0..n-1; chain for k=n-1 has a single face per sheet; constant word gives f=3n (the minimizers); sum over empty set when no change.",
+     "nonvacuity": "Constant word gives B_n or its swap with m(X_0)=2 (source Section 1); one-change word at k=n-1 gives corner swaps with f=3n+2.",
+     "why_useful": "Key lemma of the proof of Theorem 1: reduces coloring with a two-change boundary ring to a binary word and gives the exact fold counts, used in the counting corollary.",
+     "prerequisites": "The fold-count identity f(C)-3n = sum over rings (m(R)-2)/2 from Fernando et al.; propagation of monochromatic chains via the mod-3 condition."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Boundary ring with two color changes forces parallel strips, with fold formula",
+     "statement": "Setting as in the main theorem: $T(n)$ is two copies of the side-$n$ triangulated triangle glued along the boundary, a coloring is good if at every vertex the numbers of black and white incident faces agree mod 3, and $f(C)$ counts folds (edges between faces of different colors, each counted once). Use lattice coordinates $x,y$ and $z=n-x-y$. For $0\\le k<n$, the strip $k\\le x\\le k+1$ on each sheet is a chain of $2(n-k)-1$ faces ordered by increasing $y$, alternately up and down, beginning and ending with an up face. The ring $X_k$ runs along the front chain and returns along the back chain (closing across the seam), and $m(R)$ is the number of color changes around a ring $R$. Statement: for a good coloring $C$, $m(X_0)=2$ if and only if there is a binary word $c_0,\\dots,c_{n-1}$ such that for every $k$ the front chain of $X_k$ has constant color $c_k$ and its back chain has the opposite color. Moreover, every word $c$ gives a good coloring of this form, with $f(C)=3n+2\\sum_{1\\le k<n,\\,c_{k-1}\\ne c_k}(n-k)$.",
+     "motivation": "It reduces colorings with a two-change boundary ring to binary words and gives their exact fold counts, which drives the classification of the smallest fold counts.",
+     "credit": "Haobo Ma and Wenlin Zhang, building on the ring count of Fernando et al. and Johnson's propagation approach.",
+     "contribution": "Monochromatic chains propagate through the mod-3 goodness condition, forcing each front chain to be constant with the opposite constant on the back. Conversely each word gives a good coloring, and the fold count follows from the ring formula $f-3n=\\sum (m-2)/2$ by counting changes between adjacent strips."
+    },
+    "zh": {
+     "title": "两次颜色变化的边界环迫使平行条带结构及折痕公式",
+     "statement": "设定同主定理:$T(n)$ 是边长为 $n$ 的三角剖分三角形的两份沿边界粘合;染色称为好的,若在每个顶点处相邻黑色面与白色面的个数模 3 同余;$f(C)$ 为折痕数(连接不同颜色面的边,每条只计一次)。取格点坐标 $x,y$ 与 $z=n-x-y$。对 $0\\le k<n$,每层上的条带 $k\\le x\\le k+1$ 是由 $2(n-k)-1$ 个面按 $y$ 递增排列的链,上下三角形交替,首尾均为朝上的面。环 $X_k$ 沿正面链前进再沿背面链返回(经接缝闭合),$m(R)$ 为环 $R$ 上颜色变化的次数。命题:对好染色 $C$,$m(X_0)=2$ 当且仅当存在二进制字 $c_0,\\dots,c_{n-1}$,使得对每个 $k$,$X_k$ 的正面链为常色 $c_k$,背面链为相反颜色。并且每个字 $c$ 都给出这种形式的好染色,其折痕数为 $f(C)=3n+2\\sum_{1\\le k<n,\\,c_{k-1}\\ne c_k}(n-k)$。",
+     "motivation": "它把具有两次变化边界环的染色化为二进制字并给出精确折痕数,是分类最小折痕数的关键。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,建立在 Fernando 等人的环计数与 Johnson 的传播方法之上。",
+     "contribution": "单色链通过模 3 的好染色条件传播,迫使每条正面链为常色、背面为相反常色。反之每个字给出好染色,折痕数由环公式 $f-3n=\\sum (m-2)/2$ 通过计数相邻条带间的变化得到。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained combinatorial structure statement with an explicit formula; the most approachable entry point.",
+     "zh": "自包含的组合结构命题,带显式公式,最易入手。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "ringM reproduces the ring X_0 as the cyclic sequence of 2(2n-1) faces: front chain with up faces at even positions and y=i/2, then the back chain reversed. The cyclic wrap covers both seam crossings, including at n=1. stripsOf states that for every k<n the front chain of X_k has color c k and the back chain the opposite, over all 2(n-k)-1 positions. The strips cover every face, and the sum over Ico 1 n of (n-k) with c(k-1)≠c k matches (sum). The existence part for every word is encoded faithfully (with goodness, strips and the fold formula), and the ∃c in the first part is equivalent to the source's c_k."
+   },
+   "provenance": {
+    "whole_key": "35dd12536034a803e746ddd0a3b922535e086b86fccf7f74f77727b5f5343e65",
+    "child_key": "3db56c3bd7a717d057e817e2d8f2a84368102f304fa4e15fe488ffa9d7e39aa4",
+    "whole_proposal_sha256": "8e3d20bb255ea12afbdd46b2cdd3bf67cab64ded0f13dbfde8f9dbc42c41b892",
+    "whole_audit_sha256": "f7b2d1e16fb8c0aa458887b8b9d61dd8cb30568ee65a327c1d8f12f9ffbed3c8",
+    "proposal_sha256": "1c78b14a80829c2ae463aaea11013204822d4831cef836467a65901a87a0cdd8",
+    "audit_sha256": "40cc74ab6858de4c87a5534b304940a0697506286b6efb3a6768b073897ef024"
+   }
+  },
+  {
+   "id": "direct-f04a65aabb10384af2e7cd8a",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "847fcac40d7f21a73c0238133459155d696feef16d11a72723eecf7b6bd84eed",
+    "bytes": 11518,
+    "locator": "quote_1: bytes 7762..7987 sha256 4bd28eb1f5732a55b500d352de36c31f379af47737d6ae3732c41516a4236a33"
+   },
+   "lean": "import Mathlib\n\n-- Faces of T(n): (sheet, x, y, up). up = true: unit triangle with vertices (x,y),(x+1,y),(x,y+1);\n-- up = false: vertices (x+1,y+1),(x+1,y),(x,y+1). Sheet 0 = front, sheet 1 = back (source, Section 1).\nabbrev DFace (n : ℕ) : Type :=\n  {f : Fin 2 × ℤ × ℤ × Bool // 0 ≤ f.2.1 ∧ 0 ≤ f.2.2.1 ∧ f.2.1 + f.2.2.1 + (if f.2.2.2 then 1 else 2) ≤ (n : ℤ)}\n\ndef faceVerts (x y : ℤ) (u : Bool) : List (ℤ × ℤ) :=\n  if u then [(x, y), (x + 1, y), (x, y + 1)] else [(x + 1, y + 1), (x + 1, y), (x, y + 1)]\n\n-- seam (boundary of the triangle) vertices are shared by the two sheets\ndef IsSeamV (n : ℕ) (v : ℤ × ℤ) : Prop := v.1 = 0 ∨ v.2 = 0 ∨ v.1 + v.2 = (n : ℤ)\n\ndef InTri (n : ℕ) (v : ℤ × ℤ) : Prop := 0 ≤ v.1 ∧ 0 ≤ v.2 ∧ v.1 + v.2 ≤ (n : ℤ)\n\n-- face f is incident to the vertex of T(n) given by lattice point v (on sheet s if v is interior)\ndef incV (n : ℕ) (v : ℤ × ℤ) (s : Fin 2) (f : DFace n) : Prop :=\n  v ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧ (IsSeamV n v ∨ f.1.1 = s)\n\n-- good: at every vertex, number of black faces = number of white faces mod 3 (source Section 1; black = true)\ndef IsGood (n : ℕ) (C : DFace n → Bool) : Prop :=\n  ∀ v : ℤ × ℤ, InTri n v → ∀ s : Fin 2,\n    (3 : ℤ) ∣ ((Set.ncard {f : DFace n | incV n v s f ∧ C f = true} : ℤ)\n      - (Set.ncard {f : DFace n | incV n v s f ∧ C f = false} : ℤ))\n\ndef edgeDir (a b : ℤ × ℤ) : Prop := b - a = (1, 0) ∨ b - a = (0, 1) ∨ b - a = (1, -1)\n\n-- an edge of the subdivision lying on the seam (shared by both sheets)\ndef IsSeamE (n : ℕ) (a b : ℤ × ℤ) : Prop :=\n  (a.1 = 0 ∧ b.1 = 0) ∨ (a.2 = 0 ∧ b.2 = 0) ∨ (a.1 + a.2 = (n : ℤ) ∧ b.1 + b.2 = (n : ℤ))\n\ndef incE (n : ℕ) (a b : ℤ × ℤ) (s : Fin 2) (f : DFace n) : Prop :=\n  edgeDir a b ∧ a ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧ b ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧\n    (IsSeamE n a b ∨ f.1.1 = s)\n\n-- edges of T(n) are triples (a, b, s) (seam edges are represented with s = 0); a fold is an edge\n-- whose two incident faces have different colors; each edge is counted once.\ndef foldSet (n : ℕ) (C : DFace n → Bool) : Set ((ℤ × ℤ) × (ℤ × ℤ) × Fin 2) :=\n  {e | (IsSeamE n e.1 e.2.1 → e.2.2 = 0) ∧\n    ∃ f g : DFace n, incE n e.1 e.2.1 e.2.2 f ∧ incE n e.1 e.2.1 e.2.2 g ∧ C f ≠ C g}\n\n-- f(C): number of folds\nnoncomputable def foldCount (n : ℕ) (C : DFace n → Bool) : ℕ := Set.ncard (foldSet n C)\n\n-- colour of the face (s,x,y,u); false if it is not a face\ndef colAt (n : ℕ) (C : DFace n → Bool) (s : Fin 2) (x y : ℤ) (u : Bool) : Bool :=\n  if h : 0 ≤ x ∧ 0 ≤ y ∧ x + y + (if u then 1 else 2) ≤ (n : ℤ) then C ⟨(s, x, y, u), h⟩ else false\n\n-- rotation of coordinates (x,y,z) -> (y,z,x) on faces, z = n - x - y\ndef rotT (n : ℕ) (t : Fin 2 × ℤ × ℤ × Bool) : Fin 2 × ℤ × ℤ × Bool :=\n  (t.1, t.2.2.1, (n : ℤ) - t.2.1 - t.2.2.1 - (if t.2.2.2 then 1 else 2), t.2.2.2)\n\n-- colour accessor of the coloring composed with the rotation j times (rings X_0, Z_0, Y_0 for j = 0, 1, 2)\ndef colRot (n : ℕ) (C : DFace n → Bool) (j : ℕ) (s : Fin 2) (x y : ℤ) (u : Bool) : Bool :=\n  let t := (rotT n)^[j] (s, x, y, u)\n  colAt n C t.1 t.2.1 t.2.2.1 t.2.2.2\n\n-- number of color changes m(X_0) on the circuit: front chain (increasing y, alternately up/down\n-- starting with up, 2n-1 faces) followed by back chain (decreasing y), cyclically.\ndef ringM (n : ℕ) (g : Fin 2 → ℤ → ℤ → Bool → Bool) : ℕ :=\n  let L := 2 * (2 * n - 1)\n  let r : ℕ → Bool := fun i =>\n    if i < 2 * n - 1 then g 0 0 ((i / 2 : ℕ) : ℤ) (decide (i % 2 = 0))\n    else g 1 0 (((L - 1 - i) / 2 : ℕ) : ℤ) (decide ((L - 1 - i) % 2 = 0))\n  ((Finset.range L).filter (fun i => r i ≠ r ((i + 1) % L))).card\n\n-- S_n: good colorings with two changes on at least one boundary ring\ndef inS (n : ℕ) (C : DFace n → Bool) : Prop :=\n  IsGood n C ∧ (ringM n (colRot n C 0) = 2 ∨ ringM n (colRot n C 1) = 2 ∨ ringM n (colRot n C 2) = 2)\n\nopen Polynomial in\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    ∑ᶠ (C : DFace n → Bool) (_ : inS n C),\n      (X : ℤ[X]) ^ (((foldCount n C : ℤ) - 3 * n) / 2).toNat\n    = 2 + 6 * ((∏ j ∈ Finset.Icc 1 (n - 1), (1 + (X : ℤ[X]) ^ j)) - 1)\n",
+   "target_sha256": "e3591fbe23e8886a78bdd8ff9b4e654986fae82974721aa716a390e069ae5683",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e3591fbe23e8886a78bdd8ff9b4e654986fae82974721aa716a390e069ae5683",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:12:14.089822045Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "S_n = set of good colorings of T(n) for which at least one of the three boundary rings X_0, Y_0, Z_0 has exactly two color changes. Other notions as in c1 and c2.",
+     "domains": "n>=1; colorings of the 2n^2 faces; t an indeterminate (polynomial ring over the integers).",
+     "quantifiers": "For all n>=1, the polynomial identity in t holds, summing over all labeled colorings in S_n.",
+     "assumptions": "n>=1 (the product is empty for n=1).",
+     "conclusions": "sum_{C in S_n} t^{(f(C)-3n)/2} = 2 + 6(prod_{j=1}^{n-1}(1+t^j) - 1).",
+     "boundaries": "n=1: S_1 is the two minimizers and both sides equal 2. The exponent is a non-negative integer for C in S_n.",
+     "nonvacuity": "S_n contains B_n and its swap (exponent 0) and, for n>=2, the six corner swaps (exponent 1); checked exhaustively for n=1,2,3 by the accompanying program.",
+     "why_useful": "Counts all good colorings with a two-change boundary ring by fold count; shows the colorings in S_n are exactly parametrized by words in three directions with only the two minimizers common.",
+     "prerequisites": "Proposition 2 (strip structure and fold formula)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Generating function of fold excess over colorings with a two-change boundary ring",
+     "statement": "Setting as in the main theorem ($T(n)$ the doubled triangle, good colorings, $f(C)$ the number of folds). Let $\\mathcal S_n$ be the set of good colorings of $T(n)$ for which at least one of the three boundary rings has exactly two color changes. Statement: for all $n\\ge1$, $\\sum_{C\\in\\mathcal S_n} t^{(f(C)-3n)/2}=2+6\\left(\\prod_{j=1}^{n-1}(1+t^j)-1\\right)$ as polynomials in $t$, counting labeled colorings (the product is empty for $n=1$).",
+     "motivation": "It counts all strip-type good colorings by fold count and shows they are parametrized by words in three directions, with only the two minimizers shared.",
+     "credit": "Haobo Ma and Wenlin Zhang.",
+     "contribution": "By c2 each direction gives words $c$ with excess $\\sum_{c_{k-1}\\ne c_k}(n-k)$, whose generating function is $2\\prod_{j=1}^{n-1}(1+t^j)$. The three directions overlap only in the two minimizers, and inclusion-exclusion yields the stated identity."
+    },
+    "zh": {
+     "title": "含两次变化边界环的染色的折痕超额母函数",
+     "statement": "设定同主定理($T(n)$ 为双层三角形,好染色,$f(C)$ 为折痕数)。设 $\\mathcal S_n$ 为 $T(n)$ 上这样的好染色之集:三个边界环中至少有一个恰有两次颜色变化。命题:对所有 $n\\ge1$,按带标号染色计数,多项式等式 $\\sum_{C\\in\\mathcal S_n} t^{(f(C)-3n)/2}=2+6\\left(\\prod_{j=1}^{n-1}(1+t^j)-1\\right)$ 成立($n=1$ 时乘积为空)。",
+     "motivation": "它按折痕数统计所有条带型好染色,并表明它们由三个方向上的字参数化,仅两个极小染色公共。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。",
+     "contribution": "由 c2,每个方向对应的字 $c$ 的超额为 $\\sum_{c_{k-1}\\ne c_k}(n-k)$,其母函数为 $2\\prod_{j=1}^{n-1}(1+t^j)$。三个方向仅在两个极小染色处重叠,容斥即得所述等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A counting consequence of the strip structure.",
+     "zh": "条带结构的计数推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-c5402e6ffc5a6538dad19e69"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "S_n is encoded as good colorings with ringM = 2 on at least one of the three rotations of the face coordinates. I checked rotT: up faces map to up faces with z_min = n-x-y-1, and down faces to down faces with z_min = n-x-y-2, so it is a genuine symmetry giving the three boundary rings. The finsum over the finite coloring type with a Prop-indexed inner finsum is a correct sum over S_n. The exponent is computed in ℤ, and the right side 2+6(∏_{j=1}^{n-1}(1+X^j)-1) matches the source, including n=1, where both sides are 2."
+   },
+   "provenance": {
+    "whole_key": "35dd12536034a803e746ddd0a3b922535e086b86fccf7f74f77727b5f5343e65",
+    "child_key": "32771924f41a3ad88cbaa58e9c9afd5093e03ecc676eab19ab42853e97a33195",
+    "whole_proposal_sha256": "8e3d20bb255ea12afbdd46b2cdd3bf67cab64ded0f13dbfde8f9dbc42c41b892",
+    "whole_audit_sha256": "f7b2d1e16fb8c0aa458887b8b9d61dd8cb30568ee65a327c1d8f12f9ffbed3c8",
+    "proposal_sha256": "70dd9216d165cfa52f0bde1a751a731cc4bf69fc3fcdaa11fa30a23aad12107b",
+    "audit_sha256": "772f998a8c08652bb2bdb5a33f76d02e7c544a855b6be09b9e7a79ede33b69c2"
+   }
+  },
+  {
+   "id": "direct-c60c63eaaea8be676930cc6e",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "847fcac40d7f21a73c0238133459155d696feef16d11a72723eecf7b6bd84eed",
+    "bytes": 11518,
+    "locator": "quote_1: bytes 8495..8563 sha256 378eed45034456e1e29e2bca00e9e9f479633a48e8ff1aa8ff220c9bbf01680c"
+   },
+   "lean": "import Mathlib\n\n-- Faces of T(n): (sheet, x, y, up). up = true: unit triangle with vertices (x,y),(x+1,y),(x,y+1);\n-- up = false: vertices (x+1,y+1),(x+1,y),(x,y+1). Sheet 0 = front, sheet 1 = back (source, Section 1).\nabbrev DFace (n : ℕ) : Type :=\n  {f : Fin 2 × ℤ × ℤ × Bool // 0 ≤ f.2.1 ∧ 0 ≤ f.2.2.1 ∧ f.2.1 + f.2.2.1 + (if f.2.2.2 then 1 else 2) ≤ (n : ℤ)}\n\ndef faceVerts (x y : ℤ) (u : Bool) : List (ℤ × ℤ) :=\n  if u then [(x, y), (x + 1, y), (x, y + 1)] else [(x + 1, y + 1), (x + 1, y), (x, y + 1)]\n\n-- seam (boundary of the triangle) vertices are shared by the two sheets\ndef IsSeamV (n : ℕ) (v : ℤ × ℤ) : Prop := v.1 = 0 ∨ v.2 = 0 ∨ v.1 + v.2 = (n : ℤ)\n\ndef InTri (n : ℕ) (v : ℤ × ℤ) : Prop := 0 ≤ v.1 ∧ 0 ≤ v.2 ∧ v.1 + v.2 ≤ (n : ℤ)\n\n-- face f is incident to the vertex of T(n) given by lattice point v (on sheet s if v is interior)\ndef incV (n : ℕ) (v : ℤ × ℤ) (s : Fin 2) (f : DFace n) : Prop :=\n  v ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧ (IsSeamV n v ∨ f.1.1 = s)\n\n-- good: at every vertex, number of black faces = number of white faces mod 3 (source Section 1; black = true)\ndef IsGood (n : ℕ) (C : DFace n → Bool) : Prop :=\n  ∀ v : ℤ × ℤ, InTri n v → ∀ s : Fin 2,\n    (3 : ℤ) ∣ ((Set.ncard {f : DFace n | incV n v s f ∧ C f = true} : ℤ)\n      - (Set.ncard {f : DFace n | incV n v s f ∧ C f = false} : ℤ))\n\ndef edgeDir (a b : ℤ × ℤ) : Prop := b - a = (1, 0) ∨ b - a = (0, 1) ∨ b - a = (1, -1)\n\n-- an edge of the subdivision lying on the seam (shared by both sheets)\ndef IsSeamE (n : ℕ) (a b : ℤ × ℤ) : Prop :=\n  (a.1 = 0 ∧ b.1 = 0) ∨ (a.2 = 0 ∧ b.2 = 0) ∨ (a.1 + a.2 = (n : ℤ) ∧ b.1 + b.2 = (n : ℤ))\n\ndef incE (n : ℕ) (a b : ℤ × ℤ) (s : Fin 2) (f : DFace n) : Prop :=\n  edgeDir a b ∧ a ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧ b ∈ faceVerts f.1.2.1 f.1.2.2.1 f.1.2.2.2 ∧\n    (IsSeamE n a b ∨ f.1.1 = s)\n\n-- edges of T(n) are triples (a, b, s) (seam edges are represented with s = 0); a fold is an edge\n-- whose two incident faces have different colors; each edge is counted once.\ndef foldSet (n : ℕ) (C : DFace n → Bool) : Set ((ℤ × ℤ) × (ℤ × ℤ) × Fin 2) :=\n  {e | (IsSeamE n e.1 e.2.1 → e.2.2 = 0) ∧\n    ∃ f g : DFace n, incE n e.1 e.2.1 e.2.2 f ∧ incE n e.1 e.2.1 e.2.2 g ∧ C f ≠ C g}\n\n-- f(C): number of folds\nnoncomputable def foldCount (n : ℕ) (C : DFace n → Bool) : ℕ := Set.ncard (foldSet n C)\n\n-- colour of the face (s,x,y,u); false if it is not a face\ndef colAt (n : ℕ) (C : DFace n → Bool) (s : Fin 2) (x y : ℤ) (u : Bool) : Bool :=\n  if h : 0 ≤ x ∧ 0 ≤ y ∧ x + y + (if u then 1 else 2) ≤ (n : ℤ) then C ⟨(s, x, y, u), h⟩ else false\n\n-- rotation of coordinates (x,y,z) -> (y,z,x) on faces, z = n - x - y\ndef rotT (n : ℕ) (t : Fin 2 × ℤ × ℤ × Bool) : Fin 2 × ℤ × ℤ × Bool :=\n  (t.1, t.2.2.1, (n : ℤ) - t.2.1 - t.2.2.1 - (if t.2.2.2 then 1 else 2), t.2.2.2)\n\n-- colour accessor of the coloring composed with the rotation j times (rings X_0, Z_0, Y_0 for j = 0, 1, 2)\ndef colRot (n : ℕ) (C : DFace n → Bool) (j : ℕ) (s : Fin 2) (x y : ℤ) (u : Bool) : Bool :=\n  let t := (rotT n)^[j] (s, x, y, u)\n  colAt n C t.1 t.2.1 t.2.2.1 t.2.2.2\n\n-- number of color changes m(X_0) on the circuit: front chain (increasing y, alternately up/down\n-- starting with up, 2n-1 faces) followed by back chain (decreasing y), cyclically.\ndef ringM (n : ℕ) (g : Fin 2 → ℤ → ℤ → Bool → Bool) : ℕ :=\n  let L := 2 * (2 * n - 1)\n  let r : ℕ → Bool := fun i =>\n    if i < 2 * n - 1 then g 0 0 ((i / 2 : ℕ) : ℤ) (decide (i % 2 = 0))\n    else g 1 0 (((L - 1 - i) / 2 : ℕ) : ℤ) (decide ((L - 1 - i) % 2 = 0))\n  ((Finset.range L).filter (fun i => r i ≠ r ((i + 1) % L))).card\n\n-- S_n: good colorings with two changes on at least one boundary ring\ndef inS (n : ℕ) (C : DFace n → Bool) : Prop :=\n  IsGood n C ∧ (ringM n (colRot n C 0) = 2 ∨ ringM n (colRot n C 1) = 2 ∨ ringM n (colRot n C 2) = 2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n →\n    (∃ C : DFace n → Bool, IsGood n C ∧ ¬ inS n C ∧ foldCount n C = 3 * n + 4) ∧\n    (∀ C : DFace n → Bool, IsGood n C → ¬ inS n C → 3 * n + 4 ≤ foldCount n C)\n",
+   "target_sha256": "d381a497b3eeb804e9523beb045aba2a8091010e285ade90b5920ff3bff8b568",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d381a497b3eeb804e9523beb045aba2a8091010e285ade90b5920ff3bff8b568",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:12:24.224011910Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "S_n as in c3: good colorings with two changes on at least one boundary ring. f = number of folds.",
+     "domains": "n>=2; colorings of the 2n^2 faces.",
+     "quantifiers": "For all n>=2: there exists a good coloring outside S_n with exactly 3n+4 folds, and every good coloring outside S_n has at least 3n+4 folds.",
+     "assumptions": "n>=2.",
+     "conclusions": "min{f(C): C good, C not in S_n} = 3n+4.",
+     "boundaries": "Values 3n+2 and 3n are attained only inside S_n; the bound 3n+4 is attained (sharp) by swapping two distinct corners of B_n.",
+     "nonvacuity": "Swapping two distinct corners of B_n is good and lies outside S_n (all three boundary rings have more than two changes), with f=3n+4 per the source proof sketch.",
+     "why_useful": "Shows that after the strip family, the next possible fold count is 3n+4, so the bound is sharp and the second-smallest value structure is complete.",
+     "prerequisites": "Fold-count identity (excess sum over rings), parity f ≡ n mod 2 via Schwartz's tetrahedral description."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimum fold count outside the strip family is 3n+4",
+     "statement": "Setting as in the main theorem ($T(n)$ the doubled triangle, good colorings, $f(C)$ the number of folds). Let $\\mathcal S_n$ be the good colorings with exactly two color changes on at least one boundary ring. Statement: for $n\\ge2$, there is a good coloring outside $\\mathcal S_n$ with exactly $3n+4$ folds, and every good coloring outside $\\mathcal S_n$ has at least $3n+4$ folds; that is, the minimum of $f$ over good colorings not in $\\mathcal S_n$ is $3n+4$.",
+     "motivation": "It shows the strip family accounts for all colorings with fewer than $3n+4$ folds, so the bound is sharp and the structure of the second-smallest value is complete.",
+     "credit": "Haobo Ma and Wenlin Zhang, using Schwartz's tetrahedral description and the fold count of Fernando et al.",
+     "contribution": "Outside $\\mathcal S_n$ the excess identity of Fernando et al. combined with the parity $f\\equiv n \\pmod 2$ from Schwartz's tetrahedral description rules out fewer than $3n+4$ folds. Sharpness comes from swapping two distinct corners of $B_n$, which gives a good coloring outside $\\mathcal S_n$ with exactly $3n+4$ folds."
+    },
+    "zh": {
+     "title": "条带族之外的最小折痕数为 3n+4",
+     "statement": "设定同主定理($T(n)$ 为双层三角形,好染色,$f(C)$ 为折痕数)。设 $\\mathcal S_n$ 为至少一个边界环恰有两次颜色变化的好染色之集。命题:对 $n\\ge2$,存在 $\\mathcal S_n$ 之外的好染色恰有 $3n+4$ 个折痕,且 $\\mathcal S_n$ 之外的每个好染色至少有 $3n+4$ 个折痕;即 $f$ 在不属于 $\\mathcal S_n$ 的好染色上的最小值为 $3n+4$。",
+     "motivation": "它表明折痕数少于 $3n+4$ 的染色都在条带族内,故界是尖锐的,次小值的结构完整。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,使用 Schwartz 的四面体描述与 Fernando 等人的折痕计数。",
+     "contribution": "在 $\\mathcal S_n$ 之外,Fernando 等人的超额恒等式与由 Schwartz 四面体描述得到的奇偶性 $f\\equiv n \\pmod 2$ 排除了少于 $3n+4$ 个折痕的情形。尖锐性来自交换 $B_n$ 的两个不同角,得到 $\\mathcal S_n$ 之外恰有 $3n+4$ 个折痕的好染色。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Lower bound outside the strip family; needs the ring identity and parity.",
+     "zh": "条带族之外的下界,需环恒等式与奇偶性。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement says that for n≥2 some good coloring outside S_n has exactly 3n+4 folds, and every good coloring outside S_n has at least 3n+4. Together these say the minimum over good colorings outside S_n is 3n+4, which is the corollary. S_n uses the same definition as c3, with goodness included in inS and an IsGood hypothesis added for the outside colorings, so the hypotheses are consistent and nonvacuous."
+   },
+   "provenance": {
+    "whole_key": "35dd12536034a803e746ddd0a3b922535e086b86fccf7f74f77727b5f5343e65",
+    "child_key": "5495b46403664fe9cf2b39c418e11a55b4c78a5ccce11b351709bd1004791257",
+    "whole_proposal_sha256": "8e3d20bb255ea12afbdd46b2cdd3bf67cab64ded0f13dbfde8f9dbc42c41b892",
+    "whole_audit_sha256": "f7b2d1e16fb8c0aa458887b8b9d61dd8cb30568ee65a327c1d8f12f9ffbed3c8",
+    "proposal_sha256": "6582441fcec6235e55d4d2a4203c538af82b153fb2c7e4e47a958c0ad2617351",
+    "audit_sha256": "007d9ff4cd0be9671e657112e18806ae9c8c28b8c347e3998519940ec04b5e92"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "Two smallest values of Schwartz's ratio",
+   "reason": "trivial_specialization_of:c1 (squaring is strictly increasing on fold counts; the ratio statement follows directly from the main theorem)"
+  }
+ ]
+}

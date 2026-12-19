@@ -1,0 +1,600 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "fernau-rystsov-2026-shortest-reset-prefix",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25416441-sharp-costs-for-the-shortest-reset-prefix-question-of-fernau-and-rystsov",
+  "revision": "6f9c3273ef456cb9943fc6045e90a6ddec06fc50",
+  "tree": "1493709a0d8f72ae9ff939f1472448295d1aaede"
+ },
+ "archive_sha256": "a2a242f3d91950e87843d87f174f1f69c3d2139fa4bb230a3b2ed15345d46fd1",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25416441\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25416442\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9355, \"sha256\": \"a2a242f3d91950e87843d87f174f1f69c3d2139fa4bb230a3b2ed15345d46fd1\", \"url\": \"/api/v1/collected-papers/fernau-rystsov-2026-shortest-reset-prefix/files/source?version=2\"}, \"work\": \"fernau-rystsov-2026-shortest-reset-prefix\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-e123df1e636f41821fe9ec36",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ce606379f1a99190a4f8a5a8be94bf0b407a5f5e20b64c94442bb9b4a1ac92de",
+    "bytes": 16313,
+    "locator": "quote_1: bytes 4441..4677 sha256 d26a67b3a4ecbafc6e2bcc693aec5ab3a6a7aae8e2a985636aa968dbaec8b706"
+   },
+   "lean": "import Mathlib\n\n-- Image of state p under the word w, read left to right (source Section 1: \"Sw ... read left to right\").\ndef frRun {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) (p : Fin n) : Fin n :=\n  w.foldl (fun s c => δ c s) p\n\n-- w resets the full state set: Q w is a singleton (source Section 1).\ndef frIsReset {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) : Prop :=\n  ∀ p q : Fin n, frRun δ w p = frRun δ w q\n\n-- (r,s,m,x,y) occurs: two automata over alphabet Fin K, with nonempty state sets satisfying\n-- the property P, whose minimum reset lengths are r, s; the product has minimum reset length m\n-- (product resets exactly when both factors do); x = min length of a product reset whose first r\n-- letters reset A_1; y = same with the factors interchanged (source Section 2).\ndef frOccurs (K : ℕ) (P : ∀ n : ℕ, (Fin K → Fin n → Fin n) → Prop) (r s m x y : ℕ) : Prop :=\n  ∃ (n1 n2 : ℕ) (δ1 : Fin K → Fin n1 → Fin n1) (δ2 : Fin K → Fin n2 → Fin n2),\n    0 < n1 ∧ 0 < n2 ∧ P n1 δ1 ∧ P n2 δ2 ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ w.length = l} r ∧\n    IsLeast {l | ∃ w, frIsReset δ2 w ∧ w.length = l} s ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ w.length = l} m ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ frIsReset δ1 (w.take r) ∧ w.length = l} x ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ frIsReset δ2 (w.take s) ∧ w.length = l} y\n\ndef frCond (r s m x y : ℕ) : Prop :=\n  max r s ≤ m ∧ m ≤ x ∧ m ≤ y ∧ x ≤ r + s ∧ y ≤ r + s ∧ (m = r → x = m) ∧ (m = s → y = m)\n\ndef frAny (K : ℕ) : ∀ n : ℕ, (Fin K → Fin n → Fin n) → Prop := fun _ _ => True\n\ndef wishpool_target_prop : Prop :=\n  ∀ r s m x y : ℕ,\n    ((∃ K : ℕ, frOccurs K (frAny K) r s m x y) ↔ frCond r s m x y) ∧\n    (frCond r s m x y → frOccurs 2 (frAny 2) r s m x y)\n",
+   "target_sha256": "cbd0d0946a15491c4c0d62b401b9fbfa0d16c79955acd5b4fc176ba117a80a42",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cbd0d0946a15491c4c0d62b401b9fbfa0d16c79955acd5b4fc176ba117a80a42",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:14:51.445904401Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Automata are complete deterministic finite automata (total transitions, finite nonempty state set) over a common finite alphabet; $Sw$ is the image of a state set $S$ under word $w$, read left to right; a reset of $S$ makes $Sw$ a singleton; the empty word is allowed. Both automata A_1, A_2 admit resets of their full state sets, with minimum reset lengths r, s. The product has image $(Q_1w)\\times(Q_2w)$, so resets exactly when both factors do; its minimum reset length is m. x is the minimum length of a product reset whose first r letters reset A_1; y is the same with factors interchanged (first s letters reset A_2). Minima range over all choices among tied shortest resets. A quintuple 'occurs' if some pair of automata has these five values.",
+     "domains": "r,s,m,x,y are natural numbers (nonnegative integers); alphabets are finite (Fin K); the state sets are Fin n with n>0.",
+     "quantifiers": "For all r,s,m,x,y in N: [exists a finite alphabet and automata A_1,A_2 realizing the quintuple] iff the five conditions hold; and whenever the conditions hold, there exist automata over a 2-letter alphabet realizing it.",
+     "assumptions": "None beyond the five conditions: max(r,s) <= m, m <= x, m <= y, x <= r+s, y <= r+s, (m=r implies x=m), (m=s implies y=m).",
+     "conclusions": "Occurrence of the quintuple is equivalent to the conditions, and every admissible quintuple already occurs over a binary alphabet.",
+     "boundaries": "Zero thresholds are included (r=0 forces m=s, x=y=s via the conditions; one-state automata); equalities m=r, m=s, x=r+s etc. are included.",
+     "nonvacuity": "The explicit example of Section 1 realizes (2,3,4,5,5); the construction in the proof realizes every admissible quintuple.",
+     "why_useful": "Gives the exact range of both optimal completion costs jointly, answering the Fernau-Rystsov question negatively and extending their Proposition 24 interval result.",
+     "prerequisites": "Projection/concatenation bounds (Fernau-Rystsov Lemma 6, Proposition 7; Roman), Maslennikova's ideal-language automaton realization, pattern constructions with a^r b^(x-r), b^s a^(y-s), a b^(m-1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Complete characterization of the five costs of resetting a product of two automata",
+     "statement": "Automata are complete deterministic finite automata over a common finite alphabet with a finite nonempty state set. For a state set $S$ and word $w$, $Sw$ is the image of $S$ under $w$ (read left to right); $w$ resets $S$ if $Sw$ is a singleton. The empty word is allowed. Let $A_1,A_2$ both admit resets of their full state sets, with minimum reset lengths $r$ and $s$. The product automaton has image $(Q_1w)\\times(Q_2w)$, so a word resets it exactly when it resets both factors; let $m$ be its minimum reset length. Let $x$ be the minimum length of a product reset whose first $r$ letters reset $A_1$, and $y$ the same with the factors interchanged (the first $s$ letters reset $A_2$). Minima range over all choices among tied shortest resets. A quintuple $(r,s,m,x,y)$ of nonnegative integers occurs if some pair of automata has exactly these five values. Theorem: $(r,s,m,x,y)$ occurs if and only if $\\max(r,s)\\le m$, $m\\le x,y\\le r+s$, ($m=r\\Rightarrow x=m$) and ($m=s\\Rightarrow y=m$). Moreover every such quintuple occurs over a binary alphabet.",
+     "motivation": "Fernau and Rystsov asked whether one can always synchronize the first factor of a product optimally and then finish on the second factor to obtain a shortest product reset. This theorem gives the exact joint range of both optimal completion costs, which answers that question negatively and extends the interval result of their Proposition 24.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It builds on Fernau and Rystsov (Lemmas 5 and 6, Propositions 7 and 24), on Roman, and on Maslennikova's realization of ideal languages by automata.",
+     "contribution": "Necessity follows from projection and concatenation bounds: the product threshold is at least both factor thresholds, and a reset of one factor followed by a reset of the other costs at most $r+s$. For sufficiency, the proof uses explicit patterns such as $a^r b^{x-r}$, $b^s a^{y-s}$ and $ab^{m-1}$, and realizes the ideal language they generate by an automaton via Maslennikova's construction. Two such automata over $\\{a,b\\}$ give every admissible quintuple."
+    },
+    "zh": {
+     "title": "两个自动机乘积的五个重置代价的完全刻画",
+     "statement": "自动机指在共同有限字母表上、状态集有限非空的完全确定型有限自动机。对状态集 $S$ 与单词 $w$，$Sw$ 表示 $S$ 在 $w$ 作用下的像（从左向右读）；若 $Sw$ 为单点集，则称 $w$ 重置 $S$。允许空词。设 $A_1,A_2$ 的全状态集都可被重置，最短重置长度分别为 $r$ 与 $s$。乘积自动机的像为 $(Q_1w)\\times(Q_2w)$，因此一个词重置乘积当且仅当它同时重置两个因子；设其最短重置长度为 $m$。设 $x$ 为这样的乘积重置词的最小长度：其前 $r$ 个字母重置 $A_1$；$y$ 为交换两个因子后的相应量（前 $s$ 个字母重置 $A_2$）。最小值取遍所有并列的最短重置的选择。若存在一对自动机恰好取这五个值，则称非负整数五元组 $(r,s,m,x,y)$ 出现。定理：$(r,s,m,x,y)$ 出现当且仅当 $\\max(r,s)\\le m$，$m\\le x,y\\le r+s$，（$m=r\\Rightarrow x=m$）且（$m=s\\Rightarrow y=m$）。并且每个这样的五元组都可在二元字母表上实现。",
+     "motivation": "Fernau 与 Rystsov 曾问：能否总是先对乘积的第一个因子做最优同步，再在第二个因子上完成，从而得到乘积的最短重置词。该定理给出了两种最优补全代价的精确联合取值范围，对此问题给出否定回答，并推广了他们命题 24 的区间结果。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。建立在 Fernau 与 Rystsov（引理 5、6，命题 7、24）、Roman 以及 Maslennikova 的理想语言自动机实现之上。",
+     "contribution": "必要性来自投影与连接的界：乘积阈值不小于两个因子的阈值，且先重置一个因子再重置另一个的代价至多为 $r+s$。充分性使用显式模式如 $a^r b^{x-r}$、$b^s a^{y-s}$ 与 $ab^{m-1}$，并通过 Maslennikova 的构造用自动机实现它们生成的理想语言。由此得到的 $\\{a,b\\}$ 上的两个自动机实现每个容许五元组。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem and requires a delicate explicit construction realizing every admissible quintuple.",
+     "zh": "这是主定理，需要精细的显式构造来实现每个容许五元组。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "frOccurs encodes the five minima exactly: IsLeast over left-to-right runs for r, s, the product threshold m (both factors reset, as the product image is the Cartesian product), and x, y via w.take r / w.take s resetting the first/second factor. frCond is the literal conjunction of the source's conditions over ℕ with no subtraction, and the iff plus the binary realizability clause match the theorem; zero thresholds, ties and equality cases are handled as in the source."
+   },
+   "provenance": {
+    "whole_key": "be461cbd5d01853df97c4a1e1e7ecdfe8895bad2721a2ce79c5c7c39feceed27",
+    "child_key": "a31eed5115b5f6668e4655d55324d2b90b7453083bb20e95c1a4b3f8c74fe7c2",
+    "whole_proposal_sha256": "e33d45aa7ac74db521a5f268c0b74f5fc07732b0d29c415e82e1320497b6c3f5",
+    "whole_audit_sha256": "a398129bc0686a6ab47c651cafcc88aff010523ce3a251371b8e6cd3f0556084",
+    "proposal_sha256": "b06ca9350635840d612a8a36d75b1f4c725dc90bfb3ed402732815126098f894",
+    "audit_sha256": "a0dd4f468f0695f342ae45ceb5e9d8592c8183807e5f2f3556427e45598c386d"
+   }
+  },
+  {
+   "id": "direct-45ecf7841dd14190539f76b0",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ce606379f1a99190a4f8a5a8be94bf0b407a5f5e20b64c94442bb9b4a1ac92de",
+    "bytes": 16313,
+    "locator": "quote_1: bytes 7335..7443 sha256 7b7563b0900252776434d62bd9d4c357e8c75be1ce06e3503448489c804c5ca0"
+   },
+   "lean": "import Mathlib\n\n-- Image of state p under the word w, read left to right (source Section 1: \"Sw ... read left to right\").\ndef frRun {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) (p : Fin n) : Fin n :=\n  w.foldl (fun s c => δ c s) p\n\n-- w resets the full state set: Q w is a singleton (source Section 1).\ndef frIsReset {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) : Prop :=\n  ∀ p q : Fin n, frRun δ w p = frRun δ w q\n\n-- (r,s,m,x,y) occurs (source Section 2); P is a property of the factors.\ndef frOccurs (K : ℕ) (P : ∀ n : ℕ, (Fin K → Fin n → Fin n) → Prop) (r s m x y : ℕ) : Prop :=\n  ∃ (n1 n2 : ℕ) (δ1 : Fin K → Fin n1 → Fin n1) (δ2 : Fin K → Fin n2 → Fin n2),\n    0 < n1 ∧ 0 < n2 ∧ P n1 δ1 ∧ P n2 δ2 ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ w.length = l} r ∧\n    IsLeast {l | ∃ w, frIsReset δ2 w ∧ w.length = l} s ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ w.length = l} m ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ frIsReset δ1 (w.take r) ∧ w.length = l} x ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ frIsReset δ2 (w.take s) ∧ w.length = l} y\n\ndef frAny (K : ℕ) : ∀ n : ℕ, (Fin K → Fin n → Fin n) → Prop := fun _ _ => True\n\n-- the excess of the better order, min(x,y) - m, has maximum max{0, min(r,s)-1} (integers)\ndef wishpool_target_prop : Prop :=\n  ∀ r s : ℕ,\n    IsGreatest {e : ℤ | ∃ (K m x y : ℕ), frOccurs K (frAny K) r s m x y ∧ e = (min x y : ℤ) - m}\n      (max 0 ((min r s : ℤ) - 1))\n",
+   "target_sha256": "6252eb6030e2ea019e1393532c1110634605ea9c3f0b6c35136f3b93204b979a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6252eb6030e2ea019e1393532c1110634605ea9c3f0b6c35136f3b93204b979a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:14:59.791792646Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same occurrence notion as c1 (thresholds r,s; product threshold m; prefix costs x,y). The better order costs min(x,y); the excess is min(x,y)-m.",
+     "domains": "r,s natural numbers; the maximum is over all automata pairs (any finite alphabet) with factor thresholds r,s.",
+     "quantifiers": "For all r,s: the set of values min(x,y)-m over all realizing automata has greatest element max{0,min(r,s)-1}.",
+     "assumptions": "Both factors admit resets with minimum lengths exactly r and s.",
+     "conclusions": "The supremum of min(x,y)-m is attained and equals max{0,min(r,s)-1}.",
+     "boundaries": "If a threshold is 0 then m=r+s is forced and the excess is 0; r=1 or s=1 gives 0.",
+     "nonvacuity": "For r,s>=1 the pair with m=max(r,s)+1, x=y=r+s from Theorem 1 realizes the maximum; the Section 1 example has loss 1 = min(2,3)-1.",
+     "why_useful": "Quantifies exactly how much the Fernau-Rystsov two-step strategy can lose; ratio 2n/(n+1) shows the factor 2 bound is sharp as supremum.",
+     "prerequisites": "Main characterization (c1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp worst-case loss of the better synchronization order",
+     "statement": "Use the occurrence notion of the characterization theorem: thresholds $r,s$ of the factors, product threshold $m$, prefix-constrained costs $x$ and $y$. The better order costs $\\min(x,y)$, so its excess over the optimum is $\\min(x,y)-m$. For all natural numbers $r,s$, the set of values $\\min(x,y)-m$ over all pairs of automata (over any finite alphabet) with factor thresholds exactly $r$ and $s$ has a greatest element, and it equals $\\max\\{0,\\min(r,s)-1\\}$.",
+     "motivation": "It measures exactly how much the strategy of optimally resetting one factor first and then finishing can lose compared with a truly shortest product reset. The ratio $2n/(n+1)$ shows that the general factor-2 bound is sharp as a supremum.",
+     "credit": "Haobo Ma and Wenlin Zhang, as a corollary of their characterization theorem, in answer to the question of Fernau and Rystsov.",
+     "contribution": "The upper bound follows from the constraints of the characterization: $m\\ge\\max(r,s)$ and $\\min(x,y)\\le r+s$, so the excess is at most $\\min(r,s)$. It is smaller when a threshold is 0 or 1 because of the implications $m=r\\Rightarrow x=m$ and $m=s\\Rightarrow y=m$. For $r,s\\ge1$, taking $m=\\max(r,s)+1$ and $x=y=r+s$ is admissible and realizes the maximum."
+    },
+    "zh": {
+     "title": "较优同步顺序的最坏情形损失的精确值",
+     "statement": "沿用刻画定理中的“出现”概念：因子阈值 $r,s$，乘积阈值 $m$，带前缀约束的代价 $x$ 与 $y$。较优顺序的代价为 $\\min(x,y)$，因此其相对最优的超出量为 $\\min(x,y)-m$。对任意自然数 $r,s$，在所有因子阈值恰为 $r$ 与 $s$ 的自动机对（任意有限字母表）上，$\\min(x,y)-m$ 的取值集合有最大元，且等于 $\\max\\{0,\\min(r,s)-1\\}$。",
+     "motivation": "它精确度量了“先最优重置一个因子、再完成”这一策略相对于真正最短乘积重置词最多损失多少。比值 $2n/(n+1)$ 表明一般的因子 2 界作为上确界是紧的。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，作为其刻画定理的推论，回答了 Fernau 与 Rystsov 的问题。",
+     "contribution": "上界来自刻画条件：$m\\ge\\max(r,s)$ 且 $\\min(x,y)\\le r+s$，故超出量至多为 $\\min(r,s)$。当某个阈值为 0 或 1 时，由蕴含 $m=r\\Rightarrow x=m$ 与 $m=s\\Rightarrow y=m$ 得到更小的值。当 $r,s\\ge1$ 时，取 $m=\\max(r,s)+1$、$x=y=r+s$ 是容许的，从而达到最大值。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short consequence of the characterization once its conditions are available.",
+     "zh": "在刻画条件已知的前提下，这是一个简短的推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e123df1e636f41821fe9ec36"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The excess min(x,y)-m is computed in ℤ and the claim is IsGreatest of that set over all realizing (K,m,x,y) with exact thresholds r,s, equal to max 0 (min r s - 1). This is exactly 'the largest possible excess of the better order over the optimum is max{0,min(r,s)-1}', including attainment, and it reuses the faithful occurrence predicate of c1."
+   },
+   "provenance": {
+    "whole_key": "be461cbd5d01853df97c4a1e1e7ecdfe8895bad2721a2ce79c5c7c39feceed27",
+    "child_key": "2ac412fc1044e170ff1cbbaeb68b6e19402756d8420425656892b99b908e5a40",
+    "whole_proposal_sha256": "e33d45aa7ac74db521a5f268c0b74f5fc07732b0d29c415e82e1320497b6c3f5",
+    "whole_audit_sha256": "a398129bc0686a6ab47c651cafcc88aff010523ce3a251371b8e6cd3f0556084",
+    "proposal_sha256": "1afe4eeb60b5cd9fa103ceec0a57f462df5648e0dee952f45ca4fef2fedb40f8",
+    "audit_sha256": "7bf5712cef5a020db414dd1d4892986dc93c575098034e8112f0fbd5b518b38a"
+   }
+  },
+  {
+   "id": "direct-77f2be4fdf4785f20ed0fc97",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ce606379f1a99190a4f8a5a8be94bf0b407a5f5e20b64c94442bb9b4a1ac92de",
+    "bytes": 16313,
+    "locator": "quote_1: bytes 7899..8358 sha256 98eb0a4c0fdacb8761f8859376239cfa0f6fb5aa022291db832284ca862f5766"
+   },
+   "lean": "import Mathlib\n\n-- Image of state p under the word w, read left to right (source Section 1).\ndef frRun {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) (p : Fin n) : Fin n :=\n  w.foldl (fun s c => δ c s) p\n\n-- w resets the full state set (source Section 1).\ndef frIsReset {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) : Prop :=\n  ∀ p q : Fin n, frRun δ w p = frRun δ w q\n\n-- (r,s,m,x,y) occurs (source Section 2).\ndef frOccurs (K : ℕ) (P : ∀ n : ℕ, (Fin K → Fin n → Fin n) → Prop) (r s m x y : ℕ) : Prop :=\n  ∃ (n1 n2 : ℕ) (δ1 : Fin K → Fin n1 → Fin n1) (δ2 : Fin K → Fin n2 → Fin n2),\n    0 < n1 ∧ 0 < n2 ∧ P n1 δ1 ∧ P n2 δ2 ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ w.length = l} r ∧\n    IsLeast {l | ∃ w, frIsReset δ2 w ∧ w.length = l} s ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ w.length = l} m ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ frIsReset δ1 (w.take r) ∧ w.length = l} x ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ frIsReset δ2 (w.take s) ∧ w.length = l} y\n\ndef frAny (K : ℕ) : ∀ n : ℕ, (Fin K → Fin n → Fin n) → Prop := fun _ _ => True\n\n-- minimal block: a reset with no proper contiguous reset subword (source Corollary, endpoints).\ndef frMinimalReset {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) : Prop :=\n  frIsReset δ w ∧ ∀ v : List (Fin k), v <:+: w → v ≠ w → ¬ frIsReset δ v\n\ndef wishpool_target_prop : Prop :=\n  ∀ r s : ℕ,\n    (∀ m : ℕ, max r s ≤ m → m ≤ r + s → ∃ (K x y : ℕ), frOccurs K (frAny K) r s m x y) ∧\n    (∀ (K n1 n2 : ℕ) (δ1 : Fin K → Fin n1 → Fin n1) (δ2 : Fin K → Fin n2 → Fin n2) (m : ℕ),\n      0 < n1 → 0 < n2 →\n      IsLeast {l | ∃ w, frIsReset δ1 w ∧ w.length = l} r →\n      IsLeast {l | ∃ w, frIsReset δ2 w ∧ w.length = l} s →\n      IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ w.length = l} m →\n      (m = max r s ↔\n        ((s ≤ r ∧ ∃ w, frIsReset δ1 w ∧ w.length = r ∧ frIsReset δ2 w) ∨\n         (r ≤ s ∧ ∃ w, frIsReset δ2 w ∧ w.length = s ∧ frIsReset δ1 w))) ∧\n      (0 < r → 0 < s →\n        (m = r + s ↔\n          ¬ ∃ (u v z : List (Fin K)), frMinimalReset δ1 u ∧ frMinimalReset δ2 v ∧\n              z.length < r + s ∧ u <:+: z ∧ v <:+: z)))\n",
+   "target_sha256": "998150cb3f760eb8d021ffdcc62ab72fa6913ca70ea065223301a77295d4a8f7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "998150cb3f760eb8d021ffdcc62ab72fa6913ca70ea065223301a77295d4a8f7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:15:08.149738237Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A minimal reset block of an automaton is a reset word having no proper contiguous subword (factor) that is a reset. Two blocks 'overlap consistently in fewer than r+s positions' if some word of length < r+s contains both as contiguous subwords (containment allowed).",
+     "domains": "r,s natural numbers; automata over Fin K with n1,n2>0 states; words lists of letters.",
+     "quantifiers": "For all r,s: (i) for every m with max(r,s) <= m <= r+s there are an alphabet and automata with thresholds r,s,product threshold m; (ii) for every pair of automata with thresholds r,s and product threshold m: m = max(r,s) iff a shortest reset of a factor with larger threshold resets both (either factor in a tie); and if r,s>0, m = r+s iff no minimal blocks u (of A_1), v (of A_2) lie inside a common word of length < r+s.",
+     "assumptions": "Factors have reset thresholds exactly r,s, product threshold m.",
+     "conclusions": "All integers in [max(r,s), r+s] occur as m, and the two endpoint criteria hold.",
+     "boundaries": "r,s>0 required for the upper test; if a threshold vanishes the endpoints coincide (m=r+s=max).",
+     "nonvacuity": "Section 1 example has m=4 strictly inside [3,5]; Theorem 1 with x=y=m realizes every m.",
+     "why_useful": "Recovers and extends the interval of Fernau-Rystsov Proposition 24, and gives checkable tests for extreme thresholds.",
+     "prerequisites": "c1; projection argument; successive shortening of resets."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "All intermediate product thresholds occur, with tests for the two endpoints",
+     "statement": "Let $A_1,A_2$ have reset thresholds exactly $r,s$ and let $m$ be the product threshold. A minimal reset block of an automaton is a reset word with no proper contiguous subword that is a reset. (i) For all $r,s$, every integer $m$ with $\\max(r,s)\\le m\\le r+s$ occurs as the product threshold of some pair of automata over some alphabet. (ii) For a given pair, $m=\\max(r,s)$ if and only if some shortest reset of a factor with the larger threshold also resets the other factor (in a tie, either factor may be chosen). If $r,s>0$, then $m=r+s$ if and only if there are no minimal reset blocks $u$ of $A_1$ and $v$ of $A_2$ that both occur as contiguous subwords of a common word of length less than $r+s$ (containment is allowed).",
+     "motivation": "It recovers and extends the threshold interval of Fernau and Rystsov (Proposition 24) and gives checkable criteria for when the product threshold is as small or as large as possible.",
+     "credit": "Haobo Ma and Wenlin Zhang. The interval statement recovers Proposition 24 of Fernau and Rystsov.",
+     "contribution": "Realizability of each $m$ in the interval follows from the characterization theorem by taking $x=y=m$. The lower endpoint test follows by projection: a product reset of length $\\max(r,s)$ contains a shortest reset of the larger factor that resets both. For the upper endpoint, successive shortening of a product reset shows that a word shorter than $r+s$ resetting both factors exists exactly when minimal blocks of the two factors overlap consistently in fewer than $r+s$ positions."
+    },
+    "zh": {
+     "title": "乘积阈值取遍所有中间值，及两个端点的判别",
+     "statement": "设 $A_1,A_2$ 的重置阈值恰为 $r,s$，乘积阈值为 $m$。自动机的极小重置块指没有真连续子词是重置词的重置词。(i) 对任意 $r,s$，满足 $\\max(r,s)\\le m\\le r+s$ 的每个整数 $m$ 都是某个字母表上某对自动机的乘积阈值。(ii) 对给定的一对自动机，$m=\\max(r,s)$ 当且仅当阈值较大的因子的某个最短重置词也重置另一个因子（阈值相等时可任取一个因子）。若 $r,s>0$，则 $m=r+s$ 当且仅当不存在 $A_1$ 的极小重置块 $u$ 与 $A_2$ 的极小重置块 $v$，使二者同时作为长度小于 $r+s$ 的某个公共单词的连续子词（允许包含）。",
+     "motivation": "它恢复并推广了 Fernau 与 Rystsov 的阈值区间结果（命题 24），并给出乘积阈值取到最小或最大可能值时的可检验判据。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。区间部分恢复了 Fernau 与 Rystsov 的命题 24。",
+     "contribution": "区间内每个 $m$ 的可实现性由刻画定理取 $x=y=m$ 得到。下端点判别由投影得到：长度为 $\\max(r,s)$ 的乘积重置词含有较大因子的、同时重置两者的最短重置词。上端点判别中，对乘积重置词逐步缩短表明，存在长度小于 $r+s$ 且同时重置两个因子的词，当且仅当两个因子的极小块可在少于 $r+s$ 个位置内相容地重叠。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Builds on the main characterization; the endpoint tests are checkable and moderately approachable.",
+     "zh": "建立在主刻画之上；端点判别可检验且难度适中。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e123df1e636f41821fe9ec36"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part (i) gives, for every m in [max r s, r+s], an alphabet and automata realizing r,s,m. Part (ii) states the lower-endpoint iff (with either factor allowed in a tie) and the upper-endpoint iff for r,s>0 using minimal resets (no proper infix reset) and a joint word shorter than r+s; both are true and match the corollary."
+   },
+   "provenance": {
+    "whole_key": "be461cbd5d01853df97c4a1e1e7ecdfe8895bad2721a2ce79c5c7c39feceed27",
+    "child_key": "849921db07d68402637afc72a92b3ac594bfaaf1d2beb964511c155aa9332d26",
+    "whole_proposal_sha256": "e33d45aa7ac74db521a5f268c0b74f5fc07732b0d29c415e82e1320497b6c3f5",
+    "whole_audit_sha256": "a398129bc0686a6ab47c651cafcc88aff010523ce3a251371b8e6cd3f0556084",
+    "proposal_sha256": "4a075984336795e7c8e0ab8c49406bfe52c3e1be70b8c116328d07d91a633b6b",
+    "audit_sha256": "befef961e843445bc2b6fd887c526ec32d58996336a9070782c1a785e8f86998"
+   }
+  },
+  {
+   "id": "direct-6fd4e0d3ca65f20695f71abe",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ce606379f1a99190a4f8a5a8be94bf0b407a5f5e20b64c94442bb9b4a1ac92de",
+    "bytes": 16313,
+    "locator": "quote_1: bytes 9058..9221 sha256 ce7af8860cde69f2308bc3f3cf7e1a499d8ddbe245a559cbf176ba1a3797f488"
+   },
+   "lean": "import Mathlib\n\n-- Image of state p under the word w, read left to right (source Section 1).\ndef frRun {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) (p : Fin n) : Fin n :=\n  w.foldl (fun s c => δ c s) p\n\n-- w resets the full state set (source Section 1).\ndef frIsReset {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) : Prop :=\n  ∀ p q : Fin n, frRun δ w p = frRun δ w q\n\n-- (r,s,m,x,y) occurs (source Section 2); P is a property of the factors.\ndef frOccurs (K : ℕ) (P : ∀ n : ℕ, (Fin K → Fin n → Fin n) → Prop) (r s m x y : ℕ) : Prop :=\n  ∃ (n1 n2 : ℕ) (δ1 : Fin K → Fin n1 → Fin n1) (δ2 : Fin K → Fin n2 → Fin n2),\n    0 < n1 ∧ 0 < n2 ∧ P n1 δ1 ∧ P n2 δ2 ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ w.length = l} r ∧\n    IsLeast {l | ∃ w, frIsReset δ2 w ∧ w.length = l} s ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ w.length = l} m ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ frIsReset δ1 (w.take r) ∧ w.length = l} x ∧\n    IsLeast {l | ∃ w, frIsReset δ1 w ∧ frIsReset δ2 w ∧ frIsReset δ2 (w.take s) ∧ w.length = l} y\n\ndef frCond (r s m x y : ℕ) : Prop :=\n  max r s ≤ m ∧ m ≤ x ∧ m ≤ y ∧ x ≤ r + s ∧ y ≤ r + s ∧ (m = r → x = m) ∧ (m = s → y = m)\n\n-- strongly connected (source Corollary \"Restrictions on the factors\")\ndef frStrong {n k : ℕ} (δ : Fin k → Fin n → Fin n) : Prop :=\n  ∀ p q : Fin n, ∃ w : List (Fin k), frRun δ w p = q\n\n-- commutative and partially ordered (\"all cycles are loops\": reachability is antisymmetric)\ndef frCommPO {n k : ℕ} (δ : Fin k → Fin n → Fin n) : Prop :=\n  (∀ (a b : Fin k) (q : Fin n), δ a (δ b q) = δ b (δ a q)) ∧\n  ∀ p q : Fin n, (∃ w : List (Fin k), frRun δ w p = q) → (∃ w : List (Fin k), frRun δ w q = p) → p = q\n\ndef wishpool_target_prop : Prop :=\n  ∀ r s m x y : ℕ, frCond r s m x y →\n    frOccurs 2 (fun _ δ => frStrong δ) r s m x y ∧\n    frOccurs 3 (fun _ δ => frCommPO δ) r s m x y\n",
+   "target_sha256": "806856fa196605b9c0a70f6d4a78caa56511168255085271b793973a0a6ecc72",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "806856fa196605b9c0a70f6d4a78caa56511168255085271b793973a0a6ecc72",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:15:16.830627959Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Strongly connected: every state reaches every state. Partially ordered: all cycles are loops, i.e. mutual reachability implies equality of states. Commutative: letters' transition maps commute. Quintuple occurrence as in c1.",
+     "domains": "r,s,m,x,y natural numbers satisfying the conditions of Theorem 1; alphabets of size 2 resp. 3.",
+     "quantifiers": "For all admissible quintuples: there are strongly connected factors over 2 letters realizing it, and there are commutative partially ordered factors over 3 letters realizing it.",
+     "assumptions": "Admissibility conditions of Theorem 1 only.",
+     "conclusions": "Both realizations exist.",
+     "boundaries": "Zero thresholds use one-state automata (trivially strongly connected and partially ordered).",
+     "nonvacuity": "Admissible quintuples exist, e.g. (2,3,4,5,5); constructions given in the proof.",
+     "why_useful": "Shows the characterization persists in restricted classes, including partially ordered automata studied by Fernau-Rystsov.",
+     "prerequisites": "c1, Gusev-Maslennikova-Pribavkina Theorem 3 (ideal languages of minimal patterns are reset languages of strongly connected automata)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "All quintuples occur with strongly connected binary factors and with commutative partially ordered ternary factors",
+     "statement": "Strongly connected means every state reaches every state. Partially ordered means all cycles are loops, i.e. mutual reachability implies equality of states. Commutative means the transition maps of any two letters commute. Occurrence of a quintuple $(r,s,m,x,y)$ is as in the characterization theorem. For every quintuple satisfying the conditions of that theorem, (a) it occurs with strongly connected factors over a 2-letter alphabet, and (b) it occurs with commutative, partially ordered factors over a 3-letter alphabet.",
+     "motivation": "It shows the characterization persists in restricted classes of automata, including the partially ordered automata studied by Fernau and Rystsov.",
+     "credit": "Haobo Ma and Wenlin Zhang, using the result of Gusev, Maslennikova and Pribavkina (Theorem 3) on ideal languages of minimal patterns.",
+     "contribution": "The proof reuses the pattern words from the main construction. By the theorem of Gusev, Maslennikova and Pribavkina, ideal languages of minimal patterns are reset languages of strongly connected automata, which gives the binary strongly connected realization. A separate construction over three letters yields commutative partially ordered factors. Zero thresholds are handled by one-state automata."
+    },
+    "zh": {
+     "title": "所有五元组均可由强连通二元因子及可交换偏序三元因子实现",
+     "statement": "强连通指每个状态可达每个状态。偏序指所有圈都是环，即互相可达蕴含状态相等。可交换指任意两个字母的转移映射可交换。五元组 $(r,s,m,x,y)$ 的“出现”同刻画定理。对满足该定理条件的每个五元组：(a) 它可由 2 字母字母表上的强连通因子实现；(b) 它可由 3 字母字母表上的可交换偏序因子实现。",
+     "motivation": "它表明刻画在受限自动机类中依然成立，其中包括 Fernau 与 Rystsov 研究的偏序自动机。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，使用了 Gusev、Maslennikova 与 Pribavkina 关于极小模式的理想语言的结果（定理 3）。",
+     "contribution": "证明重用主构造中的模式词。由 Gusev、Maslennikova 与 Pribavkina 的定理，极小模式的理想语言是强连通自动机的重置语言，由此得到二元强连通实现。另一个三字母构造给出可交换的偏序因子。零阈值情形由单状态自动机处理。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires the full construction of the main theorem plus structural constraints on the automata.",
+     "zh": "需要主定理的完整构造，并附加自动机的结构约束。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e123df1e636f41821fe9ec36"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every admissible quintuple the Lean gives occurrence over Fin 2 with strongly connected factors (every state reaches every state) and over Fin 3 with pairwise commuting letter maps and antisymmetric reachability (all cycles are loops). These are the standard definitions and the conjunction matches both assertions of the corollary, with the same occurrence predicate as c1."
+   },
+   "provenance": {
+    "whole_key": "be461cbd5d01853df97c4a1e1e7ecdfe8895bad2721a2ce79c5c7c39feceed27",
+    "child_key": "af3d456f94c2398de1e41822a668c19aea34712489d155b3ad9dc22cfeb6c2d2",
+    "whole_proposal_sha256": "e33d45aa7ac74db521a5f268c0b74f5fc07732b0d29c415e82e1320497b6c3f5",
+    "whole_audit_sha256": "a398129bc0686a6ab47c651cafcc88aff010523ce3a251371b8e6cd3f0556084",
+    "proposal_sha256": "d8f8bc2a274ba6c4c92ed36772887bdfa73ecfed1914ddf524261710215a2917",
+    "audit_sha256": "58b357c3126f98ed18f7f7c91de660c73eba6fe8ebcefb1518f7ec2c6c46c2c9"
+   }
+  },
+  {
+   "id": "direct-ee3c9692a770b0e573f1746a",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ce606379f1a99190a4f8a5a8be94bf0b407a5f5e20b64c94442bb9b4a1ac92de",
+    "bytes": 16313,
+    "locator": "quote_1: bytes 10927..11209 sha256 a4c1eaf0e907482c0042c498ec7a211cc77081ad84bb53f029bfc6829cde04dd"
+   },
+   "lean": "import Mathlib\n\n-- Deterministic complete Mealy machine: states Fin n, inputs Fin k, outputs Fin o,\n-- transition δ and output l; run/outs read the input word left to right.\ndef frRun {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) (p : Fin n) : Fin n :=\n  w.foldl (fun s c => δ c s) p\n\ndef frOuts {n k o : ℕ} (δ : Fin k → Fin n → Fin n) (l : Fin k → Fin n → Fin o) :\n    List (Fin k) → Fin n → List (Fin o)\n  | [], _ => []\n  | c :: w, p => l c p :: frOuts δ l w (δ c p)\n\n-- w is homing: equal output sequences imply equal final states (source Section 4).\ndef frHoming {n k o : ℕ} (δ : Fin k → Fin n → Fin n) (l : Fin k → Fin n → Fin o)\n    (w : List (Fin k)) : Prop :=\n  ∀ p q : Fin n, frOuts δ l w p = frOuts δ l w q → frRun δ w p = frRun δ w q\n\n-- w is homing for the direct product with paired outputs: equal paired output sequences\n-- from two pairs of initial states give equal final pairs.\ndef frHomingProd {n1 n2 k o1 o2 : ℕ} (δ1 : Fin k → Fin n1 → Fin n1) (l1 : Fin k → Fin n1 → Fin o1)\n    (δ2 : Fin k → Fin n2 → Fin n2) (l2 : Fin k → Fin n2 → Fin o2) (w : List (Fin k)) : Prop :=\n  ∀ (p1 q1 : Fin n1) (p2 q2 : Fin n2),\n    frOuts δ1 l1 w p1 = frOuts δ1 l1 w q1 → frOuts δ2 l2 w p2 = frOuts δ2 l2 w q2 →\n    frRun δ1 w p1 = frRun δ1 w q1 ∧ frRun δ2 w p2 = frRun δ2 w q2\n\n-- reduced: distinct states are distinguished by the outputs of some input word.\ndef frReduced {n k o : ℕ} (δ : Fin k → Fin n → Fin n) (l : Fin k → Fin n → Fin o) : Prop :=\n  ∀ p q : Fin n, p ≠ q → ∃ w : List (Fin k), frOuts δ l w p ≠ frOuts δ l w q\n\n-- (r,s,m,x,y) occurs for homing, with both machines over inputs Fin K, outputs Fin O.\ndef frOccursM (K O : ℕ)\n    (P : ∀ n : ℕ, (Fin K → Fin n → Fin n) → (Fin K → Fin n → Fin O) → Prop) (r s m x y : ℕ) : Prop :=\n  ∃ (n1 n2 : ℕ) (δ1 : Fin K → Fin n1 → Fin n1) (l1 : Fin K → Fin n1 → Fin O)\n    (δ2 : Fin K → Fin n2 → Fin n2) (l2 : Fin K → Fin n2 → Fin O),\n    0 < n1 ∧ 0 < n2 ∧ P n1 δ1 l1 ∧ P n2 δ2 l2 ∧\n    IsLeast {t | ∃ w, frHoming δ1 l1 w ∧ w.length = t} r ∧\n    IsLeast {t | ∃ w, frHoming δ2 l2 w ∧ w.length = t} s ∧\n    IsLeast {t | ∃ w, frHomingProd δ1 l1 δ2 l2 w ∧ w.length = t} m ∧\n    IsLeast {t | ∃ w, frHomingProd δ1 l1 δ2 l2 w ∧ frHoming δ1 l1 (w.take r) ∧ w.length = t} x ∧\n    IsLeast {t | ∃ w, frHomingProd δ1 l1 δ2 l2 w ∧ frHoming δ2 l2 (w.take s) ∧ w.length = t} y\n\ndef frCond (r s m x y : ℕ) : Prop :=\n  max r s ≤ m ∧ m ≤ x ∧ m ≤ y ∧ x ≤ r + s ∧ y ≤ r + s ∧ (m = r → x = m) ∧ (m = s → y = m)\n\n-- minimal homing block: homing with no proper contiguous homing subword (homing analogue of c3).\ndef frMinimalHoming {n k o : ℕ} (δ : Fin k → Fin n → Fin n) (l : Fin k → Fin n → Fin o)\n    (w : List (Fin k)) : Prop :=\n  frHoming δ l w ∧ ∀ v : List (Fin k), v <:+: w → v ≠ w → ¬ frHoming δ l v\n\ndef wishpool_target_prop : Prop :=\n  (∀ r s m x y : ℕ,\n    ((∃ K O : ℕ, frOccursM K O (fun _ _ _ => True) r s m x y) ↔ frCond r s m x y) ∧\n    (frCond r s m x y → frOccursM 2 2 (fun _ δ l => frReduced δ l) r s m x y)) ∧\n  (∀ (K O n1 n2 : ℕ) (δ1 : Fin K → Fin n1 → Fin n1) (l1 : Fin K → Fin n1 → Fin O)\n      (δ2 : Fin K → Fin n2 → Fin n2) (l2 : Fin K → Fin n2 → Fin O) (r s m : ℕ),\n    0 < n1 → 0 < n2 →\n    IsLeast {t | ∃ w, frHoming δ1 l1 w ∧ w.length = t} r →\n    IsLeast {t | ∃ w, frHoming δ2 l2 w ∧ w.length = t} s →\n    IsLeast {t | ∃ w, frHomingProd δ1 l1 δ2 l2 w ∧ w.length = t} m →\n    (m = max r s ↔\n      ((s ≤ r ∧ ∃ w, frHoming δ1 l1 w ∧ w.length = r ∧ frHoming δ2 l2 w) ∨\n       (r ≤ s ∧ ∃ w, frHoming δ2 l2 w ∧ w.length = s ∧ frHoming δ1 l1 w))) ∧\n    (0 < r → 0 < s →\n      (m = r + s ↔\n        ¬ ∃ (u v z : List (Fin K)), frMinimalHoming δ1 l1 u ∧ frMinimalHoming δ2 l2 v ∧\n            z.length < r + s ∧ u <:+: z ∧ v <:+: z))) ∧\n  (∀ r s : ℕ,\n    IsGreatest {e : ℤ | ∃ (K O m x y : ℕ), frOccursM K O (fun _ _ _ => True) r s m x y ∧\n        e = (min x y : ℤ) - m}\n      (max 0 ((min r s : ℤ) - 1)))\n",
+   "target_sha256": "204341acdbbc897ea4b9d270b11fedc21edbdbaa6a3f4e105e745efbd3f52781",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "204341acdbbc897ea4b9d270b11fedc21edbdbaa6a3f4e105e745efbd3f52781",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:17:11.840366551Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A Mealy machine emits an output letter at each transition. An input word is homing if equal output sequences (from two initial states) imply equal final states. A product input is homing for the direct product with paired outputs exactly when homing in each coordinate. Reduced: any two distinct states are distinguished by outputs of some input word. r,s,m,x,y defined as in c1 with homing replacing reset.",
+     "domains": "Finite Mealy machines, inputs Fin K, outputs Fin O, states Fin n (n>0); r,s,m,x,y natural numbers.",
+     "quantifiers": "For all r,s,m,x,y: occurrence (over some alphabets) iff the five conditions; admissible quintuples occur with reduced machines over 2 inputs and 2 outputs; and for all r,s the greatest excess min(x,y)-m is max{0,min(r,s)-1}.",
+     "assumptions": "Factors have finite homing thresholds.",
+     "conclusions": "Characterization, binary reduced realizability, endpoint tests, sharp loss.",
+     "boundaries": "Zero thresholds correspond to one-state machines; empty word is homing for a one-state machine.",
+     "nonvacuity": "Quotient machines from the construction (emit 1 on entering the absorbing state) realize every admissible quintuple.",
+     "why_useful": "Transfers all results to homing, as in Fernau-Rystsov Proposition 44.",
+     "prerequisites": "c1 and its construction; Fernau-Rystsov Proposition 44."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The homing version for Mealy machines",
+     "statement": "Consider finite deterministic complete Mealy machines with finite homing thresholds. An input word is homing if equal output sequences from two initial states imply equal final states. The direct product with paired outputs is homed by an input exactly when each coordinate is homed. A machine is reduced if any two distinct states are distinguished by the outputs of some input word. Define $r,s,m,x,y$ as in the characterization theorem with homing in place of reset. Then: $(r,s,m,x,y)$ occurs if and only if the same five conditions hold; every admissible quintuple occurs with reduced machines over binary inputs and outputs; the endpoint tests of the reset case hold with minimal homing blocks (lower endpoint: $m=\\max(r,s)$ iff a minimal-length homing word of one factor also homes the other; upper endpoint for $r,s>0$: $m=r+s$ iff no minimal homing blocks lie in a common word shorter than $r+s$); and the greatest value of $\\min(x,y)-m$ is $\\max\\{0,\\min(r,s)-1\\}$.",
+     "motivation": "It transfers all the results from resetting to homing, as in Fernau and Rystsov's Proposition 44.",
+     "credit": "Haobo Ma and Wenlin Zhang, building on the transfer of Fernau and Rystsov (Proposition 44).",
+     "contribution": "The reset construction is converted to Mealy machines by passing to quotient machines in which an output 1 is emitted on entering the absorbing state, so that homing corresponds to resetting. The resulting machines are reduced and use two inputs and two outputs. The characterization, endpoint tests and sharp loss then carry over from the reset case."
+    },
+    "zh": {
+     "title": "Mealy 机的归零（homing）版本",
+     "statement": "考虑具有有限 homing 阈值的有限确定型完全 Mealy 机。若从两个初始状态出发，相同的输出序列蕴含相同的终态，则输入词称为 homing 词。带成对输出的直积被某输入 homing 当且仅当每个坐标都被 homing。若任意两个不同状态都能被某输入词的输出区分，则机器称为约化的。以 homing 代替重置，按刻画定理定义 $r,s,m,x,y$。则：$(r,s,m,x,y)$ 出现当且仅当相同的五个条件成立；每个容许五元组都可由二元输入、二元输出的约化机器实现；重置情形的端点判别对极小 homing 块成立（下端点：$m=\\max(r,s)$ 当且仅当某因子的最短 homing 词也 home 另一因子；$r,s>0$ 时的上端点：$m=r+s$ 当且仅当不存在同时含两个极小 homing 块、长度小于 $r+s$ 的公共单词）；且 $\\min(x,y)-m$ 的最大值为 $\\max\\{0,\\min(r,s)-1\\}$。",
+     "motivation": "它把所有结果从重置转移到 homing，与 Fernau 与 Rystsov 的命题 44 类似。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，基于 Fernau 与 Rystsov（命题 44）的转移方法。",
+     "contribution": "通过取商机器把重置构造转化为 Mealy 机：进入吸收态时输出 1，使 homing 对应于重置。所得机器是约化的，使用两个输入与两个输出。刻画、端点判别与紧的损失随之由重置情形转移而来。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Combines the full construction with a new homing and output formalism and several separate claims.",
+     "zh": "将完整构造与新的 homing 及输出形式化结合，并包含多个独立断言。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e123df1e636f41821fe9ec36"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-45ecf7841dd14190539f76b0"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-77f2be4fdf4785f20ed0fc97"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The repaired statement now includes all parts of the corollary: the iff characterization, binary reduced realizability over 2 inputs and 2 outputs, the homing endpoint tests, and the sharp loss. frHoming (equal outputs imply equal final states) and frHomingProd (paired outputs from two pairs of initial states) follow the source definitions, x,y use homing of the take-r / take-s prefix, and frReduced is the stated distinguishability notion."
+   },
+   "provenance": {
+    "whole_key": "be461cbd5d01853df97c4a1e1e7ecdfe8895bad2721a2ce79c5c7c39feceed27",
+    "child_key": "172af8b0ae6a1b7fd3aaf57b8e241a3dd9cfb876b473baefc2e7aa18c2d58c8b",
+    "whole_proposal_sha256": "e33d45aa7ac74db521a5f268c0b74f5fc07732b0d29c415e82e1320497b6c3f5",
+    "whole_audit_sha256": "a398129bc0686a6ab47c651cafcc88aff010523ce3a251371b8e6cd3f0556084",
+    "proposal_sha256": "740acdcc26f5e1af23775fe060b72ddc8c55cba3d0125c5bfcafb87b313dfa88",
+    "audit_sha256": "1d35ee9d07d3faebec7806a0113972af17dbfd87e701a8fce4cd23937ce68167"
+   }
+  },
+  {
+   "id": "direct-9ba8bf926ebcbaa4462925b1",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ce606379f1a99190a4f8a5a8be94bf0b407a5f5e20b64c94442bb9b4a1ac92de",
+    "bytes": 16313,
+    "locator": "quote_1: bytes 12647..12775 sha256 4f4a71b286f107edbb7bc17e01a3f511fcc47d3265618a7d2ebc84b15771d273"
+   },
+   "lean": "import Mathlib\n\n-- Image of state p under the word w, read left to right (source Section 1).\ndef frRun {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) (p : Fin n) : Fin n :=\n  w.foldl (fun s c => δ c s) p\n\n-- w resets the full state set (source Section 1).\ndef frIsReset {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) : Prop :=\n  ∀ p q : Fin n, frRun δ w p = frRun δ w q\n\n-- Union of two automata on the common state set Fin n with disjoint alphabets (Fin k1 ⊕ Fin k2):\n-- each letter acts as in its own factor.\ndef frUnion {n k1 k2 : ℕ} (δ1 : Fin k1 → Fin n → Fin n) (δ2 : Fin k2 → Fin n → Fin n) :\n    (Fin k1 ⊕ Fin k2) → Fin n → Fin n\n  | Sum.inl a => δ1 a\n  | Sum.inr b => δ2 b\n\n-- reset for an arbitrary letter type\ndef frIsResetG {n : ℕ} {α : Type} (δ : α → Fin n → Fin n) (w : List α) : Prop :=\n  ∀ p q : Fin n, w.foldl (fun s c => δ c s) p = w.foldl (fun s c => δ c s) q\n\ndef wishpool_target_prop : Prop :=\n  ∀ r s : ℕ, 2 ≤ r → 2 ≤ s →\n    {t : ℕ | ∃ (n k1 k2 : ℕ) (δ1 : Fin k1 → Fin n → Fin n) (δ2 : Fin k2 → Fin n → Fin n),\n        0 < n ∧\n        IsLeast {l | ∃ w, frIsReset δ1 w ∧ w.length = l} r ∧\n        IsLeast {l | ∃ w, frIsReset δ2 w ∧ w.length = l} s ∧\n        IsLeast {l | ∃ w, frIsResetG (frUnion δ1 δ2) w ∧ w.length = l} t} =\n      Set.Icc 2 (min r s)\n",
+   "target_sha256": "cff7fbff75cc97f89491f66e90342593e548cb4d87ffbb3078c60427686258f3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cff7fbff75cc97f89491f66e90342593e548cb4d87ffbb3078c60427686258f3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:15:33.852420121Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Union of two automata on a common state set Q with disjoint alphabets: the automaton over the disjoint union of alphabets where each letter acts as in its own factor. Threshold = minimum reset length.",
+     "domains": "r,s >= 2 natural numbers; Q = Fin n, n>0; alphabets Fin k1 and Fin k2.",
+     "quantifiers": "For all r,s>=2: the set of thresholds t of unions of pairs (A_1,A_2) on a common state set with thresholds r and s equals {2,...,min(r,s)}.",
+     "assumptions": "A_1, A_2 have reset thresholds exactly r, s.",
+     "conclusions": "Set equality with the integer interval [2, min(r,s)].",
+     "boundaries": "Lower bound 2 because no letter resets in one step when r,s>=2; if min(r,s)=2 only t=2.",
+     "nonvacuity": "The counter construction in the proof realizes each t in the interval with unary factors.",
+     "why_useful": "Describes union thresholds exactly. The first two parts of the claim (two-tape and sequential products) follow from Fernau-Rystsov Propositions 12 and 15 plus projection and are not separately encoded here.",
+     "prerequisites": "Fernau-Rystsov Proposition 16; counter construction."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Reset thresholds of a union of two automata on a common state set",
+     "statement": "The union of two automata $A_1,A_2$ on a common state set $Q$ with disjoint alphabets is the automaton on $Q$ over the disjoint union of the alphabets in which each letter acts as in its own factor. The threshold is the minimum reset length. For all $r,s\\ge2$, the set of thresholds of unions of pairs $(A_1,A_2)$ on a common state set with reset thresholds exactly $r$ and $s$ equals $\\{2,3,\\ldots,\\min(r,s)\\}$.",
+     "motivation": "It completes the picture of how thresholds behave under natural combinations of automata, complementing the product results of Fernau and Rystsov.",
+     "credit": "Haobo Ma and Wenlin Zhang. The upper bound uses Proposition 16 of Fernau and Rystsov.",
+     "contribution": "The upper bound $\\min(r,s)$ holds because the union can use the shorter of the two resets, and the lower bound 2 holds because no single letter resets when $r,s\\ge2$. Every value in between is realized by a counter construction with unary factors. The two-tape and sequential product statements in the paper follow from Fernau and Rystsov (Propositions 12 and 15) together with projection and are not encoded here."
+    },
+    "zh": {
+     "title": "共同状态集上两个自动机并的重置阈值",
+     "statement": "状态集 $Q$ 相同、字母表不相交的两个自动机 $A_1,A_2$ 的并，是 $Q$ 上以两字母表之不交并为字母表的自动机，其中每个字母按其所属因子作用。阈值指最短重置长度。对所有 $r,s\\ge2$，在共同状态集上、重置阈值恰为 $r$ 与 $s$ 的自动机对 $(A_1,A_2)$ 的并的阈值所构成的集合等于 $\\{2,3,\\ldots,\\min(r,s)\\}$。",
+     "motivation": "它补全了自动机的自然组合下阈值行为的图景，补充了 Fernau 与 Rystsov 的乘积结果。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。上界使用了 Fernau 与 Rystsov 的命题 16。",
+     "contribution": "上界 $\\min(r,s)$ 成立是因为并可使用两个重置词中较短者；下界 2 成立是因为当 $r,s\\ge2$ 时没有单个字母能重置。中间每个值由一元因子的计数器构造实现。文中双带乘积与顺序乘积的断言由 Fernau 与 Rystsov（命题 12 与 15）加上投影得到，此处未编码。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Self-contained and independent of the other results, with a simple counter construction.",
+     "zh": "自成体系，不依赖其他结果，构造（计数器）简单。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean states that the set of thresholds of the union automaton (letters Fin k1 ⊕ Fin k2 acting as in their own factor, common state set Fin n, n>0) over all pairs with exact thresholds r,s≥2 equals Set.Icc 2 (min r s). This is exactly 'the possible thresholds are exactly 2,…,min(r,s)', and set equality captures both the bound and attainment, with r,s≥2 assumed as in the source."
+   },
+   "provenance": {
+    "whole_key": "be461cbd5d01853df97c4a1e1e7ecdfe8895bad2721a2ce79c5c7c39feceed27",
+    "child_key": "51a018dd7c811d4687e2f19faf94d0c1549b727a2a313339ef3e522963e7152b",
+    "whole_proposal_sha256": "e33d45aa7ac74db521a5f268c0b74f5fc07732b0d29c415e82e1320497b6c3f5",
+    "whole_audit_sha256": "a398129bc0686a6ab47c651cafcc88aff010523ce3a251371b8e6cd3f0556084",
+    "proposal_sha256": "25ebba96d3518c102c817f390c32929623e30fea4098b74617684407ce015f2c",
+    "audit_sha256": "f3472625d1784cdb546a7df06e8fd6c3762b2fdff29788c167242920a8035e43"
+   }
+  },
+  {
+   "id": "direct-8b002d871628ec359153a1af",
+   "candidate": "c7",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "ce606379f1a99190a4f8a5a8be94bf0b407a5f5e20b64c94442bb9b4a1ac92de",
+    "bytes": 16313,
+    "locator": "quote_1: bytes 3771..3883 sha256 cf48d38f1c65e4759e5ef6f94a7dddf02023619a6ffa7c20087e7ee0ca858a38"
+   },
+   "lean": "import Mathlib\n\n-- Source Section 1: A_1 on states 0,1,2 and A_2 on states 0..3; tuples list the images of\n-- states 0,1,...; letter a = 0, letter b = 1.\ndef frEx1 : Fin 2 → Fin 3 → Fin 3\n  | 0 => ![0, 0, 1]\n  | 1 => ![1, 2, 0]\n\ndef frEx2 : Fin 2 → Fin 4 → Fin 4\n  | 0 => ![1, 1, 2, 0]\n  | 1 => ![0, 2, 3, 0]\n\ndef frRun {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) (p : Fin n) : Fin n :=\n  w.foldl (fun s c => δ c s) p\n\ndef frIsReset {n k : ℕ} (δ : Fin k → Fin n → Fin n) (w : List (Fin k)) : Prop :=\n  ∀ p q : Fin n, frRun δ w p = frRun δ w q\n\n-- r = 2, s = 3, m = 4, x = y = 5: both orders cost five letters although m = 4\n-- (the unique shortest product reset bbaa begins with neither aa nor bbb).\ndef wishpool_target_prop : Prop :=\n  IsLeast {l | ∃ w, frIsReset frEx1 w ∧ w.length = l} 2 ∧\n  IsLeast {l | ∃ w, frIsReset frEx2 w ∧ w.length = l} 3 ∧\n  IsLeast {l | ∃ w, frIsReset frEx1 w ∧ frIsReset frEx2 w ∧ w.length = l} 4 ∧\n  IsLeast {l | ∃ w, frIsReset frEx1 w ∧ frIsReset frEx2 w ∧ frIsReset frEx1 (w.take 2) ∧ w.length = l} 5 ∧\n  IsLeast {l | ∃ w, frIsReset frEx1 w ∧ frIsReset frEx2 w ∧ frIsReset frEx2 (w.take 3) ∧ w.length = l} 5\n",
+   "target_sha256": "cf467cb9e628a8086f777311d9c87127fd9658b5392c0eb91249b7d67ad3df0a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cf467cb9e628a8086f777311d9c87127fd9658b5392c0eb91249b7d67ad3df0a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:15:42.449799522Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A_1: states 0,1,2, letter a maps (0,1,2)->(0,0,1), letter b maps ->(1,2,0). A_2: states 0..3, a: (1,1,2,0), b: (0,2,3,0). Reset, thresholds and prefix costs as in c1.",
+     "domains": "Binary alphabet {a,b}, states Fin 3 and Fin 4, words over Fin 2.",
+     "quantifiers": "Concrete statement about the two fixed automata.",
+     "assumptions": "None.",
+     "conclusions": "Threshold of A_1 is 2, of A_2 is 3, of the product is 4, and both prefix-constrained costs x and y equal 5; hence the Fernau-Rystsov question has a negative answer.",
+     "boundaries": "Words of length < 4 do not reset the product; only bbaa does at length 4.",
+     "nonvacuity": "It is a concrete finite check (also run by the supplied verify.py).",
+     "why_useful": "Negative answer to the Fernau-Rystsov shortest reset prefix question.",
+     "prerequisites": "None beyond the definitions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Explicit product whose shortest resets do not start with either factor's shortest reset",
+     "statement": "Over the alphabet $\\{a,b\\}$, let $A_1$ have states $0,1,2$ with $a$ mapping $(0,1,2)\\mapsto(0,0,1)$ and $b$ mapping $(0,1,2)\\mapsto(1,2,0)$. Let $A_2$ have states $0,1,2,3$ with $a$ mapping $(0,1,2,3)\\mapsto(1,1,2,0)$ and $b$ mapping $(0,1,2,3)\\mapsto(0,2,3,0)$. Words act left to right, and a reset makes the image a singleton. Then the reset threshold of $A_1$ is $2$, that of $A_2$ is $3$, and that of the product is $4$. The minimum length of a product reset whose first $2$ letters reset $A_1$ is $5$, and the minimum length of a product reset whose first $3$ letters reset $A_2$ is $5$. In particular no product reset of length $4$ begins with a shortest reset of either factor.",
+     "motivation": "Fernau and Rystsov asked whether one can always reset a product optimally by first optimally resetting one factor and then finishing. This concrete product settles that question.",
+     "credit": "Haobo Ma and Wenlin Zhang; it answers a question of Fernau and Rystsov.",
+     "contribution": "The example is a finite check. The only product reset of length 4 is $bbaa$, and neither $aa$ nor $bbb$ is a prefix of it, so both orders need five letters, attained by $aabbb$ and $bbbaa$. The paper's supplied verify.py script also checks this by exhaustive search."
+    },
+    "zh": {
+     "title": "最短重置词不以任一因子的最短重置词开头的显式乘积",
+     "statement": "在字母表 $\\{a,b\\}$ 上，设 $A_1$ 的状态为 $0,1,2$，$a$ 把 $(0,1,2)$ 映为 $(0,0,1)$，$b$ 把 $(0,1,2)$ 映为 $(1,2,0)$。设 $A_2$ 的状态为 $0,1,2,3$，$a$ 把 $(0,1,2,3)$ 映为 $(1,1,2,0)$，$b$ 把 $(0,1,2,3)$ 映为 $(0,2,3,0)$。单词从左向右作用，重置指像为单点集。则 $A_1$ 的重置阈值为 $2$，$A_2$ 的为 $3$，乘积的为 $4$。前 $2$ 个字母重置 $A_1$ 的乘积重置词的最小长度为 $5$，前 $3$ 个字母重置 $A_2$ 的乘积重置词的最小长度为 $5$。特别地，没有长度为 $4$ 的乘积重置词以任一因子的最短重置词开头。",
+     "motivation": "Fernau 与 Rystsov 曾问：能否总是先最优重置一个因子、再完成，从而最优地重置乘积。这个具体乘积否定了该问题。",
+     "credit": "Haobo Ma 与 Wenlin Zhang；回答了 Fernau 与 Rystsov 的问题。",
+     "contribution": "该例子是有限验证。长度为 4 的乘积重置词只有 $bbaa$，而 $aa$ 与 $bbb$ 都不是它的前缀，因此两种顺序都需要五个字母，分别由 $aabbb$ 与 $bbbaa$ 达到。文中提供的 verify.py 脚本也通过穷举验证了这一点。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A concrete finite check about two small automata, needing no machinery.",
+     "zh": "关于两个小自动机的具体有限验证，无需任何额外理论。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The transition tables ![0,0,1],![1,2,0] and ![1,1,2,0],![0,2,3,0] with a=0,b=1 match the source table. The five IsLeast statements give thresholds 2,3, product threshold 4 and both prefix costs 5, which I checked by hand for x (aa then the 3-letter reset bbb of {1,2}); this is exactly the example's conclusion and shows neither order is optimal."
+   },
+   "provenance": {
+    "whole_key": "be461cbd5d01853df97c4a1e1e7ecdfe8895bad2721a2ce79c5c7c39feceed27",
+    "child_key": "2816e192999e858563d3c7c6fcfbb73e8051b679fe088d612af66e5f19391737",
+    "whole_proposal_sha256": "e33d45aa7ac74db521a5f268c0b74f5fc07732b0d29c415e82e1320497b6c3f5",
+    "whole_audit_sha256": "a398129bc0686a6ab47c651cafcc88aff010523ce3a251371b8e6cd3f0556084",
+    "proposal_sha256": "712f0ec6c5d2b435dea00d201541774101dc4a0108e4a180cc1c29455d3dba92",
+    "audit_sha256": "58e9c3011e9c88123059ba6ee0e5f39d89eb56b5f728215224ff69c6c0466624"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

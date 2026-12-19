@@ -1,0 +1,431 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "grytczuk-pawlik-pleszczynski-dihedral-shuffle-squares",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25415874-extending-scope-science-s-counterexample-to-conjecture-2-and-refuting",
+  "revision": "257c0e38822f05b7f5a324ddc6d8021ccc8f0ee0",
+  "tree": "9a1199b55efdeca058b8593787a41cf332837936"
+ },
+ "archive_sha256": "01c58304b1559c00a8501127cbe4eaaea8e8b3460ed8a766bc623b3e37d5093e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25415874\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25415875\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9111, \"sha256\": \"01c58304b1559c00a8501127cbe4eaaea8e8b3460ed8a766bc623b3e37d5093e\", \"url\": \"/api/v1/collected-papers/grytczuk-pawlik-pleszczynski-dihedral-shuffle-squares/files/source?version=3\"}, \"work\": \"grytczuk-pawlik-pleszczynski-dihedral-shuffle-squares\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-d3c777c0432f0e3707bf52bf",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "b09c02ba24aa67e23b5e0112ad1b4cc2424d13c2a68c852626b9c61f650e95a9",
+    "bytes": 14510,
+    "locator": "quote_1: bytes 3504..3727 sha256 4128ddfd5daff5dfa40bb1998c8a21284b8772a09da85408dce1eafd537a8ee8"
+   },
+   "lean": "import Mathlib\n\n-- Split of the positions of a word of length 2n into two n-subsets, each read in the\n-- original order (f, g strictly increasing, disjoint ranges; ranges then partition Fin (2n)).\ndef IsSplit {n N : ℕ} (f g : Fin n → Fin N) : Prop :=\n  StrictMono f ∧ StrictMono g ∧ ∀ i j, f i ≠ g j\n\n-- Dihedral permutation of n positions (indices mod n): i ↦ k+i or i ↦ k-i.\ndef IsDihedralPerm (n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  (∃ k : ℕ, ∀ i : Fin n, (σ i).val = (k + i.val) % n) ∨\n  (∃ k : ℕ, ∀ i : Fin n, (σ i).val = (k + n - i.val) % n)\n\n-- Dihedral shuffle square: split into two length-n subwords agreeing after a dihedral map.\ndef DSS {k : ℕ} (n : ℕ) (w : Fin (2 * n) → Fin k) : Prop :=\n  ∃ f g : Fin n → Fin (2 * n), IsSplit f g ∧\n    ∃ σ : Equiv.Perm (Fin n), IsDihedralPerm n σ ∧ ∀ i, w (g i) = w (f (σ i))\n\n-- Even word: every letter has even multiplicity.\ndef IsEvenWord {k N : ℕ} (w : Fin N → Fin k) : Prop :=\n  ∀ a : Fin k, Even (Finset.univ.filter (fun i => w i = a)).card\n\n-- the word 000110 2^{2m}\ndef wordA (m : ℕ) : Fin (2 * (m + 3)) → Fin 3 := fun i =>\n  if i.val < 3 ∨ i.val = 5 then 0 else if i.val < 5 then 1 else 2\n\ndef wishpool_target_prop : Prop :=\n  (∀ m : ℕ, 1 ≤ m → ¬ DSS (m + 3) (wordA m)) ∧\n  (∀ n : ℕ, n < 4 → ∀ w : Fin (2 * n) → Fin 3, IsEvenWord w → DSS n w)\n",
+   "target_sha256": "a6b2ead0b4646df9d7dacaacfc2073349fd0c1977d05c5564973622e3e5d59d1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a6b2ead0b4646df9d7dacaacfc2073349fd0c1977d05c5564973622e3e5d59d1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:16:46.398160292Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A split of a word of length 2n partitions positions into two sets of size n, each read in original order. A word of length 2n is a dihedral shuffle square if it has a split into subwords of length n that agree after a rotation (i -> k+i mod n) or reflection (i -> k-i mod n) of one subword. A word is even if every letter has even multiplicity. 2^{2m} means 2m copies of the letter 2.",
+     "domains": "m is a positive integer; words are over the alphabet {0,1,2}; the word is 0,0,0,1,1,0 followed by 2m twos, of length 2(m+3).",
+     "quantifiers": "For all m>=1, the word 000110 2^{2m} is not a dihedral shuffle square; and for every n<=3 (length 2n<8), every even ternary word of length 2n is a dihedral shuffle square.",
+     "assumptions": "None beyond m>=1 (first part) and evenness of the word (second part).",
+     "conclusions": "(i) 000110 2^{2m} is not a dihedral shuffle square for any m>=1; (ii) no even ternary word of length <8 is a counterexample, so length 8 (m=1) is the shortest counterexample to Conjecture 2.",
+     "boundaries": "m=1 gives length 8 (000110 22), included. Length 0 (empty word) is a dihedral shuffle square via the empty split, included in (ii). Lengths 2,4,6 included in (ii).",
+     "nonvacuity": "The word 000110 2^{2m} is even (four zeros... zeros: 4, ones: 2, twos 2m) and ternary, and for m=1 it is the SCOPE counterexample 00011022; the statement is a non-trivial negation about a concrete word, and (ii) is about a nonempty set of words.",
+     "why_useful": "Refutes Conjecture 2 of Grytczuk–Pawlik–Pleszczyński for infinitely many even lengths and identifies the shortest counterexample length.",
+     "prerequisites": "Balanced-split analysis: any dihedral split puts equal letter multiplicities on both sides; cyclic adjacency is preserved by rotations/reflections; elementary check that small n (<=3) have full permutation action."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The words 000110 followed by 2m twos are not dihedral shuffle squares, and length eight is shortest",
+     "statement": "A split of a word of length $2n$ divides its positions into two sets of size $n$, each read in original order. The word is a dihedral shuffle square if some split gives two subwords that agree after a rotation ($i\\mapsto k+i \\bmod n$) or reflection ($i\\mapsto k-i \\bmod n$) of one of them. A word is even if every letter occurs an even number of times. Statement: (i) for every integer $m\\ge1$ the ternary word $000110\\,2^{2m}$ (the letters 0,0,0,1,1,0 followed by $2m$ copies of 2, length $2(m+3)$) is not a dihedral shuffle square; (ii) every even ternary word of length $2n<8$ (including the empty word) is a dihedral shuffle square. Hence length eight ($m=1$, the word 00011022) is the shortest counterexample to Conjecture 2.",
+     "motivation": "Conjecture 2 of Grytczuk, Pawlik and Pleszczyński asserted that every even ternary word is a dihedral shuffle square; testing it on explicit families is the natural way to settle it.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The length-eight counterexample 00011022 is due to SCOPE Science; the new family with a growing final run of twos extends earlier families with a growing initial run of zeros by Parslow, aarushvan and jeanmoder. It refutes Conjecture 2 of Grytczuk, Pawlik and Pleszczyński.",
+     "contribution": "The proof applies a cyclic adjacency obstruction: in any balanced split the letters 0, 1 and the long run of 2s cannot be matched under a rotation or reflection. The final run of twos is contracted to reduce to the base case. Short even words of length below eight are checked to be dihedral shuffle squares, giving minimality of length eight."
+    },
+    "zh": {
+     "title": "词 000110 后接 2m 个 2 不是二面体洗牌平方,且长度八最短",
+     "statement": "长度为 $2n$ 的单词的一个分割把位置分成两个大小为 $n$ 的集合,各自按原顺序读出。若存在某个分割,使得两个子词在对其中一个作旋转($i\\mapsto k+i \\bmod n$)或反射($i\\mapsto k-i \\bmod n$)后相等,则称该词为二面体洗牌平方。若每个字母出现次数均为偶数,则称该词为偶词。命题:(i) 对每个整数 $m\\ge1$,三元词 $000110\\,2^{2m}$(字母 0,0,0,1,1,0 后接 $2m$ 个 2,长度 $2(m+3)$)不是二面体洗牌平方;(ii) 每个长度 $2n<8$ 的偶三元词(含空词)都是二面体洗牌平方。因此长度八($m=1$,即 00011022)是猜想 2 的最短反例。",
+     "motivation": "Grytczuk、Pawlik 与 Pleszczyński 的猜想 2 断言每个偶三元词都是二面体洗牌平方;在显式词族上检验是判定它的自然方式。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。长度八的反例 00011022 归功于 SCOPE Science;末尾 2 的连续段递增的新词族推广了 Parslow、aarushvan 与 jeanmoder 给出的开头 0 的连续段递增的词族。它驳斥了 Grytczuk、Pawlik 与 Pleszczyński 的猜想 2。",
+     "contribution": "证明利用循环邻接障碍:在任何平衡分割中,字母 0、1 与长段 2 无法在旋转或反射下匹配。通过压缩末尾的 2 段归约到基本情形。对长度小于八的偶词逐一验证其为二面体洗牌平方,从而得到长度八的最小性。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The statement is concrete and elementary, with an explicit word family and a finite minimality check.",
+     "zh": "命题具体而初等,有显式词族和有限的最小性验证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsSplit (two strictly monotone maps with disjoint ranges) correctly encodes a split into two n-subsets read in order, and DSS with IsDihedralPerm (k+i)%n or (k+n-i)%n matches the source's rotation/reflection definition; wordA m (positions 0,1,2,5 ↦ 0; 3,4 ↦ 1; rest ↦ 2, length 2(m+3)) is exactly 000110 2^{2m}. The conclusion conjoins non-DSS for all m≥1 with 'every even ternary word of length 2n, n<4, is DSS' (n=0 included, matching the empty-split convention), which is exactly 'length eight is the shortest possible counterexample'."
+   },
+   "provenance": {
+    "whole_key": "8981fb9faa1bbbb37c0bf0331d73fea4dfa285fe483dd8f61e484a2c8cee32d9",
+    "child_key": "20f4e94f324cd0e8d3f00c52e3d393a3268fd9bfd643e41cf2067ee1da59fb63",
+    "whole_proposal_sha256": "f508198fe92123f70d912209e8db952fbd1d70b254c04ceb8cba2e1d844e4959",
+    "whole_audit_sha256": "d5032160aaa92f5597139193f0f317f3e4e72f7415ab2f973e8a7722eba778c9",
+    "proposal_sha256": "14705c8b33b117f976335d1cec8f2144772e12450341366b57e1a86b1ebe80e3",
+    "audit_sha256": "1191071f61bfcc42554bc3f5af058112410e073921ed04edb137a44d43b06253"
+   }
+  },
+  {
+   "id": "direct-b9ee8bda3a8a43adaacfff4f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "b09c02ba24aa67e23b5e0112ad1b4cc2424d13c2a68c852626b9c61f650e95a9",
+    "bytes": 14510,
+    "locator": "quote_1: bytes 5081..5274 sha256 11734e36f5ad3a80ab14bacc8ce080521647bbd1dfa4642f79156581bf72cf4e"
+   },
+   "lean": "import Mathlib\n\n-- Split of the positions of a word of length 2n into two n-subsets, each read in the\n-- original order (f, g strictly increasing, disjoint ranges; ranges then partition Fin (2n)).\ndef IsSplit {n N : ℕ} (f g : Fin n → Fin N) : Prop :=\n  StrictMono f ∧ StrictMono g ∧ ∀ i j, f i ≠ g j\n\n-- Dihedral permutation of n positions (indices mod n): i ↦ k+i or i ↦ k-i.\ndef IsDihedralPerm (n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  (∃ k : ℕ, ∀ i : Fin n, (σ i).val = (k + i.val) % n) ∨\n  (∃ k : ℕ, ∀ i : Fin n, (σ i).val = (k + n - i.val) % n)\n\n-- Dihedral shuffle square: split into two length-n subwords agreeing after a dihedral map.\ndef DSS {k : ℕ} (n : ℕ) (w : Fin (2 * n) → Fin k) : Prop :=\n  ∃ f g : Fin n → Fin (2 * n), IsSplit f g ∧\n    ∃ σ : Equiv.Perm (Fin n), IsDihedralPerm n σ ∧ ∀ i, w (g i) = w (f (σ i))\n\n-- Abelian square: both halves have identical letter multiplicities.\ndef IsAbelianSq {k : ℕ} (n : ℕ) (w : Fin (2 * n) → Fin k) : Prop :=\n  ∀ a : Fin k, (Finset.univ.filter (fun i : Fin (2 * n) => i.val < n ∧ w i = a)).card =\n    (Finset.univ.filter (fun i : Fin (2 * n) => n ≤ i.val ∧ w i = a)).card\n\n-- the word 0011 2^m 01 2^m 10\ndef wordB (m : ℕ) : Fin (2 * (m + 4)) → Fin 3 := fun i =>\n  if i.val < 2 then 0 else if i.val < 4 then 1 else if i.val < 4 + m then 2\n  else if i.val = 4 + m then 0 else if i.val = 5 + m then 1\n  else if i.val < 6 + 2 * m then 2 else if i.val = 6 + 2 * m then 1 else 0\n\ndef wishpool_target_prop : Prop :=\n  (∀ m : ℕ, 1 ≤ m → ¬ DSS (m + 4) (wordB m)) ∧\n  (∀ n : ℕ, n < 5 → ∀ w : Fin (2 * n) → Fin 3, IsAbelianSq n w → DSS n w)\n",
+   "target_sha256": "6149cdb22676451021164b3965a1a59a87fd1826ce2fc48b898d6099882d42a4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6149cdb22676451021164b3965a1a59a87fd1826ce2fc48b898d6099882d42a4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:16:54.735896059Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Abelian square: concatenation of two words (halves) with identical letter multiplicities. Dihedral shuffle square as in the other targets: split into two length-n subwords agreeing after a rotation i->k+i or reflection i->k-i mod n.",
+     "domains": "m positive integer; words over {0,1,2}; the word is 0011 2^m 01 2^m 10 of length 2(m+4).",
+     "quantifiers": "For all m>=1 the word is not a dihedral shuffle square; and for all n<=4, every ternary abelian square of length 2n is a dihedral shuffle square.",
+     "assumptions": "m>=1; in the minimality part, the word is a ternary abelian square (halves of length n with equal letter counts).",
+     "conclusions": "(i) 0011 2^m 01 2^m 10 is an abelian square that is not a dihedral shuffle square; (ii) no ternary abelian square of length <10 fails to be a dihedral shuffle square, so 10 is the minimum length.",
+     "boundaries": "m=1 gives 0011201210 (length 10), included. Lengths 0..8 are covered by (ii), including the empty word.",
+     "nonvacuity": "Halves 0011 2^m and 01 2^m 10 each have two 0s, two 1s and m 2s, so the word is an abelian square; m=1 is jeanmoder's example 0011201210.",
+     "why_useful": "Shows the abelian-square strengthening suggested in the original paper also fails, at every even length from ten.",
+     "prerequisites": "Finite enumeration (verify.py) for m=1 and length 8; contraction of runs of twos for m>=2; cyclic-run/gap structure arguments."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Abelian squares 0011, m twos, 01, m twos, 10 are not dihedral shuffle squares, and length ten is shortest",
+     "statement": "An abelian square is a word that is a concatenation of two halves with identical letter multiplicities. A split of a word of length $2n$ divides its positions into two sets of size $n$, each read in original order; the word is a dihedral shuffle square if some split gives two subwords that agree after a rotation ($i\\mapsto k+i \\bmod n$) or reflection ($i\\mapsto k-i \\bmod n$) of one of them. Statement: (i) for every integer $m\\ge1$ the ternary word $0011\\,2^m\\,01\\,2^m\\,10$ (length $2(m+4)$) is an abelian square but not a dihedral shuffle square; (ii) every ternary abelian square of length $2n\\le 8$ is a dihedral shuffle square. So length ten is the minimum length of a ternary abelian square that is not a dihedral shuffle square.",
+     "motivation": "The original paper suggested strengthening the conjecture to abelian squares; this tests that strengthening.",
+     "credit": "The family for all $m$ is by the paper's authors, Haobo Ma and Wenlin Zhang. Minimality of length ten and the example 0011201210 ($m=1$) are credited to jeanmoder.",
+     "contribution": "The proof checks $m=1$ and the shorter lengths by finite enumeration, contracts runs of twos to reduce $m\\ge2$ to the base case, and uses a cyclic run and gap structure argument to show no dihedral split exists."
+    },
+    "zh": {
+     "title": "阿贝尔平方 0011、m 个 2、01、m 个 2、10 不是二面体洗牌平方,且长度十最短",
+     "statement": "阿贝尔平方是由两半连接而成、且两半字母重数相同的词。长度为 $2n$ 的单词的一个分割把位置分成两个大小为 $n$ 的集合,各自按原顺序读出;若存在某个分割,使两个子词在对其中一个作旋转($i\\mapsto k+i \\bmod n$)或反射($i\\mapsto k-i \\bmod n$)后相等,则称该词为二面体洗牌平方。命题:(i) 对每个整数 $m\\ge1$,三元词 $0011\\,2^m\\,01\\,2^m\\,10$(长度 $2(m+4)$)是阿贝尔平方但不是二面体洗牌平方;(ii) 每个长度 $2n\\le 8$ 的三元阿贝尔平方都是二面体洗牌平方。因此长度十是不为二面体洗牌平方的三元阿贝尔平方的最小长度。",
+     "motivation": "原论文曾建议把猜想加强到阿贝尔平方;本结果检验了该加强形式。",
+     "credit": "对所有 $m$ 的词族由本文作者 Haobo Ma 与 Wenlin Zhang 给出。长度十的最小性与例子 0011201210($m=1$)归功于 jeanmoder。",
+     "contribution": "证明对 $m=1$ 及更短长度做有限枚举,通过压缩 2 的连续段把 $m\\ge2$ 归约到基本情形,并用循环连续段与间隙结构的论证说明不存在二面体分割。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Same flavor as the first target but with a more intricate word family and run-contraction argument.",
+     "zh": "与第一个目标类似,但词族与段压缩论证更复杂。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "wordB m reproduces 0011 2^m 01 2^m 10 with length 2(m+4); positions 0-1→0, 2-3→1, m twos, 0, 1, m twos, 1, 0 are correct. IsAbelianSq compares letter counts in first and second halves, and the minimality clause quantifies n<5 (lengths ≤8) over abelian squares being DSS, which together with m=1 (length 10) gives 'ten is the minimum length'. DSS is the same faithful definition as in c1."
+   },
+   "provenance": {
+    "whole_key": "8981fb9faa1bbbb37c0bf0331d73fea4dfa285fe483dd8f61e484a2c8cee32d9",
+    "child_key": "ac351f32418816efe4b620c5c8c6006ef1443dcaddc56b96ae0dc89b5f5f3298",
+    "whole_proposal_sha256": "f508198fe92123f70d912209e8db952fbd1d70b254c04ceb8cba2e1d844e4959",
+    "whole_audit_sha256": "d5032160aaa92f5597139193f0f317f3e4e72f7415ab2f973e8a7722eba778c9",
+    "proposal_sha256": "014e5bacda64781604dfc97e670f8e9f0a3cb65979780b8c80b8cab971efd4c6",
+    "audit_sha256": "0ba145216309072f1e76cbfedb0e523f536d188a43652c0b00c099e77ef195a9"
+   }
+  },
+  {
+   "id": "direct-41b244ce1d3173f025e7d340",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "b09c02ba24aa67e23b5e0112ad1b4cc2424d13c2a68c852626b9c61f650e95a9",
+    "bytes": 14510,
+    "locator": "quote_1: bytes 7386..7493 sha256 188cf518930c4fee7bd7d8844081631358c5032df494452e7a67222e9a5a2710"
+   },
+   "lean": "import Mathlib\n\n-- Split of the positions of a word of length 2n into two n-subsets, each read in the\n-- original order (f, g strictly increasing, disjoint ranges; ranges then partition Fin (2n)).\ndef IsSplit {n N : ℕ} (f g : Fin n → Fin N) : Prop :=\n  StrictMono f ∧ StrictMono g ∧ ∀ i j, f i ≠ g j\n\n-- Dihedral permutation of n positions (indices mod n): i ↦ k+i or i ↦ k-i.\ndef IsDihedralPerm (n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  (∃ k : ℕ, ∀ i : Fin n, (σ i).val = (k + i.val) % n) ∨\n  (∃ k : ℕ, ∀ i : Fin n, (σ i).val = (k + n - i.val) % n)\n\n-- the word 000110 2^{2m}\ndef wordA (m : ℕ) : Fin (2 * (m + 3)) → Fin 3 := fun i =>\n  if i.val < 3 ∨ i.val = 5 then 0 else if i.val < 5 then 1 else 2\n\n-- the word 0011 2^m 01 2^m 10\ndef wordB (m : ℕ) : Fin (2 * (m + 4)) → Fin 3 := fun i =>\n  if i.val < 2 then 0 else if i.val < 4 then 1 else if i.val < 4 + m then 2\n  else if i.val = 4 + m then 0 else if i.val = 5 + m then 1\n  else if i.val < 6 + 2 * m then 2 else if i.val = 6 + 2 * m then 1 else 0\n\n-- Rotating/reflecting the whole word by τ (a dihedral permutation of its 2n positions)\n-- never yields a split into two identical subwords.\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m →\n    (∀ τ : Equiv.Perm (Fin (2 * (m + 3))), IsDihedralPerm (2 * (m + 3)) τ →\n      ¬ ∃ f g : Fin (m + 3) → Fin (2 * (m + 3)), IsSplit f g ∧\n        ∀ i, wordA m (τ (g i)) = wordA m (τ (f i))) ∧\n    (∀ τ : Equiv.Perm (Fin (2 * (m + 4))), IsDihedralPerm (2 * (m + 4)) τ →\n      ¬ ∃ f g : Fin (m + 4) → Fin (2 * (m + 4)), IsSplit f g ∧\n        ∀ i, wordB m (τ (g i)) = wordB m (τ (f i)))\n",
+   "target_sha256": "57750c6bb886de969b4a51dfdb263b4a278677c27b62211f17b2a58b6ce7147c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "57750c6bb886de969b4a51dfdb263b4a278677c27b62211f17b2a58b6ce7147c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:17:03.509086271Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rotation/reflection of the whole word of length N=2n: precomposition with a permutation i -> k+i or i -> k-i of positions mod N. A split into two identical subwords: a split of positions into two sets of size n whose subwords (read in order) are equal. The two words are 000110 2^{2m} and 0011 2^m 01 2^m 10.",
+     "domains": "m>=1 integer; words over {0,1,2} of length 2(m+3) resp. 2(m+4); symmetry is a dihedral permutation of the N positions.",
+     "quantifiers": "For all m>=1, for both words, for every rotation or reflection tau of the word, there is no split into two identical subwords of tau(word).",
+     "assumptions": "m>=1; tau ranges over the dihedral group acting on all N positions.",
+     "conclusions": "No rotated/reflected version of either family word is a square in the shuffle sense with identical (not merely dihedrally related) subwords.",
+     "boundaries": "Trivial symmetry (k=0) included; m=1 included.",
+     "nonvacuity": "Families are nonempty explicit words (e.g. 00011022 and 0011201210); the dihedral group is nonempty.",
+     "why_useful": "Shows the counterexamples also defeat the variant of the conjecture using symmetries of the whole word (shuffle square after a cyclic rotation/reflection).",
+     "prerequisites": "Theorems 1 and 2 of the paper, and pulling split sets back through the symmetry."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rotating or reflecting the whole counterexample word never gives a split into two identical subwords",
+     "statement": "For a word $w$ of length $N=2n$, a whole-word symmetry is a rotation $i\\mapsto k+i$ or reflection $i\\mapsto k-i$ of all $N$ positions modulo $N$, giving the word $w\\circ\\tau$. A split divides the positions into two sets of size $n$, each read in order. Statement: for every $m\\ge1$, for each of the two words $000110\\,2^{2m}$ and $0011\\,2^m\\,01\\,2^m\\,10$, and every such symmetry $\\tau$ (including the identity), the word $w\\circ\\tau$ has no split into two equal subwords of length $n$.",
+     "motivation": "This shows the counterexamples also defeat the variant of the conjecture that allows a cyclic rotation or reflection of the whole word before taking a shuffle square.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, as a corollary of their two theorems.",
+     "contribution": "A split of $w\\circ\\tau$ into identical subwords would pull back through $\\tau$ to a split of $w$ into subwords related by a dihedral map, contradicting the two preceding theorems."
+    },
+    "zh": {
+     "title": "对反例词整体作旋转或反射,也得不到分成两个相同子词的分割",
+     "statement": "对长度 $N=2n$ 的词 $w$,整体对称是对全部 $N$ 个位置模 $N$ 作旋转 $i\\mapsto k+i$ 或反射 $i\\mapsto k-i$,得到词 $w\\circ\\tau$。分割把位置分成两个大小为 $n$ 的集合,各自按顺序读出。命题:对每个 $m\\ge1$,对两个词 $000110\\,2^{2m}$ 与 $0011\\,2^m\\,01\\,2^m\\,10$ 中的每一个,以及每个这样的对称 $\\tau$(含恒等),词 $w\\circ\\tau$ 都不存在分成两个长度为 $n$ 的相等子词的分割。",
+     "motivation": "这说明反例也推翻了允许先对整个词作循环旋转或反射再取洗牌平方的变体猜想。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 作为其两个定理的推论证明。",
+     "contribution": "若 $w\\circ\\tau$ 存在分成相同子词的分割,则经 $\\tau$ 拉回得到 $w$ 的一个子词相差二面体映射的分割,与前两个定理矛盾。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the first two theorems are available.",
+     "zh": "在前两个定理基础上是一个简短推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d3c777c0432f0e3707bf52bf"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-b9ee8bda3a8a43adaacfff4f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The corollary is encoded as: for every m≥1 and every dihedral permutation τ of all 2n positions (including identity), the rotated/reflected word w∘τ has no split into two identical subwords (w∘τ)(g i)=(w∘τ)(f i). This is the whole-word symmetry notion the source contrasts with the subword-dihedral notion, and both families are covered with the correct word definitions and lengths."
+   },
+   "provenance": {
+    "whole_key": "8981fb9faa1bbbb37c0bf0331d73fea4dfa285fe483dd8f61e484a2c8cee32d9",
+    "child_key": "e6ff405b053a94eb7d7ea88fb40d9fb180280f5924b0ae6910ce923341976aec",
+    "whole_proposal_sha256": "f508198fe92123f70d912209e8db952fbd1d70b254c04ceb8cba2e1d844e4959",
+    "whole_audit_sha256": "d5032160aaa92f5597139193f0f317f3e4e72f7415ab2f973e8a7722eba778c9",
+    "proposal_sha256": "03561462e9157e8b28a5059e7eec4971d6ac1e1141416becc5a9811052abdfcb",
+    "audit_sha256": "2cc84547c05f5a288828c3e19ea86111b47e232694061d9111db4d872ef710a8"
+   }
+  },
+  {
+   "id": "direct-d44eca75ae24192cb62632e7",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "b09c02ba24aa67e23b5e0112ad1b4cc2424d13c2a68c852626b9c61f650e95a9",
+    "bytes": 14510,
+    "locator": "quote_1: bytes 9105..9375 sha256 9bfa80c8c3b5752b0bd2cd4c90bd3f048f968b3da5cf4986fdf14542c9c17590"
+   },
+   "lean": "import Mathlib\n\ndef IsSplit {n N : ℕ} (f g : Fin n → Fin N) : Prop :=\n  StrictMono f ∧ StrictMono g ∧ ∀ i j, f i ≠ g j\n\n-- Even word: every letter has even multiplicity.\ndef IsEvenWord {k N : ℕ} (w : Fin N → Fin k) : Prop :=\n  ∀ a : Fin k, Even (Finset.univ.filter (fun i => w i = a)).card\n\n-- P covers all even k-ary words of length 2n: some σ ∈ P and a split whose\n-- second subword is σ applied to the first.\ndef CoversAll (k n : ℕ) (P : Finset (Equiv.Perm (Fin n))) : Prop :=\n  ∀ w : Fin (2 * n) → Fin k, IsEvenWord w →\n    ∃ σ ∈ P, ∃ f g : Fin n → Fin (2 * n), IsSplit f g ∧ ∀ i, w (g i) = w (f (σ i))\n\ndef wishpool_target_prop : Prop :=\n  (∀ k n : ℕ, 1 ≤ k → 1 ≤ n → ∀ P : Finset (Equiv.Perm (Fin n)), CoversAll k n P →\n    ((k : ℝ) ^ n / (2 ^ (k - 1) * (Nat.choose (2 * n) n : ℝ)) ≤ (P.card : ℝ) ∧\n     ((k : ℝ) / 4) ^ n / 2 ^ (k - 1) ≤ (k : ℝ) ^ n / (2 ^ (k - 1) * (Nat.choose (2 * n) n : ℝ)))) ∧\n  (∀ k : ℕ, 5 ≤ k → ¬ ∃ c : ℝ, ∀ n : ℕ, 1 ≤ n → ∃ P : Finset (Equiv.Perm (Fin n)),\n      CoversAll k n P ∧ (P.card : ℝ) ≤ c * n)\n",
+   "target_sha256": "9f6bfff22b29965e0a638f1b79fe72eda17d333ebcc89d773641223f53583849",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9f6bfff22b29965e0a638f1b79fe72eda17d333ebcc89d773641223f53583849",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:17:12.812604480Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A permutation of n positions covers a word of length 2n if the word splits into two subwords (each of length n, positions read in order) such that applying the permutation to the first gives the second. A set P covers E_n if every even k-ary word of length 2n is covered by some member of P. Conjecture 3 (Grytczuk–Pawlik–Pleszczyński): for every k there is a constant c_k with m_k(n) <= c_k n for all n>=1, where m_k(n) is the minimum size of a covering set.",
+     "domains": "k,n positive integers; P a finite set of permutations of Fin n; alphabet Fin k; real-valued bound.",
+     "quantifiers": "For all k,n>=1 and every covering set P: |P| >= k^n/(2^{k-1} C(2n,n)) >= (k/4)^n/2^{k-1}. Consequently for every k>=5 there is no constant c with m_k(n) <= c n for all n>=1.",
+     "assumptions": "P covers all even k-ary words of length 2n.",
+     "conclusions": "The size lower bound with the chain of inequalities, and the failure of the linear bound (hence of Conjecture 3) for every k>=5.",
+     "boundaries": "k=1 (single letter, bound 1/C(2n,n)) and n=1 are included. For k<=4 the bound grows at most non-exponentially, and no consequence is claimed.",
+     "nonvacuity": "Covering sets exist (e.g. all of S_n covers every even word via a suitable split, using equal-count halves); the paper cites that for k=3,n=4 a cover of size seven is optimal.",
+     "why_useful": "Lowers the alphabet size at which Conjecture 3 is refuted from eight to five, with a short explicit exponential lower bound.",
+     "prerequisites": "Cauchy–Schwarz on parity-vector class counts; the partition count of Grytczuk–Pawlik–Pleszczyński (More variations on shuffle squares); C(2n,n) <= 4^n."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exponential lower bound on permutation covers of even words; Conjecture 3 fails for alphabets of size five or more",
+     "statement": "A permutation $\\sigma$ of $n$ positions covers a word of length $2n$ if the word has a split into two subwords of length $n$ (read in order) such that the second equals $\\sigma$ applied to the first. A set $P$ covers all even $k$-ary words of length $2n$ if every such word is covered by some member of $P$. Statement: for all integers $k,n\\ge1$, every such set $P$ satisfies $|P|\\ge \\frac{k^n}{2^{k-1}\\binom{2n}{n}}\\ge \\frac{(k/4)^n}{2^{k-1}}$. Consequently for every $k\\ge5$ there is no constant $c$ such that a covering set of size at most $cn$ exists for all $n\\ge1$.",
+     "motivation": "Conjecture 3 of Grytczuk, Pawlik and Pleszczyński says that for every $k$ the minimum covering size $m_k(n)$ is at most $c_k n$; a counting bound tests whether linear size is possible.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, adapting the partition counting of Grytczuk, Pawlik and Pleszczyński (More variations on shuffle squares). The first refutation of Conjecture 3, with eight letters, is credited to an earlier Lean result (ShufflePermutationCover.result).",
+     "contribution": "The proof counts even words by their parity-vector classes and applies the Cauchy–Schwarz inequality to bound how many words one permutation can cover. It then uses $\\binom{2n}{n}\\le 4^n$, so the bound grows exponentially for $k\\ge5$ and no linear bound can hold."
+    },
+    "zh": {
+     "title": "偶词的置换覆盖的指数下界;猜想 3 在字母表大小至少为五时不成立",
+     "statement": "$n$ 个位置上的置换 $\\sigma$ 覆盖长度 $2n$ 的词,是指该词有一个分割成两个长度为 $n$ 的子词(按顺序读出),使第二个等于对第一个作用 $\\sigma$。若每个长度 $2n$ 的偶 $k$ 元词都被 $P$ 中某个置换覆盖,则称 $P$ 覆盖所有偶 $k$ 元词。命题:对所有整数 $k,n\\ge1$,每个这样的集合 $P$ 满足 $|P|\\ge \\frac{k^n}{2^{k-1}\\binom{2n}{n}}\\ge \\frac{(k/4)^n}{2^{k-1}}$。因此对每个 $k\\ge5$,不存在常数 $c$ 使得对所有 $n\\ge1$ 都有大小至多 $cn$ 的覆盖集。",
+     "motivation": "Grytczuk、Pawlik 与 Pleszczyński 的猜想 3 断言对每个 $k$,最小覆盖大小 $m_k(n)$ 至多为 $c_k n$;计数下界用来检验线性大小是否可能。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明,改编自 Grytczuk、Pawlik 与 Pleszczyński 的分划计数(More variations on shuffle squares)。猜想 3 的首个反驳(八个字母)归功于先前的 Lean 结果(ShufflePermutationCover.result)。",
+     "contribution": "证明按奇偶向量类对偶词计数,并用柯西–施瓦茨不等式界定单个置换能覆盖的词数。再用 $\\binom{2n}{n}\\le 4^n$,使得 $k\\ge5$ 时下界呈指数增长,故线性界不可能成立。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs a counting argument with Cauchy–Schwarz and a combinatorial partition count from the earlier paper.",
+     "zh": "需要柯西–施瓦茨计数论证以及先前论文的组合分划计数。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "CoversAll k n P says every even k-ary word of length 2n has a split with second subword equal to σ applied to the first for some σ∈P, as in the source's definition of covering (with E_n read as length 2n as the source states). The Lean gives both inequalities in ℝ for all k,n≥1 (2^(k-1) is exact since k≥1) and the consequence that for k≥5 no real c bounds covering sizes by c·n for all n≥1, which is the failure of Conjecture 3 as the source phrases it."
+   },
+   "provenance": {
+    "whole_key": "8981fb9faa1bbbb37c0bf0331d73fea4dfa285fe483dd8f61e484a2c8cee32d9",
+    "child_key": "e7a448e32233873cb5b09559dbfb931280cbaa55daf0a8c8d2e77ad8dbf2fb75",
+    "whole_proposal_sha256": "f508198fe92123f70d912209e8db952fbd1d70b254c04ceb8cba2e1d844e4959",
+    "whole_audit_sha256": "d5032160aaa92f5597139193f0f317f3e4e72f7415ab2f973e8a7722eba778c9",
+    "proposal_sha256": "4af5cf17de07f0bbf3fad01c05fa98018045653145818f1ac67d3da45e46d23d",
+    "audit_sha256": "9a7a08dcab1a4ca900d0eb0e51661f58f25b2dcda11b73e498438870672b274e"
+   }
+  },
+  {
+   "id": "direct-b2f6049f2fa78f2340794102",
+   "candidate": "c5",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "b09c02ba24aa67e23b5e0112ad1b4cc2424d13c2a68c852626b9c61f650e95a9",
+    "bytes": 14510,
+    "locator": "quote_1: bytes 10168..10239 sha256 35c6f50c0cb2f51b5de1c7c289a695b1b182eeacc06aaa0e9e6f60ebd0ccab04"
+   },
+   "lean": "import Mathlib\n\ndef IsSplit {n N : ℕ} (f g : Fin n → Fin N) : Prop :=\n  StrictMono f ∧ StrictMono g ∧ ∀ i j, f i ≠ g j\n\n-- Even word: every letter has even multiplicity.\ndef IsEvenWord {k N : ℕ} (w : Fin N → Fin k) : Prop :=\n  ∀ a : Fin k, Even (Finset.univ.filter (fun i => w i = a)).card\n\n-- P covers all even k-ary words of length 2n: some σ ∈ P and a split whose\n-- second subword is σ applied to the first.\ndef CoversAll (k n : ℕ) (P : Finset (Equiv.Perm (Fin n))) : Prop :=\n  ∀ w : Fin (2 * n) → Fin k, IsEvenWord w →\n    ∃ σ ∈ P, ∃ f g : Fin n → Fin (2 * n), IsSplit f g ∧ ∀ i, w (g i) = w (f (σ i))\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, (k = 3 ∨ k = 4) → ∃ c : ℝ, ∀ n : ℕ, 1 ≤ n → ∃ P : Finset (Equiv.Perm (Fin n)),\n    CoversAll k n P ∧ (P.card : ℝ) ≤ c * n\n",
+   "target_sha256": "725cec82d456f1362eb356e881b1cd447b83a64864e18fcf027a7d4d7678b7b7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "725cec82d456f1362eb356e881b1cd447b83a64864e18fcf027a7d4d7678b7b7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:17:21.824562156Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "A set P of permutations of n positions covers all even k-ary words of length 2n if each such word splits into two length-n subwords (read in order) with the second equal to a permutation in P applied to the first. m_k(n) is the minimum size of such a P.",
+     "domains": "k in {3,4}; n positive integer; c real constant; P finite set of permutations of Fin n.",
+     "quantifiers": "For each k in {3,4}, there exists a real c such that for all n>=1 there is a covering set P of size at most c*n.",
+     "assumptions": "None.",
+     "conclusions": "m_k(n) <= c_k n for k=3 and k=4, i.e. Conjecture 3 of Grytczuk–Pawlik–Pleszczyński restricted to alphabets of size 3 and 4 (the only sizes the counting bound does not refute). The truth value is unknown; the paper only notes the question remains open. The manuscript states Conjecture 3 as asserting 'for every k there is a constant c_k such that m_k(n) <= c_k n for all n>=1', but does not propose the k=3,4 case as its own conjecture, hence open-question.",
+     "boundaries": "n=1 included (single permutation suffices trivially); constant c may depend on k.",
+     "nonvacuity": "For k=3, n=4 the paper cites that a cover of size seven exists and is optimal, so finite covers exist; the exponential counting bound of c4 does not apply to k<=4.",
+     "why_useful": "Would settle Conjecture 3 completely for the remaining alphabet sizes after the k>=5 refutation.",
+     "prerequisites": "Counting bound (c4) shows the obstruction vanishes for k<=4; constructions of small covers (SCOPE n=4, k=3 cover of size 7)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Open question: do linearly many permutations cover all even words over three or four letters?",
+     "statement": "A set $P$ of permutations of $n$ positions covers all even $k$-ary words of length $2n$ if each such word has a split into two subwords of length $n$ (read in order) with the second equal to some $\\sigma\\in P$ applied to the first. Question: for each $k\\in\\{3,4\\}$, is there a real constant $c$ such that for all $n\\ge1$ some covering set has size at most $cn$? The truth value is unknown.",
+     "motivation": "This is Conjecture 3 of Grytczuk, Pawlik and Pleszczyński restricted to the alphabet sizes not refuted by the counting bound, and would settle that conjecture completely.",
+     "credit": "Conjecture 3 is due to Grytczuk, Pawlik and Pleszczyński. The note by Haobo Ma and Wenlin Zhang says only that the linear covering question for $k=3,4$ remains open in its argument.",
+     "contribution": "The counting bound of the previous target is exponential only for $k\\ge5$, so it gives nothing for $k=3,4$. Small cases are known, for example a cover of size seven is optimal for $k=3$, $n=4$. Whether covers grow linearly in $n$ for $k=3,4$ remains open."
+    },
+    "zh": {
+     "title": "开放问题:线性多个置换能否覆盖三或四个字母上的所有偶词?",
+     "statement": "$n$ 个位置上的置换集合 $P$ 覆盖所有长度 $2n$ 的偶 $k$ 元词,是指每个这样的词都有一个分割成两个长度为 $n$ 的子词(按顺序读出),使第二个等于对第一个作用 $P$ 中某个 $\\sigma$。问题:对每个 $k\\in\\{3,4\\}$,是否存在实常数 $c$,使得对所有 $n\\ge1$ 都有大小至多 $cn$ 的覆盖集?其真假未知。",
+     "motivation": "这是 Grytczuk、Pawlik 与 Pleszczyński 的猜想 3 限制在计数下界未能驳斥的字母表大小上的情形,解决它将完全决定该猜想。",
+     "credit": "猜想 3 由 Grytczuk、Pawlik 与 Pleszczyński 提出。Haobo Ma 与 Wenlin Zhang 的文章仅指出,$k=3,4$ 的线性覆盖问题在其论证中仍未解决。",
+     "contribution": "上一目标的计数下界仅在 $k\\ge5$ 时为指数,因此对 $k=3,4$ 没有任何结论。已知小情形,例如 $k=3$、$n=4$ 时大小为七的覆盖是最优的。$k=3,4$ 时覆盖大小是否随 $n$ 线性增长仍未解决。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is an open problem with no known approach in this note.",
+     "zh": "这是一个开放问题,本文没有已知的解决途径。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-d44eca75ae24192cb62632e7"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement ∀k∈{3,4}, ∃c:ℝ, ∀n≥1, ∃P covering with |P|≤c·n is exactly Conjecture 3 restricted to k=3,4 with c depending on k, which is the 'linear covering question' the note leaves unresolved. It reuses the faithful CoversAll definition, is non-trivial, and its truth is not decided by the paper, so the open_question role is appropriate."
+   },
+   "provenance": {
+    "whole_key": "8981fb9faa1bbbb37c0bf0331d73fea4dfa285fe483dd8f61e484a2c8cee32d9",
+    "child_key": "009d481dca52c40d180236b0bb699b6730b8a5338a500556233c38a3c38947a9",
+    "whole_proposal_sha256": "f508198fe92123f70d912209e8db952fbd1d70b254c04ceb8cba2e1d844e4959",
+    "whole_audit_sha256": "d5032160aaa92f5597139193f0f317f3e4e72f7415ab2f973e8a7722eba778c9",
+    "proposal_sha256": "0f4e0e63c79d035b588402b0304eb0a5cf7b78ba8391d6b2a48a6448ac125381",
+    "audit_sha256": "b4158b46f87124038cb85c9c5c972a7b15d5923c02e7963f68b2c4c4ed08d36d"
+   },
+   "source_form": "open-question"
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

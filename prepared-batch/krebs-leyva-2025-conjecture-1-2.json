@@ -1,0 +1,267 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "krebs-leyva-2025-conjecture-1-2",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25415201-block-indecomposable-counterexamples-to-krebs-leyva-conjecture-1-2",
+  "revision": "4008e8eeaeadbb37630f67e239a3174e9925052b",
+  "tree": "c29bd4838c4cddcf7f2b5dfefdc20cfcbce7c589"
+ },
+ "archive_sha256": "6b2e8e8522b64ae2ce4445a45081ca73d8b76f273f100b6ccecc8985f9ce9f45",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25415201\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25415202\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9049, \"sha256\": \"6b2e8e8522b64ae2ce4445a45081ca73d8b76f273f100b6ccecc8985f9ce9f45\", \"url\": \"/api/v1/collected-papers/krebs-leyva-2025-conjecture-1-2/files/source?version=3\"}, \"work\": \"krebs-leyva-2025-conjecture-1-2\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-775b774d444a72e1393d084e",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3230fb2b940a05853467a2592558fa6449d0974d1f5d1b369439cd0fdcf4d6cf",
+    "bytes": 12720,
+    "locator": "quote_1: bytes 4462..4689 sha256 6037ca718fb5c2306003ac73068d64c0a381be695c423da51e9c3b23eac57247"
+   },
+   "lean": "import Mathlib\n\n-- Quotient group G = Z^m / L, L = integer column span of M (source §1).\nabbrev klQuot {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) :=\n  (Fin m → ℤ) ⧸ Submodule.span ℤ (Set.range M.transpose)\n\n-- The class [e_i] of the i-th standard basis vector in G.\ndef klStep {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) (i : Fin m) : klQuot M :=\n  Submodule.Quotient.mk (Pi.single i 1)\n\n-- Standardized Abelian Cayley graph X(M): vertices G, edges [x] ~ [x] ± [e_i]\n-- (loops are dropped by SimpleGraph; looplessness is stated separately as [e_i] ≠ 0).\ndef klGraph {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) : SimpleGraph (klQuot M) :=\n  SimpleGraph.fromRel fun x y => ∃ i, y = x + klStep M i\n\n-- Block-indecomposable: no signed row permutation plus unimodular column change\n-- gives a block-diagonal form with at least two blocks (each with positive row and column\n-- counts); two blocks suffice since any decomposition with more blocks merges into two.\ndef klBlockIndec {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) : Prop :=\n  ¬ ∃ (σ : Equiv.Perm (Fin m)) (ε : Fin m → ℤˣ) (U : Matrix (Fin r) (Fin r) ℤ),\n    IsUnit U.det ∧ ∃ a b : ℕ, 0 < a ∧ a < m ∧ 0 < b ∧ b < r ∧\n      ∀ (i : Fin m) (j : Fin r), ¬ (((i : ℕ) < a) ↔ ((j : ℕ) < b)) →\n        ((Matrix.of fun i j => ((ε i : ℤˣ) : ℤ) * M (σ i) j) * U) i j = 0\n\n-- Matrix A of the source, eq. (torsion): rows e_1..e_{r-1} (indices 0..r-2), f_1..f_n\n-- (indices r-1..m-1, f_j at index r-2+j); columns e_i - i e_1 (2≤i≤r-1), q e_1, e_1+∑ j f_j.\ndef klA (r m : ℕ) : Matrix (Fin m) (Fin r) ℤ :=\n  Matrix.of fun a c =>\n    if (c : ℤ) ≤ (r : ℤ) - 3 then\n      (if (a : ℕ) = (c : ℕ) + 1 then 1 else 0) - (if (a : ℕ) = 0 then ((c : ℤ) + 2) else 0)\n    else if (c : ℤ) = (r : ℤ) - 2 then\n      (if (a : ℕ) = 0 then 2 * (r : ℤ) - 1 else 0)\n    else\n      (if (a : ℕ) = 0 then 1 else if (r : ℤ) - 1 ≤ (a : ℤ) then (a : ℤ) - r + 2 else 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ r m : ℕ, 2 ≤ r → r + 1 ≤ m →\n    LinearIndependent ℤ (klA r m).transpose ∧\n    Function.Injective (klA r m) ∧ (∀ i, klA r m i ≠ 0) ∧\n    klBlockIndec (klA r m) ∧\n    Nonempty (klQuot (klA r m) ≃+ (ZMod (2 * r - 1) × (Fin (m - r) → ℤ))) ∧\n    (∀ i, klStep (klA r m) i ≠ 0) ∧\n    (∀ x, ((klGraph (klA r m)).neighborSet x).ncard = 2 * m) ∧\n    (klGraph (klA r m)).chromaticNumber = ((2 * r - 1 : ℕ) : ℕ∞)\n",
+   "target_sha256": "9b4390524983748c1e2f47cd6ee90bf28b1c7e9c36b52827c94005414c94cb15",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9b4390524983748c1e2f47cd6ee90bf28b1c7e9c36b52827c94005414c94cb15",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:26:57.459587288Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For an integer m x r matrix M: L = integer column span in Z^m, G = Z^m/L, [x] the class of x. X(M) is the Cayley graph with vertex set G and edges [x] -- [x] +- [e_i] (e_i standard basis). It has a loop iff some [e_i]=0. M (full column rank, no zero rows) is block-indecomposable if no signed row permutation and unimodular integer column change puts it in block-diagonal form with >=2 blocks, each with positive row and column counts. q=2r-1, n=m-r+1, basis e_1..e_{r-1}, f_1..f_n of Z^m; A has the r columns e_i - i e_1 (2<=i<=r-1), q e_1, e_1+sum_{j=1}^n j f_j.",
+     "domains": "r, m integers with r>=2, m>=r+1 (so n>=2). A is an integer m x r matrix.",
+     "quantifiers": "For all integers r>=2 and m>=r+1: A=A(r,m) has the listed properties.",
+     "assumptions": "Only r>=2, m>=r+1.",
+     "conclusions": "Columns of A are linearly independent; rows are pairwise distinct and nonzero; A is block-indecomposable; Z^m/L is isomorphic to Z/qZ + Z^{m-r}; X(A) is loopless (all [e_i] nonzero), regular of degree 2m, and chromatic number exactly 2r-1.",
+     "boundaries": "r=2 included (first column list empty, q=3, consistent with rank-two theory); m=r+1 included (n=2). Degree 2m means all 2m steps +-[e_i] are distinct and nonzero.",
+     "nonvacuity": "Explicit matrices for every r>=2, m>=r+1; e.g. r=3, m=4 gives a five-chromatic example (paper: 'at rank three every m>=4 admits a block-indecomposable five-chromatic example').",
+     "why_useful": "Gives counterexamples to Krebs-Leyva Conjecture 1.2 at every rank r>=3 that are not block sums, with chromatic number growing with rank.",
+     "prerequisites": "Elementary linear algebra over Z, cyclic-subgroup clique argument, explicit coloring via Z/qZ; block-indecomposability by the mod-q row relation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Block-indecomposable matrices whose Cayley graphs have chromatic number 2r−1",
+     "statement": "For an integer $m\\times r$ matrix $M$ let $L\\subset\\mathbb Z^m$ be the span of its columns and $G=\\mathbb Z^m/L$. $X(M)$ is the Cayley graph on $G$ with edges $[x]\\sim[x]\\pm[e_i]$ ($e_i$ standard basis vectors); it is loopless iff every $[e_i]\\ne0$. $M$ is block-indecomposable if no signed row permutation together with a unimodular integer column operation brings it to block-diagonal form with at least two blocks, each having positive numbers of rows and columns. Let $r\\ge2$, $m\\ge r+1$, $q=2r-1$, $n=m-r+1$, with basis $e_1,\\dots,e_{r-1},f_1,\\dots,f_n$ of $\\mathbb Z^m$. Let $A$ have the $r$ columns $e_i-ie_1$ ($2\\le i\\le r-1$), $qe_1$, and $e_1+\\sum_{j=1}^n jf_j$. Then the columns of $A$ are linearly independent, the rows are pairwise distinct and nonzero, $A$ is block-indecomposable, $\\mathbb Z^m/L\\cong\\mathbb Z/q\\mathbb Z\\oplus\\mathbb Z^{m-r}$, and $X(A)$ is loopless, regular of degree $2m$, with chromatic number exactly $2r-1$.",
+     "motivation": "Krebs and Leyva conjectured (Conjecture 1.2) that for fixed rank r and large row count m, every loopless nonbipartite standardized Abelian Cayley graph X(M) of a matrix without zero rows has chromatic number 3. Earlier counterexamples are block sums; one wants to know whether the conjecture survives for matrices that are genuinely not block sums.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, as a counterexample to Conjecture 1.2 of Krebs and Leyva (arXiv:2511.03028); the block-sum idea comes from Cervantes and Krebs (2023, Lemma 2.7).",
+     "contribution": "A $q$-clique is given by the cyclic subgroup generated by $[e_1]$ (lower bound), and an explicit coloring through $\\mathbb Z/q\\mathbb Z$ gives the upper bound. Block-indecomposability follows from a mod-$q$ relation among rows. For r=3 this yields five-chromatic examples for every m≥4."
+    },
+    "zh": {
+     "title": "色数为 2r−1 的块不可分解矩阵",
+     "statement": "对整数 $m\\times r$ 矩阵 $M$,令 $L\\subset\\mathbb Z^m$ 为其列向量生成的子群,$G=\\mathbb Z^m/L$。$X(M)$ 是 $G$ 上的 Cayley 图,边为 $[x]\\sim[x]\\pm[e_i]$($e_i$ 为标准基向量);它无环当且仅当所有 $[e_i]\\ne0$。若不存在带符号的行置换与幺模整数列变换把 $M$ 化为至少含两个块的分块对角形(每块的行数和列数均为正),则称 $M$ 块不可分解。设 $r\\ge2$,$m\\ge r+1$,$q=2r-1$,$n=m-r+1$,$\\mathbb Z^m$ 的基为 $e_1,\\dots,e_{r-1},f_1,\\dots,f_n$。令 $A$ 的 $r$ 个列为 $e_i-ie_1$($2\\le i\\le r-1$)、$qe_1$ 与 $e_1+\\sum_{j=1}^n jf_j$。则 $A$ 的列线性无关,行两两不同且非零,$A$ 块不可分解,$\\mathbb Z^m/L\\cong\\mathbb Z/q\\mathbb Z\\oplus\\mathbb Z^{m-r}$,且 $X(A)$ 无环、$2m$-正则、色数恰为 $2r-1$。",
+     "motivation": "Krebs 与 Leyva 猜想(猜想 1.2):在秩 r 固定、行数 m 充分大时,无零行矩阵对应的无环非二部标准化 Abelian Cayley 图 X(M) 的色数恒为 3。已知反例来自分块和;问题在于对真正不是分块和的矩阵该猜想是否仍成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明,作为 Krebs 与 Leyva 猜想 1.2(arXiv:2511.03028)的反例;分块和的思想来自 Cervantes 与 Krebs(2023,引理 2.7)。",
+     "contribution": "由 $[e_1]$ 生成的循环子群给出 $q$-团(下界),经 $\\mathbb Z/q\\mathbb Z$ 的显式染色给出上界。块不可分解性来自各行之间的模 $q$ 关系。当 r=3 时,对每个 m≥4 得到五色的例子。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained explicit construction with elementary clique and coloring arguments; it is the headline counterexample.",
+     "zh": "自足的显式构造,只需初等的团与染色论证,是主要反例。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "klA r m places e_i - i e_1 in columns 0..r-3 (entry 1 at row c+1, -(c+2) at row 0), q e_1 = (2r-1)e_1 in column r-2, and e_1 + sum j f_j in column r-1 with f_j at row r-2+j (value a-r+2), exactly matching eq. (torsion) including the r=2 empty-list case. The conclusions cover independence, injective rows, nonzero rows, block-indecomposability (signed permutation, unimodular U, two-part off-block-zero split, which is equivalent to >=2 blocks since blocks can be merged), quotient isomorphic to ZMod(2r-1) x Z^(m-r), looplessness ([e_i] ≠ 0), degree 2m (ncard of neighbor set; fromRel symmetrizes giving ±[e_i]) and chromatic number 2r-1 in ℕ∞. Domain r≥2, m≥r+1 matches the source; natural subtraction 2r-1 and m-r are safe under these hypotheses."
+   },
+   "provenance": {
+    "whole_key": "29fcf324333fe183b50a40b5776b61e0a5f922051ed1a06ad9f13cdc1ae9a8cd",
+    "child_key": "acf4e10f78dff73c079f351f1429332e79c60577ce8752f495fae86329f3b7a9",
+    "whole_proposal_sha256": "ba632d2871e2e65b1354aa732a8079bfc946ffe8f197ef7ae5d8432641cbf53d",
+    "whole_audit_sha256": "7e85ef31d6c695771d2459676959961438f08aeb921df2f21da28ac9de45ad3e",
+    "proposal_sha256": "8fe797e7c0b21ae67ded983acae72d31365dbd694ab1642e95e605c69bd2ce99",
+    "audit_sha256": "398b44b6a36f5f5bd6ac2f78083065ecf51761eda74d5a012e60dd93cb4acae6"
+   }
+  },
+  {
+   "id": "direct-4ab4b3b09402fc286efee502",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3230fb2b940a05853467a2592558fa6449d0974d1f5d1b369439cd0fdcf4d6cf",
+    "bytes": 12720,
+    "locator": "quote_1: bytes 8002..8192 sha256 43d39ebca7e2f37f313a75d2a30355d8f5de5bb0fd6559ff3250f7c75a1a2faf"
+   },
+   "lean": "import Mathlib\n\n-- Quotient group G = Z^m / L, L = integer column span of M (source §1).\nabbrev klQuot {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) :=\n  (Fin m → ℤ) ⧸ Submodule.span ℤ (Set.range M.transpose)\n\n-- The class [e_i] of the i-th standard basis vector in G.\ndef klStep {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) (i : Fin m) : klQuot M :=\n  Submodule.Quotient.mk (Pi.single i 1)\n\n-- Standardized Abelian Cayley graph X(M): vertices G, edges [x] ~ [x] ± [e_i]\n-- (loops are dropped by SimpleGraph; looplessness is stated separately as [e_i] ≠ 0).\ndef klGraph {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) : SimpleGraph (klQuot M) :=\n  SimpleGraph.fromRel fun x y => ∃ i, y = x + klStep M i\n\n-- Block-indecomposable: no signed row permutation plus unimodular column change\n-- gives a block-diagonal form with at least two blocks (each with positive row and column\n-- counts); two blocks suffice since any decomposition with more blocks merges into two.\ndef klBlockIndec {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) : Prop :=\n  ¬ ∃ (σ : Equiv.Perm (Fin m)) (ε : Fin m → ℤˣ) (U : Matrix (Fin r) (Fin r) ℤ),\n    IsUnit U.det ∧ ∃ a b : ℕ, 0 < a ∧ a < m ∧ 0 < b ∧ b < r ∧\n      ∀ (i : Fin m) (j : Fin r), ¬ (((i : ℕ) < a) ↔ ((j : ℕ) < b)) →\n        ((Matrix.of fun i j => ((ε i : ℤˣ) : ℤ) * M (σ i) j) * U) i j = 0\n\n-- b_i = i + ⌊(i-1)/(k-1)⌋ (source §3; natural floor division is the intended floor).\ndef klb (k i : ℕ) : ℕ := i + (i - 1) / (k - 1)\n\n-- Matrix B of the source, eq. (free): rows e_1..e_r (indices 0..r-1), f_j at index r-1+j;\n-- columns e_i - b_i e_1 (2≤i≤r) then c e_1 + ∑ j f_j.\ndef klB (r m k c : ℕ) : Matrix (Fin m) (Fin r) ℤ :=\n  Matrix.of fun a j =>\n    if (j : ℕ) + 1 < r then\n      (if (a : ℕ) = (j : ℕ) + 1 then 1 else 0) - (if (a : ℕ) = 0 then (klb k ((j : ℕ) + 2) : ℤ) else 0)\n    else\n      (if (a : ℕ) = 0 then (c : ℤ) else if r ≤ (a : ℕ) then (a : ℤ) - r + 1 else 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ r m k : ℕ, 1 ≤ r → r < m → 2 ≤ k → k ≤ r + 1 →\n    ∀ c : ℕ, max (klb k r) (m - r) < c → c ≤ max (klb k r) (m - r) + k →\n      (c + ∑ j ∈ Finset.Icc 1 (m - r), j) % k = 0 →\n        LinearIndependent ℤ (klB r m k c).transpose ∧\n        Function.Injective (klB r m k c) ∧ (∀ i, klB r m k c i ≠ 0) ∧\n        klBlockIndec (klB r m k c) ∧\n        Nonempty (klQuot (klB r m k c) ≃+ (Fin (m - r) → ℤ)) ∧\n        (∀ i, klStep (klB r m k c) i ≠ 0) ∧\n        (∀ x, ((klGraph (klB r m k c)).neighborSet x).ncard = 2 * m) ∧\n        (klGraph (klB r m k c)).chromaticNumber = (k : ℕ∞)\n",
+   "target_sha256": "985be55a0d54f06177737eab4687d5fa3e65d03ab088f2360a81cae7e642f1e1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "985be55a0d54f06177737eab4687d5fa3e65d03ab088f2360a81cae7e642f1e1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:27:06.697219877Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same X(M), quotient group, block-indecomposability as in the paper's Section 1. n=m-r. b_i = i + floor((i-1)/(k-1)) for 1<=i<=r. d=max(b_r,n). c is the unique integer in {d+1,...,d+k} with c+sum_{j=1}^n j = 0 mod k. B has columns e_i - b_i e_1 (2<=i<=r) and c e_1 + sum_{j=1}^n j f_j in Z^m with basis e_1..e_r,f_1..f_n.",
+     "domains": "Integers r>=1, m>r, 2<=k<=r+1; c integer in the stated window.",
+     "quantifiers": "For all r>=1, m>r, k with 2<=k<=r+1, and (the unique) c in {d+1..d+k} with c + n(n+1)/2 divisible by k: the properties hold for B.",
+     "assumptions": "r>=1, m>r, 2<=k<=r+1, c as specified.",
+     "conclusions": "B has independent columns, distinct nonzero rows, is block-indecomposable; Z^m/L is isomorphic to Z^{m-r}; X(B) is loopless, regular of degree 2m and has chromatic number exactly k.",
+     "boundaries": "r=1 included (k=2, single column); k=r+1 and k=2 endpoints included; n=1 (m=r+1) included.",
+     "nonvacuity": "For every r,m,k in range such a c exists uniquely (k consecutive integers cover all residues mod k); the paper gives the explicit construction.",
+     "why_useful": "Shows torsion-free quotients can realize every chromatic number from 2 through r+1 with block-indecomposable, distinct-nonzero-row matrices, again refuting Conjecture 1.2 beyond block sums.",
+     "prerequisites": "Elimination of generators, coloring by e_i -> b_i, f_j -> 1 in Z/kZ, k-clique 0,[e_1],...,(k-1)[e_1], minimal-dependence argument for block-indecomposability."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Torsion-free block-indecomposable matrices realizing every chromatic number from 2 to r+1",
+     "statement": "Definitions of $L$, $G=\\mathbb Z^m/L$, $X(M)$ (edges $[x]\\sim[x]\\pm[e_i]$, loopless iff all $[e_i]\\ne0$) and block-indecomposability (no signed row permutation and unimodular integer column operation gives a block-diagonal form with at least two blocks, each with positive numbers of rows and columns) are as in the previous target. Let $r\\ge1$, $m>r$, $2\\le k\\le r+1$, $n=m-r$, $b_i=i+\\lfloor (i-1)/(k-1)\\rfloor$ for $1\\le i\\le r$, $d=\\max(b_r,n)$, and let $c\\in\\{d+1,\\dots,d+k\\}$ satisfy $c+\\sum_{j=1}^n j\\equiv0\\pmod k$ (such $c$ exists and is unique). Let $B$ have the columns $e_i-b_ie_1$ ($2\\le i\\le r$) and $ce_1+\\sum_{j=1}^n jf_j$ in $\\mathbb Z^m$ with basis $e_1,\\dots,e_r,f_1,\\dots,f_n$. Then $B$ has independent columns, distinct nonzero rows, is block-indecomposable, $\\mathbb Z^m/L\\cong\\mathbb Z^{m-r}$, and $X(B)$ is loopless, regular of degree $2m$, with chromatic number exactly $k$.",
+     "motivation": "Krebs and Leyva conjectured (Conjecture 1.2) that for fixed rank and large row count every loopless nonbipartite standardized Abelian Cayley graph of a matrix without zero rows has chromatic number 3. This target shows the conjecture also fails for torsion-free quotient groups, with every chromatic number from 2 through r+1.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, relative to Conjecture 1.2 of Krebs and Leyva.",
+     "contribution": "The coloring $e_i\\mapsto b_i$, $f_j\\mapsto1$ in $\\mathbb Z/k\\mathbb Z$ gives a proper $k$-coloring, and $0,[e_1],\\dots,(k-1)[e_1]$ is a $k$-clique. Block-indecomposability is proved by a minimal-dependence argument. Hence torsion-free quotients also give counterexamples with every chromatic number in $2,\\dots,r+1$."
+    },
+    "zh": {
+     "title": "实现 2 到 r+1 每个色数的无挠块不可分解矩阵",
+     "statement": "$L$、$G=\\mathbb Z^m/L$、$X(M)$(边为 $[x]\\sim[x]\\pm[e_i]$,无环当且仅当所有 $[e_i]\\ne0$)以及块不可分解性(不存在带符号行置换与幺模整数列变换把矩阵化为至少含两个块、每块行列数均为正的分块对角形)的定义同上一目标。设 $r\\ge1$,$m>r$,$2\\le k\\le r+1$,$n=m-r$,$b_i=i+\\lfloor (i-1)/(k-1)\\rfloor$($1\\le i\\le r$),$d=\\max(b_r,n)$,并取 $c\\in\\{d+1,\\dots,d+k\\}$ 使 $c+\\sum_{j=1}^n j\\equiv0\\pmod k$(这样的 $c$ 存在且唯一)。令 $B$ 在基 $e_1,\\dots,e_r,f_1,\\dots,f_n$ 下的列为 $e_i-b_ie_1$($2\\le i\\le r$)与 $ce_1+\\sum_{j=1}^n jf_j$。则 $B$ 列无关、行两两不同且非零、块不可分解,$\\mathbb Z^m/L\\cong\\mathbb Z^{m-r}$,且 $X(B)$ 无环、$2m$-正则、色数恰为 $k$。",
+     "motivation": "Krebs 与 Leyva 猜想(猜想 1.2):在秩固定、行数充分大时,无零行矩阵对应的无环非二部标准化 Abelian Cayley 图色数恒为 3。本目标表明,对无挠商群该猜想同样不成立,且色数可取 2 到 r+1 的每个值。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明,相对于 Krebs 与 Leyva 的猜想 1.2。",
+     "contribution": "在 $\\mathbb Z/k\\mathbb Z$ 中取 $e_i\\mapsto b_i$,$f_j\\mapsto1$ 给出合法的 $k$-染色,而 $0,[e_1],\\dots,(k-1)[e_1]$ 是一个 $k$-团。块不可分解性由极小相关性论证得到。因此无挠商群也能给出色数取遍 $2,\\dots,r+1$ 的反例。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A natural generalization of the first family with extra bookkeeping (floor offsets and the choice of c).",
+     "zh": "是第一个族的自然推广,多了取整偏移与 c 的选取。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-775b774d444a72e1393d084e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "klb k i = i + (i-1)/(k-1) is the source's b_i (floor of a nonnegative quotient, k≥2). klB places e_i - b_i e_1 in columns 0..r-2 (e_{j+2} at row j+1, b_{j+2} at row 0) and c e_1 + sum j f_j in the last column with f_j at row r-1+j, matching eq. (free); for r=1 only the last column exists. The c hypothesis (d<c≤d+k, d=max(b_r,n), c+sum j ≡ 0 mod k) is the source's unique choice and is satisfiable for every r,m,k; the conclusions (independence, distinct nonzero rows, block-indecomposability, quotient ≅ Z^(m-r), loopless, degree 2m, χ=k) match Theorem 3 exactly, with r≥1, m>r, 2≤k≤r+1 as stated."
+   },
+   "provenance": {
+    "whole_key": "29fcf324333fe183b50a40b5776b61e0a5f922051ed1a06ad9f13cdc1ae9a8cd",
+    "child_key": "b5cd2b5c71839e3664315f05783fd61db0e35c21ad9fd2d8cb6e91a94fa64de4",
+    "whole_proposal_sha256": "ba632d2871e2e65b1354aa732a8079bfc946ffe8f197ef7ae5d8432641cbf53d",
+    "whole_audit_sha256": "7e85ef31d6c695771d2459676959961438f08aeb921df2f21da28ac9de45ad3e",
+    "proposal_sha256": "f24444c3c6ea68b31ef86b439ac7da4ab0fc5d067c87d7c1f45bb1abb6e1a937",
+    "audit_sha256": "e464c6dde4bbe45eea1bcba551437e184d6e0aee1f86ada548939e34d69544f4"
+   }
+  },
+  {
+   "id": "direct-c0381ced64179e6db6ad11d7",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3230fb2b940a05853467a2592558fa6449d0974d1f5d1b369439cd0fdcf4d6cf",
+    "bytes": 12720,
+    "locator": "quote_1: bytes 10017..10183 sha256 e63859de77aefb7ccc73416fac4ddce8f013e27539c687c7c8fdbac4b7f19bfb"
+   },
+   "lean": "import Mathlib\n\n-- Quotient group G = Z^m / L, L = integer column span of M (source §1).\nabbrev klQuot {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) :=\n  (Fin m → ℤ) ⧸ Submodule.span ℤ (Set.range M.transpose)\n\n-- The class [e_i] of the i-th standard basis vector in G.\ndef klStep {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) (i : Fin m) : klQuot M :=\n  Submodule.Quotient.mk (Pi.single i 1)\n\n-- Standardized Abelian Cayley graph X(M): vertices G, edges [x] ~ [x] ± [e_i]\n-- (loops are dropped by SimpleGraph; looplessness is stated separately as [e_i] ≠ 0).\ndef klGraph {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) : SimpleGraph (klQuot M) :=\n  SimpleGraph.fromRel fun x y => ∃ i, y = x + klStep M i\n\n-- Block-indecomposable: no signed row permutation plus unimodular column change\n-- gives a block-diagonal form with at least two blocks (each with positive row and column\n-- counts); two blocks suffice since any decomposition with more blocks merges into two.\ndef klBlockIndec {m r : ℕ} (M : Matrix (Fin m) (Fin r) ℤ) : Prop :=\n  ¬ ∃ (σ : Equiv.Perm (Fin m)) (ε : Fin m → ℤˣ) (U : Matrix (Fin r) (Fin r) ℤ),\n    IsUnit U.det ∧ ∃ a b : ℕ, 0 < a ∧ a < m ∧ 0 < b ∧ b < r ∧\n      ∀ (i : Fin m) (j : Fin r), ¬ (((i : ℕ) < a) ↔ ((j : ℕ) < b)) →\n        ((Matrix.of fun i j => ((ε i : ℤˣ) : ℤ) * M (σ i) j) * U) i j = 0\n\n-- Rank-three matrix of eq. (lean), n = 4t, m = n+3: rows e_1,e_2,e_3 (0,1,2), f_j at 2+j;\n-- columns e_2-2e_1, e_3-3e_1, 4e_1+∑ j f_j.\ndef klC (t : ℕ) : Matrix (Fin (4 * t + 3)) (Fin 3) ℤ :=\n  Matrix.of fun a j =>\n    if (j : ℕ) = 0 then\n      (if (a : ℕ) = 1 then 1 else 0) - (if (a : ℕ) = 0 then 2 else 0)\n    else if (j : ℕ) = 1 then\n      (if (a : ℕ) = 2 then 1 else 0) - (if (a : ℕ) = 0 then 3 else 0)\n    else\n      (if (a : ℕ) = 0 then 4 else if 3 ≤ (a : ℕ) then (a : ℤ) - 2 else 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ t : ℕ, 1 ≤ t →\n    LinearIndependent ℤ (klC t).transpose ∧ (∀ i, klC t i ≠ 0) ∧\n    klBlockIndec (klC t) ∧\n    (∀ i, klStep (klC t) i ≠ 0) ∧\n    (klGraph (klC t)).chromaticNumber = 4\n",
+   "target_sha256": "ee1f0d8bdd3bbddcf702ee36ea41e6ba12d054242de73dc81db8b78db2e71da8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ee1f0d8bdd3bbddcf702ee36ea41e6ba12d054242de73dc81db8b78db2e71da8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:27:15.506252423Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same X(M) and block-indecomposability as in the paper's Section 1. For t>=1, n=4t, M_t is the (n+3) x 3 integer matrix with columns e_2-2e_1, e_3-3e_1, 4e_1+sum_{j=1}^n j f_j in Z^{n+3} (basis e_1,e_2,e_3,f_1..f_n).",
+     "domains": "t a positive integer; M_t integer matrix with m=4t+3 rows, r=3 columns.",
+     "quantifiers": "For all integers t>=1, M_t has the stated properties.",
+     "assumptions": "t>=1 only.",
+     "conclusions": "Columns independent, no zero rows, no nontrivial block decomposition (block-indecomposable); X(M_t) is loopless and has chromatic number exactly 4.",
+     "boundaries": "t=1 (7 rows) included. Unlike c2 the last column has coefficient 4 on e_1 (not necessarily exceeding n), so row distinctness is not claimed.",
+     "nonvacuity": "Explicit matrices for each t>=1; the proof exhibits a 4-coloring and the 4-clique 0,[e_1],2[e_1],3[e_1].",
+     "why_useful": "Rank-three family underlying the Lean settlement KrebsC12Settlement.result refuting Conjecture 1.2 (chromatic number 4 instead of 3).",
+     "prerequisites": "Identity minor / minimal dependence argument of Theorem 2; coloring e_i -> i, f_j -> 2 mod 4."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rank-three four-chromatic block-indecomposable family",
+     "statement": "Definitions of $L$, $G=\\mathbb Z^m/L$, $X(M)$ (edges $[x]\\sim[x]\\pm[e_i]$, loopless iff all $[e_i]\\ne0$) and block-indecomposability are as in the first target. For $t\\ge1$ let $n=4t$ and let $M_t$ be the $(n+3)\\times3$ integer matrix with columns $e_2-2e_1$, $e_3-3e_1$, $4e_1+\\sum_{j=1}^n jf_j$ in $\\mathbb Z^{n+3}$ (basis $e_1,e_2,e_3,f_1,\\dots,f_n$). Then the columns are independent, there are no zero rows, $M_t$ is block-indecomposable, and $X(M_t)$ is loopless with chromatic number exactly $4$.",
+     "motivation": "Krebs and Leyva conjectured (Conjecture 1.2) that for fixed rank and large row count the chromatic number is always 3. This rank-three family has chromatic number 4 and underlies a Lean settlement refuting the conjecture.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note; the Lean formalization of the negation of the conjecture is cited from an external repository.",
+     "contribution": "A 4-coloring is given by $e_i\\mapsto i$, $f_j\\mapsto2$ modulo 4, and $0,[e_1],2[e_1],3[e_1]$ is a 4-clique. Block-indecomposability follows from the identity-minor / minimal-dependence argument. This gives a rank-three family with chromatic number 4 rather than 3."
+    },
+    "zh": {
+     "title": "秩为三的四色块不可分解矩阵族",
+     "statement": "$L$、$G=\\mathbb Z^m/L$、$X(M)$(边为 $[x]\\sim[x]\\pm[e_i]$,无环当且仅当所有 $[e_i]\\ne0$)及块不可分解性的定义同第一个目标。对 $t\\ge1$,令 $n=4t$,$M_t$ 为 $(n+3)\\times3$ 整数矩阵,其列在 $\\mathbb Z^{n+3}$(基 $e_1,e_2,e_3,f_1,\\dots,f_n$)中为 $e_2-2e_1$、$e_3-3e_1$、$4e_1+\\sum_{j=1}^n jf_j$。则列无关、无零行、$M_t$ 块不可分解,且 $X(M_t)$ 无环、色数恰为 $4$。",
+     "motivation": "Krebs 与 Leyva 猜想(猜想 1.2):在秩固定、行数充分大时色数恒为 3。这个秩三的族色数为 4,是否定该猜想的 Lean 形式化结论的基础。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明;猜想否定形式的 Lean 形式化引自外部仓库。",
+     "contribution": "模 4 取 $e_i\\mapsto i$,$f_j\\mapsto2$ 给出 4-染色,而 $0,[e_1],2[e_1],3[e_1]$ 是 4-团。块不可分解性由单位子式/极小相关性论证得到。由此得到色数为 4 而非 3 的秩三族。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete rank-three case, close in method to the first two families.",
+     "zh": "具体的秩三情形,方法与前两个族相近。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "klC t is the (4t+3)x3 matrix with columns e_2-2e_1, e_3-3e_1, 4e_1+sum_{j=1}^{4t} j f_j (f_j at row 2+j, value a-2), exactly eq. (lean). The Lean conclusion lists independence, no zero rows, block-indecomposability, looplessness and chromatic number 4, which is the proposition verbatim; t≥1 gives the stated family. Role other_result is reasonable."
+   },
+   "provenance": {
+    "whole_key": "29fcf324333fe183b50a40b5776b61e0a5f922051ed1a06ad9f13cdc1ae9a8cd",
+    "child_key": "ab4f11eb8ac3dbbf206079b7728b5a7a485ee9ce22d90584c46a52101fa88fa3",
+    "whole_proposal_sha256": "ba632d2871e2e65b1354aa732a8079bfc946ffe8f197ef7ae5d8432641cbf53d",
+    "whole_audit_sha256": "7e85ef31d6c695771d2459676959961438f08aeb921df2f21da28ac9de45ad3e",
+    "proposal_sha256": "62ac051a05dac5d3ab9aca84ad3d9ce6b7b0890710ada31cf9d4f6fcfbcd0d09",
+    "audit_sha256": "bd261f91d68443285a4d53776f3d4c01501b8bbfc571dcdc1134ddb341f229e3"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

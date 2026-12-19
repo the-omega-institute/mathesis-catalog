@@ -1,0 +1,441 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "banerjee-chaudhury-2025-conjecture-1-1-refutation",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25415181-exact-thresholds-for-the-schur-stability-conjecture-of-banerjee-and",
+  "revision": "5af8926f453d0ae0e42e1e359ba52439f7bbc6a5",
+  "tree": "f49fdde1813a0af1ef9623ba45ca6f801ee220f2"
+ },
+ "archive_sha256": "4c583932767a9e06863bd64c53e9c44dccdab1b0a9c4468a678ea99584ce8612",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25415181\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25415182\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8186, \"sha256\": \"4c583932767a9e06863bd64c53e9c44dccdab1b0a9c4468a678ea99584ce8612\", \"url\": \"/api/v1/collected-papers/banerjee-chaudhury-2025-conjecture-1-1-refutation/files/source?version=1\"}, \"work\": \"banerjee-chaudhury-2025-conjecture-1-1-refutation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-339c71add560dfefdf496014",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "e458e11600d9335751ac816f08b6ad0f119c7d053e5f589fadfc23dabccd93ec",
+    "bytes": 13241,
+    "locator": "quote_1: bytes 3457..3533 sha256 1f8e00c65d394f11a1bac0a1a0853375c6373408e8d7665fab4e63654f7ca084; quote_2: bytes 3740..3977 sha256 0c7579c32de61bf5d85df93a8220f568d436edf871cb0827bd7f38f39f987933"
+   },
+   "lean": "import Mathlib\n\nopen Matrix Polynomial\n\n/-- Schur stability: every complex eigenvalue (root of the characteristic polynomial) has modulus < 1. -/\ndef IsSchurStable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  ∀ z : ℂ, (A.map (fun x : ℝ => (x : ℂ))).charpoly.IsRoot z → ‖z‖ < 1\n\n/-- Spectral radius: supremum of moduli of complex eigenvalues. -/\nnoncomputable def specRad {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  sSup {r : ℝ | ∃ z : ℂ, (A.map (fun x : ℝ => (x : ℂ))).charpoly.IsRoot z ∧ r = ‖z‖}\n\n/-- P(t) = W (I - t B). -/\nnoncomputable def opP {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  W * (1 - t • B)\n\n/-- R(t) = I - W + (I + t B)^{-1} (2W - I). -/\nnoncomputable def opR {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  1 - W + (1 + t • B)⁻¹ * ((2 : ℝ) • W - 1)\n\n/-- Hypotheses of Conjecture 1.1: W nonsymmetric primitive row-stochastic with normalized left Perron\nvector pi, B symmetric PSD with B e ≤ ρ(B) e and pi^T B e > 0. -/\ndef ConjHyp {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  (∀ i j, 0 ≤ W i j) ∧ (∀ i, ∑ j, W i j = 1) ∧ W ≠ Wᵀ ∧ (∃ k : ℕ, ∀ i j, 0 < (W ^ k) i j) ∧\n  B.PosSemidef ∧ (∀ i, (B *ᵥ (fun _ => (1 : ℝ))) i ≤ specRad B) ∧\n  (∃ π : Fin n → ℝ, (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* W = π ∧\n      0 < π ⬝ᵥ (B *ᵥ (fun _ => (1 : ℝ))))\n\n/-- Family of the paper, n = m+1: the matrix D. -/\ndef famD (m : ℕ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ := fun i j =>\n  if i = 0 ∨ i = Fin.last m then (if j = 0 then 1 else 0) else (if j = Fin.last m then 1 else 0)\n\n/-- W = a D + (1-a)/n e e^T. -/\nnoncomputable def famW (m : ℕ) (a : ℝ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ :=\n  a • famD m + ((1 - a) / ((m : ℝ) + 1)) • Matrix.of (fun _ _ => (1 : ℝ))\n\n/-- E = diag(J_m / m, 1). -/\nnoncomputable def famE (m : ℕ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ := fun i j =>\n  if i ≠ Fin.last m ∧ j ≠ Fin.last m then 1 / (m : ℝ)\n  else if i = Fin.last m ∧ j = Fin.last m then 1 else 0\n\n/-- B = b I + (1-b) E. -/\nnoncomputable def famB (m : ℕ) (b : ℝ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ :=\n  b • (1 : Matrix (Fin (m+1)) (Fin (m+1)) ℝ) + (1 - b) • famE m\n\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 3 ≤ m → ∀ a b : ℝ, 0 < a → a < 1 → 0 ≤ b → b < 1 →\n    ConjHyp (famW m a) (famB m b) ∧ specRad (famB m b) = 1 ∧\n    ∀ t : ℝ, 0 < t →\n      let α := a * ((m : ℝ) - 1) / m\n      let γ := α * (1 - b)\n      let s := t / (1 + t)\n      let u := b * t / (1 + b * t)\n      let v := s - u\n      (opP (famW m a) (famB m b) t).charpoly =\n          X ^ (m - 1) * (X - C (1 - t)) * (X - C (γ * t)) ∧\n      (opR (famW m a) (famB m b) t).charpoly =\n          (X - C u) ^ (m - 2) * (X - C (1 - s)) *\n            (X ^ 2 - C (u + s + 2 * α * v) * X + C (u * s + α * v)) ∧\n      (IsSchurStable (opP (famW m a) (famB m b) t) ↔ t < min 2 (1 / γ)) ∧\n      (IsSchurStable (opR (famW m a) (famB m b) t) ↔ t < 1 / γ) ∧\n      (1 / 2 < γ →\n        (t = 1 / γ → t < 2 ∧ (opP (famW m a) (famB m b) t).charpoly.IsRoot 1 ∧\n            (opR (famW m a) (famB m b) t).charpoly.IsRoot 1) ∧\n        (1 / γ < t → t < 2 →\n          (∃ x : ℝ, 1 < x ∧ (opP (famW m a) (famB m b) t).charpoly.IsRoot x) ∧\n          (∃ x : ℝ, 1 < x ∧ (opR (famW m a) (famB m b) t).charpoly.IsRoot x)))\n",
+   "target_sha256": "6b7cf85045aabf3f2466184c34face3fefd72962a9414fca52bd146b8146980a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6b7cf85045aabf3f2466184c34face3fefd72962a9414fca52bd146b8146980a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:00:02.258482206Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Let m>=3, n=m+1. D has rows e_1^T at indices 1 and n and e_n^T at indices 2..m. For 0<a<1, 0<=b<1: W=aD+((1-a)/n) e e^T, E=diag(J_m/m,1) (J_m the m x m all-ones matrix), B=bI+(1-b)E. alpha=a(m-1)/m, gamma=alpha(1-b); for t>0: s=t/(1+t), u=bt/(1+bt), v=s-u. P(t)=W(I-tB), R(t)=I-W+(I+tB)^{-1}(2W-I). Schur stable: all complex eigenvalues have modulus <1. rho = spectral radius. Hypotheses of Conjecture 1.1: W nonsymmetric primitive row-stochastic with normalized left Perron vector pi, B real symmetric PSD with Be<=rho(B)e componentwise and pi^T B e>0.",
+     "domains": "m natural number >=3; a in (0,1); b in [0,1); t real >0; matrices real of size (m+1)x(m+1).",
+     "quantifiers": "For all m>=3, all a in (0,1), b in [0,1): the hypotheses of Conjecture 1.1 hold and rho(B)=1; and for all t>0 the two characteristic polynomials have the stated factored form, P is Schur stable iff t<min{2,1/gamma}, R is Schur stable iff t<1/gamma, and if gamma>1/2 then both have eigenvalue 1 at t=1/gamma (<2) and a real eigenvalue >1 for 1/gamma<t<2.",
+     "assumptions": "m>=3, 0<a<1, 0<=b<1, t>0. No others.",
+     "conclusions": "det(zI-P(t)) = z^{n-2}(z-1+t)(z-gamma t); det(zI-R(t)) = (z-u)^{n-3}(z-1+s)[z^2-(u+s+2 alpha v)z+us+alpha v]; Schur stability intervals as above; for gamma>1/2 eigenvalue +1 at t=1/gamma<2 and a real eigenvalue >1 on (1/gamma,2), for both operators.",
+     "boundaries": "b=0 is allowed (B then a projection, singular); t=1/gamma is exactly the non-stable boundary (eigenvalue 1, not stable); m=3 smallest dimension n=4. The Lean encoding writes exponents n-2=m-1 and n-3=m-2 which are valid since m>=3.",
+     "nonvacuity": "Explicit instance in the paper: m=3, a=9/10, b=0 gives gamma=3/5, threshold 5/3 (Corollary 2).",
+     "why_useful": "Refutes Conjecture 1.1 of Banerjee-Chaudhury in every dimension >=4 with positive rank-two stochastic W and gives exact thresholds.",
+     "prerequisites": "Linear algebra: invariant-subspace decomposition, quotient by Re, determinant/adjugate identities, Schur-Cohn type test for real quadratics."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Spectra and exact stability intervals for a rank-two family of order m+1",
+     "statement": "Fix m>=3, n=m+1. Let D be the n x n 0-1 matrix with rows e_1^T at indices 1 and n and e_n^T at indices 2,...,m. For 0<a<1 and 0<=b<1 put W=aD+((1-a)/n)ee^T, E=diag(J_m/m,1) (J_m the m x m all-ones matrix), B=bI+(1-b)E, alpha=a(m-1)/m, gamma=alpha(1-b). For t>0 let s=t/(1+t), u=bt/(1+bt), v=s-u. P(t)=W(I-tB), R(t)=I-W+(I+tB)^{-1}(2W-I). Schur stable means every complex eigenvalue has modulus <1. Claim: (W,B) satisfies the hypotheses of Conjecture 1.1 (W nonsymmetric primitive row-stochastic with normalized left Perron vector pi; B real symmetric positive semidefinite with Be<=rho(B)e componentwise and pi^T Be>0) and rho(B)=1. For all t>0, det(zI-P(t)) = z^{n-2}(z-1+t)(z-gamma t) and det(zI-R(t)) = (z-u)^{n-3}(z-1+s)[z^2-(u+s+2 alpha v)z+us+alpha v]. Hence P(t) is Schur stable iff 0<t<min{2,1/gamma}, and R(t) iff 0<t<1/gamma. If gamma>1/2, both operators have eigenvalue 1 at t=1/gamma<2 and a real eigenvalue >1 for 1/gamma<t<2.",
+     "motivation": "Banerjee and Chaudhury conjectured that P(t)=W(I-tB) and R(t)=I-W+(I+tB)^{-1}(2W-I) are Schur stable for all 0<t<2/rho(B). Patel refuted this in dimension two; the question is whether the failure persists in higher dimension and at which steps instability can first occur.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, the authors of the note. It answers Conjecture 1.1 of Banerjee and Chaudhury (arXiv:2509.06715v1), extending Patel's two-dimensional counterexample.",
+     "contribution": "The proof splits the space into invariant subspaces and reduces to a small quotient, which gives the factored characteristic polynomials explicitly. A real-quadratic Schur-Cohn type test then yields the exact stability intervals. The result refutes Conjecture 1.1 in every dimension >=4, with thresholds 1/gamma below 2."
+    },
+    "zh": {
+     "title": "秩二族(阶为 m+1)的谱与精确稳定区间",
+     "statement": "固定 m>=3,n=m+1。设 D 为 n×n 的 0-1 矩阵,其第 1 行与第 n 行为 e_1^T,第 2,...,m 行为 e_n^T。对 0<a<1、0<=b<1,令 W=aD+((1-a)/n)ee^T,E=diag(J_m/m,1)(J_m 为 m×m 全一矩阵),B=bI+(1-b)E,alpha=a(m-1)/m,gamma=alpha(1-b)。对 t>0,令 s=t/(1+t),u=bt/(1+bt),v=s-u。P(t)=W(I-tB),R(t)=I-W+(I+tB)^{-1}(2W-I)。Schur 稳定指所有复特征值模小于 1。断言:(W,B) 满足猜想 1.1 的假设(W 为非对称本原行随机矩阵,pi 为其归一化左 Perron 向量;B 为实对称半正定矩阵,Be<=rho(B)e 逐分量成立且 pi^T Be>0),并且 rho(B)=1。对所有 t>0,det(zI-P(t)) = z^{n-2}(z-1+t)(z-gamma t),det(zI-R(t)) = (z-u)^{n-3}(z-1+s)[z^2-(u+s+2 alpha v)z+us+alpha v]。因此 P(t) Schur 稳定当且仅当 0<t<min{2,1/gamma},R(t) Schur 稳定当且仅当 0<t<1/gamma。若 gamma>1/2,则两个算子在 t=1/gamma<2 处有特征值 1,且在 1/gamma<t<2 时有大于 1 的实特征值。",
+     "motivation": "Banerjee 与 Chaudhury 猜想:对所有 0<t<2/rho(B),P(t)=W(I-tB) 与 R(t)=I-W+(I+tB)^{-1}(2W-I) 都是 Schur 稳定的。Patel 在二维中否定了该猜想;问题是失败是否在高维持续,以及不稳定最早可在哪些步长出现。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。它回应 Banerjee 与 Chaudhury 的猜想 1.1(arXiv:2509.06715v1),并推广了 Patel 的二维反例。",
+     "contribution": "证明将空间分解为不变子空间并约化到一个小的商空间,由此显式得到分解形式的特征多项式;再用实二次多项式的 Schur-Cohn 型判别得到精确稳定区间。该结果在所有维数 >=4 中否定猜想 1.1,阈值 1/gamma 小于 2。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the master computation on which the other family results rest, but it needs the full construction.",
+     "zh": "这是其余族结果所依赖的核心计算,但需要完整构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean family (famD, famW, famE, famB) follows the source definitions entrywise with index 0 as e_1 and Fin.last as e_n. The exponents n-2=m-1 and n-3=m-2 are correct for m>=3, and the charpoly identities, the Schur iff statements and the eigenvalue claims (1 at t=1/gamma<2, real root >1 on (1/gamma,2)) match the theorem. The hypotheses 0<a<1, 0<=b<1, t>0, m>=3 are as in the source. ConjHyp plus specRad=1 faithfully encodes 'satisfies the hypotheses of Conjecture 1.1 and rho(B)=1'. The statement is non-vacuous."
+   },
+   "provenance": {
+    "whole_key": "f3d73d19416a126f573772528a549c07e9d5fe4b4f659093f8c2c37c4b4af387",
+    "child_key": "a3f236f95d80f800b7e7aaa2f06affc7b2917d832465a765c6ca13c58c5cd4ee",
+    "whole_proposal_sha256": "73f8a8c9f922fc6ddfaeecf72225697b89c16243d369f4f83d01994e4dd87275",
+    "whole_audit_sha256": "e05b074752ceb71e277b0b2b79455795618ce19b6b3f04578534285b283aca95",
+    "proposal_sha256": "7ffb6a1b5fd99110d7381220077dbfb64ac57dacaac177aee69d73eab3bfb53f",
+    "audit_sha256": "bb2ceafee426d882ada34f9755542260b31cbe101769b1195079b4fd3c784285"
+   }
+  },
+  {
+   "id": "direct-4ab3ac0e926dbad10809ace1",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "e458e11600d9335751ac816f08b6ad0f119c7d053e5f589fadfc23dabccd93ec",
+    "bytes": 13241,
+    "locator": "quote_1: bytes 6628..6951 sha256 2b3b4c0e27bf73b6e3373b7b754b03d85f8f60628f3d0ded490ccc75e5b61b62"
+   },
+   "lean": "import Mathlib\n\nopen Matrix Polynomial\n\n/-- Schur stability: every complex eigenvalue (root of the characteristic polynomial) has modulus < 1. -/\ndef IsSchurStable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  ∀ z : ℂ, (A.map (fun x : ℝ => (x : ℂ))).charpoly.IsRoot z → ‖z‖ < 1\n\n/-- Spectral radius: supremum of moduli of complex eigenvalues. -/\nnoncomputable def specRad {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  sSup {r : ℝ | ∃ z : ℂ, (A.map (fun x : ℝ => (x : ℂ))).charpoly.IsRoot z ∧ r = ‖z‖}\n\n/-- P(t) = W (I - t B). -/\nnoncomputable def opP {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  W * (1 - t • B)\n\n/-- R(t) = I - W + (I + t B)^{-1} (2W - I). -/\nnoncomputable def opR {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  1 - W + (1 + t • B)⁻¹ * ((2 : ℝ) • W - 1)\n\n/-- Hypotheses of Conjecture 1.1: W nonsymmetric primitive row-stochastic with normalized left Perron\nvector pi, B symmetric PSD with B e ≤ ρ(B) e and pi^T B e > 0. -/\ndef ConjHyp {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  (∀ i j, 0 ≤ W i j) ∧ (∀ i, ∑ j, W i j = 1) ∧ W ≠ Wᵀ ∧ (∃ k : ℕ, ∀ i j, 0 < (W ^ k) i j) ∧\n  B.PosSemidef ∧ (∀ i, (B *ᵥ (fun _ => (1 : ℝ))) i ≤ specRad B) ∧\n  (∃ π : Fin n → ℝ, (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* W = π ∧\n      0 < π ⬝ᵥ (B *ᵥ (fun _ => (1 : ℝ))))\n\n/-- Family of the paper, n = m+1: the matrix D. -/\ndef famD (m : ℕ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ := fun i j =>\n  if i = 0 ∨ i = Fin.last m then (if j = 0 then 1 else 0) else (if j = Fin.last m then 1 else 0)\n\n/-- W = a D + (1-a)/n e e^T. -/\nnoncomputable def famW (m : ℕ) (a : ℝ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ :=\n  a • famD m + ((1 - a) / ((m : ℝ) + 1)) • Matrix.of (fun _ _ => (1 : ℝ))\n\n/-- E = diag(J_m / m, 1). -/\nnoncomputable def famE (m : ℕ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ := fun i j =>\n  if i ≠ Fin.last m ∧ j ≠ Fin.last m then 1 / (m : ℝ)\n  else if i = Fin.last m ∧ j = Fin.last m then 1 else 0\n\n/-- B = b I + (1-b) E. -/\nnoncomputable def famB (m : ℕ) (b : ℝ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ :=\n  b • (1 : Matrix (Fin (m+1)) (Fin (m+1)) ℝ) + (1 - b) • famE m\n\ndef wishpool_target_prop : Prop :=\n  -- the pair (W, B) with a = 9/10, b = 0 in dimension four satisfies the hypotheses of Conjecture 1.1\n  ConjHyp (famW 3 (9/10)) (famB 3 0) ∧ specRad (famB 3 0) = 1 ∧\n  -- common threshold 5/3\n  (∀ t : ℝ, 0 < t →\n    (IsSchurStable (opP (famW 3 (9/10)) (famB 3 0) t) ↔ t < 5/3) ∧\n    (IsSchurStable (opR (famW 3 (9/10)) (famB 3 0) t) ↔ t < 5/3)) ∧\n  -- t = 9/5 < 2/ρ(B): eigenpair of P and an eigenvalue > 1 of R\n  (9/5 : ℝ) < 2 / specRad (famB 3 0) ∧\n  (opP (famW 3 (9/10)) (famB 3 0) (9/5) *ᵥ (![28, -19, -19, 28] : Fin 4 → ℝ)\n      = (27/25 : ℝ) • (![28, -19, -19, 28] : Fin 4 → ℝ)) ∧\n  (∃ x : ℝ, 1 < x ∧ (opR (famW 3 (9/10)) (famB 3 0) (9/5)).charpoly.IsRoot x) ∧\n  -- b = 1/10: B positive definite, both operators have eigenvalue > 1 at t = 19/10\n  (famB 3 (1/10)).PosDef ∧\n  (∃ x : ℝ, 1 < x ∧ (opP (famW 3 (9/10)) (famB 3 (1/10)) (19/10)).charpoly.IsRoot x) ∧\n  (∃ x : ℝ, 1 < x ∧ (opR (famW 3 (9/10)) (famB 3 (1/10)) (19/10)).charpoly.IsRoot x)\n",
+   "target_sha256": "e319996be48f5f16ed6c18ab31e2b9574045c2244d050e397c65f723d04f1ca0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e319996be48f5f16ed6c18ab31e2b9574045c2244d050e397c65f723d04f1ca0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:00:15.980350295Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same family (W,B) as in the main theorem with m=3 (dimension 4), a=9/10, b=0 or b=1/10; P, R, Schur stability and Conjecture 1.1 hypotheses as there. Common threshold: P(t) and R(t) are Schur stable exactly for 0<t<threshold.",
+     "domains": "Real 4x4 matrices; t>0.",
+     "quantifiers": "For a=9/10,b=0: for all t>0, P(t) and R(t) are each Schur stable iff t<5/3. At t=9/5: P v=(27/25)v for v=(28,-19,-19,28), and R has a real eigenvalue >1. For b=1/10: B positive definite and at t=19/10 each of P and R has a real eigenvalue >1. (The Lean statement also records that the pair satisfies Conjecture 1.1's hypotheses with rho(B)=1 and that 9/5<2/rho(B), i.e. this is a counterexample.)",
+     "assumptions": "None beyond the specific parameter values.",
+     "conclusions": "As in quantifiers: threshold 5/3, eigenpair, eigenvalues >1, PD example.",
+     "boundaries": "Threshold 5/3 is excluded from stability (eigenvalue exactly 1 at t=5/3). b=0 case has singular B; b=1/10 case is positive definite.",
+     "nonvacuity": "Concrete numbers; the eigenvector is nonzero.",
+     "why_useful": "Gives an explicit rational counterexample to both assertions of Conjecture 1.1 at steps t<2/rho(B)=2.",
+     "prerequisites": "Main theorem (c1) for the threshold and the R and b=1/10 claims; direct multiplication for the eigenpair."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Explicit four-dimensional witness with threshold 5/3",
+     "statement": "Take the family of the previous result (W=aD+((1-a)/n)ee^T, B=bI+(1-b)E, P(t)=W(I-tB), R(t)=I-W+(I+tB)^{-1}(2W-I)) with m=3 (dimension 4) and a=9/10. (i) For b=0, for all t>0 each of P(t) and R(t) is Schur stable iff t<5/3. At t=9/5, P(t)v=(27/25)v for v=(28,-19,-19,28)^T, and R(t) has a real eigenvalue >1. (ii) For b=1/10, B is positive definite and at t=19/10 each of P(t) and R(t) has a real eigenvalue >1. The pair satisfies the hypotheses of Conjecture 1.1 with rho(B)=1, and 9/5<2/rho(B), so this is a counterexample.",
+     "motivation": "Banerjee and Chaudhury conjectured that P(t) and R(t) are Schur stable for all 0<t<2/rho(B). Patel refuted this in dimension two; this gives an explicit rational counterexample in dimension four, including one with B positive definite.",
+     "credit": "Computed by Haobo Ma and Wenlin Zhang from their family, building on Patel's counterexample to Conjecture 1.1 of Banerjee and Chaudhury.",
+     "contribution": "Specializing the main theorem to m=3, a=9/10 gives gamma=3/5 and threshold 5/3. The eigenpair at t=9/5 can be checked by direct matrix multiplication. With b=1/10 the matrix B is positive definite and gamma t>1 at t=19/10."
+    },
+    "zh": {
+     "title": "阈值为 5/3 的显式四维见证",
+     "statement": "取上一结果中的族(W=aD+((1-a)/n)ee^T,B=bI+(1-b)E,P(t)=W(I-tB),R(t)=I-W+(I+tB)^{-1}(2W-I)),m=3(维数 4)、a=9/10。(i) 对 b=0,对所有 t>0,P(t) 与 R(t) 各自 Schur 稳定当且仅当 t<5/3。在 t=9/5 时,P(t)v=(27/25)v,其中 v=(28,-19,-19,28)^T,且 R(t) 有大于 1 的实特征值。(ii) 对 b=1/10,B 正定,且在 t=19/10 时 P(t) 与 R(t) 各有大于 1 的实特征值。该对满足猜想 1.1 的假设且 rho(B)=1,又 9/5<2/rho(B),故为反例。",
+     "motivation": "Banerjee 与 Chaudhury 猜想:对所有 0<t<2/rho(B),P(t) 与 R(t) 都是 Schur 稳定的。Patel 在二维中否定了该猜想;此处给出四维的显式有理数反例,其中包括 B 正定的情形。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 基于其族计算得到,建立在 Patel 对 Banerjee–Chaudhury 猜想 1.1 的反例之上。",
+     "contribution": "将主定理特化到 m=3、a=9/10,得 gamma=3/5,阈值为 5/3。t=9/5 处的特征对可直接做矩阵乘法验证。取 b=1/10 时 B 正定,且在 t=19/10 处 gamma t>1。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A concrete rational example that can be checked by hand; it shows the phenomenon with no general machinery.",
+     "zh": "具体的有理数例子,可手算验证,不需一般理论即可看到现象。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-339c71add560dfefdf496014"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The parameters match: m=3, a=9/10, b=0 gives gamma=3/5 and threshold 5/3; b=1/10 gives gamma=27/50 and gamma*t=513/500 at t=19/10. The Lean statement states the iff-threshold for P and R, the eigenpair (28,-19,-19,28) with eigenvalue 27/25 at t=9/5, a real root >1 of R at 9/5, positive definiteness of B at b=1/10, and roots >1 for both operators at 19/10. This is exactly the corollary."
+   },
+   "provenance": {
+    "whole_key": "f3d73d19416a126f573772528a549c07e9d5fe4b4f659093f8c2c37c4b4af387",
+    "child_key": "c12a54d51b22ec0293f8209a7a24bea1a5bda4164b659344afd57cea9f0c4ea9",
+    "whole_proposal_sha256": "73f8a8c9f922fc6ddfaeecf72225697b89c16243d369f4f83d01994e4dd87275",
+    "whole_audit_sha256": "e05b074752ceb71e277b0b2b79455795618ce19b6b3f04578534285b283aca95",
+    "proposal_sha256": "7cac6d98b3ecf7f526e14eb1b9ecb8945c4f1ed496b2072a0520272edab42f0e",
+    "audit_sha256": "cee3848be940087d972e8cf92cf5f4f65cd593cb80f1e61fbc4e1e399533eaa9"
+   }
+  },
+  {
+   "id": "direct-b83ee744f9f0a67d48b857d8",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "e458e11600d9335751ac816f08b6ad0f119c7d053e5f589fadfc23dabccd93ec",
+    "bytes": 13241,
+    "locator": "quote_1: bytes 7366..7491 sha256 6be2a3808a8c88092e0a06624c9ae6a81696dc26f84be6da1ba7e3e614c4fe0c"
+   },
+   "lean": "import Mathlib\n\nopen Matrix Polynomial\n\n/-- Schur stability: every complex eigenvalue (root of the characteristic polynomial) has modulus < 1. -/\ndef IsSchurStable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  ∀ z : ℂ, (A.map (fun x : ℝ => (x : ℂ))).charpoly.IsRoot z → ‖z‖ < 1\n\n/-- P(t) = W (I - t B). -/\nnoncomputable def opP {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  W * (1 - t • B)\n\n/-- R(t) = I - W + (I + t B)^{-1} (2W - I). -/\nnoncomputable def opR {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  1 - W + (1 + t • B)⁻¹ * ((2 : ℝ) • W - 1)\n\n/-- Family of the paper, n = m+1: the matrix D. -/\ndef famD (m : ℕ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ := fun i j =>\n  if i = 0 ∨ i = Fin.last m then (if j = 0 then 1 else 0) else (if j = Fin.last m then 1 else 0)\n\n/-- W = a D + (1-a)/n e e^T. -/\nnoncomputable def famW (m : ℕ) (a : ℝ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ :=\n  a • famD m + ((1 - a) / ((m : ℝ) + 1)) • Matrix.of (fun _ _ => (1 : ℝ))\n\n/-- E = diag(J_m / m, 1). -/\nnoncomputable def famE (m : ℕ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ := fun i j =>\n  if i ≠ Fin.last m ∧ j ≠ Fin.last m then 1 / (m : ℝ)\n  else if i = Fin.last m ∧ j = Fin.last m then 1 else 0\n\n/-- B = b I + (1-b) E. -/\nnoncomputable def famB (m : ℕ) (b : ℝ) : Matrix (Fin (m+1)) (Fin (m+1)) ℝ :=\n  b • (1 : Matrix (Fin (m+1)) (Fin (m+1)) ℝ) + (1 - b) • famE m\n\n/-- τ is a common threshold of the member (a, b) of the family: for all steps t > 0, both P(t) and\nR(t) are Schur stable exactly when t < τ. -/\ndef IsCommonThreshold (m : ℕ) (a b τ : ℝ) : Prop :=\n  ∀ t : ℝ, 0 < t →\n    (IsSchurStable (opP (famW m a) (famB m b) t) ↔ t < τ) ∧\n    (IsSchurStable (opR (famW m a) (famB m b) t) ↔ t < τ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 3 ≤ m →\n    {τ : ℝ | τ < 2 ∧ ∃ a b : ℝ, 0 < a ∧ a < 1 ∧ 0 ≤ b ∧ b < 1 ∧ IsCommonThreshold m a b τ}\n        = Set.Ioo ((m : ℝ) / ((m : ℝ) - 1)) 2 ∧\n    {τ : ℝ | τ < 2 ∧ ∃ a b : ℝ, 0 < a ∧ a < 1 ∧ 0 ≤ b ∧ b < 1 ∧ (famB m b).PosDef ∧\n          IsCommonThreshold m a b τ}\n        = Set.Ioo ((m : ℝ) / ((m : ℝ) - 1)) 2\n",
+   "target_sha256": "1c55b01c75452de97b7252147d1f220973837235cc924c31d15b2e03be9f30a5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1c55b01c75452de97b7252147d1f220973837235cc924c31d15b2e03be9f30a5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:00:28.352589414Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Family (W,B) of order m+1 as in the main theorem. tau is a common threshold of (a,b) if for all t>0, P(t) and R(t) are each Schur stable iff t<tau.",
+     "domains": "m integer >=3; a in (0,1), b in [0,1); tau real.",
+     "quantifiers": "For each fixed m>=3: the set of tau<2 such that some (a,b) in (0,1)x[0,1) has common threshold tau equals the open interval (m/(m-1),2); the same holds if additionally B is required positive definite.",
+     "assumptions": "m>=3.",
+     "conclusions": "Set equality with the open interval (m/(m-1),2) for both versions.",
+     "boundaries": "Endpoints m/(m-1) and 2 are excluded; thresholds >=2 are excluded by the restriction tau<2 (for them P would have threshold min{2,1/gamma}=2 and differ from R's).",
+     "nonvacuity": "The interval is nonempty since m/(m-1)<2; the proof takes a=1-b=sqrt(m/((m-1)tau)).",
+     "why_useful": "Shows the instability can occur at any prescribed step in (m/(m-1),2), so no uniform threshold of the conjectured type exists.",
+     "prerequisites": "Main theorem (c1): the threshold is 1/gamma=m/((m-1)a(1-b))."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Realizable common thresholds below two are exactly the interval (m/(m-1),2)",
+     "statement": "Fix m>=3 and use the family (W,B) of order m+1 with 0<a<1, 0<=b<1. Call tau a common threshold of (a,b) if for all t>0, P(t) is Schur stable iff t<tau and R(t) is Schur stable iff t<tau. Then the set of tau<2 that are common thresholds of some (a,b) equals the open interval (m/(m-1),2). The same holds if B is additionally required to be positive definite.",
+     "motivation": "It shows that the first loss of stability can occur at any prescribed step in (m/(m-1),2), so no uniform step bound of the conjectured type below 2/rho(B) exists.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang using their main theorem. It answers Conjecture 1.1 of Banerjee and Chaudhury (arXiv:2509.06715v1), extending Patel's counterexample.",
+     "contribution": "By the main theorem the threshold is 1/gamma=m/((m-1)a(1-b)); this is >m/(m-1) since a(1-b)<1. Conversely, for tau in (m/(m-1),2) one chooses a=1-b=sqrt(m/((m-1)tau)), which has b>0 so B is positive definite and the threshold equals tau."
+    },
+    "zh": {
+     "title": "小于 2 的可实现公共阈值恰为区间 (m/(m-1),2)",
+     "statement": "固定 m>=3,取阶为 m+1 的族 (W,B),0<a<1,0<=b<1。若对所有 t>0,P(t) Schur 稳定当且仅当 t<tau,且 R(t) Schur 稳定当且仅当 t<tau,则称 tau 为 (a,b) 的公共阈值。则满足 tau<2 且为某个 (a,b) 的公共阈值的 tau 全体恰为开区间 (m/(m-1),2)。若额外要求 B 正定,结论同样成立。",
+     "motivation": "这说明稳定性的首次丧失可发生在 (m/(m-1),2) 中任意指定的步长,因此不存在猜想所述形式、低于 2/rho(B) 的统一步长上界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 利用其主定理证明。它回应 Banerjee 与 Chaudhury 的猜想 1.1(arXiv:2509.06715v1),并推广了 Patel 的反例。",
+     "contribution": "由主定理,阈值为 1/gamma=m/((m-1)a(1-b));因 a(1-b)<1,它大于 m/(m-1)。反之,对 tau∈(m/(m-1),2) 取 a=1-b=sqrt(m/((m-1)tau)),此时 b>0,故 B 正定,且阈值等于 tau。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It requires the full main theorem plus a surjectivity argument over the parameters, in both the plain and positive definite versions.",
+     "zh": "它需要完整的主定理,再加参数上的满射论证,并涉及一般与正定两种版本。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-339c71add560dfefdf496014"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The threshold is encoded directly as Schur stability of both P(t) and R(t) iff t<tau for all t>0, not via the 1/gamma formula. The set of tau<2 realized by some (a,b) in (0,1)x[0,1) is equated with Ioo(m/(m-1),2), and the same holds with PosDef B. This is the source's claim for fixed m>=3, and the interval is nonempty. Reading 'possible common thresholds' as thresholds within the family is the natural reading."
+   },
+   "provenance": {
+    "whole_key": "f3d73d19416a126f573772528a549c07e9d5fe4b4f659093f8c2c37c4b4af387",
+    "child_key": "d02658989a78e939c3ffeac17ff009a71eefd74d60487fc5306477f63cfae074",
+    "whole_proposal_sha256": "73f8a8c9f922fc6ddfaeecf72225697b89c16243d369f4f83d01994e4dd87275",
+    "whole_audit_sha256": "e05b074752ceb71e277b0b2b79455795618ce19b6b3f04578534285b283aca95",
+    "proposal_sha256": "297f5e466b5284253511ef83c9e95afc1394f59512671631ddad83fede01aa0c",
+    "audit_sha256": "67b69339f2a4235d46a4e8ebab9c7f84af59d87dde0a34aabbf178ab4236f5d5"
+   }
+  },
+  {
+   "id": "direct-fe04b50cfef3648ad0b102f9",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "e458e11600d9335751ac816f08b6ad0f119c7d053e5f589fadfc23dabccd93ec",
+    "bytes": 13241,
+    "locator": "quote_1: bytes 7725..8000 sha256 8e99b1cc3317cc909704a72140438d0d850abaf596a5a61da76d0c11f4e15b54; quote_2: bytes 8033..8215 sha256 3ed68d3856090785d3ee028f33c524b9d7b3140815801d8d7c7155109a84d108"
+   },
+   "lean": "import Mathlib\n\nopen Matrix Polynomial\n\n/-- Schur stability: every complex eigenvalue (root of the characteristic polynomial) has modulus < 1. -/\ndef IsSchurStable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  ∀ z : ℂ, (A.map (fun x : ℝ => (x : ℂ))).charpoly.IsRoot z → ‖z‖ < 1\n\n/-- P(t) = W (I - t B). -/\nnoncomputable def opP {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  W * (1 - t • B)\n\n/-- R(t) = I - W + (I + t B)^{-1} (2W - I). -/\nnoncomputable def opR {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  1 - W + (1 + t • B)⁻¹ * ((2 : ℝ) • W - 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ W B : Matrix (Fin 2) (Fin 2) ℝ,\n    (∀ i j, 0 ≤ W i j) → (∀ i, ∑ j, W i j = 1) → (∃ k : ℕ, ∀ i j, 0 < (W ^ k) i j) →\n    B.PosSemidef →\n    ∀ π : Fin 2 → ℝ, (∀ i, 0 ≤ π i) → ∑ i, π i = 1 → π ᵥ* W = π →\n    ∀ t : ℝ, 0 < t →\n      let d := W.det\n      let c := π ⬝ᵥ (B *ᵥ (fun _ => (1 : ℝ)))\n      let T := B.trace\n      let Δ := B.det\n      let h := 1 + t * T + t ^ 2 * Δ\n      let H := (1 - d) * c * t + d * Δ * t ^ 2\n      let p := d * (1 - t * T + t ^ 2 * Δ)\n      let r := d + (1 - d) * (T - c) * t\n      (IsSchurStable (opP W B t) ↔ (0 < H ∧ 0 < 2 + 2 * p - H ∧ 0 < 1 - p)) ∧\n      (IsSchurStable (opR W B t) ↔ (0 < H ∧ 0 < 2 * (h + r) - H ∧ 0 < h - r))\n",
+   "target_sha256": "9ad7654757aa5e61529dcd18f71094ce832dfccb587dd41180765ea765ce741b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9ad7654757aa5e61529dcd18f71094ce832dfccb587dd41180765ea765ce741b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:00:38.414997608Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "P(t)=W(I-tB), R(t)=I-W+(I+tB)^{-1}(2W-I); pi the normalized left Perron vector of W (pi^T W=pi^T, entries nonneg, sum 1); e all-ones; d=det W, c=pi^T B e, T=tr B, Delta=det B, h=1+tT+t^2 Delta, H=(1-d)ct+d Delta t^2, p=d(1-tT+t^2 Delta), r=d+(1-d)(T-c)t.",
+     "domains": "W, B real 2x2; t>0.",
+     "quantifiers": "For all primitive row-stochastic W (2x2), all symmetric PSD B, all t>0: P(t) Schur stable iff H>0, 2+2p-H>0, 1-p>0; R(t) Schur stable iff H>0, 2(h+r)-H>0, h-r>0.",
+     "assumptions": "W primitive row-stochastic order two; B symmetric PSD; t>0.",
+     "conclusions": "Two equivalences (all three inequalities of a row are needed).",
+     "boundaries": "Strict inequalities; boundary cases (some inequality equal to zero) correspond to a root on the unit circle and so to non-stability.",
+     "nonvacuity": "Patel's family (Corollary 5) and the original examples supply instances.",
+     "why_useful": "A quadratic test used to compute exact stable step intervals for Patel's family and the numerical examples.",
+     "prerequisites": "Determinant identity det(I-XY)=det(I-YX) (cited from the Gaussian preprint) and the real-quadratic root test g(1),g(-1)>0, D<1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact determinant stability test in dimension two",
+     "statement": "Let W be a primitive row-stochastic 2x2 matrix with normalized left Perron vector pi (pi>=0, sum 1, pi^T W=pi^T), B a real symmetric positive semidefinite 2x2 matrix, e the all-ones vector. Put d=det W, c=pi^T Be, T=tr B, Delta=det B, h=1+tT+t^2 Delta, H=(1-d)ct+d Delta t^2, p=d(1-tT+t^2 Delta), r=d+(1-d)(T-c)t. For t>0: P(t)=W(I-tB) is Schur stable iff H>0, 2+2p-H>0 and 1-p>0; R(t)=I-W+(I+tB)^{-1}(2W-I) is Schur stable iff H>0, 2(h+r)-H>0 and h-r>0. All three inequalities of the relevant row must hold.",
+     "motivation": "It gives exact stability intervals for the dimension-two examples, replacing numerical eigenvalue checks, including Patel's family and the numerical examples of the original paper.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; it uses the determinant identity det(I-XY)=det(I-YX) as cited from another preprint.",
+     "contribution": "The determinant identity reduces the characteristic polynomial of each operator to an explicit real quadratic in z with coefficients in d, c, T, Delta and t. Schur stability of a real quadratic is then equivalent to g(1)>0, g(-1)>0 and a bound on the constant term, which gives the three inequalities."
+    },
+    "zh": {
+     "title": "二维情形的精确行列式稳定性判别",
+     "statement": "设 W 为本原行随机 2×2 矩阵,pi 为其归一化左 Perron 向量(pi>=0,分量和为 1,pi^T W=pi^T),B 为实对称半正定 2×2 矩阵,e 为全一向量。令 d=det W,c=pi^T Be,T=tr B,Delta=det B,h=1+tT+t^2 Delta,H=(1-d)ct+d Delta t^2,p=d(1-tT+t^2 Delta),r=d+(1-d)(T-c)t。对 t>0:P(t)=W(I-tB) Schur 稳定当且仅当 H>0、2+2p-H>0 且 1-p>0;R(t)=I-W+(I+tB)^{-1}(2W-I) Schur 稳定当且仅当 H>0、2(h+r)-H>0 且 h-r>0。对应行的三个不等式须同时成立。",
+     "motivation": "它为二维例子给出精确稳定区间,取代数值特征值检验,包括 Patel 族和原论文的数值例子。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;使用了引自另一预印本的行列式恒等式 det(I-XY)=det(I-YX)。",
+     "contribution": "行列式恒等式把每个算子的特征多项式化为关于 z 的显式实二次多项式,系数由 d、c、T、Delta 与 t 表示。实二次多项式 Schur 稳定等价于 g(1)>0、g(-1)>0 及常数项的界,由此得到三个不等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A self-contained two-dimensional algebra statement, but it requires a careful Schur-Cohn type computation.",
+     "zh": "这是自成一体的二维代数命题,但需要仔细的 Schur-Cohn 型计算。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement quantifies over 2x2 primitive row-stochastic W, PSD B, any normalized nonneg left fixed pi (unique, so c is well defined) and t>0. The quantities d, c, T, Delta, h, H, p, r are exactly as defined, and both rows of the table are stated as iffs with all three strict inequalities. The matrix inverse in opR is fine since I+tB is invertible for PSD B and t>0. Nothing is added or dropped."
+   },
+   "provenance": {
+    "whole_key": "f3d73d19416a126f573772528a549c07e9d5fe4b4f659093f8c2c37c4b4af387",
+    "child_key": "66816fa5b9ad1211693f039c253d2247f0e3f3b28c43f5d94ff2f49f577581ff",
+    "whole_proposal_sha256": "73f8a8c9f922fc6ddfaeecf72225697b89c16243d369f4f83d01994e4dd87275",
+    "whole_audit_sha256": "e05b074752ceb71e277b0b2b79455795618ce19b6b3f04578534285b283aca95",
+    "proposal_sha256": "2b9663f4b3cc640442c7b2e336ae061e191821321f3d0219f853793800f2b378",
+    "audit_sha256": "9f202029d065361fc18f7de5fcbc28f312736ef823ee98415e9f13f6d19e9887"
+   }
+  },
+  {
+   "id": "direct-b6af18370bb2540486a00871",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "e458e11600d9335751ac816f08b6ad0f119c7d053e5f589fadfc23dabccd93ec",
+    "bytes": 13241,
+    "locator": "quote_1: bytes 8872..9068 sha256 a60467118969e963c6dc48c2254a54a2abf7db3c5fc553d7f4dc97e2ffa3e7c7"
+   },
+   "lean": "import Mathlib\n\nopen Matrix Polynomial\n\n/-- Schur stability: every complex eigenvalue (root of the characteristic polynomial) has modulus < 1. -/\ndef IsSchurStable {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  ∀ z : ℂ, (A.map (fun x : ℝ => (x : ℂ))).charpoly.IsRoot z → ‖z‖ < 1\n\n/-- P(t) = W (I - t B). -/\nnoncomputable def opP {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  W * (1 - t • B)\n\n/-- R(t) = I - W + (I + t B)^{-1} (2W - I). -/\nnoncomputable def opR {n : ℕ} (W B : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=\n  1 - W + (1 + t • B)⁻¹ * ((2 : ℝ) • W - 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ q : ℝ, 0 < q → q < 2 →\n    let w : ℝ := 1 / (5 - q)\n    let W : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; w, 1 - w]\n    let B : Matrix (Fin 2) (Fin 2) ℝ := (1 / 11 : ℝ) • !![9, -4; -4, 3]\n    ∀ t : ℝ, 0 < t →\n      (IsSchurStable (opP W B t) ↔ t < q) ∧ (IsSchurStable (opR W B t) ↔ t < q)\n",
+   "target_sha256": "5d1702be1afbaf2f9436c1b75ae86ee19226b153e64716a11cf2156f57726deb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5d1702be1afbaf2f9436c1b75ae86ee19226b153e64716a11cf2156f57726deb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:00:50.406542475Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "P(t)=W(I-tB), R(t)=I-W+(I+tB)^{-1}(2W-I); Schur stable = all eigenvalues of modulus <1.",
+     "domains": "q real in (0,2); t real >0; 2x2 real matrices.",
+     "quantifiers": "For all q in (0,2), all t>0: P(t) Schur stable iff t<q, and R(t) Schur stable iff t<q.",
+     "assumptions": "0<q<2.",
+     "conclusions": "Both operators are Schur stable exactly on (0,q).",
+     "boundaries": "t=q is unstable; q in the open interval (0,2).",
+     "nonvacuity": "Explicit matrices; rho(B)=1 (eigenvalues 1, 1/11) so q<2=2/rho(B), a counterexample to Conjecture 1.1 (Patel).",
+     "why_useful": "Shows Patel's counterexample has arbitrarily small instability thresholds and gives its exact stability interval.",
+     "prerequisites": "Dimension-two test (c4) and Patel's facts: W^2>0, pi=(w,1)^T/(1+w), Be=(5,-1)^T/11."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact stable interval for Patel's family",
+     "statement": "For 0<q<2 let w=1/(5-q), W=[[0,1],[w,1-w]], B=(1/11)[[9,-4],[-4,3]]. Then for all t>0, P(t)=W(I-tB) is Schur stable iff t<q, and R(t)=I-W+(I+tB)^{-1}(2W-I) is Schur stable iff t<q.",
+     "motivation": "Patel's counterexample shows Conjecture 1.1 fails in dimension two; this gives its exact stability interval, which can be made arbitrarily short (rho(B)=1, so q<2=2/rho(B)).",
+     "credit": "The family is Patel's counterexample to Conjecture 1.1 of Banerjee and Chaudhury; the exact intervals are proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "One applies the two-dimensional determinant test to this family using W^2>0, pi=(w,1)^T/(1+w) and Be=(5,-1)^T/11. The three inequalities then reduce to t<q for each operator."
+    },
+    "zh": {
+     "title": "Patel 族的精确稳定区间",
+     "statement": "对 0<q<2,令 w=1/(5-q),W=[[0,1],[w,1-w]],B=(1/11)[[9,-4],[-4,3]]。则对所有 t>0,P(t)=W(I-tB) Schur 稳定当且仅当 t<q,R(t)=I-W+(I+tB)^{-1}(2W-I) Schur 稳定当且仅当 t<q。",
+     "motivation": "Patel 的反例说明猜想 1.1 在二维中不成立;此处给出其精确稳定区间,且区间可任意短(rho(B)=1,故 q<2=2/rho(B))。",
+     "credit": "该族为 Patel 对 Banerjee–Chaudhury 猜想 1.1 的反例;精确区间由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "利用 W^2>0、pi=(w,1)^T/(1+w) 与 Be=(5,-1)^T/11,对该族应用二维行列式判别,三个不等式对每个算子化为 t<q。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete two-dimensional computation once the determinant test is available.",
+     "zh": "在有行列式判别后是具体的二维计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-fe04b50cfef3648ad0b102f9"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "W=!![0,1;w,1-w] with w=1/(5-q), B=(1/11)•!![9,-4;-4,3], 0<q<2 and t>0 transcribe the corollary exactly. The conclusion is that P and R are each Schur stable iff t<q, as stated. The statement is non-vacuous and carries no extra hypotheses."
+   },
+   "provenance": {
+    "whole_key": "f3d73d19416a126f573772528a549c07e9d5fe4b4f659093f8c2c37c4b4af387",
+    "child_key": "d64155abccb6cfc15ea8800f4c47d5eb89616aac89cc2d55cd9fde91c94ca5a1",
+    "whole_proposal_sha256": "73f8a8c9f922fc6ddfaeecf72225697b89c16243d369f4f83d01994e4dd87275",
+    "whole_audit_sha256": "e05b074752ceb71e277b0b2b79455795618ce19b6b3f04578534285b283aca95",
+    "proposal_sha256": "4d94a362e8685e3dea7c6f09690ea85db9d12d52bb43523df0fd3e2e60455a75",
+    "audit_sha256": "45e30bb0db98fc8869861c9de99aff499750621163d70b5f651319adef1c55db"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s6"
+   ],
+   "title": "Complete stable sets for the numerical examples of Banerjee-Chaudhury",
+   "reason": "source_incomplete: the statement refers to the matrices W, B of Remarks 1.4, 1.5 and Examples 1.1, 1.2 of the external paper (equations (5)-(8)), which are not given in this manuscript, so it cannot be formalized faithfully from the supplied source."
+  }
+ ]
+}

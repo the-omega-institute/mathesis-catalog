@@ -1,0 +1,360 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "brown-mol-2018-conjecture-4-2",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25420736-a-gap-in-brown-and-mol-s-subtree-annulus-and-an-extension-of-the-solved",
+  "revision": "7e7fab1cb619a0ed2c3a2ad023507d6af91e2a62",
+  "tree": "fdbae65a08c598b980672ae8f22c1f3bb3009468"
+ },
+ "archive_sha256": "4fd75d8c35c00dd98ea4b582bf556a988fdf6a053c1bde1e91a58cdd48532d9a",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8850, \"sha256\": \"4fd75d8c35c00dd98ea4b582bf556a988fdf6a053c1bde1e91a58cdd48532d9a\", \"url\": \"/api/v1/collected-papers/brown-mol-2018-conjecture-4-2/files/source?version=2\"}, \"work\": \"brown-mol-2018-conjecture-4-2\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-741ce9d9e4c9cd5b9df36a70",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "306c084189ebcd1db5fe0a596b1ce13344b86d15acdd13884898d28d16003ad2",
+    "bytes": 14564,
+    "locator": "quote_1: bytes 3836..3886 sha256 4f9cff46fcce777ef59ef12e1b9b6b44e2cbb00fcfe5cb3eda445688dcca5ad4; quote_2: bytes 3890..3956 sha256 63b9f146f64839022bfc57f32e27500c6e5374846960572876e6cab64db1191a"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Subtree polynomial: sum of z^|S| over nonempty vertex sets S inducing a connected subgraph\n(source Section 1: Phi_T(z)=sum_j s_j(T) z^j). -/\nnoncomputable def subtreePoly {V : Type} [Fintype V] (G : SimpleGraph V) : Polynomial ℂ :=\n  ∑ S ∈ (Finset.univ : Finset (Finset V)).filter\n      (fun S : Finset V => S.Nonempty ∧ (G.induce (S : Set V)).Connected),\n    (Polynomial.X : Polynomial ℂ) ^ Finset.card S\n\ndef wishpool_target_prop : Prop :=\n  ∀ K : Set ℂ, IsCompact K →\n    K ⊆ {z : ℂ | 1 < ‖1 + z‖ ∧ 1 < (‖z‖ - 1) * ‖1 + z‖} →\n    ∃ N : ℕ, ∀ n : ℕ, N < n → ∀ G : SimpleGraph (Fin n), G.IsTree →\n      ∀ z ∈ K, (subtreePoly G).eval z ≠ 0\n",
+   "target_sha256": "9009f9c89f0feb86fc120f89c5417b3ae176c7808cccc67a18c16250d42db84f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9009f9c89f0feb86fc120f89c5417b3ae176c7808cccc67a18c16250d42db84f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:02:36.505147019Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a finite tree T of order n, Phi_T(z)=sum_{j=1}^n s_j(T) z^j, where s_j(T) is the number of connected induced subgraphs of order j (subtrees). The zero set of T is the set of complex roots of Phi_T. U={z in C: |1+z|>1 and (|z|-1)|1+z|>1}.",
+     "domains": "K is a compact subset of C contained in U; T ranges over finite trees (up to isomorphism); z over C.",
+     "quantifiers": "For every compact K contained in U, the set of isomorphism classes of finite trees T such that some z in K has Phi_T(z)=0 is finite. Equivalently (finitely many trees per order) there is N such that no tree of order > N has a root in K.",
+     "assumptions": "K compact and K subset U. Nothing else.",
+     "conclusions": "Only finitely many trees up to isomorphism have a root in K.",
+     "boundaries": "Empty K is trivial. 0 is not in U since |1+0|=1. Trees of order 1 (single vertex) are included among the finitely many small ones, no restriction.",
+     "nonvacuity": "U is a nonempty open set: e.g. a=(-15+11i)/10 lies in U (|a|>37/20, |1+a|>6/5) as shown in the proof of Corollary 2, so nonempty compact subsets exist.",
+     "why_useful": "Shows the roots of subtree polynomials are not dense in the annulus proposed by Brown and Mol, answering their closure question negatively.",
+     "prerequisites": "Centroid rooting of trees, product decomposition of the subtree polynomial over children, elementary modulus estimates."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Only finitely many trees have subtree roots in a compact subset of the region U",
+     "statement": "For a finite tree $T$ of order $n$, let $\\Phi_T(z)=\\sum_{j=1}^n s_j(T)z^j$, where $s_j(T)$ is the number of connected induced subgraphs (subtrees) of $T$ with $j$ vertices. Let $U=\\{z\\in\\mathbb C: |1+z|>1 \\text{ and } (|z|-1)|1+z|>1\\}$. For every compact set $K\\subset U$, only finitely many trees up to isomorphism have a root of $\\Phi_T$ in $K$; equivalently, there is $N$ such that no tree of order greater than $N$ has a root in $K$.",
+     "motivation": "Brown and Mol conjectured that all subtree roots lie in an annulus and asked whether the roots are dense in it. This theorem shows that large parts of the annulus are avoided by all but finitely many trees.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; it builds on the subtree polynomial decomposition of Brown and Mol and answers the closure question in Brown and Mol, On the roots of the subtree polynomial (arXiv:1810.08655), negatively.",
+     "contribution": "Each tree is rooted at a centroid, and the subtree polynomial is written as a product over the branches at the root. Elementary modulus estimates then show that on compact subsets of $U$ the polynomial cannot vanish once the order is large enough. Since there are finitely many trees of each order, the finiteness claim follows."
+    },
+    "zh": {
+     "title": "子树根在区域 U 的紧子集中只出现于有限多棵树",
+     "statement": "对 $n$ 阶有限树 $T$,令 $\\Phi_T(z)=\\sum_{j=1}^n s_j(T)z^j$,其中 $s_j(T)$ 是 $T$ 中含 $j$ 个顶点的连通诱导子图(子树)的个数。设 $U=\\{z\\in\\mathbb C: |1+z|>1 \\text{ 且 } (|z|-1)|1+z|>1\\}$。对任意紧集 $K\\subset U$,在同构意义下只有有限多棵树的 $\\Phi_T$ 在 $K$ 中有根;等价地,存在 $N$,使得阶大于 $N$ 的树在 $K$ 中都没有根。",
+     "motivation": "Brown 与 Mol 猜想所有子树根落在某个圆环内,并问根是否在其中稠密。该定理表明圆环的大片区域只被有限多棵树触及。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;依赖 Brown 与 Mol 的子树多项式分解,并否定回答了 Brown–Mol《On the roots of the subtree polynomial》(arXiv:1810.08655)中的闭包问题。",
+     "contribution": "将每棵树以重心为根,把子树多项式写成根处各分支的乘积;再用初等的模估计说明在 $U$ 的紧子集上,阶足够大时多项式不会为零。每个阶只有有限多棵树,由此得有限性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the key estimate behind the non-density result, but it needs the centroid decomposition.",
+     "zh": "这是非稠密结果背后的关键估计,但需要重心分解。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "subtreePoly sums X^|S| over nonempty vertex sets inducing a connected subgraph, which is exactly sum_j s_j z^j. The statement quantifies over all compact K inside U (strict inequalities 1<|1+z| and 1<(|z|-1)|1+z|) and gives N with no root in K for trees of order >N. This is equivalent to 'finitely many trees up to isomorphism', because there are finitely many trees of each order and every tree is isomorphic to one on Fin n. Empty K and the order-0 case are harmless."
+   },
+   "provenance": {
+    "whole_key": "866cc7c712a27c62c0f75961f0e31714cc68edd79cc91709f4a8f7ba508f279e",
+    "child_key": "b1185cf4a5c3098552ce69a3f5bb0b85a23ef0693159d46272ffa879699bb694",
+    "whole_proposal_sha256": "fe3cc68900a8a244777e4b88c14afdce8c1d1fd97f7a9ebf7f6e8774ba5a6cde",
+    "whole_audit_sha256": "b78a7719bc57baa452fd66452aa5082a97cd158124269e52a9956ef36db7ad49",
+    "proposal_sha256": "4f9a31c39dd178609e7319907ab30d895d722063fc9943c1b933a34685040a3f",
+    "audit_sha256": "03acedba6215be651e3f87a9d9fab7dcdf0744c622b1c2613827566ca607860b"
+   }
+  },
+  {
+   "id": "direct-a3cdcdd590e4af29c62ec14f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "306c084189ebcd1db5fe0a596b1ce13344b86d15acdd13884898d28d16003ad2",
+    "bytes": 14564,
+    "locator": "quote_1: bytes 5536..5631 sha256 cb77a319bd832d56e7b7d00ed6f4e31f174bfdbab76ef30af8057d9300e8c583"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Subtree polynomial: sum of z^|S| over nonempty vertex sets S inducing a connected subgraph\n(source Section 1: Phi_T(z)=sum_j s_j(T) z^j). -/\nnoncomputable def subtreePoly {V : Type} [Fintype V] (G : SimpleGraph V) : Polynomial ℂ :=\n  ∑ S ∈ (Finset.univ : Finset (Finset V)).filter\n      (fun S : Finset V => S.Nonempty ∧ (G.induce (S : Set V)).Connected),\n    (Polynomial.X : Polynomial ℂ) ^ Finset.card S\n\ndef wishpool_target_prop : Prop :=\n  ∃ ε : ℝ, 0 < ε ∧ ∀ z : ℂ, ‖z - ((-15 + 11 * Complex.I) / 10)‖ < ε →\n    (1 / 2 ≤ ‖z + 1 / 2‖ ∧ ‖z + 1 / 2‖ ≤ 3 / 2) ∧\n    z ∉ closure {w : ℂ | ∃ (n : ℕ) (G : SimpleGraph (Fin n)), G.IsTree ∧ (subtreePoly G).eval w = 0}\n",
+   "target_sha256": "cc7fac4fbba92a5ff13e82b37997b64932d2c24c821b25aedcb6b4327ae7fafe",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cc7fac4fbba92a5ff13e82b37997b64932d2c24c821b25aedcb6b4327ae7fafe",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:02:45.773828849Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Z is the union of the zero sets of Phi_T over all finite trees T (Phi_T as in c1). The annulus is 1/2 <= |z+1/2| <= 3/2 (Brown and Mol's closure question, with n-1 -> infinity limit 1/2+1).",
+     "domains": "z in C, epsilon real positive, trees finite.",
+     "quantifiers": "There exists epsilon>0 such that every z with |z-a|<epsilon, a=(-15+11i)/10, lies in the annulus and is not in the closure of Z.",
+     "assumptions": "None.",
+     "conclusions": "The open disk of radius epsilon about a lies in the annulus 1/2<=|z+1/2|<=3/2 and is disjoint from the closure of Z.",
+     "boundaries": "|a+1/2|^2=221/100 so a is strictly interior to the annulus (1/4 < 2.21 < 9/4), so the disk can be taken inside the annulus.",
+     "nonvacuity": "The annulus is nonempty and contains a; the statement is a genuine non-density claim, the closure of Z is nonempty (e.g. contains -2).",
+     "why_useful": "Gives a concrete gap in the roots' closure inside the Brown-Mol annulus, negatively answering their question.",
+     "prerequisites": "Theorem 1 (c1), Gauss's lemma / integrality (Phi_T/z monic with integer coefficients, a has minimal polynomial X^2+3X+173/50 over Q so is not a root)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The closure of all tree roots omits a neighbourhood of a point in the annulus",
+     "statement": "Let $\\mathcal Z$ be the set of all complex roots of $\\Phi_T$ over all finite trees $T$, where $\\Phi_T(z)=\\sum_j s_j(T)z^j$ and $s_j(T)$ is the number of connected induced subgraphs of $T$ with $j$ vertices. Let $a=(-15+11i)/10$. Then there is $\\varepsilon>0$ such that the open disk $|z-a|<\\varepsilon$ lies inside the annulus $1/2\\le |z+1/2|\\le 3/2$ and is disjoint from the closure of $\\mathcal Z$.",
+     "motivation": "Brown and Mol asked whether subtree roots are dense in their proposed annulus; this gives a concrete gap and so answers the question negatively.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, as a consequence of their Theorem 1; it answers the closure question of Brown and Mol (arXiv:1810.08655) negatively.",
+     "contribution": "The point $a$ lies in $U$, so Theorem 1 leaves only finitely many trees with roots near $a$. Since $a$ has minimal polynomial $X^2+3X+173/50$ over $\\mathbb Q$ and each $\\Phi_T/z$ is monic with integer coefficients, $a$ is not a root of any of them. Finitely many polynomials then have all their roots at positive distance from $a$."
+    },
+    "zh": {
+     "title": "所有树的根的闭包在圆环内避开某点的一个邻域",
+     "statement": "设 $\\mathcal Z$ 为所有有限树 $T$ 的 $\\Phi_T$ 的全部复根之集,其中 $\\Phi_T(z)=\\sum_j s_j(T)z^j$,$s_j(T)$ 为 $T$ 中含 $j$ 个顶点的连通诱导子图的个数。令 $a=(-15+11i)/10$。则存在 $\\varepsilon>0$,使开圆盘 $|z-a|<\\varepsilon$ 含于圆环 $1/2\\le |z+1/2|\\le 3/2$ 内,且与 $\\mathcal Z$ 的闭包不相交。",
+     "motivation": "Brown 与 Mol 问子树根是否在其提出的圆环中稠密;这里给出具体的空隙,从而作否定回答。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其定理 1 的推论证明;否定回答了 Brown–Mol(arXiv:1810.08655)的闭包问题。",
+     "contribution": "点 $a$ 属于 $U$,由定理 1,$a$ 附近只有有限多棵树有根。又 $a$ 在 $\\mathbb Q$ 上的极小多项式为 $X^2+3X+173/50$,而每个 $\\Phi_T/z$ 是首一整系数多项式,故 $a$ 不是其根。于是有限个多项式的根与 $a$ 的距离均为正。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the headline non-density statement and is easy to state; a newcomer can first take Theorem 1 as given.",
+     "zh": "这是核心的非稠密结论,表述简洁;初学者可先把定理 1 当作已知。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-741ce9d9e4c9cd5b9df36a70"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement gives an epsilon-ball about (-15+11i)/10 contained in 1/2<=|z+1/2|<=3/2 and disjoint from the closure of the set of all tree roots. This is the source's 'closure omits a neighbourhood of a inside the annulus'. The set Z is encoded as roots of subtreePoly G over trees G on Fin n, consistent with c1. The annulus is the one in the paper's Section 2 question, and the claim is non-vacuous."
+   },
+   "provenance": {
+    "whole_key": "866cc7c712a27c62c0f75961f0e31714cc68edd79cc91709f4a8f7ba508f279e",
+    "child_key": "7c25d9dc8dcb568929f8293317dd06afc6b398061a49d23a058a0f2ebb0e6fa2",
+    "whole_proposal_sha256": "fe3cc68900a8a244777e4b88c14afdce8c1d1fd97f7a9ebf7f6e8774ba5a6cde",
+    "whole_audit_sha256": "b78a7719bc57baa452fd66452aa5082a97cd158124269e52a9956ef36db7ad49",
+    "proposal_sha256": "3a95b770a1c42f64de87041c4f32f167531e781f62eac555703a88031c7f939c",
+    "audit_sha256": "3a711e907a02f43473d1d2d87349567c384a2d459a9cea8b9500d35f3dae1358"
+   }
+  },
+  {
+   "id": "direct-39e286e7b7cb6ad2c6ac14ea",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "306c084189ebcd1db5fe0a596b1ce13344b86d15acdd13884898d28d16003ad2",
+    "bytes": 14564,
+    "locator": "quote_1: bytes 6584..6654 sha256 224142244737b63cf371f87395f77a15331bf192f70b7f26200cfa0b4b35477f; quote_2: bytes 6655..6706 sha256 2f59918954e8be10986da0f783eba46bd245b1bdcbd8a4bc45833636be313e1f"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Subtree polynomial: sum of z^|S| over nonempty vertex sets S inducing a connected subgraph\n(source Section 1: Phi_T(z)=sum_j s_j(T) z^j). -/\nnoncomputable def subtreePoly {V : Type} [Fintype V] (G : SimpleGraph V) : Polynomial ℂ :=\n  ∑ S ∈ (Finset.univ : Finset (Finset V)).filter\n      (fun S : Finset V => S.Nonempty ∧ (G.induce (S : Set V)).Connected),\n    (Polynomial.X : Polynomial ℂ) ^ Finset.card S\n\n/-- T_{m,k}: new vertex v (none) joined to the centre (index 0) of each of m disjoint copies of K_{1,k};\nthe other k indices of each branch are leaves joined to the centre. -/\ndef Tmk (m k : ℕ) : SimpleGraph (Option (Fin m × Fin (k + 1))) :=\n  SimpleGraph.fromRel (fun x y =>\n    (x = none ∧ ∃ i, y = some (i, 0)) ∨\n    (∃ i j, j ≠ 0 ∧ x = some (i, 0) ∧ y = some (i, j)))\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℂ, ‖1 + a‖ ≤ 1 → ∀ ε : ℝ, 0 < ε →\n    Set.Infinite {z : ℂ | ‖z - a‖ < ε ∧ ∃ m k : ℕ, 2 ≤ m ∧ 1 ≤ k ∧ (subtreePoly (Tmk m k)).eval z = 0}\n",
+   "target_sha256": "3076e1ab75f1831a3e7d872500f810019e30650f147592843583d4d2ea9691a8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3076e1ab75f1831a3e7d872500f810019e30650f147592843583d4d2ea9691a8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:02:54.460832811Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For integers m>=2, k>=1, T_{m,k} is formed by joining a new vertex v to the centre of each of m disjoint copies of K_{1,k}; it has order 1+m(k+1) and diameter four. Its subtree polynomial is Phi(z)=z(A_k(z)^m+mB_k(z)), A_k=1+z(1+z)^k, B_k=k+(1+z)^k. A subtree root is a complex zero of Phi.",
+     "domains": "a in C with |1+a|<=1; epsilon>0 real; m>=2, k>=1 integers.",
+     "quantifiers": "For every a with |1+a|<=1 and every epsilon>0, the set of distinct complex numbers z with |z-a|<epsilon that are roots of Phi_{T_{m,k}} for some m>=2,k>=1 is infinite.",
+     "assumptions": "|1+a|<=1.",
+     "conclusions": "Infinitely many distinct complex numbers in every neighbourhood of a are roots of some T_{m,k}.",
+     "boundaries": "Includes the boundary circle |1+a|=1 and the centre a=-1 and the whole hole |z+1/2|<1/2 inside the disk. Distinctness is counted as distinct complex numbers, across all (m,k).",
+     "nonvacuity": "The closed disk |1+z|<=1 is nonempty; Section 4 exhibits an explicit root of T_{41,4} in the hole.",
+     "why_useful": "Shows roots fill the disk |1+z|<=1, so no positive constant can replace the inner radius 1/2 in the Brown-Mol annulus; also covers Corollary 4 (open disks in |z+1/2|<1/2 contain infinitely many roots of diameter-four trees) by |1+z|<=1/2+|z+1/2|.",
+     "prerequisites": "Rouche's theorem, Brown-Otto generalized Beraha-Kahane-Weiss theorem and Sokal's theorem (cited), direct argument with phase counting."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Roots of the diameter-four trees accumulate at every point of the closed unit disk about -1",
+     "statement": "For integers $m\\ge2$, $k\\ge1$ let $T_{m,k}$ be the tree obtained by joining a new vertex $v$ to the centre of each of $m$ disjoint copies of the star $K_{1,k}$ (order $1+m(k+1)$, diameter four). Its subtree polynomial is $\\Phi(z)=z\\,(A_k(z)^m+mB_k(z))$ with $A_k=1+z(1+z)^k$ and $B_k=k+(1+z)^k$. For every $a$ with $|1+a|\\le1$ and every $\\varepsilon>0$, there are infinitely many distinct complex numbers $z$ with $|z-a|<\\varepsilon$ that are roots of $\\Phi_{T_{m,k}}$ for some $m\\ge2$, $k\\ge1$.",
+     "motivation": "It shows the roots fill the disk $|1+z|\\le1$, including the hole of the proposed Brown–Mol annulus, so no positive constant can serve as an inner radius in their conjecture.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang by a direct argument; the paper notes it is a special case of results of Brown and Otto and of Sokal. It extends the Solved Conjectures disproof of Brown and Mol's Conjecture 4.2.",
+     "contribution": "The proof uses the explicit formula for $\\Phi$ together with Rouché's theorem and a phase-counting argument. It locates roots of $A_k^m+mB_k$ near any prescribed point of the disk as $m$ and $k$ grow."
+    },
+    "zh": {
+     "title": "直径为四的树的根在以 -1 为心的闭单位圆盘的每一点处聚集",
+     "statement": "对整数 $m\\ge2$、$k\\ge1$,设 $T_{m,k}$ 为把新顶点 $v$ 连到 $m$ 个互不相交的星图 $K_{1,k}$ 的中心所得的树(阶为 $1+m(k+1)$,直径为四)。其子树多项式为 $\\Phi(z)=z\\,(A_k(z)^m+mB_k(z))$,其中 $A_k=1+z(1+z)^k$,$B_k=k+(1+z)^k$。对任意满足 $|1+a|\\le1$ 的 $a$ 及任意 $\\varepsilon>0$,存在无穷多个互不相同的复数 $z$,满足 $|z-a|<\\varepsilon$,且对某些 $m\\ge2$、$k\\ge1$ 是 $\\Phi_{T_{m,k}}$ 的根。",
+     "motivation": "这表明根充满圆盘 $|1+z|\\le1$,包括所设 Brown–Mol 圆环的空洞,因此其猜想中不存在正的内半径常数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 直接证明;文中指出它是 Brown–Otto 与 Sokal 结果的特例,并推广了对 Brown–Mol 猜想 4.2 的 Solved Conjectures 反驳。",
+     "contribution": "证明利用 $\\Phi$ 的显式公式、Rouché 定理及相位计数论证,在 $m,k$ 增大时定位 $A_k^m+mB_k$ 在圆盘内任意给定点附近的根。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs Rouché-type analysis with two growing parameters.",
+     "zh": "需要带两个增长参数的 Rouché 型分析。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Tmk m k has a new vertex none joined to centre (i,0) of each branch, with k leaves (i,j), j≠0, joined to the centre. This is T_{m,k}, and the k=1 case is fine. The target says that for every a with |1+a|<=1 and every epsilon>0, the set of distinct complex z within epsilon of a that are roots of some T_{m,k} (m>=2, k>=1) is infinite, which matches the theorem's wording. Root 0 is included but this does not weaken the infinitude claim."
+   },
+   "provenance": {
+    "whole_key": "866cc7c712a27c62c0f75961f0e31714cc68edd79cc91709f4a8f7ba508f279e",
+    "child_key": "249f797738bebae2cc6db3aca6e3fb72ca0388cecd47500af2bf62ebef9924f4",
+    "whole_proposal_sha256": "fe3cc68900a8a244777e4b88c14afdce8c1d1fd97f7a9ebf7f6e8774ba5a6cde",
+    "whole_audit_sha256": "b78a7719bc57baa452fd66452aa5082a97cd158124269e52a9956ef36db7ad49",
+    "proposal_sha256": "1ad748eabef73af215a6198183046ceb686fd18c802b019d530388524d17bf61",
+    "audit_sha256": "c4d63fb7864419256df8e3e5ccffa995a2f02af5797338ea024bf9afc57b1ec3"
+   }
+  },
+  {
+   "id": "direct-60b3d3196d0af55e7cefebe5",
+   "candidate": "c4",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "306c084189ebcd1db5fe0a596b1ce13344b86d15acdd13884898d28d16003ad2",
+    "bytes": 14564,
+    "locator": "quote_1: bytes 9159..9224 sha256 e5c20209bc85747db5ce3d7c53855b064a63c4c132d3418490bf89cf2ed5aa2a; quote_2: bytes 9225..9286 sha256 75d4f6b5344c6084637f3c93d85ea7b32ca0f4bb771b4901f50e6e59bbd80ed5; quote_3: bytes 9287..9301 sha256 0d92d7f2e2530f03924a735c92a9fdad36fb2233899b04e0cdeeecb5e33af4e7"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Subtree polynomial: sum of z^|S| over nonempty vertex sets S inducing a connected subgraph\n(source Section 1: Phi_T(z)=sum_j s_j(T) z^j). -/\nnoncomputable def subtreePoly {V : Type} [Fintype V] (G : SimpleGraph V) : Polynomial ℂ :=\n  ∑ S ∈ (Finset.univ : Finset (Finset V)).filter\n      (fun S : Finset V => S.Nonempty ∧ (G.induce (S : Set V)).Connected),\n    (Polynomial.X : Polynomial ℂ) ^ Finset.card S\n\n/-- T_{m,k}: new vertex v (none) joined to the centre (index 0) of each of m disjoint copies of K_{1,k};\nthe other k indices of each branch are leaves joined to the centre. -/\ndef Tmk (m k : ℕ) : SimpleGraph (Option (Fin m × Fin (k + 1))) :=\n  SimpleGraph.fromRel (fun x y =>\n    (x = none ∧ ∃ i, y = some (i, 0)) ∨\n    (∃ i j, j ≠ 0 ∧ x = some (i, 0) ∧ y = some (i, j)))\n\ndef wishpool_target_prop : Prop :=\n  Fintype.card (Option (Fin 41 × Fin (4 + 1))) = 206 ∧\n  ((subtreePoly (Tmk 41 4)).roots.filter\n      (fun z => ‖1000 * z + 539 - 496 * Complex.I‖ < 1)).card = 1 ∧\n  ∀ z : ℂ, (subtreePoly (Tmk 41 4)).IsRoot z → ‖1000 * z + 539 - 496 * Complex.I‖ < 1 →\n    ‖z + 1 / 2‖ < 1 / 2\n",
+   "target_sha256": "b74b761f909b31a120bde4b24e485cd0a800ee2dce097aabb269135055cd36bf",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b74b761f909b31a120bde4b24e485cd0a800ee2dce097aabb269135055cd36bf",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:03:03.551969739Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "T_{41,4} is the tree on 1+41*5=206 vertices obtained by joining a new vertex to the centres of 41 copies of K_{1,4}. Its subtree polynomial counts connected induced subgraphs by order.",
+     "domains": "z complex; the multiset of roots of the degree-206 polynomial over C.",
+     "quantifiers": "The number of roots (with multiplicity) in the open disk |1000z+539-496i|<1 is exactly 1, and every root in that disk satisfies |z+1/2|<1/2.",
+     "assumptions": "None.",
+     "conclusions": "Order is 206; exactly one root in the disk (counted with multiplicity); that root is in |z+1/2|<1/2.",
+     "boundaries": "Strict inequalities in both disks; z=0 is excluded since it is not in the disk.",
+     "nonvacuity": "The proof gives a simple root by Rouche's theorem on the unit circle in h=1000z+539-496i; the statement asserts existence of the root.",
+     "why_useful": "Gives an explicit tree whose root violates the inner bound of the Brown-Mol annulus.",
+     "prerequisites": "Formula (poly) for Phi_{T_{m,k}}, integer coefficient bounds computed in verify.py, Rouche's theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A specific tree has exactly one root inside a small disk in the hole of the root region",
+     "statement": "Let $T_{41,4}$ be the tree of order $206=1+41\\cdot5$ obtained by joining a new vertex to the centres of $41$ copies of $K_{1,4}$, with subtree polynomial $\\Phi(z)=\\sum_j s_j z^j$ ($s_j$ the number of connected induced subgraphs with $j$ vertices). Counted with multiplicity, exactly one root of $\\Phi$ satisfies $|1000z+539-496i|<1$, and every root in that disk satisfies $|z+1/2|<1/2$.",
+     "motivation": "It gives an explicit tree with a root in the hole of Brown and Mol's proposed annulus, violating their inner bound.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; it is consistent with the Solved Conjectures disproof of Brown and Mol's Conjecture 4.2 and its threshold $m\\ge41$.",
+     "contribution": "Using the formula for $\\Phi_{T_{m,k}}$ and explicit integer-coefficient bounds computed numerically, Rouché's theorem on the circle $|h|=1$ with $h=1000z+539-496i$ gives exactly one root. The disk lies within $|z+1/2|<1/2$."
+    },
+    "zh": {
+     "title": "某一棵特定的树在根区域空洞内的一个小圆盘中恰有一个根",
+     "statement": "设 $T_{41,4}$ 为把新顶点连到 $41$ 个 $K_{1,4}$ 的中心所得的 $206=1+41\\cdot5$ 阶树,其子树多项式为 $\\Phi(z)=\\sum_j s_j z^j$($s_j$ 为含 $j$ 个顶点的连通诱导子图个数)。按重数计,$\\Phi$ 在 $|1000z+539-496i|<1$ 内恰有一个根,且该圆盘内的每个根都满足 $|z+1/2|<1/2$。",
+     "motivation": "这给出一棵根落在 Brown–Mol 圆环空洞内的显式树,违反其内半径界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;与 Brown–Mol 猜想 4.2 的 Solved Conjectures 反驳及其阈值 $m\\ge41$ 一致。",
+     "contribution": "利用 $\\Phi_{T_{m,k}}$ 的公式和数值计算的整系数界,在圆 $|h|=1$($h=1000z+539-496i$)上用 Rouché 定理得到恰有一个根;该圆盘含于 $|z+1/2|<1/2$ 内。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete, finite verification for one explicit polynomial.",
+     "zh": "对一个显式多项式的具体有限验证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Tmk 41 4 has 1+41*5=206 vertices (checked via Fintype.card). The multiset roots of the nonzero polynomial, filtered to the open disk |1000z+539-496i|<1, has card 1, which is 'exactly one root counted with multiplicity'. The last conjunct states that every root in that disk lies in |z+1/2|<1/2, which matches the proposition. The strict inequalities are as in the source. The role other_result is reasonable."
+   },
+   "provenance": {
+    "whole_key": "866cc7c712a27c62c0f75961f0e31714cc68edd79cc91709f4a8f7ba508f279e",
+    "child_key": "c1ece915f87a7e0c3c78f70906f8f29db21a73acd4cf616ac4c1e6dcdf981d90",
+    "whole_proposal_sha256": "fe3cc68900a8a244777e4b88c14afdce8c1d1fd97f7a9ebf7f6e8774ba5a6cde",
+    "whole_audit_sha256": "b78a7719bc57baa452fd66452aa5082a97cd158124269e52a9956ef36db7ad49",
+    "proposal_sha256": "5dd64ee92a60202d01d3ab7ef98e49b8e1c432885eac98b29d04b3312d66c795",
+    "audit_sha256": "edc218e5d8e948ed72d947140b4265481aa701a74a369c7131e7773e7177ed81"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Corollary: open disks in |z+1/2|<1/2 contain infinitely many roots of diameter-four trees",
+   "reason": "trivial_specialization_of:c3 (the proof is one line from |1+z|<=1/2+|z+1/2| and Theorem 3; the diameter-four fact is the stated tree order/diameter of T_{m,k})"
+  },
+  {
+   "claims": [
+    "s6"
+   ],
+   "title": "Corollary: real roots of trees, closure of R equals R union [-2,-1]",
+   "reason": "known_cited_result: labelled as Brown and Mol's observation and the proof relies on their Theorems 3.2, 3.4 and published bounds"
+  }
+ ]
+}

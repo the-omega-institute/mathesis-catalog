@@ -1,0 +1,444 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "oeis-a374911-value-five-parity",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25417434-parity-and-frequency-of-indices-giving-five-in-bryle-morga-s-recursion",
+  "revision": "d961754fefcb95c2259f0c60c656cf6edaca07e9",
+  "tree": "d1183e66f2856e97b04a508edd176436f5c85ba6"
+ },
+ "archive_sha256": "b37bcc835db65040c0eaea7509eeba7d2235a47655c1aff3e2f7692273389c9b",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25417434\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25417435\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 5639, \"sha256\": \"b37bcc835db65040c0eaea7509eeba7d2235a47655c1aff3e2f7692273389c9b\", \"url\": \"/api/v1/collected-papers/oeis-a374911-value-five-parity/files/source?version=1\"}, \"work\": \"oeis-a374911-value-five-parity\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-6a8ae10e52072ecc27b13a3c",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "3815bced3757632800fde678a0b66ea6be9080909f1cdc2db1142995c42d3f7d",
+    "bytes": 13103,
+    "locator": "quote_1: bytes 2246..2446 sha256 16950a09eb9281ce1d978f42737e66296db3f2d2ddb0720c8407bd77f03a94bc"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(0)=1, a(n)=a(x_n)+a(y_n) for n>=1, x_n = 2^n mod n, y_n = 3^n mod n.\ndef seqA (A C : ℕ) : ℕ → ℕ\n  | n =>\n    if h : n = 0 then 1\n    else\n      have h1 : A ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      have h2 : C ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      seqA A C (A ^ n % n) + seqA A C (C ^ n % n)\ntermination_by n => n\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    (seqA 2 3 n = 5 ↔ (3 ^ n % n = 1 ∧ ∃ k : ℕ, 1 ≤ k ∧ 2 ^ n % n = 2 ^ k)) ∧\n    (seqA 2 3 n = 5 → 4 ∣ n ∧ (8 ∣ n ∨ 5 ∣ n))\n",
+   "target_sha256": "4d4125eb61973a9ca3c3298addefecf22c4b8de5193372224450deb316090500",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4d4125eb61973a9ca3c3298addefecf22c4b8de5193372224450deb316090500",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:10.113853866Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$x_n=2^n\\bmod n$, $y_n=3^n\\bmod n$ (least nonnegative remainders); $a(0)=1$, $a(n)=a(x_n)+a(y_n)$ for $n\\ge1$ (OEIS A374911). Well defined since $x_n,y_n<n$.",
+     "domains": "$n$ and $k$ natural numbers, $n\\ge1$, $k\\ge1$.",
+     "quantifiers": "For all $n\\ge1$: ($a(n)=5$ iff $y_n=1$ and there exists $k\\ge1$ with $x_n=2^k$); and for all $n\\ge1$ with $a(n)=5$: $4\\mid n$ and ($8\\mid n$ or $5\\mid n$).",
+     "assumptions": "$n\\ge1$ only.",
+     "conclusions": "Equivalence of $a(n)=5$ with the two remainder conditions, and divisibility $4\\mid n$ and ($8\\mid n$ or $5\\mid n$) for every index with value five.",
+     "boundaries": "$n=0$ excluded (a(0)=1). $k\\ge1$ so $x_n=1$ is not allowed. $n=1$ has a(1)=2, consistent.",
+     "nonvacuity": "$n=20$: $(x_{20},y_{20})=(16,1)$ so $a(20)=5$; also 40,80,272,320,328 listed by Morga.",
+     "why_useful": "Answers Morga's parity question: all indices giving five are multiples of four; the factor four is sharp (n=20).",
+     "prerequisites": "Lemma on values 1-4 (c2), Alekseyev's argument that x_n≠1, Smyth's ordered-prime criterion, order arguments modulo the least prime factor."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Remainder characterization of indices with value five, and divisibility by four",
+     "statement": "Let $a(0)=1$ and $a(n)=a(2^n \\bmod n)+a(3^n \\bmod n)$ for $n\\ge1$ (OEIS A374911). For $n\\ge1$ put $x_n=2^n\\bmod n$ and $y_n=3^n\\bmod n$ (least nonnegative remainders). Then for every $n\\ge1$: $a(n)=5$ if and only if $y_n=1$ and $x_n=2^k$ for some integer $k\\ge1$. Moreover, if $a(n)=5$ then $4\\mid n$, and either $8\\mid n$ or $5\\mid n$.",
+     "motivation": "Bryle Morga observed in OEIS A374911 that the indices with $a(n)=5$ (20, 40, 80, 272, ...) all seem to be even and asked why. The theorem answers this and shows the factor four is sharp ($n=20$).",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on an argument of Alekseyev, an observation of Firoozbakht (OEIS A036236) and Smyth's criterion; it answers Morga's parity question.",
+     "contribution": "The proof uses the lemma on values 1 to 4 to see that value five forces $y_n=1$ and $x_n$ a power of two other than 1. The least odd prime factor of $n$ and order arguments modulo it then force $4\\mid n$ and ($8\\mid n$ or $5\\mid n$)."
+    },
+    "zh": {
+     "title": "用余数刻画取值为五的下标，及其被四整除",
+     "statement": "设 $a(0)=1$，$a(n)=a(2^n \\bmod n)+a(3^n \\bmod n)$（$n\\ge1$，OEIS A374911）。对 $n\\ge1$ 记 $x_n=2^n\\bmod n$，$y_n=3^n\\bmod n$（最小非负余数）。则对每个 $n\\ge1$：$a(n)=5$ 当且仅当 $y_n=1$ 且存在整数 $k\\ge1$ 使 $x_n=2^k$。此外，若 $a(n)=5$，则 $4\\mid n$，且 $8\\mid n$ 或 $5\\mid n$。",
+     "motivation": "Bryle Morga 在 OEIS A374911 中观察到使 $a(n)=5$ 的下标（20、40、80、272……）似乎都是偶数，并询问原因。该定理回答了这一问题，并说明因子四是最优的（$n=20$）。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，建立在 Alekseyev 的论证、Firoozbakht 的观察（OEIS A036236）以及 Smyth 判别准则之上；回答了 Morga 的奇偶性问题。",
+     "contribution": "证明先用关于取值 1 至 4 的引理，得出取值五迫使 $y_n=1$ 且 $x_n$ 为不等于 1 的 2 的幂。再利用 $n$ 的最小奇素因子及模该素数的阶的论证，推出 $4\\mid n$ 且（$8\\mid n$ 或 $5\\mid n$）。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the paper's headline result and its proof is short, but it relies on the small-value lemma c2.",
+     "zh": "这是论文的主要结果，证明较短，但依赖关于小取值的引理 c2。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-4ebb0414185173ec332b500a"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "seqA 2 3 follows the source recursion exactly (a(0)=1, a(n)=a(2^n mod n)+a(3^n mod n), with the termination proof from x_n,y_n<n). The statement quantifies over n>=1, states the iff with y_n=1 and x_n=2^k for k>=1 (so x_n=1 is excluded as in the source), and the divisibility 4|n and (8|n or 5|n) for every n with a(n)=5, as in Theorem 1. Nat mod is the least nonnegative remainder, there is no truncated subtraction, and the statement is non-vacuous (n=20)."
+   },
+   "provenance": {
+    "whole_key": "f97c07358cb4f85f08fabf98cf9021b932fbd16c7d92134bd743251e8cb03e3c",
+    "child_key": "36c537ea5f2be7324a0ff98b49e41fd1a89f1440391058ab6647034a1eb02c06",
+    "whole_proposal_sha256": "fa1b4ed9600a984323163dd4800303768c71b03735518118f5382f7a7c182058",
+    "whole_audit_sha256": "05c93c26cc3604004d3de2efd66c2acc6d9c65c15c579f13e8b566955c0c87e0",
+    "proposal_sha256": "1d01bfcc9ac6cd46adc6061fae91ee337289cedda6101374ba846ee7810b914b",
+    "audit_sha256": "6b990fa375182c2e65806e2a4197bf9e7615be9715ef154eb685653bdf79eeec"
+   }
+  },
+  {
+   "id": "direct-4ebb0414185173ec332b500a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "3815bced3757632800fde678a0b66ea6be9080909f1cdc2db1142995c42d3f7d",
+    "bytes": 13103,
+    "locator": "quote_1: bytes 2760..2854 sha256 350dbda680e69aa0a47df1d7c55bbff451a085ee77ee0d42535a7c2e8219f12b"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(0)=1, a(n)=a(x_n)+a(y_n) for n>=1, x_n = 2^n mod n, y_n = 3^n mod n.\ndef seqA (A C : ℕ) : ℕ → ℕ\n  | n =>\n    if h : n = 0 then 1\n    else\n      have h1 : A ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      have h2 : C ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      seqA A C (A ^ n % n) + seqA A C (C ^ n % n)\ntermination_by n => n\n\ndef wishpool_target_prop : Prop :=\n  {n : ℕ | seqA 2 3 n = 1} = {0} ∧\n  {n : ℕ | seqA 2 3 n = 2} = {1} ∧\n  {n : ℕ | seqA 2 3 n = 3} = {n | ∃ j : ℕ, 1 ≤ j ∧ n = 2 ^ j} ∧\n  {n : ℕ | seqA 2 3 n = 4} = {3, 9}\n",
+   "target_sha256": "c826cf68cc68abcb20793dca4cc9993925b7b35239516026afa048f1071fde8f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c826cf68cc68abcb20793dca4cc9993925b7b35239516026afa048f1071fde8f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:22.772755043Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a$ as in A374911: $a(0)=1$, $a(n)=a(2^n\\bmod n)+a(3^n\\bmod n)$ for $n\\ge1$.",
+     "domains": "Indices are natural numbers $n\\ge0$, $j\\ge1$.",
+     "quantifiers": "Four set equalities: $\\{n:a(n)=v\\}$ equals the stated set for $v=1,2,3,4$.",
+     "assumptions": "None.",
+     "conclusions": "$a^{-1}(1)=\\{0\\}$, $a^{-1}(2)=\\{1\\}$, $a^{-1}(3)=\\{2^j:j\\ge1\\}$, $a^{-1}(4)=\\{3,9\\}$.",
+     "boundaries": "Index 0 included for value 1; j=0 (n=1) excluded from value 3 since a(1)=2.",
+     "nonvacuity": "a(1)=2, a(2)=3, a(3)=a(2)+a(0)=4, a(9)=4 by direct computation.",
+     "why_useful": "Pins down the small values, used as the base for the characterization of value five.",
+     "prerequisites": "Alekseyev's argument that 2^n≡1 mod n only for n=1; Firoozbakht's 3^j | 2^{3^j}+1; Euler's theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Indices giving the values one, two, three and four",
+     "statement": "Let $a(0)=1$ and $a(n)=a(2^n \\bmod n)+a(3^n \\bmod n)$ for $n\\ge1$ (OEIS A374911). Then $\\{n: a(n)=1\\}=\\{0\\}$, $\\{n: a(n)=2\\}=\\{1\\}$, $\\{n: a(n)=3\\}=\\{2^j: j\\ge1\\}$ and $\\{n: a(n)=4\\}=\\{3,9\\}$.",
+     "motivation": "These small values form the base case for characterizing the indices of value five.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang using Alekseyev's observation that $2^n\\equiv1 \\pmod n$ only for $n=1$ and Firoozbakht's observation that $3^j\\mid 2^{3^j}+1$.",
+     "contribution": "Direct computation gives $a(1)=2$, $a(2)=3$, $a(3)=4$, $a(9)=4$. Alekseyev's observation and Euler's theorem are used to show that no other indices give these values."
+    },
+    "zh": {
+     "title": "取值为一、二、三、四的下标",
+     "statement": "设 $a(0)=1$，$a(n)=a(2^n \\bmod n)+a(3^n \\bmod n)$（$n\\ge1$，OEIS A374911）。则 $\\{n: a(n)=1\\}=\\{0\\}$，$\\{n: a(n)=2\\}=\\{1\\}$，$\\{n: a(n)=3\\}=\\{2^j: j\\ge1\\}$，$\\{n: a(n)=4\\}=\\{3,9\\}$。",
+     "motivation": "这些小取值是刻画取值为五的下标的基础情形。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，使用了 Alekseyev 关于 $2^n\\equiv1 \\pmod n$ 仅当 $n=1$ 的观察，以及 Firoozbakht 关于 $3^j\\mid 2^{3^j}+1$ 的观察。",
+     "contribution": "直接计算得 $a(1)=2$，$a(2)=3$，$a(3)=4$，$a(9)=4$。再用 Alekseyev 的观察和欧拉定理证明没有其他下标取这些值。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Explicit, elementary set equalities that can be checked by hand; the best entry point.",
+     "zh": "是可手工验证的明确初等集合等式，最适合作为入门。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The four set equalities are exactly Lemma 2: a^{-1}(1)={0}, a^{-1}(2)={1}, a^{-1}(3)={2^j:j>=1}, a^{-1}(4)={3,9}. The recursion is the source one and the index range is all of N, including 0, as in the source."
+   },
+   "provenance": {
+    "whole_key": "f97c07358cb4f85f08fabf98cf9021b932fbd16c7d92134bd743251e8cb03e3c",
+    "child_key": "3ff11c28f88c285f4f02b09e866cc7720e4e721ec24617897aca492bc79f7b12",
+    "whole_proposal_sha256": "fa1b4ed9600a984323163dd4800303768c71b03735518118f5382f7a7c182058",
+    "whole_audit_sha256": "05c93c26cc3604004d3de2efd66c2acc6d9c65c15c579f13e8b566955c0c87e0",
+    "proposal_sha256": "a4c8b83c186f9f4fc4976a215413d07d1b611b0f38dbfb26991a180393c423bf",
+    "audit_sha256": "1aa53d9f3aac11ad71c0c55cc2309e2af636dd1aa05e21d56ce2767f76439dc7"
+   }
+  },
+  {
+   "id": "direct-be1ecf72e9c31c0f32edaf80",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "3815bced3757632800fde678a0b66ea6be9080909f1cdc2db1142995c42d3f7d",
+    "bytes": 13103,
+    "locator": "quote_1: bytes 5755..6296 sha256 12ec54774a48e2052d0eb3f098ee2ff9c42429635aa9b90a4edf12959f59ad76"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(0)=1, a(n)=a(x_n)+a(y_n) for n>=1, x_n = 2^n mod n, y_n = 3^n mod n.\ndef seqA (A C : ℕ) : ℕ → ℕ\n  | n =>\n    if h : n = 0 then 1\n    else\n      have h1 : A ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      have h2 : C ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      seqA A C (A ^ n % n) + seqA A C (C ^ n % n)\ntermination_by n => n\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, Odd m → 1 < m → Nat.Coprime m 3 →\n    ∀ d h B : ℕ, d = orderOf (2 : ZMod m) → h = orderOf (3 : ZMod m) →\n      B = 1 + Nat.log 2 m →\n      (∀ s : ℕ, seqA 2 3 (m * 2 ^ s) = 5 ↔\n        (2 ≤ s ∧ h ∣ m * 2 ^ s ∧\n          (((m * 2 ^ s : ℕ) : ℤ) - (s : ℤ)) % (d : ℤ) < (B : ℤ))) ∧\n      (¬ (h / 2 ^ (padicValNat 2 h) ∣ m) → ∀ s : ℕ, seqA 2 3 (m * 2 ^ s) ≠ 5) ∧\n      (h / 2 ^ (padicValNat 2 h) ∣ m →\n        ∀ S L dodd e : ℕ,\n          S = max 2 (max (padicValNat 2 h) (padicValNat 2 d)) →\n          dodd = d / 2 ^ (padicValNat 2 d) →\n          e = (if 1 < dodd then orderOf (2 : ZMod dodd) else 1) →\n          L = Nat.lcm d e →\n          ∀ s0 : ℕ, S ≤ s0 →\n            ((Finset.Ico s0 (s0 + L)).filter (fun s => seqA 2 3 (m * 2 ^ s) = 5)).card * d\n              = L * B)\n",
+   "target_sha256": "63eef0f585a5139278c10f0790e7ed143302da65e2ee6bde3ed7ab6b53e649c0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "63eef0f585a5139278c10f0790e7ed143302da65e2ee6bde3ed7ab6b53e649c0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:34.577723653Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a$ as in A374911. $\\operatorname{ord}_m(b)$ is the multiplicative order of $b$ modulo $m$; $v_2(u)$ the 2-adic valuation; $u_o=u/2^{v_2(u)}$ the odd part. $d=\\operatorname{ord}_m(2)$, $h=\\operatorname{ord}_m(3)$, $B=1+\\lfloor\\log_2 m\\rfloor$, $S=\\max(2,v_2(h),v_2(d))$, $e=\\operatorname{ord}_{d_o}(2)$ if $d_o>1$ else 1, $L=\\operatorname{lcm}(d,e)$.",
+     "domains": "$m$ odd integer $>1$ coprime to 3; $s,s_0\\ge0$ integers; $n=m2^s$.",
+     "quantifiers": "For all such $m$: (for all $s\\ge0$, $a(m2^s)=5$ iff $s\\ge2$, $h\\mid n$, $(n-s)\\bmod d<B$) and (if $h_o\\nmid m$ no $s$ gives five) and (if $h_o\\mid m$, for every $s_0\\ge S$ the number of $s\\in[s_0,s_0+L)$ with $a(m2^s)=5$ equals $LB/d$).",
+     "assumptions": "$m>1$ odd, $\\gcd(m,3)=1$.",
+     "conclusions": "The exact criterion above; nonexistence of solutions when $h_o\\nmid m$; exact count $LB/d$ per block of length $L$ beyond $S$.",
+     "boundaries": "$s=0,1$ never give five. $(n-s)$ is positive since $m2^s>s$. The count is stated as card*d = L*B to avoid division.",
+     "nonvacuity": "$m=5$: d=h=4, B=3, frequency 3/4; $m=17$: d=8, h=16, B=5 (frequency 5/8); 272=17·2^4 gives five.",
+     "why_useful": "Gives for each odd part exactly which exponents of two work, and shows positive periodic frequency whenever any works.",
+     "prerequisites": "Theorem on remainders (c1), Euler's theorem, a uniform-distribution lemma for $c2^s-s$ modulo $D$ proved by induction on $D$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exponents of two giving value five for a fixed odd part, with periodic frequency",
+     "statement": "Let $a(0)=1$ and $a(n)=a(2^n \\bmod n)+a(3^n \\bmod n)$ for $n\\ge1$ (OEIS A374911). Let $m>1$ be odd with $\\gcd(m,3)=1$. Put $d=\\operatorname{ord}_m(2)$, $h=\\operatorname{ord}_m(3)$ (multiplicative orders) and $B=1+\\lfloor\\log_2 m\\rfloor$. For $s\\ge0$ and $n=m2^s$: $a(n)=5$ iff $s\\ge2$, $h\\mid n$ and $(n-s)\\bmod d<B$. For an integer $u$ write $v_2(u)$ for its 2-adic valuation and $u_o=u/2^{v_2(u)}$ for its odd part. If $h_o\\nmid m$, no $s$ gives $a(m2^s)=5$. If $h_o\\mid m$, put $S=\\max(2,v_2(h),v_2(d))$, $e=\\operatorname{ord}_{d_o}(2)$ if $d_o>1$ and $e=1$ if $d_o=1$, and $L=\\operatorname{lcm}(d,e)$. Then for every $s_0\\ge S$, exactly $LB/d$ values of $s\\in[s_0,s_0+L)$ satisfy $a(m2^s)=5$ (equivalently, their number times $d$ equals $LB$).",
+     "motivation": "For each odd part it determines exactly which powers of two work, and shows that whenever one works, the successful exponents have a positive periodic frequency.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the remainder characterization c1; the sufficiency lifting identity was also found independently by Medrov. It extends the parity question of Bryle Morga.",
+     "contribution": "The remainder criterion of c1 is translated into conditions on $m2^s$ using Euler's theorem and the orders of 2 and 3 modulo $m$. A uniform-distribution lemma for $c\\,2^s-s$ modulo $D$, proved by induction on $D$, then gives the exact count $LB/d$ in every block of $L$ consecutive exponents."
+    },
+    "zh": {
+     "title": "固定奇数部分时使取值为五的二的幂指数及其周期频率",
+     "statement": "设 $a(0)=1$，$a(n)=a(2^n \\bmod n)+a(3^n \\bmod n)$（$n\\ge1$，OEIS A374911）。设 $m>1$ 为奇数且 $\\gcd(m,3)=1$。记 $d=\\operatorname{ord}_m(2)$，$h=\\operatorname{ord}_m(3)$（乘法阶），$B=1+\\lfloor\\log_2 m\\rfloor$。对 $s\\ge0$ 与 $n=m2^s$：$a(n)=5$ 当且仅当 $s\\ge2$，$h\\mid n$，且 $(n-s)\\bmod d<B$。对整数 $u$，$v_2(u)$ 表示其 2-adic 赋值，$u_o=u/2^{v_2(u)}$ 为其奇部。若 $h_o\\nmid m$，则没有 $s$ 使 $a(m2^s)=5$。若 $h_o\\mid m$，令 $S=\\max(2,v_2(h),v_2(d))$，当 $d_o>1$ 时 $e=\\operatorname{ord}_{d_o}(2)$，当 $d_o=1$ 时 $e=1$，并令 $L=\\operatorname{lcm}(d,e)$。则对每个 $s_0\\ge S$，区间 $[s_0,s_0+L)$ 内恰有 $LB/d$ 个 $s$ 满足 $a(m2^s)=5$（等价地，其个数乘以 $d$ 等于 $LB$）。",
+     "motivation": "对每个奇数部分，它精确确定哪些二的幂指数可行，并说明只要有可行指数，成功的指数就具有正的周期频率。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，使用了余数刻画定理 c1；充分性的提升恒等式也由 Medrov 独立发现。它推广了 Bryle Morga 的奇偶性问题。",
+     "contribution": "利用欧拉定理以及 2、3 模 $m$ 的阶，把 c1 的余数判别准则转化为关于 $m2^s$ 的条件。再用关于 $c\\,2^s-s$ 模 $D$ 的均匀分布引理（对 $D$ 归纳证明），得到每个长为 $L$ 的连续指数块中恰有 $LB/d$ 个成功指数。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The most technical statement: several orders, valuations and a periodic count, resting on c1.",
+     "zh": "这是技术性最强的命题：涉及多个阶、赋值和周期计数，并依赖 c1。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-6a8ae10e52072ecc27b13a3c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Hypotheses are m odd, m>1, coprime to 3. d,h,B,S,e,L are defined as in the source: orderOf in ZMod m, B=1+Nat.log 2 m (the floor of log2), v_2 by padicValNat, and the odd part as h/2^v2(h). e is the order of 2 mod d_o if d_o>1 and otherwise 1. The three conjuncts correspond to the criterion for all s>=0, the no-solutions claim when h_o does not divide m, and the block count for every start s0>=S over Ico s0 (s0+L). The parenthesization binds as intended."
+   },
+   "provenance": {
+    "whole_key": "f97c07358cb4f85f08fabf98cf9021b932fbd16c7d92134bd743251e8cb03e3c",
+    "child_key": "54201ed17b7addc8fa67a58c086046a8f600b2c25eed5b6befa3a3a8743cbbfc",
+    "whole_proposal_sha256": "fa1b4ed9600a984323163dd4800303768c71b03735518118f5382f7a7c182058",
+    "whole_audit_sha256": "05c93c26cc3604004d3de2efd66c2acc6d9c65c15c579f13e8b566955c0c87e0",
+    "proposal_sha256": "815b24238fe4f5bbc024367a0e5bb4a4ee7e72370dbfe4f1112c4c938b29d397",
+    "audit_sha256": "7fced923570854924b696afdab487abbb5a4a49cd5f4eca5ae3c32addafbdd62"
+   }
+  },
+  {
+   "id": "direct-e59c50f4f61952a3676196c9",
+   "candidate": "c4",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "3815bced3757632800fde678a0b66ea6be9080909f1cdc2db1142995c42d3f7d",
+    "bytes": 13103,
+    "locator": "quote_1: bytes 8981..9137 sha256 1ce613ea5128ac0a1eba520ae692cf4e3dc13f9ad9b9b1001f93b78b9ce71c91"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(0)=1, b(n)=b(A^n mod n)+b(C^n mod n) for n>=1 (bases 2,3 replaced by A,C).\ndef seqA (A C : ℕ) : ℕ → ℕ\n  | n =>\n    if h : n = 0 then 1\n    else\n      have h1 : A ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      have h2 : C ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      seqA A C (A ^ n % n) + seqA A C (C ^ n % n)\ntermination_by n => n\n\ndef wishpool_target_prop : Prop :=\n  (∀ A C : ℕ, 2 ≤ A → 2 ≤ C → Nat.Coprime A C →\n    ((∃ n : ℕ, seqA A C n = 3) ↔ (1 < Nat.gcd A (C - 1) ∨ 1 < Nat.gcd C (A - 1)))) ∧\n  ¬ ∃ n : ℕ, seqA 3 5 n = 3\n",
+   "target_sha256": "8548bea60036d901bda837b05e7a2adfe1eb44f75a3299978640991f3fbbbf7a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8548bea60036d901bda837b05e7a2adfe1eb44f75a3299978640991f3fbbbf7a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:44.565849317Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$b(0)=1$ and $b(n)=b(A^n\\bmod n)+b(C^n\\bmod n)$ for $n\\ge1$, where $A,C\\ge2$ are coprime integers (the source: replace 2,3 by coprime $A,C\\ge2$, retaining initial value one).",
+     "domains": "$A,C$ integers $\\ge2$, coprime; $n\\ge0$.",
+     "quantifiers": "For all coprime $A,C\\ge2$: (exists $n$ with $b(n)=3$) iff ($\\gcd(A,C-1)>1$ or $\\gcd(C,A-1)>1$). Consequently for $(A,C)=(3,5)$ no $n$ has $b(n)=3$.",
+     "assumptions": "$A,C\\ge2$ and $\\gcd(A,C)=1$.",
+     "conclusions": "The iff, and the non-occurrence of 3 for bases 3,5 (so b is not surjective there).",
+     "boundaries": "Index 0 gives 1; only index 1 gives 2 by coprimality.",
+     "nonvacuity": "For $(A,C)=(2,3)$: gcd(3,1)=1, gcd(2,2)=2>1, so 3 occurs (b(2)=3 matches a). For (3,5): gcd(3,4)=1, gcd(5,2)=1 so 3 does not occur.",
+     "why_useful": "Gives a negative answer to Morga's question whether distinct prime supports suffice for surjectivity.",
+     "prerequisites": "Least-prime-divisor order argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Value three in the two-base recursion; the bases three and five are not surjective",
+     "statement": "Let $A,C\\ge2$ be coprime integers and define $b(0)=1$, $b(n)=b(A^n\\bmod n)+b(C^n\\bmod n)$ for $n\\ge1$. Then $b(n)=3$ for some $n$ if and only if $\\gcd(A,C-1)>1$ or $\\gcd(C,A-1)>1$. In particular, for $(A,C)=(3,5)$ the value three never occurs, so $b$ is not surjective onto the positive integers.",
+     "motivation": "Morga asked whether the recursion with other coprime bases is still surjective, for instance whether distinct prime supports suffice. The result answers this negatively. The pair $(2,3)$ gives A374911.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering Bryle Morga's Math.SE question negatively.",
+     "contribution": "By coprimality only index 1 gives the value two. A value three requires an index whose remainders give values one and two, and a least-prime-divisor and order argument shows this happens exactly under the stated gcd condition. For $(3,5)$ both gcds equal 1."
+    },
+    "zh": {
+     "title": "双底递推中的取值三；底数三与五不满射",
+     "statement": "设 $A,C\\ge2$ 为互素整数，定义 $b(0)=1$，$b(n)=b(A^n\\bmod n)+b(C^n\\bmod n)$（$n\\ge1$）。则存在 $n$ 使 $b(n)=3$ 当且仅当 $\\gcd(A,C-1)>1$ 或 $\\gcd(C,A-1)>1$。特别地，对 $(A,C)=(3,5)$，取值三从不出现，故 $b$ 不是到正整数的满射。",
+     "motivation": "Morga 询问换用其他互素底数后该递推是否仍为满射，例如不同的素数支撑是否足够。该结果给出否定回答。数对 $(2,3)$ 对应 A374911。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，对 Bryle Morga 的 Math.SE 问题给出否定回答。",
+     "contribution": "由互素性，只有下标 1 取值二。取值三要求某下标的余数分别给出值一和值二，而最小素因子与阶的论证表明这恰在所述最大公因数条件下发生。对 $(3,5)$，两个最大公因数都等于 1。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Self-contained and independent of the other results, but needs a least-prime-divisor argument.",
+     "zh": "自成一体、独立于其他结果，但需要最小素因子的论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "seqA A C is the source's generalized recursion with initial value 1 for coprime A,C>=2. The iff 'exists n, b(n)=3 iff gcd(A,C-1)>1 or gcd(C,A-1)>1' is exactly the corollary; C-1 and A-1 are genuine subtractions because A,C>=2. The second conjunct, that 3 never occurs for (3,5), expresses the 'negative answer' (non-surjectivity) concretely and follows from gcd(3,4)=gcd(5,2)=1."
+   },
+   "provenance": {
+    "whole_key": "f97c07358cb4f85f08fabf98cf9021b932fbd16c7d92134bd743251e8cb03e3c",
+    "child_key": "c9c896d845c5239aadf2714b04b620e54f1ecb8e38a5daa3c860f15782fa6fc5",
+    "whole_proposal_sha256": "fa1b4ed9600a984323163dd4800303768c71b03735518118f5382f7a7c182058",
+    "whole_audit_sha256": "05c93c26cc3604004d3de2efd66c2acc6d9c65c15c579f13e8b566955c0c87e0",
+    "proposal_sha256": "85cdeb13ede643fe2bcfaea18daee4ed589d1e455ae61202d106fd897809df0e",
+    "audit_sha256": "fd4a000d7f60b0a24933aa86442979afc26e707bad556da43a2f175428a19940"
+   }
+  },
+  {
+   "id": "direct-50e5bc122c7679764c28088d",
+   "candidate": "c5",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "3815bced3757632800fde678a0b66ea6be9080909f1cdc2db1142995c42d3f7d",
+    "bytes": 13103,
+    "locator": "quote_1: bytes 9532..9601 sha256 45a8678ffd258e58c1cc43e014190860ec016078be97452cfa6c1a9bb3ac40ac"
+   },
+   "lean": "import Mathlib\n\n-- Source: a(0)=1, a(n)=a(x_n)+a(y_n) for n>=1, x_n = 2^n mod n, y_n = 3^n mod n.\ndef seqA (A C : ℕ) : ℕ → ℕ\n  | n =>\n    if h : n = 0 then 1\n    else\n      have h1 : A ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      have h2 : C ^ n % n < n := Nat.mod_lt _ (Nat.pos_of_ne_zero h)\n      seqA A C (A ^ n % n) + seqA A C (C ^ n % n)\ntermination_by n => n\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∃ n : ℕ, seqA 2 3 n = k\n",
+   "target_sha256": "ea41e6966a7fa6c5b017c6314df95908c9a05ae7afa6bb9265aae5c2aea101c2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ea41e6966a7fa6c5b017c6314df95908c9a05ae7afa6bb9265aae5c2aea101c2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:56.105949381Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "$a$ as in A374911: $a(0)=1$, $a(n)=a(2^n\\bmod n)+a(3^n\\bmod n)$.",
+     "domains": "$k$ positive integer, $n$ natural number.",
+     "quantifiers": "For all $k\\ge1$ there exists $n\\ge0$ with $a(n)=k$.",
+     "assumptions": "None.",
+     "conclusions": "The sequence $a$ takes every positive integer value (surjectivity onto positive integers, the conjecture of Morga for the pair 2,3 about the recursion being surjective).",
+     "boundaries": "Values 1-5 are known to occur (indices 0,1,2,3,20); value 0 never occurs since a is positive.",
+     "nonvacuity": "Values 1 through 5 are attained (a(0)=1, a(1)=2, a(2)=3, a(3)=4, a(20)=5), so the statement is not obviously false.",
+     "why_useful": "Settles whether the recursion with bases 2,3 hits every positive integer; the paper shows other base pairs (3,5) fail.",
+     "prerequisites": "None known; the paper's characterizations of values up to five are partial progress."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Open question: does A374911 take every positive integer value?",
+     "statement": "Let $a(0)=1$ and $a(n)=a(2^n \\bmod n)+a(3^n \\bmod n)$ for $n\\ge1$ (OEIS A374911). Is it true that for every integer $k\\ge1$ there exists $n\\ge0$ with $a(n)=k$?",
+     "motivation": "The two-base recursion is natural, and other base pairs such as $(3,5)$ fail to be surjective, so whether $(2,3)$ is surjective is the natural open case.",
+     "credit": "Posed by Bryle Morga as a question about surjectivity of the recursion. The paper states that the case of the pair $2,3$ remains unresolved. The precise form given here is our reading of the paper's general question.",
+     "contribution": "Values 1 to 5 are known to occur (indices 0, 1, 2, 3, 20); the paper characterizes the indices of these values and shows that bases $(3,5)$ fail. Whether every positive integer occurs for $(2,3)$ remains open."
+    },
+    "zh": {
+     "title": "开放问题：A374911 是否取遍所有正整数？",
+     "statement": "设 $a(0)=1$，$a(n)=a(2^n \\bmod n)+a(3^n \\bmod n)$（$n\\ge1$，OEIS A374911）。是否对每个整数 $k\\ge1$，都存在 $n\\ge0$ 使 $a(n)=k$？",
+     "motivation": "双底递推本身很自然，而其他底数对（如 $(3,5)$）并非满射，因此 $(2,3)$ 是否满射是自然的开放情形。",
+     "credit": "由 Bryle Morga 作为关于该递推满射性的问题提出。论文指出数对 $2,3$ 的情形仍未解决。此处的精确表述是我们对论文一般性问题的理解。",
+     "contribution": "已知 1 至 5 的值都会出现（下标 0、1、2、3、20），论文刻画了这些值的下标，并证明底数 $(3,5)$ 不满射。$(2,3)$ 是否取遍所有正整数仍然未解决。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "An open problem with no known approach.",
+     "zh": "这是没有已知思路的开放问题。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-6a8ae10e52072ecc27b13a3c"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-4ebb0414185173ec332b500a"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The paper explicitly leaves open the conjecture for the pair (2,3), and the natural content is that a takes every positive integer value. The Lean statement 'forall k>=1, exists n, seqA 2 3 n = k' encodes this with the correct recursion. It is nontrivial, since values 1 to 5 are attained, and it is not claimed to be proved. The source_form 'conjecture' matches the quoted word."
+   },
+   "provenance": {
+    "whole_key": "f97c07358cb4f85f08fabf98cf9021b932fbd16c7d92134bd743251e8cb03e3c",
+    "child_key": "97382a5cb5d5794bdb718245214d8bc7782ee72e3851bb7338414017dace9bcc",
+    "whole_proposal_sha256": "fa1b4ed9600a984323163dd4800303768c71b03735518118f5382f7a7c182058",
+    "whole_audit_sha256": "05c93c26cc3604004d3de2efd66c2acc6d9c65c15c579f13e8b566955c0c87e0",
+    "proposal_sha256": "8d586134e5fee1a2ce62844b7825cfc984332c030e628b1227a99b941a213488",
+    "audit_sha256": "5e74fe040f3c49c856dc4921a974cd855036b07d9d5a9fd83b1b8db7b50c4d47"
+   },
+   "source_form": "conjecture"
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Corollary for 5·2^s and 17·2^s",
+   "reason": "trivial_specialization_of:c3"
+  }
+ ]
+}

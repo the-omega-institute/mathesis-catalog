@@ -1,0 +1,358 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "brinkley-fickus-jasper-mixon-2026-suntf-problem-43",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25416171-stratified-unit-norm-tight-frames-with-prescribed-layers-answering-the",
+  "revision": "624f4228eda16c4afb8f0130679a6395bedf4106",
+  "tree": "83cdb9d7bcf2a37f4aa8af61592d5ededb003fc2"
+ },
+ "archive_sha256": "dce5a3160ad4955ba6a3702ab6843cf95f66789810ffc6021355ce8f481e537e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25416171\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25416172\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6840, \"sha256\": \"dce5a3160ad4955ba6a3702ab6843cf95f66789810ffc6021355ce8f481e537e\", \"url\": \"/api/v1/collected-papers/brinkley-fickus-jasper-mixon-2026-suntf-problem-43/files/source?version=1\"}, \"work\": \"brinkley-fickus-jasper-mixon-2026-suntf-problem-43\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-6f58a498a6fe24c5d5255f0d",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "6a478fa8667da2f2a7231025f64b065501a5c387cc2d435997014a6d44b4b5d5",
+    "bytes": 15101,
+    "locator": "quote_1: bytes 2582..2784 sha256 c0049877c7003b6c4b784f76a12e56d2a9a5300b2dfe6251522ce8be1e3fe0ab; quote_2: bytes 2894..2936 sha256 d4982d0371985a973c7f6ccdfda3eabf20f052cd59413f57d638dc405738f6e3"
+   },
+   "lean": "import Mathlib\n\n-- Unit norm tight frame of N vectors in 𝕜^D (source, Section 1: unit columns a_i with sum a_i a_i^* = (N/D) I_D).\ndef IsUNTF {𝕜 : Type} [RCLike 𝕜] (D N : ℕ) (a : Fin N → EuclideanSpace 𝕜 (Fin D)) : Prop :=\n  (∀ i, ‖a i‖ = 1) ∧ ∀ v : EuclideanSpace 𝕜 (Fin D), ∑ i, inner 𝕜 (a i) v • a i = ((N : 𝕜) / (D : 𝕜)) • v\n\n-- Stack of R unit norm tight frames, stratified: average squared inner product for distinct labels is the\n-- (forced) value (N-D)/(D(N-1)) (source, Theorem 1 and Section 1.1).\ndef IsStratStack {𝕜 : Type} [RCLike 𝕜] (D N R : ℕ) (a : Fin R → Fin N → EuclideanSpace 𝕜 (Fin D)) : Prop :=\n  (∀ r, IsUNTF D N (a r)) ∧\n  ∀ i j : Fin N, i ≠ j →\n    (1 / (R : ℝ)) * ∑ r, ‖inner 𝕜 (a r i) (a r j)‖ ^ 2 = ((N : ℝ) - D) / ((D : ℝ) * ((N : ℝ) - 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ N D : ℕ, 1 < D → D ≤ N →\n    ∃ R0 : ℕ, 0 < R0 ∧ ∀ R : ℕ, R0 ≤ R →\n      (∃ a : Fin R → Fin N → EuclideanSpace ℝ (Fin D), IsStratStack D N R a) ∧\n      (∃ a : Fin R → Fin N → EuclideanSpace ℂ (Fin D), IsStratStack D N R a)\n",
+   "target_sha256": "5154a4f98c250b153a6444241e0dbcd8897bf9c5dee5f0f8fe417886fb4e5ca8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5154a4f98c250b153a6444241e0dbcd8897bf9c5dee5f0f8fe417886fb4e5ca8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:59:42.754107531Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Unit norm tight frame (UNTF) of N vectors in F^D (F = R or C): unit vectors a_1..a_N with sum_i a_i a_i^* = (N/D) I_D. A stack of R such frames (a_{r,i}) is stratified if the average over r of |<a_{r,i},a_{r,j}>|^2 is independent of the pair i≠j; the source shows the common value is forced to be c=(N-D)/(D(N-1)).",
+     "domains": "N, D, R positive integers; a_{r,i} in R^D (real case) or C^D (complex case), r in 1..R, i in 1..N.",
+     "quantifiers": "For all integers N ≥ D > 1, there exists a positive integer R_0 (depending on D,N, and the same for R and C) such that for all integers R ≥ R_0 there exist R UNTFs (each of N vectors in dimension D) with, for all i≠j, (1/R) sum_r |<a_{r,i},a_{r,j}>|^2 = (N-D)/(D(N-1)).",
+     "assumptions": "N ≥ D > 1 integers. No other hypothesis.",
+     "conclusions": "Existence of a stratified stack of R UNTFs for every R ≥ R_0, over R and also over C with the same R_0.",
+     "boundaries": "N=D (orthonormal basis) and N=D+1 (simplex) included; D=1 excluded by hypothesis; repeated layers allowed.",
+     "nonvacuity": "Source gives explicit constructions: orthonormal bases when N=D, regular simplex when N=D+1, and for D≤N-2 the permutation stack plus perturbation; the family of UNTFs is nonempty.",
+     "why_useful": "Answers Problem 4.3 of BFJM affirmatively: removes arithmetic restrictions (prime power N, parity) on layer counts.",
+     "prerequisites": "Lemma on spans of permutations of W; inverse function theorem; real orthonormal Fourier rows; Naimark complementation; permutation stack of BFJM Theorem 4.1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Stratified tight-frame stacks exist for all sufficiently large layer counts",
+     "statement": "A unit norm tight frame (UNTF) of $N$ vectors in $\\mathbb F^D$ ($\\mathbb F=\\mathbb R$ or $\\mathbb C$) is a family of unit vectors $a_1,\\dots,a_N$ with $\\sum_i a_ia_i^*=\\tfrac ND I_D$. A stack of $R$ UNTFs $(a_{r,i})$ is stratified if $\\frac1R\\sum_{r}|\\langle a_{r,i},a_{r,j}\\rangle|^2$ is the same for all pairs $i\\ne j$; this value is forced to be $c=\\frac{N-D}{D(N-1)}$. Claim: for all integers $N\\ge D>1$ there is a positive integer $R_0(D,N)$ such that for every $R\\ge R_0$ there exist $R$ UNTFs of $N$ vectors in $\\mathbb F^D$ forming a stratified stack, i.e. $\\frac1R\\sum_r|\\langle a_{r,i},a_{r,j}\\rangle|^2=\\frac{N-D}{D(N-1)}$ for all $i\\ne j$. The same $R_0$ works over $\\mathbb R$ and $\\mathbb C$.",
+     "motivation": "Brinkley, Fickus, Jasper and Mixon asked for which layer counts $R$ a stratified stack of UNTFs exists; known constructions needed arithmetic restrictions on the layer count. This result shows that no such restrictions matter for large $R$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering Problem 4.3 of Brinkley, Fickus, Jasper and Mixon (BFJM). It builds on BFJM (Theorem 4.1, Corollary 4.11) and uses a span fact from Filmus–Mossel.",
+     "contribution": "The proof starts from the stack of all $N!$ permuted copies of one frame, which is stratified, and perturbs it using the inverse function theorem; the span lemma for permutations makes the perturbation map reach the needed directions. Remainders in the layer count are absorbed by combining stacks. The small cases $N=D$ and $N=D+1$ are handled by orthonormal bases and the regular simplex."
+    },
+    "zh": {
+     "title": "层数足够大时分层紧框架堆叠总存在",
+     "statement": "$\\mathbb F^D$($\\mathbb F=\\mathbb R$ 或 $\\mathbb C$)中 $N$ 个向量的单位范数紧框架(UNTF)是单位向量族 $a_1,\\dots,a_N$,满足 $\\sum_i a_ia_i^*=\\tfrac ND I_D$。$R$ 个 UNTF 的堆叠 $(a_{r,i})$ 称为分层的,若 $\\frac1R\\sum_{r}|\\langle a_{r,i},a_{r,j}\\rangle|^2$ 对所有 $i\\ne j$ 取同一值;该值必为 $c=\\frac{N-D}{D(N-1)}$。命题:对所有整数 $N\\ge D>1$,存在正整数 $R_0(D,N)$,使得对每个 $R\\ge R_0$,都存在 $\\mathbb F^D$ 中 $R$ 个由 $N$ 个向量构成的 UNTF 组成分层堆叠,即对所有 $i\\ne j$ 有 $\\frac1R\\sum_r|\\langle a_{r,i},a_{r,j}\\rangle|^2=\\frac{N-D}{D(N-1)}$。同一个 $R_0$ 对 $\\mathbb R$ 与 $\\mathbb C$ 都适用。",
+     "motivation": "Brinkley、Fickus、Jasper 与 Mixon 询问对哪些层数 $R$ 存在 UNTF 的分层堆叠;已知构造需要对层数施加算术限制。该结果表明当 $R$ 足够大时这些限制不起作用。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回答了 Brinkley、Fickus、Jasper 与 Mixon(BFJM)的问题 4.3。它建立在 BFJM(定理 4.1、推论 4.11)之上,并使用 Filmus–Mossel 的一个张成性事实。",
+     "contribution": "证明从同一框架的全部 $N!$ 个置换副本构成的(分层)堆叠出发,用反函数定理进行扰动;置换的张成引理保证扰动映射覆盖所需方向。层数的余数通过组合堆叠吸收。小情形 $N=D$ 与 $N=D+1$ 分别由标准正交基与正则单纯形处理。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The main existence theorem, needing perturbation analysis and the span lemma.",
+     "zh": "主要存在性定理,需要扰动分析和张成引理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-496b63292167884f3cf886c4"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsUNTF encodes unit norm and sum_i <a_i,v>a_i=(N/D)v, which is the frame operator identity sum a_i a_i^* = (N/D)I under Mathlib's conjugate-linear-first-slot convention. The stratified condition uses (1/R)sum|<a_ri,a_rj>|^2 = (N-D)/(D(N-1)) for i≠j with real casts, and the quantifier order N,D → R0 (positive, shared by ℝ and ℂ) → R≥R0 → existence matches Theorem 1 including 'same threshold over C'."
+   },
+   "provenance": {
+    "whole_key": "b0854a3cf0e4d095eccaffc6bbfaa49e4fd78e711604ada6218f11e68fbfc664",
+    "child_key": "b03c49c13e0148f3dd8531fa701ad8cf44e57ec1f10acd3b454c4219a219dfda",
+    "whole_proposal_sha256": "657bc903dce1ede6027094cb9a8bf60847cb16ec3f529340a8504eb6163dd423",
+    "whole_audit_sha256": "e76d443226b7c2a23894592bc2f416e0cc73b49281aeda694d95d381bfa11151",
+    "proposal_sha256": "97123098527a055b0b73e8a367721534d05ccf27cf832b97310c724d30abcc33",
+    "audit_sha256": "4c54ed7cacbdc50589beb03fe2f9a2f2dacf6ed6be73a5124e817a7e4231c398"
+   }
+  },
+  {
+   "id": "direct-496b63292167884f3cf886c4",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "6a478fa8667da2f2a7231025f64b065501a5c387cc2d435997014a6d44b4b5d5",
+    "bytes": 15101,
+    "locator": "quote_1: bytes 3986..4049 sha256 777d7b13c940e21248de40998979a54323b77dfdc73fbab6060643a10f56d0cf"
+   },
+   "lean": "import Mathlib\n\n-- The space W of the source: symmetric edge weights w_{ij} (zero diagonal, indexed by ordered pairs with\n-- w_{ji} = w_{ij}) whose row sums over j ≠ i vanish.\ndef InW (N : ℕ) (w : Fin N → Fin N → ℝ) : Prop :=\n  (∀ i j, w i j = w j i) ∧ (∀ i, w i i = 0) ∧ ∀ i, ∑ j, w i j = 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 4 ≤ N → ∀ w : Fin N → Fin N → ℝ, InW N w → w ≠ 0 →\n    ∀ u : Fin N → Fin N → ℝ, InW N u →\n      u ∈ Submodule.span ℝ (Set.range (fun σ : Equiv.Perm (Fin N) => fun i j => w (σ i) (σ j)))\n",
+   "target_sha256": "209ad6c2901dc755c6891eb662c0f39c19987ab328b050f8f1b44f4e8cf8d6fc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "209ad6c2901dc755c6891eb662c0f39c19987ab328b050f8f1b44f4e8cf8d6fc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:59:53.395116189Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "W is the space of real symmetric edge weights w_{ij} on unordered pairs of [N] with all row sums sum_{j≠i} w_{ij}=0. S_N acts by relabeling indices.",
+     "domains": "N integer ≥ 4; w real vectors indexed by unordered pairs of [N] (encoded as symmetric N×N matrices with zero diagonal).",
+     "quantifiers": "For all N ≥ 4, for all nonzero w in W, the linear span of {σw : σ in S_N} equals W (i.e. every u in W lies in the span).",
+     "assumptions": "N ≥ 4, w ∈ W, w ≠ 0.",
+     "conclusions": "span_R{σ·w : σ ∈ S_N} = W.",
+     "boundaries": "N=4 included; N<4 excluded (W irreducibility fails/trivial). The span is always contained in W.",
+     "nonvacuity": "W has dimension N(N-3)/2 > 0 for N ≥ 4, so nonzero w exist (e.g. the quadrilateral vector e_ij - e_il - e_kj + e_kl).",
+     "why_useful": "Drives the perturbation argument (Theorem 1) and shows the averaging operator is scalar in Theorem 3.",
+     "prerequisites": "Elementary row-sum computation; degree-two case of harmonic multilinear polynomials on a slice (Filmus–Mossel)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Permuted copies of a nonzero balanced edge-weight vector span the balanced space",
+     "statement": "Let $N\\ge4$ and let $W$ be the real space of symmetric edge weights $w_{ij}$ ($i\\ne j$, $w_{ij}=w_{ji}$, zero diagonal) on $[N]$ with all row sums zero: $\\sum_{j\\ne i}w_{ij}=0$ for every $i$. The symmetric group acts by $(\\sigma w)_{ij}=w_{\\sigma i,\\sigma j}$. Claim: for every nonzero $w\\in W$, the real linear span of $\\{\\sigma w:\\sigma\\in S_N\\}$ equals $W$.",
+     "motivation": "This span fact is what makes the perturbation argument work: permuted copies of a frame's Gram data reach every direction of $W$. It also shows that an averaging operator is scalar.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang with an elementary argument; it is the degree-two case of a result in Filmus–Mossel (Section 9.1).",
+     "contribution": "An elementary row-sum computation is used to show that the permuted copies span $W$, which is spanned by quadrilateral vectors such as $e_{ij}-e_{il}-e_{kj}+e_{kl}$. The case $N=4$ is included."
+    },
+    "zh": {
+     "title": "非零平衡边权向量的置换副本张成平衡空间",
+     "statement": "设 $N\\ge4$,$W$ 为 $[N]$ 上对称边权 $w_{ij}$($i\\ne j$,$w_{ij}=w_{ji}$,对角为零)且每行和为零($\\sum_{j\\ne i}w_{ij}=0$)的实空间。对称群作用为 $(\\sigma w)_{ij}=w_{\\sigma i,\\sigma j}$。命题:对每个非零 $w\\in W$,$\\{\\sigma w:\\sigma\\in S_N\\}$ 的实线性张成等于 $W$。",
+     "motivation": "该张成事实使扰动论证成立:框架 Gram 数据的置换副本可到达 $W$ 的每个方向,同时说明某个平均算子是数量算子。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 用初等方法证明;它是 Filmus–Mossel(第 9.1 节)结果的二次情形。",
+     "contribution": "通过初等的行和计算说明置换副本张成 $W$,而 $W$ 由形如 $e_{ij}-e_{il}-e_{kj}+e_{kl}$ 的四边形向量张成。$N=4$ 的情形也包含在内。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained combinatorial linear algebra with no frame theory needed.",
+     "zh": "自包含的组合线性代数,无需框架理论。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "InW encodes symmetric zero-diagonal arrays with zero row sums, the same as W on unordered pairs. The conclusion that every u in W lies in the real span of the permuted copies w(σi,σj), for N≥4 and nonzero w, is exactly the lemma; the N=4 boundary is covered."
+   },
+   "provenance": {
+    "whole_key": "b0854a3cf0e4d095eccaffc6bbfaa49e4fd78e711604ada6218f11e68fbfc664",
+    "child_key": "aa8b0f9e6ce71abffdf3c195f7e7afd29be51dbf311a254ab2b616f942ff21a4",
+    "whole_proposal_sha256": "657bc903dce1ede6027094cb9a8bf60847cb16ec3f529340a8504eb6163dd423",
+    "whole_audit_sha256": "e76d443226b7c2a23894592bc2f416e0cc73b49281aeda694d95d381bfa11151",
+    "proposal_sha256": "44262c74ae9738c858150591860b94d33b1094f3a191591f943ff786619a496d",
+    "audit_sha256": "b5f40b29e3fc8f14c4433ae9ef0d589346d8f36feaa66428907b360c934d0f3e"
+   }
+  },
+  {
+   "id": "direct-357b6f5f8e1ecb93b3f5b5fd",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "6a478fa8667da2f2a7231025f64b065501a5c387cc2d435997014a6d44b4b5d5",
+    "bytes": 15101,
+    "locator": "quote_1: bytes 8197..8377 sha256 bdff0e6cb2c35f778627bf01d5d132000421d3c1d23ef0d8580a12daba93cae2"
+   },
+   "lean": "import Mathlib\n\n-- Unit norm tight frame of N vectors in 𝕜^D (source, Section 1: unit columns a_i with sum a_i a_i^* = (N/D) I_D).\ndef IsUNTF {𝕜 : Type} [RCLike 𝕜] (D N : ℕ) (a : Fin N → EuclideanSpace 𝕜 (Fin D)) : Prop :=\n  (∀ i, ‖a i‖ = 1) ∧ ∀ v : EuclideanSpace 𝕜 (Fin D), ∑ i, inner 𝕜 (a i) v • a i = ((N : 𝕜) / (D : 𝕜)) • v\n\n-- Stratified stack of R unit norm tight frames (source, Section 1, Definition 3.2 of bfjm; the value is forced).\ndef IsStratStack {𝕜 : Type} [RCLike 𝕜] (D N R : ℕ) (a : Fin R → Fin N → EuclideanSpace 𝕜 (Fin D)) : Prop :=\n  (∀ r, IsUNTF D N (a r)) ∧\n  ∀ i j : Fin N, i ≠ j →\n    (1 / (R : ℝ)) * ∑ r, ‖inner 𝕜 (a r i) (a r j)‖ ^ 2 = ((N : ℝ) - D) / ((D : ℝ) * ((N : ℝ) - 1))\n\n-- The stratified stack B of size R contains the prescribed frames A (as layers at distinct positions).\ndef ExtendsStrat {𝕜 : Type} [RCLike 𝕜] (D N s R : ℕ) (A : Fin s → Fin N → EuclideanSpace 𝕜 (Fin D)) : Prop :=\n  ∃ B : Fin R → Fin N → EuclideanSpace 𝕜 (Fin D), IsStratStack D N R B ∧\n    ∃ e : Fin s ↪ Fin R, ∀ r, B (e r) = A r\n\n-- m = N(N-3)/2 (N ≥ 4 here, so the natural subtraction and the division are exact).\ndef wishpool_target_prop : Prop :=\n  ∀ N D s : ℕ, 2 ≤ D → D + 2 ≤ N →\n    ∀ R : ℕ, (N * (N - 3) / 2) ^ 2 + (N * (N - 3) / 2 + 1) * s ≤ R →\n      (∀ A : Fin s → Fin N → EuclideanSpace ℝ (Fin D), (∀ r, IsUNTF D N (A r)) → ExtendsStrat D N s R A) ∧\n      (∀ A : Fin s → Fin N → EuclideanSpace ℂ (Fin D), (∀ r, IsUNTF D N (A r)) → ExtendsStrat D N s R A)\n",
+   "target_sha256": "488fdafdde19cbd505169336dae5d46c035fc8a685dc2d98771f55135a3dce81",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "488fdafdde19cbd505169336dae5d46c035fc8a685dc2d98771f55135a3dce81",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:00:04.652928530Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "UNTF and stratified stack as in c1. 'Extend' means the stratified stack of size R contains the s prescribed frames as s of its layers.",
+     "domains": "N, D, s, R integers; frames in R^D or C^D; m=N(N-3)/2 (an integer for N ≥ 4).",
+     "quantifiers": "For all N, D with 2 ≤ D ≤ N-2, all s ≥ 0, all R ≥ m^2+(m+1)s, and for each field F∈{R,C}: for every choice of s UNTFs A_1..A_s, there exist R UNTFs forming a stratified stack that include A_1..A_s as s distinct layers.",
+     "assumptions": "2 ≤ D ≤ N-2; s ≥ 0; R ≥ m^2+(m+1)s; the prescribed frames are UNTFs.",
+     "conclusions": "A stratified stack of size R, containing the prescribed s layers.",
+     "boundaries": "s=0 gives plain existence for R ≥ m^2; D=2 and D=N-2 included; D=1, N-1, N excluded.",
+     "nonvacuity": "UNTFs exist for D≤N (source: nonempty by the construction in Theorem 1), so prescribed frames exist; m≥2 for N≥5 (D≥2, N≥4).",
+     "why_useful": "Gives an explicit polynomial threshold for layer counts, even when layers are fixed in advance.",
+     "prerequisites": "Lemma (span of permutations), Cahill–Mixon–Strawn connectivity of UNTF varieties, Kane's equal-weight design theorem, averaging over (N-1)-cycles."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Completing prescribed layers to a stratified stack of every size above an explicit threshold",
+     "statement": "Unit norm tight frames (UNTFs) of $N$ vectors in $\\mathbb F^D$ ($\\mathbb F=\\mathbb R$ or $\\mathbb C$) satisfy $\\sum_i a_ia_i^*=\\tfrac ND I_D$ with unit vectors $a_i$. A stack of $R$ UNTFs is stratified if $\\frac1R\\sum_{r}|\\langle a_{r,i},a_{r,j}\\rangle|^2$ is independent of the pair $i\\ne j$ (the value is forced to be $\\frac{N-D}{D(N-1)}$). Let $2\\le D\\le N-2$, $m=N(N-3)/2$, $s\\ge0$. Claim: over $\\mathbb R$ and over $\\mathbb C$, for any $s$ prescribed UNTFs $A_1,\\dots,A_s$ and every integer $R\\ge m^2+(m+1)s$, there is a stratified stack of $R$ UNTFs in which $A_1,\\dots,A_s$ occur as $s$ distinct layers.",
+     "motivation": "It gives an explicit, polynomial layer-count threshold, valid even when some layers are fixed in advance.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering Problem 4.3 of Brinkley, Fickus, Jasper and Mixon. It uses Kane's equal-weight design theorem and the path-connectedness of UNTF varieties of Cahill–Mixon–Strawn.",
+     "contribution": "Using the span lemma, averaging over $(N-1)$-cycles acts as a scalar on the space $W$ of dimension $m$, so the deviation from stratification lives in an $m$-dimensional space. Kane's design theorem gives equal-weight combinations of frames, joined to the prescribed layers via path-connectedness, that cancel the deviation. Counting the layers used yields the bound $m^2+(m+1)s$."
+    },
+    "zh": {
+     "title": "将给定层补全为大于显式阈值的任意层数的分层堆叠",
+     "statement": "$\\mathbb F^D$($\\mathbb F=\\mathbb R$ 或 $\\mathbb C$)中 $N$ 个向量的单位范数紧框架(UNTF)由单位向量 $a_i$ 构成,满足 $\\sum_i a_ia_i^*=\\tfrac ND I_D$。$R$ 个 UNTF 的堆叠称为分层的,若 $\\frac1R\\sum_{r}|\\langle a_{r,i},a_{r,j}\\rangle|^2$ 与 $i\\ne j$ 的选取无关(该值必为 $\\frac{N-D}{D(N-1)}$)。设 $2\\le D\\le N-2$,$m=N(N-3)/2$,$s\\ge0$。命题:在 $\\mathbb R$ 与 $\\mathbb C$ 上,对任意 $s$ 个给定的 UNTF $A_1,\\dots,A_s$ 以及每个整数 $R\\ge m^2+(m+1)s$,存在由 $R$ 个 UNTF 组成的分层堆叠,其中 $A_1,\\dots,A_s$ 作为 $s$ 个不同的层出现。",
+     "motivation": "给出显式的多项式层数阈值,即使部分层事先固定也成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回答了 Brinkley、Fickus、Jasper 与 Mixon 的问题 4.3。它使用 Kane 的等权设计定理以及 Cahill–Mixon–Strawn 关于 UNTF 簇道路连通的结果。",
+     "contribution": "借助张成引理,对 $(N-1)$-轮换的平均在 $m$ 维空间 $W$ 上是数量算子,故偏离分层的量位于 $m$ 维空间中。Kane 的设计定理给出等权框架组合,经道路连通性与给定层相连,可抵消该偏差。统计所用层数得到界 $m^2+(m+1)s$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Strongest quantitative result; relies on heavy external theorems.",
+     "zh": "最强的定量结果,依赖较深的外部定理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-496b63292167884f3cf886c4"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "With 2≤D, D+2≤N we have N≥4, so natural-number N-3 and the division by 2 are exact (N(N-3) is even), so m is correct. The statement for any s, R≥m^2+(m+1)s, either field, any s prescribed UNTFs, produces a stratified stack of size R containing them via an injective embedding of layers, which is the intended meaning of 'extend'; s≤R holds automatically."
+   },
+   "provenance": {
+    "whole_key": "b0854a3cf0e4d095eccaffc6bbfaa49e4fd78e711604ada6218f11e68fbfc664",
+    "child_key": "d129498e8ff717d7c8b98bd22d2074b2bed56727df341860ee39a5f690c8be36",
+    "whole_proposal_sha256": "657bc903dce1ede6027094cb9a8bf60847cb16ec3f529340a8504eb6163dd423",
+    "whole_audit_sha256": "e76d443226b7c2a23894592bc2f416e0cc73b49281aeda694d95d381bfa11151",
+    "proposal_sha256": "3e5359b439e585ebc9f2d980205d8e75b8633675454d22b6051ac2059bb9b802",
+    "audit_sha256": "4097ea49cfcd90a1402e3b547d7eaef5f71a036278fccec83239973acb275f09"
+   }
+  },
+  {
+   "id": "direct-fd23aef01954a3fd02bdb287",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "6a478fa8667da2f2a7231025f64b065501a5c387cc2d435997014a6d44b4b5d5",
+    "bytes": 15101,
+    "locator": "quote_1: bytes 11623..11722 sha256 9af7882740a3efc905625fd532eeff9f0e1d617ea41db5188005d8364511b461"
+   },
+   "lean": "import Mathlib\n\n-- Unit norm tight frame of N vectors in 𝕜^D (source, Section 1: unit columns a_i with sum a_i a_i^* = (N/D) I_D).\ndef IsUNTF {𝕜 : Type} [RCLike 𝕜] (D N : ℕ) (a : Fin N → EuclideanSpace 𝕜 (Fin D)) : Prop :=\n  (∀ i, ‖a i‖ = 1) ∧ ∀ v : EuclideanSpace 𝕜 (Fin D), ∑ i, inner 𝕜 (a i) v • a i = ((N : 𝕜) / (D : 𝕜)) • v\n\n-- Stratified stack of R unit norm tight frames (source, Section 1; the value is forced).\ndef IsStratStack {𝕜 : Type} [RCLike 𝕜] (D N R : ℕ) (a : Fin R → Fin N → EuclideanSpace 𝕜 (Fin D)) : Prop :=\n  (∀ r, IsUNTF D N (a r)) ∧\n  ∀ i j : Fin N, i ≠ j →\n    (1 / (R : ℝ)) * ∑ r, ‖inner 𝕜 (a r i) (a r j)‖ ^ 2 = ((N : ℝ) - D) / ((D : ℝ) * ((N : ℝ) - 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ D : ℕ, (D = 2 ∨ D = 3) → ∀ R : ℕ,\n    ((∃ a : Fin R → Fin 5 → EuclideanSpace ℝ (Fin D), IsStratStack D 5 R a) ↔ 2 ≤ R) ∧\n    ((∃ a : Fin R → Fin 5 → EuclideanSpace ℂ (Fin D), IsStratStack D 5 R a) ↔ 2 ≤ R)\n",
+   "target_sha256": "4ffecaeae58e87d4613cb1b7e1ac01ce4c9a5e6e58f13192db6e65060039952c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4ffecaeae58e87d4613cb1b7e1ac01ce4c9a5e6e58f13192db6e65060039952c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:00:17.208733689Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "UNTF and stratified stack as in c1 (N=5).",
+     "domains": "D ∈ {2,3}; R a natural number; frames in R^D or C^D.",
+     "quantifiers": "For D∈{2,3} and each field, a stratified stack of R UNTFs of 5 vectors in dimension D exists iff R ≥ 2.",
+     "assumptions": "N=5, D ∈ {2,3}.",
+     "conclusions": "Existence iff R ≥ 2; in particular R=1 is impossible (stratified Gerzon bound gives N ≤ 4) and R=0 meaningless.",
+     "boundaries": "R=1 excluded (impossible), R=2,3 realized by explicit layers, all R≥2 by stacking twos and threes.",
+     "nonvacuity": "Explicit layers in the source: columns (1,0) and four columns (√(3/8), ±√(5/8)) with sign rows, giving 3 layers; BFJM Example 4.4 gives two layers.",
+     "why_useful": "Fully resolves the layer-count question in the smallest nontrivial case.",
+     "prerequisites": "BFJM Example 4.4 (two layers), explicit three-layer construction, stratified Gerzon bound (BFJM Thm 4.1(b)), Naimark complementation (Thm 4.1(c))."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exactly which layer counts occur for five vectors in dimension two or three",
+     "statement": "Unit norm tight frames (UNTFs) of $5$ vectors in $\\mathbb F^D$ ($\\mathbb F=\\mathbb R$ or $\\mathbb C$) satisfy $\\sum_i a_ia_i^*=\\tfrac 5D I_D$ with unit vectors $a_i$. A stack of $R$ UNTFs is stratified if $\\frac1R\\sum_{r}|\\langle a_{r,i},a_{r,j}\\rangle|^2$ is independent of the pair $i\\ne j$ (the value is forced to be $\\frac{5-D}{4D}$). Let $D\\in\\{2,3\\}$. Claim: over $\\mathbb R$ and over $\\mathbb C$, a stratified stack of $R$ such UNTFs exists if and only if $R\\ge2$.",
+     "motivation": "It settles the layer-count question completely in the smallest nontrivial case.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on BFJM Example 4.4 (two layers) and Theorem 4.1(b),(c) of Brinkley, Fickus, Jasper and Mixon.",
+     "contribution": "Two layers come from BFJM Example 4.4 and three from an explicit construction; stacking twos and threes gives every $R\\ge2$. The case $R=1$ is impossible by the stratified Gerzon bound, which forces $N\\le4$ for a single layer, and Naimark complementation transfers between $D=2$ and $D=3$."
+    },
+    "zh": {
+     "title": "五个向量在二维或三维中可取的层数恰为何值",
+     "statement": "$\\mathbb F^D$($\\mathbb F=\\mathbb R$ 或 $\\mathbb C$)中 $5$ 个向量的单位范数紧框架(UNTF)由单位向量 $a_i$ 构成,满足 $\\sum_i a_ia_i^*=\\tfrac 5D I_D$。$R$ 个 UNTF 的堆叠称为分层的,若 $\\frac1R\\sum_{r}|\\langle a_{r,i},a_{r,j}\\rangle|^2$ 与 $i\\ne j$ 的选取无关(该值必为 $\\frac{5-D}{4D}$)。设 $D\\in\\{2,3\\}$。命题:在 $\\mathbb R$ 与 $\\mathbb C$ 上,由 $R$ 个这样的 UNTF 构成的分层堆叠存在当且仅当 $R\\ge2$。",
+     "motivation": "在最小的非平凡情形中完全解决层数问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,建立在 BFJM 例 4.4(两层)与 Brinkley、Fickus、Jasper、Mixon 定理 4.1(b)(c)之上。",
+     "contribution": "两层来自 BFJM 例 4.4,三层来自显式构造;叠加两层与三层得到所有 $R\\ge2$。$R=1$ 由分层 Gerzon 界(单层要求 $N\\le4$)排除,Naimark 补在 $D=2$ 与 $D=3$ 之间转换。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Concrete small case with explicit constructions.",
+     "zh": "具体的小情形,有显式构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For N=5 and D in {2,3} the iff over both fields states that a stratified stack of R layers exists exactly when R≥2. R=0 fails since the average is 0 ≠ c>0, and R=1 is impossible per the source, so the encoding is consistent with the claim and nonvacuous (R≥2 witnesses exist by the source constructions)."
+   },
+   "provenance": {
+    "whole_key": "b0854a3cf0e4d095eccaffc6bbfaa49e4fd78e711604ada6218f11e68fbfc664",
+    "child_key": "09707c1eb2b26c606a1441f8801b2ba5b40a540ed19289b02e34dea8a4570b50",
+    "whole_proposal_sha256": "657bc903dce1ede6027094cb9a8bf60847cb16ec3f529340a8504eb6163dd423",
+    "whole_audit_sha256": "e76d443226b7c2a23894592bc2f416e0cc73b49281aeda694d95d381bfa11151",
+    "proposal_sha256": "5ae6529365755c816a84b46a824afcdc1cbca5e4e8a81b14575a8a90eb3fc690",
+    "audit_sha256": "a6ac96de69b6f680e3406ec2180b0db17eb3cbe96acce389c6fd76c9d9dc7385"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Equichordal tight fusion frames from s=0 completion",
+   "reason": "not_formalizable_now: the corollary relies on tight fusion frame / equichordal / 'diagonal cross-Gram matrices in suitable bases' notions not defined in the manuscript or available in Mathlib; it is also a direct consequence (supporting_only) of c3 with s=0 via BFJM Theorem 3.4(g)."
+  }
+ ]
+}

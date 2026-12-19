@@ -1,0 +1,280 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "kozaki-kakei-2026-even-frieze-dihedral",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25418514-proof-of-kozaki-and-kakei-s-dihedral-conjecture-for-even-friezes",
+  "revision": "d6cf14f4b2e393ae701702061dddd8aab94e2a2a",
+  "tree": "ff2b66f93b44346afc0c72ff9956f35336ad01cb"
+ },
+ "archive_sha256": "bbec300e409b71d179c1dfb912e8e237810a0d0cedd024d8c2dee6b30aaf3ac9",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25418514\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25418515\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6802, \"sha256\": \"bbec300e409b71d179c1dfb912e8e237810a0d0cedd024d8c2dee6b30aaf3ac9\", \"url\": \"/api/v1/collected-papers/kozaki-kakei-2026-even-frieze-dihedral/files/source?version=2\"}, \"work\": \"kozaki-kakei-2026-even-frieze-dihedral\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-f2c8722eb45bacfb500cc48c",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "478cdce9558dea042c565887294ba5be73415c9360f4021fd4810a04ca565549",
+    "bytes": 14938,
+    "locator": "quote_1: bytes 2810..2870 sha256 760b80630d3ed0e16d8dd0b3b66ff3f7b80f18a0ca58ce68cbb02b42d0bce589; quote_2: bytes 3033..3091 sha256 54bf7dd56dde094009925fd85717602e8f390422686955a6760a5d9d56ec1f56"
+   },
+   "lean": "import Mathlib\n\n-- Source: 2x2 determinant D_{ij} = det(v_i, v_j) of columns v_i of a two-row matrix (0-based indices).\ndef kkD2 {K : Type*} [Field K] {n : ℕ} (v : Fin n → Fin 2 → K) (i j : Fin n) : K :=\n  v i 0 * v j 1 - v i 1 * v j 0\n\n-- Source: U = prod_j D_{2j-1,2j}, V = prod_j D_{2j,2j+1} (cyclic, v_{n+1}=v_1);\n-- 0-based: edges (2j,2j+1) and (2j+1,2j+2 mod n).\ndef kkU {K : Type*} [Field K] (n m : ℕ) [NeZero n] (v : Fin n → Fin 2 → K) : K :=\n  ∏ j : Fin m, kkD2 v (Fin.ofNat n (2 * j.val)) (Fin.ofNat n (2 * j.val + 1))\n\ndef kkV {K : Type*} [Field K] (n m : ℕ) [NeZero n] (v : Fin n → Fin 2 → K) : K :=\n  ∏ j : Fin m, kkD2 v (Fin.ofNat n (2 * j.val + 1)) (Fin.ofNat n (2 * j.val + 2))\n\n-- Source: multi-ratio mr(Z) = -V/U.\ndef kkMr {K : Type*} [Field K] (n m : ℕ) [NeZero n] (v : Fin n → Fin 2 → K) : K :=\n  -(kkV n m v) / kkU n m v\n\n-- Source: G_a = permutations taking every matrix (all D_ij ≠ 0, i≠j) of multi-ratio a\n-- to another such matrix, via v_i ↦ v_{σ(i)} in position i.\ndef kkInG {K : Type*} [Field K] (n m : ℕ) [NeZero n] (a : K) (σ : Equiv.Perm (Fin n)) : Prop :=\n  ∀ v : Fin n → Fin 2 → K, (∀ i j, i ≠ j → kkD2 v i j ≠ 0) → kkMr n m v = a →\n    kkMr n m (fun i => v (σ i)) = a\n\n-- Source: D_n = rotations and reflections of the n-cycle (0-based labels).\ndef kkDihedral (n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  ∃ r : ℕ, (∀ i : Fin n, (σ i : ℕ) = (i + r) % n) ∨ (∀ i : Fin n, (σ i : ℕ) = (r + n - i) % n)\n\n-- Source: D_n^0 = elements of D_n preserving each alternating matching\n-- (edges {2j,2j+1} go to edges of the same matching; the other matching then follows).\ndef kkDihedral0 (n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  kkDihedral n σ ∧\n    ∀ i i' : Fin n, (i : ℕ) % 2 = 0 → (i' : ℕ) = i + 1 → (σ i : ℕ) / 2 = (σ i' : ℕ) / 2\n\n-- Source: stabilizer of {{1,4},{2,5},{3,6}} (0-based {{0,3},{1,4},{2,5}}); used only for n = 6.\ndef kkSix (n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  ∀ i j : Fin n, (i : ℕ) < 3 → (j : ℕ) = i + 3 → ∃ k l : Fin n, (k : ℕ) < 3 ∧ (l : ℕ) = k + 3 ∧\n    ((σ i = k ∧ σ j = l) ∨ (σ i = l ∧ σ j = k))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] (n m : ℕ) [NeZero n], n = 2 * m → 6 ≤ n →\n    (((2 * n : ℕ) : Cardinal) ≤ Cardinal.mk K) → ∀ a : K, a ≠ 0 →\n    ((n = 6 ∧ a = 1 →\n      (∀ σ : Equiv.Perm (Fin n), kkInG n m a σ ↔ kkSix n σ) ∧\n      Nat.card {σ : Equiv.Perm (Fin n) // kkInG n m a σ} = 48) ∧\n    (¬ (n = 6 ∧ a = 1) → a ^ 2 = 1 →\n      (∀ σ : Equiv.Perm (Fin n), kkInG n m a σ ↔ kkDihedral n σ) ∧\n      Nat.card {σ : Equiv.Perm (Fin n) // kkInG n m a σ} = 2 * n) ∧\n    (a ^ 2 ≠ 1 →\n      (∀ σ : Equiv.Perm (Fin n), kkInG n m a σ ↔ kkDihedral0 n σ) ∧\n      Nat.card {σ : Equiv.Perm (Fin n) // kkInG n m a σ} = n))\n",
+   "target_sha256": "f60adde3fd6373ea77bfb57c8a0b6d9d925de802d69297fdacb5713ce72495e6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f60adde3fd6373ea77bfb57c8a0b6d9d925de802d69297fdacb5713ce72495e6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:21:37.787494971Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "n=2m. For a two-row matrix Z=(v_1..v_n) over K, D_{ij}=det(v_i,v_j), assumed nonzero for i != j. U=prod_{j=1}^m D_{2j-1,2j}, V=prod_{j=1}^m D_{2j,2j+1} (v_{n+1}=v_1), mr(Z)=-V/U. For a in K^x, G_a is the set of sigma in S_n taking every matrix of multi-ratio a to another matrix of multi-ratio a via v_i -> v_{sigma(i)} in position i. D_n = rotations and reflections of the n-cycle; D_n^0 = subgroup preserving each alternating matching separately (a one-step rotation exchanges the matchings, so index 2).",
+     "domains": "K a field (including infinite), n=2m>=6 an integer with |K|>=2n, a in K^x, sigma in S_n.",
+     "quantifiers": "For all fields K, all even n>=6 with |K|>=2n, all a in K^x: G_a equals the stated group, determined by (n,a) in three cases.",
+     "assumptions": "n>=6 even, |K|>=2n (infinite allowed), a nonzero. No other hypotheses.",
+     "conclusions": "G_a = stabilizer of {{1,4},{2,5},{3,6}} if n=6 and a=1 (order 48); G_a = D_n (order 2n) if a^2=1 in all other cases; G_a = D_n^0 (order n) if a^2 != 1.",
+     "boundaries": "n=6, a=1 is the exceptional case; a=-1 falls in the a^2=1 case (D_n); n=4 is excluded and treated separately.",
+     "nonvacuity": "Matrices of every level exist for large fields, e.g. over C(X) or a large field, and the paper's counting argument uses them; the sets G_a always contain the identity.",
+     "why_useful": "Shows a single multi-ratio level remembers which edges belong to which matching; yields maximality of the dihedral group for Kozaki-Kakei's Conjecture 13.",
+     "prerequisites": "Lemma (G_a iff F_sigma=cF), monomial-count invariants N_ij, determinant identity at six points."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Which column permutations preserve a multi-ratio level: the dihedral classification",
+     "statement": "Let $n=2m$. For a two-row matrix $Z=(v_1,\\dots,v_n)$ over a field $K$ write $D_{ij}=\\det(v_i,v_j)$, assumed nonzero for $i\\ne j$. Put $U=\\prod_{j=1}^m D_{2j-1,2j}$, $V=\\prod_{j=1}^m D_{2j,2j+1}$ (with $v_{n+1}=v_1$), and the multi-ratio $\\mathrm{mr}(Z)=-V/U$. For $a\\in K^\\times$, $G_a\\subseteq S_n$ is the set of permutations $\\sigma$ such that every matrix of multi-ratio $a$ is sent to a matrix of multi-ratio $a$ by placing column $v_{\\sigma(i)}$ in position $i$. Let $D_n$ be the dihedral group of the $n$-cycle (rotations and reflections) and $D_n^0$ its index-two subgroup preserving each of the two alternating matchings separately (a one-step rotation exchanges them). Theorem: for every field $K$, every even $n\\ge6$ with $|K|\\ge2n$ (infinite fields allowed) and every $a\\in K^\\times$: if $n=6$ and $a=1$, $G_a$ is the stabilizer of the set of opposite pairs $\\{\\{1,4\\},\\{2,5\\},\\{3,6\\}\\}$ (order $48$); otherwise, if $a^2=1$ (so $a=-1$ is included), $G_a=D_n$ (order $2n$); if $a^2\\ne1$, $G_a=D_n^0$ (order $n$).",
+     "motivation": "A single multi-ratio level should remember which edges of the cycle belong to which alternating matching. Determining the symmetries of a level is the natural question behind Kozaki and Kakei's Conjecture 13 on allowable permutations of even friezes, and the case $a=1$ gives maximality of the dihedral group.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The motivating conjecture is Conjecture 13 of Kozaki and Kakei. The six-point case is related to work of Atkinson, Bobenko–Hoffmann and Affolter–George–Ramassamy.",
+     "contribution": "The proof reduces membership in $G_a$ to the polynomial identity $F_\\sigma=cF$ for $F=aU+V$ (target c2). It then recovers adjacency in the cycle from monomial counts of $F$, and uses a determinant identity at six points to handle the exceptional case $n=6$, $a=1$."
+    },
+    "zh": {
+     "title": "保持多重比水平的列置换:二面体群分类",
+     "statement": "设 $n=2m$。对域 $K$ 上的两行矩阵 $Z=(v_1,\\dots,v_n)$,记 $D_{ij}=\\det(v_i,v_j)$,并假设 $i\\ne j$ 时 $D_{ij}\\ne0$。令 $U=\\prod_{j=1}^m D_{2j-1,2j}$,$V=\\prod_{j=1}^m D_{2j,2j+1}$(其中 $v_{n+1}=v_1$),多重比 $\\mathrm{mr}(Z)=-V/U$。对 $a\\in K^\\times$,$G_a\\subseteq S_n$ 是满足下述条件的置换 $\\sigma$ 的集合:把列 $v_{\\sigma(i)}$ 放在第 $i$ 个位置后,每个多重比为 $a$ 的矩阵仍变为多重比为 $a$ 的矩阵。设 $D_n$ 为 $n$-圈的二面体群(旋转与反射),$D_n^0$ 为其指标为 2 的子群,即分别保持两个交错匹配的置换(一步旋转会交换两个匹配)。定理:对任意域 $K$、任意偶数 $n\\ge6$ 且 $|K|\\ge2n$(允许无限域)以及任意 $a\\in K^\\times$:若 $n=6$ 且 $a=1$,则 $G_a$ 为对径对集合 $\\{\\{1,4\\},\\{2,5\\},\\{3,6\\}\\}$ 的稳定子群(阶 $48$);否则,若 $a^2=1$(包含 $a=-1$),则 $G_a=D_n$(阶 $2n$);若 $a^2\\ne1$,则 $G_a=D_n^0$(阶 $n$)。",
+     "motivation": "单个多重比水平应当能记住圈上哪些边属于哪个交错匹配。确定某一水平的对称性,是 Kozaki–Kakei 关于偶数 frieze 可允许置换的猜想 13 背后的自然问题,$a=1$ 的情形给出二面体群的极大性。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。其动机猜想为 Kozaki 与 Kakei 的猜想 13。六点情形与 Atkinson、Bobenko–Hoffmann 及 Affolter–George–Ramassamy 的工作相关。",
+     "contribution": "证明先把 $G_a$ 的成员条件化为 $F=aU+V$ 的多项式恒等式 $F_\\sigma=cF$(目标 c2),再通过 $F$ 的单项式计数恢复圈中的邻接关系,并用六点处的行列式恒等式处理例外情形 $n=6$、$a=1$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The statement is elementary to state and is the paper's central result; its key reduction (c2) is a clean polynomial identity.",
+     "zh": "该命题表述初等,是本文的核心结果;其关键归约(c2)是一个清晰的多项式恒等式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-f8433c2a9d5c4942697c1c15"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "U, V use 0-based edges (2j,2j+1) and (2j+1,2j+2 mod n) via Fin.ofNat, matching D_{2j-1,2j} and D_{2j,2j+1} with v_{n+1}=v_1; mr=-V/U and kkInG (every matrix with all D_ij≠0 and mr=a goes to mr=a under v∘σ) is the source definition of G_a. The three cases (n=6∧a=1 → kkSix, order 48; otherwise a^2=1 → D_n, order 2n; a^2≠1 → D_n^0, order n) are exactly the theorem's, with a=-1 falling into the D_n case. kkDihedral0 (dihedral and matching-0 edges mapped to matching-0 edges) is the matching-preserving subgroup of order n. Hypotheses n=2m≥6, 2n≤|K|, a≠0 are satisfiable."
+   },
+   "provenance": {
+    "whole_key": "eed066c9f07f670d885c75dd2b796e0eabcfbc52ded957b362bcb90fea41a4d2",
+    "child_key": "c959b59d298226c1015e6f8e14090e706957a7db768087faf8c9983a7031a83f",
+    "whole_proposal_sha256": "33240e2b6281003fa3770d7f99f850bf7cdde7b048030239f2845e3ffb897af5",
+    "whole_audit_sha256": "36672e7f3154bcfc9635a8bb9c0170680e6988c426aec69f70cee89f9ca2e1a1",
+    "proposal_sha256": "7f443bc1f7bb3db24be6dab62a6a0a9f344befbca4f7f79bd1ebba903213b3f7",
+    "audit_sha256": "d956f61f40930d89ddf991046a2a2a8c0474be57bbb7abc7901cf204b4be4983"
+   }
+  },
+  {
+   "id": "direct-f8433c2a9d5c4942697c1c15",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "478cdce9558dea042c565887294ba5be73415c9360f4021fd4810a04ca565549",
+    "bytes": 14938,
+    "locator": "quote_1: bytes 3682..3796 sha256 b347a36cb06d263844a9d5bd6e962321f617a71a5ae49d195e2c410d1431ffb2"
+   },
+   "lean": "import Mathlib\n\n-- Source: D_{ij} = det(v_i,v_j) for two-row matrices (0-based indices).\ndef kkD2 {K : Type*} [Field K] {n : ℕ} (v : Fin n → Fin 2 → K) (i j : Fin n) : K :=\n  v i 0 * v j 1 - v i 1 * v j 0\n\ndef kkU {K : Type*} [Field K] (n m : ℕ) [NeZero n] (v : Fin n → Fin 2 → K) : K :=\n  ∏ j : Fin m, kkD2 v (Fin.ofNat n (2 * j.val)) (Fin.ofNat n (2 * j.val + 1))\n\ndef kkV {K : Type*} [Field K] (n m : ℕ) [NeZero n] (v : Fin n → Fin 2 → K) : K :=\n  ∏ j : Fin m, kkD2 v (Fin.ofNat n (2 * j.val + 1)) (Fin.ofNat n (2 * j.val + 2))\n\n-- Source: mr(Z) = -V/U.\ndef kkMr {K : Type*} [Field K] (n m : ℕ) [NeZero n] (v : Fin n → Fin 2 → K) : K :=\n  -(kkV n m v) / kkU n m v\n\n-- Source: G_a.\ndef kkInG {K : Type*} [Field K] (n m : ℕ) [NeZero n] (a : K) (σ : Equiv.Perm (Fin n)) : Prop :=\n  ∀ v : Fin n → Fin 2 → K, (∀ i j, i ≠ j → kkD2 v i j ≠ 0) → kkMr n m v = a →\n    kkMr n m (fun i => v (σ i)) = a\n\n-- Source: F = aU + V on affine columns v_i = (1,x_i)^t, where D_{ij} = x_j - x_i.\nnoncomputable def kkF {K : Type*} [Field K] (n m : ℕ) [NeZero n] (a : K) : MvPolynomial (Fin n) K :=\n  MvPolynomial.C a * ∏ j : Fin m, (MvPolynomial.X (Fin.ofNat n (2 * j.val + 1)) -\n      MvPolynomial.X (Fin.ofNat n (2 * j.val))) +\n    ∏ j : Fin m, (MvPolynomial.X (Fin.ofNat n (2 * j.val + 2)) -\n      MvPolynomial.X (Fin.ofNat n (2 * j.val + 1)))\n\n-- Source: F_σ = F(x_{σ(1)},...,x_{σ(n)}) = rename σ F.\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] (n m : ℕ) [NeZero n], n = 2 * m → 6 ≤ n →\n    (((2 * n : ℕ) : Cardinal) ≤ Cardinal.mk K) → ∀ a : K, a ≠ 0 →\n    ∀ σ : Equiv.Perm (Fin n), kkInG n m a σ ↔\n      ∃ c : K, c ≠ 0 ∧ MvPolynomial.rename σ (kkF n m a) = MvPolynomial.C c * kkF n m a\n",
+   "target_sha256": "22751d3e0adaefd5b01845ea81b10299ec49f33b6dc2b1d73c350bc914ef7528",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "22751d3e0adaefd5b01845ea81b10299ec49f33b6dc2b1d73c350bc914ef7528",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:21:46.090394297Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F=aU+V on affine columns v_i=(1,x_i)^t, so D_{ij}=x_j-x_i, as a polynomial in x_1..x_n; F_sigma=F(x_{sigma(1)},...,x_{sigma(n)}). G_a, U, V as in the main theorem.",
+     "domains": "K field, n=2m>=6, |K|>=2n, a in K^x, sigma in S_n, c in K.",
+     "quantifiers": "For all K, n, a, sigma: sigma in G_a iff exists c in K^x with F_sigma=cF as polynomials.",
+     "assumptions": "Hypotheses of the main theorem: n>=6 even, |K|>=2n, a nonzero.",
+     "conclusions": "Equivalence of sigma in G_a with F_sigma = cF for a nonzero constant c, as polynomial identity in K[x_1..x_n].",
+     "boundaries": "Infinite fields allowed; polynomial identity (not just function equality on K^n).",
+     "nonvacuity": "Identity permutation: F_sigma=F with c=1; the hypotheses are satisfiable e.g. over C(X) or large finite fields.",
+     "why_useful": "Converts the geometric condition into an algebraic identity, enabling the monomial-count invariants.",
+     "prerequisites": "Affine representation of configurations, coprimality of H,J, univariate root bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A column permutation preserves a multi-ratio level exactly when it multiplies the defining polynomial by a nonzero constant",
+     "statement": "Assume $n=2m\\ge6$, $|K|\\ge2n$, $a\\in K^\\times$. Take affine columns $v_i=(1,x_i)^t$, so $D_{ij}=x_j-x_i$, and let $F=aU+V\\in K[x_1,\\dots,x_n]$ with $U=\\prod_{j}(x_{2j}-x_{2j-1})$, $V=\\prod_j(x_{2j+1}-x_{2j})$ ($x_{n+1}=x_1$). For $\\sigma\\in S_n$ let $F_\\sigma=F(x_{\\sigma(1)},\\dots,x_{\\sigma(n)})$. Then $\\sigma\\in G_a$ (as defined in the main classification) if and only if there exists $c\\in K^\\times$ with $F_\\sigma=cF$ as polynomials in $K[x_1,\\dots,x_n]$.",
+     "motivation": "It converts the geometric condition of preserving a multi-ratio level into an algebraic identity, which makes monomial-count invariants available.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, as a lemma toward the main theorem.",
+     "contribution": "One direction is immediate by substituting values. The converse uses the affine representation of configurations, coprimality of the relevant polynomial factors, and a univariate root bound, which is where $|K|\\ge2n$ is used."
+    },
+    "zh": {
+     "title": "列置换保持多重比水平,当且仅当它把定义多项式变为其非零常数倍",
+     "statement": "设 $n=2m\\ge6$,$|K|\\ge2n$,$a\\in K^\\times$。取仿射列 $v_i=(1,x_i)^t$,则 $D_{ij}=x_j-x_i$,令 $F=aU+V\\in K[x_1,\\dots,x_n]$,其中 $U=\\prod_{j}(x_{2j}-x_{2j-1})$,$V=\\prod_j(x_{2j+1}-x_{2j})$($x_{n+1}=x_1$)。对 $\\sigma\\in S_n$ 记 $F_\\sigma=F(x_{\\sigma(1)},\\dots,x_{\\sigma(n)})$。则 $\\sigma\\in G_a$(按主分类定理中的定义)当且仅当存在 $c\\in K^\\times$ 使得作为 $K[x_1,\\dots,x_n]$ 中的多项式 $F_\\sigma=cF$。",
+     "motivation": "它把保持多重比水平这一几何条件转化为代数恒等式,从而可以使用单项式计数不变量。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 作为引理证明,用于主定理。",
+     "contribution": "一个方向通过代入即得。反方向用到配置的仿射表示、相关多项式因子的互素性以及一元根的个数界,$|K|\\ge2n$ 的条件正是在此处使用。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short algebraic reduction a newcomer can attempt after seeing the definitions; the main theorem depends on it.",
+     "zh": "这是一个简短的代数归约,读者了解定义后即可尝试;主定理依赖于它。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "kkF = C a * ∏(x_{2j+1}-x_{2j}) + ∏(x_{2j+2}-x_{2j+1}) is aU+V with D_ij=x_j-x_i on affine columns, and rename σ F is F(x_{σ(1)},...,x_{σ(n)}). The statement kkInG ↔ ∃ c≠0, rename σ F = C c * F is the lemma as a polynomial identity, under the theorem's hypotheses, with correct quantifier order."
+   },
+   "provenance": {
+    "whole_key": "eed066c9f07f670d885c75dd2b796e0eabcfbc52ded957b362bcb90fea41a4d2",
+    "child_key": "fd96eb55047361151076a84297e18f7f09ca934182c4071e932b09d34d18eb1a",
+    "whole_proposal_sha256": "33240e2b6281003fa3770d7f99f850bf7cdde7b048030239f2845e3ffb897af5",
+    "whole_audit_sha256": "36672e7f3154bcfc9635a8bb9c0170680e6988c426aec69f70cee89f9ca2e1a1",
+    "proposal_sha256": "94ea397062d263cb83361434a205d39b527bd79cd7c3ed82e6a62909a5aa16f5",
+    "audit_sha256": "cb2355c9b9133fd1b0f82042b0bf1560dd66f090f09260bf97ae41633b161682"
+   }
+  },
+  {
+   "id": "direct-572220a32964d29199e1a78f",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "478cdce9558dea042c565887294ba5be73415c9360f4021fd4810a04ca565549",
+    "bytes": 14938,
+    "locator": "quote_1: bytes 9218..9484 sha256 bb8b8565522ec6e51d02b89341fa784edcd8fbb4d286b051a9ca58ead455d939"
+   },
+   "lean": "import Mathlib\n\n-- Source: 2x2 determinant D_{ij} = det(v_i, v_j) of columns v_i of a two-row matrix (0-based indices).\ndef kkD2 {K : Type*} [Field K] {n : ℕ} (v : Fin n → Fin 2 → K) (i j : Fin n) : K :=\n  v i 0 * v j 1 - v i 1 * v j 0\n\n-- Source: D_n = rotations and reflections of the n-cycle (0-based labels).\ndef kkDihedral (n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  ∃ r : ℕ, (∀ i : Fin n, (σ i : ℕ) = (i + r) % n) ∨ (∀ i : Fin n, (σ i : ℕ) = (r + n - i) % n)\n\n-- Source: stabilizer of the opposite pairs {{1,4},{2,5},{3,6}} (0-based {{0,3},{1,4},{2,5}}).\ndef kkSix (n : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  ∀ i j : Fin n, (i : ℕ) < 3 → (j : ℕ) = i + 3 → ∃ k l : Fin n, (k : ℕ) < 3 ∧ (l : ℕ) = k + 3 ∧\n    ((σ i = k ∧ σ j = l) ∨ (σ i = l ∧ σ j = k))\n\n-- Source (Section 4): normal form of KK's \\hat{\\hat M}_n: first three columns (0,-1),(1,0),(1,1),\n-- D_{i,i+1}=1 for 1<=i<n, D_{1n}=1 (0-based: columns 0,1,2; D_{i,i+1}=1; D_{0,n-1}=1).\ndef kkNorm {K : Type*} [Field K] (n : ℕ) [NeZero n] (v : Fin n → Fin 2 → K) : Prop :=\n  v (Fin.ofNat n 0) = ![0, -1] ∧ v (Fin.ofNat n 1) = ![1, 0] ∧ v (Fin.ofNat n 2) = ![1, 1] ∧\n  (∀ i j : Fin n, (i : ℕ) + 1 = (j : ℕ) → kkD2 v i j = 1) ∧\n  kkD2 v (Fin.ofNat n 0) (Fin.ofNat n (n - 1)) = 1\n\n-- Source (Section 1 convention): all D_{ij} ≠ 0 for i ≠ j.\ndef kkNZ {K : Type*} [Field K] (n : ℕ) (v : Fin n → Fin 2 → K) : Prop :=\n  ∀ i j : Fin n, i ≠ j → kkD2 v i j ≠ 0\n\n-- Source: equivalence = invertible row operations and nonzero column scalings.\ndef kkEquiv {K : Type*} [Field K] (n : ℕ) (w u : Fin n → Fin 2 → K) : Prop :=\n  ∃ (P : Matrix (Fin 2) (Fin 2) K) (lam : Fin n → K), P.det ≠ 0 ∧ (∀ i, lam i ≠ 0) ∧\n    ∀ i, w i = lam i • P.mulVec (u i)\n\n-- Source: σ allowable iff every normal-form matrix, after reordering columns (position i gets\n-- column σ(i)), has a unique equivalent representative of normal form.\ndef kkAllowable {K : Type*} [Field K] (n : ℕ) [NeZero n] (σ : Equiv.Perm (Fin n)) : Prop :=\n  ∀ v : Fin n → Fin 2 → K, kkNorm n v → kkNZ n v →\n    ∃! w : Fin n → Fin 2 → K, kkNorm n w ∧ kkEquiv n w (fun i => v (σ i))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K],\n    (∀ (n m : ℕ) [NeZero n], n = 2 * m → 6 ≤ n → ((2 * n : ℕ) : Cardinal) ≤ Cardinal.mk K →\n      (n = 6 →\n        (∀ σ : Equiv.Perm (Fin n), kkAllowable n σ (K := K) ↔ kkSix n σ) ∧\n        Nat.card {σ : Equiv.Perm (Fin n) // kkAllowable n σ (K := K)} = 48) ∧\n      (n ≠ 6 →\n        (∀ σ : Equiv.Perm (Fin n), kkAllowable n σ (K := K) ↔ kkDihedral n σ) ∧\n        Nat.card {σ : Equiv.Perm (Fin n) // kkAllowable n σ (K := K)} = 2 * n)) ∧\n    ((ringChar K = 2 ∨ ringChar K = 3) → ∀ σ : Equiv.Perm (Fin 4), kkAllowable 4 σ (K := K)) ∧\n    (ringChar K ≠ 2 → ringChar K ≠ 3 →\n      ∀ σ : Equiv.Perm (Fin 4), kkAllowable 4 σ (K := K) ↔ kkDihedral 4 σ)\n",
+   "target_sha256": "a8d0e18764e35af585f5017ff8835c1072f8c0a5cc951a2b6f8e2dbf5bc52165",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a8d0e18764e35af585f5017ff8835c1072f8c0a5cc951a2b6f8e2dbf5bc52165",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:23:45.362777438Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Columns v_1..v_n of a two-row matrix over K, D_ij=det(v_i,v_j). Normal form (KK's hat-hat M_n): first three columns (0,-1)^t,(1,0)^t,(1,1)^t, D_{i,i+1}=1 for 1<=i<n, D_{1n}=1. Equivalence: invertible row operations and nonzero column scalings. A permutation sigma is allowable if every normal-form matrix (with all D_ij nonzero, the paper's standing convention for Z), after reordering columns (position i receives column sigma(i)), has a unique equivalent representative of normal form. D_n = rotations and reflections of the n-cycle. The allowable group is the set of allowable permutations; labels are counted even if they induce identical maps.",
+     "domains": "K a field; n=2m even; sigma in S_n.",
+     "quantifiers": "For all fields K: (for all even n>=6 with |K|>=2n: the allowable set equals the stated group) and (for n=4: depends on the characteristic).",
+     "assumptions": "For n>=6: n even, |K|>=2n (infinite allowed). For n=4: any field.",
+     "conclusions": "n>=6: allowable group = D_n (order 2n) for n!=6; for n=6 it is the stabilizer of the three opposite pairs {1,4},{2,5},{3,6}, of order 48. n=4: allowable group = D_4 if char K is not 2 or 3; = S_4 if char K is 2 (vacuously, since no normal-form matrix with nonzero minors exists) or 3. The 'in particular' sentence (Conjecture 13 over C(X), m>=2, m!=3) is the K=C(X) specialization of these clauses and is not a separate target.",
+     "boundaries": "n=6 exceptional; n=4 handled separately, char 2 vacuous (all permutations allowable), char 3 gives S_4; n=4 needs no size condition on K.",
+     "nonvacuity": "For n>=6 over large fields (e.g. C(X)) normal-form matrices exist (level U+V=0 is realizable, as in the main theorem); for n=4 in characteristic not 2 the slope points infinity,0,1,2 give an explicit matrix.",
+     "why_useful": "Proves Kozaki-Kakei Conjecture 13 (dihedral maximality of allowable permutations) over C(X) for all m>=2, m!=3, and identifies the n=4 exceptions.",
+     "prerequisites": "Main theorem with a=1; normal form exists exactly when U+V=0 (KK Theorem 7(ii)); projectivity argument; Nyadjo Fonga for n=4."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The allowable group of even friezes (Kozaki–Kakei Conjecture 13)",
+     "statement": "For columns $v_1,\\dots,v_n$ of a two-row matrix over $K$ with all $D_{ij}=\\det(v_i,v_j)\\ne0$, the normal form (Kozaki–Kakei's $\\hat{\\hat M}_n$) has first three columns $(0,-1)^t,(1,0)^t,(1,1)^t$, $D_{i,i+1}=1$ for $1\\le i<n$ and $D_{1n}=1$. Two matrices are equivalent under invertible row operations and nonzero column scalings. A permutation $\\sigma$ is allowable if for every normal-form matrix, the matrix with column $v_{\\sigma(i)}$ in position $i$ has a unique equivalent matrix in normal form. The allowable group is the set of allowable permutations. Theorem: for $n\\ge6$ even and $|K|\\ge2n$ it is $D_n$ (order $2n$), except for $n=6$, where it is the stabilizer of the three opposite pairs $\\{1,4\\},\\{2,5\\},\\{3,6\\}$ (order $48$). For $n=4$ over any field it is $D_4$, except in characteristic $3$, where it is $S_4$, and in characteristic $2$, where it is $S_4$ vacuously (no normal-form matrix with nonzero minors exists).",
+     "motivation": "Kozaki and Kakei conjectured that the allowable permutations of even friezes are exactly the dihedral ones. This determines which relabelings of a frieze keep it in normal form.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, from the main classification at $a=1$. It proves Conjecture 13 of Kozaki and Kakei over $\\mathbb C(X)$ for $m\\ge2$, $m\\ne3$, and builds on Kozaki–Kakei Theorem 7(ii) and Morier-Genoud's lift criterion; the case $n=4$ uses Nyadjo Fonga.",
+     "contribution": "Normal-form matrices exist exactly at multi-ratio level $a=1$, so allowability reduces to membership in $G_1$, handled by the main classification (c1) plus a projectivity argument. The small case $n=4$ is treated separately, giving the exceptions in characteristics $2$ and $3$."
+    },
+    "zh": {
+     "title": "偶数 frieze 的可允许群(Kozaki–Kakei 猜想 13)",
+     "statement": "对域 $K$ 上两行矩阵的列 $v_1,\\dots,v_n$(所有 $D_{ij}=\\det(v_i,v_j)\\ne0$),标准形(Kozaki–Kakei 的 $\\hat{\\hat M}_n$)要求前三列为 $(0,-1)^t,(1,0)^t,(1,1)^t$,且 $1\\le i<n$ 时 $D_{i,i+1}=1$,$D_{1n}=1$。两矩阵等价指相差可逆行变换与非零列缩放。置换 $\\sigma$ 称为可允许的,若对每个标准形矩阵,把列 $v_{\\sigma(i)}$ 放在第 $i$ 位所得矩阵存在唯一的与之等价的标准形矩阵。可允许群即可允许置换之集。定理:当 $n\\ge6$ 为偶数且 $|K|\\ge2n$ 时,它是 $D_n$(阶 $2n$);但 $n=6$ 时为三个对径对 $\\{1,4\\},\\{2,5\\},\\{3,6\\}$ 的稳定子群(阶 $48$)。对 $n=4$ 与任意域,它是 $D_4$,但特征为 $3$ 时是 $S_4$,特征为 $2$ 时平凡地是 $S_4$(不存在各二阶子式非零的标准形矩阵)。",
+     "motivation": "Kozaki 与 Kakei 猜想偶数 frieze 的可允许置换恰为二面体置换。这确定了 frieze 的哪些重新标号仍保持标准形。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 从 $a=1$ 的主分类定理推出。它在 $\\mathbb C(X)$ 上证明了 Kozaki–Kakei 猜想 13($m\\ge2$,$m\\ne3$),并建立在 Kozaki–Kakei 定理 7(ii) 与 Morier-Genoud 的提升判据之上;$n=4$ 的情形用到 Nyadjo Fonga 的结果。",
+     "contribution": "标准形矩阵恰在多重比水平 $a=1$ 时存在,故可允许性化为属于 $G_1$,由主分类定理(c1)及一个射影性论证处理。小情形 $n=4$ 单独处理,给出特征 $2$ 与 $3$ 的例外。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It sits on top of the full classification and also needs the normal-form existence criterion and a separate n=4 analysis.",
+     "zh": "它建立在完整分类之上,还需要标准形存在性判据和单独的 n=4 分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-f2c8722eb45bacfb500cc48c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "kkNorm encodes the normal form (columns (0,-1),(1,0),(1,1); D_{i,i+1}=1; D_{1n}=1) in 0-based indexing, kkEquiv row operations plus nonzero column scalings, and kkAllowable requires a unique normal-form equivalent representative of the reordered matrix, with the paper's nonvanishing convention (which makes char 2, n=4 vacuous). The n≥6 clauses (D_n of order 2n, kkSix of order 48 at n=6), the n=4 clauses (all permutations in char 2 or 3, D_4 otherwise) match the corollary; the C(X) Conjecture 13 sentence is a specialization of these. Statement is non-vacuous for large fields."
+   },
+   "provenance": {
+    "whole_key": "eed066c9f07f670d885c75dd2b796e0eabcfbc52ded957b362bcb90fea41a4d2",
+    "child_key": "197ca11be3c92c7aeca87b2a0d26fcde0fcd7febd6511d9b7f93117fe1f0e6f2",
+    "whole_proposal_sha256": "33240e2b6281003fa3770d7f99f850bf7cdde7b048030239f2845e3ffb897af5",
+    "whole_audit_sha256": "36672e7f3154bcfc9635a8bb9c0170680e6988c426aec69f70cee89f9ca2e1a1",
+    "proposal_sha256": "2590c1a76f320ee1e12513e273f0dc89dc94d93b3272bff61803d66244adeb83",
+    "audit_sha256": "72d5bc93f8e9784541fc207d0f52056d499f8172de8076103211438a5c3cf563"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Corollary: higher-rank (n-2) x n cyclically normalized matrices",
+   "reason": "not_formalizable_now: requires encoding cyclic-interval maximal minors of (n-2)xn matrices, equivalence classes of full-rank matrices and kernel duality with signed complementary minors; no faithful compact Mathlib encoding was produced, and it is a secondary complementary corollary of the main theorem."
+  }
+ ]
+}

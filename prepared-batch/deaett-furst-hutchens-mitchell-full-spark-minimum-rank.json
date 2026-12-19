@@ -1,0 +1,602 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "deaett-furst-hutchens-mitchell-full-spark-minimum-rank",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25418508-full-spark-minimum-rank-for-graph-patterns-a-formula-for-deaett-furst",
+  "revision": "3ab9359ba6194ae07feada5317341c89e949e7f2",
+  "tree": "7a8f46208e027ce456d881d3d78245aa631cdd5c"
+ },
+ "archive_sha256": "7ec3bc5691cf106129d5115a867ded764b7c97f1ef1feac39000462ed680c5a4",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25418508\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25418509\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9402, \"sha256\": \"7ec3bc5691cf106129d5115a867ded764b7c97f1ef1feac39000462ed680c5a4\", \"url\": \"/api/v1/collected-papers/deaett-furst-hutchens-mitchell-full-spark-minimum-rank/files/source?version=1\"}, \"work\": \"deaett-furst-hutchens-mitchell-full-spark-minimum-rank\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-a7b14f937825f8e97e7f9f25",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "18695bea2b6e17ff5f842d322d2f50c268c5e9886ff2d8a8e40cc3b9f9ff6796",
+    "bytes": 18890,
+    "locator": "quote_1: bytes 3683..3916 sha256 3d7bb627872c9784700db6c194f72c3b9f39d7ac6cab0a5e095bd270b66ca3ec"
+   },
+   "lean": "import Mathlib\n\n-- Pattern class CSym_K(G): off-diagonal A_ij ≠ 0 iff {i,j} ∈ E; diagonal free.\ndef fsCSym {n : ℕ} (K : Type) [Field K] (G : SimpleGraph (Fin n)) : Set (Matrix (Fin n) (Fin n) K) :=\n  {A | ∀ i j, i ≠ j → (A i j ≠ 0 ↔ G.Adj i j)}\n\n-- Full spark: every r = rank A columns are linearly independent.\ndef fsFullSpark {n : ℕ} {K : Type} [Field K] (A : Matrix (Fin n) (Fin n) K) : Prop :=\n  ∀ S : Finset (Fin n), S.card = A.rank → LinearIndependent K (fun j : S => fun i => A i (j : Fin n))\n\n-- closed neighbourhood N[B]\nopen Classical in\nnoncomputable def fsCN {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : Finset (Fin n) :=\n  Finset.univ.filter (fun w => w ∈ B ∨ ∃ v ∈ B, G.Adj v w)\n\n-- b(B) = |N[B]| - |B|  (B ⊆ N[B], so no truncation)\nnoncomputable def fsB {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : ℕ := (fsCN G B).card - B.card\n\nopen Classical in\nnoncomputable def fsDeg {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℕ :=\n  (Finset.univ.filter (fun w => G.Adj v w)).card\n\n-- families of t ≥ 2 pairwise disjoint nonempty subsets\ndef fsFam {n : ℕ} (t : ℕ) (B : Fin t → Finset (Fin n)) : Prop :=\n  2 ≤ t ∧ (∀ i, (B i).Nonempty) ∧ ∀ i j, i ≠ j → Disjoint (B i) (B j)\n\n-- block inequalities\ndef fsBlocks {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) : Prop :=\n  ∀ (t : ℕ) (B : Fin t → Finset (Fin n)), fsFam t B → k * (t - 1) ≤ ∑ i, fsB G (B i)\n\n-- h(G) = min{ δ(G), min over families floor(sum b / (t-1)) }\nnoncomputable def fsH {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  sInf ({d | ∃ v, d = fsDeg G v} ∪\n    {m | ∃ (t : ℕ) (B : Fin t → Finset (Fin n)), fsFam t B ∧ m = (∑ i, fsB G (B i)) / (t - 1)})\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] [Infinite K] (n : ℕ) (G : SimpleGraph (Fin n)),\n    ((∀ i j, ¬ G.Adj i j) →\n      IsLeast {r : ℕ | ∃ A ∈ fsCSym K G, A.rank = r ∧ fsFullSpark A} 0) ∧\n    ((∃ i j, G.Adj i j) →\n      IsLeast {r : ℕ | ∃ A ∈ fsCSym K G, A.rank = r ∧ fsFullSpark A} (n - fsH G)) ∧\n    (∀ r : ℕ, 1 ≤ r → r ≤ n →\n      ((∃ A ∈ fsCSym K G, A.rank = r ∧ fsFullSpark A) ↔\n        ((∀ v, n - r ≤ fsDeg G v) ∧ fsBlocks G (n - r))))\n",
+   "target_sha256": "62a0ab240ad0800f3105cab9210d37f8abd58f008285fee9fac04146a2c2bdcb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "62a0ab240ad0800f3105cab9210d37f8abd58f008285fee9fac04146a2c2bdcb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:06:05.545124599Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G=(V,E) finite simple graph, |V|=n. CSym_K(G): matrices A over K indexed by V with A_ij != 0 iff {i,j} in E for i!=j; diagonal free (A_ij, A_ji may differ). Full spark: every r=rank A columns are linearly independent. nfsr_K(G): least rank of a full-spark matrix in CSym_K(G). N[B]=B together with all neighbours; b(B)=|N[B]|-|B|. A family is t>=2 pairwise disjoint nonempty subsets B_1..B_t of V (neighbourhoods may overlap). h(G)=min{delta(G), min over families floor(sum b(B_i)/(t-1))}. Block inequalities: k<=deg(v) for all v, and sum b(B_i)>=k(t-1) for every family.",
+     "domains": "K any infinite field; n a natural number; G a simple graph on n vertices; r an integer with 1<=r<=n; k=n-r.",
+     "quantifiers": "For all infinite fields K and graphs G: (G edgeless => nfsr_K(G)=0) and (G has an edge => nfsr_K(G)=n-h(G), the minimum being attained); and for every G and 1<=r<=n: rank r attainable with full spark in CSym_K(G) iff block inequalities hold for k=n-r.",
+     "assumptions": "K infinite. For the formula, G has an edge (so n>=2 and h defined). The criterion part has no further assumptions.",
+     "conclusions": "nfsr_K(G)=0 for edgeless G; nfsr_K(G)=n-h(G) for G with an edge; and the iff criterion for positive rank r.",
+     "boundaries": "Edgeless graphs (including empty V) get rank 0 via the zero matrix; r=n included (k=0, criterion trivial); r>=1 only in the criterion; the family must have t>=2.",
+     "nonvacuity": "Complete graph K_n: the all-ones matrix has rank 1 and full spark; Example 4-cycle in the source: two adjacent rows satisfy admissibility at k=2 so infinite-field minimum is 2. Hypotheses are satisfiable for any infinite field such as Q.",
+     "why_useful": "Answers the request of Deaett-Furst-Hutchens-Mitchell for a closed formula for nfsr(G); gives an explicit combinatorial characterization of attainable full-spark ranks.",
+     "prerequisites": "Lemma on admissible row selection (Hall-type), Becker-Frank source location results, Dau et al. matching lemmas, Hall's marriage theorem, nonvanishing of nonzero polynomials over infinite fields."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Closed formula for the full-spark minimum rank over infinite fields",
+     "statement": "Let $G=(V,E)$ be a finite simple graph on $n$ vertices. $\\mathrm{CSym}_K(G)$ is the set of $V\\times V$ matrices $A$ over $K$ with $A_{ij}\\neq0$ iff $\\{i,j\\}\\in E$ for $i\\ne j$, diagonal free, and $A$ need not be symmetric. $A$ has full spark if every $\\operatorname{rank}A$ columns are linearly independent. $N[B]$ is $B$ together with all neighbours of $B$, and $b(B)=|N[B]|-|B|$. Let $h(G)=\\min\\{\\delta(G),\\ \\min\\lfloor \\sum_{i=1}^t b(B_i)/(t-1)\\rfloor\\}$, the inner minimum over all families of $t\\ge2$ pairwise disjoint nonempty subsets of $V$. Let $K$ be an infinite field and $\\mathrm{nfsr}_K(G)$ the least rank of a full-spark matrix in $\\mathrm{CSym}_K(G)$. If $G$ is edgeless, $\\mathrm{nfsr}_K(G)=0$. If $G$ has an edge, $\\mathrm{nfsr}_K(G)=n-h(G)$. More precisely, for $1\\le r\\le n$, rank $r$ is attained by a full-spark matrix in $\\mathrm{CSym}_K(G)$ iff the block inequalities hold for $k=n-r$: $k\\le\\deg(v)$ for every vertex $v$, and $\\sum_i b(B_i)\\ge k(t-1)$ for every family of $t\\ge2$ pairwise disjoint nonempty vertex sets $B_1,\\dots,B_t$.",
+     "motivation": "Deaett, Furst, Hutchens and Mitchell studied the minimum rank of full-spark matrices with a prescribed graph pattern and asked for a closed formula for nfsr(G) (Section 6, p. 21). A formula makes the attainable full-spark ranks explicit and computable from the combinatorics of the graph.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering the request of Deaett, Furst, Hutchens and Mitchell, building on the construction of Deaett–Furst–Hutchens–Mitchell, on source-location results of Becker–Frank and on matching lemmas of Dau et al.",
+     "contribution": "The proof selects $r$ rows by a Hall-type condition (admissible sets) equivalent to the block inequalities, then chooses the matrix entries generically: the relevant coordinate products are nonzero polynomials, so some point over an infinite field does not make them vanish. Necessity comes from counting neighbourhoods of dependent columns."
+    },
+    "zh": {
+     "title": "无限域上满 spark 最小秩的闭公式",
+     "statement": "设 $G=(V,E)$ 为 $n$ 个顶点的有限简单图。$\\mathrm{CSym}_K(G)$ 为 $K$ 上满足以下条件的 $V\\times V$ 矩阵 $A$ 的集合:对 $i\\ne j$,$A_{ij}\\neq0$ 当且仅当 $\\{i,j\\}\\in E$,对角元任意,且 $A$ 不必对称。若 $A$ 的任意 $\\operatorname{rank}A$ 列线性无关,则称其为满 spark。$N[B]$ 为 $B$ 与其所有邻点之并,$b(B)=|N[B]|-|B|$。设 $h(G)=\\min\\{\\delta(G),\\ \\min\\lfloor \\sum_{i=1}^t b(B_i)/(t-1)\\rfloor\\}$,其中内层最小值取遍 $V$ 的所有由 $t\\ge2$ 个两两不交非空子集构成的族。设 $K$ 为无限域,$\\mathrm{nfsr}_K(G)$ 为 $\\mathrm{CSym}_K(G)$ 中满 spark 矩阵的最小秩。若 $G$ 无边,则 $\\mathrm{nfsr}_K(G)=0$;若 $G$ 有边,则 $\\mathrm{nfsr}_K(G)=n-h(G)$。更精确地,对 $1\\le r\\le n$,$\\mathrm{CSym}_K(G)$ 中存在秩为 $r$ 的满 spark 矩阵当且仅当 $k=n-r$ 满足块不等式:每个顶点 $v$ 有 $k\\le\\deg(v)$,且对任意 $t\\ge2$ 个两两不交的非空顶点集 $B_1,\\dots,B_t$ 有 $\\sum_i b(B_i)\\ge k(t-1)$。",
+     "motivation": "Deaett、Furst、Hutchens 与 Mitchell 研究了给定图模式的满 spark 矩阵的最小秩,并在第 6 节(第 21 页)请求给出 nfsr(G) 的闭公式。公式使可达的满 spark 秩可由图的组合性质显式计算。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回应 Deaett、Furst、Hutchens、Mitchell 的请求;建立在 DFHM 的构造、Becker–Frank 的源点定位结果及 Dau 等人的匹配引理之上。",
+     "contribution": "证明用 Hall 型条件(可容许集)选取 $r$ 行,该条件等价于块不等式,再对矩阵元素作一般性选取:相关坐标乘积为非零多项式,故在无限域上存在使其不为零的点。必要性来自对相关列的邻域计数。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the main theorem and it uses the row-selection lemma, so it is not the best first target.",
+     "zh": "这是主定理,并依赖行选取引理,因此不适合作为入门目标。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-7ec6fc2afd9b599c0c75b989"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over infinite fields and graphs on Fin n. It encodes CSym_K(G) (off-diagonal nonzero iff adjacent, free and unsymmetric), full spark as 'every column set of size rank A is independent', and nfsr as IsLeast of attained ranks. This asserts both attainment and minimality, as the source's 'minimum and its attainment' does. N[B], b(B) and h(G) follow the source: the degree set includes isolated vertices, and ℕ-division is the floor over families with t>=2. The ℕ subtraction n - fsH is harmless since the source gives h<n for a graph with an edge. The edgeless case and the 1<=r<=n criterion with k=n-r match the theorem."
+   },
+   "provenance": {
+    "whole_key": "2da8422f5a0773d7d0df80d93a0db0c8be64d5cf79d64cd021cdafb9a2116854",
+    "child_key": "2d7d4d4923184529e0a34316161358ad8ef69c26d390bd625d03b3debc8b323c",
+    "whole_proposal_sha256": "66425f60f48c685726ec8878e2144bb32e31618b82b6a2dd7c279229f6300b40",
+    "whole_audit_sha256": "6a5565b3cefc4e34fe9cbadf0c7db5f3482765b3b5ea8d74aea283ca8f9e6ca9",
+    "proposal_sha256": "6fb6789230581c40bf1594d28fe1fffa11be1b70dec19518f6a43482abb3c2cf",
+    "audit_sha256": "3856eb62029f10e42c383bd72d6b429b5f435ef65adc807b03e0591e7f5734a4"
+   }
+  },
+  {
+   "id": "direct-7ec6fc2afd9b599c0c75b989",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "18695bea2b6e17ff5f842d322d2f50c268c5e9886ff2d8a8e40cc3b9f9ff6796",
+    "bytes": 18890,
+    "locator": "quote_1: bytes 4405..4544 sha256 9ee808d1297c8af8b4b3dd956b178a4a8c95b990ec6e2ef7f5f92cba7aa51dd3"
+   },
+   "lean": "import Mathlib\n\n-- closed neighbourhood N[B]\nopen Classical in\nnoncomputable def fsCN {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : Finset (Fin n) :=\n  Finset.univ.filter (fun w => w ∈ B ∨ ∃ v ∈ B, G.Adj v w)\n\n-- b(B) = |N[B]| - |B|  (B ⊆ N[B], so no truncation)\nnoncomputable def fsB {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : ℕ := (fsCN G B).card - B.card\n\nopen Classical in\nnoncomputable def fsDeg {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℕ :=\n  (Finset.univ.filter (fun w => G.Adj v w)).card\n\n-- families of t ≥ 2 pairwise disjoint nonempty subsets\ndef fsFam {n : ℕ} (t : ℕ) (B : Fin t → Finset (Fin n)) : Prop :=\n  2 ≤ t ∧ (∀ i, (B i).Nonempty) ∧ ∀ i j, i ≠ j → Disjoint (B i) (B j)\n\n-- block inequalities  sum b(B_i) ≥ k (t-1)\ndef fsBlocks {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) : Prop :=\n  ∀ (t : ℕ) (B : Fin t → Finset (Fin n)), fsFam t B → k * (t - 1) ≤ ∑ i, fsB G (B i)\n\n-- Lemma: with k = n - r, k ≤ deg v everywhere, an admissible set I (|N[J]| ≥ |J| + k for all\n-- nonempty J ⊆ I) of size r exists iff the block inequalities hold.\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (r : ℕ), 1 ≤ r → r ≤ n →\n    (∀ v, n - r ≤ fsDeg G v) →\n    ((∃ I : Finset (Fin n), I.card = r ∧\n        ∀ J : Finset (Fin n), J ⊆ I → J.Nonempty → J.card + (n - r) ≤ (fsCN G J).card) ↔\n      fsBlocks G (n - r))\n",
+   "target_sha256": "9b17820b7708dcdb9d8787abc3135296af9a14e198fea41b02c5a61d3d718c4c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9b17820b7708dcdb9d8787abc3135296af9a14e198fea41b02c5a61d3d718c4c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:06:17.513073518Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fix 1<=r<=n, k=n-r. I subset V is admissible if |N[J]|>=|J|+k for every nonempty J subset I. N[J] closed neighbourhood; b(B)=|N[B]|-|B|; block inequalities: sum_i b(B_i)>=k(t-1) for every family of t>=2 disjoint nonempty subsets (the degree condition is a standing hypothesis here).",
+     "domains": "G a simple graph on n vertices, integer r with 1<=r<=n, k=n-r, I a subset of V.",
+     "quantifiers": "For all G, r: if k<=deg(v) for all v then (exists admissible I with |I|=r) iff (for all families, sum b(B_i)>=k(t-1)).",
+     "assumptions": "1<=r<=n and k<=deg(v) at every vertex v.",
+     "conclusions": "Equivalence between existence of an admissible set of size r and the block inequalities.",
+     "boundaries": "k=0 (r=n): both sides trivially true; r=1 allowed; t>=2 only.",
+     "nonvacuity": "Complete graph on n>=2 vertices with r=1: k=n-1=deg(v), I a single vertex is admissible (|N[J]|=n=1+k), and the block inequalities hold since b(B)=n-|B| and disjoint blocks give sum b = tn-sum|B| >= tn-n = n(t-1) >= k(t-1).",
+     "why_useful": "Key combinatorial step of the main theorem: reduces row selection to disjoint-block inequalities.",
+     "prerequisites": "Submodularity of N[.], tight-set union argument, Becker-Frank connection (direct proof is given)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Existence of an admissible row set is equivalent to the block inequalities",
+     "statement": "Let $G$ be a finite simple graph on $n$ vertices, $1\\le r\\le n$, $k=n-r$, and assume $k\\le\\deg(v)$ for every vertex $v$. Here $N[J]$ is the closed neighbourhood of $J$ and $b(B)=|N[B]|-|B|$. Call $I\\subseteq V$ admissible if $|N[J]|\\ge|J|+k$ for every nonempty $J\\subseteq I$. Then an admissible set of size $r$ exists iff $\\sum_i b(B_i)\\ge k(t-1)$ for every family of $t\\ge2$ pairwise disjoint nonempty vertex sets $B_1,\\dots,B_t$.",
+     "motivation": "This is the purely combinatorial step that reduces choosing independent rows of a full-spark pattern matrix to checkable inequalities on disjoint vertex blocks.",
+     "credit": "Proved directly by Haobo Ma and Wenlin Zhang; the statement is related to the source-location results of Becker and Frank.",
+     "contribution": "The proof uses submodularity of $J\\mapsto|N[J]|$ and a tight-set argument (unions of tight sets stay tight), yielding a Hall-type selection of $r$ vertices when the disjoint-block inequalities hold. Conversely, a violating family prevents any admissible set of size $r$."
+    },
+    "zh": {
+     "title": "可容许行集的存在性等价于块不等式",
+     "statement": "设 $G$ 为 $n$ 个顶点的有限简单图,$1\\le r\\le n$,$k=n-r$,并假设每个顶点 $v$ 满足 $k\\le\\deg(v)$。这里 $N[J]$ 为 $J$ 的闭邻域,$b(B)=|N[B]|-|B|$。若对每个非空 $J\\subseteq I$ 都有 $|N[J]|\\ge|J|+k$,则称 $I\\subseteq V$ 为可容许的。则存在大小为 $r$ 的可容许集,当且仅当对任意 $t\\ge2$ 个两两不交的非空顶点集 $B_1,\\dots,B_t$ 都有 $\\sum_i b(B_i)\\ge k(t-1)$。",
+     "motivation": "这是纯组合步骤,把在满 spark 模式矩阵中选取独立行的问题化为对不交顶点块的可检验不等式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 直接证明;该陈述与 Becker 和 Frank 的源点定位结果相关。",
+     "contribution": "证明利用 $J\\mapsto|N[J]|$ 的次模性及紧集论证(紧集之并仍为紧集),在不交块不等式成立时得到 Hall 型的 $r$ 个顶点的选取;反之,违反不等式的族使得不存在大小为 $r$ 的可容许集。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained finite combinatorics statement about graphs, needing no linear algebra over fields.",
+     "zh": "这是关于图的自足有限组合命题,不需要域上的线性代数。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The degree bound is a hypothesis, 1<=r<=n makes n-r exact, and admissibility is |J|+k <= |N[J]| for every nonempty J ⊆ I. Existence of such an I with |I|=r is equated with the block inequalities over families with t>=2. This is exactly the source lemma with no assumptions dropped or added."
+   },
+   "provenance": {
+    "whole_key": "2da8422f5a0773d7d0df80d93a0db0c8be64d5cf79d64cd021cdafb9a2116854",
+    "child_key": "197f6101eeb99c37f7ba040e0afaf277694c524aa3fa04a07541b967f8408457",
+    "whole_proposal_sha256": "66425f60f48c685726ec8878e2144bb32e31618b82b6a2dd7c279229f6300b40",
+    "whole_audit_sha256": "6a5565b3cefc4e34fe9cbadf0c7db5f3482765b3b5ea8d74aea283ca8f9e6ca9",
+    "proposal_sha256": "4ef2bbea0e32f0848a229e67e79c3d6c8c721a657de4a1d013c49175776e31c3",
+    "audit_sha256": "53224632c997e6be7f62889a51959af86f5d603925ed769a0e440cf6bd26747c"
+   }
+  },
+  {
+   "id": "direct-66adf1c8a0e38e830787017b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "18695bea2b6e17ff5f842d322d2f50c268c5e9886ff2d8a8e40cc3b9f9ff6796",
+    "bytes": 18890,
+    "locator": "quote_1: bytes 9508..9674 sha256 f211580dc3f074353b09dc5ee3061bee55b34dfad73c65b0bc5680ec038d67eb"
+   },
+   "lean": "import Mathlib\n\n-- Pattern class CSym_K(G): off-diagonal A_ij ≠ 0 iff {i,j} ∈ E; diagonal free.\ndef fsCSym {n : ℕ} (K : Type) [Field K] (G : SimpleGraph (Fin n)) : Set (Matrix (Fin n) (Fin n) K) :=\n  {A | ∀ i j, i ≠ j → (A i j ≠ 0 ↔ G.Adj i j)}\n\n-- closed neighbourhood N[B]\nopen Classical in\nnoncomputable def fsCN {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : Finset (Fin n) :=\n  Finset.univ.filter (fun w => w ∈ B ∨ ∃ v ∈ B, G.Adj v w)\n\n-- b(B) = |N[B]| - |B|\nnoncomputable def fsB {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : ℕ := (fsCN G B).card - B.card\n\nopen Classical in\nnoncomputable def fsDeg {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℕ :=\n  (Finset.univ.filter (fun w => G.Adj v w)).card\n\ndef fsFam {n : ℕ} (t : ℕ) (B : Fin t → Finset (Fin n)) : Prop :=\n  2 ≤ t ∧ (∀ i, (B i).Nonempty) ∧ ∀ i j, i ≠ j → Disjoint (B i) (B j)\n\ndef fsBlocks {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) : Prop :=\n  ∀ (t : ℕ) (B : Fin t → Finset (Fin n)), fsFam t B → k * (t - 1) ≤ ∑ i, fsB G (B i)\n\n-- F_A: supports of nonzero vectors in the (right) kernel of A.\ndef fsKerSupports {n : ℕ} {K : Type} [Field K] (A : Matrix (Fin n) (Fin n) K) : Set (Set (Fin n)) :=\n  {S | ∃ x : Fin n → K, x ≠ 0 ∧ A.mulVec x = 0 ∧ Function.support x = S}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] [Infinite K] (n : ℕ) (G : SimpleGraph (Fin n)) (r : ℕ), 1 ≤ r → r ≤ n →\n    ((∃ A ∈ fsCSym K G, fsKerSupports A = {S : Set (Fin n) | r < S.ncard}) ↔\n      ((∀ v, n - r ≤ fsDeg G v) ∧ fsBlocks G (n - r)))\n",
+   "target_sha256": "8926937bcc3ee0428263ba4eed59eeb14cf5d4524f4ac69b3398c1eaa9f2652b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8926937bcc3ee0428263ba4eed59eeb14cf5d4524f4ac69b3398c1eaa9f2652b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:06:28.523949774Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F_A is the set of supports of all nonzero vectors in ker A (right kernel). CSym_K(G), N[B], b(B), block inequalities (degree bound k<=deg v for all v plus sum b(B_i)>=k(t-1) over families) as in the main theorem.",
+     "domains": "K infinite field; G simple graph on n vertices; 1<=r<=n; S subsets of V.",
+     "quantifiers": "For all K, G, r: (exists A in CSym_K(G) with F_A={S: |S|>r}) iff (block inequalities hold for k=n-r).",
+     "assumptions": "K infinite, 1<=r<=n.",
+     "conclusions": "Equivalence stated.",
+     "boundaries": "r=n: F_A empty, A invertible; the source says the proof covers r=n.",
+     "nonvacuity": "Complete graph, r=1: all-ones matrix has kernel supports exactly sets of size >=2.",
+     "why_useful": "Solves the uniform case of Question 2.5 of Deaett et al. on kernel-support families.",
+     "prerequisites": "Main theorem and its proof technique (coordinate-form products nonzero on infinite fields)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Uniform kernel-support pattern occurs iff the block inequalities hold",
+     "statement": "Let $G=(V,E)$ be a finite simple graph on $n$ vertices and $\\mathrm{CSym}_K(G)$ the set of $V\\times V$ matrices over $K$ with $A_{ij}\\ne0$ iff $\\{i,j\\}\\in E$ for $i\\ne j$, diagonal free, not necessarily symmetric. For $A$, let $\\mathcal F_A$ be the set of supports of nonzero vectors in the right kernel of $A$. Let $K$ be infinite and $1\\le r\\le n$. Then some $A\\in\\mathrm{CSym}_K(G)$ has $\\mathcal F_A=\\{S\\subseteq V:|S|>r\\}$ iff the block inequalities hold for $k=n-r$: $k\\le\\deg(v)$ for every vertex $v$, and $\\sum_i b(B_i)\\ge k(t-1)$ for every family of $t\\ge2$ pairwise disjoint nonempty vertex sets $B_i$, where $b(B)=|N[B]|-|B|$ and $N[B]$ is the closed neighbourhood.",
+     "motivation": "The family of kernel supports is a finer invariant than full spark; the uniform case asks when every large set, and only large sets, supports a kernel vector (Question 2.5 of Deaett et al.).",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, addressing the uniform case of a question of Deaett, Furst, Hutchens and Mitchell.",
+     "contribution": "The proof extends the technique of the main theorem: admissible row selection gives the needed independence conditions, and a generic choice over an infinite field makes the relevant coordinate products nonzero, so the kernel supports are exactly the sets of size more than $r$. Necessity follows from the block inequalities."
+    },
+    "zh": {
+     "title": "核支撑族为一致型当且仅当块不等式成立",
+     "statement": "设 $G=(V,E)$ 为 $n$ 个顶点的有限简单图,$\\mathrm{CSym}_K(G)$ 为 $K$ 上满足以下条件的 $V\\times V$ 矩阵集合:对 $i\\ne j$,$A_{ij}\\ne0$ 当且仅当 $\\{i,j\\}\\in E$,对角元任意,不必对称。对 $A$,令 $\\mathcal F_A$ 为 $A$ 的右核中非零向量的支撑集之集。设 $K$ 为无限域,$1\\le r\\le n$。则存在 $A\\in\\mathrm{CSym}_K(G)$ 使 $\\mathcal F_A=\\{S\\subseteq V:|S|>r\\}$,当且仅当 $k=n-r$ 满足块不等式:每个顶点 $v$ 有 $k\\le\\deg(v)$,且对任意 $t\\ge2$ 个两两不交的非空顶点集 $B_i$ 有 $\\sum_i b(B_i)\\ge k(t-1)$,其中 $b(B)=|N[B]|-|B|$,$N[B]$ 为闭邻域。",
+     "motivation": "核支撑族是比满 spark 更精细的不变量;一致情形问的是何时恰好所有大集合(且仅大集合)支撑核向量(Deaett 等人的问题 2.5)。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回应 Deaett、Furst、Hutchens、Mitchell 一个问题的一致情形。",
+     "contribution": "证明推广主定理的技术:可容许行选取给出所需的独立性条件,在无限域上一般性取值使相关坐标乘积非零,从而核支撑恰为大小超过 $r$ 的集合;必要性来自块不等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Builds directly on the main criterion and its proof technique.",
+     "zh": "直接建立在主判据及其证明技术之上。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-a7b14f937825f8e97e7f9f25"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-7ec6fc2afd9b599c0c75b989"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "F_A is the set of supports of nonzero right-kernel vectors, consistent with the source's row-equation argument. The target family {S : |S|>r} is encoded via Set.ncard, and the r=n case (empty family, invertible A) is included. The right side is the degree bound plus block inequalities, which is eq:blocks, with K infinite and 1<=r<=n as in the source."
+   },
+   "provenance": {
+    "whole_key": "2da8422f5a0773d7d0df80d93a0db0c8be64d5cf79d64cd021cdafb9a2116854",
+    "child_key": "942ba7b6d7891c7f62d10c7a77746503611753becfff47b18a1797b2166b648b",
+    "whole_proposal_sha256": "66425f60f48c685726ec8878e2144bb32e31618b82b6a2dd7c279229f6300b40",
+    "whole_audit_sha256": "6a5565b3cefc4e34fe9cbadf0c7db5f3482765b3b5ea8d74aea283ca8f9e6ca9",
+    "proposal_sha256": "24db90b7f36e5875c753129b2aa2f48372695440861d28952f85bc7bc21660f9",
+    "audit_sha256": "582065d6f157bf5540061d767fe1022f0609a53bd8fad6c9f07023955252b024"
+   }
+  },
+  {
+   "id": "direct-905190cf020ba76e57c48ffb",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "18695bea2b6e17ff5f842d322d2f50c268c5e9886ff2d8a8e40cc3b9f9ff6796",
+    "bytes": 18890,
+    "locator": "quote_1: bytes 10551..10698 sha256 87d5e4a516f1d45adf54c8f508dc3aad651267f56618abbc7b2f915fa8abaf4c"
+   },
+   "lean": "import Mathlib\n\n-- fort: a nonempty set such that no outside vertex has exactly one neighbour in it\nopen Classical in\ndef fsIsFort {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : Prop :=\n  S.Nonempty ∧ ∀ w, w ∉ S → (S.filter (fun v => G.Adj v w)).card ≠ 1\n\n-- tfsr(G): least r in 0..n such that the uniform matroid U_{r,n} (circuits = all (r+1)-sets,\n-- by DFHM Prop. 6.3) has all circuits forts.\nnoncomputable def fsTfsr {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  sInf {r : ℕ | r ≤ n ∧ ∀ S : Finset (Fin n), S.card = r + 1 → fsIsFort G S}\n\nopen Classical in\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)),\n    ((∀ u v, ¬ G.Adj u v) → fsTfsr G = 0) ∧\n    ((∃ u v, G.Adj u v) →\n      ∃ d : ℕ, IsLeast {d : ℕ | 0 < d ∧ ∃ v : Fin n, (Finset.univ.filter (fun w => G.Adj v w)).card = d} d\n        ∧ fsTfsr G = n - d)\n",
+   "target_sha256": "bb62a2ec7b6e260fe714d55808a6e8779d24db996ced52858baf879c8c388a5c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bb62a2ec7b6e260fe714d55808a6e8779d24db996ced52858baf879c8c388a5c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:08:36.864509886Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fort: a nonempty vertex set S such that no vertex outside S has exactly one neighbour in S. tfsr(G): the minimum rank of a full-spark matroid whose circuits are forts; by DFHM Prop. 6.3 such matroids are uniform of rank r with all (r+1)-sets as circuits, so tfsr(G) is the least r in {0,...,n} such that every (r+1)-subset of V is a fort. delta_+ is the smallest positive degree.",
+     "domains": "n natural number; G simple graph on Fin n; r in 0..n; subsets S of V.",
+     "quantifiers": "For all n and G: if G is edgeless then tfsr(G)=0; if G has an edge then tfsr(G)=n-delta_+.",
+     "assumptions": "Edge case: G has an edge (so delta_+ exists). No other hypotheses.",
+     "conclusions": "tfsr(G)=0 for edgeless G; tfsr(G)=n-delta_+ otherwise.",
+     "boundaries": "r=n is always admissible (no (n+1)-subsets), so the set is nonempty; isolates allowed (they cannot witness failure); n=0 edgeless gives 0.",
+     "nonvacuity": "K_2 disjoint union K_1: delta_+=1, n=3, tfsr=2 as the source remarks. Any graph with an edge satisfies the hypothesis.",
+     "why_useful": "Corrects the DFHM Thm 6.7 statement for graphs with isolated vertices (source remark).",
+     "prerequisites": "DFHM Proposition 6.3 (uniformity), used only to fix the definition; direct counting of witnesses."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Matroid full-spark minimum rank equals n minus the smallest positive degree",
+     "statement": "Let $G$ be a finite simple graph on $n$ vertices. A fort is a nonempty $S\\subseteq V$ such that no vertex outside $S$ has exactly one neighbour in $S$. By Proposition 6.3 of Deaett et al., full-spark matroids whose circuits are forts are uniform, so $\\mathrm{tfsr}(G)$ is the least $r\\in\\{0,\\dots,n\\}$ such that every $(r+1)$-subset of $V$ is a fort. Let $\\delta_+$ be the smallest positive degree. If $G$ is edgeless, $\\mathrm{tfsr}(G)=0$. If $G$ has an edge, $\\mathrm{tfsr}(G)=n-\\delta_+$.",
+     "motivation": "The formula for graphs with isolated vertices is needed to correct the statement of Theorem 6.7 of Deaett et al.; for example $K_2$ plus an isolated vertex has $\\delta_+=1$ and $\\mathrm{tfsr}=2$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, qualifying Theorem 6.7 of Deaett, Furst, Hutchens and Mitchell.",
+     "contribution": "A direct count: an $(r+1)$-set fails to be a fort exactly when some outside vertex has a single neighbour in it, which can be arranged iff $r\\le n-1-\\delta_+$. Isolated vertices cannot witness failure, which is why the smallest positive degree appears."
+    },
+    "zh": {
+     "title": "拟阵满 spark 最小秩等于 n 减最小正度",
+     "statement": "设 $G$ 为 $n$ 个顶点的有限简单图。fort(堡垒)是满足以下条件的非空集合 $S\\subseteq V$:$S$ 外没有顶点恰好有一个邻点在 $S$ 中。由 Deaett 等人的命题 6.3,以堡垒为圈的满 spark 拟阵是一致拟阵,故 $\\mathrm{tfsr}(G)$ 为使 $V$ 的每个 $(r+1)$-子集都是堡垒的最小 $r\\in\\{0,\\dots,n\\}$。设 $\\delta_+$ 为最小正度。若 $G$ 无边,则 $\\mathrm{tfsr}(G)=0$;若 $G$ 有边,则 $\\mathrm{tfsr}(G)=n-\\delta_+$。",
+     "motivation": "该公式用于修正 Deaett 等人定理 6.7 在含孤立点图上的陈述;例如 $K_2$ 加一个孤立点有 $\\delta_+=1$,$\\mathrm{tfsr}=2$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,对 Deaett、Furst、Hutchens、Mitchell 的定理 6.7 作出限定。",
+     "contribution": "直接计数:$(r+1)$-集不是堡垒,当且仅当存在外部顶点在其中恰有一个邻点,这可实现当且仅当 $r\\le n-1-\\delta_+$。孤立点无法见证失败,因此出现的是最小正度。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Elementary counting on graphs with a short definition and no field or matrix machinery.",
+     "zh": "只需对图作初等计数,定义简短,不涉及域或矩阵工具。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The repair adds this target. tfsr is encoded through the source's stated characterisation: by DFHM Prop. 6.3 the matroids are uniform, so it is the least r<=n with every (r+1)-subset a fort. The fort definition matches the source. The edgeless case gives 0, including n=0. For a graph with an edge, the conclusion n-d with d the least positive degree matches the corollary, and the source's counting argument (failure iff r<=n-1-d) confirms the encoding. The dependence on Prop. 6.3 is a definitional reading the source itself adopts, so it is acceptable."
+   },
+   "provenance": {
+    "whole_key": "2da8422f5a0773d7d0df80d93a0db0c8be64d5cf79d64cd021cdafb9a2116854",
+    "child_key": "872fef754ab5c41a5a3e12fb2e318457bf874d410b59b1afbc81837ee4d8be2c",
+    "whole_proposal_sha256": "66425f60f48c685726ec8878e2144bb32e31618b82b6a2dd7c279229f6300b40",
+    "whole_audit_sha256": "6a5565b3cefc4e34fe9cbadf0c7db5f3482765b3b5ea8d74aea283ca8f9e6ca9",
+    "proposal_sha256": "b075fb8c48e33f6db2a3522fbc73d8349e4f8ad768d01fa6602d8519c202a508",
+    "audit_sha256": "5e7663449095d573d35d8383a6d11ecb2ca76e6fe6b798b14143edd29bc0ebee"
+   }
+  },
+  {
+   "id": "direct-9630dc12c9f69d2761f8655b",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "18695bea2b6e17ff5f842d322d2f50c268c5e9886ff2d8a8e40cc3b9f9ff6796",
+    "bytes": 18890,
+    "locator": "quote_1: bytes 11630..11905 sha256 8c84d4688a180a902ab35ee800ea320690c48bc114a4d25611644a15ccee7e43"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\nnoncomputable def fsCN {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : Finset (Fin n) :=\n  Finset.univ.filter (fun w => w ∈ B ∨ ∃ v ∈ B, G.Adj v w)\n\n-- b(B) = |N[B]| - |B|  (B ⊆ N[B], so no truncation)\nnoncomputable def fsB {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : ℕ := (fsCN G B).card - B.card\n\nopen Classical in\nnoncomputable def fsDeg {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℕ :=\n  (Finset.univ.filter (fun w => G.Adj v w)).card\n\n-- minimum degree δ(G)\nnoncomputable def fsDelta {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  sInf {d | ∃ v, d = fsDeg G v}\n\n-- families of t ≥ 2 pairwise disjoint nonempty subsets\ndef fsFam {n : ℕ} (t : ℕ) (B : Fin t → Finset (Fin n)) : Prop :=\n  2 ≤ t ∧ (∀ i, (B i).Nonempty) ∧ ∀ i j, i ≠ j → Disjoint (B i) (B j)\n\n-- h(G) = min{ δ(G), min over families floor(sum b / (t-1)) }\nnoncomputable def fsH {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  sInf ({d | ∃ v, d = fsDeg G v} ∪\n    {m | ∃ (t : ℕ) (B : Fin t → Finset (Fin n)), fsFam t B ∧ m = (∑ i, fsB G (B i)) / (t - 1)})\n\ndef wishpool_target_prop : Prop :=\n  (∀ (n : ℕ) (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (m : ℕ),\n    (∃ i j, G.Adj i j) → 2 ≤ m →\n    Nat.card (G.induce ((S : Set (Fin n))ᶜ)).ConnectedComponent = m →\n    fsH G ≤ min (fsDelta G) (S.card + S.card / (m - 1))) ∧\n  (∀ (n : ℕ) (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (m : ℕ) (c : Fin n → Fin m),\n    (∃ i j, G.Adj i j) → 2 ≤ m →\n    (∀ i : Fin m, ∃ v, v ∉ S ∧ c v = i) →\n    (∀ u v, u ≠ v → (G.Adj u v ↔ (u ∈ S ∨ v ∈ S ∨ c u = c v))) →\n    fsH G = min (fsDelta G) (S.card + S.card / (m - 1)))\n",
+   "target_sha256": "881fc93db82613f947f479642fe4559b10a194b14783e63af05fd4adfd249a0a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "881fc93db82613f947f479642fe4559b10a194b14783e63af05fd4adfd249a0a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:06:38.089797387Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "h(G)=min{delta(G), min over families of t>=2 disjoint nonempty sets floor(sum b(B_i)/(t-1))}, b(B)=|N[B]|-|B|, delta minimum degree. Removing a set S of s vertices leaves m connected components.",
+     "domains": "G simple graph on n vertices with an edge; S subset of V, s=|S|; m>=2 integer.",
+     "quantifiers": "For all such G, S: the inequality h(G)<=min{delta, s+floor(s/(m-1))}. Second part: for all G whose vertex set splits as clique S (adjacent to everything) and m disjoint cliques (no edges between them), h(G)=min{delta, s+floor(s/(m-1))}.",
+     "assumptions": "G has an edge; removing S leaves exactly m>=2 components; for equality, S is a clique joined to all other vertices and each component is a clique (of sizes a_i>=1).",
+     "conclusions": "Upper bound on h and equality in the clique case.",
+     "boundaries": "s=0 allowed (then bound is 0); m-1>=1 so division is valid.",
+     "nonvacuity": "Source: s=1,m=2, outer clique sizes at least two gives minimum rank n-2 (Examples 6.10-6.11 of Deaett et al.).",
+     "why_useful": "Gives sharp bounds on nfsr from vertex cuts; shows h can equal s with large minimum degree when m>=s+2.",
+     "prerequisites": "Definition of h and the main theorem's admissibility criterion for the equality case."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Vertex-cut upper bound for h(G), sharp for clique constructions",
+     "statement": "Let $G$ be a finite simple graph with an edge, $N[B]$ the closed neighbourhood, $b(B)=|N[B]|-|B|$, and $h(G)=\\min\\{\\delta(G),\\ \\min\\lfloor\\sum_i b(B_i)/(t-1)\\rfloor\\}$ with the inner minimum over families of $t\\ge2$ pairwise disjoint nonempty vertex sets. If removing a set of $s$ vertices leaves $m\\ge2$ components, then $h(G)\\le\\min\\{\\delta(G),\\ s+\\lfloor s/(m-1)\\rfloor\\}$. Equality holds if the removed vertices form a clique adjacent to all other vertices and the $m$ components are cliques of orders $a_1,\\dots,a_m$.",
+     "motivation": "The formula for $h$ is hard to evaluate over all families; vertex cuts give quick sharp bounds on $\\mathrm{nfsr}$ and show how $h$ can be small even when the minimum degree is large.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on examples of Deaett, Furst, Hutchens and Mitchell (their Examples 6.10 and 6.11).",
+     "contribution": "The bound is obtained by using the components as the family of disjoint sets, whose boundaries lie in the removed set. For equality, the admissibility criterion shows that no other family does better in the clique-join-cliques graph."
+    },
+    "zh": {
+     "title": "h(G) 的顶点割上界及团构造下的取等",
+     "statement": "设 $G$ 为有边的有限简单图,$N[B]$ 为闭邻域,$b(B)=|N[B]|-|B|$,$h(G)=\\min\\{\\delta(G),\\ \\min\\lfloor\\sum_i b(B_i)/(t-1)\\rfloor\\}$,其中内层最小值取遍由 $t\\ge2$ 个两两不交非空顶点集构成的族。若删去 $s$ 个顶点后剩下 $m\\ge2$ 个连通分支,则 $h(G)\\le\\min\\{\\delta(G),\\ s+\\lfloor s/(m-1)\\rfloor\\}$。若被删顶点构成与所有其他顶点相邻的团,且 $m$ 个分支是阶数为 $a_1,\\dots,a_m$ 的团,则等号成立。",
+     "motivation": "对所有族求 $h$ 很难;顶点割给出 $\\mathrm{nfsr}$ 的快速且尖锐的界,并表明即使最小度很大 $h$ 也可以很小。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,建立在 Deaett、Furst、Hutchens、Mitchell 的例子(例 6.10、6.11)之上。",
+     "contribution": "上界取各分支作为不交集族,其边界含于被删顶点集中。取等时,可容许性判据说明在“团并团”的图中没有其他族更优。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete graph-theoretic estimate that needs only the definition of h; moderately approachable.",
+     "zh": "这是仅需 h 的定义的具体图论估计,难度适中。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-a7b14f937825f8e97e7f9f25"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The bound part has an edge, a set S whose removal leaves exactly m>=2 components (Nat.card of ConnectedComponent of the induced graph on Sᶜ), and the conclusion h <= min(δ, s + s/(m-1)), with ℕ-division as floor. The equality part uses a labelling c : V → Fin m, surjective on Sᶜ, with Adj u v iff u∈S ∨ v∈S ∨ c u = c v for u≠v. This is exactly a clique S joined to everything plus m disjoint cliques, so the component count is m. The edge hypothesis is retained."
+   },
+   "provenance": {
+    "whole_key": "2da8422f5a0773d7d0df80d93a0db0c8be64d5cf79d64cd021cdafb9a2116854",
+    "child_key": "45b05666f790dfeae209b45b060cfc43dbdd016ad80f27acc73b21e92020cf1b",
+    "whole_proposal_sha256": "66425f60f48c685726ec8878e2144bb32e31618b82b6a2dd7c279229f6300b40",
+    "whole_audit_sha256": "6a5565b3cefc4e34fe9cbadf0c7db5f3482765b3b5ea8d74aea283ca8f9e6ca9",
+    "proposal_sha256": "a0f57faa24ec6bf28f90122821769fe9cbcb6392ec191e64673e687e25f0282c",
+    "audit_sha256": "49328cce6c618e72b9043792fddc57380a2b341d6ff6586f45a59453e1543399"
+   }
+  },
+  {
+   "id": "direct-eb89a12bc24a32743f192334",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "18695bea2b6e17ff5f842d322d2f50c268c5e9886ff2d8a8e40cc3b9f9ff6796",
+    "bytes": 18890,
+    "locator": "quote_1: bytes 12857..12982 sha256 4333a4d4a146f43683ea69006f5818977706c8711d7bcd0b1e44fde50c1558f5"
+   },
+   "lean": "import Mathlib\n\n-- Pattern class CSym_K(G): off-diagonal A_ij ≠ 0 iff {i,j} ∈ E; diagonal free.\ndef fsCSym {n : ℕ} (K : Type) [Field K] (G : SimpleGraph (Fin n)) : Set (Matrix (Fin n) (Fin n) K) :=\n  {A | ∀ i j, i ≠ j → (A i j ≠ 0 ↔ G.Adj i j)}\n\n-- Full spark: every r = rank A columns are linearly independent.\ndef fsFullSpark {n : ℕ} {K : Type} [Field K] (A : Matrix (Fin n) (Fin n) K) : Prop :=\n  ∀ S : Finset (Fin n), S.card = A.rank → LinearIndependent K (fun j : S => fun i => A i (j : Fin n))\n\nopen Classical in\nnoncomputable def fsCN {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : Finset (Fin n) :=\n  Finset.univ.filter (fun w => w ∈ B ∨ ∃ v ∈ B, G.Adj v w)\n\nnoncomputable def fsB {n : ℕ} (G : SimpleGraph (Fin n)) (B : Finset (Fin n)) : ℕ := (fsCN G B).card - B.card\n\nopen Classical in\nnoncomputable def fsDeg {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℕ :=\n  (Finset.univ.filter (fun w => G.Adj v w)).card\n\ndef fsFam {n : ℕ} (t : ℕ) (B : Fin t → Finset (Fin n)) : Prop :=\n  2 ≤ t ∧ (∀ i, (B i).Nonempty) ∧ ∀ i j, i ≠ j → Disjoint (B i) (B j)\n\ndef fsBlocks {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) : Prop :=\n  ∀ (t : ℕ) (B : Fin t → Finset (Fin n)), fsFam t B → k * (t - 1) ≤ ∑ i, fsB G (B i)\n\n-- positive-rank criterion over a finite field of order q ≥ n + r - 1\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] [Fintype K] (n : ℕ) (G : SimpleGraph (Fin n)) (r : ℕ), 1 ≤ r → r ≤ n →\n    n + r - 1 ≤ Fintype.card K →\n    ((∃ A ∈ fsCSym K G, A.rank = r ∧ fsFullSpark A) ↔\n      ((∀ v, n - r ≤ fsDeg G v) ∧ fsBlocks G (n - r)))\n",
+   "target_sha256": "3e2c74846d942b115098757cc74dc71786799d922572c74e3a94065f861e0100",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3e2c74846d942b115098757cc74dc71786799d922572c74e3a94065f861e0100",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:06:46.980220855Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the main theorem: CSym_K(G), full spark, block inequalities (k<=deg v for all v and sum b(B_i)>=k(t-1) over families), k=n-r.",
+     "domains": "K finite field with q elements; G graph on n vertices; 1<=r<=n.",
+     "quantifiers": "For all finite fields K, G, r with q>=n+r-1: (exists A in CSym_K(G) of rank r with full spark) iff block inequalities for k=n-r.",
+     "assumptions": "1<=r<=n and |K|>=n+r-1.",
+     "conclusions": "The criterion of the main theorem holds.",
+     "boundaries": "r=1 handled by all-ones matrix (complete graph); r=n included.",
+     "nonvacuity": "Complete graph with r=1 over any finite field with q>=n; the all-ones matrix works.",
+     "why_useful": "A sufficient field size for each positive rank, extending beyond infinite fields.",
+     "prerequisites": "Lovett's GM-MDS theorem, the main theorem's necessity, Lemma on admissible sets."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Positive-rank full-spark criterion over finite fields of order at least n+r-1",
+     "statement": "Let $G=(V,E)$ be a finite simple graph on $n$ vertices and $\\mathrm{CSym}_K(G)$ the set of $V\\times V$ matrices over $K$ with $A_{ij}\\ne0$ iff $\\{i,j\\}\\in E$ for $i\\ne j$, diagonal free, not necessarily symmetric. A matrix has full spark if every $\\operatorname{rank}A$ columns are linearly independent. Let $K$ be a finite field with $q\\ge n+r-1$ elements and $1\\le r\\le n$. Then $\\mathrm{CSym}_K(G)$ contains a rank-$r$ full-spark matrix iff the block inequalities hold for $k=n-r$: $k\\le\\deg(v)$ for every vertex $v$, and $\\sum_i b(B_i)\\ge k(t-1)$ for every family of $t\\ge2$ pairwise disjoint nonempty vertex sets $B_i$, where $b(B)=|N[B]|-|B|$.",
+     "motivation": "Over infinite fields the criterion follows from generic choice; one wants a concrete field size for which it already holds for each positive rank.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang using Lovett's GM-MDS theorem.",
+     "contribution": "Necessity is as over infinite fields. For sufficiency, admissible row sets from the Hall-type lemma give the support structure, and Lovett's GM-MDS theorem supplies a matrix over a field of size at least $n+r-1$ with the required generic independence."
+    },
+    "zh": {
+     "title": "阶至少为 n+r-1 的有限域上的正秩满 spark 判据",
+     "statement": "设 $G=(V,E)$ 为 $n$ 个顶点的有限简单图,$\\mathrm{CSym}_K(G)$ 为 $K$ 上满足以下条件的 $V\\times V$ 矩阵集合:对 $i\\ne j$,$A_{ij}\\ne0$ 当且仅当 $\\{i,j\\}\\in E$,对角元任意,不必对称。若矩阵的任意 $\\operatorname{rank}A$ 列线性无关,则称其满 spark。设 $K$ 为含 $q\\ge n+r-1$ 个元素的有限域,$1\\le r\\le n$。则 $\\mathrm{CSym}_K(G)$ 中存在秩为 $r$ 的满 spark 矩阵,当且仅当 $k=n-r$ 满足块不等式:每个顶点 $v$ 有 $k\\le\\deg(v)$,且对任意 $t\\ge2$ 个两两不交的非空顶点集 $B_i$ 有 $\\sum_i b(B_i)\\ge k(t-1)$,其中 $b(B)=|N[B]|-|B|$。",
+     "motivation": "在无限域上判据可由一般性取值得到;人们希望得到使该判据对每个正秩已成立的具体域大小。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 借助 Lovett 的 GM-MDS 定理证明。",
+     "contribution": "必要性与无限域情形相同。充分性方面,Hall 型引理给出的可容许行集提供支撑结构,Lovett 的 GM-MDS 定理则在大小至少为 $n+r-1$ 的域上给出具有所需一般独立性的矩阵。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires the main criterion together with the deep external GM-MDS theorem.",
+     "zh": "需要主判据以及深刻的外部结果 GM-MDS 定理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-a7b14f937825f8e97e7f9f25"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-7ec6fc2afd9b599c0c75b989"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement takes a finite field with card >= n+r-1 and 1<=r<=n. It asserts that a rank-r full-spark matrix in CSym_K(G) exists iff the degree bound and block inequalities hold at k=n-r. That is the positive-rank criterion of the theorem, and n+r-1 is exact since r>=1."
+   },
+   "provenance": {
+    "whole_key": "2da8422f5a0773d7d0df80d93a0db0c8be64d5cf79d64cd021cdafb9a2116854",
+    "child_key": "3467bcc18dc25eb5e580403619736526e2ca086ad4dcf4083ab6587623a0e8bc",
+    "whole_proposal_sha256": "66425f60f48c685726ec8878e2144bb32e31618b82b6a2dd7c279229f6300b40",
+    "whole_audit_sha256": "6a5565b3cefc4e34fe9cbadf0c7db5f3482765b3b5ea8d74aea283ca8f9e6ca9",
+    "proposal_sha256": "0f92e666b5ebad6b4c86a76774dc870b07f51a054dbd9dba304b86358c764474",
+    "audit_sha256": "c0db50fe0c28b5ddd82f8085f8e34fbedad292505e3183b2aff966e74030e6c8"
+   }
+  },
+  {
+   "id": "direct-6a2d61e2663450547b4f71fe",
+   "candidate": "c7",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "18695bea2b6e17ff5f842d322d2f50c268c5e9886ff2d8a8e40cc3b9f9ff6796",
+    "bytes": 18890,
+    "locator": "quote_1: bytes 14170..14360 sha256 df863c699dd337f668ceb57e82b142792806105d869955444d8c64222375d915"
+   },
+   "lean": "import Mathlib\n\n-- Pattern class CSym_K(G): off-diagonal A_ij ≠ 0 iff {i,j} ∈ E; diagonal free.\ndef fsCSym {n : ℕ} (K : Type) [Field K] (G : SimpleGraph (Fin n)) : Set (Matrix (Fin n) (Fin n) K) :=\n  {A | ∀ i j, i ≠ j → (A i j ≠ 0 ↔ G.Adj i j)}\n\n-- Full spark: every r = rank A columns are linearly independent.\ndef fsFullSpark {n : ℕ} {K : Type} [Field K] (A : Matrix (Fin n) (Fin n) K) : Prop :=\n  ∀ S : Finset (Fin n), S.card = A.rank → LinearIndependent K (fun j : S => fun i => A i (j : Fin n))\n\n-- number of spanning trees: edge sets s ⊆ E(G) such that (V, s) is a tree\nnoncomputable def fsTrees {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {s : Set (Sym2 (Fin n)) | s ⊆ G.edgeSet ∧ (SimpleGraph.fromEdgeSet s).IsTree}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)),\n    ((∀ i j, ¬ G.Adj i j) →\n      IsLeast {r : ℕ | ∃ A ∈ fsCSym (ZMod 2) G, A.rank = r ∧ fsFullSpark A} 0) ∧\n    ((∃ i j, G.Adj i j) → G = ⊤ →\n      IsLeast {r : ℕ | ∃ A ∈ fsCSym (ZMod 2) G, A.rank = r ∧ fsFullSpark A} 1) ∧\n    ((∃ i j, G.Adj i j) → G ≠ ⊤ →\n      IsLeast {r : ℕ | ∃ A ∈ fsCSym (ZMod 2) G, A.rank = r ∧ fsFullSpark A}\n        (if Odd (fsTrees G) then n - 1 else n))\n",
+   "target_sha256": "bd17552ecdc58c96597908b21dc9db2826a542d36da31ed9fb2b745b58f635b0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bd17552ecdc58c96597908b21dc9db2826a542d36da31ed9fb2b745b58f635b0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:06:56.148623732Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Minimum = nfsr_{F_2}(G), the least rank of a full-spark matrix in CSym_{F_2}(G). Spanning trees: edge subsets of G forming a tree on all vertices.",
+     "domains": "G simple graph on n vertices; matrices over F_2 = ZMod 2.",
+     "quantifiers": "For all n, G: three cases by edgeless / complete with an edge / other.",
+     "assumptions": "None beyond the case split; 'other' means G has an edge and is not complete.",
+     "conclusions": "Minimum is 0, 1, or n-1 (odd number of spanning trees) / n (even).",
+     "boundaries": "Disconnected graphs have 0 spanning trees (even), minimum n; edgeless including n=0 gives 0.",
+     "nonvacuity": "Source example: the four-cycle has 4 spanning trees, binary minimum 4.",
+     "why_useful": "Gives an explicit binary formula, in contrast with the infinite-field formula.",
+     "prerequisites": "Laplacian rank, Cauchy-Binet, matrix-tree theorem mod 2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Binary full-spark minimum rank via parity of spanning trees",
+     "statement": "Let $G$ be a finite simple graph on $n$ vertices. $\\mathrm{CSym}_{\\mathbb F_2}(G)$ is the set of $V\\times V$ matrices over $\\mathbb F_2$ with $A_{ij}\\ne0$ iff $\\{i,j\\}\\in E$ for $i\\ne j$, diagonal free. A matrix has full spark if every $\\operatorname{rank}A$ columns are linearly independent, and $\\mathrm{nfsr}_{\\mathbb F_2}(G)$ is the least rank of a full-spark matrix in $\\mathrm{CSym}_{\\mathbb F_2}(G)$. It equals $0$ if $G$ is edgeless and $1$ if $G$ is complete with an edge. In all other cases it equals $n-1$ if the number of spanning trees of $G$ is odd, and $n$ if it is even.",
+     "motivation": "Over a field with two elements generic choice is unavailable, so the infinite-field formula fails; an explicit binary answer contrasts with it.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "Over $\\mathbb F_2$ the nonzero off-diagonal entries are forced to equal $1$, so only the diagonal is free. A determinant analysis via the Laplacian, Cauchy–Binet and the matrix-tree theorem modulo 2 shows that full rank is attainable iff the number of spanning trees is odd, which leaves rank $n-1$ or $n$ in the remaining cases."
+    },
+    "zh": {
+     "title": "通过生成树个数奇偶性得到的二元满 spark 最小秩",
+     "statement": "设 $G$ 为 $n$ 个顶点的有限简单图。$\\mathrm{CSym}_{\\mathbb F_2}(G)$ 为 $\\mathbb F_2$ 上满足以下条件的 $V\\times V$ 矩阵集合:对 $i\\ne j$,$A_{ij}\\ne0$ 当且仅当 $\\{i,j\\}\\in E$,对角元任意。若矩阵的任意 $\\operatorname{rank}A$ 列线性无关,则称其满 spark;$\\mathrm{nfsr}_{\\mathbb F_2}(G)$ 为 $\\mathrm{CSym}_{\\mathbb F_2}(G)$ 中满 spark 矩阵的最小秩。若 $G$ 无边则其为 $0$;若 $G$ 是有边的完全图则为 $1$。其余情形下,若 $G$ 的生成树个数为奇数则为 $n-1$,为偶数则为 $n$。",
+     "motivation": "在二元域上无法一般性取值,故无限域公式失效;显式的二元答案与之形成对照。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "在 $\\mathbb F_2$ 上非零非对角元被强制为 $1$,只有对角元自由。借助拉普拉斯矩阵、Cauchy–Binet 公式及模 2 的矩阵树定理分析行列式,表明满秩可达当且仅当生成树个数为奇数,其余情形秩为 $n-1$ 或 $n$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Specific to $\\mathbb F_2$ and independent of the other results, but needs matrix-tree machinery.",
+     "zh": "仅针对 $\\mathbb F_2$,独立于其他结果,但需要矩阵树工具。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Over ZMod 2 the minimum is IsLeast of attained full-spark ranks. The cases are edgeless → 0, G=⊤ with an edge → 1, and edge with G≠⊤ → n-1 if the spanning-tree count is odd, else n. This matches the proposition. Spanning trees are counted as edge sets s ⊆ G.edgeSet with fromEdgeSet s a tree on Fin n, a finite set in bijection with spanning trees. Disconnected graphs give 0 trees, hence n, as in the source."
+   },
+   "provenance": {
+    "whole_key": "2da8422f5a0773d7d0df80d93a0db0c8be64d5cf79d64cd021cdafb9a2116854",
+    "child_key": "87126e12841c2d1782db46263a78334ec31a6d91978fce39fd8a990d6e3eeda4",
+    "whole_proposal_sha256": "66425f60f48c685726ec8878e2144bb32e31618b82b6a2dd7c279229f6300b40",
+    "whole_audit_sha256": "6a5565b3cefc4e34fe9cbadf0c7db5f3482765b3b5ea8d74aea283ca8f9e6ca9",
+    "proposal_sha256": "e6fc805a208e79dbea822702a34578c1fa3ba04991db70cc07b1ffc24d23b489",
+    "audit_sha256": "bee43cf5c582a19302ae4ef40db2f9966357089ddf59895d1769e84d5d229d4f"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
