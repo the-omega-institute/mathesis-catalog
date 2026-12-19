@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-19T02:22:45.649182396Z`.
+Snapshot: `2026-12-19T04:16:34.254776736Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -109,7 +109,7 @@ Snapshot: `2026-12-19T02:22:45.649182396Z`.
 | [The (8,4) case of Hägele’s refined BMV lower bound](https://github.com/mathesis-papers/10.5281-zenodo.24657209-the-8-4-case-of-hagele-s-refined-bmv-lower-bound) | 2 | [DOI](https://doi.org/10.5281/zenodo.24657210) | en, zh | 0 / 0 / 0 | 3 no target yet |
 | [Extending Han–Pedon (2026): proof of Conjecture C for metallic Hankel determinants (arXiv:2610.36132v1, p. 6)](https://github.com/mathesis-papers/10.5281-zenodo.24404937-extending-han-pedon-2026-proof-of-conjecture-c-for-metallic-hankel) | 2 | [DOI](https://doi.org/10.5281/zenodo.24404938) | en, zh | 0 / 0 / 0 | 8 no target yet |
 | [A direct proof and extensions of Hanna's floor-product root limit](https://github.com/mathesis-papers/10.5281-zenodo.24663529-a-direct-proof-and-extensions-of-hanna-s-floor-product-root-limit) | 2 | [DOI](https://doi.org/10.5281/zenodo.24663530) | en, zh | 0 / 0 / 0 | 2 no target yet |
-| [Polynomial weights in Hanna's denominator conjecture: an extension of Su's theorem](https://github.com/mathesis-papers/10.5281-zenodo.25402061-polynomial-weights-in-hanna-s-denominator-conjecture-an-extension-of-su-s) | 3 | Awaiting DOI | en, zh | 0 / 0 / 0 | 6 no target yet |
+| [Polynomial weights in Hanna's denominator conjecture: an extension of Su's theorem](https://github.com/mathesis-papers/10.5281-zenodo.25402061-polynomial-weights-in-hanna-s-denominator-conjecture-an-extension-of-su-s) | 3 | [DOI](https://doi.org/10.5281/zenodo.25402062) | en, zh | 0 / 0 / 0 | 6 no target yet |
 | [Proving Hanna's conjecture in OEIS A181074, Comments (2 October 2010): extensions of Moree (2003) and Gossow (2024)](https://github.com/mathesis-papers/10.5281-zenodo.24408310-proving-hanna-s-conjecture-in-oeis-a181074-comments-2-october-2010) | [3](https://github.com/mathesis-papers/10.5281-zenodo.24408310-proving-hanna-s-conjecture-in-oeis-a181074-comments-2-october-2010/tree/main/versions/v3/publication/) | [DOI](https://doi.org/10.5281/zenodo.24408311) | en, zh | 1 / 1 / 0 | 12 no target yet |
 | [A sharp affine-exponent criterion for Hanna's binomial-power integrality conjectures](https://github.com/mathesis-papers/10.5281-zenodo.24407817-a-sharp-affine-exponent-criterion-for-hanna-s-binomial-power-integrality) | 3 | [DOI](https://doi.org/10.5281/zenodo.24701927) | en, zh | 0 / 0 / 0 | 8 no target yet |
 | [Prime-index divisibility in Hanna's OEIS A381355: Revision 13, COMMENTS, and shifted-power siblings](https://github.com/mathesis-papers/10.5281-zenodo.24406599-prime-index-divisibility-in-hanna-s-oeis-a381355-revision-13-comments-and) | [2](https://github.com/mathesis-papers/10.5281-zenodo.24406599-prime-index-divisibility-in-hanna-s-oeis-a381355-revision-13-comments-and/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.24406600) | en, zh | 1 / 1 / 0 | 7 no target yet |
