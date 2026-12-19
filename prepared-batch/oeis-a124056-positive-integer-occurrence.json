@@ -1,0 +1,521 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "oeis-a124056-positive-integer-occurrence",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25417954-della-corte-and-sommacal-s-occurrence-question-and-arbitrary-starts-in-quet",
+  "revision": "813ec24c16783b936f56caee18f256fdf03d9d7e",
+  "tree": "35ec605d71b6246ca1243d694c2299077da5007a"
+ },
+ "archive_sha256": "9e98177510807a0febeee5ab40c44dbec9abcdc556a803a0e2b5327ba00a2dd0",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25417954\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25417955\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10858, \"sha256\": \"9e98177510807a0febeee5ab40c44dbec9abcdc556a803a0e2b5327ba00a2dd0\", \"url\": \"/api/v1/collected-papers/oeis-a124056-positive-integer-occurrence/files/source?version=3\"}, \"work\": \"oeis-a124056-positive-integer-occurrence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-76e279813d29120ece7f66d0",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e0f145abeebe336da5035cc954b56664bfc45475d4d583c7b84b11cbc62706dd",
+    "bytes": 19667,
+    "locator": "quote_1: bytes 2675..2743 sha256 dcd4cc6ed55c59aa141a36516d3e3c2f8dc8d8ded926eb14b623ee2ca1a74a44"
+   },
+   "lean": "import Mathlib\n\n-- Theorem 1 (source): a_1 = 1, a_{n+1} = card of {i : 1 ≤ i ≤ n, a_i divides a_n}; the sequence is given by its defining recurrence.\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℕ → ℕ, a 1 = 1 →\n    (∀ n : ℕ, 1 ≤ n → a (n + 1) = ((Finset.Icc 1 n).filter (fun i => a i ∣ a n)).card) →\n    (∀ k : ℕ, 0 < k → ∃ n : ℕ, 1 ≤ n ∧ a n = k) ∧ Set.Infinite {n : ℕ | 1 ≤ n ∧ a n = 3}\n",
+   "target_sha256": "6056208305778af17902eb967eb68da20767221ea74b910db9976894dd6262e5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6056208305778af17902eb967eb68da20767221ea74b910db9976894dd6262e5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:16.298299821Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "The sequence (a_n)_{n>=1} is determined by a_1=1 and a_{n+1}=#{i : 1<=i<=n, a_i divides a_n} (the index n itself is counted). In Lean it is encoded as any function a satisfying these equations (unique, so no loss).",
+     "domains": "n, i, k natural numbers; a : N -> N (only indices >= 1 used).",
+     "quantifiers": "For the sequence a satisfying the recurrence: for all k>0 there exists n>=1 with a_n=k; and the set of n with a_n=3 is infinite.",
+     "assumptions": "a_1=1 and the recurrence for all n>=1.",
+     "conclusions": "Every positive integer occurs at a positive index, and 3 occurs infinitely often.",
+     "boundaries": "k=1,2 occur (a_1, a_3); index 0 excluded by requiring n>=1.",
+     "nonvacuity": "The recurrence defines a unique sequence 1,1,2,3,3,4,4,5,3,5,... given in the source, so the hypotheses are satisfiable.",
+     "why_useful": "Answers Della Corte's Question 1 and Sommacal's main question affirmatively.",
+     "prerequisites": "Residue avoidance mod lcm of seeds, rank-block counting, prime-word weights and the moment lemma, divisor bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every positive integer occurs in Quet's divisibility-count sequence, and 3 occurs infinitely often",
+     "statement": "Let $(a_n)_{n\\ge1}$ be the sequence with $a_1=1$ and $a_{n+1}=\\#\\{i: 1\\le i\\le n,\\ a_i\\mid a_n\\}$ for all $n\\ge1$ (the index $n$ itself is counted; this is OEIS A124056: 1,1,2,3,3,4,4,5,3,5,...). Then for every integer $k>0$ there is $n\\ge1$ with $a_n=k$, and the set $\\{n\\ge1: a_n=3\\}$ is infinite.",
+     "motivation": "Della Corte (MathOverflow 376929, Question 1) and Sommacal (MathOverflow 515669) asked whether every positive integer appears in this sequence. Della Corte observed that infinitely many threes would give all integers.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers Della Corte's Question 1 and Sommacal's main question affirmatively, building on Della Corte's observation that infinitely many threes give all integers, and on Klazar–Luca and Lebowitz–Lockard for prime-word counts.",
+     "contribution": "The proof assumes that 3 occurs only finitely often. This forces residue avoidance modulo the lcm of the seeds and sublinear bounds on value multiplicities through rank-block counting. A moment bound on prime-word weights (target c2), together with a divisor bound, contradicts these bounds. Hence 3 occurs infinitely often and every positive integer occurs."
+    },
+    "zh": {
+     "title": "A124056 中每个正整数都出现，且 3 出现无穷多次",
+     "statement": "设 $(a_n)_{n\\ge1}$ 满足 $a_1=1$，且对所有 $n\\ge1$ 有 $a_{n+1}=\\#\\{i: 1\\le i\\le n,\\ a_i\\mid a_n\\}$（下标 $n$ 本身也计入；即 OEIS A124056：1,1,2,3,3,4,4,5,3,5,...）。则对每个整数 $k>0$，存在 $n\\ge1$ 使 $a_n=k$，并且集合 $\\{n\\ge1: a_n=3\\}$ 是无限集。",
+     "motivation": "Della Corte（MathOverflow 376929，问题 1）和 Sommacal（MathOverflow 515669）问过该序列是否包含每个正整数。Della Corte 观察到，若 3 出现无穷多次，则所有整数都出现。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，肯定地回答了 Della Corte 的问题 1 和 Sommacal 的主要问题；依赖 Della Corte 关于无穷多个 3 蕴含所有整数的观察，以及 Klazar–Luca 与 Lebowitz–Lockard 关于素数词计数的结果。",
+     "contribution": "证明假设 3 只出现有限次，由此得到模种子最小公倍数的剩余类回避，并通过秩块计数得到取值重数的次线性界。素数词权重的矩界（目标 c2）加上除数界与之矛盾。因此 3 出现无穷多次，每个正整数都出现。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the headline theorem and its proof uses the full machinery, including the moment lemma.",
+     "zh": "这是主定理，其证明用到包括矩引理在内的全部工具。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-ea8442551e4e1778b81b8acd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over any a with a 1 = 1 and a(n+1) = card of {i in Icc 1 n | a i ∣ a n} for n>=1, which is exactly the source recurrence (index n included, ranges inclusive). The conclusion (every k>0 occurs at an index >=1, and the indices with value 3 form an infinite set) is exactly Theorem 1; the hypotheses are satisfiable because the recurrence determines the sequence."
+   },
+   "provenance": {
+    "whole_key": "9940909c659a6224d6e8bc4b64e42dcdb376d68dc5be011d607badbc3b282971",
+    "child_key": "ff94011cd1f9924432a41cc36b6e4311adaa62a0538681eb5de525ef0e01043b",
+    "whole_proposal_sha256": "432a0d85389ef3d1d0971ae74800dd82c1c773e8aafb59a8ef69b459328a68b0",
+    "whole_audit_sha256": "da6d7e4a12ddec95d36e4d90e9cd69ccba90e8fb53bb1f695358edabb8fd1b80",
+    "proposal_sha256": "2a52cf64233a8ecd9a41fbe37fb5908f2331f035b6ca842d980ae9e024b91637",
+    "audit_sha256": "55fa171595779f58c49064147d900ae9a92dc3e94cdf34ceddf7af231c5b5e8b"
+   }
+  },
+  {
+   "id": "direct-ea8442551e4e1778b81b8acd",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e0f145abeebe336da5035cc954b56664bfc45475d4d583c7b84b11cbc62706dd",
+    "bytes": 19667,
+    "locator": "quote_1: bytes 5987..6068 sha256 d2f28e4b3557d2df6479bc730f0a99a1cb3f4dca03955ffa3db9b5c019621f7c"
+   },
+   "lean": "import Mathlib\n\n-- b(v): number of words of primes with product v (the empty word for v = 1).\nnoncomputable def primeWordCount (v : ℕ) : ℕ :=\n  Nat.card {l : List ℕ // (∀ p ∈ l, p.Prime) ∧ l.prod = v}\n\n-- W_B(v) = B^{Ω(v)} b(v), Ω(v) = number of prime factors with multiplicity.\nnoncomputable def primeWordWeight (B v : ℕ) : ℝ :=\n  (B : ℝ) ^ (Nat.primeFactorsList v).length * (primeWordCount v : ℝ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ A : ℕ, 0 < A → ∃ r : ℝ, 1 < r ∧\n    (∀ v : ℕ, 1 ≤ v → primeWordWeight (2 * A) v ≤ (v : ℝ) ^ r) ∧\n    ∀ σ : ℝ, 1 < σ → ∃ H : ℝ, ∀ F : Finset ℕ, (∀ v ∈ F, 1 ≤ v) →\n      ∑ v ∈ F, (primeWordWeight A v) ^ (1 / (2 * r)) / (v : ℝ) ^ σ ≤ H\n",
+   "target_sha256": "edad28b34fb4ed36ed166c283d2b363ca4e73a5a891f49532a2faa4e929598a2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "edad28b34fb4ed36ed166c283d2b363ca4e73a5a891f49532a2faa4e929598a2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:28.908283684Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "b(v) = number of words (finite lists) of primes with product v (b(1)=1, empty word); Omega(v) = number of prime factors with multiplicity; W_B(v)=B^{Omega(v)} b(v). Encoded with Nat.card of the subtype of lists of primes with product v and List.length of Nat.primeFactorsList.",
+     "domains": "A, v natural numbers (A>=1, v>=1); r, sigma, H real; F a finite set of positive integers.",
+     "quantifiers": "For all A>=1 there exists real r>1 such that W_{2A}(v)<=v^r for all v>=1, and, with s=1/(2r), for every sigma>1 there exists H_sigma such that for every finite F of positive integers the sum over F of W_A(v)^s/v^sigma is at most H_sigma.",
+     "assumptions": "A positive integer; sigma>1; F finite set of positive integers.",
+     "conclusions": "Polynomial bound on W_{2A} and a uniform bound on the s-th moment sums.",
+     "boundaries": "v=1 included (W=1); empty F gives sum 0 <= H (H may be taken positive).",
+     "nonvacuity": "b(v) is finite and positive for v>=1; e.g. b(6)=2, so weights are nontrivial positive reals.",
+     "why_useful": "Gives sublinear multiplicity bounds that contradict unbounded growth when threes stop.",
+     "prerequisites": "Prime-word recursion W_B(v)=B*sum_{p|v} W_B(v/p), smooth/rough decomposition, shuffle count."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Polynomial bound and finite moment bound for prime-word weights",
+     "statement": "For $v\\ge1$ let $b(v)$ be the number of finite lists (words) of primes whose product is $v$ ($b(1)=1$, the empty word). Let $\\Omega(v)$ be the number of prime factors of $v$ with multiplicity and $W_B(v)=B^{\\Omega(v)}\\,b(v)$. Then for every integer $A\\ge1$ there is a real $r>1$ such that (i) $W_{2A}(v)\\le v^r$ for all $v\\ge1$, and (ii) for every real $\\sigma>1$ there is $H_\\sigma$ such that for every finite set $F$ of positive integers, $\\sum_{v\\in F} W_A(v)^{s}/v^{\\sigma}\\le H_\\sigma$, where $s=1/(2r)$ (the same $r$ as in (i)).",
+     "motivation": "These estimates give sublinear bounds on multiplicities, which contradict the growth forced if the value 3 stopped occurring.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the paper notes related moment estimates of Lebowitz–Lockard.",
+     "contribution": "The proof uses the recursion $W_B(v)=B\\sum_{p\\mid v}W_B(v/p)$, a smooth/rough decomposition of $v$ and a shuffle count to get the polynomial bound. The moment bound is then deduced from it uniformly over finite sets $F$."
+    },
+    "zh": {
+     "title": "素数词权重的多项式界与有限矩界",
+     "statement": "对 $v\\ge1$，令 $b(v)$ 为乘积等于 $v$ 的素数有限列表（词）的个数（$b(1)=1$，空词）。令 $\\Omega(v)$ 为 $v$ 的素因子个数（计重数），$W_B(v)=B^{\\Omega(v)}\\,b(v)$。则对每个整数 $A\\ge1$，存在实数 $r>1$ 使得 (i) 对所有 $v\\ge1$ 有 $W_{2A}(v)\\le v^r$；(ii) 对每个实数 $\\sigma>1$ 存在 $H_\\sigma$，使得对任意有限正整数集 $F$ 有 $\\sum_{v\\in F} W_A(v)^{s}/v^{\\sigma}\\le H_\\sigma$，其中 $s=1/(2r)$（与 (i) 中同一个 $r$）。",
+     "motivation": "这些估计给出重数的次线性界，与 3 不再出现时所强迫的增长相矛盾。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明；论文指出与 Lebowitz–Lockard 的矩估计相关。",
+     "contribution": "证明利用递推 $W_B(v)=B\\sum_{p\\mid v}W_B(v/p)$、$v$ 的光滑/粗糙分解以及洗牌计数得到多项式界，再由此对有限集 $F$ 一致地推出矩界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A self-contained number-theoretic estimate about prime factorizations, independent of the sequence itself.",
+     "zh": "这是关于素因子分解的独立数论估计，与序列本身无关。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "b(v) is encoded as Nat.card of the lists of primes with product v (empty word for 1), Omega as the length of primeFactorsList, and W_B = B^Omega * b, all matching the source definitions. The quantifier structure (forall A>0, exists r>1 with the polynomial bound and, for s=1/(2r) and every sigma>1, a uniform bound H over all finite F of positive integers) matches the lemma; the real powers are rpow on positive bases."
+   },
+   "provenance": {
+    "whole_key": "9940909c659a6224d6e8bc4b64e42dcdb376d68dc5be011d607badbc3b282971",
+    "child_key": "70585fd4146c7dfe5032d42727d005bd1a38fa365ff0cedc15d944017bb3b243",
+    "whole_proposal_sha256": "432a0d85389ef3d1d0971ae74800dd82c1c773e8aafb59a8ef69b459328a68b0",
+    "whole_audit_sha256": "da6d7e4a12ddec95d36e4d90e9cd69ccba90e8fb53bb1f695358edabb8fd1b80",
+    "proposal_sha256": "4d659fd7be05fced10e12eed226dbcfb1ccec451bb5bf4ca465fef379d476ca1",
+    "audit_sha256": "a954246ce746da0b17b4188437211c5d56e2c1fb31728be607d32098a499a018"
+   }
+  },
+  {
+   "id": "direct-3b82c2828c6090fdb4152f58",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e0f145abeebe336da5035cc954b56664bfc45475d4d583c7b84b11cbc62706dd",
+    "bytes": 19667,
+    "locator": "quote_1: bytes 9825..9890 sha256 e942a5192b91cc38c4c9752bec33ba5cd508d1ee252d549afb63bd5e7aa0542f"
+   },
+   "lean": "import Mathlib\n\n-- Theorem (arbitrary positive initial list a_1..a_L, recurrence used for n ≥ L).\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 1 ≤ L → ∀ a : ℕ → ℕ, (∀ i, 1 ≤ i → i ≤ L → 0 < a i) →\n    (∀ n : ℕ, L ≤ n → a (n + 1) = ((Finset.Icc 1 n).filter (fun i => a i ∣ a n)).card) →\n    ∃ r : ℕ, 0 < r ∧ Set.Finite {n : ℕ | 1 ≤ n ∧ a n = 1} ∧\n      Set.ncard {n : ℕ | 1 ≤ n ∧ a n = 1} = r ∧\n      Set.Infinite {n : ℕ | 1 ≤ n ∧ a n = r + 1} ∧\n      (∀ v : ℕ, v < r + 1 → Set.Finite {n : ℕ | 1 ≤ n ∧ a n = v}) ∧\n      (∃ N₀ : ℕ, ∀ n m : ℕ, N₀ ≤ n → n < m → a n = r + 1 → a m = r + 1 →\n        (∀ k, n < k → k < m → a k ≠ r + 1) → a (m + 1) = a (n + 1) + 1) ∧\n      (∃ M : ℕ, ∀ k : ℕ, M ≤ k → ∃ n : ℕ, 1 ≤ n ∧ a n = k)\n",
+   "target_sha256": "77be5c5931f70cad078f71ee03524680646c9fdd3705d5722b9d4e2aadcd9877",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "77be5c5931f70cad078f71ee03524680646c9fdd3705d5722b9d4e2aadcd9877",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:38.724843649Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same recurrence a_{n+1}=#{i : 1<=i<=n, a_i divides a_n}, applied only for n>=L, with a_1..a_L arbitrary positive integers.",
+     "domains": "L>=1 natural; a : N -> N with positive values a_1..a_L.",
+     "quantifiers": "For all L>=1 and all such sequences there exists r such that: r>0, the set of indices with a_n=1 has exactly r elements, r+1 occurs infinitely often, every value below r+1 occurs finitely often, there is N0 such that successors of successive occurrences of r+1 beyond N0 are consecutive integers, and there is M such that every k>=M occurs.",
+     "assumptions": "a_i>0 for 1<=i<=L; recurrence for n>=L.",
+     "conclusions": "As listed under quantifiers.",
+     "boundaries": "L=1 allowed. For list (1,1,1) the value 2 is absent, so only sufficiently large integers occur. Occurrences considered for indices n>=1.",
+     "nonvacuity": "Source example: initial list (1,1,1) or the standard start a_1=1; every list defines such a sequence.",
+     "why_useful": "Shows the occurrence phenomenon is robust under arbitrary starts.",
+     "prerequisites": "Moment lemma (c2), seed/residue-avoidance argument adapted to starts, divisor bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Arbitrary positive initial lists: the least recurring value is r+1 and all large integers occur",
+     "statement": "Let $L\\ge1$ and let $a_1,\\dots,a_L$ be arbitrary positive integers. For $n\\ge L$ put $a_{n+1}=\\#\\{i:1\\le i\\le n,\\ a_i\\mid a_n\\}$. Then there is $r>0$ such that: the set of indices $n\\ge1$ with $a_n=1$ is finite with exactly $r$ elements; the value $r+1$ occurs infinitely often; every value $v<r+1$ occurs finitely often; there is $N_0$ such that for any two successive occurrences $n<m$ of $r+1$ with $n\\ge N_0$ (no occurrence in between), $a_{m+1}=a_{n+1}+1$; and there is $M$ such that every integer $k\\ge M$ occurs at some index $n\\ge1$.",
+     "motivation": "It shows that the occurrence phenomenon is robust under arbitrary starts. Not all integers need occur: for the initial list $(1,1,1)$ the value 2 is absent.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending their proof of the main theorem.",
+     "contribution": "The seed and residue-avoidance argument of the main theorem is adapted to arbitrary starts, using the moment lemma (c2) and a divisor bound. It identifies $r+1$, with $r$ the number of ones, as the value that recurs infinitely often, and shows its successors increase by one each time. All large integers then occur."
+    },
+    "zh": {
+     "title": "任意正初始列表：反复出现的最小值为 r+1，且所有足够大的整数都出现",
+     "statement": "设 $L\\ge1$，$a_1,\\dots,a_L$ 为任意正整数。对 $n\\ge L$ 令 $a_{n+1}=\\#\\{i:1\\le i\\le n,\\ a_i\\mid a_n\\}$。则存在 $r>0$ 使得：满足 $a_n=1$ 的下标 $n\\ge1$ 构成恰有 $r$ 个元素的有限集；值 $r+1$ 出现无穷多次；每个小于 $r+1$ 的值 $v$ 只出现有限次；存在 $N_0$，使得对 $r+1$ 的任意两次相继出现 $n<m$（$n\\ge N_0$，其间无出现），有 $a_{m+1}=a_{n+1}+1$；并且存在 $M$ 使得每个整数 $k\\ge M$ 都在某个下标 $n\\ge1$ 处出现。",
+     "motivation": "这说明出现现象对任意起始值都稳健。但并非所有整数都必出现：对初始列表 $(1,1,1)$，值 2 不出现。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，推广了他们对主定理的证明。",
+     "contribution": "将主定理中的种子与剩余类回避论证改造到任意起始，使用矩引理（c2）和除数界。确定了 $r+1$（$r$ 为 1 的个数）是无穷多次出现的值，且其后继每次增加 1，由此所有足够大的整数都出现。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It generalizes the main argument to arbitrary starts and needs the same machinery.",
+     "zh": "它把主论证推广到任意起始，需要同样的工具。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-ea8442551e4e1778b81b8acd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The recurrence is imposed only for n>=L with a_1..a_L positive, as in the source, and the conclusions are encoded faithfully: finitely many ones with ncard r>0, r+1 infinitely often, every smaller value finitely often, consecutive successors for successive occurrences of r+1 beyond some N0 (a(m+1)=a(n+1)+1), and all k>=M occurring. Each clause of the theorem is present and no assumption is added or dropped."
+   },
+   "provenance": {
+    "whole_key": "9940909c659a6224d6e8bc4b64e42dcdb376d68dc5be011d607badbc3b282971",
+    "child_key": "d80a1c4c1dd0b38076e05177e315a6e788e933c86a990a25c6061cb2374cabf9",
+    "whole_proposal_sha256": "432a0d85389ef3d1d0971ae74800dd82c1c773e8aafb59a8ef69b459328a68b0",
+    "whole_audit_sha256": "da6d7e4a12ddec95d36e4d90e9cd69ccba90e8fb53bb1f695358edabb8fd1b80",
+    "proposal_sha256": "a83d5d4f34a82bc57c4dd41dc643c0290c37cf5a50a0e9115151f6e8859d85d0",
+    "audit_sha256": "f6b600223a8402448d4afa6cb20416350c80b008b43d0d3ebf97ac85792c2b83"
+   }
+  },
+  {
+   "id": "direct-b0a86b50412086713cfa86ed",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e0f145abeebe336da5035cc954b56664bfc45475d4d583c7b84b11cbc62706dd",
+    "bytes": 19667,
+    "locator": "quote_1: bytes 13164..13235 sha256 2b1c8225d2bda34724fa9a19305f32c8916b819ea8eb7ce8d4d6f9ef9bc52a8b"
+   },
+   "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ u : ℕ, 0 < u → ∀ a : ℕ → ℕ, a 1 = u →\n    (∀ n : ℕ, 1 ≤ n → a (n + 1) = ((Finset.Icc 1 n).filter (fun i => a i ∣ a n)).card) →\n    ∀ k : ℕ, 0 < k → ∃ n : ℕ, 1 ≤ n ∧ a n = k\n",
+   "target_sha256": "533a33fc6748904a186c7168c093046a6a57b0cb0b0759d736a41be60a7b9874",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "533a33fc6748904a186c7168c093046a6a57b0cb0b0759d736a41be60a7b9874",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:36:49.308224498Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Recurrence a_{n+1}=#{i : 1<=i<=n, a_i divides a_n} for all n>=1, with a_1=u.",
+     "domains": "u positive natural, a : N -> N.",
+     "quantifiers": "For all u>0 and all a with a_1=u satisfying the recurrence, for all k>0 there is n>=1 with a_n=k.",
+     "assumptions": "u>0; recurrence for all n>=1.",
+     "conclusions": "Every positive integer occurs.",
+     "boundaries": "u=1 is the main theorem; u=3 etc. covered.",
+     "nonvacuity": "Each u gives a sequence, e.g. u>1 gives u,1,1,2,... as in the proof.",
+     "why_useful": "Generalizes the occurrence theorem to arbitrary single starts.",
+     "prerequisites": "The arbitrary-start theorem (c3)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every positive integer occurs for any single positive starting value",
+     "statement": "Let $u$ be a positive integer, $a_1=u$ and $a_{n+1}=\\#\\{i:1\\le i\\le n,\\ a_i\\mid a_n\\}$ for all $n\\ge1$. Then every positive integer $k$ equals $a_n$ for some $n\\ge1$.",
+     "motivation": "It generalizes the occurrence theorem from the start $a_1=1$ to every single positive start.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "For $u=1$ this is the main theorem. For $u>1$ the sequence begins $u,1,1,2,\\dots$, and the arbitrary-start theorem (c3) applies. Checking the small values then gives every positive integer."
+    },
+    "zh": {
+     "title": "任意单个正整数起始时每个正整数都出现",
+     "statement": "设 $u$ 为正整数，$a_1=u$，且对所有 $n\\ge1$ 有 $a_{n+1}=\\#\\{i:1\\le i\\le n,\\ a_i\\mid a_n\\}$。则每个正整数 $k$ 都等于某个 $a_n$（$n\\ge1$）。",
+     "motivation": "将出现定理从起始 $a_1=1$ 推广到任意单个正整数起始。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。",
+     "contribution": "$u=1$ 即主定理。对 $u>1$，序列以 $u,1,1,2,\\dots$ 开头，可应用任意起始定理（c3），再检查小值即得每个正整数都出现。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the arbitrary-start theorem; approachable once that is accepted.",
+     "zh": "它是任意起始定理的简短推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-3b82c2828c6090fdb4152f58"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean states: for every u>0 and every a with a 1 = u satisfying the recurrence for all n>=1, every k>0 occurs at an index >=1. This is exactly Corollary 2 and the hypotheses are satisfiable for every u."
+   },
+   "provenance": {
+    "whole_key": "9940909c659a6224d6e8bc4b64e42dcdb376d68dc5be011d607badbc3b282971",
+    "child_key": "8e0031bee869635f16119750953652ebfe87ef88f8603cda2263de70270e20de",
+    "whole_proposal_sha256": "432a0d85389ef3d1d0971ae74800dd82c1c773e8aafb59a8ef69b459328a68b0",
+    "whole_audit_sha256": "da6d7e4a12ddec95d36e4d90e9cd69ccba90e8fb53bb1f695358edabb8fd1b80",
+    "proposal_sha256": "6ea3afa7cfa7abef5a2681db3a3ec9fa0d116e2dffb00dd92ccf2ba51f59a172",
+    "audit_sha256": "1bca7e8775b5f8883ac0810e8432a6eb763c3e5231dcd051738eca8f85242146"
+   }
+  },
+  {
+   "id": "direct-b04cf6e650e7a354534c1af2",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e0f145abeebe336da5035cc954b56664bfc45475d4d583c7b84b11cbc62706dd",
+    "bytes": 19667,
+    "locator": "quote_1: bytes 13842..13906 sha256 f31932dd472a0032dce1a7ae80c78338cca81e01512490223adec706e60caed3"
+   },
+   "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℕ → ℕ, a 1 = 1 →\n    (∀ n : ℕ, 1 ≤ n → a (n + 1) = ((Finset.Icc 1 n).filter (fun i => a i ∣ a n)).card) →\n    let A : Prop := ∀ k : ℕ, 0 < k → ∃ n : ℕ, 1 ≤ n ∧ a n = k\n    let B : Prop := Set.Infinite {n : ℕ | 1 ≤ n ∧ a n = 3}\n    let C : Prop := Set.Infinite {p : ℕ | p.Prime ∧ ∃ n : ℕ, 1 ≤ n ∧ a n = p}\n    let D : Prop := ∃ v : ℕ, Set.Infinite {n : ℕ | 1 ≤ n ∧ a n = v}\n    (A ∧ B ∧ C ∧ D) ∧ (A ↔ B) ∧ (B ↔ C) ∧ (C ↔ D) ∧\n    Set.Infinite {n : ℕ | 1 ≤ n ∧ ∀ i : ℕ, 1 ≤ i → i < n →\n      ¬ (1 < a i ∧ a i < a n ∧ a i ∣ a n)}\n",
+   "target_sha256": "9b37b49d0c2fbcc0b130cbc545ec7ee957ef68b1b0fd24d92c486f576bc90967",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9b37b49d0c2fbcc0b130cbc545ec7ee957ef68b1b0fd24d92c486f576bc90967",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:37:01.325810784Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "(a) every positive integer occurs; (b) 3 occurs infinitely often; (c) infinitely many distinct primes occur; (d) some value occurs infinitely often. Recurrence as in c1.",
+     "domains": "a : N -> N, indices n>=1.",
+     "quantifiers": "For the sequence with a_1=1: (a),(b),(c),(d) hold, are pairwise equivalent, and there are infinitely many indices n whose term has no earlier index i<n with 1<a_i<a_n and a_i dividing a_n.",
+     "assumptions": "a_1=1 and the recurrence for n>=1.",
+     "conclusions": "All four conditions hold and are equivalent; infinitely many terms have no earlier proper divisor greater than one.",
+     "boundaries": "'Proper divisor' read as a_i<a_n; indices i,n>=1 with i<n.",
+     "nonvacuity": "The sequence exists and the conditions are concrete statements about it.",
+     "why_useful": "Settles Sommacal's alternative formulation in full.",
+     "prerequisites": "Main theorem, prime-successor formula, seed argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sommacal's four equivalent conditions all hold for the standard start",
+     "statement": "Let $a_1=1$ and $a_{n+1}=\\#\\{i:1\\le i\\le n,\\ a_i\\mid a_n\\}$. Consider: (a) every positive integer occurs; (b) 3 occurs infinitely often; (c) infinitely many distinct primes occur; (d) some value occurs infinitely often. Then (a), (b), (c), (d) all hold (so they are pairwise equivalent), and moreover there are infinitely many $n\\ge1$ such that no $i$ with $1\\le i<n$ has $1<a_i<a_n$ and $a_i\\mid a_n$.",
+     "motivation": "Sommacal's MathOverflow question asked for these alternative formulations of the occurrence problem.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The conditions are from Sommacal's MathOverflow question, with Della Corte's earlier observation.",
+     "contribution": "The main theorem gives (a) and (b). The prime-successor formula, under which the $j$-th occurrence of a prime is followed by $j+2$, together with the seed argument gives (c), (d) and the final infinitude claim. The equivalences hold trivially because all four are true."
+    },
+    "zh": {
+     "title": "标准起始下 Sommacal 的四个等价条件全部成立",
+     "statement": "设 $a_1=1$，$a_{n+1}=\\#\\{i:1\\le i\\le n,\\ a_i\\mid a_n\\}$。考虑：(a) 每个正整数都出现；(b) 3 出现无穷多次；(c) 出现无穷多个不同素数；(d) 某个值出现无穷多次。则 (a)、(b)、(c)、(d) 全部成立（因而两两等价），并且存在无穷多个 $n\\ge1$，使得没有 $1\\le i<n$ 满足 $1<a_i<a_n$ 且 $a_i\\mid a_n$。",
+     "motivation": "Sommacal 在 MathOverflow 的问题中提出了出现问题的这些等价表述。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明；这些条件来自 Sommacal 的 MathOverflow 问题，并涉及 Della Corte 早先的观察。",
+     "contribution": "主定理给出 (a) 和 (b)。素数后继公式（素数的第 $j$ 次出现之后是 $j+2$）与种子论证给出 (c)、(d) 以及最后的无穷性断言。因四者皆真，等价性显然成立。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Mostly consequences of the main theorem plus a prime-successor argument.",
+     "zh": "主要是主定理的推论，加上素数后继论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-76e279813d29120ece7f66d0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Conditions (a)-(d) are encoded faithfully, including (c) as an infinite set of primes occurring and (d) as some value occurring at infinitely many indices. The conjunction of all four plus the pairwise iffs, and the infinite set of terms with no earlier proper divisor greater than one, match the corollary statement."
+   },
+   "provenance": {
+    "whole_key": "9940909c659a6224d6e8bc4b64e42dcdb376d68dc5be011d607badbc3b282971",
+    "child_key": "ceb2716089c40368ec2d6c04f26ab3d1a015db66ff6c8c7bfe127b9150654338",
+    "whole_proposal_sha256": "432a0d85389ef3d1d0971ae74800dd82c1c773e8aafb59a8ef69b459328a68b0",
+    "whole_audit_sha256": "da6d7e4a12ddec95d36e4d90e9cd69ccba90e8fb53bb1f695358edabb8fd1b80",
+    "proposal_sha256": "cfa5b51b179d01dc58e6d5823780d9e93006c0eddd94a94d83a46705e4bdcb37",
+    "audit_sha256": "d3e540c2f6f8b03f1ab0f5697baec5883a8d9680d87080ed1debcfe67f1beccb"
+   }
+  },
+  {
+   "id": "direct-118c0fb54525d23537723172",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e0f145abeebe336da5035cc954b56664bfc45475d4d583c7b84b11cbc62706dd",
+    "bytes": 19667,
+    "locator": "quote_1: bytes 15702..15759 sha256 c0aa29f3dec4a9764b57a7628edb4b32943978d462dcb8f5d80085004d876562"
+   },
+   "lean": "import Mathlib\n\n-- Lean's divisibility already has 0 ∣ 0, x ∣ 0 for all x, and 0 ∤ y for y > 0,\n-- matching the source's conventions.\ndef wishpool_target_prop : Prop :=\n  ∀ a b : ℕ → ℕ, a 1 = 1 →\n    (∀ n : ℕ, 1 ≤ n → a (n + 1) = ((Finset.Icc 1 n).filter (fun i => a i ∣ a n)).card) →\n    b 1 = 0 →\n    (∀ n : ℕ, 1 ≤ n → b (n + 1) = ((Finset.Ico 1 n).filter (fun i => b i ∣ b n)).card) →\n    (∀ n : ℕ, 5 ≤ n → b (n + 4) = a n) ∧ (∀ k : ℕ, 0 < k → ∃ n : ℕ, 1 ≤ n ∧ b n = k)\n",
+   "target_sha256": "1b0e1d49a06a4a5bafacaa72a43dfc896dc123d027b0b73913dd0f33ff2ccd8e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1b0e1d49a06a4a5bafacaa72a43dfc896dc123d027b0b73913dd0f33ff2ccd8e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:37:10.857265917Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "b_1=0, b_{n+1}=#{i : 1<=i<n, b_i divides b_n} with all integers dividing 0 and 0 dividing no positive integer (exactly Lean's divisibility on N). a is the sequence with a_1=1 and recurrence of c1.",
+     "domains": "a,b : N -> N, indices >=1.",
+     "quantifiers": "For all a,b satisfying the respective definitions: b_{n+4}=a_n for all n>=5, and every positive integer occurs in b.",
+     "assumptions": "a_1=1, recurrence for a; b_1=0, recurrence for b (strict i<n).",
+     "conclusions": "Shift identity b_{n+4}=a_n for n>=5 and every positive integer occurs in b.",
+     "boundaries": "n=5 included: b_9=a_5=3. Zero terms occur at the start only.",
+     "nonvacuity": "First terms of b are 0,0,1,0,3,1,1,2,3 per source.",
+     "why_useful": "Transfers occurrence to Sommacal's zero-start variant.",
+     "prerequisites": "Main theorem; first nine terms."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Zero-start variant is an exact shift of the standard sequence",
+     "statement": "Let $a_1=1$, $a_{n+1}=\\#\\{i:1\\le i\\le n,\\ a_i\\mid a_n\\}$, and let $b_1=0$, $b_{n+1}=\\#\\{i:1\\le i<n,\\ b_i\\mid b_n\\}$ for $n\\ge1$ (every integer divides 0, and 0 divides only 0). Then $b_{n+4}=a_n$ for all $n\\ge5$, and every positive integer occurs in $(b_n)_{n\\ge1}$.",
+     "motivation": "This transfers the occurrence theorem to Sommacal's zero-start variant.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The first terms of $b$ are 0,0,1,0,3,1,1,2,3, so $b_9=a_5=3$. From there the two recurrences agree, which gives the shift. The occurrence of every positive integer then follows from the main theorem."
+    },
+    "zh": {
+     "title": "零起始变体是标准序列的精确平移",
+     "statement": "设 $a_1=1$，$a_{n+1}=\\#\\{i:1\\le i\\le n,\\ a_i\\mid a_n\\}$；设 $b_1=0$，且对 $n\\ge1$ 有 $b_{n+1}=\\#\\{i:1\\le i<n,\\ b_i\\mid b_n\\}$（每个整数都整除 0，0 只整除 0）。则对所有 $n\\ge5$ 有 $b_{n+4}=a_n$，并且每个正整数都在 $(b_n)_{n\\ge1}$ 中出现。",
+     "motivation": "将出现定理转移到 Sommacal 的零起始变体。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。",
+     "contribution": "$b$ 的前几项为 0,0,1,0,3,1,1,2,3，故 $b_9=a_5=3$。此后两个递推一致，得到平移；每个正整数出现则由主定理推出。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "An elementary check of initial terms plus a comparison of two recurrences, needing little machinery beyond the main theorem.",
+     "zh": "这是对初始项的初等检查加两个递推的比较，除主定理外几乎不需要额外工具。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-76e279813d29120ece7f66d0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean's Nat divisibility gives 0 ∣ 0, x ∣ 0 for all x, and 0 ∤ y for y>0, which are the source conventions. With b 1 = 0 and the strict range Ico 1 n, the first terms come out as 0,0,1,0,3 as in the source, so b_9=a_5=3. The conclusions b(n+4)=a n for n>=5 and every positive integer occurring in b match the corollary."
+   },
+   "provenance": {
+    "whole_key": "9940909c659a6224d6e8bc4b64e42dcdb376d68dc5be011d607badbc3b282971",
+    "child_key": "1e77806a25c457c27d3e6a60c1d2b5d8bf323f0c6e123f0c8841f768a39bff5a",
+    "whole_proposal_sha256": "432a0d85389ef3d1d0971ae74800dd82c1c773e8aafb59a8ef69b459328a68b0",
+    "whole_audit_sha256": "da6d7e4a12ddec95d36e4d90e9cd69ccba90e8fb53bb1f695358edabb8fd1b80",
+    "proposal_sha256": "c07fe74c1f32c4b81d87a585447b2671c22a42174e94d80b19e933b54788c1df",
+    "audit_sha256": "791afc96b34b6fde0feb4b63e11922d28648de210b620c5a64b26f7a9c824637"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

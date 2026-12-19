@@ -1,0 +1,267 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "pineda-etal-2026-question-9-1-weighted-spinal-fiedler",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25416884-a-three-arm-answer-to-pineda-montoya-et-al-s-weighted-spinal-tree-question",
+  "revision": "86c190481df6ba6a348ef906b45cbdef5205d58e",
+  "tree": "4773f25ae90b5ea8832ad8ee5a56da8e37554d95"
+ },
+ "archive_sha256": "1ff3b5215d16916d44ad2de748b589f6ac433f89ad1753d421f55753624ba494",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25416884\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25416885\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8575, \"sha256\": \"1ff3b5215d16916d44ad2de748b589f6ac433f89ad1753d421f55753624ba494\", \"url\": \"/api/v1/collected-papers/pineda-etal-2026-question-9-1-weighted-spinal-fiedler/files/source?version=3\"}, \"work\": \"pineda-etal-2026-question-9-1-weighted-spinal-fiedler\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-6d293821ad3e8f2302d918c0",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c4a572365bd737ebef83ed3baf43fb8526f3a38ab7d3d9c401cc5a4713906fbf",
+    "bytes": 13840,
+    "locator": "quote_1: bytes 4195..4674 sha256 7031264ae009708584d0c6d9d45f74dbae0c7880cd1c00fa020938ee8b03bd8c"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\n\n-- Arm lengths k,k,m of the three-arm tree (Theorem, Section 2).\ndef tArmLen (k m : ℕ) : Fin 3 → ℕ := ![k, k, m]\n\n-- Vertices: `none` is the root r; `some ⟨a, i⟩` is the vertex at distance i+1 from r on arm a.\nabbrev TV (k m : ℕ) : Type := Option (Σ a : Fin 3, Fin (tArmLen k m a))\n\n-- Weight of an edge on arm a: 1 on the two short arms (a = 0, 1), W on the long arm (a = 2).\ndef tArmWt (W : ℝ) (a : Fin 3) : ℝ := if a = 2 then W else 1\n\n-- Edge weights (0 for non-adjacent pairs); the tree is the union of three paths glued at the root.\ndef tEw (k m : ℕ) (W : ℝ) : TV k m → TV k m → ℝ\n  | none, none => 0\n  | none, some ⟨a, i⟩ => if i.val = 0 then tArmWt W a else 0\n  | some ⟨a, i⟩, none => if i.val = 0 then tArmWt W a else 0\n  | some ⟨a, i⟩, some ⟨b, j⟩ =>\n      if a = b ∧ (i.val + 1 = j.val ∨ j.val + 1 = i.val) then tArmWt W a else 0\n\n-- Weighted combinatorial Laplacian (degree matrix minus weighted adjacency), counting measure.\nnoncomputable def tLap (k m : ℕ) (W : ℝ) : Matrix (TV k m) (TV k m) ℝ :=\n  fun v w => if v = w then ∑ z, tEw k m W v z else - tEw k m W v w\n\n-- Underlying (unweighted) graph of the tree; distances count edges.\nnoncomputable def tGraph (k m : ℕ) (W : ℝ) : SimpleGraph (TV k m) :=\n  SimpleGraph.fromRel (fun v w => 0 < tEw k m W v w)\n\n-- ν_j = 2 - 2 cos(π/(2j+1)).\nnoncomputable def tNu (j : ℕ) : ℝ := 2 - 2 * Real.cos (Real.pi / (2 * j + 1))\n\n-- The vector u: φ_k on short arm 0, -φ_k on short arm 1, 0 elsewhere, φ_k(s) = sin(sπ/(2k+1)).\nnoncomputable def tU (k m : ℕ) : TV k m → ℝ\n  | none => 0\n  | some ⟨a, i⟩ =>\n      if a = 0 then Real.sin ((i.val + 1) * Real.pi / (2 * k + 1))\n      else if a = 1 then - Real.sin ((i.val + 1) * Real.pi / (2 * k + 1))\n      else 0\n\n-- Fiedler vector: nonzero, zero-sum eigenvector whose eigenvalue is the minimum of the\n-- Rayleigh quotient x^T L x / x^T x over nonzero zero-sum x (i.e. λ₂), counted with multiplicity.\ndef IsFiedlerVec {ι : Type} [Fintype ι] [DecidableEq ι] (L : Matrix ι ι ℝ) (u : ι → ℝ) : Prop :=\n  u ≠ 0 ∧ ∑ i, u i = 0 ∧ ∃ lam : ℝ, L *ᵥ u = lam • u ∧\n    ∀ x : ι → ℝ, ∑ i, x i = 0 → lam * (x ⬝ᵥ x) ≤ x ⬝ᵥ (L *ᵥ x)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k m : ℕ), 1 ≤ k → k < m → ∀ W : ℝ, 0 < W →\n    (IsFiedlerVec (tLap k m W) (tU k m) ↔ tNu k ≤ W * tNu m) ∧\n    (W * tNu m = tNu k →\n      Module.finrank ℝ (LinearMap.ker (Matrix.toLin' (tLap k m W - (tNu k) • (1 : Matrix (TV k m) (TV k m) ℝ)))) = 2) ∧\n    (tNu k < W * tNu m →\n      Module.finrank ℝ (LinearMap.ker (Matrix.toLin' (tLap k m W - (tNu k) • (1 : Matrix (TV k m) (TV k m) ℝ)))) = 1 ∧\n      ∃ (i0 : Fin (tArmLen k m 0)) (i1 : Fin (tArmLen k m 1)),\n        i0.val + 1 = k ∧ i1.val + 1 = k ∧\n        (∀ v, tU k m v ≤ tU k m (some ⟨0, i0⟩)) ∧\n        (∀ v, tU k m (some ⟨1, i1⟩) ≤ tU k m v) ∧\n        (∀ v, tU k m v = tU k m (some ⟨0, i0⟩) → v = some ⟨0, i0⟩) ∧\n        (∀ v, tU k m v = tU k m (some ⟨1, i1⟩) → v = some ⟨1, i1⟩) ∧\n        (tGraph k m W).dist (some ⟨0, i0⟩) (some ⟨1, i1⟩) = 2 * k ∧\n        (tGraph k m W).diam = m + k)\n",
+   "target_sha256": "ba0429f0da98d6e60e9c47b7d8efe0b2e485999b03945880342eade16485e518",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ba0429f0da98d6e60e9c47b7d8efe0b2e485999b03945880342eade16485e518",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:37:40.709458167Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Tree: arms of lengths k,k,m (paths of k, k, m edges) glued at a root r. Weights: 1 on every edge of the two short arms, W on every edge of the long arm. L is the weighted combinatorial Laplacian (energy $\\sum_{vw}w_{vw}(u(v)-u(w))^2$, counting measure). $\\lambda_2$ is the second smallest eigenvalue counted with multiplicity; a Fiedler vector is a nonzero eigenvector for $\\lambda_2$. $\\nu_j=2-2\\cos(\\pi/(2j+1))$, $\\phi_j(s)=\\sin(s\\pi/(2j+1))$ for s=1..j (s = distance from root). u = $\\phi_k$ on one short arm, $-\\phi_k$ on the other, 0 on the root and long arm. Distance counts edges.",
+     "domains": "k,m positive integers with m>k>=1; W real, W>0.",
+     "quantifiers": "For all k,m with m>k>=1 and all W>0: (u Fiedler iff W>=nu_k/nu_m); if W=nu_k/nu_m then the eigenspace of nu_k (=lambda_2) has dimension 2; if W>nu_k/nu_m then lambda_2=nu_k is simple and the two short tips are the unique maximizer/minimizer of u, at graph distance 2k, with diameter m+k.",
+     "assumptions": "m>k>=1, W>0. Nothing else.",
+     "conclusions": "u is a Fiedler vector iff W nu_m >= nu_k; multiplicity two at equality; simplicity of lambda_2=nu_k, unique extrema of u at the two short tips, tip distance 2k and diameter m+k when W nu_m > nu_k.",
+     "boundaries": "Equality W=nu_k/nu_m is included in the Fiedler equivalence and gives multiplicity two. k=1 allowed (e.g. k=1,m=2). m=k excluded.",
+     "nonvacuity": "Explicit instance in the source: (k,m,W)=(1,2,4) five-vertex tree, with W>nu_1/nu_2, u=(0,0,0,1,-1), lambda_2=1 simple, extrema at distance 2 in diameter 3.",
+     "why_useful": "Gives the exact threshold; yields counterexamples to Question 9.1 of Pineda Montoya et al. (simple Fiedler value, constant weights along pendant paths, extremal distance far below the diameter).",
+     "prerequisites": "Cauchy interlacing, Rayleigh quotient characterization of lambda_2, eigenpair of path Dirichlet Laplacian (Lemma 2.2(a) of Pineda Montoya et al.)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact weight threshold for the antisymmetric short-arm mode to be Fiedler on a three-arm tree",
+     "statement": "Let $m>k\\ge1$ be integers and $W>0$. Join three paths (arms) with $k$, $k$ and $m$ edges at a root $r$. Give every edge of the two short arms weight $1$ and every edge of the long arm weight $W$. Let $L$ be the weighted combinatorial Laplacian (degree minus weighted adjacency; energy $\\sum_{vw}w_{vw}(u(v)-u(w))^2$). Put $\\nu_j=2-2\\cos(\\pi/(2j+1))$ and $\\phi_j(s)=\\sin(s\\pi/(2j+1))$ for $s=1,\\dots,j$ ($s$ = distance from the root). Let $u$ equal $\\phi_k$ on one short arm, $-\\phi_k$ on the other, and $0$ on the root and the long arm. A Fiedler vector is a nonzero eigenvector for $\\lambda_2$, the second smallest eigenvalue counted with multiplicity. Then: (i) $u$ is a Fiedler vector if and only if $W\\nu_m\\ge\\nu_k$, i.e. $W\\ge\\nu_k/\\nu_m$; (ii) if $W\\nu_m=\\nu_k$, the eigenspace of $\\nu_k=\\lambda_2$ has dimension $2$; (iii) if $W\\nu_m>\\nu_k$, then $\\lambda_2=\\nu_k$ is simple, the two short-arm tips are the unique maximizer and unique minimizer of $u$, their graph distance is $2k$, and the diameter of the tree is $m+k$. Example: $(k,m,W)=(1,2,4)$.",
+     "motivation": "In the unweighted case, Fiedler-vector extrema on spinal trees sit at diametral distance. Pineda Montoya, Gallego González, Porras Barrera and Rúa Muñoz (arXiv:2612.02764v1, §9) asked whether this persists with positive edge weights. This theorem gives an exact threshold showing where the answer changes.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It builds on the construction of Kirkland, Neumann and Shader (1998), the five-vertex tree drawn by Berman and Förster (2005), and the eigenvector facts of Pineda Montoya et al.",
+     "contribution": "The antisymmetric vector $u$ on the two short arms is an eigenvector of the Laplacian with eigenvalue $\\nu_k$. Cauchy interlacing, the Rayleigh quotient characterization of $\\lambda_2$ and the Dirichlet path eigenpair show it is a Fiedler vector exactly when $W\\nu_m\\ge\\nu_k$. At equality the eigenvalue is double; above it $\\lambda_2$ is simple and the short tips are the unique extrema, at distance $2k$ in a tree of diameter $m+k$."
+    },
+    "zh": {
+     "title": "三臂树上反对称短臂模态成为 Fiedler 向量的精确权阈值",
+     "statement": "设整数 $m>k\\ge1$，$W>0$。在根 $r$ 处把三条路径（臂）粘接，三臂分别有 $k$、$k$、$m$ 条边。两条短臂的每条边权为 $1$，长臂的每条边权为 $W$。设 $L$ 为带权组合拉普拉斯矩阵（度矩阵减带权邻接矩阵；能量为 $\\sum_{vw}w_{vw}(u(v)-u(w))^2$）。令 $\\nu_j=2-2\\cos(\\pi/(2j+1))$，$\\phi_j(s)=\\sin(s\\pi/(2j+1))$（$s=1,\\dots,j$，$s$ 为到根的距离）。令 $u$ 在一条短臂上取 $\\phi_k$，在另一条短臂上取 $-\\phi_k$，在根和长臂上取 $0$。Fiedler 向量指 $\\lambda_2$（第二小特征值，计重数）的非零特征向量。则：(i) $u$ 是 Fiedler 向量当且仅当 $W\\nu_m\\ge\\nu_k$，即 $W\\ge\\nu_k/\\nu_m$；(ii) 若 $W\\nu_m=\\nu_k$，则 $\\nu_k=\\lambda_2$ 的特征空间维数为 $2$；(iii) 若 $W\\nu_m>\\nu_k$，则 $\\lambda_2=\\nu_k$ 是单重的，两条短臂的端点分别是 $u$ 的唯一最大点和唯一最小点，它们的图距离为 $2k$，而树的直径为 $m+k$。例：$(k,m,W)=(1,2,4)$。",
+     "motivation": "在无权情形下，脊柱树上 Fiedler 向量的极值点位于直径距离处。Pineda Montoya、Gallego González、Porras Barrera 与 Rúa Muñoz（arXiv:2612.02764v1，§9）问当边权为正时这一性质是否保持。本定理给出了精确阈值，说明答案在何处改变。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它基于 Kirkland、Neumann 和 Shader（1998）的构造、Berman 与 Förster（2005）所画的五顶点树，以及 Pineda Montoya 等人的特征向量事实。",
+     "contribution": "两条短臂上的反对称向量 $u$ 是拉普拉斯矩阵属于特征值 $\\nu_k$ 的特征向量。利用柯西交错定理、$\\lambda_2$ 的 Rayleigh 商刻画以及路径 Dirichlet 特征对，证明它恰在 $W\\nu_m\\ge\\nu_k$ 时是 Fiedler 向量。等号成立时该特征值为二重；严格大于时 $\\lambda_2$ 单重，短臂端点是唯一极值点，距离为 $2k$，而树的直径为 $m+k$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A concrete, self-contained spectral computation on an explicit tree family, with a five-vertex example to start from.",
+     "zh": "这是在显式树族上的具体、自足的谱计算，并有五顶点例子可作起点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The tree (root plus arms k,k,m with weights 1,1,W), Laplacian, nu_j and phi_k match the source. Fiedler is encoded as a nonzero zero-sum eigenvector whose eigenvalue is the minimum Rayleigh quotient on the zero-sum space, i.e. lambda_2 with multiplicity. The iff (nu_k <= W nu_m equals W >= nu_k/nu_m), the dimension-2 eigenspace at equality, and the simple eigenvalue with unique extrema at distance 2k and diameter m+k above threshold reproduce each clause, under hypotheses 1<=k<m, W>0. (1,2,4) is a nonvacuous instance."
+   },
+   "provenance": {
+    "whole_key": "7ef4d0776cf6075fb72805c647aa0f2f822ed5789e676541e35e164e46f0af8f",
+    "child_key": "0b9c85e448ac243d6cc894fd47f69cf520f27b1d83b53ac707e2c76e823d2aa1",
+    "whole_proposal_sha256": "07e9b4486b5483d56afcc184f736dfbfe04b2898247cd0ddb646628a86729c0e",
+    "whole_audit_sha256": "cd86f060c472031b3723a06d6ae0065549c289453ca06ff5fa1b220f74d0442b",
+    "proposal_sha256": "c06397fb1d5cf9420a74e6351b6e8f8d95d5b82c04638f37c929fc0e6fd46d77",
+    "audit_sha256": "1ce8fc5b0b45b4e74da11a31132939f5563e554235edbc3f07f74dddeb24b848"
+   }
+  },
+  {
+   "id": "direct-db2de9bda6786c2765b66d6f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c4a572365bd737ebef83ed3baf43fb8526f3a38ab7d3d9c401cc5a4713906fbf",
+    "bytes": 13840,
+    "locator": "quote_1: bytes 6349..6664 sha256 b674f0acdfcca2359a4042fd5dfdfaae4487942e224808339d9c73e1292c24de"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\n\n-- Arm lengths k,k,m of the three-arm tree (Theorem, Section 2).\ndef tArmLen (k m : ℕ) : Fin 3 → ℕ := ![k, k, m]\n\n-- Vertices: `none` is the root r; `some ⟨a, i⟩` is the vertex at distance i+1 from r on arm a.\nabbrev TV (k m : ℕ) : Type := Option (Σ a : Fin 3, Fin (tArmLen k m a))\n\n-- Weight of an edge on arm a: 1 on the two short arms (a = 0, 1), W on the long arm (a = 2).\ndef tArmWt (W : ℝ) (a : Fin 3) : ℝ := if a = 2 then W else 1\n\n-- Edge weights (0 for non-adjacent pairs); the tree is the union of three paths glued at the root.\ndef tEw (k m : ℕ) (W : ℝ) : TV k m → TV k m → ℝ\n  | none, none => 0\n  | none, some ⟨a, i⟩ => if i.val = 0 then tArmWt W a else 0\n  | some ⟨a, i⟩, none => if i.val = 0 then tArmWt W a else 0\n  | some ⟨a, i⟩, some ⟨b, j⟩ =>\n      if a = b ∧ (i.val + 1 = j.val ∨ j.val + 1 = i.val) then tArmWt W a else 0\n\n-- Weighted combinatorial Laplacian (degree matrix minus weighted adjacency), counting measure.\nnoncomputable def tLap (k m : ℕ) (W : ℝ) : Matrix (TV k m) (TV k m) ℝ :=\n  fun v w => if v = w then ∑ z, tEw k m W v z else - tEw k m W v w\n\n-- Underlying (unweighted) graph of the tree; distances count edges.\nnoncomputable def tGraph (k m : ℕ) (W : ℝ) : SimpleGraph (TV k m) :=\n  SimpleGraph.fromRel (fun v w => 0 < tEw k m W v w)\n\n-- ν_j = 2 - 2 cos(π/(2j+1)).\nnoncomputable def tNu (j : ℕ) : ℝ := 2 - 2 * Real.cos (Real.pi / (2 * j + 1))\n\n-- The vector u: φ_k on short arm 0, -φ_k on short arm 1, 0 elsewhere, φ_k(s) = sin(sπ/(2k+1)).\nnoncomputable def tU (k m : ℕ) : TV k m → ℝ\n  | none => 0\n  | some ⟨a, i⟩ =>\n      if a = 0 then Real.sin ((i.val + 1) * Real.pi / (2 * k + 1))\n      else if a = 1 then - Real.sin ((i.val + 1) * Real.pi / (2 * k + 1))\n      else 0\n\n-- Fiedler vector: nonzero, zero-sum eigenvector whose eigenvalue is the minimum of the\n-- Rayleigh quotient over nonzero zero-sum x (i.e. λ₂), counted with multiplicity.\ndef IsFiedlerVec {ι : Type} [Fintype ι] [DecidableEq ι] (L : Matrix ι ι ℝ) (u : ι → ℝ) : Prop :=\n  u ≠ 0 ∧ ∑ i, u i = 0 ∧ ∃ lam : ℝ, L *ᵥ u = lam • u ∧\n    ∀ x : ι → ℝ, ∑ i, x i = 0 → lam * (x ⬝ᵥ x) ≤ x ⬝ᵥ (L *ᵥ x)\n\n-- Example predicate: u is Fiedler, λ₂ = ν_k is simple, and the two short tips are the unique\n-- extrema of u, at distance 2k, in a tree of diameter m+k (Theorem, Section 2).\ndef tEx (k m : ℕ) (W : ℝ) : Prop :=\n  IsFiedlerVec (tLap k m W) (tU k m) ∧\n  Module.finrank ℝ (LinearMap.ker (Matrix.toLin' (tLap k m W - (tNu k) • (1 : Matrix (TV k m) (TV k m) ℝ)))) = 1 ∧\n  ∃ (i0 : Fin (tArmLen k m 0)) (i1 : Fin (tArmLen k m 1)),\n    i0.val + 1 = k ∧ i1.val + 1 = k ∧\n    (∀ v, tU k m v ≤ tU k m (some ⟨0, i0⟩)) ∧\n    (∀ v, tU k m (some ⟨1, i1⟩) ≤ tU k m v) ∧\n    (∀ v, tU k m v = tU k m (some ⟨0, i0⟩) → v = some ⟨0, i0⟩) ∧\n    (∀ v, tU k m v = tU k m (some ⟨1, i1⟩) → v = some ⟨1, i1⟩) ∧\n    (tGraph k m W).dist (some ⟨0, i0⟩) (some ⟨1, i1⟩) = 2 * k ∧\n    (tGraph k m W).diam = m + k\n\n-- Corollary: witnesses drawn from the three-arm family (short arm is a pendant path of length k ≥ 2\n-- with every edge of weight 1 in part one; all weights lie in {1, W} with W in [1,1+ε) in part two).\ndef wishpool_target_prop : Prop :=\n  (∀ ε : ℝ, 0 < ε → ∃ (k m : ℕ) (W : ℝ), 2 ≤ k ∧ k < m ∧ 0 < W ∧ tEx k m W ∧\n      (2 * k : ℝ) < ε * ((m : ℝ) + k)) ∧\n  (∀ ε : ℝ, 0 < ε → ∃ (k m : ℕ) (W : ℝ), 1 ≤ k ∧ k < m ∧ 1 ≤ W ∧ W < 1 + ε ∧ tEx k m W)\n",
+   "target_sha256": "89703fd6fc6687f84597caae4689b254b6d85f3a8f37cc255fea67e2c66d95bb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "89703fd6fc6687f84597caae4689b254b6d85f3a8f37cc255fea67e2c66d95bb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:39:35.629672152Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same as c1: three-arm tree with arms k,k,m, weights 1 on short arms and W on the long arm; weighted Laplacian L; nu_j=2-2cos(pi/(2j+1)); u = phi_k on one short arm, -phi_k on the other, 0 elsewhere; Fiedler vector = nonzero eigenvector for lambda_2 (with multiplicity). Extremal distance = graph distance between the global max and min of the Fiedler vector u; diameter = max graph distance.",
+     "domains": "epsilon>0 real; k,m naturals; W real.",
+     "quantifiers": "(For all eps>0, there exist k>=2, m>k, W>0 with u Fiedler, lambda_2 simple, unique extrema at the short tips at distance 2k, diameter m+k, and 2k < eps*(m+k)) AND (for all eps>0 there exist 1<=k<m and W in [1,1+eps) with u Fiedler, lambda_2 simple, unique extrema at distance 2k and diameter m+k>2k).",
+     "assumptions": "None beyond eps>0.",
+     "conclusions": "Existence of weighted trees (witnessed within the three-arm family) with simple Fiedler value, weights constant along a pendant path of length >=2 (the other short arm, length k>=2, has all weights 1), and extremal distance < eps*diameter; and existence with all edge weights in [1,1+eps) whose extremal pair is not at diametral distance.",
+     "boundaries": "k>=2 needed in part one for a pendant path of length >=2. In part two W=1 is in the range but the threshold nu_k/nu_m>1 forces W>1.",
+     "nonvacuity": "Instances exist by the Theorem: e.g. k=2, m large, W slightly above nu_2/nu_m; the five-vertex example (1,2,4) shows the mechanism.",
+     "why_useful": "Gives the negative answer to Question 9.1 of Pineda Montoya et al.: Theorem A fails for spinal trees with positive weights, even constant along pendant paths or near-unweighted.",
+     "prerequisites": "Theorem (c1); nu_k/nu_{k+1} -> 1 as k grows; choice k=2, m large."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Both alternatives of Question 9.1 fail: extremal distance arbitrarily small relative to the diameter",
+     "statement": "Use the three-arm weighted tree of the previous target (arms $k,k,m$; weight $1$ on short arms, $W$ on the long arm), with $\\nu_j$, $u$ and Fiedler vector as there. Call a configuration good if $u$ is a Fiedler vector, $\\lambda_2=\\nu_k$ is simple, the two short tips are the unique extrema of $u$ at distance $2k$, and the diameter is $m+k$. Claim: (a) for every $\\epsilon>0$ there exist $k\\ge2$, $m>k$ and $W>0$ with a good configuration and $2k<\\epsilon(m+k)$ (so the Fiedler value is simple, the weights are constant along a pendant path of length $k\\ge2$, and the extremal distance is less than $\\epsilon$ times the diameter); (b) for every $\\epsilon>0$ there exist $1\\le k<m$ and $W\\in[1,1+\\epsilon)$ with a good configuration (all weights in $[1,1+\\epsilon)$, extremal distance $2k$ below the diameter $m+k$). Hence both alternatives of Question 9.1 have a negative answer.",
+     "motivation": "Question 9.1 of Pineda Montoya, Gallego González, Porras Barrera and Rúa Muñoz asked whether Fiedler extrema stay at diametral distance on weighted spinal trees when the Fiedler value is simple and weights are constant along pendant paths, or when all weights are close to $1$. This corollary settles both.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their threshold theorem; it answers Question 9.1 of Pineda Montoya, Gallego González, Porras Barrera and Rúa Muñoz.",
+     "contribution": "Apply the threshold theorem with $W$ slightly above $\\nu_k/\\nu_m$. Taking $k=2$ and $m$ large makes $2k/(m+k)$ small; taking $k$ large with $m>k$ and using $\\nu_k/\\nu_m\\to1$ allows $W$ in $[1,1+\\epsilon)$. In both cases the Fiedler value is simple with extrema at distance $2k$, below the diameter $m+k$."
+    },
+    "zh": {
+     "title": "问题 9.1 的两个选项均不成立：极值距离相对直径可任意小",
+     "statement": "沿用上一目标的三臂带权树（三臂为 $k,k,m$；短臂权 $1$，长臂权 $W$），$\\nu_j$、$u$ 与 Fiedler 向量的含义同前。称构型“良好”，若 $u$ 为 Fiedler 向量、$\\lambda_2=\\nu_k$ 单重、两个短臂端点是 $u$ 的唯一极值点且距离为 $2k$、直径为 $m+k$。断言：(a) 对每个 $\\epsilon>0$，存在 $k\\ge2$、$m>k$、$W>0$ 使构型良好且 $2k<\\epsilon(m+k)$（即 Fiedler 值单重、权在长度 $k\\ge2$ 的悬挂路径上为常数、极值距离小于直径的 $\\epsilon$ 倍）；(b) 对每个 $\\epsilon>0$，存在 $1\\le k<m$ 与 $W\\in[1,1+\\epsilon)$ 使构型良好（所有权落在 $[1,1+\\epsilon)$ 内，极值距离 $2k$ 小于直径 $m+k$）。因此问题 9.1 的两个选项答案均为否定。",
+     "motivation": "Pineda Montoya、Gallego González、Porras Barrera 与 Rúa Muñoz 的问题 9.1 问：当 Fiedler 值单重且权在悬挂路径上为常数，或所有权接近 $1$ 时，带权脊柱树上 Fiedler 向量的极值点是否仍处于直径距离。本推论同时解决了这两个选项。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其阈值定理的推论证明；回答了 Pineda Montoya、Gallego González、Porras Barrera 与 Rúa Muñoz 的问题 9.1。",
+     "contribution": "取 $W$ 略大于 $\\nu_k/\\nu_m$ 并应用阈值定理。取 $k=2$、$m$ 很大使 $2k/(m+k)$ 很小；取 $k$ 很大、$m>k$，并利用 $\\nu_k/\\nu_m\\to1$，可使 $W\\in[1,1+\\epsilon)$。两种情形下 Fiedler 值均单重，极值点距离 $2k$ 小于直径 $m+k$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A corollary of the threshold theorem needing only a choice of parameters and limit estimates.",
+     "zh": "这是阈值定理的推论，只需选取参数并做极限估计。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-6d293821ad3e8f2302d918c0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part one asks for every eps>0 some k>=2, m>k, W>0 with tEx (Fiedler, simple lambda_2=nu_k, unique tip extrema at distance 2k, diameter m+k) and 2k < eps(m+k); the other short arm is a pendant path of length k>=2 with constant weight 1, as the source requires. Part two gives W in [1,1+eps) with all weights in {1,W} and the same tEx, where k<m gives distance below the diameter. Existence within the three-arm family is exactly what the corollary's proof uses, so the statement is faithful and nonvacuous. The earlier blocking omission is resolved."
+   },
+   "provenance": {
+    "whole_key": "7ef4d0776cf6075fb72805c647aa0f2f822ed5789e676541e35e164e46f0af8f",
+    "child_key": "5e2eb9a33b3aa6c63613fb354e791225df959416252bdba2cc71e783617d1e04",
+    "whole_proposal_sha256": "07e9b4486b5483d56afcc184f736dfbfe04b2898247cd0ddb646628a86729c0e",
+    "whole_audit_sha256": "cd86f060c472031b3723a06d6ae0065549c289453ca06ff5fa1b220f74d0442b",
+    "proposal_sha256": "581b88bc0b77d7f923183340393edb7e152a7d954ecf652d34eb1ce00fbc7d5b",
+    "audit_sha256": "72b8f820743cccaeab6c9304b887413625d5440f5ef304047f3a5dbcb32752d0"
+   }
+  },
+  {
+   "id": "direct-070f8bc09b7b3aa6eb8d7c0e",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "c4a572365bd737ebef83ed3baf43fb8526f3a38ab7d3d9c401cc5a4713906fbf",
+    "bytes": 13840,
+    "locator": "quote_1: bytes 9548..9682 sha256 f13ab6fbdbc3e110deb39b90421c8b9353b9b7d3bb2724057368412b445d532c; quote_2: bytes 9686..9734 sha256 0e36c275022ce1a8e2f1e2c71a6c410b4483088fd9cc14b5b306e9c94778bc17"
+   },
+   "lean": "import Mathlib\n\n-- Spinal tree (Introduction): a tree having a diametral path (a path whose length equals the\n-- diameter) containing every vertex of degree at least three.\ndef IsSpinalTree {α : Type} (G : SimpleGraph α) : Prop :=\n  G.IsTree ∧ ∃ (a b : α) (p : G.Walk a b), p.IsPath ∧ p.length = G.diam ∧\n    ∀ v : α, 3 ≤ (G.neighborSet v).ncard → v ∈ p.support\n\n-- Number of unlabelled trees on n vertices: isomorphism classes of trees on Fin n.\nnoncomputable def numUnlabTrees (n : ℕ) : ℕ :=\n  Nat.card (Quotient (⟨fun G H : {G : SimpleGraph (Fin n) // G.IsTree} => Nonempty (G.1 ≃g H.1),\n    ⟨fun G => ⟨SimpleGraph.Iso.refl⟩, fun ⟨e⟩ => ⟨e.symm⟩, fun ⟨e⟩ ⟨f⟩ => ⟨e.trans f⟩⟩⟩ :\n    Setoid {G : SimpleGraph (Fin n) // G.IsTree}))\n\n-- Number of unlabelled spinal trees on n vertices (spinality is isomorphism invariant).\nnoncomputable def numUnlabSpinal (n : ℕ) : ℕ :=\n  Nat.card (Quotient (⟨fun G H : {G : SimpleGraph (Fin n) // IsSpinalTree G} => Nonempty (G.1 ≃g H.1),\n    ⟨fun G => ⟨SimpleGraph.Iso.refl⟩, fun ⟨e⟩ => ⟨e.symm⟩, fun ⟨e⟩ ⟨f⟩ => ⟨e.trans f⟩⟩⟩ :\n    Setoid {G : SimpleGraph (Fin n) // IsSpinalTree G}))\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 2 ≤ n →\n    (numUnlabSpinal n : ℝ) / (numUnlabTrees n : ℝ) ≤\n      42 * (5 / 2 : ℝ) ^ n * ((n.factorial : ℝ) / (n : ℝ) ^ (n - 2))) ∧\n  ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n →\n    (numUnlabSpinal n : ℝ) / (numUnlabTrees n : ℝ) ≤\n      C * (n : ℝ) ^ ((5 : ℝ) / 2) * (5 / (2 * Real.exp 1)) ^ n\n",
+   "target_sha256": "7a9315188996fa5c248f5480e4319738e6ce4fe22dad1685bcb9cbcdae140c08",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7a9315188996fa5c248f5480e4319738e6ce4fe22dad1685bcb9cbcdae140c08",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:37:51.112263272Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A spinal tree is a tree having a diametral path (spine) containing every vertex of degree at least three. s_n = number of isomorphism classes of spinal trees on n vertices, t_n = number of isomorphism classes of all trees on n vertices.",
+     "domains": "n natural number, n>=2; s_n,t_n natural numbers; real arithmetic for the ratio.",
+     "quantifiers": "For all n>=2: s_n/t_n <= 42 (5/2)^n n!/n^(n-2); and the right side is O(n^{5/2}(5/(2e))^n), i.e. there is C>0 with s_n/t_n <= C n^{5/2}(5/(2e))^n for all n>=2.",
+     "assumptions": "n>=2 only.",
+     "conclusions": "The stated explicit upper bound for s_n/t_n and its asymptotic form O(n^{5/2}(5/(2e))^n), which tends to 0 exponentially.",
+     "boundaries": "n=2 included (bound 525, trivially true there); bound is below 1 only for n>=217. Big-O is encoded for all n>=2 with a constant C, equivalent to asymptotic O since all terms are positive.",
+     "nonvacuity": "t_n>=1 for every n>=2 (the path), and spinal trees exist (paths, stars), so the ratio is a genuine positive quantity.",
+     "why_useful": "Answers the last paragraph of Section 9 of Pineda Montoya et al.: the proportion of unlabelled spinal trees tends to zero, exponentially fast.",
+     "prerequisites": "Cayley's formula, generating function of partitions, Stirling's formula."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Proportion of unlabelled spinal trees decays exponentially",
+     "statement": "A spinal tree is a tree with a diametral path (spine) containing every vertex of degree at least $3$. Let $s_n$ be the number of unlabelled (isomorphism classes of) spinal trees on $n$ vertices and $t_n$ the number of unlabelled trees on $n$ vertices. For all $n\\ge2$, $\\frac{s_n}{t_n}\\le 42\\,(5/2)^n\\,\\frac{n!}{n^{n-2}}$; consequently there is $C>0$ with $\\frac{s_n}{t_n}\\le C\\,n^{5/2}(5/(2e))^n$ for all $n\\ge2$, which decays exponentially.",
+     "motivation": "The last paragraph of Section 9 of Pineda Montoya et al. concerns how common spinal trees are among all trees; this result shows their proportion tends to zero exponentially fast.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Cayley's formula and Stirling's formula.",
+     "contribution": "The number of spinal trees is bounded above using the generating function of partitions, while $t_n$ is bounded below using Cayley's formula $n^{n-2}$ for labelled trees (divided by $n!$ for unlabelled ones). Stirling's formula then yields the explicit bound and the $O(n^{5/2}(5/(2e))^n)$ asymptotic form."
+    },
+    "zh": {
+     "title": "无标号脊柱树所占比例呈指数衰减",
+     "statement": "脊柱树（spinal tree）是指含有一条直径路径（脊），且该路径包含所有度数至少为 $3$ 的顶点的树。设 $s_n$ 为 $n$ 个顶点的无标号（同构类）脊柱树的个数，$t_n$ 为 $n$ 个顶点的无标号树的个数。对所有 $n\\ge2$，$\\frac{s_n}{t_n}\\le 42\\,(5/2)^n\\,\\frac{n!}{n^{n-2}}$；因此存在 $C>0$，使得对所有 $n\\ge2$ 有 $\\frac{s_n}{t_n}\\le C\\,n^{5/2}(5/(2e))^n$，即比例呈指数衰减。",
+     "motivation": "Pineda Montoya 等人第 9 节最后一段涉及脊柱树在所有树中有多常见；本结果表明其比例以指数速度趋于零。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，使用了 Cayley 公式与 Stirling 公式。",
+     "contribution": "利用分拆的生成函数上界脊柱树的个数，并通过带标号树的 Cayley 公式 $n^{n-2}$（除以 $n!$ 得无标号情形）下界 $t_n$。再由 Stirling 公式得到显式界及 $O(n^{5/2}(5/(2e))^n)$ 的渐近形式。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Independent of the spectral results and requires careful enumerative and asymptotic estimates.",
+     "zh": "与谱结果无关，需要细致的计数与渐近估计。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "numUnlabTrees and numUnlabSpinal count isomorphism classes of trees and spinal trees on Fin n. IsSpinalTree requires a tree with a path walk of length equal to the diameter containing every vertex of degree >=3, as in the source. The explicit bound is transcribed exactly for n>=2 with real division, and the asymptotic form is a second conjunct."
+   },
+   "provenance": {
+    "whole_key": "7ef4d0776cf6075fb72805c647aa0f2f822ed5789e676541e35e164e46f0af8f",
+    "child_key": "1c79fe4d58d3e517c7e916625ae1698455cd1b7dd5867f21ee4a1b1840acf607",
+    "whole_proposal_sha256": "07e9b4486b5483d56afcc184f736dfbfe04b2898247cd0ddb646628a86729c0e",
+    "whole_audit_sha256": "cd86f060c472031b3723a06d6ae0065549c289453ca06ff5fa1b220f74d0442b",
+    "proposal_sha256": "6409e8d2c073cf0b503b572653decf768069f591ca93fb72b7c2ceb3d4ae25ff",
+    "audit_sha256": "5e4cbb7d48fd19654cb8a045338ac8f125f8880b77ab7115d60931e4f8253682"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

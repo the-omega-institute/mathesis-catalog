@@ -1,0 +1,353 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "psw-three-block-permanental-inequality",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25418804-proof-of-pan-skandera-and-wang-s-three-block-permanental-conjecture",
+  "revision": "b3f0c93f3a42a4dd4d561a699ac90046683176bd",
+  "tree": "aa50b328d3288418d62bca50d8851e993e704b2c"
+ },
+ "archive_sha256": "e8cece8d06655a91134d302a25db9717b1b324a870db3abe7887ff2d67ed6017",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25418804\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25418805\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 5538, \"sha256\": \"e8cece8d06655a91134d302a25db9717b1b324a870db3abe7887ff2d67ed6017\", \"url\": \"/api/v1/collected-papers/psw-three-block-permanental-inequality/files/source?version=2\"}, \"work\": \"psw-three-block-permanental-inequality\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-23d328f23e0921f657982e69",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "bea35daaa2fd88ec5c1c426b7946d6796151cc6fda925fa33a3872be6894377f",
+    "bytes": 8914,
+    "locator": "quote_1: bytes 2820..3040 sha256 05880c2d8d2056894a127e9f39dc965681e5e16a04b57dc5a10b8e8f96d914f5"
+   },
+   "lean": "import Mathlib\n\n-- Antiadjacency matrix A=(1_{j<=b_i}); validity: b_1<=...<=b_n, i<=b_i<=n (source, Section 1).\ndef IsValidB (n : ℕ) (b : ℕ → ℕ) : Prop :=\n  (∀ i ∈ Finset.Icc 1 n, ∀ j ∈ Finset.Icc 1 n, i ≤ j → b i ≤ b j) ∧\n  (∀ i ∈ Finset.Icc 1 n, i ≤ b i ∧ b i ≤ n)\n\n-- P(S) = per A_{S,S}: sum over bijections sigma : S -> S of prod a_{i,sigma(i)}; P(empty)=1.\ndef Pper (b : ℕ → ℕ) (S : Finset ℕ) : ℕ :=\n  ∑ σ : Equiv.Perm S, ∏ i : S, (if ((σ i : S) : ℕ) ≤ b i then 1 else 0)\n\n-- R_j(s) = {i in [n] : i = j mod s};  F_s = prod_{j=0}^{s-1} P(R_j(s)).\ndef Rcls (n s j : ℕ) : Finset ℕ := (Finset.Icc 1 n).filter (fun i => i % s = j)\ndef Fs (b : ℕ → ℕ) (n s : ℕ) : ℕ := ∏ j ∈ Finset.range s, Pper b (Rcls n s j)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n k r s : ℕ) (b : ℕ → ℕ) (D : Finset ℕ) (f : ℕ → Fin r),\n    1 ≤ n → 1 ≤ r → IsValidB n b → D ⊆ Finset.Icc 1 n → D.card = k → r + k ≤ s →\n    (∀ i ∈ Finset.Icc 1 n \\ D, ∀ j ∈ Finset.Icc 1 n \\ D, i ≤ j → f i ≤ f j) →\n    Fs b n s ≤ ∏ a : Fin r, Pper b ((Finset.Icc 1 n \\ D).filter (fun i => f i = a))\n",
+   "target_sha256": "43ae3a0200deb1a18eec18e149b89b3714278f88e9f125258586d4e0641bec22",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "43ae3a0200deb1a18eec18e149b89b3714278f88e9f125258586d4e0641bec22",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:40:56.944998788Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Antiadjacency matrix A=(1_{j<=b_i})_{i,j in [n]} with integers b_1<=...<=b_n and i<=b_i<=n. For S a subset of [n], P(S)=per A_{S,S}, the sum over bijections sigma:S->S of prod_{i in S} a_{i,sigma(i)}, with P(empty)=1. R_j(s)={i in [n]: i = j mod s}, F_s=prod_{j=0}^{s-1} P(R_j(s)).",
+     "domains": "n>=1, k,r,s natural numbers with 0<=k<=n, r>=1, b:[n]->Z as above; the deleted set D is a k-subset of [n]; blocks are determined by a monotone assignment of the surviving indices to {1..r}.",
+     "quantifiers": "For all n, k, r, valid b, all deleted sets D of size k, all splittings of the remaining increasing list into r consecutive (possibly empty) blocks, and all s >= r+k: prod_a P(B_a) >= F_s.",
+     "assumptions": "b monotone with i<=b_i<=n; |D|=k; s>=r+k; r>=1; blocks consecutive in the increasing order of survivors.",
+     "conclusions": "prod_{a=1}^r P(B_a) >= F_s (integers).",
+     "boundaries": "k=0 (no deletion) and k=n (all deleted, all blocks empty, product 1) included; empty blocks allowed with P(empty)=1; s=r+k is the extreme case.",
+     "nonvacuity": "Any valid b works, e.g. the all-ones matrix b_i=n; the paper's sharpness example uses the all-ones matrix of order r+k.",
+     "why_useful": "Resolves the Pan-Skandera-Wang three-block conjecture (r=3,k=0,s=3 after endpoint adjoining) and generalizes their two-block parity bounds and singleton bounds.",
+     "prerequisites": "Row-factor formula P(S)=prod_{i in S}|S cap [i,b_i]| (Goldman-Joichi-White factorization for Ferrers boards, Mitchell Thm 3.3); counting of row factors reaching a threshold."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Block permanent product dominates residue-class product after deleting indices",
+     "statement": "Let $b_1\\le\\dots\\le b_n$ be integers with $i\\le b_i\\le n$, and let $A=(\\mathbf 1_{j\\le b_i})_{i,j\\in[n]}$ be the antiadjacency matrix. For $S\\subseteq[n]$ let $P(S)=\\operatorname{per}A_{S,S}$ (with $P(\\emptyset)=1$), let $R_j(s)=\\{i\\in[n]: i\\equiv j \\pmod s\\}$ and $F_s=\\prod_{j=0}^{s-1}P(R_j(s))$. Delete any $k$ indices ($0\\le k\\le n$) from $[n]$ and split the remaining increasing list into $r\\ge1$ consecutive blocks $B_1,\\dots,B_r$ (empty blocks allowed). Then $\\prod_{a=1}^r P(B_a)\\ge F_s$ for every $s\\ge r+k$.",
+     "motivation": "It generalizes the three-block conjecture of Pan, Skandera and Wang, together with their two-block parity bounds and singleton bounds, into one comparison of consecutive blocks with residue classes.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note). It resolves the conjecture of Pan, Skandera and Wang and relies on the Goldman–Joichi–White/Mitchell row-factor formula for principal permanents of Ferrers boards.",
+     "contribution": "Using the row-factor formula $P(S)=\\prod_{i\\in S}|S\\cap[i,b_i]|$, the proof compares, for each threshold $t$, how many row factors reach $t+1$ on the block side and on the residue-class side. The counting shows the block side is never smaller, which gives the product inequality. The modulus $r+k$ is optimal (see the sharpness target)."
+    },
+    "zh": {
+     "title": "删去若干指标后连续分块的主子式积和式乘积不小于剩余类乘积",
+     "statement": "设整数 $b_1\\le\\dots\\le b_n$ 满足 $i\\le b_i\\le n$,$A=(\\mathbf 1_{j\\le b_i})_{i,j\\in[n]}$ 为反邻接矩阵。对 $S\\subseteq[n]$,记 $P(S)=\\operatorname{per}A_{S,S}$(约定 $P(\\emptyset)=1$),$R_j(s)=\\{i\\in[n]: i\\equiv j \\pmod s\\}$,$F_s=\\prod_{j=0}^{s-1}P(R_j(s))$。从 $[n]$ 中删去任意 $k$ 个指标($0\\le k\\le n$),把剩下的递增序列切成 $r\\ge1$ 个连续块 $B_1,\\dots,B_r$(允许空块)。则对每个 $s\\ge r+k$,有 $\\prod_{a=1}^r P(B_a)\\ge F_s$。",
+     "motivation": "它把 Pan、Skandera 和 Wang 的三块猜想及其两块奇偶界与单点界统一为连续块与剩余类之间的一个比较。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文)。该结果解决了 Pan、Skandera 和 Wang 的猜想,并依赖 Ferrers 棋盘主子式积和式的 Goldman–Joichi–White/Mitchell 行因子公式。",
+     "contribution": "利用行因子公式 $P(S)=\\prod_{i\\in S}|S\\cap[i,b_i]|$,证明对每个阈值 $t$ 比较两侧达到 $t+1$ 的行因子个数。计数表明块这一侧不会更小,从而得到乘积不等式。模数 $r+k$ 是最优的(见尖锐性目标)。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the paper's main theorem, and the other targets follow from it.",
+     "zh": "这是本文的主定理,其余目标均由它推出。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsValidB encodes b monotone with i<=b_i<=n on [1,n]; Pper sums over Perm of the subtype S the product of indicators [sigma(i)<=b_i], which is exactly per A_{S,S} (empty S gives 1). Rcls/Fs use i%s=j for j<s, matching R_j(s) and F_s. The deleted set D with card k and a monotone f : survivors -> Fin r encode a split of the remaining increasing list into r consecutive possibly-empty blocks, and the hypothesis r+k<=s and the conclusion Fs<=prod are exactly the theorem. The added 1<=n is harmless given the source's [n] with n>=1, and the statement is non-vacuous (all-ones b)."
+   },
+   "provenance": {
+    "whole_key": "6759d123f40ab7e0c141a41e64dc7f2f1bdaf0012509c8f12c962275fa8ac8dd",
+    "child_key": "cf3c6ef10de34636d6c57cbcdc814289000fdf3a7cc5b427e9661ad045cecf58",
+    "whole_proposal_sha256": "3945e3a318bb020da8721e9493e8dbccf65d550afd528974170eafd87b3354a1",
+    "whole_audit_sha256": "0d488ba147cc057844ebb5858fce6709894f556fe138c6035af325bbd034a530",
+    "proposal_sha256": "4b28d857e63b96919f4d7f5acd16fbe8062576fd470714daacea6040f28b26d6",
+    "audit_sha256": "17d90d299ef5602f97a241e8ab947a3441a43866ee69f8ee36a3cd7340bfc64a"
+   }
+  },
+  {
+   "id": "direct-659039071c40b49660128a30",
+   "candidate": "c2",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "bea35daaa2fd88ec5c1c426b7946d6796151cc6fda925fa33a3872be6894377f",
+    "bytes": 8914,
+    "locator": "quote_1: bytes 3041..3115 sha256 2b2d549706869973da4ca4b41513191ef734a227668b5d4e2c46cb8aa072dcc5; quote_2: bytes 5150..5244 sha256 a593ff70ca3eff2fded91e2b512a86b5a509b163ef4fd87b74e5a5c062fa38e1"
+   },
+   "lean": "import Mathlib\n\n-- Antiadjacency matrix A=(1_{j<=b_i}); validity: b_1<=...<=b_n, i<=b_i<=n (source, Section 1).\ndef IsValidB (n : ℕ) (b : ℕ → ℕ) : Prop :=\n  (∀ i ∈ Finset.Icc 1 n, ∀ j ∈ Finset.Icc 1 n, i ≤ j → b i ≤ b j) ∧\n  (∀ i ∈ Finset.Icc 1 n, i ≤ b i ∧ b i ≤ n)\n\n-- P(S) = per A_{S,S}: sum over bijections sigma : S -> S of prod a_{i,sigma(i)}; P(empty)=1.\ndef Pper (b : ℕ → ℕ) (S : Finset ℕ) : ℕ :=\n  ∑ σ : Equiv.Perm S, ∏ i : S, (if ((σ i : S) : ℕ) ≤ b i then 1 else 0)\n\n-- R_j(s) = {i in [n] : i = j mod s};  F_s = prod_{j=0}^{s-1} P(R_j(s)).\ndef Rcls (n s j : ℕ) : Finset ℕ := (Finset.Icc 1 n).filter (fun i => i % s = j)\ndef Fs (b : ℕ → ℕ) (n s : ℕ) : ℕ := ∏ j ∈ Finset.range s, Pper b (Rcls n s j)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (r k s : ℕ), 1 ≤ r → 1 ≤ s → s < r + k →\n    ∃ (n : ℕ) (b : ℕ → ℕ) (D : Finset ℕ) (f : ℕ → Fin r),\n      1 ≤ n ∧ IsValidB n b ∧ D ⊆ Finset.Icc 1 n ∧ D.card = k ∧\n      (∀ i ∈ Finset.Icc 1 n \\ D, ∀ j ∈ Finset.Icc 1 n \\ D, i ≤ j → f i ≤ f j) ∧\n      ∏ a : Fin r, Pper b ((Finset.Icc 1 n \\ D).filter (fun i => f i = a)) < Fs b n s\n",
+   "target_sha256": "47cd44d16d6097bd4f287224dd29a921e3c393aa668838831ad004a8d2e983ef",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "47cd44d16d6097bd4f287224dd29a921e3c393aa668838831ad004a8d2e983ef",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:41:07.646531949Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same as c1: valid b, P(S), R_j(s), F_s.",
+     "domains": "r>=1, k>=0, s>=1 natural numbers with s<r+k; witnesses n, b, D, split.",
+     "quantifiers": "For all r>=1, k>=0 and all positive s<r+k there exist n, a valid b, a deleted set D with |D|=k and a split into r consecutive blocks such that prod_a P(B_a) < F_s.",
+     "assumptions": "r>=1, 1<=s<r+k.",
+     "conclusions": "Strict failure of the inequality of c1 for modulus s: product of block permanents < F_s for some n and configuration.",
+     "boundaries": "Requires r+k>=2 automatically from 1<=s<r+k; k=0 allowed (then r>=2).",
+     "nonvacuity": "The witness is the all-ones matrix of order r+k with survivors split into singletons: left side 1, F_s>1 since some residue class has size >=2.",
+     "why_useful": "Shows the modulus r+k in c1 is best possible uniformly in the matrix size.",
+     "prerequisites": "Direct computation with the all-ones matrix (P(S)=|S|!)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharpness: the modulus r+k cannot be lowered",
+     "statement": "Let $b_1\\le\\dots\\le b_n$ be integers with $i\\le b_i\\le n$, and let $A=(\\mathbf 1_{j\\le b_i})_{i,j\\in[n]}$ be the antiadjacency matrix. For $S\\subseteq[n]$ let $P(S)=\\operatorname{per}A_{S,S}$ (with $P(\\emptyset)=1$), let $R_j(s)=\\{i\\in[n]: i\\equiv j \\pmod s\\}$ and $F_s=\\prod_{j=0}^{s-1}P(R_j(s))$. For all $r\\ge1$, $k\\ge0$ and every integer $s$ with $1\\le s<r+k$, there exist $n$, a valid $b$, a deleted set of size $k$ and a split of the remaining indices into $r$ consecutive blocks such that $\\prod_{a=1}^r P(B_a)<F_s$.",
+     "motivation": "It shows the modulus $r+k$ in the main inequality is best possible uniformly in the matrix size.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note). The sharpness claim is made in the note itself.",
+     "contribution": "Take the all-ones matrix of order $r+k$, where $P(S)=|S|!$, and split the $r$ surviving indices into singletons. The left side equals 1. For $s<r+k$ some residue class has at least two elements, so $F_s>1$."
+    },
+    "zh": {
+     "title": "尖锐性:模数 r+k 不能再减小",
+     "statement": "设整数 $b_1\\le\\dots\\le b_n$ 满足 $i\\le b_i\\le n$,$A=(\\mathbf 1_{j\\le b_i})_{i,j\\in[n]}$ 为反邻接矩阵。对 $S\\subseteq[n]$,记 $P(S)=\\operatorname{per}A_{S,S}$(约定 $P(\\emptyset)=1$),$R_j(s)=\\{i\\in[n]: i\\equiv j \\pmod s\\}$,$F_s=\\prod_{j=0}^{s-1}P(R_j(s))$。对所有 $r\\ge1$、$k\\ge0$ 及满足 $1\\le s<r+k$ 的整数 $s$,存在 $n$、合法的 $b$、大小为 $k$ 的删除集以及把剩余指标分成 $r$ 个连续块的分法,使得 $\\prod_{a=1}^r P(B_a)<F_s$。",
+     "motivation": "它说明主不等式中的模数 $r+k$ 在与矩阵阶数无关的意义下是最优的。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文)。尖锐性断言由本文自身给出。",
+     "contribution": "取 $r+k$ 阶全一矩阵(此时 $P(S)=|S|!$),把剩下的 $r$ 个指标分成单点块,左边等于 1。当 $s<r+k$ 时某个剩余类至少有两个元素,故 $F_s>1$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short explicit computation with the all-ones matrix, but it needs the definitions from the main theorem.",
+     "zh": "只需对全一矩阵做简短的显式计算,但需要主定理中的定义。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-23d328f23e0921f657982e69"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For all r>=1, k, and positive s<r+k, the Lean statement gives some n, valid b, D of size k and monotone split with product of block permanents strictly less than F_s. This is the 'no smaller positive modulus works' half of the source's sharpness claim, and the source witness (all-ones, order r+k, singletons) satisfies it. Together with c1 it gives the 'smallest valid modulus is r+k' statement."
+   },
+   "provenance": {
+    "whole_key": "6759d123f40ab7e0c141a41e64dc7f2f1bdaf0012509c8f12c962275fa8ac8dd",
+    "child_key": "b65c8456776268ce0f1124b46fb259d73ff74369e7b7ea0c40c63d0fbb1d48e6",
+    "whole_proposal_sha256": "3945e3a318bb020da8721e9493e8dbccf65d550afd528974170eafd87b3354a1",
+    "whole_audit_sha256": "0d488ba147cc057844ebb5858fce6709894f556fe138c6035af325bbd034a530",
+    "proposal_sha256": "84c0dbfd6d2500e885c290a768744efb714574b5f3d212f0176ded4cea2865f3",
+    "audit_sha256": "af0cb93666bb2aa14bb2e752c9aebb216db30d900d6b3950b3014e8975b0617b"
+   }
+  },
+  {
+   "id": "direct-1a5ec97e78a40024fc57ff9c",
+   "candidate": "c3",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "bea35daaa2fd88ec5c1c426b7946d6796151cc6fda925fa33a3872be6894377f",
+    "bytes": 8914,
+    "locator": "quote_1: bytes 5487..5566 sha256 eb81b4a9b72734ff82d5fc0e04c9eacf7c2f0b5f8194dbe5b4c76292453c2f32"
+   },
+   "lean": "import Mathlib\n\n-- Antiadjacency matrix A=(1_{j<=b_i}); validity: b_1<=...<=b_n, i<=b_i<=n (source, Section 1).\ndef IsValidB (n : ℕ) (b : ℕ → ℕ) : Prop :=\n  (∀ i ∈ Finset.Icc 1 n, ∀ j ∈ Finset.Icc 1 n, i ≤ j → b i ≤ b j) ∧\n  (∀ i ∈ Finset.Icc 1 n, i ≤ b i ∧ b i ≤ n)\n\n-- P(S) = per A_{S,S}: sum over bijections sigma : S -> S of prod a_{i,sigma(i)}; P(empty)=1.\ndef Pper (b : ℕ → ℕ) (S : Finset ℕ) : ℕ :=\n  ∑ σ : Equiv.Perm S, ∏ i : S, (if ((σ i : S) : ℕ) ≤ b i then 1 else 0)\n\n-- R_j(s) = {i in [n] : i = j mod s};  F_s = prod_{j=0}^{s-1} P(R_j(s)).\ndef Rcls (n s j : ℕ) : Finset ℕ := (Finset.Icc 1 n).filter (fun i => i % s = j)\ndef Fs (b : ℕ → ℕ) (n s : ℕ) : ℕ := ∏ j ∈ Finset.range s, Pper b (Rcls n s j)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (b : ℕ → ℕ) (h1 h2 : ℕ), IsValidB n b → 1 ≤ h1 → h1 < h2 → h2 ≤ n →\n    Fs b n 3 ≤ Pper b (Finset.Icc 1 h1) * Pper b (Finset.Icc h1 h2) * Pper b (Finset.Icc h2 n)\n",
+   "target_sha256": "41846026ed218bcc6ec5a94ad1d8deaa57a672f0ed9ae253b3fdcdfddb833088",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "41846026ed218bcc6ec5a94ad1d8deaa57a672f0ed9ae253b3fdcdfddb833088",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:41:17.209255118Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same as c1; intervals [a,b]={i in Z: a<=i<=b}.",
+     "domains": "n>=1, integers 1<=h_1<h_2<=n, valid b.",
+     "quantifiers": "For all n, valid b and all h_1<h_2 in [n]: the inequality.",
+     "assumptions": "1<=h_1<h_2<=n; b monotone with i<=b_i<=n.",
+     "conclusions": "P([1,h_1]) P([h_1,h_2]) P([h_2,n]) >= F_3.",
+     "boundaries": "h_2=n and h_1=1 included; the intervals share endpoints h_1 and h_2.",
+     "nonvacuity": "Any valid b, e.g. all-ones with n>=2.",
+     "why_useful": "Settles the conjecture of Pan, Skandera and Wang (Conj. 10.1 in arXiv:2610.04809v2).",
+     "prerequisites": "Theorem of c1 with r=3,k=0 and adjoining endpoints via diagonal entries equal to one."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Pan–Skandera–Wang three-block conjecture: three overlapping intervals versus residues modulo 3",
+     "statement": "Let $b_1\\le\\dots\\le b_n$ be integers with $i\\le b_i\\le n$, and let $A=(\\mathbf 1_{j\\le b_i})_{i,j\\in[n]}$ be the antiadjacency matrix. For $S\\subseteq[n]$ let $P(S)=\\operatorname{per}A_{S,S}$ (with $P(\\emptyset)=1$), let $R_j(s)=\\{i\\in[n]: i\\equiv j \\pmod s\\}$ and $F_s=\\prod_{j=0}^{s-1}P(R_j(s))$. For all $1\\le h_1<h_2\\le n$, $P([1,h_1])\\,P([h_1,h_2])\\,P([h_2,n])\\ge F_3$, where $[a,b]=\\{i\\in\\mathbb Z: a\\le i\\le b\\}$.",
+     "motivation": "This is the conjecture of Pan, Skandera and Wang on three intervals sharing endpoints versus the three residue classes modulo 3.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note). The statement is Conjecture 10.1 of Pan, Skandera and Wang (arXiv:2610.04809v2, §10); the note deduces it from the main theorem.",
+     "contribution": "Adjoin the shared endpoints through diagonal entries equal to one, so the three overlapping intervals become three consecutive blocks. Then apply the main theorem with $r=3$, $k=0$ and $s=3$."
+    },
+    "zh": {
+     "title": "Pan–Skandera–Wang 三块猜想:三个重叠区间与模 3 剩余类",
+     "statement": "设整数 $b_1\\le\\dots\\le b_n$ 满足 $i\\le b_i\\le n$,$A=(\\mathbf 1_{j\\le b_i})_{i,j\\in[n]}$ 为反邻接矩阵。对 $S\\subseteq[n]$,记 $P(S)=\\operatorname{per}A_{S,S}$(约定 $P(\\emptyset)=1$),$R_j(s)=\\{i\\in[n]: i\\equiv j \\pmod s\\}$,$F_s=\\prod_{j=0}^{s-1}P(R_j(s))$。对所有 $1\\le h_1<h_2\\le n$,有 $P([1,h_1])\\,P([h_1,h_2])\\,P([h_2,n])\\ge F_3$,其中 $[a,b]=\\{i\\in\\mathbb Z: a\\le i\\le b\\}$。",
+     "motivation": "这是 Pan、Skandera 和 Wang 提出的关于三个共享端点的区间与模 3 三个剩余类的猜想。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文)。该陈述即 Pan、Skandera 和 Wang 的猜想 10.1(arXiv:2610.04809v2,§10);本文由主定理推出。",
+     "contribution": "通过取值为 1 的对角元补入共享端点,使三个重叠区间变成三个连续块,再取 $r=3$、$k=0$、$s=3$ 应用主定理。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It has the most concrete statement and is the original conjecture, so it is the best entry point.",
+     "zh": "陈述最具体,且是原始猜想,最适合作为入门。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-23d328f23e0921f657982e69"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over n, valid b and 1<=h1<h2<=n and asserts Fs b n 3 <= P(Icc 1 h1)*P(Icc h1 h2)*P(Icc h2 n), using the same definitions as c1. This is the source corollary verbatim, with the shared endpoints included, and h2=n is allowed. The role main_result is reasonable because the paper proves the conjecture here."
+   },
+   "provenance": {
+    "whole_key": "6759d123f40ab7e0c141a41e64dc7f2f1bdaf0012509c8f12c962275fa8ac8dd",
+    "child_key": "5cef4cf2154b542deb8098a11fe7c2ee104caa8ba7d7f7b4ab7efa6896a72c6a",
+    "whole_proposal_sha256": "3945e3a318bb020da8721e9493e8dbccf65d550afd528974170eafd87b3354a1",
+    "whole_audit_sha256": "0d488ba147cc057844ebb5858fce6709894f556fe138c6035af325bbd034a530",
+    "proposal_sha256": "0db41c56a29a1bf676823c07ae5e6cdcb684366db9303183b2d9096d92bff270",
+    "audit_sha256": "ec1d9f8ae5145c6ffda4992ae0f351bfacc4c4c458ed49b04ba84b922722c2f5"
+   }
+  },
+  {
+   "id": "direct-985df6058143469ff508a3f5",
+   "candidate": "c4",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "bea35daaa2fd88ec5c1c426b7946d6796151cc6fda925fa33a3872be6894377f",
+    "bytes": 8914,
+    "locator": "quote_1: bytes 6137..6284 sha256 b095e5e30d83c4d8aa72a79434b1ef38dbda39acc5ab0fe27a833ff16d7453a2"
+   },
+   "lean": "import Mathlib\n\n-- Antiadjacency matrix A=(1_{j<=b_i}); validity: b_1<=...<=b_n, i<=b_i<=n (source, Section 1).\ndef IsValidB (n : ℕ) (b : ℕ → ℕ) : Prop :=\n  (∀ i ∈ Finset.Icc 1 n, ∀ j ∈ Finset.Icc 1 n, i ≤ j → b i ≤ b j) ∧\n  (∀ i ∈ Finset.Icc 1 n, i ≤ b i ∧ b i ≤ n)\n\n-- P(S) = per A_{S,S}: sum over bijections sigma : S -> S of prod a_{i,sigma(i)}; P(empty)=1.\ndef Pper (b : ℕ → ℕ) (S : Finset ℕ) : ℕ :=\n  ∑ σ : Equiv.Perm S, ∏ i : S, (if ((σ i : S) : ℕ) ≤ b i then 1 else 0)\n\n-- R_j(s) = {i in [n] : i = j mod s};  F_s = prod_{j=0}^{s-1} P(R_j(s)).\ndef Rcls (n s j : ℕ) : Finset ℕ := (Finset.Icc 1 n).filter (fun i => i % s = j)\ndef Fs (b : ℕ → ℕ) (n s : ℕ) : ℕ := ∏ j ∈ Finset.range s, Pper b (Rcls n s j)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (b : ℕ → ℕ), 1 ≤ n → IsValidB n b →\n    (∀ h ∈ Finset.Icc 1 n, ∀ s : ℕ, 2 ≤ s →\n      Fs b n s ≤ Pper b (Finset.Icc 1 h) * Pper b (Finset.Icc (h+1) n)) ∧\n    (∀ p ∈ Finset.Icc 1 n, ∀ s : ℕ, 2 ≤ s →\n      Fs b n s ≤ Pper b (Finset.Icc 1 n \\ {p}) * Pper b {p}) ∧\n    (∀ s : ℕ, 1 ≤ s → Fs b n (s+1) ≤ Fs b n s)\n",
+   "target_sha256": "582d7fcff9e37fdc5415cf5a01fd9a1f9f458647b4d82fbce0ed778782e8808a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "582d7fcff9e37fdc5415cf5a01fd9a1f9f458647b4d82fbce0ed778782e8808a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:41:27.436784751Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same as c1.",
+     "domains": "n>=1, valid b, h,p in [n], integers s>=2 (for the first two) and s>=1 (monotonicity).",
+     "quantifiers": "For all n, valid b: for all h,p in [n] and s>=2 the two inequalities hold; for all s>=1, F_s>=F_{s+1}.",
+     "assumptions": "b monotone with i<=b_i<=n.",
+     "conclusions": "P([1,h])P([h+1,n])>=F_s; P([n]\\{p})P({p})>=F_s; F_s>=F_{s+1}.",
+     "boundaries": "h=n gives an empty second block (P=1); [1,n]\\{p} may be empty when n=1 (then p=1).",
+     "nonvacuity": "Any valid b, e.g. all-ones.",
+     "why_useful": "Recovers the Pan-Skandera-Wang two-block parity and singleton bounds and shows F_s is weakly decreasing in s.",
+     "prerequisites": "c1 with (r,k)=(2,0) and (1,1); P({p})=1; each row factor 1+floor((b_i-i)/s) weakly decreases in s."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Two-block and singleton permanent bounds, and decreasing residue-class products of permanents",
+     "statement": "Let $b_1\\le\\dots\\le b_n$ be integers with $i\\le b_i\\le n$, and let $A=(\\mathbf 1_{j\\le b_i})_{i,j\\in[n]}$ be the antiadjacency matrix. For $S\\subseteq[n]$ let $P(S)=\\operatorname{per}A_{S,S}$ (with $P(\\emptyset)=1$), let $R_j(s)=\\{i\\in[n]: i\\equiv j \\pmod s\\}$ and $F_s=\\prod_{j=0}^{s-1}P(R_j(s))$. For $h,p\\in[n]$ and $s\\ge2$: $P([1,h])P([h+1,n])\\ge F_s$ and $P([n]\\setminus\\{p\\})P(\\{p\\})\\ge F_s$. Moreover $F_s\\ge F_{s+1}$ for every $s\\ge1$.",
+     "motivation": "These recover the two-block parity bounds and singleton bounds of Pan, Skandera and Wang within the same framework.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note). The two-block and singleton bounds were proved earlier by Pan, Skandera and Wang; here they are recovered from the main theorem.",
+     "contribution": "The two inequalities are the cases $(r,k)=(2,0)$ and $(1,1)$ of the main theorem, with $P(\\{p\\})=1$. Monotonicity holds because each row factor $1+\\lfloor (b_i-i)/s\\rfloor$ weakly decreases as $s$ grows."
+    },
+    "zh": {
+     "title": "积和式的两块界与单点界,以及剩余类积和式乘积的递减性",
+     "statement": "设整数 $b_1\\le\\dots\\le b_n$ 满足 $i\\le b_i\\le n$,$A=(\\mathbf 1_{j\\le b_i})_{i,j\\in[n]}$ 为反邻接矩阵。对 $S\\subseteq[n]$,记 $P(S)=\\operatorname{per}A_{S,S}$(约定 $P(\\emptyset)=1$),$R_j(s)=\\{i\\in[n]: i\\equiv j \\pmod s\\}$,$F_s=\\prod_{j=0}^{s-1}P(R_j(s))$。对 $h,p\\in[n]$ 及 $s\\ge2$:$P([1,h])P([h+1,n])\\ge F_s$ 且 $P([n]\\setminus\\{p\\})P(\\{p\\})\\ge F_s$。并且对每个 $s\\ge1$ 有 $F_s\\ge F_{s+1}$。",
+     "motivation": "它们在同一框架内恢复了 Pan、Skandera 和 Wang 的两块奇偶界与单点界。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文)。两块界与单点界先前已由 Pan、Skandera 和 Wang 证明;本文由主定理重新得到。",
+     "contribution": "两个不等式分别是主定理在 $(r,k)=(2,0)$ 与 $(1,1)$ 时的特例,并用到 $P(\\{p\\})=1$。单调性成立是因为每个行因子 $1+\\lfloor (b_i-i)/s\\rfloor$ 随 $s$ 增大而不增。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Direct special cases of the main theorem plus an elementary monotonicity argument.",
+     "zh": "是主定理的直接特例,外加一个初等的单调性论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-23d328f23e0921f657982e69"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The three conjuncts match the source: two-block bound for h in [n] and s>=2 (Icc (h+1) n is empty at h=n, giving P=1 as in the source convention), the singleton bound for p in [n] and s>=2, and F_{s+1}<=F_s for s>=1. All are in N with no subtraction pitfalls. The quantifier structure (common n, b; then h, p, s) agrees with the source."
+   },
+   "provenance": {
+    "whole_key": "6759d123f40ab7e0c141a41e64dc7f2f1bdaf0012509c8f12c962275fa8ac8dd",
+    "child_key": "4b08f73969eb32c02807bdbcbd894d7051a798b1927372b66a4d3451307d9d1b",
+    "whole_proposal_sha256": "3945e3a318bb020da8721e9493e8dbccf65d550afd528974170eafd87b3354a1",
+    "whole_audit_sha256": "0d488ba147cc057844ebb5858fce6709894f556fe138c6035af325bbd034a530",
+    "proposal_sha256": "e5df9646c9ba44b3684df727900b5a1cbeb71f087409764d4ceb16ca88b22120",
+    "audit_sha256": "be271b8a201dcf9a38e4507eeabff2c52fb8941d6328f936e6ede0c5d045846d"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

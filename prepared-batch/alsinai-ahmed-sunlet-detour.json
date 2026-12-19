@@ -1,0 +1,280 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "alsinai-ahmed-sunlet-detour",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25421013-detour-different-distance-sets-on-cycles-with-leaves-alsinai-and-ahmed-s",
+  "revision": "9c7f5260cbcca28d0278c7dd9f0b38d1e4b8f4d6",
+  "tree": "b703680a0b6b56ba0d36407258c243a33182265e"
+ },
+ "archive_sha256": "fda8e67cd2e736a7e121d0580ddbf28b288e5a13a5bf0df285841d3fe3ac0d92",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6954, \"sha256\": \"fda8e67cd2e736a7e121d0580ddbf28b288e5a13a5bf0df285841d3fe3ac0d92\", \"url\": \"/api/v1/collected-papers/alsinai-ahmed-sunlet-detour/files/source?version=2\"}, \"work\": \"alsinai-ahmed-sunlet-detour\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-a86c5d273bf9fa2f378eccc6",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "4bd7efcd457129b977cd327c41be15139e78b8a6c193406e68873d9c92d50df9",
+    "bytes": 9522,
+    "locator": "quote_1: bytes 2789..2995 sha256 e9b746dc6e878ce3a16596245521aae1e68612554400442f397f0734461237c3; quote_2: bytes 3312..3464 sha256 8bdb0f4342c52cf5a99b6d860dfc25ddbdcdac6f81390643daec8456f1c80d6d"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Vertices of G: index i of the cycle, with `none` = cycle vertex c_i (height 0)\n-- and `some k` = the k-th of the r_i leaves at c_i (height 1).\nabbrev SV (n : ℕ) (r : Fin n → ℕ) := Σ i : Fin n, Option (Fin (r i))\n\n-- G: cycle C_n with r_i leaves attached to c_i (source, Section 1).\ndef sunG (n : ℕ) (r : Fin n → ℕ) : SimpleGraph (SV n r) :=\n  SimpleGraph.fromRel fun x y =>\n    (x.1 = y.1 ∧ x.2 = none ∧ y.2 ≠ none) ∨\n    (x.2 = none ∧ y.2 = none ∧ (x.1.val + 1) % n = y.1.val)\n\n-- D(x,y): greatest length of a simple path from x to y (0 for x = y).\nnoncomputable def detD {n : ℕ} {r : Fin n → ℕ} (x y : SV n r) : ℕ :=\n  sSup {m | ∃ p : (sunG n r).Walk x y, p.IsPath ∧ p.length = m}\n\n-- d(x,y): least length of a simple path from x to y (0 for x = y).\nnoncomputable def geoD {n : ℕ} {r : Fin n → ℕ} (x y : SV n r) : ℕ :=\n  sInf {m | ∃ p : (sunG n r).Walk x y, p.IsPath ∧ p.length = m}\n\n-- S qualifies for rho: nonempty proper, and every w outside S sees distinct values on S.\ndef QualS {α : Type*} (ρ : α → α → ℕ) (S : Set α) : Prop :=\n  S.Nonempty ∧ S ≠ Set.univ ∧ ∀ w, w ∉ S → Set.InjOn (ρ w) S\n\n-- inclusion-maximal qualifying sets\ndef MaxQualS {α : Type*} (ρ : α → α → ℕ) (S : Set α) : Prop :=\n  QualS ρ S ∧ ∀ T, QualS ρ T → S ⊆ T → T = S\n\n-- colour of a vertex of height a at index i: i + a mod 2 (meaningful for even n)\ndef sunColour {n : ℕ} {r : Fin n → ℕ} (x : SV n r) : ℕ :=\n  (x.1.val + (if x.2 = none then 0 else 1)) % 2\n\n-- pendant edge: a cycle vertex and a leaf at the same index\ndef pendPair {n : ℕ} {r : Fin n → ℕ} (x y : SV n r) : Prop :=\n  x.1 = y.1 ∧ ((x.2 = none ∧ y.2 ≠ none) ∨ (x.2 ≠ none ∧ y.2 = none))\n\n-- table column \"Detour pairs\"\ndef detPair (n : ℕ) {r : Fin n → ℕ} (x y : SV n r) : Prop :=\n  if n = 3 then (x.2 = none ∧ y.2 ≠ none) ∨ (x.2 ≠ none ∧ y.2 = none)\n  else if Even n then sunColour x ≠ sunColour y else pendPair x y\n\n-- table column \"Geodesic pairs\"\ndef geoPair (n : ℕ) {r : Fin n → ℕ} (x y : SV n r) : Prop :=\n  if Even n then sunColour x ≠ sunColour y else pendPair x y\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 3 ≤ n → ∀ (r : Fin n → ℕ), (∀ i, 1 ≤ r i) →\n    (∀ S : Set (SV n r), QualS detD S ↔\n        ((∃ x, S = {x}) ∨ ∃ x y, detPair n x y ∧ S = {x, y})) ∧\n    (∀ S : Set (SV n r), MaxQualS detD S ↔ ∃ x y, detPair n x y ∧ S = {x, y}) ∧\n    (∀ S : Set (SV n r), QualS geoD S ↔\n        ((∃ x, S = {x}) ∨ ∃ x y, geoPair n x y ∧ S = {x, y})) ∧\n    (∀ S : Set (SV n r), MaxQualS geoD S ↔ ∃ x y, geoPair n x y ∧ S = {x, y}) ∧\n    sInf {k | ∃ S : Set (SV n r), MaxQualS detD S ∧ S.ncard = k} = 2 ∧\n    sSup {k | ∃ S : Set (SV n r), MaxQualS detD S ∧ S.ncard = k} = 2 ∧\n    {S : Set (SV n r) | MaxQualS detD S}.ncard =\n      (if n = 3 then 3 * ∑ i, r i\n       else if Even n then\n         Nat.card {x : SV n r // sunColour x = 0} * Nat.card {x : SV n r // sunColour x = 1}\n       else ∑ i, r i)\n",
+   "target_sha256": "ef72a9b58f9467a70607c10a67a6e629c138d3ead36b6ca32b6a69d2605530d7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ef72a9b58f9467a70607c10a67a6e629c138d3ead36b6ca32b6a69d2605530d7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:58:08.792116982Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G: cycle C_n (n>=3) with vertices c_i, i in Z/n, and r_i>=1 new leaves adjacent to c_i; L=sum r_i. D(x,y)/d(x,y) = greatest/least number of edges of a simple path between x and y (0 if x=y). A nonempty proper vertex set S qualifies for rho if for every w not in S the values rho(w,x), x in S, are pairwise distinct. DDD sets = qualifying sets for D; dd_D / DD_D = smallest / largest size of an inclusion-maximal DDD set. Height of c_i is 0, of a leaf 1. For even n, colour of a vertex of height a at index i is i+a mod 2; A,B are the two colour classes. Pendant edge = a cycle vertex with one of its leaves.",
+     "domains": "n natural number >= 3; r_i natural numbers >= 1 for each i in Z/n; S subsets of the vertex set of G.",
+     "quantifiers": "For all n>=3 and all r_i>=1: for each of the distances D and d, for every vertex set S, S qualifies iff S is a singleton or one of the listed pairs; S is inclusion-maximal qualifying iff S is one of the listed pairs; moreover dd_D=DD_D=2 and the number of maximal DDD pairs is 3L (n=3), |A||B| (n even), L (n odd >=5).",
+     "assumptions": "Only n>=3 and r_i>=1 for all i. Detour pairs: n=3 any cycle vertex with any leaf; n even all pairs in A x B; n odd >=5 pendant edges. Geodesic pairs: n even pairs in A x B; n odd (including 3) pendant edges.",
+     "conclusions": "Qualifying sets for D are exactly singletons and detour pairs; for d exactly singletons and geodesic pairs; maximal ones are exactly the pairs; dd_D(G)=DD_D(G)=2; the count of maximal DDD pairs is 3L, |A||B|, L in the three cases (9, n^2, n for sunlets).",
+     "boundaries": "n=3 included (triangle, where detour and geodesic columns differ); n=4 (smallest even) and n=5 (smallest odd with pendant-only pairs) included; r_i=1 gives sunlets. Singletons are qualifying but never maximal.",
+     "nonvacuity": "Sunlets (r_i=1) are explicit instances, e.g. n=3 gives 9 maximal pairs as noted in the source; the source's verify.py enumerates all r_i in {1,2} for 3<=n<=6 and sunlets up to n=9.",
+     "why_useful": "Answers the sunlet part of Alsinai and Ahmed's Problem 4.3: determines both detour different-distance numbers and all maximal DDD sets for cycles with leaves, and shows the geodesic comparison changes exactly at the triangle.",
+     "prerequisites": "Distance formulas D=n-delta+a+b, d=delta+a+b between distinct indices; tie-propagation lemma (at most one full index); AA Lemma 3.4 (pendant edges), Lemma 3.8 (path parity), Theorem 2.14(i) for the triangle."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Classification of qualifying sets and maximal pairs of cycles with leaves",
+     "statement": "Let $G$ be the cycle $C_n$ ($n\\ge3$) with vertices $c_i$, $i\\in\\mathbb Z/n$, where $r_i\\ge1$ new leaves are attached to each $c_i$; put $L=\\sum r_i$. For vertices $x,y$ let $D(x,y)$ (resp. $d(x,y)$) be the greatest (resp. least) number of edges of a simple path from $x$ to $y$ (0 if $x=y$). A nonempty proper vertex set $S$ qualifies for $\\rho\\in\\{D,d\\}$ if for every $w\\notin S$ the values $\\rho(w,x)$, $x\\in S$, are pairwise distinct. Qualifying sets for $D$ are the detour different-distance (DDD) sets; $dd_D$ and $DD_D$ are the smallest and largest sizes of inclusion-maximal DDD sets. Height of $c_i$ is 0, of a leaf 1; for even $n$ a vertex of height $a$ at index $i$ has colour $i+a \\bmod 2$, with colour classes $A,B$. Claim: for each of $D$ and $d$, the qualifying sets are exactly the singletons and the listed pairs, and the inclusion-maximal ones are exactly the pairs. Detour pairs: for $n=3$, any cycle vertex with any leaf; for $n$ even, all pairs in $A\\times B$; for $n$ odd, $n\\ge5$, pendant edges (a cycle vertex with one of its leaves). Geodesic pairs: $n$ even, pairs in $A\\times B$; $n$ odd (including 3), pendant edges. Hence $dd_D(G)=DD_D(G)=2$, and the number of maximal DDD pairs is $3L$ ($n=3$), $|A||B|$ ($n$ even), $L$ ($n$ odd, $n\\ge5$); for sunlets ($r_i=1$) this is $9$, $n^2$, $n$.",
+     "motivation": "Alsinai and Ahmed asked for the detour different-distance numbers of sunlets; determining all qualifying sets settles this and shows how the geodesic analogue compares.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note; it answers the sunlet part of Alsinai and Ahmed's problems (arXiv:2611.26653v1, §4), building on their definitions and lemmas.",
+     "contribution": "Distance formulas $D=n-\\delta+a+b$, $d=\\delta+a+b$ turn equal-distance ties into index conditions. A tie-propagation lemma forces whole indices into $S$, and at most one index can be full. Case analysis by parity of $n$ then leaves only singletons and the listed pairs, with the triangle treated separately."
+    },
+    "zh": {
+     "title": "带叶子的圈的合格集与极大对的分类",
+     "statement": "设 $G$ 为圈 $C_n$（$n\\ge3$），顶点 $c_i$（$i\\in\\mathbb Z/n$），并在每个 $c_i$ 上各挂 $r_i\\ge1$ 个新叶子；令 $L=\\sum r_i$。对顶点 $x,y$，$D(x,y)$（$d(x,y)$）表示 $x,y$ 间简单路径的最大（最小）边数（$x=y$ 时为 0）。非空真子集 $S$ 对 $\\rho\\in\\{D,d\\}$ 是“合格的”，若对每个 $w\\notin S$，数值 $\\rho(w,x)$（$x\\in S$）两两不同。对 $D$ 合格的集合称为 DDD（绕行不同距离）集；$dd_D$、$DD_D$ 分别为包含意义下极大 DDD 集大小的最小值与最大值。$c_i$ 的高度为 0，叶子的高度为 1；$n$ 为偶数时，下标 $i$、高度 $a$ 的顶点颜色为 $i+a \\bmod 2$，两个颜色类记为 $A,B$。断言：对 $D$ 与 $d$ 各自，合格集恰为单点集与下列点对，包含意义下极大者恰为这些点对。绕行点对：$n=3$ 时为任一圈顶点与任一叶子；$n$ 偶时为 $A\\times B$ 中所有点对；$n$ 奇且 $n\\ge5$ 时为悬挂边（圈顶点与其一个叶子）。测地点对：$n$ 偶时为 $A\\times B$ 中的点对；$n$ 奇（含 3）时为悬挂边。因此 $dd_D(G)=DD_D(G)=2$，极大 DDD 点对个数为 $3L$（$n=3$）、$|A||B|$（$n$ 偶）、$L$（$n$ 奇且 $n\\ge5$）；对 sunlet（$r_i=1$）分别为 $9$、$n^2$、$n$。",
+     "motivation": "Alsinai 与 Ahmed 询问 sunlet 的绕行不同距离数；确定全部合格集即解决此问题，并比较了测地距离的类似情形。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明；回答 Alsinai 与 Ahmed 的问题（arXiv:2611.26653v1，§4）中关于 sunlet 的部分，并使用其定义与引理。",
+     "contribution": "距离公式 $D=n-\\delta+a+b$、$d=\\delta+a+b$ 把距离相等转化为下标条件。传递引理迫使整个下标进入 $S$，而至多一个下标可以是满的。再按 $n$ 的奇偶分情形讨论，只剩单点与所列点对，三角形单独处理。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The main classification; it needs the other lemmas and a multi-case analysis.",
+     "zh": "主分类定理，需要其他引理并做多情形分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-04c6556dbee8ba8d862f8349"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The graph (cycle edges i~i+1 mod n plus pendant edges via fromRel), D/d as sSup/sInf of simple-path lengths (finite, connected, 0 at x=y), and QualS (nonempty, proper, InjOn on S for each outside w) match the source definitions. The conclusions (singletons plus the column pairs for each distance, maximal sets exactly the pairs, dd=DD=2 via sInf/sSup of maximal sizes, and the 3L/|A||B|/L counts) follow the table, with detPair/geoPair encoding each row correctly (n=3 any cycle vertex with any leaf, even n opposite colours i+a mod 2, odd pendant edges)."
+   },
+   "provenance": {
+    "whole_key": "2d5b6ea58e2ea4b750073abfc3dd7c175061dad95ec1979892b55718d7c4fc39",
+    "child_key": "447db5fc7721cdfd6101e3fe70fe74c642eded1dce26c4315f51f0b9e5aec8ca",
+    "whole_proposal_sha256": "454498737cb6e06da160a6379e7c8a9f29013de6a1ade6e50dd4d0256effbdd8",
+    "whole_audit_sha256": "749e348430693acf4d0c5b841ebe8ec3d266927dbc96c201c434f7970bfa1b72",
+    "proposal_sha256": "7710bc5c7806f4ed36fc3f5a214a7e05927f9935f17405b20346876c0f3f0aaf",
+    "audit_sha256": "ce644fb0241444d24abae64d61bb8ce5c924507a11e942f7f2ffe87c2a830ce4"
+   }
+  },
+  {
+   "id": "direct-04c6556dbee8ba8d862f8349",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "4bd7efcd457129b977cd327c41be15139e78b8a6c193406e68873d9c92d50df9",
+    "bytes": 9522,
+    "locator": "quote_1: bytes 4550..4576 sha256 b151dcb47502b491063bffe3b904129a1b6953a6eae2672e5156eb6bda8f96ed; quote_2: bytes 4044..4080 sha256 1c1bb3d0ba4ca41b14e50166e213422a83ffbb87a205910c766333522b9f15df"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Vertices of G: index i of the cycle, with `none` = cycle vertex c_i (height 0)\n-- and `some k` = the k-th of the r_i leaves at c_i (height 1).\nabbrev SV (n : ℕ) (r : Fin n → ℕ) := Σ i : Fin n, Option (Fin (r i))\n\n-- G: cycle C_n with r_i leaves attached to c_i (source, Section 1).\ndef sunG (n : ℕ) (r : Fin n → ℕ) : SimpleGraph (SV n r) :=\n  SimpleGraph.fromRel fun x y =>\n    (x.1 = y.1 ∧ x.2 = none ∧ y.2 ≠ none) ∨\n    (x.2 = none ∧ y.2 = none ∧ (x.1.val + 1) % n = y.1.val)\n\n-- D(x,y): greatest length of a simple path from x to y (0 for x = y).\nnoncomputable def detD {n : ℕ} {r : Fin n → ℕ} (x y : SV n r) : ℕ :=\n  sSup {m | ∃ p : (sunG n r).Walk x y, p.IsPath ∧ p.length = m}\n\n-- d(x,y): least length of a simple path from x to y (0 for x = y).\nnoncomputable def geoD {n : ℕ} {r : Fin n → ℕ} (x y : SV n r) : ℕ :=\n  sInf {m | ∃ p : (sunG n r).Walk x y, p.IsPath ∧ p.length = m}\n\n-- S qualifies for rho: nonempty proper, and every w outside S sees distinct values on S.\ndef QualS {α : Type*} (ρ : α → α → ℕ) (S : Set α) : Prop :=\n  S.Nonempty ∧ S ≠ Set.univ ∧ ∀ w, w ∉ S → Set.InjOn (ρ w) S\n\n-- index i is full: all its vertices (cycle vertex and leaves) belong to S\ndef fullIdx {n : ℕ} {r : Fin n → ℕ} (S : Set (SV n r)) (i : Fin n) : Prop :=\n  ∀ x : SV n r, x.1 = i → x ∈ S\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 3 ≤ n → ∀ (r : Fin n → ℕ), (∀ i, 1 ≤ r i) →\n    ∀ (S : Set (SV n r)), (QualS detD S ∨ QualS geoD S) →\n      ∀ i j, fullIdx S i → fullIdx S j → i = j\n",
+   "target_sha256": "cecb713463d078e092b00bbcbe099d011fdabdee625476d8eef3b9924c39d92a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cecb713463d078e092b00bbcbe099d011fdabdee625476d8eef3b9924c39d92a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:58:19.542220999Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G, D, d, qualifying sets as in the main theorem. An index i is full for S if all vertices at index i (c_i and its leaves) belong to S. rho is D or d.",
+     "domains": "n>=3, r_i>=1, S a vertex set of G qualifying for rho in {D,d}; i,j in Z/n.",
+     "quantifiers": "For all n>=3, r_i>=1, rho in {D,d}, S qualifying for rho: for all indices i,j both full, i=j.",
+     "assumptions": "S qualifies for D or d (nonempty, proper, outside vertices see distinct distances).",
+     "conclusions": "S has at most one full index.",
+     "boundaries": "A qualifying S may have zero full indices; the claim is only an upper bound of one. Properness of S is used for the adjacent case.",
+     "nonvacuity": "Singleton and pair qualifying sets exist (main theorem), and e.g. for n=3 a pendant-edge pair is a qualifying set with one full index only when r_i=1.",
+     "why_useful": "Key step: ties between equal-distance vertices propagate to forcing whole indices into S, and this lemma then excludes all but pair solutions.",
+     "prerequisites": "Distance formulas (distance) and tie condition (tie) in Section 2 of the note."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "At most one index is full in a qualifying set",
+     "statement": "Let $G$ be the cycle $C_n$ ($n\\ge3$) with vertices $c_i$, $i\\in\\mathbb Z/n$, where $r_i\\ge1$ new leaves are attached to each $c_i$. Distances $D$ (greatest number of edges of a simple path) and $d$ (least) are as usual, and a nonempty proper vertex set $S$ qualifies for $\\rho\\in\\{D,d\\}$ if for every $w\\notin S$ the values $\\rho(w,x)$, $x\\in S$, are pairwise distinct. An index $i$ is full for $S$ if $c_i$ and all its leaves lie in $S$. Claim: if $S$ qualifies for $D$ or for $d$, then $S$ has at most one full index (any two full indices coincide).",
+     "motivation": "Ties between equal-distance vertices force whole groups of vertices into $S$; this lemma limits how many such groups can occur and is the key step towards the classification.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, with distance facts from Alsinai and Ahmed (arXiv:2611.26653v1).",
+     "contribution": "Using the distance formulas and the tie condition, two full indices would give an outside vertex with two equal distances to $S$; properness of $S$ handles the adjacent-index case. This yields the upper bound used in the classification."
+    },
+    "zh": {
+     "title": "合格集中至多有一个满下标",
+     "statement": "设 $G$ 为圈 $C_n$（$n\\ge3$），顶点 $c_i$（$i\\in\\mathbb Z/n$），并在每个 $c_i$ 上各挂 $r_i\\ge1$ 个新叶子。距离 $D$（简单路径最大边数）与 $d$（最小边数）如常；非空真子集 $S$ 对 $\\rho\\in\\{D,d\\}$ 合格，若对每个 $w\\notin S$，数值 $\\rho(w,x)$（$x\\in S$）两两不同。若 $c_i$ 及其全部叶子都在 $S$ 中，则称下标 $i$ 对 $S$ 是满的。断言：若 $S$ 对 $D$ 或对 $d$ 合格，则 $S$ 至多有一个满下标（任意两个满下标相等）。",
+     "motivation": "等距顶点之间的“平局”迫使整组顶点进入 $S$；本引理限制这类组的数量，是通向分类定理的关键一步。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明，距离事实来自 Alsinai 与 Ahmed（arXiv:2611.26653v1）。",
+     "contribution": "利用距离公式与平局条件，两个满下标会产生一个到 $S$ 有两个相等距离的外部顶点；$S$ 为真子集这一性质用于处理相邻下标情形。由此得到分类中用到的上界。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained lemma with a short argument from the distance formulas.",
+     "zh": "自成一体的引理，由距离公式出发论证较短。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The lemma 'at most one index is full' is stated as: for any S qualifying for D or d, any two full indices coincide, with full meaning every vertex at that index (c_i and its leaves) is in S. This is exactly the source claim with the same hypotheses n>=3, r_i>=1 and proper S, and the disjunction over the two distances matches the lemma being proved for either rho."
+   },
+   "provenance": {
+    "whole_key": "2d5b6ea58e2ea4b750073abfc3dd7c175061dad95ec1979892b55718d7c4fc39",
+    "child_key": "6370802c885faa7efd9652d7f55412d90de03b792847797db2a2de0b372ccc45",
+    "whole_proposal_sha256": "454498737cb6e06da160a6379e7c8a9f29013de6a1ade6e50dd4d0256effbdd8",
+    "whole_audit_sha256": "749e348430693acf4d0c5b841ebe8ec3d266927dbc96c201c434f7970bfa1b72",
+    "proposal_sha256": "8318aa3f86cc3e034c31ad73d93556aa57084846fe882458df6b1e01527f6fcb",
+    "audit_sha256": "7ac0697af92eb8f449d84d1b0811001fae770572e95e88e098982cdd8307c29b"
+   }
+  },
+  {
+   "id": "direct-8416ca19fd0f953106b25352",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "4bd7efcd457129b977cd327c41be15139e78b8a6c193406e68873d9c92d50df9",
+    "bytes": 9522,
+    "locator": "quote_1: bytes 7393..7606 sha256 6cc6010477dc1c8ba55f5043ccfa715d66f26105d17ee81dea6247116da68547; quote_2: bytes 7974..8103 sha256 abaaa8e873701b03588a98e62e0ab10e70b761d0bc3f7da691d8426abb555beb"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Vertices of G: index i of the cycle, with `none` = cycle vertex c_i (height 0)\n-- and `some k` = the k-th of the r_i leaves at c_i (height 1).\nabbrev SV (n : ℕ) (r : Fin n → ℕ) := Σ i : Fin n, Option (Fin (r i))\n\n-- G: cycle C_n with r_i leaves attached to c_i (source, Section 1).\ndef sunG (n : ℕ) (r : Fin n → ℕ) : SimpleGraph (SV n r) :=\n  SimpleGraph.fromRel fun x y =>\n    (x.1 = y.1 ∧ x.2 = none ∧ y.2 ≠ none) ∨\n    (x.2 = none ∧ y.2 = none ∧ (x.1.val + 1) % n = y.1.val)\n\n-- D(x,y): greatest length of a simple path from x to y (0 for x = y).\nnoncomputable def detD {n : ℕ} {r : Fin n → ℕ} (x y : SV n r) : ℕ :=\n  sSup {m | ∃ p : (sunG n r).Walk x y, p.IsPath ∧ p.length = m}\n\n-- d(x,y): least length of a simple path from x to y (0 for x = y).\nnoncomputable def geoD {n : ℕ} {r : Fin n → ℕ} (x y : SV n r) : ℕ :=\n  sInf {m | ∃ p : (sunG n r).Walk x y, p.IsPath ∧ p.length = m}\n\n-- S qualifies for rho: nonempty proper, and every w outside S sees distinct values on S.\ndef QualS {α : Type*} (ρ : α → α → ℕ) (S : Set α) : Prop :=\n  S.Nonempty ∧ S ≠ Set.univ ∧ ∀ w, w ∉ S → Set.InjOn (ρ w) S\n\n-- inclusion-maximal qualifying sets\ndef MaxQualS {α : Type*} (ρ : α → α → ℕ) (S : Set α) : Prop :=\n  QualS ρ S ∧ ∀ T, QualS ρ T → S ⊆ T → T = S\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 3 ≤ n → ∀ (r : Fin n → ℕ), (∀ i, 1 ≤ r i) →\n    (∀ S : Set (SV n r), QualS detD S → S.ncard ≤ 2) ∧\n    (∃ x y : SV n r, QualS detD {x, y} ∧ (sunG n r).Adj x y) ∧\n    ((∃ x y : SV n r, x ≠ y ∧ QualS detD {x, y} ∧ ¬ (sunG n r).Adj x y) ↔\n      (n = 3 ∨ Even n)) ∧\n    (∀ S : Set (SV n r), MaxQualS detD S → S.ncard ≠ 1) ∧\n    ((∀ S : Set (SV n r), QualS detD S ↔ QualS geoD S) ↔ 4 ≤ n)\n",
+   "target_sha256": "d214113d48307a5b5c7010d1affda3dda17a13ae51c73d861bd1ec4ba4e0bac6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d214113d48307a5b5c7010d1affda3dda17a13ae51c73d861bd1ec4ba4e0bac6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:58:30.392004038Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G, D, d, qualifying (DDD) sets and maximal ones as in the main theorem. Induced subgraph of S: the subgraph of G induced on S. 'The detour and geodesic families' are the families of qualifying sets for D and for d.",
+     "domains": "n>=3, r_i>=1, S subsets of the vertex set of G.",
+     "quantifiers": "For all n>=3 and r_i>=1: every DDD set has at most 2 vertices; some DDD pair induces K_2; a DDD pair inducing two isolated vertices exists iff n=3 or n is even; no maximal DDD set is a singleton (so dd_D, DD_D differ from 1); the DDD family equals the geodesic family iff n>=4.",
+     "assumptions": "Only n>=3, r_i>=1.",
+     "conclusions": "Induced subgraphs of DDD sets are K_1, K_2, and 2K_1 exactly when n=3 or n even; neither dd_D nor DD_D is 1; qualifying families for D and d coincide exactly when n>=4 (in particular for all n>=4, the second claim).",
+     "boundaries": "n=3 (families differ) and n=4 (families agree) are both covered; singletons give K_1.",
+     "nonvacuity": "Instances: sunlets, and the source's computations for n up to 9.",
+     "why_useful": "Answers the sunlet parts of Alsinai and Ahmed's Problems 4.2 and 4.4 and shows the two families coincide for n>=4 although their Lemma 3.11 hypothesis fails.",
+     "prerequisites": "The classification theorem (c1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Shapes of DDD sets, detour numbers not one, and when detour and geodesic families coincide",
+     "statement": "Let $G$ be the cycle $C_n$ ($n\\ge3$) with $r_i\\ge1$ leaves attached at each cycle vertex $c_i$. A nonempty proper vertex set $S$ qualifies for $\\rho\\in\\{D,d\\}$ if for every $w\\notin S$ the values $\\rho(w,x)$, $x\\in S$, are pairwise distinct, where $D$ ($d$) is the greatest (least) number of edges of a simple path; qualifying sets for $D$ are DDD sets. Claim: every DDD set has at most 2 vertices; its induced subgraph is $K_1$, $K_2$, or two isolated vertices, the last occurring exactly when $n=3$ or $n$ is even; no maximal DDD set is a singleton, so neither $dd_D$ nor $DD_D$ equals 1; and the family of qualifying sets for $D$ equals that for $d$ exactly when $n\\ge4$.",
+     "motivation": "Alsinai and Ahmed's problems ask which graphs can be induced by such sets and whether detour and geodesic notions agree; this answers them for cycles with leaves.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note; the problems were posed by Alsinai and Ahmed (arXiv:2611.26653v1, §4).",
+     "contribution": "Follows by reading off the classification: pairs are adjacent for pendant edges and non-adjacent otherwise, all maximal sets are pairs, and comparing the detour and geodesic columns shows they differ only at $n=3$."
+    },
+    "zh": {
+     "title": "DDD 集的形状、绕行数不为一，以及绕行与测地族何时重合",
+     "statement": "设 $G$ 为圈 $C_n$（$n\\ge3$），每个圈顶点 $c_i$ 上挂 $r_i\\ge1$ 个叶子。非空真子集 $S$ 对 $\\rho\\in\\{D,d\\}$ 合格，若对每个 $w\\notin S$，数值 $\\rho(w,x)$（$x\\in S$）两两不同，其中 $D$（$d$）为简单路径的最大（最小）边数；对 $D$ 合格的集合为 DDD 集。断言：每个 DDD 集至多含 2 个顶点；其导出子图为 $K_1$、$K_2$ 或两个孤立点，最后一种恰在 $n=3$ 或 $n$ 为偶数时出现；没有极大 DDD 集是单点，故 $dd_D$ 与 $DD_D$ 都不等于 1；且对 $D$ 合格的集合族与对 $d$ 合格的集合族恰在 $n\\ge4$ 时相等。",
+     "motivation": "Alsinai 与 Ahmed 的问题询问这类集合可导出哪些图，以及绕行与测地概念是否一致；这里对带叶子的圈作出回答。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明；相关问题由 Alsinai 与 Ahmed 提出（arXiv:2611.26653v1，§4）。",
+     "contribution": "由分类结果直接读出：悬挂边点对相邻，其余不相邻，所有极大集都是点对；比较绕行与测地两列可知二者仅在 $n=3$ 时不同。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A corollary of the classification, approachable once c1 is understood.",
+     "zh": "分类定理的推论，理解 c1 后较易入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-a86c5d273bf9fa2f378eccc6"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement encodes induced subgraph types by size <=2 and adjacency: some qualifying pair is adjacent (K_2), and a nonadjacent distinct qualifying pair exists iff n=3 or n even, matching 'precisely when'. The family-equality biconditional (QualS detD iff QualS geoD) iff 4<=n is quantified per G (for all n,r) as in the source, so n=3 differing and n>=4 coinciding are both captured."
+   },
+   "provenance": {
+    "whole_key": "2d5b6ea58e2ea4b750073abfc3dd7c175061dad95ec1979892b55718d7c4fc39",
+    "child_key": "7100e45ed4f0c76cdd48deea5e7b13fb769cb1d04a1eeac8d41367f6c5794a24",
+    "whole_proposal_sha256": "454498737cb6e06da160a6379e7c8a9f29013de6a1ade6e50dd4d0256effbdd8",
+    "whole_audit_sha256": "749e348430693acf4d0c5b841ebe8ec3d266927dbc96c201c434f7970bfa1b72",
+    "proposal_sha256": "fb41607e932bf9d88f05b789a92e89802deb578ee6772b384bdf82826a6cb5bf",
+    "audit_sha256": "af651766af9b4b804a296f2db2875bcc24693f4c2ef4a598f7ae07a5197152a8"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Coincidence of families for n>=4 despite failing AA Lemma 3.11 hypothesis",
+   "reason": "trivial_specialization_of:c3 (the coincidence for n>=4 is the last conjunct of c3; the remark about Lemma 3.11's hypothesis failing is a side comment)."
+  }
+ ]
+}

@@ -1,0 +1,204 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "poncini-rasmussen-2022-minpoly-degree-conjecture-b1",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25415210-when-poncini-and-rasmussen-s-zero-fugacity-degree-conjecture-holds",
+  "revision": "a31049819e44f2e033e34690e100811fdcf2bd5d",
+  "tree": "53db99b2371ee1cba2aad3d00c0ba299fad37224"
+ },
+ "archive_sha256": "c11d1023c58a4acd402be154c26d907e1849b7fef99be653d71f2409b7b31b3f",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25415210\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25415211\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 15549, \"sha256\": \"c11d1023c58a4acd402be154c26d907e1849b7fef99be653d71f2409b7b31b3f\", \"url\": \"/api/v1/collected-papers/poncini-rasmussen-2022-minpoly-degree-conjecture-b1/files/source?version=2\"}, \"work\": \"poncini-rasmussen-2022-minpoly-degree-conjecture-b1\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-3f2e6b1d3379e727529e8aa3",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "bb2d4b1e1d5d93ea768f3ba2627b918a810e6d9c8671d0258cab6638a64e061e",
+    "bytes": 17572,
+    "locator": "quote_1: bytes 3556..4086 sha256 54d26e28a6e23c20813b5113585e4fbd4e2e1daaf99c04320ee050d64a346fa6"
+   },
+   "lean": "import Mathlib\n\n-- Local 4x4 block of the generator e_j in the representation rho on (C^2)^{⊗2}\n-- (source: cup C = [[0,1],[i,0]], cap D = [[0,-i],[1,0]]; e = C D^T, acting by\n-- matrix [[-i,1],[1,i]] on span(v0⊗v1, v1⊗v0) and killing v0⊗v0, v1⊗v1).\ndef tlE (a b c d : Fin 2) : ℂ :=\n  if a = 0 ∧ b = 1 ∧ c = 0 ∧ d = 1 then -Complex.I\n  else if a = 0 ∧ b = 1 ∧ c = 1 ∧ d = 0 then 1\n  else if a = 1 ∧ b = 0 ∧ c = 0 ∧ d = 1 then 1\n  else if a = 1 ∧ b = 0 ∧ c = 1 ∧ d = 0 then Complex.I\n  else 0\n\n-- word w : Fin n → Fin 2 read at natural-number site i (junk value 0 out of range)\ndef tlAt (n : ℕ) (w : Fin n → Fin 2) (i : ℕ) : Fin 2 :=\n  if h : i < n then w ⟨i, h⟩ else 0\n\n-- rho(e_j) on V^{⊗n}, sites j, j+1 (0-indexed), identity elsewhere\ndef tlGen (n j : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  fun w w' => if (∀ i : Fin n, (i : ℕ) ≠ j → (i : ℕ) ≠ j + 1 → w i = w' i)\n    then tlE (tlAt n w j) (tlAt n w (j+1)) (tlAt n w' j) (tlAt n w' (j+1)) else 0\n\n-- rho(H_n) = -∑_{j=1}^{n-1} rho(e_j); faithful by Lemma 2, so minimal polynomials agree\ndef tlH (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  -∑ j ∈ Finset.range (n - 1), tlGen n j\n\n-- S_n = signed cosine sums, with c_k = 2cos(kπ/n), 1 ≤ k ≤ m = ⌊(n-1)/2⌋\nopen Classical in\nnoncomputable def tlS (n : ℕ) : Finset ℝ :=\n  (Fintype.piFinset (fun _ : Fin ((n - 1) / 2) => ({-1, 0, 1} : Finset ℤ))).image\n    (fun a => ∑ k : Fin ((n - 1) / 2), (a k : ℝ) * (2 * Real.cos ((((k : ℕ) + 1 : ℕ) : ℝ) * Real.pi / n)))\n\ndef tlEps (n : ℕ) : ℕ := if n % 2 = 1 then 1 else 2\n\n-- F_n = (3^⌊(n+1)/2⌋ + (-1)^n 3^⌊(n-1)/2⌋)/2\ndef tlF (n : ℕ) : ℤ := (3 ^ ((n + 1) / 2) + (-1) ^ n * 3 ^ ((n - 1) / 2)) / 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 2 ≤ n →\n    (minpoly ℂ (tlH n) =\n      ∏ s ∈ tlS n, (Polynomial.X - Polynomial.C (s : ℂ)) ^ tlEps n) ∧\n    ((minpoly ℂ (tlH n)).natDegree : ℤ) ≤ tlF n ∧\n    (((minpoly ℂ (tlH n)).natDegree : ℤ) = tlF n ↔\n      (n.Prime ∨ (∃ a : ℕ, 1 ≤ a ∧ n = 2 ^ a) ∨\n        (∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ n = 2 * p)))\n",
+   "target_sha256": "a0585add998ad1627fb077e43904eeadb88d65b02fecde5ab539cf1b9174effc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a0585add998ad1627fb077e43904eeadb88d65b02fecde5ab539cf1b9174effc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:40:27.311390604Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "TL_n(0): complex algebra with basis noncrossing pairings of n upper and n lower points, product by stacking, closed loops give 0. e_j pairs adjacent points j,j+1 on both rows. H_n = -sum_{j=1}^{n-1} e_j; d_n = degree of its monic minimal polynomial in the full algebra. F_n = (3^{floor((n+1)/2)} + (-1)^n 3^{floor((n-1)/2)})/2. m = floor((n-1)/2), c_k = 2cos(k pi/n), S_n = set of sums sum_{k=1}^m a_k c_k with a_k in {-1,0,1} (as a set of distinct real numbers), eps_n = 1 (n odd), 2 (n even).",
+     "domains": "n integer >= 2; a_k in {-1,0,1}; S_n a finite set of reals; polynomial over C.",
+     "quantifiers": "For every integer n >= 2: the minimal polynomial of H_n equals prod over s in S_n of (X-s)^{eps_n}; hence d_n = eps_n |S_n| <= F_n, and d_n = F_n iff n is an odd prime, a positive power of two, or twice an odd prime.",
+     "assumptions": "Only n >= 2.",
+     "conclusions": "(i) minpoly(H_n) = prod_{s in S_n}(X-s)^{eps_n}; (ii) d_n <= F_n; (iii) d_n = F_n iff n is prime, or n = 2^a with a>=1, or n = 2p with p an odd prime.",
+     "boundaries": "n=2: m=0, S_2={0} (empty sum), degree 2 = F_2. Odd prime 2 is covered by the power-of-two case. n=2 is included.",
+     "nonvacuity": "n=2..10 give degrees 2,3,6,9,18,27,54,57,162 (Corollary 4); n=9 gives 57 < F_9=81, so both sides of the equivalence occur.",
+     "why_useful": "Refutes Poncini-Rasmussen Conjecture B.1 for general n and gives the exact set of widths where it holds, plus the full minimal polynomial including Jordan block sizes at even widths.",
+     "prerequisites": "Faithfulness of the 2-dimensional representation rho (Lemma 2), exterior-algebra/derivation spectral analysis of the tridiagonal matrix M_n with Chebyshev characteristic polynomial, cyclotomic polynomial arithmetic for distinctness of signed sums, explicit relation from geometric series of roots of unity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimal polynomial of the zero-fugacity Temperley–Lieb Hamiltonian and when its degree equals the conjectured value",
+     "statement": "For $n\\ge2$ let $H_n=-\\sum_{j=1}^{n-1}e_j\\in \\mathrm{TL}_n(0)$ (the Temperley–Lieb algebra with loop value $0$), and let $d_n$ be the degree of its monic minimal polynomial. Put $m=\\lfloor (n-1)/2\\rfloor$, $c_k=2\\cos(k\\pi/n)$, $S_n=\\{\\sum_{k=1}^m a_kc_k : a_k\\in\\{-1,0,1\\}\\}$ (a set of distinct real numbers; $S_2=\\{0\\}$), $\\epsilon_n=1$ for $n$ odd and $2$ for $n$ even, and $F_n=(3^{\\lfloor (n+1)/2\\rfloor}+(-1)^n3^{\\lfloor (n-1)/2\\rfloor})/2$. Then (i) the minimal polynomial of $H_n$ is $\\prod_{s\\in S_n}(X-s)^{\\epsilon_n}$; (ii) $d_n=\\epsilon_n|S_n|\\le F_n$; (iii) $d_n=F_n$ if and only if $n$ is an odd prime, $n=2^a$ with $a\\ge1$, or $n=2p$ with $p$ an odd prime. In the Lean target, $\\mathrm{TL}_n(0)$ is replaced by the explicit $2^n\\times2^n$ complex matrix $\\rho(H_n)$, which is justified by the paper's faithfulness lemma for $\\rho$.",
+     "motivation": "Poncini and Rasmussen conjectured that the minimal polynomial of the zero-fugacity Hamiltonian has degree $F_n$. This result determines exactly when that holds. It also gives the full minimal polynomial, including Jordan block sizes at even widths. The first failure is $n=9$, where $d_9=57<81=F_9$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It disproves Conjecture B.1 of Poncini–Rasmussen in general. It extends the width-nine cancellation of Morin-Duchesne (2011) and the spectral count of Gainutdinov et al. (2015).",
+     "contribution": "The proof reduces the problem to a faithful 2-dimensional representation of $\\mathrm{TL}_n(0)$ and analyses the spectrum of the resulting Hamiltonian through a tridiagonal matrix with Chebyshev characteristic polynomial. The spectrum consists of signed sums of the cosines $c_k$. Cyclotomic polynomial arithmetic and explicit root-of-unity relations decide when distinct sign patterns give equal sums. Comparing $|S_n|$ with $3^m$ then gives the equality classification."
+    },
+    "zh": {
+     "title": "零逸度 Temperley–Lieb 哈密顿量的极小多项式及其次数何时等于猜想值",
+     "statement": "对 $n\\ge2$,设 $H_n=-\\sum_{j=1}^{n-1}e_j\\in \\mathrm{TL}_n(0)$(圈值为 $0$ 的 Temperley–Lieb 代数),$d_n$ 为其首一极小多项式的次数。令 $m=\\lfloor (n-1)/2\\rfloor$,$c_k=2\\cos(k\\pi/n)$,$S_n=\\{\\sum_{k=1}^m a_kc_k : a_k\\in\\{-1,0,1\\}\\}$(互不相同的实数构成的集合;$S_2=\\{0\\}$),$\\epsilon_n$ 在 $n$ 为奇数时取 $1$、偶数时取 $2$,$F_n=(3^{\\lfloor (n+1)/2\\rfloor}+(-1)^n3^{\\lfloor (n-1)/2\\rfloor})/2$。则 (i) $H_n$ 的极小多项式为 $\\prod_{s\\in S_n}(X-s)^{\\epsilon_n}$;(ii) $d_n=\\epsilon_n|S_n|\\le F_n$;(iii) $d_n=F_n$ 当且仅当 $n$ 是奇素数,或 $n=2^a$($a\\ge1$),或 $n=2p$($p$ 为奇素数)。在 Lean 目标中,$\\mathrm{TL}_n(0)$ 被显式的 $2^n\\times2^n$ 复矩阵 $\\rho(H_n)$ 取代,其合理性由论文中关于 $\\rho$ 忠实性的引理保证。",
+     "motivation": "Poncini 与 Rasmussen 猜想零逸度哈密顿量的极小多项式次数为 $F_n$。该结果精确确定了猜想何时成立,并给出完整的极小多项式,包括偶数宽度下 Jordan 块的大小。首个反例是 $n=9$,此时 $d_9=57<81=F_9$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它在一般情形下否定了 Poncini–Rasmussen 的猜想 B.1,并推广了 Morin-Duchesne(2011)的九宽度抵消现象以及 Gainutdinov 等人(2015)的谱计数。",
+     "contribution": "证明先归结到 $\\mathrm{TL}_n(0)$ 的一个忠实二维表示,再通过特征多项式为 Chebyshev 型的三对角矩阵分析所得哈密顿量的谱,谱由余弦 $c_k$ 的带符号和构成。利用分圆多项式算术和显式的单位根关系,判定不同符号组合何时给出相等的和。最后比较 $|S_n|$ 与 $3^m$,得到等号的分类。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem. It needs the spectral analysis and the cyclotomic arithmetic.",
+     "zh": "这是主定理,需要谱分析和分圆多项式算术。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement defines tlH as -∑_{j<n-1} rho(e_j) with the source's local block, S_n as the image Finset of signed sums over k=1..⌊(n-1)/2⌋ with c_k=2cos(kπ/n), eps by parity, and F_n over ℤ with exact halving. The conclusion is the conjunction of minpoly = ∏(X-s)^eps, d_n ≤ F_n, and d_n=F_n iff prime, 2^a (a≥1), or 2p (p odd prime), for all n≥2, exactly as in Theorem 1. n=2 (empty sum, S={0}) is handled correctly, and the statement is non-vacuous."
+   },
+   "provenance": {
+    "whole_key": "f9c2e9f92c9b333c6d61c6d02f5e9d1e67b0a7a2f46d669d02d4995831424530",
+    "child_key": "f056f177205a6df1d4cbd8a84e3fb9eeb063a57e3ab1ec2669e380ad03a6f2a4",
+    "whole_proposal_sha256": "f33c9eaca27a11ee2eb88a4ff976f411d66d7a217190b73cf6eaa4f6f1df9881",
+    "whole_audit_sha256": "84b918c405421a9ed411eab5e74cbb573f6e0e92e5056ca0b158dccdec2fc5f1",
+    "proposal_sha256": "9e4df26db2e35bb3e3e86c1390ae435f892cbe017c0389d0abf75c7b8a473dc8",
+    "audit_sha256": "776d1d50b689faeedb81f7df55c28adb0896cc86376e8b05cc9d668658bb084d"
+   }
+  },
+  {
+   "id": "direct-181992e294485a8599f2c917",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "bb2d4b1e1d5d93ea768f3ba2627b918a810e6d9c8671d0258cab6638a64e061e",
+    "bytes": 17572,
+    "locator": "quote_1: bytes 10883..11126 sha256 011d4abf1e657e54203a8e1ab9065062c13d9fb6eca64a5afac463c6dc504fe4"
+   },
+   "lean": "import Mathlib\n\n-- Local 4x4 block of the generator e_j in the representation rho on (C^2)^{⊗2}\n-- (source: cup C = [[0,1],[i,0]], cap D = [[0,-i],[1,0]]; e = C D^T, acting by\n-- matrix [[-i,1],[1,i]] on span(v0⊗v1, v1⊗v0) and killing v0⊗v0, v1⊗v1).\ndef tlE (a b c d : Fin 2) : ℂ :=\n  if a = 0 ∧ b = 1 ∧ c = 0 ∧ d = 1 then -Complex.I\n  else if a = 0 ∧ b = 1 ∧ c = 1 ∧ d = 0 then 1\n  else if a = 1 ∧ b = 0 ∧ c = 0 ∧ d = 1 then 1\n  else if a = 1 ∧ b = 0 ∧ c = 1 ∧ d = 0 then Complex.I\n  else 0\n\n-- word w : Fin n → Fin 2 read at natural-number site i (junk value 0 out of range)\ndef tlAt (n : ℕ) (w : Fin n → Fin 2) (i : ℕ) : Fin 2 :=\n  if h : i < n then w ⟨i, h⟩ else 0\n\n-- rho(e_j) on V^{⊗n}, sites j, j+1 (0-indexed), identity elsewhere\ndef tlGen (n j : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  fun w w' => if (∀ i : Fin n, (i : ℕ) ≠ j → (i : ℕ) ≠ j + 1 → w i = w' i)\n    then tlE (tlAt n w j) (tlAt n w (j+1)) (tlAt n w' j) (tlAt n w' (j+1)) else 0\n\n-- rho(H_n) = -∑_{j=1}^{n-1} rho(e_j); faithful by Lemma 2, so minimal polynomials agree\ndef tlH (n : ℕ) : Matrix (Fin n → Fin 2) (Fin n → Fin 2) ℂ :=\n  -∑ j ∈ Finset.range (n - 1), tlGen n j\n\ndef tlEps (n : ℕ) : ℕ := if n % 2 = 1 then 1 else 2\n\n-- m - p t with m = ⌊(n-1)/2⌋, t = ⌊(r-1)/2⌋, r = n/p; here p t ≤ m always for p ∣ n, so\n-- the truncated subtraction is the true difference.\ndef wishpool_target_prop : Prop :=\n  ∀ n p : ℕ, 2 ≤ n → p.Prime → p ≠ 2 → p ∣ n →\n    (((minpoly ℂ (tlH n)).natDegree : ℤ) ≤\n      (tlEps n : ℤ) * 3 ^ ((n - 1) / 2 - p * ((n / p - 1) / 2)) *\n        (3 ^ p - 2 ^ p) ^ ((n / p - 1) / 2)) ∧\n    (((minpoly ℂ (tlH n)).natDegree : ℤ) =\n      (tlEps n : ℤ) * 3 ^ ((n - 1) / 2 - p * ((n / p - 1) / 2)) *\n        (3 ^ p - 2 ^ p) ^ ((n / p - 1) / 2) ↔\n      ∃ a b : ℕ, 1 ≤ b ∧ n = 2 ^ a * p ^ b)\n",
+   "target_sha256": "4d12a0d272e3781e49ceb4e4d5c4b66a1f19cc1c81a5ddc00f3a7c8d296bc16f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4d12a0d272e3781e49ceb4e4d5c4b66a1f19cc1c81a5ddc00f3a7c8d296bc16f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:40:37.970473280Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "d_n = degree of the minimal polynomial of H_n = -sum_{j=1}^{n-1} e_j in TL_n(0) (as in c1); eps_n = 1 for n odd, 2 for n even; m = floor((n-1)/2).",
+     "domains": "n >= 2 integer; p odd prime; r = n/p, t = floor((r-1)/2); a, b nonnegative/positive integers.",
+     "quantifiers": "For all n >= 2 and all odd primes p dividing n: d_n <= eps_n 3^{m-pt}(3^p-2^p)^t, and equality holds iff there exist a>=0, b>=1 with n = 2^a p^b.",
+     "assumptions": "p is an odd prime divisor of n (n>=2 implicit from setting of the paper).",
+     "conclusions": "Upper bound d_n <= eps_n 3^{m-pt}(3^p-2^p)^t and equality characterization.",
+     "boundaries": "r=1,2 (n=p or 2p) gives t=0, bound eps_n 3^m = F_n with equality (n=p or 2p fits 2^a p^b). m-pt >= 0 always. Exponent t=0 gives factor 1.",
+     "nonvacuity": "n=9, p=3, r=3, t=1, m=4: bound eps_9 * 3^{4-3} * (27-8)^1 = 57 = d_9 (Corollary 4), the equality case n=3^2.",
+     "why_useful": "Gives a sharp degree bound that is exact when n has a single odd prime divisor, counting collisions among signed cosine sums.",
+     "prerequisites": "Theorem 1 (minimal polynomial formula), disjoint block relations from geometric sums of roots of unity, dimension count of rational relation space via cyclotomic degrees."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Upper bound on the minimal polynomial degree of the zero-fugacity Hamiltonian from an odd prime divisor of the width, with equality exactly when the width is a power of two times a power of that prime",
+     "statement": "With $d_n$, $\\epsilon_n$ and $m=\\lfloor (n-1)/2\\rfloor$ as in the previous target, let $n\\ge2$ and let $p$ be an odd prime dividing $n$. Put $r=n/p$ and $t=\\lfloor (r-1)/2\\rfloor$. Then $d_n\\le \\epsilon_n\\,3^{m-pt}(3^p-2^p)^t$, with equality if and only if $n=2^ap^b$ for some integers $a\\ge0$ and $b\\ge1$. As before, $d_n$ is taken as the degree of the minimal polynomial of the matrix $\\rho(H_n)$ representing $H_n$.",
+     "motivation": "When $n$ is not prime, not a power of two and not twice an odd prime, the conjectured degree $F_n$ can fail. This bound quantifies the failure by counting collisions among the signed cosine sums, and it is exact when $n$ has only one odd prime divisor.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (Corollary 3 of their paper), as a consequence of their minimal polynomial formula.",
+     "contribution": "Using the minimal polynomial formula, the cosines are grouped into blocks according to the odd prime divisor $p$. Geometric sums of roots of unity give relations within the blocks, and a dimension count over the rational relation space, via cyclotomic degrees, shows that these are the only collisions in the equality case. This yields the bound $\\epsilon_n 3^{m-pt}(3^p-2^p)^t$. For $n=9$ it gives exactly $57$."
+    },
+    "zh": {
+     "title": "由宽度的奇素因子给出的零逸度哈密顿量极小多项式次数上界,等号恰在宽度为 2 的幂乘以该素数的幂时成立",
+     "statement": "沿用上一目标中的 $d_n$、$\\epsilon_n$ 与 $m=\\lfloor (n-1)/2\\rfloor$。设 $n\\ge2$,$p$ 为整除 $n$ 的奇素数,令 $r=n/p$,$t=\\lfloor (r-1)/2\\rfloor$。则 $d_n\\le \\epsilon_n\\,3^{m-pt}(3^p-2^p)^t$,且等号成立当且仅当存在整数 $a\\ge0$、$b\\ge1$ 使 $n=2^ap^b$。与前面一样,$d_n$ 取为表示 $H_n$ 的矩阵 $\\rho(H_n)$ 的极小多项式的次数。",
+     "motivation": "当 $n$ 既不是素数、也不是 2 的幂、也不是奇素数的两倍时,猜想的次数 $F_n$ 可能失效。该上界通过计数带符号余弦和之间的重合来量化这种失效,并且在 $n$ 只有一个奇素因子时是精确的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明(其论文中的推论 3),它由他们的极小多项式公式推出。",
+     "contribution": "利用极小多项式公式,按奇素因子 $p$ 把余弦分成若干块。单位根的几何和给出块内关系,再通过分圆多项式次数对有理关系空间作维数计数,说明在等号情形下这些就是全部重合。由此得到上界 $\\epsilon_n 3^{m-pt}(3^p-2^p)^t$。当 $n=9$ 时它恰为 $57$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a concrete numerical bound with a checkable equality case, e.g. $n=9$ gives 57. It is a good entry point to the collision counting.",
+     "zh": "它是一个具体的数值上界,等号情形可以验证,例如 $n=9$ 给出 57,是了解重合计数的好入口。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-3f2e6b1d3379e727529e8aa3"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over n≥2 and odd primes p dividing n, and gives the bound d_n ≤ eps_n·3^{m-pt}(3^p-2^p)^t with m=(n-1)/2, t=((n/p)-1)/2. Truncated subtraction is harmless because pt ≤ m, and n/p is exact. The equality iff ∃ a b, 1≤b ∧ n=2^a p^b (a≥0) matches Corollary 3 exactly."
+   },
+   "provenance": {
+    "whole_key": "f9c2e9f92c9b333c6d61c6d02f5e9d1e67b0a7a2f46d669d02d4995831424530",
+    "child_key": "871fa19711e443be6685b5352f3cc65f60fe07b33d67d3f96ed700720635d164",
+    "whole_proposal_sha256": "f33c9eaca27a11ee2eb88a4ff976f411d66d7a217190b73cf6eaa4f6f1df9881",
+    "whole_audit_sha256": "84b918c405421a9ed411eab5e74cbb573f6e0e92e5056ca0b158dccdec2fc5f1",
+    "proposal_sha256": "ee3de9cf1ed616d46adf708ffab54c8dbc5ef9d44102a5fdda82d9ef2d3fbf3f",
+    "audit_sha256": "fcaedf6d6d858548a4c2dfee194047d879451657f8554416412b347e89aae1fd"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s2"
+   ],
+   "title": "Faithfulness of rho",
+   "reason": "not_formalizable_now: stating it needs the Temperley-Lieb diagram algebra TL_n(0) (noncrossing pairings with loop-killing stacking), which is not in Mathlib; also it is a supporting lemma. Its content is used as the justification for encoding c1/c2 through rho."
+  },
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "First failure at n=9, d_9=57 and degrees for widths 2..10",
+   "reason": "trivial_specialization_of:c1"
+  }
+ ]
+}

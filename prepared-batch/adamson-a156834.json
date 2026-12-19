@@ -1,0 +1,604 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "adamson-a156834",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25255918-a-sharp-comparison-extending-thatnealpatel-s-proofs-of-adamson-s-prime",
+  "revision": "61ec8dbeb1732b7bf3a2a57bdcba52092f06b528",
+  "tree": "d6243305a78a1ce1d9504dca58d395e17ddef3db"
+ },
+ "archive_sha256": "443659b157c4b57f083f33014ca9d4b1131ec6cd9cef6f575a8350481c4a401e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25255918\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25255919\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 13312, \"sha256\": \"443659b157c4b57f083f33014ca9d4b1131ec6cd9cef6f575a8350481c4a401e\", \"url\": \"/api/v1/collected-papers/adamson-a156834/files/source?version=2\"}, \"work\": \"adamson-a156834\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-22ce5d89b0e5db30bff27ef9",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f798c4b263004ebed7cf4ac9086e31ac321b99b2de6572e64c53efa57996482a",
+    "bytes": 22496,
+    "locator": "quote_1: bytes 3981..4299 sha256 47abe74b6c7a4c96d4d2fe7ba168bf371c2f2ea6f16eaa2a3bb396c2307a101f"
+   },
+   "lean": "import Mathlib\n\n-- C_d(q) = binom(d+q-2, d-1) (source: definition of C_d(q)); used only for d,q ≥ 1\ndef adC (d q : ℕ) : ℕ := Nat.choose (d + q - 2) (d - 1)\n\n-- (Tf)(n) = sum_{dq=n} C_d(q) f(d), over ordered factorizations\nnoncomputable def adT (f : ℕ → ℝ) (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, (adC p.1 p.2 : ℝ) * f p.1\n\n-- (Mf)(n) = sum_{d|n} mu(n/d) f(d); p = (n/d, d)\nnoncomputable def adM (f : ℕ → ℝ) (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, ((ArithmeticFunction.moebius p.1 : ℤ) : ℝ) * f p.2\n\n-- S(n) = sum_{dq=n} C_d(q)\nnoncomputable def adS (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, (adC p.1 p.2 : ℝ)\n\n-- tau(n)\nnoncomputable def adTau (n : ℕ) : ℝ := (n.divisors.card : ℝ)\n\n-- Omega(n): number of prime factors counted with multiplicity\ndef adOmega (n : ℕ) : ℕ := n.primeFactorsList.length\n\n-- a = T M I, b = M T I (Eq. ab), I(n) = n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    let a := adT (adM (fun m => (m : ℝ))) n\n    let b := adM (adT (fun m => (m : ℝ))) n\n    (b - a ≥ adS n - adTau n) ∧ (adS n - adTau n ≥ 0) ∧\n    (b - a = adS n - adTau n ↔ adOmega n ≤ 2) ∧\n    (adS n - adTau n = 0 ↔ n = 1 ∨ n.Prime) ∧\n    ((n = 1 ∨ n.Prime) → a = n ∧ b = n) ∧\n    ((¬ (n = 1 ∨ n.Prime)) → (n : ℝ) < a ∧ a < b)\n",
+   "target_sha256": "7ff49077c796479df350c5cf4d2a364c28982620e3cc98ac6c67e89cf57b4cef",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7ff49077c796479df350c5cf4d2a364c28982620e3cc98ac6c67e89cf57b4cef",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:54:22.255045120Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$C_d(q)=\\binom{d+q-2}{d-1}$ for $d,q\\ge1$. For $f$ on positive integers: $(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$ and $(Tf)(n)=\\sum_{dq=n}C_d(q)f(d)$ over ordered factorizations. $I(n)=n$, $a=TMI$, $b=MTI$. $S(n)=\\sum_{dq=n}C_d(q)$, $\\tau$ = number of divisors, $\\Omega(n)$ = number of prime factors counted with multiplicity.",
+     "domains": "$n$ a positive integer; all sequences real (in fact integer) valued.",
+     "quantifiers": "For all positive integers $n$: all listed conclusions hold.",
+     "assumptions": "Only $n\\ge1$.",
+     "conclusions": "(i) $b(n)-a(n)\\ge S(n)-\\tau(n)$, with equality iff $\\Omega(n)\\le2$; (ii) $S(n)-\\tau(n)\\ge0$ with equality iff $n=1$ or $n$ prime; (iii) if $n=1$ or $n$ is prime then $a(n)=b(n)=n$; (iv) otherwise $n<a(n)<b(n)$. In particular for $n>1$, $a(n)=n$ iff $n$ prime and $b(n)=n$ iff $n$ prime (Adamson's conjectures for A156834 and A156833).",
+     "boundaries": "$n=1$: $a(1)=b(1)=1$ and $S(1)=\\tau(1)=1$, covered by the equality cases; primes: $S=2=\\tau$; $\\Omega(n)\\le2$ includes $n=1$, primes and semiprimes.",
+     "nonvacuity": "Source examples: $b(4)-a(4)=6-5=1=S(4)-\\tau(4)$ and $b(8)-a(8)=24-17=7>6=S(8)-\\tau(8)$.",
+     "why_useful": "Proves Adamson's OEIS conjectures that A156834 and A156833 equal $n$ exactly at primes, and gives a sharp lower bound for the gap between the two orders of matrix multiplication.",
+     "prerequisites": "Primitive-tuple (gcd) decomposition, the padding lemma $P_{dg}(r)\\ge P_d(r)+P_g(r)+(d-1)(g-1)$, Möbius inversion, stars and bars."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp gap between the two matrix products, and prime criteria for A156834 and A156833",
+     "statement": "Let $C_d(q)=\\binom{d+q-2}{d-1}$, $(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$ and $(Tf)(n)=\\sum_{dq=n}C_d(q)f(d)$ (sum over ordered factorizations $n=dq$). Let $S(n)=\\sum_{dq=n}C_d(q)$, $\\tau(n)$ the number of divisors, and $\\Omega(n)$ the number of prime factors counted with multiplicity. Let $I(n)=n$, $a=TMI$ (A156834) and $b=MTI$ (A156833). For every positive integer $n$: (i) $b(n)-a(n)\\ge S(n)-\\tau(n)$, with equality exactly when $\\Omega(n)\\le 2$; (ii) $S(n)-\\tau(n)\\ge 0$, with equality exactly when $n=1$ or $n$ is prime; (iii) if $n=1$ or $n$ is prime then $a(n)=b(n)=n$; (iv) otherwise $n<a(n)<b(n)$. In particular, for $n>1$, $a(n)=n$ iff $n$ is prime, and $b(n)=n$ iff $n$ is prime.",
+     "motivation": "Adamson conjectured in the OEIS comments of A156834 and A156833 that each sequence equals $n$ exactly at primes. The two sequences come from multiplying the Möbius matrix and the Eratosthenes–Pascal matrix in the two possible orders, so comparing them is natural.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, which extends thatnealpatel's proofs of the prime criteria. It proves Adamson's conjectures from the OEIS comments of A156834 (rev. 20) and A156833 (rev. 11), and uses the fixed-length multiset formulas of Shonhiwa and Toth.",
+     "contribution": "The proof writes both $a$ and $b$ as sums over gcd-tuples. The padding lemma ($P_{dg}(r)\\ge P_d(r)+P_g(r)+(d-1)(g-1)$) shows each term of $b-a$ dominates the matching term of $S-\\tau$. Möbius inversion and stars and bars then give the bound, the equality cases and the strict inequalities $n<a(n)<b(n)$ at composites."
+    },
+    "zh": {
+     "title": "两种矩阵乘积之差的精确下界,以及 A156834 与 A156833 的素数判别准则",
+     "statement": "设 $C_d(q)=\\binom{d+q-2}{d-1}$,$(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$,$(Tf)(n)=\\sum_{dq=n}C_d(q)f(d)$(对有序分解 $n=dq$ 求和)。令 $S(n)=\\sum_{dq=n}C_d(q)$,$\\tau(n)$ 为因子个数,$\\Omega(n)$ 为计重数的素因子个数。令 $I(n)=n$,$a=TMI$(A156834),$b=MTI$(A156833)。对每个正整数 $n$:(i) $b(n)-a(n)\\ge S(n)-\\tau(n)$,且等号成立当且仅当 $\\Omega(n)\\le 2$;(ii) $S(n)-\\tau(n)\\ge 0$,且等号成立当且仅当 $n=1$ 或 $n$ 为素数;(iii) 若 $n=1$ 或 $n$ 为素数,则 $a(n)=b(n)=n$;(iv) 否则 $n<a(n)<b(n)$。特别地,对 $n>1$,$a(n)=n$ 当且仅当 $n$ 为素数,$b(n)=n$ 当且仅当 $n$ 为素数。",
+     "motivation": "Adamson 在 OEIS A156834 与 A156833 的评论中猜想这两个序列恰在素数处等于 $n$。两个序列来自 Möbius 矩阵与 Eratosthenes–Pascal 矩阵以两种可能的顺序相乘,因此比较二者是自然的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明;本文推广了 thatnealpatel 对素数判别准则的证明。它证明了 Adamson 在 A156834(rev. 20)与 A156833(rev. 11)的 OEIS 评论中的猜想,并使用了 Shonhiwa 与 Toth 的定长多重集公式。",
+     "contribution": "证明把 $a$ 与 $b$ 都写成对 gcd 元组的求和。填充引理($P_{dg}(r)\\ge P_d(r)+P_g(r)+(d-1)(g-1)$)表明 $b-a$ 的每一项都不小于 $S-\\tau$ 的对应项。再由 Möbius 反演与隔板法得到不等式、等号情形,以及合数处的严格不等式 $n<a(n)<b(n)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the main result; it needs the padding lemma c2 but is otherwise a direct argument.",
+     "zh": "这是主要结果;它需要填充引理 c2,其余是直接论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-279f3b6fe80860dacf364fd6"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "adT sums C(p.1,p.2)*f(p.1) over divisorsAntidiagonal n (d=p.1, q=p.2), and adM sums mu(p.1)*f(p.2) with p.1=n/d, which are exactly the source's T and M. a = T(M I) and b = M(T I) are taken literally from the source's definition, not from the closed formulas. All six conclusions of the Theorem are present with the right equality cases (Omega<=2; n=1 or prime), and 'otherwise' is correctly the negation of (n=1 or prime). The natural-subtraction in adC is exact since d,q>=1 on the antidiagonal."
+   },
+   "provenance": {
+    "whole_key": "e3e62dee86df59173fab889622f934e8019532c5298c4aae2cbb5b8172609b7a",
+    "child_key": "4471d151d3d1f3a22af59d43713bf9143ed5bf876b1dbb7df4c096938b994231",
+    "whole_proposal_sha256": "922f4fc7cfea4fc46873659e77a5693ccd74bd3e658632038806d0dd700a65bf",
+    "whole_audit_sha256": "df1f6b5f3c74aa8ccc26e39d7c4364b8eba624a61be53bf329d4d97f3c46a7f8",
+    "proposal_sha256": "4d96387ac198a53ff86dd4cbe0e6cb65d091d25bce9da480b6956c10d1262ca6",
+    "audit_sha256": "1a8a40bb9649bdd407165f34deea8457789f52f52bf8125d121f2b62d1a6317d"
+   }
+  },
+  {
+   "id": "direct-279f3b6fe80860dacf364fd6",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f798c4b263004ebed7cf4ac9086e31ac321b99b2de6572e64c53efa57996482a",
+    "bytes": 22496,
+    "locator": "quote_1: bytes 6436..6624 sha256 75a4bd3b4f92c310be22e028e7e633b87e546e71c491ed25fa9a301895af3dd2"
+   },
+   "lean": "import Mathlib\n\n-- P_d(r): weakly increasing tuples of positive integers of length d, last entry r, entries with gcd one\nnoncomputable def adP(d r : ℕ) : ℕ :=\n  {x : Fin d → Fin (r + 1) | Monotone x ∧ (∀ i, 1 ≤ (x i : ℕ)) ∧\n    (∀ i : Fin d, i.val + 1 = d → (x i : ℕ) = r) ∧\n    (Finset.univ.gcd (fun i => (x i : ℕ))) = 1}.ncard\n\ndef wishpool_target_prop : Prop :=\n  ∀ g r d : ℕ, 1 < g → 1 < r → 1 ≤ d →\n    adP (d * g) r ≥ adP d r + adP g r + (d - 1) * (g - 1) ∧\n    (r = 2 → adP (d * g) r = adP d r + adP g r + (d - 1) * (g - 1)) ∧\n    (adP (d * g) r = adP d r + adP g r ↔ d = 1)\n",
+   "target_sha256": "9b93a58393be95a0cd12042dfa840c222ecb84360228034900598b502f749fe7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9b93a58393be95a0cd12042dfa840c222ecb84360228034900598b502f749fe7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:54:31.170169284Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$P_d(r)$ = number of tuples $1\\le x_1\\le\\cdots\\le x_d=r$ of integers (length $d$, ending in $r$) whose entries have gcd one.",
+     "domains": "$g,r,d$ positive integers with $g,r>1$, $d\\ge1$.",
+     "quantifiers": "For all $g,r>1$ and all $d\\ge1$.",
+     "assumptions": "$g>1$, $r>1$, $d\\ge1$.",
+     "conclusions": "$P_{dg}(r)\\ge P_d(r)+P_g(r)+(d-1)(g-1)$; equality holds when $r=2$; and $P_{dg}(r)=P_d(r)+P_g(r)$ iff $d=1$.",
+     "boundaries": "$d=1$: $P_1(r)=0$ for $r>1$, so the bound is an equality. $r=2$: $P_k(2)=k-1$ gives equality in the strong bound.",
+     "nonvacuity": "$r=2$, $d=g=2$: $P_4(2)=3=1+1+1$.",
+     "why_useful": "Key step making each term of the difference $b-a$ dominate the corresponding term of $S-\\tau$.",
+     "prerequisites": "Two injections (padding by $r$'s on the right, by $1$'s on the left) and counting the $(d-1)(g-1)$ remaining tuples."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Padding lemma for counts of tuples with gcd one",
+     "statement": "For positive integers $d,r$ let $P_d(r)$ be the number of integer tuples $1\\le x_1\\le\\cdots\\le x_d=r$ whose entries have gcd $1$. If $g,r>1$ and $d\\ge1$, then $P_{dg}(r)\\ge P_d(r)+P_g(r)+(d-1)(g-1)$. Equality holds when $r=2$. Also $P_{dg}(r)=P_d(r)+P_g(r)$ if and only if $d=1$.",
+     "motivation": "It is the key step that makes each term of $b-a$ dominate the matching term of $S-\\tau$ in the main theorem.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note.",
+     "contribution": "Two injections build tuples of length $dg$ from tuples of length $d$ and of length $g$. One pads by $r$'s on the right and the other by $1$'s on the left. The proof then counts the $(d-1)(g-1)$ remaining tuples. For $r=2$, $P_k(2)=k-1$ gives equality."
+    },
+    "zh": {
+     "title": "gcd 为 1 的元组计数的填充引理",
+     "statement": "对正整数 $d,r$,令 $P_d(r)$ 为满足 $1\\le x_1\\le\\cdots\\le x_d=r$ 且各分量最大公约数为 $1$ 的整数元组的个数。若 $g,r>1$ 且 $d\\ge1$,则 $P_{dg}(r)\\ge P_d(r)+P_g(r)+(d-1)(g-1)$。当 $r=2$ 时等号成立。并且 $P_{dg}(r)=P_d(r)+P_g(r)$ 当且仅当 $d=1$。",
+     "motivation": "它是使主定理中 $b-a$ 的每一项都不小于 $S-\\tau$ 对应项的关键一步。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。",
+     "contribution": "用两个单射由长度为 $d$ 与长度为 $g$ 的元组构造长度为 $dg$ 的元组:一个在右侧补 $r$,另一个在左侧补 $1$。然后计数剩余的 $(d-1)(g-1)$ 个元组。对 $r=2$,$P_k(2)=k-1$ 给出等号。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained elementary counting statement that needs no other target.",
+     "zh": "这是一个自足的初等计数命题,不依赖其他目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "adP counts monotone maps Fin d -> {0..r} with all entries >=1, last entry r and gcd 1, which is the source's P_d(r) (1<=x_1<=...<=x_d=r, gcd one). The hypotheses g,r>1, d>=1 are as in the Lemma, and the bound with (d-1)(g-1), the r=2 equality (the sharpness claim) and the 'equality iff d=1' clause are all stated. The naturals subtraction is exact because d,g>=1."
+   },
+   "provenance": {
+    "whole_key": "e3e62dee86df59173fab889622f934e8019532c5298c4aae2cbb5b8172609b7a",
+    "child_key": "9e8e8dd46efac5f42113df4341095155fb3613922fd224957e63fb24226705e3",
+    "whole_proposal_sha256": "922f4fc7cfea4fc46873659e77a5693ccd74bd3e658632038806d0dd700a65bf",
+    "whole_audit_sha256": "df1f6b5f3c74aa8ccc26e39d7c4364b8eba624a61be53bf329d4d97f3c46a7f8",
+    "proposal_sha256": "adbf54d4e4cca698551257d2c53f6d8a1ef8d192a39d1780d4f1ceab4d62f8d3",
+    "audit_sha256": "968e5874f0819e1a0b3352ed2b22fe6fef70ec1d1cc8fa0cca6809697e7e16fd"
+   }
+  },
+  {
+   "id": "direct-b232af5605e1ad622990b221",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f798c4b263004ebed7cf4ac9086e31ac321b99b2de6572e64c53efa57996482a",
+    "bytes": 22496,
+    "locator": "quote_1: bytes 8392..8821 sha256 2a84551dc0070ae8122c1b61526cd561f545826f440f95445a106ef50f653a89"
+   },
+   "lean": "import Mathlib\n\n-- C_d(q) = binom(d+q-2, d-1); used only for d,q ≥ 1\ndef adC (d q : ℕ) : ℕ := Nat.choose (d + q - 2) (d - 1)\n\n-- (Tf)(n) = sum_{dq=n} C_d(q) f(d)\nnoncomputable def adT (f : ℕ → ℝ) (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, (adC p.1 p.2 : ℝ) * f p.1\n\n-- (Mf)(n) = sum_{d|n} mu(n/d) f(d); p = (n/d, d)\nnoncomputable def adM (f : ℕ → ℝ) (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, ((ArithmeticFunction.moebius p.1 : ℤ) : ℝ) * f p.2\n\n-- S(n) = sum_{dq=n} C_d(q)\nnoncomputable def adS (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, (adC p.1 p.2 : ℝ)\n\nnoncomputable def adTau (n : ℕ) : ℝ := (n.divisors.card : ℝ)\n\ndef adOmega (n : ℕ) : ℕ := n.primeFactorsList.length\n\ndef wishpool_target_prop : Prop :=\n  ∀ h : ℕ → ℝ, (∀ d : ℕ, 1 ≤ d → h d ≥ h 1) → 0 < h 1 →\n    ∀ n : ℕ, 1 ≤ n →\n      let F : ℕ → ℝ := fun m => ∑ d ∈ m.divisors, h d\n      let c := h 1\n      (adM (adT F) n - adT h n ≥ c * (adS n - adTau n)) ∧\n      (adM (adT F) n - adT h n = c * (adS n - adTau n) ↔ adOmega n ≤ 2) ∧\n      ((n = 1 ∨ n.Prime) → adT h n = F n ∧ adM (adT F) n = F n) ∧\n      ((1 < n ∧ ¬ n.Prime) → F n < adT h n ∧ adT h n < adM (adT F) n)\n",
+   "target_sha256": "62e0a2a73d581afd2da3561ebdfbd447b0335e4b7e90dbd4c5fb60f32bcf52b1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "62e0a2a73d581afd2da3561ebdfbd447b0335e4b7e90dbd4c5fb60f32bcf52b1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:54:39.980395446Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$C_d(q)=\\binom{d+q-2}{d-1}$; $(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$; $(Tf)(n)=\\sum_{dq=n}C_d(q)f(d)$; $S(n)=\\sum_{dq=n}C_d(q)$; $\\tau$ divisor count; $\\Omega$ = prime factors with multiplicity; $F(n)=\\sum_{d\\mid n}h(d)$.",
+     "domains": "$h$ real-valued on positive integers; $n$ positive integer.",
+     "quantifiers": "For all $h$ with $h(d)\\ge h(1)>0$ for all $d\\ge1$, for all $n\\ge1$.",
+     "assumptions": "$h(d)\\ge h(1)=c>0$ for every positive $d$.",
+     "conclusions": "$(MTF)(n)-(Th)(n)\\ge c(S(n)-\\tau(n))$ with equality iff $\\Omega(n)\\le2$; at $n=1$ and primes $(Th)(n)=(MTF)(n)=F(n)$; at composites $F(n)<(Th)(n)<(MTF)(n)$.",
+     "boundaries": "$n=1$ and primes are in the equality case; composite means $n>1$ and not prime.",
+     "nonvacuity": "$h\\equiv1$ gives $F=\\tau$, $c=1$; $h=I$ also qualifies.",
+     "why_useful": "Extends the theorem from $h=\\varphi$ (equivalently $F=I$) to arbitrary positive weights bounded below by their value at 1.",
+     "prerequisites": "The padding lemma, the gcd decomposition $(Th)(n)=\\sum_{dgr=n}h(d)P_d(r)$, and Möbius inversion $MF=h$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Weighted version for divisor sums with weights at least the weight at one",
+     "statement": "Let $C_d(q)=\\binom{d+q-2}{d-1}$, $(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$, $(Tf)(n)=\\sum_{dq=n}C_d(q)f(d)$, $S(n)=\\sum_{dq=n}C_d(q)$, $\\tau$ the divisor count and $\\Omega$ the number of prime factors with multiplicity. Let $h$ be real-valued on the positive integers with $h(d)\\ge h(1)=c>0$ for all $d$, and let $F(n)=\\sum_{d\\mid n}h(d)$. Then for every positive $n$, $(MTF)(n)-(Th)(n)\\ge c\\,(S(n)-\\tau(n))$, with equality exactly when $\\Omega(n)\\le2$. At $n=1$ and at primes, $(Th)(n)=(MTF)(n)=F(n)$. At every composite $n$, $F(n)<(Th)(n)<(MTF)(n)$.",
+     "motivation": "It extends the main theorem, which corresponds to $h=\\varphi$ so that $F=I$, to arbitrary weights bounded below by their value at $1$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, which extends thatnealpatel's proofs of the prime criteria.",
+     "contribution": "The proof uses the gcd decomposition $(Th)(n)=\\sum_{dgr=n}h(d)P_d(r)$, the padding lemma, and Möbius inversion $MF=h$. Positivity of the weights then gives the comparison with $c(S-\\tau)$, the equality cases and the strict inequalities at composites."
+    },
+    "zh": {
+     "title": "权重不小于其在 1 处取值的因子和加权版本的下界与素数判别",
+     "statement": "设 $C_d(q)=\\binom{d+q-2}{d-1}$,$(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$,$(Tf)(n)=\\sum_{dq=n}C_d(q)f(d)$,$S(n)=\\sum_{dq=n}C_d(q)$,$\\tau$ 为因子个数,$\\Omega$ 为计重数的素因子个数。设 $h$ 为正整数上的实值函数,对所有 $d$ 有 $h(d)\\ge h(1)=c>0$,并令 $F(n)=\\sum_{d\\mid n}h(d)$。则对每个正整数 $n$,$(MTF)(n)-(Th)(n)\\ge c\\,(S(n)-\\tau(n))$,且等号成立当且仅当 $\\Omega(n)\\le2$。在 $n=1$ 与素数处,$(Th)(n)=(MTF)(n)=F(n)$。对每个合数 $n$,$F(n)<(Th)(n)<(MTF)(n)$。",
+     "motivation": "它把主定理(对应 $h=\\varphi$,即 $F=I$)推广到任意以 $h(1)$ 为下界的权重。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明;本文推广了 thatnealpatel 对素数判别准则的证明。",
+     "contribution": "证明使用 gcd 分解 $(Th)(n)=\\sum_{dgr=n}h(d)P_d(r)$、填充引理以及 Möbius 反演 $MF=h$。权重的正性随后给出与 $c(S-\\tau)$ 的比较、等号情形以及合数处的严格不等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct generalization of c1 using the same tools.",
+     "zh": "它是 c1 用同样工具得到的直接推广。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-279f3b6fe80860dacf364fd6"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses h(d)>=h(1) for d>=1 and h(1)>0 match the Corollary (h 0 is never used by the divisor-indexed sums). F is the divisor sum of h, c = h 1, and the four conclusions (the bound, the equality iff Omega<=2, equality with F at n=1 and primes, and strict F<Th<MTF at composites) are faithfully encoded, with composite = 1<n and not prime."
+   },
+   "provenance": {
+    "whole_key": "e3e62dee86df59173fab889622f934e8019532c5298c4aae2cbb5b8172609b7a",
+    "child_key": "2d99e7f43e63bb89a17cd06dafe71cd8f16198885d2dafc93a87f9cc4e3d7413",
+    "whole_proposal_sha256": "922f4fc7cfea4fc46873659e77a5693ccd74bd3e658632038806d0dd700a65bf",
+    "whole_audit_sha256": "df1f6b5f3c74aa8ccc26e39d7c4364b8eba624a61be53bf329d4d97f3c46a7f8",
+    "proposal_sha256": "ca7914a100d293d738fc07eb3fae795c2adaf434016ff31bc05619ca29216bd8",
+    "audit_sha256": "81fb9d1eeae40f6c8e694e2d62f7f162a81184588462f2ce1e149433507d8132"
+   }
+  },
+  {
+   "id": "direct-c59e01a38a053382035f9b9f",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f798c4b263004ebed7cf4ac9086e31ac321b99b2de6572e64c53efa57996482a",
+    "bytes": 22496,
+    "locator": "quote_1: bytes 9569..9945 sha256 67ea237a8ec19b83eeb7b4208a40300c897455e6d346527bd52388f38305de38"
+   },
+   "lean": "import Mathlib\n\n-- C_d(q) = binom(d+q-2, d-1); used only for d,q ≥ 1\ndef adC (d q : ℕ) : ℕ := Nat.choose (d + q - 2) (d - 1)\n\n-- (Tf)(n) = sum_{dq=n} C_d(q) f(d)\nnoncomputable def adT (f : ℕ → ℝ) (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, (adC p.1 p.2 : ℝ) * f p.1\n\n-- (Mf)(n) = sum_{d|n} mu(n/d) f(d); p = (n/d, d)\nnoncomputable def adM (f : ℕ → ℝ) (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, ((ArithmeticFunction.moebius p.1 : ℤ) : ℝ) * f p.2\n\nnoncomputable def adS (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, (adC p.1 p.2 : ℝ)\n\nnoncomputable def adTau (n : ℕ) : ℝ := (n.divisors.card : ℝ)\n\ndef adOmega (n : ℕ) : ℕ := n.primeFactorsList.length\n\n-- I_s(n) = n^s\nnoncomputable def adIs (s : ℕ) (n : ℕ) : ℝ := (n : ℝ) ^ s\n\n-- J_s(d): tuples in {1..d}^s with gcd(x_1,...,x_s,d)=1\nnoncomputable def adJ(s d : ℕ) : ℕ :=\n  {x : Fin s → Fin (d + 1) | (∀ i, 1 ≤ (x i : ℕ)) ∧\n    Nat.gcd (Finset.univ.gcd (fun i => (x i : ℕ))) d = 1}.ncard\n\n-- a_s = T J_s, b_s = M T I_s\ndef wishpool_target_prop : Prop :=\n  ∀ s : ℕ, 1 ≤ s →\n    let a : ℕ → ℝ := adT (fun d => (adJ s d : ℝ))\n    let b : ℕ → ℝ := adM (adT (adIs s))\n    (∀ n : ℕ, 1 < n → (a n = (n : ℝ) ^ s ↔ n.Prime) ∧ (b n = (n : ℝ) ^ s ↔ n.Prime)) ∧\n    (∀ n : ℕ, 1 ≤ n → b n - a n ≥ adS n - adTau n ∧\n      (b n - a n = adS n - adTau n ↔ adOmega n ≤ 2))\n",
+   "target_sha256": "09534fa541cb646762ed2b748d6ad9b63b71b170b2b9cf92399df667a35d6046",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "09534fa541cb646762ed2b748d6ad9b63b71b170b2b9cf92399df667a35d6046",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:54:48.588111861Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$T$, $M$, $S$, $\\tau$, $\\Omega$ as in the Theorem. $J_s(d)$ = number of $(x_1,\\ldots,x_s)\\in\\{1,\\ldots,d\\}^s$ with $\\gcd(x_1,\\ldots,x_s,d)=1$; $I_s(n)=n^s$; $a_s=TJ_s$, $b_s=MTI_s$.",
+     "domains": "$s\\ge1$ integer, $n$ positive integer.",
+     "quantifiers": "For all $s\\ge1$: for all $n>1$ the prime criteria; for all $n\\ge1$ the comparison.",
+     "assumptions": "$s\\ge1$.",
+     "conclusions": "For $n>1$: $a_s(n)=n^s$ iff $n$ prime, and $b_s(n)=n^s$ iff $n$ prime. For all $n\\ge1$: $b_s(n)-a_s(n)\\ge S(n)-\\tau(n)$ with equality iff $\\Omega(n)\\le2$.",
+     "boundaries": "$s=1$ recovers the Theorem ($J_1=\\varphi$). The comparison is read for all $n\\ge1$ (as in the Theorem), where at $n=1$ both sides are $0$.",
+     "nonvacuity": "$s=1$ is the base case, where $a_1=a$, $b_1=b$ (explicit values in the source for $n=4,8$).",
+     "why_useful": "Extends Adamson's prime criteria to all positive integral powers of the index.",
+     "prerequisites": "The weighted corollary with $h=J_s$, $F=I_s$; $J_s(d)\\ge\\varphi(d)d^{s-1}\\ge1$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Prime criteria and gap bound for powers of the index",
+     "statement": "With $T$, $M$, $S$, $\\tau$, $\\Omega$ as in the main theorem (c1), for an integer $s\\ge1$ let $J_s(d)$ be the number of tuples $(x_1,\\dots,x_s)\\in\\{1,\\dots,d\\}^s$ with $\\gcd(x_1,\\dots,x_s,d)=1$. Put $I_s(n)=n^s$, $a_s=TJ_s$ and $b_s=MTI_s$. For $n>1$, each of $a_s(n)=n^s$ and $b_s(n)=n^s$ holds exactly when $n$ is prime. For all $n\\ge1$, $b_s(n)-a_s(n)\\ge S(n)-\\tau(n)$, with equality exactly when $\\Omega(n)\\le2$.",
+     "motivation": "It extends Adamson's prime criteria from the index $n$ to all positive integral powers $n^s$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, which extends thatnealpatel's proofs of the prime criteria.",
+     "contribution": "The case $s=1$ is the main theorem, since $J_1=\\varphi$. In general one applies the weighted comparison with $h=J_s$ and $F=I_s$. The needed bound $J_s(d)\\ge\\varphi(d)d^{s-1}\\ge1$ gives $J_s(d)\\ge J_s(1)=1$."
+    },
+    "zh": {
+     "title": "指标幂次的素数判别准则与差值下界",
+     "statement": "沿用主定理(c1)中的 $T$、$M$、$S$、$\\tau$、$\\Omega$。对整数 $s\\ge1$,令 $J_s(d)$ 为满足 $\\gcd(x_1,\\dots,x_s,d)=1$ 的元组 $(x_1,\\dots,x_s)\\in\\{1,\\dots,d\\}^s$ 的个数。记 $I_s(n)=n^s$,$a_s=TJ_s$,$b_s=MTI_s$。对 $n>1$,$a_s(n)=n^s$ 与 $b_s(n)=n^s$ 各自成立当且仅当 $n$ 为素数。对所有 $n\\ge1$,$b_s(n)-a_s(n)\\ge S(n)-\\tau(n)$,且等号成立当且仅当 $\\Omega(n)\\le2$。",
+     "motivation": "它把 Adamson 的素数判别准则从指标 $n$ 推广到所有正整数次幂 $n^s$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明;本文推广了 thatnealpatel 对素数判别准则的证明。",
+     "contribution": "$s=1$ 时即主定理,因为 $J_1=\\varphi$。一般情形取 $h=J_s$、$F=I_s$ 应用加权比较。所需的界 $J_s(d)\\ge\\varphi(d)d^{s-1}\\ge1$ 给出 $J_s(d)\\ge J_s(1)=1$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the weighted comparison c3 and adds the $J_s$ counting, so it sits at the top of the dependency chain.",
+     "zh": "它依赖加权比较 c3,并增加了 $J_s$ 的计数,位于依赖链的最顶端。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-b232af5605e1ad622990b221"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "adJ counts tuples in {1..d}^s with gcd(x_1..x_s, d)=1, which is the source J_s, and a_s = T J_s and b_s = M T I_s are literal. The prime criteria are quantified over n>1 and s>=1 and the comparison with its equality case over n>=1, which is the natural reading of the unrestricted 'b_s - a_s >= S - tau' in the source. The statement is non-vacuous (s=1 recovers the Theorem)."
+   },
+   "provenance": {
+    "whole_key": "e3e62dee86df59173fab889622f934e8019532c5298c4aae2cbb5b8172609b7a",
+    "child_key": "d853d6717db164880d4fbb4210a662ef129100cdd4db66817448b211c89d4a90",
+    "whole_proposal_sha256": "922f4fc7cfea4fc46873659e77a5693ccd74bd3e658632038806d0dd700a65bf",
+    "whole_audit_sha256": "df1f6b5f3c74aa8ccc26e39d7c4364b8eba624a61be53bf329d4d97f3c46a7f8",
+    "proposal_sha256": "d3363b09bacc88031619fa1a446819279929a1e6828c163f0b545ec747b59b38",
+    "audit_sha256": "fa1ddcf5a6831ac0bc30e0ad83c746615352355d3d836bef70dfc3e2417f2df2"
+   }
+  },
+  {
+   "id": "direct-9b92eed287ca83f233d25720",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f798c4b263004ebed7cf4ac9086e31ac321b99b2de6572e64c53efa57996482a",
+    "bytes": 22496,
+    "locator": "quote_1: bytes 11194..11369 sha256 3f5c240b92265d5529ddb52a495e4249b0367a90dd8539f3dfae2cc24486bce6"
+   },
+   "lean": "import Mathlib\n\n-- C_d(q) = binom(d+q-2, d-1); used only for d,q ≥ 1\ndef adC (d q : ℕ) : ℕ := Nat.choose (d + q - 2) (d - 1)\n\n-- (Mf)(n) = sum_{d|n} mu(n/d) f(d); p = (n/d, d)\nnoncomputable def adM (f : ℕ → ℝ) (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, ((ArithmeticFunction.moebius p.1 : ℤ) : ℝ) * f p.2\n\n-- S(n) = sum_{dq=n} C_d(q)\nnoncomputable def adS (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, (adC p.1 p.2 : ℝ)\n\n-- R(n) = sum_{d|n} S(d)\nnoncomputable def adR (n : ℕ) : ℝ := ∑ d ∈ n.divisors, adS d\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → (adS n = 2 ↔ n.Prime)) ∧\n  (∀ n : ℕ, 1 ≤ n → (adR n = 3 ↔ n.Prime)) ∧\n  (∀ n : ℕ, 1 ≤ n → adM adR n = adS n)\n",
+   "target_sha256": "5762d4c57188fc72b2bde3ded5320bacc592363289116580f98f158dfd1a53ea",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5762d4c57188fc72b2bde3ded5320bacc592363289116580f98f158dfd1a53ea",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:54:57.558686991Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$C_d(q)=\\binom{d+q-2}{d-1}$, $S(n)=\\sum_{dq=n}C_d(q)$, $R(n)=\\sum_{d\\mid n}S(d)$, $(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$.",
+     "domains": "$n$ positive integers; real-valued sequences.",
+     "quantifiers": "For all positive $n$ each statement holds.",
+     "assumptions": "$n\\ge1$ only.",
+     "conclusions": "$S(n)=2$ iff $n$ prime; $R(n)=3$ iff $n$ prime; $(MR)(n)=S(n)$.",
+     "boundaries": "$n=1$: $S(1)=1$ and $R(1)=1$, so neither equals 2 resp. 3.",
+     "nonvacuity": "$S(2)=2$ and $R(2)=1+2=3$ (source).",
+     "why_useful": "Gives prime criteria for the row-sum sequence A157019 and for A156838, and corrects the transform direction in the OEIS Crossrefs.",
+     "prerequisites": "Positivity of interior entries of composite rows, $S(n)>\\tau(n)\\ge3$ for composite $n$, Möbius inversion."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Prime criteria for the row sums S and R, and the Möbius transform of R",
+     "statement": "Let $C_d(q)=\\binom{d+q-2}{d-1}$, $S(n)=\\sum_{dq=n}C_d(q)$, $R(n)=\\sum_{d\\mid n}S(d)$ (A156838) and $(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$. For positive $n$, $S(n)=2$ if and only if $n$ is prime; $R(n)=3$ if and only if $n$ is prime; and $(MR)(n)=S(n)$.",
+     "motivation": "It gives prime criteria for the row-sum sequence A157019 and for A156838. It also corrects the direction of the transform in the OEIS cross-references.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note.",
+     "contribution": "Möbius inversion of the divisor sum gives $MR=S$. For composite $n$, interior entries of the corresponding row are positive, so $S(n)>\\tau(n)\\ge3$. Together with $S(1)=R(1)=1$ and $S(p)=2$, $R(p)=3$ this gives both criteria."
+    },
+    "zh": {
+     "title": "行和 S 与 R 的素数判别准则,以及 R 的 Möbius 变换",
+     "statement": "设 $C_d(q)=\\binom{d+q-2}{d-1}$,$S(n)=\\sum_{dq=n}C_d(q)$,$R(n)=\\sum_{d\\mid n}S(d)$(A156838),$(Mf)(n)=\\sum_{d\\mid n}\\mu(n/d)f(d)$。对正整数 $n$:$S(n)=2$ 当且仅当 $n$ 为素数;$R(n)=3$ 当且仅当 $n$ 为素数;且 $(MR)(n)=S(n)$。",
+     "motivation": "它给出行和序列 A157019 与 A156838 的素数判别准则,并更正了 OEIS 交叉引用中变换的方向。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。",
+     "contribution": "对除数和作 Möbius 反演得 $MR=S$。对合数 $n$,相应行的内部元素为正,故 $S(n)>\\tau(n)\\ge3$。结合 $S(1)=R(1)=1$、$S(p)=2$、$R(p)=3$,得到两个判别准则。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Elementary, but its composite case uses the bound $S>\\tau$ from c1.",
+     "zh": "它较为初等,但合数情形用到 c1 中的界 $S>\\tau$。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-22ce5d89b0e5db30bff27ef9"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "S(n)=2 iff prime, R(n)=sum_{d|n} S(d) = 3 iff prime, and M R = S are stated for all n>=1 with the same S and M as the paper. n=1 is correctly handled, since S(1)=R(1)=1. R is defined as the divisor sum, which is the source's definition."
+   },
+   "provenance": {
+    "whole_key": "e3e62dee86df59173fab889622f934e8019532c5298c4aae2cbb5b8172609b7a",
+    "child_key": "e1570d8f9f5e2c5830730474570aaad332ec6bb9cad383ae868a748fa1c832e8",
+    "whole_proposal_sha256": "922f4fc7cfea4fc46873659e77a5693ccd74bd3e658632038806d0dd700a65bf",
+    "whole_audit_sha256": "df1f6b5f3c74aa8ccc26e39d7c4364b8eba624a61be53bf329d4d97f3c46a7f8",
+    "proposal_sha256": "60ea4195f1d93f4727605d24094e72e50fb5d33129e269f5dd9f8231cb5110d8",
+    "audit_sha256": "dafacabf38e8a0367827f4cc3d998a77c1efcc82e370241ca54ceb496b389469"
+   }
+  },
+  {
+   "id": "direct-f72d98bab5b098ed572cfa2a",
+   "candidate": "c6",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f798c4b263004ebed7cf4ac9086e31ac321b99b2de6572e64c53efa57996482a",
+    "bytes": 22496,
+    "locator": "quote_1: bytes 13655..13973 sha256 f0f84e639aa642fdc7a879b1267a998d2335620a896712f071ba8d68a00ecdf3"
+   },
+   "lean": "import Mathlib\n\n-- C_d(q) = binom(d+q-2, d-1); used only for d,q ≥ 1\ndef adC (d q : ℕ) : ℕ := Nat.choose (d + q - 2) (d - 1)\n\n-- S(n) = sum_{dq=n} C_d(q)  (empty sum, hence 0, at n = 0)\nnoncomputable def adS (n : ℕ) : ℝ :=\n  ∑ p ∈ Nat.divisorsAntidiagonal n, (adC p.1 p.2 : ℝ)\n\n-- B(n) = sum_k binom(n,k) S(k)\nnoncomputable def adB (n : ℕ) : ℝ := ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * adS k\n\n-- monotone lattice paths from (1,1) with unit right/up steps, encoded as words\n-- (right = true, up = false), ending at (d,q) with d*q = n\ndef adPaths (n : ℕ) : Set (List Bool) :=\n  {w | ∃ d q : ℕ, 1 ≤ d ∧ 1 ≤ q ∧ d * q = n ∧ w.count true = d - 1 ∧ w.count false = q - 1}\n\n-- n-th coefficient of (1/(1-x)) * sum_{d≥1} ((y/(1-y^d)))^d with y = x/(1-x);\n-- terms with d > n have order ≥ d > n, so the sum is cut at d = n\nnoncomputable def adGF (n : ℕ) : ℝ :=\n  ∑ d ∈ Finset.Icc 1 n,\n    ((PowerSeries.coeff n)\n      ((1 - PowerSeries.X : PowerSeries ℝ)⁻¹ *\n        ((PowerSeries.X * (1 - PowerSeries.X : PowerSeries ℝ)⁻¹) *\n          (1 - (PowerSeries.X * (1 - PowerSeries.X : PowerSeries ℝ)⁻¹) ^ d)⁻¹) ^ d))\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → adS n = ((adPaths n).ncard : ℝ)) ∧\n  (∀ n : ℕ, adGF n = adB n)\n",
+   "target_sha256": "8f5b19c3c44a3c333c3ed230966f1d0205c4e503fc960edacb12159e511b0598",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8f5b19c3c44a3c333c3ed230966f1d0205c4e503fc960edacb12159e511b0598",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:55:06.269834561Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$S(n)=\\sum_{dq=n}C_d(q)$ with $C_d(q)=\\binom{d+q-2}{d-1}$; $S(0)=0$; $B(n)=\\sum_{k=0}^n\\binom nk S(k)$. A path is a lattice path from $(1,1)$ with unit right/up steps ending at an integer point $(d,q)$ with $dq=n$.",
+     "domains": "$n$ nonnegative integers; formal power series over $\\mathbb{R}$ (equivalently $\\mathbb{Q}$).",
+     "quantifiers": "For every $n\\ge1$, $S(n)$ equals the number of such paths; for every $n\\ge0$ the coefficient of $x^n$ of the series equals $B(n)$.",
+     "assumptions": "None beyond the definitions.",
+     "conclusions": "Path count equals $S(n)$, and $\\sum_{n\\ge0}B(n)x^n=\\frac1{1-x}\\sum_{d\\ge1}\\bigl(\\frac{y}{1-y^d}\\bigr)^d$ with $y=x/(1-x)$.",
+     "boundaries": "$n=0$: $B(0)=0$ and the series has zero constant term; the sum over $d$ is locally finite since the $d$-th term has order at least $d$.",
+     "nonvacuity": "Source lists $B(0),\\ldots,B(11)=0,1,4,11,28,67,156,359,818,1847,4146,9275$.",
+     "why_useful": "Combinatorial interpretation and a generating function recorded in A157019.",
+     "prerequisites": "Binomial series, $\\sum_{n\\ge k}\\binom nk x^n=x^k/(1-x)^{k+1}$, the generating function for $S$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Lattice-path count for S and generating function of its binomial transform",
+     "statement": "Let $S(n)=\\sum_{dq=n}\\binom{d+q-2}{d-1}$ for $n\\ge1$, $S(0)=0$, and $B(n)=\\sum_{k=0}^n\\binom nk S(k)$. Then $S(n)$ is the number of monotone lattice paths from $(1,1)$ to an integer point on $xy=n$ using unit steps right or up. As formal power series, $\\sum_{n\\ge0}B(n)x^n=\\frac1{1-x}\\sum_{d\\ge1}\\left(\\frac{y}{1-y^d}\\right)^d$ with $y=x/(1-x)$.",
+     "motivation": "It gives a combinatorial interpretation and a generating function recorded in the OEIS entry A157019.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note; the path interpretation is attributed to Rousseau (OEIS comment).",
+     "contribution": "A path to $(d,q)$ is counted by $\\binom{d+q-2}{d-1}$, and summing over $dq=n$ gives $S(n)$. The generating function follows from the binomial series $\\sum_{n\\ge k}\\binom nk x^n=x^k/(1-x)^{k+1}$ applied to the generating function of $S$. The sum over $d$ is locally finite because the $d$-th term has order at least $d$."
+    },
+    "zh": {
+     "title": "S 的格路解释及其二项变换的生成函数",
+     "statement": "对 $n\\ge1$ 令 $S(n)=\\sum_{dq=n}\\binom{d+q-2}{d-1}$,$S(0)=0$,$B(n)=\\sum_{k=0}^n\\binom nk S(k)$。则 $S(n)$ 等于从 $(1,1)$ 出发、每步向右或向上一个单位、终点为曲线 $xy=n$ 上整点的单调格路条数。作为形式幂级数,$\\sum_{n\\ge0}B(n)x^n=\\frac1{1-x}\\sum_{d\\ge1}\\left(\\frac{y}{1-y^d}\\right)^d$,其中 $y=x/(1-x)$。",
+     "motivation": "它给出了 OEIS 条目 A157019 中记录的组合解释与生成函数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明;格路解释归功于 Rousseau(OEIS 评论)。",
+     "contribution": "到 $(d,q)$ 的路径有 $\\binom{d+q-2}{d-1}$ 条,对 $dq=n$ 求和得 $S(n)$。生成函数由二项级数 $\\sum_{n\\ge k}\\binom nk x^n=x^k/(1-x)^{k+1}$ 作用于 $S$ 的生成函数得到。对 $d$ 的求和是局部有限的,因为第 $d$ 项的阶至少为 $d$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Independent of the prime-criteria chain; it needs formal power series and binomial sums.",
+     "zh": "它独立于素数判别准则这条链,需要形式幂级数与二项和。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Paths are encoded as Boolean words with #true=d-1 and #false=q-1 for some d,q>=1 with dq=n. Distinct endpoints give distinct count pairs, so the set is a disjoint union and its ncard is the sum of C_d(q) as in the source. The generating function is the source's (1/(1-x)) * sum_d (y/(1-y^d))^d with y = x/(1-x), compared with B(n) for all n>=0 with S(0)=0 (adS 0 is an empty sum). This is faithful."
+   },
+   "provenance": {
+    "whole_key": "e3e62dee86df59173fab889622f934e8019532c5298c4aae2cbb5b8172609b7a",
+    "child_key": "cc58084f3066724e9eac9fa7b7f44c886eb62099ca741aa1ba72acb9bdd31009",
+    "whole_proposal_sha256": "922f4fc7cfea4fc46873659e77a5693ccd74bd3e658632038806d0dd700a65bf",
+    "whole_audit_sha256": "df1f6b5f3c74aa8ccc26e39d7c4364b8eba624a61be53bf329d4d97f3c46a7f8",
+    "proposal_sha256": "63d0209383875ad547208e45805eea18641e811883a6b9717ad8793166b5506c",
+    "audit_sha256": "400f043d1ac94d5104a9c0e697f49506a04904d4447fea0ca3d1dc39b64f1df4"
+   }
+  },
+  {
+   "id": "direct-e6af7cb4295381598adea670",
+   "candidate": "c7",
+   "claims": [
+    "s8"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f798c4b263004ebed7cf4ac9086e31ac321b99b2de6572e64c53efa57996482a",
+    "bytes": 22496,
+    "locator": "quote_1: bytes 15724..15926 sha256 fd9e167090e1cae226853c19fef0d84a713254e409021e38d9de94106573594d"
+   },
+   "lean": "import Mathlib\n\n-- A343553(n): sum over weakly increasing positive tuples of length n ending in n of the gcd of the entries\nnoncomputable def adG (n : ℕ) : ℕ :=\n  ∑ᶠ (x : Fin n → Fin (n + 1)) (_ : Monotone x ∧ (∀ i, 1 ≤ (x i : ℕ)) ∧\n      (∀ i : Fin n, i.val + 1 = n → (x i : ℕ) = n)),\n    Finset.univ.gcd (fun i => (x i : ℕ))\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 2 ≤ n →\n    Nat.choose (2 * n - 2) (n - 1) ≤ adG n ∧\n    adG n ≤ Nat.choose (2 * n - 2) (n - 1) + (n - 1) * 2 ^ (n + n / 2 - 2)) ∧\n  Filter.Tendsto (fun n : ℕ => (adG n : ℝ) / ((4 : ℝ) ^ (n - 1) / Real.sqrt (Real.pi * n)))\n    Filter.atTop (nhds 1)\n",
+   "target_sha256": "e814a171c623ed888988740df3d2eb486c40bfc3164723f7f219ed735e35cf09",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e814a171c623ed888988740df3d2eb486c40bfc3164723f7f219ed735e35cf09",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:55:16.169657968Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$G(n)=\\mathrm{A343553}(n)$ = sum, over all weakly increasing tuples $1\\le x_1\\le\\cdots\\le x_n=n$ of positive integers, of $\\gcd(x_1,\\ldots,x_n)$ (the source derives $G(n)=\\sum_{k\\mid n}\\varphi(k)C_n(n/k)$).",
+     "domains": "$n$ integer $\\ge2$ for the bounds; $n\\to\\infty$ for the asymptotic.",
+     "quantifiers": "For all $n\\ge2$ the double inequality; and the limit as $n\\to\\infty$.",
+     "assumptions": "$n\\ge2$ for the inequality.",
+     "conclusions": "$\\binom{2n-2}{n-1}\\le G(n)\\le\\binom{2n-2}{n-1}+(n-1)2^{n+\\lfloor n/2\\rfloor-2}$, and $G(n)\\sqrt{\\pi n}/4^{n-1}\\to1$.",
+     "boundaries": "$n=2$: $G(2)=3$ lies in $[2,4]$. $G(1)=1$ is excluded from the bound.",
+     "nonvacuity": "$n=2$: tuples $(1,2),(2,2)$ give $1+2=3$.",
+     "why_useful": "Proves Kotesovec's asymptotic for A343553 and quantifies the error.",
+     "prerequisites": "The divisor formula $G(n)=\\sum_{k\\mid n}\\varphi(k)C_n(n/k)$, the totient weights $k\\ge2$ summing to $n-1$, Stirling's formula."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Two-sided bound and asymptotics for the gcd-weighted count A343553",
+     "statement": "For $n\\ge1$ let $G(n)$ be the sum, over all integer tuples $1\\le x_1\\le\\cdots\\le x_n=n$, of $\\gcd(x_1,\\dots,x_n)$ (OEIS A343553). For $n\\ge2$, $\\binom{2n-2}{n-1}\\le G(n)\\le\\binom{2n-2}{n-1}+(n-1)\\,2^{\\,n+\\lfloor n/2\\rfloor-2}$. Consequently $G(n)\\sqrt{\\pi n}/4^{n-1}\\to1$, that is, $G(n)\\sim 4^{n-1}/\\sqrt{\\pi n}$.",
+     "motivation": "It proves the asymptotic recorded in A343553 and quantifies the error.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note; the asymptotic was first recorded by V. Kotesovec in A343553 (Formula, 23 May 2021).",
+     "contribution": "The proof derives $G(n)=\\sum_{k\\mid n}\\varphi(k)C_n(n/k)$. The term $k=1$ gives the main term $\\binom{2n-2}{n-1}$. The other terms are bounded using that the weights $\\varphi(k)$ for $k\\ge2$ sum to $n-1$. Stirling's formula then gives the asymptotic."
+    },
+    "zh": {
+     "title": "gcd 加权计数 A343553 的双侧界与渐近式",
+     "statement": "对 $n\\ge1$,令 $G(n)$ 为对所有满足 $1\\le x_1\\le\\cdots\\le x_n=n$ 的整数元组取 $\\gcd(x_1,\\dots,x_n)$ 之和(OEIS A343553)。对 $n\\ge2$,$\\binom{2n-2}{n-1}\\le G(n)\\le\\binom{2n-2}{n-1}+(n-1)\\,2^{\\,n+\\lfloor n/2\\rfloor-2}$。因此 $G(n)\\sqrt{\\pi n}/4^{n-1}\\to1$,即 $G(n)\\sim 4^{n-1}/\\sqrt{\\pi n}$。",
+     "motivation": "它证明了 A343553 中记录的渐近式,并给出了误差的量化估计。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明;渐近式最早由 V. Kotesovec 记录于 A343553(Formula,2021 年 5 月 23 日)。",
+     "contribution": "证明先推出 $G(n)=\\sum_{k\\mid n}\\varphi(k)C_n(n/k)$。$k=1$ 项给出主项 $\\binom{2n-2}{n-1}$。其余各项利用 $k\\ge2$ 的权重 $\\varphi(k)$ 之和为 $n-1$ 来估计。再由 Stirling 公式得到渐近式。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It combines the divisor formula, careful binomial estimates and Stirling's formula, with no help from the other targets.",
+     "zh": "它结合了除数公式、细致的二项式估计与 Stirling 公式,且不能借助其他目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "adG is the finsum of the gcd over monotone tuples Fin n -> {0..n} with entries >=1 and last entry n, the source's A343553 tuple definition; the set is finite so the finsum is the true sum. The double inequality is stated for n>=2 with floor division n/2 as in the source (n+n/2-2 is safe for n>=2), and the asymptotic G(n) ~ 4^(n-1)/sqrt(pi n) is encoded as Tendsto of the ratio to 1."
+   },
+   "provenance": {
+    "whole_key": "e3e62dee86df59173fab889622f934e8019532c5298c4aae2cbb5b8172609b7a",
+    "child_key": "b343a4ab136dd31ff3d49b724ceefc1e14706d59776e88f8ad8c170c2a983c46",
+    "whole_proposal_sha256": "922f4fc7cfea4fc46873659e77a5693ccd74bd3e658632038806d0dd700a65bf",
+    "whole_audit_sha256": "df1f6b5f3c74aa8ccc26e39d7c4364b8eba624a61be53bf329d4d97f3c46a7f8",
+    "proposal_sha256": "de5c0aa824e17b22001fe2bcfff51cafc987cead71fa336de37a7e971d01b499",
+    "audit_sha256": "6d871064db33377b0ca08c9ba0c293b0aa6c4c9b90bbb49f4db228c73480be4e"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s6"
+   ],
+   "title": "OEIS matrices A145352/A156839 row sums",
+   "reason": "source_incomplete: the statement refers to OEIS sequences A145352, A156839 and A332470 whose defining matrices are not given in the manuscript (only cited), so no self-contained statement can be formalized faithfully; it is largely an identification of OEIS entries."
+  }
+ ]
+}

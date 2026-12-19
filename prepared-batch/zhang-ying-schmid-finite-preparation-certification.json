@@ -1,0 +1,460 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "zhang-ying-schmid-finite-preparation-certification",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25415223-a-finite-preparation-bound-for-zhang-ying-and-schmid-s-nonclassicality",
+  "revision": "a1d44897e7646fb8e67b342a714cc3c9a6fd9896",
+  "tree": "dea609ffa771e91d34398e92d643355a3bea0ca1"
+ },
+ "archive_sha256": "ceee2fe7d6aa180b6f92349b483bd9515b5abfd35b5fea4f2e36f3538048d74c",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25415223\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25415224\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 13242, \"sha256\": \"ceee2fe7d6aa180b6f92349b483bd9515b5abfd35b5fea4f2e36f3538048d74c\", \"url\": \"/api/v1/collected-papers/zhang-ying-schmid-finite-preparation-certification/files/source?version=2\"}, \"work\": \"zhang-ying-schmid-finite-preparation-certification\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.out not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-10d6465bcf1d9279e14de334",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1d464dfc848816091936f551067bf20308507c8733931346468226d3d31eb5e1",
+    "bytes": 18700,
+    "locator": "quote_1: bytes 4567..4763 sha256 733cdb40bfabaf91dee6eaaa827533dbc0b61edfcac161bcd633d312ca5101a1"
+   },
+   "lean": "import Mathlib\n\n-- density matrices on C^d (source: Section 1, \"density matrices on C^d\")\nopen ComplexOrder in\ndef IsDensity {d : ℕ} (ρ : Matrix (Fin d) (Fin d) ℂ) : Prop := ρ.PosSemidef ∧ ρ.trace = 1\n\n-- POVM: M_b ⪰ 0, ∑ M_b = I\nopen ComplexOrder in\ndef IsPOVM {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  (∀ b, (M b).PosSemidef) ∧ ∑ b, M b = 1\n\n-- response polytope P_M, eq. (P)\ndef respPoly {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Set (Fin m → ℝ) :=\n  {r | (∀ b, 0 ≤ r b) ∧ ∑ b, r b = 1 ∧\n    ∀ β : Fin m → ℝ, ∑ b, (β b : ℂ) • M b = 0 → ∑ b, β b * r b = 0}\n\n-- noncontextual table for a preparation family ρ : A → matrices (eqs. table, prep)\ndef NC {d m : ℕ} {A : Type} (M : Fin m → Matrix (Fin d) (Fin d) ℂ)\n    (ρ : A → Matrix (Fin d) (Fin d) ℂ) (p : A → Fin m → ℝ) : Prop :=\n  ∃ (Λ : Type) (μ : A → Λ → ℝ) (ξ : Λ → Fin m → ℝ),\n    (∀ a l, 0 ≤ μ a l) ∧ (∀ a, HasSum (μ a) 1) ∧ (∀ l, ξ l ∈ respPoly M) ∧\n    (∀ a b, HasSum (fun l => μ a l * ξ l b) (p a b)) ∧\n    ∀ (F : Finset A) (α : A → ℝ), ∑ a ∈ F, (α a : ℂ) • ρ a = 0 →\n      ∀ l, ∑ a ∈ F, α a * μ a l = 0\n\n-- Born table\nnoncomputable def born {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ)\n    (ρ : Matrix (Fin d) (Fin d) ℂ) (b : Fin m) : ℝ := (Matrix.trace (ρ * M b)).re\n\n-- classical POVM: Born table over all density matrices is noncontextual\ndef IsClassical {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  NC M (fun ρ : {ρ : Matrix (Fin d) (Fin d) ℂ // IsDensity ρ} => ρ.1)\n    (fun ρ => born M ρ.1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (d m : ℕ), 1 ≤ d → 1 ≤ m → ∀ M : Fin m → Matrix (Fin d) (Fin d) ℂ, IsPOVM M →\n    ¬ IsClassical M →\n    ∃ (n : ℕ) (ρ : Fin n → Matrix (Fin d) (Fin d) ℂ) (w : Fin n → Fin m → ℝ) (c : ℝ),\n      1 ≤ n ∧ (∀ a, IsDensity (ρ a)) ∧\n      (∀ q : Fin n → Fin m → ℝ, NC M ρ q → ∑ a, ∑ b, w a b * q a b ≤ c) ∧\n      c < ∑ a, ∑ b, w a b * born M (ρ a) b\n",
+   "target_sha256": "720e0ac7f70a6ff17b247cef7877d1002fdcfb4bffe58894e87605a2e340128c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "720e0ac7f70a6ff17b247cef7877d1002fdcfb4bffe58894e87605a2e340128c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:51:42.671671812Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Response polytope $P_M=\\{r\\in\\mathbb R^m: r_b\\ge0,\\sum_b r_b=1,\\ \\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0\\ (\\beta\\in\\mathbb R^m)\\}$. For a family $\\rho=(\\rho_a)_{a\\in A}$ of density matrices a real table $p=(p_{ab})$ is noncontextual if there are a discrete set $\\Lambda$, weights $\\mu_a(\\lambda)\\ge0$ summing to one for each $a$, and responses $\\xi(\\lambda)\\in P_M$ with $p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$ and, for every finite $F\\subset A$ and real $(\\alpha_a)_{a\\in F}$, $\\sum_{a\\in F}\\alpha_a\\rho_a=0\\Rightarrow\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$ for all $\\lambda$ (sums are over summable nonnegative families). $M$ is classical if the Born table $p_{\\rho b}=\\mathrm{Tr}(\\rho M_b)$ indexed by all density matrices $\\rho$ is noncontextual; nonclassical otherwise.",
+     "domains": "$d,m\\ge1$ natural numbers; $M=(M_b)_{b=1}^m$ a POVM of $d\\times d$ complex matrices ($M_b\\succeq0$, $\\sum_bM_b=I_d$); $n\\ge1$ natural; $\\rho_a$ density matrices on $\\mathbb C^d$; $w_{ab},c$ real; $q$ a real $n\\times m$ table.",
+     "quantifiers": "For all $d,m\\ge1$ and all POVMs $M$: if $M$ is nonclassical then there exist $n\\ge1$, $\\rho_1..\\rho_n$, $w$, $c$ such that for all noncontextual tables $q$ on $(\\rho_a)$, $\\sum w_{ab}q_{ab}\\le c$, and $\\sum w_{ab}\\mathrm{Tr}(\\rho_aM_b)>c$.",
+     "assumptions": "$M$ is a POVM on $\\mathbb C^d$ with $m$ outcomes and is nonclassical.",
+     "conclusions": "There is a finite family of density matrices and a linear functional (w,c) bounding every noncontextual table by $c$ while the quantum Born table strictly exceeds $c$.",
+     "boundaries": "$n\\ge1$ required; $d=1$ or trivial POVMs are classical so the hypothesis excludes them; the inequality is strict only for the quantum table.",
+     "nonvacuity": "Nonclassical POVMs exist for $d\\ge2$ (the statement is the content of ZYS Conjecture 1; the nonclassical hypothesis is satisfiable e.g. by informationally rich qubit measurements per ZYS). Noncontextual tables exist for every family (the paper notes the empty and trivial-weights models), so the inequality is non-trivial.",
+     "why_useful": "Settles Zhang–Ying–Schmid Conjecture 1: nonclassicality of a measurement is always witnessed by finitely many preparations via a noncontextuality inequality retaining all linear preparation and effect identities.",
+     "prerequisites": "Compression of responses to polytope vertices (Lemma 2), compactness/finite-to-global model (Lemma 3), and strict separation of a point from a compact convex set."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Finite-preparation noncontextuality inequality for nonclassical measurements",
+     "statement": "Let $M=(M_b)_{b=1}^m$ be a POVM on $\\mathbb C^d$ ($M_b\\succeq0$, $\\sum_bM_b=I_d$). The response polytope is $P_M=\\{r\\in\\mathbb R^m: r_b\\ge0,\\ \\sum_b r_b=1,\\ \\text{and } \\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0\\text{ for all }\\beta\\in\\mathbb R^m\\}$. For a family $\\rho=(\\rho_a)_{a\\in A}$ of density matrices, a real table $p=(p_{ab})$ is noncontextual if there exist a discrete set $\\Lambda$, weights $\\mu_a(\\lambda)\\ge0$ with $\\sum_\\lambda\\mu_a(\\lambda)=1$ for each $a$, and responses $\\xi(\\lambda)\\in P_M$ such that $p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$ and, for every finite $F\\subset A$ and real $(\\alpha_a)_{a\\in F}$, $\\sum_{a\\in F}\\alpha_a\\rho_a=0$ implies $\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$ for all $\\lambda$. $M$ is classical if the Born table $p_{\\rho b}=\\mathrm{Tr}(\\rho M_b)$, indexed by all density matrices $\\rho$, is noncontextual; otherwise $M$ is nonclassical. Statement: for all $d,m\\ge1$ and every nonclassical POVM $M$ on $\\mathbb C^d$ with $m$ outcomes, there exist $n\\ge1$, density matrices $\\rho_1,\\dots,\\rho_n$, real numbers $w_{ab}$ ($1\\le a\\le n$, $1\\le b\\le m$) and a real $c$ such that every noncontextual table $q$ on $(\\rho_a)_{a\\le n}$ satisfies $\\sum_{a,b}w_{ab}q_{ab}\\le c$, while $\\sum_{a,b}w_{ab}\\mathrm{Tr}(\\rho_aM_b)>c$.",
+     "motivation": "Zhang, Ying and Schmid asked whether the nonclassicality of a measurement can always be witnessed by a noncontextuality inequality that involves only finitely many preparations while retaining all linear preparation and effect identities. A finite certificate is what an experiment could actually test.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It answers Conjecture 1 of Zhang, Ying and Schmid (arXiv:2504.02944v3, Section 4.3). The vertex reduction follows the style of Schmid, Spekkens and Wolfe.",
+     "contribution": "A vertex-compression lemma turns noncontextuality into a linear feasibility problem with finitely many ontic states. Compactness then shows that if every finite family of density matrices had a noncontextual Born table, so would the family of all density matrices, contradicting nonclassicality. Hence some finite family fails, and strict separation of a point from a compact convex set yields the inequality."
+    },
+    "zh": {
+     "title": "非经典测量的有限制备非情境性不等式",
+     "statement": "设 $M=(M_b)_{b=1}^m$ 为 $\\mathbb C^d$ 上的 POVM（$M_b\\succeq0$，$\\sum_bM_b=I_d$）。响应多面体为 $P_M=\\{r\\in\\mathbb R^m: r_b\\ge0,\\ \\sum_b r_b=1,\\ 且对所有 \\beta\\in\\mathbb R^m，\\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0\\}$。对密度矩阵族 $\\rho=(\\rho_a)_{a\\in A}$，实表 $p=(p_{ab})$ 称为非情境的，若存在离散集 $\\Lambda$、权重 $\\mu_a(\\lambda)\\ge0$（对每个 $a$ 满足 $\\sum_\\lambda\\mu_a(\\lambda)=1$）以及响应 $\\xi(\\lambda)\\in P_M$，使得 $p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$，并且对每个有限 $F\\subset A$ 和实数 $(\\alpha_a)_{a\\in F}$，由 $\\sum_{a\\in F}\\alpha_a\\rho_a=0$ 可推出对所有 $\\lambda$ 有 $\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$。若以全体密度矩阵 $\\rho$ 为指标的 Born 表 $p_{\\rho b}=\\mathrm{Tr}(\\rho M_b)$ 是非情境的，则称 $M$ 是经典的，否则称为非经典的。命题：对所有 $d,m\\ge1$ 及 $\\mathbb C^d$ 上任意 $m$ 个结果的非经典 POVM $M$，存在 $n\\ge1$、密度矩阵 $\\rho_1,\\dots,\\rho_n$、实数 $w_{ab}$（$1\\le a\\le n$，$1\\le b\\le m$）及实数 $c$，使得 $(\\rho_a)_{a\\le n}$ 上每个非情境表 $q$ 都满足 $\\sum_{a,b}w_{ab}q_{ab}\\le c$，而 $\\sum_{a,b}w_{ab}\\mathrm{Tr}(\\rho_aM_b)>c$。",
+     "motivation": "Zhang、Ying 与 Schmid 提出：测量的非经典性是否总能由只涉及有限多个制备、且保留全部线性制备与效应恒等式的非情境性不等式来见证。有限的证书才是实验上真正可检验的。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Zhang、Ying 与 Schmid 的猜想 1（arXiv:2504.02944v3，第 4.3 节）。顶点约化沿用 Schmid、Spekkens 与 Wolfe 的方法。",
+     "contribution": "顶点压缩引理把非情境性化为只含有限个本体态的线性可行性问题。再由紧致性：若每个有限密度矩阵族的 Born 表都是非情境的，则全体密度矩阵的 Born 表也是，与非经典性矛盾。故存在失败的有限族，再用点与紧凸集的严格分离得到不等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The main theorem; it is best read after the two lemmas it relies on.",
+     "zh": "主定理；宜在读完其所依赖的两个引理之后阅读。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-7085b44a4d05a10eab1726ca"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-df3e1027dc6776f8abbca2ae"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "respPoly, NC (Lambda : Type, mu >= 0 with HasSum 1, xi in P_M, HasSum for p_ab, and the relation implication over every finite F and real alpha) and IsClassical (NC over the subtype of all density matrices) follow eqs. (P), (table), (prep) and the classicality definition. The conclusion has exists n>=1, density rho, w, c, with 'forall NC q, sum w q <= c' and 'c < sum w * Born'. This is exactly Theorem 1 under hypothesis POVM and not classical. The Born table is the real part of the trace, which equals the trace for Hermitian matrices, so this is harmless. There is no truncated-arithmetic issue."
+   },
+   "provenance": {
+    "whole_key": "bf79d014f90bb39e38ce5d29326e88c4153e85a6054d4c21df3cb1d1ba932713",
+    "child_key": "51dde532e35db72ed31d5abbeaef392322c686e4877d7948160a3238687639dd",
+    "whole_proposal_sha256": "4254c701550f3b756ba854c597a5e18f79e1989b2dc37ddbd585277d4ce89508",
+    "whole_audit_sha256": "9a4f206f073191024f19ff080c8ed2dcf1ecacc4e8eadf747f98be816fceec1d",
+    "proposal_sha256": "4ed1d2d2ebbd168b2c62260226adb10288b4b2dde01d3d1f1100cb2931dc7a49",
+    "audit_sha256": "157277faa9f35db20c4ad1041a51f849e1d6ef61276fb7c16303074790bd9d1e"
+   }
+  },
+  {
+   "id": "direct-7085b44a4d05a10eab1726ca",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1d464dfc848816091936f551067bf20308507c8733931346468226d3d31eb5e1",
+    "bytes": 18700,
+    "locator": "quote_1: bytes 6136..6276 sha256 16e44176eac259b0674c7dbf6456063ba0ea58923337296f1b2d10163b5d9e0f"
+   },
+   "lean": "import Mathlib\n\n-- density matrices on C^d (source: Section 1, \"density matrices on C^d\")\nopen ComplexOrder in\ndef IsDensity {d : ℕ} (ρ : Matrix (Fin d) (Fin d) ℂ) : Prop := ρ.PosSemidef ∧ ρ.trace = 1\n\n-- POVM: M_b ⪰ 0, ∑ M_b = I\nopen ComplexOrder in\ndef IsPOVM {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  (∀ b, (M b).PosSemidef) ∧ ∑ b, M b = 1\n\n-- response polytope P_M, eq. (P)\ndef respPoly {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Set (Fin m → ℝ) :=\n  {r | (∀ b, 0 ≤ r b) ∧ ∑ b, r b = 1 ∧\n    ∀ β : Fin m → ℝ, ∑ b, (β b : ℂ) • M b = 0 → ∑ b, β b * r b = 0}\n\n-- noncontextual table for a preparation family ρ : A → matrices (eqs. table, prep)\ndef NC {d m : ℕ} {A : Type} (M : Fin m → Matrix (Fin d) (Fin d) ℂ)\n    (ρ : A → Matrix (Fin d) (Fin d) ℂ) (p : A → Fin m → ℝ) : Prop :=\n  ∃ (Λ : Type) (μ : A → Λ → ℝ) (ξ : Λ → Fin m → ℝ),\n    (∀ a l, 0 ≤ μ a l) ∧ (∀ a, HasSum (μ a) 1) ∧ (∀ l, ξ l ∈ respPoly M) ∧\n    (∀ a b, HasSum (fun l => μ a l * ξ l b) (p a b)) ∧\n    ∀ (F : Finset A) (α : A → ℝ), ∑ a ∈ F, (α a : ℂ) • ρ a = 0 →\n      ∀ l, ∑ a ∈ F, α a * μ a l = 0\n\n-- Lemma (compression): v lists the vertices v^1..v^k of P_M injectively\ndef wishpool_target_prop : Prop :=\n  ∀ (d m : ℕ), 1 ≤ d → 1 ≤ m → ∀ M : Fin m → Matrix (Fin d) (Fin d) ℂ, IsPOVM M →\n  ∀ (k : ℕ) (v : Fin k → Fin m → ℝ), Function.Injective v →\n    Set.range v = (respPoly M).extremePoints ℝ →\n  ∀ (A : Type) (ρ : A → Matrix (Fin d) (Fin d) ℂ) (p : A → Fin m → ℝ),\n    NC M ρ p ↔\n      ∃ t : A → Fin k → ℝ,\n        (∀ a i, 0 ≤ t a i) ∧ (∀ a, ∑ i, t a i = 1) ∧\n        (∀ a b, p a b = ∑ i, t a i * v i b) ∧\n        ∀ (F : Finset A) (α : A → ℝ), ∑ a ∈ F, (α a : ℂ) • ρ a = 0 →\n          ∀ i, ∑ a ∈ F, α a * t a i = 0\n",
+   "target_sha256": "47ff5e2d974b8436dff5d960aec54ccdb5faa2cf86a5f08599c24b1fdb58c63b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "47ff5e2d974b8436dff5d960aec54ccdb5faa2cf86a5f08599c24b1fdb58c63b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:51:53.323428757Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$P_M$, noncontextual table as in the main theorem; $v^1,\\ldots,v^k$ are the vertices (extreme points) of the compact polytope $P_M$, listed without repetition.",
+     "domains": "$d,m\\ge1$; $M$ a POVM; $A$ any index set; $\\rho_a$ density-matrix-valued (arbitrary matrices suffice in the statement); $p_{ab}$ real; $t_{ai}$ real.",
+     "quantifiers": "For all $A$, preparations $\\rho$, tables $p$: ($p$ noncontextual) iff there exists $t_{ai}\\ge0$ with $\\sum_it_{ai}=1$, $p_{ab}=\\sum_it_{ai}v^i_b$, and for every finite $F\\subset A$ and real $\\alpha$ with $\\sum_{F}\\alpha_a\\rho_a=0$: $\\sum_F\\alpha_at_{ai}=0$ for each $i$.",
+     "assumptions": "$M$ a POVM; $v$ an injective enumeration of the extreme points of $P_M$.",
+     "conclusions": "Equivalence of general noncontextual models with vertex-supported models with $\\Lambda=\\{1..k\\}$.",
+     "boundaries": "Empty $A$ allowed (both sides true); $A$ may be infinite; $k\\ge1$.",
+     "nonvacuity": "$P_M$ is nonempty (Born vector of any density matrix) and a compact polytope, so $k\\ge1$ vertices exist (source, Section 2).",
+     "why_useful": "Reduces noncontextuality to a linear feasibility problem with finitely many ontic states; drives compactness and separation.",
+     "prerequisites": "Krein–Milman/Minkowski for polytopes; summability manipulations; vertex reduction of Schmid–Spekkens–Wolfe."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Compression of noncontextual models to the vertices of the response polytope",
+     "statement": "Let $M=(M_b)_{b=1}^m$ be a POVM on $\\mathbb C^d$. The response polytope is $P_M=\\{r\\in\\mathbb R^m: r_b\\ge0,\\ \\sum_b r_b=1,\\ \\text{and } \\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0\\text{ for all }\\beta\\in\\mathbb R^m\\}$. For a family $\\rho=(\\rho_a)_{a\\in A}$, a real table $p=(p_{ab})$ is noncontextual if there exist a discrete set $\\Lambda$, weights $\\mu_a(\\lambda)\\ge0$ with $\\sum_\\lambda\\mu_a(\\lambda)=1$ for each $a$, and responses $\\xi(\\lambda)\\in P_M$ such that $p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$ and, for every finite $F\\subset A$ and real $(\\alpha_a)_{a\\in F}$, $\\sum_{a\\in F}\\alpha_a\\rho_a=0$ implies $\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$ for all $\\lambda$. Let $v^1,\\dots,v^k$ be the vertices (extreme points) of the compact polytope $P_M$, listed without repetition. Statement: for every index set $A$ (possibly empty or infinite), preparations $\\rho_a$ and real table $p=(p_{ab})$, the table $p$ is noncontextual if and only if there are weights $t_{ai}\\ge0$ ($a\\in A$, $1\\le i\\le k$) with $\\sum_it_{ai}=1$ for each $a$, $p_{ab}=\\sum_it_{ai}v^i_b$, and for every finite $F\\subset A$ and real $(\\alpha_a)_{a\\in F}$ with $\\sum_{a\\in F}\\alpha_a\\rho_a=0$ one has $\\sum_{a\\in F}\\alpha_at_{ai}=0$ for each $i$.",
+     "motivation": "It reduces noncontextuality, which a priori allows arbitrary ontic state spaces, to a linear feasibility problem with only $k$ ontic states, which is what makes compactness and separation arguments possible.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It follows the vertex reduction of Schmid, Spekkens and Wolfe (Section IV B).",
+     "contribution": "Each response $\\xi(\\lambda)\\in P_M$ is written as a convex combination of the vertices. The weights $\\mu_a(\\lambda)$ are split accordingly, and summing over $\\lambda$ gives weights $t_{ai}$ that inherit the linear relations. The converse is immediate by taking $\\Lambda=\\{1,\\dots,k\\}$ and $\\xi(i)=v^i$."
+    },
+    "zh": {
+     "title": "非情境模型向响应多面体顶点的压缩",
+     "statement": "设 $M=(M_b)_{b=1}^m$ 为 $\\mathbb C^d$ 上的 POVM。响应多面体为 $P_M=\\{r\\in\\mathbb R^m: r_b\\ge0,\\ \\sum_b r_b=1,\\ 且对所有 \\beta\\in\\mathbb R^m，\\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0\\}$。对族 $\\rho=(\\rho_a)_{a\\in A}$，实表 $p=(p_{ab})$ 称为非情境的，若存在离散集 $\\Lambda$、权重 $\\mu_a(\\lambda)\\ge0$（对每个 $a$ 满足 $\\sum_\\lambda\\mu_a(\\lambda)=1$）以及响应 $\\xi(\\lambda)\\in P_M$，使得 $p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$，并且对每个有限 $F\\subset A$ 和实数 $(\\alpha_a)_{a\\in F}$，由 $\\sum_{a\\in F}\\alpha_a\\rho_a=0$ 可推出对所有 $\\lambda$ 有 $\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$。设 $v^1,\\dots,v^k$ 为紧多面体 $P_M$ 的顶点（极点），无重复列出。命题：对任意指标集 $A$（可空或无限）、制备 $\\rho_a$ 与实表 $p=(p_{ab})$，$p$ 非情境当且仅当存在权重 $t_{ai}\\ge0$（$a\\in A$，$1\\le i\\le k$），使对每个 $a$ 有 $\\sum_it_{ai}=1$，$p_{ab}=\\sum_it_{ai}v^i_b$，并且对每个有限 $F\\subset A$ 及实数 $(\\alpha_a)_{a\\in F}$，若 $\\sum_{a\\in F}\\alpha_a\\rho_a=0$，则对每个 $i$ 有 $\\sum_{a\\in F}\\alpha_at_{ai}=0$。",
+     "motivation": "它把原本允许任意本体态空间的非情境性化为只有 $k$ 个本体态的线性可行性问题，从而使紧致性与分离论证成为可能。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。该引理沿用 Schmid、Spekkens 与 Wolfe 的顶点约化（第 IV B 节）。",
+     "contribution": "把每个响应 $\\xi(\\lambda)\\in P_M$ 写成顶点的凸组合，相应地拆分权重 $\\mu_a(\\lambda)$，再对 $\\lambda$ 求和得到继承线性关系的权重 $t_{ai}$。反方向取 $\\Lambda=\\{1,\\dots,k\\}$、$\\xi(i)=v^i$ 即得。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained and elementary: it is a convex-combination argument with no compactness needed.",
+     "zh": "自成一体且较初等：只需凸组合论证，无需紧致性。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The vertex list v is encoded as an injective enumeration whose range is the extreme-point set of respPoly M. It is quantified universally, which is the right reading of 'let the vertices be v^1..v^k' because such an enumeration exists. The iff has the same weights t >= 0, normalization, p = sum t v, and the relation implication for each vertex i over finite F, exactly as in eqs. (fixed) and (fixed-rel), for arbitrary A including infinite and empty."
+   },
+   "provenance": {
+    "whole_key": "bf79d014f90bb39e38ce5d29326e88c4153e85a6054d4c21df3cb1d1ba932713",
+    "child_key": "db9c18fb3aecc6f9b272cca1c30227d48606526408a0be072f6e87a06ba2d702",
+    "whole_proposal_sha256": "4254c701550f3b756ba854c597a5e18f79e1989b2dc37ddbd585277d4ce89508",
+    "whole_audit_sha256": "9a4f206f073191024f19ff080c8ed2dcf1ecacc4e8eadf747f98be816fceec1d",
+    "proposal_sha256": "a262c7500f3769bec680b74f5321f4a2cb158c35c6d2120ce725459888af6f61",
+    "audit_sha256": "c1016a4b3a1a7c2ad68c3366e29e387be0699afcb215cf317f697eb514444f06"
+   }
+  },
+  {
+   "id": "direct-df3e1027dc6776f8abbca2ae",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1d464dfc848816091936f551067bf20308507c8733931346468226d3d31eb5e1",
+    "bytes": 18700,
+    "locator": "quote_1: bytes 7602..7801 sha256 107b9d39b9ac59ae21658cd42c87589cb6af0788769264712f53f355b1e08bf5"
+   },
+   "lean": "import Mathlib\n\n-- density matrices on C^d (source: Section 1, \"density matrices on C^d\")\nopen ComplexOrder in\ndef IsDensity {d : ℕ} (ρ : Matrix (Fin d) (Fin d) ℂ) : Prop := ρ.PosSemidef ∧ ρ.trace = 1\n\n-- POVM: M_b ⪰ 0, ∑ M_b = I\nopen ComplexOrder in\ndef IsPOVM {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  (∀ b, (M b).PosSemidef) ∧ ∑ b, M b = 1\n\n-- response polytope P_M, eq. (P)\ndef respPoly {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Set (Fin m → ℝ) :=\n  {r | (∀ b, 0 ≤ r b) ∧ ∑ b, r b = 1 ∧\n    ∀ β : Fin m → ℝ, ∑ b, (β b : ℂ) • M b = 0 → ∑ b, β b * r b = 0}\n\n-- noncontextual table for a preparation family ρ : A → matrices (eqs. table, prep)\ndef NC {d m : ℕ} {A : Type} (M : Fin m → Matrix (Fin d) (Fin d) ℂ)\n    (ρ : A → Matrix (Fin d) (Fin d) ℂ) (p : A → Fin m → ℝ) : Prop :=\n  ∃ (Λ : Type) (μ : A → Λ → ℝ) (ξ : Λ → Fin m → ℝ),\n    (∀ a l, 0 ≤ μ a l) ∧ (∀ a, HasSum (μ a) 1) ∧ (∀ l, ξ l ∈ respPoly M) ∧\n    (∀ a b, HasSum (fun l => μ a l * ξ l b) (p a b)) ∧\n    ∀ (F : Finset A) (α : A → ℝ), ∑ a ∈ F, (α a : ℂ) • ρ a = 0 →\n      ∀ l, ∑ a ∈ F, α a * μ a l = 0\n\n-- Lemma (compactness): a table is noncontextual if all its finite restrictions are\ndef wishpool_target_prop : Prop :=\n  ∀ (d m : ℕ), 1 ≤ d → 1 ≤ m → ∀ M : Fin m → Matrix (Fin d) (Fin d) ℂ, IsPOVM M →\n  ∀ (A : Type) (ρ : A → Matrix (Fin d) (Fin d) ℂ) (p : A → Fin m → ℝ),\n    (∀ S : Finset A, NC M (fun a : S => ρ a.1) (fun a => p a.1)) → NC M ρ p\n",
+   "target_sha256": "06ba8bcb41cbc5c2960c2cf65a7ebbf9c9e43ad6cdae2a023e734bac1c06a82c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "06ba8bcb41cbc5c2960c2cf65a7ebbf9c9e43ad6cdae2a023e734bac1c06a82c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:52:03.705516505Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Noncontextual table as in the main theorem (for a fixed POVM $M$); restriction to a finite subset $S\\subset A$ means the family $(\\rho_a)_{a\\in S}$ with table $(p_{ab})_{a\\in S}$.",
+     "domains": "$d,m\\ge1$; $M$ a POVM; $A$ arbitrary index set; $\\rho_a$ matrices; $p_{ab}$ real.",
+     "quantifiers": "For all $A,\\rho,p$: (for all finite $S\\subset A$, the restricted table is noncontextual) implies $p$ noncontextual.",
+     "assumptions": "Every finite restriction is noncontextual (with respect to its own relations).",
+     "conclusions": "The full table is noncontextual.",
+     "boundaries": "Includes $A$ finite (trivial) and empty; the empty restriction is noncontextual using any vertex.",
+     "nonvacuity": "Hypothesis holds e.g. for any table generated from a single response vector in $P_M$ with constant weights; the Born table of a classical POVM satisfies it.",
+     "why_useful": "Gives the finite obstruction: if $M$ is nonclassical some finite family of density matrices has a non-noncontextual Born table.",
+     "prerequisites": "Lemma 2 (compression) and Tychonoff compactness of $\\prod_a\\Delta_k$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Noncontextuality on all finite subfamilies implies noncontextuality",
+     "statement": "Let $M=(M_b)_{b=1}^m$ be a POVM on $\\mathbb C^d$ with response polytope $P_M=\\{r\\in\\mathbb R^m: r_b\\ge0,\\ \\sum_b r_b=1,\\ \\text{and } \\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0\\text{ for all }\\beta\\in\\mathbb R^m\\}$. For a family $\\rho=(\\rho_a)_{a\\in A}$, a real table $p=(p_{ab})$ is noncontextual if there exist a discrete set $\\Lambda$, weights $\\mu_a(\\lambda)\\ge0$ with $\\sum_\\lambda\\mu_a(\\lambda)=1$ for each $a$, and responses $\\xi(\\lambda)\\in P_M$ such that $p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$ and, for every finite $F\\subset A$ and real $(\\alpha_a)_{a\\in F}$, $\\sum_{a\\in F}\\alpha_a\\rho_a=0$ implies $\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$ for all $\\lambda$. Statement: let $A$ be any index set with preparations $\\rho_a$ and a real table $p=(p_{ab})$. If for every finite $S\\subset A$ the restricted table $(p_{ab})_{a\\in S}$ is noncontextual with respect to the family $(\\rho_a)_{a\\in S}$ (relations taken among the restricted preparations), then $p$ is noncontextual.",
+     "motivation": "It converts the failure of a global noncontextual model into a finite obstruction, so nonclassicality of a measurement is witnessed by finitely many preparations.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, via Tychonoff compactness.",
+     "contribution": "By the vertex-compression lemma, each finite restriction gives a nonempty closed set of admissible weight assignments inside the product $\\prod_{a\\in A}\\Delta_k$ of simplices. These sets have the finite intersection property, so Tychonoff's theorem gives a common point, which is a global noncontextual model."
+    },
+    "zh": {
+     "title": "所有有限子族上非情境蕴含整体非情境",
+     "statement": "设 $M=(M_b)_{b=1}^m$ 为 $\\mathbb C^d$ 上的 POVM，响应多面体为 $P_M=\\{r\\in\\mathbb R^m: r_b\\ge0,\\ \\sum_b r_b=1,\\ 且对所有 \\beta\\in\\mathbb R^m，\\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0\\}$。对族 $\\rho=(\\rho_a)_{a\\in A}$，实表 $p=(p_{ab})$ 称为非情境的，若存在离散集 $\\Lambda$、权重 $\\mu_a(\\lambda)\\ge0$（对每个 $a$ 满足 $\\sum_\\lambda\\mu_a(\\lambda)=1$）以及响应 $\\xi(\\lambda)\\in P_M$，使得 $p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$，并且对每个有限 $F\\subset A$ 和实数 $(\\alpha_a)_{a\\in F}$，由 $\\sum_{a\\in F}\\alpha_a\\rho_a=0$ 可推出对所有 $\\lambda$ 有 $\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$。命题：设 $A$ 为任意指标集，带有制备 $\\rho_a$ 与实表 $p=(p_{ab})$。若对每个有限 $S\\subset A$，限制表 $(p_{ab})_{a\\in S}$ 关于族 $(\\rho_a)_{a\\in S}$（线性关系取自限制后的制备之间）是非情境的，则 $p$ 是非情境的。",
+     "motivation": "它把整体非情境模型的不存在转化为有限障碍，从而测量的非经典性可由有限多个制备见证。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 借助 Tychonoff 紧致性证明。",
+     "contribution": "由顶点压缩引理，每个有限限制在单纯形乘积 $\\prod_{a\\in A}\\Delta_k$ 中给出非空闭的可容许权重集合。这些集合具有有限交性质，故由 Tychonoff 定理有公共点，它就是整体非情境模型。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A clean compactness argument that builds on the compression lemma.",
+     "zh": "建立在压缩引理之上的简洁紧致性论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-7085b44a4d05a10eab1726ca"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypothesis 'for all finite S : Finset A, NC on the reindexed family over the subtype S' encodes 'restriction to every finite subset is noncontextual', with relations taken among the restricted preparations. That is the natural meaning, and the proof uses exactly this. The conclusion NC M rho p is the full table. A is an arbitrary Type and rho, p are arbitrary, as in the source."
+   },
+   "provenance": {
+    "whole_key": "bf79d014f90bb39e38ce5d29326e88c4153e85a6054d4c21df3cb1d1ba932713",
+    "child_key": "431ac9d139b6db56df74802c9de8300fec6a31ecc26c0acecb8ab620d234240c",
+    "whole_proposal_sha256": "4254c701550f3b756ba854c597a5e18f79e1989b2dc37ddbd585277d4ce89508",
+    "whole_audit_sha256": "9a4f206f073191024f19ff080c8ed2dcf1ecacc4e8eadf747f98be816fceec1d",
+    "proposal_sha256": "c637b286e0a9595a8ad2cce2a7c0386c102c5ebf821f483ea1b280ac7f377908",
+    "audit_sha256": "e981f0de0aaface354dc44ecc2edec5d1d1fc47e002aa2f901d4f0f45930cb29"
+   }
+  },
+  {
+   "id": "direct-5b9a5e6f4d2a07775f4a3585",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1d464dfc848816091936f551067bf20308507c8733931346468226d3d31eb5e1",
+    "bytes": 18700,
+    "locator": "quote_1: bytes 10857..10919 sha256 a1ebf91cfc8da872a4478e9b3a321c3a0600cb97641af7cafe26a1a7ac856746"
+   },
+   "lean": "import Mathlib\n\n-- density matrices on C^d (source: Section 1, \"density matrices on C^d\")\nopen ComplexOrder in\ndef IsDensity {d : ℕ} (ρ : Matrix (Fin d) (Fin d) ℂ) : Prop := ρ.PosSemidef ∧ ρ.trace = 1\n\n-- pure state: rank-one density matrix |ψ><ψ| with unit vector ψ\ndef IsPureState {d : ℕ} (ρ : Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  ∃ ψ : Fin d → ℂ, star ψ ⬝ᵥ ψ = 1 ∧ ρ = Matrix.vecMulVec ψ (star ψ)\n\n-- POVM: M_b ⪰ 0, ∑ M_b = I\nopen ComplexOrder in\ndef IsPOVM {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  (∀ b, (M b).PosSemidef) ∧ ∑ b, M b = 1\n\n-- response polytope P_M, eq. (P)\ndef respPoly {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Set (Fin m → ℝ) :=\n  {r | (∀ b, 0 ≤ r b) ∧ ∑ b, r b = 1 ∧\n    ∀ β : Fin m → ℝ, ∑ b, (β b : ℂ) • M b = 0 → ∑ b, β b * r b = 0}\n\n-- noncontextual table for a preparation family ρ : A → matrices (eqs. table, prep)\ndef NC {d m : ℕ} {A : Type} (M : Fin m → Matrix (Fin d) (Fin d) ℂ)\n    (ρ : A → Matrix (Fin d) (Fin d) ℂ) (p : A → Fin m → ℝ) : Prop :=\n  ∃ (Λ : Type) (μ : A → Λ → ℝ) (ξ : Λ → Fin m → ℝ),\n    (∀ a l, 0 ≤ μ a l) ∧ (∀ a, HasSum (μ a) 1) ∧ (∀ l, ξ l ∈ respPoly M) ∧\n    (∀ a b, HasSum (fun l => μ a l * ξ l b) (p a b)) ∧\n    ∀ (F : Finset A) (α : A → ℝ), ∑ a ∈ F, (α a : ℂ) • ρ a = 0 →\n      ∀ l, ∑ a ∈ F, α a * μ a l = 0\n\n-- Born table\nnoncomputable def born {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ)\n    (ρ : Matrix (Fin d) (Fin d) ℂ) (b : Fin m) : ℝ := (Matrix.trace (ρ * M b)).re\n\n-- classical POVM: Born table over all density matrices is noncontextual\ndef IsClassical {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  NC M (fun ρ : {ρ : Matrix (Fin d) (Fin d) ℂ // IsDensity ρ} => ρ.1)\n    (fun ρ => born M ρ.1)\n\n-- pure-preparation version of the main theorem (Corollary)\ndef wishpool_target_prop : Prop :=\n  ∀ (d m : ℕ), 1 ≤ d → 1 ≤ m → ∀ M : Fin m → Matrix (Fin d) (Fin d) ℂ, IsPOVM M →\n    ¬ IsClassical M →\n    ∃ (n : ℕ) (ρ : Fin n → Matrix (Fin d) (Fin d) ℂ) (w : Fin n → Fin m → ℝ) (c : ℝ),\n      1 ≤ n ∧ (∀ a, IsPureState (ρ a)) ∧\n      (∀ q : Fin n → Fin m → ℝ, NC M ρ q → ∑ a, ∑ b, w a b * q a b ≤ c) ∧\n      c < ∑ a, ∑ b, w a b * born M (ρ a) b\n",
+   "target_sha256": "d476710ffb4855245f808ed3697e4f73030f4e92f3b12b7d672e0b2f9c83be75",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d476710ffb4855245f808ed3697e4f73030f4e92f3b12b7d672e0b2f9c83be75",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:52:14.672432998Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A pure preparation is a rank-one density matrix $|\\psi\\rangle\\langle\\psi|$ with unit $\\psi\\in\\mathbb C^d$. Other notions as in the main theorem.",
+     "domains": "As in the main theorem.",
+     "quantifiers": "As in the main theorem, with the extra requirement that every $\\rho_a$ is pure.",
+     "assumptions": "$M$ is a nonclassical POVM on $\\mathbb C^d$, $d,m\\ge1$.",
+     "conclusions": "There exist $n\\ge1$, pure states $\\rho_1..\\rho_n$, real $w,c$ with every noncontextual table obeying $\\sum w_{ab}q_{ab}\\le c$ and quantum Born table giving $>c$.",
+     "boundaries": "$n\\ge1$; $d=1$ POVMs are classical so excluded.",
+     "nonvacuity": "Same as the main theorem; pure states exist in every dimension $d\\ge1$.",
+     "why_useful": "Strengthens the main theorem to pure preparations, needed for the counting bound.",
+     "prerequisites": "Main theorem argument and spectral decomposition of density matrices."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The certifying preparations can be chosen pure",
+     "statement": "Use the definitions of the response polytope $P_M$ (the set of $r\\in\\mathbb R^m$ with $r_b\\ge0$, $\\sum_br_b=1$, and $\\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0$ for all real $\\beta$), of a noncontextual table (discrete $\\Lambda$, weights $\\mu_a(\\lambda)\\ge0$ summing to one for each $a$, responses $\\xi(\\lambda)\\in P_M$, $p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$, and every linear relation $\\sum_{a\\in F}\\alpha_a\\rho_a=0$ over a finite $F$ implies $\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$ for all $\\lambda$) and of a classical POVM (the Born table $\\mathrm{Tr}(\\rho M_b)$ over all density matrices is noncontextual) exactly as in the main theorem. A pure preparation is a rank-one density matrix $|\\psi\\rangle\\langle\\psi|$ with $\\psi\\in\\mathbb C^d$ a unit vector. Statement: for every nonclassical POVM $M$ on $\\mathbb C^d$ there exist $n\\ge1$, pure states $\\rho_1,\\dots,\\rho_n$, real $w_{ab}$ and $c$ such that every noncontextual table $q$ on $(\\rho_a)_{a\\le n}$ satisfies $\\sum_{a,b}w_{ab}q_{ab}\\le c$, while $\\sum_{a,b}w_{ab}\\mathrm{Tr}(\\rho_aM_b)>c$.",
+     "motivation": "Pure states are the extreme preparations, and purity is needed for the counting bound on the number of preparations.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, as a corollary of their main theorem, which answers Conjecture 1 of Zhang, Ying and Schmid.",
+     "contribution": "Every density matrix is a convex combination of pure states via its spectral decomposition, so a certificate with mixed preparations can be refined into one using only pure states while keeping the linear relations and the violation."
+    },
+    "zh": {
+     "title": "证书中的制备可取为纯态",
+     "statement": "响应多面体 $P_M$（满足 $r_b\\ge0$、$\\sum_br_b=1$，且对所有实 $\\beta$，$\\sum_b\\beta_bM_b=0\\Rightarrow\\sum_b\\beta_br_b=0$ 的 $r\\in\\mathbb R^m$）、非情境表（离散 $\\Lambda$、对每个 $a$ 和为一的权重 $\\mu_a(\\lambda)\\ge0$、响应 $\\xi(\\lambda)\\in P_M$、$p_{ab}=\\sum_\\lambda\\mu_a(\\lambda)\\xi_b(\\lambda)$，且对有限 $F$ 上每个线性关系 $\\sum_{a\\in F}\\alpha_a\\rho_a=0$，对所有 $\\lambda$ 有 $\\sum_{a\\in F}\\alpha_a\\mu_a(\\lambda)=0$）以及经典 POVM（以全体密度矩阵为指标的 Born 表 $\\mathrm{Tr}(\\rho M_b)$ 非情境）的定义与主定理完全相同。纯制备指秩一密度矩阵 $|\\psi\\rangle\\langle\\psi|$，其中 $\\psi\\in\\mathbb C^d$ 为单位向量。命题：对 $\\mathbb C^d$ 上每个非经典 POVM $M$，存在 $n\\ge1$、纯态 $\\rho_1,\\dots,\\rho_n$、实数 $w_{ab}$ 与 $c$，使 $(\\rho_a)_{a\\le n}$ 上每个非情境表 $q$ 都满足 $\\sum_{a,b}w_{ab}q_{ab}\\le c$，而 $\\sum_{a,b}w_{ab}\\mathrm{Tr}(\\rho_aM_b)>c$。",
+     "motivation": "纯态是极端制备，且纯性是制备个数计数界所需要的。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明，是其主定理的推论；主定理回答了 Zhang、Ying 与 Schmid 的猜想 1。",
+     "contribution": "由谱分解，每个密度矩阵都是纯态的凸组合，因此含混合制备的证书可改进为只用纯态的证书，同时保持线性关系与违背。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A modest strengthening of the main theorem, needed for the counting bound.",
+     "zh": "对主定理的适度加强，是计数界所需。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-10d6465bcf1d9279e14de334"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-7085b44a4d05a10eab1726ca"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-df3e1027dc6776f8abbca2ae"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "This is c1 with IsDensity replaced by IsPureState (unit psi, rho = |psi><psi|), which is the standard rank-one density matrix. The quantifier structure, n >= 1, the NC bound and the strict Born violation are unchanged. The corollary says 'the preparations in Theorem 1 can be chosen pure', meaning the same theorem with purity added, so this is faithful. Purity implies density, so the statement is strictly stronger than c1, as the producer notes."
+   },
+   "provenance": {
+    "whole_key": "bf79d014f90bb39e38ce5d29326e88c4153e85a6054d4c21df3cb1d1ba932713",
+    "child_key": "1300f26b8e82677aa720fc8b4f372d212756bf6cb0dbdd4d93798eaad6ee88db",
+    "whole_proposal_sha256": "4254c701550f3b756ba854c597a5e18f79e1989b2dc37ddbd585277d4ce89508",
+    "whole_audit_sha256": "9a4f206f073191024f19ff080c8ed2dcf1ecacc4e8eadf747f98be816fceec1d",
+    "proposal_sha256": "477df800a22c5076641bcbd27ae24f2aab8f84cadf11a29bc96cb30060387e94",
+    "audit_sha256": "db72e0da141aa3f166580c16f6fc4c2524d554ebfa8058a22a5a9f5030d052ed"
+   }
+  },
+  {
+   "id": "direct-22074a116c4a6eceedcdfd62",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1d464dfc848816091936f551067bf20308507c8733931346468226d3d31eb5e1",
+    "bytes": 18700,
+    "locator": "quote_1: bytes 13164..13439 sha256 7a7be33f8912011d1e5bce1e347a4c9301e6b95a3e16eced6219c1926e6a9833"
+   },
+   "lean": "import Mathlib\n\n-- density matrices on C^d (source: Section 1, \"density matrices on C^d\")\nopen ComplexOrder in\ndef IsDensity {d : ℕ} (ρ : Matrix (Fin d) (Fin d) ℂ) : Prop := ρ.PosSemidef ∧ ρ.trace = 1\n\n-- pure state: rank-one density matrix |ψ><ψ| with unit vector ψ\ndef IsPureState {d : ℕ} (ρ : Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  ∃ ψ : Fin d → ℂ, star ψ ⬝ᵥ ψ = 1 ∧ ρ = Matrix.vecMulVec ψ (star ψ)\n\n-- POVM: M_b ⪰ 0, ∑ M_b = I\nopen ComplexOrder in\ndef IsPOVM {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  (∀ b, (M b).PosSemidef) ∧ ∑ b, M b = 1\n\n-- response polytope P_M, eq. (P)\ndef respPoly {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Set (Fin m → ℝ) :=\n  {r | (∀ b, 0 ≤ r b) ∧ ∑ b, r b = 1 ∧\n    ∀ β : Fin m → ℝ, ∑ b, (β b : ℂ) • M b = 0 → ∑ b, β b * r b = 0}\n\n-- noncontextual table for a preparation family ρ : A → matrices (eqs. table, prep)\ndef NC {d m : ℕ} {A : Type} (M : Fin m → Matrix (Fin d) (Fin d) ℂ)\n    (ρ : A → Matrix (Fin d) (Fin d) ℂ) (p : A → Fin m → ℝ) : Prop :=\n  ∃ (Λ : Type) (μ : A → Λ → ℝ) (ξ : Λ → Fin m → ℝ),\n    (∀ a l, 0 ≤ μ a l) ∧ (∀ a, HasSum (μ a) 1) ∧ (∀ l, ξ l ∈ respPoly M) ∧\n    (∀ a b, HasSum (fun l => μ a l * ξ l b) (p a b)) ∧\n    ∀ (F : Finset A) (α : A → ℝ), ∑ a ∈ F, (α a : ℂ) • ρ a = 0 →\n      ∀ l, ∑ a ∈ F, α a * μ a l = 0\n\n-- Born table\nnoncomputable def born {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ)\n    (ρ : Matrix (Fin d) (Fin d) ℂ) (b : Fin m) : ℝ := (Matrix.trace (ρ * M b)).re\n\n-- classical POVM: Born table over all density matrices is noncontextual\ndef IsClassical {d m : ℕ} (M : Fin m → Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  NC M (fun ρ : {ρ : Matrix (Fin d) (Fin d) ℂ // IsDensity ρ} => ρ.1)\n    (fun ρ => born M ρ.1)\n\n-- Theorem (bound): k = number of vertices of P_M, r = dimension of their linear span\n-- (= rank V); k ≤ C(m, r-1) and a pure certificate with at most d^2 (k-r) + 1 preparations\ndef wishpool_target_prop : Prop :=\n  ∀ (d m : ℕ), 1 ≤ d → 1 ≤ m → ∀ M : Fin m → Matrix (Fin d) (Fin d) ℂ, IsPOVM M →\n    ¬ IsClassical M →\n    (Set.ncard ((respPoly M).extremePoints ℝ) ≤\n        Nat.choose m (Module.finrank ℝ (Submodule.span ℝ ((respPoly M).extremePoints ℝ)) - 1)) ∧\n    ∃ (n : ℕ) (ρ : Fin n → Matrix (Fin d) (Fin d) ℂ) (w : Fin n → Fin m → ℝ) (c : ℝ),\n      1 ≤ n ∧\n      n ≤ d ^ 2 * (Set.ncard ((respPoly M).extremePoints ℝ) -\n            Module.finrank ℝ (Submodule.span ℝ ((respPoly M).extremePoints ℝ))) + 1 ∧\n      (∀ a, IsPureState (ρ a)) ∧\n      (∀ q : Fin n → Fin m → ℝ, NC M ρ q → ∑ a, ∑ b, w a b * q a b ≤ c) ∧\n      c < ∑ a, ∑ b, w a b * born M (ρ a) b\n",
+   "target_sha256": "949f461b9dc09db2330aa78ec5088c3ba5c8487cbd0ed1be4c6d767e22569e1e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "949f461b9dc09db2330aa78ec5088c3ba5c8487cbd0ed1be4c6d767e22569e1e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:52:25.268112087Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$k$ is the number of vertices of $P_M$ and $r$ the dimension of their linear span (rank of $V:\\mathbb R^k\\to\\mathbb R^m$ sending coordinate vectors to the vertices). Other notions as in the main theorem; pure states are rank-one density matrices.",
+     "domains": "$d,m\\ge1$; $M$ a POVM; $n$ natural; $k,r$ natural.",
+     "quantifiers": "For all $d,m\\ge1$ and POVMs $M$ nonclassical: $k\\le\\binom{m}{r-1}$, and there exist $n\\le d^2(k-r)+1$, $n\\ge1$, pure $\\rho_1..\\rho_n$, $w,c$ with all noncontextual tables $q$ satisfying $\\sum wq\\le c$ and $\\sum w\\,\\mathrm{Tr}(\\rho_aM_b)>c$.",
+     "assumptions": "$M$ is a nonclassical POVM.",
+     "conclusions": "Vertex-count bound and a pure certificate with at most $d^2(k-r)+1$ preparations. The final remark (maximizing $\\binom{m}{r-1}-r$ to get a bound depending on $d,m$ only) is a consequence of these two inequalities and is not encoded separately.",
+     "boundaries": "$r\\ge1$ since vertices have coordinate sum one, so $r-1\\ge0$; $k\\ge r$ so the natural subtraction $k-r$ is exact; $n\\ge1$ is required even if $k=r$.",
+     "nonvacuity": "Nonclassical POVMs exist for $d\\ge2$; for them the bound is nontrivial since $d^2(k-r)+1$ is finite.",
+     "why_useful": "Gives an explicit finite bound on the number of preparations needed, in terms of the geometry of the response polytope and ultimately only $d,m$.",
+     "prerequisites": "Main theorem, Corollary on pure states, Helly's theorem in the affine space of linear lifts of the Born map, and vertex counting for polytopes."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Bound on the number of certifying preparations and on the number of vertices",
+     "statement": "Use the definitions of the response polytope $P_M$, noncontextual tables and nonclassical POVMs exactly as in the main theorem. Let $k$ be the number of vertices of $P_M$ and $r$ the dimension of their linear span (the rank of the map $V:\\mathbb R^k\\to\\mathbb R^m$ sending the coordinate vectors to the vertices). Statement: for every nonclassical POVM $M$ on $\\mathbb C^d$ with $m$ outcomes, $k\\le\\binom{m}{r-1}$, and there exist $n$ with $1\\le n\\le d^2(k-r)+1$, pure states $\\rho_1,\\dots,\\rho_n$ (rank-one density matrices), real $w_{ab}$ and $c$ such that every noncontextual table $q$ on $(\\rho_a)_{a\\le n}$ satisfies $\\sum_{a,b}w_{ab}q_{ab}\\le c$, while $\\sum_{a,b}w_{ab}\\mathrm{Tr}(\\rho_aM_b)>c$.",
+     "motivation": "An explicit finite bound, in terms of the geometry of the response polytope and ultimately of $d$ and $m$ alone, tells how many preparations an experiment needs.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, using Helly's theorem, in the setting of Zhang, Ying and Schmid's Conjecture 1.",
+     "contribution": "A noncontextual model corresponds to a point in an affine space of linear lifts of the Born map, and the preparations are constrained by convex sets in that space of dimension at most $d^2(k-r)$. Helly's theorem then extracts at most $d^2(k-r)+1$ pure preparations whose sets already have empty intersection. The vertex bound $k\\le\\binom{m}{r-1}$ is a polytope vertex count."
+    },
+    "zh": {
+     "title": "证书制备个数的上界与顶点个数的上界",
+     "statement": "响应多面体 $P_M$、非情境表与非经典 POVM 的定义与主定理完全相同。设 $k$ 为 $P_M$ 的顶点数，$r$ 为这些顶点所张线性空间的维数（即把坐标向量映到顶点的映射 $V:\\mathbb R^k\\to\\mathbb R^m$ 的秩）。命题：对 $\\mathbb C^d$ 上每个 $m$ 个结果的非经典 POVM $M$，有 $k\\le\\binom{m}{r-1}$，并且存在满足 $1\\le n\\le d^2(k-r)+1$ 的 $n$、纯态 $\\rho_1,\\dots,\\rho_n$（秩一密度矩阵）、实数 $w_{ab}$ 与 $c$，使 $(\\rho_a)_{a\\le n}$ 上每个非情境表 $q$ 都满足 $\\sum_{a,b}w_{ab}q_{ab}\\le c$，而 $\\sum_{a,b}w_{ab}\\mathrm{Tr}(\\rho_aM_b)>c$。",
+     "motivation": "借助响应多面体的几何，并最终仅用 $d$ 与 $m$ 给出显式有限界，说明实验需要多少个制备。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 利用 Helly 定理证明，针对 Zhang、Ying 与 Schmid 的猜想 1 的情形。",
+     "contribution": "非情境模型对应于 Born 映射的线性提升所构成仿射空间中的一点，各制备给出该空间（维数至多 $d^2(k-r)$）中的凸集约束。Helly 定理从中选出至多 $d^2(k-r)+1$ 个纯制备，其约束集已无公共点。顶点界 $k\\le\\binom{m}{r-1}$ 来自多面体的顶点计数。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The sharpest quantitative result; it needs the pure-state corollary and a Helly-type dimension count.",
+     "zh": "最精细的定量结果；需要纯态推论以及 Helly 型维数计数。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-5b9a5e6f4d2a07775f4a3585"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "k is Set.ncard of the extreme points of P_M (finite, since P_M is a polytope) and r is finrank of their real span, which equals rank V. Both natural subtractions are safe: k >= r because k vectors span a space of dimension at most k, and r >= 1 because the vertex coordinate sums are 1. The Lean statement gives k <= C(m, r-1) and a pure certificate with 1 <= n <= d^2(k-r)+1, with the same NC bound and strict violation as c1. This matches the first two assertions of the source theorem."
+   },
+   "provenance": {
+    "whole_key": "bf79d014f90bb39e38ce5d29326e88c4153e85a6054d4c21df3cb1d1ba932713",
+    "child_key": "f7c48c9fd49ef20cddd27dfd3d75c67b4316eb6cb4466fccf0d42bd74ae5cb5f",
+    "whole_proposal_sha256": "4254c701550f3b756ba854c597a5e18f79e1989b2dc37ddbd585277d4ce89508",
+    "whole_audit_sha256": "9a4f206f073191024f19ff080c8ed2dcf1ecacc4e8eadf747f98be816fceec1d",
+    "proposal_sha256": "a2a77c5ed009e6afddd41362c6af84c98c8b1b44042ff6920a874322de35396a",
+    "audit_sha256": "7a49c7ba0f5778e867bacb75a8488e1f4a1ad6bbc3a6e452eb58c558855f8897"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "Corollary: finite collections of POVMs",
+   "reason": "source_incomplete: the paper never defines nonclassicality or noncontextual tables for a collection of POVMs; it only proves the corollary by flagging into a single POVM and citing ZYS Proposition 1 (not stated here), so a faithful closed statement cannot be written from the source alone."
+  }
+ ]
+}

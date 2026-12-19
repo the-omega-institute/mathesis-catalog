@@ -1,0 +1,279 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "odorney-pade-conjecture-4-7",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25416881-the-fifth-power-exception-to-o-dorney-s-invisible-junction-conjecture",
+  "revision": "d4c6cf4c4f7124ce7a985bbc5d1d787af50a6c33",
+  "tree": "862c96653334b1e199cbf0f549b70066415711d6"
+ },
+ "archive_sha256": "a88cb93250900d7759debd8a24844d57e7025bae73bf66113c473cd2dd4099a8",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25416881\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25416882\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8115, \"sha256\": \"a88cb93250900d7759debd8a24844d57e7025bae73bf66113c473cd2dd4099a8\", \"url\": \"/api/v1/collected-papers/odorney-pade-conjecture-4-7/files/source?version=3\"}, \"work\": \"odorney-pade-conjecture-4-7\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-746582d452319b068947e5fc",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "02aafad315835e43a641630e9b139aa72167d27f7718fb7efaa7a830aca603ca",
+    "bytes": 11492,
+    "locator": "quote_1: bytes 2908..3058 sha256 23852b63d636c0dc7f7f109c8055bc5630d0ee71375f4596c9272c03c4d3cde3; quote_2: bytes 2817..2862 sha256 48c7a1631e62493a04d0a972d39e96f2e966a16b6f0ec5c7726e0c75af7f60c7"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source: alpha = (a + sqrt D)/2 with D = a^2 + 4b.\nnoncomputable def odAlpha (a b : ℤ) : ℝ := ((a : ℝ) + Real.sqrt ((a : ℝ)^2 + 4 * (b : ℝ))) / 2\n\n-- Source: beta_j = [x^{2i-j}] h(x)^{i-1} (x-alpha)^2, h = x^2 - a x - b, zero outside degree range;\n-- Upsilon_{k,i}(alpha) = det (beta_{i+c-r})_{0<=r,c<d}, d = k-i.  Here 2i-(i+c-r) = i-c+r (integer, zero if negative).\nnoncomputable def odPoly (a b : ℤ) (i : ℕ) : ℝ[X] :=\n  (X ^ 2 - C (a : ℝ) * X - C (b : ℝ)) ^ (i - 1) * (X - C (odAlpha a b)) ^ 2\n\nnoncomputable def odUps (a b : ℤ) (k i : ℕ) : ℝ :=\n  Matrix.det (Matrix.of fun (r c : Fin (k - i)) =>\n    if (0 : ℤ) ≤ (i : ℤ) - c + r then\n      (odPoly a b i).coeff (((i : ℤ) - c + r).toNat)\n    else 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a b : ℤ, a ≠ 0 → b ≠ 0 → 0 < a^2 + 4*b →\n    odUps a b 4 3 = -4 * odAlpha a b * ((a:ℝ)^2 - b) ∧\n    odUps a b 5 4 = 5 * a * odAlpha a b * ((a:ℝ)^2 - 3*b) ∧\n    (odUps a b 5 4 = 0 ↔ ∃ m : ℤ, m ≠ 0 ∧ a = 3*m ∧ b = 3*m^2)\n",
+   "target_sha256": "ad286b0a254f8b293495f8b9a49a14b5b126ecbd4caaed0e0bf641de5bfb8218",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ad286b0a254f8b293495f8b9a49a14b5b126ecbd4caaed0e0bf641de5bfb8218",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:33:28.257706477Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "h(x)=x^2-ax-b, D=a^2+4b, alpha=(a+sqrt D)/2. For integers k>=2, 1<=i<k, d=k-i: beta_j=[x^{2i-j}] h(x)^{i-1}(x-alpha)^2 (coefficient zero outside the degree range), Upsilon_{k,i}(alpha)=det(beta_{i+c-r})_{0<=r,c<d}, a d-by-d Toeplitz determinant.",
+     "domains": "a,b nonzero integers with D=a^2+4b>0; m a nonzero integer; real numbers for alpha and the determinants.",
+     "quantifiers": "For all nonzero integers a,b with a^2+4b>0: the two identities hold, and Upsilon_{5,4}(alpha)=0 iff there exists a nonzero integer m with (a,b)=(3m,3m^2).",
+     "assumptions": "a,b nonzero integers, D=a^2+4b>0.",
+     "conclusions": "Upsilon_{4,3}(alpha)=-4 alpha (a^2-b); Upsilon_{5,4}(alpha)=5 a alpha (a^2-3b); Upsilon_{5,4}(alpha)=0 exactly when (a,b)=(3m,3m^2), m in Z\\{0}. Consequently (a,b)=(3,3) gives a zero with k=5, refuting Conjecture 4.7.",
+     "boundaries": "m=0 excluded since b nonzero. For m nonzero D=21m^2>0 so the pairs are admissible. For k=i+1 the determinant is 1x1.",
+     "nonvacuity": "a=b=3 satisfies the hypotheses (D=21>0) and gives Upsilon_{5,4}=0, as stated in the source.",
+     "why_useful": "Refutes O'Dorney's Conjecture 4.7 by exhibiting a second family of vanishing junction determinants at exponent five.",
+     "prerequisites": "Elementary coefficient computation of h^2, h^3 and the relation alpha^2=a alpha+b."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Closed forms of the junction determinants for exponents four and five, and the fifth-power zeros",
+     "statement": "Throughout, $a,b$ are nonzero integers with $D=a^2+4b>0$, $h(x)=x^2-ax-b$, and $\\alpha=(a+\\sqrt D)/2$ (so $\\alpha^2=a\\alpha+b$). For integers $k\\ge2$, $1\\le i<k$, put $d=k-i$, let $\\beta_j=[x^{2i-j}]\\,h(x)^{i-1}(x-\\alpha)^2$ (zero outside the degree range), and let $\\Upsilon_{k,i}(\\alpha)=\\det(\\beta_{i+c-r})_{0\\le r,c<d}$, a $d\\times d$ Toeplitz determinant. Then $\\Upsilon_{4,3}(\\alpha)=-4\\alpha(a^2-b)$ and $\\Upsilon_{5,4}(\\alpha)=5a\\alpha(a^2-3b)$. Consequently $\\Upsilon_{5,4}(\\alpha)=0$ if and only if $(a,b)=(3m,3m^2)$ for some nonzero integer $m$. In particular $a=b=3$ (where $D=21>0$) gives a zero with $k=5$.",
+     "motivation": "O'Dorney's Conjecture 4.7 predicts that the junction determinant of the recurrence $x^2=ax+b$ vanishes only for $k=4$, $i=3$, $a^2=b$. Computing the next case $k=5$ tests this prediction directly.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, by direct coefficient computation. It refutes Conjecture 4.7 of Evan M. O'Dorney (arXiv:2611.01029v1, §4.2, equation (4.2)).",
+     "contribution": "The proof expands $h^2(x-\\alpha)^2$ and $h^3(x-\\alpha)^2$ coefficientwise and reduces with $\\alpha^2=a\\alpha+b$. The $1\\times1$ and $2\\times2$ Toeplitz determinants then factor as stated. The factor $a^2-3b$ vanishes for nonzero integers exactly when $(a,b)=(3m,3m^2)$, giving a second family of zeros and refuting the conjecture."
+    },
+    "zh": {
+     "title": "指数四与五的连接行列式的闭式及五次幂零点",
+     "statement": "以下 $a,b$ 为非零整数且 $D=a^2+4b>0$,$h(x)=x^2-ax-b$,$\\alpha=(a+\\sqrt D)/2$(故 $\\alpha^2=a\\alpha+b$)。对整数 $k\\ge2$、$1\\le i<k$,令 $d=k-i$,$\\beta_j=[x^{2i-j}]\\,h(x)^{i-1}(x-\\alpha)^2$(超出次数范围时为 0),并令 $\\Upsilon_{k,i}(\\alpha)=\\det(\\beta_{i+c-r})_{0\\le r,c<d}$,即一个 $d\\times d$ 的 Toeplitz 行列式。则 $\\Upsilon_{4,3}(\\alpha)=-4\\alpha(a^2-b)$,$\\Upsilon_{5,4}(\\alpha)=5a\\alpha(a^2-3b)$。因此 $\\Upsilon_{5,4}(\\alpha)=0$ 当且仅当存在非零整数 $m$ 使 $(a,b)=(3m,3m^2)$。特别地,$a=b=3$($D=21>0$)给出 $k=5$ 的一个零点。",
+     "motivation": "O'Dorney 的猜想 4.7 预言递推 $x^2=ax+b$ 的连接行列式仅在 $k=4$、$i=3$、$a^2=b$ 时为零。直接计算下一个情形 $k=5$ 即可检验该预言。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 通过直接的系数计算证明。该结果推翻了 Evan M. O'Dorney 的猜想 4.7(arXiv:2611.01029v1,§4.2,式 (4.2))。",
+     "contribution": "证明按系数展开 $h^2(x-\\alpha)^2$ 与 $h^3(x-\\alpha)^2$,并用 $\\alpha^2=a\\alpha+b$ 化简。于是 $1\\times1$ 与 $2\\times2$ 的 Toeplitz 行列式分解为所述形式。对非零整数,因子 $a^2-3b$ 恰在 $(a,b)=(3m,3m^2)$ 时为零,由此得到第二族零点,从而推翻猜想。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained explicit computation with small determinants; the best entry point.",
+     "zh": "自成一体的显式计算,仅涉及小阶行列式,是最佳入手点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "odAlpha, odPoly (h^(i-1)(x-alpha)^2) and odUps (d x d matrix with entry coeff of x^(i-c+r), i.e. beta_{i+c-r}, zero for negative exponents) reproduce the source definitions exactly, and the d=k-i, i-1 natural subtractions are safe for i>=1, i<k. The hypotheses (a,b nonzero integers, a^2+4b>0), both closed forms and the iff with nonzero m (a=3m, b=3m^2) match Theorem 1; the hypotheses are satisfiable (a=b=3)."
+   },
+   "provenance": {
+    "whole_key": "57bfeec8ef8d44f98613a78a4526740206dfbc52202fd4cca38e766595c18578",
+    "child_key": "35b533552b92d2fdc8fc233a03580cbd18a2546c4f88cc0ecbaf0aa85f7f334c",
+    "whole_proposal_sha256": "8a681b61122bd4c2123d3e2e86d24d963bc45a06d90cf9634145f5b6a0288cd0",
+    "whole_audit_sha256": "19d561046a5f2837adf023cdd4135dd4b659b20aab4cb5c9bc93291ae84995f8",
+    "proposal_sha256": "a962adec3c31f95c098823da3228a627d9e9f19cc4d9c869152ddadf2b2696a0",
+    "audit_sha256": "8ca6e2cfe20207040bcb16b5ada0e711e702dd2d9724dccd905b7660a58fc5dc"
+   }
+  },
+  {
+   "id": "direct-e07f7a35178889595129d13e",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "02aafad315835e43a641630e9b139aa72167d27f7718fb7efaa7a830aca603ca",
+    "bytes": 11492,
+    "locator": "quote_1: bytes 3885..4029 sha256 e45ece486a7c2d8b45c9af6be6a734b24d8a0cac7ead868b6a8cac10fb0d01f9; quote_2: bytes 4091..4228 sha256 845ed19475abb0f796b2f2fb2c2f1d74cf2a7acee359a87877fe420f7a8fbeaa"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source: alpha = (a + sqrt D)/2 with D = a^2 + 4b.\nnoncomputable def odAlpha (a b : ℤ) : ℝ := ((a : ℝ) + Real.sqrt ((a : ℝ)^2 + 4 * (b : ℝ))) / 2\n\n-- Source: beta_j = [x^{2i-j}] h(x)^{i-1} (x-alpha)^2, h = x^2 - a x - b, zero outside degree range;\n-- Upsilon_{k,i}(alpha) = det (beta_{i+c-r})_{0<=r,c<d}, d = k-i.  Here 2i-(i+c-r) = i-c+r (integer, zero if negative).\nnoncomputable def odPoly (a b : ℤ) (i : ℕ) : ℝ[X] :=\n  (X ^ 2 - C (a : ℝ) * X - C (b : ℝ)) ^ (i - 1) * (X - C (odAlpha a b)) ^ 2\n\nnoncomputable def odUps (a b : ℤ) (k i : ℕ) : ℝ :=\n  Matrix.det (Matrix.of fun (r c : Fin (k - i)) =>\n    if (0 : ℤ) ≤ (i : ℤ) - c + r then\n      (odPoly a b i).coeff (((i : ℤ) - c + r).toNat)\n    else 0)\n\ndef wishpool_target_prop : Prop :=\n  (∀ k i : ℕ, 1 ≤ i → i < k →\n    ∃ N : ℤ[X], N.natDegree ≤ (i-1)*(k-i)/2 ∧\n      ∀ a b : ℤ, a ≠ 0 → b ≠ 0 → 0 < a^2 + 4*b →\n        odUps a b k i = (odAlpha a b)^(k-i) * (a:ℝ)^((i-1)*(k-i)) * aeval ((b:ℝ)/(a:ℝ)^2) N) ∧\n  (∀ a b : ℤ, a ≠ 0 → b ≠ 0 → 0 < a^2 + 4*b → b < 0 →\n    ∀ k i : ℕ, 1 ≤ i → i < k → odUps a b k i ≠ 0) ∧\n  (∀ a b : ℤ, a ≠ 0 → b ≠ 0 → 0 < a^2 + 4*b →\n    ∀ k : ℕ, 2 ≤ k → odUps a b k 1 = (k:ℝ) * (-(odAlpha a b))^(k-1))\n",
+   "target_sha256": "f6c452566150353ee4035bf46626b60650770e2159f8db74ec05921eb8221f2b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f6c452566150353ee4035bf46626b60650770e2159f8db74ec05921eb8221f2b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:33:38.738925699Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same as c1: h, D, alpha, beta_j, Upsilon_{k,i}(alpha), d=k-i, w=b/a^2.",
+     "domains": "k,i naturals with 1<=i<k; a,b nonzero integers with D>0; N_{k,i} an integer polynomial in w.",
+     "quantifiers": "For every 1<=i<k there exists N_{k,i} in Z[w] (depending only on k,i) of degree <= floor((i-1)d/2) such that for all admissible a,b: Upsilon_{k,i}(alpha)=alpha^d a^{(i-1)d} N_{k,i}(b/a^2). Separately, for all admissible a,b with b<0 and all 1<=i<k, Upsilon_{k,i}(alpha)!=0. And for all k>=2, Upsilon_{k,1}(alpha)=k(-alpha)^{k-1}.",
+     "assumptions": "a,b nonzero integers, D=a^2+4b>0 (b<0 for the nonvanishing part).",
+     "conclusions": "The factorization with an integer polynomial N_{k,i} of bounded degree; nonvanishing for all k,i when b<0; the closed form for i=1.",
+     "boundaries": "i=1 (d=k-1) is covered by the third part; degree bound uses floor division; i=1 gives degree 0.",
+     "nonvacuity": "Source examples: N_{3,2}=3, N_{4,2}=4w+6; b=-1,a=3 is admissible (D=5).",
+     "why_useful": "Reduces the two-parameter family to one-variable polynomials, enabling the finite classification, and rules out zeros for b<0 via Cauchy-Binet and total nonnegativity.",
+     "prerequisites": "Symmetric polynomial theory, Cauchy-Binet formula, total nonnegativity of bidiagonal matrices, tridiagonal determinant recurrence."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Univariate reduction, nonvanishing for negative b, and the case i equal to one",
+     "statement": "With $a,b$ nonzero integers, $D=a^2+4b>0$, $h(x)=x^2-ax-b$, $\\alpha=(a+\\sqrt D)/2$, and for $1\\le i<k$, $d=k-i$, $\\beta_j=[x^{2i-j}]\\,h(x)^{i-1}(x-\\alpha)^2$ (zero outside the degree range), $\\Upsilon_{k,i}(\\alpha)=\\det(\\beta_{i+c-r})_{0\\le r,c<d}$. Let $w=b/a^2$. (1) For every $1\\le i<k$ there is a polynomial $N_{k,i}\\in\\mathbb Z[w]$ of degree at most $\\lfloor (i-1)d/2\\rfloor$, depending only on $k,i$, such that $\\Upsilon_{k,i}(\\alpha)=\\alpha^d a^{(i-1)d}N_{k,i}(b/a^2)$ for all admissible $a,b$. (2) If $b<0$, then $\\Upsilon_{k,i}(\\alpha)\\ne0$ for all $1\\le i<k$. (3) For every $k\\ge2$, $\\Upsilon_{k,1}(\\alpha)=k(-\\alpha)^{k-1}$.",
+     "motivation": "Reducing the two-parameter family to one-variable integer polynomials makes a finite classification of zeros possible, and a sign condition on $b$ rules out zeros at every exponent.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, using the classical Cauchy–Binet formula and symmetric-function arguments. It concerns the determinants of O'Dorney's Conjecture 4.7 (arXiv:2611.01029v1).",
+     "contribution": "Symmetric-polynomial theory and homogeneity show the determinant factors as $\\alpha^d a^{(i-1)d}$ times an integer polynomial in $w=b/a^2$ of bounded degree. For $b<0$ the Cauchy–Binet formula together with total nonnegativity of bidiagonal factors gives nonvanishing. A tridiagonal determinant recurrence gives the $i=1$ closed form."
+    },
+    "zh": {
+     "title": "一元化约、b 为负时的非零性,以及 i 等于 1 的情形",
+     "statement": "设 $a,b$ 为非零整数,$D=a^2+4b>0$,$h(x)=x^2-ax-b$,$\\alpha=(a+\\sqrt D)/2$;对 $1\\le i<k$,$d=k-i$,$\\beta_j=[x^{2i-j}]\\,h(x)^{i-1}(x-\\alpha)^2$(超出次数范围时为 0),$\\Upsilon_{k,i}(\\alpha)=\\det(\\beta_{i+c-r})_{0\\le r,c<d}$。令 $w=b/a^2$。(1) 对每个 $1\\le i<k$,存在仅依赖于 $k,i$ 的多项式 $N_{k,i}\\in\\mathbb Z[w]$,次数至多为 $\\lfloor (i-1)d/2\\rfloor$,使得对所有允许的 $a,b$ 有 $\\Upsilon_{k,i}(\\alpha)=\\alpha^d a^{(i-1)d}N_{k,i}(b/a^2)$。(2) 若 $b<0$,则对所有 $1\\le i<k$ 有 $\\Upsilon_{k,i}(\\alpha)\\ne0$。(3) 对每个 $k\\ge2$,$\\Upsilon_{k,1}(\\alpha)=k(-\\alpha)^{k-1}$。",
+     "motivation": "把双参数族化约为一元整系数多项式,使零点的有限分类成为可能;而对 $b$ 的符号条件可在所有指数下排除零点。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明,使用经典的 Cauchy–Binet 公式与对称函数论证。涉及 O'Dorney 猜想 4.7(arXiv:2611.01029v1)中的行列式。",
+     "contribution": "对称多项式理论与齐次性表明该行列式等于 $\\alpha^d a^{(i-1)d}$ 乘以 $w=b/a^2$ 的有界次数整系数多项式。当 $b<0$ 时,Cauchy–Binet 公式与双对角因子的全非负性给出非零性。三对角行列式的递推给出 $i=1$ 的闭式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Requires symmetric-function and total-positivity arguments, but the statement is clean and supports the classification.",
+     "zh": "需要对称函数与全正性论证,但陈述简洁,并支撑分类结果。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement has three conjuncts matching the proposition: N in Z[X] with natDegree <= floor((i-1)d/2), quantified over k,i before a,b, with the identity at w=b/a^2; nonvanishing for b<0 for all 1<=i<k; and Upsilon_{k,1}=k(-alpha)^(k-1) for k>=2. Nat division is the intended floor and there are no truncation problems since i>=1 and i<k. The ambient hypotheses are those of the paper's setup."
+   },
+   "provenance": {
+    "whole_key": "57bfeec8ef8d44f98613a78a4526740206dfbc52202fd4cca38e766595c18578",
+    "child_key": "4bdb43e6e851cd270f691c59eea7812ee109870e3631129033c308b191e206a9",
+    "whole_proposal_sha256": "8a681b61122bd4c2123d3e2e86d24d963bc45a06d90cf9634145f5b6a0288cd0",
+    "whole_audit_sha256": "19d561046a5f2837adf023cdd4135dd4b659b20aab4cb5c9bc93291ae84995f8",
+    "proposal_sha256": "524165d8635f04ca88d22abc8975a02ac7c98949d54e9d2a2b6ceb4b9e969fbb",
+    "audit_sha256": "598e76f369dc8109ce3a10e89d7c9ba84d285d07794e7f51df39f64ac818b406"
+   }
+  },
+  {
+   "id": "direct-571e6f150279662f84572b40",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "02aafad315835e43a641630e9b139aa72167d27f7718fb7efaa7a830aca603ca",
+    "bytes": 11492,
+    "locator": "quote_1: bytes 6387..6544 sha256 93a048eaf3f2e1bf6e4ed4d7d9d20409492878be6c0c3ca816b34387c926471e"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source: alpha = (a + sqrt D)/2 with D = a^2 + 4b.\nnoncomputable def odAlpha (a b : ℤ) : ℝ := ((a : ℝ) + Real.sqrt ((a : ℝ)^2 + 4 * (b : ℝ))) / 2\n\n-- Source: beta_j = [x^{2i-j}] h(x)^{i-1} (x-alpha)^2, h = x^2 - a x - b, zero outside degree range;\n-- Upsilon_{k,i}(alpha) = det (beta_{i+c-r})_{0<=r,c<d}, d = k-i.  Here 2i-(i+c-r) = i-c+r (integer, zero if negative).\nnoncomputable def odPoly (a b : ℤ) (i : ℕ) : ℝ[X] :=\n  (X ^ 2 - C (a : ℝ) * X - C (b : ℝ)) ^ (i - 1) * (X - C (odAlpha a b)) ^ 2\n\nnoncomputable def odUps (a b : ℤ) (k i : ℕ) : ℝ :=\n  Matrix.det (Matrix.of fun (r c : Fin (k - i)) =>\n    if (0 : ℤ) ≤ (i : ℤ) - c + r then\n      (odPoly a b i).coeff (((i : ℤ) - c + r).toNat)\n    else 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a b : ℤ, a ≠ 0 → b ≠ 0 → 0 < a^2 + 4*b →\n    ∀ k i : ℕ, 2 ≤ k → k ≤ 20 → 1 ≤ i → i < k →\n      (odUps a b k i = 0 ↔ ((k = 4 ∧ i = 3 ∧ a^2 = b) ∨ (k = 5 ∧ i = 4 ∧ a^2 = 3*b)))\n",
+   "target_sha256": "b42551c7de1856d4514fa6ac8804507bbd91b86e473617a54416c7ad9748565b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b42551c7de1856d4514fa6ac8804507bbd91b86e473617a54416c7ad9748565b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:33:49.377736545Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same as c1: h, D, alpha, beta_j, Upsilon_{k,i}(alpha), w=b/a^2.",
+     "domains": "a,b nonzero integers with D>0; k in [2,20], i in [1,k) naturals.",
+     "quantifiers": "For all admissible a,b and all 2<=k<=20, 1<=i<k: Upsilon_{k,i}(alpha)=0 iff (k,i,w) is (4,3,1) or (5,4,1/3).",
+     "assumptions": "a,b nonzero integers, a^2+4b>0.",
+     "conclusions": "The only zeros are (k,i,w)=(4,3,1) i.e. a^2=b, and (5,4,1/3) i.e. a^2=3b; at these w values the determinant does vanish (by c1 and the source's table).",
+     "boundaries": "k=20 included; w=0 excluded since b nonzero; w>-1/4 equals D>0.",
+     "nonvacuity": "Both listed triples occur, e.g. (a,b)=(1,1) with (4,3) and (3,3) with (5,4); a^2=b for a=b=1 gives D=5>0.",
+     "why_useful": "Shows Conjecture 4.7 fails exactly at the fifth-power exception for all k<=20, and agrees with O'Dorney's reported check otherwise.",
+     "prerequisites": "Proposition 2 (reduction to N_{k,i}(w)), exact polynomial arithmetic and rational-root factoring (verify.py), c1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Classification of all zeros of the junction determinants for exponents up to twenty",
+     "statement": "With $a,b$ nonzero integers, $D=a^2+4b>0$, $h(x)=x^2-ax-b$, $\\alpha=(a+\\sqrt D)/2$, and $\\Upsilon_{k,i}(\\alpha)=\\det(\\beta_{i+c-r})_{0\\le r,c<d}$ with $d=k-i$ and $\\beta_j=[x^{2i-j}]\\,h(x)^{i-1}(x-\\alpha)^2$ (zero outside the degree range): for all $2\\le k\\le20$ and $1\\le i<k$, $\\Upsilon_{k,i}(\\alpha)=0$ if and only if either $(k,i)=(4,3)$ and $a^2=b$, or $(k,i)=(5,4)$ and $a^2=3b$. Equivalently, in terms of $w=b/a^2$, the only zeros are $(k,i,w)=(4,3,1)$ and $(5,4,1/3)$.",
+     "motivation": "This shows the conjecture fails exactly at the fifth-power exception in the computed range, and agrees with O'Dorney's reported checks otherwise.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang: by hand for $k\\le5$ and computer-assisted (exact arithmetic in sympy) for $k\\le20$. It concerns O'Dorney's Conjecture 4.7 (arXiv:2611.01029v1).",
+     "contribution": "Using the univariate reduction, each $N_{k,i}(w)$ is computed exactly and its rational roots are found by exact factoring. The admissible roots with $w>-1/4$ are exactly $w=1$ for $(4,3)$ and $w=1/3$ for $(5,4)$. The converse, that these do vanish, comes from the closed forms for $k=4,5$."
+    },
+    "zh": {
+     "title": "指数不超过二十时连接行列式全部零点的分类",
+     "statement": "设 $a,b$ 为非零整数,$D=a^2+4b>0$,$h(x)=x^2-ax-b$,$\\alpha=(a+\\sqrt D)/2$,$\\Upsilon_{k,i}(\\alpha)=\\det(\\beta_{i+c-r})_{0\\le r,c<d}$,其中 $d=k-i$,$\\beta_j=[x^{2i-j}]\\,h(x)^{i-1}(x-\\alpha)^2$(超出次数范围时为 0)。则对所有 $2\\le k\\le20$ 与 $1\\le i<k$:$\\Upsilon_{k,i}(\\alpha)=0$ 当且仅当 $(k,i)=(4,3)$ 且 $a^2=b$,或 $(k,i)=(5,4)$ 且 $a^2=3b$。等价地,用 $w=b/a^2$ 表示,仅有的零点为 $(k,i,w)=(4,3,1)$ 与 $(5,4,1/3)$。",
+     "motivation": "这表明在已计算范围内,猜想恰好在五次幂这一例外处失败,而其余情形与 O'Dorney 报告的检验一致。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明:$k\\le5$ 手工完成,$k\\le20$ 借助计算机(sympy 精确运算)完成。涉及 O'Dorney 猜想 4.7(arXiv:2611.01029v1)。",
+     "contribution": "利用一元化约,精确计算每个 $N_{k,i}(w)$ 并通过精确因式分解求其有理根。满足 $w>-1/4$ 的可取根恰为 $(4,3)$ 的 $w=1$ 与 $(5,4)$ 的 $w=1/3$。反向(这些确实为零)由 $k=4,5$ 的闭式得到。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the reduction plus a large exact polynomial computation up to $k=20$.",
+     "zh": "需要一元化约以及直到 $k=20$ 的大规模精确多项式计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-746582d452319b068947e5fc"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-e07f7a35178889595129d13e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement quantifies over admissible a,b, 2<=k<=20, 1<=i<k and says Upsilon=0 iff (k,i)=(4,3) with a^2=b or (5,4) with a^2=3b, which is the source's 'only zeros' classification including the converse (shown vanishing by Theorem 1). Bounds are inclusive at 20, definitions are shared with c1."
+   },
+   "provenance": {
+    "whole_key": "57bfeec8ef8d44f98613a78a4526740206dfbc52202fd4cca38e766595c18578",
+    "child_key": "0c5bb2962e91016f1ba81f8ea3ccde224638ee81a7b4f2a9a0c69beda1a45ccf",
+    "whole_proposal_sha256": "8a681b61122bd4c2123d3e2e86d24d963bc45a06d90cf9634145f5b6a0288cd0",
+    "whole_audit_sha256": "19d561046a5f2837adf023cdd4135dd4b659b20aab4cb5c9bc93291ae84995f8",
+    "proposal_sha256": "e280f286e4c8ff27f760b98ce7909d461008d9d6e70891973d0d61b58b0ba632",
+    "audit_sha256": "523a10f2ee6b0edffc9adb0d9b524ac9dea00cb45b9d7ed6c980cdcd52519f0d"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Conditional patch-merging corollary",
+   "reason": "not_formalizable_now: the statement depends on O'Dorney's unproved Exercises 4.1 and 4.6 and on 'normalization', 'junction' and 'patch word' notions from the cited paper that are not defined in this manuscript or in Mathlib; a faithful closed statement cannot be written."
+  }
+ ]
+}

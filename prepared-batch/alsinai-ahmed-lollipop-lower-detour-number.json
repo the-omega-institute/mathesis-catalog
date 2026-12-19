@@ -1,0 +1,445 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "alsinai-ahmed-lollipop-lower-detour-number",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25419788-alsinai-and-ahmed-s-problem-on-the-lower-detour-different-distance-number",
+  "revision": "578eff70c0e6341e0e424f54f85a9e386bcbf5cf",
+  "tree": "7996ac19618ebc768b823c7a3d94fa1b5ecc398a"
+ },
+ "archive_sha256": "1b92458f74c40f476aa0fd11c3e1817f0241abfed44b646de511167b294721fd",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8065, \"sha256\": \"1b92458f74c40f476aa0fd11c3e1817f0241abfed44b646de511167b294721fd\", \"url\": \"/api/v1/collected-papers/alsinai-ahmed-lollipop-lower-detour-number/files/source?version=2\"}, \"work\": \"alsinai-ahmed-lollipop-lower-detour-number\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-148d315dd6c54d32d40bd803",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b4f2199761a79459ab0c42145762afd688e282ad3b49f09a4b20d185b85c33f4",
+    "bytes": 14325,
+    "locator": "quote_1: bytes 2835..2999 sha256 459972322f6574ecd8e803a81423a196c45e2878fcf8f45fa394cafc97918f96"
+   },
+   "lean": "import Mathlib\n\n-- Detour distance D(u,v): number of edges of a longest simple u,v-path (D(u,u)=0 via the trivial path).\nnoncomputable def detourDist {V : Type} (G : SimpleGraph V) (u v : V) : ℕ :=\n  sSup {k : ℕ | ∃ p : G.Walk u v, p.IsPath ∧ p.length = k}\n\n-- DDD set: nonempty proper vertex set such that every outside vertex has pairwise distinct detour distances to members.\ndef IsDDD {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  S.Nonempty ∧ S ≠ Set.univ ∧ ∀ w, w ∉ S → Set.InjOn (detourDist G w) S\n\n-- inclusion-maximal DDD set\ndef IsMaxDDD {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  IsDDD G S ∧ ∀ S' : Set V, IsDDD G S' → S ⊆ S' → S' = S\n\n-- Lollipop-type graph: H on `α` with a path a = p_0, p_1, ..., p_n attached at a; `inr j` is p_(j+1).\ndef lollipopOf {α : Type} (H : SimpleGraph α) (a : α) (n : ℕ) : SimpleGraph (α ⊕ Fin n) :=\n  SimpleGraph.fromRel fun u v =>\n    match u, v with\n    | Sum.inl x, Sum.inl y => H.Adj x y\n    | Sum.inl x, Sum.inr j => x = a ∧ j.val = 0\n    | Sum.inr i, Sum.inr j => i.val + 1 = j.val\n    | Sum.inr _, Sum.inl _ => False\n\n-- Lollipop L(m,n), m = d+1: clique K_{d+1} on Fin (d+1), attachment a = 0.\ndef lol (d n : ℕ) : SimpleGraph (Fin (d + 1) ⊕ Fin n) :=\n  lollipopOf (⊤ : SimpleGraph (Fin (d + 1))) 0 n\n\n-- Theorem: dd_D(L(m,n)) with d = m-1 (least order of a maximal DDD set).\ndef wishpool_target_prop : Prop :=\n  ∀ (d n : ℕ), 2 ≤ d → 1 ≤ n →\n    IsLeast {k : ℕ | ∃ S : Set (Fin (d + 1) ⊕ Fin n), IsMaxDDD (lol d n) S ∧ S.ncard = k}\n      (if d = 2 then 2 else if n < d then n + 1 else if n = d then d else 3)\n",
+   "target_sha256": "acafcb3a534536a4adab9d95ba9f7b58658234b26a064194476650ea26efb088",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "acafcb3a534536a4adab9d95ba9f7b58658234b26a064194476650ea26efb088",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:52:41.274462294Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "In a finite simple connected graph, D(u,v) is the number of edges of a longest simple u,v-path, D(u,u)=0. A nonempty proper vertex set S is a DDD set if each w not in S has pairwise distinct detour distances D(w,s), s in S. dd_D(G) is the least order of an inclusion-maximal DDD set. The lollipop L(m,n) is the clique K_m together with a path a=p_0,p_1,...,p_n meeting the clique only at a.",
+     "domains": "m, n integers with m >= 3, n >= 1; d = m-1 >= 2.",
+     "quantifiers": "For all m >= 3 and n >= 1 (d = m-1), dd_D(L(m,n)) equals the displayed case value.",
+     "assumptions": "m >= 3, n >= 1 only.",
+     "conclusions": "dd_D(L(m,n)) = 2 if d=2; n+1 if d>=3 and n<d; d if d>=3 and n=d; 3 if d>=3 and n>d. In Lean: the value is the least element of the set of orders of maximal DDD sets.",
+     "boundaries": "n=d is its own case; d=2 (triangle) covers all n >= 1; n=1 included.",
+     "nonvacuity": "Explicit instances: L(3,8) has minimum 2 (T_7={5}); L(5,9) has a maximal set {x,p_2,p_7} of order 3 (Examples in the note).",
+     "why_useful": "Answers the lollipop case of Alsinai and Ahmed's Problem 4.3, the missing lollipop entry of their Table 1.",
+     "prerequisites": "Lemma on index sets, Proposition for the triangle, Bertrand's postulate."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Lower detour different-distance number of lollipop graphs",
+     "statement": "In a connected graph, the detour distance $D(u,v)$ is the number of edges of a longest simple $u,v$-path, with $D(u,u)=0$. A nonempty proper vertex set $S$ is a detour different-distance (DDD) set if for every vertex $w\\notin S$ the distances $D(w,s)$, $s\\in S$, are pairwise distinct. The lower number $dd_D(G)$ is the least order of an inclusion-maximal DDD set. The lollipop $L(m,n)$ is the clique $K_m$ with a path $a=p_0,p_1,\\dots,p_n$ attached, meeting the clique only at $a$. Let $m\\ge3$, $n\\ge1$, $d=m-1$. Then $dd_D(L(m,n))=2$ if $d=2$; $n+1$ if $d\\ge3$ and $n<d$; $d$ if $d\\ge3$ and $n=d$; and $3$ if $d\\ge3$ and $n>d$.",
+     "motivation": "Alsinai and Ahmed's Problem 4.3 asks for the lower detour different-distance number; the lollipop entry was missing from their table of results. Only the upper number (namely $n+1$) was known.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers the lollipop case of Alsinai and Ahmed's Problem 4.3, uses their definitions and Theorem 2.8 (upper number $n+1$), and uses Bertrand's postulate.",
+     "contribution": "The proof reduces maximality of DDD sets to two arithmetic-progression conditions on path indices. For the triangle it classifies the maximal sets via odd primes and uses Bertrand's postulate to find a maximal set of order 2. For larger cliques it determines the minimum in the three regimes $n<d$, $n=d$, $n>d$. Examples: $L(3,8)$ has minimum 2, and $L(5,9)$ has a maximal set of order 3."
+    },
+    "zh": {
+     "title": "棒棒糖图的下最长路不同距离数",
+     "statement": "在连通图中,最长路距离 $D(u,v)$ 是最长简单 $u,v$-路的边数,且 $D(u,u)=0$。非空真顶点子集 $S$ 称为 DDD(最长路不同距离)集,若对每个 $w\\notin S$,距离 $D(w,s)$($s\\in S$)两两不同。下数 $dd_D(G)$ 是包含极大 DDD 集的最小阶数。棒棒糖图 $L(m,n)$ 是团 $K_m$ 加上一条路 $a=p_0,p_1,\\dots,p_n$,该路仅在 $a$ 处与团相交。设 $m\\ge3$,$n\\ge1$,$d=m-1$。则 $dd_D(L(m,n))$:当 $d=2$ 时为 $2$;当 $d\\ge3$ 且 $n<d$ 时为 $n+1$;当 $d\\ge3$ 且 $n=d$ 时为 $d$;当 $d\\ge3$ 且 $n>d$ 时为 $3$。",
+     "motivation": "Alsinai 与 Ahmed 的问题 4.3 询问下最长路不同距离数;其结果表中缺少棒棒糖图一项。此前只知道上数(即 $n+1$)。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。它回答了 Alsinai 与 Ahmed 问题 4.3 的棒棒糖图情形,使用了他们的定义与定理 2.8(上数为 $n+1$)以及 Bertrand 假设。",
+     "contribution": "证明将 DDD 集的极大性化为路径指标上的两个等差数列条件。对三角形,借助奇素数对极大集分类,并用 Bertrand 假设得到阶为 2 的极大集。对更大的团,在 $n<d$、$n=d$、$n>d$ 三种情形下确定最小值。例:$L(3,8)$ 的最小值为 2,$L(5,9)$ 有阶为 3 的极大集。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The main theorem; it needs the index-set lemma and the triangle classification, so it is best approached after them.",
+     "zh": "主定理;依赖指标集引理和三角形分类,宜在其后攻克。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-8a1d414ee7f3a7ad140af488"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-451a8eb297fdb0320f06fb13"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The graph on Fin (d+1) ⊕ Fin n with a = inl 0 and inr j = p_(j+1) is L(d+1,n); detourDist is the sSup of lengths of path-walks (a genuine maximum, 0 for u=v). IsDDD/IsMaxDDD match the source definitions, and IsLeast of the set of orders of maximal DDD sets with the if-chain d=2 / n<d / n=d / else 3 reproduces the four cases for all d>=2, n>=1."
+   },
+   "provenance": {
+    "whole_key": "f9281dd04d982d635f4b154a9945a1ec2877c63cd6dea5d8a5e6a8dec40f679b",
+    "child_key": "0ac1ed48dc76f8472efa35ac82667b1f3a4836bb87cfc5f16b0694fb337fe175",
+    "whole_proposal_sha256": "1c00e79c78d555c879b020127e750a842ef552d9254f7dfbf3ce514e1f751a16",
+    "whole_audit_sha256": "51710648c73e2169f2b29ce5b7f1766581b0ea776b1b0671a937e36f449feff7",
+    "proposal_sha256": "5343781583c25b240843800137f5127f5a1c4eb4f4b2d4e43e5f3e2604062409",
+    "audit_sha256": "6eeb37d4e24d416f1ab04f79efffbdfb998e6c8b3a77c458eec179fd96956489"
+   }
+  },
+  {
+   "id": "direct-8a1d414ee7f3a7ad140af488",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b4f2199761a79459ab0c42145762afd688e282ad3b49f09a4b20d185b85c33f4",
+    "bytes": 14325,
+    "locator": "quote_1: bytes 4590..4692 sha256 ecb6f27eaf362e5bc09d701ad2ff2b0484f8c56d98973f1054f0f00245d11706; quote_2: bytes 4851..4951 sha256 60aa190cc7b5f7441cc596fce86b6469bfe16ff024c3de0f2a02d0b5aa68ef1d"
+   },
+   "lean": "import Mathlib\n\n-- Detour distance D(u,v): number of edges of a longest simple u,v-path (D(u,u)=0 via the trivial path).\nnoncomputable def detourDist {V : Type} (G : SimpleGraph V) (u v : V) : ℕ :=\n  sSup {k : ℕ | ∃ p : G.Walk u v, p.IsPath ∧ p.length = k}\n\n-- DDD set: nonempty proper vertex set such that every outside vertex has pairwise distinct detour distances to members.\ndef IsDDD {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  S.Nonempty ∧ S ≠ Set.univ ∧ ∀ w, w ∉ S → Set.InjOn (detourDist G w) S\n\n-- Lollipop-type graph: H on `α` with a path a = p_0, p_1, ..., p_n attached at a; `inr j` is p_(j+1).\ndef lollipopOf {α : Type} (H : SimpleGraph α) (a : α) (n : ℕ) : SimpleGraph (α ⊕ Fin n) :=\n  SimpleGraph.fromRel fun u v =>\n    match u, v with\n    | Sum.inl x, Sum.inl y => H.Adj x y\n    | Sum.inl x, Sum.inr j => x = a ∧ j.val = 0\n    | Sum.inr i, Sum.inr j => i.val + 1 = j.val\n    | Sum.inr _, Sum.inl _ => False\n\n-- Lollipop L(m,n), m = d+1: clique K_{d+1} on Fin (d+1), attachment a = 0.\ndef lol (d n : ℕ) : SimpleGraph (Fin (d + 1) ⊕ Fin n) :=\n  lollipopOf (⊤ : SimpleGraph (Fin (d + 1))) 0 n\n\n-- S(x,T) = {x} ∪ {p_i : i ∈ T}\ndef Sxt {α : Type} (n : ℕ) (x : α) (T : Finset ℕ) : Set (α ⊕ Fin n) :=\n  {v | v = Sum.inl x ∨ ∃ j : Fin n, v = Sum.inr j ∧ j.val + 1 ∈ T}\n\n-- feasibility of an index set T: conditions (mid) and (shift) of the Lemma\ndef Feasible (d : ℕ) (T : Finset ℕ) : Prop :=\n  (∀ i ∈ T, ∀ j ∈ T, ∀ k : ℕ, i + j = 2 * k → k ∈ T) ∧\n  (∀ i ∈ T, ∀ k : ℕ, i = d + 2 * k → k ∈ T)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (d n : ℕ) (x : Fin (d + 1)) (T : Finset ℕ), 2 ≤ d → 1 ≤ n → x ≠ 0 →\n    (∀ i ∈ T, 1 ≤ i ∧ i ≤ n) →\n    (IsDDD (lol d n) (Sxt n x T) ↔ Feasible d T) ∧\n    (Feasible d T → 2 ≤ T.card →\n      ∃ b c N : ℕ, Odd c ∧ T = (Finset.range N).image (fun t => b + c * t))\n",
+   "target_sha256": "432316533088c04e5058501a6aa96a17f6ea19de7c08010e1d699d4f6ecf575d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "432316533088c04e5058501a6aa96a17f6ea19de7c08010e1d699d4f6ecf575d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:52:50.189811258Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "X = V(K_m) minus {a}. S(x,T) = {x} ∪ {p_i : i in T} for x in X and T ⊆ {1,...,n}. DDD and the lollipop as in the main theorem. Conditions: (mid) i,j in T, i+j=2k implies k in T; (shift) i in T, i=d+2k implies k in T.",
+     "domains": "m>=3, n>=1, d=m-1; x in X; T a subset of {1..n}; k a nonnegative integer.",
+     "quantifiers": "For all x in X and T ⊆ {1..n}: S(x,T) is DDD iff for all nonnegative integers k, (mid) and (shift) hold (for all i,j in T). Moreover if the conditions hold and |T|>=2 then T is an arithmetic progression with odd common difference.",
+     "assumptions": "T ⊆ {1,...,n}; x in X. (i=j allowed in (mid).)",
+     "conclusions": "Equivalence of DDD with (mid)+(shift); and AP with odd difference when |T|>=2.",
+     "boundaries": "k=0 in (shift) gives d not in T; T empty gives S={x}, which is DDD; i=j allowed in (mid).",
+     "nonvacuity": "T={1,4,7} with d=2, n=8 (L(3,8)) is feasible and S(x,T) is DDD; the example T_5={3,8} shows odd differences.",
+     "why_useful": "Reduces maximality of mixed DDD sets to two arithmetic conditions on indices; the basis of all later results.",
+     "prerequisites": "Distance formulas D(x,y)=d, D(x,p_i)=d+i, D(p_i,p_j)=|i-j| in the lollipop."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Index-set characterization of DDD sets containing one clique vertex and path vertices",
+     "statement": "In a connected graph, the detour distance $D(u,v)$ is the number of edges of a longest simple $u,v$-path, with $D(u,u)=0$. A nonempty proper vertex set $S$ is a DDD set if for every vertex $w\\notin S$ the distances $D(w,s)$, $s\\in S$, are pairwise distinct. The lollipop $L(m,n)$ is the clique $K_m$ with a path $a=p_0,p_1,\\dots,p_n$ attached, meeting the clique only at $a$. Let $d=m-1$, $X=V(K_m)\\setminus\\{a\\}$, $x\\in X$ and $T\\subseteq\\{1,\\dots,n\\}$, and put $S(x,T)=\\{x\\}\\cup\\{p_i:i\\in T\\}$. Then $S(x,T)$ is a DDD set if and only if for all nonnegative integers $k$: (mid) if $i,j\\in T$ (possibly $i=j$) and $i+j=2k$ then $k\\in T$; and (shift) if $i\\in T$ and $i=d+2k$ then $k\\in T$. Moreover, if these conditions hold and $|T|\\ge2$, then $T$ is an arithmetic progression with odd common difference.",
+     "motivation": "It turns the question of maximality for mixed DDD sets into two simple arithmetic conditions on indices, which is the basis of all later results. It rests on the distance formulas $D(x,y)=d$, $D(x,p_i)=d+i$, $D(p_i,p_j)=|i-j|$.",
+     "credit": "Proved by Ma and Zhang, using the argument of Alsinai and Ahmed's Theorem 2.8.",
+     "contribution": "Using the distance formulas, a vertex outside $S$ has a repeated distance to $S$ exactly when one of the two index relations occurs, which gives (mid) and (shift). Closure under midpoints, with $k=0$ allowed, forces $T$ to be an arithmetic progression, and the shift condition with $k=0$ excludes $d\\in T$. Closure under midpoints forces the common difference to be odd. Example: $T=\\{1,4,7\\}$ with $d=2$, $n=8$."
+    },
+    "zh": {
+     "title": "含一个团顶点与若干路顶点的 DDD 集的指标集刻画",
+     "statement": "在连通图中,最长路距离 $D(u,v)$ 是最长简单 $u,v$-路的边数,且 $D(u,u)=0$。非空真顶点子集 $S$ 称为 DDD 集,若对每个 $w\\notin S$,距离 $D(w,s)$($s\\in S$)两两不同。棒棒糖图 $L(m,n)$ 是团 $K_m$ 加上一条路 $a=p_0,p_1,\\dots,p_n$,该路仅在 $a$ 处与团相交。设 $d=m-1$,$X=V(K_m)\\setminus\\{a\\}$,$x\\in X$,$T\\subseteq\\{1,\\dots,n\\}$,记 $S(x,T)=\\{x\\}\\cup\\{p_i:i\\in T\\}$。则 $S(x,T)$ 是 DDD 集当且仅当对所有非负整数 $k$:(mid)若 $i,j\\in T$(可取 $i=j$)且 $i+j=2k$,则 $k\\in T$;(shift)若 $i\\in T$ 且 $i=d+2k$,则 $k\\in T$。此外,若条件成立且 $|T|\\ge2$,则 $T$ 是公差为奇数的等差数列。",
+     "motivation": "它把混合型 DDD 集的极大性问题化为指标上的两个简单算术条件,是后续所有结果的基础。其依据是距离公式 $D(x,y)=d$,$D(x,p_i)=d+i$,$D(p_i,p_j)=|i-j|$。",
+     "credit": "由 Ma 和 Zhang 证明,使用了 Alsinai 与 Ahmed 定理 2.8 的论证。",
+     "contribution": "利用距离公式,集合外一点到 $S$ 出现重复距离恰好对应两种指标关系,由此得到 (mid) 与 (shift)。允许 $k=0$ 的中点封闭性迫使 $T$ 为等差数列,而 $k=0$ 的 shift 条件排除 $d\\in T$。中点封闭性迫使公差为奇数。例:$d=2$、$n=8$ 时 $T=\\{1,4,7\\}$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained lemma about distances and arithmetic progressions; the foundation for the other results and a good first target.",
+     "zh": "关于距离与等差数列的自足引理,是其他结果的基础,适合作为入门目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Sxt n x T encodes S(x,T) with the correct index shift, x ≠ 0 encodes x in X, and T ⊆ {1..n} is assumed. Feasible is exactly (mid) and (shift) over natural k. The AP conclusion (odd c, T = image of b+c*t, t<N) for |T|>=2 is an arithmetic progression with odd common difference."
+   },
+   "provenance": {
+    "whole_key": "f9281dd04d982d635f4b154a9945a1ec2877c63cd6dea5d8a5e6a8dec40f679b",
+    "child_key": "7884cc6ea62cc2891c86a539a268434d2ab4e980f69d5276f49fc808f6ceae73",
+    "whole_proposal_sha256": "1c00e79c78d555c879b020127e750a842ef552d9254f7dfbf3ce514e1f751a16",
+    "whole_audit_sha256": "51710648c73e2169f2b29ce5b7f1766581b0ea776b1b0671a937e36f449feff7",
+    "proposal_sha256": "95169e171e7c1d571da24715f9409f4b092ea56d697676e8f97af8a72820aacb",
+    "audit_sha256": "c41d0df1b9ec4bc6890b1d891794a508b95006ddcdb0ce428a78b1d9be712363"
+   }
+  },
+  {
+   "id": "direct-451a8eb297fdb0320f06fb13",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b4f2199761a79459ab0c42145762afd688e282ad3b49f09a4b20d185b85c33f4",
+    "bytes": 14325,
+    "locator": "quote_1: bytes 6038..6290 sha256 41a6398abc61ea2a8ef80f98498c5579e09b15bde878c9603a8e7bdc8c66c347"
+   },
+   "lean": "import Mathlib\n\n-- Detour distance D(u,v): number of edges of a longest simple u,v-path (D(u,u)=0 via the trivial path).\nnoncomputable def detourDist {V : Type} (G : SimpleGraph V) (u v : V) : ℕ :=\n  sSup {k : ℕ | ∃ p : G.Walk u v, p.IsPath ∧ p.length = k}\n\n-- DDD set: nonempty proper vertex set such that every outside vertex has pairwise distinct detour distances to members.\ndef IsDDD {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  S.Nonempty ∧ S ≠ Set.univ ∧ ∀ w, w ∉ S → Set.InjOn (detourDist G w) S\n\n-- inclusion-maximal DDD set\ndef IsMaxDDD {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  IsDDD G S ∧ ∀ S' : Set V, IsDDD G S' → S ⊆ S' → S' = S\n\n-- Lollipop-type graph: H on `α` with a path a = p_0, p_1, ..., p_n attached at a; `inr j` is p_(j+1).\ndef lollipopOf {α : Type} (H : SimpleGraph α) (a : α) (n : ℕ) : SimpleGraph (α ⊕ Fin n) :=\n  SimpleGraph.fromRel fun u v =>\n    match u, v with\n    | Sum.inl x, Sum.inl y => H.Adj x y\n    | Sum.inl x, Sum.inr j => x = a ∧ j.val = 0\n    | Sum.inr i, Sum.inr j => i.val + 1 = j.val\n    | Sum.inr _, Sum.inl _ => False\n\n-- Lollipop L(m,n), m = d+1: clique K_{d+1} on Fin (d+1), attachment a = 0.\ndef lol (d n : ℕ) : SimpleGraph (Fin (d + 1) ⊕ Fin n) :=\n  lollipopOf (⊤ : SimpleGraph (Fin (d + 1))) 0 n\n\n-- S(x,T) = {x} ∪ {p_i : i ∈ T}\ndef Sxt {α : Type} (n : ℕ) (x : α) (T : Finset ℕ) : Set (α ⊕ Fin n) :=\n  {v | v = Sum.inl x ∨ ∃ j : Fin n, v = Sum.inr j ∧ j.val + 1 ∈ T}\n\n-- the whole path {p_0,...,p_n}\ndef wholePath {α : Type} (a : α) (n : ℕ) : Set (α ⊕ Fin n) :=\n  {v | v = Sum.inl a ∨ ∃ j : Fin n, v = Sum.inr j}\n\n-- Proposition (d = 2, triangle): T_q = {j q - 2 : 1 ≤ j ≤ ⌊(n+2)/q⌋}\n-- (j*q ≥ 3 here, so natural subtraction never truncates).\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 1 ≤ n →\n    (∀ S : Set (Fin 3 ⊕ Fin n),\n      (IsMaxDDD (lol 2 n) S ∧ S ≠ wholePath (0 : Fin 3) n) ↔\n        ∃ (x : Fin 3) (q : ℕ), x ≠ 0 ∧ q.Prime ∧ q ≠ 2 ∧ q ≤ n + 2 ∧\n          S = Sxt n x ((Finset.Icc 1 ((n + 2) / q)).image (fun j => j * q - 2))) ∧\n    (∀ (x : Fin 3) (q : ℕ), x ≠ 0 → q.Prime → q ≠ 2 → q ≤ n + 2 →\n      (Sxt n x ((Finset.Icc 1 ((n + 2) / q)).image (fun j => j * q - 2))).ncard\n        = 1 + (n + 2) / q)\n",
+   "target_sha256": "e8a6fd0d753e59fffbf0ec658652fca4ca814d72bc9b13d3ddb090ceefaaadab",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e8a6fd0d753e59fffbf0ec658652fca4ca814d72bc9b13d3ddb090ceefaaadab",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:53:00.091246232Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1, c2. T_q = {jq-2 : 1 <= j <= floor((n+2)/q)}. The whole path is {p_0,...,p_n}.",
+     "domains": "n >= 1; x in X (the two non-attachment triangle vertices); q odd prime <= n+2.",
+     "quantifiers": "For every n >= 1 and every vertex set S: S is a maximal DDD set different from the whole path iff S = S(x,T_q) for some x in X and odd prime q <= n+2; and each |S(x,T_q)| = 1+floor((n+2)/q).",
+     "assumptions": "d = 2 (m=3), n >= 1.",
+     "conclusions": "Exact classification of maximal DDD sets other than the whole path, and their orders.",
+     "boundaries": "q=2 excluded; n=1 gives q=3, T_3={1}; the whole path is excluded from the classification.",
+     "nonvacuity": "L(3,8): T_3={1,4,7}, T_5={3,8}, T_7={5}, giving seven maximal sets with the full path.",
+     "why_useful": "Gives all maximal sets for the triangle and yields minimum order 2 via Bertrand's postulate.",
+     "prerequisites": "Lemma (c2), maximal feasible T characterization."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Maximal DDD sets of the triangle lollipop indexed by odd primes",
+     "statement": "Take the lollipop $L(3,n)$ (a triangle with a pendant path $a=p_0,\\dots,p_n$ of length $n\\ge1$, so $d=2$), and let $X$ be the two triangle vertices other than $a$. Here $D(u,v)$ is the longest simple path length, and a DDD set is a nonempty proper vertex set such that every outside vertex has pairwise distinct distances to its elements. Let $T_q=\\{jq-2:1\\le j\\le\\lfloor(n+2)/q\\rfloor\\}$ and $S(x,T)=\\{x\\}\\cup\\{p_i:i\\in T\\}$. The inclusion-maximal DDD sets other than the whole path $\\{p_0,\\dots,p_n\\}$ are exactly the sets $S(x,T_q)$ with $x\\in X$ and $q$ an odd prime at most $n+2$. Each such set has order $1+\\lfloor(n+2)/q\\rfloor$.",
+     "motivation": "It describes all maximal sets for the triangle and yields the minimum order 2 through Bertrand's postulate. For $L(3,8)$ it gives $T_3=\\{1,4,7\\}$, $T_5=\\{3,8\\}$, $T_7=\\{5\\}$, so seven maximal sets together with the full path.",
+     "credit": "Proved by Ma and Zhang, building on their index-set lemma.",
+     "contribution": "By the index-set lemma, maximal sets correspond to maximal sets $T$ closed under the midpoint and shift conditions. For $d=2$ these are progressions with odd difference $q$ starting at $q-2$, and maximality forces $q$ to be prime, odd and at most $n+2$. Counting terms gives the order $1+\\lfloor(n+2)/q\\rfloor$."
+    },
+    "zh": {
+     "title": "三角形棒棒糖图的极大 DDD 集:奇素数索引",
+     "statement": "取棒棒糖图 $L(3,n)$(三角形加一条长为 $n\\ge1$ 的悬挂路 $a=p_0,\\dots,p_n$,即 $d=2$),$X$ 为三角形中除 $a$ 外的两个顶点。这里 $D(u,v)$ 为最长简单路的边数,DDD 集是非空真顶点子集,其外每个顶点到它的元素的距离两两不同。令 $T_q=\\{jq-2:1\\le j\\le\\lfloor(n+2)/q\\rfloor\\}$,$S(x,T)=\\{x\\}\\cup\\{p_i:i\\in T\\}$。除整条路 $\\{p_0,\\dots,p_n\\}$ 外,包含关系下极大的 DDD 集恰为 $S(x,T_q)$,其中 $x\\in X$,$q$ 为不超过 $n+2$ 的奇素数。每个这样的集合的阶为 $1+\\lfloor(n+2)/q\\rfloor$。",
+     "motivation": "它给出三角形情形的全部极大集,并经 Bertrand 假设得到最小阶数 2。对 $L(3,8)$:$T_3=\\{1,4,7\\}$,$T_5=\\{3,8\\}$,$T_7=\\{5\\}$,连同整条路共七个极大集。",
+     "credit": "由 Ma 和 Zhang 证明,建立在其指标集引理之上。",
+     "contribution": "由指标集引理,极大集对应于满足中点与 shift 条件的极大 $T$。当 $d=2$ 时,它们是从 $q-2$ 开始、公差为奇数 $q$ 的等差数列,极大性迫使 $q$ 为不超过 $n+2$ 的奇素数。数项数即得阶 $1+\\lfloor(n+2)/q\\rfloor$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires the full index-set lemma plus a number-theoretic maximality argument with primes.",
+     "zh": "需要完整的指标集引理以及涉及素数的极大性论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-8a1d414ee7f3a7ad140af488"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For lol 2 n the iff characterises maximal DDD sets other than the whole path as Sxt n x T_q with x ≠ 0 and q an odd prime ≤ n+2. Natural subtraction j*q-2 never truncates since j*q ≥ 3, and ℕ division is the intended floor. The second conjunct gives the order 1+⌊(n+2)/q⌋ by ncard."
+   },
+   "provenance": {
+    "whole_key": "f9281dd04d982d635f4b154a9945a1ec2877c63cd6dea5d8a5e6a8dec40f679b",
+    "child_key": "44ce6d6c4a93dbfdc139ac010563bc93989bc66c23836c51a87c78072ff27349",
+    "whole_proposal_sha256": "1c00e79c78d555c879b020127e750a842ef552d9254f7dfbf3ce514e1f751a16",
+    "whole_audit_sha256": "51710648c73e2169f2b29ce5b7f1766581b0ea776b1b0671a937e36f449feff7",
+    "proposal_sha256": "20cdefafba1c0e7d70db1454b651765ccaf19d9d6313b41fa4bef528bb70998b",
+    "audit_sha256": "b466cd5ec8d3a9019590dbc17995ed12b1fd806fae9d0393dc113ba6a5746414"
+   }
+  },
+  {
+   "id": "direct-9ac0631b63fe647ce90c8665",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b4f2199761a79459ab0c42145762afd688e282ad3b49f09a4b20d185b85c33f4",
+    "bytes": 14325,
+    "locator": "quote_1: bytes 10395..10745 sha256 6d0fdd23f6c343a4e451a3c004d19506e4f85f0216ae030cf2365c08a34be87c"
+   },
+   "lean": "import Mathlib\n\n-- Detour distance D(u,v): number of edges of a longest simple u,v-path (D(u,u)=0 via the trivial path).\nnoncomputable def detourDist {V : Type} (G : SimpleGraph V) (u v : V) : ℕ :=\n  sSup {k : ℕ | ∃ p : G.Walk u v, p.IsPath ∧ p.length = k}\n\n-- DDD set: nonempty proper vertex set such that every outside vertex has pairwise distinct detour distances to members.\ndef IsDDD {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  S.Nonempty ∧ S ≠ Set.univ ∧ ∀ w, w ∉ S → Set.InjOn (detourDist G w) S\n\n-- inclusion-maximal DDD set\ndef IsMaxDDD {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  IsDDD G S ∧ ∀ S' : Set V, IsDDD G S' → S ⊆ S' → S' = S\n\n-- Lollipop-type graph: H on `α` with a path a = p_0, p_1, ..., p_n attached at a; `inr j` is p_(j+1).\n-- With H = ⊤ this is the lollipop L(|α|, n).\ndef lollipopOf {α : Type} (H : SimpleGraph α) (a : α) (n : ℕ) : SimpleGraph (α ⊕ Fin n) :=\n  SimpleGraph.fromRel fun u v =>\n    match u, v with\n    | Sum.inl x, Sum.inl y => H.Adj x y\n    | Sum.inl x, Sum.inr j => x = a ∧ j.val = 0\n    | Sum.inr i, Sum.inr j => i.val + 1 = j.val\n    | Sum.inr _, Sum.inl _ => False\n\n-- Corollary: replacing the clique on α by a Hamiltonian-connected H on the same vertex set\n-- (the identity is the bijection fixing a) leaves DDD sets and maximal DDD sets unchanged.\ndef wishpool_target_prop : Prop :=\n  ∀ (α : Type) [Fintype α] [DecidableEq α] (H : SimpleGraph α) (a : α) (n : ℕ),\n    3 ≤ Fintype.card α → 1 ≤ n →\n    (∀ u v : α, u ≠ v → ∃ p : H.Walk u v, p.IsHamiltonian) →\n    ∀ S : Set (α ⊕ Fin n),\n      (IsDDD (lollipopOf H a n) S ↔ IsDDD (lollipopOf (⊤ : SimpleGraph α) a n) S) ∧\n      (IsMaxDDD (lollipopOf H a n) S ↔ IsMaxDDD (lollipopOf (⊤ : SimpleGraph α) a n) S)\n",
+   "target_sha256": "780de4b0808273cc0343acb993ba05ae47abdbda4d5d9f68e8111ea7a95cad33",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "780de4b0808273cc0343acb993ba05ae47abdbda4d5d9f68e8111ea7a95cad33",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:53:10.400537291Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "H is Hamiltonian-connected: any two distinct vertices are ends of a Hamiltonian path. Lollipop-type graph: H with a pendant path of length n attached at a. DDD as in c1.",
+     "domains": "H finite simple graph on vertex set of size m >= 3; a a vertex of H; n >= 1.",
+     "quantifiers": "For all such H, a, n and all vertex sets S, S is DDD (resp. maximal DDD) in the H-lollipop iff the corresponding set is DDD (resp. maximal DDD) in the clique lollipop.",
+     "assumptions": "|V(H)| >= 3, Hamiltonian-connected, n >= 1.",
+     "conclusions": "DDD sets correspond exactly under the bijection; hence dd_D and DD_D are unchanged.",
+     "boundaries": "Any attachment vertex a allowed; any bijection fixing a is an isomorphism of cliques, so the identity on the vertex set represents it.",
+     "nonvacuity": "H = K_m itself is Hamiltonian-connected; also e.g. K_5 minus an edge is Hamiltonian-connected per the note's comparisons.",
+     "why_useful": "Extends the extremal-order formula to a family of graphs.",
+     "prerequisites": "Distance formulas of Section 2 holding verbatim since distinct vertices of H have detour distance m-1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Replacing the clique by a Hamiltonian-connected graph",
+     "statement": "Let $H$ be a finite simple graph of order $m\\ge3$ in which any two distinct vertices are the ends of a Hamiltonian path, let $a\\in V(H)$ and $n\\ge1$, and attach a path of length $n$ at $a$. A DDD set is a nonempty proper vertex set such that every outside vertex has pairwise distinct detour distances (longest simple path lengths) to its elements. Under a bijection from the clique $K_m$ to $H$ fixing $a$ and leaving the path unchanged, a vertex set is a DDD set (respectively a maximal DDD set) in the clique lollipop exactly when the corresponding set is one in the $H$-lollipop. In particular both extremal orders (lower and upper numbers) are unchanged.",
+     "motivation": "It extends the extremal-order formulas from cliques to a whole family of graphs, since distinct vertices of $H$ still have detour distance $m-1$.",
+     "credit": "Proved by Ma and Zhang, citing Elakkiya and Abhishek's construction for the uniform number.",
+     "contribution": "Hamiltonian-connectedness makes the detour distance between any two distinct vertices of $H$ equal to $m-1$, as in the clique. All distance formulas used for lollipops then hold verbatim, so the DDD conditions coincide. Hence DDD sets and maximal DDD sets correspond exactly."
+    },
+    "zh": {
+     "title": "以哈密顿连通图代替团",
+     "statement": "设 $H$ 为 $m\\ge3$ 阶有限简单图,其中任意两个不同顶点都是某条哈密顿路的两端;取 $a\\in V(H)$ 与 $n\\ge1$,在 $a$ 处接一条长为 $n$ 的路。DDD 集是非空真顶点子集,其外每个顶点到它的元素的最长路距离两两不同。在固定 $a$、保持路不变的、团 $K_m$ 到 $H$ 的双射下,顶点集在团棒棒糖图中是 DDD 集(或极大 DDD 集)当且仅当其对应集在 $H$ 棒棒糖图中是。特别地,两个极值阶数(下数与上数)不变。",
+     "motivation": "它把极值阶数公式从团推广到一族图,因为 $H$ 中任意两个不同顶点的最长路距离仍为 $m-1$。",
+     "credit": "由 Ma 和 Zhang 证明,并引用 Elakkiya 与 Abhishek 关于一致数的构造。",
+     "contribution": "哈密顿连通性使 $H$ 中任意两个不同顶点的最长路距离等于 $m-1$,与团相同。于是棒棒糖图所用的全部距离公式原样成立,DDD 条件一致,故 DDD 集与极大 DDD 集严格对应。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Short transfer argument once the distance formulas are known; independent of the other targets.",
+     "zh": "一旦知道距离公式,这只是简短的转移论证;与其他目标独立。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "H and the clique lie on the same type with the same attachment a; Hamiltonian-connectedness is stated via Hamiltonian walks between distinct vertices; |α| ≥ 3 and n ≥ 1 match the source. The two iff statements are the exact DDD correspondence claimed."
+   },
+   "provenance": {
+    "whole_key": "f9281dd04d982d635f4b154a9945a1ec2877c63cd6dea5d8a5e6a8dec40f679b",
+    "child_key": "7d7c80c77f55c5c30f24a6736fc96fae94dc476cf77292f71ec6354e6a225f54",
+    "whole_proposal_sha256": "1c00e79c78d555c879b020127e750a842ef552d9254f7dfbf3ce514e1f751a16",
+    "whole_audit_sha256": "51710648c73e2169f2b29ce5b7f1766581b0ea776b1b0671a937e36f449feff7",
+    "proposal_sha256": "2a6b7a0a8d435e6839ae72c5d76328bb0b82036937a9fef61e7ea449385bf21b",
+    "audit_sha256": "e09de6f39803fd4fa339139ecb3ac17b0cbaad482f7a1e30ae41bbad1982d9af"
+   }
+  },
+  {
+   "id": "direct-58df5369edc11723270b6c9a",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b4f2199761a79459ab0c42145762afd688e282ad3b49f09a4b20d185b85c33f4",
+    "bytes": 14325,
+    "locator": "quote_1: bytes 11154..11381 sha256 658ae00d8ddacb40951fa0a9155e10df9b8288f093358077286eacb9a67d031a"
+   },
+   "lean": "import Mathlib\n\n-- Detour distance D(u,v): number of edges of a longest simple u,v-path (D(u,u)=0 via the trivial path).\nnoncomputable def detourDist {V : Type} (G : SimpleGraph V) (u v : V) : ℕ :=\n  sSup {k : ℕ | ∃ p : G.Walk u v, p.IsPath ∧ p.length = k}\n\n-- DDD set with respect to an arbitrary distance function (geodesic or detour):\n-- nonempty proper set, every outside vertex has pairwise distinct distances to members.\ndef IsDDDby {V : Type} (f : V → V → ℕ) (S : Set V) : Prop :=\n  S.Nonempty ∧ S ≠ Set.univ ∧ ∀ w, w ∉ S → Set.InjOn (f w) S\n\n-- Lollipop-type graph: H on `α` with a path a = p_0, p_1, ..., p_n attached at a; `inr j` is p_(j+1).\ndef lollipopOf {α : Type} (H : SimpleGraph α) (a : α) (n : ℕ) : SimpleGraph (α ⊕ Fin n) :=\n  SimpleGraph.fromRel fun u v =>\n    match u, v with\n    | Sum.inl x, Sum.inl y => H.Adj x y\n    | Sum.inl x, Sum.inr j => x = a ∧ j.val = 0\n    | Sum.inr i, Sum.inr j => i.val + 1 = j.val\n    | Sum.inr _, Sum.inl _ => False\n\n-- Lollipop L(m,n), m = d+1: clique K_{d+1} on Fin (d+1), attachment a = 0.\ndef lol (d n : ℕ) : SimpleGraph (Fin (d + 1) ⊕ Fin n) :=\n  lollipopOf (⊤ : SimpleGraph (Fin (d + 1))) 0 n\n\ndef wishpool_target_prop : Prop :=\n  ∀ (d n : ℕ), 2 ≤ d → 1 ≤ n →\n    (∀ S : Set (Fin (d + 1) ⊕ Fin n), IsDDDby (detourDist (lol d n)) S →\n      -- induces an edgeless graph\n      (∀ u ∈ S, ∀ v ∈ S, ¬ (lol d n).Adj u v) ∨\n      -- or a path\n      (∃ k : ℕ, Nonempty ((lol d n).induce S ≃g SimpleGraph.pathGraph k)) ∨\n      -- or a path plus one isolated vertex\n      (∃ v ∈ S, (∀ w ∈ S, ¬ (lol d n).Adj v w) ∧\n        ∃ k : ℕ, Nonempty ((lol d n).induce (S \\ {v}) ≃g SimpleGraph.pathGraph k))) ∧\n    (∃ S : Set (Fin (d + 1) ⊕ Fin n),\n      IsDDDby (detourDist (lol d n)) S ∧ ¬ IsDDDby (fun u v => (lol d n).dist u v) S)\n",
+   "target_sha256": "9f763c58b9cffef11fd5d4749ab7170a2ce90172c8bc6ac60fc6439c9fe943b7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9f763c58b9cffef11fd5d4749ab7170a2ce90172c8bc6ac60fc6439c9fe943b7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:54:29.511910777Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Detour distance D and DDD sets as in c1. Geodesic DDD set: same definition with the usual shortest-path distance. Lollipop L(m,n) as in c1. 'Induces a path' means the induced subgraph is isomorphic to a path graph (a single vertex counts as a path; the empty graph is allowed in the path-plus-isolated-vertex case).",
+     "domains": "m >= 3 (d = m-1 >= 2), n >= 1; S a vertex subset of L(m,n).",
+     "quantifiers": "For all m >= 3, n >= 1: (i) for every detour-DDD set S, the induced subgraph is edgeless, or a path, or a path plus one isolated vertex; and (ii) there exists a vertex set that is detour-DDD but not geodesic-DDD (so the two families differ).",
+     "assumptions": "m >= 3, n >= 1 only.",
+     "conclusions": "(i) structure of induced subgraphs of DDD sets; (ii) the families of detour DDD sets and geodesic DDD sets differ, witnessed by {x,p_1}.",
+     "boundaries": "Singleton sets induce a path; n=1 included; sets of size 2 on the path with odd step >1 are edgeless.",
+     "nonvacuity": "{x,p_1} (x in the clique, x != a) is DDD for detour distance per the proof, and a has geodesic distance one to both, so the existential part is genuinely witnessed; DDD sets exist, e.g. {x}.",
+     "why_useful": "Describes the shape of all DDD sets and shows the detour variant is genuinely different from the geodesic one.",
+     "prerequisites": "Index-set lemma (c2) and its midpoint argument allowing index zero."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Shape of DDD sets in lollipops and the difference from geodesic DDD sets",
+     "statement": "In a connected graph, the detour distance $D(u,v)$ is the number of edges of a longest simple $u,v$-path, with $D(u,u)=0$. A nonempty proper vertex set $S$ is a detour DDD set if for every vertex $w\\notin S$ the distances $D(w,s)$, $s\\in S$, are pairwise distinct; a geodesic DDD set is defined the same way with the shortest-path distance. The lollipop $L(m,n)$ is the clique $K_m$ with a path $a=p_0,\\dots,p_n$ attached at $a$. Let $m\\ge3$, $n\\ge1$. (i) Every detour DDD set of $L(m,n)$ induces an edgeless graph, a path, or the disjoint union of a path and one isolated vertex. (ii) The family of detour DDD sets differs from the family of geodesic DDD sets: for example $\\{x,p_1\\}$ with $x$ a clique vertex other than $a$ is detour DDD but not geodesic DDD.",
+     "motivation": "It describes the shape of all DDD sets and shows the detour version is genuinely different from the geodesic one.",
+     "credit": "Proved by Ma and Zhang as a corollary of their index-set lemma.",
+     "contribution": "The index-set lemma shows the path indices form an arithmetic progression with odd difference, so path vertices of $S$ are adjacent only when the difference is one, and the clique vertex contributes at most one isolated vertex or attaches through $a$. For (ii), $a$ has geodesic distance 1 to both $x$ and $p_1$, so $\\{x,p_1\\}$ fails geodesically, while it is detour DDD."
+    },
+    "zh": {
+     "title": "棒棒糖图中 DDD 集的形状及其与测地 DDD 集的区别",
+     "statement": "在连通图中,最长路距离 $D(u,v)$ 是最长简单 $u,v$-路的边数,且 $D(u,u)=0$。非空真顶点子集 $S$ 称为最长路 DDD 集,若对每个 $w\\notin S$,距离 $D(w,s)$($s\\in S$)两两不同;测地 DDD 集的定义相同,但使用最短路距离。棒棒糖图 $L(m,n)$ 是团 $K_m$ 在 $a$ 处接一条路 $a=p_0,\\dots,p_n$。设 $m\\ge3$,$n\\ge1$。(i) $L(m,n)$ 的每个最长路 DDD 集的导出子图为无边图、路,或一条路与一个孤立点的不交并。(ii) 最长路 DDD 集族不同于测地 DDD 集族:例如 $\\{x,p_1\\}$($x$ 为异于 $a$ 的团顶点)是最长路 DDD 集而非测地 DDD 集。",
+     "motivation": "它刻画了所有 DDD 集的形状,并说明最长路版本确实不同于测地版本。",
+     "credit": "由 Ma 和 Zhang 证明,作为其指标集引理的推论。",
+     "contribution": "指标集引理表明路上的指标构成公差为奇数的等差数列,故 $S$ 中路顶点仅在公差为 1 时相邻,而团顶点至多贡献一个孤立点或经 $a$ 相连。对 (ii),$a$ 到 $x$ 与 $p_1$ 的测地距离均为 1,故 $\\{x,p_1\\}$ 不是测地 DDD 集,但它是最长路 DDD 集。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A corollary of the index-set lemma with a short explicit witness for the second part.",
+     "zh": "指标集引理的推论,第二部分有简短的显式例子。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-8a1d414ee7f3a7ad140af488"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part (i) states that every detour-DDD set induces an edgeless graph, a path (pathGraph k), or a path plus one isolated vertex, matching the corollary. Part (ii) gives a witness set that is detour-DDD but not geodesic-DDD (with SimpleGraph.dist, a to x and to p_1 are both 1), for every d>=2, n>=1, which is faithful to the claim. The previously blocking omission of s5 is resolved."
+   },
+   "provenance": {
+    "whole_key": "f9281dd04d982d635f4b154a9945a1ec2877c63cd6dea5d8a5e6a8dec40f679b",
+    "child_key": "51cf3092b51471aaef4af10a89c41d111902845ae5977c647506caa6e85bbe0d",
+    "whole_proposal_sha256": "1c00e79c78d555c879b020127e750a842ef552d9254f7dfbf3ce514e1f751a16",
+    "whole_audit_sha256": "51710648c73e2169f2b29ce5b7f1766581b0ea776b1b0671a937e36f449feff7",
+    "proposal_sha256": "d3f1e7aa04ec07c5ed9ef1771e9d17e404f27d3ebc87f6937e86f04fbfb13c6b",
+    "audit_sha256": "61b57dceb86eea7b720a1920172b53c39c95996b2fde22d3a84d42ab80858c41"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s6"
+   ],
+   "title": "Barbell reduction to lollipop",
+   "reason": "source_incomplete: the barbell Bb(m,n) is only defined by citation to the external paper (Theorem 2.8 of Alsinai-Ahmed), with the second clique's order and attachment not specified in the manuscript, so the statement cannot be formalized faithfully from the source."
+  }
+ ]
+}

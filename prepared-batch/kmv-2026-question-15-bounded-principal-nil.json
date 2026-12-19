@@ -1,0 +1,533 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "kmv-2026-question-15-bounded-principal-nil",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25417654-nil-versus-nilpotent-evolution-algebras-in-arbitrary-dimension-extending",
+  "revision": "6771682a96234dfe22807357307c15486f4fe6aa",
+  "tree": "4a33aafebed7eebfd5a8e567533c2c1a2960f173"
+ },
+ "archive_sha256": "7db02971495b19f2c5b797b5c22e212c3270fa8ee431667779ee2eed224f22a0",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25417654\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25417655\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6766, \"sha256\": \"7db02971495b19f2c5b797b5c22e212c3270fa8ee431667779ee2eed224f22a0\", \"url\": \"/api/v1/collected-papers/kmv-2026-question-15-bounded-principal-nil/files/source?version=2\"}, \"work\": \"kmv-2026-question-15-bounded-principal-nil\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-1005fd6b5626f7b6ce555c35",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "2e1371cabaaab15fda43266e4f2ad2813437de71bb2e5109d1f3891806edad86",
+    "bytes": 16163,
+    "locator": "quote_1: bytes 3262..3325 sha256 9a86fea5c20509ecdac427e6be04500381749a97e6fb1fa9459b651707df254c; quote_2: bytes 3459..3515 sha256 1c4c59ed7cb11695e9c52c0caba18ddc74dd7d140ef114a99731e39e494bb420"
+   },
+   "lean": "import Mathlib\n\n-- Principal powers: x^1 = x, x^{r+1} = x^r x (source: \"Write $x^1=x$, $x^{r+1}=x^r x$\").\n-- Index 0 is a junk value (never used: all statements use indices >= 1).\ndef ppow {A : Type} [Zero A] (mul : A → A → A) (x : A) : ℕ → A\n  | 0 => 0\n  | 1 => x\n  | (n+2) => mul (ppow mul x (n+1)) x\n\n-- Products of m elements with every bracketing (binary trees with m leaves).\ninductive IsProd {A : Type} (mul : A → A → A) : ℕ → A → Prop\n  | leaf (x : A) : IsProd mul 1 x\n  | node {r s : ℕ} {a b : A} : IsProd mul r a → IsProd mul s b → IsProd mul (r + s) (mul a b)\n\n-- Ordinary power A^m: span of all products of m elements with every bracketing\n-- (equivalently A^1 = A, A^m = sum_{r=1}^{m-1} A^r A^{m-r}).\ndef apow (k : Type) {A : Type} [Semiring k] [AddCommMonoid A] [Module k A]\n    (mul : A → A → A) (m : ℕ) : Submodule k A :=\n  Submodule.span k {z | IsProd mul m z}\n\n-- Walks in a digraph; length counts arrows.\ndef HasWalk {I : Type} (arr : I → I → Prop) (n : ℕ) : Prop :=\n  ∃ v : ℕ → I, ∀ s, s < n → arr (v s) (v (s + 1))\n\n-- Directed cycle (loops count).\ndef HasCycle {I : Type} (arr : I → I → Prop) : Prop :=\n  ∃ (n : ℕ) (v : ℕ → I), 0 < n ∧ v n = v 0 ∧ ∀ s, s < n → arr (v s) (v (s + 1))\n\n-- Arrow i → j iff ω_{ij} ≠ 0, where e_i^2 = ∑_j ω_{ij} e_j.\ndef basisArrow {k A I : Type} [Field k] [NonUnitalNonAssocRing A] [Module k A]\n    (b : Module.Basis I k A) (i j : I) : Prop :=\n  b.repr (b i * b i) j ≠ 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k A I : Type) [Field k] [NonUnitalNonAssocRing A] [Module k A] [SMulCommClass k A A]\n    [IsScalarTower k A A] (b : Module.Basis I k A),\n    (∀ i j, i ≠ j → b i * b j = 0) →\n    ((∀ x : A, ∃ m, 1 ≤ m ∧ ppow (fun a b : A => a * b) x m = 0) ↔ ¬ HasCycle (basisArrow b)) ∧\n    ∀ N : ℕ, 2 ≤ N →\n      ((∀ x : A, ppow (fun a b : A => a * b) x N = 0) ↔ ¬ HasWalk (basisArrow b) (N - 1)) ∧\n      ((∀ x : A, ppow (fun a b : A => a * b) x N = 0) →\n        apow k (fun a b : A => a * b) (2 ^ (N - 2) + 1) = ⊥)\n",
+   "target_sha256": "36c1e4e9af5ad72e50141b5072b4fb2371ac20302ad82e0b53c5e27eb7eeecd3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "36c1e4e9af5ad72e50141b5072b4fb2371ac20302ad82e0b53c5e27eb7eeecd3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:23:22.221882206Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A is an algebra over a field k with a natural Hamel basis B=(e_i)_{i in I}: multiplication is bilinear, e_i e_j=0 for i≠j, e_i^2=sum_j omega_ij e_j. Graph Gamma(A,B): arrow i->j iff omega_ij≠0; walk length counts arrows, loops count as cycles. Principal powers x^1=x, x^{r+1}=x^r x. A is nil if every x has some zero principal power. Ordinary power A^m is the span of all products of m elements with every bracketing (A^1=A, A^m=sum_{r=1}^{m-1}A^rA^{m-r}).",
+     "domains": "k any field; A any k-algebra (no associativity, any dimension) with a Hamel basis indexed by an arbitrary set I; N a natural number >=2; x ranges over A.",
+     "quantifiers": "For all k, A, natural basis B: (A nil iff Gamma acyclic) and for all N>=2: ((for all x, x^N=0) iff Gamma has no walk of length N-1) and ((for all x, x^N=0) implies A^{2^{N-2}+1}=0).",
+     "assumptions": "Only that B is a natural basis (e_i e_j=0 for i≠j). No finite dimension or finite generation.",
+     "conclusions": "Nil iff no directed cycle (loops included); for N>=2, x^N=0 for all x iff no walk of length N-1; and either condition gives A^{2^{N-2}+1}=0.",
+     "boundaries": "N=2: x^2=0 for all x iff no arrows (no walk of length 1), and then A^2=0 (bound 2^0+1=2). Loops count as cycles. Zero algebra (I empty) satisfies everything vacuously and consistently. Walks of length 0 exist iff I nonempty.",
+     "nonvacuity": "Any nonzero evolution algebra, e.g. the chain e_0,...,e_h with e_i^2=e_{i+1}, e_h^2=0 (Bergman chain in the proof of Corollary 2.1) has natural basis with acyclic graph and x^{h+2}=0, A^{2^h+1}=0.",
+     "why_useful": "Answers Question 15 of Kaygorodov–Martín González–Viruel over every field in arbitrary dimension and gives the sharp exponent bound 2^{N-2}+1 for nilpotency when x^N=0 identically.",
+     "prerequisites": "Formula (yx)_j = sum_i y_i x_i omega_ij, the shortest-cycle argument (Elduque–Labra), Lemma 1.2 (right powers vs. walks) and Bergman's binary tree argument [Bergman, Lemma 1, (13)]."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Nil evolution algebras are exactly those with acyclic graph; bounded principal exponent and the power bound",
+     "statement": "Let $k$ be a field and $A$ a $k$-algebra (bilinear product, no associativity or finiteness assumed) with a Hamel basis $(e_i)_{i\\in I}$ that is natural: $e_ie_j=0$ for $i\\ne j$. Write $e_i^2=\\sum_j\\omega_{ij}e_j$. The graph $\\Gamma(A,B)$ has an arrow $i\\to j$ iff $\\omega_{ij}\\neq0$; walk length counts arrows and loops count as cycles. Principal powers: $x^1=x$, $x^{r+1}=x^rx$. $A$ is nil if every $x$ has some zero principal power. The ordinary power $A^m$ is the span of all products of $m$ elements with every bracketing. Then: (1) $A$ is nil iff $\\Gamma(A,B)$ has no directed cycle (loops included); (2) for every integer $N\\ge2$, $x^N=0$ for all $x\\in A$ iff $\\Gamma(A,B)$ has no walk of length $N-1$; (3) if $x^N=0$ for all $x$ ($N\\ge2$) then $A^{2^{N-2}+1}=0$. No finite dimension or finite generation is assumed.",
+     "motivation": "Kaygorodov, Martín González and Viruel (Question 15) ask for a graph criterion for nilness of evolution algebras in arbitrary dimension and whether a bounded principal index forces nilpotence. This theorem answers both over every field.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang, extending the path argument of Ouattara and Savadogo (2020, Lemma 2.3) and using Bergman's binary tree bound; it answers Question 15 of Kaygorodov, Martín González and Viruel. Finite-dimensional versions are due to Casas–Ladra–Omirov–Rozikov and Elduque–Labra.",
+     "contribution": "Using the formula for $(yx)_j$ in the natural basis, a shortest cycle yields a non-nilpotent element, and acyclicity forces vanishing of principal powers; walks of length $N-1$ give elements with $x^N\\neq0$. When $x^N=0$ identically, no long walks exist, and Bergman's binary tree argument bounds all bracketings, giving $A^{2^{N-2}+1}=0$."
+    },
+    "zh": {
+     "title": "进化代数为 nil 当且仅当图无圈；主幂指数有界与幂次界",
+     "statement": "设 $k$ 为域，$A$ 为 $k$-代数（双线性乘法，不假设结合律或有限维），具有自然 Hamel 基 $(e_i)_{i\\in I}$，即 $i\\ne j$ 时 $e_ie_j=0$。记 $e_i^2=\\sum_j\\omega_{ij}e_j$。图 $\\Gamma(A,B)$ 中 $i\\to j$ 为箭头当且仅当 $\\omega_{ij}\\neq0$；路径长度按箭头数计，环（loop）算作圈。主幂：$x^1=x$，$x^{r+1}=x^rx$。若每个 $x$ 都有某个主幂为零，则称 $A$ 为 nil。普通幂 $A^m$ 为所有 $m$ 个元素、任意括号方式乘积的张成。则：(1) $A$ 为 nil 当且仅当 $\\Gamma(A,B)$ 无有向圈（含环）；(2) 对每个整数 $N\\ge2$，对所有 $x\\in A$ 有 $x^N=0$ 当且仅当 $\\Gamma(A,B)$ 中无长度为 $N-1$ 的路径；(3) 若对所有 $x$ 有 $x^N=0$（$N\\ge2$），则 $A^{2^{N-2}+1}=0$。不假设有限维或有限生成。",
+     "motivation": "Kaygorodov、Martín González 与 Viruel（问题 15）询问任意维数下进化代数 nil 性的图判据，以及主幂指数有界是否蕴含幂零。本定理在任意域上回答了这两个问题。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明，推广了 Ouattara 与 Savadogo（2020，引理 2.3）的路径论证，并使用 Bergman 的二叉树界；回答了 Kaygorodov、Martín González 与 Viruel 的问题 15。有限维版本归功于 Casas–Ladra–Omirov–Rozikov 与 Elduque–Labra。",
+     "contribution": "利用自然基下 $(yx)_j$ 的公式，最短圈给出非幂零元，而无圈则迫使主幂消失；长度为 $N-1$ 的路径给出 $x^N\\neq0$ 的元素。当 $x^N=0$ 恒成立时无长路径，再由 Bergman 二叉树论证控制所有括号方式，得 $A^{2^{N-2}+1}=0$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The central theorem, but its proof uses the key span lemma and a tree-counting argument.",
+     "zh": "核心定理，但证明用到关键张成引理和二叉树计数论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1f06b80d99c56ae3230ec9b8"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "ppow is x^1=x, x^{r+1}=x^r x as in the source. Nil is 'for all x exists m>=1 with ppow=0'. The graph arrow is b.repr(b i * b i) j ≠ 0, which matches omega_ij. HasCycle counts loops. HasWalk counts arrows, with v : ℕ → I and only the first n+1 values used. The apow IsProd span equals the source's recursive A^m by bilinearity. N-2 is safe because N>=2. The three conclusions (nil iff acyclic, x^N=0 for all x iff no walk of length N-1, and the bound A^{2^{N-2}+1}=0) are exactly the theorem. The hypotheses are only the natural-basis condition and bilinearity, with no finiteness assumption, as in the source."
+   },
+   "provenance": {
+    "whole_key": "bca41001b382bd6457f76a7b154a2500c802cbed2ca9ed34045c9cca3ee8e7d2",
+    "child_key": "ab8058191af448cd397b094608d9453cd53dba414173b2dfd669cdb3c3227d96",
+    "whole_proposal_sha256": "40dc2424ab0417e95f2b1c53500e95adbee152f254c71dd330e9aad512595f76",
+    "whole_audit_sha256": "6065cc5498107f2777b6454e54d1a89f8bd4f08842d9bad9d63b975f4a1986c9",
+    "proposal_sha256": "a59640dbad643444a7239adf06f1680207192d306df468adccde00d611c87faa",
+    "audit_sha256": "7aba38d7720e5116e1576a47649681fc617a8f66225a36f92b0951b4ab38e1c9"
+   }
+  },
+  {
+   "id": "direct-1f06b80d99c56ae3230ec9b8",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "2e1371cabaaab15fda43266e4f2ad2813437de71bb2e5109d1f3891806edad86",
+    "bytes": 16163,
+    "locator": "quote_1: bytes 4921..5064 sha256 96a68f335af8b65f7d91024c44e7674bddcfe2f0237c35d9286156adacdf20f8"
+   },
+   "lean": "import Mathlib\n\n-- Principal powers: x^1 = x, x^{r+1} = x^r x. Index 0 is a junk value (unused).\ndef ppow {A : Type} [Zero A] (mul : A → A → A) (x : A) : ℕ → A\n  | 0 => 0\n  | 1 => x\n  | (n+2) => mul (ppow mul x (n+1)) x\n\n-- Right powers R_1 = A, R_{m+1} = R_m A (R_0 = ⊥ is a junk value).\ndef Rpow (k : Type) {A : Type} [Semiring k] [AddCommMonoid A] [Module k A]\n    (mul : A → A → A) : ℕ → Submodule k A\n  | 0 => ⊥\n  | 1 => ⊤\n  | (m+2) => Submodule.span k {z | ∃ a ∈ Rpow k mul (m+1), ∃ b, z = mul a b}\n\n-- P_m = span {x^m : x ∈ A}.\ndef Ppow (k : Type) {A : Type} [Semiring k] [AddCommMonoid A] [Module k A]\n    (mul : A → A → A) (m : ℕ) : Submodule k A :=\n  Submodule.span k {z | ∃ x, z = ppow mul x m}\n\n-- Walks in a digraph; length counts arrows. WalkEnds: a walk of length n ends at i.\ndef HasWalk {I : Type} (arr : I → I → Prop) (n : ℕ) : Prop :=\n  ∃ v : ℕ → I, ∀ s, s < n → arr (v s) (v (s + 1))\n\ndef WalkEnds {I : Type} (arr : I → I → Prop) (n : ℕ) (i : I) : Prop :=\n  ∃ v : ℕ → I, (∀ s, s < n → arr (v s) (v (s + 1))) ∧ v n = i\n\n-- Directed cycle (loops count).\ndef HasCycle {I : Type} (arr : I → I → Prop) : Prop :=\n  ∃ (n : ℕ) (v : ℕ → I), 0 < n ∧ v n = v 0 ∧ ∀ s, s < n → arr (v s) (v (s + 1))\n\n-- Arrow i → j iff ω_{ij} ≠ 0, where e_i^2 = ∑_j ω_{ij} e_j.\ndef basisArrow {k A I : Type} [Field k] [NonUnitalNonAssocRing A] [Module k A]\n    (b : Module.Basis I k A) (i j : I) : Prop :=\n  b.repr (b i * b i) j ≠ 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k A I : Type) [Field k] [NonUnitalNonAssocRing A] [Module k A] [SMulCommClass k A A]\n    [IsScalarTower k A A] (b : Module.Basis I k A),\n    (∀ i j, i ≠ j → b i * b j = 0) →\n    ∀ m : ℕ, 2 ≤ m →\n      Rpow k (fun a b : A => a * b) m =\n        Submodule.span k {z | ∃ i, WalkEnds (basisArrow b) (m - 2) i ∧ z = b i * b i} ∧\n      (¬ HasCycle (basisArrow b) →\n        Ppow k (fun a b : A => a * b) m = Rpow k (fun a b : A => a * b) m)\n",
+   "target_sha256": "5cbbca4e357d7dd42a5da67b31647d6f5f7f3454d4946aa9e0c1d4d0a7fb5e7d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5cbbca4e357d7dd42a5da67b31647d6f5f7f3454d4946aa9e0c1d4d0a7fb5e7d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:23:31.068162551Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Natural basis and Gamma(A,B) as in the main theorem. Right powers R_1=A, R_{m+1}=R_m A (span of products). P_m=span{x^m : x in A}, principal powers x^1=x, x^{r+1}=x^r x.",
+     "domains": "k a field, A a k-algebra with natural Hamel basis indexed by I, m an integer >=2.",
+     "quantifiers": "For all k, A, natural basis, for all m>=2: R_m = span{e_i^2 : some walk of length m-2 ends at i}, and if Gamma has no directed cycle then P_m=R_m.",
+     "assumptions": "Natural basis (e_i e_j=0 for i≠j); acyclicity only for the second statement.",
+     "conclusions": "Equality of subspaces R_m = span of e_i^2 over vertices i at which a walk of length m-2 ends; and P_m=R_m in acyclic case.",
+     "boundaries": "m=2: walk of length 0 ends at every i, so R_2 = span of all e_i^2 = A^2. Includes squares e_i^2 that may be zero.",
+     "nonvacuity": "Any nonzero evolution algebra, e.g. the chain e_i^2=e_{i+1} (i<h), e_h^2=0, for which R_m=span{e_m,...,e_h}.",
+     "why_useful": "Shows that principal powers of each degree span all left-associated products of that degree in a nil evolution algebra; key step in the exponent criterion and Corollary on indices.",
+     "prerequisites": "Expansion of left-associated products in the basis; the acyclicity/cycle criterion for the witness x=e_{i_1}+...+e_{i_{m-1}}."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Right powers are spanned by squares at ends of walks",
+     "statement": "Let $k$ be a field and $A$ a $k$-algebra with a natural Hamel basis $(e_i)_{i\\in I}$ ($e_ie_j=0$ for $i\\ne j$), $e_i^2=\\sum_j\\omega_{ij}e_j$, and graph $\\Gamma(A,B)$ with arrow $i\\to j$ iff $\\omega_{ij}\\neq0$ (walk length counts arrows; loops are cycles). Principal powers: $x^1=x$, $x^{r+1}=x^rx$. Right powers: $R_1=A$, $R_{m+1}=R_mA$ (span of products). Let $P_m=\\mathrm{span}\\{x^m:x\\in A\\}$. For every $m\\ge2$, $R_m=\\mathrm{span}\\{e_i^2:\\text{some walk of length }m-2\\text{ ends at }i\\}$; and if $\\Gamma(A,B)$ has no directed cycle, then $P_m=R_m$.",
+     "motivation": "It shows that, in the acyclic (nil) case, principal powers of each degree already span all left-associated products of that degree, which drives the exponent criterion and the sharp indices.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang, using the degree-by-degree calculation of Ouattara and Savadogo.",
+     "contribution": "Expanding left-associated products in the natural basis shows each is a combination of squares $e_i^2$ at ends of walks of the right length. For the reverse inclusion in the acyclic case, one uses the witness $x=e_{i_1}+\\dots+e_{i_{m-1}}$ along a walk, whose acyclicity makes the needed coefficients nonzero."
+    },
+    "zh": {
+     "title": "右幂由路径终点处的平方张成",
+     "statement": "设 $k$ 为域，$A$ 为 $k$-代数，具有自然 Hamel 基 $(e_i)_{i\\in I}$（$i\\ne j$ 时 $e_ie_j=0$），$e_i^2=\\sum_j\\omega_{ij}e_j$，图 $\\Gamma(A,B)$ 中 $i\\to j$ 为箭头当且仅当 $\\omega_{ij}\\neq0$（路径长度按箭头数计；环算作圈）。主幂：$x^1=x$，$x^{r+1}=x^rx$。右幂：$R_1=A$，$R_{m+1}=R_mA$（乘积的张成）。令 $P_m=\\mathrm{span}\\{x^m:x\\in A\\}$。对每个 $m\\ge2$，$R_m=\\mathrm{span}\\{e_i^2:\\text{存在长度为 }m-2\\text{ 的路径终止于 }i\\}$；并且若 $\\Gamma(A,B)$ 无有向圈，则 $P_m=R_m$。",
+     "motivation": "它表明在无圈（nil）情形下，每个次数的主幂已经张成该次数的所有左结合乘积，这是幂指数判据与精确指数的关键。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明，使用了 Ouattara 与 Savadogo 逐次数计算的方法。",
+     "contribution": "在自然基下展开左结合乘积，可知每个乘积都是适当长度路径终点处平方 $e_i^2$ 的线性组合。无圈情形下的反向包含，使用沿路径取见证元 $x=e_{i_1}+\\dots+e_{i_{m-1}}$，无圈保证所需系数非零。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained, concrete basis computation with no deep tools; a good entry point.",
+     "zh": "自包含的具体基底计算，不需深层工具，是很好的入门点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Rpow is R_1=⊤, R_{m+1}=span{a*b : a∈R_m, b∈A}, which is the source definition. The set {e_i^2 : a walk of length m-2 ends at i} is expressed with WalkEnds, where v (m-2) = i and the arrow conditions hold for s < m-2. P_m=R_m is stated under no cycle, as in the source. m>=2 is assumed, so the natural subtraction is harmless."
+   },
+   "provenance": {
+    "whole_key": "bca41001b382bd6457f76a7b154a2500c802cbed2ca9ed34045c9cca3ee8e7d2",
+    "child_key": "604dde1451e146e26b59eff599a3e5d204f716b7163395e626ea3a1fbda09c11",
+    "whole_proposal_sha256": "40dc2424ab0417e95f2b1c53500e95adbee152f254c71dd330e9aad512595f76",
+    "whole_audit_sha256": "6065cc5498107f2777b6454e54d1a89f8bd4f08842d9bad9d63b975f4a1986c9",
+    "proposal_sha256": "b89dd34da497e4c64d92a5a01c483309146a3a86ec0780180a74474c8adb6849",
+    "audit_sha256": "8b5722761dd2b83a26536988caa9890b8bb7a99c1bf8c1fef5877b9d40fe5ef2"
+   }
+  },
+  {
+   "id": "direct-ace21fd1f1a702740277ed06",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "2e1371cabaaab15fda43266e4f2ad2813437de71bb2e5109d1f3891806edad86",
+    "bytes": 16163,
+    "locator": "quote_1: bytes 6916..7167 sha256 efbdeb3300e57dc61fa0be8b655ca98134705df806b93e67a4c200bddf3fafb1"
+   },
+   "lean": "import Mathlib\n\n-- Principal powers: x^1 = x, x^{r+1} = x^r x. Index 0 is a junk value (unused).\ndef ppow {A : Type} [Zero A] (mul : A → A → A) (x : A) : ℕ → A\n  | 0 => 0\n  | 1 => x\n  | (n+2) => mul (ppow mul x (n+1)) x\n\n-- Products of m elements with every bracketing (binary trees with m leaves).\ninductive IsProd {A : Type} (mul : A → A → A) : ℕ → A → Prop\n  | leaf (x : A) : IsProd mul 1 x\n  | node {r s : ℕ} {a b : A} : IsProd mul r a → IsProd mul s b → IsProd mul (r + s) (mul a b)\n\n-- Ordinary power A^m: span of all products of m elements with every bracketing.\ndef apow (k : Type) {A : Type} [Semiring k] [AddCommMonoid A] [Module k A]\n    (mul : A → A → A) (m : ℕ) : Submodule k A :=\n  Submodule.span k {z | IsProd mul m z}\n\n-- Right powers R_1 = A, R_{m+1} = R_m A (R_0 = ⊥ is a junk value).\ndef Rpow (k : Type) {A : Type} [Semiring k] [AddCommMonoid A] [Module k A]\n    (mul : A → A → A) : ℕ → Submodule k A\n  | 0 => ⊥\n  | 1 => ⊤\n  | (m+2) => Submodule.span k {z | ∃ a ∈ Rpow k mul (m+1), ∃ b, z = mul a b}\n\n-- Walks in a digraph; length counts arrows.\ndef HasWalk {I : Type} (arr : I → I → Prop) (n : ℕ) : Prop :=\n  ∃ v : ℕ → I, ∀ s, s < n → arr (v s) (v (s + 1))\n\n-- Arrow i → j iff ω_{ij} ≠ 0, where e_i^2 = ∑_j ω_{ij} e_j.\ndef basisArrow {k A I : Type} [Field k] [NonUnitalNonAssocRing A] [Module k A]\n    (b : Module.Basis I k A) (i j : I) : Prop :=\n  b.repr (b i * b i) j ≠ 0\n\ndef wishpool_target_prop : Prop :=\n  (∀ (k A I : Type) [Field k] [NonUnitalNonAssocRing A] [Module k A] [SMulCommClass k A A]\n    [IsScalarTower k A A] (b : Module.Basis I k A),\n    (∀ i j, i ≠ j → b i * b j = 0) → Nontrivial A →\n    ∀ h : ℕ, HasWalk (basisArrow b) h → ¬ HasWalk (basisArrow b) (h + 1) →\n      IsLeast {N : ℕ | 1 ≤ N ∧ ∀ x : A, ppow (fun a b : A => a * b) x N = 0} (h + 2) ∧\n      IsLeast {m : ℕ | 1 ≤ m ∧ Rpow k (fun a b : A => a * b) m = ⊥} (h + 2) ∧\n      ∃ n : ℕ, IsLeast {m : ℕ | 1 ≤ m ∧ apow k (fun a b : A => a * b) m = ⊥} n ∧\n        h + 2 ≤ n ∧ n ≤ 2 ^ h + 1) ∧\n  (∀ (k : Type) [Field k] (h : ℕ),\n    ∀ t : ℕ, (t = h + 2 ∨ t = 2 ^ h + 1) →\n      ∃ (A : Type) (_ : NonUnitalNonAssocRing A) (_ : Module k A) (_ : SMulCommClass k A A)\n        (_ : IsScalarTower k A A) (I : Type) (b : Module.Basis I k A),\n        (∀ i j, i ≠ j → b i * b j = 0) ∧ Nontrivial A ∧\n        HasWalk (basisArrow b) h ∧ ¬ HasWalk (basisArrow b) (h + 1) ∧\n        IsLeast {m : ℕ | 1 ≤ m ∧ apow k (fun a b : A => a * b) m = ⊥} t)\n",
+   "target_sha256": "133b264d06670c1b74b720d395e01217bcb8101a54e125c4ad7ba4960f0a844d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "133b264d06670c1b74b720d395e01217bcb8101a54e125c4ad7ba4960f0a844d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:23:40.271811055Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Natural basis, Gamma(A,B), principal powers, right powers R_m, ordinary powers A^m as in the main theorem. Maximum walk length h: a walk of length h exists and none of length h+1. Least common principal exponent: least N with x^N=0 for all x. Nilpotency index: least m with A^m=0.",
+     "domains": "k a field; A a nonzero algebra with natural basis; h a natural number; N,m positive integers.",
+     "quantifiers": "For all k, A nonzero with natural basis and finite maximum walk length h: the least N>=1 with x^N=0 for all x is h+2; the least m>=1 with R_m=0 is h+2; there is n = least m with A^m=0 with h+2<=n<=2^h+1. Moreover for every field k and every h and each of t=h+2, t=2^h+1 there is a k-algebra with natural basis, maximum walk length h and nilpotency index exactly t.",
+     "assumptions": "A nonzero; natural basis; finite maximum walk length h.",
+     "conclusions": "Both exponents equal h+2; the ordinary nilpotency index lies in [h+2, 2^h+1] and both endpoints are attained for each h over every field.",
+     "boundaries": "h=0: all squares zero, exponent 2, index 2 (both endpoints coincide: 2^0+1=2). N=1 never works for a nonzero algebra.",
+     "nonvacuity": "Source gives explicit examples: Bergman's chain e_i^2=e_{i+1} (i<h), e_h^2=0 attains 2^h+1; basis a,u_i,v_i with a^2=w_1,u_i^2=w_{i+1},v_i^2=-w_{i+1}, w_i=u_i+v_i attains h+2 in every characteristic.",
+     "why_useful": "Makes Bergman's bound sharp and identifies exactly the exponent from the graph's maximum walk length.",
+     "prerequisites": "Main theorem, Lemma on right powers, R_m ⊆ A^m, Bergman's chain (Bergman (14)-(15))."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact exponents and nilpotency index range in terms of the longest walk",
+     "statement": "Let $k$ be a field and $A$ a $k$-algebra with a natural Hamel basis ($e_ie_j=0$ for $i\\ne j$), $e_i^2=\\sum_j\\omega_{ij}e_j$, graph with arrow $i\\to j$ iff $\\omega_{ij}\\ne0$. Principal powers: $x^1=x$, $x^{r+1}=x^rx$; right powers $R_1=A$, $R_{m+1}=R_mA$; ordinary power $A^m$ is the span of all $m$-fold products with every bracketing. Let $A\\neq0$ have finite maximum walk length $h$ (a walk of length $h$ exists, none of length $h+1$). Then the least $N\\ge1$ with $x^N=0$ for all $x$ is $h+2$; the least $m\\ge1$ with $R_m=0$ is $h+2$; and the nilpotency index $n$ (least $m$ with $A^m=0$) satisfies $h+2\\le n\\le 2^h+1$. Moreover, for every field $k$, every $h$ and each $t\\in\\{h+2,2^h+1\\}$, there is a $k$-algebra with a natural basis, maximum walk length $h$ and nilpotency index exactly $t$.",
+     "motivation": "It makes Bergman's bound sharp and identifies the common exponent exactly with the longest walk of the graph.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang, building on Bergman's chain example for the upper endpoint.",
+     "contribution": "The exponents follow from the main theorem and the right-power lemma together with $R_m\\subseteq A^m$. Bergman's chain $e_i^2=e_{i+1}$ ($i<h$), $e_h^2=0$ attains $2^h+1$. The lower endpoint is attained in every characteristic by an algebra with basis $a,u_i,v_i$, $a^2=w_1$, $u_i^2=w_{i+1}$, $v_i^2=-w_{i+1}$, $w_i=u_i+v_i$."
+    },
+    "zh": {
+     "title": "由最长路径长度给出的精确指数与幂零指数范围",
+     "statement": "设 $k$ 为域，$A$ 为 $k$-代数，具有自然 Hamel 基（$i\\ne j$ 时 $e_ie_j=0$），$e_i^2=\\sum_j\\omega_{ij}e_j$，图中 $i\\to j$ 为箭头当且仅当 $\\omega_{ij}\\ne0$。主幂：$x^1=x$，$x^{r+1}=x^rx$；右幂 $R_1=A$，$R_{m+1}=R_mA$；普通幂 $A^m$ 为所有 $m$ 重乘积（任意括号方式）的张成。设 $A\\neq0$ 且最大路径长度 $h$ 有限（存在长度为 $h$ 的路径，不存在长度为 $h+1$ 的路径）。则使所有 $x$ 满足 $x^N=0$ 的最小 $N\\ge1$ 为 $h+2$；使 $R_m=0$ 的最小 $m\\ge1$ 为 $h+2$；幂零指数 $n$（使 $A^m=0$ 的最小 $m$）满足 $h+2\\le n\\le 2^h+1$。此外，对任意域 $k$、任意 $h$ 及每个 $t\\in\\{h+2,2^h+1\\}$，存在带自然基的 $k$-代数，其最大路径长度为 $h$，幂零指数恰为 $t$。",
+     "motivation": "它使 Bergman 的界成为精确界，并把共同的幂指数恰好等同于图的最长路径长度。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明，上端点利用了 Bergman 的链例子。",
+     "contribution": "指数由主定理、右幂引理及 $R_m\\subseteq A^m$ 得出。Bergman 链 $e_i^2=e_{i+1}$（$i<h$），$e_h^2=0$ 达到 $2^h+1$。下端点在任意特征下由基 $a,u_i,v_i$，$a^2=w_1$，$u_i^2=w_{i+1}$，$v_i^2=-w_{i+1}$，$w_i=u_i+v_i$ 的代数达到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Needs the main theorem and lemma plus explicit constructions of extremal examples.",
+     "zh": "需要主定理与引理，并构造极端例子。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-1005fd6b5626f7b6ce555c35"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1f06b80d99c56ae3230ec9b8"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct gives IsLeast of {N>=1 | ∀x, x^N=0} and of {m>=1 | R_m=⊥} at h+2. It also gives an ordinary index n with h+2<=n<=2^h+1. This is the corollary for a nonzero algebra (Nontrivial A). The second conjunct asserts, for every field k, every h and each endpoint t, the existence of a natural-basis algebra with maximum walk length exactly h and index exactly t. That is 'both endpoints occur for each h over every field'. The h=0 case and the case where the two endpoints coincide are handled."
+   },
+   "provenance": {
+    "whole_key": "bca41001b382bd6457f76a7b154a2500c802cbed2ca9ed34045c9cca3ee8e7d2",
+    "child_key": "50150c251b40c8f563c1eedb0dcaf83c46b2f88de1c7dd4574c8759789693694",
+    "whole_proposal_sha256": "40dc2424ab0417e95f2b1c53500e95adbee152f254c71dd330e9aad512595f76",
+    "whole_audit_sha256": "6065cc5498107f2777b6454e54d1a89f8bd4f08842d9bad9d63b975f4a1986c9",
+    "proposal_sha256": "66635c704d7a0f2ae26a2e3e08e22c0091026378ed47da06b4446ed81f3dc5ca",
+    "audit_sha256": "46a62c7b3d1cf68306521cfac20ea0302057681cb532f4a3cdd150c9f6eebd8f"
+   }
+  },
+  {
+   "id": "direct-f4f15fe1abb63561c7abdc1f",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "2e1371cabaaab15fda43266e4f2ad2813437de71bb2e5109d1f3891806edad86",
+    "bytes": 16163,
+    "locator": "quote_1: bytes 8443..8586 sha256 be589b2485b6fc5d853d092759832e3f512b95bf35b1a778739d7b13c8b683b8"
+   },
+   "lean": "import Mathlib\n\n-- Principal powers: x^1 = x, x^{r+1} = x^r x. Index 0 is a junk value (unused).\ndef ppow {A : Type} [Zero A] (mul : A → A → A) (x : A) : ℕ → A\n  | 0 => 0\n  | 1 => x\n  | (n+2) => mul (ppow mul x (n+1)) x\n\n-- P_m = span {x^m : x ∈ A}.\ndef Ppow (k : Type) {A : Type} [Semiring k] [AddCommMonoid A] [Module k A]\n    (mul : A → A → A) (m : ℕ) : Submodule k A :=\n  Submodule.span k {z | ∃ x, z = ppow mul x m}\n\n-- Walks in a digraph; length counts arrows.\ndef HasWalk {I : Type} (arr : I → I → Prop) (n : ℕ) : Prop :=\n  ∃ v : ℕ → I, ∀ s, s < n → arr (v s) (v (s + 1))\n\n-- Directed cycle (loops count).\ndef HasCycle {I : Type} (arr : I → I → Prop) : Prop :=\n  ∃ (n : ℕ) (v : ℕ → I), 0 < n ∧ v n = v 0 ∧ ∀ s, s < n → arr (v s) (v (s + 1))\n\n-- Arrow i → j iff ω_{ij} ≠ 0, where e_i^2 = ∑_j ω_{ij} e_j.\ndef basisArrow {k A I : Type} [Field k] [NonUnitalNonAssocRing A] [Module k A]\n    (b : Module.Basis I k A) (i j : I) : Prop :=\n  b.repr (b i * b i) j ≠ 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k A : Type) [Field k] [NonUnitalNonAssocRing A] [Module k A] [SMulCommClass k A A]\n    [IsScalarTower k A A] (I I' : Type) (b : Module.Basis I k A) (b' : Module.Basis I' k A),\n    (∀ i j, i ≠ j → b i * b j = 0) → (∀ i j, i ≠ j → b' i * b' j = 0) →\n    (HasCycle (basisArrow b) ↔ HasCycle (basisArrow b')) ∧\n    (∀ n : ℕ, HasWalk (basisArrow b) n ↔ HasWalk (basisArrow b') n) ∧\n    ((∀ x : A, ∃ m, 1 ≤ m ∧ ppow (· * ·) x m = 0) →\n      ∀ m : ℕ, 1 ≤ m → ∀ z ∈ Ppow k (· * ·) m, ∀ a : A,\n        a * z ∈ Ppow k (· * ·) m ∧ z * a ∈ Ppow k (· * ·) m)\n",
+   "target_sha256": "eb933a648de7928e8f5d94c7604772cec58c035cab784010d32eb8862eb6a58b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "eb933a648de7928e8f5d94c7604772cec58c035cab784010d32eb8862eb6a58b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:23:49.158607884Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Natural basis, Gamma(A,B), walks, principal powers, P_m=span{x^m} as before; nil as before; ideal: closed under multiplication by A on both sides (the algebra is commutative anyway).",
+     "domains": "k a field; A a k-algebra with two natural bases indexed by sets I and I'; n any natural number; m>=1.",
+     "quantifiers": "For all k, A, natural bases B, B': (Gamma(A,B) has a cycle iff Gamma(A,B') does) and for all n (a walk of length n exists in Gamma(A,B) iff in Gamma(A,B')); and if A is nil then for all m>=1, P_m is an ideal.",
+     "assumptions": "Both B and B' natural. Nilness only for the ideal statement (nilness taken as defined, with respect to arbitrary elements).",
+     "conclusions": "Cycle existence and the set of walk lengths (including length 0, i.e. A≠0) do not depend on the natural basis; P_m is a two-sided ideal when A is nil.",
+     "boundaries": "Length-zero walk exists iff I is nonempty iff A≠0. m=1: P_1=A (via P_1=R_1) trivially an ideal.",
+     "nonvacuity": "Any nonzero evolution algebra with two natural bases, e.g. scaling basis vectors of the chain e_i^2=e_{i+1}.",
+     "why_useful": "Shows the graph invariants are intrinsic to the algebra and that P_m is an ideal, enabling the right-power/principal-power identification.",
+     "prerequisites": "Main theorem (intrinsic characterization of cycles and walk lengths via powers), Lemma on R_m, R_{m+1} ⊆ R_m."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Basis independence of cycles and walk lengths; principal power spans are ideals",
+     "statement": "Let $k$ be a field and $A$ a $k$-algebra with natural Hamel bases $B,B'$ ($e_ie_j=0$ for $i\\ne j$ in each), and graphs $\\Gamma(A,B)$, $\\Gamma(A,B')$ with arrow $i\\to j$ iff the coefficient $\\omega_{ij}$ of $e_j$ in $e_i^2$ is nonzero. Principal powers: $x^1=x$, $x^{r+1}=x^rx$; $P_m=\\mathrm{span}\\{x^m:x\\in A\\}$. Then $\\Gamma(A,B)$ has a directed cycle iff $\\Gamma(A,B')$ does, and for every $n\\ge0$ a walk of length $n$ exists in $\\Gamma(A,B)$ iff one exists in $\\Gamma(A,B')$ (length $0$ records $A\\neq0$). Moreover, if $A$ is nil (every $x$ has a zero principal power), then for every $m\\ge1$, $P_m$ is an ideal: $aP_m\\subseteq P_m$ and $P_ma\\subseteq P_m$ for all $a\\in A$.",
+     "motivation": "It shows the graph invariants are intrinsic to the algebra rather than artifacts of the chosen natural basis, and that principal power spans are ideals.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang, as a corollary of the main theorem and the span lemma.",
+     "contribution": "By the main theorem, existence of cycles and of walks of each length is equivalent to intrinsic power conditions (nilness, vanishing of principal powers), which do not mention the basis. In the nil case the span lemma gives $P_m=R_m$, and right powers are closed under multiplication, giving the ideal property."
+    },
+    "zh": {
+     "title": "圈与路径长度的基无关性；主幂张成为理想",
+     "statement": "设 $k$ 为域，$A$ 为 $k$-代数，有两组自然 Hamel 基 $B,B'$（各自满足 $i\\ne j$ 时 $e_ie_j=0$），图 $\\Gamma(A,B)$、$\\Gamma(A,B')$ 中，$i\\to j$ 为箭头当且仅当 $e_i^2$ 中 $e_j$ 的系数 $\\omega_{ij}\\neq0$。主幂：$x^1=x$，$x^{r+1}=x^rx$；$P_m=\\mathrm{span}\\{x^m:x\\in A\\}$。则 $\\Gamma(A,B)$ 有有向圈当且仅当 $\\Gamma(A,B')$ 有；且对每个 $n\\ge0$，$\\Gamma(A,B)$ 中存在长度为 $n$ 的路径当且仅当 $\\Gamma(A,B')$ 中存在（长度 $0$ 对应 $A\\neq0$）。此外，若 $A$ 为 nil（每个 $x$ 都有零主幂），则对每个 $m\\ge1$，$P_m$ 是理想：对所有 $a\\in A$，$aP_m\\subseteq P_m$ 且 $P_ma\\subseteq P_m$。",
+     "motivation": "说明图的不变量是代数的内在性质，而非所选自然基的产物，同时说明主幂张成是理想。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明，作为主定理与张成引理的推论。",
+     "contribution": "由主定理，圈与各长度路径的存在等价于不涉及基的内在幂条件（nil 性、主幂消失）。在 nil 情形下张成引理给出 $P_m=R_m$，而右幂对乘法封闭，从而得到理想性质。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the main theorem and lemma are available.",
+     "zh": "在主定理与引理的基础上是简短的推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-1005fd6b5626f7b6ce555c35"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1f06b80d99c56ae3230ec9b8"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Cycle existence and every walk length n (including 0, which records A≠0) are required to agree for any two natural bases. This matches the intrinsic-invariance claim. The ideal part takes nilness with respect to b, i.e. ∀x ∃m ppow=0, and concludes that Ppow m is closed under left and right multiplication for m>=1. The source claims P_m is an ideal in a nil evolution algebra, so this is faithful. The Lean statement also shows the ideal claim for all m>=1 without extra assumptions."
+   },
+   "provenance": {
+    "whole_key": "bca41001b382bd6457f76a7b154a2500c802cbed2ca9ed34045c9cca3ee8e7d2",
+    "child_key": "f7e9c0824143de5fc939310ba051e4f10d109da45b59e91b7d6ab0776ae3f0dd",
+    "whole_proposal_sha256": "40dc2424ab0417e95f2b1c53500e95adbee152f254c71dd330e9aad512595f76",
+    "whole_audit_sha256": "6065cc5498107f2777b6454e54d1a89f8bd4f08842d9bad9d63b975f4a1986c9",
+    "proposal_sha256": "62cbebc5fd026bb24fbf928ab18969682e88b85120726ac364189f92d364c120",
+    "audit_sha256": "792efbdaeae3f330655deaef278d594ed149fceef4120bbb39d3c3d6fe63acff"
+   }
+  },
+  {
+   "id": "direct-be9662576653dae7f7f3a520",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "2e1371cabaaab15fda43266e4f2ad2813437de71bb2e5109d1f3891806edad86",
+    "bytes": 16163,
+    "locator": "quote_1: bytes 9588..9866 sha256 d4345e561282df54930be378fe0ac6648473a10d5dd335325e4d648cf1fb49f4"
+   },
+   "lean": "import Mathlib\n\n-- Principal powers: x^1 = x, x^{r+1} = x^r x. Index 0 is a junk value (unused).\ndef ppow {A : Type} [Zero A] (mul : A → A → A) (x : A) : ℕ → A\n  | 0 => 0\n  | 1 => x\n  | (n+2) => mul (ppow mul x (n+1)) x\n\n-- Products of m elements with every bracketing (binary trees with m leaves).\ninductive IsProd {A : Type} (mul : A → A → A) : ℕ → A → Prop\n  | leaf (x : A) : IsProd mul 1 x\n  | node {r s : ℕ} {a b : A} : IsProd mul r a → IsProd mul s b → IsProd mul (r + s) (mul a b)\n\n-- Ordinary power A^m: linear span of all products of m elements with every bracketing.\ndef apow (k : Type) {A : Type} [Semiring k] [AddCommMonoid A] [Module k A]\n    (mul : A → A → A) (m : ℕ) : Submodule k A :=\n  Submodule.span k {z | IsProd mul m z}\n\n-- Walks in a digraph; length counts arrows.\ndef HasWalk {I : Type} (arr : I → I → Prop) (n : ℕ) : Prop :=\n  ∃ v : ℕ → I, ∀ s, s < n → arr (v s) (v (s + 1))\n\n-- ω_{ij} = j-th Schauder coordinate of e_i^2; arrow i → j iff ω_{ij} ≠ 0.\ndef schArrow {𝕜 A : Type} [RCLike 𝕜] [NormedAddCommGroup A] [NormedSpace 𝕜 A]\n    (B : A →L[𝕜] A →L[𝕜] A) (e : ℕ → A) (c : ℕ → A →L[𝕜] 𝕜) (i j : ℕ) : Prop :=\n  c j (B (e i) (e i)) ≠ 0\n\n-- (e, c) is a Schauder basis with coordinate functionals c; B is the continuous bilinear product.\ndef wishpool_target_prop : Prop :=\n  ∀ (𝕜 : Type) [RCLike 𝕜] (A : Type) [NormedAddCommGroup A] [NormedSpace 𝕜 A] [CompleteSpace A]\n    (B : A →L[𝕜] A →L[𝕜] A) (e : ℕ → A) (c : ℕ → A →L[𝕜] 𝕜),\n    (∀ i j, c i (e j) = if i = j then 1 else 0) →\n    (∀ x : A, HasSum (fun i => c i x • e i) x) →\n    (∀ i j, i ≠ j → B (e i) (e j) = 0) →\n    ((∀ x : A, ∃ m, 1 ≤ m ∧ ppow (fun a b => B a b) x m = 0) ↔\n        ∃ n : ℕ, ¬ HasWalk (schArrow B e c) n) ∧\n    ((∃ n : ℕ, ¬ HasWalk (schArrow B e c) n) ↔\n        ∃ m : ℕ, 1 ≤ m ∧ apow 𝕜 (fun a b => B a b) m = ⊥) ∧\n    ∀ N : ℕ, 2 ≤ N → (∀ x : A, ppow (fun a b => B a b) x N = 0) →\n      apow 𝕜 (fun a b => B a b) (2 ^ (N - 2) + 1) = ⊥\n",
+   "target_sha256": "3273e3468d499b6e5f849a8980d7ece4d0693c45e5d9a5ecd3711c892fa29ab3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3273e3468d499b6e5f849a8980d7ece4d0693c45e5d9a5ecd3711c892fa29ab3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:23:58.389315236Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A is a real or complex Banach space with a continuous bilinear product, Schauder basis (e_i)_{i in N} with continuous coordinate functionals c_i (x=sum c_i(x)e_i), e_i e_j=0 for i≠j; omega_ij = c_j(e_i^2); graph with arrow i->j iff omega_ij≠0. Principal nilness: each x has a zero principal power. Nilpotence: A^m=0 (linear span of all products) for some m. Uniform bound on walk length: some n with no walk of length n.",
+     "domains": "Field R or C (RCLike); A a Banach space; Schauder basis indexed by N; N>=2 integer for the exponent bound.",
+     "quantifiers": "For all such A, product and basis: (principal nil iff exists n with no walk of length n) and (exists n with no walk of length n iff exists m>=1 with A^m=0) and for all N>=2, if x^N=0 for all x then A^{2^{N-2}+1}=0.",
+     "assumptions": "Complete normed space over R or C; continuous bilinear multiplication; Schauder basis with continuous coordinates; distinct basis vectors multiply to zero.",
+     "conclusions": "Principal nil, bounded walk length, and nilpotent are pairwise equivalent; exponent bound 2^{N-2}+1 holds.",
+     "boundaries": "A=0 allowed (all conditions hold trivially). Infinite-dimensional case essential (finite dimension is classical). Walk length bound is uniform (a single n), contrasted with Example (chains on l^2) where only each vertex has finite depth.",
+     "nonvacuity": "Source examples: l^2 with unit vector basis and e_i^2=e_{i+1} on finite chains (nilpotent) and the infinite-support chains example where nilness fails; nonzero nilpotent examples with bounded walk length exist (e.g. e_1^2=e_2, other squares zero).",
+     "why_useful": "Shows nil and nilpotent are equivalent for such Banach (e.g. Hilbert) evolution algebras, contradicting a claim cited in the survey; uses Baire category.",
+     "prerequisites": "Main theorem for the finite-support part; Baire category theorem and polynomial interpolation for nil implies single exponent; continuity of coordinate maps."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Banach evolution algebras with a Schauder basis: nil, bounded walk length and nilpotent coincide",
+     "statement": "Let $A$ be a real or complex Banach space with continuous bilinear multiplication and a Schauder basis $(e_i)_{i\\in\\mathbb N}$ with continuous coordinate functionals $c_i$ ($x=\\sum_ic_i(x)e_i$) such that $e_ie_j=0$ for $i\\neq j$. Put $\\omega_{ij}=c_j(e_i^2)$ and draw an arrow $i\\to j$ iff $\\omega_{ij}\\ne0$; walk length counts arrows. Principal powers: $x^1=x$, $x^{r+1}=x^rx$. Then: (1) every $x$ has a zero principal power iff there is some $n$ with no walk of length $n$; (2) this holds iff $A^m=0$ for some $m\\ge1$ (where $A^m$ is the linear span of all $m$-fold products); (3) for every $N\\ge2$, if $x^N=0$ for all $x$ then $A^{2^{N-2}+1}=0$.",
+     "motivation": "It shows that nil and nilpotent coincide for such Banach (e.g. Hilbert) evolution algebras, contradicting a claim cited in the survey, with no finite-dimensionality assumption.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang, using the walk and binary-tree arguments of the main theorem; this concerns a claim cited in the Kaygorodov–Martín González–Viruel survey.",
+     "contribution": "The finite-support part follows from the algebraic main theorem. To pass from nil to a uniform exponent, the Baire category theorem is applied together with polynomial interpolation and continuity of the coordinate maps. A uniform bound on walk length then gives nilpotence by the tree bound."
+    },
+    "zh": {
+     "title": "带 Schauder 基的 Banach 进化代数：nil、路径长度有界与幂零等价",
+     "statement": "设 $A$ 为实或复 Banach 空间，乘法为连续双线性，并有 Schauder 基 $(e_i)_{i\\in\\mathbb N}$，其坐标泛函 $c_i$ 连续（$x=\\sum_ic_i(x)e_i$），且 $i\\neq j$ 时 $e_ie_j=0$。令 $\\omega_{ij}=c_j(e_i^2)$，并当且仅当 $\\omega_{ij}\\ne0$ 时画箭头 $i\\to j$；路径长度按箭头数计。主幂：$x^1=x$，$x^{r+1}=x^rx$。则：(1) 每个 $x$ 都有零主幂当且仅当存在 $n$ 使得图中无长度为 $n$ 的路径；(2) 这又当且仅当存在 $m\\ge1$ 使 $A^m=0$（$A^m$ 为所有 $m$ 重乘积的线性张成）；(3) 对每个 $N\\ge2$，若对所有 $x$ 有 $x^N=0$，则 $A^{2^{N-2}+1}=0$。",
+     "motivation": "说明对这类 Banach（如 Hilbert）进化代数，nil 与幂零等价，无需有限维假设，并与综述中引用的一个说法相矛盾。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明，使用了主定理的路径与二叉树论证；涉及 Kaygorodov–Martín González–Viruel 综述中引用的一个说法。",
+     "contribution": "有限支撑部分由代数主定理得出。从 nil 过渡到一致指数时，应用 Baire 纲定理，并结合多项式插值与坐标映射的连续性。路径长度一致有界再由二叉树界给出幂零。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires functional analysis (Baire category, Schauder bases) on top of the algebraic main theorem.",
+     "zh": "在代数主定理之上还需泛函分析（Baire 纲、Schauder 基）。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-1005fd6b5626f7b6ce555c35"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean setting is a real or complex (RCLike) complete normed space with a jointly continuous bilinear product B : A →L A →L A, biorthogonal continuous coordinate functionals and HasSum expansions. The basis vectors satisfy B (e i)(e j)=0 for i≠j. The arrow is c j (B (e i)(e i)) ≠ 0, which matches omega_ij. The conclusions are principal nil iff a uniform walk bound, uniform walk bound iff nilpotent (algebraic span A^m), and the exponent bound 2^{N-2}+1. That is the proposition."
+   },
+   "provenance": {
+    "whole_key": "bca41001b382bd6457f76a7b154a2500c802cbed2ca9ed34045c9cca3ee8e7d2",
+    "child_key": "aa7e86d0fabce1aac8c8741293c0dc42c18a6a2d85afeba96c8529172a2b4ba7",
+    "whole_proposal_sha256": "40dc2424ab0417e95f2b1c53500e95adbee152f254c71dd330e9aad512595f76",
+    "whole_audit_sha256": "6065cc5498107f2777b6454e54d1a89f8bd4f08842d9bad9d63b975f4a1986c9",
+    "proposal_sha256": "e2fb4c1f88544c98ba5f468fb6a9b1acbf6be1256b040f754af0c2f9004d57b1",
+    "audit_sha256": "e71228b2a87080899ba620f5f38184cb272959e1535290152d7862adfd8d8a83"
+   }
+  },
+  {
+   "id": "direct-62982abe84c7a6c913de7af9",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "2e1371cabaaab15fda43266e4f2ad2813437de71bb2e5109d1f3891806edad86",
+    "bytes": 16163,
+    "locator": "quote_1: bytes 13013..13121 sha256 03d8132526cb3f3d348707019c8f5ab5fc534fd6c2629554b87797cfbde5dc93"
+   },
+   "lean": "import Mathlib\n\n-- Right powers R_1 = A, R_{m+1} = R_m A (R_0 = ⊥ is a junk value).\ndef Rpow (k : Type) {A : Type} [Semiring k] [AddCommMonoid A] [Module k A]\n    (mul : A → A → A) : ℕ → Submodule k A\n  | 0 => ⊥\n  | 1 => ⊤\n  | (m+2) => Submodule.span k {z | ∃ a ∈ Rpow k mul (m+1), ∃ b, z = mul a b}\n\n-- Walks in a digraph; length counts arrows.\ndef HasWalk {I : Type} (arr : I → I → Prop) (n : ℕ) : Prop :=\n  ∃ v : ℕ → I, ∀ s, s < n → arr (v s) (v (s + 1))\n\n-- ω_{ij} = j-th Schauder coordinate of e_i^2; arrow i → j iff ω_{ij} ≠ 0.\ndef schArrow {𝕜 A : Type} [RCLike 𝕜] [NormedAddCommGroup A] [NormedSpace 𝕜 A]\n    (B : A →L[𝕜] A →L[𝕜] A) (e : ℕ → A) (c : ℕ → A →L[𝕜] 𝕜) (i j : ℕ) : Prop :=\n  c j (B (e i) (e i)) ≠ 0\n\n-- (e, c) is a Schauder basis with coordinate functionals c; B is the continuous bilinear product.\ndef wishpool_target_prop : Prop :=\n  ∀ (𝕜 : Type) [RCLike 𝕜] (A : Type) [NormedAddCommGroup A] [NormedSpace 𝕜 A] [CompleteSpace A]\n    (B : A →L[𝕜] A →L[𝕜] A) (e : ℕ → A) (c : ℕ → A →L[𝕜] 𝕜),\n    (∀ i j, c i (e j) = if i = j then 1 else 0) →\n    (∀ x : A, HasSum (fun i => c i x • e i) x) →\n    (∀ i j, i ≠ j → B (e i) (e j) = 0) →\n    Nontrivial A →\n    ∀ h : ℕ, HasWalk (schArrow B e c) h → ¬ HasWalk (schArrow B e c) (h + 1) →\n      IsLeast {m : ℕ | 1 ≤ m ∧ Rpow 𝕜 (fun a b => B a b) m = ⊥} (h + 2)\n",
+   "target_sha256": "72b33adf772f161afe3d1515b25dacd8c4b5d741d90c327688b162096d7a93f9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "72b33adf772f161afe3d1515b25dacd8c4b5d741d90c327688b162096d7a93f9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:24:08.473414134Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Setting of the Banach proposition: Banach space A with continuous bilinear product, Schauder basis with distinct vectors multiplying to zero, graph with arrows c_j(e_i^2)≠0. Right powers R_1=A, R_{m+1}=R_m A (span of products). Longest walk of length h means a walk of length h exists and none of length h+1.",
+     "domains": "Field R or C; A a nonzero Banach space; h natural number.",
+     "quantifiers": "For all such A and h: if a walk of length h exists and none of length h+1, then the least m>=1 with R_m=0 is h+2.",
+     "assumptions": "Hypotheses of the Banach proposition; A nonzero (needed for h=0, as the source notes 'for h=0, use A≠0').",
+     "conclusions": "Least m with R_m=0 equals h+2.",
+     "boundaries": "h=0: all squares vanish, so R_2=0 and R_1=A≠0; least index is 2.",
+     "nonvacuity": "Source: countably many disjoint unit chains of length one on l^2 gives h=1 and index three.",
+     "why_useful": "Exact right nilpotency index in the Banach case; corrects the index formula n_r(A)=sup δ+1 of Cadavid–Rodriguez–Vidal under the stated depth convention.",
+     "prerequisites": "Banach proposition (uniform bound on walk length), basis calculation of the span lemma."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Banach case: the least vanishing right power equals the longest walk length plus two",
+     "statement": "In the setting of the Banach theorem (real or complex Banach space $A\\ne0$, continuous bilinear product, Schauder basis $(e_i)$ with coordinate functionals $c_i$ and distinct vectors multiplying to zero, arrow $i\\to j$ iff $c_j(e_i^2)\\ne0$), let right powers be $R_1=A$, $R_{m+1}=R_mA$ (span of products). If a walk of length $h$ exists and none of length $h+1$, then the least $m\\ge1$ with $R_m=0$ is $h+2$.",
+     "motivation": "It gives the exact right nilpotency index in the Banach case and addresses the formula $n_r(A)=\\sup\\delta+1$ of Cadavid–Rodriguez–Vidal under the stated depth convention.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang; it concerns the index formula of Cadavid–Rodriguez–Vidal under the stated depth convention.",
+     "contribution": "The basis calculation of the span lemma carries over to the Schauder setting, identifying $R_m$ with the span of squares at ends of walks of length $m-2$. These vanish exactly when $m-2>h$. The case $h=0$ uses $A\\neq0$."
+    },
+    "zh": {
+     "title": "Banach 情形：最小使右幂为零的指数等于最长路径长度加二",
+     "statement": "在 Banach 定理的设定下（实或复 Banach 空间 $A\\ne0$，连续双线性乘法，Schauder 基 $(e_i)$ 及坐标泛函 $c_i$，不同基向量相乘为零，箭头 $i\\to j$ 当且仅当 $c_j(e_i^2)\\ne0$），令右幂 $R_1=A$，$R_{m+1}=R_mA$（乘积的张成）。若存在长度为 $h$ 的路径而不存在长度为 $h+1$ 的路径，则使 $R_m=0$ 的最小 $m\\ge1$ 为 $h+2$。",
+     "motivation": "给出 Banach 情形下精确的右幂零指数，并在所述深度约定下涉及 Cadavid–Rodriguez–Vidal 的公式 $n_r(A)=\\sup\\delta+1$。",
+     "credit": "由本文作者马浩博（Haobo Ma）与张文林（Wenlin Zhang）证明；涉及 Cadavid–Rodriguez–Vidal 在所述深度约定下的指数公式。",
+     "contribution": "张成引理的基计算可移植到 Schauder 情形，把 $R_m$ 等同于长度为 $m-2$ 的路径终点处平方的张成，它们恰在 $m-2>h$ 时消失。$h=0$ 的情形用到 $A\\neq0$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Follows the algebraic span-lemma computation in the Banach setting.",
+     "zh": "是在 Banach 设定下对代数张成引理计算的延续。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-be9662576653dae7f7f3a520"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1f06b80d99c56ae3230ec9b8"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The setting is the same as c5 with the added hypothesis Nontrivial A, which the source's proof uses for h=0 ('for h=0, use A≠0'). With h the maximum walk length (HasWalk h and ¬HasWalk (h+1)), the conclusion is that the least m>=1 with R_m=⊥ is h+2. This is the source's claim. Rpow is the algebraic span of products, as in the source."
+   },
+   "provenance": {
+    "whole_key": "bca41001b382bd6457f76a7b154a2500c802cbed2ca9ed34045c9cca3ee8e7d2",
+    "child_key": "1d597903bde760bfe1b07132f7de904d8a2d00422aa4041543478322a9a6871d",
+    "whole_proposal_sha256": "40dc2424ab0417e95f2b1c53500e95adbee152f254c71dd330e9aad512595f76",
+    "whole_audit_sha256": "6065cc5498107f2777b6454e54d1a89f8bd4f08842d9bad9d63b975f4a1986c9",
+    "proposal_sha256": "1261641d24f11df64a96f89ab550574028d0643f321b8be0e3a6ffb4e13eda8c",
+    "audit_sha256": "d163ac0b00ff22c11f414272be41d6f18c1b5c148d4118ed1b18cdb062e64b17"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

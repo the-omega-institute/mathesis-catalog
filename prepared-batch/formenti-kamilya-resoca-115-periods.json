@@ -1,0 +1,204 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "formenti-kamilya-resoca-115-periods",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25417648-short-periods-and-failures-of-square-closure-in-resoca-115-extending-korea",
+  "revision": "db66d2ad4becf068a8778e3771e813fe549c2edc",
+  "tree": "42a52d37e211b21234024bf51ad56ceeb84e200a"
+ },
+ "archive_sha256": "c4e21fb4e83865e9b186d35137d60b805e74559ac74262107faa1b60fa0b83ce",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25417648\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25417649\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8733, \"sha256\": \"c4e21fb4e83865e9b186d35137d60b805e74559ac74262107faa1b60fa0b83ce\", \"url\": \"/api/v1/collected-papers/formenti-kamilya-resoca-115-periods/files/source?version=2\"}, \"work\": \"formenti-kamilya-resoca-115-periods\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-7f86d0ddd9768c766ff0bdac",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3d6fef222639f763a576f6e6eede282fd024831ae7731acc9d34132d34515ff1",
+    "bytes": 12797,
+    "locator": "quote_1: bytes 2900..3227 sha256 0943afe84f599f83c1bf110199c92572e6aa994d427ddc738e79515d7644c25b"
+   },
+   "lean": "import Mathlib\n\n-- Local rule f of equation (rule): f(a,b,c) = 1 if b = 0, a(1-c) if b = 1.\ndef rule115f (a b c : Bool) : Bool := if b = false then true else (a && !c)\n\n-- Update F: (x^{t-1}, x^t) ↦ (x^t, x^{t+1}), x_i^{t+1} = x_i^{t-1} xor f(x_{i-1}^t, x_i^t, x_{i+1}^t).\ndef rule115step (s : (ℤ → Bool) × (ℤ → Bool)) : (ℤ → Bool) × (ℤ → Bool) :=\n  (s.2, fun i => xor (s.1 i) (rule115f (s.2 (i - 1)) (s.2 i) (s.2 (i + 1))))\n\n-- State finite: union of supports of the two layers is finite.\ndef rule115Finite (s : (ℤ → Bool) × (ℤ → Bool)) : Prop :=\n  Set.Finite {i : ℤ | s.1 i ≠ false ∨ s.2 i ≠ false}\n\n-- n is a return time of s: positive n with F^n s = s.\ndef rule115Ret (n : ℕ) (s : (ℤ → Bool) × (ℤ → Bool)) : Prop :=\n  0 < n ∧ rule115step^[n] s = s\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → n ≤ 36 →\n    ((∃ s, rule115Finite s ∧ Function.minimalPeriod rule115step s = n) ↔\n      n ∈ ({3, 6, 12, 15, 27, 30} : Set ℕ))) ∧\n  (∀ n : ℕ, 1 ≤ n → n ≤ 24 →\n    ((∃ s, Function.minimalPeriod rule115step s = n) ↔\n      n ∈ ({1, 3, 6, 12, 15} : Set ℕ))) ∧\n  (∀ s, rule115Ret 9 s → rule115Ret 3 s) ∧\n  (∀ s, rule115Ret 18 s → rule115Ret 6 s) ∧\n  (∀ s, rule115Ret 21 s → rule115Ret 3 s) ∧\n  (∀ s, rule115Ret 24 s → rule115Ret 12 s) ∧\n  (∀ s, rule115Finite s → rule115Ret 33 s → rule115Ret 3 s) ∧\n  (∀ s, rule115Finite s → rule115Ret 36 s → rule115Ret 12 s)\n",
+   "target_sha256": "c5a84a4e8b543d4735d532899043f3b147189de446a86a7086d9738c91c6f3ca",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c5a84a4e8b543d4735d532899043f3b147189de446a86a7086d9738c91c6f3ca",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:12:59.040680333Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A state is s=(x^{-1},x^0), a pair of binary layers on Z. The update F(x^{t-1},x^t)=(x^t,x^{t+1}) with x_i^{t+1}=x_i^{t-1} XOR f(x_{i-1}^t,x_i^t,x_{i+1}^t), where f(a,b,c)=1 if b=0 and f(a,b,c)=a(1-c) if b=1 (RESOCA 115). A state is finite if the union of the supports of its two layers is finite. A return time of s is a positive n with F^n s = s; the (least) period is the least return time.",
+     "domains": "s ranges over pairs of functions Z -> {0,1} (finite ones where stated); n over positive integers (n<=36 for finite, n<=24 for all states).",
+     "quantifiers": "For every n in 1..36: n is the least period of some finite state iff n in {3,6,12,15,27,30}. For every n in 1..24: n is the least period of some state on Z iff n in {1,3,6,12,15}. For all states s: return at 9 implies return at 3; 18 implies 6; 21 implies 3; 24 implies 12. For all finite s: return at 33 implies 3; 36 implies 12.",
+     "assumptions": "No hypotheses beyond finiteness where stated (finite states for the 36-range and the 33,36 implications; arbitrary states on Z otherwise).",
+     "conclusions": "The two period sets are exactly as listed, and the stated return implications hold.",
+     "boundaries": "Period 1 is realized only by non-finite states (the constant all-one fixed state), hence is absent from the finite list; n=24 and n=36 are the endpoints and are not least periods.",
+     "nonvacuity": "Period 3 etc. are realized (e.g. the all-zero state cycles with period 3 under the uniform orbit; finite witnesses for 3,6,12,15,27,30 are produced by the graph computation in Section 3), and the all-one state is a fixed point.",
+     "why_useful": "Gives negative answers to Questions 1 and 2 of Formenti and Kamilya: 9 is not a period and squares of 3 and 6 are absent; also the obstruction at 18 persists for infinite states.",
+     "prerequisites": "Cyclic time-column recurrence, the return graph of KSL Proposition 6.1, the deletion rule of KSL Proposition 6.3, and exhaustive computation (verify.py, allstates.py)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Least periods of the cellular automaton RESOCA 115 up to 36 for finite states and up to 24 for all states",
+     "statement": "A state is a pair $s=(x^{-1},x^0)$ of binary configurations $\\mathbb Z\\to\\{0,1\\}$. The update is $F(x^{t-1},x^t)=(x^t,x^{t+1})$ with $x_i^{t+1}=x_i^{t-1}\\oplus f(x_{i-1}^t,x_i^t,x_{i+1}^t)$, where $f(a,b,c)=1$ if $b=0$ and $f(a,b,c)=a(1-c)$ if $b=1$ (RESOCA 115). A state is finite if the union of the supports of its two layers is finite. A return time of $s$ is a positive $n$ with $F^n s=s$; the least period is the least return time. Claim: (i) for $1\\le n\\le 36$, $n$ is the least period of some finite state iff $n\\in\\{3,6,12,15,27,30\\}$; (ii) for $1\\le n\\le 24$, $n$ is the least period of some state on $\\mathbb Z$ iff $n\\in\\{1,3,6,12,15\\}$; (iii) for every state, a return at 9, 18, 21, 24 implies a return at 3, 6, 3, 12 respectively; (iv) for every finite state, a return at 33, 36 implies a return at 3, 12 respectively. Period 1 occurs only for non-finite states (e.g. the all-one state).",
+     "motivation": "Formenti and Kamilya asked whether every multiple of three occurs as a least period of RESOCA 115 and whether the set of periods is closed under squaring. Determining the short periods answers these questions.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending Korea Superintelligence Labs' Theorems 6.2, 6.4, 6.6, 6.8 and Propositions 6.1, 6.3, which answer Questions 1 and 2 of Formenti and Kamilya.",
+     "contribution": "The proof uses cyclic time-column recurrences and the return graph of KSL Proposition 6.1 together with the deletion rule of Proposition 6.3, reducing each candidate period to a finite graph problem settled by exhaustive computation. It shows that 9, 18, 21, 24, 33, 36 are not least periods, so the squares of 3 and 6 are absent, giving negative answers to the two questions."
+    },
+    "zh": {
+     "title": "元胞自动机 RESOCA 115 的最小周期：有限状态至 36，所有状态至 24",
+     "statement": "状态为二值构型对 $s=(x^{-1},x^0)$，其中 $x^t:\\mathbb Z\\to\\{0,1\\}$。更新为 $F(x^{t-1},x^t)=(x^t,x^{t+1})$，$x_i^{t+1}=x_i^{t-1}\\oplus f(x_{i-1}^t,x_i^t,x_{i+1}^t)$，其中 $b=0$ 时 $f(a,b,c)=1$，$b=1$ 时 $f(a,b,c)=a(1-c)$（RESOCA 115）。若两层支撑集之并有限，则称状态有限。$s$ 的回归时间是满足 $F^n s=s$ 的正整数 $n$，最小周期即最小回归时间。结论：(i) 对 $1\\le n\\le 36$，$n$ 是某有限状态的最小周期当且仅当 $n\\in\\{3,6,12,15,27,30\\}$；(ii) 对 $1\\le n\\le 24$，$n$ 是 $\\mathbb Z$ 上某状态的最小周期当且仅当 $n\\in\\{1,3,6,12,15\\}$；(iii) 对任意状态，在 9、18、21、24 处回归分别蕴含在 3、6、3、12 处回归；(iv) 对任意有限状态，在 33、36 处回归分别蕴含在 3、12 处回归。周期 1 仅由非有限状态实现（如全 1 状态）。",
+     "motivation": "Formenti 与 Kamilya 提出：3 的每个倍数是否都是 RESOCA 115 的最小周期，以及周期集合对平方运算是否封闭。确定短周期即可回答这些问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，推广了 Korea Superintelligence Labs 的定理 6.2、6.4、6.6、6.8 及命题 6.1、6.3，这些结果回答了 Formenti 与 Kamilya 的问题 1 和 2。",
+     "contribution": "证明利用循环时间列递推、KSL 命题 6.1 的回归图以及命题 6.3 的删除规则，把每个候选周期化为有限图问题，并通过穷举计算解决。结果表明 9、18、21、24、33、36 都不是最小周期，因此 3 与 6 的平方不出现，从而对两个问题给出否定回答。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main result and rests on exhaustive graph computation and earlier KSL machinery.",
+     "zh": "这是主要结果，依赖穷举图计算和 KSL 的已有工具。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean rule115f/rule115step reproduce equation (rule) exactly (f=1 if b=0, a(1-c) if b=1; xor update; state (x^{-1},x^0) -> (x^0,x^1)). Finiteness is the finite union of supports, return time is positive n with F^n s = s, and least period is Function.minimalPeriod, which for n>=1 is exactly the least return time. The two spectrum iffs use the right ranges (1..36 finite, 1..24 arbitrary) and sets, and the six implications have the right quantifier scope (all s for 9,18,21,24; finite s for 33,36) and the right targets 3,6,3,12 / 3,12. The statement is satisfiable and not trivially true: period 1 is witnessed by the all-one state and the others by the cited computation."
+   },
+   "provenance": {
+    "whole_key": "9721342d15755cc40158c65a2a8d7d374c0c6a3e2ddcbf9a789985c8ead0fefc",
+    "child_key": "ead6bddce7fefe7985172c39f84efed24292b6b030064b49d8cfe82c70f0e4fb",
+    "whole_proposal_sha256": "de21d4154dfc1baec58d939d13dc6963246031859f9a4e81b3d80595cb5e674a",
+    "whole_audit_sha256": "8fd345cc034893927525904a4d0634f6ffe295a8f51cbe050e9b8c3781d8aad6",
+    "proposal_sha256": "3782737ff44614f3123230e5a35100fcc5f8c00d4862c0199778dd06bf347da6",
+    "audit_sha256": "3e422f90b5c618ebba0a74d10a3c64ba964e2a6699a005aca356c47860c08025"
+   }
+  },
+  {
+   "id": "direct-1d68cf13afb0964af695f53b",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3d6fef222639f763a576f6e6eede282fd024831ae7731acc9d34132d34515ff1",
+    "bytes": 12797,
+    "locator": "quote_1: bytes 9289..9410 sha256 13817498dd8cd5a574a516e14af4d603b62986759934f920f03c0b63310eb6cf"
+   },
+   "lean": "import Mathlib\n\n-- Local rule f of equation (rule): f(a,b,c) = 1 if b = 0, a(1-c) if b = 1.\ndef rule115f (a b c : Bool) : Bool := if b = false then true else (a && !c)\n\n-- Update F: (x^{t-1}, x^t) ↦ (x^t, x^{t+1}), x_i^{t+1} = x_i^{t-1} xor f(x_{i-1}^t, x_i^t, x_{i+1}^t).\ndef rule115step (s : (ℤ → Bool) × (ℤ → Bool)) : (ℤ → Bool) × (ℤ → Bool) :=\n  (s.2, fun i => xor (s.1 i) (rule115f (s.2 (i - 1)) (s.2 i) (s.2 (i + 1))))\n\n-- State finite: union of supports of the two layers is finite.\ndef rule115Finite (s : (ℤ → Bool) × (ℤ → Bool)) : Prop :=\n  Set.Finite {i : ℤ | s.1 i ≠ false ∨ s.2 i ≠ false}\n\n-- n is a return time of s: positive n with F^n s = s.\ndef rule115Ret (n : ℕ) (s : (ℤ → Bool) × (ℤ → Bool)) : Prop :=\n  0 < n ∧ rule115step^[n] s = s\n\ndef wishpool_target_prop : Prop :=\n  ∀ s, rule115Finite s →\n    (rule115Ret 3 s ↔ rule115Ret 9 s) ∧ (rule115Ret 3 s ↔ rule115Ret 21 s) ∧\n    (rule115Ret 3 s ↔ rule115Ret 33 s) ∧\n    (rule115Ret 3 s ↔ ∃ u : ℤ → Bool, s = (u, u) ∧ ∀ i, ¬ (u i = true ∧ u (i + 1) = true))\n",
+   "target_sha256": "3c993c55ef218f7636f4c7137fd340960b70390b1776ada023b206c5280dde21",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3c993c55ef218f7636f4c7137fd340960b70390b1776ada023b206c5280dde21",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:13:08.166796082Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same RESOCA 115 update F, finiteness and return times as in the main theorem. s=(u,u) means both layers equal the same word u.",
+     "domains": "s a finite state (pair of finitely supported binary configurations on Z); u a binary configuration on Z.",
+     "quantifiers": "For every finite state s: returns at 3, 9, 21, 33 are pairwise equivalent, and each holds iff there exists u with s=(u,u) and no two adjacent sites i,i+1 with u_i=u_{i+1}=1.",
+     "assumptions": "s finite.",
+     "conclusions": "Equivalence of the four returns and the characterization via (u,u) with no adjacent ones.",
+     "boundaries": "u=0 (all zero) is included; u with finite support is forced by finiteness of s.",
+     "nonvacuity": "The all-zero state returns at 3; isolated ones configurations such as u=delta_0 give further examples (per the proof).",
+     "why_useful": "Explicit description of all finite states of period dividing 3, and shows returns at 9,21,33 add nothing.",
+     "prerequisites": "Main theorem (implications 9,21,33 to 3), and the elementary column analysis with B=010 and U=111."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Finite states of RESOCA 115 returning after three steps are doubled words with no adjacent ones",
+     "statement": "With the RESOCA 115 update, finiteness and return times as in the main theorem, for every finite state $s$ the following are equivalent: $s$ returns at 3; $s$ returns at 9; $s$ returns at 21; $s$ returns at 33; there is a configuration $u:\\mathbb Z\\to\\{0,1\\}$ with $s=(u,u)$ (both layers equal $u$) and no $i$ with $u_i=u_{i+1}=1$. The all-zero $u$ is included.",
+     "motivation": "It gives an explicit description of all finite states whose period divides 3 and shows that returns at 9, 21, 33 add nothing new.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their main theorem on least periods of RESOCA 115.",
+     "contribution": "The main theorem shows that returns at 9, 21, 33 for finite states force a return at 3. An elementary column analysis of the time columns (patterns 010 and 111) then characterizes returns at 3 as the states $(u,u)$ with $u$ having no adjacent ones."
+    },
+    "zh": {
+     "title": "RESOCA 115 中三步回归的有限状态恰为无相邻 1 的双层相同构型",
+     "statement": "在与主定理相同的 RESOCA 115 更新、有限性与回归时间定义下，对任意有限状态 $s$，以下条件等价：$s$ 在 3 处回归；在 9 处回归；在 21 处回归；在 33 处回归；存在构型 $u:\\mathbb Z\\to\\{0,1\\}$ 使 $s=(u,u)$（两层均为 $u$）且不存在 $i$ 满足 $u_i=u_{i+1}=1$。全零的 $u$ 也包含在内。",
+     "motivation": "它显式刻画了所有周期整除 3 的有限状态，并说明在 9、21、33 处回归不会带来新的状态。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其关于 RESOCA 115 最小周期主定理的推论证明。",
+     "contribution": "主定理表明有限状态在 9、21、33 处回归会迫使其在 3 处回归。随后对时间列（模式 010 与 111）做初等分析，得出 3 处回归的状态恰为 $(u,u)$ 且 $u$ 无相邻的 1。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It has a short explicit statement and an elementary column analysis once the main theorem's implications are available.",
+     "zh": "陈述简短明确，在已有主定理蕴含关系的前提下只需初等的列分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7f86d0ddd9768c766ff0bdac"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For finite s the Lean states the equivalence of Ret 3 with Ret 9, 21 and 33, plus Ret 3 iff there is u with s=(u,u) and no two adjacent true bits, which is the corollary verbatim. A hand check of u=delta_0 gives return at 3 (all-one at time 1, delta_0 at times 2 and 3), so the characterization is non-vacuous and consistent with the source. u=0 is included, as in the source, and finiteness of u follows from finiteness of s."
+   },
+   "provenance": {
+    "whole_key": "9721342d15755cc40158c65a2a8d7d374c0c6a3e2ddcbf9a789985c8ead0fefc",
+    "child_key": "b7f2ccd0e65a5fa9e3481595f7828b2121e2cf2c4a47ed2c0f10cca12d385371",
+    "whole_proposal_sha256": "de21d4154dfc1baec58d939d13dc6963246031859f9a4e81b3d80595cb5e674a",
+    "whole_audit_sha256": "8fd345cc034893927525904a4d0634f6ffe295a8f51cbe050e9b8c3781d8aad6",
+    "proposal_sha256": "3a924718c1b1b5dd27c820184b119b04baa8164fefba1cf4a90c7de86d556b39",
+    "audit_sha256": "5871442781d16658d46ac4b295e232923738435da752b36c26c78f1b8d5545f4"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s2"
+   ],
+   "title": "Walk criterion for returns at n divisible by 3 and lcm L_n",
+   "reason": "supporting_only: graph-theoretic criterion serving the finite computation; its statement depends on the auxiliary graph W_n, R_n whose definition is bulky and the result is used only to prove the main theorem."
+  },
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Negative answers to Questions 1, 2, 1* and first twin pairs",
+   "reason": "trivial_specialization_of:c1 (direct readings of the period set; the original questions are not stated in the manuscript)."
+  }
+ ]
+}

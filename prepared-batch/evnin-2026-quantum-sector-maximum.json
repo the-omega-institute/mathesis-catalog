@@ -1,0 +1,433 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "evnin-2026-quantum-sector-maximum",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25421720-evnin-s-sector-maximum-for-biasi-s-hamiltonian-and-its-extension-to-many",
+  "revision": "e0a7feb539f74963faec0ec29200afd0417365cb",
+  "tree": "69ce06bbee0e07083e9205e86154b22e415de637"
+ },
+ "archive_sha256": "a48313b41871fe076fe0ca2b77363604964989eaa486fa613be1f07e5680182e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6168, \"sha256\": \"a48313b41871fe076fe0ca2b77363604964989eaa486fa613be1f07e5680182e\", \"url\": \"/api/v1/collected-papers/evnin-2026-quantum-sector-maximum/files/source?version=1\"}, \"work\": \"evnin-2026-quantum-sector-maximum\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-7636d3dce61d99f807e5cf60",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "982073991b6818c36641f2635599894328da0b58067a40213a207a6d2b9f8a2e",
+    "bytes": 13709,
+    "locator": "quote_1: bytes 3488..3776 sha256 094ed210100cb0f1e4a4722afa07bf63d28d29d5eeac49f49a7605b35ad6ad0c"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- Sector S_{N,M}: occupation numbers eta (extended by zero beyond mode M), total N, momentum M.\ndef evSector (N M : ℕ) : Set (ℕ → ℕ) :=\n  {η | (∀ i, M < i → η i = 0) ∧ ∑ i ∈ range (M + 1), η i = N ∧ ∑ i ∈ range (M + 1), i * η i = M}\n\n-- amplitude sqrt(eta_i (eta_l - delta_il)) of P_{il}\nnoncomputable def evAmp (η : ℕ → ℕ) (i l : ℕ) : ℝ :=\n  Real.sqrt ((η i : ℝ) * ((η l : ℝ) - if i = l then 1 else 0))\n\ndef evAdd (ζ : ℕ → ℕ) (i l : ℕ) : ℕ → ℕ := ζ + Pi.single i 1 + Pi.single l 1\ndef evRem (η : ℕ → ℕ) (i l : ℕ) : ℕ → ℕ := η - Pi.single i 1 - Pi.single l 1\n\n-- B_j in coordinates: (B_j u)_zeta = sum_k w_{jk} sqrt(eta_k(eta_{j-k}-delta)) u_eta, eta = zeta+e_k+e_{j-k}\nnoncomputable def evB (A : ℕ → ℝ) (j : ℕ) (u : (ℕ → ℕ) → ℂ) (ζ : ℕ → ℕ) : ℂ :=\n  ∑ k ∈ range (j + 1), (Real.sqrt (A k * A (j - k)) : ℂ) * (evAmp (evAdd ζ k (j - k)) k (j - k) : ℂ)\n    * u (evAdd ζ k (j - k))\n\n-- adjoint B_j^*\nnoncomputable def evBstar (A : ℕ → ℝ) (j : ℕ) (g : (ℕ → ℕ) → ℂ) (η : ℕ → ℕ) : ℂ :=\n  ∑ k ∈ range (j + 1), (Real.sqrt (A k * A (j - k)) : ℂ) * (evAmp η k (j - k) : ℂ)\n    * g (evRem η k (j - k))\n\n-- H = 1/2 sum_j c_j B_j^* B_j\nnoncomputable def evH (A c : ℕ → ℝ) (M : ℕ) (u : (ℕ → ℕ) → ℂ) (η : ℕ → ℕ) : ℂ :=\n  (1 / 2 : ℂ) * ∑ j ∈ range (M + 1), (c j : ℂ) * evBstar A j (evB A j u) η\n\n-- v_eta = prod_i A_i^{eta_i/2} / sqrt(eta_i!)\nnoncomputable def evV (A : ℕ → ℝ) (M : ℕ) (η : ℕ → ℕ) : ℝ :=\n  ∏ i ∈ range (M + 1), (A i) ^ ((η i : ℝ) / 2) / Real.sqrt ((η i).factorial)\n\ndef evEig (A c : ℕ → ℝ) (N M : ℕ) (lam : ℝ) : Prop :=\n  ∀ η ∈ evSector N M, evH A c M (fun ξ => (evV A M ξ : ℂ)) η = (lam : ℂ) * (evV A M η : ℂ)\n\n-- lam is the greatest eigenvalue in the sector and its eigenspace is spanned by v\ndef evTop (A c : ℕ → ℝ) (N M : ℕ) (lam : ℝ) : Prop :=\n  ∀ u : (ℕ → ℕ) → ℂ, (∀ η, η ∉ evSector N M → u η = 0) → (∃ η, u η ≠ 0) →\n    ∀ μ : ℂ, (∀ η ∈ evSector N M, evH A c M u η = μ * u η) →\n      (μ.im = 0 ∧ μ.re ≤ lam) ∧ (μ = (lam : ℂ) → ∃ z : ℂ, ∀ η ∈ evSector N M, u η = z * (evV A M η : ℂ))\n\n-- q_j = a + b j with q_j = c_j sum_k A_k A_{j-k}\ndef evAffine (A c : ℕ → ℝ) (a b : ℝ) : Prop :=\n  ∀ j : ℕ, c j * ∑ k ∈ range (j + 1), A k * A (j - k) = a + b * j\n\ndef wishpool_target_prop : Prop :=\n  ∀ (A c : ℕ → ℝ), (∀ i, 0 < A i) → (∀ j, 0 < c j) →\n    ((∀ N M, (evSector N M).Nonempty → ∃ lam, evEig A c N M lam) ↔ ∃ a b : ℝ, evAffine A c a b) ∧\n    ((∀ M, (evSector 3 M).Nonempty → ∃ lam, evEig A c 3 M lam) ↔ ∃ a b : ℝ, evAffine A c a b) ∧\n    (∀ a b : ℝ, evAffine A c a b → ∀ N M, (evSector N M).Nonempty →\n      evEig A c N M (a * (N.choose 2 : ℝ) + b * ((N : ℝ) - 1) * M) ∧\n      evTop A c N M (a * (N.choose 2 : ℝ) + b * ((N : ℝ) - 1) * M))\n",
+   "target_sha256": "6e8b98ca1486e74507642986723e6df13c11a1783b07110a389a65d0a209a00d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6e8b98ca1486e74507642986723e6df13c11a1783b07110a389a65d0a209a00d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:08:31.446492934Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Sector S_{N,M} = {eta in Z_{>=0}^{M+1}: sum eta_i = N, sum i eta_i = M} with orthonormal basis |eta>. For N>=2 and i+l=j<=M, P_{il}|eta> = sqrt(eta_i(eta_l - delta_il)) |eta - e_i - e_l> (zero if removal impossible). For positive real sequences A=(A_i), c=(c_j): w_{jk}=sqrt(A_k A_{j-k}), B_j = sum_{k=0}^j w_{jk} P_{k,j-k} (both orders of distinct modes occur), H = (1/2) sum_{j=0}^M c_j B_j^* B_j (H=0 for N<2). q_j = c_j sum_{k=0}^j A_k A_{j-k}; v_eta = prod_i A_i^{eta_i/2}/sqrt(eta_i!) (unnormalized).",
+     "domains": "A_i>0, c_j>0 real for all natural i,j; N,M natural numbers; a,b real constants.",
+     "quantifiers": "For all positive sequences A,c: [v is an eigenvector of H in every nonempty sector (N,M)] iff [exists a,b with q_j=a+bj for all j]; the same equivalence holds if only N=3 and all M are assumed. Moreover for all such a,b and every nonempty sector (N,M), v spans the top eigenspace and the eigenvalue is a C(N,2)+b(N-1)M.",
+     "assumptions": "A_i>0 and c_j>0 for all indices. Sector nonempty.",
+     "conclusions": "Equivalence of eigenvector property (all sectors, or just N=3) with affineness of q; in the affine case the top eigenvalue of H in each nonempty sector is a C(N,2)+b(N-1)M, it is simple, with eigenvector v.",
+     "boundaries": "N=0 (M=0) and N=1: sector one-dimensional, H=0, eigenvalue formula gives 0. M=0: single occupation. Affine q includes b=0 and a>0 required by positivity implicitly.",
+     "nonvacuity": "Lowest Landau level weights A_i=1/i!, c_j=j!/2^j give q_j=1 (a=1,b=0); Raney weights of Section 3 give q_j=1+sigma j.",
+     "why_useful": "Gives a sharp criterion for an explicit state to be the unique highest-energy state in every sector; the basis of Evnin's sector maximum.",
+     "prerequisites": "Cancellation of pair-removal amplitudes by the factorials in v, a sum-of-squares identity for symmetric nonnegative matrices (Perron-type connectivity argument)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The factorial vector is the top eigenvector exactly when the pair weight is affine",
+     "statement": "Sector $S_{N,M}=\\{\\eta\\in\\mathbb Z_{\\ge0}^{M+1}:\\sum\\eta_i=N,\\ \\sum i\\eta_i=M\\}$ with orthonormal basis $|\\eta\\rangle$. For $i+l=j\\le M$, $P_{il}|\\eta\\rangle=\\sqrt{\\eta_i(\\eta_l-\\delta_{il})}\\,|\\eta-e_i-e_l\\rangle$ (zero if the removal is impossible). For positive real sequences $A=(A_i)$, $c=(c_j)$ put $w_{jk}=\\sqrt{A_kA_{j-k}}$, $B_j=\\sum_{k=0}^j w_{jk}P_{k,j-k}$ (both orders of distinct modes occur), and $H=\\tfrac12\\sum_{j=0}^M c_jB_j^*B_j$ ($H=0$ for $N<2$). Let $q_j=c_j\\sum_{k=0}^jA_kA_{j-k}$ and $v_\\eta=\\prod_i A_i^{\\eta_i/2}/\\sqrt{\\eta_i!}$ (unnormalized). Theorem: for all positive $A,c$, $v$ is an eigenvector of $H$ in every nonempty sector $(N,M)$ if and only if there are real $a,b$ with $q_j=a+bj$ for all $j$; the equivalence still holds if one only assumes the eigenvector property for $N=3$ and all $M$. Moreover, when $q_j=a+bj$, in every nonempty sector $v$ spans the top eigenspace: the greatest eigenvalue of $H$ is $a\\binom N2+b(N-1)M$ and it is simple (for $N\\le1$ the sector is one-dimensional, $H=0$ and the formula gives $0$).",
+     "motivation": "It gives a sharp criterion for when an explicit state is the unique highest-energy state in every sector of fixed particle number and momentum; it is the basis of Evnin's sector maximum. Example: $A_i=1/i!$, $c_j=j!/2^j$ gives $q_j=1$; the Raney weights give $q_j=1+\\sigma j$.",
+     "credit": "Ma and Zhang (this note). It extends De Clerck and Evnin's $\\sigma=1$ result and Evnin's classical sum-of-squares approach, as stated in the source.",
+     "contribution": "The factorials in $v$ cancel the pair-removal amplitudes, so $Hv$ is computed explicitly and is a multiple of $v$ exactly when $q$ is affine; necessity already follows from $N=3$. For the top eigenspace, a sum-of-squares identity for symmetric nonnegative matrices together with a Perron-type connectivity argument shows the eigenvalue is maximal and simple."
+    },
+    "zh": {
+     "title": "阶乘向量是顶端本征向量当且仅当配对权重为仿射函数",
+     "statement": "扇区 $S_{N,M}=\\{\\eta\\in\\mathbb Z_{\\ge0}^{M+1}:\\sum\\eta_i=N,\\ \\sum i\\eta_i=M\\}$，其标准正交基为 $|\\eta\\rangle$。对 $i+l=j\\le M$，$P_{il}|\\eta\\rangle=\\sqrt{\\eta_i(\\eta_l-\\delta_{il})}\\,|\\eta-e_i-e_l\\rangle$（若无法移除则为零）。对正实数序列 $A=(A_i)$、$c=(c_j)$，令 $w_{jk}=\\sqrt{A_kA_{j-k}}$，$B_j=\\sum_{k=0}^j w_{jk}P_{k,j-k}$（不同模式的两种次序均出现），$H=\\tfrac12\\sum_{j=0}^M c_jB_j^*B_j$（$N<2$ 时 $H=0$）。记 $q_j=c_j\\sum_{k=0}^jA_kA_{j-k}$，$v_\\eta=\\prod_i A_i^{\\eta_i/2}/\\sqrt{\\eta_i!}$（未归一化）。定理：对任意正序列 $A,c$，$v$ 在每个非空扇区 $(N,M)$ 中都是 $H$ 的本征向量，当且仅当存在实数 $a,b$ 使得对所有 $j$ 有 $q_j=a+bj$；若只假设 $N=3$ 及所有 $M$ 时具有本征向量性质，等价性仍成立。此外，当 $q_j=a+bj$ 时，在每个非空扇区中 $v$ 张成顶端本征空间：$H$ 的最大本征值为 $a\\binom N2+b(N-1)M$，且是单重的（$N\\le1$ 时扇区为一维，$H=0$，公式给出 $0$）。",
+     "motivation": "它给出了一个显式态在每个固定粒子数与动量的扇区中成为唯一最高能态的精确判据，是 Evnin 扇区最大值的基础。例：$A_i=1/i!$，$c_j=j!/2^j$ 给出 $q_j=1$；Raney 权重给出 $q_j=1+\\sigma j$。",
+     "credit": "Ma 与 Zhang（本文）。推广了 De Clerck 与 Evnin 的 $\\sigma=1$ 结果及 Evnin 的经典平方和方法（依原文所述）。",
+     "contribution": "$v$ 中的阶乘抵消了配对移除振幅，因此可显式计算 $Hv$，它是 $v$ 的倍数当且仅当 $q$ 为仿射；必要性仅用 $N=3$ 即可。对顶端本征空间，利用对称非负矩阵的平方和恒等式与 Perron 型连通性论证，证明该本征值最大且单重。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the foundational criterion, stated with elementary combinatorial operators, and the other targets build on it.",
+     "zh": "这是基础性判据，仅涉及初等组合算符，其余目标均以其为基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean sector, pair amplitude sqrt(eta_i(eta_l-delta)), B_j (sum over k in 0..j, both orders), adjoint, H = 1/2 sum c_j B_j^*B_j and v_eta follow the source definitions directly. The truncated subtraction in evRem is harmless because the amplitude vanishes whenever removal is impossible. The statement gives the full iff over every nonempty sector, the separate N=3 iff, and the top-eigenspace statement (real eigenvalue, mu.re <= lam, equality implies proportional to v) with eigenvalue a*C(N,2)+b(N-1)M. The positivity hypotheses are as in the source and are satisfiable, e.g. A_i=1/i!, c_j=j!/2^j."
+   },
+   "provenance": {
+    "whole_key": "9b4d78d8549f5eedcacbd50e6b78bd9c641d4d9b0cbaf0c9dc44f6c0740ad4ae",
+    "child_key": "428968a88442c011ef8905ff4f0d5b6a10bab1b3783f54b1abdda2a967bc6318",
+    "whole_proposal_sha256": "2db2c666fe80332b556937ae91c6b528b87c7a90be98cceee89f3b562be81567",
+    "whole_audit_sha256": "a2322b0395cf97c8c5c5c4abc115e2a09f08eaa08bb89d6f0599f3ad4080224c",
+    "proposal_sha256": "f5f82ede02bddc798df34bbc9fc56f0060fa745152d04ec1545d0c0e51d35fe6",
+    "audit_sha256": "2c4630f85dae9b8650de8ab812a6a54d95b913b40fded527d744d4a3f44cab4a"
+   }
+  },
+  {
+   "id": "direct-d3aa186c742e3553885b056b",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "982073991b6818c36641f2635599894328da0b58067a40213a207a6d2b9f8a2e",
+    "bytes": 13709,
+    "locator": "quote_1: bytes 6351..6491 sha256 5181205c9b8bce3825bdf8d3ac3ef416e8575c8111293b9202da338dfa08f745"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- Sector S_{N,M}: occupation numbers eta (extended by zero beyond mode M), total N, momentum M.\ndef evSector (N M : ℕ) : Set (ℕ → ℕ) :=\n  {η | (∀ i, M < i → η i = 0) ∧ ∑ i ∈ range (M + 1), η i = N ∧ ∑ i ∈ range (M + 1), i * η i = M}\n\n-- amplitude sqrt(eta_i (eta_l - delta_il)) of P_{il}\nnoncomputable def evAmp (η : ℕ → ℕ) (i l : ℕ) : ℝ :=\n  Real.sqrt ((η i : ℝ) * ((η l : ℝ) - if i = l then 1 else 0))\n\ndef evAdd (ζ : ℕ → ℕ) (i l : ℕ) : ℕ → ℕ := ζ + Pi.single i 1 + Pi.single l 1\ndef evRem (η : ℕ → ℕ) (i l : ℕ) : ℕ → ℕ := η - Pi.single i 1 - Pi.single l 1\n\n-- B_j in coordinates: (B_j u)_zeta = sum_k w_{jk} sqrt(eta_k(eta_{j-k}-delta)) u_eta, eta = zeta+e_k+e_{j-k}\nnoncomputable def evB (A : ℕ → ℝ) (j : ℕ) (u : (ℕ → ℕ) → ℂ) (ζ : ℕ → ℕ) : ℂ :=\n  ∑ k ∈ range (j + 1), (Real.sqrt (A k * A (j - k)) : ℂ) * (evAmp (evAdd ζ k (j - k)) k (j - k) : ℂ)\n    * u (evAdd ζ k (j - k))\n\n-- adjoint B_j^*\nnoncomputable def evBstar (A : ℕ → ℝ) (j : ℕ) (g : (ℕ → ℕ) → ℂ) (η : ℕ → ℕ) : ℂ :=\n  ∑ k ∈ range (j + 1), (Real.sqrt (A k * A (j - k)) : ℂ) * (evAmp η k (j - k) : ℂ)\n    * g (evRem η k (j - k))\n\n-- H = 1/2 sum_j c_j B_j^* B_j\nnoncomputable def evH (A c : ℕ → ℝ) (M : ℕ) (u : (ℕ → ℕ) → ℂ) (η : ℕ → ℕ) : ℂ :=\n  (1 / 2 : ℂ) * ∑ j ∈ range (M + 1), (c j : ℂ) * evBstar A j (evB A j u) η\n\n-- v_eta = prod_i A_i^{eta_i/2} / sqrt(eta_i!)\nnoncomputable def evV (A : ℕ → ℝ) (M : ℕ) (η : ℕ → ℕ) : ℝ :=\n  ∏ i ∈ range (M + 1), (A i) ^ ((η i : ℝ) / 2) / Real.sqrt ((η i).factorial)\n\ndef evEig (A c : ℕ → ℝ) (N M : ℕ) (lam : ℝ) : Prop :=\n  ∀ η ∈ evSector N M, evH A c M (fun ξ => (evV A M ξ : ℂ)) η = (lam : ℂ) * (evV A M η : ℂ)\n\n-- lam is the greatest eigenvalue in the sector and its eigenspace is spanned by v\ndef evTop (A c : ℕ → ℝ) (N M : ℕ) (lam : ℝ) : Prop :=\n  ∀ u : (ℕ → ℕ) → ℂ, (∀ η, η ∉ evSector N M → u η = 0) → (∃ η, u η ≠ 0) →\n    ∀ μ : ℂ, (∀ η ∈ evSector N M, evH A c M u η = μ * u η) →\n      (μ.im = 0 ∧ μ.re ≤ lam) ∧ (μ = (lam : ℂ) → ∃ z : ℂ, ∀ η ∈ evSector N M, u η = z * (evV A M η : ℂ))\n\n-- R_j(r) = r Gamma(sigma j + r) / (Gamma((sigma-1) j + r + 1) Gamma(j+1))\nnoncomputable def evR (σ : ℝ) (j : ℕ) (r : ℕ) : ℝ :=\n  r * Real.Gamma (σ * j + r) / (Real.Gamma ((σ - 1) * j + r + 1) * Real.Gamma (j + 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ σ : ℝ, 1 ≤ σ → ∀ N M : ℕ, (evSector N M).Nonempty →\n    let A : ℕ → ℝ := fun j => evR σ j 1\n    let c : ℕ → ℝ := fun j => (1 + (σ - 1) * j / 2) / A j\n    evEig A c N M (((N : ℝ) - 1) * (N + 2 * σ * M) / 2) ∧\n    evTop A c N M (((N : ℝ) - 1) * (N + 2 * σ * M) / 2) ∧\n    (1 ≤ N → ∑ᶠ η ∈ evSector N M, (evV A M η) ^ 2 = evR σ M N / (N.factorial : ℝ))\n",
+   "target_sha256": "4628e460900dd2611d69c3197c12c209cfedb222130846bca0ddbe5abfc1a6d4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4628e460900dd2611d69c3197c12c209cfedb222130846bca0ddbe5abfc1a6d4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:08:40.222897141Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fix real sigma>=1. R_j(r) = r Gamma(sigma j+r)/(Gamma((sigma-1)j+r+1) Gamma(j+1)) for integer r>=1; A_j=R_j(1), c_j=(1+(sigma-1)j/2)/A_j (positive). Sector, H, v as in Section 1-2: H=(1/2)sum_j c_j B_j^*B_j with B_j=sum_k sqrt(A_k A_{j-k}) P_{k,j-k}, v_eta=prod A_i^{eta_i/2}/sqrt(eta_i!). This H is the normally ordered quantization of Biasi's Hamiltonian.",
+     "domains": "sigma real, sigma>=1; N,M natural numbers with S_{N,M} nonempty.",
+     "quantifiers": "For all real sigma>=1 and all nonempty sectors (N,M): v is an eigenvector with eigenvalue (N-1)(N+2 sigma M)/2, no larger eigenvalue exists, the eigenspace is C v, and (for N>=1) the sum over the sector of v_eta^2 equals R_M(N)/N!.",
+     "assumptions": "sigma>=1 real; sector nonempty.",
+     "conclusions": "Greatest eigenvalue of H in sector (N,M) is (N-1)(N+2 sigma M)/2, simple with eigenspace spanned by v; ||v||^2 = R_M(N)/N! for N>=1.",
+     "boundaries": "sigma=1 recovers De Clerck-Evnin; N=0,1 give eigenvalue 0 (formula (N-1)(N+2 sigma M)/2 =0 as M=0 for N=0, and H=0 for N=1 with (N-1)=0). The norm formula is only for N>=1.",
+     "nonvacuity": "Sectors with N>=1 and any M are nonempty (one particle in mode M, rest in mode 0); the weights are explicit positive reals.",
+     "why_useful": "Proves Evnin's 'working guess' about the maximal quantum energy in every sector and the simplicity of the top eigenvalue.",
+     "prerequisites": "Theorem 1 (affine criterion), Lagrange-inversion/residue computation giving sum_k A_k A_{j-k}=R_j(2) and [t^j](1+U)^r=R_j(r)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Evnin's sector maximum for Biasi's Hamiltonian with Raney weights, and the norm of the factorial vector",
+     "statement": "Fix real $\\sigma\\ge1$. For integer $r\\ge1$ let $R_j(r)=\\dfrac{r\\,\\Gamma(\\sigma j+r)}{\\Gamma((\\sigma-1)j+r+1)\\,\\Gamma(j+1)}$, and set $A_j=R_j(1)$, $c_j=(1+(\\sigma-1)j/2)/A_j>0$. With the sector $S_{N,M}$ (occupation vectors $\\eta$ with $\\sum\\eta_i=N$, $\\sum i\\eta_i=M$), $B_j=\\sum_k\\sqrt{A_kA_{j-k}}P_{k,j-k}$, $H=\\tfrac12\\sum_jc_jB_j^*B_j$ and $v_\\eta=\\prod_iA_i^{\\eta_i/2}/\\sqrt{\\eta_i!}$ defined as in the previous target (this $H$ is the normally ordered quantization of Biasi's Hamiltonian), in every nonempty sector $(N,M)$ the vector $v$ is an eigenvector with eigenvalue $(N-1)(N+2\\sigma M)/2$, no larger eigenvalue exists, and the eigenspace is $\\mathbb Cv$ (so the top eigenvalue is simple). For $N\\ge1$, $\\|v\\|^2=\\sum_{\\eta\\in S_{N,M}}v_\\eta^2=R_M(N)/N!$.",
+     "motivation": "Evnin made a 'working guess' about the maximal quantum energy in each sector of Biasi's Hamiltonian; this proves it and shows the top eigenvalue is simple. The case $\\sigma=1$ was known.",
+     "credit": "Ma and Zhang. The statement is a conjecture of Evnin (arXiv:2607.25445v3, footnote 1 and (33)); the case $\\sigma=1$ is due to De Clerck and Evnin.",
+     "contribution": "One checks that $q_j=1+\\sigma j$ for these weights, using a Lagrange-inversion/residue computation giving $\\sum_kA_kA_{j-k}=R_j(2)$, so the affine criterion applies with $a=1$, $b=\\sigma$ and gives eigenvalue $\\binom N2+\\sigma(N-1)M=(N-1)(N+2\\sigma M)/2$. The same generating-function identity $[t^j](1+U)^r=R_j(r)$ yields the norm formula."
+    },
+    "zh": {
+     "title": "Biasi 哈密顿量在 Raney 权重下的 Evnin 扇区最大值及阶乘向量的范数",
+     "statement": "固定实数 $\\sigma\\ge1$。对整数 $r\\ge1$，令 $R_j(r)=\\dfrac{r\\,\\Gamma(\\sigma j+r)}{\\Gamma((\\sigma-1)j+r+1)\\,\\Gamma(j+1)}$，并取 $A_j=R_j(1)$，$c_j=(1+(\\sigma-1)j/2)/A_j>0$。扇区 $S_{N,M}$（满足 $\\sum\\eta_i=N$、$\\sum i\\eta_i=M$ 的占据向量 $\\eta$）、$B_j=\\sum_k\\sqrt{A_kA_{j-k}}P_{k,j-k}$、$H=\\tfrac12\\sum_jc_jB_j^*B_j$ 与 $v_\\eta=\\prod_iA_i^{\\eta_i/2}/\\sqrt{\\eta_i!}$ 的定义同上一目标（该 $H$ 是 Biasi 哈密顿量的正规序量子化）。则在每个非空扇区 $(N,M)$ 中，$v$ 是本征向量，本征值为 $(N-1)(N+2\\sigma M)/2$，不存在更大的本征值，且该本征空间为 $\\mathbb Cv$（即顶端本征值单重）。当 $N\\ge1$ 时，$\\|v\\|^2=\\sum_{\\eta\\in S_{N,M}}v_\\eta^2=R_M(N)/N!$。",
+     "motivation": "Evnin 对 Biasi 哈密顿量每个扇区的最大量子能量提出了一个“工作猜想”；本结果证明了它并说明顶端本征值单重。$\\sigma=1$ 的情形此前已知。",
+     "credit": "Ma 与 Zhang。该命题是 Evnin 的猜想（arXiv:2607.25445v3，脚注 1 与 (33)）；$\\sigma=1$ 的情形由 De Clerck 与 Evnin 得到。",
+     "contribution": "通过 Lagrange 反演/留数计算得 $\\sum_kA_kA_{j-k}=R_j(2)$，从而这些权重满足 $q_j=1+\\sigma j$，仿射判据适用（$a=1$，$b=\\sigma$），本征值为 $\\binom N2+\\sigma(N-1)M=(N-1)(N+2\\sigma M)/2$。同一母函数恒等式 $[t^j](1+U)^r=R_j(r)$ 给出范数公式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the headline application of the affine criterion, needing in addition a generating-function computation.",
+     "zh": "这是仿射判据的主要应用，另需一个母函数计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7636d3dce61d99f807e5cf60"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "A_j=R_j(1) and c_j=(1+(σ-1)j/2)/A_j with Real.Gamma match the source for real σ≥1, and the operators are the same as in c1. The conclusion asserts the eigenvalue (N-1)(N+2σM)/2, maximality and simplicity via evTop, and ‖v‖²=R_M(N)/N! for N≥1 as a finite sum of squares over the sector. All gamma arguments are positive, so there is no junk-value problem, and the N=0 and N=1 boundaries are consistent with the source."
+   },
+   "provenance": {
+    "whole_key": "9b4d78d8549f5eedcacbd50e6b78bd9c641d4d9b0cbaf0c9dc44f6c0740ad4ae",
+    "child_key": "591c79f7b827d61748c7e58304ea7f2b7ca12cf918acd2a56906a80fed5237bd",
+    "whole_proposal_sha256": "2db2c666fe80332b556937ae91c6b528b87c7a90be98cceee89f3b562be81567",
+    "whole_audit_sha256": "a2322b0395cf97c8c5c5c4abc115e2a09f08eaa08bb89d6f0599f3ad4080224c",
+    "proposal_sha256": "b798c2e0b5f18bb88f776510d92e6290ca5d4a54779e46586c05f20a8b5c1093",
+    "audit_sha256": "e00cffb1a380017516704c2daadbc02453cf9dd3bbc8850b10f6b3804288f5e2"
+   }
+  },
+  {
+   "id": "direct-dd3afca5a8bf6283d36e1ed1",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "982073991b6818c36641f2635599894328da0b58067a40213a207a6d2b9f8a2e",
+    "bytes": 13709,
+    "locator": "quote_1: bytes 8052..8445 sha256 21d27bc6c2de3cef486bbb3d888eb46d2200b2981e8e454519b746d84bcd5d5e"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- Sector S_{N,M}: occupation numbers eta (extended by zero beyond mode M), total N, momentum M.\ndef evSector (N M : ℕ) : Set (ℕ → ℕ) :=\n  {η | (∀ i, M < i → η i = 0) ∧ ∑ i ∈ range (M + 1), η i = N ∧ ∑ i ∈ range (M + 1), i * η i = M}\n\n-- multiplicity vector m of the list K\ndef evMult {d : ℕ} (K : Fin d → ℕ) (i : ℕ) : ℕ := (univ.filter (fun r => K r = i)).card\n\ndef evAddK {d : ℕ} (ζ : ℕ → ℕ) (K : Fin d → ℕ) : ℕ → ℕ := fun i => ζ i + evMult K i\ndef evRemK {d : ℕ} (η : ℕ → ℕ) (K : Fin d → ℕ) : ℕ → ℕ := fun i => η i - evMult K i\n\n-- D_K(eta)^2 = prod_i eta_i!/(eta_i-m_i)!  (descFactorial is 0 when m_i > eta_i)\nnoncomputable def evD {d : ℕ} (η : ℕ → ℕ) (K : Fin d → ℕ) : ℝ :=\n  Real.sqrt (∏ i ∈ range (∑ r, K r + 1), ((η i).descFactorial (evMult K i) : ℝ))\n\n-- w_K = sqrt(prod_r A_{k_r})\nnoncomputable def evW {d : ℕ} (A : ℕ → ℝ) (K : Fin d → ℕ) : ℝ := Real.sqrt (∏ r, A (K r))\n\n-- B_j^{(d)} in coordinates: (B u)_zeta = sum_{|K|=j} w_K D_K(zeta+m) u_{zeta+m}\nnoncomputable def evBd (d : ℕ) (A : ℕ → ℝ) (j : ℕ) (u : (ℕ → ℕ) → ℂ) (ζ : ℕ → ℕ) : ℂ :=\n  ∑ K ∈ Finset.Nat.antidiagonalTuple d j,\n    (evW A K : ℂ) * (evD (evAddK ζ K) K : ℂ) * u (evAddK ζ K)\n\nnoncomputable def evBdstar (d : ℕ) (A : ℕ → ℝ) (j : ℕ) (g : (ℕ → ℕ) → ℂ) (η : ℕ → ℕ) : ℂ :=\n  ∑ K ∈ Finset.Nat.antidiagonalTuple d j,\n    (evW A K : ℂ) * (evD η K : ℂ) * g (evRemK η K)\n\n-- H_d = (1/d!) sum_j c_j (B_j^{(d)})^* B_j^{(d)}\nnoncomputable def evHd (d : ℕ) (A c : ℕ → ℝ) (M : ℕ) (u : (ℕ → ℕ) → ℂ) (η : ℕ → ℕ) : ℂ :=\n  (1 / (d.factorial : ℂ)) * ∑ j ∈ range (M + 1), (c j : ℂ) * evBdstar d A j (evBd d A j u) η\n\nnoncomputable def evV (A : ℕ → ℝ) (M : ℕ) (η : ℕ → ℕ) : ℝ :=\n  ∏ i ∈ range (M + 1), (A i) ^ ((η i : ℝ) / 2) / Real.sqrt ((η i).factorial)\n\ndef evEigd (d : ℕ) (A c : ℕ → ℝ) (N M : ℕ) (lam : ℝ) : Prop :=\n  ∀ η ∈ evSector N M, evHd d A c M (fun ξ => (evV A M ξ : ℂ)) η = (lam : ℂ) * (evV A M η : ℂ)\n\ndef evTopd (d : ℕ) (A c : ℕ → ℝ) (N M : ℕ) (lam : ℝ) : Prop :=\n  ∀ u : (ℕ → ℕ) → ℂ, (∀ η, η ∉ evSector N M → u η = 0) → (∃ η, u η ≠ 0) →\n    ∀ μ : ℂ, (∀ η ∈ evSector N M, evHd d A c M u η = μ * u η) →\n      (μ.im = 0 ∧ μ.re ≤ lam) ∧ (μ = (lam : ℂ) → ∃ z : ℂ, ∀ η ∈ evSector N M, u η = z * (evV A M η : ℂ))\n\n-- Q_j = c_j sum_{|K|=j} w_K^2 = a + b j\ndef evAffineQ (d : ℕ) (A c : ℕ → ℝ) (a b : ℝ) : Prop :=\n  ∀ j : ℕ, c j * ∑ K ∈ Finset.Nat.antidiagonalTuple d j, ∏ r, A (K r) = a + b * j\n\nnoncomputable def evR (σ : ℝ) (j : ℕ) (r : ℕ) : ℝ :=\n  r * Real.Gamma (σ * j + r) / (Real.Gamma ((σ - 1) * j + r + 1) * Real.Gamma (j + 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 2 ≤ d → ∀ (A c : ℕ → ℝ), (∀ i, 0 < A i) → (∀ j, 0 < c j) →\n    ((∀ N M, (evSector N M).Nonempty → ∃ lam, evEigd d A c N M lam) ↔ ∃ a b : ℝ, evAffineQ d A c a b) ∧\n    ((∀ M, (evSector (d + 1) M).Nonempty → ∃ lam, evEigd d A c (d + 1) M lam) ↔\n      ∃ a b : ℝ, evAffineQ d A c a b) ∧\n    (∀ a b : ℝ, evAffineQ d A c a b → ∀ N M, d ≤ N → (evSector N M).Nonempty →\n      evEigd d A c N M (a * (N.choose d : ℝ) + b * ((N - 1).choose (d - 1) : ℝ) * M) ∧\n      evTopd d A c N M (a * (N.choose d : ℝ) + b * ((N - 1).choose (d - 1) : ℝ) * M)) ∧\n    (∀ σ : ℝ, 1 ≤ σ →\n      evAffineQ d (fun j => evR σ j 1) (fun j => (1 + σ * j) / evR σ j d) 1 σ)\n",
+   "target_sha256": "f946f57dfe77ab06da5db39282ced1eda9550e56e103324633abf53d2d174043",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f946f57dfe77ab06da5db39282ced1eda9550e56e103324633abf53d2d174043",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:08:49.067766871Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For integer d>=2, K=(k_1..k_d) ranges over ordered lists of nonnegative modes with sum |K| and multiplicity vector m; w_K=sqrt(prod_r A_{k_r}). For N>=d, |K|<=M: P_K|eta> = D_K(eta)|eta-m> with D_K(eta)^2=prod_i eta_i!/(eta_i-m_i)! (D_K>=0, zero unless m<=eta). B_j^{(d)}=sum_{|K|=j} w_K P_K, H_d=(1/d!) sum_{j=0}^M c_j (B_j^{(d)})^*B_j^{(d)} (H_d=0 for N<d), Q_j=c_j sum_{|K|=j} w_K^2. v and R_j(r) as before (R_j(r)=r Gamma(sigma j+r)/(Gamma((sigma-1)j+r+1)Gamma(j+1))).",
+     "domains": "d integer >=2; A_i,c_j>0 real; N,M natural numbers; a,b real; sigma>=1 real for the Raney example.",
+     "quantifiers": "For all d>=2 and positive A,c: three equivalent conditions (eigenvector in every nonempty sector; eigenvector for N=d+1 and all M; Q_j affine for some a,b). Given affine Q with constants a,b, for all N>=d and nonempty sectors, v spans the top eigenspace with maximum a C(N,d)+b C(N-1,d-1) M. For all real sigma>=1 the Raney weights give Q_j=1+sigma j.",
+     "assumptions": "A,c positive; d>=2; N>=d for the top-eigenspace statement; sigma>=1 for the example.",
+     "conclusions": "Equivalence of the three conditions; the top eigenvalue formula and simplicity; Raney weights satisfy a=1,b=sigma (i.e. Q_j=1+sigma j).",
+     "boundaries": "N<d: H_d=0 (excluded from the maximum statement). N=d: single subset, eigenvalue a+bM. d=2 is Theorem 1.",
+     "nonvacuity": "Raney weights A_j=R_j(1), c_j=(1+sigma j)/R_j(d) give an explicit instance with a=1,b=sigma.",
+     "why_useful": "Shows d+1 particles suffice to test whether the factorial vector is the maximizer for a d-body interaction in all sectors.",
+     "prerequisites": "Theorem 1 (graph-connectedness and sum-of-squares argument), cancellation D_K(eta)v_eta=w_K v_{eta-m}, generating function [t^j](1+U)^d=R_j(d)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Many-body generalization: testing on d+1 particles and the maximum eigenvalue",
+     "statement": "Let $d\\ge2$. Let $K=(k_1,\\dots,k_d)$ range over ordered lists of nonnegative modes with sum $|K|$ and multiplicity vector $m$ ($m_i=\\#\\{r:k_r=i\\}$), and $w_K=\\sqrt{\\prod_rA_{k_r}}$. For $N\\ge d$ and $|K|\\le M$, $P_K|\\eta\\rangle=D_K(\\eta)|\\eta-m\\rangle$ with $D_K(\\eta)^2=\\prod_i\\eta_i!/(\\eta_i-m_i)!$ ($D_K\\ge0$, zero unless $m\\le\\eta$). Put $B^{(d)}_j=\\sum_{|K|=j}w_KP_K$, $H_d=\\frac1{d!}\\sum_{j=0}^Mc_j(B^{(d)}_j)^*B^{(d)}_j$ ($H_d=0$ for $N<d$), and $Q_j=c_j\\sum_{|K|=j}w_K^2$; sectors and $v$ are as before. Theorem: for positive $A,c$ the following are equivalent: (1) $v$ is an eigenvector of $H_d$ in every nonempty sector; (2) it is one for $N=d+1$ and all $M$; (3) $Q_j=a+bj$ for some real $a,b$. In that case, for $N\\ge d$, $v$ spans the top eigenspace and the maximum eigenvalue is $a\\binom Nd+b\\binom{N-1}{d-1}M$. In particular, for real $\\sigma\\ge1$ the Raney weights $A_j=R_j(1)$, $c_j=(1+\\sigma j)/R_j(d)$, where $R_j(r)=\\frac{r\\,\\Gamma(\\sigma j+r)}{\\Gamma((\\sigma-1)j+r+1)\\Gamma(j+1)}$, give $Q_j=1+\\sigma j$, i.e. $a=1$, $b=\\sigma$.",
+     "motivation": "It shows that testing on $d+1$ particles suffices to decide whether the factorial vector maximizes the energy of a $d$-body interaction in all sectors.",
+     "credit": "Ma and Zhang, generalizing Theorem 1 of the note (the $d=2$ case).",
+     "contribution": "The cancellation $D_K(\\eta)v_\\eta=w_Kv_{\\eta-m}$ reduces the eigenvalue equation to the affine condition, and the graph-connectedness and sum-of-squares argument of the $d=2$ case gives the top eigenspace. The Raney claim follows from the generating function $[t^j](1+U)^d=R_j(d)$."
+    },
+    "zh": {
+     "title": "多体推广：用 d+1 个粒子检验及最大本征值",
+     "statement": "设 $d\\ge2$。令 $K=(k_1,\\dots,k_d)$ 遍历和为 $|K|$ 的非负模式有序列表，重数向量 $m_i=\\#\\{r:k_r=i\\}$，$w_K=\\sqrt{\\prod_rA_{k_r}}$。对 $N\\ge d$ 且 $|K|\\le M$，$P_K|\\eta\\rangle=D_K(\\eta)|\\eta-m\\rangle$，其中 $D_K(\\eta)^2=\\prod_i\\eta_i!/(\\eta_i-m_i)!$（$D_K\\ge0$，除非 $m\\le\\eta$ 否则为零）。令 $B^{(d)}_j=\\sum_{|K|=j}w_KP_K$，$H_d=\\frac1{d!}\\sum_{j=0}^Mc_j(B^{(d)}_j)^*B^{(d)}_j$（$N<d$ 时 $H_d=0$），$Q_j=c_j\\sum_{|K|=j}w_K^2$；扇区与 $v$ 同前。定理：对正的 $A,c$，下列等价：(1) $v$ 在每个非空扇区中是 $H_d$ 的本征向量；(2) 对 $N=d+1$ 及所有 $M$ 它是本征向量；(3) 存在实数 $a,b$ 使 $Q_j=a+bj$。此时对 $N\\ge d$，$v$ 张成顶端本征空间，最大本征值为 $a\\binom Nd+b\\binom{N-1}{d-1}M$。特别地，对实数 $\\sigma\\ge1$，Raney 权重 $A_j=R_j(1)$，$c_j=(1+\\sigma j)/R_j(d)$（其中 $R_j(r)=\\frac{r\\,\\Gamma(\\sigma j+r)}{\\Gamma((\\sigma-1)j+r+1)\\Gamma(j+1)}$）给出 $Q_j=1+\\sigma j$，即 $a=1$，$b=\\sigma$。",
+     "motivation": "它表明用 $d+1$ 个粒子即可判定阶乘向量是否在所有扇区中使 $d$ 体相互作用的能量最大。",
+     "credit": "Ma 与 Zhang，推广了本文定理 1（$d=2$ 情形）。",
+     "contribution": "消去关系 $D_K(\\eta)v_\\eta=w_Kv_{\\eta-m}$ 将本征方程化为仿射条件；$d=2$ 情形的图连通性与平方和论证给出顶端本征空间。Raney 结论来自母函数 $[t^j](1+U)^d=R_j(d)$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It generalizes the criterion to $d$-body operators with heavier combinatorics and a three-way equivalence.",
+     "zh": "它把判据推广到 $d$ 体算符，组合更繁重，且含三重等价。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7636d3dce61d99f807e5cf60"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "K ranges over antidiagonalTuple d j, which is the set of ordered d-lists with sum j. The multiplicity vector, w_K, D_K (via descFactorial, zero when m>eta) and the 1/d! prefactor are faithful, and H_d vanishes automatically for N<d. The statement contains the equivalence of all three conditions (every sector, N=d+1, affine Q), the top-eigenspace claim with a*C(N,d)+b*C(N-1,d-1)*M for N≥d, and the Raney claim Q_j=1+σj. N-1≥1 in the choose, so there is no truncation issue. The Raney statement assumes σ≥1, which is the paper's standing setting."
+   },
+   "provenance": {
+    "whole_key": "9b4d78d8549f5eedcacbd50e6b78bd9c641d4d9b0cbaf0c9dc44f6c0740ad4ae",
+    "child_key": "8fa5c572a424706682c62bf25fdbd004b5c942ea30e45b63a6d8634ccf19943b",
+    "whole_proposal_sha256": "2db2c666fe80332b556937ae91c6b528b87c7a90be98cceee89f3b562be81567",
+    "whole_audit_sha256": "a2322b0395cf97c8c5c5c4abc115e2a09f08eaa08bb89d6f0599f3ad4080224c",
+    "proposal_sha256": "44d8bf96b0bd3df7a9d3a560c3e92031d106d6894ba433086678d0bbda5cf8a3",
+    "audit_sha256": "cbcb31aede3fe1060db7b8dac884b813c31eba3eb708d092689d3a8e723ed223"
+   }
+  },
+  {
+   "id": "direct-3c5ac5c16aaf8ea04352a495",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "982073991b6818c36641f2635599894328da0b58067a40213a207a6d2b9f8a2e",
+    "bytes": 13709,
+    "locator": "quote_1: bytes 9649..9864 sha256 6f28ef10d05636c2140b282967159c0f73fccef7a1038f7faee4b10663f6b362"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- classical pair energy h(z) = 1/2 sum_j c_j |sum_k w_{jk} z_k z_{j-k}|^2, w_{jk} = sqrt(A_k A_{j-k})\nnoncomputable def evTerm (A c : ℕ → ℝ) (z : ℕ → ℂ) (j : ℕ) : ℝ :=\n  (1 / 2) * c j * ‖∑ k ∈ range (j + 1), (Real.sqrt (A k * A (j - k)) : ℂ) * z k * z (j - k)‖ ^ 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ (A c : ℕ → ℝ), (∀ i, 0 < A i) → (∀ j, 0 < c j) → ∀ a b : ℝ,\n    (∀ j : ℕ, c j * ∑ k ∈ range (j + 1), A k * A (j - k) = a + b * j) →\n    ∀ z : ℕ → ℂ, Summable (fun i => ‖z i‖ ^ 2) → Summable (fun i : ℕ => (i : ℝ) * ‖z i‖ ^ 2) →\n      Summable (evTerm A c z) ∧\n      ∑' j, evTerm A c z j ≤ a * (∑' i, ‖z i‖ ^ 2) ^ 2 / 2 + b * (∑' i, ‖z i‖ ^ 2) * (∑' i : ℕ, (i : ℝ) * ‖z i‖ ^ 2) ∧\n      (∑' j, evTerm A c z j = a * (∑' i, ‖z i‖ ^ 2) ^ 2 / 2 + b * (∑' i, ‖z i‖ ^ 2) * (∑' i : ℕ, (i : ℝ) * ‖z i‖ ^ 2) ↔\n        ∃ C p : ℂ, ∀ i : ℕ, z i = C * (Real.sqrt (A i) : ℂ) * p ^ i)\n",
+   "target_sha256": "52a041472f99ef2e1b7114e4f99b3ad2512b4324ce0aff8d7db8c99d3e871063",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "52a041472f99ef2e1b7114e4f99b3ad2512b4324ce0aff8d7db8c99d3e871063",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:08:57.783783210Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For complex z=(z_i)_{i>=0}: N_c=sum|z_i|^2, M_c=sum i|z_i|^2 (both finite). h(z)=(1/2) sum_{j>=0} c_j |sum_{k=0}^j w_{jk} z_k z_{j-k}|^2 with w_{jk}=sqrt(A_k A_{j-k}); q_j=c_j sum_k A_k A_{j-k}.",
+     "domains": "A_i,c_j>0 real; a,b real; z complex sequences with N_c, M_c finite.",
+     "quantifiers": "For all positive A,c and constants a,b with q_j=a+bj for all j, and all z with N_c,M_c<infinity: h(z) converges, h(z)<=a N_c^2/2+b N_c M_c, and equality iff exists C,p in C with z_i=C sqrt(A_i) p^i for all i (p^0=1).",
+     "assumptions": "Positive weights, q affine, N_c and M_c finite.",
+     "conclusions": "The bound and its equality characterization (the finiteness conditions are automatic from the hypotheses on z).",
+     "boundaries": "z=0 (C=0) gives equality 0=0; p=0 gives z supported on mode 0.",
+     "nonvacuity": "Lowest Landau level weights A_i=1/i!, c_j=j!/2^j have q_j=1, a=1,b=0.",
+     "why_useful": "Recovers Evnin's classical bound (34) with a full description of extremizers.",
+     "prerequisites": "Theorem 1 (affine q), Cauchy-Schwarz."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp classical pair-energy bound with equality cases",
+     "statement": "For complex $z=(z_i)_{i\\ge0}$ let $N_c=\\sum|z_i|^2$ and $M_c=\\sum i|z_i|^2$ (both finite), and $h(z)=\\tfrac12\\sum_{j\\ge0}c_j\\bigl|\\sum_{k=0}^jw_{jk}z_kz_{j-k}\\bigr|^2$ with $w_{jk}=\\sqrt{A_kA_{j-k}}$. Let $A_i,c_j>0$ be real with $q_j=c_j\\sum_{k=0}^jA_kA_{j-k}=a+bj$ for all $j$ (constants $a,b$ real). Then the series for $h(z)$ converges and $h(z)\\le aN_c^2/2+bN_cM_c$, with equality if and only if there are $C,p\\in\\mathbb C$ with $z_i=C\\sqrt{A_i}\\,p^i$ for all $i$ (with $p^0=1$); the finiteness of $N_c,M_c$ is the hypothesis on $z$.",
+     "motivation": "It recovers Evnin's classical bound (34) and describes all extremizers; it is the classical counterpart of the quantum sector maximum. Example: $A_i=1/i!$, $c_j=j!/2^j$ gives $a=1$, $b=0$.",
+     "credit": "Ma and Zhang; recovers Evnin's classical bound (34).",
+     "contribution": "The bound follows from the affine structure of $q$ via a Cauchy–Schwarz argument, in the same spirit as the quantum sum-of-squares identity. Tracing the equality cases in Cauchy–Schwarz forces the geometric form $z_i=C\\sqrt{A_i}p^i$."
+    },
+    "zh": {
+     "title": "带等号情形的精确经典配对能量上界",
+     "statement": "对复序列 $z=(z_i)_{i\\ge0}$，令 $N_c=\\sum|z_i|^2$，$M_c=\\sum i|z_i|^2$（均有限），$h(z)=\\tfrac12\\sum_{j\\ge0}c_j\\bigl|\\sum_{k=0}^jw_{jk}z_kz_{j-k}\\bigr|^2$，其中 $w_{jk}=\\sqrt{A_kA_{j-k}}$。设实数 $A_i,c_j>0$ 且对所有 $j$ 有 $q_j=c_j\\sum_{k=0}^jA_kA_{j-k}=a+bj$（$a,b$ 为实常数）。则 $h(z)$ 的级数收敛，且 $h(z)\\le aN_c^2/2+bN_cM_c$，等号成立当且仅当存在 $C,p\\in\\mathbb C$ 使得对所有 $i$ 有 $z_i=C\\sqrt{A_i}\\,p^i$（取 $p^0=1$）；$N_c,M_c$ 有限是对 $z$ 的假设。",
+     "motivation": "它恢复了 Evnin 的经典上界 (34) 并刻画了所有极值点，是量子扇区最大值的经典对应。例：$A_i=1/i!$，$c_j=j!/2^j$ 给出 $a=1$，$b=0$。",
+     "credit": "Ma 与 Zhang；恢复了 Evnin 的经典上界 (34)。",
+     "contribution": "该上界由 $q$ 的仿射结构经 Cauchy–Schwarz 论证得到，与量子情形的平方和恒等式思路相同。追踪 Cauchy–Schwarz 的等号情形，迫使 $z_i=C\\sqrt{A_i}p^i$ 的几何形式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A self-contained analytic inequality with a clean equality characterization, once the affine hypothesis is granted.",
+     "zh": "在给定仿射假设后，是一个自足的分析不等式，等号刻画清晰。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7636d3dce61d99f807e5cf60"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "h(z) is encoded exactly as in the source with w_{jk}=sqrt(A_kA_{j-k}). The hypotheses are the finite N_c, M_c as Summable conditions, and the conclusion adds convergence of h, which is true and avoids the tsum-equals-0 default. The bound a N_c²/2 + b N_c M_c and the equality iff z_i=C sqrt(A_i) p^i match the source. The convention 0^0=1 matches p^0=1, and z=0 is covered by C=0. The finiteness conditions are the hypotheses themselves, so no information is lost."
+   },
+   "provenance": {
+    "whole_key": "9b4d78d8549f5eedcacbd50e6b78bd9c641d4d9b0cbaf0c9dc44f6c0740ad4ae",
+    "child_key": "d53d305d13b25ff012a328b3a9f0698f5e16d2ef52f4fa42c4f958aa4a399efe",
+    "whole_proposal_sha256": "2db2c666fe80332b556937ae91c6b528b87c7a90be98cceee89f3b562be81567",
+    "whole_audit_sha256": "a2322b0395cf97c8c5c5c4abc115e2a09f08eaa08bb89d6f0599f3ad4080224c",
+    "proposal_sha256": "59e87b7121d273262f3604d823c507c98296b4b41391513ad57521f308ab211e",
+    "audit_sha256": "e9b24f310c703947fbcb55ed9e1ff7f5ba03cc0128cfb402b88c78aa1a10952a"
+   }
+  },
+  {
+   "id": "direct-dcc14ff2bc3bad021f2136de",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "982073991b6818c36641f2635599894328da0b58067a40213a207a6d2b9f8a2e",
+    "bytes": 13709,
+    "locator": "quote_1: bytes 10624..10762 sha256 710db3217c0053451da5db93fd87a6892f3da06a5aa85c04b7b7a24c965fdd80"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- lowest Landau level weights A_i = 1/i!, c_j = j!/2^j; classical pair energy\n-- h(z) = 1/2 sum_j c_j |sum_k w_{jk} z_k z_{j-k}|^2, w_{jk} = sqrt(A_k A_{j-k})\nnoncomputable def evTermLLL (z : ℕ → ℂ) (j : ℕ) : ℝ :=\n  (1 / 2) * ((j.factorial : ℝ) / 2 ^ j) *\n    ‖∑ k ∈ range (j + 1),\n      (Real.sqrt ((1 / (k.factorial : ℝ)) * (1 / ((j - k).factorial : ℝ))) : ℂ) * z k * z (j - k)‖ ^ 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ z : ℕ → ℂ, Summable (fun i => ‖z i‖ ^ 2) → Summable (fun i : ℕ => (i : ℝ) * ‖z i‖ ^ 2) →\n    Summable (evTermLLL z) ∧\n    (∑' i, ‖z i‖ ^ 2) ^ 2 / 2 -\n        ((∑' i, ‖z i‖ ^ 2) * (∑' i : ℕ, (i : ℝ) * ‖z i‖ ^ 2) -\n          ‖∑' i : ℕ, (Real.sqrt ((i : ℝ) + 1) : ℂ) * (starRingEnd ℂ) (z (i + 1)) * z i‖ ^ 2) / 4\n      ≤ ∑' j, evTermLLL z j\n",
+   "target_sha256": "03161ecd753a5257e074d8c1067c9ed521ce766c9c174873a6e64c1684063594",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "03161ecd753a5257e074d8c1067c9ed521ce766c9c174873a6e64c1684063594",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T19:09:06.107123834Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Lowest Landau level weights A_i=1/i!, c_j=j!/2^j. N_c=sum|z_i|^2, M_c=sum i|z_i|^2 finite; h(z)=(1/2) sum_j c_j |sum_{k=0}^j sqrt(A_k A_{j-k}) z_k z_{j-k}|^2; Z=sum_{i>=0} sqrt(i+1) conj(z_{i+1}) z_i.",
+     "domains": "z complex sequences indexed by N with N_c,M_c finite.",
+     "quantifiers": "For all such z: h(z) converges and h(z) >= N_c^2/2-(N_c M_c-|Z|^2)/4.",
+     "assumptions": "N_c and M_c finite.",
+     "conclusions": "The stated lower bound (a reverse bound complementing h<=N_c^2/2).",
+     "boundaries": "z=0 gives 0>=0; equality of the upper bound case z_i=Cp^i/sqrt(i!) is within range.",
+     "nonvacuity": "Any finitely supported nonzero z satisfies the hypotheses.",
+     "why_useful": "Gives a quantitative lower bound on the classical energy in the lowest Landau level.",
+     "prerequisites": "Fock-Bargmann unitary change of variables u=(x+y)/sqrt2, t=(x-y)/sqrt2, truncation argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Schwinte's lower bound for the lowest Landau level pair energy",
+     "statement": "Take the lowest Landau level weights $A_i=1/i!$, $c_j=j!/2^j$, so $h(z)=\\tfrac12\\sum_jc_j\\bigl|\\sum_{k=0}^j\\sqrt{A_kA_{j-k}}z_kz_{j-k}\\bigr|^2$. For complex sequences $z$ with $N_c=\\sum|z_i|^2$ and $M_c=\\sum i|z_i|^2$ finite, put $Z=\\sum_{i\\ge0}\\sqrt{i+1}\\,\\overline{z_{i+1}}z_i$. Then $h(z)$ converges and $h(z)\\ge N_c^2/2-(N_cM_c-|Z|^2)/4$.",
+     "motivation": "It gives a quantitative lower bound on the classical energy in the lowest Landau level, complementing the upper bound $h\\le N_c^2/2$.",
+     "credit": "The bound is due to Schwinte (arXiv:2303.03902v2, Theorem 1.3), written as Evnin's (29); the note supplies a proof via the Fock–Bargmann space.",
+     "contribution": "The proof passes to the Fock–Bargmann space and uses the unitary change of variables $u=(x+y)/\\sqrt2$, $t=(x-y)/\\sqrt2$, followed by a truncation argument to handle general $z$ with finite $N_c,M_c$."
+    },
+    "zh": {
+     "title": "Schwinte 关于最低朗道能级配对能量的下界",
+     "statement": "取最低朗道能级权重 $A_i=1/i!$，$c_j=j!/2^j$，故 $h(z)=\\tfrac12\\sum_jc_j\\bigl|\\sum_{k=0}^j\\sqrt{A_kA_{j-k}}z_kz_{j-k}\\bigr|^2$。对复序列 $z$，设 $N_c=\\sum|z_i|^2$、$M_c=\\sum i|z_i|^2$ 有限，令 $Z=\\sum_{i\\ge0}\\sqrt{i+1}\\,\\overline{z_{i+1}}z_i$。则 $h(z)$ 收敛且 $h(z)\\ge N_c^2/2-(N_cM_c-|Z|^2)/4$。",
+     "motivation": "它给出最低朗道能级中经典能量的定量下界，与上界 $h\\le N_c^2/2$ 互补。",
+     "credit": "该下界属于 Schwinte（arXiv:2303.03902v2，定理 1.3），在 Evnin 文中为 (29)；本文通过 Fock–Bargmann 空间给出证明。",
+     "contribution": "证明转入 Fock–Bargmann 空间，使用酉变量替换 $u=(x+y)/\\sqrt2$，$t=(x-y)/\\sqrt2$，再用截断论证处理 $N_c,M_c$ 有限的一般 $z$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Independent of the affine criterion; it needs Fock–Bargmann machinery but is a concrete inequality.",
+     "zh": "独立于仿射判据；需要 Fock–Bargmann 工具，但是一个具体的不等式。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The lowest Landau level weights A_i=1/i! and c_j=j!/2^j are written explicitly, and h is as in the source. Z is the tsum of sqrt(i+1)*conj(z_{i+1})*z_i, which converges absolutely, so the tsum default is not an issue. The inequality N_c²/2-(N_cM_c-|Z|²)/4 ≤ h(z) is exactly the source's, under the finite N_c, M_c hypotheses, and the Lean statement also asserts summability of h."
+   },
+   "provenance": {
+    "whole_key": "9b4d78d8549f5eedcacbd50e6b78bd9c641d4d9b0cbaf0c9dc44f6c0740ad4ae",
+    "child_key": "4bde98a4882a6673e2dbf4cdb5a56346b78155a33fed31123f2e6230a147c643",
+    "whole_proposal_sha256": "2db2c666fe80332b556937ae91c6b528b87c7a90be98cceee89f3b562be81567",
+    "whole_audit_sha256": "a2322b0395cf97c8c5c5c4abc115e2a09f08eaa08bb89d6f0599f3ad4080224c",
+    "proposal_sha256": "0f71c40d25626ceb2a64673090426f1017f16d36f7f5b917067da7ac945d4cc3",
+    "audit_sha256": "ae74e87f903ef3e74312b8eef5d5bff610ac14781779f93242c14cdbe9385e22"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

@@ -1,0 +1,359 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "alghafri-dossou-olory-2026-conjecture-51",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25415863-sharp-size-bounds-and-equality-for-the-marked-set-conjecture-of-alghafri",
+  "revision": "6d1f5bc2b9d9e7f5403d70973d0bb4a0ae3e441f",
+  "tree": "56df6612c1d424e2129ee932520838cf273f0244"
+ },
+ "archive_sha256": "dd9e7c0d44862a9afed4c11100a8f153b79955b54e5c0d9fdb700bcda39ac45b",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25415863\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25415864\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11399, \"sha256\": \"dd9e7c0d44862a9afed4c11100a8f153b79955b54e5c0d9fdb700bcda39ac45b\", \"url\": \"/api/v1/collected-papers/alghafri-dossou-olory-2026-conjecture-51/files/source?version=2\"}, \"work\": \"alghafri-dossou-olory-2026-conjecture-51\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-29c6fb922482a2e188b105e0",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "acb7236c3f35763104697cbd452467a073872e96e5fe62cc2aa3bda7bb332307",
+    "bytes": 14148,
+    "locator": "quote_1: bytes 3524..3560 sha256 f4c3b69531e573d5c29189c2ba0e062d2f92b2de05724fa944a58fe2b67986c9; quote_2: bytes 3601..3672 sha256 250303b9551f89d6bb193107f6e27e64e7483ac8a30198ae48473176a0eaab5d"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- 2-connected: order ≥ 3, connected, no cut vertex (standard definition used in the note). -/\ndef TwoConn {k : ℕ} (G : SimpleGraph (Fin k)) : Prop :=\n  3 ≤ k ∧ G.Connected ∧ ∀ v : Fin k, (G.induce ({v}ᶜ : Set (Fin k))).Connected\n\n/-- D is admissible for (G,S;P) (Theorem 1): D ⊆ V \\ S, G - D connected, no P_i ⊆ D. -/\ndef Adm {k b : ℕ} (G : SimpleGraph (Fin k)) (S : Finset (Fin k))\n    (P : Fin b → Finset (Fin k)) (D : Finset (Fin k)) : Prop :=\n  Disjoint D S ∧ (G.induce ((Dᶜ : Finset (Fin k)) : Set (Fin k))).Connected ∧ ∀ i, ¬ (P i ⊆ D)\n\n/-- a_d(B,S;P) of Theorem 1. -/\nnoncomputable def aCount {k b : ℕ} (G : SimpleGraph (Fin k)) (S : Finset (Fin k))\n    (P : Fin b → Finset (Fin k)) (d : ℕ) : ℕ :=\n  Nat.card {D : Finset (Fin k) // D.card = d ∧ Adm G S P D}\n\ndef wishpool_target_prop : Prop :=\n  (∀ (k l b : ℕ) (G : SimpleGraph (Fin k)) (S : Finset (Fin k)) (P : Fin b → Finset (Fin k)),\n      TwoConn G → S.card = l → 1 ≤ l → (∀ i, (P i).card = 2) →\n      aCount G S P 0 = 1 ∧\n      ∀ d : ℕ, 1 ≤ d → d ≤ k - l →\n        max (0 : ℤ) ((k : ℤ) - l - ((l : ℤ) + b) * ((d : ℤ) - 1)) ≤ (aCount G S P d : ℤ)) ∧\n  (∀ k l b : ℕ, 3 ≤ k → 1 ≤ l → l ≤ k →\n      ∃ (S : Finset (Fin k)) (P : Fin b → Finset (Fin k)),\n        S.card = l ∧ (∀ i, (P i).card = 2) ∧\n        ∀ d : ℕ, 1 ≤ d → d ≤ k - l →\n          (aCount (SimpleGraph.cycleGraph k) S P d : ℤ) =\n            max (0 : ℤ) ((k : ℤ) - l - ((l : ℤ) + b) * ((d : ℤ) - 1)))\n",
+   "target_sha256": "c6dda7a04e63f186e7efbd5f24221e6da7cd0e7d2cc04f39dd246ae1e1e2e9bc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c6dda7a04e63f186e7efbd5f24221e6da7cd0e7d2cc04f39dd246ae1e1e2e9bc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:53:13.446880958Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A graph is 2-connected if it has order at least 3, is connected and has no cut vertex (removal of any single vertex leaves it connected). For D a subset of unmarked vertices, D is admissible if B minus D is connected (induced subgraph on V(B)\\D) and no prescribed pair P_i is contained in D. a_d(B,S;P) is the number of admissible D of size d.",
+     "domains": "B a finite simple graph on k >= 3 vertices; S a subset of V(B) with |S| = l >= 1; P = (P_1,...,P_b) a list (repetitions allowed) of 2-element subsets of V(B), b >= 0 a natural number; m = k-l, h = l+b; d a natural number.",
+     "quantifiers": "Part 1: for all 2-connected B, S, P as above: a_0 = 1 and for every 1 <= d <= m, a_d >= max(0, m-h(d-1)). Part 2: for all k >= 3, 1 <= l <= k, b >= 0 there exist (a cycle on k vertices) S of size l and P of length b such that a_d = max(0, m-h(d-1)) for every 1 <= d <= m.",
+     "assumptions": "B 2-connected of order k >= 3, |S| = l >= 1, each P_i a 2-element subset of V(B). No other hypotheses.",
+     "conclusions": "a_0(B,S;P) = 1 and a_d(B,S;P) >= (m-h(d-1))_+ for all 1 <= d <= m; and exact attainment of equality for all d simultaneously on one cycle for suitable S and P.",
+     "boundaries": "d = 0 gives the empty deletion (always admissible, so a_0 = 1). l = k gives m = 0 and no d to check. b = 0 means no pair constraints. d = m deletes every unmarked vertex, leaving S. Repeated pairs allowed.",
+     "nonvacuity": "Any cycle of length k >= 3 is 2-connected; the source gives explicit extremal cycle constructions with marks and blocks (and K_{2,r} example), so hypotheses are satisfiable and the bound is nontrivial (e.g. b = 0, large m).",
+     "why_useful": "Gives the size-by-size refinement of the AFTD bound and Gadagkar's pair-hitting total bound, and it is the engine for the proof of Conjecture 51 (total count).",
+     "prerequisites": "Existence of an st-numbering (Lempel-Even-Cederbaum, Even-Tarjan) for a 2-connected graph with adjacent s,t; union bound over intervals; cycle block constructions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Size-by-size lower bound for connected marked vertex sets with pair constraints, sharp on cycles",
+     "statement": "Let $B$ be a finite simple graph on $k\\ge 3$ vertices, $S\\subseteq V(B)$ with $|S|=\\ell\\ge1$ the marked vertices, and $\\mathcal P=(P_1,\\dots,P_b)$ a list (repetitions allowed) of 2-element subsets of $V(B)$, $b\\ge0$. Put $m=k-\\ell$ and $h=\\ell+b$. $B$ is 2-connected if $k\\ge3$, $B$ is connected and removing any single vertex leaves it connected. A set $D\\subseteq V(B)\\setminus S$ is admissible if $B-D$ (induced subgraph on $V(B)\\setminus D$) is connected and no $P_i$ is contained in $D$. Let $a_d(B,S;\\mathcal P)$ be the number of admissible $D$ with $|D|=d$. Part 1: if $B$ is 2-connected, then $a_0=1$ and for every $1\\le d\\le m$, $a_d(B,S;\\mathcal P)\\ge \\max(0,\\,m-h(d-1))$. Part 2: for all $k\\ge3$, $1\\le\\ell\\le k$, $b\\ge0$ there are a $k$-cycle $B$, a set $S$ of size $\\ell$ and a list $\\mathcal P$ of length $b$ such that $a_d=\\max(0,m-h(d-1))$ for every $1\\le d\\le m$ simultaneously.",
+     "motivation": "Counting connected induced subgraphs that contain a prescribed marked set is a natural extremal question; a size-by-size bound refines the total count and is the engine for proving Conjecture 51 of Alghafri and Dossou-Olory.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It extends the size bound of the AFTD Platform (the case $b=0$) to Gadagkar's pair constraints, and is used for Conjecture 51 of Alghafri and Dossou-Olory; the proof uses the st-numbering of 2-connected graphs (Lempel–Even–Cederbaum).",
+     "contribution": "The proof fixes an st-numbering of the 2-connected graph and counts intervals in it; a union bound over the marked vertices and prescribed pairs removes at most $h(d-1)$ of the $m$ candidate deletions of size $d$. For the sharpness, explicit block constructions on a cycle realise equality for all $d$ at once."
+    },
+    "zh": {
+     "title": "带配对约束的含标记点连通顶点集的分层下界及其在圈上的最优性",
+     "statement": "设 $B$ 为 $k\\ge3$ 个顶点的有限简单图,$S\\subseteq V(B)$ 为被标记顶点集,$|S|=\\ell\\ge1$,$\\mathcal P=(P_1,\\dots,P_b)$ 为 $V(B)$ 的 2 元子集列表(允许重复),$b\\ge0$。记 $m=k-\\ell$,$h=\\ell+b$。$B$ 称为 2-连通,若 $k\\ge3$,$B$ 连通且删去任一单个顶点后仍连通。称 $D\\subseteq V(B)\\setminus S$ 为可容许的,若 $B-D$(由 $V(B)\\setminus D$ 导出的子图)连通且没有任何 $P_i$ 包含于 $D$。记 $a_d(B,S;\\mathcal P)$ 为大小为 $d$ 的可容许集 $D$ 的个数。第一部分:若 $B$ 为 2-连通,则 $a_0=1$,且对每个 $1\\le d\\le m$,$a_d(B,S;\\mathcal P)\\ge\\max(0,\\,m-h(d-1))$。第二部分:对所有 $k\\ge3$、$1\\le\\ell\\le k$、$b\\ge0$,存在 $k$-圈 $B$、大小为 $\\ell$ 的 $S$ 以及长度为 $b$ 的列表 $\\mathcal P$,使得对所有 $1\\le d\\le m$ 同时有 $a_d=\\max(0,m-h(d-1))$。",
+     "motivation": "计数包含给定标记集的连通导出子图是自然的极值问题;分层(按大小)的下界细化了总数界,是证明 Alghafri 与 Dossou-Olory 猜想 51 的核心工具。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它把 AFTD Platform 的大小界($b=0$ 情形)推广到 Gadagkar 的配对约束,并用于 Alghafri 与 Dossou-Olory 的猜想 51;证明用到 2-连通图的 st-编号(Lempel–Even–Cederbaum)。",
+     "contribution": "证明固定 2-连通图的一个 st-编号并对区间计数;对标记点和被指定配对做并集界,使大小为 $d$ 的 $m$ 个候选删除中至多去掉 $h(d-1)$ 个。最优性由圈上的显式分块构造给出,可同时对所有 $d$ 取等。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The self-contained basic bound from which the others follow; its proof is a clean interval-counting argument.",
+     "zh": "这是其余结果所依赖的自包含基本界,证明是简洁的区间计数论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Adm encodes D ⊆ V\\S, B[V\\D] connected, and no P_i ⊆ D exactly as in the theorem; aCount is the cardinality of the admissible sets of size d, so a_0 = 1 (empty set, S nonempty) and a_d >= (m-h(d-1))_+ are stated in ℤ, which avoids truncated subtraction. The sharpness part gives, for every k>=3, 1<=l<=k and b, an S and P on cycleGraph k with equality for every 1<=d<=k-l, which matches 'for every k,l,b in these ranges ... attains equality for all d simultaneously'. 2-connectedness is encoded as order >= 3, connected and every single-vertex deletion connected, which is the standard definition. The hypotheses are satisfiable (cycles), so the statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "25639e22b8aa4add92b817075178dcace1bb11f68521b3893d1712d291028713",
+    "child_key": "118c973b6363dfa244a1eee42fc7e6dff21672afe0bb32ea731a01b0e1f7cf1d",
+    "whole_proposal_sha256": "c5e528396d32b6c79eccf1342317c277279f48c021b5d0a023e0889ed0ae4b3d",
+    "whole_audit_sha256": "06c6b7be61614e0f07e21bba59c228caadbe144387fec071d4b54525a3e0fdc0",
+    "proposal_sha256": "e97be86659c85eeaa00ad03a10ca19f31d2ead9d1b491ee332118d53d6aebadf",
+    "audit_sha256": "ef4d9f11bc7845f3555581c5fb434eda91dd584db4f3d40aca9f131f8f1fbb66"
+   }
+  },
+  {
+   "id": "direct-6570069394f9093fec0b786f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "acb7236c3f35763104697cbd452467a073872e96e5fe62cc2aa3bda7bb332307",
+    "bytes": 14148,
+    "locator": "quote_1: bytes 6663..6723 sha256 8818115796dbb3a8d968fe5e8f78b2b5119801ccbcf305bacf4ca5f62e0dbe5f"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- 2-connected: order ≥ 3, connected, no cut vertex (standard definition used in the note). -/\ndef TwoConn {k : ℕ} (G : SimpleGraph (Fin k)) : Prop :=\n  3 ≤ k ∧ G.Connected ∧ ∀ v : Fin k, (G.induce ({v}ᶜ : Set (Fin k))).Connected\n\n/-- μ_ℓ(m) = min over g_1..g_ℓ ∈ ℤ_{≥0} with sum m of ∑ C(g_i+1,2) (Introduction). -/\nnoncomputable def mu (l m : ℕ) : ℕ :=\n  sInf {n : ℕ | ∃ g : Fin l → ℕ, ∑ i, g i = m ∧ n = ∑ i, (g i + 1).choose 2}\n\n/-- D is admissible for (G,S;P) (Theorem 1). -/\ndef Adm {k b : ℕ} (G : SimpleGraph (Fin k)) (S : Finset (Fin k))\n    (P : Fin b → Finset (Fin k)) (D : Finset (Fin k)) : Prop :=\n  Disjoint D S ∧ (G.induce ((Dᶜ : Finset (Fin k)) : Set (Fin k))).Connected ∧ ∀ i, ¬ (P i ⊆ D)\n\n/-- total number of admissible sets (all sizes d). -/\nnoncomputable def totCount {k b : ℕ} (G : SimpleGraph (Fin k)) (S : Finset (Fin k))\n    (P : Fin b → Finset (Fin k)) : ℕ :=\n  Nat.card {D : Finset (Fin k) // Adm G S P D}\n\ndef wishpool_target_prop : Prop :=\n  (∀ (k l b : ℕ) (G : SimpleGraph (Fin k)) (S : Finset (Fin k)) (P : Fin b → Finset (Fin k)),\n      TwoConn G → S.card = l → 1 ≤ l → (∀ i, (P i).card = 2) →\n      1 + mu (l + b) (k - l) ≤ totCount G S P) ∧\n  (∀ k l b : ℕ, 3 ≤ k → 1 ≤ l → l ≤ k →\n      ∃ (S : Finset (Fin k)) (P : Fin b → Finset (Fin k)),\n        S.card = l ∧ (∀ i, (P i).card = 2) ∧\n        totCount (SimpleGraph.cycleGraph k) S P = 1 + mu (l + b) (k - l))\n",
+   "target_sha256": "823bb95d3cc9c8c22241bda161110a5617e59dbba166900d2656f95c8822dbcf",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "823bb95d3cc9c8c22241bda161110a5617e59dbba166900d2656f95c8822dbcf",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:53:23.344705279Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "mu_h(m) = min over g_1..g_h in Z_{>=0} with sum m of sum_i binom(g_i+1, 2). Admissible set as in Theorem 1 (D within unmarked vertices, B-D connected, no prescribed pair inside D); total = number of admissible D of all sizes (including empty). N(B)_S = number of A containing S with B[A] connected (A = V\\D).",
+     "domains": "B 2-connected of order k >= 3, S with |S| = l >= 1, P list of b >= 0 two-element subsets; m = k-l, h = l+b.",
+     "quantifiers": "For all such B, S, P: total >= 1 + mu_h(m). Sharpness: for all k>=3, 1<=l<=k, b there exist S, P on a k-cycle with total = 1 + mu_h(m). In particular (b = 0) N(B)_S >= 1 + mu_l(k-l).",
+     "assumptions": "Same as Theorem 1.",
+     "conclusions": "total number of admissible sets >= 1 + mu_{l+b}(k-l), attained with equality on suitable cycles; the case b=0 is Conjecture 51 of Alghafri and Dossou-Olory.",
+     "boundaries": "m = 0: mu = 0, total = 1. b = 0 gives N(B)_S. mu_h(0) = 0.",
+     "nonvacuity": "Cycles satisfy the hypotheses; the source's cycle construction attains equality; K_{2,r} example gives exactly three sets.",
+     "why_useful": "Resolves Conjecture 51 (marked-set bound) and extends it to pair constraints.",
+     "prerequisites": "Theorem 1 (size profile), summation over d, and the balancing (convexity) argument for the triangular cost."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Total lower bound for admissible deletion sets (Conjecture 51 with pair constraints), sharp on cycles",
+     "statement": "Let $B$ be a finite simple graph on $k\\ge 3$ vertices, $S\\subseteq V(B)$ with $|S|=\\ell\\ge1$, and $\\mathcal P=(P_1,\\dots,P_b)$ a list (repetitions allowed) of 2-element subsets of $V(B)$, $b\\ge0$. Put $m=k-\\ell$, $h=\\ell+b$. $B$ is 2-connected if $k\\ge3$, $B$ is connected and removing any single vertex leaves it connected. $D\\subseteq V(B)\\setminus S$ is admissible if $B-D$ is connected and no $P_i$ is contained in $D$. Let $\\mu_h(m)=\\min\\{\\sum_{i=1}^h\\binom{g_i+1}{2} : g_i\\in\\mathbb Z_{\\ge0},\\ \\sum g_i=m\\}$. If $B$ is 2-connected, the total number of admissible sets (of all sizes, including $D=\\emptyset$) is at least $1+\\mu_{\\ell+b}(k-\\ell)$. This is sharp: for all $k\\ge3$, $1\\le\\ell\\le k$, $b\\ge0$ there are $S,\\mathcal P$ on a $k$-cycle with total exactly $1+\\mu_{\\ell+b}(k-\\ell)$. For $b=0$, the number $N(B)_S$ of vertex sets $A\\supseteq S$ with $B[A]$ connected satisfies $N(B)_S\\ge1+\\mu_\\ell(k-\\ell)$ (via $A=V\\setminus D$).",
+     "motivation": "Alghafri and Dossou-Olory conjectured a lower bound for the number of connected induced vertex sets containing a marked set in a 2-connected graph; the pair-constraint version is the natural generalisation.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The case $b=0$ is Conjecture 51 of Alghafri and Dossou-Olory (arXiv:2612.00029v1, §8.3); the proof uses the AFTD Platform size bound and Gadagkar's pair-constraint theorem.",
+     "contribution": "Summing the size profile bounds over $d$ gives $1+\\sum_{d\\ge1}\\max(0,m-h(d-1))$, and a balancing (convexity) argument identifies this with $1+\\mu_h(m)$. Equality is realised by the cycle constructions of the size-profile theorem."
+    },
+    "zh": {
+     "title": "可容许删除集总数的下界(带配对约束的猜想 51),在圈上最优",
+     "statement": "设 $B$ 为 $k\\ge3$ 个顶点的有限简单图,$S\\subseteq V(B)$,$|S|=\\ell\\ge1$,$\\mathcal P=(P_1,\\dots,P_b)$ 为 $V(B)$ 的 2 元子集列表(允许重复),$b\\ge0$。记 $m=k-\\ell$,$h=\\ell+b$。$B$ 称为 2-连通,若 $k\\ge3$,$B$ 连通且删去任一单个顶点后仍连通。称 $D\\subseteq V(B)\\setminus S$ 为可容许的,若 $B-D$ 连通且没有任何 $P_i$ 包含于 $D$。设 $\\mu_h(m)=\\min\\{\\sum_{i=1}^h\\binom{g_i+1}{2} : g_i\\in\\mathbb Z_{\\ge0},\\ \\sum g_i=m\\}$。若 $B$ 为 2-连通,则可容许集的总数(含各种大小及 $D=\\emptyset$)至少为 $1+\\mu_{\\ell+b}(k-\\ell)$。该界是最优的:对所有 $k\\ge3$、$1\\le\\ell\\le k$、$b\\ge0$,在某个 $k$-圈上存在 $S,\\mathcal P$ 使总数恰为 $1+\\mu_{\\ell+b}(k-\\ell)$。当 $b=0$ 时,满足 $A\\supseteq S$ 且 $B[A]$ 连通的顶点集 $A$ 的个数 $N(B)_S\\ge1+\\mu_\\ell(k-\\ell)$(取 $A=V\\setminus D$)。",
+     "motivation": "Alghafri 与 Dossou-Olory 猜想了 2-连通图中含给定标记集的连通导出顶点集个数的下界;带配对约束的版本是其自然推广。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。$b=0$ 的情形即 Alghafri 与 Dossou-Olory 的猜想 51(arXiv:2612.00029v1,§8.3);证明用到 AFTD Platform 的大小界与 Gadagkar 的配对约束定理。",
+     "contribution": "把分层下界对 $d$ 求和得到 $1+\\sum_{d\\ge1}\\max(0,m-h(d-1))$,再用平衡(凸性)论证将其与 $1+\\mu_h(m)$ 等同。取等由分层定理中的圈构造实现。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The headline result (the conjecture); it follows from the size profile bound plus a convexity computation.",
+     "zh": "这是主结果(该猜想);由分层界加一个凸性计算即得。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-29c6fb922482a2e188b105e0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mu is the sInf of the nonempty set of triangular costs over g : Fin h → ℕ with sum m, which equals the source's min, and totCount counts all admissible D of any size, including the empty set. The bound 1 + mu(l+b)(k-l) <= totCount, and the sharpness on a cycle with equality, match Corollary 2 with h = l+b and m = k-l. No assumptions are dropped or added. The b=0 case, which is Conjecture 51, follows by specialization, so only a minor presentational gap remains."
+   },
+   "provenance": {
+    "whole_key": "25639e22b8aa4add92b817075178dcace1bb11f68521b3893d1712d291028713",
+    "child_key": "67d50fb84d727b3dd3517e15d6cd176ff6e89afae78aab484681aacc4a8fe2dc",
+    "whole_proposal_sha256": "c5e528396d32b6c79eccf1342317c277279f48c021b5d0a023e0889ed0ae4b3d",
+    "whole_audit_sha256": "06c6b7be61614e0f07e21bba59c228caadbe144387fec071d4b54525a3e0fdc0",
+    "proposal_sha256": "433c86e0e085dd429bac821ba6fe46b210f9657cbd4d3acd03dea8a2b73b17c6",
+    "audit_sha256": "e238508c7b6e5bcba76a8da3720b1915181d82dd88b0ee3545a389063bab5367"
+   }
+  },
+  {
+   "id": "direct-a79975bf537faec4d1e4bf1a",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "acb7236c3f35763104697cbd452467a073872e96e5fe62cc2aa3bda7bb332307",
+    "bytes": 14148,
+    "locator": "quote_1: bytes 7740..8054 sha256 62e2bec37d75922c8ba0a5012582c68abd665e8bc81aa6102bd0ce6859a26c85"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- 2-connected: order ≥ 3, connected, no cut vertex. -/\ndef TwoConn {k : ℕ} (G : SimpleGraph (Fin k)) : Prop :=\n  3 ≤ k ∧ G.Connected ∧ ∀ v : Fin k, (G.induce ({v}ᶜ : Set (Fin k))).Connected\n\n/-- μ_ℓ(m) (Introduction). -/\nnoncomputable def mu (l m : ℕ) : ℕ :=\n  sInf {n : ℕ | ∃ g : Fin l → ℕ, ∑ i, g i = m ∧ n = ∑ i, (g i + 1).choose 2}\n\n/-- Admissible deletion sets (Theorem 1). -/\ndef Adm {k b : ℕ} (G : SimpleGraph (Fin k)) (S : Finset (Fin k))\n    (P : Fin b → Finset (Fin k)) (D : Finset (Fin k)) : Prop :=\n  Disjoint D S ∧ (G.induce ((Dᶜ : Finset (Fin k)) : Set (Fin k))).Connected ∧ ∀ i, ¬ (P i ⊆ D)\n\n/-- total number of admissible sets. -/\nnoncomputable def totCount {k b : ℕ} (G : SimpleGraph (Fin k)) (S : Finset (Fin k))\n    (P : Fin b → Finset (Fin k)) : ℕ :=\n  Nat.card {D : Finset (Fin k) // Adm G S P D}\n\n/-- The graph H on the unmarked vertices (\"Reading equality from pairs\"): u ~ v iff u ≠ v,\ndeleting {u,v} leaves B connected and {u,v} is not prescribed. -/\ndef Hgraph {k b : ℕ} (G : SimpleGraph (Fin k)) (S : Finset (Fin k))\n    (P : Fin b → Finset (Fin k)) : SimpleGraph {v : Fin k // v ∉ S} where\n  Adj u v := u ≠ v ∧\n    (G.induce ((({u.1, v.1} : Finset (Fin k))ᶜ : Finset (Fin k)) : Set (Fin k))).Connected ∧\n    ∀ i, P i ≠ {u.1, v.1}\n  symm := ⟨by\n    intro u v ⟨h1, h2, h3⟩\n    refine ⟨h1.symm, ?_, ?_⟩\n    · rw [Finset.pair_comm]; exact h2\n    · intro i; rw [Finset.pair_comm]; exact h3 i⟩\n  loopless := ⟨fun v h => h.1 rfl⟩\n\n/-- Uses truncated ℕ subtraction deliberately: `(k-l)-(l+b)` is `(m-h)_+`. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (k l b : ℕ) (G : SimpleGraph (Fin k)) (S : Finset (Fin k)) (P : Fin b → Finset (Fin k)),\n    TwoConn G → S.card = l → 1 ≤ l → (∀ i, (P i).card = 2) →\n    (Nat.card (Hgraph G S P).edgeSet = (k - l) - (l + b) →\n      ((Hgraph G S P).IsAcyclic ∧ (∀ v, Nat.card ((Hgraph G S P).neighborSet v) ≤ 2) ∧\n        Nat.card (Hgraph G S P).ConnectedComponent = min (k - l) (l + b)) ∧\n      (∀ D : Finset (Fin k), D.Nonempty →\n        (Adm G S P D ↔\n          Disjoint D S ∧ ((Hgraph G S P).induce {u | u.1 ∈ D}).Connected))) ∧\n    (totCount G S P = 1 + mu (l + b) (k - l) ↔\n      (Nat.card (Hgraph G S P).edgeSet = (k - l) - (l + b) ∧\n        ∃ p : Fin (l + b) → ℕ, (∀ i j, p i ≤ p j + 1) ∧\n          ∀ n : ℕ, 0 < n →\n            Nat.card {c : (Hgraph G S P).ConnectedComponent // c.supp.ncard = n} =\n              Nat.card {i : Fin (l + b) // p i = n}))\n",
+   "target_sha256": "dc6b78d6504e151060e520ba9254d604fbac4af62c4576f0074f5b461d5c3419",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dc6b78d6504e151060e520ba9254d604fbac4af62c4576f0074f5b461d5c3419",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:53:34.318871906Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "H is the graph on the m unmarked vertices where u,v are adjacent iff deleting {u,v} leaves B connected and {u,v} is not one of the prescribed pairs. Isolated vertices count as paths of order one. 'Interval of a path' = vertex set of a connected subpath. Admissible deletion and mu as in the Corollary.",
+     "domains": "B 2-connected of order k>=3, |S| = l >= 1, P list of b two-element subsets, m = k-l, h = l+b.",
+     "quantifiers": "For all such (B,S,P): (i) if |E(H)| = (m-h)_+ then H is a disjoint union of min(m,h) paths and the nonempty admissible deletions are exactly the nonempty intervals of the paths; (ii) total = 1+mu_h(m) iff |E(H)| = (m-h)_+ and the path orders padded with zeros to length h differ pairwise by at most one.",
+     "assumptions": "Hypotheses of Theorem 1; part (i) assumes the edge count.",
+     "conclusions": "Structure of H and of admissible deletions under the edge count; iff characterisation of equality in the total bound.",
+     "boundaries": "(m-h)_+ is zero when m <= h (H edgeless); m = 0 gives the empty graph and zero paths.",
+     "nonvacuity": "Source's extremal cycle constructions (blocks between marks) and the K_{2,r} example give instances where equality holds and H is a path union.",
+     "why_useful": "Reduces equality in the total bound to a check on admissible two-vertex deletions.",
+     "prerequisites": "Theorem 1, Corollary (total bound) and st-numbering argument that any admissible deletion's consecutive members form an edge of H."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Equality in the total bound via the graph of admissible two-vertex deletions",
+     "statement": "Let $B$ be a 2-connected graph on $k\\ge3$ vertices, $S\\subseteq V(B)$ with $|S|=\\ell\\ge1$, $\\mathcal P$ a list of $b$ two-element subsets of $V(B)$, $m=k-\\ell$, $h=\\ell+b$; admissible sets and $\\mu_h(m)=\\min\\{\\sum_{i=1}^h\\binom{g_i+1}{2} : g_i\\in\\mathbb Z_{\\ge0},\\ \\sum g_i=m\\}$ are as in the total bound. Let $H$ be the graph on the $m$ unmarked vertices in which $u\\sim v$ iff $B-\\{u,v\\}$ is connected and $\\{u,v\\}$ is not one of the $P_i$. (i) If $|E(H)|=(m-h)_+$, then $H$ is a disjoint union of $\\min(m,h)$ paths (isolated vertices count as paths of order one), and the nonempty admissible deletions are exactly the nonempty intervals (vertex sets of connected subpaths) of these paths. (ii) The total number of admissible sets equals $1+\\mu_h(m)$ if and only if $|E(H)|=(m-h)_+$ and the path orders, padded with zeros to length $h$, pairwise differ by at most one.",
+     "motivation": "Once the total lower bound is known, one wants to know exactly when it is attained; this reduces the question to a check on two-vertex deletions.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, as a complement to their total bound (the generalised Conjecture 51 of Alghafri and Dossou-Olory).",
+     "contribution": "Using the st-numbering argument, consecutive members of any admissible deletion form an edge of $H$, which bounds the count by the edges of $H$ and forces a path-forest structure when the edge count is minimal. The balancing argument for $\\mu_h(m)$ then turns equality into the near-equal path orders condition."
+    },
+    "zh": {
+     "title": "通过可容许双顶点删除图刻画总数界的取等",
+     "statement": "设 $B$ 为 $k\\ge3$ 个顶点的 2-连通图,$S\\subseteq V(B)$,$|S|=\\ell\\ge1$,$\\mathcal P$ 为 $b$ 个 2 元子集的列表,$m=k-\\ell$,$h=\\ell+b$;可容许集及 $\\mu_h(m)=\\min\\{\\sum_{i=1}^h\\binom{g_i+1}{2} : g_i\\in\\mathbb Z_{\\ge0},\\ \\sum g_i=m\\}$ 的定义同总数界。设 $H$ 为 $m$ 个未标记顶点上的图,其中 $u\\sim v$ 当且仅当 $B-\\{u,v\\}$ 连通且 $\\{u,v\\}$ 不是任何 $P_i$。(i)若 $|E(H)|=(m-h)_+$,则 $H$ 是 $\\min(m,h)$ 条不交路的并(孤立点视为 1 阶路),且非空可容许删除集恰为这些路的非空区间(连通子路的顶点集)。(ii)可容许集总数等于 $1+\\mu_h(m)$ 当且仅当 $|E(H)|=(m-h)_+$,且路的阶数(补零至长度 $h$)两两至多相差 1。",
+     "motivation": "得到总数下界之后,自然要问何时取等;该结果把问题化为对双顶点删除的检验。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,作为其总数界(推广的 Alghafri–Dossou-Olory 猜想 51)的补充。",
+     "contribution": "利用 st-编号论证,任一可容许删除集中相邻的成员构成 $H$ 的一条边,从而用 $H$ 的边数控制计数,并在边数最小时迫使其为路森林结构。再由 $\\mu_h(m)$ 的平衡论证,把取等转化为路阶数近似相等的条件。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs both earlier results plus a structural analysis of the st-numbering argument and an iff characterisation.",
+     "zh": "它需要前面两个结果,还需对 st-编号论证做结构分析并给出充要刻画。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-29c6fb922482a2e188b105e0"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-6570069394f9093fec0b786f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Hgraph is on the unmarked vertices, with u~v iff u≠v, B-{u,v} is connected and {u,v} is not a prescribed pair, as in the source. Part (i) assumes the edge count (k-l)-(l+b), where the truncated ℕ subtraction is intended as (m-h)_+. It concludes the linear-forest structure with min(m,h) components, and that nonempty D is admissible iff D avoids S and is connected in H, which is the 'intervals of the paths' claim. Part (ii) is the iff with the padded-zeros condition: the existential p over Fin h, with pairwise difference <= 1 and positive values matching the component-size multiset, faithfully encodes 'path orders padded with zeros to length h differ by at most one'. m=0 and m<=h edge cases are handled consistently."
+   },
+   "provenance": {
+    "whole_key": "25639e22b8aa4add92b817075178dcace1bb11f68521b3893d1712d291028713",
+    "child_key": "01ca4c19deb6f20244321d1849a25dab884de8524073f58c33f17d267ccbe098",
+    "whole_proposal_sha256": "c5e528396d32b6c79eccf1342317c277279f48c021b5d0a023e0889ed0ae4b3d",
+    "whole_audit_sha256": "06c6b7be61614e0f07e21bba59c228caadbe144387fec071d4b54525a3e0fdc0",
+    "proposal_sha256": "1a39539afaa1b3db7f409e0043e5cd711382543ce422532d4e10ede1ace1746e",
+    "audit_sha256": "e5c9ea82850d0592727eadc5f164b680219fc677bd345c04d6bde8b0cc39c326"
+   }
+  },
+  {
+   "id": "direct-a57b6fc130d4078e5e0139c2",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "acb7236c3f35763104697cbd452467a073872e96e5fe62cc2aa3bda7bb332307",
+    "bytes": 14148,
+    "locator": "quote_1: bytes 10288..10334 sha256 a9890e02447e67d1bb5c5f2c45b455ae06cdfc2c3d63cd2ca49b98e9eb1fe422"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- 2-connected: order ≥ 3, connected, no cut vertex. -/\ndef TwoConn {k : ℕ} (G : SimpleGraph (Fin k)) : Prop :=\n  3 ≤ k ∧ G.Connected ∧ ∀ v : Fin k, (G.induce ({v}ᶜ : Set (Fin k))).Connected\n\n/-- μ_ℓ(m) (Introduction). -/\nnoncomputable def mu (l m : ℕ) : ℕ :=\n  sInf {n : ℕ | ∃ g : Fin l → ℕ, ∑ i, g i = m ∧ n = ∑ i, (g i + 1).choose 2}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k : ℕ) (G : SimpleGraph (Fin k)) (R : Finset (Fin k)) (y : Fin k → ℝ),\n    TwoConn G → 1 ≤ R.card → (∀ r ∈ R, 0 < y r) →\n    (((k : ℝ) ^ 2 - k + 1 +\n        ∑ i ∈ Finset.Icc 1 R.card,\n          (1 + (mu i (k - i) : ℝ)) * ∑ T ∈ R.powersetCard i, ∏ r ∈ T, y r)\n      ≤ ∑ A ∈ (Finset.univ : Finset (Finset (Fin k))).filter\n            (fun A : Finset (Fin k) => A.Nonempty ∧ (G.induce (A : Set (Fin k))).Connected),\n          ∏ r ∈ A ∩ R, (1 + y r)) ∧\n    ((((k : ℝ) ^ 2 - k + 1 +\n        ∑ i ∈ Finset.Icc 1 R.card,\n          (1 + (mu i (k - i) : ℝ)) * ∑ T ∈ R.powersetCard i, ∏ r ∈ T, y r)\n      = ∑ A ∈ (Finset.univ : Finset (Finset (Fin k))).filter\n            (fun A : Finset (Fin k) => A.Nonempty ∧ (G.induce (A : Set (Fin k))).Connected),\n          ∏ r ∈ A ∩ R, (1 + y r)) ↔\n      ∃ φ : G ≃g SimpleGraph.cycleGraph k, ∀ r ∈ R, ∀ r' ∈ R, r ≠ r' →\n        min (max (φ r).val (φ r').val - min (φ r).val (φ r').val)\n            (k - (max (φ r).val (φ r').val - min (φ r).val (φ r').val)) = k / 2)\n",
+   "target_sha256": "e9570142c239c5da8c8dd0b162259f421efb1eea3a94aa9b77183e340c3a8993",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e9570142c239c5da8c8dd0b162259f421efb1eea3a94aa9b77183e340c3a8993",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-19T18:53:43.556432649Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "e_i(y) = sum over i-subsets T of R of prod_{r in T} y_r. mu_i(k-i) as before. Cyclic distance of two vertices of a k-cycle = min(|x-y|, k-|x-y|) in cyclic position.",
+     "domains": "B 2-connected of order k>=3; R a set of j>=1 distinct vertices; y_r real, y_r>0 for r in R.",
+     "quantifiers": "For all B, R, y: sum over nonempty A with B[A] connected of prod_{r in A cap R}(1+y_r) >= k^2-k+1+sum_{i=1}^j (1+mu_i(k-i)) e_i(y); equality iff B is a cycle and all pairs of roots are at cyclic distance floor(k/2).",
+     "assumptions": "2-connectedness, order >= 3, y_r > 0 (positivity needed for equality characterisation).",
+     "conclusions": "The inequality and the equality criterion (equality iff B is a cycle with every pair of distinct roots at cyclic distance floor(k/2)). Strictness for j>=3, k>=4 follows.",
+     "boundaries": "j = 1 and j = 2: equality on any cycle with roots at distance floor(k/2) (j=1 any cycle). Triangle k=3: every root pair has distance 1 = floor(3/2), equality for all j.",
+     "nonvacuity": "Cycles with j<=2 roots at cyclic distance floor(k/2) satisfy equality; the hypotheses are met by any cycle.",
+     "why_useful": "Provides the block factor in the connected-induced-subgraph count and strictness, used for the Alghafri-Dossou-Olory program.",
+     "prerequisites": "Corollary (total bound), N(B) >= k^2-k+1 with equality only on cycles (Alghafri-Dossou-Olory Corollary 12), block factorization (their Lemma 6(c))."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Weighted lower bound on connected induced subgraphs with root weights, and when it is attained",
+     "statement": "Let $B$ be a 2-connected graph on $k\\ge3$ vertices, $R\\subseteq V(B)$ a set of $j\\ge1$ distinct vertices (roots) and $y_r>0$ real for $r\\in R$. Let $e_i(y)=\\sum_{T\\subseteq R,|T|=i}\\prod_{r\\in T}y_r$ and $\\mu_i(k-i)=\\min\\{\\sum_{t=1}^i\\binom{g_t+1}{2} : g_t\\in\\mathbb Z_{\\ge0},\\ \\sum g_t=k-i\\}$. Then $\\sum_{A\\ne\\emptyset,\\,B[A]\\text{ connected}}\\prod_{r\\in A\\cap R}(1+y_r)\\ \\ge\\ k^2-k+1+\\sum_{i=1}^j(1+\\mu_i(k-i))\\,e_i(y)$. Equality holds iff $B$ is a cycle and every two distinct roots are at cyclic distance $\\lfloor k/2\\rfloor$ (the cyclic distance of positions $x,y$ on the $k$-cycle is $\\min(|x-y|,k-|x-y|)$).",
+     "motivation": "Counting connected induced subgraphs of a 2-connected graph is known to give at least $k^2-k+1$, with equality only for cycles; the weighted version supplies the block factor needed for the Alghafri–Dossou-Olory program.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using results of Alghafri and Dossou-Olory (Corollary 12: $N(B)\\ge k^2-k+1$ with equality only for cycles; Lemma 6(c): block factorisation).",
+     "contribution": "Expanding the weight product over subsets $T$ of roots gives a sum of the numbers $N(B)_T$ of connected sets containing $T$, each bounded by the total bound $1+\\mu_{|T|}(k-|T|)$, while the empty $T$ gives the known $k^2-k+1$. Equality forces equality in each piece, which pins down cycles with roots at distance $\\lfloor k/2\\rfloor$."
+    },
+    "zh": {
+     "title": "带根权重的连通导出子图加权下界及取等条件",
+     "statement": "设 $B$ 为 $k\\ge3$ 个顶点的 2-连通图,$R\\subseteq V(B)$ 为 $j\\ge1$ 个互异顶点(根),$y_r>0$($r\\in R$)为实数。记 $e_i(y)=\\sum_{T\\subseteq R,|T|=i}\\prod_{r\\in T}y_r$,$\\mu_i(k-i)=\\min\\{\\sum_{t=1}^i\\binom{g_t+1}{2} : g_t\\in\\mathbb Z_{\\ge0},\\ \\sum g_t=k-i\\}$。则 $\\sum_{A\\ne\\emptyset,\\,B[A]\\text{连通}}\\prod_{r\\in A\\cap R}(1+y_r)\\ \\ge\\ k^2-k+1+\\sum_{i=1}^j(1+\\mu_i(k-i))\\,e_i(y)$。取等当且仅当 $B$ 是圈,且任意两个不同的根之间的圈距离为 $\\lfloor k/2\\rfloor$(圈上位置 $x,y$ 的圈距离为 $\\min(|x-y|,k-|x-y|)$)。",
+     "motivation": "已知 2-连通图的连通导出子图个数至少为 $k^2-k+1$,且仅圈取等;加权版本提供了 Alghafri–Dossou-Olory 计划所需的块因子。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,并使用了 Alghafri 与 Dossou-Olory 的结果(推论 12:$N(B)\\ge k^2-k+1$ 且仅圈取等;引理 6(c):块分解)。",
+     "contribution": "把权重乘积按根的子集 $T$ 展开,得到含 $T$ 的连通集个数 $N(B)_T$ 之和,每项由总数界 $1+\\mu_{|T|}(k-|T|)$ 控制,空集 $T$ 给出已知的 $k^2-k+1$。取等要求每一部分都取等,由此确定为根间距离为 $\\lfloor k/2\\rfloor$ 的圈。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct corollary of the total bound combined with known results of Alghafri and Dossou-Olory; moderate difficulty from the equality analysis.",
+     "zh": "它是总数界与 Alghafri–Dossou-Olory 已知结果的直接推论;难点主要在取等分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-6570069394f9093fec0b786f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean sums over nonempty A with B[A] connected of ∏_{r∈A∩R}(1+y_r), and compares it with k^2-k+1 + Σ_{i=1}^{j}(1+mu_i(k-i)) e_i(y), with e_i given by powersetCard sums. This matches the displayed inequality, with y_r > 0 and R of size j >= 1. The equality criterion is encoded as the existence of an isomorphism to cycleGraph k such that all pairs of distinct roots have cyclic distance k/2 = floor(k/2). Computing the distance as min(d, k-d) from the Fin values is correct and avoids truncation problems since d < k. This captures both 'requires a cycle' and 'exactly when every pair of roots has distance floor(k/2)'."
+   },
+   "provenance": {
+    "whole_key": "25639e22b8aa4add92b817075178dcace1bb11f68521b3893d1712d291028713",
+    "child_key": "0726fd23d93e47ce2272fda2a7b07be9afe16a5fb021bd2311ca0c959f90cd7d",
+    "whole_proposal_sha256": "c5e528396d32b6c79eccf1342317c277279f48c021b5d0a023e0889ed0ae4b3d",
+    "whole_audit_sha256": "06c6b7be61614e0f07e21bba59c228caadbe144387fec071d4b54525a3e0fdc0",
+    "proposal_sha256": "adfa5aecc23fac63ff4eae3598d3e87fa10031c2cdaef44d6c61f5e14b994631",
+    "audit_sha256": "af1b245d50a8ef2f56274f97107d53c91e0a7dc01846b7d4ec726ceb7313d7a5"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
