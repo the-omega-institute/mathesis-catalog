@@ -1,5 +1,5 @@
-//! Mathesis-owned accepted-record archiving. Collected publications remain owned
-//! by their upstream. Repository creation consumes verified publication receipts.
+//! Mathesis-owned accepted records and explicitly authorized resolution notes.
+//! All other collected publications remain owned by their upstream.
 use crate::{
     common::*,
     doi::{self, Fetch},
@@ -21,6 +21,7 @@ pub const TOKEN_ENV: &str = "MATHESIS_ZENODO_ACCESS_TOKEN";
 const CAP: usize = 8 * 1024 * 1024;
 const FILE_CAP: usize = 64 * 1024 * 1024;
 const CONSENT: &str = "public-archive-2026-11-12";
+const RESOLUTION_CONSENT: &str = "lean4human-zenodo-v1";
 
 /// The transport retains bounded response identities, never credentials or
 /// arbitrary server error strings. Only fixed-origin requests are possible.
@@ -82,7 +83,7 @@ impl Publication {
         if self.kind() == preprints::KIND {
             self.detail["consent"].clone()
         } else {
-            json!({"marker":CONSENT,"time":self.detail["archive"]["consent_time"]})
+            authority(s(&self.work["work"]), &self.detail)
         }
     }
 }
@@ -91,6 +92,32 @@ fn record_id(id: &str) -> Result<()> {
         matches(r"^WP-[0-9]{4}-[0-9]{4,}$", id),
         "invalid accepted record",
     )
+}
+fn resolution_id(id: &str) -> bool {
+    matches(r"^lean4human-[a-f0-9]{64}$", id)
+}
+fn marker(id: &str) -> &'static str {
+    if resolution_id(id) {
+        RESOLUTION_CONSENT
+    } else {
+        CONSENT
+    }
+}
+fn authority(id: &str, d: &Value) -> Value {
+    let time = if resolution_id(id) {
+        &d["resolution_archive"]["authorized_at"]
+    } else {
+        &d["archive"]["consent_time"]
+    };
+    json!({"marker":marker(id),"time":time})
+}
+fn index_entry(row: &Value) -> Value {
+    let kind = if resolution_id(s(&row["work"])) {
+        "collected"
+    } else {
+        "record"
+    };
+    json!({"kind":kind,"id":row["work"],"version":row["version"],"doi":row["verified"]["doi"]})
 }
 fn nonempty(value: &Value, limit: usize) -> bool {
     value
@@ -134,7 +161,19 @@ fn accepted(detail: &Value, id: &str) -> Result<Value> {
         chrono::DateTime::parse_from_rfc3339(s(time))
             .map_err(|_| Error::Invalid("archive publication/consent time missing".into()))?;
     }
-    let authors = summary["authors"]
+    validate_authors(&summary["authors"])?;
+    for kind in ["pdf", "source"] {
+        descriptor(&archive[kind])?;
+    }
+    Ok(
+        json!({"work":id,"record":id,"publication":"public","current_version":detail["publication"]["version"],
+        "title":summary["title"],"abstract_text":summary["abstract_text"],"authors":summary["authors"],
+        "license":"CC-BY-4.0","published_on":summary["accepted_at"],
+        "doi":archive["doi"],"declared_doi":summary["doi"],"concept_doi":archive["concept_doi"],"pdf":archive["pdf"],"source":archive["source"]}),
+    )
+}
+fn validate_authors(value: &Value) -> Result<()> {
+    let authors = value
         .as_array()
         .filter(|a| !a.is_empty() && a.len() <= 128)
         .ok_or_else(|| Error::Invalid("accepted author metadata missing".into()))?;
@@ -150,16 +189,61 @@ fn accepted(detail: &Value, id: &str) -> Result<Value> {
                     ))
         }),
         "invalid accepted authors, affiliations or ORCID",
+    )
+}
+fn resolution_note(d: &Value, id: &str) -> Result<Value> {
+    let permission = &d["resolution_archive"];
+    ensure(
+        resolution_id(id)
+            && d["id"] == id
+            && d["revision"] == "1"
+            && d["previous_version"].is_null()
+            && d["kind"] == "note"
+            && d["license"] == "CC-BY-4.0"
+            && permission["marker"] == RESOLUTION_CONSENT
+            && permission["version"] == 1
+            && permission["authorized_at"] == d["published_on"]
+            && nonempty(&d["title"], 4000)
+            && nonempty(&d["abstract"], 100_000)
+            && (d["archive"].is_null() || nonempty(&d["archive"]["doi"], 512))
+            && d["doi"].is_null(),
+        "not a current authorized resolution note",
     )?;
+    chrono::DateTime::parse_from_rfc3339(s(&d["published_on"]))
+        .map_err(|_| Error::Invalid("resolution publication time missing".into()))?;
+    validate_authors(&d["authors"])?;
     for kind in ["pdf", "source"] {
-        descriptor(&archive[kind])?;
+        descriptor(&d[kind])?;
+        ensure(
+            d[kind]["sha256"] == permission[format!("{kind}_sha256")]
+                && d[kind]["url"]
+                    == format!("/api/v1/collected-papers/{id}/files/{kind}?version=1"),
+            "resolution file differs from authorized edition",
+        )?;
     }
     Ok(
-        json!({"work":id,"record":id,"publication":"public","current_version":detail["publication"]["version"],
-        "title":summary["title"],"abstract_text":summary["abstract_text"],"authors":authors,
-        "license":"CC-BY-4.0","published_on":summary["accepted_at"],
-        "doi":archive["doi"],"declared_doi":summary["doi"],"concept_doi":archive["concept_doi"],"pdf":archive["pdf"],"source":archive["source"]}),
+        json!({"work":id,"record":id,"publication":"public","current_version":1,
+        "title":d["title"],"abstract_text":d["abstract"],"authors":d["authors"],
+        "license":d["license"],"published_on":d["published_on"],"doi":d["archive"]["doi"],
+        "concept_doi":d["archive"]["concept_doi"],"pdf":d["pdf"],"source":d["source"]}),
     )
+}
+fn read_authority(id: &str, fetch: &dyn Fetch) -> Result<(Value, Value)> {
+    let path = if resolution_id(id) {
+        "collected-papers"
+    } else {
+        record_id(id)?;
+        "papers"
+    };
+    let detail: Value = serde_json::from_slice(
+        &fetch.fetch(&format!("{APP}/api/v1/{path}/{}", urlpart(id)), CAP)?,
+    )?;
+    let work = if resolution_id(id) {
+        resolution_note(&detail, id)?
+    } else {
+        accepted(&detail, id)?
+    };
+    Ok((detail, work))
 }
 fn html(text: &str) -> String {
     text.replace('&', "&amp;")
@@ -169,10 +253,7 @@ fn html(text: &str) -> String {
         .replace('\'', "&#39;")
 }
 fn load(id: &str, fetch: &dyn Fetch) -> Result<Publication> {
-    let detail: Value = serde_json::from_slice(
-        &fetch.fetch(&format!("{APP}/api/v1/papers/{}", urlpart(id)), CAP)?,
-    )?;
-    let work = accepted(&detail, id)?;
+    let (detail, work) = read_authority(id, fetch)?;
     let identity = json!({"work":id,"version":work["current_version"],
         "pdf":{"sha256":work["pdf"]["sha256"],"bytes":work["pdf"]["bytes"]},
         "source":{"sha256":work["source"]["sha256"],"bytes":work["source"]["bytes"]}});
@@ -205,7 +286,7 @@ fn load(id: &str, fetch: &dyn Fetch) -> Result<Publication> {
         files.insert(name.into(), bytes);
     }
     files.insert("mathesis-archive.json".into(),packed(&json!({"schema":KIND,"identity":identity,"metadata_sha256":sha(&packed(&metadata)),
-        "record_url":format!("{APP}/papers/{id}"),"consent_marker":CONSENT,"consent_time":detail["archive"]["consent_time"]})));
+        "record_url":format!("{APP}/papers/{id}"),"consent_marker":marker(id),"consent_time":authority(id,&detail)["time"]})));
     Ok(Publication {
         work,
         detail,
@@ -220,13 +301,9 @@ fn current(publication: &Publication, fetch: &dyn Fetch) -> Result<()> {
         return preprints::current(publication, fetch);
     }
     let id = s(&publication.work["work"]);
-    let detail: Value = serde_json::from_slice(
-        &fetch.fetch(&format!("{APP}/api/v1/papers/{}", urlpart(id)), CAP)?,
-    )?;
-    let work = accepted(&detail, id)?;
+    let (detail, work) = read_authority(id, fetch)?;
     ensure(
-        work == publication.work
-            && detail["archive"]["consent_time"] == publication.detail["archive"]["consent_time"],
+        work == publication.work && authority(id, &detail) == publication.consent(),
         "accepted source, version, authors or archive consent changed before publication",
     )
 }
@@ -501,7 +578,7 @@ fn verify_manifest(
     )?;
     let expected = packed(
         &json!({"schema":KIND,"identity":identity,"metadata_sha256":sha(&packed(metadata)),
-        "record_url":format!("{APP}/papers/{}",s(&identity["work"])),"consent_marker":CONSENT,"consent_time":consent["time"]}),
+        "record_url":format!("{APP}/papers/{}",s(&identity["work"])),"consent_marker":marker(s(&identity["work"])),"consent_time":consent["time"]}),
     );
     let bytes = fetch.fetch(
         &format!("https://zenodo.org/api/records/{deposit_id}/files/mathesis-archive.json/content"),
@@ -992,8 +1069,7 @@ fn reconcile_publication(
     Ok(report)
 }
 
-/// Listing uses only Mathesis' public author-paper projection. Collected-paper
-/// DOI gaps are upstream-owned and are not enrolled into this producer.
+/// Both listings are discovery only. Recheck each live detail before registry writes.
 pub fn reconcile(
     apply: bool,
     registry: &mut dyn Registry,
@@ -1006,41 +1082,53 @@ pub fn reconcile(
         Vec::new()
     };
     let mut records = BTreeMap::new();
-    let mut before = None::<String>;
-    for page in 0..100 {
-        let suffix = before
-            .as_deref()
-            .map(|b| format!("&before={}", urlpart(b)))
-            .unwrap_or_default();
-        let listing: Value = serde_json::from_slice(
-            &fetch.fetch(&format!("{APP}/api/v1/papers?limit=100{suffix}"), CAP)?,
-        )?;
-        let rows = listing["items"]
-            .as_array()
-            .filter(|r| r.len() <= 100)
-            .ok_or_else(|| Error::Invalid("invalid public accepted-paper listing".into()))?;
-        for row in rows {
-            if row["archive_consent"] == true && row["kind"] != "conjecture" {
-                let id = s(&row["record"]);
-                record_id(id)?;
-                ensure(
-                    records.insert(id.to_owned(), row.clone()).is_none(),
-                    "duplicate public accepted record",
-                )?;
+    for path in ["papers", "collected-papers"] {
+        let mut before = None::<String>;
+        for page in 0..100 {
+            let suffix = before
+                .as_deref()
+                .map(|b| format!("&before={}", urlpart(b)))
+                .unwrap_or_default();
+            let listing: Value = serde_json::from_slice(
+                &fetch.fetch(&format!("{APP}/api/v1/{path}?limit=100{suffix}"), CAP)?,
+            )?;
+            let rows = listing["items"]
+                .as_array()
+                .filter(|r| r.len() <= 100)
+                .ok_or_else(|| Error::Invalid("invalid public accepted-paper listing".into()))?;
+            for row in rows {
+                if path == "collected-papers" {
+                    let id = s(&row["id"]);
+                    if resolution_id(id)
+                        && row["resolution_archive"]["marker"] == RESOLUTION_CONSENT
+                    {
+                        ensure(
+                            records.insert(id.to_owned(), row.clone()).is_none(),
+                            "duplicate resolution note",
+                        )?;
+                    }
+                } else if row["archive_consent"] == true && row["kind"] != "conjecture" {
+                    let id = s(&row["record"]);
+                    record_id(id)?;
+                    ensure(
+                        records.insert(id.to_owned(), row.clone()).is_none(),
+                        "duplicate public accepted record",
+                    )?;
+                }
             }
+            if listing["next_before"].is_null() {
+                break;
+            }
+            let next = listing["next_before"]
+                .as_str()
+                .filter(|s| !s.is_empty() && s.len() <= 1024)
+                .ok_or_else(|| Error::Invalid("invalid accepted listing cursor".into()))?;
+            ensure(
+                before.as_deref() != Some(next) && page < 99,
+                "accepted listing bound exceeded",
+            )?;
+            before = Some(next.into());
         }
-        if listing["next_before"].is_null() {
-            break;
-        }
-        let next = listing["next_before"]
-            .as_str()
-            .filter(|s| !s.is_empty() && s.len() <= 1024)
-            .ok_or_else(|| Error::Invalid("invalid accepted listing cursor".into()))?;
-        ensure(
-            before.as_deref() != Some(next) && page < 99,
-            "accepted listing bound exceeded",
-        )?;
-        before = Some(next.into());
     }
     let mut reports = Vec::new();
     for record in records.keys() {
@@ -1049,7 +1137,11 @@ pub fn reconcile(
             Err(error)=>reports.push(json!({"work":record,"status":"needs_attention","reason":error.to_string(),"error_class":match error {Error::Conflict(_)=>"concurrent_checkpoint",Error::Http{..}=>"upstream_read_or_registry_failure",_=>"source_or_archive_binding_failed"}})),
         }
     }
-    let entries:Vec<_>=reports.iter().filter(|r|r["status"]=="verified").map(|r|json!({"kind":"record","id":r["work"],"version":r["version"],"doi":r["verified"]["doi"]})).collect();
+    let entries: Vec<_> = reports
+        .iter()
+        .filter(|r| r["status"] == "verified")
+        .map(index_entry)
+        .collect();
     Ok(
         json!({"schema":"mathesis.accepted-archive-report.v1","generated_at":now(),"apply":apply,"configured":registry.configured(),
         "entries":reports,"recovered_originals":recovered,"archive_index":{"schema":"mathesis.archive-index.v1","generated_at":now(),"entries":entries}}),
@@ -1086,7 +1178,7 @@ fn recover_originals(fetch: &dyn Fetch, store: &mut dyn Checkpoints) -> Result<V
                             identity[*kind]["sha256"] == job["work"][*kind]["sha256"]
                                 && identity[*kind]["bytes"] == job["work"][*kind]["bytes"]
                         })
-                        && job["consent"]["marker"] == CONSENT
+                        && job["consent"]["marker"] == marker(s(&identity["work"]))
                 },
                 "original archive checkpoint identity differs",
             )?;
@@ -1165,6 +1257,9 @@ impl Checkpoints for ReadOnly {
 /// Core and paper repositories never receive a Zenodo publication credential.
 pub fn run(output: &Path, apply: bool) -> Result<Value> {
     let mut registry = Zenodo::environment()?;
+    if apply && !registry.configured() {
+        eprintln!("::warning::Zenodo registration unavailable. Configure MATHESIS_ZENODO_ACCESS_TOKEN in the Catalog publisher. Existing DOI readback remains available.");
+    }
     let http = Http::new()?;
     let core_configured = std::env::var("PUBLISHER_CORE_TOKEN").is_ok_and(|v| !v.is_empty())
         || std::env::var("PUBLISHER_CORE_APP_ID").is_ok_and(|v| !v.is_empty());
@@ -1238,12 +1333,8 @@ pub fn naming_evidence(
     let Some(row) = rows.first() else {
         return Ok(None);
     };
-    record_id(s(&work["work"]))?;
-    let detail: Value = serde_json::from_slice(&fetch.fetch(
-        &format!("{APP}/api/v1/papers/{}", urlpart(s(&work["work"]))),
-        CAP,
-    )?)?;
-    let live = accepted(&detail, s(&work["work"]))?;
+    let id = s(&work["work"]);
+    let (detail, live) = read_authority(id, fetch)?;
     ensure(
         [
             "work",
@@ -1259,7 +1350,7 @@ pub fn naming_evidence(
         ]
         .iter()
         .all(|field| live[*field] == work[*field])
-            && row["consent"] == json!({"marker":CONSENT,"time":detail["archive"]["consent_time"]}),
+            && row["consent"] == authority(id, &detail),
         "accepted archive receipt is no longer the current public consented source",
     )?;
     let mut expected = json!({});
@@ -1284,11 +1375,7 @@ pub fn naming_evidence(
         "archive naming record ID differs from its candidate DOI",
     )?;
     let verified = verify_registry_record(&record, work, &expected, fetch)?;
-    let latest: Value = serde_json::from_slice(&fetch.fetch(
-        &format!("{APP}/api/v1/papers/{}", urlpart(s(&work["work"]))),
-        CAP,
-    )?)?;
-    let current = accepted(&latest, s(&work["work"]))?;
+    let (latest, current) = read_authority(id, fetch)?;
     ensure(
         [
             "work",
@@ -1304,7 +1391,7 @@ pub fn naming_evidence(
         ]
         .iter()
         .all(|field| current[*field] == work[*field])
-            && row["consent"] == json!({"marker":CONSENT,"time":latest["archive"]["consent_time"]})
+            && row["consent"] == authority(id, &latest)
             && (current["doi"].is_null() || current["doi"] == verified["doi"])
             && (current["concept_doi"].is_null()
                 || current["concept_doi"] == verified["concept_doi"]),
@@ -1356,7 +1443,11 @@ pub fn current_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Resul
         }
         entries.push(verified);
     }
-    let index:Vec<_>=entries.iter().filter(|row|row["status"]=="verified").map(|row|json!({"kind":"record","id":row["work"],"version":row["version"],"doi":row["verified"]["doi"]})).collect();
+    let index: Vec<_> = entries
+        .iter()
+        .filter(|row| row["status"] == "verified")
+        .map(index_entry)
+        .collect();
     current["entries"] = json!(entries);
     current["archive_index"] = json!({"schema":"mathesis.archive-index.v1","generated_at":report["generated_at"],"entries":index});
     Ok(current)

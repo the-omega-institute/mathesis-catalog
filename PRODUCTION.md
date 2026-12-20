@@ -305,6 +305,17 @@ their existing behavior.
 
 ### Late DOI discovery
 
+The hourly accepted-archive reconciler also registers Mathesis resolution notes
+whose current public first edition carries `resolution_archive.marker` equal to
+`lean4human-zenodo-v1`. It checks the reserved ID, license, exact file links,
+version, authorization and both digests before using the existing Zenodo ledger.
+Other collected works stay with their upstream publisher. A writer never sends
+Zenodo credentials. The publisher requires `MATHESIS_ACCEPTED_ARCHIVES=enabled`
+and the Catalog secret `MATHESIS_ZENODO_ACCESS_TOKEN` or `ZENODO_TOKEN`.
+An apply run without a token reports `configuration_required` for pending
+registrations. Only verified entries reach the discovery index as `collected`.
+Reruns reuse the original deposit and recheck the public source.
+
 `archive-discovery-index.json` extends the SDK's unchanged archive index with
 published version DOIs found after a collected paper arrived. Only a unique
 match for the exact title, ordered authors and affiliations, version, license,
