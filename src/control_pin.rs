@@ -31,6 +31,17 @@ fn pin(bytes: &[u8]) -> Result<String> {
     Ok(revision.into())
 }
 
+/// Send this small, validated paper lock as tree content without changing its
+/// saved revision or byte representation. The caller verifies the complete
+/// resulting tree before creating a commit or advancing a ref.
+pub(crate) fn inline_lock<'a>(repo: &str, path: &str, bytes: &'a [u8]) -> Option<&'a str> {
+    if path != LOCK || !matches(r"^10\.5281-zenodo\.[1-9][0-9]*-[a-z0-9][a-z0-9-]*$", repo) {
+        return None;
+    }
+    pin(bytes).ok()?;
+    std::str::from_utf8(bytes).ok()
+}
+
 fn tree_hash(children: &[(String, String, String, String)]) -> Result<String> {
     let mut children = children.to_vec();
     children.sort_by_cached_key(|(name, kind, _, _)| {

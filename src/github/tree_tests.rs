@@ -292,6 +292,148 @@ fn unavailable(sha: String) -> Error {
     }
 }
 
+#[cfg(feature = "pipeline")]
+#[test]
+fn paper_control_pin_uses_original_inline_bytes_and_requires_exact_tree_readback() {
+    const PAPER: &str =
+        "10.5281-zenodo.24577685-proof-of-hardin-s-recurrence-for-two-defect-strips";
+    const LOCK: &str = crate::control_pin::LOCK;
+    struct PinGit {
+        bytes: Vec<u8>,
+        entries: BTreeMap<String, Value>,
+        corrupt: bool,
+        reads: usize,
+        commits: usize,
+        refs: usize,
+    }
+    impl Api for PinGit {
+        fn call(
+            &mut self,
+            method: &str,
+            path: &str,
+            data: Option<&Value>,
+            _: bool,
+        ) -> Result<Option<Value>> {
+            let prefix = format!("/repos/{ORG}/{PAPER}/git/");
+            let result = match (method, path.strip_prefix(&prefix).unwrap()) {
+                ("POST", "trees") => {
+                    let body = data.unwrap();
+                    assert_eq!(body["base_tree"], "b".repeat(40));
+                    let rows = body["tree"].as_array().unwrap();
+                    assert_eq!(rows.len(), 1);
+                    let row = &rows[0];
+                    assert_eq!(row["path"], LOCK);
+                    assert_eq!(row["mode"], "100644");
+                    assert_eq!(row["type"], "blob");
+                    assert!(row.get("sha").is_none());
+                    assert_eq!(row["content"].as_str().unwrap().as_bytes(), self.bytes);
+                    self.entries.insert(
+                        LOCK.into(),
+                        json!({"path":LOCK,"mode":"100644","type":"blob",
+                            "sha":blob_sha(&self.bytes)}),
+                    );
+                    json!({"sha":"c".repeat(40)})
+                }
+                ("GET", suffix) if suffix == format!("trees/{}?recursive=1", "c".repeat(40)) => {
+                    self.reads += 1;
+                    let mut rows: Vec<_> = self.entries.values().cloned().collect();
+                    if self.corrupt {
+                        rows.iter_mut().find(|row| row["path"] == LOCK).unwrap()["sha"] =
+                            json!("f".repeat(40));
+                    }
+                    json!({"sha":"c".repeat(40),"truncated":false,"tree":rows})
+                }
+                ("POST", "commits") => {
+                    assert_eq!(self.reads, 1);
+                    let body = data.unwrap();
+                    assert_eq!(body["tree"], "c".repeat(40));
+                    assert_eq!(body["parents"], json!(["a".repeat(40)]));
+                    self.commits += 1;
+                    json!({"sha":"e".repeat(40)})
+                }
+                ("PATCH", "refs/heads/main") => {
+                    assert_eq!(self.commits, 1);
+                    assert_eq!(data.unwrap(), &json!({"sha":"e".repeat(40),"force":false}));
+                    self.refs += 1;
+                    json!({})
+                }
+                _ => panic!("unexpected control-pin operation {method} {path}"),
+            };
+            Ok(Some(result))
+        }
+    }
+    // Preserve whitespace and a saved revision that differs from this build.
+    let bytes = format!(
+        " {{\n  \"schema\":\"mathesis.catalog-control-pin.v1\",\n  \"repository\":\"mathesis-papers/catalog\",\n  \"revision\":\"bc9c38ecb2e5760806d28a219c4305a2662e556f\"\n }}\n"
+    ).into_bytes();
+    let untouched = json!({"path":"Target.lean","mode":"100644","type":"blob",
+        "sha":blob_sha(b"original target bytes")});
+    for corrupt in [false, true] {
+        let entries = BTreeMap::from([("Target.lean".into(), untouched.clone())]);
+        let baseline = State {
+            branch: "main".into(),
+            parent: "a".repeat(40),
+            tree: "b".repeat(40),
+            entries: entries.clone(),
+        };
+        let mut api = PinGit {
+            bytes: bytes.clone(),
+            entries,
+            corrupt,
+            reads: 0,
+            commits: 0,
+            refs: 0,
+        };
+        let result = api.sync(
+            PAPER,
+            &BTreeMap::from([(LOCK.into(), bytes.clone())]),
+            &|path| path == LOCK,
+            "retain the original paper control pin",
+            Some(baseline),
+            &BTreeMap::new(),
+        );
+        assert_eq!(api.reads, 1);
+        assert_eq!(api.entries["Target.lean"], untouched);
+        if corrupt {
+            assert!(result.is_err());
+            assert_eq!((api.commits, api.refs), (0, 0));
+        } else {
+            assert_eq!(result.unwrap()["changed_paths"], 1);
+            assert_eq!((api.commits, api.refs), (1, 1));
+        }
+    }
+
+    assert_eq!(
+        inline_tree_text(PAPER, LOCK, "100644", &bytes)
+            .unwrap()
+            .as_bytes(),
+        bytes
+    );
+    for repo in ["catalog", "production-state", PAGES, "unrelated-paper"] {
+        assert!(inline_tree_text(repo, LOCK, "100644", &bytes).is_none());
+    }
+    for mode in ["100755", "120000"] {
+        assert!(inline_tree_text(PAPER, LOCK, mode, &bytes).is_none());
+    }
+    assert!(inline_tree_text(PAPER, "another-lock.json", "100644", &bytes).is_none());
+    for bad in [
+        b"{}".to_vec(),
+        vec![b' '; 4097],
+        vec![0xff],
+        packed(
+            &json!({"schema":"mathesis.catalog-control-pin.v1", "repository":"other/catalog", "revision":"a".repeat(40)}),
+        ),
+        packed(
+            &json!({"schema":"mathesis.catalog-control-pin.v1", "repository":"mathesis-papers/catalog", "revision":"not-a-commit"}),
+        ),
+        packed(
+            &json!({"schema":"mathesis.catalog-control-pin.v1", "repository":"mathesis-papers/catalog", "revision":"a".repeat(40), "extra":true}),
+        ),
+    ] {
+        assert!(inline_tree_text(PAPER, LOCK, "100644", &bad).is_none());
+    }
+}
+
 fn http(status: u16, method: &str) -> Error {
     http_at(status, method, PATH)
 }

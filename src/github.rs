@@ -753,7 +753,7 @@ pub trait Api {
             if old["sha"] == expected_sha && old["mode"] == mode {
                 continue;
             }
-            if let Some(text) = inline_prepared_json(name, path, data) {
+            if let Some(text) = inline_tree_text(name, path, mode, data) {
                 // Keep the expected SHA locally for exact tree readback. The
                 // provider receives content instead of a separate blob upload.
                 changes.push(json!({"path":path,"mode":mode,"type":"blob",
@@ -814,6 +814,18 @@ pub trait Api {
 
 const GIT_OBJECT_RETRY_DELAYS: [u64; 3] = [1, 2, 4];
 const PAGES_TREE_BATCH: usize = 128;
+
+fn inline_tree_text<'a>(repo: &str, path: &str, mode: &str, bytes: &'a [u8]) -> Option<&'a str> {
+    #[cfg(feature = "pipeline")]
+    if mode == "100644" {
+        if let Some(text) = crate::control_pin::inline_lock(repo, path, bytes) {
+            return Some(text);
+        }
+    }
+    #[cfg(not(feature = "pipeline"))]
+    let _ = mode;
+    inline_prepared_json(repo, path, bytes)
+}
 
 fn inline_prepared_json<'a>(repo: &str, path: &str, bytes: &'a [u8]) -> Option<&'a str> {
     if !matches!(
