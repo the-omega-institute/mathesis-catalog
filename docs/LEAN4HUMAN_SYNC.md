@@ -545,6 +545,21 @@ only a definite saved validation rejection authorizes replacing an unaccepted
 request, retaining it in `rejectedRequestPaths`. An already submitted review must
 confirm the exact replacement through its existing same-owner protocol.
 
+For a durable attempted intent whose publication response was lost before its ID
+was checkpointed, an operator may identify the existing publication through the
+documented management reads. `lean4human-original-bindings.json` pins that ID,
+exact problem/repository IDs, original identity and frozen request/package
+digests. At the start of Rust intake, before either serial or parallel visits,
+the resolver reads the original object with the configured account. It verifies
+the frozen package/request, key, owner, coordinates, mathematical content and
+first-binding display fields through the existing binding checks. This path is
+GET-only even while new deliveries are disabled. It accepts only previously
+attempted `sending`/`retry` intents, honors their saved deadlines, and rejects
+conflicts or edited first-binding content. The raw management response is
+checkpointed with `evidence_kind=receiver_management_read`; it is not relabeled as
+a historical POST response. Ready acceptance still requires the ordinary public
+Target/environment readback. Already confirmed pins consume no further GETs.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery
