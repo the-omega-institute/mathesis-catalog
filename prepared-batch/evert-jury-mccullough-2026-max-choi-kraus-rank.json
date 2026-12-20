@@ -1,0 +1,685 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "evert-jury-mccullough-2026-max-choi-kraus-rank",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25426603-maximum-choi-kraus-rank-with-prescribed-units-extending-the-answer-of-evert",
+  "revision": "55e4092909742e8ddb68a6b2228953c94375a813",
+  "tree": "bb5c37c420428b42ca978e60e111b024f1f973fe"
+ },
+ "archive_sha256": "c7a1af6e20c5db5682e4ca36ea5f587c73d334ca6ee2ab355b8db7dc6c52804c",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25426603\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25426604\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7526, \"sha256\": \"c7a1af6e20c5db5682e4ca36ea5f587c73d334ca6ee2ab355b8db7dc6c52804c\", \"url\": \"/api/v1/collected-papers/evert-jury-mccullough-2026-max-choi-kraus-rank/files/source?version=1\"}, \"work\": \"evert-jury-mccullough-2026-max-choi-kraus-rank\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-7b0bc83027146c6afd3b08fb",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9f52febaf8bb9139eded79e764c330c7cb78bf48ee61631311e24f803e05314d",
+    "bytes": 17655,
+    "locator": "quote_1: bytes 4458..4522 sha256 267a2dc10ab226dcfc5d362b683f7c12e11c0bedb889f8b720f0dcd8f23f0324; quote_2: bytes 4523..4595 sha256 dbbb5b56d26208191260b9fa6917ee54e4786db3a1b94821b0deee20396962f4"
+   },
+   "lean": "import Mathlib\n\nopen ComplexOrder\n\n/-- Choi matrix C of a bilinear product, indexed (i,s,p),(j,t,q); the product is\nΦ(A,B)_{pq} = Σ A_ij B_st C_{(i,s,p),(j,t,q)}, so C_{(i,s,p),(j,t,q)} = Φ(E_ij,E_st)_{pq}\n(source: C_Φ=[Φ(E_ij,E_st)]). jcp ⇔ C ⪰ 0; Choi–Kraus rank = rank C. -/\nnoncomputable def phi {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  fun p q => ∑ i, ∑ j, ∑ s, ∑ t, A i j * B s t * C (i, s, p) (j, t, q)\n\ndef IsLeftUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ B, phi C T B = B\ndef IsRightUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ A, phi C A T = A\n\n/-- set of Choi–Kraus ranks of jcp products satisfying P -/\ndef rks (n : ℕ) (P : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ → Prop) : Set ℕ :=\n  {r | ∃ C, C.PosSemidef ∧ P C ∧ C.rank = r}\n\n/-- H_b = {H ⪰ 0 : tr(HT)=b for all T in 𝒯} -/\ndef Hset {n : ℕ} (𝒯 : Set (Matrix (Fin n) (Fin n) ℂ)) (b : ℕ) : Set (Matrix (Fin n) (Fin n) ℂ) :=\n  {H | H.PosSemidef ∧ ∀ T ∈ 𝒯, Matrix.trace (H * T) = (b : ℂ)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 0 < n → ∀ 𝒯 : Set (Matrix (Fin n) (Fin n) ℂ), 𝒯.Nonempty →\n    ((∃ C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ,\n        C.PosSemidef ∧ ∀ T ∈ 𝒯, IsLeftUnit C T) ↔ (Hset 𝒯 1).Nonempty) ∧\n    ((∃ C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ,\n        C.PosSemidef ∧ ∀ T ∈ 𝒯, IsRightUnit C T) ↔ (Hset 𝒯 1).Nonempty) ∧\n    ∀ h1 h0 : ℕ,\n      IsGreatest {r | ∃ H ∈ Hset 𝒯 1, H.rank = r} h1 →\n      IsGreatest {r | ∃ H ∈ Hset 𝒯 0, H.rank = r} h0 →\n      IsGreatest (rks n (fun C => ∀ T ∈ 𝒯, IsLeftUnit C T)) (h1 + (n ^ 2 - 1) * h0) ∧\n      IsGreatest (rks n (fun C => ∀ T ∈ 𝒯, IsRightUnit C T)) (h1 + (n ^ 2 - 1) * h0)\n",
+   "target_sha256": "7593f1b7e10cd04cc5c85ae0f828ffd11fe86e6ea32b17c874c1a1d30e43f270",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7593f1b7e10cd04cc5c85ae0f828ffd11fe86e6ea32b17c874c1a1d30e43f270",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:15:36.611598493Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "M_n=M_n(C). A bilinear product Phi: M_n x M_n -> M_n is jointly completely positive (jcp) iff its Choi matrix C_Phi=[Phi(E_ij,E_st)]_{(i,s),(j,t)} (an n^3 x n^3 matrix) is positive semidefinite (equivalent to the amplification definition, as the source states); its Choi–Kraus rank is rank C_Phi. T is a left unit if Phi(T,B)=B for all B; right unit if Phi(A,T)=A for all A. For a nonempty set 𝒯 of matrices and b in {0,1}: H_b={H in M_n: H PSD, tr(HT)=b for all T in 𝒯}; when nonempty h_b is the largest rank of a member of H_b.",
+     "domains": "n>=1 natural number; 𝒯 a nonempty subset of M_n(C); Phi ranges over jcp bilinear products M_n x M_n -> M_n (Lean: via PSD Choi matrix C on Fin n x Fin n x Fin n, Phi(A,B)_{pq}=sum A_ij B_st C_{(i,s,p),(j,t,q)}).",
+     "quantifiers": "For all n>=1 and nonempty 𝒯: (exists jcp Phi with every T in 𝒯 a left unit) iff H_1 nonempty; same for right units; and for h_1,h_0 the maximal ranks in H_1,H_0, the maximum of rank C_Phi over jcp products with all of 𝒯 as left units (resp. right units) exists and equals h_1+(n^2-1)h_0.",
+     "assumptions": "𝒯 nonempty. For the rank formula, H_1 nonempty (equivalently existence); H_0 always contains 0 so h_0 is defined.",
+     "conclusions": "Existence iff H_1 nonempty; maximum Choi–Kraus rank = h_1+(n^2-1)h_0, for left units, and the same formula for right units.",
+     "boundaries": "n=1 gives n^2-1=0 so the max is h_1. h_0 may be 0 (only H=0), giving max h_1. H_1 empty means no product exists. 𝒯 may contain several matrices, all required to be left units simultaneously.",
+     "nonvacuity": "For 𝒯={I}, H=I/n lies in H_1 (h_1=n,h_0=n) and the product is e.g. scalar-type products; the source's Example takes 𝒯={E_11, E_11+iE_22} with h_1=n-1, h_0=n-2.",
+     "why_useful": "Reduces the existence and extremal-rank problem for jcp products with prescribed units to two systems of trace equations on PSD matrices; it is the engine giving the answer n^3 to Question 1 of Evert–Jury–McCullough.",
+     "prerequisites": "Equivalence of jcp with C_Phi PSD and Choi–Kraus rank = rank C_Phi (EJM v2 Thm 2.1); block equation of EJM v2 Prop 5.13; compressions of the Choi matrix along an orthonormal basis of the last two factors containing the normalized omega=sum e_i⊗e_i."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Existence and maximum Choi–Kraus rank for a family of prescribed left (or right) units",
+     "statement": "Let $M_n=M_n(\\mathbb C)$, $n\\ge 1$. A bilinear product $\\Phi:M_n\\times M_n\\to M_n$ is jointly completely positive (jcp) iff its Choi matrix $C_\\Phi=[\\Phi(E_{ij},E_{st})]_{(i,s),(j,t)}$ (an $n^3\\times n^3$ matrix) is positive semidefinite; its Choi–Kraus rank is $\\operatorname{rank} C_\\Phi$. A matrix $T$ is a left unit if $\\Phi(T,B)=B$ for all $B$, and a right unit if $\\Phi(A,T)=A$ for all $A$. For a nonempty set $\\mathcal T\\subseteq M_n$ and $b\\in\\{0,1\\}$ let $\\mathcal H_b=\\{H\\in M_n: H\\succeq 0,\\ \\operatorname{tr}(HT)=b\\ \\forall T\\in\\mathcal T\\}$, and let $h_b$ be the largest rank of a member of $\\mathcal H_b$ (when nonempty; $0\\in\\mathcal H_0$ always). Claim: a jcp product having every $T\\in\\mathcal T$ as a left unit exists iff $\\mathcal H_1\\neq\\emptyset$, and in that case the maximum of $\\operatorname{rank} C_\\Phi$ over all such products equals $h_1+(n^2-1)h_0$. The same existence criterion and the same maximum formula hold for right units.",
+     "motivation": "It reduces the existence and extremal-rank problem for jcp products with prescribed units to two systems of trace equations on positive semidefinite matrices. It is the engine behind the answer $n^3$ to Question 1 of Evert–Jury–McCullough.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, building on Evert–Jury–McCullough (arXiv:2607.13251, v1/v2), whose Question 1 asked for the maximum Choi–Kraus rank with a left unit or a two-sided unit.",
+     "contribution": "The proof compresses the Choi matrix along the identity map, using an orthonormal basis of the last two tensor factors that contains the normalized vector $\\omega=\\sum_i e_i\\otimes e_i$. The compressions yield positive semidefinite matrices satisfying the trace equations of $\\mathcal H_1$ and $\\mathcal H_0$. This bounds the rank by $h_1+(n^2-1)h_0$, and a matching construction attains the bound."
+    },
+    "zh": {
+     "title": "给定一族左（或右）单位元的联合完全正乘积的存在性与最大 Choi–Kraus 秩",
+     "statement": "设 $M_n=M_n(\\mathbb C)$，$n\\ge 1$。双线性乘积 $\\Phi:M_n\\times M_n\\to M_n$ 称为联合完全正（jcp），当且仅当其 Choi 矩阵 $C_\\Phi=[\\Phi(E_{ij},E_{st})]_{(i,s),(j,t)}$（$n^3\\times n^3$ 矩阵）半正定；其 Choi–Kraus 秩为 $\\operatorname{rank} C_\\Phi$。若对所有 $B$ 有 $\\Phi(T,B)=B$，则 $T$ 为左单位元；若对所有 $A$ 有 $\\Phi(A,T)=A$，则 $T$ 为右单位元。对非空集合 $\\mathcal T\\subseteq M_n$ 与 $b\\in\\{0,1\\}$，令 $\\mathcal H_b=\\{H\\in M_n: H\\succeq 0,\\ \\operatorname{tr}(HT)=b\\ \\forall T\\in\\mathcal T\\}$，并令 $h_b$ 为 $\\mathcal H_b$ 中元素的最大秩（当其非空时；$0\\in\\mathcal H_0$ 恒成立）。断言：存在以 $\\mathcal T$ 中每个 $T$ 为左单位元的 jcp 乘积，当且仅当 $\\mathcal H_1\\neq\\emptyset$；此时所有这类乘积的 $\\operatorname{rank} C_\\Phi$ 的最大值等于 $h_1+(n^2-1)h_0$。对右单位元，存在性判据与最大值公式相同。",
+     "motivation": "它把带给定单位元的 jcp 乘积的存在性与极值秩问题化为半正定矩阵上的两组迹方程。它是回答 Evert–Jury–McCullough 问题 1（答案 $n^3$）的核心工具。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明，建立在 Evert–Jury–McCullough（arXiv:2607.13251，v1/v2）的工作之上；其问题 1 询问带左单位元或双边单位元时的最大 Choi–Kraus 秩。",
+     "contribution": "证明沿恒等映射压缩 Choi 矩阵，取后两个张量因子的一组含归一化向量 $\\omega=\\sum_i e_i\\otimes e_i$ 的标准正交基。压缩得到满足 $\\mathcal H_1$ 与 $\\mathcal H_0$ 迹方程的半正定矩阵，由此得到秩上界 $h_1+(n^2-1)h_0$，并通过匹配的构造达到该上界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the central structural theorem on which the later results rest, but it requires the Choi-matrix setup.",
+     "zh": "这是后续结果所依赖的核心结构定理，但需要先熟悉 Choi 矩阵的设定。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Choi encoding phi C A B p q = Σ A_ij B_st C_{(i,s,p),(j,t,q)} matches C_Φ=[Φ(E_ij,E_st)]_{(i,s),(j,t)}. PSD of C is jcp and Matrix.rank is the Choi–Kraus rank, as the source states. Hset matches H_b. The existence iff H_1≠∅ is stated for left and right units, and the maximum h_1+(n^2-1)h_0 is stated via IsGreatest of the true maxima h_1 and h_0 for both sides. 𝒯 is nonempty and n≥1, as in the source, and the ℕ subtraction n^2-1 never truncates."
+   },
+   "provenance": {
+    "whole_key": "23a19480b1267ccc4ca0aacb36128068ef38ee71384c51bf989417b9561ca3b1",
+    "child_key": "f7cba538eb5d7e6bb60bcc1823a54686ea80f40aa86eea8a67414677e03e25bf",
+    "whole_proposal_sha256": "b4240abe65653e9e776d8d48987fbb032a67f65c1148d6598715c60d315ce03a",
+    "whole_audit_sha256": "bf4ce0a6e7e198baf115dba3a83991f718d687248ac9aaef555aa017d77d6e69",
+    "proposal_sha256": "5a261111fe0a9a19e08611aae83f547c1b0694c33cb96bb7e3e2c1645cbc0e5b",
+    "audit_sha256": "e194247465bf8e09f2f833e5d28a80ea103758f99e987f69b20913345900f2c5"
+   }
+  },
+  {
+   "id": "direct-fbebf3afc42669278030b4bc",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9f52febaf8bb9139eded79e764c330c7cb78bf48ee61631311e24f803e05314d",
+    "bytes": 17655,
+    "locator": "quote_1: bytes 6522..6574 sha256 85f7d741145b5ea7bbb510a9ae4f78ace064cdb426f11b640fdaa9720b4892f5; quote_2: bytes 6643..6711 sha256 3f904d05caea80e29ee6bf2b8f17a3d15a2ec6cfee5e569ee1172e5f09330b2a"
+   },
+   "lean": "import Mathlib\n\nopen ComplexOrder\n\n/-- Choi matrix C of a bilinear product, indexed (i,s,p),(j,t,q); the product is\nΦ(A,B)_{pq} = Σ A_ij B_st C_{(i,s,p),(j,t,q)}, so C_{(i,s,p),(j,t,q)} = Φ(E_ij,E_st)_{pq}\n(source: C_Φ=[Φ(E_ij,E_st)]). jcp ⇔ C ⪰ 0; Choi–Kraus rank = rank C. -/\nnoncomputable def phi {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  fun p q => ∑ i, ∑ j, ∑ s, ∑ t, A i j * B s t * C (i, s, p) (j, t, q)\n\ndef IsLeftUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ B, phi C T B = B\n\n/-- set of Choi–Kraus ranks of jcp products satisfying P -/\ndef rks (n : ℕ) (P : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ → Prop) : Set ℕ :=\n  {r | ∃ C, C.PosSemidef ∧ P C ∧ C.rank = r}\n\n/-- tensor product of three matrices -/\ndef kron3 {a b c : ℕ} (X : Matrix (Fin a) (Fin a) ℂ) (Y : Matrix (Fin b) (Fin b) ℂ)\n    (Z : Matrix (Fin c) (Fin c) ℂ) : Matrix (Fin a × Fin b × Fin c) (Fin a × Fin b × Fin c) ℂ :=\n  Matrix.kroneckerMap (· * ·) X (Matrix.kroneckerMap (· * ·) Y Z)\n\n/-- fully separable: sum of tensor products of three PSD matrices -/\ndef IsFullySep {a b c : ℕ} (C : Matrix (Fin a × Fin b × Fin c) (Fin a × Fin b × Fin c) ℂ) : Prop :=\n  ∃ (m : ℕ) (X : Fin m → Matrix (Fin a) (Fin a) ℂ) (Y : Fin m → Matrix (Fin b) (Fin b) ℂ)\n    (Z : Fin m → Matrix (Fin c) (Fin c) ℂ),\n    (∀ k, (X k).PosSemidef ∧ (Y k).PosSemidef ∧ (Z k).PosSemidef) ∧\n    C = ∑ k, kron3 (X k) (Y k) (Z k)\n\n/-- H_b = {H ⪰ 0 : tr(HT)=b for all T in 𝒯} -/\ndef Hset {n : ℕ} (𝒯 : Set (Matrix (Fin n) (Fin n) ℂ)) (b : ℕ) : Set (Matrix (Fin n) (Fin n) ℂ) :=\n  {H | H.PosSemidef ∧ ∀ T ∈ 𝒯, Matrix.trace (H * T) = (b : ℂ)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 1 < n → ∀ 𝒯 : Set (Matrix (Fin n) (Fin n) ℂ), 𝒯.Nonempty →\n    (n ^ 3 ∈ rks n (fun C => ∀ T ∈ 𝒯, IsLeftUnit C T) ↔\n      ((Hset 𝒯 1).Nonempty ∧ ∃ G ∈ Hset 𝒯 0, G.PosDef)) ∧\n    (((Hset 𝒯 1).Nonempty ∧ ∃ G ∈ Hset 𝒯 0, G.PosDef) →\n      ∃ C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ,\n        C.PosSemidef ∧ (∀ T ∈ 𝒯, IsLeftUnit C T) ∧ C.rank = n ^ 3 ∧ IsFullySep C)\n",
+   "target_sha256": "36706df755715d1751e1d876d8dd2393141baa01700c95777c124aef39145d5b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "36706df755715d1751e1d876d8dd2393141baa01700c95777c124aef39145d5b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:15:44.333147983Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1: jcp product via PSD Choi matrix (n^3 x n^3), Choi–Kraus rank = rank of the Choi matrix, H_b sets. Fully separable Choi matrix: a finite sum of tensor products X⊗Y⊗Z of three PSD n x n matrices.",
+     "domains": "n>1 natural; 𝒯 nonempty subset of M_n(C); Choi matrices PSD n^3 x n^3 complex.",
+     "quantifiers": "For all n>1, nonempty 𝒯: (exists jcp product with all of 𝒯 left units and rank n^3) iff [H_1 nonempty and some positive definite G lies in H_0]; and in that case there exists a jcp product with all T in 𝒯 left units, rank n^3 and fully separable Choi matrix.",
+     "assumptions": "n>1; 𝒯 nonempty.",
+     "conclusions": "Rank n^3 is attained exactly when H_1≠∅ and H_0 contains a positive definite matrix; then a rank-n^3 maximizer exists whose Choi matrix is fully separable (sum of tensor products of three PSD matrices).",
+     "boundaries": "n=1 excluded (n>1). Case 𝒯 with h_0<n (e.g. PSD unit T) is the negative side of the iff.",
+     "nonvacuity": "𝒯={T} with T indefinite Hermitian: G=P_+ (tr T_-/tr T_+)+I-P_+ is positive definite with tr(GT)=0, and H_1 nonempty (source, Section 3).",
+     "why_useful": "Characterizes when the absolute upper bound n^3 is reached, and shows it is attained even by fully separable Choi matrices.",
+     "prerequisites": "Theorem on the family (c1); the noise lemma (c3) for separability for large t."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Criterion for a family of left units to admit a product of maximal rank, with a fully separable maximizer",
+     "statement": "Let $n>1$ and $\\mathcal T\\subseteq M_n(\\mathbb C)$ nonempty, with $\\mathcal H_b$ as in the family theorem (positive semidefinite $H$ with $\\operatorname{tr}(HT)=b$ for all $T\\in\\mathcal T$). A jcp product (positive semidefinite $n^3\\times n^3$ Choi matrix) having every $T\\in\\mathcal T$ as a left unit and Choi–Kraus rank $n^3$ exists iff $\\mathcal H_1\\neq\\emptyset$ and $\\mathcal H_0$ contains a positive definite matrix. In that case there is such a product, with rank $n^3$, whose Choi matrix is fully separable, i.e. a finite sum of tensor products $X\\otimes Y\\otimes Z$ of three positive semidefinite $n\\times n$ matrices.",
+     "motivation": "It characterizes exactly when the absolute upper bound $n^3$ on the Choi–Kraus rank is attained for a prescribed family of left units, and shows it can be attained even by fully separable Choi matrices.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, using the family theorem and an elementary decomposition lemma; the note compares the result with the Wen–Kempf separable ball.",
+     "contribution": "Rank $n^3$ is equivalent to $h_1+(n^2-1)h_0=n^3$, which forces a positive definite element of $\\mathcal H_0$. For separability, one takes a maximizer and adds a large multiple of a tensor product of three positive definite matrices, so the noise lemma makes the Choi matrix positive definite and fully separable."
+    },
+    "zh": {
+     "title": "一族左单位元容许最大秩乘积的判据及完全可分的极大元",
+     "statement": "设 $n>1$，$\\mathcal T\\subseteq M_n(\\mathbb C)$ 非空，$\\mathcal H_b$ 同族定理（满足对所有 $T\\in\\mathcal T$ 有 $\\operatorname{tr}(HT)=b$ 的半正定 $H$）。存在以 $\\mathcal T$ 中每个 $T$ 为左单位元、Choi–Kraus 秩为 $n^3$ 的 jcp 乘积（Choi 矩阵为 $n^3\\times n^3$ 半正定矩阵），当且仅当 $\\mathcal H_1\\neq\\emptyset$ 且 $\\mathcal H_0$ 含有正定矩阵。此时存在这样的秩为 $n^3$ 的乘积，其 Choi 矩阵完全可分，即为有限个三个 $n\\times n$ 半正定矩阵的张量积 $X\\otimes Y\\otimes Z$ 之和。",
+     "motivation": "它精确刻画了对给定的一族左单位元，Choi–Kraus 秩的绝对上界 $n^3$ 何时可达，并表明即使 Choi 矩阵完全可分也可达到。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明，使用族定理和一个初等分解引理；文中将结果与 Wen–Kempf 可分球作了比较。",
+     "contribution": "秩 $n^3$ 等价于 $h_1+(n^2-1)h_0=n^3$，这迫使 $\\mathcal H_0$ 含正定元。对可分性，取一个极大元并加上三个正定矩阵张量积的大倍数，由噪声引理，Choi 矩阵变为正定且完全可分。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct corollary of the family theorem plus the noise lemma, so best read after those.",
+     "zh": "它是族定理与噪声引理的直接推论，宜在二者之后阅读。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7b0bc83027146c6afd3b08fb"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-edf162ac7f434276b2739563"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For n>1 and nonempty 𝒯, the Lean statement says n^3 ∈ rks (left units) iff H_1 is nonempty and H_0 contains a PD matrix. This is exactly the source's 'exactly when'. It also gives a PSD, rank-n^3 left-unit C that is a finite sum of kron3 of PSD factors. The index order Fin n × (Fin n × Fin n) matches the (i,s,p) indexing, so the separability notion is faithful. The hypotheses are satisfiable, for example by an indefinite T."
+   },
+   "provenance": {
+    "whole_key": "23a19480b1267ccc4ca0aacb36128068ef38ee71384c51bf989417b9561ca3b1",
+    "child_key": "c3dd3b8b2ed860d35be05e8a67c6654443eda4c8ba646c45944c2aac391aceb6",
+    "whole_proposal_sha256": "b4240abe65653e9e776d8d48987fbb032a67f65c1148d6598715c60d315ce03a",
+    "whole_audit_sha256": "bf4ce0a6e7e198baf115dba3a83991f718d687248ac9aaef555aa017d77d6e69",
+    "proposal_sha256": "3411e7d14d92e7553b990af26a9d6f3f993945171b0566a1321879cee96ca5fe",
+    "audit_sha256": "82f442553072596df0a7f89a3bbc6ebe7a69c9043b7e12c4b9f4a37a56ea6e8a"
+   }
+  },
+  {
+   "id": "direct-edf162ac7f434276b2739563",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9f52febaf8bb9139eded79e764c330c7cb78bf48ee61631311e24f803e05314d",
+    "bytes": 17655,
+    "locator": "quote_1: bytes 7417..7483 sha256 750290e6f151f04ce822837e95f1a54271b38b726f1f154df5b02f5b52d60da5; quote_2: bytes 7484..7551 sha256 3b64830d8108991e1fed0765b0c5c87666755a6f4f07f88a1623e7fbece3dc9f"
+   },
+   "lean": "import Mathlib\n\nopen ComplexOrder\n\n/-- tensor product of three matrices -/\ndef kron3 {a b c : ℕ} (X : Matrix (Fin a) (Fin a) ℂ) (Y : Matrix (Fin b) (Fin b) ℂ)\n    (Z : Matrix (Fin c) (Fin c) ℂ) : Matrix (Fin a × Fin b × Fin c) (Fin a × Fin b × Fin c) ℂ :=\n  Matrix.kroneckerMap (· * ·) X (Matrix.kroneckerMap (· * ·) Y Z)\n\n/-- fully separable: sum of tensor products of three PSD matrices -/\ndef IsFullySep {a b c : ℕ} (C : Matrix (Fin a × Fin b × Fin c) (Fin a × Fin b × Fin c) ℂ) : Prop :=\n  ∃ (m : ℕ) (X : Fin m → Matrix (Fin a) (Fin a) ℂ) (Y : Fin m → Matrix (Fin b) (Fin b) ℂ)\n    (Z : Fin m → Matrix (Fin c) (Fin c) ℂ),\n    (∀ k, (X k).PosSemidef ∧ (Y k).PosSemidef ∧ (Z k).PosSemidef) ∧\n    C = ∑ k, kron3 (X k) (Y k) (Z k)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (a b c : ℕ) (X : Matrix (Fin a) (Fin a) ℂ) (Y : Matrix (Fin b) (Fin b) ℂ)\n    (Z : Matrix (Fin c) (Fin c) ℂ), X.PosDef → Y.PosDef → Z.PosDef →\n    ∀ K : Matrix (Fin a × Fin b × Fin c) (Fin a × Fin b × Fin c) ℂ, K.IsHermitian →\n      ∃ t₀ : ℝ, ∀ t : ℝ, t₀ < t →\n        (K + (t : ℂ) • kron3 X Y Z).PosDef ∧ IsFullySep (K + (t : ℂ) • kron3 X Y Z)\n",
+   "target_sha256": "ee0b2f6ffc7c55efad3fc6e2b449e29af21f2b6e02d8b8a60841772231b0d5eb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ee0b2f6ffc7c55efad3fc6e2b449e29af21f2b6e02d8b8a60841772231b0d5eb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:15:52.720357984Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fully separable: finite sum of tensor products of three PSD matrices. D = X⊗Y⊗Z with X,Y,Z positive definite (possibly different sizes a,b,c).",
+     "domains": "a,b,c natural numbers; X,Y,Z positive definite complex matrices of sizes a,b,c; K a Hermitian complex matrix of size abc; t real.",
+     "quantifiers": "For all X,Y,Z positive definite and Hermitian K there exists t_0 such that for all real t>t_0, K+tD is positive definite and fully separable.",
+     "assumptions": "X,Y,Z positive definite; K Hermitian (of size abc).",
+     "conclusions": "K+tD is positive definite and a finite sum of tensor products of three PSD matrices for all sufficiently large t.",
+     "boundaries": "K=0 gives D itself separable. Zero-size factors (a=0 etc.) are degenerate and trivially true.",
+     "nonvacuity": "X=Y=Z=I, K any Hermitian matrix; the source gives the explicit decomposition with threshold t>sum|c|.",
+     "why_useful": "Gives separable Choi matrices of rank n^3 (Corollary c2 and the indefinite-unit part of c4); a qualitative version of Wen–Kempf's separable ball.",
+     "prerequisites": "Expansion of D^{-1/2}KD^{-1/2} in tensor products of Hermitian norm-one matrices and the identity I+δX⊗Y⊗Z = (1/4)Σ(I+εX)⊗(I+ηY)⊗(I+δεηZ)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Adding a large multiple of a tensor product of positive definite matrices gives full separability",
+     "statement": "Let $X,Y,Z$ be positive definite complex matrices of sizes $a,b,c$, let $D=X\\otimes Y\\otimes Z$, and let $K$ be a Hermitian complex matrix of size $abc$. Then there is $t_0$ such that for every real $t>t_0$ the matrix $K+tD$ is positive definite and fully separable, i.e. equal to a finite sum of tensor products of three positive semidefinite matrices of sizes $a$, $b$, $c$.",
+     "motivation": "It supplies separable, full-rank Choi matrices, which are needed for the rank-$n^3$ corollary and for the indefinite-unit part of the table of maxima. It is a qualitative version of the Wen–Kempf separable ball.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note; a quantitative form is due to Wen and Kempf.",
+     "contribution": "Conjugating by $D^{-1/2}$ reduces to $D=I$. One expands $D^{-1/2}KD^{-1/2}$ in tensor products of norm-one Hermitian matrices and the identity. Then one uses the identity $I+\\delta X\\otimes Y\\otimes Z=\\tfrac14\\sum(I+\\varepsilon X)\\otimes(I+\\eta Y)\\otimes(I+\\delta\\varepsilon\\eta Z)$, whose terms are positive semidefinite once $t$ exceeds the sum of the absolute coefficients."
+    },
+    "zh": {
+     "title": "加上正定矩阵张量积的大倍数后得到完全可分性",
+     "statement": "设 $X,Y,Z$ 分别为 $a,b,c$ 阶复正定矩阵，$D=X\\otimes Y\\otimes Z$，$K$ 为 $abc$ 阶复 Hermitian 矩阵。则存在 $t_0$，使得对所有实数 $t>t_0$，矩阵 $K+tD$ 正定且完全可分，即等于有限个三个（分别为 $a,b,c$ 阶）半正定矩阵的张量积之和。",
+     "motivation": "它提供可分的满秩 Choi 矩阵，用于秩 $n^3$ 的推论以及最大值表中不定单位元的情形。它是 Wen–Kempf 可分球的定性版本。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明；定量形式归功于 Wen 与 Kempf。",
+     "contribution": "用 $D^{-1/2}$ 作合同变换，化为 $D=I$。把 $D^{-1/2}KD^{-1/2}$ 展开为范数为一的 Hermitian 矩阵与单位矩阵的张量积。再用恒等式 $I+\\delta X\\otimes Y\\otimes Z=\\tfrac14\\sum(I+\\varepsilon X)\\otimes(I+\\eta Y)\\otimes(I+\\delta\\varepsilon\\eta Z)$，当 $t$ 超过系数绝对值之和时各项半正定。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained statement in matrix analysis that needs no Choi-matrix background.",
+     "zh": "这是矩阵分析中自成一体的命题，不需要 Choi 矩阵背景。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over sizes a,b,c, PD X,Y,Z and Hermitian K on the product index. It gives t₀ such that for all real t>t₀ the matrix K+tD is PosDef and IsFullySep. This is the source lemma, with 'sufficiently large' encoded correctly. Zero-size cases are trivially true and harmless. Coercion of t to ℂ is correct."
+   },
+   "provenance": {
+    "whole_key": "23a19480b1267ccc4ca0aacb36128068ef38ee71384c51bf989417b9561ca3b1",
+    "child_key": "33728c8d2685e1b0c4fb23339055737675cf0be5964105ebf6bf45c94fa084c1",
+    "whole_proposal_sha256": "b4240abe65653e9e776d8d48987fbb032a67f65c1148d6598715c60d315ce03a",
+    "whole_audit_sha256": "bf4ce0a6e7e198baf115dba3a83991f718d687248ac9aaef555aa017d77d6e69",
+    "proposal_sha256": "7e8103675c442441657f29825ee2e69adfba7baea23f833af3d16f7dc135e6bd",
+    "audit_sha256": "cffa4fe870a6a7daea127149eee4b708fb2e940ddb9e37bb7bb5a65722002e3b"
+   }
+  },
+  {
+   "id": "direct-0945a0e94a775d6ac28c1dd4",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9f52febaf8bb9139eded79e764c330c7cb78bf48ee61631311e24f803e05314d",
+    "bytes": 17655,
+    "locator": "quote_1: bytes 8469..8537 sha256 9bb715598a49193cc49952e19f295a14963e646857ae7dcbe2a7b64ede4f2e48; quote_2: bytes 8824..8878 sha256 b74b88a5f19719fa5dd0426cf7e46d633a98062c948fd7faf2fe2a9a564ec4a8; quote_3: bytes 8956..9023 sha256 3d4f20c91a0e5446f760da89441aa927ca88b9e8fae4b8a2eac8d59527ed0646"
+   },
+   "lean": "import Mathlib\n\nopen ComplexOrder\n\n/-- Choi matrix C of a bilinear product, indexed (i,s,p),(j,t,q); the product is\nΦ(A,B)_{pq} = Σ A_ij B_st C_{(i,s,p),(j,t,q)}, so C_{(i,s,p),(j,t,q)} = Φ(E_ij,E_st)_{pq}\n(source: C_Φ=[Φ(E_ij,E_st)]). jcp ⇔ C ⪰ 0; Choi–Kraus rank = rank C. -/\nnoncomputable def phi {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  fun p q => ∑ i, ∑ j, ∑ s, ∑ t, A i j * B s t * C (i, s, p) (j, t, q)\n\ndef IsLeftUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ B, phi C T B = B\ndef IsRightUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ A, phi C A T = A\ndef IsTwoUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := IsLeftUnit C T ∧ IsRightUnit C T\n\n/-- set of Choi–Kraus ranks of jcp products satisfying P -/\ndef rks (n : ℕ) (P : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ → Prop) : Set ℕ :=\n  {r | ∃ C, C.PosSemidef ∧ P C ∧ C.rank = r}\n\n/-- tensor product of three matrices -/\ndef kron3 {a b c : ℕ} (X : Matrix (Fin a) (Fin a) ℂ) (Y : Matrix (Fin b) (Fin b) ℂ)\n    (Z : Matrix (Fin c) (Fin c) ℂ) : Matrix (Fin a × Fin b × Fin c) (Fin a × Fin b × Fin c) ℂ :=\n  Matrix.kroneckerMap (· * ·) X (Matrix.kroneckerMap (· * ·) Y Z)\n\n/-- fully separable: sum of tensor products of three PSD matrices -/\ndef IsFullySep {a b c : ℕ} (C : Matrix (Fin a × Fin b × Fin c) (Fin a × Fin b × Fin c) ℂ) : Prop :=\n  ∃ (m : ℕ) (X : Fin m → Matrix (Fin a) (Fin a) ℂ) (Y : Fin m → Matrix (Fin b) (Fin b) ℂ)\n    (Z : Fin m → Matrix (Fin c) (Fin c) ℂ),\n    (∀ k, (X k).PosSemidef ∧ (Y k).PosSemidef ∧ (Z k).PosSemidef) ∧\n    C = ∑ k, kron3 (X k) (Y k) (Z k)\n\n/-- Hermitian T with eigenvalues of both signs -/\ndef Indef {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  (∃ x : Fin n → ℂ, 0 < (star x ⬝ᵥ T.mulVec x).re) ∧ (∃ x : Fin n → ℂ, (star x ⬝ᵥ T.mulVec x).re < 0)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (n : ℕ) (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n      (T : Matrix (Fin n) (Fin n) ℂ), C.PosSemidef → IsTwoUnit C T → T.IsHermitian) ∧\n  ∀ (n : ℕ), 0 < n → ∀ T : Matrix (Fin n) (Fin n) ℂ, T.IsHermitian →\n    (Indef T →\n      IsGreatest (rks n (fun C => IsLeftUnit C T)) (n ^ 3) ∧\n      IsGreatest (rks n (fun C => IsRightUnit C T)) (n ^ 3) ∧\n      IsGreatest (rks n (fun C => IsTwoUnit C T)) (n ^ 3) ∧\n      ∃ C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ,\n        C.PosSemidef ∧ IsTwoUnit C T ∧ C.rank = n ^ 3 ∧ (∀ A B, phi C A B = phi C B A) ∧\n          IsFullySep C) ∧\n    (T.PosSemidef → T.rank = 1 →\n      IsGreatest (rks n (fun C => IsLeftUnit C T)) (1 + (n - 1) * n ^ 2) ∧\n      IsGreatest (rks n (fun C => IsRightUnit C T)) (1 + (n - 1) * n ^ 2) ∧\n      IsGreatest (rks n (fun C => IsTwoUnit C T)) (1 + n * (n - 1) ^ 2)) ∧\n    (T.PosSemidef → 1 < T.rank →\n      IsGreatest (rks n (fun C => IsLeftUnit C T)) (T.rank + (n - T.rank) * n ^ 2) ∧\n      IsGreatest (rks n (fun C => IsRightUnit C T)) (T.rank + (n - T.rank) * n ^ 2) ∧\n      rks n (fun C => IsTwoUnit C T) = ∅) ∧\n    ((-T).PosSemidef →\n      rks n (fun C => IsLeftUnit C T) = ∅ ∧ rks n (fun C => IsRightUnit C T) = ∅ ∧\n      rks n (fun C => IsTwoUnit C T) = ∅)\n",
+   "target_sha256": "79c2c4f17ccff23bdb6e1cffe4603bc848154e27c4e69f354351fdbcb2645ee0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "79c2c4f17ccff23bdb6e1cffe4603bc848154e27c4e69f354351fdbcb2645ee0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:01.191346355Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "jcp product = bilinear map with PSD Choi matrix; Choi–Kraus rank = rank of Choi matrix. T is a left unit if Phi(T,B)=B for all B, right unit if Phi(A,T)=A for all A, two-sided if both. Indefinite: Hermitian T having both a positive and a negative eigenvalue (encoded as x*Tx real part positive for some x and negative for some x). Commutative: Phi(A,B)=Phi(B,A). Fully separable Choi matrix: sum of tensor products of three PSD matrices.",
+     "domains": "n>=1; T in M_n(C) Hermitian (except the first assertion, where T is any matrix that is a two-sided unit); Phi jcp on M_n.",
+     "quantifiers": "(i) For every jcp Phi and every two-sided unit T, T is Hermitian. (ii) For every n>=1 and Hermitian T, the stated maxima (greatest elements of the sets of Choi–Kraus ranks) hold in each case below.",
+     "assumptions": "T Hermitian; cases: indefinite; PSD rank one; PSD rank r>1; negative semidefinite (including T=0).",
+     "conclusions": "Indefinite: max n^3 for left, right and two-sided units, with a commutative two-sided-unit maximizer whose Choi matrix is fully separable. PSD rank 1: left/right max 1+(n-1)n^2, two-sided max 1+n(n-1)^2. PSD rank r>1: left/right max r+(n-r)n^2, no two-sided unit product exists. Negative semidefinite: no product with left, right or two-sided unit T exists. Every two-sided unit is Hermitian.",
+     "boundaries": "n=1: PSD rank 1 gives 1 for all columns; indefinite case needs n>=2. r=n gives max n. T=0 is negative semidefinite (no product). Rank r>1 two-sided is empty.",
+     "nonvacuity": "Source: T=diag(1,-1,0,...,0) is indefinite; T=I is PSD of rank n (left max n); T=E_11 is PSD rank one with explicit maximizer via W x=e_1⊗x+x⊗e_1-(e_1^*x)e_1⊗e_1.",
+     "why_useful": "Complete classification of maximal Choi–Kraus rank by type of prescribed unit, answering Question 1 of EJM and extending their Examples 5.14–5.15.",
+     "prerequisites": "Theorem on the family (c1), the noise lemma (c3), the extension argument of Heinosaari–Jivulescu–Reeb–Wolf, EJM v2 Lemma 5.10 and Example 5.15."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Table of maximum Choi–Kraus ranks for a prescribed Hermitian unit",
+     "statement": "Let $n\\ge1$ and let $\\Phi$ range over jcp products on $M_n(\\mathbb C)$ (positive semidefinite Choi matrix; Choi–Kraus rank is its rank). First, every two-sided unit of a jcp product is Hermitian. Now fix a Hermitian $T$. (a) If $T$ is indefinite (has a positive and a negative eigenvalue), the maximum rank is $n^3$ for left units, for right units and for two-sided units, and for two-sided units a maximizer can be taken commutative ($\\Phi(A,B)=\\Phi(B,A)$) with fully separable Choi matrix. (b) If $T\\succeq0$ has rank $1$, the maximum is $1+(n-1)n^2$ for left units and for right units, and $1+n(n-1)^2$ for two-sided units. (c) If $T\\succeq0$ has rank $r>1$, the maximum is $r+(n-r)n^2$ for left and for right units, and no jcp product with $T$ as two-sided unit exists. (d) If $T\\preceq0$ (including $T=0$), no jcp product has $T$ as a left, right or two-sided unit.",
+     "motivation": "It gives a complete classification of the maximal Choi–Kraus rank by the type of the prescribed unit. This answers Question 1 of Evert–Jury–McCullough and extends their Examples 5.14 and 5.15.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, extending Examples 5.14 and 5.15 of Evert–Jury–McCullough.",
+     "contribution": "The rank formula of the family theorem is evaluated for $\\mathcal T=\\{T\\}$ in each spectral case. The noise lemma upgrades the indefinite case to a fully separable maximizer. Two-sided units use an extension argument of Heinosaari–Jivulescu–Reeb–Wolf, Lemma 5.10 and Example 5.15 of Evert–Jury–McCullough, and explicit maximizers such as the one built from $x\\mapsto e_1\\otimes x+x\\otimes e_1-(e_1^*x)e_1\\otimes e_1$."
+    },
+    "zh": {
+     "title": "给定 Hermitian 单位元时的最大 Choi–Kraus 秩表",
+     "statement": "设 $n\\ge1$，$\\Phi$ 取遍 $M_n(\\mathbb C)$ 上的 jcp 乘积（Choi 矩阵半正定；Choi–Kraus 秩即其秩）。首先，jcp 乘积的每个双边单位元都是 Hermitian 的。现固定 Hermitian 矩阵 $T$。(a) 若 $T$ 不定（既有正特征值又有负特征值），则左单位元、右单位元与双边单位元情形的最大秩都是 $n^3$，且双边单位元情形可取交换（$\\Phi(A,B)=\\Phi(B,A)$）且 Choi 矩阵完全可分的极大元。(b) 若 $T\\succeq0$ 且秩为 $1$，则左、右单位元情形最大秩为 $1+(n-1)n^2$，双边单位元情形为 $1+n(n-1)^2$。(c) 若 $T\\succeq0$ 且秩 $r>1$，则左、右单位元情形最大秩为 $r+(n-r)n^2$，且不存在以 $T$ 为双边单位元的 jcp 乘积。(d) 若 $T\\preceq0$（含 $T=0$），则不存在以 $T$ 为左、右或双边单位元的 jcp 乘积。",
+     "motivation": "它按所给单位元的类型完整分类了最大 Choi–Kraus 秩，回答了 Evert–Jury–McCullough 的问题 1，并推广了其例 5.14 与例 5.15。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明，推广了 Evert–Jury–McCullough 的例 5.14 与例 5.15。",
+     "contribution": "对 $\\mathcal T=\\{T\\}$ 在各谱情形下计算族定理的秩公式。噪声引理把不定情形提升为完全可分的极大元。双边单位元的情形用到 Heinosaari–Jivulescu–Reeb–Wolf 的扩张论证、Evert–Jury–McCullough 的引理 5.10 与例 5.15，以及显式极大元（如由 $x\\mapsto e_1\\otimes x+x\\otimes e_1-(e_1^*x)e_1\\otimes e_1$ 构造者）。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It has many cases and combines the family theorem, the noise lemma and external extension arguments.",
+     "zh": "它分情形多，并综合了族定理、噪声引理与外部扩张论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7b0bc83027146c6afd3b08fb"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-edf162ac7f434276b2739563"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct (two-sided unit implies Hermitian) covers all n and all PSD C, which is the source's 'Every two-sided unit is Hermitian'. The table rows are encoded as IsGreatest for left, right and two-sided units, and as rks = ∅ for the dashes. Entries are 1+(n-1)n^2 and 1+n(n-1)^2 for rank one, and r+(n-r)n^2 with no two-sided product for r>1. Negative semidefinite gives all-empty. T.rank ≤ n, so ℕ subtraction does not truncate. The indefinite row also asserts a commutative, fully separable two-sided-unit maximizer of rank n^3. The Indef definition (T Hermitian with positive and negative quadratic forms) matches the source. T=0 falls under negative semidefinite and is handled."
+   },
+   "provenance": {
+    "whole_key": "23a19480b1267ccc4ca0aacb36128068ef38ee71384c51bf989417b9561ca3b1",
+    "child_key": "b30d41cfafa7f2721a71ec264136179e044f027fd007c36f82c371514590d8ad",
+    "whole_proposal_sha256": "b4240abe65653e9e776d8d48987fbb032a67f65c1148d6598715c60d315ce03a",
+    "whole_audit_sha256": "bf4ce0a6e7e198baf115dba3a83991f718d687248ac9aaef555aa017d77d6e69",
+    "proposal_sha256": "f5b71ba4672cb9e3478dc8fbba54c69ca13c63202f0f78fd00edc5136fc9412b",
+    "audit_sha256": "895c5c57db213a4ddc6c3c756a1b061f48e57040a8f2db341bb562e897f182c9"
+   }
+  },
+  {
+   "id": "direct-c170501b67e140c424ea57a1",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9f52febaf8bb9139eded79e764c330c7cb78bf48ee61631311e24f803e05314d",
+    "bytes": 17655,
+    "locator": "quote_1: bytes 12831..12899 sha256 4f61183ae9a3ae7a268c0339d39b5bdfbbae90e1d46dbadba8ee77f10d0ed5da; quote_2: bytes 12900..12952 sha256 bccf89c0fe98a9f410a70c9af424989f318be2583440547c05a3d334479d8563"
+   },
+   "lean": "import Mathlib\n\nopen ComplexOrder\n\n/-- Choi matrix C of a bilinear product, indexed (i,s,p),(j,t,q); the product is\nΦ(A,B)_{pq} = Σ A_ij B_st C_{(i,s,p),(j,t,q)}, so C_{(i,s,p),(j,t,q)} = Φ(E_ij,E_st)_{pq}\n(source: C_Φ=[Φ(E_ij,E_st)]). jcp ⇔ C ⪰ 0; Choi–Kraus rank = rank C. -/\nnoncomputable def phi {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  fun p q => ∑ i, ∑ j, ∑ s, ∑ t, A i j * B s t * C (i, s, p) (j, t, q)\n\ndef IsLeftUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ B, phi C T B = B\ndef IsRightUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ A, phi C A T = A\ndef IsTwoUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := IsLeftUnit C T ∧ IsRightUnit C T\n\n/-- set of Choi–Kraus ranks of jcp products satisfying P -/\ndef rks (n : ℕ) (P : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ → Prop) : Set ℕ :=\n  {r | ∃ C, C.PosSemidef ∧ P C ∧ C.rank = r}\n\n/-- every integer from one to the maximum occurs -/\ndef AllUpToMax (S : Set ℕ) : Prop := ∀ M, IsGreatest S M → ∀ k, 1 ≤ k → k ≤ M → k ∈ S\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 0 < n → ∀ T : Matrix (Fin n) (Fin n) ℂ, T.PosSemidef →\n    AllUpToMax (rks n (fun C => IsLeftUnit C T)) ∧\n    AllUpToMax (rks n (fun C => IsRightUnit C T)) ∧\n    AllUpToMax (rks n (fun C => IsTwoUnit C T))\n",
+   "target_sha256": "9deb4156f622e92207d736e44f30833b4df5feb547aeae1f9361d0c8a25f0802",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9deb4156f622e92207d736e44f30833b4df5feb547aeae1f9361d0c8a25f0802",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:09.662551167Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c4: Choi–Kraus rank sets of jcp products with T a left / right / two-sided unit. The 'feasible columns' are those where a product exists.",
+     "domains": "n>=1; T positive semidefinite in M_n(C).",
+     "quantifiers": "For every n>=1 and PSD T and each of the three unit kinds: for every M that is the maximum of the attainable ranks, every integer k with 1<=k<=M is an attainable rank.",
+     "assumptions": "T PSD. When the column is infeasible there is no maximum and the statement is vacuous.",
+     "conclusions": "The set of attainable Choi–Kraus ranks is the full interval {1,...,max}.",
+     "boundaries": "k=1 included. For T=0 or infeasible columns, no maximum exists (vacuous). Two-sided and rank r>1 is infeasible.",
+     "nonvacuity": "T=E_11: left ranks {1,...,1+(n-1)n^2}; explicit subfamilies in the source's proof.",
+     "why_useful": "Shows there are no gaps in the achievable ranks; companion to the maxima of c4.",
+     "prerequisites": "c4 (maxima), explicit constructions with W and the (e_i⊗e_j)e_q^* coefficients."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every rank from one to the maximum occurs for a positive semidefinite unit",
+     "statement": "Let $n\\ge1$ and let $T\\in M_n(\\mathbb C)$ be positive semidefinite. For each of the three kinds of unit (left, right, two-sided), whenever jcp products having $T$ as that kind of unit exist and the set of their Choi–Kraus ranks has a maximum $M$, every integer $k$ with $1\\le k\\le M$ is the Choi–Kraus rank of some such product. Equivalently, the attainable ranks form the full interval $\\{1,\\dots,M\\}$. In infeasible columns of the table there is no maximum and the statement is vacuous.",
+     "motivation": "It shows there are no gaps in the achievable ranks, complementing the table of maxima.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note.",
+     "contribution": "Starting from the maximizers of the table, the proof gives explicit subfamilies in which individual summands are removed one at a time. It uses the vectors $W x$ and the coefficient matrices $(e_i\\otimes e_j)e_q^*$. This lowers the rank in steps of one while preserving the unit condition and positivity."
+    },
+    "zh": {
+     "title": "对半正定单位元，从一到最大值的每个秩都能取到",
+     "statement": "设 $n\\ge1$，$T\\in M_n(\\mathbb C)$ 半正定。对三类单位元（左、右、双边）中的每一类，只要以 $T$ 为该类单位元的 jcp 乘积存在，且其 Choi–Kraus 秩集合有最大值 $M$，则每个满足 $1\\le k\\le M$ 的整数 $k$ 都是某个这类乘积的 Choi–Kraus 秩。等价地，可达秩构成完整区间 $\\{1,\\dots,M\\}$。在表中不可行的列里没有最大值，命题为空真。",
+     "motivation": "它表明可达秩没有空隙，是最大值表的补充。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。",
+     "contribution": "从表中的极大元出发，证明给出显式子族，逐个去掉求和项。其中用到向量 $Wx$ 与系数矩阵 $(e_i\\otimes e_j)e_q^*$。这样每次将秩降低一，同时保持单位元条件与正性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It builds on the table of maxima and uses explicit constructions rather than new machinery.",
+     "zh": "它建立在最大值表之上，用的是显式构造而非新工具。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-0945a0e94a775d6ac28c1dd4"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "AllUpToMax says that for any greatest element M of the attainable-rank set, every k in 1..M is attainable. It is applied to the left, right and two-sided rank sets for PSD T. This is the source's claim restricted to feasible columns, since infeasible columns have no maximum and the statement is vacuous there. Non-vacuity holds for feasible columns such as T=E_11 or T=I."
+   },
+   "provenance": {
+    "whole_key": "23a19480b1267ccc4ca0aacb36128068ef38ee71384c51bf989417b9561ca3b1",
+    "child_key": "398a2855908495ba86cfb451d348a13ca92b513f84b7737d727c87175e98852d",
+    "whole_proposal_sha256": "b4240abe65653e9e776d8d48987fbb032a67f65c1148d6598715c60d315ce03a",
+    "whole_audit_sha256": "bf4ce0a6e7e198baf115dba3a83991f718d687248ac9aaef555aa017d77d6e69",
+    "proposal_sha256": "425ad66c087d9898ec2794c9603c027a33e5c7d0cc736d8cc1c502bdafc81aab",
+    "audit_sha256": "10fc53f982aeb7c6083ab9e8c5d937c325197117f386087af75583190d3e1c31"
+   }
+  },
+  {
+   "id": "direct-a775e0feb6750f5d9f0851fb",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9f52febaf8bb9139eded79e764c330c7cb78bf48ee61631311e24f803e05314d",
+    "bytes": 17655,
+    "locator": "quote_1: bytes 13518..13577 sha256 b76e1476d336f6ea113f40ffe32143fd511c550cb3fb31145a9e67d7f16a5d97; quote_2: bytes 13578..13641 sha256 241d15daae204dae014695042ad9ac2cac7cf91770df3e5621ce55c20a22d9af"
+   },
+   "lean": "import Mathlib\n\nopen ComplexOrder\n\n/-- Choi matrix C of a bilinear product, indexed (i,s,p),(j,t,q); the product is\nΦ(A,B)_{pq} = Σ A_ij B_st C_{(i,s,p),(j,t,q)}, so C_{(i,s,p),(j,t,q)} = Φ(E_ij,E_st)_{pq}\n(source: C_Φ=[Φ(E_ij,E_st)]). jcp ⇔ C ⪰ 0; Choi–Kraus rank = rank C. -/\nnoncomputable def phi {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  fun p q => ∑ i, ∑ j, ∑ s, ∑ t, A i j * B s t * C (i, s, p) (j, t, q)\n\ndef IsLeftUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ B, phi C T B = B\ndef IsRightUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ A, phi C A T = A\ndef IsTwoUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := IsLeftUnit C T ∧ IsRightUnit C T\n\n/-- set of Choi–Kraus ranks of jcp products satisfying P -/\ndef rks (n : ℕ) (P : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ → Prop) : Set ℕ :=\n  {r | ∃ C, C.PosSemidef ∧ P C ∧ C.rank = r}\n\n/-- Hermitian T with eigenvalues of both signs -/\ndef Indef {n : ℕ} (T : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  (∃ x : Fin n → ℂ, 0 < (star x ⬝ᵥ T.mulVec x).re) ∧ (∃ x : Fin n → ℂ, (star x ⬝ᵥ T.mulVec x).re < 0)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 0 < n →\n    IsGreatest (rks n (fun C => ∃ T, IsLeftUnit C T)) (n ^ 3) ∧\n    IsGreatest (rks n (fun C => ∃ T, IsTwoUnit C T)) (n ^ 3)) ∧\n  ∀ n : ℕ, 1 < n → ∀ T : Matrix (Fin n) (Fin n) ℂ,\n    (n ^ 3 ∈ rks n (fun C => IsTwoUnit C T)) ↔ (T.IsHermitian ∧ Indef T)\n",
+   "target_sha256": "4563cdf4e49a570938f08ae474e7de98ac6b29c896f896a76673d405dbbaff32",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4563cdf4e49a570938f08ae474e7de98ac6b29c896f896a76673d405dbbaff32",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:17.925903020Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c4: jcp products via PSD Choi matrix, Choi–Kraus rank, left/two-sided unit. 'Permits rank n^3' means some jcp product with that two-sided unit has Choi–Kraus rank n^3.",
+     "domains": "n>=1; T in M_n(C) arbitrary matrix in the second part.",
+     "quantifiers": "For all n>=1: the max Choi–Kraus rank over jcp products having some left unit is n^3, and over those having some two-sided unit is n^3. For all n>1 and every T in M_n: (T permits rank n^3 as two-sided unit) iff T is Hermitian and indefinite.",
+     "assumptions": "n>1 in the second part.",
+     "conclusions": "Both maxima equal n^3 (the a priori upper bound); the units permitting n^3 are exactly the Hermitian indefinite matrices.",
+     "boundaries": "n=1: scalar multiplication attains 1=1^3. Positive semidefinite two-sided units fall short by (2n+1)(n-1) for rank-one.",
+     "nonvacuity": "T=diag(1,-1,0,...,0) permits n^3 (source proof); n=1 by scalar multiplication.",
+     "why_useful": "Directly answers both parts of Question 1 of Evert–Jury–McCullough.",
+     "prerequisites": "c4 (table) and the bound rank <= n^3."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Answer to the maximum-rank question and characterization of full-rank products with a two-sided unit",
+     "statement": "For every $n\\ge1$: the maximum Choi–Kraus rank over jcp products on $M_n(\\mathbb C)$ having some left unit is $n^3$, and the maximum over jcp products having some two-sided unit is also $n^3$. Moreover, for $n>1$ and any $T\\in M_n(\\mathbb C)$, there is a jcp product having $T$ as a two-sided unit with Choi–Kraus rank $n^3$ if and only if $T$ is Hermitian and indefinite.",
+     "motivation": "It answers both parts of Question 1 of Evert–Jury–McCullough on the maximal Choi–Kraus rank of jcp products with a left unit or a two-sided unit.",
+     "credit": "Evert–Jury–McCullough obtained $n^3$ in Example 5.14 of v2 of arXiv:2607.13251; Haobo Ma and Wenlin Zhang extend it in this note to the full characterization of the units permitting $n^3$.",
+     "contribution": "The bound $\\operatorname{rank}\\le n^3$ is trivial. Attainment follows from the table: an indefinite Hermitian unit such as $\\operatorname{diag}(1,-1,0,\\dots,0)$ gives rank $n^3$, and $n=1$ is scalar multiplication. Conversely, two-sided units are Hermitian, and positive semidefinite or negative semidefinite ones fall short or admit no product."
+    },
+    "zh": {
+     "title": "最大秩问题的答案及带双边单位元的满秩乘积的刻画",
+     "statement": "对每个 $n\\ge1$：在 $M_n(\\mathbb C)$ 上具有某个左单位元的 jcp 乘积中，Choi–Kraus 秩的最大值为 $n^3$；具有某个双边单位元的 jcp 乘积中，最大值同样为 $n^3$。此外，对 $n>1$ 及任意 $T\\in M_n(\\mathbb C)$，存在以 $T$ 为双边单位元且 Choi–Kraus 秩为 $n^3$ 的 jcp 乘积，当且仅当 $T$ 是 Hermitian 且不定的。",
+     "motivation": "它回答了 Evert–Jury–McCullough 问题 1 的两部分：带左单位元或双边单位元的 jcp 乘积的最大 Choi–Kraus 秩。",
+     "credit": "Evert–Jury–McCullough 在 arXiv:2607.13251 v2 的例 5.14 中得到 $n^3$；Haobo Ma 与 Wenlin Zhang 在本文中将其推广为允许 $n^3$ 的单位元的完整刻画。",
+     "contribution": "上界 $\\operatorname{rank}\\le n^3$ 显然。可达性来自最大值表：如 $\\operatorname{diag}(1,-1,0,\\dots,0)$ 这样的不定 Hermitian 单位元给出秩 $n^3$，$n=1$ 时为标量乘法。反之，双边单位元必为 Hermitian，而半正定或半负定者要么秩不足、要么不存在乘积。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the headline answer, but it follows from the table of maxima.",
+     "zh": "这是主要结论，但可由最大值表推出。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-0945a0e94a775d6ac28c1dd4"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part one gives IsGreatest n^3 for the rank sets of products having some left unit, and of products having some two-sided unit, for every n≥1. This answers both parts of Question 1. Part two, for n>1 and arbitrary T, says n^3 ∈ rks(two-sided unit T) iff T is Hermitian and Indef. That is the source's characterization, with the n>1 hypothesis kept."
+   },
+   "provenance": {
+    "whole_key": "23a19480b1267ccc4ca0aacb36128068ef38ee71384c51bf989417b9561ca3b1",
+    "child_key": "1c2ebc5f1b8572dca049f356b9fbb76b36c3a7b0e7a89cfcb038473a1aaa0ed2",
+    "whole_proposal_sha256": "b4240abe65653e9e776d8d48987fbb032a67f65c1148d6598715c60d315ce03a",
+    "whole_audit_sha256": "bf4ce0a6e7e198baf115dba3a83991f718d687248ac9aaef555aa017d77d6e69",
+    "proposal_sha256": "333ac9dadcc1e0f74128f4891c9874a4851280f2d132988cf5c73ba08539583e",
+    "audit_sha256": "f6e7311bdbc9c94e90a463366df44774e4cc145d69e58d57434743eb85e7caf7"
+   }
+  },
+  {
+   "id": "direct-17d341b0bc24c9b282e371a1",
+   "candidate": "c7",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9f52febaf8bb9139eded79e764c330c7cb78bf48ee61631311e24f803e05314d",
+    "bytes": 17655,
+    "locator": "quote_1: bytes 13933..13996 sha256 5ec11831a9d265241535fe846ce6694bc4cccf43797e3c3f4ebfb95b32d807aa; quote_2: bytes 13997..14033 sha256 05c72a404e4bc7f007ef13a280a16e88138a6b3ec989d7f805c86a1739cc52b3"
+   },
+   "lean": "import Mathlib\n\nopen ComplexOrder\n\n/-- Choi matrix C of a bilinear product, indexed (i,s,p),(j,t,q); the product is\nΦ(A,B)_{pq} = Σ A_ij B_st C_{(i,s,p),(j,t,q)}, so C_{(i,s,p),(j,t,q)} = Φ(E_ij,E_st)_{pq}\n(source: C_Φ=[Φ(E_ij,E_st)]). jcp ⇔ C ⪰ 0; Choi–Kraus rank = rank C. -/\nnoncomputable def phi {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  fun p q => ∑ i, ∑ j, ∑ s, ∑ t, A i j * B s t * C (i, s, p) (j, t, q)\n\ndef IsLeftUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ B, phi C T B = B\ndef IsRightUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := ∀ A, phi C A T = A\ndef IsTwoUnit {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (T : Matrix (Fin n) (Fin n) ℂ) : Prop := IsLeftUnit C T ∧ IsRightUnit C T\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 < n → ∀ C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ,\n    C.PosSemidef → C.rank = n ^ 3 → ∀ T : Matrix (Fin n) (Fin n) ℂ, IsTwoUnit C T →\n      ∀ R : Matrix (Fin n) (Fin n) ℂ, R.PosSemidef → ¬ IsRightUnit C R\n",
+   "target_sha256": "c6f9e0fb90901d34608477b202db38353b915842158ef3c7ef46db20047c6a20",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c6f9e0fb90901d34608477b202db38353b915842158ef3c7ef46db20047c6a20",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:26.346399204Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c4: Choi-matrix encoding of jcp, two-sided unit, right unit.",
+     "domains": "n>1; C PSD n^3 x n^3 with rank n^3; T, R in M_n(C).",
+     "quantifiers": "For all n>1, all jcp Phi of rank n^3, all two-sided units T of Phi, and all PSD R: R is not a right unit of Phi.",
+     "assumptions": "Phi jcp, rank n^3, possesses a two-sided unit T; n>1.",
+     "conclusions": "No positive semidefinite matrix is a right unit of Phi.",
+     "boundaries": "n=1 excluded (scalar multiplication has unit 1, which is PSD).",
+     "nonvacuity": "Rank-n^3 products with two-sided unit exist for indefinite T (c4).",
+     "why_useful": "Explains that an arbitrary right unit need not give the rank-one PSD unit in the scalar-slice criterion of EJM.",
+     "prerequisites": "Any right unit equals the two-sided unit (R=Φ(T,R)=T) and c4 forces T indefinite."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Full-rank products with a two-sided unit have no positive semidefinite right unit",
+     "statement": "Let $n>1$ and let $\\Phi$ be a jcp product on $M_n(\\mathbb C)$ with Choi–Kraus rank $n^3$ (positive semidefinite Choi matrix of full rank) that has a two-sided unit $T$. Then no positive semidefinite matrix $R$ is a right unit of $\\Phi$, i.e. $\\Phi(A,R)=A$ for all $A$ fails for every $R\\succeq0$.",
+     "motivation": "It explains that an arbitrary right unit need not give the rank-one positive semidefinite unit appearing in the scalar-slice criterion of Evert–Jury–McCullough.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note.",
+     "contribution": "Any right unit $R$ equals the two-sided unit, since $R=\\Phi(T,R)=T$. By the table of maxima, a two-sided unit of a rank-$n^3$ product must be indefinite, so it cannot be positive semidefinite."
+    },
+    "zh": {
+     "title": "带双边单位元的满秩乘积没有半正定右单位元",
+     "statement": "设 $n>1$，$\\Phi$ 为 $M_n(\\mathbb C)$ 上 Choi–Kraus 秩为 $n^3$（Choi 矩阵半正定且满秩）的 jcp 乘积，且有双边单位元 $T$。则没有任何半正定矩阵 $R$ 是 $\\Phi$ 的右单位元，即对每个 $R\\succeq0$，“对所有 $A$ 有 $\\Phi(A,R)=A$”都不成立。",
+     "motivation": "它说明任意右单位元不一定给出 Evert–Jury–McCullough 标量切片判据中的秩一半正定单位元。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。",
+     "contribution": "任何右单位元 $R$ 都等于双边单位元，因为 $R=\\Phi(T,R)=T$。由最大值表，秩为 $n^3$ 的乘积的双边单位元必为不定的，故不可能半正定。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short consequence of the table of maxima, with a one-line core argument.",
+     "zh": "这是最大值表的简短推论，核心论证仅一行。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-0945a0e94a775d6ac28c1dd4"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement says that for n>1, a PSD Choi matrix of rank n^3 with a two-sided unit T admits no PSD right unit R. This is the source corollary. It is non-vacuous because rank-n^3 products with an indefinite two-sided unit exist, and the quantifier structure is as in the source."
+   },
+   "provenance": {
+    "whole_key": "23a19480b1267ccc4ca0aacb36128068ef38ee71384c51bf989417b9561ca3b1",
+    "child_key": "dbd04c615e0a9236f67fa8317dfdda672bd561d6197c7b66a457972bc93641ef",
+    "whole_proposal_sha256": "b4240abe65653e9e776d8d48987fbb032a67f65c1148d6598715c60d315ce03a",
+    "whole_audit_sha256": "bf4ce0a6e7e198baf115dba3a83991f718d687248ac9aaef555aa017d77d6e69",
+    "proposal_sha256": "c6fa4ce4cfef8cefc4c6788acde2e2547a454b59b451d58150eef07f46f85498",
+    "audit_sha256": "9f14475a63bfe94b7296d25b29fdf5f8f872db5af07b029cc8298561ae921423"
+   }
+  },
+  {
+   "id": "direct-08b7c4197b76da131f05a18d",
+   "candidate": "c8",
+   "claims": [
+    "s8"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9f52febaf8bb9139eded79e764c330c7cb78bf48ee61631311e24f803e05314d",
+    "bytes": 17655,
+    "locator": "quote_1: bytes 15065..15130 sha256 1b72406916e40ed75c4b307697a56867c06b6aa3d132078057e8e128b3eefbea; quote_2: bytes 15131..15196 sha256 042a94f0b2e2e43cdd513486f3525ce185176c9414f45b8cc3adf96f94f1b4eb"
+   },
+   "lean": "import Mathlib\n\nopen ComplexOrder\n\n/-- Choi matrix C of a bilinear product, indexed (i,s,p),(j,t,q); the product is\nΦ(A,B)_{pq} = Σ A_ij B_st C_{(i,s,p),(j,t,q)}, so C_{(i,s,p),(j,t,q)} = Φ(E_ij,E_st)_{pq}\n(source: C_Φ=[Φ(E_ij,E_st)]). jcp ⇔ C ⪰ 0; Choi–Kraus rank = rank C. -/\nnoncomputable def phi {n : ℕ} (C : Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ)\n    (A B : Matrix (Fin n) (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ :=\n  fun p q => ∑ i, ∑ j, ∑ s, ∑ t, A i j * B s t * C (i, s, p) (j, t, q)\n\n/-- nonzero orthogonal (self-adjoint idempotent) projection -/\ndef IsProj {n : ℕ} (L : Matrix (Fin n) (Fin n) ℂ) : Prop := L.IsHermitian ∧ L * L = L ∧ L ≠ 0\n\n/-- admissible pair (L,R) for a collection 𝒞 of jcp products (given by Choi matrices):\nL Φ(A,B) R = L Φ(L A R, B) R for all A, B, Φ ∈ 𝒞 -/\ndef AdmPair {n : ℕ} (𝒞 : Set (Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ))\n    (L R : Matrix (Fin n) (Fin n) ℂ) : Prop :=\n  IsProj L ∧ IsProj R ∧ ∀ C ∈ 𝒞, ∀ A B, L * phi C A B * R = L * phi C (L * A * R) B * R\n\n/-- pair of nonempty families of projections, every cross pair admissible -/\ndef FamAdm {n : ℕ} (𝒞 : Set (Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ))\n    (p : Set (Matrix (Fin n) (Fin n) ℂ) × Set (Matrix (Fin n) (Fin n) ℂ)) : Prop :=\n  p.1.Nonempty ∧ p.2.Nonempty ∧ ∀ L ∈ p.1, ∀ R ∈ p.2, AdmPair 𝒞 L R\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 0 < n → ∀ 𝒞 : Set (Matrix (Fin n × Fin n × Fin n) (Fin n × Fin n × Fin n) ℂ),\n    (∀ C ∈ 𝒞, C.PosSemidef) →\n    ((∃ p, IsGreatest {q | FamAdm 𝒞 q} p) ↔\n      ∀ L R, AdmPair 𝒞 L R → AdmPair 𝒞 L 1 ∧ AdmPair 𝒞 1 R) ∧\n    ((∃ C ∈ 𝒞, C.rank = n ^ 3) →\n      ((∃ p, IsGreatest {q | FamAdm 𝒞 q} p) ↔ ∀ L R, AdmPair 𝒞 L R → L = 1 ∧ R = 1))\n",
+   "target_sha256": "6ac5bd5eed6840359699d880ed13b5aaf52d34d0e31657afb4a5d73b0fa91e79",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6ac5bd5eed6840359699d880ed13b5aaf52d34d0e31657afb4a5d73b0fa91e79",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:34.194231609Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fix a collection 𝒞 of jcp products on M_n. A pair (L,R) of nonzero orthogonal (self-adjoint idempotent) projections is admissible if every Phi in 𝒞 satisfies L Phi(A,B) R = L Phi(L A R, B) R for all A,B. A pair of nonempty families of projections is admissible if every cross pair is; pairs of families are ordered by inclusion in each coordinate.",
+     "domains": "n>=1; 𝒞 a set of jcp products (PSD Choi matrices); L,R projections in M_n.",
+     "quantifiers": "For every collection 𝒞: (an admissible family pair that is greatest among admissible family pairs exists) iff (for all admissible (L,R), both (L,I) and (I,R) are admissible). If some Phi in 𝒞 has rank n^3, this is also equivalent to: every admissible pair of projections is (I,I).",
+     "assumptions": "Members of 𝒞 are jcp; for the second equivalence, a member of rank n^3.",
+     "conclusions": "Two equivalences as above.",
+     "boundaries": "(I,I) is always admissible. The family sets are required nonempty. The example Phi=tr(A)tr(B)I (Choi matrix I_{n^3}) with n>1 has admissible (E_11,E_22) and so no greatest pair.",
+     "nonvacuity": "Source example Phi(A,B)=tr(A)tr(B)I has rank n^3, nonempty 𝒞.",
+     "why_useful": "Settles the related question of Remark 4.4 of Evert–Jury–McCullough on when a greatest admissible choice of projection families exists.",
+     "prerequisites": "Full rank C_Phi positive definite implies Phi(xx^*,I)>0 for x≠0."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Criterion for a greatest admissible pair of projection families",
+     "statement": "Fix a collection $\\mathcal C$ of jcp products on $M_n(\\mathbb C)$. A pair $(L,R)$ of nonzero orthogonal (self-adjoint idempotent) projections is admissible if every $\\Phi\\in\\mathcal C$ satisfies $L\\,\\Phi(A,B)\\,R=L\\,\\Phi(LAR,B)\\,R$ for all $A,B$. A pair of nonempty families of projections is admissible if every cross pair is, and such pairs are ordered by inclusion in each coordinate. Then a greatest admissible pair of families exists iff for every admissible $(L,R)$ both $(L,I)$ and $(I,R)$ are admissible. If $\\mathcal C$ contains a product of Choi–Kraus rank $n^3$, this is further equivalent to: the only admissible pair of projections is $(I,I)$.",
+     "motivation": "It settles the question in Remark 4.4 of Evert–Jury–McCullough on when a greatest admissible choice of projection families exists.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, answering a question in Remark 4.4 of Evert–Jury–McCullough.",
+     "contribution": "The first equivalence is an order-theoretic argument on cross pairs. For the second, a full-rank Choi matrix is positive definite, so $\\Phi(xx^*,I)>0$ for $x\\neq0$, which forces admissible pairs to be $(I,I)$. The example $\\Phi(A,B)=\\operatorname{tr}(A)\\operatorname{tr}(B)I$ with $n>1$ has rank $n^3$, and $(E_{11},E_{22})$ is admissible only in the weaker sense, so no greatest pair exists there."
+    },
+    "zh": {
+     "title": "最大可容许投影族对的判据",
+     "statement": "固定 $M_n(\\mathbb C)$ 上 jcp 乘积的一个集合 $\\mathcal C$。若非零正交（自伴幂等）投影对 $(L,R)$ 对每个 $\\Phi\\in\\mathcal C$ 及所有 $A,B$ 满足 $L\\,\\Phi(A,B)\\,R=L\\,\\Phi(LAR,B)\\,R$，则称其可容许。两个非空投影族构成的对称为可容许，若其中每个交叉对可容许；这类对按各分量的包含关系排序。则存在最大的可容许族对，当且仅当对每个可容许的 $(L,R)$，$(L,I)$ 与 $(I,R)$ 也都可容许。若 $\\mathcal C$ 含有 Choi–Kraus 秩为 $n^3$ 的乘积，则这进一步等价于：唯一可容许的投影对是 $(I,I)$。",
+     "motivation": "它解决了 Evert–Jury–McCullough 注记 4.4 中关于何时存在最大可容许投影族选择的问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明，回答了 Evert–Jury–McCullough 注记 4.4 中的一个问题。",
+     "contribution": "第一个等价是对交叉对的序论证明。对第二个，满秩 Choi 矩阵正定，故对 $x\\neq0$ 有 $\\Phi(xx^*,I)>0$，这迫使可容许对只能是 $(I,I)$。例子 $\\Phi(A,B)=\\operatorname{tr}(A)\\operatorname{tr}(B)I$（$n>1$）秩为 $n^3$，其中 $(E_{11},E_{22})$ 只在较弱意义下可容许，故此例不存在最大对。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is independent of the rank-formula chain and fairly short, but needs the definition of admissible pairs.",
+     "zh": "它独立于秩公式这一链条且相当简短，但需要先理解可容许对的定义。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Admissible pairs require nonzero Hermitian idempotents and the identity L Φ(A,B) R = L Φ(LAR,B) R for all products in 𝒞. Families must be nonempty with all cross pairs admissible, ordered componentwise by ⊆ via the Prod/Set order. The first equivalence (a greatest pair exists iff admissible (L,R) implies (L,1) and (1,R) admissible) and the full-rank equivalence with 'only (1,1)' match the source. (1,1) is always admissible for n>0, so the argument is consistent. Products in 𝒞 are required to be jcp, as in the source."
+   },
+   "provenance": {
+    "whole_key": "23a19480b1267ccc4ca0aacb36128068ef38ee71384c51bf989417b9561ca3b1",
+    "child_key": "d63c6ebdcb581f3ddd357a45f78d735e4b8cacc0a532595a9a6109bb11729ad9",
+    "whole_proposal_sha256": "b4240abe65653e9e776d8d48987fbb032a67f65c1148d6598715c60d315ce03a",
+    "whole_audit_sha256": "bf4ce0a6e7e198baf115dba3a83991f718d687248ac9aaef555aa017d77d6e69",
+    "proposal_sha256": "b15bda6dcfdf72ce7ff4d26a85857c496f9c4ba7446d7a0e90e3b66911c3a8c5",
+    "audit_sha256": "ce2aebdc4061d1b0399aa729cc244a62095c16e7e434cd39656365a517b24841"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

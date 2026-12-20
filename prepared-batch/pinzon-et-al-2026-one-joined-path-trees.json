@@ -1,0 +1,433 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "pinzon-et-al-2026-one-joined-path-trees",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25430330-join-counts-for-trees-formed-by-one-joining-paths-extending-the-matthew",
+  "revision": "059a5a5bf90fb924f08e8a9764c68873761ff7d3",
+  "tree": "e8b228c0ba3e242ac07e3273699955436dd07c52"
+ },
+ "archive_sha256": "f3c024fc21dbc5bd9e934cabcd8235ec552a5c0c6969df130cb349b4eb750f23",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7151, \"sha256\": \"f3c024fc21dbc5bd9e934cabcd8235ec552a5c0c6969df130cb349b4eb750f23\", \"url\": \"/api/v1/collected-papers/pinzon-et-al-2026-one-joined-path-trees/files/source?version=2\"}, \"work\": \"pinzon-et-al-2026-one-joined-path-trees\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-f51e6e2fa2398ad89ef59828",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0b3755d96662df2ef834c81e1e7278fd36a5edec156d78a4e6370e334dedcec8",
+    "bytes": 16143,
+    "locator": "quote_1: bytes 3149..3380 sha256 48e0865ccaa2d1daa1755e452090ffd971a19fcc7baf8f66f22a607bffd4d03f"
+   },
+   "lean": "import Mathlib\n\n-- Size of block number i (the fibre of the block-index map β), the order s of the block.\nnoncomputable def blockSize {V : Type} (β : V → ℕ) (i : ℕ) : ℕ := {v | β v = i}.ncard\n\n-- A chain of k+1 blocks (k joins) with minimum block order m realising the tree T on V:\n-- β v is the index (0..k) of the block containing v, ℓ v ∈ {1..s} is its label in its block.\n-- Each block is a path (induced subgraph is a tree, inside-block degree ≤ 2) labelled bijectively\n-- by 1..s; the only edges between blocks are the joins from the largest label of block i\n-- to the label 1 of block i+1, and one join exists between each successive pair.\ndef JoinChain {V : Type} (T : SimpleGraph V) (m k : ℕ) (β ℓ : V → ℕ) : Prop :=\n  (∀ v, β v ≤ k) ∧\n  (∀ i ≤ k, m ≤ blockSize β i) ∧\n  (∀ i ≤ k, Set.BijOn ℓ {v | β v = i} (Set.Icc 1 (blockSize β i))) ∧\n  (∀ i ≤ k, (T.induce {v | β v = i}).IsTree) ∧\n  (∀ v, {w | T.Adj v w ∧ β w = β v}.ncard ≤ 2) ∧\n  (∀ u v, T.Adj u v → β u ≠ β v →\n    (β v = β u + 1 ∧ ℓ u = blockSize β (β u) ∧ ℓ v = 1) ∨\n    (β u = β v + 1 ∧ ℓ v = blockSize β (β v) ∧ ℓ u = 1)) ∧\n  (∀ i < k, ∃ u v, β u = i ∧ β v = i + 1 ∧ ℓ u = blockSize β i ∧ ℓ v = 1 ∧ T.Adj u v)\n\n-- The set of joins: edges of T joining two different blocks.\ndef joinSet {V : Type} (T : SimpleGraph V) (β : V → ℕ) : Set (Sym2 V) :=\n  {e | e ∈ T.edgeSet ∧ ∃ u v, e = s(u, v) ∧ β u ≠ β v}\n\n-- Local degree condition of Theorem 1: c = incident edges in C, r = degree after deleting C.\ndef LocalCond (m c r : ℕ) : Prop :=\n  (m = 2 ∧ 1 ≤ r ∧ r ≤ 2 ∧ c ≤ 1) ∨ (m = 1 ∧ r ≤ 2 ∧ (c = 2 → r = 0))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Finite V] (T : SimpleGraph V), T.IsTree → ∀ m : ℕ, (m = 1 ∨ m = 2) →\n    ∀ C : Set (Sym2 V), C ⊆ T.edgeSet →\n      ((∃ (k : ℕ) (β ℓ : V → ℕ), JoinChain T m k β ℓ ∧ joinSet T β = C) ↔\n        ((∃ (a b : V) (p : T.Walk a b), p.IsPath ∧ ∀ e ∈ C, e ∈ p.edges) ∧\n          ∀ x : V, LocalCond m {w | T.Adj x w ∧ s(x, w) ∈ C}.ncard\n            {w | T.Adj x w ∧ s(x, w) ∉ C}.ncard))\n",
+   "target_sha256": "09264792322bef6178d43c8c9a26e45859275feaa5856b78063aa1d9f795a42a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "09264792322bef6178d43c8c9a26e45859275feaa5856b78063aa1d9f795a42a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:30:45.612599116Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A block of order s is a path labeled bijectively by 1,...,s in any order. A chain is a sequence of disjoint blocks (each of order >= m); the largest label of each block is joined by an edge to label 1 of the next block; the graph is the union of the block paths and these join edges, and the joins are the edges between different blocks. 'Minimum allowed block order m' means every block has order >= m. For a vertex x, c = number of incident edges in C, r = degree of x after deleting the edges of C.",
+     "domains": "T is a finite nonempty simple undirected tree; m in {1,2}; C is a set of edges of T.",
+     "quantifiers": "For all finite trees T, all m in {1,2}, all edge sets C of T: [exists a chain with minimum block order m realising T whose set of joins is exactly C] iff [C lies on one simple path of T and for every vertex x the local condition holds].",
+     "assumptions": "T is a tree; C is a subset of the edges of T; m is 1 or 2. Local condition: for m=2: 1<=r<=2 and c<=1; for m=1: 0<=r<=2 and (c=2 implies r=0).",
+     "conclusions": "Equivalence between C being the join set of a chain (blocks of order >= m) forming T and the path+local degree conditions. The remark that requiring an actual join amounts to C nonempty is not separately asserted.",
+     "boundaries": "C = empty is allowed (one-block chain; T must then be a path, matching the local conditions r=degree<=2, and for m=2 at least 2 vertices since r>=1). m=1 allows singleton blocks (r=0, c=2).",
+     "nonvacuity": "Any path T with C empty is a one-block chain; the paper's example (two leaves attached at each end of a path, with one subdivided pendant edge) realizes chains with 2 and 3 joins.",
+     "why_useful": "Gives a purely local-plus-one-path criterion for when a prescribed set of edges is the join set, which drives the classification of trees formed by one-joining paths and the join-count intervals.",
+     "prerequisites": "Elementary tree facts (deleting edges from a forest increases component count by one; subgraph of a tree of max degree 2 is a path)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Edge sets that are exactly the joins of a chain in a tree",
+     "statement": "A block of order $s$ is a path whose vertices are labeled bijectively by $1,\\dots,s$. A chain is a sequence of disjoint blocks, each of order at least $m$; the largest label of each block is joined by an edge to label $1$ of the next block. The graph of the chain is the union of the block paths and the join edges, and the joins are the edges between different blocks. Let $T$ be a finite nonempty tree, $m\\in\\{1,2\\}$, and $C$ a set of edges of $T$. For a vertex $x$ let $c$ be the number of edges of $C$ at $x$ and $r$ the degree of $x$ after deleting the edges of $C$. Then $C$ is exactly the set of joins of a chain (all blocks of order $\\ge m$) whose graph is $T$ if and only if $C$ lies on one simple path of $T$ and, at every vertex $x$: for $m=2$, $1\\le r\\le 2$ and $c\\le 1$; for $m=1$, $0\\le r\\le 2$ and ($c=2\\Rightarrow r=0$). The case $C=\\emptyset$ is allowed (a single block, so $T$ is a path). Requiring an actual join amounts to $C\\neq\\emptyset$; this remark is not part of the formal statement.",
+     "motivation": "Pinzon, Pragel, Roberts, Marshall and Strain asked which trees arise by one-joining labeled paths. A criterion that is local at each vertex, plus a single path condition, makes it possible to decide which edge sets can be the joins. It is the tool behind the classification of trees formed this way and behind the join-count intervals.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note). It extends the Matthew-Eucaristo classification and answers the question of Pinzon, Pragel, Roberts, Marshall and Strain.",
+     "contribution": "The proof shows that deleting the join edges from a tree leaves a forest of paths, so the degree conditions $r\\le 2$ at each vertex are forced. The joins must form a chain along one path, and the conditions on $c$ and $r$ make the label orientation consistent between consecutive blocks. Conversely, any $C$ satisfying the conditions can be labeled block by block to give a chain."
+    },
+    "zh": {
+     "title": "树中恰为某条链的连接边集的边集合",
+     "statement": "阶为 $s$ 的块是一条路径，其顶点被双射地标以 $1,\\dots,s$。链是一列互不相交的块（每块阶数至少为 $m$），每个块的最大标号与下一块的标号 $1$ 之间用一条边相连。链的图是各块路径与连接边之并，连接边即连接不同块的边。设 $T$ 为有限非空树，$m\\in\\{1,2\\}$，$C$ 为 $T$ 的一个边集。对顶点 $x$，记 $c$ 为 $x$ 处属于 $C$ 的边数，$r$ 为删去 $C$ 的边之后 $x$ 的度数。则 $C$ 恰为某条链（所有块的阶数 $\\ge m$）的连接边集且该链的图为 $T$，当且仅当 $C$ 位于 $T$ 的一条简单路径上，且在每个顶点 $x$ 处：当 $m=2$ 时 $1\\le r\\le 2$ 且 $c\\le 1$；当 $m=1$ 时 $0\\le r\\le 2$ 且（$c=2\\Rightarrow r=0$）。允许 $C=\\emptyset$（单个块，此时 $T$ 为路径）。要求真正存在连接等价于 $C\\neq\\emptyset$，这一说明不属于形式化命题。",
+     "motivation": "Pinzon、Pragel、Roberts、Marshall 和 Strain 问：哪些树可由带标号路径经一次连接得到。一个在每个顶点处局部、再加一条路径条件的判据，使我们能够判定哪些边集可以是连接边集。它是分类此类树以及确定连接数区间的基本工具。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang（本文）证明。它推广了 Matthew-Eucaristo 的分类，并回答了 Pinzon、Pragel、Roberts、Marshall 和 Strain 的问题。",
+     "contribution": "证明指出：从树中删去连接边得到由路径构成的森林，因此每个顶点处 $r\\le 2$ 是必然的。连接边必须沿一条路径排成一条链，而关于 $c$ 与 $r$ 的条件保证相邻块之间标号方向一致。反之，满足条件的任意 $C$ 都可以逐块标号得到一条链。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained and elementary (only basic tree facts), and it is the criterion every other result of the paper uses.",
+     "zh": "它自成一体且较为初等（只用到树的基本事实），并且是本文其他所有结果所依赖的判据。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "JoinChain encodes blocks as fibres of β, each an induced tree with in-block degree ≤ 2 (so a path), labelled bijectively by 1..s. Every cross edge goes from the largest label of block i to label 1 of block i+1, and each such join exists. The join set is the set of cross-block edges. LocalCond matches the source table: m=2 gives 1≤r≤2 and c≤1, and m=1 gives r≤2 and (c=2→r=0). The ncard of neighbours counts C-edges and non-C-edges correctly. The path condition is a Walk.IsPath whose edges contain C, and the quantifiers (all finite trees, m∈{1,2}, C ⊆ edges) agree with the source."
+   },
+   "provenance": {
+    "whole_key": "5bc3a7178e7d4f0658eeaf9dfe76bc25bf1d06a97b6d866342f9db7389348546",
+    "child_key": "34670c014342792b02c93b0a9dc6beda13ef7c779539802a1db890f346868b19",
+    "whole_proposal_sha256": "76d8e319803249435ce8b573a4d0cd3a1ac984154367ce0fe5459a274b9f7f25",
+    "whole_audit_sha256": "525a343b667578b6919844e169a9d95cb32f51afbbb70ae45501f3dfe31c2478",
+    "proposal_sha256": "bf1ba24e64da2e02ac428ccf178eee3d9aa36d6b28a8de1d2f865ca7d255c72b",
+    "audit_sha256": "1ed70a4f45933eeef9221b6f4cea6321d9006fa45fbc200eedbe2142a50d60ff"
+   }
+  },
+  {
+   "id": "direct-392d17d7f69da52bb70c0445",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0b3755d96662df2ef834c81e1e7278fd36a5edec156d78a4e6370e334dedcec8",
+    "bytes": 16143,
+    "locator": "quote_1: bytes 6259..6330 sha256 5e33b027e614cffd3fd0d6eafe722cde3139913741ec994676c2fc74290c9789; quote_2: bytes 6428..6578 sha256 8a80d0a68b48bcbc6b36343f41c94ded8d67ba79e0551c5c018e572c40c99a93"
+   },
+   "lean": "import Mathlib\n\n-- Size of block number i (the fibre of the block-index map β), the order s of the block.\nnoncomputable def blockSize {V : Type} (β : V → ℕ) (i : ℕ) : ℕ := {v | β v = i}.ncard\n\n-- A chain of k+1 blocks (k joins) with minimum block order m realising the tree T on V:\n-- β v is the index (0..k) of the block containing v, ℓ v ∈ {1..s} is its label in its block.\n-- Each block is a path (induced subgraph is a tree, inside-block degree ≤ 2) labelled bijectively\n-- by 1..s; the only edges between blocks are the joins from the largest label of block i\n-- to the label 1 of block i+1, and one join exists between each successive pair.\ndef JoinChain {V : Type} (T : SimpleGraph V) (m k : ℕ) (β ℓ : V → ℕ) : Prop :=\n  (∀ v, β v ≤ k) ∧\n  (∀ i ≤ k, m ≤ blockSize β i) ∧\n  (∀ i ≤ k, Set.BijOn ℓ {v | β v = i} (Set.Icc 1 (blockSize β i))) ∧\n  (∀ i ≤ k, (T.induce {v | β v = i}).IsTree) ∧\n  (∀ v, {w | T.Adj v w ∧ β w = β v}.ncard ≤ 2) ∧\n  (∀ u v, T.Adj u v → β u ≠ β v →\n    (β v = β u + 1 ∧ ℓ u = blockSize β (β u) ∧ ℓ v = 1) ∨\n    (β u = β v + 1 ∧ ℓ v = blockSize β (β v) ∧ ℓ u = 1)) ∧\n  (∀ i < k, ∃ u v, β u = i ∧ β v = i + 1 ∧ ℓ u = blockSize β i ∧ ℓ v = 1 ∧ T.Adj u v)\n\n-- Marked vertex: a vertex of degree three.\ndef IsMark {V : Type} (T : SimpleGraph V) (w : V) : Prop := {x | T.Adj w x}.ncard = 3\n\n-- T is an open quipu with at least one mark (maximum degree 3, marks exist), and\n-- H = v 0, ..., v (h-1) is a path of T with marked tips containing all marks\n-- (so H is the smallest subtree containing the marks).\ndef QuipuData {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) : Prop :=\n  T.IsTree ∧ (∀ w, {x | T.Adj w x}.ncard ≤ 3) ∧ 1 ≤ h ∧ Set.InjOn v (Set.Iio h) ∧\n  (∀ i, i + 1 < h → T.Adj (v i) (v (i + 1))) ∧ IsMark T (v 0) ∧ IsMark T (v (h - 1)) ∧\n  (∀ w, IsMark T w → ∃ i < h, v i = w)\n\ndef markIdx {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) (i : ℕ) : Prop :=\n  i < h ∧ IsMark T (v i)\n\n-- length of the maximal run of marks starting at index a\nnoncomputable def runLen {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) (a : ℕ) : ℕ :=\n  sInf {l | ¬ markIdx T h v (a + l)}\n\n-- q = sum over runs R of ceil(|R|/2); ceil(l/2) = (l+1)/2 in ℕ.\nnoncomputable def qVal {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) : ℕ := by\n  classical\n  exact ∑ a ∈ Finset.range h,\n    if markIdx T h v a ∧ (a = 0 ∨ ¬ markIdx T h v (a - 1)) then (runLen T h v a + 1) / 2 else 0\n\n-- N = max number of vertices of a path containing H.\nnoncomputable def nVal {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) : ℕ :=\n  sSup {n | ∃ (a b : V) (p : T.Walk a b), p.IsPath ∧ (∀ i < h, v i ∈ p.support) ∧\n    n = p.support.length}\n\n-- a tip x of H is extendible: it has a nonleaf neighbour outside H\ndef ExtEnd {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) (x : V) : Prop :=\n  ∃ w, T.Adj x w ∧ (∀ i < h, v i ≠ w) ∧ 2 ≤ {y | T.Adj w y}.ncard\n\n-- exceptional case: h odd, all odd-indexed (1-based) vertices of H marked, neither tip extendible\ndef ExcCase {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) : Prop :=\n  Odd h ∧ (∀ i < h, Even i → IsMark T (v i)) ∧ ¬ ExtEnd T h v (v 0) ∧ ¬ ExtEnd T h v (v (h - 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Finite V] (T : SimpleGraph V) (h : ℕ) (v : ℕ → V), QuipuData T h v →\n    (∀ n : ℕ, (∃ (β ℓ : V → ℕ), JoinChain T 1 n β ℓ) ↔\n      (qVal T h v ≤ n ∧ n + 1 + qVal T h v ≤ nVal T h v)) ∧\n    (∀ n : ℕ, (∃ (β ℓ : V → ℕ), JoinChain T 2 n β ℓ) ↔\n      (¬ ExcCase T h v ∧ qVal T h v ≤ n ∧ 2 * n + 2 ≤ nVal T h v))\n",
+   "target_sha256": "94f47058b600ad2d68f4bf52e85ee5d72b15cb5554558c00cddc0cb604a873ca",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "94f47058b600ad2d68f4bf52e85ee5d72b15cb5554558c00cddc0cb604a873ca",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:30:52.436018034Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "T an open quipu (tree of max degree 3 with degree-3 vertices on a single path), nonpath. Marks = degree-three vertices. H = v_1...v_h the smallest subtree containing the marks (a path with marked ends, possibly a single mark). A run is a maximal interval of consecutive marks on H. An end of H is extendible if it has a nonleaf neighbour outside H. q = sum over runs R of ceil(|R|/2). N = max number of vertices of a path containing H. A chain with n joins = n+1 blocks; minimum block order m in {1,2}.",
+     "domains": "T finite tree; h>=1; marks and vertices as above; n a natural number (number of joins).",
+     "quantifiers": "For every open quipu T with H as above, and every integer n: a chain with exactly n joins exists iff n lies in the stated interval (with the exception for m=2).",
+     "assumptions": "T is a finite tree of maximum degree 3 with at least one mark, all marks lie on the path H whose ends are marked (open quipu, not a path).",
+     "conclusions": "m=1: chain with n joins exists iff q <= n <= N-1-q. m=2: chain with n joins exists iff q <= n <= floor((N-2)/2), except that if h is odd, every odd-indexed (1-based) vertex of H is marked and neither end of H is extendible then no chain exists for m=2.",
+     "boundaries": "Intervals may be empty (then no chain). For h=1 both ends coincide (the single mark). Exceptional case excludes everything for m=2.",
+     "nonvacuity": "The paper's example (two leaves attached to each end of a three-vertex path; subdividing one pendant edge) has q=2, N=6, giving counts 2,3 for m=1 and exactly 2 for m=2; without the subdivision the exception applies for m=2.",
+     "why_useful": "Determines every possible number of joins, answering the question of which join counts occur, with sharp endpoints.",
+     "prerequisites": "Theorem 1 (c1), matching arguments (alternating-path exchange), structure of open quipus."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Interval of attainable join counts for open quipus",
+     "statement": "Let $T$ be an open quipu that is not a path: a finite tree of maximum degree $3$ whose degree-three vertices (the marks) all lie on one path. Let $H=v_1\\cdots v_h$ be the smallest subtree containing all marks (a path with marked ends, $h\\ge1$). A run is a maximal interval of consecutive marks on $H$, and $q=\\sum_{R}\\lceil |R|/2\\rceil$ over runs $R$. Let $N$ be the maximum number of vertices of a path of $T$ containing $H$. An end of $H$ is extendible if it has a nonleaf neighbour outside $H$. A chain with $n$ joins has $n+1$ blocks. For minimum block order $m=1$: a chain with $n$ joins exists iff $q\\le n\\le N-1-q$. For $m=2$: a chain with $n$ joins exists iff $q\\le n\\le \\lfloor (N-2)/2\\rfloor$, except that if $h$ is odd, every odd-indexed vertex $v_1,v_3,\\dots$ of $H$ is marked and neither end of $H$ is extendible, then no chain exists for $m=2$.",
+     "motivation": "Having characterized when a tree is formed by one-joining labeled paths, the natural question is which numbers of joins can occur. The answer shows the attainable counts form an integer interval, with a parity obstruction when blocks must have order at least two.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), using Theorem 1 of the note (c1) and building on the Matthew-Eucaristo classification. Open quipus are due to Woo and Neumaier.",
+     "contribution": "Using the local criterion of Theorem 1, the proof reduces chains to choosing join edges along one path through $H$. The lower bound $q$ comes from a matching argument on the runs of adjacent marks, and the upper bound from the length of the longest path through $H$. An alternating-path exchange shows every intermediate value is attained, and a parity count gives the exceptional case for $m=2$."
+    },
+    "zh": {
+     "title": "开放 quipu 的可达连接数区间",
+     "statement": "设 $T$ 为非路径的开放 quipu：最大度为 $3$ 的有限树，其所有三度顶点（标记点）位于同一条路径上。设 $H=v_1\\cdots v_h$ 为包含全部标记点的最小子树（两端为标记点的路径，$h\\ge1$）。游程是 $H$ 上连续标记点构成的极大区间，$q=\\sum_{R}\\lceil |R|/2\\rceil$，对所有游程 $R$ 求和。设 $N$ 为 $T$ 中包含 $H$ 的路径的最大顶点数。若 $H$ 的某端在 $H$ 之外有一个非叶邻点，则称该端可延伸。含 $n$ 条连接边的链有 $n+1$ 个块。最小块阶数 $m=1$ 时：存在含 $n$ 条连接边的链当且仅当 $q\\le n\\le N-1-q$。$m=2$ 时：存在含 $n$ 条连接边的链当且仅当 $q\\le n\\le \\lfloor (N-2)/2\\rfloor$；但若 $h$ 为奇数，$H$ 的所有奇数位置顶点 $v_1,v_3,\\dots$ 均为标记点，且 $H$ 的两端都不可延伸，则对 $m=2$ 不存在任何链。",
+     "motivation": "在刻画了哪些树可由带标号路径一次连接得到之后，自然要问可以出现多少条连接边。结果表明可达连接数构成一个整数区间，并且当块阶数至少为二时存在奇偶障碍。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang（本文）证明，使用本文定理 1（c1），并建立在 Matthew-Eucaristo 的分类之上。开放 quipu 源于 Woo 和 Neumaier。",
+     "contribution": "利用定理 1 的局部判据，证明把链归结为沿经过 $H$ 的一条路径选取连接边。下界 $q$ 来自对相邻标记点游程的匹配论证，上界来自穿过 $H$ 的最长路径的长度。交替路径交换说明中间每个值都可取到，奇偶计数给出 $m=2$ 的例外情形。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the paper's main quantitative theorem; it needs Theorem 1 and some care with runs and parity, but is approachable once c1 is understood.",
+     "zh": "这是本文的主要定量定理；需要定理 1 以及对游程和奇偶性的细致处理，但在理解 c1 后可以入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-f51e6e2fa2398ad89ef59828"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "QuipuData gives a finite tree of maximum degree 3 whose degree-3 vertices all lie on the injective path v_0..v_{h-1} with marked tips. That is exactly H as the smallest subtree containing the marks, and h≥1 means at least one mark, so T is a nonpath open quipu. qVal sums ceil(runlen/2) over run starts, and nVal is the supremum of support lengths of paths containing H. ExtEnd (a nonleaf neighbour outside H) and ExcCase (0-based Even i is 1-based odd, h odd, neither tip extendible) follow the source. The inequalities n+1+q≤N and 2n+2≤N are equivalent to n≤N-1-q and n≤⌊(N-2)/2⌋ over ℕ. Both are stated as iff with the exception, so the Lean statement says that exactly these n are attainable."
+   },
+   "provenance": {
+    "whole_key": "5bc3a7178e7d4f0658eeaf9dfe76bc25bf1d06a97b6d866342f9db7389348546",
+    "child_key": "0e428a57c6c4407623a649d747a7cc953099a472a116d61e5093f1af0c75d973",
+    "whole_proposal_sha256": "76d8e319803249435ce8b573a4d0cd3a1ac984154367ce0fe5459a274b9f7f25",
+    "whole_audit_sha256": "525a343b667578b6919844e169a9d95cb32f51afbbb70ae45501f3dfe31c2478",
+    "proposal_sha256": "bbf7c70fd93c5c68b15290c6e36edd8d3ce818cec745ba7906ae6ad57ebf636d",
+    "audit_sha256": "099bb6e7133d0d369a07a3ec980602cc81151288d49158c75e5fdb56b8c7ce76"
+   }
+  },
+  {
+   "id": "direct-57647399c0144128b88ec419",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0b3755d96662df2ef834c81e1e7278fd36a5edec156d78a4e6370e334dedcec8",
+    "bytes": 16143,
+    "locator": "quote_1: bytes 10034..10288 sha256 fa1c6bbf8e528da27b46c19597b933d326eebc0f503f7f7b21865e8a8b637090"
+   },
+   "lean": "import Mathlib\n\n-- Size of block number i (the fibre of the block-index map β), the order s of the block.\nnoncomputable def blockSize {V : Type} (β : V → ℕ) (i : ℕ) : ℕ := {v | β v = i}.ncard\n\n-- A chain of k+1 blocks (k joins) with minimum block order m realising the tree T on V:\n-- β v is the index (0..k) of the block containing v, ℓ v ∈ {1..s} is its label in its block.\n-- Each block is a path (induced subgraph is a tree, inside-block degree ≤ 2) labelled bijectively\n-- by 1..s; the only edges between blocks are the joins from the largest label of block i\n-- to the label 1 of block i+1, and one join exists between each successive pair.\ndef JoinChain {V : Type} (T : SimpleGraph V) (m k : ℕ) (β ℓ : V → ℕ) : Prop :=\n  (∀ v, β v ≤ k) ∧\n  (∀ i ≤ k, m ≤ blockSize β i) ∧\n  (∀ i ≤ k, Set.BijOn ℓ {v | β v = i} (Set.Icc 1 (blockSize β i))) ∧\n  (∀ i ≤ k, (T.induce {v | β v = i}).IsTree) ∧\n  (∀ v, {w | T.Adj v w ∧ β w = β v}.ncard ≤ 2) ∧\n  (∀ u v, T.Adj u v → β u ≠ β v →\n    (β v = β u + 1 ∧ ℓ u = blockSize β (β u) ∧ ℓ v = 1) ∨\n    (β u = β v + 1 ∧ ℓ v = blockSize β (β v) ∧ ℓ u = 1)) ∧\n  (∀ i < k, ∃ u v, β u = i ∧ β v = i + 1 ∧ ℓ u = blockSize β i ∧ ℓ v = 1 ∧ T.Adj u v)\n\n-- Marked vertex: a vertex of degree three.\ndef IsMark {V : Type} (T : SimpleGraph V) (w : V) : Prop := {x | T.Adj w x}.ncard = 3\n\n-- T is an open quipu with at least one mark (maximum degree 3, marks exist), and\n-- H = v 0, ..., v (h-1) is a path of T with marked tips containing all marks\n-- (so H is the smallest subtree containing the marks).\ndef QuipuData {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) : Prop :=\n  T.IsTree ∧ (∀ w, {x | T.Adj w x}.ncard ≤ 3) ∧ 1 ≤ h ∧ Set.InjOn v (Set.Iio h) ∧\n  (∀ i, i + 1 < h → T.Adj (v i) (v (i + 1))) ∧ IsMark T (v 0) ∧ IsMark T (v (h - 1)) ∧\n  (∀ w, IsMark T w → ∃ i < h, v i = w)\n\ndef markIdx {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) (i : ℕ) : Prop :=\n  i < h ∧ IsMark T (v i)\n\n-- length of the maximal run of marks starting at index a\nnoncomputable def runLen {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) (a : ℕ) : ℕ :=\n  sInf {l | ¬ markIdx T h v (a + l)}\n\n-- q = sum over runs R of ceil(|R|/2); ceil(l/2) = (l+1)/2 in ℕ.\nnoncomputable def qVal {V : Type} (T : SimpleGraph V) (h : ℕ) (v : ℕ → V) : ℕ := by\n  classical\n  exact ∑ a ∈ Finset.range h,\n    if markIdx T h v a ∧ (a = 0 ∨ ¬ markIdx T h v (a - 1)) then (runLen T h v a + 1) / 2 else 0\n\n-- ordinary partition of V into k nonempty parts, each inducing a path\ndef IsPathPartition {V : Type} (T : SimpleGraph V) (k : ℕ) (β : V → ℕ) : Prop :=\n  (∀ v, β v < k) ∧ (∀ i < k, ∃ v, β v = i) ∧ (∀ i < k, (T.induce {v | β v = i}).IsTree) ∧\n  (∀ v, {w | T.Adj v w ∧ β w = β v}.ncard ≤ 2)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (V : Type) [Finite V] (T : SimpleGraph V) (h : ℕ) (v : ℕ → V), QuipuData T h v →\n    (∀ m : ℕ, (m = 1 ∨ m = 2) → (∃ (k : ℕ) (β ℓ : V → ℕ), JoinChain T m k β ℓ) →\n      (∃ (β ℓ : V → ℕ), JoinChain T m (qVal T h v) β ℓ) ∧\n      (∀ (k : ℕ) (β ℓ : V → ℕ), JoinChain T m k β ℓ → qVal T h v ≤ k)) ∧\n    ((∃ β : V → ℕ, IsPathPartition T (qVal T h v + 1) β) ∧\n      (∀ (k : ℕ) (β : V → ℕ), IsPathPartition T k β → qVal T h v + 1 ≤ k)) ∧\n    ((({w | IsMark T w}.ncard + 1) / 2 ≤ qVal T h v) ∧ qVal T h v ≤ {w | IsMark T w}.ncard)) ∧\n  (∀ b : ℕ, 1 ≤ b →\n    (∃ (V : Type) (_ : Finite V) (T : SimpleGraph V) (h : ℕ) (v : ℕ → V),\n        QuipuData T h v ∧ {w | IsMark T w}.ncard = b ∧ qVal T h v = (b + 1) / 2) ∧\n    (∃ (V : Type) (_ : Finite V) (T : SimpleGraph V) (h : ℕ) (v : ℕ → V),\n        QuipuData T h v ∧ {w | IsMark T w}.ncard = b ∧ qVal T h v = b))\n",
+   "target_sha256": "656730782818072b959533777535e18244e774981886f719ba66605417f1eb91",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "656730782818072b959533777535e18244e774981886f719ba66605417f1eb91",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:30:58.950494419Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c2 (marks, H, runs, q). Ordinary path partition: partition of the vertex set into parts each inducing a path. b = number of marks.",
+     "domains": "T finite open quipu with at least one mark; b >= 1 natural number.",
+     "quantifiers": "For every such T: for each convention m in {1,2} for which a chain exists, the least number of joins is q (blocks 1+q); the least number of parts of a path partition is 1+q; ceil(b/2) <= q <= b; and for every b>=1 both extremes q=ceil(b/2) and q=b are attained by some open quipu with b marks.",
+     "assumptions": "T open quipu (maximum degree 3, marks on a path) with b marks.",
+     "conclusions": "Min number of blocks = 1+q under either feasible convention (m=1 and m=2 where feasible); same as minimum path partition size; sharp bounds 1+ceil(b/2) and 1+b on the minimum.",
+     "boundaries": "m=2 is only claimed where a chain exists (not the exceptional case). b=1 gives q=1 in both extremes.",
+     "nonvacuity": "Paper: both patterns occur for each b>=1 by placing the marks consecutively or two steps apart on a path with two extra vertices at each end and adding a leaf at each mark.",
+     "why_useful": "Sharpens the block bound of the Matthew-Eucaristo collection and links join chains to ordinary path partitions (Lu-Zhou).",
+     "prerequisites": "Theorem 2 (c2), edge counting for path partitions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimum number of blocks equals one plus q, matching the minimum path partition",
+     "statement": "Let $T$ be an open quipu with $b\\ge1$ marks, and let $q$ be as in the join-count interval theorem (sum over runs of consecutive marks of $\\lceil |R|/2\\rceil$). For each convention $m\\in\\{1,2\\}$ for which a chain exists, the minimum number of blocks of a chain forming $T$ is $1+q$, that is, the least number of joins is $q$. The minimum number of parts in a partition of the vertex set of $T$ into parts each inducing a path (an ordinary path partition) is also $1+q$. Moreover $\\lceil b/2\\rceil\\le q\\le b$, and for every $b\\ge1$ both extremes $q=\\lceil b/2\\rceil$ and $q=b$ are attained by some open quipu with $b$ marks. So the sharp bounds on the minimum number of blocks are $1+\\lceil b/2\\rceil$ and $1+b$.",
+     "motivation": "The earlier Matthew-Eucaristo collection bounded the number of blocks; this result pins down the minimum exactly and connects one-joined chains with ordinary partitions of a tree into paths.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note). The ordinary minimum path partition also follows from Theorem 13 of Lu and Zhou and relates to Gomez-Wakabayashi.",
+     "contribution": "The minimum $q$ is the lower endpoint of the interval from the join-count theorem, so the chain statement follows from it. For ordinary path partitions, an edge-counting argument shows $1+q$ parts are necessary and sufficient. The bounds on $q$ follow from run lengths, and sharpness is shown by placing marks consecutively or two steps apart on a path with extra vertices at each end and a leaf at each mark."
+    },
+    "zh": {
+     "title": "最少块数等于 1+q，与最小路径划分一致",
+     "statement": "设 $T$ 为有 $b\\ge1$ 个标记点的开放 quipu，$q$ 如连接数区间定理中所定义（对连续标记点的各游程 $R$ 求 $\\lceil |R|/2\\rceil$ 之和）。对每个使链存在的约定 $m\\in\\{1,2\\}$，形成 $T$ 的链的最少块数为 $1+q$，即最少连接数为 $q$。把 $T$ 的顶点集划分成每部分导出一条路径的若干部分（普通路径划分），其最少部分数也是 $1+q$。此外 $\\lceil b/2\\rceil\\le q\\le b$，且对每个 $b\\ge1$，两个极端 $q=\\lceil b/2\\rceil$ 与 $q=b$ 都可被某个含 $b$ 个标记点的开放 quipu 取到。因此最少块数的紧界为 $1+\\lceil b/2\\rceil$ 与 $1+b$。",
+     "motivation": "此前 Matthew-Eucaristo 的结果只给出块数的界；此结果精确确定了最小值，并把一次连接的链与树的普通路径划分联系起来。",
+     "credit": "Haobo Ma 和 Wenlin Zhang（本文）。普通最小路径划分也可由 Lu 和 Zhou 的定理 13 得到，并与 Gomez-Wakabayashi 相关。",
+     "contribution": "最小值 $q$ 即连接数定理中区间的下端点，因此关于链的结论由该定理得出。对于普通路径划分，边数计算表明 $1+q$ 个部分既必要又充分。$q$ 的界由游程长度得到，紧性则通过在一条两端各有额外顶点的路径上，把标记点连续放置或相隔两步放置，并在每个标记点处加一片叶子来说明。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A clean corollary of the interval theorem with an independent edge-counting argument for path partitions.",
+     "zh": "它是区间定理的清晰推论，并含有关于路径划分的独立的边数计算论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-392d17d7f69da52bb70c0445"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement says the following. If a chain exists for m, then a chain with q joins (1+q blocks) exists and every chain has k≥q. A path partition with q+1 parts exists and every partition has ≥q+1 parts. ⌈b/2⌉≤q≤b. For each b≥1 there are open quipus attaining both extremes. This covers the source's 'minimum is 1+q under either feasible convention', 'also the minimum ordinary path partition' and the sharp bounds 1+⌈b/2⌉ and 1+b. IsPathPartition (nonempty fibres, induced trees, in-part degree ≤2) is a faithful definition of an ordinary path partition. The conclusion is conditioned on chain existence, which matches 'feasible'."
+   },
+   "provenance": {
+    "whole_key": "5bc3a7178e7d4f0658eeaf9dfe76bc25bf1d06a97b6d866342f9db7389348546",
+    "child_key": "a6e135ab1e8f6feda28daee81aa8ef7d66103584e9f2e2b7c0eed532a3a558ca",
+    "whole_proposal_sha256": "76d8e319803249435ce8b573a4d0cd3a1ac984154367ce0fe5459a274b9f7f25",
+    "whole_audit_sha256": "525a343b667578b6919844e169a9d95cb32f51afbbb70ae45501f3dfe31c2478",
+    "proposal_sha256": "1cc0e6e8b1e16e15307d8fee5e19abfd03df236a600d7511425e8fe0c8fe21e3",
+    "audit_sha256": "fd30ce7fd0198b6c8e706644a4b2d10b2ada2cf9182c845f056db8522bf0eeab"
+   }
+  },
+  {
+   "id": "direct-398b75312484bacf1b70810a",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0b3755d96662df2ef834c81e1e7278fd36a5edec156d78a4e6370e334dedcec8",
+    "bytes": 16143,
+    "locator": "quote_1: bytes 11577..11775 sha256 6011ce392b5d2d1e675784aaee1b2f23ef8a0b16e8269d3aaf12f1b68eb980d3"
+   },
+   "lean": "import Mathlib\n\n-- Size of block number i (the fibre of the block-index map β), the order s of the block.\nnoncomputable def blockSize {V : Type} (β : V → ℕ) (i : ℕ) : ℕ := {v | β v = i}.ncard\n\n-- A chain of k+1 blocks (k joins) with minimum block order m realising the tree T on V:\n-- β v is the index (0..k) of the block containing v, ℓ v ∈ {1..s} is its label in its block.\n-- Each block is a path (induced subgraph is a tree, inside-block degree ≤ 2) labelled bijectively\n-- by 1..s; the only edges between blocks are the joins from the largest label of block i\n-- to the label 1 of block i+1, and one join exists between each successive pair.\ndef JoinChain {V : Type} (T : SimpleGraph V) (m k : ℕ) (β ℓ : V → ℕ) : Prop :=\n  (∀ v, β v ≤ k) ∧\n  (∀ i ≤ k, m ≤ blockSize β i) ∧\n  (∀ i ≤ k, Set.BijOn ℓ {v | β v = i} (Set.Icc 1 (blockSize β i))) ∧\n  (∀ i ≤ k, (T.induce {v | β v = i}).IsTree) ∧\n  (∀ v, {w | T.Adj v w ∧ β w = β v}.ncard ≤ 2) ∧\n  (∀ u v, T.Adj u v → β u ≠ β v →\n    (β v = β u + 1 ∧ ℓ u = blockSize β (β u) ∧ ℓ v = 1) ∨\n    (β u = β v + 1 ∧ ℓ v = blockSize β (β v) ∧ ℓ u = 1)) ∧\n  (∀ i < k, ∃ u v, β u = i ∧ β v = i + 1 ∧ ℓ u = blockSize β i ∧ ℓ v = 1 ∧ T.Adj u v)\n\n-- Parent in the tree X obtained by adding two leaves to each leaf of K_{1,3}:\n-- vertices of X are Fin 10 (0 centre, 1-3 its neighbours, 4,5 leaves of 1, 6,7 of 2, 8,9 of 3);\n-- edge number i (i : Fin 9) joins parent i to child i+1.\ndef xParent : Fin 9 → Fin 10 := ![0, 0, 0, 1, 1, 2, 2, 3, 3]\n\n-- T contains K_{1,4} as a subgraph.\ndef ContainsK14 {V : Type} (T : SimpleGraph V) : Prop :=\n  ∃ f : Fin 5 → V, Function.Injective f ∧ ∀ i : Fin 4, T.Adj (f 0) (f i.succ)\n\n-- T contains a subdivision of X as a subgraph: branch vertices f injective, each edge of X replaced\n-- by a path of T, the paths having pairwise disjoint interiors that avoid all branch vertices.\ndef ContainsSubdivX {V : Type} (T : SimpleGraph V) : Prop :=\n  ∃ (f : Fin 10 → V) (p : (i : Fin 9) → T.Walk (f (xParent i)) (f i.succ)),\n    Function.Injective f ∧ (∀ i, (p i).IsPath) ∧\n    (∀ i x, x ∈ (p i).support.tail.dropLast → ∀ y, f y ≠ x) ∧\n    (∀ i j x, i ≠ j → x ∈ (p i).support.tail.dropLast → x ∉ (p j).support.tail.dropLast)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Finite V] (T : SimpleGraph V), T.IsTree →\n    ((∃ (k : ℕ) (β ℓ : V → ℕ), JoinChain T 1 k β ℓ) ↔ (¬ ContainsK14 T ∧ ¬ ContainsSubdivX T))\n",
+   "target_sha256": "b9378dde78bf2a0c855cc9b31a571a4af738294086a4e40d53fd42f329e33fff",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b9378dde78bf2a0c855cc9b31a571a4af738294086a4e40d53fd42f329e33fff",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:05.562831894Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Chain with m=1 (as in c1). X = the tree obtained from K_{1,3} by adding two leaves to each of its three leaves (10 vertices). 'Contains a subdivision of X as a subgraph' = there are injective branch vertices and internally disjoint paths of T replacing the edges of X, interiors avoiding the branch vertices.",
+     "domains": "T a finite nonempty tree.",
+     "quantifiers": "For all finite trees T: T is formed by some chain with singleton blocks allowed iff T contains no K_{1,4} subgraph and no subdivision of X as a subgraph.",
+     "assumptions": "T is a finite tree.",
+     "conclusions": "Equivalence of chain-existence (m=1) with the two forbidden-subgraph conditions.",
+     "boundaries": "Paths trivially admit chains (single block) and contain neither forbidden subgraph.",
+     "nonvacuity": "Paths and open quipus satisfy both sides; K_{1,4} satisfies neither side.",
+     "why_useful": "Forbidden-subgraph characterization of trees formed by one-joining paths (the Matthew-Eucaristo Theorem 1 in subgraph language).",
+     "prerequisites": "Theorem 1 (c1), characterization of open quipus."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "With singleton blocks, a tree admits a chain iff it avoids a four-leaf star and a subdivision of a ten-vertex tree",
+     "statement": "Let $X$ be the 10-vertex tree obtained from $K_{1,3}$ by adding two leaves to each of its three leaves. For a finite tree $T$, the following are equivalent: (i) $T$ is the graph of some chain with singleton blocks allowed (minimum block order $m=1$); (ii) $T$ contains no $K_{1,4}$ as a subgraph and no subdivision of $X$ as a subgraph. A subdivision of $X$ in $T$ consists of distinct branch vertices and internally disjoint paths of $T$ replacing the edges of $X$, whose interiors avoid the branch vertices.",
+     "motivation": "It restates the Matthew-Eucaristo characterization of trees formed by one-joining paths in forbidden-subgraph language, which is often easier to apply.",
+     "credit": "Stated as a corollary citing Theorem 1 of the Matthew-Eucaristo collection, with a proof given in this note by Haobo Ma and Wenlin Zhang. Open quipus are due to Woo and Neumaier.",
+     "contribution": "Using the local criterion of Theorem 1 and the characterization of open quipus, trees with a chain are exactly paths and open quipus. A tree avoiding $K_{1,4}$ and a subdivision of $X$ has maximum degree at most $3$ with its degree-three vertices on a single path, and conversely such trees contain neither forbidden subgraph."
+    },
+    "zh": {
+     "title": "允许单点块时，树存在链当且仅当不含四叶星及十顶点树的细分",
+     "statement": "设 $X$ 为由 $K_{1,3}$ 在其三片叶子上各添加两片叶子得到的 10 顶点树。对有限树 $T$，下列等价：(i) $T$ 是某条允许单点块（最小块阶数 $m=1$）的链的图；(ii) $T$ 不含子图 $K_{1,4}$，也不含 $X$ 的细分作为子图。$T$ 中 $X$ 的细分指：一组互异的分支顶点，以及 $T$ 中代替 $X$ 的各条边、内部互不相交且内部不含分支顶点的路径。",
+     "motivation": "它用禁止子图的语言重述了 Matthew-Eucaristo 关于哪些树可由路径一次连接得到的刻画，这种形式往往更便于应用。",
+     "credit": "作为推论陈述，引用 Matthew-Eucaristo 文集的定理 1，证明由本文 Haobo Ma 和 Wenlin Zhang 给出。开放 quipu 源于 Woo 和 Neumaier。",
+     "contribution": "利用定理 1 的局部判据以及开放 quipu 的刻画，存在链的树恰为路径与开放 quipu。不含 $K_{1,4}$ 与 $X$ 的细分的树，最大度至多为 $3$ 且三度顶点位于同一条路径上；反之这样的树也不含这两种禁止子图。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the full structural characterization of open quipus and a careful treatment of subdivisions, so it is the most involved to formalize.",
+     "zh": "它需要开放 quipu 的完整结构刻画以及对细分的细致处理，是最复杂的形式化目标。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-f51e6e2fa2398ad89ef59828"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Chain existence is JoinChain with m=1 for some k, as in c1. ContainsK14 is an injective Fin 5 map with the centre adjacent to the other four. ContainsSubdivX takes an injective Fin 10 map and, for each of the 9 edges of X, a Walk that is a path between the images. The parent array [0,0,0,1,1,2,2,3,3] (index i is the edge from parent to child i+1) correctly encodes K_{1,3} plus two leaves at each of its three leaves. Path interiors (support.tail.dropLast) are pairwise disjoint and avoid all branch vertices, which is the standard subdivision-as-subgraph notion. The iff over all finite trees matches the corollary."
+   },
+   "provenance": {
+    "whole_key": "5bc3a7178e7d4f0658eeaf9dfe76bc25bf1d06a97b6d866342f9db7389348546",
+    "child_key": "04472cb77bf00832cd3af15eb1e56ebfdfa5bd60a69d67b4c87a8e6fe77d239d",
+    "whole_proposal_sha256": "76d8e319803249435ce8b573a4d0cd3a1ac984154367ce0fe5459a274b9f7f25",
+    "whole_audit_sha256": "525a343b667578b6919844e169a9d95cb32f51afbbb70ae45501f3dfe31c2478",
+    "proposal_sha256": "b87c670e47455ff2f78ba8b477e323f48138a1fe7bcc8a11e325104f82e510fe",
+    "audit_sha256": "ccffbe8e90c1616fa94bf412c72feb2df78371f37637aeb30739b636afa38271"
+   }
+  },
+  {
+   "id": "direct-248292689fad126549d52ffe",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "0b3755d96662df2ef834c81e1e7278fd36a5edec156d78a4e6370e334dedcec8",
+    "bytes": 16143,
+    "locator": "quote_1: bytes 12228..12395 sha256 f82bdad9bdf2478602ff99ed743c37d1571720998a6d73168a8a60efc872a083"
+   },
+   "lean": "import Mathlib\n\n-- k disjoint trees (the parts of part, indexed 0..k-1), j distinct edges joining each successive\n-- pair of parts and no other edges between parts; excess = number of edges minus (number of vertices minus 1).\ndef wishpool_target_prop : Prop :=\n  ∀ (j k : ℕ), 1 ≤ j → 1 ≤ k → ∀ (V : Type) [Finite V] (G : SimpleGraph V) (part : V → ℕ),\n    (∀ v, part v < k) → (∀ i < k, ∃ v, part v = i) →\n    (∀ i < k, (G.induce {v | part v = i}).IsTree) →\n    (∀ u v, G.Adj u v → part u ≠ part v → part u + 1 = part v ∨ part v + 1 = part u) →\n    (∀ i, i + 1 < k →\n      {e | e ∈ G.edgeSet ∧ ∃ u v, e = s(u, v) ∧ part u = i ∧ part v = i + 1}.ncard = j) →\n    ((G.edgeSet.ncard : ℤ) - ((Nat.card V : ℤ) - 1) = ((j : ℤ) - 1) * ((k : ℤ) - 1)) ∧\n    (2 ≤ j → 2 ≤ k → ¬ G.IsTree)\n",
+   "target_sha256": "78daecc4ef9dc87a6dc038d45fda8bf1fd75892115965c496ff531b189c8aef1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "78daecc4ef9dc87a6dc038d45fda8bf1fd75892115965c496ff531b189c8aef1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:13.529088871Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Chain of k disjoint trees: graph G whose vertex set is partitioned into k trees F_0..F_{k-1}; the only edges between parts are j distinct edges between F_i and F_{i+1} for each i<k-1. Excess over a spanning tree = |E| - (|V| - 1).",
+     "domains": "j,k natural numbers >= 1; G finite simple graph; parts indexed 0..k-1.",
+     "quantifiers": "For all j,k>=1 and every such chain graph G: |E(G)| - (|V(G)|-1) = (j-1)(k-1); and if j>=2 and k>=2 then G is not a tree.",
+     "assumptions": "Each part induces a tree, parts nonempty, no edges between non-consecutive parts, exactly j edges between each successive pair.",
+     "conclusions": "Excess edge count (j-1)(k-1) (computed in the integers); consequently a genuine j-join (k>=2) with j>=2 is never a tree.",
+     "boundaries": "k=1 (no joins) gives excess 0; j=1 gives excess 0 (tree).",
+     "nonvacuity": "Any chain of k>=1 paths with j=1 joins (a tree) satisfies the hypotheses; j=2,k=2 two edges between two trees is a nonempty instance.",
+     "why_useful": "Shows only 1-joins of trees can give trees, explaining why the tree question is about 1-joins.",
+     "prerequisites": "Edge count of a tree (n-1 edges)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Excess edges of a chain of trees joined by several edges",
+     "statement": "Let $j,k\\ge1$. Let $G$ be a finite simple graph whose vertex set is partitioned into $k$ nonempty parts $F_0,\\dots,F_{k-1}$, each inducing a tree, such that the only edges between different parts are exactly $j$ distinct edges between $F_i$ and $F_{i+1}$ for each $i<k-1$. Then the number of edges in excess of a spanning tree, $|E(G)|-(|V(G)|-1)$, equals $(j-1)(k-1)$. Consequently, if $j\\ge2$ and $k\\ge2$, then $G$ is not a tree.",
+     "motivation": "It explains why the question about trees concerns only joins by a single edge: joining by $j\\ge2$ edges always creates cycles.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note).",
+     "contribution": "Each part contributes (number of its vertices) $-1$ edges, and the joins contribute $j(k-1)$ edges. Summing gives $|V|-k+j(k-1)$ edges, so the excess over $|V|-1$ is $(j-1)(k-1)$, which is positive when $j,k\\ge2$."
+    },
+    "zh": {
+     "title": "由多条边连接的树链的多余边数",
+     "statement": "设 $j,k\\ge1$。设 $G$ 为有限简单图，其顶点集被划分为 $k$ 个非空部分 $F_0,\\dots,F_{k-1}$，每个部分导出一棵树，且不同部分之间的边恰为：对每个 $i<k-1$，$F_i$ 与 $F_{i+1}$ 之间恰有 $j$ 条互异的边。则超出生成树的边数 $|E(G)|-(|V(G)|-1)$ 等于 $(j-1)(k-1)$。因此当 $j\\ge2$ 且 $k\\ge2$ 时，$G$ 不是树。",
+     "motivation": "它解释了为什么关于树的问题只涉及单边连接：用 $j\\ge2$ 条边连接必然产生圈。",
+     "credit": "Haobo Ma 和 Wenlin Zhang（本文）。",
+     "contribution": "每个部分贡献（其顶点数）$-1$ 条边，连接边共贡献 $j(k-1)$ 条。求和得边数为 $|V|-k+j(k-1)$，故相对 $|V|-1$ 的多余边数为 $(j-1)(k-1)$，当 $j,k\\ge2$ 时为正。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A short, self-contained edge-counting argument that needs only the fact that a tree on $n$ vertices has $n-1$ edges.",
+     "zh": "一个简短且自成一体的边数计算论证，只需要 $n$ 个顶点的树有 $n-1$ 条边这一事实。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement gives k nonempty parts that induce trees, cross edges only between consecutive parts, and exactly j edges between parts i and i+1, for j,k≥1. It concludes that edges minus (|V|-1) equals (j-1)(k-1), computed in ℤ, which avoids truncated subtraction. It also concludes that G is not a tree when j≥2 and k≥2, which is the 'genuine j-join' reading of the source. The hypotheses are satisfiable, for example j=2, k=2 with two single-vertex parts and a simple graph, or larger parts. The count (n-k)+j(k-1)-(n-1)=(j-1)(k-1) is consistent with the source proof."
+   },
+   "provenance": {
+    "whole_key": "5bc3a7178e7d4f0658eeaf9dfe76bc25bf1d06a97b6d866342f9db7389348546",
+    "child_key": "e4647308756cfef5ed900e97cd4a3c482dc13041faa263241430ac8d19bb0214",
+    "whole_proposal_sha256": "76d8e319803249435ce8b573a4d0cd3a1ac984154367ce0fe5459a274b9f7f25",
+    "whole_audit_sha256": "525a343b667578b6919844e169a9d95cb32f51afbbb70ae45501f3dfe31c2478",
+    "proposal_sha256": "70859f5839582f27b1729a19a40a7f81d977dd5a15af3524457daf9d6b69c726",
+    "audit_sha256": "2d6e0866a673c11647ff0cfcf63a1460e581e19aaa4172e9a8bc724b84cd01da"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

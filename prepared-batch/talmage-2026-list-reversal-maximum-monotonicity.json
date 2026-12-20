@@ -1,0 +1,511 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "talmage-2026-list-reversal-maximum-monotonicity",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25428831-a-sharp-threshold-for-list-reversal-extending-levinstein-s-disproof-of",
+  "revision": "1a5da760ef69bf8650a432065891636119bab942",
+  "tree": "5582dd6741f156732ac610624cc9d4c4a2612007"
+ },
+ "archive_sha256": "89e63ea6f1edf563a563073da153728dece93ba0a144c8f4f406e191f24b1086",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 5495, \"sha256\": \"89e63ea6f1edf563a563073da153728dece93ba0a144c8f4f406e191f24b1086\", \"url\": \"/api/v1/collected-papers/talmage-2026-list-reversal-maximum-monotonicity/files/source?version=1\"}, \"work\": \"talmage-2026-list-reversal-maximum-monotonicity\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-7301846a56ace967134b5e2b",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "bab62477e3c4c047096dba85ea11ebc6a74fc07a170f32a989c4dcc14d2225a4",
+    "bytes": 12099,
+    "locator": "quote_1: bytes 3752..3822 sha256 2029c24342f1492304ac715ce37b95f26060da5b6cded3b6062ddf9b818e2687"
+   },
+   "lean": "import Mathlib\n\n-- Muñiz's list reversal game (source, Section 1): entries must be distinct positive\n-- integers at most the cap.\ndef mzValid (cap : ℕ) (l : List ℕ) : Prop :=\n  l.Nodup ∧ ∀ x ∈ l, 0 < x ∧ x ≤ cap\n\n-- A move splits one entry into two positive summands (either order), or combines two\n-- adjacent entries into their sum; both lists must be valid.\ndef mzStep (cap : ℕ) (l l' : List ℕ) : Prop :=\n  mzValid cap l ∧ mzValid cap l' ∧\n    ∃ (p q : List ℕ) (a b c : ℕ), a = b + c ∧\n      ((l = p ++ [a] ++ q ∧ l' = p ++ [b, c] ++ q) ∨\n       (l = p ++ [b, c] ++ q ∧ l' = p ++ [a] ++ q))\n\n-- Maximum of a list of naturals (0 for the empty list).\ndef mzMax (l : List ℕ) : ℕ := l.foldr max 0\n\n-- Moves restricted to intermediate lists of length at most B.\ndef mzReach (cap B : ℕ) (l l' : List ℕ) : Prop :=\n  Relation.ReflTransGen (fun a b => mzStep cap a b ∧ a.length ≤ B ∧ b.length ≤ B) l l'\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k m n : ℕ) (l l' : List ℕ),\n    l.length = k → mzValid n l → n ∈ l → m ∈ l → m < n → 3 ≤ m →\n    (∀ x ∈ l, x ≠ n → x ≤ m) → 2 * m + 3 ≤ n →\n    l'.Perm l → mzReach n (k + 1) l l'\n",
+   "target_sha256": "a73107d77abd9857512f397134fb34b886d526cb7ccf6a608aa0394552ab0a02",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a73107d77abd9857512f397134fb34b886d526cb7ccf6a608aa0394552ab0a02",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:42.769742429Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Muñiz's game: a list is a finite sequence of distinct positive integers each at most the cap (the initial maximum n). A move splits one entry a into two consecutive positive summands b,c with b+c=a (either order), or combines two adjacent entries into their sum; every list produced must again have distinct positive entries at most the cap. 'Intermediate length at most k+1' means all lists along the path have length at most k+1.",
+     "domains": "k, m, n natural numbers; the list is a list of positive integers of length k; target is any permutation of the list.",
+     "quantifiers": "For all lists of length k (distinct positive entries) whose largest entry is n and second-largest entry is m, with n>m>=3 and n>=2m+3, for every permutation of the list, there is a sequence of moves with cap n from the list to the permutation with all intermediate lists of length <= k+1.",
+     "assumptions": "n is the largest entry and m the second-largest (n>m>=3), n>=2m+3; cap equals n.",
+     "conclusions": "Every rearrangement of the list is reachable by legal moves, all intermediate lists having length at most k+1.",
+     "boundaries": "n=2m+3 and n=2m+4 are included (treated via the special d=1,2 argument); k>=2 since both n and m occur. Identity permutation trivially included.",
+     "nonvacuity": "E.g. m=3, n=9, list (1,2,9,3) (paper's Theorem 3 reverses it with six moves, intermediate length at most 5).",
+     "why_useful": "Gives a sharp threshold for complete freedom of order and yields the failure of Talmage's monotonicity conjecture at every length.",
+     "prerequisites": "Elementary explicit move sequences: moving the maximum past a small entry, exchanging small neighbours, and special sequences for d=1,2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every permutation is reachable once the maximum is at least twice the second-largest entry plus three",
+     "statement": "Game (Muñiz's list-reversal game): a list is a finite sequence of distinct positive integers, each at most a cap. A move either splits one entry $a$ into two adjacent entries $b,c$ (in either order) with $b+c=a$, or combines two adjacent entries into their sum; both the list before and after must have distinct positive entries at most the cap. Let $l$ be a list of length $k$ with largest entry $n$ and second-largest entry $m$, where $n>m\\ge3$ and $n\\ge 2m+3$; the cap is $n$. Then every permutation of $l$ can be reached from $l$ by legal moves, with all intermediate lists of length at most $k+1$.",
+     "motivation": "It gives a sharp threshold at which a list has complete freedom of ordering, and it yields the failure of Talmage's monotonicity conjecture at every length.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note, extending Levinstein's disproof of Talmage's conjecture; the game is due to Muñiz.",
+     "contribution": "The proof uses explicit move sequences: moving the maximum past a small entry, exchanging neighbouring small entries, and special sequences for the boundary cases $n=2m+3$ and $n=2m+4$. All intermediate lists have length at most $k+1$."
+    },
+    "zh": {
+     "title": "当最大项至少为次大项的两倍加三时，每个排列均可到达",
+     "statement": "游戏（Muñiz 的列表反转游戏）：列表是由互不相同的正整数构成的有限序列，每项不超过上限（cap）。一次操作要么把某一项 $a$ 拆成相邻两项 $b,c$（顺序任意）且 $b+c=a$，要么把相邻两项合并为它们的和；操作前后的列表都必须由互不相同、不超过上限的正整数构成。设 $l$ 是长度为 $k$ 的列表，最大项为 $n$，次大项为 $m$，且 $n>m\\ge3$、$n\\ge 2m+3$；上限为 $n$。则 $l$ 的每个排列都可由合法操作从 $l$ 到达，且所有中间列表长度至多为 $k+1$。",
+     "motivation": "它给出了排列顺序完全自由的一个最优（sharp）阈值，并推出 Talmage 单调性猜想在每个长度下都不成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明，推广了 Levinstein 对 Talmage 猜想的否定；该游戏由 Muñiz 提出。",
+     "contribution": "证明使用显式的操作序列：把最大项越过一个小项、交换相邻的小项，以及针对边界情形 $n=2m+3$ 与 $n=2m+4$ 的特殊序列。所有中间列表长度至多为 $k+1$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The main general theorem; its proof is an explicit but case-heavy construction.",
+     "zh": "这是主要的一般性定理；其证明是显式但情形较多的构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mzValid/mzStep encode the source game: distinct positive entries at most the cap, with split into two positive summands in either order or combine of adjacent entries, and both lists valid. The hypotheses n ∈ l, m ∈ l, m<n, 3≤m, all other entries ≤ m, 2m+3≤n correctly say n and m are the largest and second-largest entries with n≥2m+3. The conclusion (every permutation reachable, with every list along the path of length ≤ k+1, cap n) is exactly Theorem 1 part one, and the hypotheses are satisfiable (e.g. (1,2,9,3))."
+   },
+   "provenance": {
+    "whole_key": "2eb100d92548141c9029b6218a563ec18daee62cb469bb32b4f6e928ecd6482c",
+    "child_key": "8cd8b504238c725e3bc982c55531128f294061815a23d91faec8cacd8131de71",
+    "whole_proposal_sha256": "162bcad5f4bebd8f84d0d1bd5b710bfa33507aa96db2fec833a2e3706af2aa19",
+    "whole_audit_sha256": "ecefe12b0a333c4c5b815f4e77afe0b1cce5354a0827c1bbd3d207ccb4d5019c",
+    "proposal_sha256": "652887f85d13c0f6e29c5cd8a38d90f0746fe6f4e2cc1565789e99945bd1a9c0",
+    "audit_sha256": "20aae108a4c1d832df58f9d33ff0fe501712a9d4135a98cfee4cf7394faf8a74"
+   }
+  },
+  {
+   "id": "direct-2d5ad09f92cf3a48f440af0a",
+   "candidate": "c2",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "bab62477e3c4c047096dba85ea11ebc6a74fc07a170f32a989c4dcc14d2225a4",
+    "bytes": 12099,
+    "locator": "quote_1: bytes 3823..3881 sha256 64da08a8d8f65ab6475129198a482b5a8e1e5e5046f7fc70d8827dbed42d3622"
+   },
+   "lean": "import Mathlib\n\n-- Muñiz's list reversal game (source, Section 1): entries must be distinct positive\n-- integers at most the cap.\ndef mzValid (cap : ℕ) (l : List ℕ) : Prop :=\n  l.Nodup ∧ ∀ x ∈ l, 0 < x ∧ x ≤ cap\n\n-- A move splits one entry into two positive summands (either order), or combines two\n-- adjacent entries into their sum; both lists must be valid.\ndef mzStep (cap : ℕ) (l l' : List ℕ) : Prop :=\n  mzValid cap l ∧ mzValid cap l' ∧\n    ∃ (p q : List ℕ) (a b c : ℕ), a = b + c ∧\n      ((l = p ++ [a] ++ q ∧ l' = p ++ [b, c] ++ q) ∨\n       (l = p ++ [b, c] ++ q ∧ l' = p ++ [a] ++ q))\n\n-- Sharpness in Theorem 1: for every m ≥ 3 some list with largest entry 2m+2 and\n-- second-largest entry m is not reversible.\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 3 ≤ m → ∃ l : List ℕ,\n    mzValid (2 * m + 2) l ∧ (2 * m + 2) ∈ l ∧ m ∈ l ∧\n    (∀ x ∈ l, x ≠ 2 * m + 2 → x ≤ m) ∧\n    ¬ Relation.ReflTransGen (mzStep (2 * m + 2)) l l.reverse\n",
+   "target_sha256": "737b38dc2864815a2d876a58a55a5834a446411eeb22a212af21bc565f9a64af",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "737b38dc2864815a2d876a58a55a5834a446411eeb22a212af21bc565f9a64af",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:49.829782424Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same game as in c1 (distinct positive entries at most the initial maximum; split/combine moves). Reversible: some sequence of moves leads to the reversed list.",
+     "domains": "m natural number >= 3; list of positive integers.",
+     "quantifiers": "For every m>=3 there exists a list with largest entry 2m+2, second-largest entry m, which cannot be reversed with cap 2m+2.",
+     "assumptions": "m>=3 only.",
+     "conclusions": "At n=2m+2 there is an irreversible list with second-largest m (the paper's example: 1..m-1 arranged alternately largest/smallest remaining, followed by n, m), so the bound 2m+3 cannot be lowered.",
+     "boundaries": "n=2m+2 exactly; reversal with unlimited intermediate length.",
+     "nonvacuity": "m=3: list (2,1,8,3) has no legal move at cap 8, and differs from its reverse.",
+     "why_useful": "Shows the threshold 2m+3 of the main theorem is sharp.",
+     "prerequisites": "Direct check that no move exists from the alternating construction."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharpness: lists with maximum 2m+2 that cannot be reversed",
+     "statement": "Game (Muñiz's list-reversal game): a list is a finite sequence of distinct positive integers, each at most a cap. A move either splits one entry $a$ into two adjacent entries $b,c$ (in either order) with $b+c=a$, or combines two adjacent entries into their sum; both the list before and after must have distinct positive entries at most the cap. For every $m\\ge3$ there is a list whose largest entry is $2m+2$ and whose second-largest entry is $m$ (cap $2m+2$) such that its reverse cannot be reached by any sequence of legal moves (with unrestricted intermediate length).",
+     "motivation": "It shows the threshold $2m+3$ in the main theorem cannot be lowered, even for mere reversal.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note.",
+     "contribution": "The example arranges $1,\\dots,m-1$ alternately as largest/smallest remaining, followed by $n=2m+2$ and $m$. A direct check shows no legal move exists from it; e.g. for $m=3$ the list $(2,1,8,3)$ has no move at cap 8 and differs from its reverse."
+    },
+    "zh": {
+     "title": "最优性：最大项为 2m+2 时存在无法反转的列表",
+     "statement": "游戏（Muñiz 的列表反转游戏）：列表是由互不相同的正整数构成的有限序列，每项不超过上限（cap）。一次操作要么把某一项 $a$ 拆成相邻两项 $b,c$（顺序任意）且 $b+c=a$，要么把相邻两项合并为它们的和；操作前后的列表都必须由互不相同、不超过上限的正整数构成。对每个 $m\\ge3$，存在一个最大项为 $2m+2$、次大项为 $m$（上限 $2m+2$）的列表，其反转列表无法通过任何合法操作序列（中间长度不限）到达。",
+     "motivation": "它说明主定理中的阈值 $2m+3$ 不能再降低，即便只要求反转也不行。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。",
+     "contribution": "例子把 $1,\\dots,m-1$ 按“剩余最大/最小交替”排列，后接 $n=2m+2$ 与 $m$。直接检验可知其没有任何合法操作；例如 $m=3$ 时列表 $(2,1,8,3)$ 在上限 8 下无操作且不等于其反转。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A direct construction whose irreversibility is checked by observing that no move exists; very approachable.",
+     "zh": "这是一个直接的构造，其不可反转性只需验证无合法操作，非常易于入手。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement says that for every m≥3 some valid list at cap 2m+2 has largest entry 2m+2 and second-largest m, and the list is not reachable from its reverse by unrestricted moves. This is the sharpness clause 'threshold is sharp even for reversal', witnessed at n=2m+2 as in the source construction. Irreversibility is nontrivial, since a non-palindrome would otherwise be excluded only by ReflTransGen.refl, and the m=3 example (2,1,8,3) is a valid non-palindrome with no move."
+   },
+   "provenance": {
+    "whole_key": "2eb100d92548141c9029b6218a563ec18daee62cb469bb32b4f6e928ecd6482c",
+    "child_key": "aa5bd947a3e6f8aff6f89283e4f17174563b3cc0efdeab7325e3400184cd5a00",
+    "whole_proposal_sha256": "162bcad5f4bebd8f84d0d1bd5b710bfa33507aa96db2fec833a2e3706af2aa19",
+    "whole_audit_sha256": "ecefe12b0a333c4c5b815f4e77afe0b1cce5354a0827c1bbd3d207ccb4d5019c",
+    "proposal_sha256": "005843856639ea351adbbbe0acee793918e94c4280b38e0111abfceef01147f2",
+    "audit_sha256": "78d0868f3e5dda5e5b578916d2d8c1a99db9bbdd0b2e3fbd9bac97f084b751f3"
+   }
+  },
+  {
+   "id": "direct-22aa461a31bf6b6a28776886",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "bab62477e3c4c047096dba85ea11ebc6a74fc07a170f32a989c4dcc14d2225a4",
+    "bytes": 12099,
+    "locator": "quote_1: bytes 7230..7334 sha256 07b5f00679f18ca6a23782aec13dfbbce6220d23365045c38a644cf0330ffb23"
+   },
+   "lean": "import Mathlib\n\n-- Muñiz's list reversal game (source, Section 1): entries must be distinct positive\n-- integers at most the cap.\ndef mzValid (cap : ℕ) (l : List ℕ) : Prop :=\n  l.Nodup ∧ ∀ x ∈ l, 0 < x ∧ x ≤ cap\n\n-- A move splits one entry into two positive summands (either order), or combines two\n-- adjacent entries into their sum; both lists must be valid.\ndef mzStep (cap : ℕ) (l l' : List ℕ) : Prop :=\n  mzValid cap l ∧ mzValid cap l' ∧\n    ∃ (p q : List ℕ) (a b c : ℕ), a = b + c ∧\n      ((l = p ++ [a] ++ q ∧ l' = p ++ [b, c] ++ q) ∨\n       (l = p ++ [b, c] ++ q ∧ l' = p ++ [a] ++ q))\n\n-- Reachability in exactly j moves (moves counted individually).\ndef mzWalk (cap : ℕ) : ℕ → List ℕ → List ℕ → Prop\n  | 0, a, b => a = b\n  | j + 1, a, b => ∃ c, mzStep cap a c ∧ mzWalk cap j c b\n\n-- Theorem 3, first two parts, for L_n = (1,2,n,3), cap n.\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 4 ≤ n →\n    (n ≤ 8 → ∀ l' : List ℕ, ¬ mzStep n [1, 2, n, 3] l') ∧\n    (9 ≤ n → mzWalk n 6 [1, 2, n, 3] [3, n, 2, 1] ∧\n      ∀ j : ℕ, j < 6 → ¬ mzWalk n j [1, 2, n, 3] [3, n, 2, 1])\n",
+   "target_sha256": "ffc27ae8487a8c921d77d96bd606fd8af3a4c6af8589a8e51341933f8d10f672",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ffc27ae8487a8c921d77d96bd606fd8af3a4c6af8589a8e51341933f8d10f672",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:57.414021624Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Game as in c1 with cap n; L_n=(1,2,n,3). Moves counted individually (each split or combine is one move).",
+     "domains": "n integer >= 4.",
+     "quantifiers": "For all n>=4: if n<=8 there is no legal move from L_n; if n>=9 the reverse (3,n,2,1) is reachable in exactly 6 moves and in no j<6 moves.",
+     "assumptions": "n>=4 so that entries 1,2,n,3 are distinct.",
+     "conclusions": "No legal move for 4<=n<=8; minimum reversal length is six for n>=9.",
+     "boundaries": "n=8 (no move) and n=9 (first reversible) are the transition.",
+     "nonvacuity": "n=9: (1,2,9,3)->(1,2,4,5,3)->(1,6,5,3)->(7,5,3)->(7,5,2,1)->(3,4,5,2,1)->(3,9,2,1).",
+     "why_useful": "Exhibits the transition from no legal move to full freedom, and the exact reversal distance.",
+     "prerequisites": "Cut-set argument on partial sums; case analysis of forced first split of n."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The list (1,2,n,3): no move for small n, shortest reversal of six moves for n at least 9",
+     "statement": "Game (Muñiz's list-reversal game): a list is a finite sequence of distinct positive integers, each at most a cap. A move either splits one entry $a$ into two adjacent entries $b,c$ (in either order) with $b+c=a$, or combines two adjacent entries into their sum; both the list before and after must have distinct positive entries at most the cap. Let $L_n=(1,2,n,3)$ with cap $n$, $n\\ge4$. If $4\\le n\\le 8$, no legal move exists from $L_n$. If $n\\ge9$, the reverse $(3,n,2,1)$ is reachable in exactly six moves and in no fewer than six (each split or combine counts as one move).",
+     "motivation": "It exhibits the transition from no legal move at all to full reversibility, and gives the exact reversal distance.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note; the list $(1,2,8,3)$ appears in Talmage's Appendix A.",
+     "contribution": "For $n\\le8$ one checks directly that no split or combine is legal. For $n\\ge9$ an explicit six-move sequence exists (e.g. $n=9$: $(1,2,9,3)\\to(1,2,4,5,3)\\to(1,6,5,3)\\to(7,5,3)\\to(7,5,2,1)\\to(3,4,5,2,1)\\to(3,9,2,1)$), and a cut-set argument on partial sums with a case analysis of the forced first split of $n$ shows five or fewer moves cannot suffice."
+    },
+    "zh": {
+     "title": "四项列表 (1,2,n,3)：最大项较小时无法操作，最大项至少为 9 时最短反转需要六步",
+     "statement": "游戏（Muñiz 的列表反转游戏）：列表是由互不相同的正整数构成的有限序列，每项不超过上限（cap）。一次操作要么把某一项 $a$ 拆成相邻两项 $b,c$（顺序任意）且 $b+c=a$，要么把相邻两项合并为它们的和；操作前后的列表都必须由互不相同、不超过上限的正整数构成。设 $L_n=(1,2,n,3)$，上限为 $n$，$n\\ge4$。若 $4\\le n\\le8$，则 $L_n$ 没有任何合法操作；若 $n\\ge9$，则反转列表 $(3,n,2,1)$ 恰可在六步内到达，且不能在少于六步内到达（每次拆分或合并算一步）。",
+     "motivation": "它展示了从完全无合法操作到完全可反转的转变，并给出精确的反转距离。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明；列表 $(1,2,8,3)$ 出现在 Talmage 的附录 A 中。",
+     "contribution": "当 $n\\le8$ 时可直接验证没有合法的拆分或合并。当 $n\\ge9$ 时存在显式六步序列（如 $n=9$：$(1,2,9,3)\\to(1,2,4,5,3)\\to(1,6,5,3)\\to(7,5,3)\\to(7,5,2,1)\\to(3,4,5,2,1)\\to(3,9,2,1)$），并通过对部分和的割集（cut-set）论证以及对 $n$ 的强制首次拆分的情形分析，证明五步及以内不可能。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Concrete small lists with a checkable six-move reversal; a good entry point.",
+     "zh": "涉及具体的小列表和可验证的六步反转，是很好的入门目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For 4≤n≤8 the Lean says there is no l' with mzStep n [1,2,n,3] l', matching 'no legal move'. For n≥9 it asserts a walk of exactly 6 moves to [3,n,2,1] and none of length j<6, which is the minimum-six claim with moves counted individually, with cap n and n≥4 as in the source. The boundaries n=8 and n=9 are handled correctly."
+   },
+   "provenance": {
+    "whole_key": "2eb100d92548141c9029b6218a563ec18daee62cb469bb32b4f6e928ecd6482c",
+    "child_key": "7f64def69e546806b61df52173a25c0e72cd972b44537e6987b9b6e424cf96af",
+    "whole_proposal_sha256": "162bcad5f4bebd8f84d0d1bd5b710bfa33507aa96db2fec833a2e3706af2aa19",
+    "whole_audit_sha256": "ecefe12b0a333c4c5b815f4e77afe0b1cce5354a0827c1bbd3d207ccb4d5019c",
+    "proposal_sha256": "7eb088416d7e78973c78d45181926c83d5bb3a23709cee3ca67f784567461fcc",
+    "audit_sha256": "34a2b3da6dd75c22328e80a51693c2af5b84d3af1e5924367bf4f5c3a6bf160b"
+   }
+  },
+  {
+   "id": "direct-a8c826964b45f44356623402",
+   "candidate": "c4",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "bab62477e3c4c047096dba85ea11ebc6a74fc07a170f32a989c4dcc14d2225a4",
+    "bytes": 12099,
+    "locator": "quote_1: bytes 7335..7485 sha256 4c9ae487e7322d435f11ba4adb3672a89323a4170ab9588994f7d8acba315417"
+   },
+   "lean": "import Mathlib\n\n-- Muñiz's list reversal game (source, Section 1): entries must be distinct positive\n-- integers at most the cap.\ndef mzValid (cap : ℕ) (l : List ℕ) : Prop :=\n  l.Nodup ∧ ∀ x ∈ l, 0 < x ∧ x ≤ cap\n\n-- A move splits one entry into two positive summands (either order), or combines two\n-- adjacent entries into their sum; both lists must be valid.\ndef mzStep (cap : ℕ) (l l' : List ℕ) : Prop :=\n  mzValid cap l ∧ mzValid cap l' ∧\n    ∃ (p q : List ℕ) (a b c : ℕ), a = b + c ∧\n      ((l = p ++ [a] ++ q ∧ l' = p ++ [b, c] ++ q) ∨\n       (l = p ++ [b, c] ++ q ∧ l' = p ++ [a] ++ q))\n\n-- Theorem 3, counting part: shortest reversals (six moves, as sequences of seven lists)\n-- of L_n = (1,2,n,3) at cap n, for n ≥ 9.\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 9 ≤ n →\n    {s : Fin 7 → List ℕ | s 0 = [1, 2, n, 3] ∧ s 6 = [3, n, 2, 1] ∧\n        ∀ i : Fin 6, mzStep n (s i.castSucc) (s i.succ)}.ncard =\n      2 * {p : ℤ × ℤ | p.1 + p.2 = (n : ℤ) ∧ 4 ≤ p.1 ∧ 4 ≤ p.2 ∧\n        p.2 ≠ p.1 ∧ p.2 ≠ p.1 + 2 ∧ p.2 ≠ p.1 + 3}.ncard\n",
+   "target_sha256": "c2fc00354a62c1d5cefcfc80814f4d51058dce07eb1309b8788dc513049417be",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c2fc00354a62c1d5cefcfc80814f4d51058dce07eb1309b8788dc513049417be",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:32:04.877447017Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Game as in c1 with cap n. A shortest reversal is a sequence of seven lists (six moves) from L_n=(1,2,n,3) to (3,n,2,1), each consecutive pair related by a legal move.",
+     "domains": "n integer >= 9; (x,y) integer pairs.",
+     "quantifiers": "For all n>=9: the number of sequences (l_0,...,l_6) of lists with l_0=L_n, l_6=reverse, consecutive legal moves, equals 2 times the number of integer pairs (x,y) with x+y=n, x,y>=4, y not in {x,x+2,x+3}.",
+     "assumptions": "n>=9 (the minimum is six by c3).",
+     "conclusions": "Exact count formula of shortest reversals.",
+     "boundaries": "n=9: pairs (4,5),(5,4) give count 4.",
+     "nonvacuity": "n=9 gives 4 shortest reversals per the paper; the right side is positive for all n>=9 via (n-4,4).",
+     "why_useful": "Classifies all shortest reversals.",
+     "prerequisites": "c3's minimality and cut-set analysis; symmetry by reversing moves and reflecting."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counting the shortest reversals of (1,2,n,3)",
+     "statement": "Game (Muñiz's list-reversal game): a list is a finite sequence of distinct positive integers, each at most a cap. A move either splits one entry $a$ into two adjacent entries $b,c$ (in either order) with $b+c=a$, or combines two adjacent entries into their sum; both the list before and after must have distinct positive entries at most the cap. For $n\\ge9$, the number of sequences $(l_0,\\dots,l_6)$ of lists with $l_0=(1,2,n,3)$, $l_6=(3,n,2,1)$, consecutive lists related by a legal move (cap $n$), equals $2\\cdot\\#\\{(x,y)\\in\\mathbb Z^2: x+y=n,\\ x,y\\ge4,\\ y\\notin\\{x,x+2,x+3\\}\\}$.",
+     "motivation": "It classifies all shortest reversals of the family $L_n$ and gives an exact count.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note.",
+     "contribution": "Since the minimum length is six (the previous result), shortest reversals are exactly seven-term sequences. The cut-set analysis pins down the forced shape of the moves, and a symmetry (reversing the move sequence and reflecting) accounts for the factor $2$. For $n=9$ the pairs $(4,5),(5,4)$ give $4$ reversals."
+    },
+    "zh": {
+     "title": "(1,2,n,3) 的最短反转个数",
+     "statement": "游戏（Muñiz 的列表反转游戏）：列表是由互不相同的正整数构成的有限序列，每项不超过上限（cap）。一次操作要么把某一项 $a$ 拆成相邻两项 $b,c$（顺序任意）且 $b+c=a$，要么把相邻两项合并为它们的和；操作前后的列表都必须由互不相同、不超过上限的正整数构成。对 $n\\ge9$，满足 $l_0=(1,2,n,3)$、$l_6=(3,n,2,1)$ 且相邻列表之间为合法操作（上限 $n$）的列表序列 $(l_0,\\dots,l_6)$ 的个数等于 $2\\cdot\\#\\{(x,y)\\in\\mathbb Z^2: x+y=n,\\ x,y\\ge4,\\ y\\notin\\{x,x+2,x+3\\}\\}$。",
+     "motivation": "它对列表族 $L_n$ 的所有最短反转进行了分类并给出精确计数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。",
+     "contribution": "由于最短长度为六（上一结果），最短反转恰为七项序列。割集分析确定了操作的强制形状，而对称性（反转操作序列并取镜像）解释了因子 $2$。当 $n=9$ 时，数对 $(4,5),(5,4)$ 给出 $4$ 个反转。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires the full cut-set classification of shortest reversals, the most delicate case analysis in the paper.",
+     "zh": "需要对最短反转做完整的割集分类，是本文中最精细的情形分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-22aa461a31bf6b6a28776886"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The set of 7-term sequences from [1,2,n,3] to [3,n,2,1] with consecutive mzStep n is exactly the set of shortest reversals as sequences of lists, given that the minimum is six (c3). The right side 2·#{(x,y)∈ℤ²: x+y=n, x,y≥4, y∉{x,x+2,x+3}} is transcribed exactly, with ncard on finite sets, and it is positive via (n-4,4). The statement is faithful for n≥9."
+   },
+   "provenance": {
+    "whole_key": "2eb100d92548141c9029b6218a563ec18daee62cb469bb32b4f6e928ecd6482c",
+    "child_key": "f7467772c52238f456e30fcc17cb5c40547a903418d290a9aada229301d8ec30",
+    "whole_proposal_sha256": "162bcad5f4bebd8f84d0d1bd5b710bfa33507aa96db2fec833a2e3706af2aa19",
+    "whole_audit_sha256": "ecefe12b0a333c4c5b815f4e77afe0b1cce5354a0827c1bbd3d207ccb4d5019c",
+    "proposal_sha256": "a71046eeee7a5f9caedb05c9a2fbec18223317ceb631d17ee6e1ff1657d4986e",
+    "audit_sha256": "254518c8052dd51457284cbec12f22d405a0359a49c3f237cff6eae1ad33e430"
+   }
+  },
+  {
+   "id": "direct-9e18032f74f3fa16866a2102",
+   "candidate": "c5",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "bab62477e3c4c047096dba85ea11ebc6a74fc07a170f32a989c4dcc14d2225a4",
+    "bytes": 12099,
+    "locator": "quote_1: bytes 6597..6649 sha256 44032bdd55118179855e4b66e420fd5b64e279ab8e4951e4cdc7dfcb568ba79f"
+   },
+   "lean": "import Mathlib\n\n-- Muñiz's list reversal game (source, Section 1): entries must be distinct positive\n-- integers at most the cap.\ndef mzValid (cap : ℕ) (l : List ℕ) : Prop :=\n  l.Nodup ∧ ∀ x ∈ l, 0 < x ∧ x ≤ cap\n\n-- A move splits one entry into two positive summands (either order), or combines two\n-- adjacent entries into their sum; both lists must be valid.\ndef mzStep (cap : ℕ) (l l' : List ℕ) : Prop :=\n  mzValid cap l ∧ mzValid cap l' ∧\n    ∃ (p q : List ℕ) (a b c : ℕ), a = b + c ∧\n      ((l = p ++ [a] ++ q ∧ l' = p ++ [b, c] ++ q) ∨\n       (l = p ++ [b, c] ++ q ∧ l' = p ++ [a] ++ q))\n\n-- Maximum of a list of naturals (0 for the empty list).\ndef mzMax (l : List ℕ) : ℕ := l.foldr max 0\n\n-- Reversible: a sequence of moves (cap = given bound) takes the list to its reverse.\ndef mzReversible (cap : ℕ) (l : List ℕ) : Prop :=\n  Relation.ReflTransGen (mzStep cap) l l.reverse\n\n-- Corollary: Talmage's implication (irreversible list stays irreversible when the\n-- maximum n is replaced by n+1) fails at every length k ≥ 2.\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 2 ≤ k → ∃ l : List ℕ,\n    l.length = k ∧ mzValid (mzMax l) l ∧ ¬ mzReversible (mzMax l) l ∧\n    mzReversible (mzMax l + 1)\n      (l.map (fun x => if x = mzMax l then x + 1 else x))\n",
+   "target_sha256": "47c3e78a8f94644a3e9c18b3de9af039b8d26ab6815ed575ddc29eceef218a30",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "47c3e78a8f94644a3e9c18b3de9af039b8d26ab6815ed575ddc29eceef218a30",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:32:12.345102210Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Game as in c1. Talmage's implication: replacing the maximum n of an irreversible list by n+1 (leaving the rest unchanged) yields an irreversible list. Reversible at cap c: reversal reachable by moves with all entries <= c.",
+     "domains": "k natural >= 2; lists of distinct positive integers of length k.",
+     "quantifiers": "For every k>=2 there is a list l of length k, irreversible at its maximum, such that the list obtained by replacing its maximum by max+1 is reversible at cap max+1.",
+     "assumptions": "k>=2.",
+     "conclusions": "Counterexamples to Talmage's implication exist at every length k>=2.",
+     "boundaries": "k=2 via Levinstein's pair (6,2)->(7,2) (as given in the source text); k=3 via (1,6,2)->(1,7,2); k>=4 via m=k-1 from the main theorem and sharpness.",
+     "nonvacuity": "k=3: (1,6,2) has no move, while (1,7,2) is reversed by the displayed sequence.",
+     "why_useful": "Refutes Talmage's conjecture at all lengths, extending Levinstein.",
+     "prerequisites": "Theorem 1 (c1, c2 construction) and Levinstein's length-two pair."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Talmage's monotonicity implication fails at every length at least two",
+     "statement": "Game (Muñiz's list-reversal game): a list is a finite sequence of distinct positive integers, each at most a cap. A move either splits one entry $a$ into two adjacent entries $b,c$ (in either order) with $b+c=a$, or combines two adjacent entries into their sum; both the list before and after must have distinct positive entries at most the cap. Talmage's implication says: if a list is irreversible at cap equal to its maximum $n$, then replacing $n$ by $n+1$ (other entries unchanged) gives a list irreversible at cap $n+1$. The claim: for every $k\\ge2$ there is a list of length $k$ that is irreversible at its maximum cap but whose modified list (maximum raised by one) is reversible at the new cap. Here reversible means the reversed list is reachable by legal moves.",
+     "motivation": "It refutes Talmage's conjecture at all lengths, not just in the cases found by Levinstein.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Levinstein's refutation of Talmage's conjecture.",
+     "contribution": "Length two is Levinstein's pair $(6,2)\\to(7,2)$, as given in the source; length three uses $(1,6,2)\\to(1,7,2)$, where $(1,6,2)$ has no move and $(1,7,2)$ is reversed explicitly. For $k\\ge4$ the main theorem (with $m=k-1$) and the sharpness construction supply the examples."
+    },
+    "zh": {
+     "title": "关于最大项上限的单调性蕴含在每个长度至少为二的列表上都不成立",
+     "statement": "游戏（Muñiz 的列表反转游戏）：列表是由互不相同的正整数构成的有限序列，每项不超过上限（cap）。一次操作要么把某一项 $a$ 拆成相邻两项 $b,c$（顺序任意）且 $b+c=a$，要么把相邻两项合并为它们的和；操作前后的列表都必须由互不相同、不超过上限的正整数构成。Talmage 的蕴含是：若列表在上限等于其最大项 $n$ 时不可反转，则把 $n$ 换成 $n+1$（其余项不变）所得列表在上限 $n+1$ 下也不可反转。命题：对每个 $k\\ge2$，存在长度为 $k$ 的列表，它在以其最大项为上限时不可反转，而把最大项加一后的列表在新上限下可反转。这里“可反转”指反转列表可由合法操作到达。",
+     "motivation": "它在所有长度上否定了 Talmage 的猜想，而不仅限于 Levinstein 发现的情形。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，建立在 Levinstein 对 Talmage 猜想的否定之上。",
+     "contribution": "长度二为 Levinstein 的数对 $(6,2)\\to(7,2)$（按原文给出）；长度三用 $(1,6,2)\\to(1,7,2)$，其中 $(1,6,2)$ 无操作而 $(1,7,2)$ 有显式反转。$k\\ge4$ 时由主定理（取 $m=k-1$）与最优性构造给出例子。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Needs both the main theorem and the sharpness example, plus small explicit cases.",
+     "zh": "需要同时用到主定理与最优性例子，以及若干小的显式情形。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7301846a56ace967134b5e2b"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-2d5ad09f92cf3a48f440af0a"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For each k≥2 the Lean gives a valid list of length k that is irreversible at cap = its max, whose copy with the maximum replaced by max+1 is reversible at cap max+1. This is Talmage's implication failing at length k. Since entries are distinct, the map changes only the maximum, and since the list has length ≥2 and distinct entries it is not a palindrome, so reversibility is not trivial. The cap conventions match the source (cap = initial maximum)."
+   },
+   "provenance": {
+    "whole_key": "2eb100d92548141c9029b6218a563ec18daee62cb469bb32b4f6e928ecd6482c",
+    "child_key": "ff6c663cec7563165f655c747997430190dcbe10f5e46d3fd2f571317af611ad",
+    "whole_proposal_sha256": "162bcad5f4bebd8f84d0d1bd5b710bfa33507aa96db2fec833a2e3706af2aa19",
+    "whole_audit_sha256": "ecefe12b0a333c4c5b815f4e77afe0b1cce5354a0827c1bbd3d207ccb4d5019c",
+    "proposal_sha256": "bd4b4850264ff4390c27b9282010df05886463f242f1ff68af44544a70ebd41d",
+    "audit_sha256": "5dc0fb1dff6e7d902a2f2bcd0ec3ea0117e71d792a088bc90e4d019dc91dca2e"
+   }
+  },
+  {
+   "id": "direct-95fbed6e19d5bbb4fa548187",
+   "candidate": "c6",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "bab62477e3c4c047096dba85ea11ebc6a74fc07a170f32a989c4dcc14d2225a4",
+    "bytes": 12099,
+    "locator": "quote_1: bytes 9733..9800 sha256 5b3e53f9c1fc839fbd8a064b8fa98764f852a1ba15e670ba694267babda20100"
+   },
+   "lean": "import Mathlib\n\n-- Muñiz's list reversal game (source, Section 1): entries must be distinct positive\n-- integers at most the cap.\ndef mzValid (cap : ℕ) (l : List ℕ) : Prop :=\n  l.Nodup ∧ ∀ x ∈ l, 0 < x ∧ x ≤ cap\n\n-- A move splits one entry into two positive summands (either order), or combines two\n-- adjacent entries into their sum; both lists must be valid.\ndef mzStep (cap : ℕ) (l l' : List ℕ) : Prop :=\n  mzValid cap l ∧ mzValid cap l' ∧\n    ∃ (p q : List ℕ) (a b c : ℕ), a = b + c ∧\n      ((l = p ++ [a] ++ q ∧ l' = p ++ [b, c] ++ q) ∨\n       (l = p ++ [b, c] ++ q ∧ l' = p ++ [a] ++ q))\n\n-- Corollary: at fixed cap nine, L_7 and L_9 are reversible and L_8 is not,\n-- where L_n = (1,2,n,3).\ndef wishpool_target_prop : Prop :=\n  Relation.ReflTransGen (mzStep 9) [1, 2, 7, 3] [3, 7, 2, 1] ∧\n  Relation.ReflTransGen (mzStep 9) [1, 2, 9, 3] [3, 9, 2, 1] ∧\n  ¬ Relation.ReflTransGen (mzStep 9) [1, 2, 8, 3] [3, 8, 2, 1]\n",
+   "target_sha256": "e4d592a75cf7b31698d3282aff37f621f49b1623d1129f93e303fc3c9d5c6aed",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e4d592a75cf7b31698d3282aff37f621f49b1623d1129f93e303fc3c9d5c6aed",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:32:18.784997350Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Game as in c1 but with the cap fixed at 9; L_n=(1,2,n,3).",
+     "domains": "Specific lists with n in {7,8,9}.",
+     "quantifiers": "With cap 9: (1,2,7,3) reversible, (1,2,9,3) reversible, (1,2,8,3) not reversible.",
+     "assumptions": "Cap equals 9 for all three lists.",
+     "conclusions": "The three stated reversibility facts.",
+     "boundaries": "L_8 at cap 9 has no legal move.",
+     "nonvacuity": "Explicit reversal of L_7 displayed in the paper; n=9 from Theorem 3.",
+     "why_useful": "Shows non-monotonicity in the entry at a fixed cap, comparing Talmage's L_7 and L_8.",
+     "prerequisites": "Explicit move sequence for L_7; c3 for n=9."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "At fixed cap nine, (1,2,7,3) and (1,2,9,3) are reversible but (1,2,8,3) is not",
+     "statement": "Game (Muñiz's list-reversal game): a list is a finite sequence of distinct positive integers, each at most a cap. A move either splits one entry $a$ into two adjacent entries $b,c$ (in either order) with $b+c=a$, or combines two adjacent entries into their sum; both the list before and after must have distinct positive entries at most the cap. With the cap fixed at $9$: the list $(1,2,7,3)$ can be reversed to $(3,7,2,1)$, the list $(1,2,9,3)$ can be reversed to $(3,9,2,1)$, but $(1,2,8,3)$ cannot be reversed to $(3,8,2,1)$ (it has no legal move).",
+     "motivation": "It shows non-monotonicity in the entry at a fixed cap, comparing Talmage's $L_7$ and $L_8$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the comparison comes from Talmage §4.",
+     "contribution": "An explicit move sequence reverses $L_7$ (displayed in the paper), $L_9$ is covered by the six-move reversal, and $L_8$ has no legal move at cap $9$."
+    },
+    "zh": {
+     "title": "上限固定为 9 时，(1,2,7,3) 与 (1,2,9,3) 可反转而 (1,2,8,3) 不可",
+     "statement": "游戏（Muñiz 的列表反转游戏）：列表是由互不相同的正整数构成的有限序列，每项不超过上限（cap）。一次操作要么把某一项 $a$ 拆成相邻两项 $b,c$（顺序任意）且 $b+c=a$，要么把相邻两项合并为它们的和；操作前后的列表都必须由互不相同、不超过上限的正整数构成。设上限固定为 $9$：列表 $(1,2,7,3)$ 可反转为 $(3,7,2,1)$，列表 $(1,2,9,3)$ 可反转为 $(3,9,2,1)$，但 $(1,2,8,3)$ 不能反转为 $(3,8,2,1)$（它没有任何合法操作）。",
+     "motivation": "它展示了在固定上限下关于该项取值的非单调性，比较了 Talmage 的 $L_7$ 与 $L_8$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；该比较来自 Talmage 第 4 节。",
+     "contribution": "论文给出了反转 $L_7$ 的显式操作序列，$L_9$ 由六步反转得到，而 $L_8$ 在上限 $9$ 下没有合法操作。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Finite concrete checks, but relies on the $n=9$ reversal from the six-move result.",
+     "zh": "是有限的具体验证，但依赖六步结果中 $n=9$ 的反转。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-22aa461a31bf6b6a28776886"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean states reachability under cap 9 of [3,7,2,1] from [1,2,7,3] and of [3,9,2,1] from [1,2,9,3], and non-reachability of [3,8,2,1] from [1,2,8,3]. This is the corollary 'at fixed cap nine, L_7 and L_9 reversible and L_8 not'. The unrestricted ReflTransGen with cap 9 matches the source."
+   },
+   "provenance": {
+    "whole_key": "2eb100d92548141c9029b6218a563ec18daee62cb469bb32b4f6e928ecd6482c",
+    "child_key": "ab7972fbc7d2e07f7a54a0473a04b713835e4d8eea69beb921c2cfced18fc965",
+    "whole_proposal_sha256": "162bcad5f4bebd8f84d0d1bd5b710bfa33507aa96db2fec833a2e3706af2aa19",
+    "whole_audit_sha256": "ecefe12b0a333c4c5b815f4e77afe0b1cce5354a0827c1bbd3d207ccb4d5019c",
+    "proposal_sha256": "ccf5cdf4dae7d34144abf0b9f45ce2af5dcb954e75be07170e4fc7befb64408c",
+    "audit_sha256": "69ee5d69b0c5382fd3bc0870d619e2c0cf734f43974b91a56dd55a885f850e5e"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

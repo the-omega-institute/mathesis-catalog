@@ -1,0 +1,438 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mathar-a186335-five-term-recurrence",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25426152-mathar-s-five-term-recurrence-conjecture-and-a-hankel-sign-correction",
+  "revision": "fc5768277fdf45d6949892758d4b5d831f6a4f63",
+  "tree": "395f92e04caf13bc1eda8ddcc4b8d391203fb9cb"
+ },
+ "archive_sha256": "052fd83c48e7ba33e2a5c8e7db63c5fd7ab3df5d1314e6a065c52f9a363f21cf",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25426152\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25426153\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11291, \"sha256\": \"052fd83c48e7ba33e2a5c8e7db63c5fd7ab3df5d1314e6a065c52f9a363f21cf\", \"url\": \"/api/v1/collected-papers/mathar-a186335-five-term-recurrence/files/source?version=3\"}, \"work\": \"mathar-a186335-five-term-recurrence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-d208d5dd74a4bd0caf706eba",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3263f7e2e3443384652e6ddb7b3b1c814eb2ebd58d21aafa299b41f9a78649d0",
+    "bytes": 17269,
+    "locator": "quote_1: bytes 3227..3329 sha256 d38742226302ebef08502d709bb94e609a46ce609a3fb3fb7e9b40739d852300"
+   },
+   "lean": "import Mathlib\n\n-- source eq:sum: nonnegative-support double sum\ndef aSeq (n : ℕ) : ℕ :=\n  ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),\n    if k + j ≤ n ∧ n - k - j ≤ k - j then\n      Nat.choose (k - j) (n - k - j) * Nat.choose k j * Nat.centralBinom (n - k - j)\n    else 0\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 4 ≤ n →\n    (n : ℤ) * aSeq n + (1 - 2 * (n : ℤ)) * aSeq (n - 1) + 5 * (1 - (n : ℤ)) * aSeq (n - 2)\n      + 3 * (2 * (n : ℤ) - 3) * aSeq (n - 3) + 5 * ((n : ℤ) - 2) * aSeq (n - 4) = 0) ∧\n  (∀ b : ℕ → ℚ, b 0 = 1 → b 1 = 1 → b 2 = 4 → b 3 = 7 →\n    (∀ n : ℕ, 4 ≤ n →\n      (n : ℚ) * b n + (1 - 2 * (n : ℚ)) * b (n - 1) + 5 * (1 - (n : ℚ)) * b (n - 2)\n        + 3 * (2 * (n : ℚ) - 3) * b (n - 3) + 5 * ((n : ℚ) - 2) * b (n - 4) = 0) →\n    ∀ n, b n = (aSeq n : ℚ))\n",
+   "target_sha256": "906be057d72fe0506d7131f48d5f4662b56b88e2813b85b898a51b8c5bca551f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "906be057d72fe0506d7131f48d5f4662b56b88e2813b85b898a51b8c5bca551f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:21:39.617457870Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$c_m=\\binom{2m}{m}$. $a_n=\\sum_{0\\le j\\le k\\le n,\\ k+j\\le n,\\ n-k-j\\le k-j}\\binom{k-j}{n-k-j}\\binom{k}{j}c_{n-k-j}$ (nonnegative-support double sum, eq. (sum)).",
+     "domains": "$n,j,k$ natural numbers; $a_n$ nonnegative integers; in the uniqueness part $b:\\mathbb N\\to\\mathbb Q$.",
+     "quantifiers": "For every integer $n\\ge4$ the recurrence holds; and for every sequence $b$ with $b_0..b_3=1,1,4,7$ satisfying the recurrence for all $n\\ge4$, $b_n=a_n$ for all $n$.",
+     "assumptions": "None for the recurrence; for uniqueness: the stated initial values and the recurrence for $n\\ge4$.",
+     "conclusions": "$n a_n+(1-2n)a_{n-1}+5(1-n)a_{n-2}+3(2n-3)a_{n-3}+5(n-2)a_{n-4}=0$ for all $n\\ge4$, and uniqueness of the solution with initial values $1,1,4,7$ (which are the first terms of $a$).",
+     "boundaries": "$n=4$ included (84-49-60+15+10=0); the lower-index values $a_0..a_3$ are fixed by the initial conditions.",
+     "nonvacuity": "The sequence is explicit: 1,1,4,7,21,46,127,309,... and the n=4 instance checks numerically in the source.",
+     "why_useful": "Proves Mathar's 2015 OEIS conjecture for A186335 and gives an efficient recurrence.",
+     "prerequisites": "Generating function identity (Lemma), differentiation of P A^2=1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Mathar's five-term recurrence for OEIS A186335 holds for n at least 4 and determines the sequence",
+     "statement": "Let $a_n=\\sum_{0\\le j\\le k\\le n,\\ k+j\\le n,\\ n-k-j\\le k-j}\\binom{k-j}{n-k-j}\\binom{k}{j}\\binom{2(n-k-j)}{n-k-j}$ (OEIS A186335), a sum over natural numbers $j,k$. Then for every integer $n\\ge4$: $n a_n+(1-2n)a_{n-1}+5(1-n)a_{n-2}+3(2n-3)a_{n-3}+5(n-2)a_{n-4}=0$. Moreover, if $b:\\mathbb N\\to\\mathbb Q$ has $b_0,b_1,b_2,b_3=1,1,4,7$ and satisfies the same recurrence for all $n\\ge4$, then $b_n=a_n$ for all $n$.",
+     "motivation": "The sequence A186335 is a central-binomial transform given by an explicit double sum. A short linear-coefficient recurrence gives an efficient way to compute it, and proving it settles a conjecture recorded in the OEIS entry.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The recurrence was conjectured by R. J. Mathar (13 February 2015, OEIS A186335); the proof uses the method of Mathar (arXiv:2109.02112).",
+     "contribution": "The proof first identifies the generating function $A(x)$ as $((1-x-x^2)(1-x-5x^2))^{-1/2}$, so $P A^2=1$ with $P=(1-x-x^2)(1-x-5x^2)$. Differentiating gives a first-order linear relation between $A'$ and $A$ with polynomial coefficients, and comparing coefficients yields the recurrence for $n\\ge4$. Uniqueness holds because the leading coefficient $n$ is nonzero, so each term is determined by the four before it."
+    },
+    "zh": {
+     "title": "A186335 数列的五项递推关系：从第四项起成立，并唯一确定该数列",
+     "statement": "设 $a_n=\\sum_{0\\le j\\le k\\le n,\\ k+j\\le n,\\ n-k-j\\le k-j}\\binom{k-j}{n-k-j}\\binom{k}{j}\\binom{2(n-k-j)}{n-k-j}$（OEIS A186335），其中 $j,k$ 取自然数。则对每个整数 $n\\ge4$：$n a_n+(1-2n)a_{n-1}+5(1-n)a_{n-2}+3(2n-3)a_{n-3}+5(n-2)a_{n-4}=0$。此外，若 $b:\\mathbb N\\to\\mathbb Q$ 满足 $b_0,b_1,b_2,b_3=1,1,4,7$ 且对所有 $n\\ge4$ 满足同一递推，则对所有 $n$ 有 $b_n=a_n$。",
+     "motivation": "A186335 是由显式二重和给出的中心二项式变换。简短的线性系数递推可以高效计算该数列，证明它也解决了 OEIS 条目中记录的一个猜想。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。该递推由 R. J. Mathar 于 2015 年 2 月 13 日在 OEIS A186335 中猜想；证明使用了 Mathar 的方法（arXiv:2109.02112）。",
+     "contribution": "证明首先确定母函数 $A(x)=((1-x-x^2)(1-x-5x^2))^{-1/2}$，即 $PA^2=1$，其中 $P=(1-x-x^2)(1-x-5x^2)$。求导得到 $A'$ 与 $A$ 之间带多项式系数的一阶线性关系，比较系数即得 $n\\ge4$ 的递推。由于首项系数 $n$ 非零，每一项都由其前四项确定，从而得到唯一性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The headline result; once the generating function (c2) is available, the proof is a routine differentiation and coefficient comparison.",
+     "zh": "核心结果；一旦有了母函数（c2），证明只是常规的求导与系数比较。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1ef2a6278ea08743743b4bff"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "aSeq sums over k in range(n+1) and j in range(k+1), so 0≤j≤k≤n. It keeps a term only when k+j≤n ∧ n-k-j≤k-j. The ∧ is checked before the truncated subtractions matter, and k+j≤n makes n-k-j exact, so the sum is exactly eq:sum with c_m = Nat.centralBinom m. The recurrence is cast into ℤ with n≥4, so n-1..n-4 are exact and the coefficients (1-2n), 5(1-n), 3(2n-3), 5(n-2) match the source. The uniqueness clause quantifies over b : ℕ → ℚ with b0..b3 = 1,1,4,7 and the recurrence for n≥4, and concludes b = aSeq. That is the source's uniqueness claim."
+   },
+   "provenance": {
+    "whole_key": "03451b0e27ed008c5514d4474c650bf9e3a7fe4f955292a5b5f1e34739c51732",
+    "child_key": "5b76f140425b613062cece6d4a28f1971b874f98470886f48943c24277c853a1",
+    "whole_proposal_sha256": "4c894c9f25750d9a77a24149bc2b0f0cd936e0c9345615ed84e30bff13b8dfe5",
+    "whole_audit_sha256": "efb4e27836b480b8c5e9e572f5118eee74646555c35c04ab7debcf8cc438fd5b",
+    "proposal_sha256": "4f5462b560b80e41371c47f99c98e1a2afe50df1727ba1e502f53990d88b6be4",
+    "audit_sha256": "a552793be17c63525c90a07da4d08a21dfb806a5c702046815d929e96f6ba1a2"
+   }
+  },
+  {
+   "id": "direct-1ef2a6278ea08743743b4bff",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3263f7e2e3443384652e6ddb7b3b1c814eb2ebd58d21aafa299b41f9a78649d0",
+    "bytes": 17269,
+    "locator": "quote_1: bytes 3666..3728 sha256 ab066132dee681b5de7ea42795f86931afc9d4173df106b05752d2208262d361"
+   },
+   "lean": "import Mathlib\n\n-- source eq:sum: nonnegative-support double sum\ndef aSeq (n : ℕ) : ℕ :=\n  ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),\n    if k + j ≤ n ∧ n - k - j ≤ k - j then\n      Nat.choose (k - j) (n - k - j) * Nat.choose k j * Nat.centralBinom (n - k - j)\n    else 0\n\n-- A is the formal inverse square root: coefficient of x^0 is 1 and A^2 * P = 1\ndef wishpool_target_prop : Prop :=\n  ∀ A : PowerSeries ℚ, PowerSeries.coeff 0 A = 1 →\n    A ^ 2 * ((1 - PowerSeries.X - PowerSeries.X ^ 2) * (1 - PowerSeries.X - 5 * PowerSeries.X ^ 2)) = 1 →\n    A = PowerSeries.mk (fun n => (aSeq n : ℚ))\n",
+   "target_sha256": "7cb109c025bf86a1cd2a03c0f7e714451aae9fa5ef1bb11af4fb46cc43d97c3d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7cb109c025bf86a1cd2a03c0f7e714451aae9fa5ef1bb11af4fb46cc43d97c3d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:21:47.339730159Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a_n$ as in eq. (sum). Inverse square root is the formal power series with constant coefficient 1.",
+     "domains": "Formal power series over $\\mathbb Q$.",
+     "quantifiers": "For every formal series $A$ with constant coefficient 1 and $A^2 P=1$, $A=\\sum a_n x^n$.",
+     "assumptions": "Constant coefficient 1 and $A^2(1-x-x^2)(1-x-5x^2)=1$ (characterizes the formal inverse square root uniquely).",
+     "conclusions": "$\\sum_n a_nx^n$ equals that unique series, i.e. $A(x)=1/\\sqrt{(1-x-x^2)(1-x-5x^2)}$.",
+     "boundaries": "Formal identity only, no convergence needed.",
+     "nonvacuity": "The unique inverse square root exists (the series with constant coefficient 1 since P has constant term 1), so the hypotheses are satisfiable.",
+     "why_useful": "Key step for the recurrence, minimal span and asymptotics.",
+     "prerequisites": "Bijection of summation indices, trinomial expansion, $\\sum c_m t^m=(1-4t)^{-1/2}$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Generating function of A186335 is the inverse square root of a quartic polynomial",
+     "statement": "Let $a_n$ be the double sum defining A186335 (as in the five-term recurrence target), and let $P(x)=(1-x-x^2)(1-x-5x^2)$. If $A\\in\\mathbb Q[[x]]$ is a formal power series with constant coefficient $1$ and $A^2P=1$ (i.e. $A$ is the formal series of $1/\\sqrt{P}$), then $A=\\sum_{n\\ge0}a_nx^n$.",
+     "motivation": "This identity is the key step behind the recurrence, the minimal span bound and the asymptotics: it turns a double sum into an algebraic generating function with explicit singularities.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The proof reindexes the double sum bijectively, expands a trinomial power, and uses $\\sum_m\\binom{2m}{m}t^m=(1-4t)^{-1/2}$ to recognize the series as $P^{-1/2}$. Since the formal inverse square root with constant term $1$ is unique, the stated characterization pins down $\\sum a_nx^n$."
+    },
+    "zh": {
+     "title": "A186335 的母函数是一个四次多项式的逆平方根",
+     "statement": "设 $a_n$ 为定义 A186335 的二重和（同五项递推目标中的定义），并设 $P(x)=(1-x-x^2)(1-x-5x^2)$。若 $A\\in\\mathbb Q[[x]]$ 是常数项为 $1$ 且满足 $A^2P=1$ 的形式幂级数（即 $A$ 是 $1/\\sqrt{P}$ 的形式级数），则 $A=\\sum_{n\\ge0}a_nx^n$。",
+     "motivation": "该恒等式是递推、最小跨度下界和渐近公式的关键一步：它把二重和变成了奇点明确的代数母函数。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。",
+     "contribution": "证明通过对二重和做双射换指标，展开三项式的幂，并利用 $\\sum_m\\binom{2m}{m}t^m=(1-4t)^{-1/2}$ 将级数识别为 $P^{-1/2}$。由于常数项为 $1$ 的形式逆平方根是唯一的，上述刻画便确定了 $\\sum a_nx^n$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained formal power series identity with elementary tools; the other results build on it.",
+     "zh": "这是一个自含的形式幂级数恒等式，只需初等工具；其他结果都建立在它之上。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The source defines the inverse square root as the formal series with constant coefficient 1. The Lean statement says any A with coeff 0 = 1 and A^2·P = 1 equals PowerSeries.mk aSeq, where P = (1-X-X²)(1-X-5X²). Such an A is the unique formal inverse square root, so this is exactly Lemma gf. It is non-vacuous, because the inverse square root exists, and the hypotheses are the source's characterization of the object. The statement is the uniqueness direction only, but A = Σ a_n x^n is what the lemma asserts. The existence of a series satisfying the hypotheses is not needed for the identity, and the lemma's content is that Σ a_n x^n is that series."
+   },
+   "provenance": {
+    "whole_key": "03451b0e27ed008c5514d4474c650bf9e3a7fe4f955292a5b5f1e34739c51732",
+    "child_key": "e201423c605310d73f3e0ee7a49d7ca85f9ed67ccc5d438c7b57406f55b99889",
+    "whole_proposal_sha256": "4c894c9f25750d9a77a24149bc2b0f0cd936e0c9345615ed84e30bff13b8dfe5",
+    "whole_audit_sha256": "efb4e27836b480b8c5e9e572f5118eee74646555c35c04ab7debcf8cc438fd5b",
+    "proposal_sha256": "6c4da8374619c8e3b87ca6acb025c9e8a2f023eb5577990bf2d8d4e5ef57bdb5",
+    "audit_sha256": "46dbacac128f73424437aa3d6a6a19ffd5159989abca6c0150975a092854f82d"
+   }
+  },
+  {
+   "id": "direct-a5888c502dfea41cc2e8a20b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3263f7e2e3443384652e6ddb7b3b1c814eb2ebd58d21aafa299b41f9a78649d0",
+    "bytes": 17269,
+    "locator": "quote_1: bytes 6235..6360 sha256 96ed83561f0add30a59ab3e052b304b20eb18ad3377c7f148cb2a07be5f438e0"
+   },
+   "lean": "import Mathlib\n\n-- source eq:sum: nonnegative-support double sum\ndef aSeq (n : ℕ) : ℕ :=\n  ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),\n    if k + j ≤ n ∧ n - k - j ≤ k - j then\n      Nat.choose (k - j) (n - k - j) * Nat.choose k j * Nat.centralBinom (n - k - j)\n    else 0\n\n-- lags m..m+r have (possibly) nonzero coefficient polynomials p j, with p m, p (m+r) nonzero;\n-- span = r; the recurrence holds for all large n.\ndef wishpool_target_prop : Prop :=\n  ∀ (m r : ℕ) (p : ℕ → Polynomial ℚ),\n    p m ≠ 0 → p (m + r) ≠ 0 → (∀ j, j < m ∨ m + r < j → p j = 0) →\n    (∃ N : ℕ, ∀ n : ℕ, N + m + r ≤ n →\n      ∑ j ∈ Finset.Icc m (m + r), (p j).eval (n : ℚ) * (aSeq (n - j) : ℚ) = 0) →\n    4 ≤ r\n",
+   "target_sha256": "315fde38239fa5e4df8dbf39c1a2f16b3098f34dbc76ef94256a61c458ab7ada",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "315fde38239fa5e4df8dbf39c1a2f16b3098f34dbc76ef94256a61c458ab7ada",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:21:54.549390318Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Span of a recurrence $\\sum_j p_j(n)a_{n-j}=0$ is the difference between the largest and smallest lags with nonzero coefficient polynomial.",
+     "domains": "Lag offset $m$, span $r$ natural numbers; $p_j\\in\\mathbb Q[X]$; $n$ natural.",
+     "quantifiers": "For all $m,r$, polynomials $p_j$ with $p_m\\ne0$, $p_{m+r}\\ne0$, $p_j=0$ outside $[m,m+r]$, if there is $N$ with the recurrence for all $n\\ge N+m+r$, then $r\\ge4$.",
+     "assumptions": "The recurrence is nonzero (extreme lags have nonzero polynomials) and holds for all sufficiently large $n$.",
+     "conclusions": "$r\\ge4$.",
+     "boundaries": "r=0 (single nonzero lag) is covered and impossible; coefficients over ℚ (source does not specify field; real/complex coefficients equivalent for ℚ-valued sequences is not claimed).",
+     "nonvacuity": "Mathar's recurrence has span exactly 4, so the bound is attained.",
+     "why_useful": "Shows the five-term recurrence has minimal span.",
+     "prerequisites": "Generating function lemma, analytic continuation, local $(x-\\alpha)^{-1/2}$ behavior at four simple branch points."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every polynomial-coefficient recurrence for A186335 has span at least four",
+     "statement": "With $a_n$ as in A186335: let $m,r\\in\\mathbb N$ and $p_j\\in\\mathbb Q[X]$ with $p_m\\ne0$, $p_{m+r}\\ne0$ and $p_j=0$ for $j\\notin[m,m+r]$ (so the recurrence has span $r$). If there is $N$ such that $\\sum_{j=m}^{m+r}p_j(n)\\,a_{n-j}=0$ for all $n\\ge N+m+r$, then $r\\ge4$.",
+     "motivation": "It shows that the five-term recurrence, which has span exactly 4, cannot be shortened: no recurrence with polynomial coefficients and fewer terms exists.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The generating function from c2 has four distinct simple branch points, where it behaves locally like $(x-\\alpha)^{-1/2}$. A recurrence of span below four would make the generating function satisfy a differential equation whose local behavior at these branch points is incompatible with that exponent. The proof uses analytic continuation and this local analysis."
+    },
+    "zh": {
+     "title": "A186335 的任何多项式系数递推跨度至少为四",
+     "statement": "设 $a_n$ 如 A186335 所定义：令 $m,r\\in\\mathbb N$，$p_j\\in\\mathbb Q[X]$，且 $p_m\\ne0$、$p_{m+r}\\ne0$、当 $j\\notin[m,m+r]$ 时 $p_j=0$（即递推的跨度为 $r$）。若存在 $N$，使得对所有 $n\\ge N+m+r$ 有 $\\sum_{j=m}^{m+r}p_j(n)\\,a_{n-j}=0$，则 $r\\ge4$。",
+     "motivation": "这说明跨度恰为 4 的五项递推无法再缩短：不存在项数更少的多项式系数递推。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。",
+     "contribution": "c2 中的母函数有四个互异的简单分支点，在这些点附近的局部行为类似 $(x-\\alpha)^{-1/2}$。若存在跨度小于四的递推，母函数将满足一个微分方程，其在这些分支点处的局部行为与该指数不相容。证明使用解析延拓与这一局部分析。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires analytic continuation and local singularity analysis, which is hard to formalize.",
+     "zh": "需要解析延拓与局部奇点分析，较难形式化。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1ef2a6278ea08743743b4bff"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean span encoding matches the source. Lags m..m+r are allowed, with p m ≠ 0 and p (m+r) ≠ 0 and p j = 0 outside [m, m+r]. The span is then r, the difference of the extreme nonzero lags, and the conclusion is 4 ≤ r. The recurrence is required only for n ≥ N+m+r, i.e. for all sufficiently large n. In that range n-j is an exact natural for j ≤ m+r, so there is no truncated-subtraction issue. Evaluating at (n:ℚ) matches p_j(n). The 'minimal span' remark follows from Theorem 1 having span 4, so it needs no separate target."
+   },
+   "provenance": {
+    "whole_key": "03451b0e27ed008c5514d4474c650bf9e3a7fe4f955292a5b5f1e34739c51732",
+    "child_key": "aba6d96dda13b5b2e3361c7d9226e82dc18fedbc65a4b68c7cd576785eb1c786",
+    "whole_proposal_sha256": "4c894c9f25750d9a77a24149bc2b0f0cd936e0c9345615ed84e30bff13b8dfe5",
+    "whole_audit_sha256": "efb4e27836b480b8c5e9e572f5118eee74646555c35c04ab7debcf8cc438fd5b",
+    "proposal_sha256": "e83b8f83bd167d0a2fc2b439cac9245534c334906f65d67958fcee07ce8f5181",
+    "audit_sha256": "b841d0b3bf49ade19f7498091eb697673c77e6e93749eb8fa9f821f58faa7494"
+   }
+  },
+  {
+   "id": "direct-bb91140ccef29dc4ec386ddf",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3263f7e2e3443384652e6ddb7b3b1c814eb2ebd58d21aafa299b41f9a78649d0",
+    "bytes": 17269,
+    "locator": "quote_1: bytes 8008..8047 sha256 48fd72f0149fdce2c8f4f1105f01086ed02bdca61d579a2d8a948999765dc28e"
+   },
+   "lean": "import Mathlib\n\n-- source eq:sum: nonnegative-support double sum\ndef aSeq (n : ℕ) : ℕ :=\n  ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),\n    if k + j ≤ n ∧ n - k - j ≤ k - j then\n      Nat.choose (k - j) (n - k - j) * Nat.choose k j * Nat.centralBinom (n - k - j)\n    else 0\n\ndef wishpool_target_prop : Prop :=\n  Filter.Tendsto\n    (fun n : ℕ => (aSeq n : ℝ) /\n      (((1 + Real.sqrt 21) / 2) ^ ((n : ℝ) + 3 / 2) /\n        (2 * (21 : ℝ) ^ ((1 : ℝ) / 4) * Real.sqrt (Real.pi * n))))\n    Filter.atTop (nhds 1)\n",
+   "target_sha256": "235c128a85633461802a9034467fb020abd77bda82acdec0592107b5f4aa02a6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "235c128a85633461802a9034467fb020abd77bda82acdec0592107b5f4aa02a6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:22:01.743144003Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a_n$ as in eq. (sum); $u_n\\sim v_n$ means $u_n/v_n\\to1$.",
+     "domains": "$n\\to\\infty$ over naturals; real arithmetic.",
+     "quantifiers": "Limit as $n\\to\\infty$.",
+     "assumptions": "None.",
+     "conclusions": "$a_n\\Big/\\frac{((1+\\sqrt{21})/2)^{n+3/2}}{2\\cdot21^{1/4}\\sqrt{\\pi n}}\\to1$.",
+     "boundaries": "n=0 term is irrelevant to the limit (division by zero there).",
+     "nonvacuity": "Explicit positive sequence with growth rate $(1+\\sqrt{21})/2$.",
+     "why_useful": "Proves the asymptotic formula in OEIS A186335.",
+     "prerequisites": "Generating function lemma, Flajolet-Sedgewick square-root transfer theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Kotesovec's asymptotic formula for A186335",
+     "statement": "With $a_n$ as in A186335, as $n\\to\\infty$: $a_n\\sim\\dfrac{((1+\\sqrt{21})/2)^{n+3/2}}{2\\cdot21^{1/4}\\sqrt{\\pi n}}$, meaning the ratio of the two sides tends to $1$.",
+     "motivation": "It gives the exact exponential growth rate $(1+\\sqrt{21})/2$ and the polynomial correction of the sequence, an asymptotic formula recorded in the OEIS entry.",
+     "credit": "The formula is due to V. Kotesovec (OEIS A186335); it is proved here by Haobo Ma and Wenlin Zhang using the Flajolet–Sedgewick transfer theorem.",
+     "contribution": "The dominant singularity of $((1-x-x^2)(1-x-5x^2))^{-1/2}$ is the smallest root of $1-x-5x^2$, a simple branch point with local $(1-x/\\rho)^{-1/2}$ behavior. The square-root transfer theorem then gives the coefficient asymptotics, and the constants are computed explicitly."
+    },
+    "zh": {
+     "title": "A186335 的 Kotesovec 渐近公式",
+     "statement": "设 $a_n$ 如 A186335 所定义，当 $n\\to\\infty$ 时：$a_n\\sim\\dfrac{((1+\\sqrt{21})/2)^{n+3/2}}{2\\cdot21^{1/4}\\sqrt{\\pi n}}$，即两边之比趋于 $1$。",
+     "motivation": "它给出了数列精确的指数增长率 $(1+\\sqrt{21})/2$ 及多项式修正因子，是 OEIS 条目中记录的渐近公式。",
+     "credit": "该公式由 V. Kotesovec 给出（OEIS A186335）；此处由 Haobo Ma 和 Wenlin Zhang 利用 Flajolet–Sedgewick 传递定理证明。",
+     "contribution": "$((1-x-x^2)(1-x-5x^2))^{-1/2}$ 的主奇点是 $1-x-5x^2$ 的最小根，是一个简单分支点，局部行为为 $(1-x/\\rho)^{-1/2}$。平方根型传递定理即给出系数渐近，并显式算出常数。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Follows from c2 by a standard singularity-analysis argument, but needs analytic machinery.",
+     "zh": "由 c2 经标准奇点分析得到，但需要解析工具。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1ef2a6278ea08743743b4bff"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement says aSeq n divided by ((1+√21)/2)^(n+3/2) / (2·21^(1/4)·√(πn)) tends to 1 at atTop. This is the source's u_n ~ v_n meaning u_n/v_n → 1, with the exact constants from eq:asymp. The rpow bases are positive, so the real powers are well defined. The n=0 division by zero is junk-valued but irrelevant to the limit. The statement is neither weaker nor stronger than the corollary."
+   },
+   "provenance": {
+    "whole_key": "03451b0e27ed008c5514d4474c650bf9e3a7fe4f955292a5b5f1e34739c51732",
+    "child_key": "65318cf99819d7d5c4e9a9f402bdce873196e3164ffd5e4bb2c5b33cfa53f226",
+    "whole_proposal_sha256": "4c894c9f25750d9a77a24149bc2b0f0cd936e0c9345615ed84e30bff13b8dfe5",
+    "whole_audit_sha256": "efb4e27836b480b8c5e9e572f5118eee74646555c35c04ab7debcf8cc438fd5b",
+    "proposal_sha256": "1c213fbfc0362764082ff59563e5f8b88f8f154f18ab39db453ea279ebead8c7",
+    "audit_sha256": "8995716ca4602815de5df4a4164f6355a216edbb2899f7291559658d62583941"
+   }
+  },
+  {
+   "id": "direct-231f3fa97f41649564144f25",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3263f7e2e3443384652e6ddb7b3b1c814eb2ebd58d21aafa299b41f9a78649d0",
+    "bytes": 17269,
+    "locator": "quote_1: bytes 9635..9674 sha256 0ab084e82a7a33fb6446aa0308b68eb53e07b5cbed3cf4ad7dd6667c645fff65"
+   },
+   "lean": "import Mathlib\n\n-- source eq:sum: nonnegative-support double sum\ndef aSeq (n : ℕ) : ℕ :=\n  ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (k + 1),\n    if k + j ≤ n ∧ n - k - j ≤ k - j then\n      Nat.choose (k - j) (n - k - j) * Nat.choose k j * Nat.centralBinom (n - k - j)\n    else 0\n\n-- H_n(s) = det (s_{i+j})_{0<=i,j<=n}\ndef hankel (s : ℕ → ℚ) (n : ℕ) : ℚ :=\n  Matrix.det (Matrix.of fun i j : Fin (n + 1) => s (i + j))\n\n-- b: coefficients of (1+x)/sqrt(1+4x^2), i.e. B^2 (1+4x^2) = (1+x)^2 with b_0 = 1;\n-- d_n = H_n(b).\ndef wishpool_target_prop : Prop :=\n  ∀ b : ℕ → ℚ, b 0 = 1 →\n    (PowerSeries.mk b) ^ 2 * (1 + 4 * PowerSeries.X ^ 2) = (1 + PowerSeries.X) ^ 2 →\n    (∀ n : ℕ, hankel (fun k => (aSeq k : ℚ)) n = (-1) ^ ((n + 1) / 2) * hankel b n) ∧\n    PowerSeries.mk (fun n => hankel b n) * (1 + 12 * PowerSeries.X ^ 2 + 16 * PowerSeries.X ^ 4)\n      = (1 - 2 * PowerSeries.X) * (1 - PowerSeries.X + 4 * PowerSeries.X ^ 2)\n",
+   "target_sha256": "8e719429a3a4fecaea9e9d7b680f55135544fd628b5148a630a165de12df6736",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8e719429a3a4fecaea9e9d7b680f55135544fd628b5148a630a165de12df6736",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:22:09.743738738Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$H_n(s)=\\det(s_{i+j})_{0\\le i,j\\le n}$; $b$ = coefficients of $(1+x)/\\sqrt{1+4x^2}$ (A128057), $d_n=H_n(b)$ (A128056).",
+     "domains": "$n\\ge0$ integer; sequences over ℚ.",
+     "quantifiers": "For every $n\\ge0$ the sign identity holds; and the generating function identity for $(d_n)$.",
+     "assumptions": "$b$ is the formal expansion of $(1+x)/\\sqrt{1+4x^2}$.",
+     "conclusions": "$H_n(a)=(-1)^{\\lfloor(n+1)/2\\rfloor}d_n$ and $\\sum d_nx^n=(1-2x)(1-x+4x^2)/(1+12x^2+16x^4)$.",
+     "boundaries": "n=0 included ($H_0(a)=1=d_0$).",
+     "nonvacuity": "Source checks e.g. $H_2(a)=6$, $d_2=-6$, consistent with sign $(-1)^1$.",
+     "why_useful": "Corrects Barry's sign in A186335 and proves Barker's empirical generating function for A128056.",
+     "prerequisites": "Generating function lemma, translation of moment sequences, Chebyshev orthogonal polynomials."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Hankel transform of A186335 is a signed copy of A128056, with its generating function",
+     "statement": "For a sequence $s$ let $H_n(s)=\\det(s_{i+j})_{0\\le i,j\\le n}$. Let $b$ be the coefficient sequence of $(1+x)/\\sqrt{1+4x^2}$ (A128057), i.e. the series with $b_0=1$ and $B^2(1+4x^2)=(1+x)^2$, and let $d_n=H_n(b)$ (A128056). Then for every $n\\ge0$, $H_n(a)=(-1)^{\\lfloor(n+1)/2\\rfloor}d_n$, and $\\sum_{n\\ge0}d_nx^n=\\dfrac{(1-2x)(1-x+4x^2)}{1+12x^2+16x^4}$.",
+     "motivation": "The OEIS entry for A186335 gave a sign for its Hankel transform that this note shows is wrong for some $n$, and the generating function of A128056 had only been observed empirically.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, correcting the Hankel-transform sign comment of Barry in A186335 and proving the empirical generating function of Barker for A128056.",
+     "contribution": "Using the generating function of c2, the moment sequence of $a$ is related by translation to that of $b$, whose Hankel determinants are computed through Chebyshev orthogonal polynomials. This gives the sign $(-1)^{\\lfloor(n+1)/2\\rfloor}$ relating $H_n(a)$ and $d_n$, and the rational generating function for $d_n$ follows from the same computation."
+    },
+    "zh": {
+     "title": "A186335 的 Hankel 变换是 A128056 的带符号版本，及其母函数",
+     "statement": "对序列 $s$，记 $H_n(s)=\\det(s_{i+j})_{0\\le i,j\\le n}$。设 $b$ 为 $(1+x)/\\sqrt{1+4x^2}$（A128057）的系数序列，即满足 $b_0=1$ 且 $B^2(1+4x^2)=(1+x)^2$ 的级数，并令 $d_n=H_n(b)$（A128056）。则对每个 $n\\ge0$，$H_n(a)=(-1)^{\\lfloor(n+1)/2\\rfloor}d_n$，并且 $\\sum_{n\\ge0}d_nx^n=\\dfrac{(1-2x)(1-x+4x^2)}{1+12x^2+16x^4}$。",
+     "motivation": "OEIS 中 A186335 条目给出的 Hankel 变换符号对某些 $n$ 是错误的，本文予以更正；而 A128056 的母函数此前只是经验观察所得。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，更正了 Barry 在 A186335 中关于 Hankel 变换符号的评论，并证明了 Barker 对 A128056 经验给出的母函数。",
+     "contribution": "利用 c2 的母函数，$a$ 的矩序列通过平移与 $b$ 的矩序列相联系，而 $b$ 的 Hankel 行列式可借助 Chebyshev 正交多项式算出。由此得到联系 $H_n(a)$ 与 $d_n$ 的符号 $(-1)^{\\lfloor(n+1)/2\\rfloor}$，同一计算也给出 $d_n$ 的有理母函数。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs orthogonal-polynomial machinery and Hankel determinant computations on top of the generating function.",
+     "zh": "在母函数基础上还需要正交多项式与 Hankel 行列式的计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1ef2a6278ea08743743b4bff"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "b is characterized as the series with b0=1 and B²(1+4x²)=(1+x)², which uniquely fixes the formal expansion of (1+x)/√(1+4x²) (A128057), and d_n = hankel b n. The hankel determinant is det(s_{i+j}) over 0≤i,j≤n via Fin (n+1), matching H_n. The sign (-1)^((n+1)/2) uses ℕ floor division, which is ⌊(n+1)/2⌋, and holds for all n≥0, including n=0. The generating-function part is stated as mk d · (1+12x²+16x⁴) = (1-2x)(1-x+4x²), which is equivalent to the source's quotient because the denominator has constant term 1 and is invertible. Both conjuncts of Theorem 2 are included, and the hypothesis on b is satisfiable."
+   },
+   "provenance": {
+    "whole_key": "03451b0e27ed008c5514d4474c650bf9e3a7fe4f955292a5b5f1e34739c51732",
+    "child_key": "dc4a0ef2338f5bbb8b95f7ff60a024aed32ba6705e0f7bb9a648cd21546f38a3",
+    "whole_proposal_sha256": "4c894c9f25750d9a77a24149bc2b0f0cd936e0c9345615ed84e30bff13b8dfe5",
+    "whole_audit_sha256": "efb4e27836b480b8c5e9e572f5118eee74646555c35c04ab7debcf8cc438fd5b",
+    "proposal_sha256": "cf71b013508d019f2b0b5053bbf004db22399804bbd92dd82644d2892b8d40e4",
+    "audit_sha256": "155e6c524d69c2e905cb7006b66b6b49253e2637775f7270dac76ca8b6ba3554"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

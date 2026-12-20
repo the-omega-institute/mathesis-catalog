@@ -1,0 +1,624 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "ide-konno-mano-2026-hypercube-walk-limit-coincidence",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25427318-coincidence-of-hypercube-walk-limits-a-criterion-for-the-open-problem-of",
+  "revision": "68cf4f378297bc332bb249d5089c029010a994bc",
+  "tree": "ddc8a0338361c043df948615984e32e250da1408"
+ },
+ "archive_sha256": "2fe956fc3630af1a3bc0ed6901ec40d9b468bc3bb08cb891a73dfd2baad2520c",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25427318\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25427319\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11389, \"sha256\": \"2fe956fc3630af1a3bc0ed6901ec40d9b468bc3bb08cb891a73dfd2baad2520c\", \"url\": \"/api/v1/collected-papers/ide-konno-mano-2026-hypercube-walk-limit-coincidence/files/source?version=2\"}, \"work\": \"ide-konno-mano-2026-hypercube-walk-limit-coincidence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-7cb2578c6493d772b900ada5",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8bddc5a6002418edfdc363b0f73cf6b7468adfd2a236b5be23ec14fd714da63f",
+    "bytes": 20751,
+    "locator": "quote_1: bytes 4802..5262 sha256 9fc0ccc22728363ca7838bf97992dc9c7336fa12e6b592585cdc80d7655522cc"
+   },
+   "lean": "import Mathlib\n\nopen Finset MeasureTheory Filter\n\n/-- The cube `G = {0,1}^d`, with addition mod two. -/\nabbrev HG (d : ℕ) := Fin d → ZMod 2\n\n/-- Hamming weight `|x|`. -/\ndef hwt {d : ℕ} (x : HG d) : ℕ := (Finset.univ.filter (fun i => x i ≠ 0)).card\n\n/-- Source: `p(y) = w_d(|y|)/binom d |y|`. -/\nnoncomputable def pLaw (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℝ :=\n  w d (hwt y) / (d.choose (hwt y) : ℝ)\n\n/-- `w_d` is a probability vector on `{0..d}` for every `d ≥ 3`. -/\ndef ValidW (w : ℕ → ℕ → ℝ) : Prop :=\n  ∀ d, 3 ≤ d → (∀ h, 0 ≤ w d h) ∧ ∑ h ∈ Finset.range (d + 1), w d h = 1\n\n/-- Transition matrix `P f (x) = E f (x ⊕ Y)`. -/\nnoncomputable def Pmat (w : ℕ → ℕ → ℝ) (d : ℕ) : Matrix (HG d) (HG d) ℂ :=\n  fun x x' => ((pLaw w d (x' - x) : ℝ) : ℂ)\n\n/-- Continuous evolution `e^{-it(I-P)}` applied to the start `δ_0`. -/\nnoncomputable def contState (w : ℕ → ℕ → ℝ) (d : ℕ) (t : ℝ) : HG d → ℂ :=\n  (NormedSpace.exp (((-(t : ℂ)) * Complex.I) • (1 - Pmat w d))).mulVec (Pi.single 0 1)\n\n/-- Time average over `[0,T]` of `∑_x f(|x|/d) P_t(x)`. -/\nnoncomputable def contAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℝ) : ℝ :=\n  (1 / T) * ∫ t in (0:ℝ)..T, ∑ x : HG d, f ((hwt x : ℝ) / d) * ‖contState w d t x‖ ^ 2\n\n/-- `∫ f dν_{C,d}`: the limit `T → ∞` of the averages. -/\nnoncomputable def IC (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (contAvg w d f)\n\n/-- Coin state `s_y = √p(y)`. -/\nnoncomputable def coinS (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℂ := ((Real.sqrt (pLaw w d y) : ℝ) : ℂ)\n\n/-- Coin reflection `2ss^* - I` acting on the coin register at every position. -/\nnoncomputable def discRefl (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => 2 * coinS w d yx.1 * ∑ y' : HG d, coinS w d y' * ψ (y', yx.2) - ψ yx\n\n/-- Shift `(y,x) ↦ (y, x ⊕ y)`. -/\ndef discShift (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => ψ (yx.1, yx.2 + yx.1)\n\n/-- One step of the discrete walk: reflect, then shift. -/\nnoncomputable def discStep (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  discShift d (discRefl w d ψ)\n\n/-- Initial state: coin `s`, position `0`. -/\nnoncomputable def discInit (w : ℕ → ℕ → ℝ) (d : ℕ) : HG d × HG d → ℂ :=\n  fun yx => if yx.2 = 0 then coinS w d yx.1 else 0\n\n/-- Average over steps `0..T-1` of `∑_x f(|x|/d) ∑_y |ψ_n(y,x)|²`. -/\nnoncomputable def discAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℕ) : ℝ :=\n  (1 / (T : ℝ)) * ∑ n ∈ Finset.range T,\n    ∑ x : HG d, f ((hwt x : ℝ) / d) * ∑ y : HG d, ‖((discStep w d)^[n] (discInit w d)) (y, x)‖ ^ 2\n\n/-- `∫ f dν_{D,d}`. -/\nnoncomputable def ID (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (discAvg w d f)\n\n/-- weak convergence (against continuous tests) of the continuous laws to the functional `Λ`. -/\ndef ConvC (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => IC w d f) atTop (nhds (Λ f))\n\ndef ConvD (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => ID w d f) atTop (nhds (Λ f))\n\n/-- A probability law on `[0,1]`, as a measure on `ℝ`. -/\ndef IsLaw01 (μ : Measure ℝ) : Prop := IsProbabilityMeasure μ ∧ μ (Set.Icc (0:ℝ) 1)ᶜ = 0\n\n/-- Walsh eigenvalue `ρ_j` of `P`. -/\nnoncomputable def rho (w : ℕ → ℕ → ℝ) (d j : ℕ) : ℝ :=\n  ∑ h ∈ Finset.range (d + 1), w d h / (d.choose h : ℝ) *\n    ∑ l ∈ Finset.range (h + 1), (-1 : ℝ) ^ l * (j.choose l : ℝ) * ((d - j).choose (h - l) : ℝ)\n\n/-- A fixed `c ∈ G` of weight `k`. -/\ndef cvec (d k : ℕ) : HG d := fun i => if i.val < k then 1 else 0\n\n/-- `B_{d,k} = P(F)`. -/\nnoncomputable def Bk (w : ℕ → ℕ → ℝ) (k d : ℕ) : ℝ :=\n  (1 / (2 : ℝ) ^ d) * ∑ A : HG d,\n    if rho w d (hwt A) = rho w d (hwt (A + cvec d k)) then 1 else 0\n\n/-- `Δ_{d,k}`. -/\nnoncomputable def Dk (w : ℕ → ℕ → ℝ) (k d : ℕ) : ℝ :=\n  (1 / (2 : ℝ) ^ d) * ∑ A : HG d,\n    if rho w d (hwt A) = rho w d (hwt (A + cvec d k)) ∧ |rho w d (hwt A)| < 1 then\n      (1 - rho w d k) / (2 * (1 - rho w d (hwt A) ^ 2)) else 0\n\n/-- `a = P(0<H<d)`. -/\nnoncomputable def aw (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ := ∑ h ∈ Finset.Ioo 0 d, w d h\n\ndef wishpool_target_prop : Prop :=\n  ∀ w : ℕ → ℕ → ℝ, ValidW w →\n    ((∃ μ : Measure ℝ, IsLaw01 μ ∧ ConvC w (fun f => ∫ x, f x ∂μ) ∧ ConvD w (fun f => ∫ x, f x ∂μ)) ↔\n      ∀ k : ℕ, 1 ≤ k → (∃ β : ℝ, Tendsto (Bk w k) atTop (nhds β)) ∧\n        Tendsto (Dk w k) atTop (nhds 0)) ∧\n    (∀ μ : Measure ℝ, IsLaw01 μ → ConvC w (fun f => ∫ x, f x ∂μ) →\n      ConvD w (fun f => ∫ x, f x ∂μ) →\n      ∀ k : ℕ, 1 ≤ k → Tendsto (Bk w k) atTop (nhds (∫ x, (1 - 2 * x) ^ k ∂μ))) ∧\n    ((∀ k : ℕ, 1 ≤ k → Tendsto (Dk w k) atTop (nhds 0)) ↔\n      ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => IC w d f - ID w d f) atTop (nhds 0)) ∧\n    (∀ μ : Measure ℝ, IsLaw01 μ →\n      ((ConvC w (fun f => ∫ x, f x ∂μ) →\n          (ConvD w (fun f => ∫ x, f x ∂μ) ↔ ∀ k : ℕ, 1 ≤ k → Tendsto (Dk w k) atTop (nhds 0))) ∧\n       (ConvD w (fun f => ∫ x, f x ∂μ) →\n          (ConvC w (fun f => ∫ x, f x ∂μ) ↔ ∀ k : ℕ, 1 ≤ k → Tendsto (Dk w k) atTop (nhds 0)))))\n",
+   "target_sha256": "b991d96d32f349f7b282610facc03b798b988d37beb04b87d2e2a09e6d284e06",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b991d96d32f349f7b282610facc03b798b988d37beb04b87d2e2a09e6d284e06",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:10.271198523Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G={0,1}^d, p(y)=w_d(|y|)/binom(d,|y|) for a probability vector w_d on {0..d}. Continuous walk e^{-it(I-P)} with Pf(x)=E f(x xor Y), start at position 0; discrete walk with coin s_y=sqrt(p(y)), step = reflect coin by 2ss^*-I then (y,x)->(y,x xor y). nu_{C,d}, nu_{D,d} are the laws of |x|/d after time averaging over [0,T] (resp. steps 0..T-1) and T->infinity. rho_j=E chi_a(Y) for |a|=j (explicit binomial formula in the source). For c of weight k, A uniform on G, U=|A|, V=|A xor c|, F={rho_U=rho_V}; B_{d,k}=P(F); Delta_{d,k}=E[(1-rho_k)/(2(1-rho_U^2)) on F∩{|rho_U|<1}, 0 otherwise].",
+     "domains": "d>=3 integer, k>=1 integer; w_d(h)>=0 real with sum 1; f continuous on [0,1]; limits are probability measures on [0,1].",
+     "quantifiers": "For every family (w_d)_{d>=3}: (exists a probability law mu with nu_{C,d}=>mu and nu_{D,d}=>mu) iff (for all k>=1, B_{d,k} converges as d->infinity and Delta_{d,k}->0); and for any such common limit mu, lim B_{d,k}=int (1-2x)^k dmu; and (for all k>=1, Delta_{d,k}->0) iff (for all f in C[0,1], int f dnu_C - int f dnu_D -> 0); and for any law mu, if one sequence converges to mu then the other does iff all Delta_{d,k}->0.",
+     "assumptions": "Only that w_d is a probability vector for each d>=3 (symmetric increment law). No spectral gap, distinctness or aperiodicity assumption.",
+     "conclusions": "The four equivalences/identities listed under quantifiers.",
+     "boundaries": "k=0 is trivial (B=1, Delta=0) and excluded; periodic/reducible laws allowed; all k>=1 are required.",
+     "nonvacuity": "E.g. w_d concentrated on a fixed positive weight h (Corollary on arcsine) gives a common limit; the binomial-flip walk gives examples with different limits for the two walks (Corollary 6).",
+     "why_useful": "Answers the open problem of Ide, Konno and Mano: gives a necessary and sufficient criterion for coincidence of continuous and discrete time-averaged limits.",
+     "prerequisites": "Walsh/Fourier analysis on the cube, spectral decomposition of the coin walk (Griffiths-Mano), moment method on [0,1], permutation invariance and a sampling-without-replacement bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Coincidence criterion for continuous and discrete hypercube walk limits via collision probabilities and corrections",
+     "statement": "Let $G=\\{0,1\\}^d$ ($d\\ge3$) and let $w_d$ be a probability vector on $\\{0,\\dots,d\\}$. The increment $Y$ has law $p(y)=w_d(|y|)/\\binom{d}{|y|}$, so $H=|Y|$ has law $w_d$. With $Pf(x)=\\mathbb E f(x\\oplus Y)$, the continuous walk is $e^{-it(I-P)}$ started at position $0$. The discrete walk uses the coin $s_y=\\sqrt{p(y)}$: each step reflects the coin by $2ss^*-I$ and then applies $(y,x)\\mapsto(y,x\\oplus y)$. Let $\\nu_{C,d}$ and $\\nu_{D,d}$ be the laws of $|x|/d$ after time averaging (over $[0,T]$ for the continuous walk, over steps $0,\\dots,T-1$ for the discrete walk) as $T\\to\\infty$. For $|a|=j$ let $\\rho_j=\\mathbb E\\chi_a(Y)$ (the Walsh eigenvalue of shell $j$). For $c$ of weight $k$, $A$ uniform on $G$, $U=|A|$, $V=|A\\oplus c|$ and $F=\\{\\rho_U=\\rho_V\\}$, put $B_{d,k}=\\mathbb P(F)$ and $\\Delta_{d,k}=\\mathbb E\\big[\\tfrac{1-\\rho_k}{2(1-\\rho_U^2)}\\mathbf 1_{F\\cap\\{|\\rho_U|<1\\}}\\big]$. Theorem. For every family $(w_d)_{d\\ge3}$: (i) there is a probability law $\\mu$ on $[0,1]$ with $\\nu_{C,d}\\Rightarrow\\mu$ and $\\nu_{D,d}\\Rightarrow\\mu$ if and only if, for every $k\\ge1$, $B_{d,k}$ converges as $d\\to\\infty$ and $\\Delta_{d,k}\\to0$; (ii) for any such common limit $\\mu$, $\\lim B_{d,k}=\\int(1-2x)^k\\,d\\mu$; (iii) $\\Delta_{d,k}\\to0$ for all $k\\ge1$ if and only if $\\int f\\,d\\nu_{C,d}-\\int f\\,d\\nu_{D,d}\\to0$ for all $f\\in C[0,1]$; (iv) for any law $\\mu$, if one of the two sequences converges to $\\mu$, then the other does if and only if all $\\Delta_{d,k}\\to0$. No spectral gap, distinctness or aperiodicity is assumed.",
+     "motivation": "Ide, Konno and Mano compared the time-averaged limiting scaled Hamming distance of the continuous-time and Grover-type discrete-time quantum walks on the hypercube, and left open when the two limits coincide. A necessary and sufficient criterion settles this for all permutation-symmetric increment laws.",
+     "credit": "Ma and Zhang (the paper under discussion). It answers the open problem of Ide, Konno and Mano (§5 of their paper). It builds on their model, on the binary spectral decomposition behind Griffiths–Mano, and on Sorci's average-mixing formula.",
+     "contribution": "The proof expresses the time-averaged radial laws through Walsh eigenvalue collisions, using the spectral decomposition of the coin walk. The continuous and discrete limits then differ by the coin-loss corrections $\\Delta_{d,k}$. A moment method on $[0,1]$ identifies the moments of the limit with $\\lim B_{d,k}$, using permutation invariance and a sampling-without-replacement bound."
+    },
+    "zh": {
+     "title": "通过碰撞概率与修正项给出超立方体连续与离散游走极限一致的判据",
+     "statement": "设 $G=\\{0,1\\}^d$（$d\\ge3$），$w_d$ 为 $\\{0,\\dots,d\\}$ 上的概率向量。增量 $Y$ 的分布为 $p(y)=w_d(|y|)/\\binom{d}{|y|}$，故 $H=|Y|$ 的分布为 $w_d$。令 $Pf(x)=\\mathbb E f(x\\oplus Y)$，连续时间游走为从位置 $0$ 出发的 $e^{-it(I-P)}$。离散游走使用硬币 $s_y=\\sqrt{p(y)}$：每一步先用 $2ss^*-I$ 反射硬币，再作用 $(y,x)\\mapsto(y,x\\oplus y)$。记 $\\nu_{C,d}$、$\\nu_{D,d}$ 分别为 $|x|/d$ 在时间平均（连续情形对 $[0,T]$，离散情形对步数 $0,\\dots,T-1$）并令 $T\\to\\infty$ 后的分布。对 $|a|=j$ 令 $\\rho_j=\\mathbb E\\chi_a(Y)$（第 $j$ 层的 Walsh 特征值）。设 $c$ 的权为 $k$，$A$ 在 $G$ 上均匀，$U=|A|$，$V=|A\\oplus c|$，$F=\\{\\rho_U=\\rho_V\\}$，令 $B_{d,k}=\\mathbb P(F)$，$\\Delta_{d,k}=\\mathbb E\\big[\\tfrac{1-\\rho_k}{2(1-\\rho_U^2)}\\mathbf 1_{F\\cap\\{|\\rho_U|<1\\}}\\big]$。定理。对任意族 $(w_d)_{d\\ge3}$：(i) 存在 $[0,1]$ 上的概率测度 $\\mu$ 使 $\\nu_{C,d}\\Rightarrow\\mu$ 且 $\\nu_{D,d}\\Rightarrow\\mu$，当且仅当对每个 $k\\ge1$，$B_{d,k}$ 在 $d\\to\\infty$ 时收敛且 $\\Delta_{d,k}\\to0$；(ii) 对任一这样的公共极限 $\\mu$，$\\lim B_{d,k}=\\int(1-2x)^k\\,d\\mu$；(iii) 对所有 $k\\ge1$ 有 $\\Delta_{d,k}\\to0$，当且仅当对所有 $f\\in C[0,1]$ 有 $\\int f\\,d\\nu_{C,d}-\\int f\\,d\\nu_{D,d}\\to0$；(iv) 对任意概率测度 $\\mu$，若两个序列之一收敛到 $\\mu$，则另一个也收敛到 $\\mu$ 当且仅当所有 $\\Delta_{d,k}\\to0$。不假设谱隙、特征值互异或非周期性。",
+     "motivation": "Ide、Konno 与 Mano 比较了超立方体上连续时间与 Grover 型离散时间量子游走的时间平均极限（缩放汉明距离），并留下了两者何时一致的开放问题。本文给出对所有置换对称增量分布的充要判据。",
+     "credit": "Ma 与 Zhang（本文作者）。本文回答了 Ide、Konno 与 Mano 论文第 5 节提出的开放问题，建立在他们的模型、Griffiths–Mano 背后的二元谱分解以及 Sorci 的平均混合公式之上。",
+     "contribution": "证明利用硬币游走的谱分解，把时间平均的径向分布表示为 Walsh 特征值碰撞的函数，连续与离散极限之差由硬币损失修正项 $\\Delta_{d,k}$ 刻画。再借助 $[0,1]$ 上的矩方法以及置换不变性和无放回抽样界，把极限的矩与 $\\lim B_{d,k}$ 对应起来。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the central theorem; its proof needs the full spectral analysis of the coin walk and the moment method.",
+     "zh": "这是核心定理，证明需要对硬币游走作完整谱分析并使用矩方法。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The dynamics are encoded as in the source. The continuous evolution is exp(-it(1-P)) with P x x' = p(x'-x) started at δ_0. The discrete walk reflects the coin by 2ss*-I and then shifts (y,x)->(y,x+y), starting from the coin s at position 0, with coin states summed. B, Δ and ρ_j follow the source binomial formula and the case split |ρ_U|<1 on F. The four assertions of Theorem 1 are all present with the right quantifiers: joint existence iff for all k≥1 (B converges and Δ→0); limit of B equals the moment of 1-2x; Δ→0 iff continuous tests differ by o(1); and the given-limit version. Only ValidW (w_d a probability vector, d≥3) is assumed, as in the source."
+   },
+   "provenance": {
+    "whole_key": "8840c2bfa2537f0d08007181035280b35d453c45d5eb8f1e248b70091b3abbce",
+    "child_key": "b809c9f00dcc484248434ee12b49f306976b4373103fb76e0395f039f48d1efa",
+    "whole_proposal_sha256": "75c95fdf8a14475c8ee8894d62c4898bd83b2aa8ef9c69386d72ed2260aa50db",
+    "whole_audit_sha256": "3f4d604bb06eba4e6d4077dc4b28f789f4ad216f95f14ee6b9b2cb40ef62d21b",
+    "proposal_sha256": "babef882cb8823218adb2ef79f214d1765adf17ae15410735ce6c1576f80ec90",
+    "audit_sha256": "34436d13d3d951dfc06b8c6b04328507b73c2297f139b8d84c90bf2377d5c013"
+   }
+  },
+  {
+   "id": "direct-b3ce018cf5e2deb81ffd5f37",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8bddc5a6002418edfdc363b0f73cf6b7468adfd2a236b5be23ec14fd714da63f",
+    "bytes": 20751,
+    "locator": "quote_1: bytes 9547..9758 sha256 c7dcf0f6b1f0892f1da85e8e4fa4c279cc738f355ad351216e3f4c7bc1833f79"
+   },
+   "lean": "import Mathlib\n\nopen Finset MeasureTheory Filter\n\n/-- The cube `G = {0,1}^d`, with addition mod two. -/\nabbrev HG (d : ℕ) := Fin d → ZMod 2\n\n/-- Hamming weight `|x|`. -/\ndef hwt {d : ℕ} (x : HG d) : ℕ := (Finset.univ.filter (fun i => x i ≠ 0)).card\n\n/-- `w_d` is a probability vector on `{0..d}` for every `d ≥ 3`. -/\ndef ValidW (w : ℕ → ℕ → ℝ) : Prop :=\n  ∀ d, 3 ≤ d → (∀ h, 0 ≤ w d h) ∧ ∑ h ∈ Finset.range (d + 1), w d h = 1\n\n/-- Walsh eigenvalue `ρ_j` of `P`. -/\nnoncomputable def rho (w : ℕ → ℕ → ℝ) (d j : ℕ) : ℝ :=\n  ∑ h ∈ Finset.range (d + 1), w d h / (d.choose h : ℝ) *\n    ∑ l ∈ Finset.range (h + 1), (-1 : ℝ) ^ l * (j.choose l : ℝ) * ((d - j).choose (h - l) : ℝ)\n\n/-- A fixed `c ∈ G` of weight `k`. -/\ndef cvec (d k : ℕ) : HG d := fun i => if i.val < k then 1 else 0\n\n/-- `B_{d,k} = P(F)`. -/\nnoncomputable def Bk (w : ℕ → ℕ → ℝ) (k d : ℕ) : ℝ :=\n  (1 / (2 : ℝ) ^ d) * ∑ A : HG d,\n    if rho w d (hwt A) = rho w d (hwt (A + cvec d k)) then 1 else 0\n\n/-- `Δ_{d,k}`. -/\nnoncomputable def Dk (w : ℕ → ℕ → ℝ) (k d : ℕ) : ℝ :=\n  (1 / (2 : ℝ) ^ d) * ∑ A : HG d,\n    if rho w d (hwt A) = rho w d (hwt (A + cvec d k)) ∧ |rho w d (hwt A)| < 1 then\n      (1 - rho w d k) / (2 * (1 - rho w d (hwt A) ^ 2)) else 0\n\n/-- `a = P(0<H<d)`. -/\nnoncomputable def aw (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ := ∑ h ∈ Finset.Ioo 0 d, w d h\n\n/-- `t_d` (division by zero gives zero, as in the source). -/\nnoncomputable def tt (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ :=\n  (∑ h ∈ Finset.range (d + 1), w d h * ((h : ℝ) * ((d : ℝ) - h))) /\n    ((d : ℝ) * ((d : ℝ) - 1) * aw w d)\n\n/-- `m_d` (division by zero gives zero, as in the source). -/\nnoncomputable def mm (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ :=\n  (∑ h ∈ Finset.range (d + 1), w d h * (h : ℝ)) / ((d : ℝ) * (aw w d + w d d))\n\ndef wishpool_target_prop : Prop :=\n  ∀ w : ℕ → ℕ → ℝ, ValidW w →\n    ((∀ k : ℕ, 1 ≤ k → Tendsto (Dk w k) atTop (nhds 0)) ↔\n      (Tendsto (tt w) atTop (nhds 0) ∧\n        ∀ k : ℕ, 1 ≤ k → Odd k → Tendsto (fun d => mm w d * Bk w k d) atTop (nhds 0))) ∧\n    (Tendsto (Dk w 2) atTop (nhds 0) ↔ Tendsto (tt w) atTop (nhds 0))\n",
+   "target_sha256": "941e697092bbe45bba04b5bd877dff5857a7ca4cfd171ff09b95a04508555906",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "941e697092bbe45bba04b5bd877dff5857a7ca4cfd171ff09b95a04508555906",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:18.480469032Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "B_{d,k}, Delta_{d,k}, rho_j as in c1. H=|Y| with law w_d; a=P(0<H<d), b=P(H=d); t_d=E[H(d-H)]/(d(d-1)a), m_d=E[H]/(d(a+b)), with value 0 when a denominator is zero.",
+     "domains": "d>=3, k>=1 integers; w_d probability vector on {0..d}; t_d,m_d,B,Delta real.",
+     "quantifiers": "For every family (w_d): [for all k>=1, Delta_{d,k}->0] iff [t_d->0 and for all odd k>=1, m_d B_{d,k}->0]; and Delta_{d,2}->0 iff t_d->0.",
+     "assumptions": "w_d probability vector for each d>=3.",
+     "conclusions": "The two equivalences.",
+     "boundaries": "a=0 (all mass on weights 0,d) allowed: ratios set to 0; odd k only for the m_d condition.",
+     "nonvacuity": "Fixed positive increment size h: t_d=h(d-h)/(d(d-1))->0 and the conditions hold (Corollary on arcsine); the 'agreement without convergence' example H=0/H=d also gives a>0-free instance.",
+     "why_useful": "Removes the small denominators of Delta and gives a test purely in terms of increment sizes.",
+     "prerequisites": "Orthogonality bound E_A R(A)^2<=1/d, shell sign/parity arguments, union bounds on coordinate pairs."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Reduction of vanishing corrections to two elementary size conditions",
+     "statement": "Setup as in the coincidence criterion: $d\\ge3$, $w_d$ a probability vector on $\\{0,\\dots,d\\}$, $H=|Y|\\sim w_d$ where $Y$ has law $p(y)=w_d(|y|)/\\binom{d}{|y|}$. For $|a|=j$ let $\\rho_j=\\mathbb E\\chi_a(Y)$. For $c$ of weight $k$, $A$ uniform on $\\{0,1\\}^d$, $U=|A|$, $V=|A\\oplus c|$ and $F=\\{\\rho_U=\\rho_V\\}$, put $B_{d,k}=\\mathbb P(F)$ and $\\Delta_{d,k}=\\mathbb E\\big[\\tfrac{1-\\rho_k}{2(1-\\rho_U^2)}\\mathbf 1_{F\\cap\\{|\\rho_U|<1\\}}\\big]$. Let $a=\\mathbb P(0<H<d)$, $b=\\mathbb P(H=d)$, $t_d=\\mathbb E[H(d-H)]/(d(d-1)a)$ and $m_d=\\mathbb E[H]/(d(a+b))$, each set to $0$ when its denominator vanishes. Theorem. For every family $(w_d)$: $\\Delta_{d,k}\\to0$ for every $k\\ge1$ if and only if $t_d\\to0$ and $m_dB_{d,k}\\to0$ for every odd $k\\ge1$. Moreover $\\Delta_{d,2}\\to0$ if and only if $t_d\\to0$.",
+     "motivation": "The corrections $\\Delta_{d,k}$ have small denominators $1-\\rho_U^2$ and are hard to use directly. This result turns the condition into tests on increment sizes alone.",
+     "credit": "Ma and Zhang (the paper under discussion). It uses the pair formula of the paper's main criterion (Theorem 1).",
+     "contribution": "The proof is combinatorial. It uses the orthogonality bound $\\mathbb E_AR(A)^2\\le1/d$, sign and parity arguments on shells, and union bounds over coordinate pairs to compare $\\Delta_{d,k}$ with $t_d$ (even $k$) and $m_dB_{d,k}$ (odd $k$)."
+    },
+    "zh": {
+     "title": "将修正项消失化归为两个初等的增量大小条件",
+     "statement": "设定同判据：$d\\ge3$，$w_d$ 为 $\\{0,\\dots,d\\}$ 上的概率向量，$Y$ 的分布为 $p(y)=w_d(|y|)/\\binom{d}{|y|}$，$H=|Y|\\sim w_d$。对 $|a|=j$ 令 $\\rho_j=\\mathbb E\\chi_a(Y)$。设 $c$ 的权为 $k$，$A$ 在 $\\{0,1\\}^d$ 上均匀，$U=|A|$，$V=|A\\oplus c|$，$F=\\{\\rho_U=\\rho_V\\}$，令 $B_{d,k}=\\mathbb P(F)$，$\\Delta_{d,k}=\\mathbb E\\big[\\tfrac{1-\\rho_k}{2(1-\\rho_U^2)}\\mathbf 1_{F\\cap\\{|\\rho_U|<1\\}}\\big]$。令 $a=\\mathbb P(0<H<d)$，$b=\\mathbb P(H=d)$，$t_d=\\mathbb E[H(d-H)]/(d(d-1)a)$，$m_d=\\mathbb E[H]/(d(a+b))$，分母为零时取 $0$。定理。对任意族 $(w_d)$：对每个 $k\\ge1$ 有 $\\Delta_{d,k}\\to0$，当且仅当 $t_d\\to0$ 且对每个奇数 $k\\ge1$ 有 $m_dB_{d,k}\\to0$。此外 $\\Delta_{d,2}\\to0$ 当且仅当 $t_d\\to0$。",
+     "motivation": "修正项 $\\Delta_{d,k}$ 含有小分母 $1-\\rho_U^2$，难以直接使用。本结果把条件化为仅涉及增量大小的检验。",
+     "credit": "Ma 与 Zhang（本文作者）。证明使用本文主判据（定理 1）中的配对公式。",
+     "contribution": "证明是组合式的：利用正交性界 $\\mathbb E_AR(A)^2\\le1/d$、层上的符号与奇偶性论证以及坐标对上的并集界，将 $\\Delta_{d,k}$ 与 $t_d$（偶数 $k$）和 $m_dB_{d,k}$（奇数 $k$）进行比较。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Its statement is purely combinatorial (no quantum dynamics), so a newcomer can attack it directly.",
+     "zh": "其陈述纯属组合性质，不涉及量子动力学，适合新手直接入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7cb2578c6493d772b900ada5"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "t_d and m_d are defined exactly as in the source: E[H(d-H)]/(d(d-1)a) and E[H]/(d(a+b)), where b = w d d and a = Σ_{0<h<d} w. Lean's division by zero gives 0, matching the source convention. The real-valued subtraction d-h is safe. Both equivalences are stated for every w with the right quantifiers: all k≥1 for Δ, odd k for the m_d B condition, and Δ_{d,2}→0 iff t_d→0."
+   },
+   "provenance": {
+    "whole_key": "8840c2bfa2537f0d08007181035280b35d453c45d5eb8f1e248b70091b3abbce",
+    "child_key": "6ed940b53a3c1ee39989bb6b0f755be1d1dc184664a5862938946df23467cbdc",
+    "whole_proposal_sha256": "75c95fdf8a14475c8ee8894d62c4898bd83b2aa8ef9c69386d72ed2260aa50db",
+    "whole_audit_sha256": "3f4d604bb06eba4e6d4077dc4b28f789f4ad216f95f14ee6b9b2cb40ef62d21b",
+    "proposal_sha256": "010b0bc34d8fcd1aa41302cefb2df01b606116aeac5d903b0b8ea3e27b1d0b19",
+    "audit_sha256": "9f0d30ac4d66863d80d530418e3b5061079b6e57b44977c08d2a6b3a3d4e6206"
+   }
+  },
+  {
+   "id": "direct-73c44a5d29cffa8959a74bf0",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8bddc5a6002418edfdc363b0f73cf6b7468adfd2a236b5be23ec14fd714da63f",
+    "bytes": 20751,
+    "locator": "quote_1: bytes 11754..11918 sha256 5b7f898d80afcff158df0dfe9b8fe75bbf42c545bbe4c4a817d3b09b41913fa6"
+   },
+   "lean": "import Mathlib\n\nopen Finset MeasureTheory Filter\n\n/-- The cube `G = {0,1}^d`, with addition mod two. -/\nabbrev HG (d : ℕ) := Fin d → ZMod 2\n\n/-- Hamming weight `|x|`. -/\ndef hwt {d : ℕ} (x : HG d) : ℕ := (Finset.univ.filter (fun i => x i ≠ 0)).card\n\n/-- Source: `p(y) = w_d(|y|)/binom d |y|`. -/\nnoncomputable def pLaw (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℝ :=\n  w d (hwt y) / (d.choose (hwt y) : ℝ)\n\n/-- `w_d` is a probability vector on `{0..d}` for every `d ≥ 3`. -/\ndef ValidW (w : ℕ → ℕ → ℝ) : Prop :=\n  ∀ d, 3 ≤ d → (∀ h, 0 ≤ w d h) ∧ ∑ h ∈ Finset.range (d + 1), w d h = 1\n\n/-- Transition matrix `P f (x) = E f (x ⊕ Y)`. -/\nnoncomputable def Pmat (w : ℕ → ℕ → ℝ) (d : ℕ) : Matrix (HG d) (HG d) ℂ :=\n  fun x x' => ((pLaw w d (x' - x) : ℝ) : ℂ)\n\n/-- Continuous evolution `e^{-it(I-P)}` applied to the start `δ_0`. -/\nnoncomputable def contState (w : ℕ → ℕ → ℝ) (d : ℕ) (t : ℝ) : HG d → ℂ :=\n  (NormedSpace.exp (((-(t : ℂ)) * Complex.I) • (1 - Pmat w d))).mulVec (Pi.single 0 1)\n\n/-- Time average over `[0,T]` of `∑_x f(|x|/d) P_t(x)`. -/\nnoncomputable def contAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℝ) : ℝ :=\n  (1 / T) * ∫ t in (0:ℝ)..T, ∑ x : HG d, f ((hwt x : ℝ) / d) * ‖contState w d t x‖ ^ 2\n\n/-- `∫ f dν_{C,d}`: the limit `T → ∞` of the averages. -/\nnoncomputable def IC (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (contAvg w d f)\n\n/-- Coin state `s_y = √p(y)`. -/\nnoncomputable def coinS (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℂ := ((Real.sqrt (pLaw w d y) : ℝ) : ℂ)\n\n/-- Coin reflection `2ss^* - I` acting on the coin register at every position. -/\nnoncomputable def discRefl (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => 2 * coinS w d yx.1 * ∑ y' : HG d, coinS w d y' * ψ (y', yx.2) - ψ yx\n\n/-- Shift `(y,x) ↦ (y, x ⊕ y)`. -/\ndef discShift (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => ψ (yx.1, yx.2 + yx.1)\n\n/-- One step of the discrete walk: reflect, then shift. -/\nnoncomputable def discStep (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  discShift d (discRefl w d ψ)\n\n/-- Initial state: coin `s`, position `0`. -/\nnoncomputable def discInit (w : ℕ → ℕ → ℝ) (d : ℕ) : HG d × HG d → ℂ :=\n  fun yx => if yx.2 = 0 then coinS w d yx.1 else 0\n\n/-- Average over steps `0..T-1` of `∑_x f(|x|/d) ∑_y |ψ_n(y,x)|²`. -/\nnoncomputable def discAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℕ) : ℝ :=\n  (1 / (T : ℝ)) * ∑ n ∈ Finset.range T,\n    ∑ x : HG d, f ((hwt x : ℝ) / d) * ∑ y : HG d, ‖((discStep w d)^[n] (discInit w d)) (y, x)‖ ^ 2\n\n/-- `∫ f dν_{D,d}`. -/\nnoncomputable def ID (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (discAvg w d f)\n\n/-- weak convergence (against continuous tests) of the continuous laws to the functional `Λ`. -/\ndef ConvC (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => IC w d f) atTop (nhds (Λ f))\n\ndef ConvD (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => ID w d f) atTop (nhds (Λ f))\n\n/-- A probability law on `[0,1]`, as a measure on `ℝ`. -/\ndef IsLaw01 (μ : Measure ℝ) : Prop := IsProbabilityMeasure μ ∧ μ (Set.Icc (0:ℝ) 1)ᶜ = 0\n\n/-- `a = P(0<H<d)`. -/\nnoncomputable def aw (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ := ∑ h ∈ Finset.Ioo 0 d, w d h\n\n/-- `t_d` (division by zero gives zero, as in the source). -/\nnoncomputable def tt (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ :=\n  (∑ h ∈ Finset.range (d + 1), w d h * ((h : ℝ) * ((d : ℝ) - h))) /\n    ((d : ℝ) * ((d : ℝ) - 1) * aw w d)\n\n/-- `m_d` (division by zero gives zero, as in the source). -/\nnoncomputable def mm (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ :=\n  (∑ h ∈ Finset.range (d + 1), w d h * (h : ℝ)) / ((d : ℝ) * (aw w d + w d d))\n\ndef wishpool_target_prop : Prop :=\n  ∀ w : ℕ → ℕ → ℝ, ValidW w →\n    ∀ μ : Measure ℝ, IsLaw01 μ → ConvC w (fun f => ∫ x, f x ∂μ) →\n      (ConvD w (fun f => ∫ x, f x ∂μ) ↔\n        (Tendsto (tt w) atTop (nhds 0) ∧\n          (Measure.map (fun x : ℝ => 1 - x) μ = μ ∨ Tendsto (mm w) atTop (nhds 0))))\n",
+   "target_sha256": "1c82b1ce96f9ae32bc43b440a28f502e7daad1ce650e961eee3be38f5c61d12c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1c82b1ce96f9ae32bc43b440a28f502e7daad1ce650e961eee3be38f5c61d12c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:26.937684267Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "nu_{C,d}, nu_{D,d}, t_d, m_d as in c1/c2.",
+     "domains": "mu a probability law on [0,1]; w_d probability vectors, d>=3.",
+     "quantifiers": "For every family (w_d) and every law mu with nu_{C,d}=>mu: nu_{D,d}=>mu iff (t_d->0 and (mu invariant under x->1-x or m_d->0)).",
+     "assumptions": "Continuous radial laws converge weakly to mu.",
+     "conclusions": "The stated equivalence.",
+     "boundaries": "Symmetric mu (e.g. arcsine) needs only t_d->0.",
+     "nonvacuity": "Arcsine example (Corollary 5) and binomial flips give convergent continuous laws.",
+     "why_useful": "Concrete test for equality of discrete and continuous limits once the continuous limit is known.",
+     "prerequisites": "Theorem 1 (odd shifted moments are limits of B_{d,k}), Theorem 2, polynomial density."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "When the discrete limit equals a given continuous limit",
+     "statement": "Setup as in the coincidence criterion: $w_d$ a probability vector on $\\{0,\\dots,d\\}$ ($d\\ge3$), $H=|Y|\\sim w_d$, and $\\nu_{C,d}$, $\\nu_{D,d}$ the time-averaged radial laws of the continuous and discrete (Grover-type coin) walks on $\\{0,1\\}^d$. Let $a=\\mathbb P(0<H<d)$, $b=\\mathbb P(H=d)$, $t_d=\\mathbb E[H(d-H)]/(d(d-1)a)$ and $m_d=\\mathbb E[H]/(d(a+b))$, each $0$ when its denominator vanishes. Theorem. For every family $(w_d)$ and every probability law $\\mu$ on $[0,1]$ with $\\nu_{C,d}\\Rightarrow\\mu$: $\\nu_{D,d}\\Rightarrow\\mu$ if and only if $t_d\\to0$ and either $\\mu$ is invariant under $x\\mapsto1-x$ or $m_d\\to0$.",
+     "motivation": "Once the continuous limit is known, one wants a concrete test for whether the discrete walk has the same limit.",
+     "credit": "Ma and Zhang (the paper under discussion). It is a corollary of the paper's main criterion and of the reduction of corrections to $t_d$ and $m_d$.",
+     "contribution": "By the main criterion, odd shifted moments of $\\mu$ are limits of $B_{d,k}$. The reduction theorem converts vanishing corrections into $t_d\\to0$ and $m_dB_{d,k}\\to0$ for odd $k$. Polynomial density then shows that, for symmetric $\\mu$, the odd moments vanish and only $t_d\\to0$ is needed, while otherwise $m_d\\to0$ is required."
+    },
+    "zh": {
+     "title": "离散极限何时等于给定的连续极限",
+     "statement": "设定同判据：$w_d$ 为 $\\{0,\\dots,d\\}$ 上的概率向量（$d\\ge3$），$H=|Y|\\sim w_d$，$\\nu_{C,d}$、$\\nu_{D,d}$ 为 $\\{0,1\\}^d$ 上连续与离散（Grover 型硬币）游走时间平均后的径向分布。令 $a=\\mathbb P(0<H<d)$，$b=\\mathbb P(H=d)$，$t_d=\\mathbb E[H(d-H)]/(d(d-1)a)$，$m_d=\\mathbb E[H]/(d(a+b))$，分母为零时取 $0$。定理。对任意族 $(w_d)$ 和任意 $[0,1]$ 上满足 $\\nu_{C,d}\\Rightarrow\\mu$ 的概率测度 $\\mu$：$\\nu_{D,d}\\Rightarrow\\mu$ 当且仅当 $t_d\\to0$，并且 $\\mu$ 在 $x\\mapsto1-x$ 下不变或 $m_d\\to0$。",
+     "motivation": "已知连续极限后，需要一个具体的检验来判断离散游走是否有相同极限。",
+     "credit": "Ma 与 Zhang（本文作者）。该结果是本文主判据及修正项化归为 $t_d$、$m_d$ 的推论。",
+     "contribution": "由主判据，$\\mu$ 的奇数阶平移矩是 $B_{d,k}$ 的极限；化归定理把修正项消失转化为 $t_d\\to0$ 及奇数 $k$ 的 $m_dB_{d,k}\\to0$。再由多项式稠密性，对称的 $\\mu$ 奇数阶矩为零，只需 $t_d\\to0$，否则还需 $m_d\\to0$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short consequence once the criterion and its reduction are available.",
+     "zh": "在判据及其化归给定后，它是较短的推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7cb2578c6493d772b900ada5"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-b3ce018cf5e2deb81ffd5f37"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every w and every law μ on [0,1] with ν_C ⇒ μ, the statement is ν_D ⇒ μ iff t_d→0 and (μ is invariant under x↦1-x, or m_d→0). This is the source corollary verbatim. Invariance is encoded as Measure.map (1-x) μ = μ, and the disjunction is faithful. The hypotheses are satisfiable (for example the arcsine and binomial-flip cases)."
+   },
+   "provenance": {
+    "whole_key": "8840c2bfa2537f0d08007181035280b35d453c45d5eb8f1e248b70091b3abbce",
+    "child_key": "5e5a4b9b9b0b6add05ce52fdb357ee3c49523cdda8a8935892b692f0796c0c3a",
+    "whole_proposal_sha256": "75c95fdf8a14475c8ee8894d62c4898bd83b2aa8ef9c69386d72ed2260aa50db",
+    "whole_audit_sha256": "3f4d604bb06eba4e6d4077dc4b28f789f4ad216f95f14ee6b9b2cb40ef62d21b",
+    "proposal_sha256": "6acdb444ce906584a1650150c708fe1559aac48eb70eb7db207fa0e48c02f00e",
+    "audit_sha256": "a1c281db7214c385df2606904c42ecab9c30759c80360ae3f7c243e1e71109c5"
+   }
+  },
+  {
+   "id": "direct-0ba064ed814ec9ba4474b777",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8bddc5a6002418edfdc363b0f73cf6b7468adfd2a236b5be23ec14fd714da63f",
+    "bytes": 20751,
+    "locator": "quote_1: bytes 12358..12600 sha256 51877c0a0516e880485a513f5554f607a5e130a10eb3d067fb51a55c1755d6bc"
+   },
+   "lean": "import Mathlib\n\nopen Finset MeasureTheory Filter\n\n/-- The cube `G = {0,1}^d`, with addition mod two. -/\nabbrev HG (d : ℕ) := Fin d → ZMod 2\n\n/-- Hamming weight `|x|`. -/\ndef hwt {d : ℕ} (x : HG d) : ℕ := (Finset.univ.filter (fun i => x i ≠ 0)).card\n\n/-- Source: `p(y) = w_d(|y|)/binom d |y|`. -/\nnoncomputable def pLaw (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℝ :=\n  w d (hwt y) / (d.choose (hwt y) : ℝ)\n\n/-- `w_d` is a probability vector on `{0..d}` for every `d ≥ 3`. -/\ndef ValidW (w : ℕ → ℕ → ℝ) : Prop :=\n  ∀ d, 3 ≤ d → (∀ h, 0 ≤ w d h) ∧ ∑ h ∈ Finset.range (d + 1), w d h = 1\n\n/-- Transition matrix `P f (x) = E f (x ⊕ Y)`. -/\nnoncomputable def Pmat (w : ℕ → ℕ → ℝ) (d : ℕ) : Matrix (HG d) (HG d) ℂ :=\n  fun x x' => ((pLaw w d (x' - x) : ℝ) : ℂ)\n\n/-- Continuous evolution `e^{-it(I-P)}` applied to the start `δ_0`. -/\nnoncomputable def contState (w : ℕ → ℕ → ℝ) (d : ℕ) (t : ℝ) : HG d → ℂ :=\n  (NormedSpace.exp (((-(t : ℂ)) * Complex.I) • (1 - Pmat w d))).mulVec (Pi.single 0 1)\n\n/-- Time average over `[0,T]` of `∑_x f(|x|/d) P_t(x)`. -/\nnoncomputable def contAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℝ) : ℝ :=\n  (1 / T) * ∫ t in (0:ℝ)..T, ∑ x : HG d, f ((hwt x : ℝ) / d) * ‖contState w d t x‖ ^ 2\n\n/-- `∫ f dν_{C,d}`: the limit `T → ∞` of the averages. -/\nnoncomputable def IC (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (contAvg w d f)\n\n/-- Coin state `s_y = √p(y)`. -/\nnoncomputable def coinS (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℂ := ((Real.sqrt (pLaw w d y) : ℝ) : ℂ)\n\n/-- Coin reflection `2ss^* - I` acting on the coin register at every position. -/\nnoncomputable def discRefl (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => 2 * coinS w d yx.1 * ∑ y' : HG d, coinS w d y' * ψ (y', yx.2) - ψ yx\n\n/-- Shift `(y,x) ↦ (y, x ⊕ y)`. -/\ndef discShift (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => ψ (yx.1, yx.2 + yx.1)\n\n/-- One step of the discrete walk: reflect, then shift. -/\nnoncomputable def discStep (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  discShift d (discRefl w d ψ)\n\n/-- Initial state: coin `s`, position `0`. -/\nnoncomputable def discInit (w : ℕ → ℕ → ℝ) (d : ℕ) : HG d × HG d → ℂ :=\n  fun yx => if yx.2 = 0 then coinS w d yx.1 else 0\n\n/-- Average over steps `0..T-1` of `∑_x f(|x|/d) ∑_y |ψ_n(y,x)|²`. -/\nnoncomputable def discAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℕ) : ℝ :=\n  (1 / (T : ℝ)) * ∑ n ∈ Finset.range T,\n    ∑ x : HG d, f ((hwt x : ℝ) / d) * ∑ y : HG d, ‖((discStep w d)^[n] (discInit w d)) (y, x)‖ ^ 2\n\n/-- `∫ f dν_{D,d}`. -/\nnoncomputable def ID (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (discAvg w d f)\n\n/-- weak convergence (against continuous tests) of the continuous laws to the functional `Λ`. -/\ndef ConvC (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => IC w d f) atTop (nhds (Λ f))\n\ndef ConvD (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => ID w d f) atTop (nhds (Λ f))\n\n/-- A probability law on `[0,1]`, as a measure on `ℝ`. -/\ndef IsLaw01 (μ : Measure ℝ) : Prop := IsProbabilityMeasure μ ∧ μ (Set.Icc (0:ℝ) 1)ᶜ = 0\n\n/-- `a = P(0<H<d)`. -/\nnoncomputable def aw (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ := ∑ h ∈ Finset.Ioo 0 d, w d h\n\ndef wishpool_target_prop : Prop :=\n  ∀ w : ℕ → ℕ → ℝ, ValidW w → Tendsto (aw w) atTop (nhds 1) →\n    ∀ (μX μZ : Measure ℝ) [IsProbabilityMeasure μX] [IsProbabilityMeasure μZ],\n      μX (Set.Icc (0:ℝ) 1)ᶜ = 0 → μZ (Set.Icc (0:ℝ) 1)ᶜ = 0 →\n      ConvC w (fun f => ∫ x, f x ∂μX) →\n      (∀ f : ℝ → ℝ, Continuous f →\n        Tendsto (fun d : ℕ => ∑ h ∈ Finset.range (d + 1), w d h * f ((h : ℝ) / d)) atTop\n          (nhds (∫ z, f z ∂μZ))) →\n      ConvD w (fun f => (1 / 2) * ∫ x, f x ∂μX +\n        (1 / 2) * ∫ p : ℝ × ℝ, f (p.1 + p.2 - 2 * p.1 * p.2) ∂(μX.prod μZ))\n",
+   "target_sha256": "adf7394ae647c5cdf2d7c013308b74b16fcc4fead6acbf3f179df2c5b07c8017",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "adf7394ae647c5cdf2d7c013308b74b16fcc4fead6acbf3f179df2c5b07c8017",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:34.249070836Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1; a=P(0<H<d), H=|Y|. Law of X+Z-2XZ with X,Z independent is the pushforward of the product law under (x,z)->x+z-2xz.",
+     "domains": "X,Z random variables in [0,1] (probability measures on [0,1]).",
+     "quantifiers": "For every family (w_d) with a_d->1, every law of X with nu_{C,d}=>X and every law of Z with H/d=>Z: nu_{D,d} converges weakly to (1/2)Law(X)+(1/2)Law(X+Z-2XZ), X,Z independent.",
+     "assumptions": "a_d->1; continuous laws converge to X; H/d converges in law to Z.",
+     "conclusions": "Discrete radial laws converge to the stated equal mixture.",
+     "boundaries": "Z=0 or 1 degenerate cases included.",
+     "nonvacuity": "Binomial flips with r fixed: a->1, H/d->r (Corollary 6).",
+     "why_useful": "Explicit discrete limit from the continuous one when extreme increments have negligible mass.",
+     "prerequisites": "Theorem 1, E_A rho_U^2<=(1-a)^2+1/d, sampling bound giving rho_k->E(1-2Z)^k, identity 1-2(X+Z-2XZ)=(1-2X)(1-2Z)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Product formula for the discrete limit when extreme increments are negligible",
+     "statement": "Setup as in the coincidence criterion: $w_d$ a probability vector on $\\{0,\\dots,d\\}$ ($d\\ge3$), $H=|Y|\\sim w_d$, and $\\nu_{C,d}$, $\\nu_{D,d}$ the time-averaged radial laws of the continuous and discrete walks. Let $a_d=\\mathbb P(0<H<d)$. Theorem. Suppose $a_d\\to1$, $\\nu_{C,d}\\Rightarrow\\mathrm{Law}(X)$ and $H/d\\Rightarrow\\mathrm{Law}(Z)$ in law, with $X,Z$ random variables in $[0,1]$. Take $X,Z$ independent. Then $\\nu_{D,d}$ converges weakly to the equal mixture $\\tfrac12\\mathrm{Law}(X)+\\tfrac12\\mathrm{Law}(X+Z-2XZ)$.",
+     "motivation": "It gives an explicit discrete limit from the continuous one, in the common regime where increments of weight $0$ or $d$ have negligible mass.",
+     "credit": "Ma and Zhang (the paper under discussion). It follows from the paper's main criterion.",
+     "contribution": "The proof uses the identity $1-2(X+Z-2XZ)=(1-2X)(1-2Z)$ together with the bound $\\mathbb E_A\\rho_U^2\\le(1-a)^2+1/d$ and a sampling bound giving $\\rho_k\\to\\mathbb E(1-2Z)^k$. The main criterion then identifies the discrete moments with the moments of the stated mixture."
+    },
+    "zh": {
+     "title": "极端增量可忽略时离散极限的乘积公式",
+     "statement": "设定同判据：$w_d$ 为 $\\{0,\\dots,d\\}$ 上的概率向量（$d\\ge3$），$H=|Y|\\sim w_d$，$\\nu_{C,d}$、$\\nu_{D,d}$ 为连续与离散游走时间平均后的径向分布。令 $a_d=\\mathbb P(0<H<d)$。定理。设 $a_d\\to1$，$\\nu_{C,d}\\Rightarrow\\mathrm{Law}(X)$，$H/d\\Rightarrow\\mathrm{Law}(Z)$（依分布），$X,Z$ 为取值于 $[0,1]$ 的随机变量，并取 $X,Z$ 独立。则 $\\nu_{D,d}$ 弱收敛到等权混合 $\\tfrac12\\mathrm{Law}(X)+\\tfrac12\\mathrm{Law}(X+Z-2XZ)$。",
+     "motivation": "在权为 $0$ 或 $d$ 的增量质量可忽略这一常见情形下，它由连续极限给出显式的离散极限。",
+     "credit": "Ma 与 Zhang（本文作者）。该结果由本文主判据推出。",
+     "contribution": "证明利用恒等式 $1-2(X+Z-2XZ)=(1-2X)(1-2Z)$、界 $\\mathbb E_A\\rho_U^2\\le(1-a)^2+1/d$，以及给出 $\\rho_k\\to\\mathbb E(1-2Z)^k$ 的抽样界，再由主判据把离散极限的矩与所述混合分布的矩对应起来。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It needs the criterion but is otherwise a clean computation with explicit limits.",
+     "zh": "它依赖主判据，但其余部分是带显式极限的清晰计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7cb2578c6493d772b900ada5"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses a_d→1, ν_C ⇒ μX and H/d ⇒ μZ (Σ_h w_d(h) f(h/d) → ∫f dμZ) are encoded faithfully. The conclusion is ν_D ⇒ ½ Law(X) + ½ Law(X+Z-2XZ) with X, Z independent, expressed through the product measure μX.prod μZ. Restricting μX and μZ to [0,1] is harmless, since they are limits of laws on [0,1]. The statement is nonvacuous, for example for binomial flips."
+   },
+   "provenance": {
+    "whole_key": "8840c2bfa2537f0d08007181035280b35d453c45d5eb8f1e248b70091b3abbce",
+    "child_key": "0fcd68d91e78331a162e3b1f84678c17f464a3460cb074806178d2cb0378065a",
+    "whole_proposal_sha256": "75c95fdf8a14475c8ee8894d62c4898bd83b2aa8ef9c69386d72ed2260aa50db",
+    "whole_audit_sha256": "3f4d604bb06eba4e6d4077dc4b28f789f4ad216f95f14ee6b9b2cb40ef62d21b",
+    "proposal_sha256": "f0b5835b73293cbbe318ae2de6048fa4de868917e279a81d34fd10e33eb64bb7",
+    "audit_sha256": "bba0ce3f4072e892f0dbeb6fb9c18ea3910cb336b09d3005ee1d1c9450793a5c"
+   }
+  },
+  {
+   "id": "direct-1540bfac38b4312c02613db8",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8bddc5a6002418edfdc363b0f73cf6b7468adfd2a236b5be23ec14fd714da63f",
+    "bytes": 20751,
+    "locator": "quote_1: bytes 13269..13449 sha256 6c80bcf7cf98ad082fcb843ec87f5c09140ca6621c45f2c0248f2e3ba91079b0"
+   },
+   "lean": "import Mathlib\n\nopen Finset MeasureTheory Filter\n\n/-- The cube `G = {0,1}^d`, with addition mod two. -/\nabbrev HG (d : ℕ) := Fin d → ZMod 2\n\n/-- Hamming weight `|x|`. -/\ndef hwt {d : ℕ} (x : HG d) : ℕ := (Finset.univ.filter (fun i => x i ≠ 0)).card\n\n/-- Source: `p(y) = w_d(|y|)/binom d |y|`. -/\nnoncomputable def pLaw (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℝ :=\n  w d (hwt y) / (d.choose (hwt y) : ℝ)\n\n/-- `w_d` is a probability vector on `{0..d}` for every `d ≥ 3`. -/\ndef ValidW (w : ℕ → ℕ → ℝ) : Prop :=\n  ∀ d, 3 ≤ d → (∀ h, 0 ≤ w d h) ∧ ∑ h ∈ Finset.range (d + 1), w d h = 1\n\n/-- Transition matrix `P f (x) = E f (x ⊕ Y)`. -/\nnoncomputable def Pmat (w : ℕ → ℕ → ℝ) (d : ℕ) : Matrix (HG d) (HG d) ℂ :=\n  fun x x' => ((pLaw w d (x' - x) : ℝ) : ℂ)\n\n/-- Continuous evolution `e^{-it(I-P)}` applied to the start `δ_0`. -/\nnoncomputable def contState (w : ℕ → ℕ → ℝ) (d : ℕ) (t : ℝ) : HG d → ℂ :=\n  (NormedSpace.exp (((-(t : ℂ)) * Complex.I) • (1 - Pmat w d))).mulVec (Pi.single 0 1)\n\n/-- Time average over `[0,T]` of `∑_x f(|x|/d) P_t(x)`. -/\nnoncomputable def contAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℝ) : ℝ :=\n  (1 / T) * ∫ t in (0:ℝ)..T, ∑ x : HG d, f ((hwt x : ℝ) / d) * ‖contState w d t x‖ ^ 2\n\n/-- `∫ f dν_{C,d}`: the limit `T → ∞` of the averages. -/\nnoncomputable def IC (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (contAvg w d f)\n\n/-- Coin state `s_y = √p(y)`. -/\nnoncomputable def coinS (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℂ := ((Real.sqrt (pLaw w d y) : ℝ) : ℂ)\n\n/-- Coin reflection `2ss^* - I` acting on the coin register at every position. -/\nnoncomputable def discRefl (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => 2 * coinS w d yx.1 * ∑ y' : HG d, coinS w d y' * ψ (y', yx.2) - ψ yx\n\n/-- Shift `(y,x) ↦ (y, x ⊕ y)`. -/\ndef discShift (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => ψ (yx.1, yx.2 + yx.1)\n\n/-- One step of the discrete walk: reflect, then shift. -/\nnoncomputable def discStep (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  discShift d (discRefl w d ψ)\n\n/-- Initial state: coin `s`, position `0`. -/\nnoncomputable def discInit (w : ℕ → ℕ → ℝ) (d : ℕ) : HG d × HG d → ℂ :=\n  fun yx => if yx.2 = 0 then coinS w d yx.1 else 0\n\n/-- Average over steps `0..T-1` of `∑_x f(|x|/d) ∑_y |ψ_n(y,x)|²`. -/\nnoncomputable def discAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℕ) : ℝ :=\n  (1 / (T : ℝ)) * ∑ n ∈ Finset.range T,\n    ∑ x : HG d, f ((hwt x : ℝ) / d) * ∑ y : HG d, ‖((discStep w d)^[n] (discInit w d)) (y, x)‖ ^ 2\n\n/-- `∫ f dν_{D,d}`. -/\nnoncomputable def ID (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (discAvg w d f)\n\n/-- weak convergence (against continuous tests) of the continuous laws to the functional `Λ`. -/\ndef ConvC (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => IC w d f) atTop (nhds (Λ f))\n\ndef ConvD (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => ID w d f) atTop (nhds (Λ f))\n\n/-- Walsh eigenvalue `ρ_j` of `P`. -/\nnoncomputable def rho (w : ℕ → ℕ → ℝ) (d j : ℕ) : ℝ :=\n  ∑ h ∈ Finset.range (d + 1), w d h / (d.choose h : ℝ) *\n    ∑ l ∈ Finset.range (h + 1), (-1 : ℝ) ^ l * (j.choose l : ℝ) * ((d - j).choose (h - l) : ℝ)\n\n/-- A fixed `c ∈ G` of weight `k`. -/\ndef cvec (d k : ℕ) : HG d := fun i => if i.val < k then 1 else 0\n\n/-- `P(F, U ≠ V)`. -/\nnoncomputable def Bne (w : ℕ → ℕ → ℝ) (k d : ℕ) : ℝ :=\n  (1 / (2 : ℝ) ^ d) * ∑ A : HG d,\n    if rho w d (hwt A) = rho w d (hwt (A + cvec d k)) ∧ hwt A ≠ hwt (A + cvec d k) then 1 else 0\n\n/-- `a = P(0<H<d)`. -/\nnoncomputable def aw (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ := ∑ h ∈ Finset.Ioo 0 d, w d h\n\n/-- `t_d` (division by zero gives zero, as in the source). -/\nnoncomputable def tt (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ :=\n  (∑ h ∈ Finset.range (d + 1), w d h * ((h : ℝ) * ((d : ℝ) - h))) /\n    ((d : ℝ) * ((d : ℝ) - 1) * aw w d)\n\n/-- arcsine functional on `[0,1]`: density `1/(π √(x(1-x)))`. -/\nnoncomputable def arcsineInt (f : ℝ → ℝ) : ℝ :=\n  ∫ x in Set.Ioo (0:ℝ) 1, f x / (Real.pi * Real.sqrt (x * (1 - x)))\n\ndef wishpool_target_prop : Prop :=\n  ∀ w : ℕ → ℕ → ℝ, ValidW w →\n    (∀ k : ℕ, 1 ≤ k → Tendsto (Bne w k) atTop (nhds 0)) →\n    ConvC w arcsineInt ∧ (ConvD w arcsineInt ↔ Tendsto (tt w) atTop (nhds 0))\n",
+   "target_sha256": "13bd709dbc3fa49f575517d23b75ebd97063145ccb8d5bf21e9f414ab55271a4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "13bd709dbc3fa49f575517d23b75ebd97063145ccb8d5bf21e9f414ab55271a4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:42.447758497Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1/c2; arcsine law on [0,1] has density 1/(pi sqrt(x(1-x))). P(F,U≠V) is the probability over uniform A that rho_U=rho_V and |A|≠|A xor c|, with c of weight k.",
+     "domains": "k>=1; w_d probability vectors for d>=3.",
+     "quantifiers": "For every family (w_d): if for all k>=1 P(F,U≠V)->0 then nu_{C,d}=>arcsine and (nu_{D,d}=>arcsine iff t_d->0).",
+     "assumptions": "P(F, U≠V)->0 for each fixed k>=1.",
+     "conclusions": "Continuous limit is arcsine; discrete limit is arcsine iff t_d->0.",
+     "boundaries": "The sentence on eventually distinct shell eigenvalues / fixed positive increment size is an application (not encoded).",
+     "nonvacuity": "Fixed positive increment size h: t_d=h(d-h)/(d(d-1))->0 and hypothesis holds by the polynomial root argument in the source.",
+     "why_useful": "Recovers the arcsine results of Ide-Konno-Mano under a generic non-collision hypothesis.",
+     "prerequisites": "Theorem 1, Corollary 3, moments of cos(Theta) for Theta uniform."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Arcsine limit when eigenvalue collisions occur only between equal shells",
+     "statement": "Setup as in the coincidence criterion: $w_d$ a probability vector on $\\{0,\\dots,d\\}$ ($d\\ge3$), $H=|Y|\\sim w_d$, $\\nu_{C,d}$, $\\nu_{D,d}$ the time-averaged radial laws of the continuous and discrete walks, $\\rho_j$ the Walsh eigenvalue of shell $j$. For $c$ of weight $k$, $A$ uniform on $\\{0,1\\}^d$, $U=|A|$, $V=|A\\oplus c|$, let $F=\\{\\rho_U=\\rho_V\\}$. Let $a=\\mathbb P(0<H<d)$ and $t_d=\\mathbb E[H(d-H)]/(d(d-1)a)$ ($0$ if $a=0$). Theorem. Suppose that for every fixed $k\\ge1$, $\\mathbb P(F,\\ U\\ne V)\\to0$. Then $\\nu_{C,d}$ converges weakly to the arcsine law on $[0,1]$, with density $1/(\\pi\\sqrt{x(1-x)})$, and $\\nu_{D,d}$ converges to the arcsine law if and only if $t_d\\to0$.",
+     "motivation": "It recovers the arcsine limit results of Ide, Konno and Mano under a generic non-collision hypothesis, which covers a fixed positive increment size.",
+     "credit": "Ma and Zhang (the paper under discussion). It recovers the arcsine results of Ide, Konno and Mano. The paper notes that the hypothesis holds for eventually distinct shell eigenvalues and for any fixed positive increment size, by a polynomial root argument.",
+     "contribution": "Under the hypothesis, collisions occur only for $U=V$, which gives $\\lim B_{d,k}$ equal to the moments of $\\cos\\Theta$ with $\\Theta$ uniform, that is, the arcsine moments. The main criterion and the reduction theorem then give the continuous limit and the condition $t_d\\to0$ for the discrete limit."
+    },
+    "zh": {
+     "title": "特征值碰撞仅发生在同一层之间时的反正弦极限",
+     "statement": "设定同判据：$w_d$ 为 $\\{0,\\dots,d\\}$ 上的概率向量（$d\\ge3$），$H=|Y|\\sim w_d$，$\\nu_{C,d}$、$\\nu_{D,d}$ 为连续与离散游走时间平均后的径向分布，$\\rho_j$ 为第 $j$ 层的 Walsh 特征值。设 $c$ 的权为 $k$，$A$ 在 $\\{0,1\\}^d$ 上均匀，$U=|A|$，$V=|A\\oplus c|$，$F=\\{\\rho_U=\\rho_V\\}$。令 $a=\\mathbb P(0<H<d)$，$t_d=\\mathbb E[H(d-H)]/(d(d-1)a)$（$a=0$ 时取 $0$）。定理。设对每个固定的 $k\\ge1$ 有 $\\mathbb P(F,\\ U\\ne V)\\to0$。则 $\\nu_{C,d}$ 弱收敛到 $[0,1]$ 上密度为 $1/(\\pi\\sqrt{x(1-x)})$ 的反正弦分布，并且 $\\nu_{D,d}$ 收敛到反正弦分布当且仅当 $t_d\\to0$。",
+     "motivation": "在一般的“无碰撞”假设下恢复 Ide、Konno 与 Mano 的反正弦极限结果，该假设涵盖固定的正增量大小。",
+     "credit": "Ma 与 Zhang（本文作者）。该结果恢复了 Ide、Konno 与 Mano 的反正弦结果；文中指出该假设在各层特征值最终互异及任意固定正增量大小时成立（由多项式根的论证）。",
+     "contribution": "在该假设下碰撞仅发生于 $U=V$，从而 $\\lim B_{d,k}$ 等于 $\\cos\\Theta$（$\\Theta$ 均匀）的矩，即反正弦分布的矩。再由主判据与化归定理得到连续极限，以及离散极限所需的条件 $t_d\\to0$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Accessible once the criterion is known, with a concrete arcsine target.",
+     "zh": "在已知判据后易于入手，目标（反正弦分布）具体。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7cb2578c6493d772b900ada5"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-b3ce018cf5e2deb81ffd5f37"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypothesis ∀k≥1, P(F, U≠V)→0 is encoded as Bne = 2^{-d}·#{A : ρ_|A| = ρ_|A+c| ∧ |A| ≠ |A+c|}→0, which is exactly the source event. The conclusion is ConvC to the arcsine functional with density 1/(π√(x(1-x))) and (ConvD to arcsine iff t_d→0). This is the main assertion of the corollary. Dropping the application sentence only omits a secondary remark."
+   },
+   "provenance": {
+    "whole_key": "8840c2bfa2537f0d08007181035280b35d453c45d5eb8f1e248b70091b3abbce",
+    "child_key": "466f4fe243aa950d17af7887ea9e2e1becb5e7f7875d9077a185870b6d9442e5",
+    "whole_proposal_sha256": "75c95fdf8a14475c8ee8894d62c4898bd83b2aa8ef9c69386d72ed2260aa50db",
+    "whole_audit_sha256": "3f4d604bb06eba4e6d4077dc4b28f789f4ad216f95f14ee6b9b2cb40ef62d21b",
+    "proposal_sha256": "17d3ee9bda33b6a397704f311406ed4599f3564442681a183a3c324918f21983",
+    "audit_sha256": "da203c95a414522ef939a63202c4ac816878149d89790d91977a09c304d83521"
+   }
+  },
+  {
+   "id": "direct-fb674a3dd3998da035f7afb9",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8bddc5a6002418edfdc363b0f73cf6b7468adfd2a236b5be23ec14fd714da63f",
+    "bytes": 20751,
+    "locator": "quote_1: bytes 14658..14923 sha256 fe597ae6d0a7a989a928df7cbf3b7e5a4fd8345ce9bd0620d102dc55598b98bb"
+   },
+   "lean": "import Mathlib\n\nopen Finset MeasureTheory Filter\n\n/-- The cube `G = {0,1}^d`, with addition mod two. -/\nabbrev HG (d : ℕ) := Fin d → ZMod 2\n\n/-- Hamming weight `|x|`. -/\ndef hwt {d : ℕ} (x : HG d) : ℕ := (Finset.univ.filter (fun i => x i ≠ 0)).card\n\n/-- Source: `p(y) = w_d(|y|)/binom d |y|`. -/\nnoncomputable def pLaw (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℝ :=\n  w d (hwt y) / (d.choose (hwt y) : ℝ)\n\n/-- Transition matrix `P f (x) = E f (x ⊕ Y)`. -/\nnoncomputable def Pmat (w : ℕ → ℕ → ℝ) (d : ℕ) : Matrix (HG d) (HG d) ℂ :=\n  fun x x' => ((pLaw w d (x' - x) : ℝ) : ℂ)\n\n/-- Continuous evolution `e^{-it(I-P)}` applied to the start `δ_0`. -/\nnoncomputable def contState (w : ℕ → ℕ → ℝ) (d : ℕ) (t : ℝ) : HG d → ℂ :=\n  (NormedSpace.exp (((-(t : ℂ)) * Complex.I) • (1 - Pmat w d))).mulVec (Pi.single 0 1)\n\n/-- Time average over `[0,T]` of `∑_x f(|x|/d) P_t(x)`. -/\nnoncomputable def contAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℝ) : ℝ :=\n  (1 / T) * ∫ t in (0:ℝ)..T, ∑ x : HG d, f ((hwt x : ℝ) / d) * ‖contState w d t x‖ ^ 2\n\n/-- `∫ f dν_{C,d}`: the limit `T → ∞` of the averages. -/\nnoncomputable def IC (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (contAvg w d f)\n\n/-- Coin state `s_y = √p(y)`. -/\nnoncomputable def coinS (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℂ := ((Real.sqrt (pLaw w d y) : ℝ) : ℂ)\n\n/-- Coin reflection `2ss^* - I` acting on the coin register at every position. -/\nnoncomputable def discRefl (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => 2 * coinS w d yx.1 * ∑ y' : HG d, coinS w d y' * ψ (y', yx.2) - ψ yx\n\n/-- Shift `(y,x) ↦ (y, x ⊕ y)`. -/\ndef discShift (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => ψ (yx.1, yx.2 + yx.1)\n\n/-- One step of the discrete walk: reflect, then shift. -/\nnoncomputable def discStep (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  discShift d (discRefl w d ψ)\n\n/-- Initial state: coin `s`, position `0`. -/\nnoncomputable def discInit (w : ℕ → ℕ → ℝ) (d : ℕ) : HG d × HG d → ℂ :=\n  fun yx => if yx.2 = 0 then coinS w d yx.1 else 0\n\n/-- Average over steps `0..T-1` of `∑_x f(|x|/d) ∑_y |ψ_n(y,x)|²`. -/\nnoncomputable def discAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℕ) : ℝ :=\n  (1 / (T : ℝ)) * ∑ n ∈ Finset.range T,\n    ∑ x : HG d, f ((hwt x : ℝ) / d) * ∑ y : HG d, ‖((discStep w d)^[n] (discInit w d)) (y, x)‖ ^ 2\n\n/-- `∫ f dν_{D,d}`. -/\nnoncomputable def ID (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (discAvg w d f)\n\n/-- weak convergence (against continuous tests) of the continuous laws to the functional `Λ`. -/\ndef ConvC (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => IC w d f) atTop (nhds (Λ f))\n\ndef ConvD (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => ID w d f) atTop (nhds (Λ f))\n\n/-- arcsine functional on `[0,1]`: density `1/(π √(x(1-x)))`. -/\nnoncomputable def arcsineInt (f : ℝ → ℝ) : ℝ :=\n  ∫ x in Set.Ioo (0:ℝ) 1, f x / (Real.pi * Real.sqrt (x * (1 - x)))\n\n/-- Independent flips of each bit with probability `r`: `w_d(h) = C(d,h) r^h (1-r)^(d-h)`. -/\nnoncomputable def wBin (r : ℝ) (d h : ℕ) : ℝ := (d.choose h : ℝ) * r ^ h * (1 - r) ^ (d - h)\n\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℝ, 0 < r → r < 1 →\n    (r ≠ 1 / 2 →\n      ConvC (wBin r) arcsineInt ∧\n      ConvD (wBin r) (fun f => (1 / 2) * arcsineInt f +\n        (1 / 2) * arcsineInt (fun x => f (r + (1 - 2 * r) * x)))) ∧\n    (r = 1 / 2 →\n      ConvC (wBin r) (fun f => f 0) ∧\n      ConvD (wBin r) (fun f => (1 / 2) * f 0 + (1 / 2) * f (1 / 2)))\n",
+   "target_sha256": "293dabbd1486c13c789968fd5f1925c75b4d4e159739c1999fbf952d69ac842a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "293dabbd1486c13c789968fd5f1925c75b4d4e159739c1999fbf952d69ac842a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:50.654507314Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Y has i.i.d. Bernoulli(r) coordinates, i.e. w_d(h)=binom(d,h) r^h (1-r)^{d-h}; walks and radial laws as in c1.",
+     "domains": "r real in (0,1).",
+     "quantifiers": "For every r in (0,1): if r≠1/2, nu_C=>arcsine and nu_D=>(1/2)arcsine+(1/2)(arcsine pushed by x->r+(1-2r)x); if r=1/2, nu_C=>delta_0 and nu_D=>(delta_0+delta_{1/2})/2.",
+     "assumptions": "Fixed r in (0,1).",
+     "conclusions": "The stated limits.",
+     "boundaries": "r=1/2 treated separately; r=0,1 excluded.",
+     "nonvacuity": "Any r in (0,1), e.g. r=1/3.",
+     "why_useful": "Recovers the mixture law of Ide-Konno-Mano for binomial flips and shows the discrete limit differs from the continuous one.",
+     "prerequisites": "Corollary 5 (arcsine), Theorem 4 (product formula), rho_j=(1-2r)^j."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Limits for independent bit flips",
+     "statement": "Let $Y\\in\\{0,1\\}^d$ have independent Bernoulli$(r)$ coordinates for a fixed $r\\in(0,1)$, i.e. $w_d(h)=\\binom dh r^h(1-r)^{d-h}$, and let $\\nu_{C,d}$, $\\nu_{D,d}$ be the time-averaged radial laws (of $|x|/d$) of the continuous walk $e^{-it(I-P)}$ and the Grover-type discrete walk driven by $Y$, started at $0$. Theorem. If $r\\ne1/2$, then $\\nu_{C,d}$ converges weakly to the arcsine law on $[0,1]$ and $\\nu_{D,d}$ converges weakly to $\\tfrac12$ (arcsine) $+\\ \\tfrac12$ (the image of the arcsine law under $x\\mapsto r+(1-2r)x$). If $r=1/2$, then $\\nu_{C,d}\\Rightarrow\\delta_0$ and $\\nu_{D,d}\\Rightarrow(\\delta_0+\\delta_{1/2})/2$.",
+     "motivation": "Independent bit flips are the basic non-trivial example; here the continuous and discrete limits differ, showing that coincidence is not automatic.",
+     "credit": "Ma and Zhang (the paper under discussion). It recovers the binomial-flip mixture comparison of Ide, Konno and Mano.",
+     "contribution": "Here $\\rho_j=(1-2r)^j$. The arcsine corollary gives the continuous limit, and the product formula with $H/d\\to r$ gives the discrete mixture. The case $r=1/2$ is treated separately."
+    },
+    "zh": {
+     "title": "独立比特翻转的极限",
+     "statement": "设 $Y\\in\\{0,1\\}^d$ 的各坐标独立服从 Bernoulli$(r)$（$r\\in(0,1)$ 固定），即 $w_d(h)=\\binom dh r^h(1-r)^{d-h}$；$\\nu_{C,d}$、$\\nu_{D,d}$ 为由 $Y$ 驱动、从 $0$ 出发的连续游走 $e^{-it(I-P)}$ 与 Grover 型离散游走时间平均后 $|x|/d$ 的分布。定理。若 $r\\ne1/2$，则 $\\nu_{C,d}$ 弱收敛到 $[0,1]$ 上的反正弦分布，$\\nu_{D,d}$ 弱收敛到 $\\tfrac12$（反正弦分布）$+\\ \\tfrac12$（反正弦分布在 $x\\mapsto r+(1-2r)x$ 下的像）。若 $r=1/2$，则 $\\nu_{C,d}\\Rightarrow\\delta_0$，$\\nu_{D,d}\\Rightarrow(\\delta_0+\\delta_{1/2})/2$。",
+     "motivation": "独立比特翻转是最基本的非平凡例子；此时连续与离散极限不同，说明一致性并非自动成立。",
+     "credit": "Ma 与 Zhang（本文作者）。该结果恢复了 Ide、Konno 与 Mano 关于二项翻转的混合分布比较。",
+     "contribution": "此时 $\\rho_j=(1-2r)^j$。反正弦推论给出连续极限，取 $H/d\\to r$ 的乘积公式给出离散混合极限；$r=1/2$ 的情形单独处理。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete example that depends on the arcsine and product-formula results.",
+     "zh": "这是依赖反正弦结果与乘积公式的具体例子。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-0ba064ed814ec9ba4474b777"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-1540bfac38b4312c02613db8"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "w_d(h)=C(d,h) r^h (1-r)^(d-h) is the law of independent Bernoulli(r) flips. For r≠1/2 the targets are the arcsine functional for ν_C and ½ arcsine + ½ arcsine∘(x↦r+(1-2r)x) for ν_D. For r=1/2 the targets are δ_0 and (δ_0+δ_{1/2})/2. These match the source and agree with Theorem 4, since Z=r gives X+Z-2XZ = r+(1-2r)X. The case split and the range 0<r<1 are as in the source."
+   },
+   "provenance": {
+    "whole_key": "8840c2bfa2537f0d08007181035280b35d453c45d5eb8f1e248b70091b3abbce",
+    "child_key": "0ae751467f7150646f790c630faa86816b4d42a6c2050dcca8d2c78c4e31d570",
+    "whole_proposal_sha256": "75c95fdf8a14475c8ee8894d62c4898bd83b2aa8ef9c69386d72ed2260aa50db",
+    "whole_audit_sha256": "3f4d604bb06eba4e6d4077dc4b28f789f4ad216f95f14ee6b9b2cb40ef62d21b",
+    "proposal_sha256": "7d69b12f977eb292ff01e2014c921c786a1cf015f06795031cd69f83034b72d9",
+    "audit_sha256": "9faac3d6b5c4c04d57ca76d1192fb6a6ae91c0c61e20a75c23807e03d720afb0"
+   }
+  },
+  {
+   "id": "direct-3af3890e01fee868e651b225",
+   "candidate": "c7",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8bddc5a6002418edfdc363b0f73cf6b7468adfd2a236b5be23ec14fd714da63f",
+    "bytes": 20751,
+    "locator": "quote_1: bytes 15549..15740 sha256 0745ac7d1566b220e68c324eee6733e12bdcd433eeef504d6595c5d5d8cca871"
+   },
+   "lean": "import Mathlib\n\nopen Finset MeasureTheory Filter\n\n/-- The cube `G = {0,1}^d`, with addition mod two. -/\nabbrev HG (d : ℕ) := Fin d → ZMod 2\n\n/-- Hamming weight `|x|`. -/\ndef hwt {d : ℕ} (x : HG d) : ℕ := (Finset.univ.filter (fun i => x i ≠ 0)).card\n\n/-- Source: `p(y) = w_d(|y|)/binom d |y|`. -/\nnoncomputable def pLaw (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℝ :=\n  w d (hwt y) / (d.choose (hwt y) : ℝ)\n\n/-- `w_d` is a probability vector on `{0..d}` for every `d ≥ 3`. -/\ndef ValidW (w : ℕ → ℕ → ℝ) : Prop :=\n  ∀ d, 3 ≤ d → (∀ h, 0 ≤ w d h) ∧ ∑ h ∈ Finset.range (d + 1), w d h = 1\n\n/-- Transition matrix `P f (x) = E f (x ⊕ Y)`. -/\nnoncomputable def Pmat (w : ℕ → ℕ → ℝ) (d : ℕ) : Matrix (HG d) (HG d) ℂ :=\n  fun x x' => ((pLaw w d (x' - x) : ℝ) : ℂ)\n\n/-- Continuous evolution `e^{-it(I-P)}` applied to the start `δ_0`. -/\nnoncomputable def contState (w : ℕ → ℕ → ℝ) (d : ℕ) (t : ℝ) : HG d → ℂ :=\n  (NormedSpace.exp (((-(t : ℂ)) * Complex.I) • (1 - Pmat w d))).mulVec (Pi.single 0 1)\n\n/-- Time average over `[0,T]` of `∑_x f(|x|/d) P_t(x)`. -/\nnoncomputable def contAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℝ) : ℝ :=\n  (1 / T) * ∫ t in (0:ℝ)..T, ∑ x : HG d, f ((hwt x : ℝ) / d) * ‖contState w d t x‖ ^ 2\n\n/-- `∫ f dν_{C,d}`: the limit `T → ∞` of the averages. -/\nnoncomputable def IC (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (contAvg w d f)\n\n/-- Coin state `s_y = √p(y)`. -/\nnoncomputable def coinS (w : ℕ → ℕ → ℝ) (d : ℕ) (y : HG d) : ℂ := ((Real.sqrt (pLaw w d y) : ℝ) : ℂ)\n\n/-- Coin reflection `2ss^* - I` acting on the coin register at every position. -/\nnoncomputable def discRefl (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => 2 * coinS w d yx.1 * ∑ y' : HG d, coinS w d y' * ψ (y', yx.2) - ψ yx\n\n/-- Shift `(y,x) ↦ (y, x ⊕ y)`. -/\ndef discShift (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  fun yx => ψ (yx.1, yx.2 + yx.1)\n\n/-- One step of the discrete walk: reflect, then shift. -/\nnoncomputable def discStep (w : ℕ → ℕ → ℝ) (d : ℕ) (ψ : HG d × HG d → ℂ) : HG d × HG d → ℂ :=\n  discShift d (discRefl w d ψ)\n\n/-- Initial state: coin `s`, position `0`. -/\nnoncomputable def discInit (w : ℕ → ℕ → ℝ) (d : ℕ) : HG d × HG d → ℂ :=\n  fun yx => if yx.2 = 0 then coinS w d yx.1 else 0\n\n/-- Average over steps `0..T-1` of `∑_x f(|x|/d) ∑_y |ψ_n(y,x)|²`. -/\nnoncomputable def discAvg (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) (T : ℕ) : ℝ :=\n  (1 / (T : ℝ)) * ∑ n ∈ Finset.range T,\n    ∑ x : HG d, f ((hwt x : ℝ) / d) * ∑ y : HG d, ‖((discStep w d)^[n] (discInit w d)) (y, x)‖ ^ 2\n\n/-- `∫ f dν_{D,d}`. -/\nnoncomputable def ID (w : ℕ → ℕ → ℝ) (d : ℕ) (f : ℝ → ℝ) : ℝ :=\n  limUnder atTop (discAvg w d f)\n\n/-- weak convergence (against continuous tests) of the continuous laws to the functional `Λ`. -/\ndef ConvC (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => IC w d f) atTop (nhds (Λ f))\n\ndef ConvD (w : ℕ → ℕ → ℝ) (Λ : (ℝ → ℝ) → ℝ) : Prop :=\n  ∀ f : ℝ → ℝ, Continuous f → Tendsto (fun d => ID w d f) atTop (nhds (Λ f))\n\n/-- A probability law on `[0,1]`, as a measure on `ℝ`. -/\ndef IsLaw01 (μ : Measure ℝ) : Prop := IsProbabilityMeasure μ ∧ μ (Set.Icc (0:ℝ) 1)ᶜ = 0\n\n/-- `a = P(0<H<d)`. -/\nnoncomputable def aw (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ := ∑ h ∈ Finset.Ioo 0 d, w d h\n\n/-- `t_d` (division by zero gives zero, as in the source). -/\nnoncomputable def tt (w : ℕ → ℕ → ℝ) (d : ℕ) : ℝ :=\n  (∑ h ∈ Finset.range (d + 1), w d h * ((h : ℝ) * ((d : ℝ) - h))) /\n    ((d : ℝ) * ((d : ℝ) - 1) * aw w d)\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, Odd L →\n    ∃ w : ℕ → ℕ → ℝ, ValidW w ∧\n      (∀ d, 3 ≤ d → ∀ h, h ≤ d → 0 < w d h) ∧\n      Tendsto (tt w) atTop (nhds 0) ∧\n      ∃ μC μD : Measure ℝ, IsLaw01 μC ∧ IsLaw01 μD ∧\n        ConvC w (fun f => ∫ x, f x ∂μC) ∧ ConvD w (fun f => ∫ x, f x ∂μD) ∧\n        (∀ k : ℕ, 1 ≤ k → k < L →\n          ∫ x, (1 - 2 * x) ^ k ∂μC = ∫ x, (1 - 2 * x) ^ k ∂μD) ∧\n        |(∫ x, (1 - 2 * x) ^ L ∂μC) - ∫ x, (1 - 2 * x) ^ L ∂μD| = ((2 : ℝ) ^ (L - 1))⁻¹\n",
+   "target_sha256": "1b390481719f7b9b0ae1a44b4ae8464d65d24ccad724ded14d6b0242e4121788",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1b390481719f7b9b0ae1a44b4ae8464d65d24ccad724ded14d6b0242e4121788",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:16:59.104144211Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1/c2; shifted moment of order k of a law mu on [0,1] is int (1-2x)^k dmu(x).",
+     "domains": "L odd natural number >=1; w_d(h)>0 for 0<=h<=d, d>=3.",
+     "quantifiers": "For all odd L exists a family (w_d) of probability vectors with all weights strictly positive and t_d->0, and laws mu_C, mu_D with nu_C=>mu_C, nu_D=>mu_D, shifted moments of order k equal for 1<=k<L, and the order-L moments differing by exactly 2^{1-L} in absolute value.",
+     "assumptions": "None beyond the existence claim; laws p(y) strictly positive and permutation invariant.",
+     "conclusions": "Existence with the stated properties.",
+     "boundaries": "L=1: moments differ already at order 1 by 1.",
+     "nonvacuity": "Existential statement; the source constructs the family explicitly (band eigenvalue prescription).",
+     "why_useful": "Shows that the criterion cannot be reduced to finitely many moments: the first discrepancy can occur at any odd order.",
+     "prerequisites": "Theorems 1, 2, 4; Walsh inversion; Chebyshev bound for binomial counts."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The first differing moment can have any odd order",
+     "statement": "Setup as in the coincidence criterion: $w_d$ a probability vector on $\\{0,\\dots,d\\}$ ($d\\ge3$), $Y$ with law $p(y)=w_d(|y|)/\\binom{d}{|y|}$, $H=|Y|$, $\\nu_{C,d}$, $\\nu_{D,d}$ the time-averaged radial laws of the continuous and discrete walks, and $t_d=\\mathbb E[H(d-H)]/(d(d-1)a)$ with $a=\\mathbb P(0<H<d)$. The shifted moment of order $k$ of a law $\\mu$ on $[0,1]$ is $\\int(1-2x)^k\\,d\\mu(x)$. Theorem. For every odd $L\\ge1$ there is a family $(w_d)$ with $w_d(h)>0$ for all $0\\le h\\le d$ (so $p$ is strictly positive and permutation invariant) and $t_d\\to0$, together with laws $\\mu_C,\\mu_D$ such that $\\nu_{C,d}\\Rightarrow\\mu_C$ and $\\nu_{D,d}\\Rightarrow\\mu_D$, the shifted moments of orders $1\\le k<L$ of $\\mu_C$ and $\\mu_D$ agree, and the shifted moments of order $L$ differ by exactly $2^{1-L}$ in absolute value.",
+     "motivation": "It shows that the coincidence criterion cannot be reduced to finitely many moment conditions: the first discrepancy can occur at any odd order.",
+     "credit": "Ma and Zhang (the paper under discussion). The paper constructs the family explicitly.",
+     "contribution": "The family is built by prescribing the Walsh eigenvalues in bands. The construction uses Walsh inversion to get a positive symmetric law and a Chebyshev bound for binomial counts. The main criterion, the reduction theorem and the product formula then compute the limiting moments of both walks and show that they first differ at order $L$."
+    },
+    "zh": {
+     "title": "首个不同的矩可以是任意奇数阶",
+     "statement": "设定同判据：$w_d$ 为 $\\{0,\\dots,d\\}$ 上的概率向量（$d\\ge3$），$Y$ 的分布为 $p(y)=w_d(|y|)/\\binom{d}{|y|}$，$H=|Y|$，$\\nu_{C,d}$、$\\nu_{D,d}$ 为连续与离散游走时间平均后的径向分布，$t_d=\\mathbb E[H(d-H)]/(d(d-1)a)$，$a=\\mathbb P(0<H<d)$。$[0,1]$ 上测度 $\\mu$ 的 $k$ 阶平移矩为 $\\int(1-2x)^k\\,d\\mu(x)$。定理。对每个奇数 $L\\ge1$，存在一族 $(w_d)$，满足对所有 $0\\le h\\le d$ 有 $w_d(h)>0$（即 $p$ 严格为正且置换不变）且 $t_d\\to0$，并存在测度 $\\mu_C,\\mu_D$ 使 $\\nu_{C,d}\\Rightarrow\\mu_C$，$\\nu_{D,d}\\Rightarrow\\mu_D$，且 $1\\le k<L$ 阶平移矩相同，$L$ 阶平移矩之差的绝对值恰为 $2^{1-L}$。",
+     "motivation": "它说明一致性判据不能化约为有限个矩条件：首个差异可以出现在任意奇数阶。",
+     "credit": "Ma 与 Zhang（本文作者）。文中显式构造了该族。",
+     "contribution": "通过分段（带状）指定 Walsh 特征值来构造该族，利用 Walsh 反演得到严格正的对称分布，并用二项计数的 Chebyshev 界做估计。再由主判据、化归定理与乘积公式计算两种游走的极限矩，并证明它们首次在 $L$ 阶出现差异。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It requires an explicit band construction and combines all the earlier results.",
+     "zh": "它需要显式的分段构造，并综合使用前述所有结果。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-7cb2578c6493d772b900ada5"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-b3ce018cf5e2deb81ffd5f37"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-0ba064ed814ec9ba4474b777"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For each odd L, the Lean statement gives a family w with ValidW, strictly positive weights for all h≤d (d≥3), t_d→0, and convergence of both radial laws to laws μC, μD on [0,1]. The shifted moments agree for 1≤k<L, and the order-L moments differ by exactly 2^{1-L} in absolute value. This is the source claim. Truncated ℕ subtraction in L-1 is safe because L≥1. The source computation gives 2·2^{-L}=2^{1-L}, so the statement is consistent and nonvacuous."
+   },
+   "provenance": {
+    "whole_key": "8840c2bfa2537f0d08007181035280b35d453c45d5eb8f1e248b70091b3abbce",
+    "child_key": "e801c4cfe4d9df7f03d51002886973419a5ce6bf49b89d5ed1b507e92d839b63",
+    "whole_proposal_sha256": "75c95fdf8a14475c8ee8894d62c4898bd83b2aa8ef9c69386d72ed2260aa50db",
+    "whole_audit_sha256": "3f4d604bb06eba4e6d4077dc4b28f789f4ad216f95f14ee6b9b2cb40ef62d21b",
+    "proposal_sha256": "25e544cbb20825c4c8c073d31526dcb1bc8143103379f50db8a05e9182b6c77a",
+    "audit_sha256": "d207ea82d90e882b8fdd43032c4b03aeef1422b148046e2eb4ea996e1d3b3046"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

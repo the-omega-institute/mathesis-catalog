@@ -1,0 +1,204 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "zs2403",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25423981-sharp-stiefel-curvature-bounds-for-zimmermann-and-stoye-s-euclidean",
+  "revision": "e56304001a98ba6eba27141459d531a55a823482",
+  "tree": "9c13e7dcdabe6eb31277b78244b32cc22916fb29"
+ },
+ "archive_sha256": "6519386d7849c86d3e05bc256c7b08cbc5b33f0be84e044736bc93d22aa6dea7",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25423981\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25423982\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9349, \"sha256\": \"6519386d7849c86d3e05bc256c7b08cbc5b33f0be84e044736bc93d22aa6dea7\", \"url\": \"/api/v1/collected-papers/zs2403/files/source?version=3\"}, \"work\": \"zs2403\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-9cc066fea08e36353aba223e",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e857e28271d9ec3d19a067ca5afa3812ac4e010ed5fa89d61c215f636b2b9bdc",
+    "bytes": 13294,
+    "locator": "quote_1: bytes 2515..2680 sha256 e5aeac3fff8c408fc3d58381cbaeee6c6d12f111eecbff6c659889badaf9429e"
+   },
+   "lean": "import Mathlib\n\n-- squared Frobenius norm of a real matrix (source: \\norm{.}_F)\ndef fro2 {p : ℕ} (M : Matrix (Fin p) (Fin p) ℝ) : ℝ := ∑ i, ∑ j, (M i j) ^ 2\n\n-- Euclidean sectional curvature at U_0 of the plane spanned by the orthonormal tangent blocks\n-- X=(A;b), Y=(C;d), source Eq. (curv) (from Zimmermann-Stoye Eq. (26)), D = b^T d - d^T b.\nnoncomputable def stK {p : ℕ} (A C : Matrix (Fin p) (Fin p) ℝ) (b d : Fin p → ℝ) : ℝ :=\n  (∑ j, ((Matrix.vecMul b C - Matrix.vecMul d A) j) ^ 2)\n  - (1/2) * fro2 (Matrix.vecMulVec b d - Matrix.vecMulVec d b)\n  + (1/4) * fro2 (A * C - C * A + (Matrix.vecMulVec b d - Matrix.vecMulVec d b))\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : ℕ, 3 ≤ p →\n    IsLeast {k : ℝ | ∃ (A C : Matrix (Fin p) (Fin p) ℝ) (b d : Fin p → ℝ),\n        Matrix.transpose A = -A ∧ Matrix.transpose C = -C ∧\n        fro2 A + ∑ i, (b i) ^ 2 = 1 ∧ fro2 C + ∑ i, (d i) ^ 2 = 1 ∧\n        (∑ i, ∑ j, A i j * C i j) + ∑ i, b i * d i = 0 ∧ k = stK A C b d} (-1/2) ∧\n    IsGreatest {k : ℝ | ∃ (A C : Matrix (Fin p) (Fin p) ℝ) (b d : Fin p → ℝ),\n        Matrix.transpose A = -A ∧ Matrix.transpose C = -C ∧\n        fro2 A + ∑ i, (b i) ^ 2 = 1 ∧ fro2 C + ∑ i, (d i) ^ 2 = 1 ∧\n        (∑ i, ∑ j, A i j * C i j) + ∑ i, b i * d i = 0 ∧ k = stK A C b d} (1/2)\n",
+   "target_sha256": "f7a7341f0d10516d375fcdeca4af7a299cd8a58181cd70ad449da0bca0273414",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f7a7341f0d10516d375fcdeca4af7a299cd8a58181cd70ad449da0bca0273414",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:38:30.520471590Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "St(n,p)={U in R^{n x p}: U^T U=I_p}, p=n-1, with the Frobenius-induced metric. By the paper's reduction (O(n) acts isometrically and transitively; tangent vectors at U_0=(I_p;0) are blocks X=(A;b) with A real skew p x p and b a row in R^p), the Euclidean sectional curvature of the plane spanned by Frobenius-orthonormal X=(A;b), Y=(C;d) is given by Eq. (curv) (from Zimmermann-Stoye Eq. (26)): K=||bC-dA||_F^2 - (1/2)||D||_F^2 + (1/4)||[A,C]+D||_F^2 with D=b^T d-d^T b. The Lean target takes this formula at U_0 as the definition of K (curvature is not available in Mathlib for Stiefel manifolds); homogeneity transfers the result to every point.",
+     "domains": "n integer >=4 (Lean: p=n-1 natural number >=3); A,C real skew p x p matrices; b,d in R^p (row vectors).",
+     "quantifiers": "For all n>=4 (and every base point): the set of curvature values over all orthonormal tangent pairs has least element -1/2 and greatest element 1/2.",
+     "assumptions": "n>=4 only. Orthonormality: ||A||_F^2+||b||^2=1, ||C||_F^2+||d||^2=1, <A,C>_F+<b,d>=0, A,C skew.",
+     "conclusions": "min K=-1/2 and max K=1/2 over all tangent two-planes (IsLeast / IsGreatest of the value set).",
+     "boundaries": "Both endpoints are attained (A=C=0,b=e1,d=e2 gives -1/2; A=0,d=0,b=e1,C=(E12-E21)/sqrt2 gives 1/2). n=3 (p=2) is excluded here (range there is the same by padding but statement is for n>=4).",
+     "nonvacuity": "The explicit orthonormal pairs given in the source (lower and upper endpoint examples) exist for p>=3, so the value set is nonempty and attains both endpoints.",
+     "why_useful": "Settles Zimmermann and Stoye's Conjecture 1: the sharp upper curvature bound 1/2 (previously only 2/3 was known) in codimension one.",
+     "prerequisites": "Zimmermann-Stoye curvature formula Eq. (26); commutator estimate ||[A,C]||<=||A|| ||C|| for skew matrices (Ge, Lemma 2.5); Cauchy-Schwarz on row tails; transitivity of the O(n)-action."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp range of Euclidean sectional curvature on the Stiefel manifold St(n,n−1)",
+     "statement": "Let $p=n-1\\ge 3$. At the base point $U_0=(I_p;0)$ of $\\mathrm{St}(n,p)=\\{U\\in\\mathbb R^{n\\times p}:U^\\top U=I_p\\}$ (Frobenius metric), tangent vectors are blocks $X=(A;b)$ with $A$ a real skew $p\\times p$ matrix and $b\\in\\mathbb R^p$ a row. For Frobenius-orthonormal $X=(A;b)$, $Y=(C;d)$ (i.e. $\\|A\\|_F^2+\\|b\\|^2=1$, $\\|C\\|_F^2+\\|d\\|^2=1$, $\\langle A,C\\rangle_F+\\langle b,d\\rangle=0$) the Euclidean sectional curvature of their plane is $K=\\|bC-dA\\|^2-\\tfrac12\\|D\\|_F^2+\\tfrac14\\|[A,C]+D\\|_F^2$ with $D=b^\\top d-d^\\top b$ (Zimmermann–Stoye Eq. (26)). The Lean target takes this formula as the definition of $K$; O(n)-homogeneity transfers it to every point. Statement: for every $n\\ge4$, over all orthonormal pairs the set of values of $K$ has least element $-1/2$ and greatest element $1/2$.",
+     "motivation": "Zimmermann and Stoye conjectured (Conjecture 1) that the Euclidean sectional curvature of the codimension-one Stiefel manifold ranges exactly over $[-1/2,1/2]$; only the lower bound $-1/2$ and a weaker upper bound $2/3$ were known.",
+     "credit": "Haobo Ma and Wenlin Zhang prove it, resolving Zimmermann and Stoye's Conjecture 1. They build on Zimmermann–Stoye's curvature formula, lower bound and upper bound $2/3$, Ge's commutator estimate, and Nguyen's St(3,2) computation.",
+     "contribution": "The proof diagonalizes the Gram matrix of the two normal rows, which reduces the upper bound to a sum-of-squares deficit, using the commutator estimate $\\|[A,C]\\|\\le\\|A\\|\\|C\\|$ for skew matrices and Cauchy–Schwarz on row tails. Both endpoints are attained: $A=C=0$, $b=e_1,d=e_2$ gives $-1/2$, and $A=0$, $d=0$, $b=e_1$, $C=(E_{12}-E_{21})/\\sqrt2$ gives $1/2$."
+    },
+    "zh": {
+     "title": "Stiefel 流形 St(n,n−1) 上欧氏截面曲率的精确范围",
+     "statement": "设 $p=n-1\\ge 3$。在 $\\mathrm{St}(n,p)=\\{U\\in\\mathbb R^{n\\times p}:U^\\top U=I_p\\}$（Frobenius 度量）的基点 $U_0=(I_p;0)$ 处，切向量为分块 $X=(A;b)$，其中 $A$ 为实反对称 $p\\times p$ 矩阵，$b\\in\\mathbb R^p$ 为行向量。对 Frobenius 标准正交的 $X=(A;b)$、$Y=(C;d)$（即 $\\|A\\|_F^2+\\|b\\|^2=1$，$\\|C\\|_F^2+\\|d\\|^2=1$，$\\langle A,C\\rangle_F+\\langle b,d\\rangle=0$），其张成平面的欧氏截面曲率为 $K=\\|bC-dA\\|^2-\\tfrac12\\|D\\|_F^2+\\tfrac14\\|[A,C]+D\\|_F^2$，其中 $D=b^\\top d-d^\\top b$（Zimmermann–Stoye 公式 (26)）。Lean 目标直接以该公式作为 $K$ 的定义；O(n) 的齐性将结果传递到每一点。命题：对每个 $n\\ge4$，在所有标准正交对上，$K$ 的取值集合的最小元为 $-1/2$，最大元为 $1/2$。",
+     "motivation": "Zimmermann 与 Stoye 猜想（猜想 1）余维一的 Stiefel 流形的欧氏截面曲率恰好取遍 $[-1/2,1/2]$；此前仅知下界 $-1/2$ 与较弱的上界 $2/3$。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 证明了该结论，解决了 Zimmermann 与 Stoye 的猜想 1。工作基于 Zimmermann–Stoye 的曲率公式、下界与上界 $2/3$、Ge 的换位子估计以及 Nguyen 对 St(3,2) 的计算。",
+     "contribution": "证明对两条法向行的 Gram 矩阵作对角化，把上界化为平方和亏量，并使用反对称矩阵的换位子估计 $\\|[A,C]\\|\\le\\|A\\|\\|C\\|$ 与行尾部的 Cauchy–Schwarz 不等式。两端点均可达：$A=C=0$，$b=e_1,d=e_2$ 给出 $-1/2$；$A=0$，$d=0$，$b=e_1$，$C=(E_{12}-E_{21})/\\sqrt2$ 给出 $1/2$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Main, self-contained result with an explicit matrix inequality and simple endpoint examples.",
+     "zh": "主结果，自成体系，是显式矩阵不等式，端点例子简单。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "stK matches Eq. (curv): vecMul b C - vecMul d A is bC-dA, vecMulVec b d - vecMulVec d b has entries b_i d_j - d_i b_j = b^T d - d^T b, and the 1/2 and 1/4 weights match. The set is over skew A, C with the three Frobenius orthonormality equations, p >= 3 corresponds to n >= 4, and the conclusion is IsLeast -1/2 and IsGreatest 1/2, which is the claimed min and max. Both endpoints are attained by the paper's examples, so the set is nonempty and the statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "dd955b6b1ea2940edf33c81151659bef3b091f0ed6fa67ecf9d8fbcfdc2164de",
+    "child_key": "c0b3a28bee42a96a2d74e7f19f8bdd75679ce2c1e9c0b95514edbab08b06795a",
+    "whole_proposal_sha256": "692088e40d580af6a54e662c24d02d91206d4237c3ad2a9191f04c8ca8c5ff9e",
+    "whole_audit_sha256": "a309e1cf2829d91bc93ceb4143962233c26727db2b89e127f6ec37f0d4d491c9",
+    "proposal_sha256": "bc6fecbdf36e634b29fa46a77909c18a8eb4682130702580bbeec895786947d4",
+    "audit_sha256": "023aa5e8868e34eab1b8346e71ac7d71a78c81b81a1159ef7aa37401c8293219"
+   }
+  },
+  {
+   "id": "direct-b37a016664673634ba1ab802",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "e857e28271d9ec3d19a067ca5afa3812ac4e010ed5fa89d61c215f636b2b9bdc",
+    "bytes": 13294,
+    "locator": "quote_1: bytes 7119..7435 sha256 fdfbb1759dfebe06703b4528fb1b5b229b719986277aca743c4d6838827e66cf"
+   },
+   "lean": "import Mathlib\n\n-- squared Frobenius norm of a real matrix (source: \\norm{.}_F)\ndef fro2 {p : ℕ} (M : Matrix (Fin p) (Fin p) ℝ) : ℝ := ∑ i, ∑ j, (M i j) ^ 2\n\n-- Euclidean sectional curvature at U_0 of the plane spanned by the orthonormal tangent blocks\n-- X=(A;b), Y=(C;d), source Eq. (curv) (from Zimmermann-Stoye Eq. (26)), D = b^T d - d^T b.\nnoncomputable def stK {p : ℕ} (A C : Matrix (Fin p) (Fin p) ℝ) (b d : Fin p → ℝ) : ℝ :=\n  (∑ j, ((Matrix.vecMul b C - Matrix.vecMul d A) j) ^ 2)\n  - (1/2) * fro2 (Matrix.vecMulVec b d - Matrix.vecMulVec d b)\n  + (1/4) * fro2 (A * C - C * A + (Matrix.vecMulVec b d - Matrix.vecMulVec d b))\n\n-- Frobenius-orthonormal pair of tangent blocks (A;b), (C;d) at U_0\ndef stOrtho {p : ℕ} (A C : Matrix (Fin p) (Fin p) ℝ) (b d : Fin p → ℝ) : Prop :=\n  Matrix.transpose A = -A ∧ Matrix.transpose C = -C ∧\n  fro2 A + ∑ i, (b i) ^ 2 = 1 ∧ fro2 C + ∑ i, (d i) ^ 2 = 1 ∧\n  (∑ i, ∑ j, A i j * C i j) + ∑ i, b i * d i = 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : ℕ, 3 ≤ p →\n    (∀ (A C : Matrix (Fin p) (Fin p) ℝ) (b d : Fin p → ℝ), stOrtho A C b d →\n      (stK A C b d = -1/2 ↔ A = 0 ∧ C = 0) ∧\n      (stK A C b d = 1/2 ↔\n        ∃ (α β γ δ : ℝ) (u v : Fin p → ℝ),\n          α ^ 2 + β ^ 2 = 1 ∧ γ ^ 2 + δ ^ 2 = 1 ∧ α * γ + β * δ = 0 ∧\n          (∑ i, (u i) ^ 2 = 1) ∧ (∑ i, (v i) ^ 2 = 1) ∧ (∑ i, u i * v i = 0) ∧\n          α • A + β • C = 0 ∧ α • b + β • d = u ∧\n          γ • A + δ • C = (1 / Real.sqrt 2) • (Matrix.vecMulVec u v - Matrix.vecMulVec v u) ∧\n          γ • b + δ • d = 0)) ∧\n    (∀ t : ℝ, -1/2 ≤ t → t ≤ 1/2 →\n      ∃ (A C : Matrix (Fin p) (Fin p) ℝ) (b d : Fin p → ℝ),\n        stOrtho A C b d ∧ stK A C b d = t)\n",
+   "target_sha256": "442d63c56608584f9efd6e5e75d97109cc573eafc93e0488c93e0eccbcce400e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "442d63c56608584f9efd6e5e75d97109cc573eafc93e0488c93e0eccbcce400e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:38:37.613643831Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same K (Eq. (curv)) as in c1, evaluated on Frobenius-orthonormal tangent blocks (A;b),(C;d) at U_0. A plane is described by any orthonormal basis; two orthonormal bases of the same plane differ by a 2x2 orthogonal matrix, encoded by (alpha,beta;gamma,delta) with alpha^2+beta^2=1, gamma^2+delta^2=1, alpha gamma+beta delta=0.",
+     "domains": "p>=3 natural (p=n-1, n>=4); A,C skew p x p real; b,d,u,v in R^p; alpha,beta,gamma,delta,t real.",
+     "quantifiers": "For all p>=3: for every orthonormal pair, [K=-1/2 iff A=C=0] and [K=1/2 iff exists a 2x2 orthogonal change of basis and orthonormal rows u,v such that the new basis is ((0;u),(C';0)) with C'=(u^T v-v^T u)/sqrt2]; and for every t in [-1/2,1/2] some orthonormal pair has K=t.",
+     "assumptions": "Orthonormal tangent pair at U_0; p>=3.",
+     "conclusions": "Characterization of minimizing planes (zero skew blocks), of maximizing planes (pure unit row plus pure normalized skew block of the stated form), and the intermediate value property (K takes every value in [-1/2,1/2]).",
+     "boundaries": "Endpoints t=+-1/2 included; the family (0;e1),(sqrt t C; sqrt(1-t) e2) gives K=t-1/2.",
+     "nonvacuity": "Endpoint examples from the source exist for p>=3; the one-parameter family realizes every value.",
+     "why_useful": "Identifies all extremal planes and shows the curvature range is the full interval, so the bounds of c1 are sharp and the set of values is connected.",
+     "prerequisites": "Theorem (c1), Eq. (curv), the row bounds and equality analysis in the proof of the Corollary."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Extremal planes and full value range of the Stiefel curvature at the base point",
+     "statement": "Let $p=n-1\\ge 3$, and let $K$ be the curvature expression at $U_0$ on Frobenius-orthonormal tangent pairs $X=(A;b)$, $Y=(C;d)$ ($A,C$ real skew $p\\times p$, $b,d\\in\\mathbb R^p$, $\\|A\\|_F^2+\\|b\\|^2=1$, $\\|C\\|_F^2+\\|d\\|^2=1$, $\\langle A,C\\rangle_F+\\langle b,d\\rangle=0$): $K=\\|bC-dA\\|^2-\\tfrac12\\|D\\|_F^2+\\tfrac14\\|[A,C]+D\\|_F^2$ with $D=b^\\top d-d^\\top b$. Two orthonormal bases of the same plane differ by a $2\\times2$ orthogonal matrix. For every orthonormal pair: (i) $K=-1/2$ iff $A=C=0$; (ii) $K=1/2$ iff, after an orthogonal $2\\times2$ change of basis of the plane, the pair becomes $(0;u),(C';0)$ with $u,v$ orthonormal rows and $C'=(u^\\top v-v^\\top u)/\\sqrt2$; (iii) for every $t\\in[-1/2,1/2]$ some orthonormal pair has $K=t$. As in the main target, the Lean statement takes this formula as the definition of $K$ at $U_0$.",
+     "motivation": "Beyond the bounds, one wants to know exactly which planes realize the extreme curvatures and whether the range is the whole interval, showing sharpness and connectedness of the set of values.",
+     "credit": "Haobo Ma and Wenlin Zhang, from the equality analysis in the proof of their main theorem (answering Zimmermann and Stoye's Conjecture 1).",
+     "contribution": "Tracing equality cases in the bounds of the main theorem shows minimizers have zero skew blocks and maximizers are spanned by a pure unit row and a pure normalized skew block of the stated form. The family $(0;e_1),(\\sqrt t\\,C;\\sqrt{1-t}\\,e_2)$ gives $K=t-1/2$, so every value in $[-1/2,1/2]$ occurs."
+    },
+    "zh": {
+     "title": "基点处的极值平面与曲率的完整取值范围",
+     "statement": "设 $p=n-1\\ge 3$，$K$ 为 $U_0$ 处在 Frobenius 标准正交切向量对 $X=(A;b)$、$Y=(C;d)$（$A,C$ 为实反对称 $p\\times p$ 矩阵，$b,d\\in\\mathbb R^p$，$\\|A\\|_F^2+\\|b\\|^2=1$，$\\|C\\|_F^2+\\|d\\|^2=1$，$\\langle A,C\\rangle_F+\\langle b,d\\rangle=0$）上的曲率表达式：$K=\\|bC-dA\\|^2-\\tfrac12\\|D\\|_F^2+\\tfrac14\\|[A,C]+D\\|_F^2$，其中 $D=b^\\top d-d^\\top b$。同一平面的两组标准正交基相差一个 $2\\times2$ 正交矩阵。对每个标准正交对：(i) $K=-1/2$ 当且仅当 $A=C=0$；(ii) $K=1/2$ 当且仅当对平面的基作适当的 $2\\times2$ 正交变换后，该对化为 $(0;u),(C';0)$，其中 $u,v$ 为标准正交行向量，$C'=(u^\\top v-v^\\top u)/\\sqrt2$；(iii) 对每个 $t\\in[-1/2,1/2]$，存在标准正交对使 $K=t$。与主目标相同，Lean 陈述以该公式作为 $U_0$ 处 $K$ 的定义。",
+     "motivation": "除上下界外，自然想知道哪些平面达到极值曲率，以及取值范围是否为整个区间，从而说明界的精确性与取值集合的连通性。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，来自其主定理证明中的等号分析（回答 Zimmermann 与 Stoye 的猜想 1）。",
+     "contribution": "追踪主定理各不等式的等号情形可知：极小平面的反对称块为零，极大平面由一个纯单位行与一个形式如上的纯归一化反对称块张成。族 $(0;e_1),(\\sqrt t\\,C;\\sqrt{1-t}\\,e_2)$ 给出 $K=t-1/2$，故 $[-1/2,1/2]$ 中每个值都被取到。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It refines the main theorem with equality characterizations and needs its proof's inequalities.",
+     "zh": "它在主定理基础上给出等号刻画，依赖主定理证明中的不等式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9cc066fea08e36353aba223e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The lower clause K=-1/2 iff A=C=0 is the corollary's 'zero skew blocks', and since orthonormal bases of one plane differ by an orthogonal matrix, the basis-dependent statement is equivalent to the plane-level one. The upper clause says the plane has an orthonormal basis ((0;u),(C';0)) with u,v orthonormal and C' of the stated form. This matches the source, and a direct computation gives K=||uC'||^2=1/2 for it. The intermediate-value clause for every t in [-1/2,1/2] matches 'every value between the endpoints occurs' and the paper's family K=t-1/2."
+   },
+   "provenance": {
+    "whole_key": "dd955b6b1ea2940edf33c81151659bef3b091f0ed6fa67ecf9d8fbcfdc2164de",
+    "child_key": "d0ec7c78dc51958464f5824fce7b8bf6ab3bdddb2a89cd633b8bd99b01469175",
+    "whole_proposal_sha256": "692088e40d580af6a54e662c24d02d91206d4237c3ad2a9191f04c8ca8c5ff9e",
+    "whole_audit_sha256": "a309e1cf2829d91bc93ceb4143962233c26727db2b89e127f6ec37f0d4d491c9",
+    "proposal_sha256": "6fc42ad5ed1b39268437ea13e659aefb95f8474e69dcff642323ee7ccd8da453",
+    "audit_sha256": "22d267a966d2b43f6f048dc163788ff89862d4b7bffe78f3b5ead07d7be31df6"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Beta-metric sectional curvature range [1-3beta/2, beta/2] and K_beta<=7/(18 beta)",
+   "reason": "not_formalizable_now: the beta-metric curvature is available in the paper only through the reduced one-row form Eq. (beta) (after normalizing b,d to r e1, s e2) derived from the external formula of Stoye et al.; the general-position beta curvature formula is not stated in the source, and no Riemannian curvature for the Stiefel manifold exists in Mathlib, so a faithful closed statement cannot be written without importing an unstated formula."
+  },
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Conjugate and injectivity radius of the beta-metric Stiefel manifold",
+   "reason": "not_formalizable_now: needs Riemannian geodesics, conjugate radius and injectivity radius on the Stiefel manifold with a beta-metric (plus Klingenberg's formula and results of Stoye et al.), none of which exist in Mathlib; it is also a derived corollary of curvature comparison."
+  }
+ ]
+}

@@ -1,0 +1,515 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "op-dm2013c13",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25423971-diaconis-and-miclo-s-spectral-gap-conjecture-failure-of-unimodality-and-a",
+  "revision": "ac1c4d48ce9d1fb543c8a42fdcbb2a91ab7b156c",
+  "tree": "60ac910a4db8f8db866c5c547b46494aa18fa8a8"
+ },
+ "archive_sha256": "64217923b65e3908de0210bc0046787b3eeb3ef244500556bf8ebe82233217e5",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25423971\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25423972\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11438, \"sha256\": \"64217923b65e3908de0210bc0046787b3eeb3ef244500556bf8ebe82233217e5\", \"url\": \"/api/v1/collected-papers/op-dm2013c13/files/source?version=2\"}, \"work\": \"op-dm2013c13\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-e71fe6d014106716d4d99523",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10d335fcaeea61e9cddcf1e5bb97703f288291e575310f563c6785c8c2273a3d",
+    "bytes": 18479,
+    "locator": "quote_1: bytes 3501..3681 sha256 6fbb7095d61b46da900fc70af3efb50f37ea0f1a1fbb2bf8afa286d427b250f2"
+   },
+   "lean": "import Mathlib\n\n-- Absolute spectral gap: one minus the largest eigenvalue modulus on stationary-mean-zero functions\n-- (source: \"Write $\\lambda(T)$ for one minus the largest eigenvalue modulus of $T$ on functions of stationary mean zero\").\n-- The stationary law is uniform; the mean-zero space is invariant (columns sum to one), so eigenvectors\n-- with sum zero are exactly eigenvectors of the restriction.\nnoncomputable def gapOf {ι : Type} [Fintype ι] (T : Matrix ι ι ℂ) : ℝ :=\n  1 - sSup {r : ℝ | ∃ (μ : ℂ) (f : ι → ℂ), f ≠ 0 ∧ ∑ i, f i = 0 ∧ T.mulVec f = μ • f ∧ r = ‖μ‖}\n\n-- Source: (M_a f)(x,v) = sum_w (a 1_{v=w} + (1-a)/|S|) f(x+v,w), on G x S.\nnoncomputable def walkM {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G] (S : Finset G) (a : ℝ) :\n    Matrix (G × S) (G × S) ℂ :=\n  fun p q => if q.1 = p.1 + (p.2 : G) then\n    ((a : ℂ) * (if p.2 = q.2 then 1 else 0) + (1 - (a : ℂ)) / (S.card : ℂ)) else 0\n\n-- Negation of the unimodality asserted in Conjecture 1.3.\ndef NotUnimodal (g : ℝ → ℝ) : Prop :=\n  ¬ ∃ a0 ∈ Set.Icc (0 : ℝ) 1, MonotoneOn g (Set.Icc 0 a0) ∧ AntitoneOn g (Set.Icc a0 1)\n\ndef wishpool_target_prop : Prop :=\n  let S : Finset (ZMod 11) := {1, -1, 2, -2}\n  gapOf (walkM S (1/4)) < 261/500 ∧\n  261/500 < min (gapOf (walkM S (1/5))) (gapOf (walkM S (3/10))) ∧\n  NotUnimodal (fun a => gapOf (walkM S a))\n",
+   "target_sha256": "fd93a9eb2f2c299fc167cf3d3168e5cde567a47e4e5e55a57231ee2f7574478e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fd93a9eb2f2c299fc167cf3d3168e5cde567a47e4e5e55a57231ee2f7574478e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:27:00.610532053Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a finite abelian group G and symmetric generating set S with |S|>=2, M_a (0<=a<=1) acts on complex functions on G x S by (M_a f)(x,v)=sum_{w in S}(a 1_{v=w}+(1-a)/|S|) f(x+v,w). lambda(T) is one minus the largest eigenvalue modulus of T on functions of stationary (uniform) mean zero, i.e. sum f = 0. Unimodality (Conjecture 1.3 of Diaconis-Miclo): there is a_0 in [0,1] with a -> lambda(M_a) nondecreasing on [0,a_0] and nonincreasing on [a_0,1].",
+     "domains": "G = Z/11Z, S = {1,-1,2,-2}; a real in [0,1]; functions complex valued on G x S (44-dimensional).",
+     "quantifiers": "Concrete group and speed set. Three strict numerical inequalities, then: there is no a_0 in [0,1] with the required monotonicity.",
+     "assumptions": "None beyond the specific G and S (S symmetric and generating since 1 in S).",
+     "conclusions": "lambda(M_{1/4}) < 261/500 < min{lambda(M_{1/5}), lambda(M_{3/10})}; consequently a -> lambda(M_a) is not unimodal in the sense of Conjecture 1.3 (no a_0 in [0,1] works).",
+     "boundaries": "Endpoints a_0=0 and a_0=1 are covered by the quantification a_0 in [0,1]; the three tested parameters 1/5,1/4,3/10 are interior.",
+     "nonvacuity": "The statement is a concrete instance; the paper proves it via Fourier blocks (quartic characteristic polynomials) and an exact rational certificate reproduced in check.py.",
+     "why_useful": "Refutes the unimodality assertion of Diaconis and Miclo's Conjecture 1.3 and is the base case for the lifted and product counterexamples.",
+     "prerequisites": "Fourier decomposition over characters of Z/11, principal-minor expansion giving the quartic P_{a,t}, Schur-Cohn/Rouche root bounds, interval arithmetic certificate."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Failure of unimodality of the spectral gap on the integers mod 11 with speeds ±1, ±2",
+     "statement": "Let $G$ be a finite abelian group and $S\\subset G$ a symmetric generating set with $|S|\\ge 2$. For $0\\le a\\le 1$ let $M_a$ act on complex functions on $G\\times S$ by $(M_af)(x,v)=\\sum_{w\\in S}\\big(a\\,1_{v=w}+\\tfrac{1-a}{|S|}\\big)f(x+v,w)$. For an operator $T$, $\\lambda(T)$ is one minus the largest eigenvalue modulus of $T$ on functions of stationary (uniform) mean zero, i.e. with $\\sum f=0$. Conjecture 1.3 of Diaconis–Miclo (unimodality) asserts there is $a_0\\in[0,1]$ such that $a\\mapsto\\lambda(M_a)$ is nondecreasing on $[0,a_0]$ and nonincreasing on $[a_0,1]$. Claim: for $G=\\mathbb Z/11\\mathbb Z$ and $S=\\{\\pm1,\\pm2\\}$ (functions on a 44-point set), $\\lambda(M_{1/4})<261/500<\\min\\{\\lambda(M_{1/5}),\\lambda(M_{3/10})\\}$. Consequently no $a_0\\in[0,1]$ gives the required monotonicity, so $a\\mapsto\\lambda(M_a)$ is not unimodal.",
+     "motivation": "Diaconis and Miclo studied second-order (persistent-speed) walks that interpolate between keeping the current speed and resampling it uniformly, and conjectured that the absolute spectral gap is unimodal in the interpolation parameter. A concrete counterexample settles whether that structural assertion is true.",
+     "credit": "Proved by Ma and Zhang (this paper). It refutes the unimodality assertion of Conjecture 1.3 of Diaconis and Miclo (2013).",
+     "contribution": "The proof decomposes $M_a$ by characters of $\\mathbb Z/11$ into small blocks whose characteristic polynomials are quartic, obtained by principal-minor expansion. Schur–Cohn/Rouché root bounds control the eigenvalue moduli, and an exact rational (interval-arithmetic) certificate gives the three numerical inequalities at $a=1/5,1/4,3/10$. The dip at $a=1/4$ between the two larger values rules out any unimodal shape."
+    },
+    "zh": {
+     "title": "模 11 整数群、速度集 ±1, ±2 上谱隙单峰性的失效",
+     "statement": "设 $G$ 为有限交换群，$S\\subset G$ 为对称生成集且 $|S|\\ge 2$。对 $0\\le a\\le 1$，令 $M_a$ 作用于 $G\\times S$ 上的复值函数：$(M_af)(x,v)=\\sum_{w\\in S}\\big(a\\,1_{v=w}+\\tfrac{1-a}{|S|}\\big)f(x+v,w)$。对算子 $T$，$\\lambda(T)$ 定义为 1 减去 $T$ 在平稳（均匀）均值为零的函数（即 $\\sum f=0$）上的最大特征值模。Diaconis–Miclo 的猜想 1.3（单峰性）断言：存在 $a_0\\in[0,1]$，使 $a\\mapsto\\lambda(M_a)$ 在 $[0,a_0]$ 上不减、在 $[a_0,1]$ 上不增。结论：对 $G=\\mathbb Z/11\\mathbb Z$、$S=\\{\\pm1,\\pm2\\}$（函数定义在 44 个点的集合上），有 $\\lambda(M_{1/4})<261/500<\\min\\{\\lambda(M_{1/5}),\\lambda(M_{3/10})\\}$。因此不存在满足所需单调性的 $a_0\\in[0,1]$，即 $a\\mapsto\\lambda(M_a)$ 不是单峰的。",
+     "motivation": "Diaconis 与 Miclo 研究了在“保持当前速度”与“均匀重新抽取速度”之间插值的二阶（持续速度）随机游走，并猜想绝对谱隙关于插值参数是单峰的。一个具体的反例可以判定这一结构性断言是否成立。",
+     "credit": "由 Ma 和 Zhang（本文）证明。该结果否定了 Diaconis 与 Miclo（2013）猜想 1.3 中的单峰性断言。",
+     "contribution": "证明通过 $\\mathbb Z/11$ 的特征标把 $M_a$ 分解为小分块，其特征多项式为四次，由主子式展开得到。Schur–Cohn/Rouché 型根界控制特征值的模，并用精确的有理（区间算术）证书在 $a=1/5,1/4,3/10$ 处得到三个数值不等式。$a=1/4$ 处低于两侧较大值的凹陷排除了任何单峰形状。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a concrete, finite statement on a 44-dimensional space and is the base case for the other counterexamples.",
+     "zh": "这是 44 维空间上的具体有限命题，也是其他反例的基础情形。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "walkM encodes (M_a f)(x,v)=sum_w (a 1_{v=w}+(1-a)/|S|) f(x+v,w) exactly (entry at ((x,v),(y,w)) nonzero only when y=x+v), and gapOf is 1 minus the sup of eigenvalue moduli over eigenvectors with sum zero, which matches the source's mean-zero (uniform stationary) definition since the mean-zero space is invariant. The three strict inequalities on ZMod 11 with {1,-1,2,-2} are as in Theorem 1, and NotUnimodal (no a0 in [0,1] with MonotoneOn [0,a0] and AntitoneOn [a0,1]) is the correct negation of Conjecture 1.3 as quoted."
+   },
+   "provenance": {
+    "whole_key": "0dec258f4bde5aa5dabd2834d34e96e46e18677730bfb54a50a480ae33c8399d",
+    "child_key": "40c0415ccf32a3e9059f3c648d97696bcae9a4e2aba696a2e5ef994d3c30eaa5",
+    "whole_proposal_sha256": "25cd4fd555bbebe3704481240bf2df8a608df25dd7a989affaddfeb875cb78ec",
+    "whole_audit_sha256": "515f99ac903cd014b60332fa04dfbb2987521289a526ce2e7d225cea84bdc33f",
+    "proposal_sha256": "f7f9f37456343514d300e4ffaedd1fe7547c4039ed2885947358e3c437f3406b",
+    "audit_sha256": "d5431bd1e3131537153c5d7875e78031a37c1a3d8e551540debcacee90a5e3b2"
+   }
+  },
+  {
+   "id": "direct-a8ab116ce5ff7cd9ec2a1998",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10d335fcaeea61e9cddcf1e5bb97703f288291e575310f563c6785c8c2273a3d",
+    "bytes": 18479,
+    "locator": "quote_1: bytes 8548..8778 sha256 986b697b425ae50bc80387ffcc2a7fb02961267bfba5323ec5264e6f2bb5002b"
+   },
+   "lean": "import Mathlib\n\n-- Source: B_psi = D_psi (a I + (1-a) J/|S_0|), D_psi = diag(psi(s)), the psi-block of M_a^0.\nnoncomputable def Bpsi {G0 : Type} [AddCommGroup G0] [DecidableEq G0] (S0 : Finset G0) (ψ : AddChar G0 ℂ) (a : ℝ) :\n    Matrix S0 S0 ℂ :=\n  fun s t => ψ s * ((a : ℂ) * (if s = t then 1 else 0) + (1 - (a : ℂ)) / (S0.card : ℂ))\n\n-- Source: the chi-block of M_a on functions chi(x)h(v) is D (a I + (1-a)J/|S|), D = diag(chi(v)).\nnoncomputable def chiBlock {G : Type} [AddCommGroup G] [DecidableEq G] (S : Finset G) (χ : AddChar G ℂ) (a : ℝ) :\n    Matrix S S ℂ :=\n  fun v w => χ v * ((a : ℂ) * (if v = w then 1 else 0) + (1 - (a : ℂ)) / (S.card : ℂ))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (G G0 : Type) [AddCommGroup G] [Fintype G] [DecidableEq G] [AddCommGroup G0] [Fintype G0]\n    [DecidableEq G0] (π : G →+ G0), Function.Surjective π →\n  ∀ (S0 : Finset G0), (∀ s ∈ S0, -s ∈ S0) → AddSubgroup.closure (S0 : Set G0) = ⊤ → 2 ≤ S0.card →\n  ∀ a : ℝ, 0 < a → a < 1 →\n  ∀ χ : AddChar G ℂ, ∀ m d : ℕ,\n    IsLeast {k : ℕ | 0 < k ∧ ∀ h ∈ π.ker, χ h ^ k = 1} m →\n    d * m = Nat.card π.ker →\n  ∀ ψ : AddChar G0 ℂ, (∀ x, χ x ^ m = ψ (π x)) →\n    let S : Finset G := Finset.univ.filter (fun x => π x ∈ S0)\n    (chiBlock S χ a).charpoly =\n      (∏ s : S0, (Polynomial.X ^ m - Polynomial.C ((a : ℂ) ^ m * ψ s)) ^ (d - 1)) *\n        Matrix.det ((Polynomial.X ^ m : Polynomial ℂ) • (1 : Matrix S0 S0 (Polynomial ℂ)) -\n          Polynomial.C ((a : ℂ) ^ (m - 1)) • (Bpsi S0 ψ a).map Polynomial.C)\n",
+   "target_sha256": "7a0edadea56a986fd425d98384520495aa21e8c42b6641bbad07ebdf857f117c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7a0edadea56a986fd425d98384520495aa21e8c42b6641bbad07ebdf857f117c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:27:08.365158105Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "pi: G ->> G_0 surjection of finite abelian groups with kernel H; S_0 in G_0 symmetric generating with |S_0|>=2; S=pi^{-1}(S_0). For a character chi of G, the chi-block of M_a is the matrix D(aI+(1-a)J/|S|) on C^S with D=diag(chi(v)), the action of M_a on functions chi(x)h(v). For a character psi of G_0, D_psi=diag(psi(s):s in S_0) and B_psi=D_psi(aI+(1-a)J/|S_0|). m is the order of chi restricted to H, d=|H|/m, and psi is the character of G_0 with chi^m=psi∘pi.",
+     "domains": "G, G_0 finite abelian groups; a real with 0<a<1; chi a character of G (to C^*), psi a character of G_0; m,d positive integers.",
+     "quantifiers": "For all G, G_0, pi, S_0, a in (0,1), chi (with m,d,psi determined by chi): charpoly equality as polynomials in z.",
+     "assumptions": "pi surjective, S_0 symmetric generating with |S_0|>=2, 0<a<1; psi is the induced character with chi^m=psi∘pi.",
+     "conclusions": "charpoly of the chi-block of M_a equals prod_{s in S_0}(z^m - a^m psi(s))^{d-1} * det(z^m I - a^{m-1} B_psi).",
+     "boundaries": "m=1 (chi trivial on H) gives d=|H| and recovers the base block as a factor; a=0 and a=1 are excluded.",
+     "nonvacuity": "Satisfied e.g. by the paper's Z/(11n) -> Z/11 examples with S_0={±1,±2}.",
+     "why_useful": "Reduces the spectrum of lifted walks to that of the base walk; used for the odd-kernel counterexample corollary.",
+     "prerequisites": "Matrix determinant lemma for rank-one updates, logarithmic derivative of z^m - a^m psi(s)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Characteristic polynomial of a character block for walks with full preimage speed sets",
+     "statement": "Let $\\pi:G\\twoheadrightarrow G_0$ be a surjection of finite abelian groups with kernel $H$, let $S_0\\subset G_0$ be symmetric generating with $|S_0|\\ge2$, and let $S=\\pi^{-1}(S_0)$. Fix $0<a<1$. For a character $\\chi$ of $G$, the $\\chi$-block of $M_a$ is the matrix $D(aI+(1-a)J/|S|)$ on $\\mathbb C^S$, where $D=\\mathrm{diag}(\\chi(v))$ and $J$ is the all-ones matrix; it is the action of $M_a$ on functions $\\chi(x)h(v)$. Let $m$ be the order of $\\chi|_H$, $d=|H|/m$, and let $\\psi$ be the character of $G_0$ with $\\chi^m=\\psi\\circ\\pi$. For a character $\\psi$ of $G_0$ put $D_\\psi=\\mathrm{diag}(\\psi(s):s\\in S_0)$ and $B_\\psi=D_\\psi(aI+(1-a)J/|S_0|)$. Then the characteristic polynomial of the $\\chi$-block is $\\prod_{s\\in S_0}(z^m-a^m\\psi(s))^{d-1}\\cdot\\det(z^mI-a^{m-1}B_\\psi)$.",
+     "motivation": "It reduces the spectrum of a lifted walk (speed set a full preimage) to that of the base walk on $G_0$, which is what allows the Z/11 counterexample to be transferred to larger groups.",
+     "credit": "Ma and Zhang (this paper).",
+     "contribution": "The proof computes the block's characteristic polynomial with the matrix determinant lemma for the rank-one update $J$, then evaluates the resulting logarithmic derivative of $z^m-a^m\\psi(s)$ over each fibre of $\\pi$. This collapses the determinant on $\\mathbb C^S$ to the factor on $\\mathbb C^{S_0}$ times explicit powers. For $m=1$ it recovers the base block as a factor."
+    },
+    "zh": {
+     "title": "速度集为完全原像时特征标分块的特征多项式",
+     "statement": "设 $\\pi:G\\twoheadrightarrow G_0$ 为有限交换群的满同态，核为 $H$；$S_0\\subset G_0$ 为对称生成集且 $|S_0|\\ge2$；$S=\\pi^{-1}(S_0)$。固定 $0<a<1$。对 $G$ 的特征标 $\\chi$，$M_a$ 的 $\\chi$-分块是 $\\mathbb C^S$ 上的矩阵 $D(aI+(1-a)J/|S|)$，其中 $D=\\mathrm{diag}(\\chi(v))$，$J$ 为全一矩阵；它是 $M_a$ 在形如 $\\chi(x)h(v)$ 的函数上的作用。设 $m$ 为 $\\chi|_H$ 的阶，$d=|H|/m$，$\\psi$ 为 $G_0$ 的特征标且满足 $\\chi^m=\\psi\\circ\\pi$。对 $G_0$ 的特征标 $\\psi$，令 $D_\\psi=\\mathrm{diag}(\\psi(s):s\\in S_0)$，$B_\\psi=D_\\psi(aI+(1-a)J/|S_0|)$。则该 $\\chi$-分块的特征多项式为 $\\prod_{s\\in S_0}(z^m-a^m\\psi(s))^{d-1}\\cdot\\det(z^mI-a^{m-1}B_\\psi)$。",
+     "motivation": "它把提升游走（速度集为完全原像）的谱化归为 $G_0$ 上基础游走的谱，从而使 Z/11 上的反例可以推广到更大的群。",
+     "credit": "Ma 和 Zhang（本文）。",
+     "contribution": "证明用矩阵行列式引理处理秩一扰动 $J$，再对 $\\pi$ 的每个纤维计算 $z^m-a^m\\psi(s)$ 的对数导数，把 $\\mathbb C^S$ 上的行列式化为 $\\mathbb C^{S_0}$ 上的因子乘以显式的幂。当 $m=1$ 时，基础分块作为一个因子出现。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A self-contained algebraic identity, but its hypotheses and notation take effort to absorb.",
+     "zh": "这是一个自成一体的代数恒等式，但其假设与记号需要一些时间消化。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "chiBlock is D(aI+(1-a)J/|S|) with D=diag(chi(v)), as in the proof, and Bpsi matches B_psi=D_psi(aI+(1-a)J/|S_0|). m is encoded as the least positive k with chi(h)^k=1 on the kernel (order of chi|_H), d*m=|H| determines d, and psi is constrained by chi^m=psi∘pi; the hypotheses are satisfiable and the charpoly identity over C[X] with exponent d-1 and a^(m-1) is the source formula (the nat subtractions are harmless since d,m>=1). Added hypotheses (S0 symmetric generating, |S0|>=2, pi surjective) are the paper's standing setup."
+   },
+   "provenance": {
+    "whole_key": "0dec258f4bde5aa5dabd2834d34e96e46e18677730bfb54a50a480ae33c8399d",
+    "child_key": "d767b484780fc69ca2d70a01bbed5d33617cb496f05311b1b7e0e1664d2ae8d1",
+    "whole_proposal_sha256": "25cd4fd555bbebe3704481240bf2df8a608df25dd7a989affaddfeb875cb78ec",
+    "whole_audit_sha256": "515f99ac903cd014b60332fa04dfbb2987521289a526ce2e7d225cea84bdc33f",
+    "proposal_sha256": "fba23e488fe6411bbf70c8e324ee90131aa8af9cc3f1813a259dc24268115208",
+    "audit_sha256": "48ec819a32fc318b16b710170b9142496ef2dfcfc3fddec3faf78607a63e2699"
+   }
+  },
+  {
+   "id": "direct-745baa3f5c8a241ff1889cdb",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10d335fcaeea61e9cddcf1e5bb97703f288291e575310f563c6785c8c2273a3d",
+    "bytes": 18479,
+    "locator": "quote_1: bytes 10127..10269 sha256 d9272a5be7c411c2446d11ebbbacff51ce83a9d9af5fd5f06d79908ae7a89c0b"
+   },
+   "lean": "import Mathlib\n\n-- Absolute spectral gap: one minus the largest eigenvalue modulus on stationary-mean-zero functions\n-- (source: \"Write $\\lambda(T)$ for one minus the largest eigenvalue modulus of $T$ on functions of stationary mean zero\").\n-- The stationary law is uniform; the mean-zero space is invariant (columns sum to one), so eigenvectors\n-- with sum zero are exactly eigenvectors of the restriction.\nnoncomputable def gapOf {ι : Type} [Fintype ι] (T : Matrix ι ι ℂ) : ℝ :=\n  1 - sSup {r : ℝ | ∃ (μ : ℂ) (f : ι → ℂ), f ≠ 0 ∧ ∑ i, f i = 0 ∧ T.mulVec f = μ • f ∧ r = ‖μ‖}\n\n-- Source: (M_a f)(x,v) = sum_w (a 1_{v=w} + (1-a)/|S|) f(x+v,w), on G x S.\nnoncomputable def walkM {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G] (S : Finset G) (a : ℝ) :\n    Matrix (G × S) (G × S) ℂ :=\n  fun p q => if q.1 = p.1 + (p.2 : G) then\n    ((a : ℂ) * (if p.2 = q.2 then 1 else 0) + (1 - (a : ℂ)) / (S.card : ℂ)) else 0\n\n-- Negation of the unimodality asserted in Conjecture 1.3.\ndef NotUnimodal (g : ℝ → ℝ) : Prop :=\n  ¬ ∃ a0 ∈ Set.Icc (0 : ℝ) 1, MonotoneOn g (Set.Icc 0 a0) ∧ AntitoneOn g (Set.Icc a0 1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G] (π : G →+ ZMod 11),\n    Function.Surjective π → Odd (Nat.card π.ker) →\n    let S : Finset G := Finset.univ.filter (fun x => π x ∈ ({1, -1, 2, -2} : Finset (ZMod 11)))\n    gapOf (walkM S (1/4)) < 261/500 ∧\n    261/500 < min (gapOf (walkM S (1/5))) (gapOf (walkM S (3/10))) ∧\n    NotUnimodal (fun a => gapOf (walkM S a))\n",
+   "target_sha256": "a9ca2fffa99ae65f864ada0ae12cc76206efa8da3f4f7d0677b390fd615f5700",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a9ca2fffa99ae65f864ada0ae12cc76206efa8da3f4f7d0677b390fd615f5700",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:27:16.457122191Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "M_a and lambda as in the first target; S is the full preimage under pi of {±1,±2}.",
+     "domains": "G finite abelian; pi a surjective homomorphism G -> Z/11Z; a in [0,1].",
+     "quantifiers": "For all finite abelian G and surjections pi onto Z/11Z with odd-order kernel, with S=pi^{-1}({±1,±2}): the inequalities and non-unimodality hold.",
+     "assumptions": "Kernel of pi has odd order.",
+     "conclusions": "lambda(M_{1/4}) < 261/500 < min{lambda(M_{1/5}), lambda(M_{3/10})}; in particular a -> lambda(M_a) is not unimodal.",
+     "boundaries": "Trivial kernel recovers the base theorem; even-order kernels are not covered.",
+     "nonvacuity": "Z/(11n) with n odd and reduction mod 11 gives examples with 4n speeds.",
+     "why_useful": "Shows the failure of unimodality occurs for infinitely many groups and speed-set sizes.",
+     "prerequisites": "Base theorem on Z/11 (c1), characteristic polynomial factorization (c2), bound |z|<=a^{2/3} and (3/10)^2<(239/500)^3."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The failure of unimodality persists for full preimages with odd-order kernel",
+     "statement": "Let $G$ be a finite abelian group and $\\pi:G\\twoheadrightarrow\\mathbb Z/11\\mathbb Z$ a surjective homomorphism whose kernel has odd order. Let $S=\\pi^{-1}(\\{\\pm1,\\pm2\\})$ and let $M_a$, $\\lambda$ be as in the Z/11 target. Then $\\lambda(M_{1/4})<261/500<\\min\\{\\lambda(M_{1/5}),\\lambda(M_{3/10})\\}$. In particular $a\\mapsto\\lambda(M_a)$ is not unimodal.",
+     "motivation": "It shows the counterexample to Diaconis–Miclo is not an artifact of one small group: it occurs for infinitely many groups and speed-set sizes.",
+     "credit": "Proved by Ma and Zhang (this paper), building on their base theorem for $\\mathbb Z/11$ and the block factorization.",
+     "contribution": "Using the characteristic-polynomial factorization, the eigenvalues of the lifted walk come from the base blocks or from roots of $z^m=a^m\\psi(s)$ with $m$ odd. The latter have modulus $a$, and the paper bounds such contributions by $a^{2/3}$ and uses $(3/10)^2<(239/500)^3$. So they cannot affect the three inequalities, which then reduce to the base theorem."
+    },
+    "zh": {
+     "title": "核为奇数阶时，完全原像上谱隙单峰性的失效仍然成立",
+     "statement": "设 $G$ 为有限交换群，$\\pi:G\\twoheadrightarrow\\mathbb Z/11\\mathbb Z$ 为满同态且其核的阶为奇数。令 $S=\\pi^{-1}(\\{\\pm1,\\pm2\\})$，$M_a$、$\\lambda$ 的定义同 Z/11 的目标。则 $\\lambda(M_{1/4})<261/500<\\min\\{\\lambda(M_{1/5}),\\lambda(M_{3/10})\\}$。特别地，$a\\mapsto\\lambda(M_a)$ 不是单峰的。",
+     "motivation": "它表明对 Diaconis–Miclo 猜想的反例并非某个小群的偶然现象：它在无穷多个群和速度集规模下都出现。",
+     "credit": "由 Ma 和 Zhang（本文）证明，建立在其 $\\mathbb Z/11$ 基础定理与分块分解之上。",
+     "contribution": "利用特征多项式的分解，提升游走的特征值来自基础分块，或来自 $m$ 为奇数时 $z^m=a^m\\psi(s)$ 的根。后者模为 $a$，文中将这类贡献以 $a^{2/3}$ 控制，并使用 $(3/10)^2<(239/500)^3$。因此它们不影响三个不等式，从而化归为基础定理。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It extends the base counterexample and needs both the base theorem and the block factorization.",
+     "zh": "它推广基础反例，需要用到基础定理和分块分解。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e71fe6d014106716d4d99523"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a8ab116ce5ff7cd9ec2a1998"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "G is an arbitrary finite abelian group with a surjection onto ZMod 11 and odd-order kernel (Odd (Nat.card pi.ker)), and S is the full preimage of {±1,±2}, exactly as in the corollary. The conclusion reproduces the three inequalities plus the 'in particular' non-unimodality using the same faithful gapOf/walkM/NotUnimodal definitions."
+   },
+   "provenance": {
+    "whole_key": "0dec258f4bde5aa5dabd2834d34e96e46e18677730bfb54a50a480ae33c8399d",
+    "child_key": "678dd0c85f63eaa5b5de851d4c06cccb696d61883ef3ad1dd1f5cde56f636604",
+    "whole_proposal_sha256": "25cd4fd555bbebe3704481240bf2df8a608df25dd7a989affaddfeb875cb78ec",
+    "whole_audit_sha256": "515f99ac903cd014b60332fa04dfbb2987521289a526ce2e7d225cea84bdc33f",
+    "proposal_sha256": "0dea9fef695f002b0acb41fbdaf620f92e790c6befc553f2b6c2f36716a92079",
+    "audit_sha256": "04f11f9f7a987f869c73f263ff717efdb8ad947a0c27d028937b82363979c97f"
+   }
+  },
+  {
+   "id": "direct-1785644e5ec8ee601b9f24bf",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10d335fcaeea61e9cddcf1e5bb97703f288291e575310f563c6785c8c2273a3d",
+    "bytes": 18479,
+    "locator": "quote_1: bytes 11641..11748 sha256 9b2481eb06aaebbe009ae30125155e7eb0cdffe535982d67df51128366242523"
+   },
+   "lean": "import Mathlib\n\n-- Absolute spectral gap: one minus the largest eigenvalue modulus on stationary-mean-zero functions\n-- (source: \"Write $\\lambda(T)$ for one minus the largest eigenvalue modulus of $T$ on functions of stationary mean zero\").\n-- The stationary law is uniform; the mean-zero space is invariant (columns sum to one), so eigenvectors\n-- with sum zero are exactly eigenvectors of the restriction.\nnoncomputable def gapOf {ι : Type} [Fintype ι] (T : Matrix ι ι ℂ) : ℝ :=\n  1 - sSup {r : ℝ | ∃ (μ : ℂ) (f : ι → ℂ), f ≠ 0 ∧ ∑ i, f i = 0 ∧ T.mulVec f = μ • f ∧ r = ‖μ‖}\n\n-- Source: (M_a f)(x,v) = sum_w (a 1_{v=w} + (1-a)/|S|) f(x+v,w), on G x S.\nnoncomputable def walkM {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G] (S : Finset G) (a : ℝ) :\n    Matrix (G × S) (G × S) ℂ :=\n  fun p q => if q.1 = p.1 + (p.2 : G) then\n    ((a : ℂ) * (if p.2 = q.2 then 1 else 0) + (1 - (a : ℂ)) / (S.card : ℂ)) else 0\n\n-- Product speed set U^r on C^r, C = Z/11, U = {±1, ±2}.\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 1 ≤ r →\n    let U : Finset (ZMod 11) := {1, -1, 2, -2}\n    let S : Finset (Fin r → ZMod 11) := Fintype.piFinset (fun _ => U)\n    gapOf (walkM S (1/4)) < 261/500 ∧\n    261/500 < min (gapOf (walkM S (1/5))) (gapOf (walkM S (3/10)))\n",
+   "target_sha256": "cfbf59c63889baeb0c5835d77e826be9cb912dfe9ccc69d72ae0924527c854c6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cfbf59c63889baeb0c5835d77e826be9cb912dfe9ccc69d72ae0924527c854c6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:27:24.490190788Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C=Z/11Z, U={±1,±2}; the product speed set U^r restricts every coordinate to U (a single refresh resamples all coordinates together); M_a, lambda as before. The three inequalities are lambda(M_{1/4})<261/500, 261/500<lambda(M_{1/5}), 261/500<lambda(M_{3/10}).",
+     "domains": "r a positive integer; group C^r=(Z/11)^r; S=U^r of size 4^r.",
+     "quantifiers": "For all integers r>=1, the three strict inequalities hold on G=C^r with S=U^r.",
+     "assumptions": "r>=1.",
+     "conclusions": "lambda(M_{1/4}) < 261/500 < min{lambda(M_{1/5}), lambda(M_{3/10})} for the walk on C^r with speed set U^r.",
+     "boundaries": "r=1 is the base theorem.",
+     "nonvacuity": "r=1 recovers the explicit Z/11 instance proved in the paper.",
+     "why_useful": "The strict dip persists in arbitrarily many dimensions.",
+     "prerequisites": "Base theorem (c1), series form of the eigenvalue equation, independence across coordinates, rational bounds W_l(R)<9/10 verified in check.py."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The dip in the spectral gap persists on Cartesian powers of Z/11",
+     "statement": "Let $C=\\mathbb Z/11\\mathbb Z$ and $U=\\{\\pm1,\\pm2\\}$. For every integer $r\\ge1$, consider the group $C^r$ with speed set $U^r$ (of size $4^r$; a single refresh resamples all coordinates together) and the walk $M_a$ and gap $\\lambda$ as before. Then $\\lambda(M_{1/4})<261/500$, $261/500<\\lambda(M_{1/5})$ and $261/500<\\lambda(M_{3/10})$.",
+     "motivation": "It shows the strict dip occurs in arbitrarily many dimensions, so the failure of unimodality is not a low-dimensional phenomenon.",
+     "credit": "Proved by Ma and Zhang (this paper); the case $r=1$ is their base theorem.",
+     "contribution": "The eigenvalue equation is written in series form, and independence across coordinates reduces the product walk to the one-coordinate computation. Rational bounds $W_\\ell(R)<9/10$, verified by the paper's check.py, control the remaining terms. They give the same three inequalities for every $r$."
+    },
+    "zh": {
+     "title": "Z/11 的笛卡尔幂上谱隙的凹陷仍然存在",
+     "statement": "设 $C=\\mathbb Z/11\\mathbb Z$，$U=\\{\\pm1,\\pm2\\}$。对每个整数 $r\\ge1$，考虑群 $C^r$，速度集为 $U^r$（大小 $4^r$；一次刷新同时重新抽取所有坐标），$M_a$ 与 $\\lambda$ 同前。则 $\\lambda(M_{1/4})<261/500$，$261/500<\\lambda(M_{1/5})$，且 $261/500<\\lambda(M_{3/10})$。",
+     "motivation": "它说明严格凹陷可以出现在任意多个维度中，因此单峰性的失效并非低维现象。",
+     "credit": "由 Ma 和 Zhang（本文）证明；$r=1$ 的情形即其基础定理。",
+     "contribution": "把特征值方程写成级数形式，并利用各坐标的独立性，把乘积游走化归为单坐标的计算。文中用 check.py 验证的有理界 $W_\\ell(R)<9/10$ 控制其余项，从而对每个 $r$ 得到同样的三个不等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A natural extension of the base case that adds an induction-like independence argument.",
+     "zh": "这是基础情形的自然推广，增加了一个类似归纳的独立性论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e71fe6d014106716d4d99523"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every r>=1 the group is (Fin r -> ZMod 11) with speed set piFinset of U in each coordinate, i.e. U^r, matching the product speed set. The statement gives only the three strict inequalities, which is exactly what Corollary (Cartesian powers) claims (the source does not assert non-unimodality there)."
+   },
+   "provenance": {
+    "whole_key": "0dec258f4bde5aa5dabd2834d34e96e46e18677730bfb54a50a480ae33c8399d",
+    "child_key": "19d3577eedc37dc32ef021a9e03dadd951d250f2dcf9513bc5eb06bceff0c3aa",
+    "whole_proposal_sha256": "25cd4fd555bbebe3704481240bf2df8a608df25dd7a989affaddfeb875cb78ec",
+    "whole_audit_sha256": "515f99ac903cd014b60332fa04dfbb2987521289a526ce2e7d225cea84bdc33f",
+    "proposal_sha256": "c33bb9c28f7712ea458681b737ddcfb07552ac8ae39042d91c6c72903804aecd",
+    "audit_sha256": "c1116b4243014078f347cd443a745d75a0920d877d7194de9a84e84e6451d347"
+   }
+  },
+  {
+   "id": "direct-8ffc25281c30004d1ed8176f",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10d335fcaeea61e9cddcf1e5bb97703f288291e575310f563c6785c8c2273a3d",
+    "bytes": 18479,
+    "locator": "quote_1: bytes 14062..14267 sha256 89fe05a37c1eb6558ace97b4d957b2f8f5d3457a44fd4957c81e2232cd4dd638"
+   },
+   "lean": "import Mathlib\n\n-- Absolute spectral gap: one minus the largest eigenvalue modulus on stationary-mean-zero functions\n-- (source: \"Write $\\lambda(T)$ for one minus the largest eigenvalue modulus of $T$ on functions of stationary mean zero\").\n-- The stationary law is uniform; the mean-zero space is invariant (columns sum to one), so eigenvectors\n-- with sum zero are exactly eigenvectors of the restriction.\nnoncomputable def gapOf {ι : Type} [Fintype ι] (T : Matrix ι ι ℂ) : ℝ :=\n  1 - sSup {r : ℝ | ∃ (μ : ℂ) (f : ι → ℂ), f ≠ 0 ∧ ∑ i, f i = 0 ∧ T.mulVec f = μ • f ∧ r = ‖μ‖}\n\n-- Source: (M_a f)(x,v) = sum_w (a 1_{v=w} + (1-a)/|S|) f(x+v,w), on G x S.\nnoncomputable def walkM {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G] (S : Finset G) (a : ℝ) :\n    Matrix (G × S) (G × S) ℂ :=\n  fun p q => if q.1 = p.1 + (p.2 : G) then\n    ((a : ℂ) * (if p.2 = q.2 then 1 else 0) + (1 - (a : ℂ)) / (S.card : ℂ)) else 0\n\n-- Source: L is the walk that adds a uniformly chosen element of S.\nnoncomputable def walkL {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G] (S : Finset G) :\n    Matrix G G ℂ :=\n  fun x y => if y - x ∈ S then 1 / (S.card : ℂ) else 0\n\n-- delta = gap of L, d = |S|, Lambda = max over a in [0,1] of the gap of M_a (maximum exists by continuity).\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G] (S : Finset G),\n    (∀ s ∈ S, -s ∈ S) → AddSubgroup.closure (S : Set G) = ⊤ → 2 ≤ S.card →\n    let δ := gapOf (walkL S)\n    let d : ℝ := (S.card : ℝ)\n    let Λ := sSup ((fun a => gapOf (walkM S a)) '' Set.Icc (0 : ℝ) 1)\n    Real.sqrt δ / (8 * Real.sqrt d) ≤ gapOf (walkM S (1 - min 1 (Real.sqrt (d * δ)))) ∧\n    Real.sqrt δ / (8 * Real.sqrt d) ≤ Λ ∧ Λ ≤ 4 * Real.sqrt δ\n",
+   "target_sha256": "f345d65852182f368e509bee0cf3b2f8e31d8b69af89218558f4ef32fa512d90",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f345d65852182f368e509bee0cf3b2f8e31d8b69af89218558f4ef32fa512d90",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:27:32.868669554Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "d=|S|, delta=lambda(L) where L is the walk adding a uniformly chosen element of S, and Lambda=max_{0<=a<=1} lambda(M_a) (maximum exists by continuity). M_a and lambda as in the first target.",
+     "domains": "G finite abelian group, S subset G symmetric generating with |S|=d>=2, a in [0,1].",
+     "quantifiers": "For all G and S: sqrt(delta)/(8 sqrt d) <= Lambda <= 4 sqrt(delta), and the lower bound is attained already by lambda(M_a) at a=1-min{1,sqrt(d delta)}.",
+     "assumptions": "S symmetric, generates G, |S|>=2.",
+     "conclusions": "sqrt(delta)/(8 sqrt d) <= lambda(M_{a*}) <= Lambda <= 4 sqrt(delta), with a*=1-min{1,sqrt(d delta)}.",
+     "boundaries": "delta=0 is handled (some character gives eigenvalue of modulus one for all a, so both sides vanish); d delta>=1 gives a*=0.",
+     "nonvacuity": "Applies e.g. to Z/11 with S={±1,±2}, and to the walks of the sharpness corollary.",
+     "why_useful": "Shows the optimized interpolation improves the gap to order sqrt(delta), recovering the Diaconis-Miclo square-root comparison without unimodality; lower constant sharp in d.",
+     "prerequisites": "Fourier decomposition into blocks, series form of eigenvalue equation, Cauchy-Schwarz estimates."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Square-root law for the optimized spectral gap of the interpolated walk",
+     "statement": "Let $G$ be a finite abelian group and $S\\subset G$ a symmetric generating set with $|S|=d\\ge2$. Let $\\delta=\\lambda(L)$ be the absolute spectral gap of the walk $L$ that adds a uniformly chosen element of $S$, and let $\\Lambda=\\max_{0\\le a\\le1}\\lambda(M_a)$, with $M_a$ and $\\lambda$ as in the Z/11 target (the maximum exists by continuity). Then $\\dfrac{\\sqrt\\delta}{8\\sqrt d}\\le\\lambda(M_{a^*})\\le\\Lambda\\le4\\sqrt\\delta$, where $a^*=1-\\min\\{1,\\sqrt{d\\delta}\\}$. In particular the lower bound is already attained at $a^*$.",
+     "motivation": "Even without unimodality, the optimized interpolation improves the gap from order $\\delta$ to order $\\sqrt\\delta$, which recovers the square-root comparison of Diaconis and Miclo, with explicit constants and a dependence on $d$.",
+     "credit": "Proved by Ma and Zhang (this paper). It is related to the square-root lower bound of Eberle and Lörler for continuous-time generators and to the comparison of Diaconis and Miclo.",
+     "contribution": "The proof decomposes by characters into blocks, writes the eigenvalue equation in series form, and bounds it with Cauchy–Schwarz estimates. The case $\\delta=0$ is trivial because some character gives an eigenvalue of modulus one for every $a$. When $d\\delta\\ge1$ one takes $a^*=0$, and the lower bound holds at $a^*$."
+    },
+    "zh": {
+     "title": "插值游走最优谱隙的平方根律",
+     "statement": "设 $G$ 为有限交换群，$S\\subset G$ 为对称生成集且 $|S|=d\\ge2$。令 $\\delta=\\lambda(L)$ 为“加上 $S$ 中均匀随机元素”这一游走 $L$ 的绝对谱隙，$\\Lambda=\\max_{0\\le a\\le1}\\lambda(M_a)$，其中 $M_a$、$\\lambda$ 同 Z/11 目标（最大值由连续性存在）。则 $\\dfrac{\\sqrt\\delta}{8\\sqrt d}\\le\\lambda(M_{a^*})\\le\\Lambda\\le4\\sqrt\\delta$，其中 $a^*=1-\\min\\{1,\\sqrt{d\\delta}\\}$。特别地，下界在 $a^*$ 处就已达到。",
+     "motivation": "即使没有单峰性，最优插值也能把谱隙从 $\\delta$ 量级提高到 $\\sqrt\\delta$ 量级，由此恢复 Diaconis 与 Miclo 的平方根比较，并给出显式常数及对 $d$ 的依赖。",
+     "credit": "由 Ma 和 Zhang（本文）证明。它与 Eberle 和 Lörler 关于连续时间生成元的平方根下界以及 Diaconis 与 Miclo 的比较相关。",
+     "contribution": "证明按特征标分解为分块，把特征值方程写成级数形式，并用 Cauchy–Schwarz 估计加以控制。$\\delta=0$ 的情形是平凡的，因为总有某个特征标对所有 $a$ 给出模为 1 的特征值。当 $d\\delta\\ge1$ 时取 $a^*=0$，下界在 $a^*$ 处成立。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the paper's main quantitative theorem and needs the full Fourier and series machinery for general groups.",
+     "zh": "这是本文的主要定量定理，需要对一般群使用完整的傅里叶与级数方法。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses (finite abelian group, S symmetric, generating, |S|>=2) match; delta is the gap of walkL (adding a uniform element of S), d=|S|, and Lambda is the sup over [0,1] of the gap of M_a, which equals the max by the paper's continuity remark. The conclusion conjoins the lower bound at a=1-min{1,sqrt(d delta)}, the lower bound on Lambda and the upper bound 4 sqrt(delta), which is the full theorem statement including its second sentence."
+   },
+   "provenance": {
+    "whole_key": "0dec258f4bde5aa5dabd2834d34e96e46e18677730bfb54a50a480ae33c8399d",
+    "child_key": "2fd5b6275c983e0bad8716ffa5dd9f083fc411a7cd5fec1e3dac06964a9ea82b",
+    "whole_proposal_sha256": "25cd4fd555bbebe3704481240bf2df8a608df25dd7a989affaddfeb875cb78ec",
+    "whole_audit_sha256": "515f99ac903cd014b60332fa04dfbb2987521289a526ce2e7d225cea84bdc33f",
+    "proposal_sha256": "662af935ade3a839a20341ad35ec442de70f630617d0d5b8bf0b9c1817bbed73",
+    "audit_sha256": "6c0b6881755e470e299c988dd6e44ce76ffb75e9e4acf36a05126afa91936947"
+   }
+  },
+  {
+   "id": "direct-fbfd806b121373cca8bb776b",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "10d335fcaeea61e9cddcf1e5bb97703f288291e575310f563c6785c8c2273a3d",
+    "bytes": 18479,
+    "locator": "quote_1: bytes 16478..16606 sha256 7a8fb9ca686d95df9e7a2fe138213fbde6ccba13c6682d4dfba11165fea27f11"
+   },
+   "lean": "import Mathlib\n\n-- Absolute spectral gap: one minus the largest eigenvalue modulus on stationary-mean-zero functions\n-- (source: \"Write $\\lambda(T)$ for one minus the largest eigenvalue modulus of $T$ on functions of stationary mean zero\").\n-- The stationary law is uniform; the mean-zero space is invariant (columns sum to one), so eigenvectors\n-- with sum zero are exactly eigenvectors of the restriction.\nnoncomputable def gapOf {ι : Type} [Fintype ι] (T : Matrix ι ι ℂ) : ℝ :=\n  1 - sSup {r : ℝ | ∃ (μ : ℂ) (f : ι → ℂ), f ≠ 0 ∧ ∑ i, f i = 0 ∧ T.mulVec f = μ • f ∧ r = ‖μ‖}\n\n-- Source: (M_a f)(x,v) = sum_w (a 1_{v=w} + (1-a)/|S|) f(x+v,w), on G x S.\nnoncomputable def walkM {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G] (S : Finset G) (a : ℝ) :\n    Matrix (G × S) (G × S) ℂ :=\n  fun p q => if q.1 = p.1 + (p.2 : G) then\n    ((a : ℂ) * (if p.2 = q.2 then 1 else 0) + (1 - (a : ℂ)) / (S.card : ℂ)) else 0\n\n-- Source: L is the walk that adds a uniformly chosen element of S.\nnoncomputable def walkL {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G] (S : Finset G) :\n    Matrix G G ℂ :=\n  fun x y => if y - x ∈ S then 1 / (S.card : ℂ) else 0\n\n-- Source: on Z/2 x Z/d take (1,0) and all (0,j), j ≠ 0 (d = n + 4 here).\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ,\n    let S : Finset (ZMod 2 × ZMod (n + 4)) :=\n      Finset.univ.filter (fun p => p = (1, 0) ∨ (p.1 = 0 ∧ p.2 ≠ 0))\n    (∀ s ∈ S, -s ∈ S) ∧ AddSubgroup.closure (S : Set (ZMod 2 × ZMod (n + 4))) = ⊤ ∧\n    S.card = n + 4 ∧\n    gapOf (walkL S) = 2 / ((n : ℝ) + 4) ∧\n    sSup ((fun a => gapOf (walkM S a)) '' Set.Icc (0 : ℝ) 1) = 2 / ((n : ℝ) + 4)\n",
+   "target_sha256": "b36decba61b16afbceacdf2473ace98c161bf482310edcb9f007fcea71e4ecad",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b36decba61b16afbceacdf2473ace98c161bf482310edcb9f007fcea71e4ecad",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:27:40.604860805Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Walk on Z/2 x Z/d with speeds (1,0) and all (0,j), j != 0 (d speeds in total); Lambda, delta as in the square-root-law target.",
+     "domains": "d integer >=4 (written d=n+4); group Z/2 x Z/d.",
+     "quantifiers": "For each d>=4 this speed set (symmetric, generating, size d) has Lambda=delta=2/d.",
+     "assumptions": "d>=4.",
+     "conclusions": "|S|=d, S symmetric generating, delta=lambda(L)=2/d and Lambda=max_a lambda(M_a)=2/d; hence sqrt(delta)/(8 sqrt d) ~ 1/d against Lambda=2/d shows d^{-1/2} order is sharp.",
+     "boundaries": "d=4 included; maximum attained at a=0.",
+     "nonvacuity": "Explicit construction given.",
+     "why_useful": "Shows the dependence on d in the lower bound cannot be improved beyond a constant.",
+     "prerequisites": "Character computations on Z/2 x Z/d, the two-dimensional invariant subspace span{1,u}."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharpness of the inverse-square-root dependence on the number of speeds",
+     "statement": "For each integer $d\\ge4$, take the group $\\mathbb Z/2\\times\\mathbb Z/d$ and the speed set $S$ consisting of $(1,0)$ and all $(0,j)$ with $j\\ne0$ (so $|S|=d$). Then $S$ is symmetric and generating, and $\\delta=\\lambda(L)=2/d$ and $\\Lambda=\\max_{0\\le a\\le1}\\lambda(M_a)=2/d$, with $L$, $\\delta$, $\\Lambda$ as in the square-root-law target.",
+     "motivation": "The square-root law gives $\\Lambda\\ge\\sqrt\\delta/(8\\sqrt d)$. This example, where $\\Lambda=\\delta=2/d$ is of order $1/d$ while $\\sqrt\\delta/(8\\sqrt d)$ is of order $1/d$ too, shows the $d^{-1/2}$ factor cannot be improved beyond a constant.",
+     "credit": "Ma and Zhang (this paper).",
+     "contribution": "The proof computes characters of $\\mathbb Z/2\\times\\mathbb Z/d$ and finds a two-dimensional invariant subspace spanned by $1$ and $u$ that determines the gap. This gives $\\delta=2/d$ and shows the maximum of $\\lambda(M_a)$ over $a$ is attained at $a=0$ with the same value $2/d$."
+    },
+    "zh": {
+     "title": "关于速度数目的逆平方根依赖关系的最优性例子",
+     "statement": "对每个整数 $d\\ge4$，取群 $\\mathbb Z/2\\times\\mathbb Z/d$ 与速度集 $S$：由 $(1,0)$ 及所有 $(0,j)$（$j\\ne0$）组成（故 $|S|=d$）。则 $S$ 对称且生成该群，并且 $\\delta=\\lambda(L)=2/d$，$\\Lambda=\\max_{0\\le a\\le1}\\lambda(M_a)=2/d$，其中 $L$、$\\delta$、$\\Lambda$ 同平方根律目标。",
+     "motivation": "平方根律给出 $\\Lambda\\ge\\sqrt\\delta/(8\\sqrt d)$。在此例中 $\\Lambda=\\delta=2/d$ 为 $1/d$ 量级，而 $\\sqrt\\delta/(8\\sqrt d)$ 也是 $1/d$ 量级，说明因子 $d^{-1/2}$ 除常数外不能改进。",
+     "credit": "Ma 和 Zhang（本文）。",
+     "contribution": "证明计算 $\\mathbb Z/2\\times\\mathbb Z/d$ 的特征标，找到由 $1$ 与 $u$ 张成的二维不变子空间，它决定了谱隙。由此得到 $\\delta=2/d$，并说明 $\\lambda(M_a)$ 关于 $a$ 的最大值在 $a=0$ 处取得，值同为 $2/d$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "An explicit family with a short two-dimensional computation, best read after the square-root law.",
+     "zh": "这是一个显式族，只需简短的二维计算，宜在平方根律之后阅读。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-8ffc25281c30004d1ed8176f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The group ZMod 2 x ZMod (n+4) with S = {(1,0)} union {(0,j): j≠0} has n+4 elements, is symmetric and generating, and the Lean states |S|=d, delta=2/d and Lambda=2/d for every d=n+4>=4, matching the corollary's existential witness. Lambda is the sSup of the gap image over [0,1], consistent with the source's definition."
+   },
+   "provenance": {
+    "whole_key": "0dec258f4bde5aa5dabd2834d34e96e46e18677730bfb54a50a480ae33c8399d",
+    "child_key": "73b62e5e44b12f14133e1dfbfcb3dfa846e2f26e674332880b15524421e0b973",
+    "whole_proposal_sha256": "25cd4fd555bbebe3704481240bf2df8a608df25dd7a989affaddfeb875cb78ec",
+    "whole_audit_sha256": "515f99ac903cd014b60332fa04dfbb2987521289a526ce2e7d225cea84bdc33f",
+    "proposal_sha256": "5383a7bbdb4b23707008101ee4f03d6e0d9093d5dd486a8a5af1fa552e7ff75e",
+    "audit_sha256": "a6ff4dabefd1b26cf254a65590c129c24bd69089cc2156970552cda0f5dad448"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

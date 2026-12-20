@@ -1,0 +1,189 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "wqx-loopless-stability-refutation",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25424915-loopless-counterexamples-to-the-wang-qin-xia-stability-conjecture-via-the",
+  "revision": "1f73ce5ca84b4d67e8c04521034b0c78084548a7",
+  "tree": "4d8a2d6050660d44ed14e28c6a761ef58257c287"
+ },
+ "archive_sha256": "bef5ce93c2446d4d8c671601355712bd5f350384ef02e08f10dd45d5a09aa44b",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25424915\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25424916\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9016, \"sha256\": \"bef5ce93c2446d4d8c671601355712bd5f350384ef02e08f10dd45d5a09aa44b\", \"url\": \"/api/v1/collected-papers/wqx-loopless-stability-refutation/files/source?version=3\"}, \"work\": \"wqx-loopless-stability-refutation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-b1f57cf4ee6ccc83a88ad83c",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "f849ab3dc68d3e1d00171b9f7017e295b02161fd0a1145d80c50c42c9019ef1b",
+    "bytes": 11832,
+    "locator": "quote_1: bytes 4810..4881 sha256 9f8e10b5f59ab2effeb2bdd670213f98ce71dfaaa77f23999e1c60a0d15e2f81"
+   },
+   "lean": "import Mathlib\n\n-- R(a,b): a = 1 or b = 1 (source Section 1)\ndef wqxR (a b : Bool) : Prop := a = true ∨ b = true\n\n-- Graph G_m on [m] × T × T, eq:graph (index in Fin m, T = Bool)\ndef wqxG (m : ℕ) (x y : Fin m × Bool × Bool) : Prop :=\n  x.1 ≠ y.1 ∧ wqxR x.2.1 y.2.2 ∧ wqxR y.2.1 x.2.2\n\n-- Path P: parts L (false) and U (true); L_i ~ U_j iff R(i,j); vertices (side, label)\ndef wqxP (x y : Bool × Bool) : Prop :=\n  (x.1 = false ∧ y.1 = true ∧ wqxR x.2 y.2) ∨ (x.1 = true ∧ y.1 = false ∧ wqxR y.2 x.2)\n\n-- K_2\ndef wqxK2 (x y : Bool) : Prop := x ≠ y\n\n-- direct product adjacency (both coordinates adjacent)\ndef wqxProd {V W : Type} (g : V → V → Prop) (h : W → W → Prop) (x y : V × W) : Prop :=\n  g x.1 y.1 ∧ h x.2 y.2\n\ndef wqxLoopless {V : Type} (g : V → V → Prop) : Prop := ∀ x, ¬ g x x\ndef wqxSymm {V : Type} (g : V → V → Prop) : Prop := ∀ x y, g x y → g y x\n\ndef wqxConnected {V : Type} (g : V → V → Prop) : Prop :=\n  Nonempty V ∧ ∀ x y, Relation.ReflTransGen g x y\n\n-- twin-free: distinct vertices have different neighborhoods\ndef wqxTwinFree {V : Type} (g : V → V → Prop) : Prop :=\n  ∀ x y, (∀ z, g x z ↔ g y z) → x = y\n\ndef wqxBipartite {V : Type} (g : V → V → Prop) : Prop :=\n  ∃ c : V → Bool, ∀ x y, g x y → c x ≠ c y\n\n-- direct-coprime: no common direct factor F of order > 1 (loops allowed in F and cofactors)\ndef wqxCoprime {V W : Type} (g : V → V → Prop) (h : W → W → Prop) : Prop :=\n  ¬ ∃ (n k l : ℕ) (F : Fin n → Fin n → Prop) (G' : Fin k → Fin k → Prop)\n      (H' : Fin l → Fin l → Prop),\n    1 < n ∧ wqxSymm F ∧ wqxSymm G' ∧ wqxSymm H' ∧\n    (∃ e : V ≃ Fin n × Fin k, ∀ x y, g x y ↔ wqxProd F G' (e x) (e y)) ∧\n    (∃ e : W ≃ Fin n × Fin l, ∀ x y, h x y ↔ wqxProd F H' (e x) (e y))\n\n-- nontrivial pair: connected, twin-free, coprime, exactly one factor bipartite\ndef wqxNontrivial {V W : Type} (g : V → V → Prop) (h : W → W → Prop) : Prop :=\n  wqxConnected g ∧ wqxConnected h ∧ wqxTwinFree g ∧ wqxTwinFree h ∧ wqxCoprime g h ∧\n  Xor' (wqxBipartite g) (wqxBipartite h)\n\n-- stable pair: every product automorphism is componentwise\ndef wqxStable {V W : Type} (g : V → V → Prop) (h : W → W → Prop) : Prop :=\n  ∀ f : (V × W) ≃ (V × W), (∀ x y, wqxProd g h x y ↔ wqxProd g h (f x) (f y)) →\n    ∃ (α : V ≃ V) (β : W ≃ W), (∀ x y, g x y ↔ g (α x) (α y)) ∧\n      (∀ x y, h x y ↔ h (β x) (β y)) ∧ ∀ p, f p = (α p.1, β p.2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 3 ≤ m →\n    wqxStable (wqxG m) wqxK2 ∧\n    (wqxLoopless (wqxG m) ∧ wqxLoopless wqxP) ∧\n    wqxNontrivial (wqxG m) wqxP ∧ ¬ wqxStable (wqxG m) wqxP\n",
+   "target_sha256": "f1f85b3091aad82e0e3151e84aa77f9f5a13f1f727a2b20850bf03bcd5cbc856",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f1f85b3091aad82e0e3151e84aa77f9f5a13f1f727a2b20850bf03bcd5cbc856",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:35:38.047155114Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "R(a,b) means a=1 or b=1 (a,b in T={0,1}). G_m has vertex set [m]×T×T with (t,a,b)~(u,c,d) iff t≠u, R(a,d), R(c,b). P is the path L_0,U_1,L_1,U_0 on vertices L_i,U_j with L_i~U_j iff R(i,j). Direct product G×H: vertices V(G)×V(H), adjacent iff both coordinates adjacent. A pair (G,H) is stable if every automorphism of G×H has the form (g,h)↦(α(g),β(h)) with α∈Aut(G), β∈Aut(H); G is stable if (G,K_2) is stable. A pair is nontrivial if both graphs are connected, twin-free (distinct vertices have distinct neighborhoods), direct-coprime (no common direct factor of order >1, loops allowed in the factor and cofactors), and exactly one is bipartite. Nontrivially unstable = nontrivial and not stable.",
+     "domains": "m a natural number ≥3; graphs finite undirected loopless; vertices of G_m are triples (t,a,b) in Fin m × Bool × Bool; P on Bool×Bool (side, label).",
+     "quantifiers": "For all m≥3: G_m is stable, and (G_m,P) is a nontrivial pair (connected, twin-free, coprime, exactly one bipartite) and is not stable. Stability quantifies over all automorphisms of the product, existentially over α,β.",
+     "assumptions": "Only m≥3.",
+     "conclusions": "G_m (and P) loopless; G_m stable; the pair (G_m,P_4) is nontrivial (G_m connected, twin-free, nonbipartite since it has a triangle; P connected, twin-free, bipartite; no common direct factor of order >1) and not stable (the mixer ((t,a,b),L_i)↦((t,a,i),L_b), ((t,a,b),U_j)↦((t,j,b),U_a) is a non-componentwise automorphism).",
+     "boundaries": "m=3 is included (smallest case, triangle among D_t's); m<3 excluded (K_m would not provide a third index, stability argument fails).",
+     "nonvacuity": "Explicit instance: m=3 gives a 12-vertex graph; the source verifies the properties by finite checks (verify.py) and gives the explicit mixer.",
+     "why_useful": "Refutes Wang–Qin–Xia Conjecture 1.3 (loopless version with bipartite H): stability of G does not imply stability of the nontrivial pair (G,H).",
+     "prerequisites": "Neighborhood-inclusion order (diamonds), independence number bound m+2, factorization of P_4, Wang–Gao mixer on Δ×P (Wang–Gao Section 5)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A stable loopless graph whose pair with the four-vertex path is nontrivially unstable",
+     "statement": "Let $T=\\{0,1\\}$ and $R(a,b)$ mean $a=1$ or $b=1$. The graph $G_m$ has vertex set $[m]\\times T\\times T$, with $(t,a,b)\\sim(u,c,d)$ iff $t\\neq u$, $R(a,d)$ and $R(c,b)$. The path $P=P_4$ is $L_0,U_1,L_1,U_0$, with vertices $L_i,U_j$ and $L_i\\sim U_j$ iff $R(i,j)$. The direct product $G\\times H$ has vertex set $V(G)\\times V(H)$, with two vertices adjacent iff both coordinates are adjacent. A pair $(G,H)$ is stable if every automorphism of $G\\times H$ has the form $(g,h)\\mapsto(\\alpha(g),\\beta(h))$ with $\\alpha\\in\\mathrm{Aut}(G)$, $\\beta\\in\\mathrm{Aut}(H)$. A graph $G$ is stable if $(G,K_2)$ is stable. A pair is nontrivial if both graphs are connected and twin-free (distinct vertices have distinct neighborhoods), the pair is direct-coprime (no common direct factor of order $>1$, loops allowed in the factor and cofactors), and exactly one of the two graphs is bipartite. Statement: for every $m\\ge3$, $G_m$ and $P$ are loopless, $G_m$ is stable, the pair $(G_m,P)$ is nontrivial, and $(G_m,P)$ is not stable. The instability is witnessed by the non-componentwise automorphism of $G_m\\times P$ given by $((t,a,b),L_i)\\mapsto((t,a,i),L_b)$ and $((t,a,b),U_j)\\mapsto((t,j,b),U_a)$.",
+     "motivation": "Wang, Qin and Xia conjectured (Conjecture 1.3) that for a nontrivial pair of loopless graphs with one bipartite, stability of the pair is equivalent to stability of the non-bipartite graph. Wang and Gao gave a construction with loops; the question is whether loops are necessary.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending the looped construction of Wang and Gao (2026, Section 5). It refutes Conjecture 1.3 of Wang, Qin and Xia (arXiv:2509.26170v2).",
+     "contribution": "The graph is built with a complete-graph factor $K_m$, which preserves the coordinate mixer of Wang–Gao. Stability of $G_m$ follows because the neighborhood-inclusion order controls automorphisms. An independence-number bound ($m+2$) excludes common direct factors, and the mixer gives an automorphism of the product that is not componentwise."
+    },
+    "zh": {
+     "title": "一个稳定的无环图，其与四顶点路构成的对是非平凡不稳定的",
+     "statement": "设 $T=\\{0,1\\}$，$R(a,b)$ 表示 $a=1$ 或 $b=1$。图 $G_m$ 的顶点集为 $[m]\\times T\\times T$，且 $(t,a,b)\\sim(u,c,d)$ 当且仅当 $t\\neq u$、$R(a,d)$ 且 $R(c,b)$。路 $P=P_4$ 为 $L_0,U_1,L_1,U_0$，顶点为 $L_i,U_j$，且 $L_i\\sim U_j$ 当且仅当 $R(i,j)$。直积 $G\\times H$ 的顶点集为 $V(G)\\times V(H)$，两顶点相邻当且仅当两个坐标分别相邻。若 $G\\times H$ 的每个自同构都形如 $(g,h)\\mapsto(\\alpha(g),\\beta(h))$（$\\alpha\\in\\mathrm{Aut}(G)$，$\\beta\\in\\mathrm{Aut}(H)$），则称对 $(G,H)$ 稳定；若 $(G,K_2)$ 稳定则称 $G$ 稳定。若两图都连通且无孪生点（不同顶点的邻域不同）、该对直积互素（不存在阶 $>1$ 的公共直积因子，因子与余因子允许带环），且恰有一个图是二部图，则称该对非平凡。命题：对每个 $m\\ge3$，$G_m$ 与 $P$ 均无环，$G_m$ 稳定，对 $(G_m,P)$ 非平凡，且 $(G_m,P)$ 不稳定。不稳定性由 $G_m\\times P$ 的如下非逐坐标自同构见证：$((t,a,b),L_i)\\mapsto((t,a,i),L_b)$，$((t,a,b),U_j)\\mapsto((t,j,b),U_a)$。",
+     "motivation": "Wang、Qin 与 Xia 猜想（猜想 1.3）：对恰有一个二部图的非平凡无环图对，该对稳定当且仅当非二部图稳定。Wang 与 Gao 给出了带环的构造；问题是环是否必要。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，推广了 Wang 与 Gao（2026，第 5 节）的带环构造，驳斥了 Wang、Qin 与 Xia 的猜想 1.3（arXiv:2509.26170v2）。",
+     "contribution": "该图使用完全图因子 $K_m$，保留了 Wang–Gao 的坐标混合器。$G_m$ 的稳定性来自邻域包含序对自同构的控制；独立数界 $m+2$ 排除公共直积因子；混合器给出乘积的一个非逐坐标自同构。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the main result and a concrete finite statement, checkable explicitly for $m=3$ on 12 vertices.",
+     "zh": "这是主要结果，且是具体的有限命题，可对 $m=3$（12 个顶点）显式验证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "wqxG matches eq:graph exactly (R(a,d) and R(c,b), t≠u), and wqxP matches the path with L_i~U_j iff R(i,j) in both orientations. wqxStable, wqxCoprime (common factor of order >1, loops allowed, both cofactors), wqxTwinFree, wqxConnected and the Xor' on bipartiteness follow the stated definitions of stability and of a nontrivial pair. The statement is ∀ m≥3, (G_m,K2) stable ∧ nontrivial (G_m,P) ∧ ¬stable (G_m,P), which is Theorem 1; it is non-vacuous and not trivially true."
+   },
+   "provenance": {
+    "whole_key": "d47468f3e2bbfec90aedcf8f4d4d71fd1dcaf62c34cfc43bc7a094f1ed9c38ee",
+    "child_key": "b414566fa43586ff4e03aeddf7814adad65c7a053992658a80a21638aaf75e33",
+    "whole_proposal_sha256": "7e5b17596c534db11c833349158417dea17327dca3e048a25f6060ede8cbaaf8",
+    "whole_audit_sha256": "5c39a8b3c1be5e06dc66fd2981575740e2b92fdb848849e9b86b56f2caeb7708",
+    "proposal_sha256": "47baa4036b308e990a3626fae4d76e3c2eb4800921a36968649e77f8a2964f04",
+    "audit_sha256": "d90c146b203a0859bcbd20f0ae89d3b1d9534bced480ab0b8aca28ce3effc334"
+   }
+  },
+  {
+   "id": "direct-cf8fdc781d60d1c1e9b21519",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "f849ab3dc68d3e1d00171b9f7017e295b02161fd0a1145d80c50c42c9019ef1b",
+    "bytes": 11832,
+    "locator": "quote_1: bytes 9417..9489 sha256 deb9fe22ceda10abea807867d4c07f38efd04eddf4ff7a1e9c72c974685d59f1; quote_2: bytes 9640..9715 sha256 2f729092849bc6018fbc4532224b6118efd284e0152c90f8da44f9934e519141"
+   },
+   "lean": "import Mathlib\n\n-- R(a,b): a = 1 or b = 1 (source Section 1)\ndef wqxR (a b : Bool) : Prop := a = true ∨ b = true\n\n-- Graph G_m on [m] × T × T, eq:graph (index in Fin m, T = Bool)\ndef wqxG (m : ℕ) (x y : Fin m × Bool × Bool) : Prop :=\n  x.1 ≠ y.1 ∧ wqxR x.2.1 y.2.2 ∧ wqxR y.2.1 x.2.2\n\n-- Path P: parts L (false) and U (true); L_i ~ U_j iff R(i,j); vertices (side, label)\ndef wqxP (x y : Bool × Bool) : Prop :=\n  (x.1 = false ∧ y.1 = true ∧ wqxR x.2 y.2) ∨ (x.1 = true ∧ y.1 = false ∧ wqxR y.2 x.2)\n\n-- direct product adjacency (both coordinates adjacent)\ndef wqxProd {V W : Type} (g : V → V → Prop) (h : W → W → Prop) (x y : V × W) : Prop :=\n  g x.1 y.1 ∧ h x.2 y.2\n\ndef wqxLoopless {V : Type} (g : V → V → Prop) : Prop := ∀ x, ¬ g x x\ndef wqxSymm {V : Type} (g : V → V → Prop) : Prop := ∀ x y, g x y → g y x\n\ndef wqxConnected {V : Type} (g : V → V → Prop) : Prop :=\n  Nonempty V ∧ ∀ x y, Relation.ReflTransGen g x y\n\n-- twin-free: distinct vertices have different neighborhoods\ndef wqxTwinFree {V : Type} (g : V → V → Prop) : Prop :=\n  ∀ x y, (∀ z, g x z ↔ g y z) → x = y\n\ndef wqxBipartite {V : Type} (g : V → V → Prop) : Prop :=\n  ∃ c : V → Bool, ∀ x y, g x y → c x ≠ c y\n\n-- direct-coprime: no common direct factor F of order > 1 (loops allowed in F and cofactors)\ndef wqxCoprime {V W : Type} (g : V → V → Prop) (h : W → W → Prop) : Prop :=\n  ¬ ∃ (n k l : ℕ) (F : Fin n → Fin n → Prop) (G' : Fin k → Fin k → Prop)\n      (H' : Fin l → Fin l → Prop),\n    1 < n ∧ wqxSymm F ∧ wqxSymm G' ∧ wqxSymm H' ∧\n    (∃ e : V ≃ Fin n × Fin k, ∀ x y, g x y ↔ wqxProd F G' (e x) (e y)) ∧\n    (∃ e : W ≃ Fin n × Fin l, ∀ x y, h x y ↔ wqxProd F H' (e x) (e y))\n\n-- nontrivial pair: connected, twin-free, coprime, exactly one factor bipartite\ndef wqxNontrivial {V W : Type} (g : V → V → Prop) (h : W → W → Prop) : Prop :=\n  wqxConnected g ∧ wqxConnected h ∧ wqxTwinFree g ∧ wqxTwinFree h ∧ wqxCoprime g h ∧\n  Xor' (wqxBipartite g) (wqxBipartite h)\n\n-- stable pair: every product automorphism is componentwise\ndef wqxStable {V W : Type} (g : V → V → Prop) (h : W → W → Prop) : Prop :=\n  ∀ f : (V × W) ≃ (V × W), (∀ x y, wqxProd g h x y ↔ wqxProd g h (f x) (f y)) →\n    ∃ (α : V ≃ V) (β : W ≃ W), (∀ x y, g x y ↔ g (α x) (α y)) ∧\n      (∀ x y, h x y ↔ h (β x) (β y)) ∧ ∀ p, f p = (α p.1, β p.2)\n\n-- Corollary: nontrivially unstable, and every P-automorphism of G_m is diagonal\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 3 ≤ m →\n    (wqxLoopless (wqxG m) ∧ wqxLoopless wqxP) ∧\n    wqxNontrivial (wqxG m) wqxP ∧ ¬ wqxStable (wqxG m) wqxP ∧\n    ∀ α : Bool × Bool → Equiv.Perm (Fin m × Bool × Bool),\n      (∀ z w, wqxP z w → ∀ x y, wqxG m x y ↔ wqxG m (α z x) (α w y)) →\n      ∀ z w, α z = α w\n",
+   "target_sha256": "fbf68b5d4b951d5a84cc1ef5e3b62f94d98de10448fdb328cc92e790ec23b63d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fbf68b5d4b951d5a84cc1ef5e3b62f94d98de10448fdb328cc92e790ec23b63d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:35:45.752453645Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G_m, P, R, direct product, nontrivial pair, stability as in the main theorem. A P-automorphism of G_m is a tuple (α_z)_{z∈V(P)} of permutations of V(G_m) with x~y iff α_z(x)~α_w(y) whenever z~w in P. Diagonal: all α_z coincide.",
+     "domains": "m≥3 natural; α_z permutations of Fin m × Bool × Bool indexed by the four vertices z of P.",
+     "quantifiers": "For all m≥3: (G_m,P) is a nontrivially unstable loopless pair, and for every P-automorphism (α_z) of G_m, α_z=α_w for all z,w in V(P).",
+     "assumptions": "m≥3 only.",
+     "conclusions": "Nontrivial instability of (G_m,P) (as in c1) together with diagonality of every P-automorphism of G_m.",
+     "boundaries": "m=3 included. Tuples need only satisfy the condition on edges zw of P (both orientations).",
+     "nonvacuity": "Diagonal tuples given by automorphisms of G_m exist (identity), so P-automorphisms exist; instability witnessed by the explicit mixer for m=3.",
+     "why_useful": "Shows that for loopless pairs the Wang–Gao affirmative answer (Question 5.6) holds: instability occurs even though no unexpected P-automorphism of G_m exists.",
+     "prerequisites": "Main theorem and the two-layer diagonality argument from the stability proof (common neighbor D_k, diamond structure)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every automorphism family of the product with the path is diagonal, yet the pair is unstable",
+     "statement": "Let $G_m$, $P$, direct products, stability and nontrivial pairs be as in the main result: $T=\\{0,1\\}$, $R(a,b)$ means $a=1$ or $b=1$; $G_m$ has vertices $[m]\\times T\\times T$ with $(t,a,b)\\sim(u,c,d)$ iff $t\\neq u$, $R(a,d)$, $R(c,b)$; $P$ is the path $L_0,U_1,L_1,U_0$ with $L_i\\sim U_j$ iff $R(i,j)$. A $P$-automorphism of $G_m$ is a family $(\\alpha_z)_{z\\in V(P)}$ of permutations of $V(G_m)$ such that $x\\sim y$ iff $\\alpha_z(x)\\sim\\alpha_w(y)$ whenever $z\\sim w$ in $P$. Statement: for each $m\\ge3$, $(G_m,P)$ is a nontrivially unstable loopless pair, and every $P$-automorphism of $G_m$ is diagonal, i.e. $\\alpha_z=\\alpha_w$ for all $z,w\\in V(P)$.",
+     "motivation": "Wang and Gao asked (Question 5.6) whether instability can occur even though the non-bipartite factor has no unexpected family of automorphisms. This shows that it can, and for loopless graphs.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; it extends Wang and Gao's affirmative answer to Question 5.6 to pairs without loops.",
+     "contribution": "Nontrivial instability comes from the main theorem. Diagonality comes from the two-layer argument in the stability proof: common neighbors and the diamond structure force the permutations along each edge of $P$ to agree."
+    },
+    "zh": {
+     "title": "与路的乘积的每个自同构族都是对角的，但该对不稳定",
+     "statement": "设 $G_m$、$P$、直积、稳定性与非平凡对的定义同主结果：$T=\\{0,1\\}$，$R(a,b)$ 表示 $a=1$ 或 $b=1$；$G_m$ 的顶点集为 $[m]\\times T\\times T$，$(t,a,b)\\sim(u,c,d)$ 当且仅当 $t\\neq u$、$R(a,d)$、$R(c,b)$；$P$ 为路 $L_0,U_1,L_1,U_0$，$L_i\\sim U_j$ 当且仅当 $R(i,j)$。$G_m$ 的 $P$-自同构是 $V(G_m)$ 上置换的族 $(\\alpha_z)_{z\\in V(P)}$，满足：当 $z\\sim w$（在 $P$ 中）时，$x\\sim y$ 当且仅当 $\\alpha_z(x)\\sim\\alpha_w(y)$。命题：对每个 $m\\ge3$，$(G_m,P)$ 是非平凡不稳定的无环对，且 $G_m$ 的每个 $P$-自同构都是对角的，即对所有 $z,w\\in V(P)$ 有 $\\alpha_z=\\alpha_w$。",
+     "motivation": "Wang 与 Gao 问（问题 5.6）：即使非二部因子没有异常的自同构族，不稳定性是否仍可出现。本结果表明可以，且图是无环的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；将 Wang 与 Gao 对问题 5.6 的肯定回答推广到无环的图对。",
+     "contribution": "非平凡不稳定性来自主定理。对角性来自稳定性证明中的两层论证：公共邻点与菱形结构迫使沿 $P$ 的每条边上的置换一致。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It builds on the main theorem and adds a structural diagonality statement that needs the stability argument.",
+     "zh": "它建立在主定理之上，并增加了需要稳定性论证的结构性对角性结论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-b1f57cf4ee6ccc83a88ad83c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean P-automorphism is a family α : V(P) → Perm(V(G_m)) with G x y ↔ G (α z x) (α w y) whenever P z w, which is exactly the corollary's definition. The conclusion ∀ z w, α z = α w is 'diagonal'. It is conjoined with looplessness and nontrivial instability as in the corollary statement, for m≥3. The hypotheses are satisfiable (for example constant tuples of automorphisms), and the statement is not trivially true."
+   },
+   "provenance": {
+    "whole_key": "d47468f3e2bbfec90aedcf8f4d4d71fd1dcaf62c34cfc43bc7a094f1ed9c38ee",
+    "child_key": "a8779f60805583bdff9254992f36d2d3648ad6e0ca60bffda6a609c5d36806b7",
+    "whole_proposal_sha256": "7e5b17596c534db11c833349158417dea17327dca3e048a25f6060ede8cbaaf8",
+    "whole_audit_sha256": "5c39a8b3c1be5e06dc66fd2981575740e2b92fdb848849e9b86b56f2caeb7708",
+    "proposal_sha256": "90d61106302cb646ea31dbcf863030b758f9e6d3626b713093e00d135c3a468f",
+    "audit_sha256": "6742e8f5e1667185d949eda79763de7c56181b4a1244783c13b71715e1046bf6"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

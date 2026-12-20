@@ -1,0 +1,197 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "anderson-weippert-2024-qudit-controlled-order",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25423514-anderson-and-weippert-s-conjecture-on-the-order-of-controlled-qudit-targets",
+  "revision": "50302aaa01dd708769afbc069a657713fea72ae2",
+  "tree": "4aec06f1d9acd5d283f5a8836ccb3b31426578c4"
+ },
+ "archive_sha256": "6dd3b0d96f58aaa6f46494f1ecb681ae902a337b43bf81956098a96856288ef0",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25423514\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25423515\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7794, \"sha256\": \"6dd3b0d96f58aaa6f46494f1ecb681ae902a337b43bf81956098a96856288ef0\", \"url\": \"/api/v1/collected-papers/anderson-weippert-2024-qudit-controlled-order/files/source?version=2\"}, \"work\": \"anderson-weippert-2024-qudit-controlled-order\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-e70266306656c71adec3297e",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "058f4b85df33b081ee54c1b779aa40ede5664e1535a4b126124dfd7a6cb4a406",
+    "bytes": 12832,
+    "locator": "quote_1: bytes 3399..3838 sha256 015527133e09b2f7765134bbd3e68e088c66f3353dab199ad7b9ea194e3c3e71"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\n\n-- Weyl operator X^a Z^b on a register of qudits labelled by ι (basis |y>, y : ι → ZMod p),\n-- X|j> = |j+1>, Z|j> = ω^j|j>, tensored over the qudits: X^aZ^b|y> = ω^{b·y}|y+a>.\nnoncomputable def weyl (p : ℕ) {ι : Type} [Fintype ι] [DecidableEq ι] (a b : ι → ZMod p) :\n    Matrix (ι → ZMod p) (ι → ZMod p) ℂ :=\n  fun x y => if x = y + a then\n    (Complex.exp (2 * Real.pi * Complex.I / p)) ^ ((∑ i, b i * y i : ZMod p).val) else 0\n\n-- Level 1 of the hierarchy: tensor products of X^aZ^b times an arbitrary unit scalar phase.\ndef pauliSet (p : ℕ) [NeZero p] (ι : Type) [Fintype ι] [DecidableEq ι] :\n    Set (Matrix (ι → ZMod p) (ι → ZMod p) ℂ) :=\n  {M | ∃ (a b : ι → ZMod p) (c : ℂ), ‖c‖ = 1 ∧ M = c • weyl p a b}\n\n-- C_k: C_1 = Paulis; C_{k+1} = unitaries V with V P V^* ∈ C_k for all P ∈ C_1.\n-- (level 0 is unused junk, set empty)\ndef cliffLevel (p : ℕ) [NeZero p] (ι : Type) [Fintype ι] [DecidableEq ι] :\n    ℕ → Set (Matrix (ι → ZMod p) (ι → ZMod p) ℂ)\n  | 0 => ∅\n  | 1 => pauliSet p ι\n  | (k + 2) => {V | V ∈ Matrix.unitaryGroup (ι → ZMod p) ℂ ∧\n      ∀ P ∈ pauliSet p ι, V * P * star V ∈ cliffLevel p ι (k + 1)}\n\n-- C_d(U): control register Fin d, target register Fin n; block U at control label a,\n-- identity blocks at every other label.\ndef ctrlGate (p : ℕ) (d n : ℕ) (a : Fin d → ZMod p)\n    (U : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ) :\n    Matrix ((Fin d ⊕ Fin n) → ZMod p) ((Fin d ⊕ Fin n) → ZMod p) ℂ :=\n  fun x y => if (fun i => x (Sum.inl i)) = (fun i => y (Sum.inl i)) then\n    (if (fun i => y (Sum.inl i)) = a then U (fun i => x (Sum.inr i)) (fun i => y (Sum.inr i))\n     else (1 : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ)\n       (fun i => x (Sum.inr i)) (fun i => y (Sum.inr i)))\n  else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (p : ℕ) [Fact p.Prime] (n d : ℕ), 1 ≤ d →\n  ∀ (a : Fin d → ZMod p),\n  (∀ U ∈ Matrix.unitaryGroup (Fin n → ZMod p) ℂ, ∀ k : ℕ, 1 ≤ k →\n      ctrlGate p d n a U ∈ cliffLevel p (Fin d ⊕ Fin n) k →\n      U ^ (p ^ ((k / (p - 1) + 1) - d)) = 1) ∧\n  (∀ m : ℕ, 1 ≤ m → ∀ α : ℂ, orderOf α = p ^ m →\n      IsLeast {k : ℕ | 1 ≤ k ∧ ctrlGate p d n a (α • (1 : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ))\n          ∈ cliffLevel p (Fin d ⊕ Fin n) k} ((m + d - 1) * (p - 1))) ∧\n  IsLeast {k : ℕ | 1 ≤ k ∧ ctrlGate p d n a (1 : Matrix (Fin n → ZMod p) (Fin n → ZMod p) ℂ)\n          ∈ cliffLevel p (Fin d ⊕ Fin n) k} 1\n",
+   "target_sha256": "c08b9da77653e3e01c64225b937ad7887a19ac02b7ccecbe539b7abb8dc80e45",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c08b9da77653e3e01c64225b937ad7887a19ac02b7ccecbe539b7abb8dc80e45",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:49:10.366272091Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Local dimension p (prime), omega=e^{2 pi i/p}, qudit basis |j>, j in Z/pZ; Weyl shift X|j>=|j+1> and clock Z|j>=omega^j|j>. C_1 = tensor products of X^aZ^b with arbitrary unit scalar phase; C_{k+1} = unitaries V with V P V^* in C_k for every P in C_1 (on any number of qudits). C_d(U) is the gate on d control qudits plus n target qudits with block U at one fixed control label a in (Z/pZ)^d and identity blocks at every other label. For n=0 the target space is C. 'Least level' = least k>=1 with the gate in C_k. Order = least N>0 with U^N = I (not modulo scalars).",
+     "domains": "p prime; n>=0 and d>=1 integers; U a unitary on (C^p)^{⊗n}; a in (Z/pZ)^d; k>=1 integer; alpha a complex number of multiplicative order p^m with m>=1.",
+     "quantifiers": "For all prime p, n>=0, d>=1, label a, unitary U, and k>=1: C_d(U) in C_k implies U^{p^M}=I with M=max(0, floor(k/(p-1))-d+1). Moreover for every m>=1 and alpha of order p^m, the least level of C_d(alpha I) is (m+d-1)(p-1) on any target register; the least level of C_d(I) is 1.",
+     "assumptions": "Only that p is prime, d>=1, n>=0, U unitary, and (for the first part) C_d(U) lies in level k of the hierarchy.",
+     "conclusions": "(i) U^{p^M}=I. (ii) Scalar targets alpha I with alpha of order p^m (m>=1) have least level exactly (m+d-1)(p-1). (iii) The identity target has least level 1. The corollary s3 (d=1: if C(U) lies in some finite level then the order of U is a power of p, p^m with m>=0) is the specialization d=1, giving M finite.",
+     "boundaries": "M=0 allowed (then U=I); n=0 included (scalar U); k=1 included; p=2 included (p-1=1); identity target covered separately (level 1).",
+     "nonvacuity": "Scalar targets alpha I of order p^m lie in a finite level by the second part of the theorem itself; the identity gate lies in C_1. Section 3 gives p=2 instance: C_d(alpha I) has least level m+d-1.",
+     "why_useful": "Proves Anderson and Weippert's conjecture that the target of a single-active-block controlled gate in the hierarchy has prime-power order at prime dimension, with a sharp level-dependent exponent and exact attainment by scalar targets.",
+     "prerequisites": "Lemma on gcd of iterated cyclic differences (c2); Bezout identity; stability of hierarchy levels under right-multiplication by Paulis; diagonal-gate difference characterization of levels; cyclic group ring arguments in Z[zeta_p]."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp order bound for controlled-qudit targets in the Clifford hierarchy",
+     "statement": "Let $p$ be prime, $\\omega=e^{2\\pi i/p}$, with qudits of local dimension $p$, Weyl shift $X|j\\rangle=|j+1\\rangle$ and clock $Z|j\\rangle=\\omega^j|j\\rangle$. Level $\\mathcal C_1$ is the set of tensor products of $X^aZ^b$ times a unit scalar phase; $\\mathcal C_{k+1}$ is the set of unitaries $V$ with $VPV^*\\in\\mathcal C_k$ for every $P\\in\\mathcal C_1$. For $d\\ge1$ control qudits, $n\\ge0$ target qudits, a label $a\\in(\\mathbb Z/p\\mathbb Z)^d$ and a unitary $U$ on the targets, $C_d(U)$ applies $U$ when the controls are in state $a$ and the identity at every other label. (i) If $C_d(U)\\in\\mathcal C_k$ with $k\\ge1$, then $U^{p^M}=I$ where $M=\\max\\{0,\\lfloor k/(p-1)\\rfloor-d+1\\}$. (ii) For $\\alpha$ of multiplicative order $p^m$, $m\\ge1$, the least level containing $C_d(\\alpha I)$ is exactly $(m+d-1)(p-1)$, on any target register. (iii) The least level containing $C_d(I)$ is $1$.",
+     "motivation": "Anderson and Weippert conjectured that a single-active-block controlled gate at prime local dimension can lie in the Clifford hierarchy only if its target has prime-power order. This result proves that conjecture in a sharp, level-dependent form. For one control ($d=1$), it says that a target whose controlled gate lies in some finite level has order a power of $p$.",
+     "credit": "Haobo Ma and Wenlin Zhang prove it. It resolves the conjecture of Anderson and Weippert (Section 4 of arXiv:2410.04711). It builds on their qubit case, the Bu–Gu–Jaffe commutator characterization, and Cui–Gottesman–Krishna's work on diagonal gates.",
+     "contribution": "The proof reduces membership in level $k$ to iterated control-shift commutators. It then uses the exact gcd of the coefficients of iterated cyclic differences of a point indicator (the companion lemma) to force $U$ to have order dividing $p^M$. Scalar targets show the bound is attained."
+    },
+    "zh": {
+     "title": "受控 qudit 目标在 Clifford 层级中的阶的精确界",
+     "statement": "设 $p$ 为素数，$\\omega=e^{2\\pi i/p}$，qudit 的局部维数为 $p$，Weyl 移位 $X|j\\rangle=|j+1\\rangle$，钟算符 $Z|j\\rangle=\\omega^j|j\\rangle$。第 $\\mathcal C_1$ 层是 $X^aZ^b$ 的张量积乘以单位模标量相位；$\\mathcal C_{k+1}$ 是满足对每个 $P\\in\\mathcal C_1$ 都有 $VPV^*\\in\\mathcal C_k$ 的酉算符 $V$。对 $d\\ge1$ 个控制 qudit、$n\\ge0$ 个目标 qudit、标签 $a\\in(\\mathbb Z/p\\mathbb Z)^d$ 及目标上的酉算符 $U$，$C_d(U)$ 在控制态为 $a$ 时作用 $U$，在其他标签上作用恒等。(i) 若 $C_d(U)\\in\\mathcal C_k$（$k\\ge1$），则 $U^{p^M}=I$，其中 $M=\\max\\{0,\\lfloor k/(p-1)\\rfloor-d+1\\}$。(ii) 若 $\\alpha$ 的乘法阶为 $p^m$（$m\\ge1$），则包含 $C_d(\\alpha I)$ 的最低层级恰为 $(m+d-1)(p-1)$，对任意目标寄存器成立。(iii) 包含 $C_d(I)$ 的最低层级为 $1$。",
+     "motivation": "Anderson 与 Weippert 猜想：在素数局部维数下，单个活动块的受控门若属于 Clifford 层级，则其目标的阶必为素数幂。该结果以依赖层级的精确形式证明了此猜想。当 $d=1$ 时，若受控门属于某个有限层级，则目标的阶是 $p$ 的幂。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 证明了该结果，解决了 Anderson 与 Weippert 的猜想（arXiv:2410.04711 第 4 节）。证明建立在他们的量子比特情形、Bu–Gu–Jaffe 的对易子刻画以及 Cui–Gottesman–Krishna 关于对角门的工作之上。",
+     "contribution": "证明将第 $k$ 层的成员资格化归为迭代的控制-移位对易子，再利用点指示函数迭代循环差分系数的精确最大公因数（配套引理）推出 $U$ 的阶整除 $p^M$。标量目标表明该界可以取到。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the main theorem and needs the gcd lemma plus the Clifford-hierarchy commutator machinery.",
+     "zh": "这是主定理，需要用到最大公因数引理以及 Clifford 层级的对易子工具。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-70813c4af6a9edfdb895abda"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions follow the source. weyl is X^aZ^b|y> = w^{b.y}|y+a>. pauliSet is unit-phase multiples of Weyl operators. cliffLevel has C_1 = Paulis and C_{k+1} = unitaries V with V P V* in C_k for all Paulis P. ctrlGate puts block U at label a and identity blocks elsewhere, on the register Fin d + Fin n, and n=0 gives a one-point basis, i.e. C. The exponent (k/(p-1)+1)-d in N equals max(0, floor(k/(p-1))-d+1) because d>=1, so truncated subtraction matches the source's max. The sharpness part uses IsLeast on {k>=1 | gate in C_k} with value (m+d-1)(p-1), and the identity part uses IsLeast with value 1. Both match the source. orderOf alpha = p^m forces alpha to have unit modulus, so the hypotheses are satisfiable and the statement is not vacuous. The hypotheses and conclusions are neither weakened nor strengthened."
+   },
+   "provenance": {
+    "whole_key": "43b6d4d4c270b08e50df96f8838b18b35ab49f70e856bfd6d59d30e572ba5c61",
+    "child_key": "825c5a6b3199a550f462f35be4b3c075f0ead980855b0d2f528a0f3e483841c7",
+    "whole_proposal_sha256": "40d71c6b8c8e29255deb3d44605cb9bef9fa2c7ea4d97e042898f211519b64c3",
+    "whole_audit_sha256": "01260fe691c32ca5e78ff7fd57e2f134b3c9b4d400ffa6938c709c7daa16a136",
+    "proposal_sha256": "aac254ceea98a08814d3ce8f3bd1d329c4b9fe87522d2f49908adbb7d0dcc438",
+    "audit_sha256": "f3d67ed1d5bd46bb25414e778099edf4c33b54c03cd3fe54a0f62f228fa0494f"
+   }
+  },
+  {
+   "id": "direct-70813c4af6a9edfdb895abda",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "058f4b85df33b081ee54c1b779aa40ede5664e1535a4b126124dfd7a6cb4a406",
+    "bytes": 12832,
+    "locator": "quote_1: bytes 3887..4032 sha256 152a7d484498e13f09cd625a20eca599d730e69ca5fe0cb44a0902b1c7d29558"
+   },
+   "lean": "import Mathlib\n\n-- Cyclic difference on Z/pZ: (Δ f)(x) = f(x) - f(x-1).\ndef cycDiff (p : ℕ) (f : ZMod p → ℤ) : ZMod p → ℤ := fun x => f x - f (x - 1)\n\n-- Point indicator at a.\ndef pointInd (p : ℕ) (a : ZMod p) : ZMod p → ℤ := fun x => if x = a then 1 else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (p : ℕ) [Fact p.Prime] (r : ℕ), 1 ≤ r → ∀ a : ZMod p,\n    (Finset.univ : Finset (ZMod p)).gcd ((cycDiff p)^[r] (pointInd p a)) = ((p : ℤ) ^ ((r - 1) / (p - 1)))\n",
+   "target_sha256": "a6ac1535711f77e839ee998c80741e3377f2b4b8fe2aa33cd19f9e754570e113",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a6ac1535711f77e839ee998c80741e3377f2b4b8fe2aa33cd19f9e754570e113",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:49:17.379901471Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Cyclic difference of f: Z/pZ -> Z is (Δf)(x)=f(x)-f(x-1) (multiplication by 1-t in Z[t]/(t^p-1)); a point indicator is the function equal to 1 at one point and 0 elsewhere. The gcd is that of the p integer entries of Δ^r of the indicator.",
+     "domains": "p prime; r>=1 integer; the point a in Z/pZ; functions Z/pZ -> Z.",
+     "quantifiers": "For all primes p, all r>=1, all points a: gcd of entries of Δ^r(delta_a) equals p^{floor((r-1)/(p-1))}.",
+     "assumptions": "p is prime and r>=1.",
+     "conclusions": "gcd_x (Δ^r δ_a)(x) = p^{⌊(r-1)/(p-1)⌋}.",
+     "boundaries": "r=1 gives gcd 1 (entries 1 and -1; for p=2 as well); the case r=0 is excluded; p=2 gives 2^{r-1}.",
+     "nonvacuity": "The entries are the nonzero alternating binomial sums (Fleck sums), e.g. r=1 gives entries 1,-1,0,...; the paper checks the gcd numerically for first eight primes up to r=24 (verify.py).",
+     "why_useful": "Gives the exact divisibility exponent needed for the sharp order bound of the main theorem.",
+     "prerequisites": "Cyclotomic integers Z[zeta_p], p = unit times (1-zeta)^{p-1}; alternatively Fleck divisibility and Sun-Wan exact minimum p-valuation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "gcd of iterated cyclic differences of a point indicator on Z/pZ",
+     "statement": "For $f:\\mathbb Z/p\\mathbb Z\\to\\mathbb Z$ define the cyclic difference $(\\Delta f)(x)=f(x)-f(x-1)$, i.e. multiplication by $1-t$ in $\\mathbb Z[t]/(t^p-1)$. A point indicator $\\delta_a$ is $1$ at $a$ and $0$ elsewhere. For every prime $p$, every $r\\ge1$ and every point $a$, the gcd of the $p$ integer entries of $\\Delta^r\\delta_a$ equals $p^{\\lfloor (r-1)/(p-1)\\rfloor}$.",
+     "motivation": "This gives the exact divisibility exponent needed for the sharp order bound in the main theorem. It is equivalent to results of Fleck and of Sun–Wan on minimum $p$-adic valuations of alternating binomial sums.",
+     "credit": "Haobo Ma and Wenlin Zhang give a proof via the group ring $\\mathbb Z[t]/(t^p-1)$. The result is equivalent to the Fleck and Sun–Wan results on minimum $p$-valuations.",
+     "contribution": "The proof works in the group ring, where $p$ equals a unit times $(1-\\zeta)^{p-1}$ in $\\mathbb Z[\\zeta_p]$. This controls exactly how divisible the entries of $(1-t)^r$ are. The lemma is the quantitative input for the main theorem. The paper also checked it numerically for the first eight primes up to $r=24$."
+    },
+    "zh": {
+     "title": "Z/pZ 上点指示函数的迭代循环差分的最大公因数",
+     "statement": "对 $f:\\mathbb Z/p\\mathbb Z\\to\\mathbb Z$，定义循环差分 $(\\Delta f)(x)=f(x)-f(x-1)$，即 $\\mathbb Z[t]/(t^p-1)$ 中乘以 $1-t$。点指示函数 $\\delta_a$ 在 $a$ 处为 $1$，其余为 $0$。对每个素数 $p$、每个 $r\\ge1$ 和每个点 $a$，$\\Delta^r\\delta_a$ 的 $p$ 个整数项的最大公因数等于 $p^{\\lfloor (r-1)/(p-1)\\rfloor}$。",
+     "motivation": "它给出主定理中精确界所需的整除指数。该结果等价于 Fleck 与 Sun–Wan 关于交错二项和的最小 $p$-进赋值的结果。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 通过群环 $\\mathbb Z[t]/(t^p-1)$ 给出证明；该结果等价于 Fleck 与 Sun–Wan 关于最小 $p$-赋值的结果。",
+     "contribution": "证明在群环中进行：在 $\\mathbb Z[\\zeta_p]$ 中 $p$ 等于一个单位乘以 $(1-\\zeta)^{p-1}$，由此精确控制 $(1-t)^r$ 各项的可整除性。该引理是主定理的定量输入。论文还对前八个素数、$r\\le24$ 做了数值验证。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained, elementary and needs no quantum background.",
+     "zh": "它自成一体、较为初等，不需要量子背景。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "cycDiff is (Df)(x)=f(x)-f(x-1) on ZMod p -> Z, which is multiplication by 1-t up to rotation, and pointInd is the point indicator. The r-fold iterate is taken with Function.iterate, and the gcd of the p entries is taken with Finset.gcd in Z, which is nonnegative. The statement is gcd = p^((r-1)/(p-1)) with r>=1, so the N-subtraction does not truncate and N-division is the intended floor. Quantifying over all points a is faithful, since the source reduces to a = 0 by rotation. The statement is non-vacuous and matches the lemma exactly."
+   },
+   "provenance": {
+    "whole_key": "43b6d4d4c270b08e50df96f8838b18b35ab49f70e856bfd6d59d30e572ba5c61",
+    "child_key": "f66f06fdc3f7f60beefd608a5a3e49719afa38f75f4e2de5e07fc9c095e35451",
+    "whole_proposal_sha256": "40d71c6b8c8e29255deb3d44605cb9bef9fa2c7ea4d97e042898f211519b64c3",
+    "whole_audit_sha256": "01260fe691c32ca5e78ff7fd57e2f134b3c9b4d400ffa6938c709c7daa16a136",
+    "proposal_sha256": "9aaf724823c34efd4e03284c1ac75d16494b21584968d10f67f7971b0b747d64",
+    "audit_sha256": "2cc8ebf7a6d7601f0246aeebd0b86ab93d50dde09f8db669a95935e72c197650"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Corollary: one-control gate in finite level forces prime-power order",
+   "reason": "trivial_specialization_of:c1"
+  }
+ ]
+}

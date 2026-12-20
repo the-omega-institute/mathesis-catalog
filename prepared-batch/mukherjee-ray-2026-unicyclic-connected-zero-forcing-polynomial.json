@@ -1,0 +1,353 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mukherjee-ray-2026-unicyclic-connected-zero-forcing-polynomial",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25422550-mukherjee-and-ray-s-unicyclic-connected-zero-forcing-polynomial-problem",
+  "revision": "010172028e58f556cb358aa11405bd663d3f5bd6",
+  "tree": "dce71d5325c3c200467b54200da687ac9d29655b"
+ },
+ "archive_sha256": "53ae5f90e77160e1d01be974a2014008de332e3695b63d8b95fc01c1517b904f",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25422550\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25422551\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8462, \"sha256\": \"53ae5f90e77160e1d01be974a2014008de332e3695b63d8b95fc01c1517b904f\", \"url\": \"/api/v1/collected-papers/mukherjee-ray-2026-unicyclic-connected-zero-forcing-polynomial/files/source?version=1\"}, \"work\": \"mukherjee-ray-2026-unicyclic-connected-zero-forcing-polynomial\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-8fc6c8aefcfc84a57a288b7b",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "5019081e272ec1ed0f0574a783f48e76b2086b765ac287768ba6ae29afa2c55e",
+    "bytes": 14420,
+    "locator": "quote_1: bytes 4121..4399 sha256 831716d7ea0e68a2a1bfd82b25bb852775e825ed50092ede7e664816005cdaa9"
+   },
+   "lean": "import Mathlib\n\nopen Classical Polynomial\n\n-- Connected forcing set (source §1): G[S] connected and successive forces color all of G.\n-- \"Successive forces color everything\" is encoded as: the only forcing-closed set containing S is univ.\ndef IsCFS {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  (G.induce S).Connected ∧\n  ∀ T : Set V, S ⊆ T →\n    (∀ v ∈ T, ∀ w, G.Adj v w → w ∉ T → (∀ u, G.Adj v u → u ≠ w → u ∈ T) → w ∈ T) →\n    T = Set.univ\n\n-- Z_C^G(x) = sum over connected forcing sets S of x^|S|\nnoncomputable def cfsPoly {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ[X] :=\n  ∑ S ∈ Finset.univ.filter (fun S : Finset V => IsCFS G (S : Set V)), (X : ℕ[X]) ^ S.card\n\n-- distance of a vertex to the cycle {c 0, ..., c (m-1)}\nnoncomputable def cycDepth {V : Type} (G : SimpleGraph V) (m : ℕ) (c : ℕ → V) (v : V) : ℕ :=\n  sInf (Set.range fun i : Fin m => G.dist (c i) v)\n\n-- D_v: children of v in the forest obtained by deleting cycle edges, rooted at cycle vertices\nnoncomputable def kids {V : Type} [Fintype V] (G : SimpleGraph V) (dep : V → ℕ) (v : V) : Finset V :=\n  Finset.univ.filter fun u => G.Adj v u ∧ dep u = dep v + 1\n\n-- T_v is a path: every vertex of T_v has at most one child (fuel = recursion depth bound)\ndef isPathT {V : Type} [Fintype V] (G : SimpleGraph V) (dep : V → ℕ) : ℕ → V → Prop\n  | 0, _ => True\n  | k+1, v => (kids G dep v).card ≤ 1 ∧ ∀ u ∈ kids G dep v, isPathT G dep k u\n\n-- (F_v^0, F_v^1) as in equation (states); fuel k is large enough when k > height\nnoncomputable def Fpair {V : Type} [Fintype V] (G : SimpleGraph V) (dep : V → ℕ) :\n    ℕ → V → ℕ[X] × ℕ[X]\n  | 0, _ => (X, 0)\n  | k+1, v =>\n    (X * ∏ u ∈ kids G dep v, ((Fpair G dep k u).1 + (Fpair G dep k u).2),\n     X * ∑ u ∈ (kids G dep v).filter (fun u => isPathT G dep k u),\n        ∏ w ∈ (kids G dep v).erase u, ((Fpair G dep k w).1 + (Fpair G dep k w).2))\n\nnoncomputable def Fsel {V : Type} [Fintype V] (G : SimpleGraph V) (dep : V → ℕ) (a : Bool) (v : V) : ℕ[X] :=\n  if a then (Fpair G dep (Fintype.card V + 1) v).2 else (Fpair G dep (Fintype.card V + 1) v).1\n\nnoncomputable def Ftot {V : Type} [Fintype V] (G : SimpleGraph V) (dep : V → ℕ) (v : V) : ℕ[X] :=\n  Fsel G dep false v + Fsel G dep true v\n\n-- marked positions among 0..g+1 for endpoint states (a,b), gap starting at v_0 = c s\nnoncomputable def marks {V : Type} [Fintype V] (G : SimpleGraph V) (dep : V → ℕ) (c : ℕ → V)\n    (g s : ℕ) (a b : Bool) : Finset ℕ :=\n  (Finset.Icc 0 (g+1)).filter fun j =>\n    (j = 0 ∧ a = true) ∨ (j = g+1 ∧ b = true) ∨\n    (1 ≤ j ∧ j ≤ g ∧ (kids G dep (c (s+j))).Nonempty)\n\n-- the sum over E(A) of F_{v0}^a F_{v_{g+1}}^b\nnoncomputable def gapInner {V : Type} [Fintype V] (G : SimpleGraph V) (dep : V → ℕ) (c : ℕ → V)\n    (g s : ℕ) : ℕ[X] :=\n  if ∀ j ∈ Finset.Icc 1 g, isPathT G dep (Fintype.card V + 1) (c (s+j)) then\n    ∑ ab : Bool × Bool,\n      if ∀ i ∈ marks G dep c g s ab.1 ab.2, ∀ j ∈ marks G dep c g s ab.1 ab.2, j ≤ i + 1 then\n        Fsel G dep ab.1 (c s) * Fsel G dep ab.2 (c (s + g + 1))\n      else 0\n  else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (m : ℕ) (c : ℕ → V),\n    G.Connected → Nat.card G.edgeSet = Fintype.card V → 3 ≤ m →\n    (∀ i, c (i + m) = c i) → (∀ i j, i < m → j < m → c i = c j → i = j) →\n    (∀ i, G.Adj (c i) (c (i + 1))) →\n    cfsPoly G =\n      (∏ i ∈ Finset.range m, Ftot G (cycDepth G m c) (c i)) +\n      ∑ g ∈ Finset.Icc 1 (m - 2), ∑ s ∈ Finset.range m,\n        (∏ j ∈ Finset.Ico (g + 2) m, Ftot G (cycDepth G m c) (c (s + j))) *\n        gapInner G (cycDepth G m c) c g s\n",
+   "target_sha256": "cfe085adb9c18e024d1e68264dec9160850d72f25daa6ed69041b7be3f788ce5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cfe085adb9c18e024d1e68264dec9160850d72f25daa6ed69041b7be3f788ce5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:25:03.677821036Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G finite connected simple graph with a unique cycle C of length m. A set S is a connected forcing set if G[S] is connected and successive forces (a colored vertex with exactly one uncolored neighbor colors it) color all of G. Z_C^G(x)=sum over connected forcing sets of x^{|S|}. Deleting cycle edges leaves trees each containing one cycle vertex, rooted there; D_v = children of v, T_v = subtree at v; T_v is a path if every vertex in it has at most one child. F_v^0 = x prod_{u in D_v} F_u; F_v^1 = x sum_{u in D_v, T_u path} prod_{w in D_v\\{u}} F_w; F_v = F_v^0+F_v^1 (empty product 1, empty sum 0). For a proper consecutive set A of 2..m-1 cycle vertices, with gap read in a fixed orientation as v_0,...,v_{g+1}, g=m-|A|, v_0,v_{g+1} in A. For endpoint states (a,b) in {0,1}^2 mark position 0 if a=1, position g+1 if b=1, and each position i in 1..g with D_{v_i} nonempty. E(A) = pairs (a,b) for which every T_{v_i}, 1<=i<=g, is a path and no two marked positions differ by more than 1.",
+     "domains": "Finite connected simple graphs with exactly one cycle (cycle length m>=3); coefficients natural numbers, polynomial in x.",
+     "quantifiers": "For every unicyclic graph G (and fixed orientation of C), the polynomial identity holds. The sum over A runs over each proper consecutive arc of size 2..m-1 exactly once (determined by gap length g in 1..m-2 and starting vertex v_0).",
+     "assumptions": "G finite, connected, simple, with a unique cycle. No further hypotheses.",
+     "conclusions": "Z_C^G(x) = prod_{v in C} F_v + sum_A (prod_{v in A\\{v_0,v_{g+1}}} F_v) sum_{(a,b) in E(A)} F_{v_0}^a F_{v_{g+1}}^b.",
+     "boundaries": "Full-cycle term is the first product; proper arcs have size 2..m-1 (g>=1, an empty gap is the full cycle). When |A|=2 the interior product is empty. Leaves/singleton trees give F_v = x. Distances are measured along the displayed list even when endpoints are adjacent on the arc.",
+     "nonvacuity": "Any unicyclic graph, e.g. the triangle with one leaf per vertex used in the Corollary: polynomial x^3(1+x)^3+3x^2(2x+x^2). The author's check.py verifies the identity on all unicyclic graphs of order 3..10.",
+     "why_useful": "Answers the first part of Mukherjee-Ray Problem 5.2 (determine the connected zero forcing polynomial of a unicyclic graph); is the basis for the extremal classification.",
+     "prerequisites": "Structure of connected forcing sets on unicyclic graphs (connected set meets cycle at least twice, selected cycle vertices form a full cycle or a proper arc, parent closure), rooted tree decomposition."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Gap-test formula for the connected zero forcing polynomial of a unicyclic graph",
+     "statement": "Let $G$ be a finite connected simple graph with a unique cycle $C$ of length $m\\ge3$. A set $S$ is a connected forcing set if $G[S]$ is connected and successive forces (a colored vertex with exactly one uncolored neighbor colors it) color all of $G$; $Z_C^G(x)=\\sum_S x^{|S|}$ over connected forcing sets. Deleting the cycle edges leaves trees, each containing one cycle vertex and rooted there; $D_v$ is the set of children of $v$, $T_v$ the subtree at $v$, and $T_v$ is a path if every vertex in it has at most one child. Define $F_v^0=x\\prod_{u\\in D_v}F_u$, $F_v^1=x\\sum_{u\\in D_v,\\,T_u\\text{ path}}\\prod_{w\\in D_v\\setminus\\{u\\}}F_w$, $F_v=F_v^0+F_v^1$ (empty product 1, empty sum 0). For a proper consecutive set $A$ of $2,\\dots,m-1$ cycle vertices, with the gap read in a fixed orientation as $v_0,\\dots,v_{g+1}$, $g=m-|A|$, $v_0,v_{g+1}\\in A$: for endpoint states $(a,b)\\in\\{0,1\\}^2$ mark position $0$ if $a=1$, position $g+1$ if $b=1$, and each position $i\\in\\{1,\\dots,g\\}$ with $D_{v_i}\\neq\\emptyset$. $E(A)$ is the set of pairs $(a,b)$ for which every $T_{v_i}$ ($1\\le i\\le g$) is a path and no two marked positions differ by more than 1. Then $Z_C^G(x)=\\prod_{v\\in C}F_v+\\sum_A\\big(\\prod_{v\\in A\\setminus\\{v_0,v_{g+1}\\}}F_v\\big)\\sum_{(a,b)\\in E(A)}F_{v_0}^aF_{v_{g+1}}^b$, where each proper arc (gap length $g\\in[1,m-2]$ and starting vertex) occurs once.",
+     "motivation": "Mukherjee and Ray's Problem 5.2 asks for the connected zero forcing polynomial of a unicyclic graph. A closed formula is needed to study its extremal behavior and shape.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It extends Levinstein's tadpole formula and builds on Brimkov's analysis of omitted segments, as stated in the note; it answers the first part of Mukherjee–Ray Problem 5.2.",
+     "contribution": "The proof classifies connected forcing sets of a unicyclic graph by the arc of the cycle they select: either the full cycle or a proper arc, with the rest of the cycle forced around. The trees hanging off the cycle are counted by the recursive weights $F_v$. The gap conditions (path trees, marked positions at distance at most 1) say when forcing can pass through the unselected gap. The author's computer check confirms the identity on all unicyclic graphs of order 3 to 10."
+    },
+    "zh": {
+     "title": "单圈图连通零强迫多项式的间隙检验公式",
+     "statement": "设 $G$ 为有限连通简单图，恰有一个圈 $C$，长度 $m\\ge3$。若 $G[S]$ 连通且逐次强迫（已染色顶点恰有一个未染色邻点时将其染色）可染遍 $G$，则称 $S$ 为连通强迫集；$Z_C^G(x)=\\sum_S x^{|S|}$，对所有连通强迫集求和。删去圈边后得到若干树，每棵含一个圈顶点并以其为根；$D_v$ 为 $v$ 的子顶点集，$T_v$ 为以 $v$ 为根的子树，若 $T_v$ 中每个顶点至多有一个子顶点则称 $T_v$ 为路径。定义 $F_v^0=x\\prod_{u\\in D_v}F_u$，$F_v^1=x\\sum_{u\\in D_v,\\,T_u\\text{为路径}}\\prod_{w\\in D_v\\setminus\\{u\\}}F_w$，$F_v=F_v^0+F_v^1$（空积为 1，空和为 0）。对圈上由 $2,\\dots,m-1$ 个顶点构成的真连续弧 $A$，按固定方向把间隙记为 $v_0,\\dots,v_{g+1}$，$g=m-|A|$，$v_0,v_{g+1}\\in A$：对端点状态 $(a,b)\\in\\{0,1\\}^2$，若 $a=1$ 则标记位置 $0$，若 $b=1$ 则标记位置 $g+1$，并标记每个满足 $D_{v_i}\\neq\\emptyset$ 的位置 $i\\in\\{1,\\dots,g\\}$。$E(A)$ 为满足下列条件的 $(a,b)$ 之集：每个 $T_{v_i}$（$1\\le i\\le g$）都是路径，且任意两个被标记位置相差不超过 1。则 $Z_C^G(x)=\\prod_{v\\in C}F_v+\\sum_A\\big(\\prod_{v\\in A\\setminus\\{v_0,v_{g+1}\\}}F_v\\big)\\sum_{(a,b)\\in E(A)}F_{v_0}^aF_{v_{g+1}}^b$，其中每条真弧（间隙长度 $g\\in[1,m-2]$ 与起点）恰出现一次。",
+     "motivation": "Mukherjee 与 Ray 的问题 5.2 要求确定单圈图的连通零强迫多项式。要研究其极值行为与形状，需要一个封闭公式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。如该文所述，它推广了 Levinstein 的 tadpole 公式，并建立在 Brimkov 对省略段的分析之上；它回答了 Mukherjee–Ray 问题 5.2 的第一部分。",
+     "contribution": "证明按连通强迫集所选取的圈上弧进行分类：整个圈或一条真弧，圈的其余部分被依次强迫。悬挂在圈上的树由递归权 $F_v$ 计数。间隙条件（树为路径、被标记位置距离至多为 1）刻画强迫能否穿过未选取的间隙。作者的计算机验证在 3 至 10 阶的所有单圈图上确认了该恒等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the explicit foundational identity, but its statement is long and technical, so it is better attacked after a concrete example.",
+     "zh": "这是基础的显式恒等式，但陈述冗长且技术性强，宜在熟悉具体例子后再处理。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsCFS (induced connected, only forcing-closed superset is univ) is the forcing closure. kids via depth-to-cycle gives the rooted forest; Fpair gives F^0=x∏F_u and F^1=x Σ_{T_u path}∏_{w≠u}F_w. The sum over g in [1,m-2], s<m, interior indices g+2..m-1, marks at 0/g+1/nonempty-children positions, path condition on 1..g and pairwise distance ≤1 reproduces E(A); the full-cycle product is separate. Hypotheses (connected, |E|=|V|, m≥3 cycle enumeration) are satisfiable and equal 'unique cycle'."
+   },
+   "provenance": {
+    "whole_key": "b255b0ff3d6a2f949bcba44a9334b2c56d7913a6cfbb855af5c675321e63dcf2",
+    "child_key": "8c695df5584950bbbce9797034cf24b71c880e3dc559f67bef20dd414ca84708",
+    "whole_proposal_sha256": "db3bbc535010b5d2789202a377f4538b13c40093c6fa0dc2deb38f3e58b85a9e",
+    "whole_audit_sha256": "95effa13243046c1b72beec930f422f3920c88d391ba882ca1f402e91bb5bc8f",
+    "proposal_sha256": "0468053702dc523559dab2fc230a99e57f6c495bb9661a275a7edb851883fb7e",
+    "audit_sha256": "b582807ef9d4ba2db798f3ee40529edcf7d07c3e9c666199ca98b3c7f8415b77"
+   }
+  },
+  {
+   "id": "direct-edc7dc88bfd23f460b778e9f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "5019081e272ec1ed0f0574a783f48e76b2086b765ac287768ba6ae29afa2c55e",
+    "bytes": 14420,
+    "locator": "quote_1: bytes 7110..7281 sha256 dabde8cb235d3a8052bf158be3e3c0d09bf8379cb0b55fe7cb5b41776c712bad"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Connected forcing set (source §1): G[S] connected and successive forces color all of G.\n-- Encoded: the only forcing-closed set containing S is the whole vertex set.\ndef IsCFS {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  (G.induce S).Connected ∧\n  ∀ T : Set V, S ⊆ T →\n    (∀ v ∈ T, ∀ w, G.Adj v w → w ∉ T → (∀ u, G.Adj v u → u ≠ w → u ∈ T) → w ∈ T) →\n    T = Set.univ\n\n-- z_d(G): coefficient of x^d in Z_C^G(x), the number of connected forcing sets of size d\nnoncomputable def zc {V : Type} [Fintype V] (G : SimpleGraph V) (d : ℕ) : ℕ :=\n  (Finset.univ.filter (fun S : Finset V => S.card = d ∧ IsCFS G (S : Set V))).card\n\n-- unicyclic: connected, with as many edges as vertices (exactly one cycle)\ndef IsUnicyclic {V : Type} [Fintype V] (G : SimpleGraph V) : Prop :=\n  G.Connected ∧ Nat.card G.edgeSet = Fintype.card V\n\n-- number of leaves (degree-one vertices)\nnoncomputable def leafCount {V : Type} (G : SimpleGraph V) : ℕ :=\n  Set.ncard {v : V | (G.neighborSet v).ncard = 1}\n\n-- the class of unicyclic graphs of order n with p leaves\ndef InClass (n p : ℕ) (G : SimpleGraph (Fin n)) : Prop :=\n  IsUnicyclic G ∧ leafCount G = p\n\ndef wishpool_target_prop : Prop :=\n  ∀ n p : ℕ, 1 ≤ p → p + 3 ≤ n →\n    ((∃ G : SimpleGraph (Fin n), InClass n p G ∧\n        ∀ H : SimpleGraph (Fin n), InClass n p H → ∀ d, zc G d ≤ zc H d) ↔ p = 1) ∧\n    ((∃ G : SimpleGraph (Fin n), InClass n p G ∧\n        ∀ H : SimpleGraph (Fin n), InClass n p H → ∀ d, zc H d ≤ zc G d) ↔ (p = 1 ∧ n ≤ 6))\n",
+   "target_sha256": "16986e98dd489dd590294f9a22882704157c4b9e758dcf51e5a39447ffe383bf",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "16986e98dd489dd590294f9a22882704157c4b9e758dcf51e5a39447ffe383bf",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:25:11.891279322Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Connected forcing set and Z_C^G as in the note: S is a connected forcing set if G[S] is connected and successive forces color all of G. z_d(G) is the number of connected forcing sets of size d. A least (greatest) polynomial in a class exists if some graph's coefficient vector is <= (>=) that of every graph in the class in every degree. A unicyclic graph is connected with a unique cycle (equivalently connected with |E|=|V|). Leaves are degree-one vertices.",
+     "domains": "n, p natural numbers with 1<=p<=n-3 (so n>=4); graphs on n vertices.",
+     "quantifiers": "For all n and p with 1<=p<=n-3: [least polynomial exists in the class of unicyclic graphs of order n with p leaves] iff p=1; and [greatest exists] iff (p=1 and n<=6).",
+     "assumptions": "1<=p<=n-3; class is unicyclic graphs of order n with exactly p leaves; comparison is coefficientwise over all degrees.",
+     "conclusions": "Least exists iff p=1; greatest exists iff p=1 and n<=6.",
+     "boundaries": "n=4,p=1: single graph, so both extrema exist. p=n-3 included. n=6,p=1: greatest exists (m=5). n>=7,p=1: no greatest.",
+     "nonvacuity": "Classes are nonempty: triangle with p leaves attached and a path, etc. Verified by the author's check.py for orders 3..10; e.g. order 6, one leaf: vectors (4,6,6,4) vs (5,7,8,5) for m=4,5 in degrees 2..5.",
+     "why_useful": "Answers Problem 5.2's extremal question and extends the five-vertex two-leaf obstruction of Ma-Zhang to all orders and leaf counts.",
+     "prerequisites": "Theorem 1 not needed for the multi-leaf case; z_{n-1}=p+m-r (omitting one vertex), Levinstein's tadpole formula for one leaf, Brimkov results on forcing after deleting one vertex."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Existence of coefficientwise least and greatest connected zero forcing polynomials among unicyclic graphs",
+     "statement": "A set $S$ of vertices is a connected forcing set if $G[S]$ is connected and successive forces (a colored vertex with exactly one uncolored neighbor colors it) color all of $G$; $z_d(G)$ is the number of connected forcing sets of size $d$, the coefficient of $x^d$ in $Z_C^G(x)$. A unicyclic graph is a connected graph with a unique cycle (equivalently $|E|=|V|$); leaves are degree-one vertices. In a class of graphs, a least (greatest) polynomial exists if some member $G_0$ satisfies $z_d(G_0)\\le z_d(H)$ ($\\ge$) for every $H$ in the class and every degree $d$. For all $n,p$ with $1\\le p\\le n-3$, consider the class of unicyclic graphs of order $n$ with exactly $p$ leaves. A least polynomial exists in this class if and only if $p=1$; a greatest polynomial exists if and only if $p=1$ and $n\\le6$.",
+     "motivation": "Mukherjee and Ray's Problem 5.2 also asks about the extremal behavior of the connected zero forcing polynomial of unicyclic graphs. The result extends the five-vertex two-leaf obstruction of Ma and Zhang to all orders and leaf counts.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It uses Levinstein's tadpole formula, Ma–Zhang Corollary 6 (order 5, two leaves), and Brimkov / Brimkov–Davila–Schuerger for the coefficient $z_{n-1}$; it answers the extremal part of Mukherjee–Ray Problem 5.2.",
+     "contribution": "For two or more leaves, comparison of the coefficient $z_{n-1}=p+m-r$ (from omitting one vertex) together with other low-degree coefficients shows that no single graph is simultaneously least or greatest. For one leaf, the class consists of tadpoles, and Levinstein's formula identifies a least member and shows a greatest member exists only up to order six; for example, at order 6 the cycle lengths $m=4,5$ give coefficient vectors $(4,6,6,4)$ and $(5,7,8,5)$ in degrees 2 to 5. For order at least 7 the coefficients of different tadpoles cross, so no greatest exists."
+    },
+    "zh": {
+     "title": "单圈图中连通零强迫多项式按系数的最小与最大元的存在性",
+     "statement": "若 $G[S]$ 连通且逐次强迫（已染色顶点恰有一个未染色邻点时将其染色）可染遍 $G$，则称顶点集 $S$ 为连通强迫集；$z_d(G)$ 为大小为 $d$ 的连通强迫集个数，即 $Z_C^G(x)$ 中 $x^d$ 的系数。单圈图是恰有一个圈的连通图（等价于 $|E|=|V|$）；叶为度为 1 的顶点。在某图类中，若存在成员 $G_0$ 使对类中每个 $H$ 及每个次数 $d$ 都有 $z_d(G_0)\\le z_d(H)$（$\\ge$），则称该类存在最小（最大）多项式。对所有满足 $1\\le p\\le n-3$ 的 $n,p$，考虑 $n$ 阶且恰有 $p$ 片叶的单圈图类。该类存在最小多项式当且仅当 $p=1$；存在最大多项式当且仅当 $p=1$ 且 $n\\le6$。",
+     "motivation": "Mukherjee 与 Ray 的问题 5.2 还询问单圈图连通零强迫多项式的极值行为。该结果把 Ma 与 Zhang 的五顶点双叶障碍推广到所有阶数与叶数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。证明使用 Levinstein 的 tadpole 公式、Ma–Zhang 推论 6（5 阶、两片叶），以及 Brimkov / Brimkov–Davila–Schuerger 关于系数 $z_{n-1}$ 的结果；它回答了 Mukherjee–Ray 问题 5.2 的极值部分。",
+     "contribution": "对于两片或更多叶，比较系数 $z_{n-1}=p+m-r$（来自去掉一个顶点）及其他低次系数，说明不存在同时为最小或最大的单个图。对于一片叶，该类由 tadpole 图构成，Levinstein 公式给出最小元，并表明最大元仅在阶数不超过 6 时存在；例如 6 阶时，圈长 $m=4,5$ 在 2 至 5 次的系数向量分别为 $(4,6,6,4)$ 与 $(5,7,8,5)$。阶数至少为 7 时，不同 tadpole 图的系数相交，故不存在最大元。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is a two-part iff classification over all orders and leaf counts, needing coefficient comparisons for many graph families.",
+     "zh": "这是对所有阶数和叶数的双向等价分类，需要对多类图比较系数。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Quantifies n,p with 1≤p, p+3≤n (no truncated subtraction); least exists iff p=1 and greatest iff p=1 and n≤6, coefficientwise over all d among unicyclic graphs on Fin n with p degree-one vertices. This is exactly Theorem 2; classes are nonempty and the iff is not trivially encoded."
+   },
+   "provenance": {
+    "whole_key": "b255b0ff3d6a2f949bcba44a9334b2c56d7913a6cfbb855af5c675321e63dcf2",
+    "child_key": "2053c1a0117a4f9f9545cbf73b8b4a1c239b4bc2bf9c08dcbd4b1cd39d98105b",
+    "whole_proposal_sha256": "db3bbc535010b5d2789202a377f4538b13c40093c6fa0dc2deb38f3e58b85a9e",
+    "whole_audit_sha256": "95effa13243046c1b72beec930f422f3920c88d391ba882ca1f402e91bb5bc8f",
+    "proposal_sha256": "8a77168267b52f83a9b1ac3b097c272c19832c40d78849d83bb71b25cab7d147",
+    "audit_sha256": "9e6d823e5fff91b6c93bbbde931df0be52b795f347a71ca66489d380e69af748"
+   }
+  },
+  {
+   "id": "direct-fe981a99e28fe3d4b86e4ca3",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "5019081e272ec1ed0f0574a783f48e76b2086b765ac287768ba6ae29afa2c55e",
+    "bytes": 14420,
+    "locator": "quote_1: bytes 10457..10652 sha256 35aff8dcc45f6867dc1c80c0c8a41d155431335b9c36e23e47f4ac61a2b76647"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Connected forcing set (source §1): G[S] connected and successive forces color all of G.\n-- Encoded: the only forcing-closed set containing S is the whole vertex set.\ndef IsCFS {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  (G.induce S).Connected ∧\n  ∀ T : Set V, S ⊆ T →\n    (∀ v ∈ T, ∀ w, G.Adj v w → w ∉ T → (∀ u, G.Adj v u → u ≠ w → u ∈ T) → w ∈ T) →\n    T = Set.univ\n\n-- z_d(G): coefficient of x^d in Z_C^G(x), the number of connected forcing sets of size d\nnoncomputable def zc {V : Type} [Fintype V] (G : SimpleGraph V) (d : ℕ) : ℕ :=\n  (Finset.univ.filter (fun S : Finset V => S.card = d ∧ IsCFS G (S : Set V))).card\n\n-- unicyclic: connected, with as many edges as vertices (exactly one cycle)\ndef IsUnicyclic {V : Type} [Fintype V] (G : SimpleGraph V) : Prop :=\n  G.Connected ∧ Nat.card G.edgeSet = Fintype.card V\n\n-- number of leaves (degree-one vertices)\nnoncomputable def leafCount {V : Type} (G : SimpleGraph V) : ℕ :=\n  Set.ncard {v : V | (G.neighborSet v).ncard = 1}\n\n-- unimodal coefficient sequence: nondecreasing up to a mode k, nonincreasing afterwards\ndef Unimodal (z : ℕ → ℕ) : Prop :=\n  ∃ k : ℕ, (∀ i j, i ≤ j → j ≤ k → z i ≤ z j) ∧ (∀ i j, k ≤ i → i ≤ j → z j ≤ z i)\n\n-- the coefficient differences of G and H change sign at least twice\n-- (strictly alternating at three degrees d1 < d2 < d3)\ndef CrossTwice {V W : Type} [Fintype V] [Fintype W] (G : SimpleGraph V) (H : SimpleGraph W) : Prop :=\n  ∃ d1 d2 d3 : ℕ, d1 < d2 ∧ d2 < d3 ∧\n    ((zc G d1 < zc H d1 ∧ zc H d2 < zc G d2 ∧ zc G d3 < zc H d3) ∨\n     (zc H d1 < zc G d1 ∧ zc G d2 < zc H d2 ∧ zc H d3 < zc G d3))\n\ndef wishpool_target_prop : Prop :=\n  (∀ (n : ℕ) (G : SimpleGraph (Fin n)), IsUnicyclic G → leafCount G = 1 → Unimodal (zc G)) ∧\n  (∀ n : ℕ, 7 ≤ n → ∃ G H : SimpleGraph (Fin n),\n      IsUnicyclic G ∧ leafCount G = 1 ∧ IsUnicyclic H ∧ leafCount H = 1 ∧ CrossTwice G H) ∧\n  (∃ (n : ℕ) (G H : SimpleGraph (Fin n)),\n      IsUnicyclic G ∧ IsUnicyclic H ∧ 0 < leafCount G ∧ 0 < leafCount H ∧\n      leafCount G ≠ leafCount H ∧ CrossTwice G H)\n",
+   "target_sha256": "b8f4fa66906867cdc5b051d3f1aff65c7b552d3ba0c42b91b929f9f61bdcea4a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b8f4fa66906867cdc5b051d3f1aff65c7b552d3ba0c42b91b929f9f61bdcea4a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:25:20.775840529Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Z_C^G, z_d as in the note (number of connected forcing sets of size d). Unimodal: there is a mode k with z_d nondecreasing for d<=k and nonincreasing for d>=k. Two graphs' coefficients cross at least twice: the sign of the coefficient difference changes at least twice; encoded as degrees d1<d2<d3 with strictly alternating differences (the paper's witnesses have differences 1,-1,1 and 4,-1,1).",
+     "domains": "Unicyclic graphs (connected, one cycle) on n vertices; leaf = degree-one vertex; degrees d natural numbers.",
+     "quantifiers": "(i) For every unicyclic graph with exactly one leaf, its coefficient sequence is unimodal. (ii) For every n>=7 there exist two one-leaf unicyclic graphs of order n whose coefficients cross at least twice. (iii) There exist unicyclic graphs with different positive leaf counts whose coefficients cross at least twice.",
+     "assumptions": "(i) one leaf; (ii) n>=7; (iii) none beyond unicyclic with distinct positive leaf counts.",
+     "conclusions": "Unimodality for one leaf; existence of crossing pairs of one-leaf graphs for every n>=7; existence of a crossing pair with different positive leaf counts (the 4-cycle with a two-edge tail vs the triangle with one leaf per vertex, orders 6, differences 4,-1,1 in degrees 2,3,5).",
+     "boundaries": "n=7 is the smallest order claimed (m=n-1,n-2 give differences 1,-1,1 at degrees 2,4,n-1). Orders <=6 are not claimed to have crossings for one leaf. Part (iii) is stated as an existence claim; the paper's witnesses are in the proof.",
+     "nonvacuity": "Witness pair for n>=7 is the one-leaf tadpoles with m=n-1 and m=n-2; the proof gives explicit polynomials via Levinstein's formula. Part (iii): 4-cycle with two-edge tail vs triangle with a leaf on each vertex (polynomial x^3(1+x)^3+3x^2(2x+x^2)).",
+     "why_useful": "Settles unimodality for one-leaf unicyclic graphs and shows that pointwise comparison of polynomials fails (addresses Mukherjee-Ray Problem 6.7); unimodality for arbitrary unicyclic graphs stays open.",
+     "prerequisites": "Levinstein's tadpole formula (Z = x^m Q + sum x^k(m-k+kQ)), Theorem 1 for the three-leaf example, monotonicity of coefficients."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unimodality for one-leaf unicyclic graphs and crossings of coefficients",
+     "statement": "With $z_d(G)$ the number of connected forcing sets of size $d$ in $G$ (the coefficient of $x^d$ in $Z_C^G(x)$), a sequence is unimodal if there is $k$ with $z_d$ nondecreasing for $d\\le k$ and nonincreasing for $d\\ge k$. Two graphs' coefficients cross at least twice if there are degrees $d_1<d_2<d_3$ at which the coefficient difference $z_d(G)-z_d(H)$ strictly alternates in sign. Unicyclic graphs are connected with a unique cycle; leaves are degree-one vertices. Claims: (i) every unicyclic graph with exactly one leaf has a unimodal coefficient sequence; (ii) for every $n\\ge7$ there exist two one-leaf unicyclic graphs of order $n$ whose coefficients cross at least twice; (iii) there exist unicyclic graphs with different positive leaf counts whose coefficients cross at least twice.",
+     "motivation": "Levinstein found a log-concavity counterexample for this polynomial family, and Mukherjee and Ray ask about unimodality (Problem 6.6) and about comparing polynomials (Problem 6.7). Crossing coefficients show that pointwise comparison of the polynomials fails.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Levinstein's tadpole formula; it relates to Levinstein's log-concavity counterexample and addresses Mukherjee–Ray Problem 6.7.",
+     "contribution": "For one leaf the graph is a tadpole, and Levinstein's formula $Z=x^mQ+\\sum_k x^k(m-k+kQ)$ gives explicit coefficients, from which unimodality follows. For $n\\ge7$ the tadpoles with $m=n-1$ and $m=n-2$ have coefficient differences $1,-1,1$ at degrees $2,4,n-1$. For different leaf counts, the 4-cycle with a two-edge tail and the triangle with one leaf on each vertex (polynomial $x^3(1+x)^3+3x^2(2x+x^2)$, via the gap formula) have differences $4,-1,1$ at degrees $2,3,5$."
+    },
+    "zh": {
+     "title": "单叶单圈图的单峰性与系数交叉",
+     "statement": "设 $z_d(G)$ 为 $G$ 中大小为 $d$ 的连通强迫集个数（即 $Z_C^G(x)$ 中 $x^d$ 的系数）。若存在 $k$ 使 $z_d$ 在 $d\\le k$ 时不减、在 $d\\ge k$ 时不增，则称该序列单峰。若存在次数 $d_1<d_2<d_3$ 使系数差 $z_d(G)-z_d(H)$ 的符号严格交替，则称两图的系数至少交叉两次。单圈图为恰有一个圈的连通图；叶为度为 1 的顶点。断言：(i) 每个恰有一片叶的单圈图其系数序列单峰；(ii) 对每个 $n\\ge7$，存在两个 $n$ 阶单叶单圈图，其系数至少交叉两次；(iii) 存在叶数不同且为正的单圈图，其系数至少交叉两次。",
+     "motivation": "Levinstein 曾为该多项式族给出对数凹性的反例，Mukherjee 与 Ray 提出了单峰性（问题 6.6）和多项式比较（问题 6.7）。系数交叉说明多项式之间的逐点比较不成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，使用 Levinstein 的 tadpole 公式；与 Levinstein 的对数凹性反例相关，并回应 Mukherjee–Ray 问题 6.7。",
+     "contribution": "单叶时图为 tadpole 图，Levinstein 公式 $Z=x^mQ+\\sum_k x^k(m-k+kQ)$ 给出显式系数，由此推出单峰性。当 $n\\ge7$ 时，$m=n-1$ 与 $m=n-2$ 的 tadpole 图在 $2,4,n-1$ 次的系数差为 $1,-1,1$。对于叶数不同的情形，带两条边尾巴的 4 圈与每个顶点各挂一片叶的三角形（多项式 $x^3(1+x)^3+3x^2(2x+x^2)$，由间隙公式得出）在 $2,3,5$ 次的系数差为 $4,-1,1$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is concrete: the one-leaf case reduces to explicit tadpole polynomials and the crossings come from small, checkable witnesses.",
+     "zh": "它很具体：单叶情形化为显式的 tadpole 多项式，交叉由小的可验证例子给出。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-8fc6c8aefcfc84a57a288b7b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part (i) unimodality for every one-leaf unicyclic graph over all degrees; (ii) for every n≥7 two one-leaf graphs with CrossTwice; (iii) existence of two graphs with distinct positive leaf counts crossing twice. This matches the corollary text and the proof's witnesses."
+   },
+   "provenance": {
+    "whole_key": "b255b0ff3d6a2f949bcba44a9334b2c56d7913a6cfbb855af5c675321e63dcf2",
+    "child_key": "1d8f0dd8b82e7b61ba03f672246cfdd97e3c22281af62252140969dfe6e3793a",
+    "whole_proposal_sha256": "db3bbc535010b5d2789202a377f4538b13c40093c6fa0dc2deb38f3e58b85a9e",
+    "whole_audit_sha256": "95effa13243046c1b72beec930f422f3920c88d391ba882ca1f402e91bb5bc8f",
+    "proposal_sha256": "b35f6ba55ff61fefbdb393df0dda73acd7ddc5e42525b2c8fa3eb5b9ae60a77e",
+    "audit_sha256": "93807f8f9faf7b48b252c5a34fea1127c5d763861298ceb6238610441ee85e83"
+   }
+  },
+  {
+   "id": "direct-917ce5c4637db75556a45c26",
+   "candidate": "c4",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "5019081e272ec1ed0f0574a783f48e76b2086b765ac287768ba6ae29afa2c55e",
+    "bytes": 14420,
+    "locator": "quote_1: bytes 11460..11553 sha256 4e21728b0a2c506839f2614026b00f0de9ff8389f3a5d0b696f9b9168d84e4f7"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Connected forcing set (source §1): G[S] connected and successive forces color all of G.\n-- Encoded: the only forcing-closed set containing S is the whole vertex set.\ndef IsCFS {V : Type} (G : SimpleGraph V) (S : Set V) : Prop :=\n  (G.induce S).Connected ∧\n  ∀ T : Set V, S ⊆ T →\n    (∀ v ∈ T, ∀ w, G.Adj v w → w ∉ T → (∀ u, G.Adj v u → u ≠ w → u ∈ T) → w ∈ T) →\n    T = Set.univ\n\n-- z_d(G): coefficient of x^d in Z_C^G(x), the number of connected forcing sets of size d\nnoncomputable def zc {V : Type} [Fintype V] (G : SimpleGraph V) (d : ℕ) : ℕ :=\n  (Finset.univ.filter (fun S : Finset V => S.card = d ∧ IsCFS G (S : Set V))).card\n\n-- unicyclic: connected, with as many edges as vertices (exactly one cycle)\ndef IsUnicyclic {V : Type} [Fintype V] (G : SimpleGraph V) : Prop :=\n  G.Connected ∧ Nat.card G.edgeSet = Fintype.card V\n\n-- unimodal coefficient sequence: nondecreasing up to a mode k, nonincreasing afterwards\ndef Unimodal (z : ℕ → ℕ) : Prop :=\n  ∃ k : ℕ, (∀ i j, i ≤ j → j ≤ k → z i ≤ z j) ∧ (∀ i j, k ≤ i → i ≤ j → z j ≤ z i)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), IsUnicyclic G → Unimodal (zc G)\n",
+   "target_sha256": "ec42b02d3fdf4eec559a61bc67a1cbac7834499934041fa441c51b202c55d82d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ec42b02d3fdf4eec559a61bc67a1cbac7834499934041fa441c51b202c55d82d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:26:48.008712245Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "Connected forcing set: G[S] connected and successive forces color all of G. z_d(G) = number of connected forcing sets of size d (coefficient of x^d in Z_C^G). Unimodal: exists k with z_d nondecreasing for d<=k and nonincreasing for d>=k. Unicyclic: connected with exactly one cycle (equivalently |E|=|V|).",
+     "domains": "G a finite simple graph on Fin n, n a natural number; d natural numbers.",
+     "quantifiers": "For all n and all unicyclic graphs G on Fin n, the sequence (z_d(G))_d is unimodal.",
+     "assumptions": "G unicyclic; no restriction on leaf count.",
+     "conclusions": "The coefficient sequence of Z_C^G is unimodal for every unicyclic graph. Truth unknown: the note proves it only for one leaf and says the general case remains undecided (Mukherjee-Ray Problem 6.6).",
+     "boundaries": "All leaf counts including zero (cycles) and many leaves; degrees outside 0..n have z_d=0 and are included in the sequence, compatible with unimodality.",
+     "nonvacuity": "Unicyclic graphs exist for every n>=3 (cycles, tadpoles); the one-leaf case is proved true in the note, so the statement is non-trivial and not known false.",
+     "why_useful": "Would give a shape property of the connected zero forcing polynomial of all unicyclic graphs, extending the one-leaf result.",
+     "prerequisites": "Theorem 1 gap formula for the polynomial; the one-leaf unimodality result."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Open question: unimodality of the connected zero forcing polynomial for all unicyclic graphs",
+     "statement": "For a finite simple graph $G$, let $z_d(G)$ be the number of connected forcing sets of size $d$ (sets $S$ with $G[S]$ connected whose successive forces color all of $G$), the coefficient of $x^d$ in $Z_C^G(x)$. Unimodal means there is $k$ with $z_d$ nondecreasing for $d\\le k$ and nonincreasing for $d\\ge k$. Question: for every $n$ and every unicyclic graph $G$ of order $n$ (connected with exactly one cycle, any number of leaves), is $(z_d(G))_d$ unimodal? The truth is not known.",
+     "motivation": "Unimodality would give a shape property for the connected zero forcing polynomial of all unicyclic graphs, extending the one-leaf case; it is Problem 6.6 of Mukherjee and Ray.",
+     "credit": "Posed as Problem 6.6 of Mukherjee and Ray; the note by Ma and Zhang states that it remains undecided.",
+     "contribution": "Known: unimodality holds for every unicyclic graph with one leaf, via Levinstein's tadpole formula. The gap formula gives an explicit expression for the general polynomial, but the note does not decide the general case, which remains open."
+    },
+    "zh": {
+     "title": "开放问题：所有单圈图连通零强迫多项式的单峰性",
+     "statement": "对有限简单图 $G$，令 $z_d(G)$ 为大小为 $d$ 的连通强迫集个数（$G[S]$ 连通且逐次强迫可染遍 $G$ 的集合 $S$），即 $Z_C^G(x)$ 中 $x^d$ 的系数。单峰指存在 $k$ 使 $z_d$ 在 $d\\le k$ 时不减、在 $d\\ge k$ 时不增。问题：对每个 $n$ 及每个 $n$ 阶单圈图 $G$（连通且恰有一个圈，叶数任意），序列 $(z_d(G))_d$ 是否单峰？真伪未知。",
+     "motivation": "单峰性将给出所有单圈图连通零强迫多项式的形状性质，推广单叶情形；这是 Mukherjee 与 Ray 的问题 6.6。",
+     "credit": "由 Mukherjee 与 Ray 作为问题 6.6 提出；Ma 与 Zhang 的文章指出该问题仍未解决。",
+     "contribution": "已知：借助 Levinstein 的 tadpole 公式，每个单叶单圈图都满足单峰性。间隙公式给出一般多项式的显式表达，但该文未判定一般情形，该问题仍然开放。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is an open problem, undecided even by the note's explicit formula.",
+     "zh": "这是开放问题，即使有该文的显式公式也尚未判定。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-8fc6c8aefcfc84a57a288b7b"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-fe981a99e28fe3d4b86e4ca3"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The paper says unimodality for arbitrary unicyclic graphs (MR Problem 6.6) 'remains undecided here', so open_question with source_form open-question is right. The Lean statement is the unrestricted universal unimodality claim over unicyclic graphs, consistent with c3's definitions, and is neither known true nor refuted by the paper (only the one-leaf case is proved). The earlier audit's omission is resolved."
+   },
+   "provenance": {
+    "whole_key": "b255b0ff3d6a2f949bcba44a9334b2c56d7913a6cfbb855af5c675321e63dcf2",
+    "child_key": "2ae35a9b40c7401c3e10d9eb02f21e15768e379d78b349e0ec1b627ccdfa2c5a",
+    "whole_proposal_sha256": "db3bbc535010b5d2789202a377f4538b13c40093c6fa0dc2deb38f3e58b85a9e",
+    "whole_audit_sha256": "95effa13243046c1b72beec930f422f3920c88d391ba882ca1f402e91bb5bc8f",
+    "proposal_sha256": "ebcbe86e8bf0fe5354f0ac3d33702de5854f679761976cb050fa3ceb1b8c80e8",
+    "audit_sha256": "219a2839570b5c88967b4c0f71ac028715931917f1adeb90786037ee49a24090"
+   },
+   "source_form": "open-question"
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
