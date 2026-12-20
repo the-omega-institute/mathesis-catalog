@@ -532,6 +532,19 @@ Chinese credit). The publication request carries the English credit only, so a
 formula in the Chinese credit holds the publication with
 `/review/reading/zh/credit` before anything is sent.
 
+For a historical original whose frozen publication predates these display rules,
+an explicit `review` entry in `lean4human-editorial-text.json` can reword only the
+source-review motivation, contribution and credit. It pins the source and Target
+digests, original source repository/target identity, and the digest of the complete
+old bilingual review reading (`original_sha256`, canonical sorted compact JSON).
+Both locales supply exactly those three plain-text fields in `replacement`.
+Mathematical clauses, source/Target bytes and the original publication request
+retain their bytes. The review provenance identifies the display adaptation.
+The existing replay protocol still resolves uncertain outcomes on old bytes;
+only a definite saved validation rejection authorizes replacing an unaccepted
+request, retaining it in `rejectedRequestPaths`. An already submitted review must
+confirm the exact replacement through its existing same-owner protocol.
+
 `.github/workflows/lean4human-sync.yml` runs a secret-free plan by default on
 manual dispatch. Publication controls and public result collection have independent,
 default-off automation switches. `SYNC_AUTOMATION=enabled` selects delivery

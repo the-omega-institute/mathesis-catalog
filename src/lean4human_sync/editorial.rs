@@ -87,6 +87,28 @@ fn texts(root: &Path) -> Result<BTreeMap<String, Value>> {
                 )?;
             }
         }
+        if let Some(review) = entry.get("review") {
+            fields += 1;
+            hash(&review["original_sha256"])?;
+            let replacement = &review["replacement"];
+            ensure(
+                object(replacement)?.len() == 2,
+                "review reading requires both locales",
+            )?;
+            for locale in ["en", "zh"] {
+                ensure(
+                    object(&replacement[locale])?.len() == 3,
+                    "review reading accepts only motivation, contribution and credit",
+                )?;
+                for field in ["motivation", "contribution", "credit"] {
+                    let text = checked_text(&replacement[locale][field], 30000)?;
+                    ensure(
+                        text.len() >= 20 && !super::plain_text::contains_formula(text),
+                        "review reading requires sufficient plain-language text",
+                    )?;
+                }
+            }
+        }
         ensure(fields > 0, "editorial text entry replaces no field")?;
         ensure(
             texts.insert(identity.to_owned(), entry.clone()).is_none(),
@@ -108,6 +130,40 @@ pub(super) fn paragraphs(value: &str) -> Option<(&str, &str)> {
 /// that original carries exactly that replacement.
 pub(super) fn review_text(root: &Path, identity: &str) -> Result<Option<Value>> {
     Ok(texts(root)?.remove(identity))
+}
+
+// This explicit display-only mapping supports historical publications whose
+// frozen value predates the receiver's plain-text rule. Its complete old reading
+// and original source/Target must match; publication requests stay immutable.
+pub(super) fn review_reading(
+    packet: &Value,
+    original: &Value,
+    text: Option<&Value>,
+) -> Result<Value> {
+    let Some(entry) = text.filter(|entry| entry.get("review").is_some()) else {
+        return Ok(original.clone());
+    };
+    // The frozen source URL contains the original repository; do not select a
+    // current inventory row, whose display or source version may have advanced.
+    let source_repository = s(&packet["source"]["url"])
+        .strip_prefix("https://github.com/")
+        .and_then(|url| url.split_once("/blob/"))
+        .map(|(repository, _)| repository)
+        .ok_or_else(|| {
+            Error::Invalid("review reading requires original source repository".into())
+        })?;
+    let identity = format!(
+        "{source_repository}/{}",
+        s(&packet["curation"]["entry"]["id"])
+    );
+    ensure(
+        entry["identity"] == identity
+            && entry["source_sha256"] == packet["source"]["sha256"]
+            && entry["target_sha256"] == packet["context"]["targetDigest"]
+            && entry["review"]["original_sha256"] == digest(original),
+        "review reading no longer matches original identity, source, Target or reading",
+    )?;
+    Ok(entry["review"]["replacement"].clone())
 }
 
 /// The digest an editorial text entry pins: the exact curated strings it replaces.

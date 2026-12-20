@@ -364,7 +364,12 @@ fn adapt_curated(packet: &Value, text: Option<&Value>) -> Result<Value> {
             &source["authors"]
         )?);
     }
-    let provenance = if replaced {
+    let adapted_reading = super::editorial::review_reading(packet, &reading, text)?;
+    let review_replaced = adapted_reading != reading;
+    reading = adapted_reading;
+    let provenance = if review_replaced {
+        format!("{provenance} An explicit source/Target/old-reading-pinned mapping rewords only the review motivation, contribution and credit as plain language. The frozen publication request, mathematical statements, Target and clause audit are unchanged.")
+    } else if replaced {
         format!("{provenance} The reading notes state the published plain-language wording of the curated motivation, contribution and credit; statements, Target and audit are unchanged.")
     } else {
         provenance
