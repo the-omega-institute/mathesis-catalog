@@ -212,6 +212,33 @@ fn source(remote: Rc<RefCell<Remote>>) -> Source {
 }
 impl Fetch for Source {
     fn fetch(&self, url: &str, _: usize) -> Result<Vec<u8>> {
+        if url.starts_with(&format!("{APP}/api/v1/collected-papers?")) {
+            let d = self.detail.borrow();
+            let items = if d["id"].is_string() {
+                vec![d.clone()]
+            } else {
+                vec![]
+            };
+            return Ok(packed(&json!({"items":items,"next_before":null})));
+        }
+        if url.starts_with(&format!("{APP}/api/v1/collected-papers/")) {
+            let mut d = self.detail.borrow_mut();
+            if url == format!("{APP}{}", s(&d["pdf"]["url"])) {
+                return Ok(self.pdf.clone());
+            }
+            if url == format!("{APP}{}", s(&d["source"]["url"])) {
+                return Ok(self.source.borrow().clone());
+            }
+            assert_eq!(
+                url,
+                format!("{APP}/api/v1/collected-papers/{}", s(&d["id"]))
+            );
+            self.reads.set(self.reads.get() + 1);
+            if self.reads.get() >= self.revoke_at.get() {
+                d["resolution_archive"] = Value::Null;
+            }
+            return Ok(packed(&d));
+        }
         if url.starts_with(&format!("{APP}/api/v1/papers?")) {
             return Ok(packed(
                 &json!({"items":if self.detail.borrow()["summary"]["public"]==true {vec![self.detail.borrow()["summary"].clone()]}else{vec![]},"next_before":null}),
@@ -642,7 +669,7 @@ fn changed_source_same_version_and_revoked_consent_stop_publication() {
     assert_eq!(registry.remote.borrow().publishes, 0);
 }
 #[test]
-fn existing_doi_is_preserved_and_collected_records_are_never_produced() {
+fn existing_doi_is_preserved_and_ordinary_collections_remain_upstream_owned() {
     let (mut registry, source, mut store) = setup();
     reconcile_record(RECORD, true, &mut registry, &source, &mut store).unwrap();
     {
@@ -665,6 +692,87 @@ fn existing_doi_is_preserved_and_collected_records_are_never_produced() {
         "https://evil.test/api/files/11111111-1111-4111-8111-111111111111"
     )
     .is_err());
+}
+
+fn resolution_source(source: &Source) -> String {
+    let id = format!("lean4human-{}", "a".repeat(64));
+    let mut d = source.detail.borrow_mut();
+    let mut note = json!({"id":id,"kind":"note","revision":"1","license":"CC-BY-4.0",
+        "title":d["summary"]["title"],"authors":d["summary"]["authors"],"abstract":d["summary"]["abstract_text"],
+        "published_on":d["summary"]["accepted_at"],
+        "resolution_archive":{"marker":"lean4human-zenodo-v1","version":1,"authorized_at":d["summary"]["accepted_at"]}});
+    for kind in ["pdf", "source"] {
+        note[kind] = d["archive"][kind].clone();
+        note[kind]["url"] = json!(format!(
+            "/api/v1/collected-papers/{id}/files/{kind}?version=1"
+        ));
+        note["resolution_archive"][format!("{kind}_sha256")] = note[kind]["sha256"].clone();
+    }
+    *d = note;
+    id
+}
+
+#[test]
+fn resolution_note_is_automatically_archived_once() {
+    let (mut registry, source, mut store) = setup();
+    let id = resolution_source(&source);
+    let planned = reconcile(false, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(planned["entries"][0]["status"], "planned");
+    registry.configured = false;
+    let missing = reconcile(true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(missing["entries"][0]["status"], "configuration_required");
+    assert_eq!(registry.remote.borrow().calls, 0);
+    registry.configured = true;
+    for _ in 0..2 {
+        let report = reconcile(true, &mut registry, &source, &mut store).unwrap();
+        assert_eq!(
+            report["archive_index"]["entries"],
+            json!([{"kind":"collected","id":id,"version":1,"doi":"10.5281/zenodo.51"}]),
+            "{report}"
+        );
+        assert_eq!(
+            report["entries"][0]["consent"]["marker"],
+            "lean4human-zenodo-v1"
+        );
+    }
+    source.detail.borrow_mut()["archive"] =
+        json!({"doi":"10.5281/zenodo.51","concept_doi":"10.5281/zenodo.50"});
+    let retained = reconcile(true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(
+        retained["entries"][0]["publication"], "retained",
+        "{retained}"
+    );
+    let remote = registry.remote.borrow();
+    assert_eq!((remote.creates, remote.publishes), (1, 1));
+}
+
+#[test]
+fn resolution_note_requires_current_exact_archive_authority() {
+    for case in 0..8 {
+        let (mut registry, source, mut store) = setup();
+        resolution_source(&source);
+        {
+            let mut d = source.detail.borrow_mut();
+            match case {
+                0 => d["resolution_archive"] = Value::Null,
+                1 => d["resolution_archive"]["source_sha256"] = json!("1".repeat(64)),
+                2 => d["revision"] = json!("2"),
+                3 => d["pdf"]["url"] = json!("/api/v1/papers/files/pdf"),
+                4 => d["license"] = json!("private"),
+                5 => d["id"] = json!("other-work"),
+                6 => source.source.borrow_mut().push(0),
+                _ => source.revoke_at.set(2),
+            }
+        }
+        let report = reconcile(true, &mut registry, &source, &mut store).unwrap();
+        assert_eq!(report["archive_index"]["entries"], json!([]));
+        if matches!(case, 0 | 5) {
+            assert_eq!(report["entries"], json!([]));
+        } else {
+            assert_eq!(report["entries"][0]["status"], "needs_attention");
+        }
+        assert_eq!(registry.remote.borrow().publishes, 0);
+    }
 }
 
 #[test]

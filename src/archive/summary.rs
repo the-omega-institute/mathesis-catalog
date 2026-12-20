@@ -39,7 +39,10 @@ pub fn summary(report: &Value) -> Result<Value> {
         let status = outcome(row);
         *outcomes.entry(status).or_default() += 1;
         let mut result = json!({"status":status});
-        if let Some(id) = row["work"].as_str().filter(|id| record_id(id).is_ok()) {
+        if let Some(id) = row["work"]
+            .as_str()
+            .filter(|id| record_id(id).is_ok() || resolution_id(id))
+        {
             result["work"] = json!(id);
         }
         if report["schema"] == "mathesis.preprint-archive-report.v1" {
