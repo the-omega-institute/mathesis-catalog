@@ -1,0 +1,280 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "wu-zhou-cholesky",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25434385-a-kernel-preserving-answer-to-wu-and-zhou-s-frobenius-question-for-zero",
+  "revision": "58cb3f71d6d308f6ae0de1a87f558f9260072985",
+  "tree": "a9f1ff9b649224dbb7db838b3690931853b4b3d9"
+ },
+ "archive_sha256": "99b4ae4f9da2ba0213f0cf8d14ebff567e2d65a4cc073cecafa0e98820f424d3",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10409, \"sha256\": \"99b4ae4f9da2ba0213f0cf8d14ebff567e2d65a4cc073cecafa0e98820f424d3\", \"url\": \"/api/v1/collected-papers/wu-zhou-cholesky/files/source?version=1\"}, \"work\": \"wu-zhou-cholesky\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-91fec07c4600300c2a8dfe8f",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "c64f3960921a4e7454392cde8fa2d368403bda5a1c2c2ad62e5c34da11be6f42",
+    "bytes": 13872,
+    "locator": "quote_1: bytes 3053..3299 sha256 f91824826680d3c79b0ec464611d057a4cb7f3061c91fef9560525c4f1b17956; quote_2: bytes 3379..3552 sha256 ac1c163a7d141087c34243013594a8b8c60f0df0d4855616e1a842e777eef39e"
+   },
+   "lean": "import Mathlib\n\n-- Finite expressions in 0, 1, +, *, inverse and zero tests (source: statement of Theorem 1).\ninductive WZExpr (α : Type) where\n  | var (a : α)\n  | zero\n  | one\n  | add (a b : WZExpr α)\n  | mul (a b : WZExpr α)\n  | inv (a : WZExpr α)\n  | ifz (c t e : WZExpr α)   -- if c = 0 then t else e  (zero test)\n\nopen Classical in\nnoncomputable def WZExpr.eval {α : Type} {K : Type} [Field K] (v : α → K) : WZExpr α → K\n  | .var a => v a\n  | .zero => 0\n  | .one => 1\n  | .add a b => a.eval v + b.eval v\n  | .mul a b => a.eval v * b.eval v\n  | .inv a => (a.eval v)⁻¹\n  | .ifz c t e => if c.eval v = 0 then t.eval v else e.eval v\n\n-- B_n(K): upper triangular X with X^2 = 0\ndef WZB (n : ℕ) (K : Type) [Field K] : Set (Matrix (Fin n) (Fin n) K) :=\n  {X | (∀ i j, j < i → X i j = 0) ∧ X * X = 0}\n\n-- C_n(K): upper triangular U with U^T U = 0\ndef WZC (n : ℕ) (K : Type) [Field K] : Set (Matrix (Fin n) (Fin n) K) :=\n  {U | (∀ i j, j < i → U i j = 0) ∧ U.transpose * U = 0}\n\nnoncomputable def WZevalMat {n : ℕ} {K : Type} [Field K]\n    (Φ : Matrix (Fin n) (Fin n) (WZExpr (Fin n × Fin n))) (X : Matrix (Fin n) (Fin n) K) :\n    Matrix (Fin n) (Fin n) K :=\n  Matrix.of fun i j => (Φ i j).eval (fun p => X p.1 p.2)\n\ndef wishpool_target_prop : Prop :=\n  ∃ Φ : (n : ℕ) → Matrix (Fin n) (Fin n) (WZExpr (Fin n × Fin n)),\n    (∀ (n : ℕ) (K : Type) [Field K] [CharP K 2],\n      Set.BijOn (WZevalMat (Φ n)) (WZB n K) (WZC n K) ∧\n      ∀ X ∈ WZB n K,\n        LinearMap.ker (Matrix.toLin' (WZevalMat (Φ n) X)) = LinearMap.ker (Matrix.toLin' X)) ∧\n    (∀ (n : ℕ) (K L : Type) [Field K] [Field L] [CharP K 2] (σ : K →+* L)\n        (X : Matrix (Fin n) (Fin n) K), X ∈ WZB n K →\n        (WZevalMat (Φ n) X).map σ = WZevalMat (Φ n) (X.map σ)) ∧\n    (∀ (m n : ℕ) (h : m ≤ n) (K : Type) [Field K] [CharP K 2]\n        (X : Matrix (Fin n) (Fin n) K), X ∈ WZB n K →\n        WZevalMat (Φ m) (X.submatrix (Fin.castLE h) (Fin.castLE h)) =\n          (WZevalMat (Φ n) X).submatrix (Fin.castLE h) (Fin.castLE h))\n",
+   "target_sha256": "a0bd18f91944802ce4d25b6e42dc8426c6d951b4c1ba3a6e6c097f2e2a59bd4f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a0bd18f91944802ce4d25b6e42dc8426c6d951b4c1ba3a6e6c097f2e2a59bd4f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:16:48.928000036Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "B_n(K): upper triangular n x n matrices X over K with X^2=0. C_n(K): upper triangular U with U^T U = 0. A 'finite expression' is a term built from entries of the matrix, 0, 1, addition, multiplication, inversion and zero tests (if c=0 then t else e); evaluated in a field with the convention 0^{-1}=0 (inversion is only used on nonzero pivots on the domain).",
+     "domains": "n natural number; K, L fields (K of characteristic 2); sigma a field embedding K -> L; X an n x n matrix over K.",
+     "quantifiers": "For each n there exists a single n x n matrix Phi_n of expressions (independent of K) such that for every characteristic-two field K its evaluation is a bijection B_n(K) -> C_n(K) with ker Phi(X) = ker X for X in B_n(K); for every embedding sigma it commutes with entrywise sigma; for every m <= n the leading m x m block of Phi_n(X) equals Phi_m of the leading m x m block of X.",
+     "assumptions": "char K = 2 only. Compatibility statements are for X in the domain B_n(K).",
+     "conclusions": "Bijectivity B_n(K) -> C_n(K), kernel preservation (hence rank preservation of every leading principal block), commutation with field embeddings (in particular Frobenius equivariance, and restriction to subfields), commutation with leading principal truncation.",
+     "boundaries": "n=0 included (empty matrices; trivial). Outputs outside the domain are unconstrained (any missing case assigned zero).",
+     "nonvacuity": "B_n(K) and C_n(K) are nonempty (contain 0); the paper constructs Phi inductively (bordering with transport between kernel flags) and checks it by computer for n<=5 over F_2 and n<=3 over F_4, F_8.",
+     "why_useful": "Answers open problem (iv) of Wu and Zhou: a Frobenius-equivariant, rank-preserving bijection that does not require ordering field elements.",
+     "prerequisites": "Wu-Zhou bordering construction and transport between nested spaces; linear algebra (adapted bases, adjugate formula); injectivity of squaring in characteristic two."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Uniform kernel-preserving Frobenius-equivariant bijection from square-zero to zero Cholesky root matrices in characteristic two",
+     "statement": "Let $B_n(K)$ be the upper triangular $n\\times n$ matrices $X$ over $K$ with $X^2=0$, and $C_n(K)$ the upper triangular $U$ with $U^{\\mathsf T}U=0$. A finite expression is a term built from matrix entries, $0$, $1$, addition, multiplication, inversion (with $0^{-1}=0$) and zero tests (if $c=0$ then $t$ else $e$). For each $n\\ge 0$ there is one $n\\times n$ matrix $\\Phi_n$ of finite expressions, independent of the field, such that for every field $K$ of characteristic two: (i) evaluation of $\\Phi_n$ is a bijection $B_n(K)\\to C_n(K)$; (ii) $\\ker\\Phi_n(X)=\\ker X$ for $X\\in B_n(K)$; (iii) for every field embedding $\\sigma:K\\hookrightarrow L$, $\\Phi_n(\\sigma X)=\\sigma\\Phi_n(X)$ for $X\\in B_n(K)$ (entrywise $\\sigma$); (iv) for $m\\le n$, the leading $m\\times m$ block of $\\Phi_n(X)$ equals $\\Phi_m$ of the leading $m\\times m$ block of $X$, for $X\\in B_n(K)$.",
+     "motivation": "Wu and Zhou asked (open problem (iv)) for a bijection between these two families over finite fields of characteristic two that commutes with Frobenius and does not require ordering field elements. A uniform field-independent construction gives this automatically.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers open problem (iv) of Wu and Zhou (§8) and builds on their bijection construction (Theorem 5.3, Remark 6.4).",
+     "contribution": "The map is built inductively by bordering, as in Wu and Zhou, pairing independent columns and transporting between nested kernel flags, using adapted bases, the adjugate formula and injectivity of squaring in characteristic two. All steps are finite expressions with zero tests, which gives uniformity, compatibility with embeddings and truncation, and kernel preservation. The paper also checks it by computer for small $n$ and small fields."
+    },
+    "zh": {
+     "title": "特征二下一致的、保核的、与Frobenius交换的从平方为零矩阵到零Cholesky根矩阵的双射",
+     "statement": "设 $B_n(K)$ 为域 $K$ 上满足 $X^2=0$ 的 $n\\times n$ 上三角矩阵 $X$ 的集合,$C_n(K)$ 为满足 $U^{\\mathsf T}U=0$ 的上三角矩阵 $U$ 的集合。有限表达式是由矩阵元素、$0$、$1$、加法、乘法、求逆(约定 $0^{-1}=0$)及零测试(若 $c=0$ 则 $t$ 否则 $e$)构成的项。对每个 $n\\ge 0$,存在一个与域无关的由有限表达式构成的 $n\\times n$ 矩阵 $\\Phi_n$,使得对每个特征为二的域 $K$:(i) $\\Phi_n$ 的求值是 $B_n(K)\\to C_n(K)$ 的双射;(ii) 对 $X\\in B_n(K)$,$\\ker\\Phi_n(X)=\\ker X$;(iii) 对任意域嵌入 $\\sigma:K\\hookrightarrow L$ 和 $X\\in B_n(K)$,$\\Phi_n(\\sigma X)=\\sigma\\Phi_n(X)$(逐项作用);(iv) 对 $m\\le n$ 和 $X\\in B_n(K)$,$\\Phi_n(X)$ 的前 $m\\times m$ 主子块等于 $\\Phi_m$ 作用于 $X$ 的前 $m\\times m$ 主子块。",
+     "motivation": "Wu 与 Zhou 提出(开放问题 (iv)):在特征二的有限域上,是否存在这两个族之间与Frobenius交换且无需对域元素排序的双射。与域无关的一致构造自动给出这一点。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回答了 Wu 与 Zhou 的开放问题 (iv)(§8),并建立在他们的双射构造(定理 5.3、注 6.4)之上。",
+     "contribution": "该映射如 Wu–Zhou 那样通过逐步加边归纳构造,配对独立的列,并在嵌套的核旗之间做传输,用到适配基、伴随矩阵公式以及特征二中平方映射的单射性。所有步骤都是带零测试的有限表达式,因而得到一致性、与嵌入及截断的相容性和保核性。论文还对小的 $n$ 和小域做了计算机验证。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the main construction and needs the full bordering and transport machinery.",
+     "zh": "这是主要构造,需要完整的加边与传输机制。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement gives one family Φ n of matrices of syntax-tree expressions (0, 1, +, *, inv, zero test), chosen before the field is quantified. For every characteristic-two field it asserts BijOn B_n→C_n, kernel equality, commutation with entrywise embeddings, and commutation with leading truncation via Fin.castLE. This is exactly Theorem 1 of the source, and B_n and C_n are defined as in the Introduction (upper triangular, X^2=0 and U^T U=0). The statement is nonvacuous and not trivially true, because the uniformity in K and the restricted expression language carry the content."
+   },
+   "provenance": {
+    "whole_key": "1936fba99b169ca7e9d27d8904de66eebfb1c488c149eb3a64dfb9c3d2a05fbc",
+    "child_key": "60a701ceaac327cbfd066b4d062d466976dc50c1889c982c0c75e2ca59a9e0ff",
+    "whole_proposal_sha256": "19b0c4ad1d5cfc60614516792179faf9d15cb19245293ce36b174fc142a0156a",
+    "whole_audit_sha256": "a007767780d910e270c8a52a07fd31c825e41ce15cc6ac8ef424a6cce65bdd07",
+    "proposal_sha256": "31a9b3a36b9dc3ddc17b76cfe652c896e7ecbf7e89d4e8f7e992a29529157bd9",
+    "audit_sha256": "e4adea2c4712d57bd5b8f884ddac8f48c2a267ff247c541c9e5cae1ff76329eb"
+   }
+  },
+  {
+   "id": "direct-0c0ce4a6d865cf0fa32be81b",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "c64f3960921a4e7454392cde8fa2d368403bda5a1c2c2ad62e5c34da11be6f42",
+    "bytes": 13872,
+    "locator": "quote_1: bytes 9194..9274 sha256 3d5c4e61cc719702009f9e55e5ce3db985ba26d45a5b8d985d58c7849e536a97; quote_2: bytes 9369..9440 sha256 ca225dab1842346a9eb476f0d098f90e1105cf411f4f6cf2f6b41057d7ed0966"
+   },
+   "lean": "import Mathlib\n\n-- E_j : span of the first j coordinate vectors (source, Section 3)\nnoncomputable def WZE {n : ℕ} (F : Type) [Field F] (j : ℕ) : Submodule F (Fin n → F) :=\n  Submodule.span F {v | ∃ i : Fin n, i.val < j ∧ v = Pi.single i 1}\n\n-- r_j = j - dim (H ∩ E_j)\nnoncomputable def WZr {n : ℕ} {F : Type} [Field F] (H : Submodule F (Fin n → F)) (j : ℕ) : ℤ :=\n  (j : ℤ) - (Module.finrank F ↥(H ⊓ WZE F j) : ℤ)\n\n-- the product formula\nnoncomputable def WZcount {n : ℕ} {F : Type} [Field F] (q : ℤ) (H : Submodule F (Fin n → F)) : ℤ :=\n  ∏ j ∈ (Finset.Icc 1 n).filter (fun j => WZr H (j - 1) < WZr H j),\n    (q ^ ((j - 1 : ℤ) - WZr H (j - 1)).toNat - q ^ (WZr H (j - 1)).toNat)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (e : ℕ), 1 ≤ e → ∀ (n : ℕ) (H : Submodule (GaloisField 2 e) (Fin n → GaloisField 2 e)),\n    (Nat.card {X : Matrix (Fin n) (Fin n) (GaloisField 2 e) //\n        (∀ i j, j < i → X i j = 0) ∧ X * X = 0 ∧ LinearMap.ker (Matrix.toLin' X) = H} : ℤ)\n        = WZcount ((2 : ℤ) ^ e) H ∧\n    (Nat.card {U : Matrix (Fin n) (Fin n) (GaloisField 2 e) //\n        (∀ i j, j < i → U i j = 0) ∧ U.transpose * U = 0 ∧ LinearMap.ker (Matrix.toLin' U) = H} : ℤ)\n        = WZcount ((2 : ℤ) ^ e) H ∧\n    (Nat.card {Y : Matrix (Fin n) (Fin n) (GaloisField 2 e) //\n        (∀ i j, j < i → Y i j = 0) ∧ Y * Y = 1 ∧\n          LinearMap.ker (Matrix.toLin' (Y - 1)) = H} : ℤ)\n        = WZcount ((2 : ℤ) ^ e) H\n",
+   "target_sha256": "278e44be9561274cec37c6e874236c9b72826729233821bcfd0283a8cfc9e5b1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "278e44be9561274cec37c6e874236c9b72826729233821bcfd0283a8cfc9e5b1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:16:55.790880193Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "q=2^e, e>=1. E_j = span of the first j coordinate vectors (E_0=0). For a subspace H of F_q^n, r_j = j - dim(H cap E_j). The count is the product over 1<=j<=n with r_j>r_{j-1} of (q^{j-1-r_{j-1}} - q^{r_{j-1}}) (empty product 1). B_n, C_n as in the main theorem. Fixed space of Y is ker(Y-I).",
+     "domains": "e>=1 natural; n natural; H any F_q-subspace of F_q^n; matrices over F_q.",
+     "quantifiers": "For all e>=1, n, H: the number of X in B_n(F_q) with ker X=H, the number of U in C_n(F_q) with ker U=H, and the number of upper triangular Y with Y^2=I and fixed space H all equal the displayed product.",
+     "assumptions": "q a power of 2 (characteristic two).",
+     "conclusions": "Three counts equal the product formula (in the integers; the formula is 0 whenever H is not the kernel of any element, since some factor vanishes).",
+     "boundaries": "n=0: all counts 1. A factor can be 0 (then count is 0). Empty product equals 1.",
+     "nonvacuity": "H=0 and H=F_q^n are realised (e.g. X=0 has kernel everything); the paper's proof builds X column by column.",
+     "why_useful": "Gives the exact distribution of kernels of both families and explains the binary rank counts of Whitlatch and Whitlatch-Cooper.",
+     "prerequisites": "Main theorem (transfer from B_n to C_n); Y=I+X bijection from Wu-Zhou Corollary 6.3; stagewise counting of extension columns v in ker A \\ im A."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counts of square-zero matrices, zero Cholesky roots and involutions with prescribed kernel over a field of size a power of two",
+     "statement": "Let $q=2^e$ with $e\\ge1$, $E_j$ the span of the first $j$ coordinate vectors of $\\mathbb F_q^n$ ($E_0=0$), $H$ a subspace of $\\mathbb F_q^n$, and $r_j=j-\\dim(H\\cap E_j)$. Put $N(H)=\\prod_{1\\le j\\le n,\\ r_j>r_{j-1}}\\big(q^{\\,j-1-r_{j-1}}-q^{\\,r_{j-1}}\\big)$ (empty product $=1$). Then each of the following numbers equals $N(H)$: the number of upper triangular $X$ with $X^2=0$ and $\\ker X=H$; the number of upper triangular $U$ with $U^{\\mathsf T}U=0$ and $\\ker U=H$; and the number of upper triangular $Y$ with $Y^2=I$ whose fixed space $\\ker(Y-I)$ equals $H$. (The formula is $0$ when $H$ is not the kernel of any such matrix.)",
+     "motivation": "It gives the exact distribution of kernels in both families and explains the binary rank counts of Whitlatch and Whitlatch-Cooper.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the bijection of the main theorem and Wu–Zhou Corollary 6.3 (the correspondence $Y=I+X$).",
+     "contribution": "The count for square-zero matrices is done by building $X$ column by column: each new column must lie in $\\ker A\\setminus\\operatorname{im}A$ for the current block $A$, which gives the factors. The bijection of the main theorem preserves kernels and so transfers the count to zero Cholesky roots, and $Y=I+X$ transfers it to involutions."
+    },
+    "zh": {
+     "title": "2的幂阶有限域上给定核的平方为零矩阵、零Cholesky根与对合的计数",
+     "statement": "设 $q=2^e$($e\\ge1$),$E_j$ 为 $\\mathbb F_q^n$ 前 $j$ 个坐标向量张成的子空间($E_0=0$),$H$ 为 $\\mathbb F_q^n$ 的子空间,$r_j=j-\\dim(H\\cap E_j)$。令 $N(H)=\\prod_{1\\le j\\le n,\\ r_j>r_{j-1}}\\big(q^{\\,j-1-r_{j-1}}-q^{\\,r_{j-1}}\\big)$(空积为 $1$)。则下列各数均等于 $N(H)$:满足 $X^2=0$ 且 $\\ker X=H$ 的上三角 $X$ 的个数;满足 $U^{\\mathsf T}U=0$ 且 $\\ker U=H$ 的上三角 $U$ 的个数;以及满足 $Y^2=I$ 且不动空间 $\\ker(Y-I)$ 等于 $H$ 的上三角 $Y$ 的个数。(当 $H$ 不是任何此类矩阵的核时,公式给出 $0$。)",
+     "motivation": "它给出两个族中核的精确分布,并解释了 Whitlatch 与 Whitlatch–Cooper 的二元秩计数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用主定理中的双射以及 Wu–Zhou 推论 6.3(对应 $Y=I+X$)。",
+     "contribution": "对平方为零矩阵的计数通过逐列构造 $X$ 完成:每个新列必须落在当前块 $A$ 的 $\\ker A\\setminus\\operatorname{im}A$ 中,由此得到各因子。主定理的双射保核,从而把计数转移到零Cholesky根;$Y=I+X$ 则转移到对合。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained explicit counting statement that a newcomer can attack directly by column-by-column counting.",
+     "zh": "这是自包含的显式计数命题,新手可直接通过逐列计数着手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-91fec07c4600300c2a8dfe8f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "E_j, r_j = j - dim(H∩E_j) and the product over 1≤j≤n with r_j>r_{j-1} of q^{j-1-r_{j-1}} - q^{r_{j-1}} are encoded faithfully, with the empty product equal to 1. The three conjuncts count upper triangular X with X^2=0 and ker X=H, upper triangular U with U^T U=0 and ker U=H, and upper triangular Y with Y^2=1 and ker(Y-1)=H. Each is over GaloisField 2 e with e≥1 and is quantified over all n and H, as in Corollary 2. The counts are in ℤ, so they are faithful, and the formula gives 0 when H is not a kernel."
+   },
+   "provenance": {
+    "whole_key": "1936fba99b169ca7e9d27d8904de66eebfb1c488c149eb3a64dfb9c3d2a05fbc",
+    "child_key": "ddbf6f963464cc9679d00cfd13097ba1ea4ed3ddaa34684cd480e6ab4f2e7832",
+    "whole_proposal_sha256": "19b0c4ad1d5cfc60614516792179faf9d15cb19245293ce36b174fc142a0156a",
+    "whole_audit_sha256": "a007767780d910e270c8a52a07fd31c825e41ce15cc6ac8ef424a6cce65bdd07",
+    "proposal_sha256": "f14f68a8abb65db7a7a86219165dd6372810008bf2e0ec9478c2bf45bed6118e",
+    "audit_sha256": "76d5e8dfa197998151dd9575303872dd89cee713ff4fd62068865344adf73eac"
+   }
+  },
+  {
+   "id": "direct-ede7230b6cd37e2fd3df9d09",
+   "candidate": "c3",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "c64f3960921a4e7454392cde8fa2d368403bda5a1c2c2ad62e5c34da11be6f42",
+    "bytes": 13872,
+    "locator": "quote_1: bytes 10547..10714 sha256 eb776022354abb849a5e479ee40e4bd5b0eb559e37b3f3b68119e904a0073cc3"
+   },
+   "lean": "import Mathlib\n\n-- E_j : span of the first j coordinate vectors (source, Section 3)\nnoncomputable def WZE {n : ℕ} (F : Type) [Field F] (j : ℕ) : Submodule F (Fin n → F) :=\n  Submodule.span F {v | ∃ i : Fin n, i.val < j ∧ v = Pi.single i 1}\n\n-- r_j = j - dim (H ∩ E_j)\nnoncomputable def WZr {n : ℕ} {F : Type} [Field F] (H : Submodule F (Fin n → F)) (j : ℕ) : ℤ :=\n  (j : ℤ) - (Module.finrank F ↥(H ⊓ WZE F j) : ℤ)\n\n-- the product formula of the counting corollary\nnoncomputable def WZcount {n : ℕ} {F : Type} [Field F] (q : ℤ) (H : Submodule F (Fin n → F)) : ℤ :=\n  ∏ j ∈ (Finset.Icc 1 n).filter (fun j => WZr H (j - 1) < WZr H j),\n    (q ^ ((j - 1 : ℤ) - WZr H (j - 1)).toNat - q ^ (WZr H (j - 1)).toNat)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (e : ℕ), 1 ≤ e → ∀ (n : ℕ) (H : Submodule (GaloisField 2 e) (Fin n → GaloisField 2 e))\n    (G : Matrix (Fin n) (Fin n) (GaloisField 2 e)),\n    G.transpose = G →\n    (∀ (k : ℕ) (h : k ≤ n),\n      (G.submatrix (Fin.castLE h) (Fin.castLE h)).det ≠ 0) →\n    (Nat.card {U : Matrix (Fin n) (Fin n) (GaloisField 2 e) //\n        (∀ i j, j < i → U i j = 0) ∧ U.transpose * G * U = 0 ∧\n          LinearMap.ker (Matrix.toLin' U) = H} : ℤ)\n      = WZcount ((2 : ℤ) ^ e) H\n",
+   "target_sha256": "8059634efce12bed9279b31e0f4c7ac7b4cea16c1e3863bd5825105ac5a641b9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8059634efce12bed9279b31e0f4c7ac7b4cea16c1e3863bd5825105ac5a641b9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:17:02.975545528Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same E_j, r_j and product formula as in the counting corollary (c2), q=2^e. Leading principal minors: determinants of the top-left k x k blocks, k=0..n (k=0 gives 1).",
+     "domains": "e>=1, n natural, H subspace of F_q^n, G symmetric n x n matrix over F_q.",
+     "quantifiers": "For all e>=1, n, H and symmetric G with all leading principal minors nonzero, the number of upper triangular U with U^T G U = 0 and ker U = H equals the product formula.",
+     "assumptions": "G symmetric; all leading principal minors nonzero (hence G nondegenerate).",
+     "conclusions": "The number of such U equals prod_{j: r_j>r_{j-1}} (q^{j-1-r_{j-1}} - q^{r_{j-1}}).",
+     "boundaries": "G=I gives the untwisted case; n=0 count 1.",
+     "nonvacuity": "G = I_n satisfies the hypotheses; also any symmetric G with nonzero leading minors.",
+     "why_useful": "Extends the kernel count to twisted forms via an upper triangular S with S^T G S = I (Gram-Schmidt), which maps C_n bijectively to the twisted fiber while preserving kernels. The remark that rank counts can vary within an isometry class for general nondegenerate G is an F_2 example, not part of this target.",
+     "prerequisites": "Counting corollary for C_n; Gram-Schmidt/LDL decomposition over a perfect field of characteristic two (square roots exist)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Kernel-fiber count for twisted zero roots with nonzero leading minors",
+     "statement": "Let $q=2^e$ with $e\\ge1$, $E_j$ the span of the first $j$ coordinate vectors of $\\mathbb F_q^n$ ($E_0=0$), $H$ a subspace of $\\mathbb F_q^n$, $r_j=j-\\dim(H\\cap E_j)$, and $N(H)=\\prod_{1\\le j\\le n,\\ r_j>r_{j-1}}\\big(q^{\\,j-1-r_{j-1}}-q^{\\,r_{j-1}}\\big)$ (empty product $=1$). Let $G$ be a symmetric $n\\times n$ matrix over $\\mathbb F_q$ all of whose leading principal minors (determinants of the top-left $k\\times k$ blocks, $0\\le k\\le n$) are nonzero. Then the number of upper triangular $U$ with $U^{\\mathsf T}GU=0$ and $\\ker U=H$ equals $N(H)$.",
+     "motivation": "It extends the kernel count from the untwisted case $G=I$ to twisted forms.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of the counting result for zero Cholesky roots.",
+     "contribution": "Over a perfect field of characteristic two, Gram–Schmidt (an LDL-type decomposition) gives an upper triangular invertible $S$ with $S^{\\mathsf T}GS=I$. Then $U\\mapsto S^{-1}U$ maps the twisted fiber bijectively onto the untwisted one, preserving kernels, so the count for $C_n$ applies."
+    },
+    "zh": {
+     "title": "前主子式非零时扭曲零根的核纤维计数",
+     "statement": "设 $q=2^e$($e\\ge1$),$E_j$ 为 $\\mathbb F_q^n$ 前 $j$ 个坐标向量张成的子空间($E_0=0$),$H$ 为 $\\mathbb F_q^n$ 的子空间,$r_j=j-\\dim(H\\cap E_j)$,$N(H)=\\prod_{1\\le j\\le n,\\ r_j>r_{j-1}}\\big(q^{\\,j-1-r_{j-1}}-q^{\\,r_{j-1}}\\big)$(空积为 $1$)。设 $G$ 为 $\\mathbb F_q$ 上的 $n\\times n$ 对称矩阵,其所有前主子式(左上 $k\\times k$ 子块的行列式,$0\\le k\\le n$)均非零。则满足 $U^{\\mathsf T}GU=0$ 且 $\\ker U=H$ 的上三角矩阵 $U$ 的个数等于 $N(H)$。",
+     "motivation": "它把核计数从无扭曲情形 $G=I$ 推广到扭曲形式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,是零Cholesky根计数结果的推论。",
+     "contribution": "在特征二的完美域上,Gram–Schmidt(LDL型分解)给出上三角可逆矩阵 $S$ 使 $S^{\\mathsf T}GS=I$。于是 $U\\mapsto S^{-1}U$ 把扭曲纤维双射地映到无扭曲纤维并保核,从而 $C_n$ 的计数适用。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short reduction to the untwisted count by Gram–Schmidt.",
+     "zh": "它是通过 Gram–Schmidt 对无扭曲计数的简短归约。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-0c0ce4a6d865cf0fa32be81b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses are G symmetric (G^T=G) and all leading principal minors nonzero for k=0..n, taken via Fin.castLE submatrices. The conclusion counts upper triangular U with U^T G U=0 and ker U=H and equates it with the same product formula as in c2. This is the first sentence of Corollary 3 exactly. G=I satisfies the hypotheses, so the statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "1936fba99b169ca7e9d27d8904de66eebfb1c488c149eb3a64dfb9c3d2a05fbc",
+    "child_key": "980526acfb853707cc4a3dd7874f42141a5a70934aef947b2212cf2a93640ef0",
+    "whole_proposal_sha256": "19b0c4ad1d5cfc60614516792179faf9d15cb19245293ce36b174fc142a0156a",
+    "whole_audit_sha256": "a007767780d910e270c8a52a07fd31c825e41ce15cc6ac8ef424a6cce65bdd07",
+    "proposal_sha256": "33b985b5fa535eb4e216ef94a4edab1f82ce416571b24632733193cf13086f9a",
+    "audit_sha256": "4c01d4f1c8fdd25f39498549dbddc19329afe654ad3537d542ced73019bca021"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s2"
+   ],
+   "title": "Subfield restriction and rank-sequence equivariance",
+   "reason": "trivial_specialization_of:c1 (the subfield statement is the embedding compatibility applied to F_{2^d} into F_{2^e}; the rank-sequence statement follows from truncation compatibility and rank preservation)."
+  }
+ ]
+}

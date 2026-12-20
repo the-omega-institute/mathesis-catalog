@@ -1,0 +1,204 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "eliahou-et-al-buchweitz-universal-realization",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25435878-prescribing-buchweitz-excesses-at-depth-two-and-the-realization-question-of",
+  "revision": "acc45c28d864123aaf8d81d2f08f2d61bf842062",
+  "tree": "7e6a97bc3989aada599afdfa2a7bfd0efec832fa"
+ },
+ "archive_sha256": "ee1a22d7a62a320c62c1c794a4c6c6ffd0106ae942b5cb416832d2918fd8d42b",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7700, \"sha256\": \"ee1a22d7a62a320c62c1c794a4c6c6ffd0106ae942b5cb416832d2918fd8d42b\", \"url\": \"/api/v1/collected-papers/eliahou-et-al-buchweitz-universal-realization/files/source?version=1\"}, \"work\": \"eliahou-et-al-buchweitz-universal-realization\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-b87b2c8423a607e671c069ba",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "749dbce872750490c4760af952809784e21ec7c67e34cd1c9c71d3398bc4369e",
+    "bytes": 12554,
+    "locator": "quote_1: bytes 2485..2875 sha256 26c27b7450b1fb58c95ab8ed3afca57d721fc2a4556426528bb66a11024e2901"
+   },
+   "lean": "import Mathlib\n\n-- n-fold sumset nA: sums of exactly n elements of A (repetition allowed), source §1\ndef nfoldSum (A : Finset ℕ) : ℕ → Finset ℕ\n  | 0 => {0}\n  | n+1 => Finset.image₂ (· + ·) (nfoldSum A n) A\n\n-- beta_A(n) = |nA| - (2n-1)(|A|-1), source §1 (computed in ℤ)\ndef betaEx (A : Finset ℕ) (n : ℕ) : ℤ :=\n  ((nfoldSum A n).card : ℤ) - (2 * (n : ℤ) - 1) * ((A.card : ℤ) - 1)\n\n-- G is the gapset (finite complement) of a numerical semigroup with multiplicity m and\n-- conductor c: 0 is not a gap, complement closed under addition, m = least positive\n-- non-gap, c = least integer with [c,∞) ⊆ S; depth ⌈c/m⌉ = 2.\ndef IsDepthTwoGapset (G : Finset ℕ) (c : ℕ) : Prop :=\n  0 ∉ G ∧ (∀ x y : ℕ, x ∉ G → y ∉ G → x + y ∉ G) ∧\n  c = sInf {k : ℕ | ∀ x : ℕ, k ≤ x → x ∉ G} ∧\n  ⌈(c : ℚ) / (sInf {x : ℕ | 0 < x ∧ x ∉ G} : ℕ)⌉₊ = 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ (N : ℕ), 2 ≤ N → ∀ (v : ℕ → ℤ), v 1 = 1 →\n    let M : ℕ := max 1 ((Finset.Icc 2 N).sup (fun n => (v n - v (n - 1)).natAbs))\n    (∃ (G : Finset ℕ) (c : ℕ), IsDepthTwoGapset G c ∧ c ≤ 170 * M * N ^ 2 ∧\n      (∀ n, 1 ≤ n → n ≤ N → betaEx G n = v n) ∧\n      (∀ n, N < n → betaEx G n < min 0 (betaEx G (n - 1)))) ∧\n    (∀ c : ℕ, 178 * M * N ^ 2 ≤ c → ∃ G : Finset ℕ, IsDepthTwoGapset G c ∧\n      (∀ n, 1 ≤ n → n ≤ N → betaEx G n = v n) ∧\n      (∀ n, N < n → betaEx G n < min 0 (betaEx G (n - 1))))\n",
+   "target_sha256": "4542e96f950fa7134add1c4e8226eba88c77bbb69cc66e629cc6dd295984ebcd",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4542e96f950fa7134add1c4e8226eba88c77bbb69cc66e629cc6dd295984ebcd",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:55:22.077227872Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a finite A of integers, nA is the set of sums of exactly n elements of A (repetition allowed). beta_A(n)=|nA|-(2n-1)(|A|-1) for n>=1. A numerical semigroup S is an additive submonoid of N with finite complement G (its gapset); multiplicity m is the least positive element of S, conductor c is the least integer with [c,infinity) in S, depth is ceil(c/m). Depth two means m<c<=2m.",
+     "domains": "N an integer >=2; v_1,...,v_N integers; u_n, M as in the statement (M a positive integer); G a finite subset of N (gapset of a numerical semigroup); c a natural number.",
+     "quantifiers": "For all N>=2 and all integers v_1=1,v_2,...,v_N: (there exists a depth-two numerical semigroup, with gapset G and conductor c<=170MN^2, such that beta_G(n)=v_n for 1<=n<=N and beta_G(n)<min{0,beta_G(n-1)} for all n>N) and (for every integer c>=178MN^2 there exists such a depth-two semigroup with conductor exactly c satisfying the same excess conditions).",
+     "assumptions": "N>=2, v_1=1, v_2..v_N arbitrary integers. No other hypotheses.",
+     "conclusions": "Existence of depth-two gapsets with exactly prescribed excesses beta_G(n)=v_n up to N, strictly negative and strictly decreasing tail after N, with conductor bound 170MN^2, and with exact conductor c for every c>=178MN^2.",
+     "boundaries": "N=2 included; v_n may be negative, zero or positive; beta_G(1)=1 always since |G|-1 cancels. The tail condition begins at n=N+1 and compares with beta_G(N). The conductor bound 170MN^2 is inclusive.",
+     "nonvacuity": "Instances are given by the paper's construction (parameters L,d,F), and the paper cites a concrete example in the final corollary: N=4 and (v_2,v_3,v_4)=(1,0,1). The statement is not about an empty class since the semigroup exists for every parameter set.",
+     "why_useful": "Shows that Buchweitz excess profiles are essentially unconstrained at finitely many orders, even at depth two, answering the realization question (Question 4.3) of Eliahou et al.",
+     "prerequisites": "Reflection argument of Proposition 3.4 of Eliahou et al.; the paper's own Lemma on Delta H counting; elementary interval-sumset counting."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Prescribing Buchweitz excesses at depth two",
+     "statement": "For a finite set $A$ of integers, $nA$ is the set of sums of exactly $n$ elements of $A$ (repetition allowed), and $\\beta_A(n)=|nA|-(2n-1)(|A|-1)$ for $n\\ge1$. A numerical semigroup $S\\subseteq\\mathbb N$ is an additive submonoid with finite complement $G$ (its gapset). Its multiplicity $m$ is the least positive element of $S$, its conductor $c$ is the least integer with $[c,\\infty)\\subseteq S$, and its depth is $\\lceil c/m\\rceil$; depth two means $m<c\\le 2m$. Fix $N\\ge2$ and integers $v_1=1,v_2,\\dots,v_N$. Put $u_n=v_n-v_{n-1}$ for $2\\le n\\le N$ and $M=\\max(1,|u_2|,\\dots,|u_N|)$. Then there is a depth-two numerical semigroup with gapset $G$ and conductor $c\\le170MN^2$ such that $\\beta_G(n)=v_n$ for $1\\le n\\le N$ and $\\beta_G(n)<\\min\\{0,\\beta_G(n-1)\\}$ for all $n>N$. Moreover, for every integer $c\\ge178MN^2$ there is such a depth-two semigroup with conductor exactly $c$ satisfying the same excess conditions.",
+     "motivation": "The Buchweitz excess measures how far the size of the $n$-fold sumset of the gapset is from Buchweitz's bound $(2n-1)(|G|-1)$. Eliahou et al. asked which patterns of positive excess can occur; this theorem shows that the excesses at finitely many orders are essentially unconstrained, even for the restricted class of depth-two semigroups.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the reflection construction of Proposition 3.4 of Eliahou, García-García, Marín-Aragón and Vigneron-Tenorio (arXiv:2011.09187), whose Question 4.3 the paper answers.",
+     "contribution": "The proof reflects a suitable finite set to obtain a depth-two semigroup and then counts overlapping intervals of sums to compute the successive increments of the excess exactly. Choosing the interval parameters appropriately prescribes these increments, giving the required values $v_n$ up to order $N$ and a strictly decreasing negative tail beyond. The same parameter choices work at every large conductor, which yields the explicit bounds $170MN^2$ and $178MN^2$."
+    },
+    "zh": {
+     "title": "在深度二情形下指定 Buchweitz 超额量",
+     "statement": "对整数有限集 $A$,$nA$ 表示恰好 $n$ 个元素之和(可重复)构成的集合,$\\beta_A(n)=|nA|-(2n-1)(|A|-1)$($n\\ge1$)。数值半群 $S\\subseteq\\mathbb N$ 是补集有限的加法子幺半群,其补集 $G$ 称为空隙集。重数 $m$ 为 $S$ 中最小的正元素,导子 $c$ 为满足 $[c,\\infty)\\subseteq S$ 的最小整数,深度为 $\\lceil c/m\\rceil$;深度为二即 $m<c\\le 2m$。固定 $N\\ge2$ 及整数 $v_1=1,v_2,\\dots,v_N$。令 $u_n=v_n-v_{n-1}$($2\\le n\\le N$),$M=\\max(1,|u_2|,\\dots,|u_N|)$。则存在深度为二的数值半群,其空隙集为 $G$,导子 $c\\le170MN^2$,使得对 $1\\le n\\le N$ 有 $\\beta_G(n)=v_n$,且对所有 $n>N$ 有 $\\beta_G(n)<\\min\\{0,\\beta_G(n-1)\\}$。此外,对每个整数 $c\\ge178MN^2$,都存在导子恰为 $c$、满足同样超额量条件的深度二数值半群。",
+     "motivation": "Buchweitz 超额量衡量空隙集 $n$ 重和集的大小与 Buchweitz 界 $(2n-1)(|G|-1)$ 的偏离。Eliahou 等人询问正超额量可以出现怎样的模式;该定理表明,即使限制在深度二的半群中,有限多个阶上的超额量也基本不受约束。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用了 Eliahou、García-García、Marín-Aragón 与 Vigneron-Tenorio(arXiv:2011.09187)命题 3.4 中的反射构造;本文回答了该文的问题 4.3。",
+     "contribution": "证明先对适当的有限集作反射,得到深度二的数值半群,再通过计数相互重叠的区间之和,精确计算超额量的逐阶增量。适当选取区间参数即可指定这些增量,从而在 $N$ 阶以内得到所需的 $v_n$,并在其后得到严格递减的负尾。同样的参数选择适用于所有较大的导子,由此得到显式界 $170MN^2$ 与 $178MN^2$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the paper's full main theorem, with the heaviest construction and counting.",
+     "zh": "这是论文的完整主定理,构造与计数最为繁重。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions match the source: nfoldSum is the n-fold sumset with repetition, betaEx is |nA|-(2n-1)(|A|-1) in ℤ, and IsDepthTwoGapset encodes 0 not a gap, closure of the complement under addition, c as the least k with [k,∞) avoiding G, m as the least positive non-gap, and ceil(c/m)=2. M = max(1, max|v_n - v_{n-1}|) over 2≤n≤N matches the source. The statement keeps both parts: existence with c ≤ 170MN², and an exact conductor c for every c ≥ 178MN², each with beta=v_n on 1..N and the strictly-below-min(0,previous) tail for all n>N. No assumptions are added or dropped, so the formalization is faithful."
+   },
+   "provenance": {
+    "whole_key": "f76850890370330c46bfcc00bc88d202df86569b8d2db95a8f66dad22750c267",
+    "child_key": "5f8964f22590ad53ae46a5b84bff40b7b677332ec29b2f4e2e344d9b39e61aaa",
+    "whole_proposal_sha256": "f534755d207a7012ec80124db8202654dd58f629e41373bf83155ca05388ca2d",
+    "whole_audit_sha256": "eb5328457160a1615dda8d6375b3f7dfdafd481b1a6065a8442a8d7dd94bd144",
+    "proposal_sha256": "7e3bc4660bca3919dbf694261d1739ddfc875e0f11858922a1ba459133bea1f9",
+    "audit_sha256": "8855ed1eb1377db2af1a3ef10842ed7549c85c61428a1558344bb12eb03fc704"
+   }
+  },
+  {
+   "id": "direct-feb1e0ba9358c13b5f7210ab",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "749dbce872750490c4760af952809784e21ec7c67e34cd1c9c71d3398bc4369e",
+    "bytes": 12554,
+    "locator": "quote_1: bytes 2924..3059 sha256 e94acd197c4606884a143bb39b7229fdddbb66332609544f3c4b17c6a21c974e"
+   },
+   "lean": "import Mathlib\n\n-- n-fold sumset nA: sums of exactly n elements of A (repetition allowed), source §1\ndef nfoldSum (A : Finset ℕ) : ℕ → Finset ℕ\n  | 0 => {0}\n  | n+1 => Finset.image₂ (· + ·) (nfoldSum A n) A\n\n-- beta_A(n) = |nA| - (2n-1)(|A|-1), source §1 (computed in ℤ)\ndef betaEx (A : Finset ℕ) (n : ℕ) : ℤ :=\n  ((nfoldSum A n).card : ℤ) - (2 * (n : ℤ) - 1) * ((A.card : ℤ) - 1)\n\n-- G is the gapset (finite complement) of a numerical semigroup with multiplicity m and\n-- conductor c: 0 is not a gap, complement closed under addition, m = least positive\n-- non-gap, c = least integer with [c,∞) ⊆ S; depth ⌈c/m⌉ = 2.\ndef IsDepthTwoGapset (G : Finset ℕ) (c : ℕ) : Prop :=\n  0 ∉ G ∧ (∀ x y : ℕ, x ∉ G → y ∉ G → x + y ∉ G) ∧\n  c = sInf {k : ℕ | ∀ x : ℕ, k ≤ x → x ∉ G} ∧\n  ⌈(c : ℚ) / (sInf {x : ℕ | 0 < x ∧ x ∉ G} : ℕ)⌉₊ = 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ (N : ℕ), 2 ≤ N → ∀ T : Finset ℕ, T ⊆ Finset.Icc 2 N →\n    (∃ (G : Finset ℕ) (c : ℕ), IsDepthTwoGapset G c ∧ c ≤ 170 * N ^ 2 ∧\n      {n : ℕ | 2 ≤ n ∧ 0 < betaEx G n} = (T : Set ℕ)) ∧\n    (∀ c : ℕ, 178 * N ^ 2 ≤ c → ∃ G : Finset ℕ, IsDepthTwoGapset G c ∧\n      {n : ℕ | 2 ≤ n ∧ 0 < betaEx G n} = (T : Set ℕ))\n",
+   "target_sha256": "f54102ce35e030d326050829ba880b16fd8be61509b707eae8bd98a1b5050d42",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f54102ce35e030d326050829ba880b16fd8be61509b707eae8bd98a1b5050d42",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:55:28.936548824Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "B(G)={n>=2 : beta_G(n)>0}, with beta_G(n)=|nG|-(2n-1)(|G|-1) and nG the n-fold sumset. Gapset, conductor c, depth as in a numerical semigroup (depth two means m<c<=2m).",
+     "domains": "N>=2 integer; T a subset of the integer interval [2,N]; G finite subset of N; c natural.",
+     "quantifiers": "For all N>=2 and T subset of [2,N]: there exist a depth-two gapset G with B(G)=T and conductor c<=170N^2; and for every c>=178N^2 there exists a depth-two gapset G with conductor exactly c and B(G)=T.",
+     "assumptions": "N>=2 (inherited from the theorem; T may be empty).",
+     "conclusions": "B(G)=T for some depth-two gapset with conductor at most 170N^2, and one at every conductor c>=178N^2.",
+     "boundaries": "T empty allowed (then B(G) empty); T=[2,N] allowed; bounds inclusive.",
+     "nonvacuity": "Instances come from the theorem with v_n=1 for n in T, 0 otherwise (M=1); e.g. T={2,4} realized by a conductor-72 gapset (Romman) or by the paper's construction.",
+     "why_useful": "Answers Question 4.3 of Eliahou et al. affirmatively: every finite Buchweitz-type set is realized, with explicit conductor control.",
+     "prerequisites": "Main theorem (c1) with v_n = indicator of T."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every finite set of orders is a Buchweitz set at depth two",
+     "statement": "For a finite set $A$ of integers, $nA$ is the set of sums of exactly $n$ elements of $A$ (repetition allowed), and $\\beta_A(n)=|nA|-(2n-1)(|A|-1)$ for $n\\ge1$. A numerical semigroup $S\\subseteq\\mathbb N$ is an additive submonoid with finite complement $G$ (its gapset). Its multiplicity $m$ is the least positive element of $S$, its conductor $c$ is the least integer with $[c,\\infty)\\subseteq S$, and its depth is $\\lceil c/m\\rceil$; depth two means $m<c\\le 2m$. Let $B(G)=\\{n\\ge2:\\beta_G(n)>0\\}$. For every $N\\ge2$ and every $T\\subseteq[2,N]$ there is a depth-two gapset $G$ with $B(G)=T$ and conductor $c\\le170N^2$. Moreover, for every $c\\ge178N^2$ there is a depth-two gapset with conductor exactly $c$ and $B(G)=T$. ($T$ may be empty or all of $[2,N]$.)",
+     "motivation": "Eliahou et al. asked (Question 4.3) whether every finite set of integers $\\ge2$ occurs as the Buchweitz set of some numerical semigroup. This corollary answers that affirmatively, with explicit control of the conductor.",
+     "credit": "A corollary of the main theorem of Haobo Ma and Wenlin Zhang, answering Question 4.3 of Eliahou, García-García, Marín-Aragón and Vigneron-Tenorio (arXiv:2011.09187).",
+     "contribution": "Apply the main theorem with $v_1=1$ and $v_n=1$ for $n\\in T$, $v_n=0$ for $n\\in[2,N]\\setminus T$, so $M=1$. Then the excesses are positive exactly on $T$ within $[2,N]$, and the negative tail makes them nonpositive beyond $N$, so $B(G)=T$. The conductor bounds become $170N^2$ and $178N^2$."
+    },
+    "zh": {
+     "title": "每个有限的阶集合都是深度二的 Buchweitz 集",
+     "statement": "对整数有限集 $A$,$nA$ 表示恰好 $n$ 个元素之和(可重复)构成的集合,$\\beta_A(n)=|nA|-(2n-1)(|A|-1)$($n\\ge1$)。数值半群 $S\\subseteq\\mathbb N$ 是补集有限的加法子幺半群,其补集 $G$ 称为空隙集。重数 $m$ 为 $S$ 中最小的正元素,导子 $c$ 为满足 $[c,\\infty)\\subseteq S$ 的最小整数,深度为 $\\lceil c/m\\rceil$;深度为二即 $m<c\\le 2m$。记 $B(G)=\\{n\\ge2:\\beta_G(n)>0\\}$。对每个 $N\\ge2$ 及每个 $T\\subseteq[2,N]$,存在深度二的空隙集 $G$,使 $B(G)=T$ 且导子 $c\\le170N^2$。此外,对每个 $c\\ge178N^2$,存在导子恰为 $c$ 且 $B(G)=T$ 的深度二空隙集。($T$ 可为空集或整个 $[2,N]$。)",
+     "motivation": "Eliahou 等人询问(问题 4.3)每个由不小于 2 的整数构成的有限集是否都是某个数值半群的 Buchweitz 集。该推论给出肯定回答,并显式控制了导子。",
+     "credit": "这是 Haobo Ma 与 Wenlin Zhang 主定理的推论,回答了 Eliahou、García-García、Marín-Aragón 与 Vigneron-Tenorio(arXiv:2011.09187)的问题 4.3。",
+     "contribution": "在主定理中取 $v_1=1$,当 $n\\in T$ 时 $v_n=1$,当 $n\\in[2,N]\\setminus T$ 时 $v_n=0$,于是 $M=1$。此时在 $[2,N]$ 内超额量恰在 $T$ 上为正,而负尾使 $N$ 之后的超额量不为正,故 $B(G)=T$。导子界即为 $170N^2$ 与 $178N^2$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a clean, self-contained statement that answers the original question, and it reduces to the main theorem with simple 0/1 data.",
+     "zh": "它陈述简洁自足,回答了原始问题,并可用简单的 0/1 数据归约到主定理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-b87b2c8423a607e671c069ba"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over N≥2 and T ⊆ Icc 2 N, and gives a depth-two gapset G with {n | 2≤n ∧ 0<beta_G(n)} = T and c ≤ 170N². It also gives, for every c ≥ 178N², a depth-two gapset with conductor exactly c and the same B(G)=T. This is exactly the source corollary, using the same definitions as c1. T=∅ and T=[2,N] are allowed, as in the source. Calling it a main_result is acceptable because the paper states it as a headline corollary."
+   },
+   "provenance": {
+    "whole_key": "f76850890370330c46bfcc00bc88d202df86569b8d2db95a8f66dad22750c267",
+    "child_key": "9c88cb28090346bbe04531bcf4d75c05cbd759e748aa2391980f06a13b999940",
+    "whole_proposal_sha256": "f534755d207a7012ec80124db8202654dd58f629e41373bf83155ca05388ca2d",
+    "whole_audit_sha256": "eb5328457160a1615dda8d6375b3f7dfdafd481b1a6065a8442a8d7dd94bd144",
+    "proposal_sha256": "dfc5f9fb2e90009c569e18a4eb73a6b543ef26173a5d855680b249eea5e769bb",
+    "audit_sha256": "a76583b23e3c9275f2bcfee4b5fce554a4dc233b10a05b69a75ff3002e7b6639"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Lemma on Delta H(n)",
+   "reason": "supporting_only: it concerns the specific auxiliary construction (F, L, d, residue blocks) of the proof, not a self-contained statement without those definitions."
+  },
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Negative answers to Questions 4.1 and 4.2 at every conductor >=2848",
+   "reason": "trivial_specialization_of:c1 (N=4, (v_2,v_3,v_4)=(1,0,1), M=1, so 178*16=2848; B(G)={2,4} then rules out the interval and unimodality properties). The paper also cites Romman for the same negative answers."
+  }
+ ]
+}

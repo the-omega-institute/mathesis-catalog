@@ -1,0 +1,598 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "munoz-nuno-2026-p1-recurrence",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25431746-consensus-paths-and-odd-ring-fixation-in-the-open-problems-of-munoz-and-nuno",
+  "revision": "e47b70a8c97ba8bfec9d11aa1f138acb8c6e1434",
+  "tree": "66daa87ca1b57f84dfd3a66fe930bbf4a89b3767"
+ },
+ "archive_sha256": "38b36c87354c03834d2445d3291d8077377e802beab46771912f59a86fe5da92",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25431746\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25431747\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9430, \"sha256\": \"38b36c87354c03834d2445d3291d8077377e802beab46771912f59a86fe5da92\", \"url\": \"/api/v1/collected-papers/munoz-nuno-2026-p1-recurrence/files/source?version=2\"}, \"work\": \"munoz-nuno-2026-p1-recurrence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-9d7005bc319c97a8d11b7a8c",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "590933d75f1d036c68fac524988d110464db9de3e12ba22912f7829598f5e0c7",
+    "bytes": 16276,
+    "locator": "quote_1: bytes 3645..3987 sha256 aff674b5e5308cf7d60afa18b4409754c7b44eb6570d5e1ba46b225e50eee41f"
+   },
+   "lean": "import Mathlib\n\n-- free site: the two neighbours agree (source: Section 1, \"Call a site free if its neighbours agree\")\ndef mnFree (L : ℕ) (x : Fin L → Bool) (i : Fin L) : Prop :=\n  x ((finRotate L).symm i) = x (finRotate L i)\n\n-- positive step at p=1: flip any subset of free sites, other bits unchanged\ndef mnStep (L : ℕ) (x y : Fin L → Bool) : Prop :=\n  ∀ i, y i ≠ x i → mnFree L x i\n\n-- reachable in exactly n positive steps (the empty subset is allowed, so this is \"at most n\")\ndef mnReachN (L : ℕ) : ℕ → (Fin L → Bool) → (Fin L → Bool) → Prop\n  | 0, x, y => x = y\n  | n+1, x, y => ∃ z, mnStep L x z ∧ mnReachN L n z y\n\n-- rotations of (0011)^{L/4}\ndef mnRot (L s : ℕ) : Fin L → Bool := fun i => decide ((i.val + s) % 4 < 2)\n\ndef mnNonfrozen (L : ℕ) (x : Fin L → Bool) : Prop := ∃ i, mnFree L x i\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 3 ≤ L →\n    (∀ x : Fin L → Bool, mnNonfrozen L x → ∃ b : Bool, mnReachN L (4 * L - 11) x (fun _ => b)) ∧\n    (∀ x y : Fin L → Bool, mnNonfrozen L x → mnReachN L (4 * L - 10) x y) ∧\n    (¬ 4 ∣ L → ∀ x y : Fin L → Bool, Relation.ReflTransGen (mnStep L) x y) ∧\n    (4 ∣ L →\n      (∀ x : Fin L → Bool, (∀ y, mnStep L x y → y = x) ↔ ∃ s : ℕ, x = mnRot L s) ∧\n      (∀ x y : Fin L → Bool, mnNonfrozen L x → mnNonfrozen L y →\n        Relation.ReflTransGen (mnStep L) x y) ∧\n      (∀ x : Fin L → Bool, mnNonfrozen L x →\n        ∃ f : Fin L → Bool, (∀ y, mnStep L f y → y = f) ∧ Relation.ReflTransGen (mnStep L) x f))\n",
+   "target_sha256": "85cf3ddbf49a569175c56407da242a8ad66a103ae8b33345a09276c66373a88d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "85cf3ddbf49a569175c56407da242a8ad66a103ae8b33345a09276c66373a88d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:02.021283618Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Ring Z/L, x_i in {0,1}. A site is free if its two neighbours agree; a configuration is frozen if no site is free, nonfrozen otherwise. A positive step (the support of the p=1 dynamics with 0<r<1) flips an arbitrary chosen subset of the free sites (possibly empty) and leaves all other bits unchanged. Consensus = constant configuration. Communicating class and absorbing state are with respect to the positive-step relation (equivalently the chain at p=1, 0<r<1).",
+     "domains": "L is a natural number with L>=3; configurations x,y in {0,1}^{Z/L}; 0<r<1 only affects positive probabilities, not the support.",
+     "quantifiers": "For every L>=3: (a) for every nonfrozen x there is a consensus reachable in at most 4L-11 positive steps; (b) for every nonfrozen x and every y, y is reachable in at most 4L-10 steps; (c) if 4 does not divide L, any x reaches any y; (d) if 4 divides L, the absorbing states are exactly the four rotations of (0011)^{L/4}, and all nonfrozen states communicate with each other and lead to a frozen state (single transient class).",
+     "assumptions": "L>=3; for (a),(b) the starting state is nonfrozen; 0<r<1 and p=1 (encoded through the positive-step relation).",
+     "conclusions": "Exactly the four parts above; 'at most n steps' is exactly n steps in the formalization because the empty flip set is allowed. The transient class is the set of all nonfrozen states: any two communicate and each can reach a frozen state, which cannot return.",
+     "boundaries": "L=3 gives bound 1 (consensus in one step). Consensus states are nonfrozen (all sites free) and reach every configuration in one step. If 4 does not divide L, there are no frozen states, so every state is nonfrozen. The empty step is allowed.",
+     "nonvacuity": "Nonfrozen states exist for every L (consensus); frozen states exist iff 4 | L, e.g. 0011 for L=4. Source check.py verifies the bounds for L=3..14.",
+     "why_useful": "Settles open problem (ii) of Muñoz-Nuño on the recurrence structure at the p=1 edge for every L (previously verified only to L=22), with an explicit path length.",
+     "prerequisites": "Domain-wall variables w_i=x_i xor x_{i+1}; moves 00<->11 and 111->010; finite Markov chain class theory (Seabrook-Wiskott)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Reaching consensus and classifying recurrence when the tie probability is one",
+     "statement": "Work on the ring $\\mathbb{Z}/L$ with $L\\ge 3$ and configurations $x\\in\\{0,1\\}^{\\mathbb{Z}/L}$. A site is free if its two neighbours carry the same bit; a configuration is frozen if no site is free, and nonfrozen otherwise. A positive step flips an arbitrary chosen subset of the free sites (possibly empty) and leaves all other bits unchanged; this is the support of the dynamics at $p=1$ with $0<r<1$. A consensus is a constant configuration. Communicating classes and absorbing states refer to the positive-step relation. Then: (a) every nonfrozen $x$ reaches some consensus in at most $4L-11$ positive steps; (b) from every nonfrozen $x$, every configuration $y$ is reachable in at most $4L-10$ steps; (c) if $4\\nmid L$, any configuration reaches any other; (d) if $4\\mid L$, the absorbing states are exactly the four rotations of $(0011)^{L/4}$, and all nonfrozen states communicate with each other and each leads to a frozen state, so they form a single transient class.",
+     "motivation": "Muñoz and Nuño's probabilistic cellular automaton has a degenerate edge $p=1$ where only tie sites are deterministic. They had identified the absorbing states and the one-step exits from consensus and checked the recurrence pattern up to $L=22$, but left the structure for every ring length open. This statement settles it and gives an explicit path length.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note. It answers open problem (i) of Muñoz and Nuño, who had identified absorbing states and the one-step exits from consensus (Proposition 9) and checked the pattern through $L=22$.",
+     "contribution": "The proof passes to domain-wall variables $w_i=x_i\\oplus x_{i+1}$, where positive steps become the moves $00\\leftrightarrow 11$ and $111\\to 010$. Sweeping domain walls then drives any nonfrozen state to a consensus within $4L-11$ steps. Consensus states reach every configuration in one step, which gives the $4L-10$ bound. The class structure follows from standard finite Markov chain theory."
+    },
+    "zh": {
+     "title": "平局概率为一时到达共识态的路径与常返性分类",
+     "statement": "考虑环 $\\mathbb{Z}/L$（$L\\ge 3$）上的构型 $x\\in\\{0,1\\}^{\\mathbb{Z}/L}$。若某格点的两个邻点取值相同，则称该点为自由点；若没有自由点，则称构型为冻结的，否则为非冻结的。一个正步翻转任意选定的自由点子集（可为空），其余比特不变；这是 $p=1$、$0<r<1$ 时动力学的支撑。共识态指常值构型。连通类与吸收态均相对于正步关系而言。则：(a) 每个非冻结的 $x$ 至多经 $4L-11$ 个正步到达某个共识态；(b) 从每个非冻结的 $x$ 出发，任意构型 $y$ 至多经 $4L-10$ 步可达；(c) 若 $4\\nmid L$，则任意构型可到达任意构型；(d) 若 $4\\mid L$，则吸收态恰为 $(0011)^{L/4}$ 的四个旋转，且所有非冻结态彼此互通并各自通向某个冻结态，从而构成唯一的暂态类。",
+     "motivation": "Muñoz 与 Nuño 的概率元胞自动机在 $p=1$ 边界上退化，只有平局点是确定性的。他们已确定吸收态以及从共识态一步离开的情形，并验证了直至 $L=22$ 的常返模式，但对所有环长的结构留作开放问题。本结果解决了该问题，并给出明确的路径长度。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明。它回答了 Muñoz 与 Nuño 的开放问题 (i)；他们已确定吸收态与从共识态一步离开的情形（命题 9），并验证了直至 $L=22$ 的模式。",
+     "contribution": "证明改用畴壁变量 $w_i=x_i\\oplus x_{i+1}$，此时正步变为 $00\\leftrightarrow 11$ 与 $111\\to 010$ 两类移动。通过扫动畴壁，可使任意非冻结态在 $4L-11$ 步内到达共识态。共识态一步可到达任意构型，由此得到 $4L-10$ 的界。类结构由标准的有限马尔可夫链理论得出。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the paper's central structural theorem and the others build on it, but the proof is a sustained combinatorial sweep argument.",
+     "zh": "这是本文的核心结构性定理，其他结果以此为基础，但其证明是一个较长的组合扫描论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mnStep (every changed bit sits at a free site, i.e. an arbitrary subset of free sites flips) is exactly the source's positive step, and mnFree uses finRotate for the cyclic neighbours as in the source. Because the empty flip set is allowed, 'exactly n steps' is equivalent to 'at most n', and 4L-11, 4L-10 are untruncated for L>=3. Parts (a)-(d) match the theorem: consensus within 4L-11, any target within 4L-10 from a nonfrozen start, full reachability when 4∤L, and for 4|L the absorbing states are exactly the four rotations, with all nonfrozen states mutually reachable and each reaching a frozen state. Nonvacuous: consensus is nonfrozen and 0011 is frozen for L=4."
+   },
+   "provenance": {
+    "whole_key": "f5bd85ec7165d18278f323f14b203bc616fd623d87a74dfabedee02fb08259a5",
+    "child_key": "08bbda298a75472a8e120e059c5fe391ddd24410e09428b9321ce0f67d4d28ac",
+    "whole_proposal_sha256": "761f3123d49e1d199cf8f7f5668d9c22fc6f83cacb39f697bec337f741011ced",
+    "whole_audit_sha256": "d5619259a1508842fdfece4e6582bfc898ef2d9cf8cfcea14861ff5116102a9d",
+    "proposal_sha256": "654841bdcce13b8329f13fc6df0a4df7bc84eeef4248b373822a8c6132e18690",
+    "audit_sha256": "abc5f8d02ed2c50138cfdcb67575c7577aa874ad34e63e8ed8076a8909c5ae6f"
+   }
+  },
+  {
+   "id": "direct-bb47f5ba934d72306eb07cac",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "590933d75f1d036c68fac524988d110464db9de3e12ba22912f7829598f5e0c7",
+    "bytes": 16276,
+    "locator": "quote_1: bytes 6028..6164 sha256 bdaecefa7be5b713fc1d9346d8172f20348eff8c639d8b3e68091a0102b409b9"
+   },
+   "lean": "import Mathlib\n\n-- rule 150 local output x_{i-1} xor x_i xor x_{i+1} on the ring Z/L\ndef mnR150 (L : ℕ) (x : Fin L → Bool) (i : Fin L) : Bool :=\n  xor (xor (x ((finRotate L).symm i)) (x i)) (x (finRotate L i))\n\n-- one step of independent updates with probability α: each site independently moves to\n-- its rule-150 output with prob α, else keeps its bit\nnoncomputable def mnAsync (L : ℕ) (α : ℝ) : Matrix (Fin L → Bool) (Fin L → Bool) ℝ :=\n  fun x y => ∏ i : Fin L, ((if y i = mnR150 L x i then α else 0) + (if y i = x i then 1 - α else 0))\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 4 ∣ L → 0 < L → ∀ α : ℝ, 0 < α → α < 1 → ∀ x : Fin L → Bool,\n    Filter.Tendsto\n      (fun n : ℕ => ∑ y : Fin L → Bool,\n        if (∀ i, mnR150 L y i = y i) then (mnAsync L α ^ n) x y else 0)\n      Filter.atTop (nhds 1)\n",
+   "target_sha256": "e30ed1830ac12de10d462ebdb679cacd0ac0a54bb23c68228b63e314a2598aaa",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e30ed1830ac12de10d462ebdb679cacd0ac0a54bb23c68228b63e314a2598aaa",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:09.362805756Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rule 150: local output x_{i-1} xor x_i xor x_{i+1}. Independent updates with probability alpha: at each time step each site independently moves to its rule-150 output with probability alpha, else keeps its bit. A fixed point is a configuration with x_{i-1} xor x_i xor x_{i+1} = x_i for all i. 'Almost surely reaches a fixed point' is encoded as the probability of being at a fixed point at time n tending to 1 (fixed points are absorbing, so this is equivalent to almost sure hitting).",
+     "domains": "L natural, positive and divisible by 4; alpha real in (0,1); initial configuration arbitrary in {0,1}^{Z/L}.",
+     "quantifiers": "For all L with 4|L, all alpha in (0,1), all initial x: P_x(hit a fixed point) = 1.",
+     "assumptions": "4 divides L; 0<alpha<1.",
+     "conclusions": "The synchronous-with-independent-updates chain reaches a fixed point with probability one from every start.",
+     "boundaries": "alpha=0 and alpha=1 excluded. Smallest ring is L=4.",
+     "nonvacuity": "Fixed points exist (e.g. constants), and rings of length 4,8,... are allowed.",
+     "why_useful": "Gives the fixation statement discussed by Fatès-Regnault-Schabanel-Thierry as a conjecture, for all lengths divisible by 4.",
+     "prerequisites": "Theorem (c1) via the change of variables adding a frozen word, turning the free-site condition into the rule 150 update."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rule 150 with independent updates fixates on rings of length divisible by four",
+     "statement": "Let $L$ be a positive multiple of $4$ and $0<\\alpha<1$. Rule 150 maps a configuration to the one with output $x_{i-1}\\oplus x_i\\oplus x_{i+1}$ at site $i$. In the independent-update chain, at each time step every site independently moves to its rule-150 output with probability $\\alpha$ and otherwise keeps its bit. A fixed point is a configuration with $x_{i-1}\\oplus x_i\\oplus x_{i+1}=x_i$ for all $i$. Then from every initial configuration the chain reaches a fixed point almost surely. Formally, the probability of being at a fixed point at time $n$ tends to $1$; fixed points are absorbing, so this is equivalent to almost-sure hitting.",
+     "motivation": "Fixation of rule 150 under asynchronous independent updates was discussed as a conjecture by Fatès, Regnault, Schabanel and Thierry. The result gives it for all ring lengths divisible by $4$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their main theorem. The assertion is discussed under 'Conjectures' in Fatès–Regnault–Schabanel–Thierry.",
+     "contribution": "A change of variables adding a frozen word turns the free-site condition of the Muñoz–Nuño automaton into the rule-150 update. The recurrence classification at $p=1$ (for $4\\mid L$, only the frozen states are absorbing and every other state leads to one) then gives almost-sure absorption."
+    },
+    "zh": {
+     "title": "环长为 4 的倍数时，独立更新的规则 150 几乎必然固定",
+     "statement": "设 $L$ 为 $4$ 的正整数倍，$0<\\alpha<1$。规则 150 将构型映为在格点 $i$ 处输出 $x_{i-1}\\oplus x_i\\oplus x_{i+1}$ 的构型。在独立更新链中，每个时间步每个格点以概率 $\\alpha$ 独立地移到其规则 150 输出，否则保持原比特。不动点指对所有 $i$ 满足 $x_{i-1}\\oplus x_i\\oplus x_{i+1}=x_i$ 的构型。则从任意初始构型出发，该链几乎必然到达不动点。形式上，时刻 $n$ 处于不动点的概率趋于 $1$；不动点是吸收的，故这等价于几乎必然击中。",
+     "motivation": "Fatès、Regnault、Schabanel 与 Thierry 曾把规则 150 在异步独立更新下的固定性作为猜想讨论。本结果对所有 $4$ 的倍数环长证明了它。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其主定理的推论证明。该断言在 Fatès–Regnault–Schabanel–Thierry 的“猜想”部分被讨论。",
+     "contribution": "通过加入一个冻结词的变量替换，Muñoz–Nuño 自动机的自由点条件变为规则 150 的更新。再利用 $p=1$ 的常返性分类（当 $4\\mid L$ 时仅冻结态为吸收态，其余态均通向它），即得几乎必然吸收。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short corollary once the $p=1$ classification is available, but it needs the change of variables and a probabilistic encoding.",
+     "zh": "在 $p=1$ 分类可用之后它是一个简短的推论，但需要变量替换与概率编码。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9d7005bc319c97a8d11b7a8c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mnAsync gives, for each site, probability alpha of moving to the rule-150 output and 1-alpha of keeping its bit, and the two indicator terms sum to 1 when the output equals x_i. This is the source's 'independent updates of probability alpha'. A fixed point (output = bit at every site) is the right notion, since the paper's change of variables turns the absorbing words into constants and alternating words. Fixed points are absorbing, so Tendsto of P(at a fixed point at time n) to 1 is equivalent to almost-sure fixation; the hypotheses 4|L, 0<alpha<1 are as in the source."
+   },
+   "provenance": {
+    "whole_key": "f5bd85ec7165d18278f323f14b203bc616fd623d87a74dfabedee02fb08259a5",
+    "child_key": "be585c991f39a69f4f754f882246165da5397d9041e1d1e48c6b5ad25aeb82f0",
+    "whole_proposal_sha256": "761f3123d49e1d199cf8f7f5668d9c22fc6f83cacb39f697bec337f741011ced",
+    "whole_audit_sha256": "d5619259a1508842fdfece4e6582bfc898ef2d9cf8cfcea14861ff5116102a9d",
+    "proposal_sha256": "94a3eb1c9c2f6982c80aa2d671bfb95700c58ec72b21ea04fa82dda93df92d78",
+    "audit_sha256": "aeb126d601f7d1e829e40192b1e0681310829d04860711cecefd30d7ac106bff"
+   }
+  },
+  {
+   "id": "direct-8b1b7dea2d256299269e7212",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "590933d75f1d036c68fac524988d110464db9de3e12ba22912f7829598f5e0c7",
+    "bytes": 16276,
+    "locator": "quote_1: bytes 6731..6878 sha256 97303130203f980526e0409fcb64742d2256027744534eaea71998bac084ca47"
+   },
+   "lean": "import Mathlib\n\n-- free site: the two neighbours agree\ndef mnFree (L : ℕ) (x : Fin L → Bool) (i : Fin L) : Prop :=\n  x ((finRotate L).symm i) = x (finRotate L i)\n\n-- positive step at p=1: flip any subset of free sites, other bits unchanged\ndef mnStep (L : ℕ) (x y : Fin L → Bool) : Prop :=\n  ∀ i, y i ≠ x i → mnFree L x i\n\n-- reachable in exactly n positive steps (empty subset allowed, so \"at most n\")\ndef mnReachN (L : ℕ) : ℕ → (Fin L → Bool) → (Fin L → Bool) → Prop\n  | 0, x, y => x = y\n  | n+1, x, y => ∃ z, mnStep L x z ∧ mnReachN L n z y\n\ndef mnNonfrozen (L : ℕ) (x : Fin L → Bool) : Prop := ∃ i, mnFree L x i\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k →\n    ∃ x : Fin (4 * k + 1) → Bool, mnNonfrozen (4 * k + 1) x ∧\n      ∀ n : ℕ, n < 2 * k → ∀ b : Bool, ¬ mnReachN (4 * k + 1) n x (fun _ => b)\n",
+   "target_sha256": "223a8402bd36a6ee8ff509d930e874cc1253201926f52148d7ed7a191b22f890",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "223a8402bd36a6ee8ff509d930e874cc1253201926f52148d7ed7a191b22f890",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:16.371919976Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Free sites, positive steps (flip any subset of free sites), consensus and nonfrozen as in the main theorem (p=1, 0<r<1). 'Arbitrarily many simultaneous flips' = any subset of free sites may flip at once.",
+     "domains": "k natural, k>=1, L=4k+1; configurations in {0,1}^{Z/L}.",
+     "quantifiers": "For every k>=1 there exists a nonfrozen configuration x such that for every n<2k and each consensus b, b is not reachable from x in n positive steps.",
+     "assumptions": "k>=1, L=4k+1, p=1, 0<r<1.",
+     "conclusions": "Reaching either consensus from x requires at least 2k positive steps.",
+     "boundaries": "k=1 (L=5): bound 2 steps. The upper bound 4L-11 shows the lower bound is linear in L.",
+     "nonvacuity": "The witness w_i = i mod 2 for 0<=i<=4k has 2k ones, so it is a valid cyclic domain-wall word; only site 0 is free.",
+     "why_useful": "Shows the diameter to consensus grows linearly, so the 4L-11 bound is of the right order.",
+     "prerequisites": "Domain-wall encoding; finite propagation speed of free sites (a site at distance d cannot flip before step d+1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Slow consensus on rings of length 4k+1",
+     "statement": "Use the positive-step relation of the $p=1$, $0<r<1$ chain: a step flips any subset of the free sites, where a site is free if its two neighbours agree. For every $k\\ge1$, on the ring of length $L=4k+1$ there exists a nonfrozen configuration $x$ such that, for every $n<2k$ and each consensus $b\\in\\{0^L,1^L\\}$, $b$ is not reachable from $x$ in $n$ positive steps. Equivalently, at least $2k$ steps are needed to reach either consensus, even when arbitrarily many free sites flip simultaneously.",
+     "motivation": "The main theorem gives an upper bound of $4L-11$ steps to consensus. This statement shows that the time to consensus really does grow linearly in $L$, so the upper bound has the right order.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The witness has domain-wall word $w_i=i \\bmod 2$ for $0\\le i\\le 4k$, which has $2k$ ones, so only site $0$ is free. Free sites propagate at finite speed: a site at distance $d$ from the free region cannot flip before step $d+1$. This forces at least $2k$ steps before either consensus."
+    },
+    "zh": {
+     "title": "环长为 4k+1 时的缓慢共识",
+     "statement": "采用 $p=1$、$0<r<1$ 链的正步关系：一步可翻转任意自由点子集，其中两邻点取值相同的格点为自由点。对每个 $k\\ge1$，在长度 $L=4k+1$ 的环上存在非冻结构型 $x$，使得对每个 $n<2k$ 及每个共识态 $b\\in\\{0^L,1^L\\}$，$b$ 不能由 $x$ 经 $n$ 个正步到达。等价地，即使允许任意多个自由点同时翻转，到达任一共识态也至少需要 $2k$ 步。",
+     "motivation": "主定理给出了到达共识态至多 $4L-11$ 步的上界。本结果表明共识时间确实随 $L$ 线性增长，故该上界的阶是正确的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "见证构型的畴壁词为 $w_i=i \\bmod 2$（$0\\le i\\le 4k$），含 $2k$ 个 1，因此只有格点 $0$ 是自由的。自由点以有限速度传播：与自由区域距离为 $d$ 的格点在第 $d+1$ 步之前不能翻转。由此到达任一共识态至少需要 $2k$ 步。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained: one explicit configuration and a finite-propagation-speed argument, with no probability or linear algebra.",
+     "zh": "它是自包含的：只需一个显式构型和有限传播速度论证，不涉及概率或线性代数。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement is that for every k>=1, on L=4k+1, some nonfrozen x cannot reach either constant in n<2k positive steps. This is the source claim 'needs at least 2k steps', with the same step relation as c1 and arbitrary simultaneous flips allowed. 'Exactly n' versus 'at most n' is immaterial because the empty step is allowed. The existential witness is nonfrozen by hypothesis, so the statement is neither weaker nor stronger than the source."
+   },
+   "provenance": {
+    "whole_key": "f5bd85ec7165d18278f323f14b203bc616fd623d87a74dfabedee02fb08259a5",
+    "child_key": "d57bc9f49cb8648cdf75bcdb0baf1b64c892d39cb03702d504056dc493f5aff1",
+    "whole_proposal_sha256": "761f3123d49e1d199cf8f7f5668d9c22fc6f83cacb39f697bec337f741011ced",
+    "whole_audit_sha256": "d5619259a1508842fdfece4e6582bfc898ef2d9cf8cfcea14861ff5116102a9d",
+    "proposal_sha256": "4d4aa9134ab4b6de6870ce7ccacdfa293b08e2c269a4c470b1d1eb6892bb0cf4",
+    "audit_sha256": "6d0f955a533ab73df77eb690b5b1dc68cc60ccb938abc2328d3fc249c59da36e"
+   }
+  },
+  {
+   "id": "direct-506c7309875389296caf3d61",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "590933d75f1d036c68fac524988d110464db9de3e12ba22912f7829598f5e0c7",
+    "bytes": 16276,
+    "locator": "quote_1: bytes 7455..7637 sha256 a34d7e3bf7d8207064a24d9b6392275e648bbb3398364ffc7faf6d43f501ac6f"
+   },
+   "lean": "import Mathlib\n\n-- free site: the two neighbours agree\ndef mnFree (L : ℕ) (x : Fin L → Bool) (i : Fin L) : Prop :=\n  x ((finRotate L).symm i) = x (finRotate L i)\n\n-- positive-probability transition at p=0 (0<r<1): tie (non-free) sites flip surely,\n-- free sites either copy (stay) or flip\ndef mnStep0 (L : ℕ) (x y : Fin L → Bool) : Prop :=\n  ∀ i, ¬ mnFree L x i → y i = !(x i)\n\ndef mnRot (L s : ℕ) : Fin L → Bool := fun i => decide ((i.val + s) % 4 < 2)\n\n-- closed communicating class\ndef mnClosedClass (L : ℕ) (C : Set (Fin L → Bool)) : Prop :=\n  C.Nonempty ∧ (∀ x ∈ C, ∀ y, mnStep0 L x y → y ∈ C) ∧\n    ∀ x ∈ C, ∀ y ∈ C, Relation.ReflTransGen (mnStep0 L) x y\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 3 ≤ L →\n    (¬ 4 ∣ L → ∀ x y : Fin L → Bool, Relation.ReflTransGen (mnStep0 L) x y) ∧\n    (4 ∣ L → ∀ C : Set (Fin L → Bool), mnClosedClass L C ↔\n      ∃ s : ℕ, C = {mnRot L s, mnRot L (s + 2)})\n",
+   "target_sha256": "f4c9701b95adae7ab3912712573fe8eb7e0eb4bdf2d96c21e0327023fd6dd2c7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f4c9701b95adae7ab3912712573fe8eb7e0eb4bdf2d96c21e0327023fd6dd2c7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:24.458390469Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "At p=0 (0<r<1): a site with equal neighbours (free) copies with probability r or flips with 1-r; a tie site flips with probability 1. Positive-probability transition x->y: every non-free site flips, free sites arbitrary. Closed class: nonempty set closed under positive transitions in which any two states communicate.",
+     "domains": "L>=3 natural; configurations in {0,1}^{Z/L}.",
+     "quantifiers": "For every L>=3: if 4 does not divide L every state reaches every state; if 4|L, a set C is a closed communicating class iff C={f_s, f_{s+2}} for some s, where f_s is the s-th rotation of (0011)^{L/4}.",
+     "assumptions": "p=0, 0<r<1, L>=3.",
+     "conclusions": "Irreducibility for 4∤L; for 4|L the closed classes are exactly the two pairs {rotation, complement} (complement of rotation s is rotation s+2), each a deterministic 2-cycle because all sites are ties.",
+     "boundaries": "L=4: classes {0011,1100} and {0110,1001}.",
+     "nonvacuity": "For 4|L the frozen rotations exist and are all-tie states.",
+     "why_useful": "Gives the recurrence structure on the opposite edge p=0 via complementation duality.",
+     "prerequisites": "Duality of Muñoz-Nuño (Proposition 2) and the main theorem c1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Closed communicating classes of the chain when the tie probability is zero",
+     "statement": "At $p=0$ with $0<r<1$, a transition $x\\to y$ has positive probability iff every non-free site flips while free sites are unconstrained (a free site has equal neighbours; a tie site has different neighbours). A closed class is a nonempty set of configurations that is closed under positive transitions and in which any two states communicate. Then for every $L\\ge3$: if $4\\nmid L$, every state reaches every state; if $4\\mid L$, a set $C$ is a closed class iff $C=\\{f_s,f_{s+2}\\}$ for some $s$, where $f_s$ is the $s$-th rotation of $(0011)^{L/4}$. Here $f_{s+2}$ is the complement of $f_s$, and each such class is a deterministic two-cycle because all its sites are ties.",
+     "motivation": "The Muñoz–Nuño chain has two tie edges, $p=1$ and $p=0$. Having classified the recurrence structure at $p=1$, one wants the corresponding structure at the opposite edge.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the Muñoz–Nuño complementation duality (their Proposition 2) and the $p=1$ classification of this note.",
+     "contribution": "Complementation duality maps the chain at $p=0$ to the chain at $p=1$ with $r$ replaced by $1-r$. The $p=1$ classification then yields irreducibility when $4\\nmid L$. When $4\\mid L$ it yields exactly the pairs of a frozen rotation and its complement as closed classes."
+    },
+    "zh": {
+     "title": "平局概率为零时该链的闭连通类",
+     "statement": "在 $p=0$、$0<r<1$ 时，转移 $x\\to y$ 具有正概率当且仅当每个非自由点都翻转，而自由点不受约束（自由点的两邻点取值相同；平局点的两邻点取值不同）。闭类指在正概率转移下封闭、且其中任意两态互通的非空构型集合。则对每个 $L\\ge3$：若 $4\\nmid L$，每个态可到达每个态；若 $4\\mid L$，集合 $C$ 是闭类当且仅当对某个 $s$ 有 $C=\\{f_s,f_{s+2}\\}$，其中 $f_s$ 是 $(0011)^{L/4}$ 的第 $s$ 个旋转。这里 $f_{s+2}$ 是 $f_s$ 的补，且由于所有格点均为平局点，每个这样的类都是确定性的二循环。",
+     "motivation": "Muñoz–Nuño 链有 $p=1$ 与 $p=0$ 两个平局边界。在分类了 $p=1$ 的常返结构之后，自然需要相对边界上的对应结构。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，利用了 Muñoz–Nuño 的补对偶（其命题 2）以及本文的 $p=1$ 分类。",
+     "contribution": "补对偶把 $p=0$ 的链映为 $r$ 换成 $1-r$ 的 $p=1$ 链。由 $p=1$ 分类，当 $4\\nmid L$ 时得到不可约性；当 $4\\mid L$ 时，闭类恰为冻结旋转与其补构成的对。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It follows from the $p=1$ classification by a duality, so it is best attempted after that theorem.",
+     "zh": "它通过对偶由 $p=1$ 的分类得出，宜在该定理之后处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9d7005bc319c97a8d11b7a8c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "At p=0 with 0<r<1, tie sites flip surely and free sites may copy or flip, which is exactly mnStep0's support relation. The closed communicating class definition (nonempty, closed, mutually reachable) is standard. rot(s+2) is the complement of rot s, so {rot s, rot(s+2)} are the deterministic two-cycles pairing a rotation with its complement. The iff over all sets C, together with irreducibility for 4∤L, matches the corollary, and the 'deterministic' aspect follows from closedness since all sites are ties."
+   },
+   "provenance": {
+    "whole_key": "f5bd85ec7165d18278f323f14b203bc616fd623d87a74dfabedee02fb08259a5",
+    "child_key": "798953522d321c30bea6cd899a7ed88e406e0ca9aed60091832384fb23c9f3ea",
+    "whole_proposal_sha256": "761f3123d49e1d199cf8f7f5668d9c22fc6f83cacb39f697bec337f741011ced",
+    "whole_audit_sha256": "d5619259a1508842fdfece4e6582bfc898ef2d9cf8cfcea14861ff5116102a9d",
+    "proposal_sha256": "3ba145958062f6cef28734d20e406d25055c22440eb4cc659e23808334a98fdc",
+    "audit_sha256": "122566ae754327be180ed0b1d245e7124585b95035c0732767a75a6189295b51"
+   }
+  },
+  {
+   "id": "direct-a1414bee8da1634fea035454",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "590933d75f1d036c68fac524988d110464db9de3e12ba22912f7829598f5e0c7",
+    "bytes": 16276,
+    "locator": "quote_1: bytes 8588..8854 sha256 ba38e8dad4233b298aa0027e059d0c329ae4f4f4c726713ab068262b83e1c8a3"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology\n\n-- transition matrix A(p,r) of the synchronous rule: a site with equal neighbours copies their\n-- common bit w.p. r, else complements; at a tie it keeps its bit w.p. p, else flips.\nnoncomputable def mnA (L : ℕ) (p r : ℝ) : Matrix (Fin L → Bool) (Fin L → Bool) ℝ :=\n  fun x y => ∏ i : Fin L,\n    (if x ((finRotate L).symm i) = x (finRotate L i)\n      then (if y i = x ((finRotate L).symm i) then r else 1 - r)\n      else (if y i = x i then p else 1 - p))\n\n-- frozen rotations f_j of (0011)^{L/4}, labelled in cyclic order\ndef mnRot (L j : ℕ) : Fin L → Bool := fun i => decide ((i.val + j) % 4 < 2)\n\n-- H_j(y): probability of eventual absorption at f_j from y at p=1\nnoncomputable def mnH (L : ℕ) (r : ℝ) (j : ℕ) (y : Fin L → Bool) : ℝ :=\n  limUnder atTop (fun n : ℕ => (mnA L 1 r ^ n) y (mnRot L j))\n\n-- Q_{ij} = sum_s H_j(f_i xor e_s)\nnoncomputable def mnQ (L : ℕ) (r : ℝ) (i j : ℕ) : ℝ :=\n  ∑ s : Fin L, mnH L r j (Function.update (mnRot L i) s (!(mnRot L i s)))\n\n-- Q is circulant with first row (-2a-b, a, b, a); gamma = min{4a, 2(a+b)}\nnoncomputable def mnGamma (L : ℕ) (r : ℝ) : ℝ :=\n  min (4 * mnQ L r 0 1) (2 * (mnQ L r 0 1 + mnQ L r 0 2))\n\n-- second largest eigenvalue modulus, counting multiplicity\nnoncomputable def mnSLEM {n : Type} [Fintype n] [DecidableEq n] (M : Matrix n n ℝ) : ℝ :=\n  (((M.map (algebraMap ℝ ℂ)).charpoly.roots.map (fun z => ‖z‖)).sort (· ≥ ·)).getD 1 0\n\nnoncomputable def mnTrel (L : ℕ) (p r : ℝ) : ℝ := 1 / (1 - mnSLEM (mnA L p r))\n\ndef wishpool_target_prop : Prop :=\n  ∀ L : ℕ, 3 ≤ L → ∀ r : ℝ, 0 < r → r < 1 →\n    (¬ 4 ∣ L → ∃ B : ℝ, ∀ᶠ ε in 𝓝[>] (0 : ℝ),\n        mnTrel L (1 - ε) r ≤ B ∧ mnTrel L ε r ≤ B) ∧\n    (4 ∣ L → 0 < mnGamma L r ∧ 0 < mnGamma L (1 - r) ∧\n        Tendsto (fun ε : ℝ => ε * mnTrel L (1 - ε) r) (𝓝[>] (0 : ℝ)) (𝓝 (1 / mnGamma L r)) ∧\n        Tendsto (fun ε : ℝ => ε * mnTrel L ε r) (𝓝[>] (0 : ℝ)) (𝓝 (1 / mnGamma L (1 - r))))\n",
+   "target_sha256": "e22aed48a0b4045a6b277f6c0d77cda1d3bcdf3495ec35b74937dc427ef08536",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e22aed48a0b4045a6b277f6c0d77cda1d3bcdf3495ec35b74937dc427ef08536",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:31.606698583Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A(p,r): transition matrix of the synchronous chain: free site (equal neighbours) copies their common bit w.p. r else complements; tie site keeps its bit w.p. p else flips. t_rel = 1/(1 - second largest eigenvalue modulus), eigenvalues counted with multiplicity. f_j (j in Z/4): the frozen rotations in cyclic order. H_j(y): probability of eventual absorption at f_j from y at p=1 (limit of A(1,r)^n(y,f_j)). Q_ij = sum_{s=0}^{L-1} H_j(f_i xor e_s) for j!=i; Q is circulant with first row (-2a-b,a,b,a), so a=Q_01, b=Q_02. gamma = min{4a, 2(a+b)}. gamma depends on r.",
+     "domains": "L>=3; r in (0,1); eps -> 0+.",
+     "quantifiers": "For all L>=3 and r in (0,1): if 4∤L there is B with t_rel(1-eps,r)<=B and t_rel(eps,r)<=B for all small eps>0; if 4|L, gamma(r)>0, gamma(1-r)>0, eps*t_rel(1-eps,r) -> 1/gamma(r) and eps*t_rel(eps,r) -> 1/gamma(1-r) as eps->0+.",
+     "assumptions": "0<r<1, L>=3; the limits are one-sided eps->0+.",
+     "conclusions": "Boundedness of the relaxation time if 4∤L; divergence like 1/(gamma*eps) with explicit gamma when 4|L, on both edges.",
+     "boundaries": "p=1 and p=0 themselves excluded (t_rel infinite when 4|L). For 0<p<1, 0<r<1 all transition probabilities are positive so the second modulus is <1 and t_rel is finite.",
+     "nonvacuity": "Matrices are explicit 2^L x 2^L stochastic matrices; for L=4 the frozen rotations and H_j are non-trivial; the paper's check.py verifies the tie-edge structure for L<=14.",
+     "why_useful": "Explains the divergence of metastable relaxation time observed by Muñoz-Nuño (Fig. 2(c)) and gives the exact rate.",
+     "prerequisites": "c1 (class structure at p=1), perturbation theory of eigenvalues, translation symmetry, complementation duality A(p,r)~A(1-p,1-r)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Relaxation time near the tie edges p→1 and p→0",
+     "statement": "Let $A(p,r)$ be the transition matrix of the synchronous chain on $\\{0,1\\}^{\\mathbb{Z}/L}$: a free site (equal neighbours) copies their common bit with probability $r$ and otherwise complements it; a tie site keeps its bit with probability $p$ and otherwise flips. The relaxation time is $t_{\\rm rel}=1/(1-\\lambda_2)$, where $\\lambda_2$ is the second largest eigenvalue modulus, with multiplicity. For $4\\mid L$ let $f_0,\\dots,f_3$ be the frozen rotations in cyclic order, and let $H_j(y)=\\lim_n A(1,r)^n(y,f_j)$ be the absorption probability at $f_j$. Put $Q_{ij}=\\sum_{s=0}^{L-1}H_j(f_i\\oplus e_s)$ for $j\\ne i$. Then $Q$ is circulant with first row $(-2a-b,a,b,a)$, where $a=Q_{01}$ and $b=Q_{02}$. Set $\\gamma=\\min\\{4a,2(a+b)\\}$, which depends on $r$. For $L\\ge3$ and $0<r<1$: if $4\\nmid L$, there is $B$ with $t_{\\rm rel}(1-\\varepsilon,r)\\le B$ and $t_{\\rm rel}(\\varepsilon,r)\\le B$ for all small $\\varepsilon>0$. If $4\\mid L$, then $\\gamma(r)>0$ and $\\gamma(1-r)>0$, $\\varepsilon\\,t_{\\rm rel}(1-\\varepsilon,r)\\to1/\\gamma(r)$, and $\\varepsilon\\,t_{\\rm rel}(\\varepsilon,r)\\to1/\\gamma(1-r)$ as $\\varepsilon\\to0^+$.",
+     "motivation": "Muñoz and Nuño observed numerically (their Fig. 2(c)) that the relaxation time diverges near the tie edges. This statement explains when it does and gives the exact rate.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, following the perturbation argument of Muñoz and Nuño (Proposition 10).",
+     "contribution": "For $4\\nmid L$ the chain at the edge is irreducible, so the spectral gap stays bounded away from zero. For $4\\mid L$, the four absorbing frozen states produce four eigenvalues near $1$. First-order perturbation theory, translation symmetry and complementation duality $A(p,r)\\sim A(1-p,1-r)$ identify their gaps as $\\varepsilon$ times the eigenvalues of the circulant $Q$, giving the rate $\\gamma$."
+    },
+    "zh": {
+     "title": "接近平局边界 p→1 与 p→0 时的弛豫时间",
+     "statement": "设 $A(p,r)$ 为 $\\{0,1\\}^{\\mathbb{Z}/L}$ 上同步链的转移矩阵：自由点（两邻点相同）以概率 $r$ 复制其共同比特，否则取反；平局点以概率 $p$ 保持其比特，否则翻转。弛豫时间为 $t_{\\rm rel}=1/(1-\\lambda_2)$，其中 $\\lambda_2$ 为第二大特征值模（计重数）。当 $4\\mid L$ 时，令 $f_0,\\dots,f_3$ 为按循环顺序排列的冻结旋转，$H_j(y)=\\lim_n A(1,r)^n(y,f_j)$ 为在 $f_j$ 被吸收的概率。对 $j\\ne i$ 令 $Q_{ij}=\\sum_{s=0}^{L-1}H_j(f_i\\oplus e_s)$。则 $Q$ 是循环矩阵，首行为 $(-2a-b,a,b,a)$，其中 $a=Q_{01}$，$b=Q_{02}$。令 $\\gamma=\\min\\{4a,2(a+b)\\}$，它依赖于 $r$。对 $L\\ge3$ 与 $0<r<1$：若 $4\\nmid L$，则存在 $B$，使对所有充分小的 $\\varepsilon>0$ 有 $t_{\\rm rel}(1-\\varepsilon,r)\\le B$ 且 $t_{\\rm rel}(\\varepsilon,r)\\le B$。若 $4\\mid L$，则 $\\gamma(r)>0$、$\\gamma(1-r)>0$，且当 $\\varepsilon\\to0^+$ 时 $\\varepsilon\\,t_{\\rm rel}(1-\\varepsilon,r)\\to1/\\gamma(r)$，$\\varepsilon\\,t_{\\rm rel}(\\varepsilon,r)\\to1/\\gamma(1-r)$。",
+     "motivation": "Muñoz 与 Nuño 通过数值观察到（其图 2(c)）弛豫时间在平局边界附近发散。本结果说明何时发散，并给出精确速率。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，沿用 Muñoz 与 Nuño 的微扰论证（命题 10）。",
+     "contribution": "当 $4\\nmid L$ 时，边界上的链不可约，故谱隙远离零。当 $4\\mid L$ 时，四个吸收的冻结态产生四个接近 $1$ 的特征值。一阶微扰理论、平移对称性与补对偶 $A(p,r)\\sim A(1-p,1-r)$ 将其谱隙刻画为 $\\varepsilon$ 乘以循环矩阵 $Q$ 的特征值，从而得到速率 $\\gamma$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It combines the class structure with eigenvalue perturbation theory and an explicit matrix computation, so it is the heaviest target.",
+     "zh": "它将类结构与特征值微扰理论及显式矩阵计算结合，是最重的目标。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9d7005bc319c97a8d11b7a8c"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-506c7309875389296caf3d61"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mnA matches the synchronous rule (free site copies with r, tie site keeps with p). mnQ, mnGamma = min(4a, 2(a+b)) with a=Q_01, b=Q_02 match the paper's circulant first row (-2a-b,a,b,a). The second-largest-modulus-with-multiplicity t_rel is encoded via sorted charpoly root moduli, and the conclusions are exactly: boundedness for 4∤L on both edges, and eps*t_rel -> 1/gamma(r) at p=1-eps and 1/gamma(1-r) at p=eps for 4|L, with gamma>0. Quantifier order (L, r fixed, eps->0+) is as in the source."
+   },
+   "provenance": {
+    "whole_key": "f5bd85ec7165d18278f323f14b203bc616fd623d87a74dfabedee02fb08259a5",
+    "child_key": "12f4fb2ddc757ca56ffdbb71bd7a35e9c9b0577d7b737b8fab7e20eeea03154f",
+    "whole_proposal_sha256": "761f3123d49e1d199cf8f7f5668d9c22fc6f83cacb39f697bec337f741011ced",
+    "whole_audit_sha256": "d5619259a1508842fdfece4e6582bfc898ef2d9cf8cfcea14861ff5116102a9d",
+    "proposal_sha256": "6112f3b12b8904dad06c380f0269a985f91b0cfb47bd982f3549cb5dd41ac065",
+    "audit_sha256": "5df63d5ccd25e4cfe735bf2b172348874351ad57605cbf4b41637a0cbf2a2f13"
+   }
+  },
+  {
+   "id": "direct-538ad433cd39142e8717c133",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "590933d75f1d036c68fac524988d110464db9de3e12ba22912f7829598f5e0c7",
+    "bytes": 16276,
+    "locator": "quote_1: bytes 11884..12173 sha256 092a57ea9e007caa94df434c67cabb60f5e6785cbf50d27ca84a7de89080b54a"
+   },
+   "lean": "import Mathlib\n\n-- transition matrix at r=1: equal neighbours copy surely; at a tie keep w.p. p, flip w.p. 1-p\nnoncomputable def mnA1 (L : ℕ) (p : ℝ) : Matrix (Fin L → Bool) (Fin L → Bool) ℝ :=\n  fun x y => ∏ i : Fin L,\n    (if x ((finRotate L).symm i) = x (finRotate L i)\n      then (if y i = x ((finRotate L).symm i) then 1 else 0)\n      else (if y i = x i then p else 1 - p))\n\n-- ones occupy k consecutive sites in the stride-two order: {a, a+2, ..., a+2(k-1)} mod L\ndef mnInterval (L k a : ℕ) (x : Fin L → Bool) : Prop :=\n  ∀ i : Fin L, x i = true ↔ ∃ j : ℕ, j < k ∧ i.val = (a + 2 * j) % L\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m → ∀ p : ℝ, 0 < p → p < 1 → ∀ k : ℕ, k ≤ 2 * m + 1 →\n    ∀ a : ℕ, ∀ x : Fin (2 * m + 1) → Bool, mnInterval (2 * m + 1) k a x →\n      Filter.Tendsto (fun n : ℕ => (mnA1 (2 * m + 1) p ^ n) x (fun _ => true)) Filter.atTop\n        (nhds ((∑ j ∈ Finset.range k, ((p / (1 - p)) ^ 2) ^ (min j (2 * m - j))) /\n               (∑ j ∈ Finset.range (2 * m + 1), ((p / (1 - p)) ^ 2) ^ (min j (2 * m - j)))))\n",
+   "target_sha256": "b1a0fe6da091d3d3a2ecf32a12e2a5b53c49e962ea9ae0dd2d9d50bfbb6c8dd7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b1a0fe6da091d3d3a2ecf32a12e2a5b53c49e962ea9ae0dd2d9d50bfbb6c8dd7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:38.672367914Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Chain at r=1 on the ring Z/L with L=2m+1: a site with equal neighbours copies their common bit surely; a tie site keeps its bit with probability p and flips with probability q=1-p. 'Ones occupy k consecutive sites in the stride-two order' means the set of ones is {a, a+2, ..., a+2(k-1)} mod L for some a. Absorption probability at 1^L is the limit of the n-step probability of being at all-ones (the limit exists; the paper shows absorption at a constant a.s.).",
+     "domains": "m>=1 natural, L=2m+1; p in (0,1), q=1-p; k natural with 0<=k<=L; a any integer offset.",
+     "quantifiers": "For all m>=1, p in (0,1), k<=2m+1, offsets a, and initial configurations x whose set of ones is the stride-two interval of length k from a: lim_n P^n(x,1^L)=h_k.",
+     "assumptions": "r=1, 0<p<1, L odd.",
+     "conclusions": "The limiting probability of all-ones equals h_k, the displayed ratio with rho=(p/q)^2 (reduces to k/L at p=1/2).",
+     "boundaries": "k=0 gives 0 (all zeros), k=L gives 1 (all ones); p=q gives rho=1 and h_k = k/(2m+1). Exponent min(j,2m-j) with j<=2m is a true subtraction.",
+     "nonvacuity": "Intervals of every width exist; m=1 (L=3) is a concrete instance, verified by the author's check.py for L=3..31.",
+     "why_useful": "Gives the exact fixation probabilities on odd rings, extending the Muñoz-Nuño even-ring interval argument, and yields their formula (11) for k=1.",
+     "prerequisites": "Reduction z_j=x_{2j}, z'_j=y_{2j+1} showing the interval evolves by its width as a random walk; first-step difference equation d_{k+1}=((1-u_k)/u_k)^2 d_k."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Absorption probability from a stride-two interval of ones on an odd ring",
+     "statement": "Let $L=2m+1$ with $m\\ge1$, $0<p<1$ and $q=1-p$. At $r=1$ the chain on $\\{0,1\\}^{\\mathbb{Z}/L}$ is: a site with equal neighbours copies their common bit surely; a tie site keeps its bit with probability $p$ and flips with probability $q$. Suppose the set of ones is $\\{a,a+2,\\dots,a+2(k-1)\\}$ mod $L$ for some $a$ and $0\\le k\\le L$, that is, $k$ consecutive sites in the stride-two order. Then the probability of absorption at $1^L$, the limit of the $n$-step probability of being at $1^L$, equals $h_k=\\dfrac{\\sum_{j=0}^{k-1}\\rho^{\\min(j,2m-j)}}{\\sum_{j=0}^{2m}\\rho^{\\min(j,2m-j)}}$ with $\\rho=(p/q)^2$. At $p=q$ this reduces to $k/L$.",
+     "motivation": "Muñoz and Nuño computed fixation probabilities by an interval argument on even rings, and checked their formula (11) for single defects only on small odd rings. The question is the exact fixation probability on every odd ring, for a whole family of initial states.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending the even-ring interval argument of Muñoz and Nuño (their Theorem 11).",
+     "contribution": "Reindexing by $z_j=x_{2j}$ and $z'_j=y_{2j+1}$ shows that the stride-two interval evolves through its width as a random walk. A first-step difference equation $d_{k+1}=((1-u_k)/u_k)^2 d_k$ for the absorption probabilities, together with the boundary values $h_0=0$ and $h_L=1$, gives the closed form."
+    },
+    "zh": {
+     "title": "奇数环上由步长为二的 1 区间出发的吸收概率",
+     "statement": "设 $L=2m+1$（$m\\ge1$），$0<p<1$，$q=1-p$。在 $r=1$ 时，$\\{0,1\\}^{\\mathbb{Z}/L}$ 上的链为：两邻点相同的格点必然复制其共同比特；平局点以概率 $p$ 保持比特，以概率 $q$ 翻转。设 1 的集合为 $\\{a,a+2,\\dots,a+2(k-1)\\}$ mod $L$（对某个 $a$ 与 $0\\le k\\le L$），即在步长为 2 的顺序下连续的 $k$ 个格点。则在 $1^L$ 处被吸收的概率（即 $n$ 步后处于 $1^L$ 的概率之极限）等于 $h_k=\\dfrac{\\sum_{j=0}^{k-1}\\rho^{\\min(j,2m-j)}}{\\sum_{j=0}^{2m}\\rho^{\\min(j,2m-j)}}$，其中 $\\rho=(p/q)^2$。当 $p=q$ 时化为 $k/L$。",
+     "motivation": "Muñoz 与 Nuño 在偶数环上用区间论证计算了固定概率，而对奇数环上单缺陷的公式 (11) 仅在小环上验证过。问题是在每个奇数环上，对一整族初始态求出精确的固定概率。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，推广了 Muñoz 与 Nuño 的偶数环区间论证（其定理 11）。",
+     "contribution": "通过 $z_j=x_{2j}$、$z'_j=y_{2j+1}$ 的重新编号可见，步长为 2 的区间按其宽度作随机游走。吸收概率满足一步差分方程 $d_{k+1}=((1-u_k)/u_k)^2 d_k$，配合边界值 $h_0=0$ 与 $h_L=1$，即得闭式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a self-contained random-walk computation on an explicit chain, a natural second target after the combinatorial ones.",
+     "zh": "它是在显式链上的自包含随机游走计算，是继组合类目标之后自然的第二个目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mnA1 is the r=1 chain (equal neighbours copy surely; tie keeps with p). mnInterval encodes ones = {a, a+2, ..., a+2(k-1)} mod L, which is the stride-two consecutive-interval hypothesis, and 0<=k<=L is respected (k=0 and k=L give 0 and 1). The conclusion is the exact ratio with rho=(p/q)^2 and exponent min(j,2m-j), with j<=2m so no truncation problem, and p=q is covered automatically. I checked the difference recursion d_{k+1}=rho d_k for k<=m and 1/rho afterwards against the exponents, and they agree; for m=1,k=1 it gives q^2/(2q^2+p^2)."
+   },
+   "provenance": {
+    "whole_key": "f5bd85ec7165d18278f323f14b203bc616fd623d87a74dfabedee02fb08259a5",
+    "child_key": "d1900e8e6a38bbfef113b6d1b196d369f60662f0a78a295b9dd24030306fcf53",
+    "whole_proposal_sha256": "761f3123d49e1d199cf8f7f5668d9c22fc6f83cacb39f697bec337f741011ced",
+    "whole_audit_sha256": "d5619259a1508842fdfece4e6582bfc898ef2d9cf8cfcea14861ff5116102a9d",
+    "proposal_sha256": "2d8f865129d76028b1d1817ca68b7aeb3a8e63d0f7897f0462c10baf67d47b3c",
+    "audit_sha256": "762998272fdaa337f1be296b34f3318cde3f80f8504fde07995fe54795946abf"
+   }
+  },
+  {
+   "id": "direct-1540e58c0611ee93d1309736",
+   "candidate": "c7",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "590933d75f1d036c68fac524988d110464db9de3e12ba22912f7829598f5e0c7",
+    "bytes": 16276,
+    "locator": "quote_1: bytes 13536..13668 sha256 54fbb604be195d18c7d57c7e772d906b580a82964044b9d37b7fd7b1ffc7d6bf"
+   },
+   "lean": "import Mathlib\n\n-- transition matrix at r=1: equal neighbours copy surely; at a tie keep w.p. p, flip w.p. 1-p\nnoncomputable def mnA1 (L : ℕ) (p : ℝ) : Matrix (Fin L → Bool) (Fin L → Bool) ℝ :=\n  fun x y => ∏ i : Fin L,\n    (if x ((finRotate L).symm i) = x (finRotate L i)\n      then (if y i = x ((finRotate L).symm i) then 1 else 0)\n      else (if y i = x i then p else 1 - p))\n\n-- h: probability that a single one takes over a ring of zeros (absorption at all ones)\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m → ∀ p : ℝ, 0 < p → p < 1 → ∀ a : Fin (2 * m + 1),\n    Filter.Tendsto\n      (fun n : ℕ => (mnA1 (2 * m + 1) p ^ n) (fun i => decide (i = a)) (fun _ => true))\n      Filter.atTop\n      (nhds ((1 - p) ^ (2 * m) /\n        (2 * (∑ j ∈ Finset.range (m + 1), (1 - p) ^ (2 * (m - j)) * p ^ (2 * j)) - p ^ (2 * m))))\n",
+   "target_sha256": "5ed43669a0fba9fed9e1aefdf9fb8b31195744dda62da3ba68f06b8e6e9c75ef",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5ed43669a0fba9fed9e1aefdf9fb8b31195744dda62da3ba68f06b8e6e9c75ef",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:46.067431901Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same r=1 chain as in the interval theorem, q=1-p, L=2m+1. h is the probability that a single one on a ring of zeros takes over, i.e. the absorption probability at 1^L from a configuration with exactly one 1.",
+     "domains": "m>=1, L=2m+1; p in (0,1); position a of the single one in Z/L.",
+     "quantifiers": "For all m>=1, p in (0,1), and every position a of the single one: lim_n P^n(delta_a,1^L) = q^{2m}/(2 sum_{j=0}^m q^{2(m-j)}p^{2j} - p^{2m}).",
+     "assumptions": "r=1, 0<p<1, L odd >=3.",
+     "conclusions": "Closed-form fixation probability h of a single defect equals the Muñoz-Nuño formula (11). (The second sentence of the corollary, rate mu=2Lh, depends on the Muñoz-Nuño definition of the first-order rate and is not encoded.)",
+     "boundaries": "p=q gives h=1/L. L=3: h=q^2/(2(q^2+p^2)-p^2)=q^2/(2q^2+p^2).",
+     "nonvacuity": "Concrete for L=3 etc.; verified by check.py to L=31.",
+     "why_useful": "Proves the formula Muñoz and Nuño had checked only for small odd rings.",
+     "prerequisites": "The interval absorption theorem (c6) with k=1; algebra multiplying numerator and denominator by q^{2m}."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Fixation formula (11) of Muñoz and Nuño on odd rings",
+     "statement": "Let $L=2m+1$ with $m\\ge1$, $0<p<1$ and $q=1-p$, for the $r=1$ chain: a site with equal neighbours copies their common bit surely, and a tie site keeps its bit with probability $p$ and flips with probability $q$. Start from a configuration with a single one at any position $a$. Then the probability of absorption at $1^L$, the limit of the $n$-step probability of being at $1^L$, equals $h=\\dfrac{q^{2m}}{2\\sum_{j=0}^{m}q^{2(m-j)}p^{2j}-p^{2m}}$. At $p=q$ this is $1/L$.",
+     "motivation": "Muñoz and Nuño stated this formula for the fixation probability of a single defect and checked it only on small odd rings. A general proof was left open.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It resolves the general proof left open in Muñoz–Nuño Remark 3 and Appendix A.3, where the formula is equation (11).",
+     "contribution": "It is the case $k=1$ of the interval absorption theorem, $h=h_1$. Multiplying numerator and denominator of $h_1$ by $q^{2m}$ and simplifying the geometric-type sums gives the stated closed form. The mean-rate sentence of the paper's corollary depends on a definition from the cited paper and is not part of this statement."
+    },
+    "zh": {
+     "title": "奇数环上 Muñoz 与 Nuño 的固定公式 (11)",
+     "statement": "设 $L=2m+1$（$m\\ge1$），$0<p<1$，$q=1-p$，考虑 $r=1$ 链：两邻点相同的格点必然复制其共同比特，平局点以概率 $p$ 保持比特、以概率 $q$ 翻转。从在任意位置 $a$ 恰有一个 1 的构型出发，则在 $1^L$ 处被吸收的概率（$n$ 步后处于 $1^L$ 的概率之极限）等于 $h=\\dfrac{q^{2m}}{2\\sum_{j=0}^{m}q^{2(m-j)}p^{2j}-p^{2m}}$。当 $p=q$ 时它等于 $1/L$。",
+     "motivation": "Muñoz 与 Nuño 陈述了单缺陷固定概率的这一公式，但只在小的奇数环上验证过，一般证明留作开放。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它解决了 Muñoz–Nuño 注记 3 与附录 A.3 中留下的一般证明问题，该公式即其式 (11)。",
+     "contribution": "它是区间吸收定理在 $k=1$ 时的特例，即 $h=h_1$。将 $h_1$ 的分子分母同乘 $q^{2m}$ 并化简几何型求和，即得所述闭式。论文推论中关于速率的那句话依赖于所引论文中的定义，不属于本陈述。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the $k=1$ case of the interval theorem plus algebra, so it is approachable once that theorem is available.",
+     "zh": "它是区间定理的 $k=1$ 特例再加代数化简，在该定理可用后易于处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c6",
+      "target_identity": "direct-538ad433cd39142e8717c133"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean limit q^{2m}/(2*sum_{j<=m} q^{2(m-j)}p^{2j} - p^{2m}) matches the source's displayed formula with q^{L-1}=q^{2m}. It equals the k=1 case of c6, because sum_{j=0}^{2m} rho^{min(j,2m-j)} = 2 sum_{j<=m} rho^j - rho^m, and multiplying by q^{2m} gives the stated form. The single-one configuration at every position a on every odd ring L=2m+1>=3 and every p in (0,1) is covered, as in the source. Only the rate sentence is omitted, which is minor and disclosed."
+   },
+   "provenance": {
+    "whole_key": "f5bd85ec7165d18278f323f14b203bc616fd623d87a74dfabedee02fb08259a5",
+    "child_key": "7352ff9cb9cefafbaab59aaa6c8e84bec770e93c113c8d267c99a3566436afa3",
+    "whole_proposal_sha256": "761f3123d49e1d199cf8f7f5668d9c22fc6f83cacb39f697bec337f741011ced",
+    "whole_audit_sha256": "d5619259a1508842fdfece4e6582bfc898ef2d9cf8cfcea14861ff5116102a9d",
+    "proposal_sha256": "d1842f5d7e00a00cc9c2347ac5a5b311028d295bb96d6fa16910b1fa9d2250e3",
+    "audit_sha256": "3eadfb8cc8a35f6c0921524476539c975c46416a660ac873106f29090e729118"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

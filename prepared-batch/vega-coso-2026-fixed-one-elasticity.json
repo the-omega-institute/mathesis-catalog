@@ -1,0 +1,275 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "vega-coso-2026-fixed-one-elasticity",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25432330-infinite-elasticity-and-prescribed-lengths-for-vega-coso-s-skeletons-with",
+  "revision": "e01a587602f85381c1380c082dad629b46cdf5dd",
+  "tree": "713f9ac219c43891666de50b0e26dbdc1597d888"
+ },
+ "archive_sha256": "a0f1b571d2536f70eeb77241a767993569abb19b3be9e5b394c24950ff03f19f",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25432330\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25432331\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7317, \"sha256\": \"a0f1b571d2536f70eeb77241a767993569abb19b3be9e5b394c24950ff03f19f\", \"url\": \"/api/v1/collected-papers/vega-coso-2026-fixed-one-elasticity/files/source?version=1\"}, \"work\": \"vega-coso-2026-fixed-one-elasticity\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-ccbc60f9de27c6e25a4f0f2e",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "cc11d5b2ee98ddae054ba2e72cee58f59042d5521af59f307a14d8b78c72abbc",
+    "bytes": 12089,
+    "locator": "quote_1: bytes 3150..3388 sha256 c05e6013f4d73adf5e2739b11809ce9a4772474c4c993ce8ac2e5276cde7e024"
+   },
+   "lean": "import Mathlib\n\n/-- Vega Coso full reduced monoid of skeletons: pairs (P,f), P = sum c_s x^s with\nreal exponents (AddMonoidAlgebra ℕ ℝ), multiplied componentwise (convolution, product). -/\nabbrev SkM := AddMonoidAlgebra ℕ ℝ × ℕ\n\n/-- coefficient c_s of x^s in P. -/\ndef SkC (x : SkM) (s : ℝ) : ℕ := x.1.coeff s\n\n/-- admissible skeleton: P nonzero, c_s = c_{-s}, f ≤ c_0, f ≡ c_0 mod 2. -/\ndef SkAdm (x : SkM) : Prop :=\n  x.1 ≠ 0 ∧ (∀ s : ℝ, SkC x s = SkC x (-s)) ∧ x.2 ≤ SkC x 0 ∧ x.2 % 2 = SkC x 0 % 2\n\n/-- atom: admissible nonunit (unit is only (1,1)) with no splitting into two nonunits. -/\ndef SkAtom (x : SkM) : Prop :=\n  SkAdm x ∧ x ≠ 1 ∧ ∀ a b : SkM, SkAdm a → SkAdm b → a * b = x → a = 1 ∨ b = 1\n\n/-- atomic factorization up to order: multiset of atoms with product E. -/\ndef SkFact (E : SkM) (m : Multiset SkM) : Prop :=\n  (∀ a ∈ m, SkAtom a) ∧ m.prod = E\n\n/-- all exponents are integers. -/\ndef SkInt (x : SkM) : Prop := ∀ s : ℝ, SkC x s ≠ 0 → ∃ k : ℤ, s = (k : ℝ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ ℓ : List ℕ, ℓ ≠ [] → (∀ l ∈ ℓ, 2 ≤ l) →\n    ∃ E : SkM, SkAdm E ∧ E.2 = 1 ∧ SkInt E ∧\n      ∃ F : Finset (Multiset SkM), (∀ m, m ∈ F ↔ SkFact E m) ∧\n        F.val.map Multiset.card = (ℓ : Multiset ℕ)\n",
+   "target_sha256": "25cf3fb8d18cf755c8c8ba7d1b6877a092e2928e15aa9222877d7f7d578f38b1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "25cf3fb8d18cf755c8c8ba7d1b6877a092e2928e15aa9222877d7f7d578f38b1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:14:29.406225742Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Full reduced monoid of skeletons: pairs (P,f), P=\\sum_{s\\in R} c_s x^s finite nonzero sum, c_s=c_{-s} in Z_{>=0}, 0<=f<=c_0, f = c_0 mod 2, multiplied componentwise (x^s x^t=x^{s+t}, f f'). Identity (1,1) is the only unit. An atom is a nonunit with no splitting into two nonunits. M is the submonoid with f=1 (all divisors of an f=1 element have f=1). A factorization up to order is a multiset of atoms with product E; its length is the multiset cardinality.",
+     "domains": "r >= 1 natural, l_1..l_r integers >= 2; E an element of M (or the full monoid) with all exponents s in Z.",
+     "quantifiers": "For all r>=1 and l_1,...,l_r>=2, there exists an element E (integer exponents, f=1) such that the set of atomic factorizations of E up to order is finite with exactly r members whose lengths, as a multiset, are l_1,...,l_r.",
+     "assumptions": "r>=1; each l_i>=2. No others.",
+     "conclusions": "E has exactly r atomic factorizations up to order, of lengths l_1..l_r (counted with multiplicity). Same holds in the full reduced monoid.",
+     "boundaries": "Length 1 is excluded (l_i>=2); repeated lengths allowed and counted with multiplicity; r=1 included. In the Lean encoding E.2=1 so the element lies in M, and since atoms of M coincide with atoms of the full monoid below such E (divisors have f=1), the statement covers both monoids.",
+     "nonvacuity": "The source gives an example: an element with exactly three factorizations, two of length two and one of length five. The monoid is nonempty and has atoms and elements with several factorizations (Vega Coso obtains {2,3}).",
+     "why_useful": "Shows lengths can be prescribed arbitrarily, hence the elasticity of M is infinite, answering Vega Coso's question.",
+     "prerequisites": "Theorem on facets (c2) with disjoint facets of sizes l_i-1; Vega Coso Prop 4.21 identification of M; divisor closure."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Prescribed factorization lengths with multiplicity",
+     "statement": "Let $M$ be the monoid of spectral duality skeletons with one fixed point: elements $(P,f)$ with $P=\\sum_{s} c_s x^s$ a finite nonzero sum, $c_s=c_{-s}\\in\\mathbb Z_{\\ge0}$, $0\\le f\\le c_0$, $f\\equiv c_0 \\pmod 2$, multiplied componentwise ($x^sx^t=x^{s+t}$, $ff'$), here with $f=1$. The identity $(1,1)$ is the only unit; an atom is a nonunit that does not split as a product of two nonunits; a factorization up to order is a multiset of atoms with product $E$, and its length is the size of the multiset. Claim: for every $r\\ge1$ and all integers $\\ell_1,\\dots,\\ell_r\\ge2$, there is an element $E$ with integer exponents and $f=1$ having exactly $r$ atomic factorizations up to order, whose lengths are $\\ell_1,\\dots,\\ell_r$ (with multiplicity). The same holds in the full reduced monoid.",
+     "motivation": "Vega Coso asked whether the monoid of skeletons with one fixed point has finite elasticity. Prescribing arbitrary lengths shows the elasticity is infinite, answering the question negatively.",
+     "credit": "Proved by Ma and Zhang from their facet theorem; it builds on Vega Coso's framework and answers Vega Coso's open question (§7, item 3), with inspiration from Gotti–Polo and Frisch.",
+     "contribution": "Take disjoint facets of sizes $\\ell_i-1$ in a simplicial complex and apply the facet theorem (c2): each facet $F$ gives a factorization $C_F\\prod_{i\\in F}B_i$ of length $1+|F|=\\ell_i$. Divisor closure of the $f=1$ elements shows atoms agree in $M$ and in the full monoid."
+    },
+    "zh": {
+     "title": "给定长度的分解（计重数）",
+     "statement": "设 $M$ 为带一个不动点的谱对偶骨架幺半群：元素 $(P,f)$，其中 $P=\\sum_s c_s x^s$ 为有限非零和，$c_s=c_{-s}\\in\\mathbb Z_{\\ge0}$，$0\\le f\\le c_0$，$f\\equiv c_0\\pmod 2$，按分量相乘（$x^sx^t=x^{s+t}$，$ff'$），这里取 $f=1$。单位元 $(1,1)$ 是唯一的单位；原子是不能写成两个非单位之积的非单位；不计次序的分解是乘积为 $E$ 的原子多重集，其长度为多重集的大小。命题：对任意 $r\\ge1$ 和任意整数 $\\ell_1,\\dots,\\ell_r\\ge2$，存在指数均为整数且 $f=1$ 的元素 $E$，它恰有 $r$ 个不计次序的原子分解，长度（计重数）为 $\\ell_1,\\dots,\\ell_r$。在完整的约化幺半群中同样成立。",
+     "motivation": "Vega Coso 问带一个不动点的骨架幺半群是否具有有限弹性。任意指定长度说明弹性为无穷，从而否定地回答了该问题。",
+     "credit": "由 Ma 与 Zhang 依据其 facet 定理证明；建立在 Vega Coso 的框架之上，回答了 Vega Coso 的公开问题（§7，第 3 项），并受 Gotti–Polo 与 Frisch 的启发。",
+     "contribution": "在单纯复形中取大小为 $\\ell_i-1$ 的互不相交的 facet，并应用 facet 定理（c2）：每个 facet $F$ 给出长度为 $1+|F|=\\ell_i$ 的分解 $C_F\\prod_{i\\in F}B_i$。由 $f=1$ 元素的因子封闭性，$M$ 与完整幺半群中的原子一致。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Main result; its statement is self-contained and approachable, with the heavy lifting delegated to c2.",
+     "zh": "这是主要结果，陈述自足易入手，繁重工作交给 c2。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-37629902a5b1b5afa6b71b9f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "SkM = AddMonoidAlgebra ℕ ℝ × ℕ has componentwise product (convolution on P, product on f) and identity (1,1). SkAdm encodes c_s=c_{-s}, f≤c_0, f≡c_0 mod 2 and P≠0 as in the source, using % to avoid truncated subtraction. Atoms and factorizations are defined from the source definitions. The conclusion asserts a finite set F of factorizations (multisets of atoms) whose cardinality multiset equals the list ℓ, which is 'exactly r factorizations up to order of lengths ℓ_i' with multiplicity. Hypotheses r≥1 (ℓ≠[]) and ℓ_i≥2 match the source, and SkInt E gives integer exponents. The statement is non-vacuous and not trivially true."
+   },
+   "provenance": {
+    "whole_key": "3e9c0dba2caaf8a7bf749f4ae2fc3f566cc822575019dfc8abf05fe3e5d82286",
+    "child_key": "0beb8032a863f22f2b271cfba7a13f607fd41bd54a30a2d34085ea3681395ca2",
+    "whole_proposal_sha256": "e13ec80051b5e03bb78bfa1cc662cafe99b5e04f97609a2e8b901fe05e640e58",
+    "whole_audit_sha256": "ece73b56b574d2d7b81feed6100e05b48fa699c53195a514c4e08f869c953864",
+    "proposal_sha256": "4c06c49b82ff3143d57e5d6aa2dd187876d74773958418421ca38c4f8eaa800a",
+    "audit_sha256": "ab35e72a94efd6ea91027e768315152f1bd4f50596ee8d86563972601c31556c"
+   }
+  },
+  {
+   "id": "direct-37629902a5b1b5afa6b71b9f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "cc11d5b2ee98ddae054ba2e72cee58f59042d5521af59f307a14d8b78c72abbc",
+    "bytes": 12089,
+    "locator": "quote_1: bytes 4143..4424 sha256 3bd0639d1bc71a0f9364d8881c3394b1ac33a85723a9c1a09b94cd1c7f34d602"
+   },
+   "lean": "import Mathlib\n\n/-- Vega Coso full reduced monoid of skeletons: pairs (P,f), P = sum c_s x^s with\nreal exponents (AddMonoidAlgebra ℕ ℝ), multiplied componentwise (convolution, product). -/\nabbrev SkM := AddMonoidAlgebra ℕ ℝ × ℕ\n\n/-- coefficient c_s of x^s in P. -/\ndef SkC (x : SkM) (s : ℝ) : ℕ := x.1.coeff s\n\n/-- admissible skeleton: P nonzero, c_s = c_{-s}, f ≤ c_0, f ≡ c_0 mod 2. -/\ndef SkAdm (x : SkM) : Prop :=\n  x.1 ≠ 0 ∧ (∀ s : ℝ, SkC x s = SkC x (-s)) ∧ x.2 ≤ SkC x 0 ∧ x.2 % 2 = SkC x 0 % 2\n\n/-- atom: admissible nonunit (unit is only (1,1)) with no splitting into two nonunits. -/\ndef SkAtom (x : SkM) : Prop :=\n  SkAdm x ∧ x ≠ 1 ∧ ∀ a b : SkM, SkAdm a → SkAdm b → a * b = x → a = 1 ∨ b = 1\n\n/-- atomic factorization up to order: multiset of atoms with product E. -/\ndef SkFact (E : SkM) (m : Multiset SkM) : Prop :=\n  (∀ a ∈ m, SkAtom a) ∧ m.prod = E\n\n/-- all exponents are integers. -/\ndef SkInt (x : SkM) : Prop := ∀ s : ℝ, SkC x s ≠ 0 → ∃ k : ℤ, s = (k : ℝ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (K : Set (Finset (Fin n))), 1 ≤ n →\n    (∀ i : Fin n, {i} ∈ K) → (∀ S ∈ K, ∀ T, T ⊆ S → T ∈ K) →\n    ∃ (B : Fin n → SkM) (C : Finset (Fin n) → SkM) (E : SkM),\n      Function.Injective B ∧\n      (∀ i, SkAtom (B i) ∧ (B i).2 = 1 ∧ SkInt (B i)) ∧\n      SkAdm E ∧ E.2 = 1 ∧ SkInt E ∧\n      (∀ F, Maximal (· ∈ K) F → SkAtom (C F) ∧ SkInt (C F) ∧ ∀ i, C F ≠ B i) ∧\n      (∀ F G, Maximal (· ∈ K) F → Maximal (· ∈ K) G → C F = C G → F = G) ∧\n      ∀ m : Multiset SkM, SkFact E m ↔\n        ∃ F : Finset (Fin n), Maximal (· ∈ K) F ∧ m = C F ::ₘ (F.val.map B)\n",
+   "target_sha256": "4840713d8afcf22868abe161424987a8acea1042411115bd3e08dfcfd1d549ec",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4840713d8afcf22868abe161424987a8acea1042411115bd3e08dfcfd1d549ec",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:14:36.190042872Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same skeleton monoid, atoms and factorizations as in c1. A simplicial complex K on I={1..n}, n>=1, is a family of subsets containing all singletons and closed under taking subsets; its facets are its maximal members.",
+     "domains": "n>=1 natural; K a set of subsets of Fin n; B_i, C_F, E skeletons with integer exponents and f=1.",
+     "quantifiers": "For all n>=1 and all simplicial complexes K on I, there exist atoms B_i (i in I, distinct), atoms C_F (F facet) and E in M such that the atomic factorizations of E up to order are exactly the multisets {C_F} + {B_i : i in F} over facets F; the C_F are pairwise distinct and distinct from every B_i.",
+     "assumptions": "n>=1; K contains all singletons and is downward closed.",
+     "conclusions": "Factorizations of E up to order are in bijection with facets F via E = C_F prod_{i in F} B_i; B_i distinct atoms of M; C_F distinct atoms, different from all B_i; all with integer exponents.",
+     "boundaries": "K may be the full simplex (single facet) or all singletons; empty set is a face by closure. Facets are maximal faces.",
+     "nonvacuity": "Any complex works, e.g. disjoint facets as used for Theorem 1; check.py enumerates all 126 labelled complexes on 1-4 vertices.",
+     "why_useful": "Key construction giving the prescribed-lengths theorem (lengths 1+|F|).",
+     "prerequisites": "Laurent ring factoriality, Gauss lemma, irreducibility of X^2+X+1, one-variable Kronecker-type substitution."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Facets of a simplicial complex as factorizations",
+     "statement": "Use the same skeleton monoid, atoms and factorizations as in c1. Let $K$ be a simplicial complex on $I=\\{1,\\dots,n\\}$, $n\\ge1$: a family of subsets of $I$ containing all singletons and closed under taking subsets; its facets are its maximal members. Claim: there exist distinct atoms $B_i$ ($i\\in I$) and atoms $C_F$ ($F$ a facet), pairwise distinct and different from every $B_i$, and an element $E$ with $f=1$, all with integer exponents, such that the atomic factorizations of $E$ up to order are exactly $E=C_F\\prod_{i\\in F}B_i$ for $F$ a facet of $K$.",
+     "motivation": "It encodes combinatorial data (facets of a complex) into factorization structure, which is the key construction for prescribing lengths $1+|F|$.",
+     "credit": "Proved by Ma and Zhang, with ideas from Gotti–Polo (Prop. 6.8) and Frisch (Thm. 9) as cited in the paper.",
+     "contribution": "Facets are encoded by the signs of Laurent coefficients, yielding witnesses with integer exponents. The proof uses factoriality of the Laurent ring, the Gauss lemma, irreducibility of $X^2+X+1$ and a one-variable Kronecker-type substitution."
+    },
+    "zh": {
+     "title": "单纯复形的 facet 作为分解",
+     "statement": "沿用 c1 中的骨架幺半群、原子与分解。设 $K$ 为 $I=\\{1,\\dots,n\\}$（$n\\ge1$）上的单纯复形：包含所有单点集且对取子集封闭的子集族；其 facet 为极大成员。命题：存在互不相同的原子 $B_i$（$i\\in I$）、原子 $C_F$（$F$ 为 facet，彼此不同且不同于任何 $B_i$）以及 $f=1$ 的元素 $E$，且均为整数指数，使得 $E$ 的不计次序的原子分解恰为 $E=C_F\\prod_{i\\in F}B_i$（$F$ 取遍 $K$ 的 facet）。",
+     "motivation": "它把组合数据（复形的 facet）编码为分解结构，是指定长度 $1+|F|$ 的关键构造。",
+     "credit": "由 Ma 与 Zhang 证明，思想来自论文所引的 Gotti–Polo（命题 6.8）与 Frisch（定理 9）。",
+     "contribution": "用 Laurent 系数的符号编码 facet，得到整数指数的见证。证明用到 Laurent 环的唯一分解性、Gauss 引理、$X^2+X+1$ 的不可约性以及单变量 Kronecker 型代入。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The hardest target: it is the technical core, requiring Laurent-polynomial irreducibility arguments.",
+     "zh": "最难的目标：技术核心，需要 Laurent 多项式不可约性论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "K is a Set (Finset (Fin n)) containing all singletons and closed under subsets, with n≥1, matching the source's simplicial complex. Facets are Maximal (· ∈ K), which is correct. The conclusion gives an injective B of integer-exponent atoms with f=1, E admissible with f=1 and integer exponents, and atoms C_F with integer exponents that are pairwise distinct on facets and differ from every B_i. Factorizations of E are exactly the multisets C F ::ₘ map B F over facets F, which matches 'atomic factorizations up to order are precisely E = C_F ∏ B_i'. C_F having f=1 is not stated separately, but it follows from the product being E with f=1. The statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "3e9c0dba2caaf8a7bf749f4ae2fc3f566cc822575019dfc8abf05fe3e5d82286",
+    "child_key": "0b6bf4a16bf5c931b3c1eff992c8a2f853401dfff7692c0522992a696340fad9",
+    "whole_proposal_sha256": "e13ec80051b5e03bb78bfa1cc662cafe99b5e04f97609a2e8b901fe05e640e58",
+    "whole_audit_sha256": "ece73b56b574d2d7b81feed6100e05b48fa699c53195a514c4e08f869c953864",
+    "proposal_sha256": "fef0ac555dfa19e6128dd305fe15a76584fb44da6cc87c338219b08a1f92cf12",
+    "audit_sha256": "57e8d920f00c675094033fbfdd196611bf4f0f627c251ef8bc10ce48fa34c266"
+   }
+  },
+  {
+   "id": "direct-97ec42377f51a3d7e35ad4fb",
+   "candidate": "c3",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "cc11d5b2ee98ddae054ba2e72cee58f59042d5521af59f307a14d8b78c72abbc",
+    "bytes": 12089,
+    "locator": "quote_1: bytes 8929..9121 sha256 e6bb968633d3bccca7c910f9d02376b76b1755c750db0354bb59c370bd5642c2"
+   },
+   "lean": "import Mathlib\n\n/-- Vega Coso full reduced monoid of skeletons: pairs (P,f), P = sum c_s x^s with\nreal exponents (AddMonoidAlgebra ℕ ℝ), multiplied componentwise (convolution, product). -/\nabbrev SkM := AddMonoidAlgebra ℕ ℝ × ℕ\n\n/-- coefficient c_s of x^s in P. -/\ndef SkC (x : SkM) (s : ℝ) : ℕ := x.1.coeff s\n\n/-- admissible skeleton: P nonzero, c_s = c_{-s}, f ≤ c_0, f ≡ c_0 mod 2. -/\ndef SkAdm (x : SkM) : Prop :=\n  x.1 ≠ 0 ∧ (∀ s : ℝ, SkC x s = SkC x (-s)) ∧ x.2 ≤ SkC x 0 ∧ x.2 % 2 = SkC x 0 % 2\n\n/-- atom: admissible nonunit (unit is only (1,1)) with no splitting into two nonunits. -/\ndef SkAtom (x : SkM) : Prop :=\n  SkAdm x ∧ x ≠ 1 ∧ ∀ a b : SkM, SkAdm a → SkAdm b → a * b = x → a = 1 ∨ b = 1\n\n/-- atomic factorization up to order: multiset of atoms with product E. -/\ndef SkFact (E : SkM) (m : Multiset SkM) : Prop :=\n  (∀ a ∈ m, SkAtom a) ∧ m.prod = E\n\n/-- length set L(E) of atomic factorizations. -/\ndef SkL (E : SkM) : Set ℕ := {k | ∃ m : Multiset SkM, SkFact E m ∧ Multiset.card m = k}\n\n/-- orbit O(s) = (x^s + x^{-s}, 0). -/\nnoncomputable def SkO (s : ℝ) : SkM :=\n  (AddMonoidAlgebra.single s 1 + AddMonoidAlgebra.single (-s) 1, 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ s : ℝ, 0 ≤ s → SkL (SkO s) = {1} ∧\n    ∀ n : ℕ, 2 ≤ n → SkL (SkO s ^ n) =\n      (if 0 < s ∧ 4 ≤ n ∧ Even n then Set.Icc 3 n else Set.Icc 2 n)\n",
+   "target_sha256": "fa53356b818e872a33b75f47df098c9141223b757bb125f9aa45689917569750",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fa53356b818e872a33b75f47df098c9141223b757bb125f9aa45689917569750",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:14:42.488398157Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "O(s)=(x^s+x^{-s},0) for s>=0 in the full reduced monoid of skeletons (for s=0 this is (2,0)). L(E) is the set of lengths of atomic factorizations of E.",
+     "domains": "s real, s>=0; n natural, n>=2.",
+     "quantifiers": "For all s>=0: L(A)={1}, and for all n>=2, L(A^n) is {3..n} if s>0 and n>=4 even, else {2..n}.",
+     "assumptions": "s>=0, n>=2.",
+     "conclusions": "Exact length sets as stated.",
+     "boundaries": "s=0 gives {2..n} for all n>=2; n=2,3 always {2..n}; n even >=4 with s>0 excludes length 2.",
+     "nonvacuity": "Explicit computations: e.g. s>0, n=4 gives {3,4}; check.py verifies intervals for 2<=n<=201 with s>0.",
+     "why_useful": "Answers Vega Coso's item 4 question about s=t/2, n=2j+1 and fully determines length sets of orbit powers.",
+     "prerequisites": "Vega Coso Lemma 4.17 and Theorem 4.18 (atoms z^k with fixed count 2), size arguments, unique factorization in Z[w]."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Length sets of powers of a single two-site orbit",
+     "statement": "For $s\\ge0$ let $A=O(s)=(x^s+x^{-s},0)$ in the full reduced monoid (for $s=0$ this is $(2,0)$), and let $\\mathsf L(E)$ be the set of lengths of atomic factorizations of $E$. Then $\\mathsf L(A)=\\{1\\}$ and, for $n\\ge2$, $\\mathsf L(A^n)=\\{3,\\dots,n\\}$ if $s>0$ and $n\\ge4$ is even, and $\\mathsf L(A^n)=\\{2,\\dots,n\\}$ otherwise.",
+     "motivation": "It completely determines the length sets of orbit powers and answers Vega Coso's item 4 question about $s=t/2$, $n=2j+1$.",
+     "credit": "Proved by Ma and Zhang, using Vega Coso's Lemma 4.17 and Theorem 4.18.",
+     "contribution": "The proof uses Vega Coso's description of atoms $z^k$ with fixed count 2, size arguments, and unique factorization in $\\mathbb Z[w]$ to determine exactly which lengths occur; for even $n\\ge4$ and $s>0$ length 2 is excluded."
+    },
+    "zh": {
+     "title": "单个双点轨道幂的长度集",
+     "statement": "对 $s\\ge0$，令 $A=O(s)=(x^s+x^{-s},0)$（完整约化幺半群中；$s=0$ 时为 $(2,0)$），$\\mathsf L(E)$ 为 $E$ 的原子分解长度之集。则 $\\mathsf L(A)=\\{1\\}$，且对 $n\\ge2$：当 $s>0$ 且 $n\\ge4$ 为偶数时 $\\mathsf L(A^n)=\\{3,\\dots,n\\}$，否则 $\\mathsf L(A^n)=\\{2,\\dots,n\\}$。",
+     "motivation": "它完全确定了轨道幂的长度集，并回答了 Vega Coso 第 4 项中关于 $s=t/2$、$n=2j+1$ 的问题。",
+     "credit": "由 Ma 与 Zhang 证明，使用了 Vega Coso 的引理 4.17 与定理 4.18。",
+     "contribution": "证明用到 Vega Coso 对固定点数为 2 的原子 $z^k$ 的刻画、大小论证以及 $\\mathbb Z[w]$ 中的唯一分解，从而确定哪些长度出现；当 $n\\ge4$ 为偶数且 $s>0$ 时长度 2 不出现。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete explicit computation, independent of the other targets, but with more case analysis than c1's statement.",
+     "zh": "一个具体的显式计算，独立于其他目标，但分情形比 c1 的陈述更多。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "SkO s = (single s 1 + single (-s) 1, 0) matches O(s)=(x^s+x^{-s},0), including s=0 where the coefficient at 0 is 2. SkL is the set of cardinalities of atomic factorizations, as in the source. The statement quantifies over s≥0 and n≥2, gives L(A)={1}, and uses Icc 3 n exactly when s>0, n≥4 and n is even, and Icc 2 n otherwise. This matches the source case split with no boundary shift."
+   },
+   "provenance": {
+    "whole_key": "3e9c0dba2caaf8a7bf749f4ae2fc3f566cc822575019dfc8abf05fe3e5d82286",
+    "child_key": "6b4b33c8862e4d2849c337b9e37fd77aa31e4c3274ca0b67e6861b359951b5ac",
+    "whole_proposal_sha256": "e13ec80051b5e03bb78bfa1cc662cafe99b5e04f97609a2e8b901fe05e640e58",
+    "whole_audit_sha256": "ece73b56b574d2d7b81feed6100e05b48fa699c53195a514c4e08f869c953864",
+    "proposal_sha256": "6613b74fa2a925e875e662f59ded91117c68200cfdc0ed21e134477098b811ce",
+    "audit_sha256": "d90b2c20a02bb458c0646c402d1bebd1a541d9a3144b18b60e639332bec37d2c"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Corollary: all rational elasticities and all distances",
+   "reason": "trivial_specialization_of:c1 (proof just applies the length list (2u,2v) and (2,2+d) from the prescribed-lengths theorem)."
+  }
+ ]
+}

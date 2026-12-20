@@ -1,0 +1,437 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "ferydouni-nachtergaele-2026-open-spin-one-linear-slopes",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25432643-proof-of-ferydouni-and-nachtergaele-s-linear-slope-conjecture-for-the-open",
+  "revision": "464b27bfbd894deb903f7cc574e78ec35b51cfa8",
+  "tree": "d3f59a34fdffacbd42ca0bc540427d02ceb6fbe7"
+ },
+ "archive_sha256": "d86c4e19a7767144d274ef57f3f64ed2826bdc85f1df13965427bc26b08fcfef",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25432643\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25432644\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7479, \"sha256\": \"d86c4e19a7767144d274ef57f3f64ed2826bdc85f1df13965427bc26b08fcfef\", \"url\": \"/api/v1/collected-papers/ferydouni-nachtergaele-2026-open-spin-one-linear-slopes/files/source?version=1\"}, \"work\": \"ferydouni-nachtergaele-2026-open-spin-one-linear-slopes\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-72f77fa2a178d6c574f9fd54",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2c230e26e8b63e904fc441db2ca0c9bd6573f9a1e6e61759bfc8f7dba137730b",
+    "bytes": 16908,
+    "locator": "quote_1: bytes 3173..3233 sha256 7f8cb77f88ae83455bfc026260cf88166bbcdeae78bc460a829d1011961ac694; quote_2: bytes 3329..3365 sha256 f68bd0045d34e65bc1884490458115d6b82d579fc0fca4bc7930a573512451f8"
+   },
+   "lean": "import Mathlib\n\n-- Spin s = N/2 (N = 2s), local dimension N+1; magnetic index a : Fin (N+1) corresponds to m = a - N/2.\nnoncomputable def spSz (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  Matrix.diagonal fun a => (((a:ℕ):ℝ) - (N:ℝ)/2 : ℝ)\n\n-- raising operator S^+|m> = sqrt(s(s+1) - m(m+1)) |m+1>\nnoncomputable def spSp (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  fun a b => if (a:ℕ) = (b:ℕ) + 1 then\n    ((Real.sqrt ((N:ℝ)/2 * ((N:ℝ)/2 + 1) - (((b:ℕ):ℝ) - (N:ℝ)/2) * ((((b:ℕ):ℝ) - (N:ℝ)/2) + 1)) : ℝ) : ℂ)\n  else 0\n\nnoncomputable def spSm (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ := (spSp N).conjTranspose\n\n-- total-spin Casimir (S_1+S_2)^2 = 2 s(s+1) + 2 Sz Sz + S+ S- + S- S+ on two sites\nnoncomputable def spCas (N : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((N:ℝ) * ((N:ℝ) + 2) / 2 : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)\n  + (2:ℂ) • Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSz N) (spSz N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSp N) (spSm N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSm N) (spSp N)\n\n-- P^{(j)}: projection onto total spin j of a pair, the spectral projection of the Casimir\n-- (eigenvalues k(k+1), k = 0..N) given by Lagrange interpolation.\nnoncomputable def spProj (N j : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((List.range (N+1)).filter (fun k => k ≠ j)).map (fun k =>\n    ((((j:ℝ) * ((j:ℝ) + 1) - (k:ℝ) * ((k:ℝ) + 1))⁻¹ : ℝ) : ℂ) •\n      (spCas N - (((k:ℝ) * ((k:ℝ) + 1) : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)))).prod\n\ndef spSt {N L : ℕ} (x : Fin L → Fin (N+1)) (i : ℕ) : Fin (N+1) :=\n  if h : i < L then x ⟨i, h⟩ else 0\n\n-- a two-site operator A acting on sites i, i+1 (0-based) of the open chain with L sites\nopen Classical in\nnoncomputable def spBond (N L i : ℕ) (A : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ) :\n    Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  fun x y => if i + 1 < L ∧ (∀ k : Fin L, k.val ≠ i → k.val ≠ i + 1 → x k = y k)\n    then A (spSt x i, spSt x (i+1)) (spSt y i, spSt y (i+1)) else 0\n\n-- H_L = sum_{i=1}^{L-1} P_i^{(0)}\nnoncomputable def chainH (N L : ℕ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (spProj N 0)\n\n-- T_L = sum_i B_i, B_i = sum_j t_j P_i^{(j)}\nnoncomputable def chainT (N L : ℕ) (t : ℕ → ℝ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (∑ j ∈ Finset.range (N+1), ((t j : ℝ) : ℂ) • spProj N j)\n\n-- c = (c_1,...,c_{2s-1}) as a coefficient sequence t_j (t_0 = t_{2s} = 0)\ndef padc (N : ℕ) (c : Fin (N-1) → ℝ) : ℕ → ℝ :=\n  fun j => if h : 1 ≤ j ∧ j ≤ N - 1 then c ⟨j-1, by omega⟩ else 0\n\n-- b = max_j |c_j|\nnoncomputable def cMax {N : ℕ} (c : Fin (N-1) → ℝ) : ℝ := ⨆ j, |c j|\n\n-- eigenvalues in increasing order with multiplicity (roots of the characteristic polynomial)\nnoncomputable def eigsAsc {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ) : List ℝ :=\n  (A.charpoly.roots.map Complex.re).sort (· ≤ ·)\n\nnoncomputable def kerDim {ι : Type} [Fintype ι] (A : Matrix ι ι ℂ) : ℕ :=\n  Module.finrank ℂ (LinearMap.ker A.mulVecLin)\n\n-- zeta(eps, L) = lambda_{D_L+1} - lambda_{D_L} for H_L - eps T_L\nnoncomputable def spGap (N L : ℕ) (t : ℕ → ℝ) (ε : ℝ) : ℝ :=\n  (eigsAsc (chainH N L - (ε : ℂ) • chainT N L t)).getD (kerDim (chainH N L)) 0\n  - (eigsAsc (chainH N L - (ε : ℂ) • chainT N L t)).getD (kerDim (chainH N L) - 1) 0\n\ndef HasSlopeP (f : ℝ → ℝ) (μ : ℝ) : Prop :=\n  Filter.Tendsto (fun ε => (f ε - f 0) / ε) (nhdsWithin 0 (Set.Ioi 0)) (nhds μ)\n\ndef HasSlopeM (f : ℝ → ℝ) (μ : ℝ) : Prop :=\n  Filter.Tendsto (fun ε => (f ε - f 0) / ε) (nhdsWithin 0 (Set.Iio 0)) (nhds μ)\n\ndef IsNormFn {k : ℕ} (a : (Fin k → ℝ) → ℝ) : Prop :=\n  (∀ c, a c = 0 → c = 0) ∧ (∀ (r : ℝ) c, a (r • c) = |r| * a c) ∧ (∀ c c', a (c + c') ≤ a c + a c')\n\n-- the conclusion of the main theorem for a given function a\ndef SlopeBound (N : ℕ) (a : (Fin (N-1) → ℝ) → ℝ) : Prop :=\n  ∀ (c : Fin (N-1) → ℝ) (L : ℕ), 2 ≤ L → ∃ μp μm : ℝ,\n    HasSlopeP (spGap N L (padc N c)) μp ∧ HasSlopeM (spGap N L (padc N c)) μm ∧\n    max |μp + (L:ℝ) * a c| |μm - (L:ℝ) * a c| ≤ 55 * cMax c\n\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N → ∃ a : (Fin (N-1) → ℝ) → ℝ, IsNormFn a ∧ SlopeBound N a ∧\n    (N = 2 → 2/3 ≤ a (fun _ => 1) ∧ a (fun _ => 1) < 1)\n",
+   "target_sha256": "55b64a1014f378e3725662152e5b45defd0360ca0c43063c847ba84f4ad7b5b0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "55b64a1014f378e3725662152e5b45defd0360ca0c43063c847ba84f4ad7b5b0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:01:24.278914341Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Spin s (2s=N>=2), d=2s+1. P_i^{(j)} projects pair (i,i+1) onto total spin j (spectral projection of the two-site Casimir). H_L=sum_{i=1}^{L-1}P_i^{(0)}, T_L=sum_i B_i, B_i=sum_{j=1}^{2s-1}c_jP_i^{(j)}, b=max_j|c_j|. G_L=ker H_L, D_L=dim G_L. lambda_k = k-th eigenvalue (increasing, with multiplicity, from 1) of H_L-eps T_L; zeta_s(eps,L)=lambda_{D_L+1}-lambda_{D_L}; mu_s^pm(L)=lim_{eps->0^pm}(zeta_s(eps,L)-zeta_s(0,L))/eps. A norm on R^{2s-1}: definite, absolutely homogeneous, subadditive.",
+     "domains": "s in {1,3/2,2,...}; c in R^{2s-1}; L integer >=2; a_s : R^{2s-1}->R; mu^pm real.",
+     "quantifiers": "For each spin s: there exists a norm a_s on R^{2s-1} such that for all c and all L>=2 both one-sided limits mu_s^+(L), mu_s^-(L) exist and max{|mu^+ + L a_s(c)|,|mu^- - L a_s(c)|}<=55b; and for s=1 (with a_1 evaluated at c=(1)) 2/3<=a_1(1)<1.",
+     "assumptions": "Only s>=1 (half-integer or integer, 2s>=2), real coefficients c, L>=2. No other hypothesis.",
+     "conclusions": "Existence of both slopes; the linear-growth estimate with uniform remainder 55b; a_s is a norm; for s=1 the bounds 2/3<=a_1(1)<1.",
+     "boundaries": "L=2 included (excited space is the singlet line). c=0 gives b=0 and a_s(0)=0 so slopes are 0. Bound is non-strict 55b; 2/3 non-strict, 1 strict.",
+     "nonvacuity": "0<D_L<d^L (fully polarized vector lies in G_L; a singlet on the first bond has positive energy), so the gap is defined. The explicit s=1, c=(1) case is treated and numerical slopes are tabulated for L=3,4,5.",
+     "why_useful": "Proves the Ferydouni-Nachtergaele conjecture of linear growth of both slope magnitudes with a common rate, with quantified O(1) error, and identifies the rate as a norm of the perturbation.",
+     "prerequisites": "First-order perturbation theory for degenerate eigenvalues (compressions), singlet insertion Lemma (Aufgebauer-Kluemper construction), joining Lemma, subadditivity (Fekete-type argument), SU(2) representation theory."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Linear growth of the first-excited-gap slopes in the open spin-s chain",
+     "statement": "Fix a spin $s\\ge1$ (so $N=2s\\ge2$ and $d=2s+1$). On a chain of $L$ sites with local space $\\mathbb C^d$, let $P_i^{(j)}$ be the projection of the pair of sites $(i,i+1)$ onto total spin $j$, $H_L=\\sum_{i=1}^{L-1}P_i^{(0)}$, and $T_L=\\sum_{i=1}^{L-1}B_i$ with $B_i=\\sum_{j=1}^{2s-1}c_jP_i^{(j)}$, $c\\in\\mathbb R^{2s-1}$, $b=\\max_j|c_j|$. Let $G_L=\\ker H_L$, $D_L=\\dim G_L$, let $\\lambda_k$ be the eigenvalues (increasing, with multiplicity) of $H_L-\\varepsilon T_L$, and $\\zeta_s(\\varepsilon,L)=\\lambda_{D_L+1}-\\lambda_{D_L}$. Define $\\mu_s^\\pm(L)=\\lim_{\\varepsilon\\to0^\\pm}(\\zeta_s(\\varepsilon,L)-\\zeta_s(0,L))/\\varepsilon$. Claim: for each $s$ there is a norm $a_s$ on $\\mathbb R^{2s-1}$ (definite, absolutely homogeneous, subadditive) such that for all $c$ and all $L\\ge2$ both one-sided limits exist and $\\max\\{|\\mu_s^+(L)+La_s(c)|,\\,|\\mu_s^-(L)-La_s(c)|\\}\\le 55b$. Moreover for $s=1$ and $c=(1)$, $2/3\\le a_1(1)<1$.",
+     "motivation": "Ferydouni and Nachtergaele conjectured, from numerics, that both slopes of the gap between the ground cluster and the first excited cluster grow linearly in the length of the open chain. The result gives the rate and a uniform error.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It resolves the conjecture of Ferydouni and Nachtergaele (§6.2.1, after (6.10)) and uses their gap result (Cor. 2.4) and the Aufgebauer–Klümper one-singlet-sector construction.",
+     "contribution": "The proof compares the first excited space of the $L$-site chain with the ground space of the $(L-2)$-site chain through singlet insertion, so the slopes differ from ground-space quantities by $O(b)$. The joining lemma then makes the ground-space top eigenvalue almost additive in length. A Fekete-type argument gives the limiting rate $a_s$, which is shown to be a norm. The spin-one bounds come from explicit test states."
+    },
+    "zh": {
+     "title": "开放自旋-s 链第一激发间隙斜率的线性增长",
+     "statement": "固定自旋 $s\\ge1$（即 $N=2s\\ge2$，$d=2s+1$）。在 $L$ 个格点、局域空间为 $\\mathbb C^d$ 的链上，令 $P_i^{(j)}$ 为格点对 $(i,i+1)$ 到总自旋 $j$ 的投影，$H_L=\\sum_{i=1}^{L-1}P_i^{(0)}$，$T_L=\\sum_{i=1}^{L-1}B_i$，其中 $B_i=\\sum_{j=1}^{2s-1}c_jP_i^{(j)}$，$c\\in\\mathbb R^{2s-1}$，$b=\\max_j|c_j|$。记 $G_L=\\ker H_L$，$D_L=\\dim G_L$，$\\lambda_k$ 为 $H_L-\\varepsilon T_L$ 按递增（计重数）排列的第 $k$ 个本征值，$\\zeta_s(\\varepsilon,L)=\\lambda_{D_L+1}-\\lambda_{D_L}$，并定义 $\\mu_s^\\pm(L)=\\lim_{\\varepsilon\\to0^\\pm}(\\zeta_s(\\varepsilon,L)-\\zeta_s(0,L))/\\varepsilon$。断言：对每个 $s$，存在 $\\mathbb R^{2s-1}$ 上的范数 $a_s$（正定、绝对齐次、次可加），使得对所有 $c$ 与 $L\\ge2$，两个单侧极限都存在，且 $\\max\\{|\\mu_s^+(L)+La_s(c)|,\\,|\\mu_s^-(L)-La_s(c)|\\}\\le 55b$。此外对 $s=1$、$c=(1)$，有 $2/3\\le a_1(1)<1$。",
+     "motivation": "Ferydouni 与 Nachtergaele 根据数值计算猜想：开放链中基态簇与第一激发簇之间间隙的两个斜率随链长线性增长。本结果给出了增长速率及一致误差。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它解决了 Ferydouni 与 Nachtergaele 的猜想（§6.2.1，(6.10) 之后），并使用了他们的能隙结果（推论 2.4）以及 Aufgebauer–Klümper 的单单态扇区构造。",
+     "contribution": "证明通过单态插入把 $L$ 格点链的第一激发空间与 $(L-2)$ 格点链的基态空间比较，使斜率与基态空间的量只相差 $O(b)$。随后联结引理使基态空间上的最大本征值关于长度近似可加。Fekete 型论证给出极限速率 $a_s$，并证明它是范数。自旋为一时的界来自显式试探态。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem and needs the insertion map, the joining lemma and a limiting argument.",
+     "zh": "这是主定理，需要插入映射、联结引理和极限论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-d201120dffb6f2ce259a006e"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-e45a7085d063dfb03ff86f0d"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean chain (Casimir-based spectral projections P^(j), H_L=sum P^(0), T_L with c padded by t_0=t_{2s}=0, eigenvalues sorted with multiplicity, zeta=lambda_{D+1}-lambda_D at 0-based indices D and D-1, one-sided difference-quotient limits) matches the source definitions. The quantifier order (exists norm a, then for all c and L>=2 both slopes exist with max<=55 b, and the N=2 clause 2/3<=a(1)<1 with strict upper bound) is exactly the Theorem's. Nonvacuity holds since the norm is a genuine existential and 0<D_L<d^L."
+   },
+   "provenance": {
+    "whole_key": "7335d77ee6cdafae0911a6ad3eeaab52b174d31ab11448cba9fd2bcf92124535",
+    "child_key": "1226f47c00655b510a26d53c529d917f27ef7844780ac97f29a7a80080d633b5",
+    "whole_proposal_sha256": "e2cfe0b627f2db0220fe58342b2860c7bfd402c116cf510c671f79bab0e7c348",
+    "whole_audit_sha256": "d1e1b2b1e8477c795af74d7805131949579fab7521f760b7b7f8b1ace69c142d",
+    "proposal_sha256": "8fea77266d4acf874b71c5456ab506b7da08abfa32b8575ad37dd981ee3585b8",
+    "audit_sha256": "7241269eb1d045fa7caded13a43e181ccadcf560af042b7cce668a9cc69b52e3"
+   }
+  },
+  {
+   "id": "direct-d201120dffb6f2ce259a006e",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2c230e26e8b63e904fc441db2ca0c9bd6573f9a1e6e61759bfc8f7dba137730b",
+    "bytes": 16908,
+    "locator": "quote_1: bytes 8775..8840 sha256 b35fbc3b0bd6c81692211c0d20504e1b3fe19d05bea4f2884d7429e2d5296de5"
+   },
+   "lean": "import Mathlib\n\n-- Spin s = N/2 (N = 2s), local dimension N+1; magnetic index a : Fin (N+1) corresponds to m = a - N/2.\nnoncomputable def spSz (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  Matrix.diagonal fun a => (((a:ℕ):ℝ) - (N:ℝ)/2 : ℝ)\n\n-- raising operator S^+|m> = sqrt(s(s+1) - m(m+1)) |m+1>\nnoncomputable def spSp (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  fun a b => if (a:ℕ) = (b:ℕ) + 1 then\n    ((Real.sqrt ((N:ℝ)/2 * ((N:ℝ)/2 + 1) - (((b:ℕ):ℝ) - (N:ℝ)/2) * ((((b:ℕ):ℝ) - (N:ℝ)/2) + 1)) : ℝ) : ℂ)\n  else 0\n\nnoncomputable def spSm (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ := (spSp N).conjTranspose\n\n-- total-spin Casimir (S_1+S_2)^2 = 2 s(s+1) + 2 Sz Sz + S+ S- + S- S+ on two sites\nnoncomputable def spCas (N : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((N:ℝ) * ((N:ℝ) + 2) / 2 : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)\n  + (2:ℂ) • Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSz N) (spSz N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSp N) (spSm N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSm N) (spSp N)\n\n-- P^{(j)}: projection onto total spin j of a pair, the spectral projection of the Casimir\n-- (eigenvalues k(k+1), k = 0..N) given by Lagrange interpolation.\nnoncomputable def spProj (N j : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((List.range (N+1)).filter (fun k => k ≠ j)).map (fun k =>\n    ((((j:ℝ) * ((j:ℝ) + 1) - (k:ℝ) * ((k:ℝ) + 1))⁻¹ : ℝ) : ℂ) •\n      (spCas N - (((k:ℝ) * ((k:ℝ) + 1) : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)))).prod\n\ndef spSt {N L : ℕ} (x : Fin L → Fin (N+1)) (i : ℕ) : Fin (N+1) :=\n  if h : i < L then x ⟨i, h⟩ else 0\n\n-- a two-site operator A acting on sites i, i+1 (0-based) of the open chain with L sites\nopen Classical in\nnoncomputable def spBond (N L i : ℕ) (A : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ) :\n    Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  fun x y => if i + 1 < L ∧ (∀ k : Fin L, k.val ≠ i → k.val ≠ i + 1 → x k = y k)\n    then A (spSt x i, spSt x (i+1)) (spSt y i, spSt y (i+1)) else 0\n\n-- H_L = sum_{i=1}^{L-1} P_i^{(0)}\nnoncomputable def chainH (N L : ℕ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (spProj N 0)\n\n-- T_L = sum_i B_i, B_i = sum_j t_j P_i^{(j)}\nnoncomputable def chainT (N L : ℕ) (t : ℕ → ℝ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (∑ j ∈ Finset.range (N+1), ((t j : ℝ) : ℂ) • spProj N j)\n\n-- c = (c_1,...,c_{2s-1}) as a coefficient sequence t_j (t_0 = t_{2s} = 0)\ndef padc (N : ℕ) (c : Fin (N-1) → ℝ) : ℕ → ℝ :=\n  fun j => if h : 1 ≤ j ∧ j ≤ N - 1 then c ⟨j-1, by omega⟩ else 0\n\n-- b = max_j |c_j|\nnoncomputable def cMax {N : ℕ} (c : Fin (N-1) → ℝ) : ℝ := ⨆ j, |c j|\n\n-- greatest eigenvalue M_L of the compression of T_L to G_L = ker H_L\nnoncomputable def mMax (N L : ℕ) (t : ℕ → ℝ) : ℝ :=\n  sSup {r : ℝ | ∃ v : (Fin L → Fin (N+1)) → ℂ, v ≠ 0 ∧ Matrix.mulVec (chainH N L) v = 0 ∧\n    r = (dotProduct (star v) (Matrix.mulVec (chainT N L t) v)).re / (dotProduct (star v) v).re}\n\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N → ∀ c : Fin (N-1) → ℝ, ∀ p q : ℕ, 1 ≤ p → 1 ≤ q →\n    -4 * cMax c ≤ mMax N (p+q) (padc N c) - mMax N p (padc N c) - mMax N q (padc N c) ∧\n    mMax N (p+q) (padc N c) - mMax N p (padc N c) - mMax N q (padc N c) ≤ cMax c\n",
+   "target_sha256": "e1e3c3006a551b1398ad0b96b37004f8d9eddafc5b3f3125185754358089ff1c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e1e3c3006a551b1398ad0b96b37004f8d9eddafc5b3f3125185754358089ff1c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:01:31.983176031Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same chain as in the main theorem. M_L = greatest eigenvalue of the compression of T_L to G_L=ker H_L, i.e. the supremum of <v,T_L v>/<v,v> over nonzero v in ker H_L. b=max_j|c_j|.",
+     "domains": "s>=1 (N=2s>=2); c in R^{2s-1}; p,q positive integers (M_1=0 since T_1=0 and G_1=C^d).",
+     "quantifiers": "For all s, all c, all positive integers p,q: -4b <= M_{p+q}-M_p-M_q <= b.",
+     "assumptions": "p,q>=1; no other hypothesis.",
+     "conclusions": "Two-sided estimate -4b <= M_{p+q}-M_p-M_q <= b.",
+     "boundaries": "p=q=1 allowed (M_2 versus M_1=0). Both inequalities non-strict.",
+     "nonvacuity": "G_L contains the fully polarized vector so the supremum is over a nonempty bounded set; the lemma is used for all p,q in the proof of the theorem.",
+     "why_useful": "Makes M_L+b subadditive and M_L almost superadditive, giving the existence of the limit M_L/L and the O(1) remainder.",
+     "prerequisites": "Gap gamma of H_L (Cor. 2.4 of FN / insertion lemma), SU(2) averaging, ground-space structure G_L subset G_p tensor G_q."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Joining lemma for the top eigenvalue of the perturbation on the ground space",
+     "statement": "Fix a spin $s\\ge1$ ($N=2s$, $d=2s+1$) and the chain from the main theorem: $H_L=\\sum_{i=1}^{L-1}P_i^{(0)}$, $T_L=\\sum_{i=1}^{L-1}\\sum_{j=1}^{2s-1}c_jP_i^{(j)}$, $b=\\max_j|c_j|$, $G_L=\\ker H_L$ (with $H_1=T_1=0$). Let $M_L=\\sup\\{\\langle v,T_Lv\\rangle/\\langle v,v\\rangle: 0\\ne v\\in\\ker H_L\\}$, the greatest eigenvalue of the compression of $T_L$ to $G_L$; thus $M_1=0$. Claim: for all positive integers $p,q$, $-4b\\le M_{p+q}-M_p-M_q\\le b$.",
+     "motivation": "It makes $M_L+b$ subadditive and $M_L$ almost superadditive, which yields the limit of $M_L/L$ and an $O(1)$ remainder.",
+     "credit": "Proved by Ma and Zhang, using the spectral gap bound of Ferydouni and Nachtergaele.",
+     "contribution": "Ground states of the joined chain are compared with products of ground states of the two pieces, using the gap of $H_L$ and SU(2) averaging. The cost of joining two ground states is controlled by a bounded multiple of $b$, giving the two-sided estimate."
+    },
+    "zh": {
+     "title": "基态空间上扰动最大本征值的联结引理",
+     "statement": "固定自旋 $s\\ge1$（$N=2s$，$d=2s+1$）及主定理中的链：$H_L=\\sum_{i=1}^{L-1}P_i^{(0)}$，$T_L=\\sum_{i=1}^{L-1}\\sum_{j=1}^{2s-1}c_jP_i^{(j)}$，$b=\\max_j|c_j|$，$G_L=\\ker H_L$（$H_1=T_1=0$）。令 $M_L=\\sup\\{\\langle v,T_Lv\\rangle/\\langle v,v\\rangle: 0\\ne v\\in\\ker H_L\\}$，即 $T_L$ 在 $G_L$ 上压缩的最大本征值；故 $M_1=0$。断言：对所有正整数 $p,q$，$-4b\\le M_{p+q}-M_p-M_q\\le b$。",
+     "motivation": "它使 $M_L+b$ 次可加、$M_L$ 近似超可加，从而得到 $M_L/L$ 的极限及 $O(1)$ 余项。",
+     "credit": "由 Ma 与 Zhang 证明，使用了 Ferydouni 与 Nachtergaele 的谱隙界。",
+     "contribution": "利用 $H_L$ 的能隙与 SU(2) 平均，把联结后链的基态与两段基态的乘积比较。联结两个基态的代价被 $b$ 的有界倍数控制，从而得到双侧估计。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained two-sided inequality about one explicit quantity, with no limits or norms.",
+     "zh": "它是关于单一显式量的自包含双侧不等式，不涉及极限或范数。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "M_L is encoded as the sSup of Rayleigh quotients of T_L over nonzero vectors in ker H_L, which is the greatest eigenvalue of the compression to G_L. The statement -4b <= M_{p+q}-M_p-M_q <= b is quantified over all N>=2, c and positive p,q, as in the Lemma. The L=1 convention gives empty H and T, so M_1=0, consistent with the source."
+   },
+   "provenance": {
+    "whole_key": "7335d77ee6cdafae0911a6ad3eeaab52b174d31ab11448cba9fd2bcf92124535",
+    "child_key": "5e5826456e0af8cd26976eb7ab24d7617b9aa315d62e3c3e82fa353a82ba8f13",
+    "whole_proposal_sha256": "e2cfe0b627f2db0220fe58342b2860c7bfd402c116cf510c671f79bab0e7c348",
+    "whole_audit_sha256": "d1e1b2b1e8477c795af74d7805131949579fab7521f760b7b7f8b1ace69c142d",
+    "proposal_sha256": "fa9501f825bd51c0673fc3bcca22d6600d38a3dbef22dbd9d4e7133908f5a022",
+    "audit_sha256": "90afc4213f0ea17d92cd50a730ba1a07dc3f531b65a1e2804f964b5775aa7564"
+   }
+  },
+  {
+   "id": "direct-e45a7085d063dfb03ff86f0d",
+   "candidate": "c3",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2c230e26e8b63e904fc441db2ca0c9bd6573f9a1e6e61759bfc8f7dba137730b",
+    "bytes": 16908,
+    "locator": "quote_1: bytes 6407..6496 sha256 77977787cb983bc7d4ff606c06ed415021ae8ddae648725f05f27d9124f1bb9f"
+   },
+   "lean": "import Mathlib\n\n-- Spin s = N/2 (N = 2s), local dimension N+1; magnetic index a : Fin (N+1) corresponds to m = a - N/2.\nnoncomputable def spSz (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  Matrix.diagonal fun a => (((a:ℕ):ℝ) - (N:ℝ)/2 : ℝ)\n\n-- raising operator S^+|m> = sqrt(s(s+1) - m(m+1)) |m+1>\nnoncomputable def spSp (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  fun a b => if (a:ℕ) = (b:ℕ) + 1 then\n    ((Real.sqrt ((N:ℝ)/2 * ((N:ℝ)/2 + 1) - (((b:ℕ):ℝ) - (N:ℝ)/2) * ((((b:ℕ):ℝ) - (N:ℝ)/2) + 1)) : ℝ) : ℂ)\n  else 0\n\nnoncomputable def spSm (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ := (spSp N).conjTranspose\n\n-- total-spin Casimir (S_1+S_2)^2 = 2 s(s+1) + 2 Sz Sz + S+ S- + S- S+ on two sites\nnoncomputable def spCas (N : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((N:ℝ) * ((N:ℝ) + 2) / 2 : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)\n  + (2:ℂ) • Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSz N) (spSz N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSp N) (spSm N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSm N) (spSp N)\n\n-- P^{(j)}: projection onto total spin j of a pair, the spectral projection of the Casimir\n-- (eigenvalues k(k+1), k = 0..N) given by Lagrange interpolation.\nnoncomputable def spProj (N j : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((List.range (N+1)).filter (fun k => k ≠ j)).map (fun k =>\n    ((((j:ℝ) * ((j:ℝ) + 1) - (k:ℝ) * ((k:ℝ) + 1))⁻¹ : ℝ) : ℂ) •\n      (spCas N - (((k:ℝ) * ((k:ℝ) + 1) : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)))).prod\n\ndef spSt {N L : ℕ} (x : Fin L → Fin (N+1)) (i : ℕ) : Fin (N+1) :=\n  if h : i < L then x ⟨i, h⟩ else 0\n\n-- a two-site operator A acting on sites i, i+1 (0-based) of the open chain with L sites\nopen Classical in\nnoncomputable def spBond (N L i : ℕ) (A : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ) :\n    Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  fun x y => if i + 1 < L ∧ (∀ k : Fin L, k.val ≠ i → k.val ≠ i + 1 → x k = y k)\n    then A (spSt x i, spSt x (i+1)) (spSt y i, spSt y (i+1)) else 0\n\n-- H_L = sum_{i=1}^{L-1} P_i^{(0)}\nnoncomputable def chainH (N L : ℕ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (spProj N 0)\n\n-- T_L = sum_i B_i, B_i = sum_j t_j P_i^{(j)}\nnoncomputable def chainT (N L : ℕ) (t : ℕ → ℝ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (∑ j ∈ Finset.range (N+1), ((t j : ℝ) : ℂ) • spProj N j)\n\n-- c = (c_1,...,c_{2s-1}) as a coefficient sequence t_j (t_0 = t_{2s} = 0)\ndef padc (N : ℕ) (c : Fin (N-1) → ℝ) : ℕ → ℝ :=\n  fun j => if h : 1 ≤ j ∧ j ≤ N - 1 then c ⟨j-1, by omega⟩ else 0\n\n-- b = max_j |c_j|\nnoncomputable def cMax {N : ℕ} (c : Fin (N-1) → ℝ) : ℝ := ⨆ j, |c j|\n\n-- eigenvalues in increasing order with multiplicity (roots of the characteristic polynomial)\nnoncomputable def eigsAsc {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ) : List ℝ :=\n  (A.charpoly.roots.map Complex.re).sort (· ≤ ·)\n\nnoncomputable def kerDim {ι : Type} [Fintype ι] (A : Matrix ι ι ℂ) : ℕ :=\n  Module.finrank ℂ (LinearMap.ker A.mulVecLin)\n\n-- singlet omega = d^{-1/2} sum_m (-1)^{s-m} |m,-m>; index a <-> m = a - N/2, -m <-> N - a, s - m = N - a\nnoncomputable def omg (N : ℕ) (a b : Fin (N+1)) : ℂ :=\n  if (b:ℕ) = N - (a:ℕ) then (((-1:ℝ)^(N - (a:ℕ)) / Real.sqrt ((N:ℝ) + 1) : ℝ) : ℂ) else 0\n\n-- C_i : insert omega at positions i, i+1 (0-based) of an n-site configuration, order of others preserved\nopen Classical in\nnoncomputable def cIns (N n i : ℕ) :\n    Matrix (Fin (n+2) → Fin (N+1)) (Fin n → Fin (N+1)) ℂ :=\n  fun x y => if ∀ k : Fin n, y k = spSt x (if k.val < i then k.val else k.val + 2)\n    then omg N (spSt x i) (spSt x (i+1)) else 0\n\n-- gamma = 1 - (2/d) cos(pi/L), L = n+2, d = N+1\nnoncomputable def gam (N n : ℕ) : ℝ := 1 - 2 / ((N:ℝ) + 1) * Real.cos (Real.pi / ((n:ℝ) + 2))\n\n-- w_i = sqrt(2/L) (-sigma)^{i-1} sin(pi i / L) (1-based i), sigma = (-1)^{2s}; here 0-based index i\nnoncomputable def wvec (N n i : ℕ) : ℝ :=\n  Real.sqrt (2 / ((n:ℝ) + 2)) * (-((-1:ℝ)^N))^i * Real.sin (Real.pi * ((i:ℝ) + 1) / ((n:ℝ) + 2))\n\n-- U = gamma^{-1/2} sum_i w_i C_i\nnoncomputable def uIns (N n : ℕ) : Matrix (Fin (n+2) → Fin (N+1)) (Fin n → Fin (N+1)) ℂ :=\n  (((gam N n) ^ (-(1/2:ℝ)) : ℝ) : ℂ) • ∑ i ∈ Finset.range (n+1), ((wvec N n i : ℝ) : ℂ) • cIns N n i\n\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N → ∀ n : ℕ, ∀ c : Fin (N-1) → ℝ,\n    -- U maps G_n into the first excited eigenspace E_L (eigenvalue lambda_{D_L+1} of H_L, L = n+2)\n    (∀ v, Matrix.mulVec (chainH N n) v = 0 →\n      Matrix.mulVec (chainH N (n+2)) (Matrix.mulVec (uIns N n) v) =\n        (((eigsAsc (chainH N (n+2))).getD (kerDim (chainH N (n+2))) 0 : ℝ) : ℂ) •\n          Matrix.mulVec (uIns N n) v) ∧\n    -- U is isometric on G_n\n    (∀ u v, Matrix.mulVec (chainH N n) u = 0 → Matrix.mulVec (chainH N n) v = 0 →\n      dotProduct (star (Matrix.mulVec (uIns N n) u)) (Matrix.mulVec (uIns N n) v)\n        = dotProduct (star u) v) ∧\n    -- U maps G_n onto E_L\n    (∀ x, Matrix.mulVec (chainH N (n+2)) x =\n        (((eigsAsc (chainH N (n+2))).getD (kerDim (chainH N (n+2))) 0 : ℝ) : ℂ) • x →\n      ∃ v, Matrix.mulVec (chainH N n) v = 0 ∧ Matrix.mulVec (uIns N n) v = x) ∧\n    -- ||U^* T_L U - Q_n T_n|_{G_n}|| <= 15 b / gamma, as a bound on matrix elements over G_n\n    (∀ u v, Matrix.mulVec (chainH N n) u = 0 → Matrix.mulVec (chainH N n) v = 0 →\n      ‖dotProduct (star (Matrix.mulVec (uIns N n) u))\n          (Matrix.mulVec (chainT N (n+2) (padc N c)) (Matrix.mulVec (uIns N n) v))\n        - dotProduct (star u) (Matrix.mulVec (chainT N n (padc N c)) v)‖\n        ≤ 15 * cMax c / gam N n * Real.sqrt (dotProduct (star u) u).re\n            * Real.sqrt (dotProduct (star v) v).re) ∧\n    15 * cMax c / gam N n ≤ 45 * cMax c\n",
+   "target_sha256": "029639fbae6ad82b81b382083d2d255f6fdd1f82d422ea4df5c4c626562cc5bd",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "029639fbae6ad82b81b382083d2d255f6fdd1f82d422ea4df5c4c626562cc5bd",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:01:40.612362811Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "n=L-2, G_0=C, G_1=C^d, zero Hamiltonians and perturbations for lengths 0,1. C_i inserts the singlet omega=d^{-1/2}sum_m(-1)^{s-m}|m,-m> at positions i,i+1 preserving the order of the other sites. sigma=(-1)^{2s}, gamma=1-(2/d)cos(pi/L), w_i=sqrt(2/L)(-sigma)^{i-1}sin(pi i/L), i=1..L-1. U=gamma^{-1/2}sum_i w_i C_i. E_L = first excited eigenspace of H_L (eigenvalue lambda_{D_L+1}). Q_n projection onto G_n.",
+     "domains": "s>=1, n>=0 integer, L=n+2, c in R^{2s-1}; U : (C^d)^{otimes n} -> (C^d)^{otimes L}.",
+     "quantifiers": "For all s, n, c: U maps G_n isometrically onto E_L, and for all u,v in G_n the matrix element of U^*T_LU-Q_nT_n is bounded by 15b/gamma times ||u|| ||v||; 15b/gamma<=45b.",
+     "assumptions": "None beyond s>=1.",
+     "conclusions": "U|G_n is a unitary map onto E_L; ||U^*T_LU - Q_nT_n|_{G_n}|| <= 15b/gamma <= 45b.",
+     "boundaries": "n=0,1 included via the length-0/1 conventions; L=2 has gamma=1.",
+     "nonvacuity": "G_n nonzero for every n (polarized vector) and E_L nonzero for L>=2 (E_2 is the singlet line).",
+     "why_useful": "Transports the first excited space of the L-site chain to the ground space of the (L-2)-site chain, giving |M'_L-M_{L-2}|,|m'_L-m_{L-2}|<=45b, which determines the slopes.",
+     "prerequisites": "Aufgebauer-Kluemper one-singlet sector construction; sine-recurrence diagonalization of the tridiagonal matrix K; Ferydouni-Nachtergaele gap equality argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Singlet insertion maps the shorter ground space onto the first excited space",
+     "statement": "Fix $s\\ge1$ ($d=2s+1$) and the chain $H_L$, $T_L$, $b$ of the main theorem. Put $n=L-2$, $\\omega=d^{-1/2}\\sum_m(-1)^{s-m}|m,-m\\rangle$, and let $C_i$ insert $\\omega$ at positions $i,i+1$ preserving the order of the other sites. With $\\sigma=(-1)^{2s}$, $\\gamma=1-\\tfrac2d\\cos(\\pi/L)$ and $w_i=\\sqrt{2/L}(-\\sigma)^{i-1}\\sin(\\pi i/L)$, set $U=\\gamma^{-1/2}\\sum_{i=1}^{L-1}w_iC_i$. Let $E_L$ be the eigenspace of $H_L$ for the eigenvalue $\\lambda_{D_L+1}$ (the first excited level), and $G_n=\\ker H_n$. Claim: $U$ restricts to a unitary map from $G_n$ onto $E_L$, and $\\|U^*T_LU-Q_nT_n\\|\\le15b/\\gamma\\le45b$ on $G_n$, where $Q_n$ is the projection onto $G_n$ (conventions: $G_0=\\mathbb C$, $G_1=\\mathbb C^d$, $H=T=0$ for lengths 0 and 1).",
+     "motivation": "It reduces the first excited space of a length-$L$ chain to the ground space of a length-$(L-2)$ chain, with a controlled change in the perturbation.",
+     "credit": "Proved by Ma and Zhang, using the Aufgebauer–Klümper one-singlet-sector construction and the single-arc calculation of Ferydouni and Nachtergaele.",
+     "contribution": "The tridiagonal matrix of $H_L$ on singlet insertions is diagonalized by a sine recurrence, which identifies the coefficients $w_i$ and the normalization $\\gamma$. This shows $U$ is an isometry onto the first excited space. Commuting $T_L$ past the insertions costs boundedly many terms, giving the $15b/\\gamma$ bound."
+    },
+    "zh": {
+     "title": "单态插入把较短链的基态空间映到第一激发空间",
+     "statement": "固定 $s\\ge1$（$d=2s+1$）及主定理中的链 $H_L$、$T_L$、$b$。令 $n=L-2$，$\\omega=d^{-1/2}\\sum_m(-1)^{s-m}|m,-m\\rangle$，$C_i$ 在位置 $i,i+1$ 插入 $\\omega$ 并保持其余格点顺序。取 $\\sigma=(-1)^{2s}$，$\\gamma=1-\\tfrac2d\\cos(\\pi/L)$，$w_i=\\sqrt{2/L}(-\\sigma)^{i-1}\\sin(\\pi i/L)$，$U=\\gamma^{-1/2}\\sum_{i=1}^{L-1}w_iC_i$。令 $E_L$ 为 $H_L$ 对应本征值 $\\lambda_{D_L+1}$（第一激发能级）的本征空间，$G_n=\\ker H_n$。断言：$U$ 限制为 $G_n$ 到 $E_L$ 的酉映射，且在 $G_n$ 上 $\\|U^*T_LU-Q_nT_n\\|\\le15b/\\gamma\\le45b$，其中 $Q_n$ 为到 $G_n$ 的投影（约定：$G_0=\\mathbb C$，$G_1=\\mathbb C^d$，长度 0、1 时 $H=T=0$）。",
+     "motivation": "它把长度 $L$ 的链的第一激发空间归结为长度 $L-2$ 的链的基态空间，且扰动的变化可控。",
+     "credit": "由 Ma 与 Zhang 证明，使用了 Aufgebauer–Klümper 的单单态扇区构造以及 Ferydouni 与 Nachtergaele 的单弧计算。",
+     "contribution": "$H_L$ 在单态插入上的三对角矩阵由正弦递推对角化，由此确定系数 $w_i$ 与归一化常数 $\\gamma$，并证明 $U$ 是到第一激发空间的等距映射。把 $T_L$ 移过插入位置只涉及有限多项，由此得到 $15b/\\gamma$ 的界。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the explicit insertion construction and a careful commutation estimate.",
+     "zh": "它需要显式的插入构造和细致的对易估计。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean U = gamma^{-1/2} sum_i w_i C_i uses the correct 0-based shift of w_i, sigma=(-1)^N, and omega with sign (-1)^{s-m} (index N-a). 'Unitary from G_n onto E_L' is encoded as: maps into the lambda_{D+1}-eigenspace, is isometric on G_n, and is surjective onto that eigenspace. The operator-norm bound on G_n is equivalent to the sesquilinear bound |<Uu,T_L Uv>-<u,T_n v>| <= (15b/gamma)||u|| ||v||, because Q_n acts as the identity against u in G_n. The final 15b/gamma <= 45b is included, and n=0,1 are handled by the empty-chain conventions."
+   },
+   "provenance": {
+    "whole_key": "7335d77ee6cdafae0911a6ad3eeaab52b174d31ab11448cba9fd2bcf92124535",
+    "child_key": "ace1af575c06354ebcb68fdcba8965d08babf0f660add6e8299a2e3376185927",
+    "whole_proposal_sha256": "e2cfe0b627f2db0220fe58342b2860c7bfd402c116cf510c671f79bab0e7c348",
+    "whole_audit_sha256": "d1e1b2b1e8477c795af74d7805131949579fab7521f760b7b7f8b1ace69c142d",
+    "proposal_sha256": "8e349b1c8d3563df2ded7f7ae6bb2141e32fa98fbc299b6f89a0eb22806d7b4d",
+    "audit_sha256": "42edfac9dbb0c0228ddc36e0ba37637c798465c032772c5b1cf91f40473f6ed9"
+   }
+  },
+  {
+   "id": "direct-7bea77ec2025ae903c40b88a",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2c230e26e8b63e904fc441db2ca0c9bd6573f9a1e6e61759bfc8f7dba137730b",
+    "bytes": 16908,
+    "locator": "quote_1: bytes 13412..13461 sha256 66bc86b4935201d820a8e2c87d7019cd3a95237fe3e6f9808a394db240972b52"
+   },
+   "lean": "import Mathlib\n\n-- Spin s = N/2 (N = 2s), local dimension N+1; magnetic index a : Fin (N+1) corresponds to m = a - N/2.\nnoncomputable def spSz (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  Matrix.diagonal fun a => (((a:ℕ):ℝ) - (N:ℝ)/2 : ℝ)\n\n-- raising operator S^+|m> = sqrt(s(s+1) - m(m+1)) |m+1>\nnoncomputable def spSp (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  fun a b => if (a:ℕ) = (b:ℕ) + 1 then\n    ((Real.sqrt ((N:ℝ)/2 * ((N:ℝ)/2 + 1) - (((b:ℕ):ℝ) - (N:ℝ)/2) * ((((b:ℕ):ℝ) - (N:ℝ)/2) + 1)) : ℝ) : ℂ)\n  else 0\n\nnoncomputable def spSm (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ := (spSp N).conjTranspose\n\n-- total-spin Casimir (S_1+S_2)^2 = 2 s(s+1) + 2 Sz Sz + S+ S- + S- S+ on two sites\nnoncomputable def spCas (N : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((N:ℝ) * ((N:ℝ) + 2) / 2 : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)\n  + (2:ℂ) • Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSz N) (spSz N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSp N) (spSm N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSm N) (spSp N)\n\n-- P^{(j)}: projection onto total spin j of a pair, the spectral projection of the Casimir\n-- (eigenvalues k(k+1), k = 0..N) given by Lagrange interpolation.\nnoncomputable def spProj (N j : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((List.range (N+1)).filter (fun k => k ≠ j)).map (fun k =>\n    ((((j:ℝ) * ((j:ℝ) + 1) - (k:ℝ) * ((k:ℝ) + 1))⁻¹ : ℝ) : ℂ) •\n      (spCas N - (((k:ℝ) * ((k:ℝ) + 1) : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)))).prod\n\ndef spSt {N L : ℕ} (x : Fin L → Fin (N+1)) (i : ℕ) : Fin (N+1) :=\n  if h : i < L then x ⟨i, h⟩ else 0\n\n-- a two-site operator A acting on sites i, i+1 (0-based) of the open chain with L sites\nopen Classical in\nnoncomputable def spBond (N L i : ℕ) (A : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ) :\n    Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  fun x y => if i + 1 < L ∧ (∀ k : Fin L, k.val ≠ i → k.val ≠ i + 1 → x k = y k)\n    then A (spSt x i, spSt x (i+1)) (spSt y i, spSt y (i+1)) else 0\n\n-- H_L = sum_{i=1}^{L-1} P_i^{(0)}\nnoncomputable def chainH (N L : ℕ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (spProj N 0)\n\n-- T_L = sum_i B_i, B_i = sum_j t_j P_i^{(j)}\nnoncomputable def chainT (N L : ℕ) (t : ℕ → ℝ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (∑ j ∈ Finset.range (N+1), ((t j : ℝ) : ℂ) • spProj N j)\n\n-- c = (c_1,...,c_{2s-1}) as a coefficient sequence t_j (t_0 = t_{2s} = 0)\ndef padc (N : ℕ) (c : Fin (N-1) → ℝ) : ℕ → ℝ :=\n  fun j => if h : 1 ≤ j ∧ j ≤ N - 1 then c ⟨j-1, by omega⟩ else 0\n\n-- b = max_j |c_j|\nnoncomputable def cMax {N : ℕ} (c : Fin (N-1) → ℝ) : ℝ := ⨆ j, |c j|\n\n-- eigenvalues in increasing order with multiplicity (roots of the characteristic polynomial)\nnoncomputable def eigsAsc {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ) : List ℝ :=\n  (A.charpoly.roots.map Complex.re).sort (· ≤ ·)\n\nnoncomputable def kerDim {ι : Type} [Fintype ι] (A : Matrix ι ι ℂ) : ℕ :=\n  Module.finrank ℂ (LinearMap.ker A.mulVecLin)\n\n-- zeta(eps, L) = lambda_{D_L+1} - lambda_{D_L} for H_L - eps T_L\nnoncomputable def spGap (N L : ℕ) (t : ℕ → ℝ) (ε : ℝ) : ℝ :=\n  (eigsAsc (chainH N L - (ε : ℂ) • chainT N L t)).getD (kerDim (chainH N L)) 0\n  - (eigsAsc (chainH N L - (ε : ℂ) • chainT N L t)).getD (kerDim (chainH N L) - 1) 0\n\ndef HasSlopeP (f : ℝ → ℝ) (μ : ℝ) : Prop :=\n  Filter.Tendsto (fun ε => (f ε - f 0) / ε) (nhdsWithin 0 (Set.Ioi 0)) (nhds μ)\n\ndef HasSlopeM (f : ℝ → ℝ) (μ : ℝ) : Prop :=\n  Filter.Tendsto (fun ε => (f ε - f 0) / ε) (nhdsWithin 0 (Set.Iio 0)) (nhds μ)\n\n-- the conclusion of the main theorem for a given function a\ndef SlopeBound (N : ℕ) (a : (Fin (N-1) → ℝ) → ℝ) : Prop :=\n  ∀ (c : Fin (N-1) → ℝ) (L : ℕ), 2 ≤ L → ∃ μp μm : ℝ,\n    HasSlopeP (spGap N L (padc N c)) μp ∧ HasSlopeM (spGap N L (padc N c)) μm ∧\n    max |μp + (L:ℝ) * a c| |μm - (L:ℝ) * a c| ≤ 55 * cMax c\n\n-- a is the (unique) function a_s of the Theorem: any a satisfying its slope estimate\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N → ∀ a : (Fin (N-1) → ℝ) → ℝ, SlopeBound N a →\n    1/2 ≤ a (fun _ => 1) ∧ a (fun _ => 1) ≤ 1\n",
+   "target_sha256": "6b7345c40987ce00d32714abdf55d9872a9bdad3696cbfe62cf818eec7e5044e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "6b7345c40987ce00d32714abdf55d9872a9bdad3696cbfe62cf818eec7e5044e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:01:47.703078373Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_s is the norm of the main theorem, uniquely determined by the slope estimate max{|mu^+ + L a|,|mu^- - L a|}<=55b for all L>=2 (the hypothesis in the Lean statement). Chain data as in the main theorem.",
+     "domains": "s>=1, c=(1,...,1) in R^{2s-1}.",
+     "quantifiers": "For every s and every function a satisfying the slope estimate of the main theorem: 1/2<=a(1,...,1)<=1.",
+     "assumptions": "Slope estimate of the Theorem for a (which determines a uniquely).",
+     "conclusions": "1/2 <= a_s(1,...,1) <= 1. The remaining sentences of the corollary (spin 3/2 fit of FN (6.12)-(6.13) has bounded remainder; lines t(u,v) have common rate a_{3/2}(u,v)) are direct applications of the Theorem to c=(u,v) and are not separate targets (equation (6.12) of FN is not reproduced in the manuscript).",
+     "boundaries": "Both bounds non-strict. For s=1 the main theorem sharpens this to 2/3<=a<1.",
+     "nonvacuity": "The true a_s satisfies the hypothesis by the main theorem; the proof shows T_L>=0, m_L=0 and uses the alternating |s>,|s-1> state.",
+     "why_useful": "Gives explicit bounds on the common slope rate for the uniform perturbation, any spin.",
+     "prerequisites": "Main Theorem; 0<=T_L<=(L-1)I; spin-2s and spin-(2s-1) decomposition of |s,s-1> pairs."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Bounds on the slope rate for the all-ones perturbation",
+     "statement": "Fix $s\\ge1$ and the chain, slopes $\\mu_s^\\pm(L)$ and $b$ of the main theorem. Let $a$ be a function on $\\mathbb R^{2s-1}$ satisfying the theorem's slope estimate, i.e. both slopes exist and $\\max\\{|\\mu_s^+(L)+La(c)|,|\\mu_s^-(L)-La(c)|\\}\\le55b$ for all $c$ and $L\\ge2$ (this determines $a=a_s$ uniquely). Claim: for $c=(1,\\dots,1)\\in\\mathbb R^{2s-1}$, $1/2\\le a(c)\\le1$.",
+     "motivation": "It gives explicit bounds on the common slope rate for the uniform perturbation at every spin.",
+     "credit": "Proved by Ma and Zhang, as a consequence of their main theorem.",
+     "contribution": "For $c=(1,\\dots,1)$ one has $0\\le T_L\\le(L-1)I$, giving the upper bound. The lower bound comes from an alternating test state built from pairs $|s,s-1\\rangle$, which decompose into spin $2s$ and spin $2s-1$ parts."
+    },
+    "zh": {
+     "title": "全 1 扰动下斜率速率的界",
+     "statement": "固定 $s\\ge1$ 及主定理中的链、斜率 $\\mu_s^\\pm(L)$ 与 $b$。令 $a$ 为 $\\mathbb R^{2s-1}$ 上满足定理斜率估计的函数，即对所有 $c$ 与 $L\\ge2$，两个斜率都存在且 $\\max\\{|\\mu_s^+(L)+La(c)|,|\\mu_s^-(L)-La(c)|\\}\\le55b$（这唯一确定 $a=a_s$）。断言：对 $c=(1,\\dots,1)\\in\\mathbb R^{2s-1}$，$1/2\\le a(c)\\le1$。",
+     "motivation": "它对每个自旋给出均匀扰动下共同斜率速率的显式界。",
+     "credit": "由 Ma 与 Zhang 证明，是其主定理的推论。",
+     "contribution": "当 $c=(1,\\dots,1)$ 时 $0\\le T_L\\le(L-1)I$，给出上界。下界来自由 $|s,s-1\\rangle$ 对构成的交错试探态，这些对分解为自旋 $2s$ 与自旋 $2s-1$ 的部分。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete numerical bound, but it takes the main theorem's rate $a_s$ as given.",
+     "zh": "这是具体的数值界，但以主定理的速率 $a_s$ 为前提。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-72f77fa2a178d6c574f9fd54"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Quantifying over any a satisfying the Theorem's slope estimate is equivalent to using the theorem's a_s, since L|a-a'|<=110b for all L forces a=a'. The conclusion 1/2<=a(1,...,1)<=1 is exactly the source's, with non-strict inequalities. The omitted part is a direct instantiation, so the target is a faithful statement of the main numeric claim."
+   },
+   "provenance": {
+    "whole_key": "7335d77ee6cdafae0911a6ad3eeaab52b174d31ab11448cba9fd2bcf92124535",
+    "child_key": "13018fe74aa2f13b00fed27ff005b6fc419e43d79435fc5dacc77d677c486b9f",
+    "whole_proposal_sha256": "e2cfe0b627f2db0220fe58342b2860c7bfd402c116cf510c671f79bab0e7c348",
+    "whole_audit_sha256": "d1e1b2b1e8477c795af74d7805131949579fab7521f760b7b7f8b1ace69c142d",
+    "proposal_sha256": "00d0775ea475771fea193f31ef61aa5ea35cb88a36dc8afe742662d28d41876e",
+    "audit_sha256": "e5d666f490faa35d76db7296c19773d0f26a619f32734ed828025f67f7b0d355"
+   }
+  },
+  {
+   "id": "direct-0bc060704ee60d0b368a67db",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "2c230e26e8b63e904fc441db2ca0c9bd6573f9a1e6e61759bfc8f7dba137730b",
+    "bytes": 16908,
+    "locator": "quote_1: bytes 14289..14350 sha256 d8e2c9d2247c108a82d56e039744d6a96579944d542026273f731e375e23ccad; quote_2: bytes 14474..14525 sha256 34a578105f5b61f59b95e2f8f4a5954172edc42fd9922e9488426d0e3f1602b6"
+   },
+   "lean": "import Mathlib\n\n-- Spin s = N/2 (N = 2s), local dimension N+1; magnetic index a : Fin (N+1) corresponds to m = a - N/2.\nnoncomputable def spSz (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  Matrix.diagonal fun a => (((a:ℕ):ℝ) - (N:ℝ)/2 : ℝ)\n\n-- raising operator S^+|m> = sqrt(s(s+1) - m(m+1)) |m+1>\nnoncomputable def spSp (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ :=\n  fun a b => if (a:ℕ) = (b:ℕ) + 1 then\n    ((Real.sqrt ((N:ℝ)/2 * ((N:ℝ)/2 + 1) - (((b:ℕ):ℝ) - (N:ℝ)/2) * ((((b:ℕ):ℝ) - (N:ℝ)/2) + 1)) : ℝ) : ℂ)\n  else 0\n\nnoncomputable def spSm (N : ℕ) : Matrix (Fin (N+1)) (Fin (N+1)) ℂ := (spSp N).conjTranspose\n\n-- total-spin Casimir (S_1+S_2)^2 = 2 s(s+1) + 2 Sz Sz + S+ S- + S- S+ on two sites\nnoncomputable def spCas (N : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((N:ℝ) * ((N:ℝ) + 2) / 2 : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)\n  + (2:ℂ) • Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSz N) (spSz N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSp N) (spSm N)\n  + Matrix.kroneckerMap (fun x y : ℂ => x * y) (spSm N) (spSp N)\n\n-- P^{(j)}: projection onto total spin j of a pair, the spectral projection of the Casimir\n-- (eigenvalues k(k+1), k = 0..N) given by Lagrange interpolation.\nnoncomputable def spProj (N j : ℕ) : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ :=\n  (((List.range (N+1)).filter (fun k => k ≠ j)).map (fun k =>\n    ((((j:ℝ) * ((j:ℝ) + 1) - (k:ℝ) * ((k:ℝ) + 1))⁻¹ : ℝ) : ℂ) •\n      (spCas N - (((k:ℝ) * ((k:ℝ) + 1) : ℝ) : ℂ) • (1 : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ)))).prod\n\ndef spSt {N L : ℕ} (x : Fin L → Fin (N+1)) (i : ℕ) : Fin (N+1) :=\n  if h : i < L then x ⟨i, h⟩ else 0\n\n-- a two-site operator A acting on sites i, i+1 (0-based) of the open chain with L sites\nopen Classical in\nnoncomputable def spBond (N L i : ℕ) (A : Matrix (Fin (N+1) × Fin (N+1)) (Fin (N+1) × Fin (N+1)) ℂ) :\n    Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  fun x y => if i + 1 < L ∧ (∀ k : Fin L, k.val ≠ i → k.val ≠ i + 1 → x k = y k)\n    then A (spSt x i, spSt x (i+1)) (spSt y i, spSt y (i+1)) else 0\n\n-- H_L = sum_{i=1}^{L-1} P_i^{(0)}\nnoncomputable def chainH (N L : ℕ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (spProj N 0)\n\n-- T_L = sum_i B_i, B_i = sum_j t_j P_i^{(j)}\nnoncomputable def chainT (N L : ℕ) (t : ℕ → ℝ) : Matrix (Fin L → Fin (N+1)) (Fin L → Fin (N+1)) ℂ :=\n  ∑ i ∈ Finset.range (L-1), spBond N L i (∑ j ∈ Finset.range (N+1), ((t j : ℝ) : ℂ) • spProj N j)\n\n-- c = (c_1,...,c_{2s-1}) as a coefficient sequence t_j (t_0 = t_{2s} = 0)\ndef padc (N : ℕ) (c : Fin (N-1) → ℝ) : ℕ → ℝ :=\n  fun j => if h : 1 ≤ j ∧ j ≤ N - 1 then c ⟨j-1, by omega⟩ else 0\n\n-- b = max_j |c_j|\nnoncomputable def cMax {N : ℕ} (c : Fin (N-1) → ℝ) : ℝ := ⨆ j, |c j|\n\n-- eigenvalues in increasing order with multiplicity (roots of the characteristic polynomial)\nnoncomputable def eigsAsc {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℂ) : List ℝ :=\n  (A.charpoly.roots.map Complex.re).sort (· ≤ ·)\n\nnoncomputable def kerDim {ι : Type} [Fintype ι] (A : Matrix ι ι ℂ) : ℕ :=\n  Module.finrank ℂ (LinearMap.ker A.mulVecLin)\n\n-- zeta(eps, L) = lambda_{D_L+1} - lambda_{D_L} for H_L - eps T_L\nnoncomputable def spGap (N L : ℕ) (t : ℕ → ℝ) (ε : ℝ) : ℝ :=\n  (eigsAsc (chainH N L - (ε : ℂ) • chainT N L t)).getD (kerDim (chainH N L)) 0\n  - (eigsAsc (chainH N L - (ε : ℂ) • chainT N L t)).getD (kerDim (chainH N L) - 1) 0\n\ndef HasSlopeP (f : ℝ → ℝ) (μ : ℝ) : Prop :=\n  Filter.Tendsto (fun ε => (f ε - f 0) / ε) (nhdsWithin 0 (Set.Ioi 0)) (nhds μ)\n\ndef HasSlopeM (f : ℝ → ℝ) (μ : ℝ) : Prop :=\n  Filter.Tendsto (fun ε => (f ε - f 0) / ε) (nhdsWithin 0 (Set.Iio 0)) (nhds μ)\n\ndef IsNormFn {k : ℕ} (a : (Fin k → ℝ) → ℝ) : Prop :=\n  (∀ c, a c = 0 → c = 0) ∧ (∀ (r : ℝ) c, a (r • c) = |r| * a c) ∧ (∀ c c', a (c + c') ≤ a c + a c')\n\n-- the conclusion of the main theorem for a given function a\ndef SlopeBound (N : ℕ) (a : (Fin (N-1) → ℝ) → ℝ) : Prop :=\n  ∀ (c : Fin (N-1) → ℝ) (L : ℕ), 2 ≤ L → ∃ μp μm : ℝ,\n    HasSlopeP (spGap N L (padc N c)) μp ∧ HasSlopeM (spGap N L (padc N c)) μm ∧\n    max |μp + (L:ℝ) * a c| |μm - (L:ℝ) * a c| ≤ 55 * cMax c\n\n-- a is the norm a_s of the Theorem (unique: determined by the slope estimate).\n-- Perturbation B = sum_{j=0}^{N} t_j P^{(j)} on every bond, coefficients t : ℕ → ℝ (only j ≤ N used).\ndef wishpool_target_prop : Prop :=\n  ∀ N : ℕ, 2 ≤ N → ∀ a : (Fin (N-1) → ℝ) → ℝ, IsNormFn a → SlopeBound N a →\n    ∀ t : ℕ → ℝ,\n      (∃ C : ℝ, ∀ L : ℕ, 2 ≤ L → ∃ μp μm : ℝ,\n        HasSlopeP (spGap N L t) μp ∧ HasSlopeM (spGap N L t) μm ∧\n        |μp + (L:ℝ) * a (fun k => t (k.val + 1) - t N)| ≤ C ∧\n        |μm - (L:ℝ) * a (fun k => t (k.val + 1) - t N)| ≤ C) ∧\n      ((∃ C : ℝ, ∀ L : ℕ, 2 ≤ L → ∀ μp μm : ℝ,\n          HasSlopeP (spGap N L t) μp → HasSlopeM (spGap N L t) μm → |μp| ≤ C ∧ |μm| ≤ C) ↔\n        ∀ j : ℕ, 1 ≤ j → j ≤ N → t j = t 1)\n",
+   "target_sha256": "635bd258afaef313d8a175aecb886e8487ac8d874ac26f83403728e78cd2e4dc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "635bd258afaef313d8a175aecb886e8487ac8d874ac26f83403728e78cd2e4dc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:01:56.057736905Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Chain H_L - eps sum_i B_i with B=sum_{j=0}^{2s}t_jP^{(j)} on each bond (including j=0 and j=2s); slopes mu^pm(L) of the spacing zeta as in the main theorem; a_s the norm of the main theorem, uniquely determined by the slope estimate.",
+     "domains": "s>=1, t in R^{2s+1}, L>=2.",
+     "quantifiers": "For every s, every a satisfying the main-theorem slope estimate and being a norm, every t: there is C such that for all L>=2 both slopes exist with |mu^+ + L a|<=C and |mu^- - L a|<=C, where a=a_s((t_j-t_{2s})_{1<=j<2s}); and the slopes are bounded uniformly in L iff t_1=...=t_{2s}.",
+     "assumptions": "Real t_j only.",
+     "conclusions": "Bounded remainders with common leading magnitude a_s((t_j-t_{2s})_j); uniform boundedness of slopes exactly when t_1=...=t_{2s}.",
+     "boundaries": "t_0 arbitrary (its contribution is O(1)); t_1=...=t_{2s} gives c=0 and slopes bounded.",
+     "nonvacuity": "Includes the Theorem as the case t_0=t_{2s}=0.",
+     "why_useful": "Covers the general SU(2)-invariant nearest-neighbour perturbation of the singlet chain.",
+     "prerequisites": "Main Theorem; shifting by t_{2s}I leaves spacings unchanged; the extra (t_0-t_{2s})H_L term shifts slopes by a bounded amount (compression to the eigenspace, gamma<1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Slopes for a general SU(2)-invariant nearest-neighbour perturbation",
+     "statement": "Fix $s\\ge1$, $N=2s$, and real $t=(t_0,\\dots,t_{2s})$. Perturb the chain by $B=\\sum_{j=0}^{2s}t_jP^{(j)}$ on each bond, so the Hamiltonian is $H_L-\\varepsilon\\sum_iB_i$, with $\\mu^\\pm(L)$ the one-sided slopes at $\\varepsilon=0$ of the gap $\\zeta=\\lambda_{D_L+1}-\\lambda_{D_L}$ as in the main theorem. Let $a$ be a norm satisfying the main theorem's slope estimate (so $a=a_s$). Claim: there is $C$ such that for all $L\\ge2$ both slopes exist and $|\\mu^+(L)+La|\\le C$, $|\\mu^-(L)-La|\\le C$ with $a=a_s((t_j-t_{2s})_{1\\le j<2s})$. The slopes are bounded uniformly in $L$ exactly when $t_1=\\cdots=t_{2s}$.",
+     "motivation": "It covers every SU(2)-invariant nearest-neighbour perturbation of the singlet chain, not only those with $t_0=t_{2s}=0$.",
+     "credit": "Proved by Ma and Zhang, deduced from their main theorem.",
+     "contribution": "Subtracting $t_{2s}I$ per bond leaves the spacings unchanged and reduces to coefficients $t_j-t_{2s}$. The extra $(t_0-t_{2s})H_L$ term changes the slopes by a bounded amount, since $\\gamma<1$. The main theorem then gives the stated asymptotics, and boundedness holds exactly when the coefficient vector is zero."
+    },
+    "zh": {
+     "title": "一般 SU(2) 不变最近邻扰动的斜率",
+     "statement": "固定 $s\\ge1$，$N=2s$，实数 $t=(t_0,\\dots,t_{2s})$。在每个键上加扰动 $B=\\sum_{j=0}^{2s}t_jP^{(j)}$，哈密顿量为 $H_L-\\varepsilon\\sum_iB_i$，$\\mu^\\pm(L)$ 为间隙 $\\zeta=\\lambda_{D_L+1}-\\lambda_{D_L}$ 在 $\\varepsilon=0$ 处的单侧斜率（定义同主定理）。令 $a$ 为满足主定理斜率估计的范数（即 $a=a_s$）。断言：存在 $C$，使得对所有 $L\\ge2$ 两个斜率都存在，且 $|\\mu^+(L)+La|\\le C$，$|\\mu^-(L)-La|\\le C$，其中 $a=a_s((t_j-t_{2s})_{1\\le j<2s})$。斜率关于 $L$ 一致有界当且仅当 $t_1=\\cdots=t_{2s}$。",
+     "motivation": "它涵盖了单态链上所有 SU(2) 不变的最近邻扰动，而不仅是 $t_0=t_{2s}=0$ 的情形。",
+     "credit": "由 Ma 与 Zhang 证明，由其主定理推出。",
+     "contribution": "每个键上减去 $t_{2s}I$ 不改变间隙，从而化为系数 $t_j-t_{2s}$。额外的 $(t_0-t_{2s})H_L$ 项使斜率只改变有界量，这是因为 $\\gamma<1$。然后由主定理得到上述渐近式，且有界当且仅当系数向量为零。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short deduction from the main theorem, extending it to general bond coefficients.",
+     "zh": "由主定理推出的简短推论，把结论推广到一般键系数。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-72f77fa2a178d6c574f9fd54"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean uses t_0..t_N on each bond and the argument (t_{k+1}-t_N)_{k<N-1}, which is (t_j-t_{2s}) for 1<=j<2s. It asserts slopes exist with |mu^+ + L a|, |mu^- - L a| <= C uniformly in L. The boundedness equivalence is with t_1=...=t_N. Because existence of slopes is also asserted, the iff is not vacuous. a is pinned down by the norm and slope-estimate hypotheses, which determine it uniquely."
+   },
+   "provenance": {
+    "whole_key": "7335d77ee6cdafae0911a6ad3eeaab52b174d31ab11448cba9fd2bcf92124535",
+    "child_key": "a88cf8940c96f9e1b67aabe70263366bdb15de27139d3a803a47874964d3532f",
+    "whole_proposal_sha256": "e2cfe0b627f2db0220fe58342b2860c7bfd402c116cf510c671f79bab0e7c348",
+    "whole_audit_sha256": "d1e1b2b1e8477c795af74d7805131949579fab7521f760b7b7f8b1ace69c142d",
+    "proposal_sha256": "411a5b0e5324e7520e07e96da62ad2a1ba13a13217c5c9d659b6d249be658e2b",
+    "audit_sha256": "51b58f2bf21103b44457520d2da8e8bb0423c4cf5f4953fa1e1cbe4293a73acb"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

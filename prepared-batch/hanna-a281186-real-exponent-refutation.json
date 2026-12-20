@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hanna-a281186-real-exponent-refutation",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25434055-the-sharp-threshold-in-hanna-s-positivity-conjecture-extends-su-s-sign",
+  "revision": "f7376448dfe363310e0f37b25339d87c6d8056b7",
+  "tree": "9096c0079e8e0586a70c3ef7fef613b1cd886e47"
+ },
+ "archive_sha256": "13d1ea173b56dcbc1c6a7e27513058b0c2a1bba8b46910610f3f984cfb1e7a38",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25434055\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25434056\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9587, \"sha256\": \"13d1ea173b56dcbc1c6a7e27513058b0c2a1bba8b46910610f3f984cfb1e7a38\", \"url\": \"/api/v1/collected-papers/hanna-a281186-real-exponent-refutation/files/source?version=2\"}, \"work\": \"hanna-a281186-real-exponent-refutation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-cf939efd0e051489562f22e3",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1ec2fc0db2f59694a9a2054936ea83f78c771246ca5f07b53eb390bb182837ac",
+    "bytes": 12333,
+    "locator": "quote_1: bytes 3245..3504 sha256 0a5d33be72006fd8672e98742c47efc5a5def9651439d6e6b3830da3f777c972"
+   },
+   "lean": "import Mathlib\n\n-- exp of a formal power series with zero degree-0 coefficient (source: G^b = exp(b log G));\n-- coefficient n only involves f^k for k ≤ n, so this finite sum is the exact coefficient.\nnoncomputable def hExp (f : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1), (PowerSeries.coeff n (f ^ k)) / (k.factorial : ℝ)\n\n-- log of a series G with degree-0 coefficient 1: log(1+f) = ∑_{k≥1} (-1)^(k+1) f^k / k, f = G - 1\nnoncomputable def hLog (G : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1),\n    if k = 0 then 0 else ((-1 : ℝ) ^ (k + 1) / (k : ℝ)) * PowerSeries.coeff n ((G - 1) ^ k)\n\n-- real power G^b = exp(b log G), for G in 1 + x R[[x]]\nnoncomputable def hPow (G : PowerSeries ℝ) (b : ℝ) : PowerSeries ℝ :=\n  hExp (PowerSeries.C b * hLog G)\n\n-- primitive with zero degree-0 coefficient: ∫_0^x f(s) ds\nnoncomputable def hInt (f : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => if n = 0 then 0 else PowerSeries.coeff (n - 1) f / (n : ℝ)\n\n-- G solves equation (source): G = exp( (1/G) ∫_0^x G^t ds ), G in 1 + x R[[x]]\ndef hSol (t : ℝ) (G : PowerSeries ℝ) : Prop :=\n  PowerSeries.coeff 0 G = 1 ∧ G = hExp (G⁻¹ * hInt (hPow G t))\n\ndef wishpool_target_prop : Prop :=\n  ∀ τ : ℝ, 1 < τ → Real.exp (τ - 1) = 2 * τ →\n    ∀ t : ℝ, (∃! G : PowerSeries ℝ, hSol t G) ∧\n      ∀ G : PowerSeries ℝ, hSol t G → ∀ b : ℝ, 0 < b →\n        (τ ≤ t → ∀ n : ℕ, 0 < n →\n          0 < PowerSeries.coeff n (hLog G) ∧ 0 < PowerSeries.coeff n (hPow G b)) ∧\n        (t < τ →\n          {n : ℕ | PowerSeries.coeff n (hLog G) < 0}.Infinite ∧\n          {n : ℕ | PowerSeries.coeff n (hPow G b) < 0}.Infinite)\n",
+   "target_sha256": "fa47377410b55084f5c9b7977b6a9c67bf3b31adc8ba7c3c9518e51a490b2d30",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fa47377410b55084f5c9b7977b6a9c67bf3b31adc8ba7c3c9518e51a490b2d30",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:58:44.722343830Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Formal power series over R. For G in 1+xR[[x]], log G = sum_{k>=1} (-1)^{k+1}(G-1)^k/k, exp f = sum f^k/k! (f with zero constant term), G^b = exp(b log G). Equation (source): G(x) = exp( (1/G(x)) * int_0^x G(s)^t ds ), where the integral is the primitive with zero constant term. tau is the real number with tau>1 and e^{tau-1} = 2 tau (unique in (1,infinity) since e^{t-1}/t increases strictly from 1 to infinity on [1,infinity)).",
+     "domains": "t real; b real with b>0; G in 1+xR[[x]]; n natural number; tau real.",
+     "quantifiers": "For every real t: there is a unique G in 1+xR[[x]] solving (source); and for this G and every b>0: if t >= tau then for all n>=1 the coefficients [x^n] log G and [x^n] G^b are > 0; if t < tau then each of log G and G^b has infinitely many n with negative coefficient.",
+     "assumptions": "tau>1 with e^{tau-1}=2 tau; b>0. No other hypotheses.",
+     "conclusions": "Existence and uniqueness of the solution of (source) for every real t; strict positivity of all positive-degree coefficients of log G and G^b exactly in the regime t>=tau; infinitely many negative coefficients for t<tau.",
+     "boundaries": "Equality t=tau is included in the positive case (the paper handles R=S explicitly). Degree 0 excluded (coefficient is 0 for log G, 1 for G^b). b>0 strict. t may be negative or zero (then t<tau).",
+     "nonvacuity": "tau exists and 8/3<tau<3 as shown in the source; e.g. t=3>tau gives positivity, t=8/3<tau gives negative coefficients (degree 720 for G, Proposition 2). The solution G exists by the inversion of F_t.",
+     "why_useful": "Corrects Hanna's conjectured threshold 8/3 to the sharp threshold tau and gives a complete classification of the sign behaviour, for all positive real powers of G.",
+     "prerequisites": "Reduction to (1+y)y'=e^{ay} via y=log G, inversion of F_t(u)=int_0^u (1+s)e^{-as}ds, Pringsheim-type argument for necessity, a residue formula and a contour integral for sufficiency, Lagrange inversion (Gessel)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp sign threshold tau for the logarithm and positive powers of Hanna's series",
+     "statement": "Work with formal power series over $\\mathbb R$: $G\\in 1+x\\mathbb R[[x]]$, $\\exp f=\\sum f^k/k!$, $\\log G=\\sum_{k\\ge1}(-1)^{k+1}(G-1)^k/k$, $G^b=\\exp(b\\log G)$, and $\\int_0^x$ is the primitive with zero constant term. Let $\\tau>1$ be the real number with $e^{\\tau-1}=2\\tau$. For every real $t$ the equation $G(x)=\\exp\\big(\\tfrac1{G(x)}\\int_0^x G(s)^t\\,ds\\big)$ has a unique solution $G\\in1+x\\mathbb R[[x]]$. For every $b>0$: if $t\\ge\\tau$, then $[x^n]\\log G>0$ and $[x^n]G^b>0$ for all $n\\ge1$; if $t<\\tau$, then each of $\\log G$ and $G^b$ has infinitely many negative coefficients.",
+     "motivation": "Hanna conjectured (OEIS A281186) that the coefficients of this series are nonnegative exactly when $t\\ge 8/3$. The question is a natural sign-classification problem for an implicitly defined series, and the true threshold turns out to differ from the conjectured one.",
+     "credit": "Proved by the paper's authors, Ma and Zhang. It extends Su's sign analysis of a related series (Su, Proposition 10), answers Hanna's conjecture in OEIS A281186, and uses Lagrange inversion (Gessel).",
+     "contribution": "The equation is reduced via $y=\\log G$ to $(1+y)y'=e^{ay}$ and solved by inverting $F_t(u)=\\int_0^u(1+s)e^{-as}ds$. Necessity of $t\\ge\\tau$ comes from comparing two real endpoints of this inverse function with a Pringsheim-type argument. Sufficiency uses a residue formula and a contour integral for the coefficients, with the equality case $t=\\tau$ handled explicitly."
+    },
+    "zh": {
+     "title": "Hanna 级数的对数与正实数幂的符号临界值 tau",
+     "statement": "考虑实数域上的形式幂级数：$G\\in 1+x\\mathbb R[[x]]$，$\\exp f=\\sum f^k/k!$，$\\log G=\\sum_{k\\ge1}(-1)^{k+1}(G-1)^k/k$，$G^b=\\exp(b\\log G)$，$\\int_0^x$ 表示常数项为零的原函数。设 $\\tau>1$ 为满足 $e^{\\tau-1}=2\\tau$ 的实数。对每个实数 $t$，方程 $G(x)=\\exp\\big(\\tfrac1{G(x)}\\int_0^x G(s)^t\\,ds\\big)$ 在 $1+x\\mathbb R[[x]]$ 中有唯一解 $G$。对每个 $b>0$：若 $t\\ge\\tau$，则对所有 $n\\ge1$ 有 $[x^n]\\log G>0$ 且 $[x^n]G^b>0$；若 $t<\\tau$，则 $\\log G$ 与 $G^b$ 各自都有无穷多个负系数。",
+     "motivation": "Hanna 猜想（OEIS A281186）该级数的系数恰在 $t\\ge 8/3$ 时非负。这是隐式定义级数的一个自然的符号分类问题，而真正的临界值与猜想值不同。",
+     "credit": "由本文作者 Ma 与 Zhang 证明。它推广了 Su 对相关级数的符号分析（Su，命题 10），回答了 OEIS A281186 中 Hanna 的猜想，并使用了拉格朗日反演（Gessel）。",
+     "contribution": "通过 $y=\\log G$ 将方程化为 $(1+y)y'=e^{ay}$，并通过求 $F_t(u)=\\int_0^u(1+s)e^{-as}ds$ 的反函数求解。$t\\ge\\tau$ 的必要性来自比较该反函数的两个实端点，并使用 Pringsheim 型论证。充分性使用系数的留数公式与围道积分，等号情形 $t=\\tau$ 单独处理。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the paper's main theorem and the self-contained statement a newcomer can engage with first, although the proof is substantial.",
+     "zh": "这是本文的主定理，陈述自洽，适合新手首先接触，尽管证明较为复杂。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "hExp, hLog, hPow and hInt are the standard coefficientwise formal definitions. The finite sums up to n are exact because the inner series have zero constant term, and hSol imposes coeff 0 G = 1 so hLog is well defined. The equation G = exp(G⁻¹ * ∫G^t) is encoded as in the source. The statement quantifies over tau with 1<tau and exp(tau-1)=2tau, which is the source's unique root, so it is not vacuous. It then gives ∃! solution for every real t, and for every b>0 strict positivity of log G and G^b in all positive degrees when tau ≤ t, and infinitely many negative coefficients of each when t < tau. This is exactly Theorem 1, equality case included."
+   },
+   "provenance": {
+    "whole_key": "6aa8cc84ecdd94db786a4c7f357bf44065d976fbc7eed02c3d94e058b2c1ebb9",
+    "child_key": "920c69a233639bd058b2f9856414703ab6624cc01c89010c36786f071accebb8",
+    "whole_proposal_sha256": "194d1031cea1be91a79d7ac1f0b44134909511e152234056c019759d94399f68",
+    "whole_audit_sha256": "e68fa1d9cf8477ac65b9fff4094ee3ed3d993d96c370368d705afde978569fb4",
+    "proposal_sha256": "0d596a4b26277fbf9685ef8db81200dacae4d647936277f2bbcc372b6f6189f2",
+    "audit_sha256": "bb1406e19136b2a332f1b2cb4c85f8e766113ec0bb2852bf667d28007a77efe7"
+   }
+  },
+  {
+   "id": "direct-8164faec90d03da49eac8b7a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1ec2fc0db2f59694a9a2054936ea83f78c771246ca5f07b53eb390bb182837ac",
+    "bytes": 12333,
+    "locator": "quote_1: bytes 7951..8048 sha256 8fb9c0c3770edb489881600a4a4aa48ec91c081d0e12c6ba14321861ef3170b7"
+   },
+   "lean": "import Mathlib\n\n-- exp of a formal power series with zero degree-0 coefficient (source: G^b = exp(b log G));\n-- coefficient n only involves f^k for k ≤ n, so this finite sum is the exact coefficient.\nnoncomputable def hExp (f : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1), (PowerSeries.coeff n (f ^ k)) / (k.factorial : ℝ)\n\n-- log of a series G with degree-0 coefficient 1: log(1+f) = ∑_{k≥1} (-1)^(k+1) f^k / k, f = G - 1\nnoncomputable def hLog (G : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1),\n    if k = 0 then 0 else ((-1 : ℝ) ^ (k + 1) / (k : ℝ)) * PowerSeries.coeff n ((G - 1) ^ k)\n\n-- real power G^b = exp(b log G), for G in 1 + x R[[x]]\nnoncomputable def hPow (G : PowerSeries ℝ) (b : ℝ) : PowerSeries ℝ :=\n  hExp (PowerSeries.C b * hLog G)\n\n-- primitive with zero degree-0 coefficient: ∫_0^x f(s) ds\nnoncomputable def hInt (f : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => if n = 0 then 0 else PowerSeries.coeff (n - 1) f / (n : ℝ)\n\n-- G solves equation (source): G = exp( (1/G) ∫_0^x G^t ds ), G in 1 + x R[[x]]\ndef hSol (t : ℝ) (G : PowerSeries ℝ) : Prop :=\n  PowerSeries.coeff 0 G = 1 ∧ G = hExp (G⁻¹ * hInt (hPow G t))\n\ndef wishpool_target_prop : Prop :=\n  ∀ G : PowerSeries ℝ, hSol (8 / 3) G →\n    (∀ n : ℕ, n ≤ 719 → 0 < PowerSeries.coeff n G) ∧ PowerSeries.coeff 720 G < 0\n",
+   "target_sha256": "b348e8949fc606786f37579872631d333b3fcad00fbe118539498e7e1d936499",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b348e8949fc606786f37579872631d333b3fcad00fbe118539498e7e1d936499",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:58:51.467220109Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same formal power series conventions as c1: G is the solution in 1+xR[[x]] of G = exp((1/G) int_0^x G^{8/3} ds); powers by exp(b log G).",
+     "domains": "G a formal power series over R; degrees n natural numbers.",
+     "quantifiers": "For every G solving the equation at t=8/3: for all n<=719, [x^n]G>0, and [x^720]G<0.",
+     "assumptions": "G satisfies the equation at t=8/3 with constant term 1.",
+     "conclusions": "Coefficients in degrees 0..719 are strictly positive and the coefficient in degree 720 is strictly negative.",
+     "boundaries": "Degree 0 included (equals 1); degree 720 is the first failure.",
+     "nonvacuity": "A solution G exists (Theorem, c1), and the source verifies the claim by an exact integer recursion (check.py), so the statement is not vacuous.",
+     "why_useful": "Shows concretely that Hanna's proposed endpoint 8/3 is wrong: the first sign failure appears only in degree 720.",
+     "prerequisites": "Derivatives G^{(n+1)} = B V^n Q_n(y) with polynomial recurrence Q_{n+1} = (5-n+(5n+8)X)Q_n + 3(1+X)Q_n', and an exact integer computation of Q_n(0) for n up to 719."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "First negative coefficient at exponent 8/3 occurs in degree 720",
+     "statement": "Work with formal power series over $\\mathbb R$, with $G^b=\\exp(b\\log G)$ and $\\int_0^x$ the primitive with zero constant term. Let $G\\in1+x\\mathbb R[[x]]$ solve $G(x)=\\exp\\big(\\tfrac1{G(x)}\\int_0^x G(s)^{8/3}\\,ds\\big)$. Then $[x^n]G>0$ for all $0\\le n\\le 719$, and $[x^{720}]G<0$.",
+     "motivation": "8/3 was Hanna's proposed endpoint for nonnegativity. This computation shows concretely that it fails, though only at a very high degree.",
+     "credit": "Proved by the paper's authors by a finite exact integer calculation; it concerns the example normalization in Hanna's OEIS A281186.",
+     "contribution": "Derivatives of $G$ are written as $G^{(n+1)}=BV^nQ_n(y)$ with polynomials satisfying $Q_{n+1}=(5-n+(5n+8)X)Q_n+3(1+X)Q_n'$. The values $Q_n(0)$ are computed exactly in integer arithmetic for $n$ up to 719, which fixes the signs of the coefficients."
+    },
+    "zh": {
+     "title": "指数为 8/3 时第一个负系数出现在 720 次",
+     "statement": "考虑实数域上的形式幂级数，$G^b=\\exp(b\\log G)$，$\\int_0^x$ 表示常数项为零的原函数。设 $G\\in1+x\\mathbb R[[x]]$ 满足 $G(x)=\\exp\\big(\\tfrac1{G(x)}\\int_0^x G(s)^{8/3}\\,ds\\big)$。则对所有 $0\\le n\\le 719$ 有 $[x^n]G>0$，并且 $[x^{720}]G<0$。",
+     "motivation": "8/3 是 Hanna 提出的非负性端点。该计算具体表明此猜想不成立，只是失败出现在很高的次数。",
+     "credit": "由本文作者通过有限的精确整数计算证明；涉及 Hanna 的 OEIS A281186 中的示例归一化。",
+     "contribution": "将 $G$ 的导数写成 $G^{(n+1)}=BV^nQ_n(y)$，其中多项式满足 $Q_{n+1}=(5-n+(5n+8)X)Q_n+3(1+X)Q_n'$。对 $n$ 直到 719 用整数精确计算 $Q_n(0)$，由此确定各系数的符号。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The statement is concrete and elementary, but proving it requires a large exact computation and existence of the solution.",
+     "zh": "陈述具体而初等，但证明需要大规模精确计算以及解的存在性。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-cf939efd0e051489562f22e3"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypothesis hSol (8/3) G is the source equation at t=8/3 with constant term 1, and the solution exists and is unique by Theorem 1, so the statement is not vacuous. The conclusion is positivity of coefficients 0..719 (n ≤ 719 inclusive, matching 'degrees 0 through 719') and coeff 720 < 0, which is exactly Proposition 2. The division 8/3 is real, so there is no ℕ truncation issue."
+   },
+   "provenance": {
+    "whole_key": "6aa8cc84ecdd94db786a4c7f357bf44065d976fbc7eed02c3d94e058b2c1ebb9",
+    "child_key": "72afec55b205235b7b20e9ee65e94cacf45626dda050b1f55230698b78622937",
+    "whole_proposal_sha256": "194d1031cea1be91a79d7ac1f0b44134909511e152234056c019759d94399f68",
+    "whole_audit_sha256": "e68fa1d9cf8477ac65b9fff4094ee3ed3d993d96c370368d705afde978569fb4",
+    "proposal_sha256": "469fa677fc0d8dfd8bd5ca2b1a8d2dee15f2cbdb9d99c493bef0e2c272b91e1a",
+    "audit_sha256": "7e06ce1e0be6447aaf1665b52b75f667f0c23ab5ec40d54de33a20386c535393"
+   }
+  },
+  {
+   "id": "direct-ab19601f5a7093b07c7fcf66",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1ec2fc0db2f59694a9a2054936ea83f78c771246ca5f07b53eb390bb182837ac",
+    "bytes": 12333,
+    "locator": "quote_1: bytes 9654..9913 sha256 627476c89393c0e0c97fe84eae3c515a692ef9d331a107e520e3bd43b1970251"
+   },
+   "lean": "import Mathlib\n\n-- exp of a formal power series with zero degree-0 coefficient (source: G^b = exp(b log G));\n-- coefficient n only involves f^k for k ≤ n, so this finite sum is the exact coefficient.\nnoncomputable def hExp (f : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1), (PowerSeries.coeff n (f ^ k)) / (k.factorial : ℝ)\n\n-- log of a series G with degree-0 coefficient 1: log(1+f) = ∑_{k≥1} (-1)^(k+1) f^k / k, f = G - 1\nnoncomputable def hLog (G : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => ∑ k ∈ Finset.range (n + 1),\n    if k = 0 then 0 else ((-1 : ℝ) ^ (k + 1) / (k : ℝ)) * PowerSeries.coeff n ((G - 1) ^ k)\n\n-- real power G^b = exp(b log G), for G in 1 + x R[[x]]\nnoncomputable def hPow (G : PowerSeries ℝ) (b : ℝ) : PowerSeries ℝ :=\n  hExp (PowerSeries.C b * hLog G)\n\n-- primitive with zero degree-0 coefficient: ∫_0^x f(s) ds\nnoncomputable def hInt (f : PowerSeries ℝ) : PowerSeries ℝ :=\n  PowerSeries.mk fun n => if n = 0 then 0 else PowerSeries.coeff (n - 1) f / (n : ℝ)\n\n-- equation of the Corollary: H = exp( H^{-m} ∫_0^x H^k ds ), H in 1 + x R[[x]]\ndef hSol2 (m k : ℝ) (H : PowerSeries ℝ) : Prop :=\n  PowerSeries.coeff 0 H = 1 ∧ H = hExp (hPow H (-m) * hInt (hPow H k))\n\ndef wishpool_target_prop : Prop :=\n  ∀ τ : ℝ, 1 < τ → Real.exp (τ - 1) = 2 * τ →\n    ∀ m k : ℝ, 0 < m → (∃! H : PowerSeries ℝ, hSol2 m k H) ∧\n      ∀ H : PowerSeries ℝ, hSol2 m k H →\n        ((∀ n : ℕ, 0 < PowerSeries.coeff n H) ↔ m * τ ≤ k) ∧\n        (k < m * τ → {n : ℕ | PowerSeries.coeff n H < 0}.Infinite)\n",
+   "target_sha256": "4fa18d8dd2f1eb55fc3f4dc60e6ebaf1e3bcae5d4e14564dd43d79f2c281e711",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4fa18d8dd2f1eb55fc3f4dc60e6ebaf1e3bcae5d4e14564dd43d79f2c281e711",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:58:58.023904972Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same formal power series conventions as c1; H^{-m} = exp(-m log H), H^k = exp(k log H); tau as in c1.",
+     "domains": "m real, m>0; k real; H in 1+xR[[x]]; n natural.",
+     "quantifiers": "For all m>0 and real k: there is a unique H in 1+xR[[x]] solving the equation, and for this H, all coefficients (degree >=0) are strictly positive iff k >= m tau; and if k < m tau, infinitely many coefficients are negative.",
+     "assumptions": "m>0; tau>1 with e^{tau-1}=2 tau.",
+     "conclusions": "Existence/uniqueness; equivalence of positivity of all coefficients with k>=m tau; infinitely many negative coefficients otherwise.",
+     "boundaries": "Equality k = m tau gives positivity. Degree 0 coefficient is 1 (positive). m=3,k=8 is the A232692 case.",
+     "nonvacuity": "Take m=3: the paper discusses k=7 (negative coefficients) and k=8 (A232692, degree 430 first negative).",
+     "why_useful": "Transfers the sharp threshold to the scaled family, correcting the conjecture for OEIS A232692 at k=8.",
+     "prerequisites": "Theorem of c1 with t=k/m and the substitution G(x)=H(x/m)^m."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Scaled family: positivity exactly when k is at least m times tau",
+     "statement": "Work with formal power series over $\\mathbb R$, with $H^b=\\exp(b\\log H)$ and $\\int_0^x$ the primitive with zero constant term. Let $m>0$, $k\\in\\mathbb R$, and $\\tau>1$ with $e^{\\tau-1}=2\\tau$. The equation $H(x)=\\exp\\big(H(x)^{-m}\\int_0^x H(s)^k\\,ds\\big)$ has a unique solution $H\\in1+x\\mathbb R[[x]]$. All coefficients of $H$ (in every degree $n\\ge0$) are strictly positive if and only if $k\\ge m\\tau$; if $k<m\\tau$, infinitely many coefficients are negative.",
+     "motivation": "The case $m=3$, $k=8$ is the series of OEIS A232692, for which a threshold was conjectured. The result transfers the sharp threshold to the whole two-parameter family.",
+     "credit": "A corollary of the paper's main theorem, by the authors; it relates to Hanna's conjecture for OEIS A232692 and Su's analysis.",
+     "contribution": "The substitution $G(x)=H(x/m)^m$ turns the equation into the one-parameter equation with $t=k/m$, so the main theorem applies. The condition $t\\ge\\tau$ becomes $k\\ge m\\tau$. For $m=3$ this shows $k=8$ is not enough for positivity, with the first negative coefficient in degree 430."
+    },
+    "zh": {
+     "title": "缩放族：当 k 不小于 m 乘以 tau 时系数全为正",
+     "statement": "考虑实数域上的形式幂级数，$H^b=\\exp(b\\log H)$，$\\int_0^x$ 表示常数项为零的原函数。设 $m>0$，$k\\in\\mathbb R$，$\\tau>1$ 满足 $e^{\\tau-1}=2\\tau$。方程 $H(x)=\\exp\\big(H(x)^{-m}\\int_0^x H(s)^k\\,ds\\big)$ 在 $1+x\\mathbb R[[x]]$ 中有唯一解 $H$。$H$ 的所有系数（每个次数 $n\\ge0$）均严格为正当且仅当 $k\\ge m\\tau$；若 $k<m\\tau$，则有无穷多个系数为负。",
+     "motivation": "$m=3$，$k=8$ 的情形是 OEIS A232692 的级数，其临界值曾被猜想。该结果将精确临界值推广到整个双参数族。",
+     "credit": "本文主定理的推论，由作者给出；涉及 Hanna 关于 OEIS A232692 的猜想与 Su 的分析。",
+     "contribution": "代换 $G(x)=H(x/m)^m$ 将方程化为 $t=k/m$ 的单参数方程，从而可应用主定理，条件 $t\\ge\\tau$ 变为 $k\\ge m\\tau$。对 $m=3$ 这说明 $k=8$ 不足以保证正性，第一个负系数出现在 430 次。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It follows from the main theorem by rescaling, so it is best approached after c1.",
+     "zh": "它通过缩放由主定理得出，宜在 c1 之后处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-cf939efd0e051489562f22e3"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "hSol2 encodes H = exp(H^{-m} ∫H^k) with H^{-m} as hPow H (-m) = exp(-m log H) and constant term 1, as in the Corollary, for m>0 and real k. The conclusion gives unique existence, then positivity of all coefficients in every degree n≥0 (degree 0 equals 1) iff m*tau ≤ k, and infinitely many negative coefficients when k < m*tau. This matches 'exactly when k ≥ m tau. Otherwise infinitely many coefficients are negative'. The tau hypotheses are the same as in c1."
+   },
+   "provenance": {
+    "whole_key": "6aa8cc84ecdd94db786a4c7f357bf44065d976fbc7eed02c3d94e058b2c1ebb9",
+    "child_key": "39a446d7cd78a7865dfd258f1b1b2da7349837e85a11d2a3b0575f0627a092b2",
+    "whole_proposal_sha256": "194d1031cea1be91a79d7ac1f0b44134909511e152234056c019759d94399f68",
+    "whole_audit_sha256": "e68fa1d9cf8477ac65b9fff4094ee3ed3d993d96c370368d705afde978569fb4",
+    "proposal_sha256": "d6188672b078b72e94eb6b83aa159486281eec63563ae9e010097d5b3a5e6300",
+    "audit_sha256": "ef5adff27a2150cf5f78b885239e664b7afcfa0772f0c4d319012f25fc991692"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

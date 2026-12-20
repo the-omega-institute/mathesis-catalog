@@ -1,0 +1,506 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "oeis-a007562-parity-leaf-child",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25436204-a-bijection-answering-wiseman-s-question-on-planted-trees-and-leaf-children",
+  "revision": "3dd50e15490a63b7db387b445d05ed03d1aa786a",
+  "tree": "c02788b1e923e329b3bc2ee025fe4dd78a1cc007"
+ },
+ "archive_sha256": "2821d888a11d9c6db0c8fb9879b5bca38f1bf30279ff82e023e20b0ccde6581d",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10663, \"sha256\": \"2821d888a11d9c6db0c8fb9879b5bca38f1bf30279ff82e023e20b0ccde6581d\", \"url\": \"/api/v1/collected-papers/oeis-a007562-parity-leaf-child/files/source?version=2\"}, \"work\": \"oeis-a007562-parity-leaf-child\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-70b53138319b85ee2e80190f",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "449a84c7e17023f68acee27a90d9a4ef4d834d7c20a63f9ccb9b304d5bfc1241",
+    "bytes": 14353,
+    "locator": "quote_1: bytes 3847..4052 sha256 977699a63924ae0567d719428d1c7dede03473605e26b3debae980d9b071ddd3"
+   },
+   "lean": "import Mathlib\n\n-- finite rooted plane trees; unordered trees are classes under PT.Iso\ninductive PT : Type\n  | node : List PT → PT\n\ndef PT.isLeaf : PT → Bool\n  | .node l => l.isEmpty\n\n-- number of vertices\ndef PT.size : PT → ℕ\n  | .node l => 1 + (l.attach.map fun c => PT.size c.1).sum\ndecreasing_by\n  have := List.sizeOf_lt_of_mem c.2\n  simp_wf\n  omega\n\n-- isomorphism of unordered rooted trees (children agree up to reordering)\ninductive PT.Iso : PT → PT → Prop\n  | node {l m l' : List PT} : l.Perm m → List.Forall₂ PT.Iso m l' → PT.Iso (.node l) (.node l')\n\n-- class P_k (source Sec. 2): branching (>= 2 children) only at depths = k-1 mod k, root at depth 0\ninductive PT.InP (k : ℕ) : ℕ → PT → Prop\n  | node {d : ℕ} {l : List PT} : (2 ≤ l.length → d % k + 1 = k) →\n      (∀ c ∈ l, PT.InP k (d + 1) c) → PT.InP k d (.node l)\n\n-- class B_k (source Sec. 2): a vertex with a non-leaf child has at least k-1 leaf children\ninductive PT.InB (k : ℕ) : PT → Prop\n  | node {l : List PT} : ((∃ c ∈ l, c.isLeaf = false) → k ≤ (l.countP (fun c => c.isLeaf)) + 1) →\n      (∀ c ∈ l, PT.InB k c) → PT.InB k (.node l)\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∀ n : ℕ,\n    Nonempty ({q : Quot PT.Iso // ∃ t : PT, Quot.mk _ t = q ∧ PT.InP k 0 t ∧ t.size = n} ≃\n              {q : Quot PT.Iso // ∃ t : PT, Quot.mk _ t = q ∧ PT.InB k t ∧ t.size = n})\n",
+   "target_sha256": "8f7900ce2503166740facabf033d46f42950c03a7da8534546a3c89e5872c37b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8f7900ce2503166740facabf033d46f42950c03a7da8534546a3c89e5872c37b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:07:47.980630517Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Trees are finite, rooted, unordered, up to root-preserving isomorphism; size = number of vertices; depth measured in edges, root depth 0. For fixed k≥1, P_k is the class of trees in which branching (two or more children) is allowed only at depths congruent to k-1 modulo k. B_k is the class of trees in which every vertex with a non-leaf child has at least k-1 leaf children (a vertex with only leaf children may have any number).",
+     "domains": "k ≥ 1 natural number; n natural number (tree size); trees are finite rooted unordered trees up to isomorphism.",
+     "quantifiers": "For every k≥1 there is a bijection between isomorphism classes of P_k and of B_k which preserves size; equivalently, for every k≥1 and every n, there is a bijection between size-n classes of P_k and of B_k.",
+     "assumptions": "k ≥ 1 only.",
+     "conclusions": "Existence of a size-preserving bijection P_k → B_k on isomorphism classes.",
+     "boundaries": "k=1: both classes are all rooted trees (P_1 has branching allowed at every depth, B_1 imposes no leaf requirement); k=2 is the A007562 case. Size 0 has no trees (both sides empty).",
+     "nonvacuity": "Both classes are nonempty at every size n≥1 (e.g. the path of n vertices lies in P_k, the star lies in B_k); the source gives the explicit construction, and the example for k=3 in the text.",
+     "why_useful": "Answers Wiseman's question affirmatively and identifies the trees counted by A007562, A144018 and the further shifts of the Euler transform.",
+     "prerequisites": "Elementary: recursive decomposition along the initial path, removal of k-1 identical leaf copies from a multiset of children, induction on size."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Size-preserving bijection between sparsely branching trees and trees with many leaf children",
+     "statement": "Trees are finite, rooted, unordered, up to root-preserving isomorphism; size is the number of vertices; depth is measured in edges with the root at depth 0. Fix an integer $k\\ge1$. Let $P_k$ be the class of trees in which a vertex with two or more children occurs only at depths congruent to $k-1$ modulo $k$. Let $B_k$ be the class of trees in which every vertex having a non-leaf child has at least $k-1$ leaf children (a vertex with only leaf children may have any number). Claim: for every $k\\ge1$ there is a size-preserving bijection from $P_k$ to $B_k$; equivalently, for every $k\\ge1$ and $n$ the size-$n$ members of the two classes are in bijection.",
+     "motivation": "For $k=2$ the statement concerns the trees counted by OEIS A007562, and it answers a question of Gus Wiseman; larger $k$ give the further shifted Euler-transform sequences such as A144018.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note), answering a question of Gus Wiseman.",
+     "contribution": "The bijection replaces the initial path of up to $k$ vertices by a star on the same vertices and applies the rule recursively to the branches at the end of the path. Equivalently, it removes $k-1$ copies of a leaf from the multiset of children and uses induction on size."
+    },
+    "zh": {
+     "title": "稀疏分支树与多叶孩子树之间保持规模的双射",
+     "statement": "树为有限、有根、无序树，按保根同构类计；规模为顶点数；深度按边数计，根深度为 0。固定整数 $k\\ge1$。$P_k$ 为如下树类：有两个或更多孩子的顶点只出现在深度模 $k$ 余 $k-1$ 的位置。$B_k$ 为如下树类：每个拥有非叶孩子的顶点至少有 $k-1$ 个叶孩子（只有叶孩子的顶点可有任意多个）。命题：对每个 $k\\ge1$，存在从 $P_k$ 到 $B_k$ 的保持规模的双射；等价地，对每个 $k\\ge1$ 与 $n$，两类中规模为 $n$ 的树之间存在双射。",
+     "motivation": "$k=2$ 时该命题涉及 OEIS A007562 所计数的树，回答了 Gus Wiseman 的问题；更大的 $k$ 给出 Euler 变换的其他移位序列，如 A144018。",
+     "credit": "Haobo Ma 与 Wenlin Zhang（本文），回答 Gus Wiseman 提出的问题。",
+     "contribution": "该双射把起始的至多 $k$ 个顶点的路径替换为同一顶点集上的星形，并对路径末端的各分支递归施行同一规则；等价地，从孩子多重集中移除 $k-1$ 份叶子，并对规模归纳。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the central theorem and the others build on it, but it needs a recursive construction.",
+     "zh": "这是核心定理，其余结果依赖它，但需要递归构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "InP k d requires `2 ≤ l.length → d % k + 1 = k` with root at depth 0, i.e. branching only at depths ≡ k-1 mod k (no restriction at k=1). InB k requires `(∃ non-leaf child) → k ≤ leaves + 1`, the source's 'at least k-1 leaf children' without truncated subtraction. Classes are Quot of a permutation+Forall₂ isomorphism, and since size is an isomorphism invariant a per-size Equiv for all k≥1, n is equivalent to a global size-preserving bijection."
+   },
+   "provenance": {
+    "whole_key": "c959b8723d45a3a5f7ca368ae01c1ddc87bf48f547e482aeb18f19b4c71078c0",
+    "child_key": "0a02a1490be6d331a0d61b0ffd7582b5fae80aa4eb5b4e21d17caa6ef64b3e57",
+    "whole_proposal_sha256": "b81d67387e0ac9e2857534850426b4536053d4f386689f008497790946d218e4",
+    "whole_audit_sha256": "7eae59ee9ce3f9c1868a8d6fdc699d65ed96f42b130c8472bc7374c14b67a11f",
+    "proposal_sha256": "14d4ad0186487af9dcb0d5e75a16f4ad19f76adf93d83bfd9dd2bbc2bb54715b",
+    "audit_sha256": "5a40d20b08e4a91b7d60237fe17d8649c9e885dab636a652c297786b6d63bc03"
+   }
+  },
+  {
+   "id": "direct-1cd95015cb2538edea0b56ef",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "449a84c7e17023f68acee27a90d9a4ef4d834d7c20a63f9ccb9b304d5bfc1241",
+    "bytes": 14353,
+    "locator": "quote_1: bytes 5222..5379 sha256 3970e125a137fa70835fdea3cefdb47555ee588f29757a56d54fa5b4918a0f81"
+   },
+   "lean": "import Mathlib\n\n-- finite rooted plane trees; unordered trees are classes under PT.Iso\ninductive PT : Type\n  | node : List PT → PT\n\ndef PT.isLeaf : PT → Bool\n  | .node l => l.isEmpty\n\ndef PT.children : PT → List PT\n  | .node l => l\n\n-- number of vertices\ndef PT.size : PT → ℕ\n  | .node l => 1 + (l.attach.map fun c => PT.size c.1).sum\ndecreasing_by\n  have := List.sizeOf_lt_of_mem c.2\n  simp_wf\n  omega\n\n-- isomorphism of unordered rooted trees (children agree up to reordering)\ninductive PT.Iso : PT → PT → Prop\n  | node {l m l' : List PT} : l.Perm m → List.Forall₂ PT.Iso m l' → PT.Iso (.node l) (.node l')\n\n-- class B_k (source Sec. 2): a vertex with a non-leaf child has at least k-1 leaf children\ninductive PT.InB (k : ℕ) : PT → Prop\n  | node {l : List PT} : ((∃ c ∈ l, c.isLeaf = false) → k ≤ (l.countP (fun c => c.isLeaf)) + 1) →\n      (∀ c ∈ l, PT.InB k c) → PT.InB k (.node l)\n\n-- literal planted trees (source Sec. 1): every vertex at even depth (root = plant, depth 0)\n-- has at most one child (degree 2 for non-root internal vertices means one child)\ninductive PT.Planted : ℕ → PT → Prop\n  | node {d : ℕ} {l : List PT} : (d % 2 = 0 → l.length ≤ 1) →\n      (∀ c ∈ l, PT.Planted (d + 1) c) → PT.Planted d (.node l)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 2 ≤ n →\n    Nonempty ({q : Quot PT.Iso // ∃ t : PT, Quot.mk _ t = q ∧ PT.Planted 0 t ∧ t.children.length = 1 ∧ t.size = n} ≃\n              {q : Quot PT.Iso // ∃ t : PT, Quot.mk _ t = q ∧ PT.InB 2 t ∧ t.size = n})) ∧\n  (¬ ∃ t : PT, PT.Planted 0 t ∧ t.children.length = 1 ∧ t.size = 1) ∧\n  Nat.card {q : Quot PT.Iso // ∃ t : PT, Quot.mk _ t = q ∧ PT.InB 2 t ∧ t.size = 1} = 1\n",
+   "target_sha256": "465e3503e148710ab6b6cea7589bd856660a51d3aded0be0f06c4986722f8355",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "465e3503e148710ab6b6cea7589bd856660a51d3aded0be0f06c4986722f8355",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:07:56.004822877Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Planted tree: the plant is the root and has exactly one child; depth is in edges from the plant. a(n): number of planted trees with n vertices in which every even-depth vertex has at most one child (for n≥2 equivalent to Wiseman's 'non-root non-leaf even-distance nodes have degree 2'). b(n): number of unlabeled rooted trees with n nodes in which every non-leaf node has at least one leaf child (class B_2). Isomorphism is root-preserving.",
+     "domains": "n natural number; trees finite rooted unordered.",
+     "quantifiers": "For all n ≥ 2, a(n)=b(n) (as a bijection of size-n classes). At n=1 the literal planted count is 0 (no one-vertex planted tree) while b(1)=1; with the singleton convention a(1)=1, equality holds for all n≥1.",
+     "assumptions": "None beyond n≥2 for the literal equality.",
+     "conclusions": "Literal counts agree for n≥2; at n=1 they are 0 and 1.",
+     "boundaries": "n=1 is the exceptional case: literal planted count 0 versus b(1)=1; the convention a(1)=1 restores equality. The Lean target states the n=1 facts (no literal planted tree of size 1; exactly one B_2 class of size 1).",
+     "nonvacuity": "For n=2 the planted path with 2 vertices and the root-with-one-leaf tree are the unique members; the source's table of A007562 supplies values.",
+     "why_useful": "Direct resolution of Wiseman's Open Problems item for A007562.",
+     "prerequisites": "Theorem (bijection P_2→B_2), or the direct grandparent-move bijection described in the proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Wiseman's question: planted trees and trees with a leaf child agree in count",
+     "statement": "A planted tree is a rooted tree whose root (the plant) has exactly one child; depth is measured in edges from the plant. Let $a(n)$ be the number of planted trees with $n$ vertices in which every even-depth vertex has at most one child, and $b(n)$ the number of unlabeled rooted trees with $n$ vertices in which every non-leaf vertex has at least one leaf child (the class $B_2$). Claim: for every $n\\ge2$ there is a bijection between the two size-$n$ classes, so $a(n)=b(n)$. At $n=1$ the literal planted count is $0$ (no one-vertex planted tree) while $b(1)=1$; with the singleton convention $a(1)=1$, equality holds for every $n\\ge1$.",
+     "motivation": "It is the question about OEIS A007562 listed by Gus Wiseman in the OEIS Wiki Open Problems.",
+     "credit": "Haobo Ma and Wenlin Zhang; the question is due to Gus Wiseman.",
+     "contribution": "The statement follows from the bijection $P_2\\to B_2$, or directly by moving each positive even-depth vertex to its grandparent. The formal target also records the $n=1$ discrepancy: no planted tree of size 1 and exactly one $B_2$ tree of size 1."
+    },
+    "zh": {
+     "title": "Wiseman 问题：植树与带叶孩子的树计数相等",
+     "statement": "植树是根（植株）恰有一个孩子的有根树；深度自植株起按边数计。设 $a(n)$ 为 $n$ 个顶点、每个偶深度顶点至多一个孩子的植树个数，$b(n)$ 为 $n$ 个顶点、每个非叶顶点至少有一个叶孩子的无标号有根树个数（即类 $B_2$）。命题：对每个 $n\\ge2$，两个规模为 $n$ 的类之间存在双射，故 $a(n)=b(n)$。在 $n=1$ 时字面的植树个数为 $0$（不存在一个顶点的植树）而 $b(1)=1$；采用单点约定 $a(1)=1$ 后，对一切 $n\\ge1$ 等式成立。",
+     "motivation": "这是 Gus Wiseman 在 OEIS Wiki 开放问题中列出的关于 A007562 的问题。",
+     "credit": "Haobo Ma 与 Wenlin Zhang；问题由 Gus Wiseman 提出。",
+     "contribution": "该结论可由 $P_2\\to B_2$ 的双射得到，或直接将每个正偶深度顶点移到其祖父。形式化目标还记录了 $n=1$ 的差异：规模为 1 的植树不存在，而规模为 1 的 $B_2$ 树恰有一个。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The concrete $k=2$ case of the problem; self-contained and easy to state, with a direct grandparent-move proof.",
+     "zh": "具体的 $k=2$ 情形，自成一体、易于表述，且有直接的移到祖父的证明。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-70b53138319b85ee2e80190f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Planted requires `d % 2 = 0 → l.length ≤ 1` with the plant as root at depth 0, plus `children.length = 1` for the plant, matching the source's reading of Wiseman's condition. The conjunction gives Equiv for n≥2 (equal counts), emptiness of planted trees of size 1 (the root needs a child so size ≥ 2), and exactly one B_2 class of size 1, exactly the three assertions of the corollary."
+   },
+   "provenance": {
+    "whole_key": "c959b8723d45a3a5f7ca368ae01c1ddc87bf48f547e482aeb18f19b4c71078c0",
+    "child_key": "9dde883813574c6ec047fba351681cc7ecd0d58031510967822ab594ee4047b0",
+    "whole_proposal_sha256": "b81d67387e0ac9e2857534850426b4536053d4f386689f008497790946d218e4",
+    "whole_audit_sha256": "7eae59ee9ce3f9c1868a8d6fdc699d65ed96f42b130c8472bc7374c14b67a11f",
+    "proposal_sha256": "32a2e9b3dd7bb71e1fac419487fe4e9acc4eeec4001538a790a6b373877f136d",
+    "audit_sha256": "84b40d7d2eceb6b8c1fd487f5b01cd14369bb341417d0e1c3f25150b6badacf9"
+   }
+  },
+  {
+   "id": "direct-26195632608967b4d0adc748",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "449a84c7e17023f68acee27a90d9a4ef4d834d7c20a63f9ccb9b304d5bfc1241",
+    "bytes": 14353,
+    "locator": "quote_1: bytes 5980..6423 sha256 0e146c07ebfd88fd8cfd48b16545fc7cfafd04212519064403b4783e96089e61"
+   },
+   "lean": "import Mathlib\n\n-- finite rooted plane trees; unordered trees are classes under PT.Iso\ninductive PT : Type\n  | node : List PT → PT\n\n-- number of vertices\ndef PT.size : PT → ℕ\n  | .node l => 1 + (l.attach.map fun c => PT.size c.1).sum\ndecreasing_by\n  have := List.sizeOf_lt_of_mem c.2\n  simp_wf\n  omega\n\n-- isomorphism of unordered rooted trees (children agree up to reordering)\ninductive PT.Iso : PT → PT → Prop\n  | node {l m l' : List PT} : l.Perm m → List.Forall₂ PT.Iso m l' → PT.Iso (.node l) (.node l')\n\n-- class P_k (source Sec. 2): branching (>= 2 children) only at depths = k-1 mod k, root at depth 0\ninductive PT.InP (k : ℕ) : ℕ → PT → Prop\n  | node {d : ℕ} {l : List PT} : (2 ≤ l.length → d % k + 1 = k) →\n      (∀ c ∈ l, PT.InP k (d + 1) c) → PT.InP k d (.node l)\n\n-- rigid = trivial rooted automorphism group: all branches rigid and pairwise non-isomorphic\ninductive PT.Rigid : PT → Prop\n  | node {l : List PT} : (∀ c ∈ l, PT.Rigid c) →\n      l.Pairwise (fun a b => (Quot.mk PT.Iso a) ≠ (Quot.mk PT.Iso b)) → PT.Rigid (.node l)\n\n-- t_n: number of classes of size n in P_k\nnoncomputable def tCount (k n : ℕ) : ℕ :=\n  Nat.card {q : Quot PT.Iso // ∃ t : PT, Quot.mk _ t = q ∧ PT.InP k 0 t ∧ t.size = n}\n\n-- r_n: number of rigid classes of size n in P_k\nnoncomputable def rCount (k n : ℕ) : ℕ :=\n  Nat.card {q : Quot PT.Iso // ∃ t : PT, Quot.mk _ t = q ∧ PT.InP k 0 t ∧ PT.Rigid t ∧ t.size = n}\n\nopen PowerSeries in\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 1 ≤ k → ∀ n : ℕ, 1 ≤ n →\n    ((tCount k n : ℚ) = if n < k then 1 else\n        coeff (n - k) (∏ m ∈ Finset.Icc 1 n, ((1 - (X : PowerSeries ℚ) ^ m)⁻¹) ^ tCount k m)) ∧\n    ((rCount k n : ℚ) = if n < k then 1 else\n        coeff (n - k) (∏ m ∈ Finset.Icc 1 n, (1 + (X : PowerSeries ℚ) ^ m) ^ rCount k m)) ∧\n    (tCount k (2 * k) = Nat.card (Nat.Partition k)) ∧\n    (rCount k (2 * k) = Nat.card {p : Nat.Partition k // p.parts.Nodup})\n",
+   "target_sha256": "89fba8f9dea9dbb716a003b9a0e5c970a1703283834adc8a99b7ce8fa1adfd94",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "89fba8f9dea9dbb716a003b9a0e5c970a1703283834adc8a99b7ce8fa1adfd94",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:03.839055005Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "P_k as in the theorem. t_n = number of size-n isomorphism classes in P_k; r_n = number of those with trivial rooted automorphism group (rigid). Rigid is encoded recursively: all branches rigid and pairwise non-isomorphic (the standard characterization the paper's proof uses).",
+     "domains": "k ≥ 1, n ≥ 1 naturals; coefficients in ℚ power series.",
+     "quantifiers": "For all k≥1 and all n≥1, coefficient of x^n on each side agrees; additionally t_{2k} = #partitions of k and r_{2k} = #partitions of k into distinct parts.",
+     "assumptions": "k ≥ 1.",
+     "conclusions": "The two functional equations for the series of t_n and r_n, and the partition interpretation at size 2k.",
+     "boundaries": "For n<k the coefficient is 1 (the path); for n≥k the coefficient of x^{n-k} in the product. The infinite product is truncated to m ≤ n, which does not change coefficients up to x^{n-k}.",
+     "nonvacuity": "k=2 gives A007562 and A007560 (source); small values come from the finite check.",
+     "why_useful": "Identifies the shifted Euler transform columns A144018 and A316074 with tree counts and explains the exponential formula for A007562.",
+     "prerequisites": "Theorem 1's path/branch decomposition; multiset (Euler transform) counting."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Generating functions for sparsely branching trees and rigid ones, and partition counts",
+     "statement": "For $k\\ge1$ let $t_n$ be the number of size-$n$ trees in $P_k$ and $r_n$ the number of those with trivial rooted automorphism group (rigid: all branches rigid and pairwise non-isomorphic). Then $\\sum_{n\\ge1}t_nx^n=\\sum_{i=1}^{k-1}x^i+x^k\\prod_{m\\ge1}(1-x^m)^{-t_m}$ and $\\sum_{n\\ge1}r_nx^n=\\sum_{i=1}^{k-1}x^i+x^k\\prod_{m\\ge1}(1+x^m)^{r_m}$. In particular $t_{2k}$ is the number of partitions of $k$ and $r_{2k}$ the number of partitions of $k$ into distinct parts.",
+     "motivation": "These identify the columns of the shifted Euler transforms A144018 and A316074 (and A007562, A007560 for $k=2$) with tree counts.",
+     "credit": "Haobo Ma and Wenlin Zhang, relating the counts to OEIS A144018, A316074 and A007560.",
+     "contribution": "The proof uses the path/branch decomposition from the bijection theorem: a tree in $P_k$ is an initial path followed by a multiset of branches, which gives the Euler-product factor. The rigid case uses sets instead of multisets. Evaluating at size $2k$ gives the partition counts."
+    },
+    "zh": {
+     "title": "稀疏分支树及刚性树的母函数与分拆计数",
+     "statement": "对 $k\\ge1$，设 $t_n$ 为 $P_k$ 中规模为 $n$ 的树的个数，$r_n$ 为其中根自同构群平凡者（刚性：所有分支刚性且两两不同构）的个数。则 $\\sum_{n\\ge1}t_nx^n=\\sum_{i=1}^{k-1}x^i+x^k\\prod_{m\\ge1}(1-x^m)^{-t_m}$，且 $\\sum_{n\\ge1}r_nx^n=\\sum_{i=1}^{k-1}x^i+x^k\\prod_{m\\ge1}(1+x^m)^{r_m}$。特别地，$t_{2k}$ 等于 $k$ 的分拆数，$r_{2k}$ 等于 $k$ 的互异部分分拆数。",
+     "motivation": "这些公式把移位 Euler 变换 A144018 与 A316074 的各列（$k=2$ 时为 A007562、A007560）与树的计数等同起来。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，并与 OEIS A144018、A316074、A007560 相联系。",
+     "contribution": "证明利用双射定理中的路径/分支分解：$P_k$ 中的树是一条起始路径加上一个分支多重集，由此得到 Euler 乘积因子。刚性情形用集合代替多重集。在规模 $2k$ 处取值即得分拆计数。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Needs only the path/branch decomposition and multiset counting, but the formal power series bookkeeping is nontrivial.",
+     "zh": "只需路径/分支分解与多重集计数，但形式幂级数的处理并不简单。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-70b53138319b85ee2e80190f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Coefficient of x^n is 1 for n<k (initial sum) and coeff (n-k) of the Euler product otherwise, matching the two series identities. tCount/rCount use Nat.card of finite sets so they are genuine counts; Rigid (branches rigid and pairwise non-isomorphic) is the standard equivalent of trivial rooted automorphism group, used in the source proof. The size-2k claims use Nat.Partition k and the Nodup-parts subtype, matching arbitrary and distinct partitions."
+   },
+   "provenance": {
+    "whole_key": "c959b8723d45a3a5f7ca368ae01c1ddc87bf48f547e482aeb18f19b4c71078c0",
+    "child_key": "cf417d457e73e1f91a2a3330c5ef79da0d48cf85c7ad08c6c6da4853f40c9cd4",
+    "whole_proposal_sha256": "b81d67387e0ac9e2857534850426b4536053d4f386689f008497790946d218e4",
+    "whole_audit_sha256": "7eae59ee9ce3f9c1868a8d6fdc699d65ed96f42b130c8472bc7374c14b67a11f",
+    "proposal_sha256": "f2b46eb9433324b76b3f33223bd2bf9b5fdbcc443efa529a53012c2a9f4f7435",
+    "audit_sha256": "8e4b73c7b6807a95d04757e573d17b3c6147ca76905fa4a01f909f791072f8b8"
+   }
+  },
+  {
+   "id": "direct-9885dc3ae72752adb1157fa9",
+   "candidate": "c4",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "449a84c7e17023f68acee27a90d9a4ef4d834d7c20a63f9ccb9b304d5bfc1241",
+    "bytes": 14353,
+    "locator": "quote_1: bytes 10190..10305 sha256 4b6434b6daee65944a7c7d932ac902f920d760bb07c505843d3f762b9d998058"
+   },
+   "lean": "import Mathlib\n\n-- finite rooted plane (ordered) trees\ninductive PT : Type\n  | node : List PT → PT\n\ndef PT.isLeaf : PT → Bool\n  | .node l => l.isEmpty\n\n-- number of internal (non-leaf) vertices\ndef PT.numInternal : PT → ℕ\n  | .node l => (if l.isEmpty then 0 else 1) + (l.attach.map fun c => PT.numInternal c.1).sum\ndecreasing_by\n  have := List.sizeOf_lt_of_mem c.2\n  simp_wf\n  omega\n\n-- every internal vertex has exactly one leaf child\ninductive PT.OneLeaf : PT → Prop\n  | node {l : List PT} : (l ≠ [] → l.countP (fun c => c.isLeaf) = 1) →\n      (∀ c ∈ l, PT.OneLeaf c) → PT.OneLeaf (.node l)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m →\n    m * Nat.card {t : PT // t.numInternal = m ∧ PT.OneLeaf t} = Nat.choose (3 * m - 2) (m - 1)\n",
+   "target_sha256": "1318b284c0b7fc060f5e90566839a3dcb80ec625c696228ebd316b743ebd0a72",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1318b284c0b7fc060f5e90566839a3dcb80ec625c696228ebd316b743ebd0a72",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:08:12.289459497Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Plane trees are finite rooted ordered trees. An internal vertex is a non-leaf vertex. The condition: every internal vertex has exactly one leaf child.",
+     "domains": "m ≥ 1 natural number; plane trees finite.",
+     "quantifiers": "For every m≥1, the number of such plane trees with m internal vertices equals binom(3m-2, m-1)/m.",
+     "assumptions": "m ≥ 1.",
+     "conclusions": "The count N_m satisfies m·N_m = binom(3m-2, m-1) (and the division is exact).",
+     "boundaries": "m=1: the single root with exactly one leaf child, count 1 = binom(1,0)/1. Trivial one-vertex tree (m=0) excluded.",
+     "nonvacuity": "m=2 count is binom(4,1)/2 = 2 (matches A006013 at 1); examples exist for every m.",
+     "why_useful": "Gives the Lagrange-inversion enumeration (Callan's comment on A006013).",
+     "prerequisites": "Generating function E = x/(1-E)^2 and Lagrange inversion."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counting plane trees with exactly one leaf child at each internal vertex",
+     "statement": "A plane tree is a finite rooted ordered tree; an internal vertex is a non-leaf vertex. For every $m\\ge1$, the number of plane trees with $m$ internal vertices in which every internal vertex has exactly one leaf child equals $\\binom{3m-2}{m-1}/m$ (equivalently, $m$ times the count is $\\binom{3m-2}{m-1}$).",
+     "motivation": "It gives an exact closed form for a natural family of plane trees related to the leaf-child conditions of the main bijection.",
+     "credit": "Haobo Ma and Wenlin Zhang, reproving a comment of D. Callan (2014) on OEIS A006013.",
+     "contribution": "The generating function $E$ satisfies $E=x/(1-E)^2$, and Lagrange inversion yields the coefficient formula $\\binom{3m-2}{m-1}/m$."
+    },
+    "zh": {
+     "title": "每个内部顶点恰有一个叶孩子的平面树的计数",
+     "statement": "平面树是有限有根有序树；内部顶点指非叶顶点。对每个 $m\\ge1$，具有 $m$ 个内部顶点且每个内部顶点恰有一个叶孩子的平面树的个数等于 $\\binom{3m-2}{m-1}/m$（等价地，个数的 $m$ 倍等于 $\\binom{3m-2}{m-1}$）。",
+     "motivation": "它给出与主双射中叶孩子条件相关的一类自然平面树的精确闭式。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，重新证明了 D. Callan（2014）在 OEIS A006013 上的一条评论。",
+     "contribution": "母函数 $E$ 满足 $E=x/(1-E)^2$，由 Lagrange 反演得到系数公式 $\\binom{3m-2}{m-1}/m$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Independent of the bijection; a standard Lagrange-inversion exercise, though the tree-to-series encoding takes work.",
+     "zh": "独立于双射；是标准的 Lagrange 反演问题，但树到级数的编码需要一些工作。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Plane trees are ordered List-trees; OneLeaf demands exactly one leaf child at every non-leaf vertex and numInternal counts non-leaf vertices. The statement m * card = choose(3m-2, m-1) with m≥1 avoids truncated subtraction and ℕ division and forces finiteness and exact divisibility; checked m=1 (1 tree) and m=2 (2 trees, 2*2=4=C(4,1))."
+   },
+   "provenance": {
+    "whole_key": "c959b8723d45a3a5f7ca368ae01c1ddc87bf48f547e482aeb18f19b4c71078c0",
+    "child_key": "d1f6cb4eb2452214d4b3c0502001357dc0ee83dcef976853d00924955be80801",
+    "whole_proposal_sha256": "b81d67387e0ac9e2857534850426b4536053d4f386689f008497790946d218e4",
+    "whole_audit_sha256": "7eae59ee9ce3f9c1868a8d6fdc699d65ed96f42b130c8472bc7374c14b67a11f",
+    "proposal_sha256": "5d5554705bfaa7bd3657bae870c24c14c623de5aa280d37181abc9bf6a0942cf",
+    "audit_sha256": "a647d1c9477a4682ac363a9f0ee8c1268a004ee09504657559e250e8a2a7d5d1"
+   }
+  },
+  {
+   "id": "direct-619184595db020b9e6d475cd",
+   "candidate": "c5",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "449a84c7e17023f68acee27a90d9a4ef4d834d7c20a63f9ccb9b304d5bfc1241",
+    "bytes": 14353,
+    "locator": "quote_1: bytes 7370..7560 sha256 a7cfcbd8ed4e244eb62c8e43da6f79260709a552d28cde12febbd263ac8df381"
+   },
+   "lean": "import Mathlib\n\n-- finite rooted plane trees; unordered trees are classes under PT.Iso\ninductive PT : Type\n  | node : List PT → PT\n\ndef PT.isLeaf : PT → Bool\n  | .node l => l.isEmpty\n\n-- isomorphism of unordered rooted trees (children agree up to reordering)\ninductive PT.Iso : PT → PT → Prop\n  | node {l m l' : List PT} : l.Perm m → List.Forall₂ PT.Iso m l' → PT.Iso (.node l) (.node l')\n\n-- class B_2 (source Sec. 2): a vertex with a non-leaf child has at least 1 leaf child\ninductive PT.InB (k : ℕ) : PT → Prop\n  | node {l : List PT} : ((∃ c ∈ l, c.isLeaf = false) → k ≤ (l.countP (fun c => c.isLeaf)) + 1) →\n      (∀ c ∈ l, PT.InB k c) → PT.InB k (.node l)\n\n-- child-type set of a vertex: the isomorphism types of its children (rooted branches)\ndef PT.childTypes : PT → Set (Quot PT.Iso)\n  | .node l => {q | ∃ c ∈ l, Quot.mk PT.Iso c = q}\n\n-- at every internal vertex the intersection of the child-type sets of its children is empty\ninductive PT.EmptyInter : PT → Prop\n  | node {l : List PT} : (l ≠ [] → ¬ ∃ q : Quot PT.Iso, ∀ c ∈ l, q ∈ c.childTypes) →\n      (∀ c ∈ l, PT.EmptyInter c) → PT.EmptyInter (.node l)\n\ndef wishpool_target_prop : Prop :=\n  ∀ t : PT, PT.EmptyInter t ↔ PT.InB 2 t\n",
+   "target_sha256": "4a961e9f0938a44db894afb2be2f9cf89103859c9a2a4c62f6f77652761bbb63",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4a961e9f0938a44db894afb2be2f9cf89103859c9a2a4c62f6f77652761bbb63",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:10:01.206040138Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Trees are finite rooted unordered trees up to isomorphism. The type of a vertex is its rooted branch up to isomorphism. The child-type set of a vertex is the set of types of its children (empty for a leaf). B_2 is the class of trees in which every vertex having a non-leaf child has at least one leaf child.",
+     "domains": "t ranges over finite rooted trees.",
+     "quantifiers": "For every tree t: (for every internal vertex v of t, the intersection over children w of v of the child-type set of w is empty) iff t is in B_2.",
+     "assumptions": "None.",
+     "conclusions": "The equivalence between the empty-intersection condition at all internal vertices and membership in B_2.",
+     "boundaries": "A leaf child contributes the empty set, so a vertex with only leaf children has empty intersection. The one-vertex tree satisfies both sides (no internal vertex). The gcd-one reformulation via prime-indexed branch codes is NOT encoded in the Lean target (only the tree-theoretic first sentence).",
+     "nonvacuity": "Any tree with all vertices having a leaf child (e.g. the one-leaf-per-level caterpillar) satisfies both sides; a path of 3 vertices satisfies neither.",
+     "why_useful": "Gives a local criterion for B_2 (Wiseman's 2018 suggestion) and the arithmetic coprimality version for A316470.",
+     "prerequisites": "Induction on the tree: internal children already have a leaf child, so if all children were internal their sets would all contain the leaf type."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Empty intersections of child-type sets characterize trees with a leaf child everywhere",
+     "statement": "Trees are finite rooted unordered trees up to isomorphism; the type of a vertex is its rooted branch up to isomorphism, and the child-type set of a vertex is the set of types of its children (empty for a leaf). $B_2$ is the class of trees in which every vertex having a non-leaf child has at least one leaf child. Claim: for every tree $t$, at every internal vertex the intersection of the child-type sets of its children is empty if and only if $t\\in B_2$.",
+     "motivation": "It gives a local criterion for $B_2$, following a suggestion of Wiseman, and underlies an arithmetic coprimality version for A316470 (not formalized).",
+     "credit": "Haobo Ma and Wenlin Zhang, proving a suggestion of Gus Wiseman (2018).",
+     "contribution": "By induction on the tree: in $B_2$ every non-leaf child already has a leaf child, so if all children were internal their child-type sets would all contain the leaf type, forcing a nonempty intersection. A leaf child has empty child-type set, which gives the converse."
+    },
+    "zh": {
+     "title": "子类型集合交为空刻画处处有叶孩子的树",
+     "statement": "树为有限有根无序树（按同构类）；顶点的类型指其按同构类计的有根分支，顶点的孩子类型集合为其各孩子类型之集（叶的集合为空）。$B_2$ 为每个拥有非叶孩子的顶点至少有一个叶孩子的树类。命题：对每棵树 $t$，在每个内部顶点处其各孩子的孩子类型集合之交为空，当且仅当 $t\\in B_2$。",
+     "motivation": "它依 Wiseman 的建议给出 $B_2$ 的局部判据，并是 A316470 的算术互素版本的基础（未形式化）。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，证明了 Gus Wiseman（2018）的一个建议。",
+     "contribution": "对树归纳：在 $B_2$ 中每个非叶孩子本身已有叶孩子，故若所有孩子都是内部顶点，则它们的孩子类型集合都含叶类型，交非空。叶孩子的孩子类型集合为空，给出反方向。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Short, purely combinatorial and independent of the other results; a good first induction.",
+     "zh": "简短、纯组合且独立于其他结果，是很好的入门归纳题。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "EmptyInter says at every vertex with children there is no Iso-class lying in the child-type set of every child, which is the source's empty intersection of child-type sets, with types as Iso-classes of branches. The iff with InB 2 is the source claim; a leaf child has empty child-type set, and conversely a vertex with all internal children (each hereditarily having a leaf child) has the leaf type in common, so both sides agree, including the one-vertex tree."
+   },
+   "provenance": {
+    "whole_key": "c959b8723d45a3a5f7ca368ae01c1ddc87bf48f547e482aeb18f19b4c71078c0",
+    "child_key": "9c636b3894a0be7cc484dfd6c7a57f1cedbab1f0e6c8072f37900ae0889699a7",
+    "whole_proposal_sha256": "b81d67387e0ac9e2857534850426b4536053d4f386689f008497790946d218e4",
+    "whole_audit_sha256": "7eae59ee9ce3f9c1868a8d6fdc699d65ed96f42b130c8472bc7374c14b67a11f",
+    "proposal_sha256": "cc414acacb9a945b407cefb85c2f9309cbcbf788cf858aa442eefd36dcce7b4c",
+    "audit_sha256": "a784863de616b47b41e9dda578a917cd8a00633572743dfce8ff277f01a6f654"
+   }
+  },
+  {
+   "id": "direct-cdc11294ab0e5e4c2396df5d",
+   "candidate": "c6",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "449a84c7e17023f68acee27a90d9a4ef4d834d7c20a63f9ccb9b304d5bfc1241",
+    "bytes": 14353,
+    "locator": "quote_1: bytes 8302..8438 sha256 7b79eeb2df9b32495147ebb06f444c556cb46738a2ca6231eafa928bd2011857"
+   },
+   "lean": "import Mathlib\n\n-- finite rooted plane (ordered) trees\ninductive PT : Type\n  | node : List PT → PT\n\ndef PT.isLeaf : PT → Bool\n  | .node l => l.isEmpty\n\n-- number of vertices; edges = vertices - 1\ndef PT.size : PT → ℕ\n  | .node l => 1 + (l.attach.map fun c => PT.size c.1).sum\ndecreasing_by\n  have := List.sizeOf_lt_of_mem c.2\n  simp_wf\n  omega\n\n-- every internal vertex has at least one leaf child\ninductive PT.AtLeastOne : PT → Prop\n  | node {l : List PT} : (l ≠ [] → 1 ≤ l.countP (fun c => c.isLeaf)) →\n      (∀ c ∈ l, PT.AtLeastOne c) → PT.AtLeastOne (.node l)\n\n-- every internal vertex has at most one leaf child\ninductive PT.AtMostOne : PT → Prop\n  | node {l : List PT} : (l.countP (fun c => c.isLeaf) ≤ 1) →\n      (∀ c ∈ l, PT.AtMostOne c) → PT.AtMostOne (.node l)\n\n-- equal series G(z): for each number n of edges, the two classes have the same cardinality\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ,\n    Nonempty ({t : PT // t.size = n + 1 ∧ PT.AtLeastOne t} ≃ {t : PT // t.size = n + 1 ∧ PT.AtMostOne t})\n",
+   "target_sha256": "7ff985f1e3dd5c1e37c367a60c86322ca3810a1d565c4808d82e0b90ebd52d9a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7ff985f1e3dd5c1e37c367a60c86322ca3810a1d565c4808d82e0b90ebd52d9a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:10:08.382710350Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Plane trees are finite rooted ordered trees; edges = vertices - 1. A leaf is a childless vertex, an internal vertex has at least one child. Class A: every internal vertex has at least one leaf child. Class B: every internal vertex has at most one leaf child.",
+     "domains": "n a natural number (number of edges); plane trees finite.",
+     "quantifiers": "For every n, the plane trees with n edges in class A are in bijection with those in class B.",
+     "assumptions": "None.",
+     "conclusions": "Equal series G(z) = sum over n of (number of class A trees with n edges) z^n equals that of class B; encoded as a bijection between the size-n classes for every n.",
+     "boundaries": "n=0: the single vertex is in both classes (no internal vertex), count 1 each. The polygon dissection clause (second sentence of the corollary) is not encoded.",
+     "nonvacuity": "n=1: exactly one tree in each class (root with one leaf child). For every n≥1 both classes are nonempty and finite: the star lies in A and the path lies in B.",
+     "why_useful": "Proves Callan's equality of the two enumerations and the cubic of A143363.",
+     "prerequisites": "Ordered list generating functions: G = 1 + 1/(1-zG) - 1/(1-z(G-1)) for A and H = D + zD^2 for B, both leading to Y(1+z-zY)^2 = 1+2z-zY, which determines coefficients."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Plane trees with at least one versus at most one leaf child per internal vertex, counted by edges",
+     "statement": "Plane trees are finite rooted ordered trees; edges number one fewer than vertices. Class A: every internal (non-leaf) vertex has at least one leaf child. Class B: every internal vertex has at most one leaf child. Claim: for every $n\\ge0$, the plane trees with $n$ edges in class A are in bijection with those in class B, i.e. the two classes have the same generating series $G(z)$ by edges.",
+     "motivation": "It proves the equality of two natural enumerations of plane trees under leaf-child constraints, tied to the cubic of A143363.",
+     "credit": "Haobo Ma and Wenlin Zhang, proving an equality due to D. Callan, with the cubic from OEIS A143363.",
+     "contribution": "Ordered-list generating functions give $G=1+1/(1-zG)-1/(1-z(G-1))$ for class A and $H=D+zD^2$ for class B. Both lead to the cubic $Y(1+z-zY)^2=1+2z-zY$, which determines the coefficients, so the series coincide."
+    },
+    "zh": {
+     "title": "每个内部顶点至少一个与至多一个叶孩子的平面树按边数计数相等",
+     "statement": "平面树为有限有根有序树；边数比顶点数少一。A 类：每个内部（非叶）顶点至少有一个叶孩子。B 类：每个内部顶点至多有一个叶孩子。命题：对每个 $n\\ge0$，A 类中 $n$ 条边的平面树与 B 类中 $n$ 条边的平面树之间存在双射，即两类按边数的母函数同为 $G(z)$。",
+     "motivation": "它证明了叶孩子约束下两种平面树计数的相等，并与 A143363 的三次方程相联系。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，证明了 D. Callan 的一个等式，三次方程来自 OEIS A143363。",
+     "contribution": "有序列表母函数给出 A 类 $G=1+1/(1-zG)-1/(1-z(G-1))$，B 类 $H=D+zD^2$。两者都导出三次方程 $Y(1+z-zY)^2=1+2z-zY$，它决定各系数，故两个级数相同。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Independent of the main bijection; requires solving a cubic functional equation or finding a direct bijection.",
+     "zh": "独立于主双射；需要求解三次函数方程或找到直接双射。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "AtLeastOne requires a leaf child at every non-leaf vertex and AtMostOne at most one leaf child at every vertex (vacuous at leaves, equivalent to the internal-vertex condition). Equiv between plane trees with n+1 vertices (n edges) in the two classes for all n is equality of the coefficients of G(z), including n=0 where both have count 1. The first sentence of the corollary is exactly this."
+   },
+   "provenance": {
+    "whole_key": "c959b8723d45a3a5f7ca368ae01c1ddc87bf48f547e482aeb18f19b4c71078c0",
+    "child_key": "ce4253f9ef050f2faff42526d6b117b86abd38d7397b60d21074cef1e3648430",
+    "whole_proposal_sha256": "b81d67387e0ac9e2857534850426b4536053d4f386689f008497790946d218e4",
+    "whole_audit_sha256": "7eae59ee9ce3f9c1868a8d6fdc699d65ed96f42b130c8472bc7374c14b67a11f",
+    "proposal_sha256": "8f2ffa47d532dc8c08c54e94c8c2b4e44b2ef870810e313f5cf95bfae73c141d",
+    "audit_sha256": "8805a1892355e4f6b9094d7e1e8f2985dac332f09d28f0ba325601ae3ecef3f1"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
