@@ -816,6 +816,159 @@ fn a_formula_refusal_of_a_review_reading_concerns_that_original_and_the_pass_con
     assert_eq!(remote.submissions.len(), 1);
 }
 
+fn retained_reading_entry(packet: &Value, reading: &Value) -> Value {
+    let mut replacement = reading.clone();
+    replacement["en"]["motivation"] =
+        json!("Explain the same original statement in ordinary words for the source review.");
+    replacement["en"]["contribution"] = json!(
+        "The original author's unchanged argument establishes equality for every natural number."
+    );
+    replacement["zh"]["motivation"] =
+        json!("用普通文字说明原命题在来源审核中的作用，数学命题保持一致。");
+    replacement["zh"]["contribution"] =
+        json!("原作者的既有论证给出每个自然数与其自身相等，保留原证明的范围。");
+    json!({"identity":"mathesis-papers/fixture/direct-a","source_sha256":packet["source"]["sha256"],
+        "target_sha256":packet["context"]["targetDigest"],"review":{"original_sha256":digest(reading),"replacement":replacement}})
+}
+
+#[test]
+fn a_rejected_historical_reading_can_be_reworded_with_exact_original_bindings() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.reject_review = Some("formula_in_plain_text");
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    let record = memory.state.as_ref().unwrap()["records"][&key].clone();
+    let old_path = record["sourceReview"]["requestPath"].clone();
+    let original_files = memory.files.clone();
+    let packet: Value =
+        serde_json::from_slice(&memory.files[s(&record["sourceReview"]["inputPath"])]).unwrap();
+    let old: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
+    let entry = retained_reading_entry(&packet, &old["proposal"]["reading"]);
+    write(
+        &dir.path().join("lean4human-editorial-text.json"),
+        &json!({"schema":"mathesis.lean4human-editorial-text.v1","entries":[entry.clone()]}),
+    )
+    .unwrap();
+    remote.reject_review = None;
+    let result = step(
+        "subject",
+        1,
+        dir.path(),
+        1001 + HOUR,
+        &mut memory,
+        &mut remote,
+    )
+    .unwrap();
+    assert_eq!(result["events"][0]["stage"], "review_submitted");
+    let revised: Value = serde_json::from_slice(&remote.submissions[1]).unwrap();
+    assert_eq!(
+        revised["proposal"]["reading"],
+        entry["review"]["replacement"]
+    );
+    for field in ["sourceRevision", "targetDigest", "revision"] {
+        assert_eq!(revised[field], old[field]);
+    }
+    assert_eq!(revised["proposal"]["clauses"], old["proposal"]["clauses"]);
+    assert_eq!(
+        revised["proposal"]["review_scope"],
+        old["proposal"]["review_scope"]
+    );
+    assert_eq!(revised["audit"]["clauses"], old["audit"]["clauses"]);
+    let current = &memory.state.as_ref().unwrap()["records"][&key];
+    assert_eq!(current["requestSha256"], record["requestSha256"]);
+    assert_eq!(current["idempotencyKey"], record["idempotencyKey"]);
+    assert_eq!(current["remote"]["id"], record["remote"]["id"]);
+    assert_eq!(
+        current["sourceReview"]["rejectedRequestPaths"],
+        json!([old_path])
+    );
+    for (path, bytes) in original_files {
+        assert_eq!(memory.files[&path], bytes);
+    }
+    // An accepted replay must construct the same revised request next time.
+    step(
+        "subject",
+        1,
+        dir.path(),
+        2001 + HOUR,
+        &mut memory,
+        &mut remote,
+    )
+    .unwrap();
+    assert_eq!(remote.submissions[1], remote.submissions[2]);
+}
+
+#[test]
+fn historical_reading_mapping_refuses_changed_source_target_identity_text_or_extra_fields() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.reject_review = Some("formula_in_plain_text");
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    let record = memory.state.as_ref().unwrap()["records"][&key].clone();
+    let packet: Value =
+        serde_json::from_slice(&memory.files[s(&record["sourceReview"]["inputPath"])]).unwrap();
+    let old: Value = serde_json::from_slice(&remote.submissions[0]).unwrap();
+    let entry = retained_reading_entry(&packet, &old["proposal"]["reading"]);
+    for pointer in [
+        "/identity",
+        "/source_sha256",
+        "/target_sha256",
+        "/review/original_sha256",
+    ] {
+        let mut wrong = entry.clone();
+        *wrong.pointer_mut(pointer).unwrap() = json!(if pointer == "/identity" {
+            "mathesis-papers/other/direct-a".to_owned()
+        } else {
+            "0".repeat(64)
+        });
+        assert!(super::super::editorial::review_reading(
+            &packet,
+            &old["proposal"]["reading"],
+            Some(&wrong)
+        )
+        .is_err());
+    }
+    for (field, value) in [
+        ("statement", "Every number is positive."),
+        ("motivation", "A sum $x+y$ proves the result."),
+    ] {
+        let mut wrong = entry.clone();
+        wrong["review"]["replacement"]["en"][field] = json!(value);
+        write(
+            &dir.path().join("lean4human-editorial-text.json"),
+            &json!({"schema":"mathesis.lean4human-editorial-text.v1","entries":[wrong]}),
+        )
+        .unwrap();
+        assert!(super::super::editorial::review_text(
+            dir.path(),
+            "mathesis-papers/fixture/direct-a"
+        )
+        .is_err());
+    }
+}
+
+#[test]
+fn uncertain_review_outcome_resolves_old_bytes_before_a_pinned_reading_change() {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.reject_review = Some("review_repository_unavailable");
+    step("subject", 1, dir.path(), 1000, &mut memory, &mut remote).unwrap();
+    let record = memory.state.as_ref().unwrap()["records"][&key].clone();
+    let packet: Value =
+        serde_json::from_slice(&memory.files[s(&record["sourceReview"]["inputPath"])]).unwrap();
+    let old = remote.submissions[0].clone();
+    let request: Value = serde_json::from_slice(&old).unwrap();
+    let entry = retained_reading_entry(&packet, &request["proposal"]["reading"]);
+    write(
+        &dir.path().join("lean4human-editorial-text.json"),
+        &json!({"schema":"mathesis.lean4human-editorial-text.v1","entries":[entry]}),
+    )
+    .unwrap();
+    step("subject", 1, dir.path(), 2000, &mut memory, &mut remote).unwrap();
+    assert_eq!(remote.submissions, [old.clone(), old]);
+    assert_eq!(
+        memory.state.as_ref().unwrap()["records"][&key]["sourceReview"]["requestPath"],
+        record["sourceReview"]["requestPath"]
+    );
+}
+
 #[test]
 fn the_review_states_the_published_plain_wording_of_a_replaced_value_and_credit() {
     let (dir, mut memory, mut remote, key) = original();
