@@ -1,0 +1,595 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "acharyya-2024-conjecture-20-pointwise-refutation",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25455371-acharyya-s-type-b-complement-conjecture-a-counterexample-and-a-bijection",
+  "revision": "821e7a71bf759c0b42f60b85f902c3006b6e7777",
+  "tree": "db704a922a042687e41e5a39270c955fcc1d1e36"
+ },
+ "archive_sha256": "d8c470a058ef72142a670bc4f14a3a537fbc7756afab236876e303b32d0d11d8",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11168, \"sha256\": \"d8c470a058ef72142a670bc4f14a3a537fbc7756afab236876e303b32d0d11d8\", \"url\": \"/api/v1/collected-papers/acharyya-2024-conjecture-20-pointwise-refutation/files/source?version=1\"}, \"work\": \"acharyya-2024-conjecture-20-pointwise-refutation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.out not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-14dd0131824d36b5a72f2270",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9358ae1b316f8e4a29142132895467ddc9c8ec3eddd7d941200f3d112f2bbe2f",
+    "bytes": 17345,
+    "locator": "quote_1: bytes 4248..4422 sha256 52ac77b2ce93b75cc59d501c46712a3932326581e4af6f4d29ab0d4003d47c7c"
+   },
+   "lean": "import Mathlib\n\n-- minimum / maximum of |s| over a block (paper: m_j, M_j); 0 on the empty block\ndef minAbs (B : Finset ℤ) : ℕ :=\n  if h : B.Nonempty then (B.image Int.natAbs).min' (h.image _) else 0\ndef maxAbs (B : Finset ℤ) : ℕ := (B.image Int.natAbs).sup id\n\n-- standard type B partitions of <n> = {-n..n} with 2k+1 blocks S 0..S (2k) (blocks beyond 2k are empty)\n-- (paper, Section 1: 0 ∈ S_0 = -S_0, S_{2i-1} = -S_{2i}, m_{2i} ∈ S_{2i}, 0 = m_0 < m_2 < ... < m_{2k})\ndef stdBlk (n k : ℕ) (S : ℕ → Finset ℤ) : Prop :=\n  (∀ j, 2 * k < j → S j = ∅) ∧\n  (∀ j, j ≤ 2 * k → S j ⊆ Finset.Icc (-(n:ℤ)) n) ∧\n  (∀ i j, i ≤ 2 * k → j ≤ 2 * k → i ≠ j → Disjoint (S i) (S j)) ∧\n  ((Finset.range (2 * k + 1)).biUnion S = Finset.Icc (-(n:ℤ)) n) ∧\n  (0 ∈ S 0) ∧ (∀ s ∈ S 0, -s ∈ S 0) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (S (2 * i)).Nonempty ∧ S (2 * i - 1) = (S (2 * i)).image Neg.neg) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (minAbs (S (2 * i)) : ℤ) ∈ S (2 * i)) ∧\n  (∀ i, 1 ≤ i → i ≤ k → minAbs (S (2 * i - 2)) < minAbs (S (2 * i)))\n\n-- ros_B: pairs (s,j), s in some S_i with i<j, s ≥ m_j\ndef ros (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => (minAbs (S j) : ℤ) ≤ s)).card\n-- rcb_B: pairs (s,j), s in some S_i with i<j, 0 < s ≤ M_j\ndef rcb (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => 0 < s ∧ s ≤ (maxAbs (S j) : ℤ))).card\n\n-- signed complement c_n\ndef comp (n : ℕ) (s : ℤ) : ℤ := Int.sign s * ((n:ℤ) + 1 - |s|)\n\n-- S' = f(S): S' standard, zero block complemented, and the pairs of S' are the complemented pairs of S\n-- (in some order and orientation); standard form is unique so this determines f(S)\ndef IsF (n k : ℕ) (S S' : ℕ → Finset ℤ) : Prop :=\n  stdBlk n k S' ∧ S' 0 = (S 0).image (comp n) ∧\n  ∃ σ : ℕ → ℕ, Set.BijOn σ (Set.Icc 1 k) (Set.Icc 1 k) ∧\n    ∀ i, 1 ≤ i → i ≤ k →\n      S' (2 * i) = (S (2 * σ i)).image (comp n) ∨ S' (2 * i) = (S (2 * σ i - 1)).image (comp n)\n\ndef wishpool_target_prop : Prop :=\n  (¬ ∀ n k : ℕ, k ≤ n → ∀ S, stdBlk n k S → ∀ S', IsF n k S S' → rcb k S' = ros k S + k * (k - 1)) ∧\n  (∃ S S', stdBlk 3 1 S ∧ IsF 3 1 S S' ∧ ros 1 S = 2 ∧ rcb 1 S' = 1)\n",
+   "target_sha256": "14a22e60f47ffe851fa0ea964b0ac2edbff7aeb9699738199fb820a8c5259265",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "14a22e60f47ffe851fa0ea964b0ac2edbff7aeb9699738199fb820a8c5259265",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:52:12.624586386Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Standard type B partition pi=(S_0,...,S_{2k}) of <n>={-n..n}: blocks partition <n>, 0 in S_0=-S_0, S_{2i-1}=-S_{2i} nonempty, m_{2i} in S_{2i}, 0=m_0<m_2<...<m_{2k}, where m_j=min |s| over S_j, M_j=max |s|. ros_B(pi) counts pairs (s,j) with s in S_i for some i<j and s>=m_j; rcb_B(pi) counts pairs (s,j) with s in S_i for some i<j and 0<s<=M_j. Signed complement c_n(0)=0, c_n(s)=sgn(s)(n+1-|s|); f complements, orients each pair so the positive absolute minimum lies in the even block, and sorts pairs by absolute minimum with zero block first. In Lean f is encoded by the relation IsF (S' is standard, S'_0=c_n(S_0), and the pairs of S' are the complemented pairs of S up to order/orientation), which determines f(S) uniquely since standard form is unique.",
+     "domains": "n,k natural numbers with k<=n; pi ranges over standard partitions; the witness has n=3,k=1.",
+     "quantifiers": "The universal identity (for all n,k<=n, all pi in S_B(<n>,k), rcb(f(pi))=ros(pi)+k(k-1)) is false; equivalently there exist a specific pi at (3,1) with ros=2 and rcb(f(pi))=1.",
+     "assumptions": "None beyond pi being a standard partition in S_B(<n>,k).",
+     "conclusions": "Negation of the universal pointwise identity, together with the explicit witness pi=({0},{-1,2,3},{1,-2,-3}) with ros=2, f(pi)=({0},{-1,-2,3},{1,2,-3}), rcb=1.",
+     "boundaries": "k=1 so the shift k(k-1)=0; zero block {0} is trivial; Lean states k<=n in the universal part.",
+     "nonvacuity": "The witness partition is explicit and standard (checked in the proof); f(pi) exists as the paper's Lemma 3.15 (involution).",
+     "why_useful": "Refutes Acharyya's Conjecture 3.16 pointwise identity (Conjecture 20 in the arXiv version) while the distributional version survives.",
+     "prerequisites": "Definitions and Lemma 3.15 of Acharyya's paper; direct computation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counterexample to the pointwise identity relating two statistics on type B set partitions",
+     "statement": "A standard type B partition of $\\langle n\\rangle=\\{-n,\\dots,n\\}$ with $k$ nonzero block pairs is $\\pi=(S_0,\\dots,S_{2k})$: the blocks partition $\\langle n\\rangle$, $0\\in S_0=-S_0$, $S_{2i-1}=-S_{2i}\\neq\\emptyset$, and with $m_j=\\min_{s\\in S_j}|s|$, $M_j=\\max_{s\\in S_j}|s|$ one has $m_{2i}\\in S_{2i}$ and $0=m_0<m_2<\\dots<m_{2k}$. $\\mathrm{ros}_B(\\pi)$ counts pairs $(s,j)$ with $s$ in some $S_i$, $i<j$, and $s\\ge m_j$; $\\mathrm{rcb}_B(\\pi)$ counts pairs $(s,j)$ with $s$ in some $S_i$, $i<j$, and $0<s\\le M_j$. The map $f$ applies the signed complement $c_n(s)=\\mathrm{sgn}(s)(n+1-|s|)$, orients each pair so that the positive absolute minimum lies in the even block, and sorts the pairs by absolute minimum (zero block first). The pointwise identity $\\mathrm{rcb}_B(f(\\pi))=\\mathrm{ros}_B(\\pi)+k(k-1)$ for all $n$, all $0\\le k\\le n$ and all standard $\\pi$ with $k$ pairs is false. Explicitly, for $(n,k)=(3,1)$ the partition $\\pi=(\\{0\\},\\{-1,2,3\\},\\{1,-2,-3\\})$ has $\\mathrm{ros}_B(\\pi)=2$, $f(\\pi)=(\\{0\\},\\{-1,-2,3\\},\\{1,2,-3\\})$ and $\\mathrm{rcb}_B(f(\\pi))=1$, whereas the shift $k(k-1)$ is $0$.",
+     "motivation": "Acharyya conjectured that signed complement followed by standardization carries $\\mathrm{ros}_B$ to $\\mathrm{rcb}_B$ with shift $k(k-1)$. Settling whether this holds pointwise determines whether the equidistribution comes from this simple map.",
+     "credit": "Ma and Zhang prove the refutation. The refuted statement is Acharyya's Conjecture 3.16 (Conjecture 20 in arXiv:2404.14439v1).",
+     "contribution": "A direct computation on the explicit partition at $(3,1)$ gives $\\mathrm{ros}_B=2$ (the letters $2,3$ against the block $S_2$) and $\\mathrm{rcb}_B(f(\\pi))=1$. Standardization reverses the pair, so the two sides differ."
+    },
+    "zh": {
+     "title": "B 型集合划分上两个统计量之间逐点恒等式的反例",
+     "statement": "$\\langle n\\rangle=\\{-n,\\dots,n\\}$ 上带 $k$ 个非零块对的标准 B 型划分为 $\\pi=(S_0,\\dots,S_{2k})$：各块划分 $\\langle n\\rangle$，$0\\in S_0=-S_0$，$S_{2i-1}=-S_{2i}\\neq\\emptyset$，记 $m_j=\\min_{s\\in S_j}|s|$、$M_j=\\max_{s\\in S_j}|s|$，则 $m_{2i}\\in S_{2i}$ 且 $0=m_0<m_2<\\dots<m_{2k}$。$\\mathrm{ros}_B(\\pi)$ 为满足 $s\\in S_i$（$i<j$）且 $s\\ge m_j$ 的对 $(s,j)$ 的个数；$\\mathrm{rcb}_B(\\pi)$ 为满足 $s\\in S_i$（$i<j$）且 $0<s\\le M_j$ 的对 $(s,j)$ 的个数。映射 $f$ 先作带符号补 $c_n(s)=\\mathrm{sgn}(s)(n+1-|s|)$，再调整每个块对的方向使正的绝对值最小元位于偶数块，并按绝对值最小元排序（零块在最前）。对所有 $n$、所有 $0\\le k\\le n$ 及所有带 $k$ 个块对的标准 $\\pi$，逐点恒等式 $\\mathrm{rcb}_B(f(\\pi))=\\mathrm{ros}_B(\\pi)+k(k-1)$ 不成立。具体地，对 $(n,k)=(3,1)$，划分 $\\pi=(\\{0\\},\\{-1,2,3\\},\\{1,-2,-3\\})$ 满足 $\\mathrm{ros}_B(\\pi)=2$，$f(\\pi)=(\\{0\\},\\{-1,-2,3\\},\\{1,2,-3\\})$，$\\mathrm{rcb}_B(f(\\pi))=1$，而平移量 $k(k-1)=0$。",
+     "motivation": "Acharyya 猜想带符号补加标准化可将 $\\mathrm{ros}_B$ 以平移 $k(k-1)$ 送到 $\\mathrm{rcb}_B$。该性质是否逐点成立，决定了等分布是否来自这个简单映射。",
+     "credit": "反例由 Ma 与 Zhang 证明；被否定的命题是 Acharyya 的猜想 3.16（arXiv:2404.14439v1 中的猜想 20）。",
+     "contribution": "对 $(3,1)$ 处的显式划分直接计算得 $\\mathrm{ros}_B=2$（字母 $2,3$ 对块 $S_2$），而 $\\mathrm{rcb}_B(f(\\pi))=1$。标准化使块对反向，两边因此不等。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Fully explicit, finite check on a tiny example; the best entry point to the definitions.",
+     "zh": "完全显式的小例子有限验证，是熟悉各定义的最佳入口。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "stdBlk encodes standard form exactly (0 in S_0=-S_0, S_{2i-1}=-S_{2i} nonempty, m_{2i} in S_{2i}, m_0=0<m_2<...), and ros/rcb count the pairs (s,j) with s in an earlier block and s>=m_j, resp. 0<s<=M_j. IsF determines f uniquely (complemented zero block, complemented pairs re-oriented and re-sorted into standard form). I hand-checked the witness: ros=2 (s=2,3 against S_2) and rcb(f pi)=1 (s=3 against S'_2), so the conjunction of the negated universal identity (with k<=n) and the explicit (3,1) witness is faithful and non-vacuous."
+   },
+   "provenance": {
+    "whole_key": "fc16b7367175e684d3c65f3f492c84668a5cf2fcc5439dd953419bd2927e6142",
+    "child_key": "ccd21a808a1d54d6dc2515e34970db8c4ac9612de1e9c052c6e2330d16e17528",
+    "whole_proposal_sha256": "c4052e46f79f42d6187446d8aff26ec649ea6f0ab09fbea691b7568174485904",
+    "whole_audit_sha256": "ef92a148b3d33e2ee7633eaa913c788b7a72ad95638831a841b2ce24c3e6484f",
+    "proposal_sha256": "649c2e7f177fd1553bc61fd9beb97c3c767ae0cd3d3023659d1c0198c7f40697",
+    "audit_sha256": "053d2bc70585aa67da30612e7dc0e51e2fa1c2ab6f4fdf7dd490925d180b1dcf"
+   }
+  },
+  {
+   "id": "direct-c91e6ff9649a4d4408640d3c",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9358ae1b316f8e4a29142132895467ddc9c8ec3eddd7d941200f3d112f2bbe2f",
+    "bytes": 17345,
+    "locator": "quote_1: bytes 5279..5476 sha256 4c6fe4e7ac8461d02ca1c6a190976b06d91d8a9ca037e88ea97d9d94e439b085"
+   },
+   "lean": "import Mathlib\n\n-- minimum / maximum of |s| over a block (paper: m_j, M_j); 0 on the empty block\ndef minAbs (B : Finset ℤ) : ℕ :=\n  if h : B.Nonempty then (B.image Int.natAbs).min' (h.image _) else 0\ndef maxAbs (B : Finset ℤ) : ℕ := (B.image Int.natAbs).sup id\n\n-- standard type B partitions of <n> = {-n..n} with 2k+1 blocks S 0..S (2k) (blocks beyond 2k are empty)\n-- (paper, Section 1: 0 ∈ S_0 = -S_0, S_{2i-1} = -S_{2i}, m_{2i} ∈ S_{2i}, 0 = m_0 < m_2 < ... < m_{2k})\ndef stdBlk (n k : ℕ) (S : ℕ → Finset ℤ) : Prop :=\n  (∀ j, 2 * k < j → S j = ∅) ∧\n  (∀ j, j ≤ 2 * k → S j ⊆ Finset.Icc (-(n:ℤ)) n) ∧\n  (∀ i j, i ≤ 2 * k → j ≤ 2 * k → i ≠ j → Disjoint (S i) (S j)) ∧\n  ((Finset.range (2 * k + 1)).biUnion S = Finset.Icc (-(n:ℤ)) n) ∧\n  (0 ∈ S 0) ∧ (∀ s ∈ S 0, -s ∈ S 0) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (S (2 * i)).Nonempty ∧ S (2 * i - 1) = (S (2 * i)).image Neg.neg) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (minAbs (S (2 * i)) : ℤ) ∈ S (2 * i)) ∧\n  (∀ i, 1 ≤ i → i ≤ k → minAbs (S (2 * i - 2)) < minAbs (S (2 * i)))\n\n-- ros_B: pairs (s,j), s in some S_i with i<j, s ≥ m_j\ndef ros (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => (minAbs (S j) : ℤ) ≤ s)).card\n-- rcb_B: pairs (s,j), s in some S_i with i<j, 0 < s ≤ M_j\ndef rcb (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => 0 < s ∧ s ≤ (maxAbs (S j) : ℤ))).card\n\n-- signed complement c_n\ndef comp (n : ℕ) (s : ℤ) : ℤ := Int.sign s * ((n:ℤ) + 1 - |s|)\n\n-- S' = f(S): S' standard, zero block complemented, and the pairs of S' are the complemented pairs of S\n-- (in some order and orientation); standard form is unique so this determines f(S)\ndef IsF (n k : ℕ) (S S' : ℕ → Finset ℤ) : Prop :=\n  stdBlk n k S' ∧ S' 0 = (S 0).image (comp n) ∧\n  ∃ σ : ℕ → ℕ, Set.BijOn σ (Set.Icc 1 k) (Set.Icc 1 k) ∧\n    ∀ i, 1 ≤ i → i ≤ k →\n      S' (2 * i) = (S (2 * σ i)).image (comp n) ∨ S' (2 * i) = (S (2 * σ i - 1)).image (comp n)\n\n-- A = {|s| : s ∈ S_1}, max A as an integer\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, ∀ S, stdBlk n 1 S → ∀ S', IsF n 1 S S' →\n    (((((S 1).image Int.natAbs).sup id : ℕ) : ℤ) ∈ S 2 → rcb 1 S' = ros 1 S) ∧\n    (((((S 1).image Int.natAbs).sup id : ℕ) : ℤ) ∈ S 1 →\n      (rcb 1 S' : ℤ) - (ros 1 S : ℤ) =\n        (((S 1).image Int.natAbs).card : ℤ) - 2 * (((S 1).filter (fun s => 0 < s)).card : ℤ))\n",
+   "target_sha256": "3ebd022b9ae3bb0650cabd0a6a005c2fef84a1a080cecc39ebd960294c758914",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3ebd022b9ae3bb0650cabd0a6a005c2fef84a1a080cecc39ebd960294c758914",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:52:19.757174496Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1 (standard partitions, ros_B, rcb_B, f via relation IsF). A is the set of magnitudes of S_1, m=|A|, p the number of positive letters of S_1.",
+     "domains": "n natural number (n>=1 forced by k=1); pi=(S_0,S_1,S_2) standard partition in S_B(<n>,1).",
+     "quantifiers": "For all n, all standard pi with k=1, (with f(pi) given): the stated case distinction.",
+     "assumptions": "k=1.",
+     "conclusions": "If max A (an integer) lies in S_2 then rcb(f(pi))=ros(pi); if max A lies in S_1 then rcb(f(pi))-ros(pi)=m-2p (integer difference). The 'in particular' sentence (identity holds iff no swap or equal positive counts) is a direct corollary and not separately encoded.",
+     "boundaries": "Both cases cover all pi since max A lies in exactly one of S_1,S_2; k=1 has shift 0.",
+     "nonvacuity": "The witness of c1 has max A=3 in S_1, m=3, p=2, discrepancy -1=m-2p.",
+     "why_useful": "Gives exact failure locus of the pointwise conjecture for one pair.",
+     "prerequisites": "Definitions and complement behavior of ros/rcb."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Discrepancy between the two statistics for one block pair",
+     "statement": "Definitions as in the first result (standard partitions, $\\mathrm{ros}_B$, $\\mathrm{rcb}_B$, and the map $f$: signed complement, re-orientation of pairs, sorting by absolute minimum). Let $k=1$, $\\pi=(S_0,S_1,S_2)$, $A=\\{|s|:s\\in S_1\\}$, $m=|A|$, $p=|S_1\\cap\\{1,\\dots,n\\}|$. If $\\max A\\in S_2$ then $\\mathrm{rcb}_B(f(\\pi))=\\mathrm{ros}_B(\\pi)$; if $\\max A\\in S_1$ then $\\mathrm{rcb}_B(f(\\pi))-\\mathrm{ros}_B(\\pi)=m-2p$ (an integer difference).",
+     "motivation": "It pins down exactly where the pointwise identity breaks for a single pair, explaining the witness in the first result.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. This analyzes Acharyya's Conjecture 3.16 in the case $k=1$.",
+     "contribution": "The zero-block contributions coincide on both sides, so only the single pair matters. The proof tracks how complement and re-orientation change the letters counted by $\\mathrm{ros}_B$ and $\\mathrm{rcb}_B$ according to which block contains the largest magnitude."
+    },
+    "zh": {
+     "title": "单个块对时两个统计量之差",
+     "statement": "定义同第一个结果（标准划分、$\\mathrm{ros}_B$、$\\mathrm{rcb}_B$ 以及映射 $f$：带符号补、块对重新定向、按绝对值最小元排序）。设 $k=1$，$\\pi=(S_0,S_1,S_2)$，$A=\\{|s|:s\\in S_1\\}$，$m=|A|$，$p=|S_1\\cap\\{1,\\dots,n\\}|$。若 $\\max A\\in S_2$，则 $\\mathrm{rcb}_B(f(\\pi))=\\mathrm{ros}_B(\\pi)$；若 $\\max A\\in S_1$，则 $\\mathrm{rcb}_B(f(\\pi))-\\mathrm{ros}_B(\\pi)=m-2p$（整数之差）。",
+     "motivation": "它精确刻画了单个块对时逐点恒等式在何处失效，并解释了第一个结果中的反例。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这是对 Acharyya 猜想 3.16 在 $k=1$ 情形的分析。",
+     "contribution": "零块在两边的贡献相同，故只需考虑单个块对。证明按最大绝对值所在的块，追踪补运算与重新定向如何改变 $\\mathrm{ros}_B$ 与 $\\mathrm{rcb}_B$ 所计数的字母。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Needs the definitions and a case analysis, but is elementary.",
+     "zh": "需要先掌握定义并做分情形讨论，但属初等。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For all n and standard S with k=1 and S' related by IsF, Lean gives both cases: max A in S 2 gives rcb=ros, and max A in S 1 gives the integer difference m-2p, where m is the card of the image of natAbs on S 1 and p counts positive elements of S 1 (equal to |S_1 ∩ {1..n}|). The difference is taken in Z, so there is no truncation. The witness (m=3, p=2, difference -1) is consistent."
+   },
+   "provenance": {
+    "whole_key": "fc16b7367175e684d3c65f3f492c84668a5cf2fcc5439dd953419bd2927e6142",
+    "child_key": "a0fedca89dc6947cb3b63d05cb981fc1b68f0690e5ae545e7bb88c8fa566328f",
+    "whole_proposal_sha256": "c4052e46f79f42d6187446d8aff26ec649ea6f0ab09fbea691b7568174485904",
+    "whole_audit_sha256": "ef92a148b3d33e2ee7633eaa913c788b7a72ad95638831a841b2ce24c3e6484f",
+    "proposal_sha256": "6d587dd5aa6f8ab084e90f2e0ba175e944431e5467f4947e5c42a2537d135e8f",
+    "audit_sha256": "0cd8b14cebfb77b4aeb66856fe10706f4f2dc79dd4171234bef4edf67eea19cb"
+   }
+  },
+  {
+   "id": "direct-f775f46729e0ead8bb671549",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9358ae1b316f8e4a29142132895467ddc9c8ec3eddd7d941200f3d112f2bbe2f",
+    "bytes": 17345,
+    "locator": "quote_1: bytes 6506..6687 sha256 83b18112b552a9f8c53639ccce10d8bf23802cfa68a537e164cc1087ed1cf8b1"
+   },
+   "lean": "import Mathlib\n\n-- minimum / maximum of |s| over a block (paper: m_j, M_j); 0 on the empty block\ndef minAbs (B : Finset ℤ) : ℕ :=\n  if h : B.Nonempty then (B.image Int.natAbs).min' (h.image _) else 0\ndef maxAbs (B : Finset ℤ) : ℕ := (B.image Int.natAbs).sup id\n\n-- standard type B partitions of <n> = {-n..n} with 2k+1 blocks S 0..S (2k) (blocks beyond 2k are empty)\n-- (paper, Section 1: 0 ∈ S_0 = -S_0, S_{2i-1} = -S_{2i}, m_{2i} ∈ S_{2i}, 0 = m_0 < m_2 < ... < m_{2k})\ndef stdBlk (n k : ℕ) (S : ℕ → Finset ℤ) : Prop :=\n  (∀ j, 2 * k < j → S j = ∅) ∧\n  (∀ j, j ≤ 2 * k → S j ⊆ Finset.Icc (-(n:ℤ)) n) ∧\n  (∀ i j, i ≤ 2 * k → j ≤ 2 * k → i ≠ j → Disjoint (S i) (S j)) ∧\n  ((Finset.range (2 * k + 1)).biUnion S = Finset.Icc (-(n:ℤ)) n) ∧\n  (0 ∈ S 0) ∧ (∀ s ∈ S 0, -s ∈ S 0) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (S (2 * i)).Nonempty ∧ S (2 * i - 1) = (S (2 * i)).image Neg.neg) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (minAbs (S (2 * i)) : ℤ) ∈ S (2 * i)) ∧\n  (∀ i, 1 ≤ i → i ≤ k → minAbs (S (2 * i - 2)) < minAbs (S (2 * i)))\n\n-- ros_B: pairs (s,j), s in some S_i with i<j, s ≥ m_j\ndef ros (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => (minAbs (S j) : ℤ) ≤ s)).card\n-- rcb_B: pairs (s,j), s in some S_i with i<j, 0 < s ≤ M_j\ndef rcb (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => 0 < s ∧ s ≤ (maxAbs (S j) : ℤ))).card\n\n-- signed complement c_n\ndef comp (n : ℕ) (s : ℤ) : ℤ := Int.sign s * ((n:ℤ) + 1 - |s|)\n\n-- S' = f(S): S' standard, zero block complemented, and the pairs of S' are the complemented pairs of S\n-- (in some order and orientation); standard form is unique so this determines f(S)\ndef IsF (n k : ℕ) (S S' : ℕ → Finset ℤ) : Prop :=\n  stdBlk n k S' ∧ S' 0 = (S 0).image (comp n) ∧\n  ∃ σ : ℕ → ℕ, Set.BijOn σ (Set.Icc 1 k) (Set.Icc 1 k) ∧\n    ∀ i, 1 ≤ i → i ≤ k →\n      S' (2 * i) = (S (2 * σ i)).image (comp n) ∨ S' (2 * i) = (S (2 * σ i - 1)).image (comp n)\n\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, k ≤ n →\n    ((∀ S, stdBlk n k S → ∀ S', IsF n k S S' → rcb k S' = ros k S + k * (k - 1)) ↔\n      (k = 0 ∨ k = n ∨ (n = 2 ∧ k = 1)))\n",
+   "target_sha256": "5c3d6e3e26e57e11a9b7b74644b98edb33061b73e6c98ea94f1afc805d3dd3ec",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5c3d6e3e26e57e11a9b7b74644b98edb33061b73e6c98ea94f1afc805d3dd3ec",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:52:26.352790198Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1.",
+     "domains": "n,k natural numbers with 0<=k<=n.",
+     "quantifiers": "For all 0<=k<=n: [for all standard pi in S_B(<n>,k), rcb(f(pi))=ros(pi)+k(k-1)] iff [k=0 or k=n or (n,k)=(2,1)].",
+     "assumptions": "0<=k<=n.",
+     "conclusions": "The iff above; consequently no failure for n<=2 and failure first occurs at n=3 (this follows from the iff).",
+     "boundaries": "k=0, k=n, (2,1) are the exceptional cases where it holds; all others fail.",
+     "nonvacuity": "Both directions have instances: (3,1) fails (c1), (2,1) holds.",
+     "why_useful": "Complete classification of the failure of the conjecture's pointwise identity.",
+     "prerequisites": "c1, c2 (Proposition on one pair), zero-block contributions equal on both sides."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exactly when the pointwise identity holds",
+     "statement": "Definitions as in the first result. For $0\\le k\\le n$, the identity $\\mathrm{rcb}_B(f(\\pi))=\\mathrm{ros}_B(\\pi)+k(k-1)$ holds for every standard partition $\\pi$ of $\\langle n\\rangle$ with $k$ nonzero pairs if and only if $k=0$, or $k=n$, or $(n,k)=(2,1)$. In particular $n=3$ is the smallest $n$ at which it can fail.",
+     "motivation": "A complete classification shows how far Acharyya's pointwise conjecture is from true.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. This classifies the failure of Acharyya's Conjecture 3.16.",
+     "contribution": "The one-pair discrepancy formula and the explicit witness show failure whenever $1\\le k<n$ except at $(2,1)$. The cases $k=0$, $k=n$ and $(2,1)$ are verified directly."
+    },
+    "zh": {
+     "title": "逐点恒等式恰在何时成立",
+     "statement": "定义同第一个结果。对 $0\\le k\\le n$，恒等式 $\\mathrm{rcb}_B(f(\\pi))=\\mathrm{ros}_B(\\pi)+k(k-1)$ 对 $\\langle n\\rangle$ 上所有带 $k$ 个非零块对的标准划分 $\\pi$ 成立，当且仅当 $k=0$，或 $k=n$，或 $(n,k)=(2,1)$。特别地，$n=3$ 是可能失效的最小 $n$。",
+     "motivation": "完整分类显示了 Acharyya 逐点猜想距离成立有多远。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这是对 Acharyya 猜想 3.16 失效情形的分类。",
+     "contribution": "单块对差值公式与显式反例表明，除 $(2,1)$ 外，当 $1\\le k<n$ 时恒等式均失效；$k=0$、$k=n$ 与 $(2,1)$ 的情形直接验证。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Builds on the witness and the one-pair formula; a finite-case plus general-case argument.",
+     "zh": "依赖反例与单块对公式，需要有限情形加一般情形的论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-14dd0131824d36b5a72f2270"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-c91e6ff9649a4d4408640d3c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every 0<=k<=n the Lean statement is the iff between the universal pointwise identity (f via IsF) and k=0 ∨ k=n ∨ (n=2 ∧ k=1), which is the corollary verbatim. k*(k-1) in N is exact (k=0 gives 0), the classes are nonempty, and IsF has a unique solution, so neither side is vacuous."
+   },
+   "provenance": {
+    "whole_key": "fc16b7367175e684d3c65f3f492c84668a5cf2fcc5439dd953419bd2927e6142",
+    "child_key": "d1a2c3f85984f5eeb2f7e797e222faf22f4da7a2523b1ed8c875f53f3885cbc3",
+    "whole_proposal_sha256": "c4052e46f79f42d6187446d8aff26ec649ea6f0ab09fbea691b7568174485904",
+    "whole_audit_sha256": "ef92a148b3d33e2ee7633eaa913c788b7a72ad95638831a841b2ce24c3e6484f",
+    "proposal_sha256": "47ba92e5842610286bd4c131558c1b299b6c660bc952127d292bcea0f45126fe",
+    "audit_sha256": "e5014339148fadb8adc3d8c112cd93f1bb752ec85bed79134e71652f53f9c6df"
+   }
+  },
+  {
+   "id": "direct-d74f34d6dddb2575b81bd7d9",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9358ae1b316f8e4a29142132895467ddc9c8ec3eddd7d941200f3d112f2bbe2f",
+    "bytes": 17345,
+    "locator": "quote_1: bytes 8020..8202 sha256 c76d984107163c30fbdb6327e8961943a277831cff0c65ecdcd87683a4ab172c"
+   },
+   "lean": "import Mathlib\n\n-- minimum / maximum of |s| over a block (paper: m_j, M_j); 0 on the empty block\ndef minAbs (B : Finset ℤ) : ℕ :=\n  if h : B.Nonempty then (B.image Int.natAbs).min' (h.image _) else 0\ndef maxAbs (B : Finset ℤ) : ℕ := (B.image Int.natAbs).sup id\n\n-- standard type B partitions of <n> = {-n..n} with 2k+1 blocks S 0..S (2k) (blocks beyond 2k are empty)\n-- (paper, Section 1: 0 ∈ S_0 = -S_0, S_{2i-1} = -S_{2i}, m_{2i} ∈ S_{2i}, 0 = m_0 < m_2 < ... < m_{2k})\ndef stdBlk (n k : ℕ) (S : ℕ → Finset ℤ) : Prop :=\n  (∀ j, 2 * k < j → S j = ∅) ∧\n  (∀ j, j ≤ 2 * k → S j ⊆ Finset.Icc (-(n:ℤ)) n) ∧\n  (∀ i j, i ≤ 2 * k → j ≤ 2 * k → i ≠ j → Disjoint (S i) (S j)) ∧\n  ((Finset.range (2 * k + 1)).biUnion S = Finset.Icc (-(n:ℤ)) n) ∧\n  (0 ∈ S 0) ∧ (∀ s ∈ S 0, -s ∈ S 0) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (S (2 * i)).Nonempty ∧ S (2 * i - 1) = (S (2 * i)).image Neg.neg) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (minAbs (S (2 * i)) : ℤ) ∈ S (2 * i)) ∧\n  (∀ i, 1 ≤ i → i ≤ k → minAbs (S (2 * i - 2)) < minAbs (S (2 * i)))\n\n-- rcb_B: pairs (s,j), s in some S_i with i<j, 0 < s ≤ M_j\ndef rcb (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => 0 < s ∧ s ≤ (maxAbs (S j) : ℤ))).card\n\n-- closers C (maxima of supports of the even blocks), Z (positive zero-block letters)\ndef closers (k : ℕ) (S : ℕ → Finset ℤ) : Finset ℕ := (Finset.Icc 1 k).image (fun i => maxAbs (S (2 * i)))\ndef zeroSet (S : ℕ → Finset ℤ) : Finset ℕ := ((S 0).filter (fun s => 0 < s)).image Int.toNat\n-- j_x = number of c in C with c ≥ x\ndef jj (C : Finset ℕ) (x : ℕ) : ℕ := (C.filter (fun c => x ≤ c)).card\n-- digit sequences 0 ≤ d_x ≤ 2 j_x for x ∈ [n] \\ C, as functions ℕ → ℕ vanishing elsewhere\ndef digitSet (n : ℕ) (C : Finset ℕ) : Set (ℕ → ℕ) :=\n  {d | (∀ x, x ∉ Finset.Icc 1 n \\ C → d x = 0) ∧ ∀ x ∈ Finset.Icc 1 n \\ C, d x ≤ 2 * jj C x}\n\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, ∀ C : Finset ℕ, C ⊆ Finset.Icc 1 n → C.card = k →\n    ∃ Φ : (ℕ → ℕ) → (ℕ → Finset ℤ),\n      Set.BijOn Φ (digitSet n C) {S | stdBlk n k S ∧ closers k S = C} ∧\n      ∀ d ∈ digitSet n C,\n        rcb k (Φ d) = k * (k - 1) + ∑ x ∈ Finset.Icc 1 n \\ C, d x ∧\n        zeroSet (Φ d) = (Finset.Icc 1 n \\ C).filter (fun x => d x = 2 * jj C x)\n",
+   "target_sha256": "4595132709eaaa250ea8e8688577993ea843ad739d0daf739011fae9c57d8daa",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4595132709eaaa250ea8e8688577993ea843ad739d0daf739011fae9c57d8daa",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:52:32.572069045Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fix a k-subset C of [n]; j_x=#{c in C: c>=x}; digits are integers 0<=d_x<=2j_x for x in [n]\\C. K=k(k-1). Closer set of a standard partition = set of maxima of supports (magnitudes in S_{2i}), Z = positive members of S_0. rcb as in c1.",
+     "domains": "n,k natural numbers, C a k-subset of {1..n}, d a digit sequence indexed by [n]\\C.",
+     "quantifiers": "For all n,k,C: there exists a bijection Phi from digit sequences to standard partitions in S_B(<n>,k) with closer set C such that for every digit sequence d, rcb(Phi d)=K+sum d_x and Z(Phi d)={x: d_x=2j_x}.",
+     "assumptions": "C subset of [n], |C|=k.",
+     "conclusions": "Existence of the bijection with the stated rcb and Z properties.",
+     "boundaries": "k=0 (C empty): single partition, all digits d_x in [0,0]; digit sets empty product handled.",
+     "nonvacuity": "Example in the paper n=3, C={2,3}, d_1=1 gives rcb=3.",
+     "why_useful": "Makes the rcb distribution a product of independent digit weights; basis for the bijection G and the joint generating function.",
+     "prerequisites": "Careful constructive proof via the live-pair list in the paper."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Digit coding of standard partitions with a prescribed set of closers",
+     "statement": "Fix $n,k$ and a $k$-subset $C\\subseteq[n]$. For $x\\in[n]\\setminus C$ let $j_x=\\#\\{c\\in C:c\\ge x\\}$; a digit sequence is $d=(d_x)_{x\\in[n]\\setminus C}$ with integers $0\\le d_x\\le 2j_x$. Let $K=k(k-1)$. For a standard type B partition $(S_0,\\dots,S_{2k})$ of $\\langle n\\rangle$ with $k$ pairs (as in the first result), its closer set is the set of maxima of the supports $\\{|s|:s\\in S_{2i}\\}$, $i\\ge1$, and $Z$ is the set of positive elements of $S_0$. Then there is a bijection from digit sequences to standard partitions with $k$ pairs and closer set $C$ such that $\\mathrm{rcb}_B=K+\\sum_{x\\notin C}d_x$ and $Z=\\{x\\in[n]\\setminus C:d_x=2j_x\\}$.",
+     "motivation": "It turns the $\\mathrm{rcb}_B$ distribution into a product of independent digit weights and is the basis for the later bijection and joint generating function.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. This relates to the statistic $\\mathrm{rcb}_B$ in Acharyya's work on type B set partitions.",
+     "contribution": "The bijection is given by an explicit algorithm that builds the partition letter by letter using a list of live pairs, with the digit recording the choice made for each non-closer. One checks the algorithm is invertible and that each digit adds exactly its value to $\\mathrm{rcb}_B$."
+    },
+    "zh": {
+     "title": "带指定闭合元集合的标准划分的数字编码",
+     "statement": "固定 $n,k$ 与 $k$ 元子集 $C\\subseteq[n]$。对 $x\\in[n]\\setminus C$ 令 $j_x=\\#\\{c\\in C:c\\ge x\\}$；数字序列为 $d=(d_x)_{x\\in[n]\\setminus C}$，其中整数 $0\\le d_x\\le 2j_x$。令 $K=k(k-1)$。对 $\\langle n\\rangle$ 上带 $k$ 个块对的标准 B 型划分 $(S_0,\\dots,S_{2k})$（如第一个结果），其闭合元集合为各 $\\{|s|:s\\in S_{2i}\\}$（$i\\ge1$）的最大值之集，$Z$ 为 $S_0$ 的正元素之集。则存在从数字序列到闭合元集合为 $C$ 的、带 $k$ 个块对的标准划分的双射，使 $\\mathrm{rcb}_B=K+\\sum_{x\\notin C}d_x$ 且 $Z=\\{x\\in[n]\\setminus C:d_x=2j_x\\}$。",
+     "motivation": "它把 $\\mathrm{rcb}_B$ 的分布化为独立数字权重的乘积，是后续双射与联合母函数的基础。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这与 Acharyya 关于 B 型集合划分的 $\\mathrm{rcb}_B$ 统计量的工作相关。",
+     "contribution": "该双射由显式算法给出：借助活跃块对列表逐个字母构造划分，数字记录每个非闭合元处所作的选择。验证算法可逆，且每个数字恰好使 $\\mathrm{rcb}_B$ 增加其数值。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The core combinatorial construction; its proof is a careful algorithmic bijection.",
+     "zh": "核心的组合构造，证明是细致的算法式双射。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every k-subset C of [n] the statement asserts a bijection from the digit set (0<=d_x<=2 j_x on [n]\\C, zero elsewhere) onto standard partitions with closer set C, with rcb = K + sum d_x and positive zero-block letters equal to {x : d_x = 2 j_x}. j_x, closers and Z match the source definitions. The explicit algorithm is the paper's proof, so existence of the bijection is the right target statement, and the k=0 and k=n edge cases are handled."
+   },
+   "provenance": {
+    "whole_key": "fc16b7367175e684d3c65f3f492c84668a5cf2fcc5439dd953419bd2927e6142",
+    "child_key": "a47919459af03d14144d409e5c442e36439192fe4c77e4dee98f54d7609e23d5",
+    "whole_proposal_sha256": "c4052e46f79f42d6187446d8aff26ec649ea6f0ab09fbea691b7568174485904",
+    "whole_audit_sha256": "ef92a148b3d33e2ee7633eaa913c788b7a72ad95638831a841b2ce24c3e6484f",
+    "proposal_sha256": "d7db35401532879dca5fdf7502c94ce2f471acc0fc14df46011fda25ddd18858",
+    "audit_sha256": "d1893a490a34defb2857f837e9d291aeffd6578310aabfebb30f4c8341a90240"
+   }
+  },
+  {
+   "id": "direct-ccde9ab3c9eeb2d37c6d26fa",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9358ae1b316f8e4a29142132895467ddc9c8ec3eddd7d941200f3d112f2bbe2f",
+    "bytes": 17345,
+    "locator": "quote_1: bytes 11324..11532 sha256 ea72653eff55b724532512546bc256f9ebf0049cd39f86945ff9770762c43587"
+   },
+   "lean": "import Mathlib\n\n-- minimum / maximum of |s| over a block (paper: m_j, M_j); 0 on the empty block\ndef minAbs (B : Finset ℤ) : ℕ :=\n  if h : B.Nonempty then (B.image Int.natAbs).min' (h.image _) else 0\ndef maxAbs (B : Finset ℤ) : ℕ := (B.image Int.natAbs).sup id\n\n-- standard type B partitions of <n> = {-n..n} with 2k+1 blocks S 0..S (2k) (blocks beyond 2k are empty)\n-- (paper, Section 1: 0 ∈ S_0 = -S_0, S_{2i-1} = -S_{2i}, m_{2i} ∈ S_{2i}, 0 = m_0 < m_2 < ... < m_{2k})\ndef stdBlk (n k : ℕ) (S : ℕ → Finset ℤ) : Prop :=\n  (∀ j, 2 * k < j → S j = ∅) ∧\n  (∀ j, j ≤ 2 * k → S j ⊆ Finset.Icc (-(n:ℤ)) n) ∧\n  (∀ i j, i ≤ 2 * k → j ≤ 2 * k → i ≠ j → Disjoint (S i) (S j)) ∧\n  ((Finset.range (2 * k + 1)).biUnion S = Finset.Icc (-(n:ℤ)) n) ∧\n  (0 ∈ S 0) ∧ (∀ s ∈ S 0, -s ∈ S 0) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (S (2 * i)).Nonempty ∧ S (2 * i - 1) = (S (2 * i)).image Neg.neg) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (minAbs (S (2 * i)) : ℤ) ∈ S (2 * i)) ∧\n  (∀ i, 1 ≤ i → i ≤ k → minAbs (S (2 * i - 2)) < minAbs (S (2 * i)))\n\n-- ros_B: pairs (s,j), s in some S_i with i<j, s ≥ m_j\ndef ros (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => (minAbs (S j) : ℤ) ≤ s)).card\n-- rcb_B: pairs (s,j), s in some S_i with i<j, 0 < s ≤ M_j\ndef rcb (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => 0 < s ∧ s ≤ (maxAbs (S j) : ℤ))).card\n\n-- openers O, closers C (minima / maxima of supports of the even blocks), Z (positive zero-block letters)\ndef openers (k : ℕ) (S : ℕ → Finset ℤ) : Finset ℕ := (Finset.Icc 1 k).image (fun i => minAbs (S (2 * i)))\ndef closers (k : ℕ) (S : ℕ → Finset ℤ) : Finset ℕ := (Finset.Icc 1 k).image (fun i => maxAbs (S (2 * i)))\ndef zeroSet (S : ℕ → Finset ℤ) : Finset ℕ := ((S 0).filter (fun s => 0 < s)).image Int.toNat\n-- R(x) = n+1-x on sets\ndef Rset (n : ℕ) (A : Finset ℕ) : Finset ℕ := A.image (fun x => n + 1 - x)\n\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ,\n    (∃ G : (ℕ → Finset ℤ) → (ℕ → Finset ℤ),\n      Set.BijOn G {S | stdBlk n k S} {S | stdBlk n k S} ∧\n      ∀ S, stdBlk n k S →\n        closers k (G S) = Rset n (openers k S) ∧\n        zeroSet (G S) = Rset n (zeroSet S) ∧\n        rcb k (G S) = k * (k - 1) + ros k S) ∧\n    ({S | stdBlk n k S}).Finite ∧\n    ∀ e : ℕ, ({S | stdBlk n k S ∧ rcb k S = k * (k - 1) + e}).ncard =\n      ({S | stdBlk n k S ∧ ros k S = e}).ncard\n",
+   "target_sha256": "ec0a8a320f247a409344c26ce33e2f8190b2df36b787c17b93a806a00ec8b268",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ec0a8a320f247a409344c26ce33e2f8190b2df36b787c17b93a806a00ec8b268",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:52:38.595791583Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "O(pi), C(pi): sets of minima / maxima of the supports of the even blocks (openers/closers); Z(pi): positive members of S_0; R(x)=n+1-x on [n], extended to sets by images; K=k(k-1). ros, rcb as in c1.",
+     "domains": "n,k natural numbers; G a self-map of S_B(<n>,k).",
+     "quantifiers": "For all n,k: exists a bijection G of S_B(<n>,k) such that for all pi, C(G pi)=R(O(pi)), Z(G pi)=R(Z(pi)), rcb(G pi)=K+ros(pi). Consequently sum q^{rcb(pi)} = q^K sum q^{ros(pi)}, encoded as equal cardinalities of level sets {rcb=K+e} and {ros=e} for every e (the class is finite).",
+     "assumptions": "None (k>n gives the empty class).",
+     "conclusions": "Existence of G with the three properties; the equidistribution of rcb-K and ros.",
+     "boundaries": "k=0 trivial (single partition); k>n empty class (both sides 0).",
+     "nonvacuity": "Classes are nonempty for 0<=k<=n; e.g. (n,k)=(3,1).",
+     "why_useful": "Proves the distributional (generating function) part of Acharyya's Conjecture 3.16 even though the pointwise identity fails.",
+     "prerequisites": "c4 (digit bijection) and the ros digit description."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A bijection carrying ros to rcb with shift k(k-1)",
+     "statement": "Notation as in the previous result. For a standard partition $\\pi$ with $k$ pairs let $O(\\pi)$ and $C(\\pi)$ be the sets of minima and maxima of the supports of its even blocks (openers and closers), $Z(\\pi)$ the positive elements of $S_0$, and $R(x)=n+1-x$ on $[n]$ (applied to sets elementwise). With $K=k(k-1)$ and $\\mathrm{ros}_B,\\mathrm{rcb}_B$ as defined in the first result, for all $n,k$ there is a bijection $G$ of the set of standard partitions with $k$ pairs such that $C(G\\pi)=R(O(\\pi))$, $Z(G\\pi)=R(Z(\\pi))$ and $\\mathrm{rcb}_B(G\\pi)=K+\\mathrm{ros}_B(\\pi)$. Consequently, for every $e$, the number of $\\pi$ with $\\mathrm{rcb}_B(\\pi)=K+e$ equals the number with $\\mathrm{ros}_B(\\pi)=e$, i.e. $\\sum q^{\\mathrm{rcb}_B}=q^{K}\\sum q^{\\mathrm{ros}_B}$.",
+     "motivation": "It proves the generating-function (distributional) content of Acharyya's conjecture even though the pointwise identity fails.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. This proves the generating function in Acharyya's Conjecture 3.16, and uses Sagan and Swanson's inversion formula for $S_B[n,k]$.",
+     "contribution": "A digit description of $\\mathrm{ros}_B$ (with respect to openers) is matched against the digit coding of $\\mathrm{rcb}_B$ (with respect to closers), with the reflection $R$ exchanging openers and closers. Composing the two codings gives $G$."
+    },
+    "zh": {
+     "title": "将 ros 以平移 k(k-1) 送到 rcb 的双射",
+     "statement": "记号同上一个结果。对带 $k$ 个块对的标准划分 $\\pi$，令 $O(\\pi)$、$C(\\pi)$ 分别为偶数块支集的最小值之集与最大值之集（开启元与闭合元），$Z(\\pi)$ 为 $S_0$ 的正元素之集，$R(x)=n+1-x$（$x\\in[n]$，对集合逐元作用）。取 $K=k(k-1)$，$\\mathrm{ros}_B,\\mathrm{rcb}_B$ 如第一个结果所定义。对所有 $n,k$，存在带 $k$ 个块对的标准划分集合上的双射 $G$，使 $C(G\\pi)=R(O(\\pi))$，$Z(G\\pi)=R(Z(\\pi))$，且 $\\mathrm{rcb}_B(G\\pi)=K+\\mathrm{ros}_B(\\pi)$。因此对每个 $e$，满足 $\\mathrm{rcb}_B(\\pi)=K+e$ 的 $\\pi$ 个数等于满足 $\\mathrm{ros}_B(\\pi)=e$ 的个数，即 $\\sum q^{\\mathrm{rcb}_B}=q^{K}\\sum q^{\\mathrm{ros}_B}$。",
+     "motivation": "尽管逐点恒等式失效，它证明了 Acharyya 猜想的分布（母函数）部分。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这证明了 Acharyya 猜想 3.16 中的母函数，并使用了 Sagan 与 Swanson 关于 $S_B[n,k]$ 的反演公式。",
+     "contribution": "将 $\\mathrm{ros}_B$（关于开启元）的数字描述与 $\\mathrm{rcb}_B$（关于闭合元）的数字编码相匹配，反射 $R$ 交换开启元与闭合元。复合两种编码即得 $G$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Main positive theorem; requires the digit coding of both statistics.",
+     "zh": "主要的正面定理，需要两个统计量的数字编码。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-d74f34d6dddb2575b81bd7d9"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct is a bijection G of the standard class with closers(G S)=R(openers S), Z(G S)=R(Z S) and rcb(G S)=K+ros(S), as in the corollary. R(x)=n+1-x is exact on [n], so N subtraction is safe. The level-set equality with finiteness is a faithful coefficientwise rendering of the 'consequently the generating function holds' sentence."
+   },
+   "provenance": {
+    "whole_key": "fc16b7367175e684d3c65f3f492c84668a5cf2fcc5439dd953419bd2927e6142",
+    "child_key": "d5ea9d554868944b6bf4ae855683f3844bf3fc069651f3818a0d88ce4b5f6b8d",
+    "whole_proposal_sha256": "c4052e46f79f42d6187446d8aff26ec649ea6f0ab09fbea691b7568174485904",
+    "whole_audit_sha256": "ef92a148b3d33e2ee7633eaa913c788b7a72ad95638831a841b2ce24c3e6484f",
+    "proposal_sha256": "2d9e30b0b66b6af502f7527229d397bf460608872c23bc960bdf0edda93caa9a",
+    "audit_sha256": "df7c9f9748632b9f3cf6e98086c4a0ae3a3eca63431f0a8ac573d7b685aae0f6"
+   }
+  },
+  {
+   "id": "direct-048e4d42abade2b65b775c65",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9358ae1b316f8e4a29142132895467ddc9c8ec3eddd7d941200f3d112f2bbe2f",
+    "bytes": 17345,
+    "locator": "quote_1: bytes 12755..12854 sha256 6a947b87d33603b2b80b6e9c6475ba44ceba42233155627415800fb2337bb7c9; quote_2: bytes 12981..13108 sha256 14ab7e1ec8ed6b4d7cafc0525c391ff8df8c8ed263efee68a5723cc80d315487; quote_3: bytes 13183..13251 sha256 9edf28ca14bf32175a55e2aa88b41712c5e40c5ed85df6a3dfde1b81e4e04099"
+   },
+   "lean": "import Mathlib\n\n-- minimum / maximum of |s| over a block (paper: m_j, M_j); 0 on the empty block\ndef minAbs (B : Finset ℤ) : ℕ :=\n  if h : B.Nonempty then (B.image Int.natAbs).min' (h.image _) else 0\ndef maxAbs (B : Finset ℤ) : ℕ := (B.image Int.natAbs).sup id\n\n-- standard type B partitions of <n> = {-n..n} with 2k+1 blocks S 0..S (2k) (blocks beyond 2k are empty)\n-- (paper, Section 1: 0 ∈ S_0 = -S_0, S_{2i-1} = -S_{2i}, m_{2i} ∈ S_{2i}, 0 = m_0 < m_2 < ... < m_{2k})\ndef stdBlk (n k : ℕ) (S : ℕ → Finset ℤ) : Prop :=\n  (∀ j, 2 * k < j → S j = ∅) ∧\n  (∀ j, j ≤ 2 * k → S j ⊆ Finset.Icc (-(n:ℤ)) n) ∧\n  (∀ i j, i ≤ 2 * k → j ≤ 2 * k → i ≠ j → Disjoint (S i) (S j)) ∧\n  ((Finset.range (2 * k + 1)).biUnion S = Finset.Icc (-(n:ℤ)) n) ∧\n  (0 ∈ S 0) ∧ (∀ s ∈ S 0, -s ∈ S 0) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (S (2 * i)).Nonempty ∧ S (2 * i - 1) = (S (2 * i)).image Neg.neg) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (minAbs (S (2 * i)) : ℤ) ∈ S (2 * i)) ∧\n  (∀ i, 1 ≤ i → i ≤ k → minAbs (S (2 * i - 2)) < minAbs (S (2 * i)))\n\n-- ros_B: pairs (s,j), s in some S_i with i<j, s ≥ m_j\ndef ros (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => (minAbs (S j) : ℤ) ≤ s)).card\n-- rcb_B: pairs (s,j), s in some S_i with i<j, 0 < s ≤ M_j\ndef rcb (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ j ∈ Finset.range (2 * k + 1),\n    (((Finset.range j).biUnion S).filter (fun s => 0 < s ∧ s ≤ (maxAbs (S j) : ℤ))).card\n\ndef closers (k : ℕ) (S : ℕ → Finset ℤ) : Finset ℕ := (Finset.Icc 1 k).image (fun i => maxAbs (S (2 * i)))\n-- j_x = number of c in C with c ≥ x\ndef jj (C : Finset ℕ) (x : ℕ) : ℕ := (C.filter (fun c => x ≤ c)).card\n-- L(C) = sum over x in [n] \\ C of 2 j_x\ndef LL (n : ℕ) (C : Finset ℕ) : ℕ := ∑ x ∈ Finset.Icc 1 n \\ C, 2 * jj C x\n\n-- T_{n,k}: sum over all standard partitions of p^(L(C)-D) q^D, D = rcb - k(k-1)\n-- (the natural-number differences are nonnegative by the paper's digit bijection, D ≤ L(C))\nnoncomputable def Tsum (n k : ℕ) (p q : ℤ) : ℤ :=\n  ∑ᶠ S ∈ {S | stdBlk n k S},\n    p ^ (LL n (closers k S) - (rcb k S - k * (k - 1))) * q ^ (rcb k S - k * (k - 1))\n\ndef wishpool_target_prop : Prop :=\n  (∀ n k : ℕ, ∀ C : Finset ℕ, C ⊆ Finset.Icc 1 n → C.card = k → ∀ p q : ℤ,\n    ∑ᶠ S ∈ {S | stdBlk n k S ∧ closers k S = C},\n      p ^ (LL n C - (rcb k S - k * (k - 1))) * q ^ (rcb k S - k * (k - 1)) =\n    ∏ x ∈ Finset.Icc 1 n \\ C, ∑ a ∈ Finset.range (2 * jj C x + 1), p ^ (2 * jj C x - a) * q ^ a) ∧\n  (∀ p q : ℤ, Tsum 0 0 p q = 1) ∧\n  (∀ n k : ℕ, n < k → ∀ p q : ℤ, Tsum n k p q = 0) ∧\n  (∀ n : ℕ, ∀ p q : ℤ, Tsum (n + 1) 0 p q = Tsum n 0 p q) ∧\n  (∀ n k : ℕ, ∀ p q : ℤ, Tsum (n + 1) (k + 1) p q =\n    Tsum n k p q + (∑ a ∈ Finset.range (2 * (k + 1) + 1), p ^ (2 * (k + 1) - a) * q ^ a) * Tsum n (k + 1) p q) ∧\n  (∀ n : ℕ, 1 ≤ n → ∀ q : ℤ,\n    ∑ᶠ S ∈ {S | stdBlk n 1 S}, q ^ (ros 1 S) = ∑ i ∈ Finset.range n, (1 + q + q ^ 2) ^ i)\n",
+   "target_sha256": "33481e0ddd9b51972ddcc6e26fb1ea35a5b447c0cffc1403ba6772bcf6a2e0e9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "33481e0ddd9b51972ddcc6e26fb1ea35a5b447c0cffc1403ba6772bcf6a2e0e9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:52:44.846278669Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "j_x=#{c in C: c>=x}; L(C)=sum_{x in [n]\\C} 2 j_x; D=rcb-K with K=k(k-1); T_{n,k}=sum over all standard partitions in S_B(<n>,k) (equivalently over all k-subsets C) of p^{L(C)-D}q^D; S_B[n,1]=sum over S_B(<n>,1) of q^{ros}.",
+     "domains": "n,k natural numbers, C a k-subset of [n], p,q indeterminates (encoded as arbitrary integers; a polynomial identity over Z is equivalent to equality at all integers).",
+     "quantifiers": "(a) for all n,k,C and p,q: the product formula; (b) T_{0,0}=1; T_{n,k}=0 for k>n; (c) recurrence T_{n,k}=T_{n-1,k-1}+(sum_{a=0}^{2k}p^{2k-a}q^a)T_{n-1,k} for n>0 (split into k=0 and k+1 forms); (d) S_B[n,1]=sum_{i<n}(1+q+q^2)^i for n>=1.",
+     "assumptions": "C subset of [n] with |C|=k in (a); n>=1 in (d).",
+     "conclusions": "The listed identities.",
+     "boundaries": "k=0 recurrence: T_{n,0}=T_{n-1,0} (the T_{n-1,-1} term is 0); k>n gives 0.",
+     "nonvacuity": "Instance: (n,k)=(1,1), C={1}: single partition, product empty =1.",
+     "why_useful": "Refines the equidistribution to a joint distribution (answering the rcb case of Question 4.3 and giving a joint distribution for Question 4.31 in Acharyya) and links to OEIS A260056.",
+     "prerequisites": "c4."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Joint generating function, recurrence and the one-pair polynomial",
+     "statement": "For a $k$-subset $C\\subseteq[n]$ let $j_x=\\#\\{c\\in C:c\\ge x\\}$, $L(C)=\\sum_{x\\in[n]\\setminus C}2j_x$, $K=k(k-1)$, $D=\\mathrm{rcb}_B-K$, and let $p,q$ be indeterminates. Over standard partitions with closer set $C$, $\\sum p^{L(C)-D}q^{D}=\\prod_{x\\in[n]\\setminus C}\\sum_{a=0}^{2j_x}p^{2j_x-a}q^{a}$. Let $T_{n,k}$ be the sum of $p^{L(C)-D}q^D$ over all standard partitions with $k$ pairs. Then $T_{0,0}=1$, $T_{n,k}=0$ outside $0\\le k\\le n$, and for $n>0$, $T_{n,k}=T_{n-1,k-1}+\\big(\\sum_{a=0}^{2k}p^{2k-a}q^a\\big)T_{n-1,k}$. Also, writing $S_B[n,1]=\\sum q^{\\mathrm{ros}_B(\\pi)}$ over standard partitions with $k=1$, one has $S_B[n,1]=\\sum_{i=0}^{n-1}(1+q+q^2)^i$ for $n\\ge1$.",
+     "motivation": "It refines the equidistribution to a joint distribution and gives an explicit closed form for one pair.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. This answers the $\\mathrm{rcb}$ case of a question of Acharyya (Question 4.3) and gives a joint distribution related to Question 4.31; it builds on the digit coding and Sagan and Swanson's formula.",
+     "contribution": "The digit coding makes the weight a product over non-closers, giving the product formula. Summing over $C$ and splitting on whether $n$ is a closer gives the recurrence, and specializing to $k=1$ gives the geometric-type sum."
+    },
+    "zh": {
+     "title": "联合母函数、递推式与单块对多项式",
+     "statement": "对 $k$ 元子集 $C\\subseteq[n]$，令 $j_x=\\#\\{c\\in C:c\\ge x\\}$，$L(C)=\\sum_{x\\in[n]\\setminus C}2j_x$，$K=k(k-1)$，$D=\\mathrm{rcb}_B-K$，$p,q$ 为不定元。对闭合元集合为 $C$ 的标准划分求和，有 $\\sum p^{L(C)-D}q^{D}=\\prod_{x\\in[n]\\setminus C}\\sum_{a=0}^{2j_x}p^{2j_x-a}q^{a}$。令 $T_{n,k}$ 为所有带 $k$ 个块对的标准划分上 $p^{L(C)-D}q^D$ 之和。则 $T_{0,0}=1$，$T_{n,k}$ 在 $0\\le k\\le n$ 之外为 $0$，且对 $n>0$ 有 $T_{n,k}=T_{n-1,k-1}+\\big(\\sum_{a=0}^{2k}p^{2k-a}q^a\\big)T_{n-1,k}$。此外，记 $S_B[n,1]=\\sum q^{\\mathrm{ros}_B(\\pi)}$（对 $k=1$ 的标准划分求和），则对 $n\\ge1$ 有 $S_B[n,1]=\\sum_{i=0}^{n-1}(1+q+q^2)^i$。",
+     "motivation": "它把等分布加强为联合分布，并给出单块对的显式闭式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这回答了 Acharyya 一个问题（问题 4.3）的 $\\mathrm{rcb}$ 情形，并给出与问题 4.31 相关的联合分布；依赖数字编码与 Sagan–Swanson 公式。",
+     "contribution": "数字编码使权重成为对非闭合元的乘积，从而得到乘积公式。对 $C$ 求和并按 $n$ 是否为闭合元分裂得到递推式，取 $k=1$ 得到几何型和式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Follows by routine generating-function algebra once the digit coding is available.",
+     "zh": "一旦有数字编码，便是常规的母函数代数推导。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-d74f34d6dddb2575b81bd7d9"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The product formula for fixed C, T_{0,0}=1, vanishing for n<k, the recurrence (split into k=0 with factor 1, and k+1 with the factor sum_{a=0}^{2(k+1)}) and the k=1 formula are all faithfully encoded. The exponents L(C)-D and rcb-K are nonnegative by the digit bijection, so truncated subtraction is harmless. Evaluating p,q at all integers is equivalent to a polynomial identity. T is a finsum over a finite set, so it is well defined."
+   },
+   "provenance": {
+    "whole_key": "fc16b7367175e684d3c65f3f492c84668a5cf2fcc5439dd953419bd2927e6142",
+    "child_key": "56ad428879528cb7b80c9fcbe8277dfc7ffcd7078c672ef4d0ec11d4595df29c",
+    "whole_proposal_sha256": "c4052e46f79f42d6187446d8aff26ec649ea6f0ab09fbea691b7568174485904",
+    "whole_audit_sha256": "ef92a148b3d33e2ee7633eaa913c788b7a72ad95638831a841b2ce24c3e6484f",
+    "proposal_sha256": "be087b5111c212a27afe02ea5d8913bb413f5e5b48b04b8382f499d04ddd1863",
+    "audit_sha256": "c9afbfdc2b966d2ffb9b699b2e891f564b04a70ef4d38109b182522e69fc39aa"
+   }
+  },
+  {
+   "id": "direct-44b64f42000562258c094949",
+   "candidate": "c7",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9358ae1b316f8e4a29142132895467ddc9c8ec3eddd7d941200f3d112f2bbe2f",
+    "bytes": 17345,
+    "locator": "quote_1: bytes 13762..13869 sha256 f6fb4b33c037419cd6db717889032921f97781e9f27ef44445d8e5ef6f65f747; quote_2: bytes 13958..14026 sha256 4bae7dc27135db6d095c93098f41573b206443d4bfdff769583bca37ae80908f"
+   },
+   "lean": "import Mathlib\n\n-- minimum / maximum of |s| over a block (paper: m_j, M_j); 0 on the empty block\ndef minAbs (B : Finset ℤ) : ℕ :=\n  if h : B.Nonempty then (B.image Int.natAbs).min' (h.image _) else 0\n\n-- standard type B partitions of <n> = {-n..n} with 2k+1 blocks S 0..S (2k) (blocks beyond 2k are empty)\n-- (paper, Section 1: 0 ∈ S_0 = -S_0, S_{2i-1} = -S_{2i}, m_{2i} ∈ S_{2i}, 0 = m_0 < m_2 < ... < m_{2k})\ndef stdBlk (n k : ℕ) (S : ℕ → Finset ℤ) : Prop :=\n  (∀ j, 2 * k < j → S j = ∅) ∧\n  (∀ j, j ≤ 2 * k → S j ⊆ Finset.Icc (-(n:ℤ)) n) ∧\n  (∀ i j, i ≤ 2 * k → j ≤ 2 * k → i ≠ j → Disjoint (S i) (S j)) ∧\n  ((Finset.range (2 * k + 1)).biUnion S = Finset.Icc (-(n:ℤ)) n) ∧\n  (0 ∈ S 0) ∧ (∀ s ∈ S 0, -s ∈ S 0) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (S (2 * i)).Nonempty ∧ S (2 * i - 1) = (S (2 * i)).image Neg.neg) ∧\n  (∀ i, 1 ≤ i → i ≤ k → (minAbs (S (2 * i)) : ℤ) ∈ S (2 * i)) ∧\n  (∀ i, 1 ≤ i → i ≤ k → minAbs (S (2 * i - 2)) < minAbs (S (2 * i)))\n\n-- lob'_B: each s in S_i counted once per 0 ≤ j < i with 0 < s ≤ m_j (paper, before Corollary lob)\ndef lobp (k : ℕ) (S : ℕ → Finset ℤ) : ℕ :=\n  ∑ i ∈ Finset.range (2 * k + 1),\n    ∑ s ∈ S i, ((Finset.range i).filter (fun j => 0 < s ∧ s ≤ (minAbs (S j) : ℤ))).card\n\n-- standard sum of q^{lob'} equals q^k N_{n,k}, N = number of standard partitions;\n-- encoded as equality of coefficients (level sets), with finiteness.\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ,\n    ({S | stdBlk n k S}).Finite ∧\n    ∀ e : ℕ, ({S | stdBlk n k S ∧ lobp k S = e}).ncard =\n      if e = k then ({S | stdBlk n k S}).ncard else 0\n",
+   "target_sha256": "d56d42e90ed4026b3fabaa25d420ba32f159df96cd83a37ec7e58418d1efded5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d56d42e90ed4026b3fabaa25d420ba32f159df96cd83a37ec7e58418d1efded5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:54:36.832750436Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Standard partitions of <n> with k pairs as in c1; m_j = min |s| over block S_j; lob'_B(S) = number of pairs (s,j) with s in S_i, 0<=j<i, 0<s<=m_j; N_{n,k} = S_B[n,k] at q=1 = number of standard partitions.",
+     "domains": "n,k natural numbers; S a family of blocks S_0..S_{2k}; exponent e natural.",
+     "quantifiers": "For all n,k: the class of standard partitions is finite and for every e, #{S : lob'_B(S)=e} equals N_{n,k} if e=k and 0 otherwise (coefficientwise form of sum q^{lob'} = q^k N_{n,k}).",
+     "assumptions": "None.",
+     "conclusions": "The standard sum of q^{lob'_B} equals q^k N_{n,k}, i.e. lob'_B = k on every standard partition (as a polynomial identity this is equivalent to the level-set statement).",
+     "boundaries": "k=0: single partition, lob'=0. k>n: empty class, both sides 0.",
+     "nonvacuity": "Classes nonempty for 0<=k<=n, e.g. n=1,k=1: S_0={0},S_1={-1},S_2={1}, lob'=1=k.",
+     "why_useful": "Clarifies the standard-partition part of Acharyya's Corollary 3.13.",
+     "prerequisites": "Definition of standard form and of lob'_B in the note."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The statistic lob' is constant on standard partitions",
+     "statement": "Standard partitions $(S_0,\\dots,S_{2k})$ of $\\langle n\\rangle$ with $k$ nonzero pairs are as in the first result, with $m_j=\\min_{s\\in S_j}|s|$. Define $\\mathrm{lob}'_B(\\pi)$ as the number of pairs $(s,j)$ with $s\\in S_i$, $0\\le j<i$ and $0<s\\le m_j$. Then the set of standard partitions with $k$ pairs is finite and $\\mathrm{lob}'_B(\\pi)=k$ for every such $\\pi$: for each $e$ the number of $\\pi$ with $\\mathrm{lob}'_B=e$ is $N_{n,k}$ (the number of standard partitions) if $e=k$ and $0$ otherwise. Equivalently $\\sum q^{\\mathrm{lob}'_B}=q^kN_{n,k}$.",
+     "motivation": "It clarifies the standard-partition part of a corollary in Acharyya's paper.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. This clarifies Acharyya's Corollary 3.13.",
+     "contribution": "Each nonzero pair contributes exactly one count, so the statistic is $k$ for every standard partition; the sum formula follows."
+    },
+    "zh": {
+     "title": "统计量 lob' 在标准划分上为常数",
+     "statement": "$\\langle n\\rangle$ 上带 $k$ 个非零块对的标准划分 $(S_0,\\dots,S_{2k})$ 如第一个结果，$m_j=\\min_{s\\in S_j}|s|$。定义 $\\mathrm{lob}'_B(\\pi)$ 为满足 $s\\in S_i$、$0\\le j<i$ 且 $0<s\\le m_j$ 的对 $(s,j)$ 的个数。则带 $k$ 个块对的标准划分集合有限，且对每个这样的 $\\pi$ 都有 $\\mathrm{lob}'_B(\\pi)=k$：对每个 $e$，满足 $\\mathrm{lob}'_B=e$ 的 $\\pi$ 个数在 $e=k$ 时为 $N_{n,k}$（标准划分总数），否则为 $0$。等价地 $\\sum q^{\\mathrm{lob}'_B}=q^kN_{n,k}$。",
+     "motivation": "它澄清了 Acharyya 论文中一个推论的标准划分部分。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这澄清了 Acharyya 的推论 3.13。",
+     "contribution": "每个非零块对恰好贡献一次计数，故该统计量在每个标准划分上都等于 $k$，求和公式随之而得。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Short, self-contained check directly from the definitions.",
+     "zh": "可直接由定义做的简短自足验证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "lobp counts, for each s in S_i, the j<i with 0<s<=m_j, as in the note's definition. The Lean statement says the standard class is finite and that lob'=k on every standard partition (level-set cardinality is N for e=k and 0 otherwise). This is the coefficientwise form of sum q^{lob'} = q^k N_{n,k}, with N_{n,k} equal to the number of standard partitions (S_B[n,k] at q=1). The case n=k=1 gives lob'=1, as expected."
+   },
+   "provenance": {
+    "whole_key": "fc16b7367175e684d3c65f3f492c84668a5cf2fcc5439dd953419bd2927e6142",
+    "child_key": "c4433b0d14c8deaced8644364017b957dd59875b277bc6f9ff6f53c744620088",
+    "whole_proposal_sha256": "c4052e46f79f42d6187446d8aff26ec649ea6f0ab09fbea691b7568174485904",
+    "whole_audit_sha256": "ef92a148b3d33e2ee7633eaa913c788b7a72ad95638831a841b2ce24c3e6484f",
+    "proposal_sha256": "436139e64dbd898b85330fe3ed29f9a30a059b47686aa760efec63921f541d6b",
+    "audit_sha256": "9ee0bbda2e32ba37ee80dc5c2eda1dc945bd1145cff350b51503a0257b7a082d"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

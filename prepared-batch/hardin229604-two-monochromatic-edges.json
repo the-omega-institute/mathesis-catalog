@@ -1,0 +1,504 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hardin229604-two-monochromatic-edges",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25451396-sharp-orders-for-hardin-s-recurrences-for-grid-colourings-with-two",
+  "revision": "7e2abfabb117ff34d70db8016298817d8f743f6d",
+  "tree": "4abcab8cbcc8ebc9c785707c5e7d43c1fe98434a"
+ },
+ "archive_sha256": "f03f5a4ca7fe606a9a73a6e851f1404bd206141dd3da73016725c48daa765477",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25451396\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25451397\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9179, \"sha256\": \"f03f5a4ca7fe606a9a73a6e851f1404bd206141dd3da73016725c48daa765477\", \"url\": \"/api/v1/collected-papers/hardin229604-two-monochromatic-edges/files/source?version=2\"}, \"work\": \"hardin229604-two-monochromatic-edges\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-8b2f501cfeec899a032ea0a4",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8eeef65d15aedbde7c6fd9c973245e4fa263b3b0787ef61c64cfbac50356321a",
+    "bytes": 14762,
+    "locator": "quote_1: bytes 2543..2606 sha256 971e87c624e4dc83f4722866969fdbb6cd392510d0396313e4ed3c009fda4657; quote_2: bytes 2671..2742 sha256 65fcd65d28cc1febcb1927c186c7aeaa108b16e96ece50318879f86830009ac3"
+   },
+   "lean": "import Mathlib\n\n-- Hardin count: n x k grids (n rows, k columns), colours 0,1,2, labelled in order of\n-- first appearance reading cells left to right, row by row; exactly two mistakes.\ndef IsCanon (n k : ℕ) (g : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (g i j : ℕ) = 0 ∨ ∃ i' j', i'.val * k + j'.val < i.val * k + j.val ∧\n    (g i' j' : ℕ) + 1 = (g i j : ℕ)\n\nnoncomputable def mistakes (n k : ℕ) (g : Fin n → Fin k → Fin 3) : ℕ :=\n  Nat.card {p : Fin n × Fin k // ∃ j' : Fin k, j'.val = p.2.val + 1 ∧ g p.1 j' = g p.1 p.2} +\n  Nat.card {p : Fin n × Fin k // ∃ i' : Fin n, i'.val = p.1.val + 1 ∧ g i' p.2 = g p.1 p.2}\n\nnoncomputable def a (k n : ℕ) : ℕ :=\n  Nat.card {g : Fin n → Fin k → Fin 3 // IsCanon n k g ∧ mistakes n k g = 2}\n\nopen Polynomial in\ndef wishpool_target_prop : Prop :=\n  let f : ℤ[X] := 1 - C 30 * X + C 291 * X^2 - C 1278 * X^3 + C 2901 * X^4 - C 3519 * X^5\n    + C 2152 * X^6 - C 516 * X^7\n  let Q : ℤ[X] := f^3\n  let R : ℕ → ℤ := fun n => (a 6 n : ℤ) + ∑ j ∈ Finset.Icc 1 21, Q.coeff j * (a 6 (n - j) : ℤ)\n  (∀ n ≥ 24, R n = 0) ∧ R 22 = 8331600000 ∧ R 23 = -672302592 ∧\n  ∀ W : ℚ[X], W.coeff 0 = 1 →\n    (∃ N : ℕ, ∀ n : ℕ, N < n → W.natDegree < n →\n      ∑ j ∈ Finset.range (W.natDegree + 1), W.coeff j * (a 6 (n - j) : ℚ) = 0) →\n    (f.map (Int.castRingHom ℚ))^3 ∣ W\n",
+   "target_sha256": "5a4fb0f82d206ff08740101f1a452568efe4854708b844fc50907198469081f7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5a4fb0f82d206ff08740101f1a452568efe4854708b844fc50907198469081f7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:53:37.094213816Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_k(n): number of colourings of the n x k grid (n rows, k columns) with colours 0,1,2 having exactly two mistakes (horizontal or vertical adjacent cells with equal colour), counted up to colour renaming, i.e. only colourings labelled in order of first appearance reading cells left to right, row by row (first cell colour 0). f(z)=1-30z+291z^2-1278z^3+2901z^4-3519z^5+2152z^6-516z^7. For Q(z)=1+sum_{j=1}^r q_j z^j, R_k(n)=a_k(n)+sum_{j=1}^r q_j a_k(n-j) for n>r. Q=f^3 has degree 21.",
+     "domains": "n natural number (n>21 for the residual); k=6; W ranges over rational polynomials with constant term 1.",
+     "quantifiers": "For all n>=24, R_6(n)=0; R_6(22) and R_6(23) equal the stated values; for every rational polynomial W with W(0)=1 such that there is N with the W-recurrence holding for all n>max(N,deg W), f^3 divides W.",
+     "assumptions": "W has constant term one and its recurrence residual vanishes for all sufficiently large n (eventual recurrence). No other hypotheses.",
+     "conclusions": "R_6(n)=0 for n>=24, R_6(22)=8331600000, R_6(23)=-672302592, and every eventual homogeneous linear recurrence denominator W for a_6 is divisible by f^3 in Q[z]; in particular order 21 is minimal.",
+     "boundaries": "n=22 and n=23 give nonzero residuals (the recurrence fails exactly there); n=24 is the sharp starting index. W of degree 0 (W=1) is included; it is vacuous because a_6 is not eventually zero, so the hypothesis fails.",
+     "nonvacuity": "The residual values at n=22,23 are explicit nonzero numbers in the source; a_6 is a nonzero sequence and Q=f^3 itself is an admissible W, so the hypotheses of the last clause are satisfiable.",
+     "why_useful": "Proves Hardin's 'Empirical' order-21 recurrence in A229604 for every n>23 and shows it is of minimal order and sharp start.",
+     "prerequisites": "Salas-Sokal spin transfer matrix, the row transfer reduction mod u^3, Lemma on ends/middle (s2), and a finite polynomial verification (verify.py)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp order-21 recurrence for width-six two-mistake grid counts",
+     "statement": "Let $a_k(n)$ be the number of colourings of the $n\\times k$ grid ($n$ rows, $k$ columns) with colours $0,1,2$, counted up to renaming of colours (equivalently, labelled in order of first appearance reading cells row by row, the first cell having colour 0), having exactly two mistakes, i.e. exactly two pairs of horizontally or vertically adjacent cells with equal colour. Let $f(z)=1-30z+291z^2-1278z^3+2901z^4-3519z^5+2152z^6-516z^7$ and $f^3=1+\\sum_{j=1}^{21}q_jz^j$. For $n>21$ put $R_6(n)=a_6(n)+\\sum_{j=1}^{21}q_ja_6(n-j)$. Then $R_6(n)=0$ for all $n\\ge 24$, while $R_6(22)=8331600000$ and $R_6(23)=-672302592$. Moreover, if $W\\in\\mathbb Q[z]$ has $W(0)=1$ and the $W$-recurrence residual of $a_6$ vanishes for all sufficiently large $n$, then $f^3$ divides $W$; in particular no eventual linear recurrence of order below 21 exists.",
+     "motivation": "Hardin's OEIS entry A229604 lists an order-21 linear recurrence for this sequence marked as empirical. Proving it, and showing that it is of minimal order and starts exactly at $n=24$, settles the status of that conjecture.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It proves the recurrence that Hardin states empirically in OEIS A229604, using the Salas-Sokal spin transfer-matrix framework.",
+     "contribution": "The proof extracts the two-mistake coefficient of a row transfer matrix (working modulo $u^3$), uses an ends/middle lemma to identify the denominator of the generating function as a power of $f$, and finishes with a finite polynomial computation that gives the numerator, the residuals at $n=22,23$ and the divisibility $f^3\\mid W$ by coprimality of numerator and denominator."
+    },
+    "zh": {
+     "title": "宽度为六的两错误网格着色数的最优21阶递推",
+     "statement": "设 $a_k(n)$ 为 $n\\times k$ 网格（$n$ 行、$k$ 列）用颜色 $0,1,2$ 着色、在颜色重命名意义下计数（等价地，按逐行读取单元格的首次出现顺序标号，第一个单元格颜色为 0）且恰有两个“错误”的着色个数，即恰有两对水平或竖直相邻且同色的单元格。设 $f(z)=1-30z+291z^2-1278z^3+2901z^4-3519z^5+2152z^6-516z^7$，$f^3=1+\\sum_{j=1}^{21}q_jz^j$。对 $n>21$ 令 $R_6(n)=a_6(n)+\\sum_{j=1}^{21}q_ja_6(n-j)$。则对所有 $n\\ge24$ 有 $R_6(n)=0$，而 $R_6(22)=8331600000$，$R_6(23)=-672302592$。此外，若 $W\\in\\mathbb Q[z]$ 满足 $W(0)=1$ 且 $a_6$ 的 $W$-递推残差对所有充分大的 $n$ 为零，则 $f^3$ 整除 $W$；特别地，不存在阶数低于 21 的最终线性递推。",
+     "motivation": "OEIS A229604 中 Hardin 给出了该序列的一个标注为经验性的21阶线性递推。证明它并说明其阶数最小、恰从 $n=24$ 起成立，解决了该猜想的地位。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它证明了 Hardin 在 OEIS A229604 中以经验方式给出的递推，所用框架为 Salas-Sokal 自旋转移矩阵。",
+     "contribution": "证明提取行转移矩阵（模 $u^3$）中的两错误项系数，用端点/中间引理确定生成函数的分母为 $f$ 的幂，最后通过有限的多项式计算得到分子、$n=22,23$ 处的残差，并利用分子分母互素得到 $f^3\\mid W$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the paper's headline theorem and rests on a transfer-matrix argument plus heavy polynomial computation.",
+     "zh": "这是论文的主定理，依赖转移矩阵论证和大量多项式计算。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsCanon (each cell is 0 or has an earlier cell in reading order with colour one less) is equivalent to first-appearance labelling from 0, and mistakes counts horizontal plus vertical equal adjacent pairs, so `a k n` is the paper's a_k(n) on an n x k grid. The Lean states R n = 0 for n>=24, R 22 = 8331600000, R 23 = -672302592 with Q=f^3 over Z and j=1..21 (n-j is safe since n>=22), and the eventual-recurrence clause quantifies W in Q[X] with W(0)=1 and concludes f^3 | W, exactly the theorem. The earlier garbled boundaries field is now correct."
+   },
+   "provenance": {
+    "whole_key": "c4aca26b3aeb05ab97da5a95e2b6778e99dfad032edc98e35764a2a1290bcfa5",
+    "child_key": "0754b0ed1cbebd3eed1140ebd02bb1f67d56807f3022ce0cb3754da256f06bf9",
+    "whole_proposal_sha256": "bd5184bff7004af31b4e6bcf98f5dfd333d5faa21cf33ba78ebd016643fe53cf",
+    "whole_audit_sha256": "7b865ac567ed7e76456be2bb69b6007f077104ec0f109aa6598ff317446d9ea9",
+    "proposal_sha256": "84ab54490359fde27a6dfb93b099bc28f6a95c29c2b0636f529b947568cbf98d",
+    "audit_sha256": "46c738a33bb34e439a9d6b765327df3f8b934683fbf82f6ea300920ed4f3dca0"
+   }
+  },
+  {
+   "id": "direct-1a458cb01968b12cc7ae8074",
+   "candidate": "c2",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8eeef65d15aedbde7c6fd9c973245e4fa263b3b0787ef61c64cfbac50356321a",
+    "bytes": 14762,
+    "locator": "quote_1: bytes 10669..10726 sha256 6151d1cb936bc8eb80fc6920980c4bc8a8ad628e7b3e86988c3f20d11cf3fd0a"
+   },
+   "lean": "import Mathlib\n\n-- Hardin count: n x k grids (n rows, k columns), colours 0,1,2, labelled in order of\n-- first appearance reading cells left to right, row by row; exactly two mistakes.\ndef IsCanon (n k : ℕ) (g : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (g i j : ℕ) = 0 ∨ ∃ i' j', i'.val * k + j'.val < i.val * k + j.val ∧\n    (g i' j' : ℕ) + 1 = (g i j : ℕ)\n\nnoncomputable def mistakes (n k : ℕ) (g : Fin n → Fin k → Fin 3) : ℕ :=\n  Nat.card {p : Fin n × Fin k // ∃ j' : Fin k, j'.val = p.2.val + 1 ∧ g p.1 j' = g p.1 p.2} +\n  Nat.card {p : Fin n × Fin k // ∃ i' : Fin n, i'.val = p.1.val + 1 ∧ g i' p.2 = g p.1 p.2}\n\nnoncomputable def a (k n : ℕ) : ℕ :=\n  Nat.card {g : Fin n → Fin k → Fin 3 // IsCanon n k g ∧ mistakes n k g = 2}\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 3 ≤ n → (a 2 n : ℚ) = (3 : ℚ)^((n : ℤ) - 5) * (32 * (n : ℚ)^2 + 31 * n - 30)\n",
+   "target_sha256": "3b1f5ce0dce65e3701ad25da00b10d2f34baecf1bbf1d0bef1c5213fdc012614",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3b1f5ce0dce65e3701ad25da00b10d2f34baecf1bbf1d0bef1c5213fdc012614",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:53:43.926600799Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_2(n): number of colourings of the n x 2 grid with colours 0,1,2, labelled by first appearance, with exactly two monochromatic edges (horizontal or vertical).",
+     "domains": "n natural number, n>=3; value as a rational number (3^{n-5} may be a fraction at n=3,4).",
+     "quantifiers": "For all n>=3.",
+     "assumptions": "n>=3.",
+     "conclusions": "a_2(n)=3^{n-5}(32n^2+31n-30).",
+     "boundaries": "n=3 included (value 39, with 3^{-2} factor); n=1,2 excluded.",
+     "nonvacuity": "The paper checks agreement at n=3,4,5 with values 39, 202, 925.",
+     "why_useful": "Explicit closed form for Barker's conjectured formula in A229600 (width two).",
+     "prerequisites": "The generating function for zA_2(z) derived from the transfer-matrix computation; Volkopat's width-two proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Closed form for width-two two-mistake grid counts",
+     "statement": "Let $a_k(n)$ be the number of colourings of the $n\\times k$ grid ($n$ rows, $k$ columns) with colours $0,1,2$, counted up to renaming of colours (labelled in order of first appearance reading row by row, first cell colour 0), having exactly two mistakes, i.e. exactly two pairs of horizontally or vertically adjacent cells with equal colour. For all $n\\ge3$, $a_2(n)=3^{n-5}(32n^2+31n-30)$ (e.g. $a_2(3)=39$, $a_2(4)=202$, $a_2(5)=925$).",
+     "motivation": "It gives an explicit formula for the width-two column of the two-mistake counts, matching Barker's conjectured formula in OEIS A229600.",
+     "credit": "Obtained by the paper's authors, Haobo Ma and Wenlin Zhang, from the generating function; the paper notes Volkopat's earlier width-two result and Barker's conjecture in A229600.",
+     "contribution": "The width-two generating function $zA_2(z)=z^2(6-15z+13z^2-2z^3)/(1-3z)^3$ from the transfer-matrix computation is expanded; the triple pole at $z=1/3$ gives $3^n$ times a quadratic in $n$, which yields the closed form for $n\\ge3$."
+    },
+    "zh": {
+     "title": "宽度为二的两错误网格着色数的闭式",
+     "statement": "设 $a_k(n)$ 为 $n\\times k$ 网格（$n$ 行、$k$ 列）用颜色 $0,1,2$ 着色、在颜色重命名意义下计数（按逐行读取的首次出现顺序标号，第一个单元格颜色为 0）且恰有两个“错误”的着色个数，即恰有两对水平或竖直相邻且同色的单元格。对所有 $n\\ge3$，$a_2(n)=3^{n-5}(32n^2+31n-30)$（例如 $a_2(3)=39$，$a_2(4)=202$，$a_2(5)=925$）。",
+     "motivation": "它给出了宽度为二时两错误计数的显式公式，对应 OEIS A229600 中 Barker 猜想的公式。",
+     "credit": "由论文作者 Haobo Ma 与 Wenlin Zhang 从生成函数得到；论文提到 Volkopat 先前的宽度二结果以及 A229600 中 Barker 的猜想。",
+     "contribution": "把转移矩阵计算得到的生成函数 $zA_2(z)=z^2(6-15z+13z^2-2z^3)/(1-3z)^3$ 展开；$z=1/3$ 处的三重极点给出 $3^n$ 乘以 $n$ 的二次多项式，从而得到 $n\\ge3$ 的闭式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete consequence of the width-two generating function; checkable by hand for small $n$.",
+     "zh": "宽度二生成函数的具体推论，小 $n$ 可手工验证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c6",
+      "target_identity": "direct-7dda6004300df3c42a2aab8e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Same canonical count with k=2 (n rows, 2 columns); the statement is for all n>=3 with a zpow exponent n-5 in Q, so there is no truncation problem at n=3,4. This is exactly the source sentence a_2(n)=3^{n-5}(32n^2+31n-30) for n>=3."
+   },
+   "provenance": {
+    "whole_key": "c4aca26b3aeb05ab97da5a95e2b6778e99dfad032edc98e35764a2a1290bcfa5",
+    "child_key": "55de477437cb595803900f01757545983cc08c6a39b1bf42bd0130990b198308",
+    "whole_proposal_sha256": "bd5184bff7004af31b4e6bcf98f5dfd333d5faa21cf33ba78ebd016643fe53cf",
+    "whole_audit_sha256": "7b865ac567ed7e76456be2bb69b6007f077104ec0f109aa6598ff317446d9ea9",
+    "proposal_sha256": "3a7cdf46a8b49fa2b4644ef7081837601331b8ed22898458fecb24cceac7f304",
+    "audit_sha256": "eaf6228a8db2a50a335de64b8e808ff6986226ab379832573ae38c34bcd4bff0"
+   }
+  },
+  {
+   "id": "direct-51dcc2c90c4fa2e6bcb4a67d",
+   "candidate": "c3",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8eeef65d15aedbde7c6fd9c973245e4fa263b3b0787ef61c64cfbac50356321a",
+    "bytes": 14762,
+    "locator": "quote_1: bytes 11399..11469 sha256 a5545c4d0e43229fb8e2692315fe342685ae7dbe2d23f55664e87ff514b244ee"
+   },
+   "lean": "import Mathlib\n\n-- Hardin count: n x k grids (n rows, k columns), colours 0,1,2, labelled in order of\n-- first appearance reading cells left to right, row by row; exactly two mistakes.\ndef IsCanon (n k : ℕ) (g : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (g i j : ℕ) = 0 ∨ ∃ i' j', i'.val * k + j'.val < i.val * k + j.val ∧\n    (g i' j' : ℕ) + 1 = (g i j : ℕ)\n\nnoncomputable def mistakes (n k : ℕ) (g : Fin n → Fin k → Fin 3) : ℕ :=\n  Nat.card {p : Fin n × Fin k // ∃ j' : Fin k, j'.val = p.2.val + 1 ∧ g p.1 j' = g p.1 p.2} +\n  Nat.card {p : Fin n × Fin k // ∃ i' : Fin n, i'.val = p.1.val + 1 ∧ g i' p.2 = g p.1 p.2}\n\nnoncomputable def a (k n : ℕ) : ℕ :=\n  Nat.card {g : Fin n → Fin k → Fin 3 // IsCanon n k g ∧ mistakes n k g = 2}\n\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, 1 ≤ n → 1 ≤ k → a k n = a n k\n",
+   "target_sha256": "807232cc0d3cc38f3550a39950d534fb4f88eb772838c77366b11b2279b6f5b2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "807232cc0d3cc38f3550a39950d534fb4f88eb772838c77366b11b2279b6f5b2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:53:50.764549944Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_k(n): number of first-appearance-labelled 3-colourings of the n x k grid with exactly two monochromatic edges.",
+     "domains": "n,k natural numbers >=1.",
+     "quantifiers": "For all n,k>=1.",
+     "assumptions": "n,k>=1.",
+     "conclusions": "a_k(n)=a_n(k).",
+     "boundaries": "n=k trivial; n or k equal to 1 included.",
+     "nonvacuity": "E.g. a_1(3)=1 (single column of 3 constant cells) = a_3(1).",
+     "why_useful": "Lets results for widths 1..7 be read as heights.",
+     "prerequisites": "Transposition preserves equal edges and commutes with colour permutations, giving a bijection on colour-renaming orbits."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Transpose symmetry of the two-mistake grid counts",
+     "statement": "Let $a_k(n)$ be the number of colourings of the $n\\times k$ grid ($n$ rows, $k$ columns) with colours $0,1,2$, counted up to renaming of colours (labelled in order of first appearance reading row by row, first cell colour 0), having exactly two mistakes, i.e. exactly two pairs of horizontally or vertically adjacent cells with equal colour. For all $n,k\\ge1$, $a_k(n)=a_n(k)$.",
+     "motivation": "The symmetry lets results about widths 1 to 7 be read as results about heights, and halves the work in tabulating the counts.",
+     "credit": "Observed in the paper by its authors, Haobo Ma and Wenlin Zhang.",
+     "contribution": "Transposing a grid preserves which adjacent pairs are equal and commutes with colour permutations, so transposition induces a bijection between colour-renaming classes of colourings with exactly two mistakes, even though a transposed grid may need relabelling to be in first-appearance form."
+    },
+    "zh": {
+     "title": "两错误网格着色数的转置对称性",
+     "statement": "设 $a_k(n)$ 为 $n\\times k$ 网格（$n$ 行、$k$ 列）用颜色 $0,1,2$ 着色、在颜色重命名意义下计数（按逐行读取的首次出现顺序标号，第一个单元格颜色为 0）且恰有两个“错误”的着色个数，即恰有两对水平或竖直相邻且同色的单元格。对所有 $n,k\\ge1$，$a_k(n)=a_n(k)$。",
+     "motivation": "该对称性使关于宽度 1 到 7 的结果可以读作关于高度的结果，并减少列表计算的工作量。",
+     "credit": "由论文作者 Haobo Ma 与 Wenlin Zhang 在文中指出。",
+     "contribution": "转置网格保持相邻格是否同色，并与颜色置换可交换，因此转置在恰有两个错误的着色的颜色重命名等价类之间诱导双射，尽管转置后的网格可能需要重新标号才是首次出现形式。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained bijection argument needing no transfer matrices; the best entry point.",
+     "zh": "自包含的双射论证，不需要转移矩阵，是最好的入手点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "`a k n = a n k` for n,k>=1 with the faithful definition. Grid dimensions swap consistently, matching a_k(n)=a_n(k) in the source."
+   },
+   "provenance": {
+    "whole_key": "c4aca26b3aeb05ab97da5a95e2b6778e99dfad032edc98e35764a2a1290bcfa5",
+    "child_key": "499df6a4a5a21280481baeadb161c05d8708c1285b9c6ab73f19b63a26b84474",
+    "whole_proposal_sha256": "bd5184bff7004af31b4e6bcf98f5dfd333d5faa21cf33ba78ebd016643fe53cf",
+    "whole_audit_sha256": "7b865ac567ed7e76456be2bb69b6007f077104ec0f109aa6598ff317446d9ea9",
+    "proposal_sha256": "6b7914653bdee9490967e87154e5666233e26f04efe83b7d6b6b16f893144cca",
+    "audit_sha256": "0529a424a142d3a254a406ac386e0a75985c92e126546cba97999602a0653e26"
+   }
+  },
+  {
+   "id": "direct-8b9130f94c3b035ace4cded3",
+   "candidate": "c4",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8eeef65d15aedbde7c6fd9c973245e4fa263b3b0787ef61c64cfbac50356321a",
+    "bytes": 14762,
+    "locator": "quote_1: bytes 9762..9835 sha256 c5357ea15ed67d6e31b7348eb28bbbc01a0a1faeb6df979469dc91b1e782ae47; quote_2: bytes 9905..9971 sha256 c91fe18e1beed17bf17f3e3a30a724131a3e553afa7e28505d5110cd8fdc9515"
+   },
+   "lean": "import Mathlib\n\n-- Hardin count: n x k grids (n rows, k columns), colours 0,1,2, labelled in order of\n-- first appearance reading cells left to right, row by row; exactly two mistakes.\ndef IsCanon (n k : ℕ) (g : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (g i j : ℕ) = 0 ∨ ∃ i' j', i'.val * k + j'.val < i.val * k + j.val ∧\n    (g i' j' : ℕ) + 1 = (g i j : ℕ)\n\nnoncomputable def mistakes (n k : ℕ) (g : Fin n → Fin k → Fin 3) : ℕ :=\n  Nat.card {p : Fin n × Fin k // ∃ j' : Fin k, j'.val = p.2.val + 1 ∧ g p.1 j' = g p.1 p.2} +\n  Nat.card {p : Fin n × Fin k // ∃ i' : Fin n, i'.val = p.1.val + 1 ∧ g i' p.2 = g p.1 p.2}\n\nnoncomputable def a (k n : ℕ) : ℕ :=\n  Nat.card {g : Fin n → Fin k → Fin 3 // IsCanon n k g ∧ mistakes n k g = 2}\n\n-- polynomial from coefficient list starting at degree zero (source Section 4)\nnoncomputable def ofL (l : List ℤ) : Polynomial ℤ :=\n  (l.zipIdx.map fun p => Polynomial.C p.1 * Polynomial.X ^ p.2).sum\n\n-- (F_k, G_k, first valid n, residual at n = first valid - 1) from Section 4 and its table\ndef dat : ℕ → List ℤ × List ℤ × ℕ × ℤ\n  | 1 => ([1,-2], [1], 7, -4)\n  | 2 => ([1,-3], [1], 6, -2)\n  | 3 => ([1,-5,2], [1], 8, 8)\n  | 4 => ([1,-9,15,-6], [1], 12, -128)\n  | 5 => ([1,-16,65,-92,48,-8], [1,1], 18, -3072)\n  | 6 => ([1,-30,291,-1278,2901,-3519,2152,-516], [1], 24, -672302592)\n  | 7 => ([1,-55,1109,-11330,67206,-247404,582440,-881876,846764,-499200,172400,-33152,3264,-128],\n          [1,5,-9,-16,9,11,-2,-2], 48, 201326592)\n  | _ => ([1], [1], 0, 0)\n\nopen Polynomial in\ndef wishpool_target_prop : Prop :=\n  ∀ k ∈ Finset.Icc 1 7,\n    let H : ℤ[X] := (ofL (dat k).1)^3 * ofL (dat k).2.1\n    let R : ℕ → ℤ := fun n => ∑ j ∈ Finset.range (H.natDegree + 1), H.coeff j * (a k (n - j) : ℤ)\n    (∀ n ≥ (dat k).2.2.1, R n = 0) ∧ R ((dat k).2.2.1 - 1) = (dat k).2.2.2 ∧\n    ∀ W : ℚ[X], W.coeff 0 = 1 →\n      (∃ N : ℕ, ∀ n : ℕ, N < n → W.natDegree < n →\n        ∑ j ∈ Finset.range (W.natDegree + 1), W.coeff j * (a k (n - j) : ℚ) = 0) →\n      H.map (Int.castRingHom ℚ) ∣ W\n",
+   "target_sha256": "2a38ac3211ca84782437f29f1d9f798c0710ae7fa228f5f79bcc04650d83a49d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2a38ac3211ca84782437f29f1d9f798c0710ae7fa228f5f79bcc04650d83a49d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:55:45.422082321Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_k(n) as in c1 (canonical first-appearance count of n x k grids with exactly two mistakes). F_k, G_k are the explicit integer polynomials listed in Section 4 (F_1=1-2z, F_2=1-3z, F_3=1-5z+2z^2, F_4=(1,-9,15,-6), F_5=(1,-16,65,-92,48,-8), F_6=f, F_7 the 14-term list; G_5=1+z, G_7=(1,5,-9,-16,9,11,-2,-2), otherwise G_k=1), H_k=F_k^3 G_k. Residual R_k(n)=sum_{j=0}^{deg H_k} H_k[j] a_k(n-j).",
+     "domains": "k in {1,...,7}; n natural numbers; W in Q[z] with W(0)=1.",
+     "quantifiers": "For each k in 1..7: R_k(n)=0 for all n>=n_k (n_k = 7,6,8,12,18,24,48); R_k(n_k-1) equals the table residual (-4,-2,8,-128,-3072,-672302592,201326592) so the starting index is sharp; and for every rational W with W(0)=1 giving an eventual recurrence, H_k divides W (so deg H_k = 3,3,6,9,16,21,46 is the least order).",
+     "assumptions": "None beyond W(0)=1 and eventual vanishing of the W-residual in the last clause.",
+     "conclusions": "Each H_k gives a recurrence valid exactly from n_k on, with nonzero residual at n_k-1, and every eventual recurrence denominator is a multiple of H_k.",
+     "boundaries": "Width 6 recovers c1 (residual at n=23). Only the residual at n_k-1 is asserted nonzero, not at all smaller n>deg H_k.",
+     "nonvacuity": "The table lists explicit values; W=H_k is itself admissible, and the recurrence for k=6 is also c1.",
+     "why_useful": "Proves all seven of Hardin's predicted recurrences in A229606 with minimal orders and sharp thresholds.",
+     "prerequisites": "Transfer matrix reduction mod u^3, the ends lemma, and finite polynomial computations (verify.py)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Seven minimal recurrences for widths one to seven with sharp starting indices",
+     "statement": "Let $a_k(n)$ be the number of colourings of the $n\\times k$ grid ($n$ rows, $k$ columns) with colours $0,1,2$, counted up to renaming of colours (labelled in order of first appearance reading row by row, first cell colour 0), having exactly two mistakes, i.e. exactly two pairs of horizontally or vertically adjacent cells with equal colour. For $k=1,\\dots,7$ let $F_k$, $G_k$ be the explicit integer polynomials listed in Section 4 of the paper ($F_6=f$, and $G_k=1$ except for $G_5$ and $G_7$), and $H_k=F_k^3G_k$, of degrees $3,3,6,9,16,21,46$. Put $R_k(n)=\\sum_{j=0}^{\\deg H_k}H_k[j]\\,a_k(n-j)$. Then $R_k(n)=0$ for all $n\\ge n_k$ with $(n_k)=(7,6,8,12,18,24,48)$; the residual at $n_k-1$ equals $-4,-2,8,-128,-3072,-672302592,201326592$ respectively (nonzero, so the start is sharp); and every rational $W$ with $W(0)=1$ giving an eventual recurrence for $a_k$ is a multiple of $H_k$, so $\\deg H_k$ is the least order.",
+     "motivation": "These are the seven recurrences predicted by Hardin in OEIS A229606; the result gives their minimal orders and exact starting indices uniformly.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Salas-Sokal transfer matrices and Hardin's empirical recurrences; it extends Volkopat's width-two result.",
+     "contribution": "The same transfer-matrix reduction modulo $u^3$ gives, for each width, the generating function $P/H_k$ with explicit numerator; the residual for $n>\\deg H_k$ is a coefficient of $P$, and coprimality of $P$ and $H_k$ forces any eventual denominator to be a multiple of $H_k$. All checks are finite polynomial computations."
+    },
+    "zh": {
+     "title": "宽度一至七的七个最小递推及其精确起始下标",
+     "statement": "设 $a_k(n)$ 为 $n\\times k$ 网格（$n$ 行、$k$ 列）用颜色 $0,1,2$ 着色、在颜色重命名意义下计数（按逐行读取的首次出现顺序标号，第一个单元格颜色为 0）且恰有两个“错误”的着色个数，即恰有两对水平或竖直相邻且同色的单元格。对 $k=1,\\dots,7$，令 $F_k,G_k$ 为论文第4节列出的显式整系数多项式（$F_6=f$，除 $G_5,G_7$ 外 $G_k=1$），$H_k=F_k^3G_k$，次数依次为 $3,3,6,9,16,21,46$。令 $R_k(n)=\\sum_{j=0}^{\\deg H_k}H_k[j]\\,a_k(n-j)$。则对所有 $n\\ge n_k$ 有 $R_k(n)=0$，其中 $(n_k)=(7,6,8,12,18,24,48)$；$n_k-1$ 处的残差依次为 $-4,-2,8,-128,-3072,-672302592,201326592$（非零，故起点精确）；并且任何给出 $a_k$ 最终递推的有理多项式 $W$（$W(0)=1$）都是 $H_k$ 的倍式，因此 $\\deg H_k$ 是最小阶数。",
+     "motivation": "这是 Hardin 在 OEIS A229606 中预测的七个递推；该结果统一给出了它们的最小阶数与精确起始下标。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，基于 Salas-Sokal 转移矩阵与 Hardin 的经验递推；推广了 Volkopat 的宽度二结果。",
+     "contribution": "同样的模 $u^3$ 转移矩阵约化对每个宽度给出生成函数 $P/H_k$（分子显式）；$n>\\deg H_k$ 时的残差是 $P$ 的某个系数，$P$ 与 $H_k$ 互素迫使任何最终分母是 $H_k$ 的倍式。所有验证都是有限的多项式计算。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Generalises the main theorem to seven widths, with large coefficient tables and heavy computation.",
+     "zh": "把主定理推广到七个宽度，涉及大系数表与繁重计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-8b2f501cfeec899a032ea0a4"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The coefficient lists for F_1..F_7 and G_5, G_7 match Section 4 (checked entry by entry), as do the thresholds 7,6,8,12,18,24,48 and the residuals -4,-2,8,-128,-3072,-672302592,201326592, which are [z^{s-1}]P at n=s=n_k-1. H=F^3*G has degree 3,3,6,9,16,21,46 as in the table. Zero residual from n_k on, the nonzero residual at n_k-1 (sharp start), and H | W for every eventual recurrence (least order) are exactly the claims of the proof of Theorem 1 and its companions. Natural subtraction is safe since n>=n_k-1>deg H."
+   },
+   "provenance": {
+    "whole_key": "c4aca26b3aeb05ab97da5a95e2b6778e99dfad032edc98e35764a2a1290bcfa5",
+    "child_key": "12235ee250d51414e4fe901745f83deb9814b029171d1c326f7356eed229f082",
+    "whole_proposal_sha256": "bd5184bff7004af31b4e6bcf98f5dfd333d5faa21cf33ba78ebd016643fe53cf",
+    "whole_audit_sha256": "7b865ac567ed7e76456be2bb69b6007f077104ec0f109aa6598ff317446d9ea9",
+    "proposal_sha256": "96772b7bbe12b632ce48b4bc657a4f6a6b8e128466d91bf3c27d33680cee9a33",
+    "audit_sha256": "1f7eab439906e5f09d8ac78dab3fcaca7063f6b007a72d7876c67d835328a6b5"
+   }
+  },
+  {
+   "id": "direct-21e5f74f9bdef8a34371cf18",
+   "candidate": "c5",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8eeef65d15aedbde7c6fd9c973245e4fa263b3b0787ef61c64cfbac50356321a",
+    "bytes": 14762,
+    "locator": "quote_1: bytes 11125..11177 sha256 c0a11116345c73c50a02fe7ecd685b982fd12e6b145f298e3ad7fceb399ce70d; quote_2: bytes 11221..11263 sha256 3659d6f9ec66cd9fa538e40c20b16046505a3c83b8a19d770d0dc7ec5ed10cdb"
+   },
+   "lean": "import Mathlib\n\n-- Hardin count: n x k grids (n rows, k columns), colours 0,1,2, labelled in order of\n-- first appearance reading cells left to right, row by row; exactly two mistakes.\ndef IsCanon (n k : ℕ) (g : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (g i j : ℕ) = 0 ∨ ∃ i' j', i'.val * k + j'.val < i.val * k + j.val ∧\n    (g i' j' : ℕ) + 1 = (g i j : ℕ)\n\nnoncomputable def mistakes (n k : ℕ) (g : Fin n → Fin k → Fin 3) : ℕ :=\n  Nat.card {p : Fin n × Fin k // ∃ j' : Fin k, j'.val = p.2.val + 1 ∧ g p.1 j' = g p.1 p.2} +\n  Nat.card {p : Fin n × Fin k // ∃ i' : Fin n, i'.val = p.1.val + 1 ∧ g i' p.2 = g p.1 p.2}\n\nnoncomputable def a (k n : ℕ) : ℕ :=\n  Nat.card {g : Fin n → Fin k → Fin 3 // IsCanon n k g ∧ mistakes n k g = 2}\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 4 ≤ n → a 1 n = 2^(n-4) * Nat.choose (n-1) 2) ∧ a 1 1 = 0 ∧ a 1 2 = 0 ∧ a 1 3 = 1\n",
+   "target_sha256": "bb9b949f8722dc48e7a23616712a067494a8e3aa4adcb3a2de7cebd22d744928",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bb9b949f8722dc48e7a23616712a067494a8e3aa4adcb3a2de7cebd22d744928",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:55:52.667603163Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_1(n) as in c1 with k=1 (n x 1 grids).",
+     "domains": "n natural numbers.",
+     "quantifiers": "For all n>=4: a_1(n)=2^{n-4} C(n-1,2); and a_1(1)=a_1(2)=0, a_1(3)=1.",
+     "assumptions": "n>=4 for the formula.",
+     "conclusions": "The explicit formula and the three small values.",
+     "boundaries": "n=4 gives 3; n<=3 handled separately.",
+     "nonvacuity": "a_1(3)=1 (colouring 000).",
+     "why_useful": "Identifies the width-one column with OEIS A052482 shifted.",
+     "prerequisites": "Direct counting of positions of the two equal edges."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Closed form for single-column two-mistake counts",
+     "statement": "Let $a_k(n)$ be the number of colourings of the $n\\times k$ grid ($n$ rows, $k$ columns) with colours $0,1,2$, counted up to renaming of colours (labelled in order of first appearance reading row by row, first cell colour 0), having exactly two mistakes, i.e. exactly two pairs of horizontally or vertically adjacent cells with equal colour. For $k=1$: $a_1(1)=a_1(2)=0$, $a_1(3)=1$, and for all $n\\ge4$, $a_1(n)=2^{n-4}\\binom{n-1}{2}$.",
+     "motivation": "The single-column case is the simplest instance of the family and matches an OEIS sequence (A052482, shifted).",
+     "credit": "Obtained by the paper's authors, Haobo Ma and Wenlin Zhang.",
+     "contribution": "A column has $n-1$ vertical edges; choose the two equal ones and count first-appearance colourings consistent with them. The count of ordered colourings is $6a_1(n)$, and dividing by six gives $2^{n-4}\\binom{n-1}{2}$; heights 1, 2, 3 are checked directly."
+    },
+    "zh": {
+     "title": "单列两错误着色数的闭式",
+     "statement": "设 $a_k(n)$ 为 $n\\times k$ 网格（$n$ 行、$k$ 列）用颜色 $0,1,2$ 着色、在颜色重命名意义下计数（按逐行读取的首次出现顺序标号，第一个单元格颜色为 0）且恰有两个“错误”的着色个数，即恰有两对水平或竖直相邻且同色的单元格。当 $k=1$：$a_1(1)=a_1(2)=0$，$a_1(3)=1$，且对所有 $n\\ge4$，$a_1(n)=2^{n-4}\\binom{n-1}{2}$。",
+     "motivation": "单列情形是该族中最简单的例子，并对应一个 OEIS 序列（A052482 的平移）。",
+     "credit": "由论文作者 Haobo Ma 与 Wenlin Zhang 得到。",
+     "contribution": "一列有 $n-1$ 条竖直边；选出两条同色边并计数与之相容的首次出现着色。不考虑颜色重命名的着色数是 $6a_1(n)$，除以六得到 $2^{n-4}\\binom{n-1}{2}$；高度 1、2、3 直接验证。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Elementary direct counting; the most approachable target.",
+     "zh": "初等的直接计数，最容易入手。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "a 1 n for n>=4 equals 2^(n-4)*choose(n-1,2) in N, where both subtractions are safe, and a 1 1 = a 1 2 = 0, a 1 3 = 1, matching Section 5 (heights 1,2,3 give 0,0,1). Dimensions are n rows and 1 column, as in the source."
+   },
+   "provenance": {
+    "whole_key": "c4aca26b3aeb05ab97da5a95e2b6778e99dfad032edc98e35764a2a1290bcfa5",
+    "child_key": "48f2653ddafe3b75286b1aa2489ee775986a96ca0115450e8c36f62289fe04b2",
+    "whole_proposal_sha256": "bd5184bff7004af31b4e6bcf98f5dfd333d5faa21cf33ba78ebd016643fe53cf",
+    "whole_audit_sha256": "7b865ac567ed7e76456be2bb69b6007f077104ec0f109aa6598ff317446d9ea9",
+    "proposal_sha256": "1fa2a20dd4fcda177e0b84295ed5bf3b6b06b91c746736bda2c4481753aa842d",
+    "audit_sha256": "3f04edcbfe25a27f85b6a27ee0206bcbe43ef0591a1c3921cd021d959e670fbc"
+   }
+  },
+  {
+   "id": "direct-7dda6004300df3c42a2aab8e",
+   "candidate": "c6",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8eeef65d15aedbde7c6fd9c973245e4fa263b3b0787ef61c64cfbac50356321a",
+    "bytes": 14762,
+    "locator": "quote_1: bytes 10529..10579 sha256 a31e5f36997ba7bbb97a114613e7b7954d45a4200f94826d4135dff5ed2a1ad7"
+   },
+   "lean": "import Mathlib\n\n-- Hardin count: n x k grids (n rows, k columns), colours 0,1,2, labelled in order of\n-- first appearance reading cells left to right, row by row; exactly two mistakes.\ndef IsCanon (n k : ℕ) (g : Fin n → Fin k → Fin 3) : Prop :=\n  ∀ i j, (g i j : ℕ) = 0 ∨ ∃ i' j', i'.val * k + j'.val < i.val * k + j.val ∧\n    (g i' j' : ℕ) + 1 = (g i j : ℕ)\n\nnoncomputable def mistakes (n k : ℕ) (g : Fin n → Fin k → Fin 3) : ℕ :=\n  Nat.card {p : Fin n × Fin k // ∃ j' : Fin k, j'.val = p.2.val + 1 ∧ g p.1 j' = g p.1 p.2} +\n  Nat.card {p : Fin n × Fin k // ∃ i' : Fin n, i'.val = p.1.val + 1 ∧ g i' p.2 = g p.1 p.2}\n\nnoncomputable def a (k n : ℕ) : ℕ :=\n  Nat.card {g : Fin n → Fin k → Fin 3 // IsCanon n k g ∧ mistakes n k g = 2}\n\nopen PowerSeries in\nnoncomputable def wishpool_target_prop : Prop :=\n  let zA : ℕ → PowerSeries ℚ := fun k => PowerSeries.mk (fun n => if n = 0 then 0 else (a k n : ℚ))\n  zA 2 * (1 - 3 * X)^3 = X^2 * (6 - 15 * X + 13 * X^2 - 2 * X^3) ∧\n  zA 3 * (1 - 5 * X + 2 * X^2)^3 =\n    X * (1 + 24 * X - 108 * X^2 + 74 * X^3 + 137 * X^4 - 127 * X^5 + 8 * X^6)\n",
+   "target_sha256": "995e209184c92e2d9a9923527958e3b1914cf9bb870aaca1c0521c391038701f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "995e209184c92e2d9a9923527958e3b1914cf9bb870aaca1c0521c391038701f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:56:00.473195434Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "zA_k(z)=sum_{n>=1} a_k(n) z^n with a_k as in c1.",
+     "domains": "Formal power series over Q.",
+     "quantifiers": "Both identities hold as formal power series.",
+     "assumptions": "None.",
+     "conclusions": "zA_2(z)(1-3z)^3 = z^2(6-15z+13z^2-2z^3) and zA_3(z)(1-5z+2z^2)^3 = z(1+24z-108z^2+74z^3+137z^4-127z^5+8z^6).",
+     "boundaries": "Constant term of zA_k is 0 (a_k(0) not counted).",
+     "nonvacuity": "Coefficients match a_3(1)=1, a_2(3)=39 etc.",
+     "why_useful": "Proves Barker's empirical generating functions in A229600/A229601.",
+     "prerequisites": "Section 4 numerators P and the division by H_k."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Generating functions for widths two and three",
+     "statement": "Let $a_k(n)$ be the number of colourings of the $n\\times k$ grid ($n$ rows, $k$ columns) with colours $0,1,2$, counted up to renaming of colours (labelled in order of first appearance reading row by row, first cell colour 0), having exactly two mistakes, i.e. exactly two pairs of horizontally or vertically adjacent cells with equal colour. Let $zA_k(z)=\\sum_{n\\ge1}a_k(n)z^n$. As formal power series over $\\mathbb Q$: $zA_2(z)(1-3z)^3=z^2(6-15z+13z^2-2z^3)$ and $zA_3(z)(1-5z+2z^2)^3=z(1+24z-108z^2+74z^3+137z^4-127z^5+8z^6)$.",
+     "motivation": "Rational generating functions give recurrences and closed forms for the counts in these widths.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang; they prove Barker's empirical formulas in OEIS A229600 and A229601, with Volkopat's earlier result for width two.",
+     "contribution": "These are the $k=2,3$ cases of the transfer-matrix computation: the numerator $P$ is computed from the two-mistake coefficient of the transfer matrix, and the denominators are $F_2^3=(1-3z)^3$ and $F_3^3=(1-5z+2z^2)^3$."
+    },
+    "zh": {
+     "title": "宽度二与三的生成函数",
+     "statement": "设 $a_k(n)$ 为 $n\\times k$ 网格（$n$ 行、$k$ 列）用颜色 $0,1,2$ 着色、在颜色重命名意义下计数（按逐行读取的首次出现顺序标号，第一个单元格颜色为 0）且恰有两个“错误”的着色个数，即恰有两对水平或竖直相邻且同色的单元格。令 $zA_k(z)=\\sum_{n\\ge1}a_k(n)z^n$。作为 $\\mathbb Q$ 上的形式幂级数：$zA_2(z)(1-3z)^3=z^2(6-15z+13z^2-2z^3)$，$zA_3(z)(1-5z+2z^2)^3=z(1+24z-108z^2+74z^3+137z^4-127z^5+8z^6)$。",
+     "motivation": "有理生成函数给出这些宽度下计数的递推与闭式。",
+     "credit": "由论文作者 Haobo Ma 与 Wenlin Zhang 证明；他们证明了 OEIS A229600 与 A229601 中 Barker 的经验公式，宽度二另有 Volkopat 的先前结果。",
+     "contribution": "这是转移矩阵计算在 $k=2,3$ 时的情形：分子 $P$ 由转移矩阵的两错误系数算出，分母为 $F_2^3=(1-3z)^3$ 与 $F_3^3=(1-5z+2z^2)^3$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Small-width instances of the transfer-matrix method; a good step after the elementary counts.",
+     "zh": "转移矩阵方法在小宽度下的实例，适合在初等计数之后。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "zA_k is the power series sum_{n>=1} a_k(n) z^n, with constant term 0. The cleared-denominator identities for k=2 and k=3 are equivalent to the displayed rational functions because the denominators have constant term 1. The numerators and denominators match the source."
+   },
+   "provenance": {
+    "whole_key": "c4aca26b3aeb05ab97da5a95e2b6778e99dfad032edc98e35764a2a1290bcfa5",
+    "child_key": "5bff7a2d9c24cdb0e2e74897869979da750b7088f326928493111f7725d89973",
+    "whole_proposal_sha256": "bd5184bff7004af31b4e6bcf98f5dfd333d5faa21cf33ba78ebd016643fe53cf",
+    "whole_audit_sha256": "7b865ac567ed7e76456be2bb69b6007f077104ec0f109aa6598ff317446d9ea9",
+    "proposal_sha256": "3943ddca644cca19bfeace00798a1fe3f22016a4fe1938a12d9d69eea2a65c3d",
+    "audit_sha256": "022c7edaafb4cb06dc61d98cd53cd7c3f1b98c9424f6938b57cd16238e519ea4"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s2"
+   ],
+   "title": "Ends lemma for the transfer matrix",
+   "reason": "supporting_only: technical step in the proof of the main theorem, stated in terms of transfer matrix B, reflection R, and generating function A_k; not a standalone result."
+  }
+ ]
+}

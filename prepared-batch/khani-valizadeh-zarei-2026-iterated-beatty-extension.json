@@ -1,0 +1,358 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "khani-valizadeh-zarei-2026-iterated-beatty-extension",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25455741-sharp-depth-bounds-and-a-negative-answer-to-the-iterated-beatty-question-of",
+  "revision": "bb51bb1ed74be2fcf5fbc5da4e143e48bf6301c4",
+  "tree": "6cedcadcc5f0292e3f022f0fef37bc3345966afd"
+ },
+ "archive_sha256": "9ea9394c818e0409d6ddc9928e572b09f048328226338f23c0290209171e49fe",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8047, \"sha256\": \"9ea9394c818e0409d6ddc9928e572b09f048328226338f23c0290209171e49fe\", \"url\": \"/api/v1/collected-papers/khani-valizadeh-zarei-2026-iterated-beatty-extension/files/source?version=2\"}, \"work\": \"khani-valizadeh-zarei-2026-iterated-beatty-extension\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-5eaabed49241d06e6eb1dd41",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "70f6031d0349758424f0861ecb595c98b566927b5f4faeba95e384b11d78f0ea",
+    "bytes": 10602,
+    "locator": "quote_1: bytes 2337..2441 sha256 2140ca4d87c0ebbeab038a06144051ee726a32a9249405499b800e09493187f7"
+   },
+   "lean": "import Mathlib\n\n-- f_a(k) = floor(a k) on nonnegative integers (source Section 1)\nnoncomputable def bf (a : ℝ) (k : ℕ) : ℕ := ⌊a * (k : ℝ)⌋₊\n\n-- the KVZ test: conjunction (first) and (later) of the source\ndef kvzTest (a : ℝ) (n x : ℕ) : Prop :=\n  (1 - 1 / a < Int.fract ((x : ℝ) / a) ∧ Int.fract ((x : ℝ) / a) < 1) ∧\n  ∀ i : ℕ, 2 ≤ i → i ≤ n →\n    (1 - 2 / a < Int.fract ((x : ℝ) / a ^ i) - Int.fract ((x : ℝ) / a ^ (i - 1)) / a ∧\n     Int.fract ((x : ℝ) / a ^ i) - Int.fract ((x : ℝ) / a ^ (i - 1)) / a < 1 - 1 / a)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → ∃ k : ℕ, 0 < k ∧ (bf (Real.sqrt 2))^[n] k = 2) ∧\n  (∀ n : ℕ, 3 ≤ n → ¬ kvzTest (Real.sqrt 2) n 2)\n",
+   "target_sha256": "4712474973a8e79579cfabacbca9953733954cd8f2d87d77544d9e36e2848cb2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4712474973a8e79579cfabacbca9953733954cd8f2d87d77544d9e36e2848cb2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:57:27.512401604Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$f_a(k)=\\lfloor ak\\rfloor$ on nonnegative integers; $\\{t\\}=t-\\lfloor t\\rfloor$. The test at depth $n$ for target $x$ is the conjunction of (first) $1-1/a<\\{x/a\\}<1$ and (later) $1-2/a<\\{x/a^i\\}-\\{x/a^{i-1}\\}/a<1-1/a$ for $2\\le i\\le n$. 'Belongs to the iterate range' means $x=f_a^n(k)$ for some positive integer $k$.",
+     "domains": "$a=\\sqrt2$; $n$ positive integer (iterate range for all $n\\ge1$, failure for $n\\ge3$); $x=2$; $k$ positive integer.",
+     "quantifiers": "For every $n\\ge1$ there is $k>0$ with $f_a^n(k)=2$; and for every $n\\ge3$ the test for $x=2$ fails.",
+     "assumptions": "$a=\\sqrt2$ only.",
+     "conclusions": "$2$ is in the range of $f_{\\sqrt2}^n$ for every $n$ (it is a fixed point since $2<2\\sqrt2<3$), but the conjunction (first)-(later) is false for $x=2$ at every depth $n\\ge3$ (at $i=3$ the middle expression equals $1/a>1-1/a$).",
+     "boundaries": "Depths $n=1,2$: the test passes (not claimed to fail); failure claimed only for $n\\ge3$.",
+     "nonvacuity": "Fully explicit instance: $a=\\sqrt2$, $x=2$, $k=2$; $\\sqrt2$ is irrational and lies in $(1,(3+\\sqrt5)/2)$.",
+     "why_useful": "Answers Question 1 of Khani-Valizadeh-Zarei negatively: the test is not exact for all irrational $1<a<(3+\\sqrt5)/2$.",
+     "prerequisites": "Elementary: $2<2\\sqrt2<3$, $2/a^2=1$, $2/a^3=1/a$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Square-root-of-two counterexample to the iterated Beatty test",
+     "statement": "Let $f_a(k)=\\lfloor ak\\rfloor$ and $\\{t\\}=t-\\lfloor t\\rfloor$. The Khani–Valizadeh–Zarei (KVZ) test at depth $n$ for a target $x$ is the conjunction of $1-1/a<\\{x/a\\}<1$ and, for $2\\le i\\le n$, $1-2/a<\\{x/a^i\\}-\\{x/a^{i-1}\\}/a<1-1/a$. For $a=\\sqrt2$: for every $n\\ge1$ there is a positive integer $k$ with $f_a^n(k)=2$ (indeed $k=2$ is a fixed point), but for every $n\\ge3$ the KVZ test fails for $x=2$.",
+     "motivation": "Khani, Valizadeh and Zarei asked whether their fractional-part test for the range of iterated $\\lfloor ax\\rfloor$ stays exact for all irrational $1<a<(3+\\sqrt5)/2$. This gives an explicit negative answer.",
+     "credit": "Proved by Ma and Zhang in this note, answering Question 1 of Khani, Valizadeh and Zarei (arXiv:2607.12817). The paper reports a Lean proof for $n=3$.",
+     "contribution": "Since $2<2\\sqrt2<3$, $f_{\\sqrt2}(2)=2$, so 2 is in every iterate range. At depth $i=3$ the test expression equals $1/a>1-1/a$, so the test fails for every $n\\ge3$. Hence the test is not exact for all such $a$."
+    },
+    "zh": {
+     "title": "根号 2 处对迭代 Beatty 检验的反例",
+     "statement": "设 $f_a(k)=\\lfloor ak\\rfloor$,$\\{t\\}=t-\\lfloor t\\rfloor$。深度 $n$ 下目标 $x$ 的 Khani–Valizadeh–Zarei(KVZ)检验是以下条件的合取:$1-1/a<\\{x/a\\}<1$,且对 $2\\le i\\le n$ 有 $1-2/a<\\{x/a^i\\}-\\{x/a^{i-1}\\}/a<1-1/a$。取 $a=\\sqrt2$:对每个 $n\\ge1$,存在正整数 $k$ 使 $f_a^n(k)=2$(事实上 $k=2$ 是不动点),但对每个 $n\\ge3$,$x=2$ 不满足 KVZ 检验。",
+     "motivation": "Khani、Valizadeh 与 Zarei 曾问:其关于迭代 $\\lfloor ax\\rfloor$ 值域的分数部分检验,对所有无理数 $1<a<(3+\\sqrt5)/2$ 是否仍然精确。本结果给出明确的否定回答。",
+     "credit": "由 Ma 与 Zhang 在本文中证明,回答了 Khani、Valizadeh、Zarei 的问题 1(arXiv:2607.12817)。文中报告了 $n=3$ 的 Lean 证明。",
+     "contribution": "因 $2<2\\sqrt2<3$,故 $f_{\\sqrt2}(2)=2$,2 属于每个迭代值域。在 $i=3$ 时检验表达式等于 $1/a>1-1/a$,故对所有 $n\\ge3$ 检验失败。因此该检验并非对所有此类 $a$ 精确。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Fully explicit, elementary, and self-contained.",
+     "zh": "完全显式、初等且自成一体。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean kvzTest transcribes (first) and (later) exactly (strict inequalities, Int.fract, 2<=i<=n, with i-1 safe). The statement says that for every n>=1 there is k>0 with the n-th iterate of floor(sqrt2 * k) equal to 2, and that for every n>=3 the test fails at x=2. This is the Proposition, with 'every iterate range' read as n>=1, and it is nonvacuous and true (k=2 is a fixed point)."
+   },
+   "provenance": {
+    "whole_key": "146e662d47704a6e7baca2a5c9f7f66101a9e38c3b47fb848bb9053673f34d55",
+    "child_key": "04912e9105014ccba51d1b8102e0aa91d59046dbd4faafe78c55d6a6a4d9dbc1",
+    "whole_proposal_sha256": "dae8a62eeb363a0b042419699f27c885462a83a9e5ed97758b5a772b13319771",
+    "whole_audit_sha256": "d8013612753caa320afbd7efac68c282350b68e522ab5a7b37d4cf8d3cdcdc48",
+    "proposal_sha256": "1089d785d5518b93dd8b68774281f06668c2894c61768dc251a6c0bb7738b87c",
+    "audit_sha256": "4186c0000a9f1784179a2c46261a83445e58bd33ad523fdc87a2910f3ea69f17"
+   }
+  },
+  {
+   "id": "direct-ead4c6656602d0e0dcec0333",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "70f6031d0349758424f0861ecb595c98b566927b5f4faeba95e384b11d78f0ea",
+    "bytes": 10602,
+    "locator": "quote_1: bytes 3320..3698 sha256 6350a8d3ae401bf777bacd3ac6b962d46e35dda91f4df67669b105760d982d51"
+   },
+   "lean": "import Mathlib\n\n-- f_a(k) = floor(a k) on nonnegative integers (source Section 1)\nnoncomputable def bf (a : ℝ) (k : ℕ) : ℕ := ⌊a * (k : ℝ)⌋₊\n\n-- F = f_{a_1} ∘ ... ∘ f_{a_n}, f_{a_n} applied first (moduli a 1, ..., a n)\nnoncomputable def Fcomp (a : ℕ → ℝ) : ℕ → ℕ → ℕ\n  | 0, k => k\n  | n + 1, k => Fcomp a n (bf (a (n + 1)) k)\n\n-- P_i = a_1 ... a_i, P_0 = 1\nnoncomputable def Pp (a : ℕ → ℝ) (i : ℕ) : ℝ := ∏ j ∈ Finset.Icc 1 i, a j\n\n-- B_0 = 0, B_i = (1 + B_{i-1}) / a_i\nnoncomputable def Bb (a : ℕ → ℝ) : ℕ → ℝ\n  | 0 => 0\n  | i + 1 => (1 + Bb a i) / a (i + 1)\n\n-- y_0 = x, y_i = q_i + h_i with q_i = floor(x / P_i)\nnoncomputable def yy (a : ℕ → ℝ) (x : ℕ) (h : ℕ → ℕ) (i : ℕ) : ℕ :=\n  if i = 0 then x else ⌊(x : ℝ) / Pp a i⌋₊ + h i\n\n-- the chain condition (chain): 0 < a_i y_i - y_{i-1} < 1 for 1 <= i <= n\ndef chainOK (a : ℕ → ℝ) (n x : ℕ) (h : ℕ → ℕ) : Prop :=\n  ∀ i : ℕ, 1 ≤ i → i ≤ n →\n    (0 : ℝ) < a i * (yy a x h i : ℝ) - (yy a x h (i - 1) : ℝ) ∧\n    a i * (yy a x h i : ℝ) - (yy a x h (i - 1) : ℝ) < 1\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (a : ℕ → ℝ),\n    (∀ i : ℕ, 1 ≤ i → i ≤ n → 0 < a i ∧ Irrational (a i)) →\n    ∀ x : ℕ, 0 < x →\n      ((∃ k : ℕ, Fcomp a n k = x) ↔\n        ∃ h : ℕ → ℕ, (∀ i : ℕ, 1 ≤ i → i ≤ n → 1 ≤ h i ∧ h i ≤ ⌈Bb a i⌉₊) ∧ chainOK a n x h) ∧\n      (chainOK a n x (fun _ => 1) → ∃ k : ℕ, Fcomp a n k = x) ∧\n      ((∀ i : ℕ, 1 ≤ i → i ≤ n → Bb a i ≤ 1) →\n        (∃ k : ℕ, Fcomp a n k = x) → chainOK a n x (fun _ => 1))\n",
+   "target_sha256": "d1414d2eaa4238178d5f67930a00d49f1f92a5631088b61e4f0cc0640d5c235c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d1414d2eaa4238178d5f67930a00d49f1f92a5631088b61e4f0cc0640d5c235c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:57:34.559007607Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a_1,\\dots,a_n$ positive irrationals; $F=f_{a_1}\\circ\\cdots\\circ f_{a_n}$ with $f_{a_n}$ applied first, $f_a(k)=\\lfloor ak\\rfloor$. $P_0=1$, $B_0=0$, $P_i=a_1\\cdots a_i$, $q_i=\\lfloor x/P_i\\rfloor$, $B_i=(1+B_{i-1})/a_i$.",
+     "domains": "$n\\ge1$ integer; $a_i$ positive irrational reals; $x$ positive integer; $h_i$ integers.",
+     "quantifiers": "For all $n$, $a_1..a_n$, positive integer $x$: $x\\in F(\\mathbb N)$ iff there exist integers $h_1..h_n$ with $1\\le h_i\\le\\lceil B_i\\rceil$ satisfying chain for all $1\\le i\\le n$. Plus: all $h_i=1$ passing chain implies membership; if all $B_i\\le1$, membership implies the chain with all $h_i=1$.",
+     "assumptions": "$a_i>0$ irrational. No other hypotheses; the last clause assumes $B_i\\le1$ for all $i$.",
+     "conclusions": "The equivalence stated, together with sufficiency of $h\\equiv1$ and its necessity when all $B_i\\le1$.",
+     "boundaries": "Equality $B_i=\\lceil B_i\\rceil$ (integral $B_i$) is explicitly covered. $y_0=x$ (i.e. $h_0=0$).",
+     "nonvacuity": "E.g. $n=1$, $a_1=\\sqrt2$, $x=2$: $q_1=1$, $B_1=1/\\sqrt2$, $h_1=1$, $y_1=2$, and $0<2\\sqrt2-2<1$; $F(2)=2$.",
+     "why_useful": "Gives a finite exact membership test for iterated Beatty maps with different moduli (Question 2 of Khani-Valizadeh-Zarei).",
+     "prerequisites": "Elementary floor/fractional-part arithmetic and the irrationality of the $a_i$ (written proof in the paper)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact range test for iterated Beatty maps with mixed moduli",
+     "statement": "Let $a_1,\\dots,a_n$ be positive irrationals and $F=f_{a_1}\\circ\\cdots\\circ f_{a_n}$ ($f_{a_n}$ applied first, $f_a(k)=\\lfloor ak\\rfloor$). Put $P_i=a_1\\cdots a_i$ ($P_0=1$), $q_i=\\lfloor x/P_i\\rfloor$, $B_0=0$, $B_i=(1+B_{i-1})/a_i$. For a positive integer $x$: (1) $x$ lies in the range of $F$ iff there are integers $1\\le h_i\\le\\lceil B_i\\rceil$ such that, with $y_0=x$ and $y_i=q_i+h_i$, we have $0<a_iy_i-y_{i-1}<1$ for $1\\le i\\le n$; (2) if $h_i=1$ for all $i$ passes the chain, then $x$ is in the range; (3) if all $B_i\\le1$, membership implies the chain holds with all $h_i=1$.",
+     "motivation": "Answers Question 2 of Khani, Valizadeh and Zarei: a finite exact membership test when the iterated floor maps have different moduli.",
+     "credit": "Proved by Ma and Zhang in this note, extending the test of Khani, Valizadeh and Zarei to mixed moduli.",
+     "contribution": "The proof bounds the integer correction $h_i$ to each proposed preimage by $\\lceil B_i\\rceil$, which makes the search finite and the test exact. The choice $h_i=1$ is always sufficient, and necessary when all $B_i\\le1$."
+    },
+    "zh": {
+     "title": "混合模数迭代 Beatty 映射的精确值域检验",
+     "statement": "设 $a_1,\\dots,a_n$ 为正无理数,$F=f_{a_1}\\circ\\cdots\\circ f_{a_n}$(先作用 $f_{a_n}$,$f_a(k)=\\lfloor ak\\rfloor$)。令 $P_i=a_1\\cdots a_i$($P_0=1$),$q_i=\\lfloor x/P_i\\rfloor$,$B_0=0$,$B_i=(1+B_{i-1})/a_i$。对正整数 $x$:(1)$x$ 属于 $F$ 的值域当且仅当存在整数 $1\\le h_i\\le\\lceil B_i\\rceil$,使得取 $y_0=x$、$y_i=q_i+h_i$ 时对 $1\\le i\\le n$ 有 $0<a_iy_i-y_{i-1}<1$;(2)若全取 $h_i=1$ 满足该链,则 $x$ 在值域中;(3)若所有 $B_i\\le1$,则属于值域蕴含全取 $h_i=1$ 时该链成立。",
+     "motivation": "回答 Khani、Valizadeh、Zarei 的问题 2:当迭代取整映射的模数不同时,给出有限且精确的成员判定。",
+     "credit": "由 Ma 与 Zhang 在本文中证明,将 Khani、Valizadeh、Zarei 的检验推广到混合模数。",
+     "contribution": "证明通过用 $\\lceil B_i\\rceil$ 界定每个预像的整数修正 $h_i$,使搜索有限且检验精确。取 $h_i=1$ 总是充分的,当所有 $B_i\\le1$ 时也是必要的。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A general theorem needing careful floor arithmetic; it is the engine for the sharpness results.",
+     "zh": "需要细致取整运算的一般性定理,是锐度结果的基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Fcomp applies a_n first, Pp has P_0=1, Bb follows B_i=(1+B_{i-1})/a_i, and yy sets y_0=x and y_i=floor(x/P_i)+h_i. The chain is checked in R, and the ceil bound uses Nat.ceil on a positive real. The parenthesization gives exactly three conjuncts (the iff, sufficiency of h=1, and necessity of h=1 when all B_i<=1), as in the Theorem. Allowing k=0 in the range is harmless because x>0, and the irrationality and positivity hypotheses are kept on indices 1..n."
+   },
+   "provenance": {
+    "whole_key": "146e662d47704a6e7baca2a5c9f7f66101a9e38c3b47fb848bb9053673f34d55",
+    "child_key": "e933b633a6e847603e2cc35a957713d93579b10586cd5c3a919d214f0c1323b2",
+    "whole_proposal_sha256": "dae8a62eeb363a0b042419699f27c885462a83a9e5ed97758b5a772b13319771",
+    "whole_audit_sha256": "d8013612753caa320afbd7efac68c282350b68e522ab5a7b37d4cf8d3cdcdc48",
+    "proposal_sha256": "95e761a73d5e56433872821738469db201f43921a634bb551c00151de368c16c",
+    "audit_sha256": "e801b2fd1898ad5b4a14fe323894228d7c2f065e205ccabb078797279e8ae40d"
+   }
+  },
+  {
+   "id": "direct-9347c1549b3319b1d01af4e4",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "70f6031d0349758424f0861ecb595c98b566927b5f4faeba95e384b11d78f0ea",
+    "bytes": 10602,
+    "locator": "quote_1: bytes 6187..6439 sha256 625bd89fd60c5562fcfa5cee09a16a285bcb8a9b3cf3cca5bffd47656f4b4cf6"
+   },
+   "lean": "import Mathlib\n\n-- f_a(k) = floor(a k) on nonnegative integers (source Section 1)\nnoncomputable def bf (a : ℝ) (k : ℕ) : ℕ := ⌊a * (k : ℝ)⌋₊\n\n-- the KVZ test: conjunction (first) and (later) of the source\ndef kvzTest (a : ℝ) (n x : ℕ) : Prop :=\n  (1 - 1 / a < Int.fract ((x : ℝ) / a) ∧ Int.fract ((x : ℝ) / a) < 1) ∧\n  ∀ i : ℕ, 2 ≤ i → i ≤ n →\n    (1 - 2 / a < Int.fract ((x : ℝ) / a ^ i) - Int.fract ((x : ℝ) / a ^ (i - 1)) / a ∧\n     Int.fract ((x : ℝ) / a ^ i) - Int.fract ((x : ℝ) / a ^ (i - 1)) / a < 1 - 1 / a)\n\n-- S_n(a) = sum_{j=1}^n a^{-j}\nnoncomputable def Sn (a : ℝ) (n : ℕ) : ℝ := ∑ j ∈ Finset.Icc 1 n, (a ^ j)⁻¹\n\n-- test exact at depth n: for every positive integer x, x in range of f_a^n iff test passes\ndef kvzExact (a : ℝ) (n : ℕ) : Prop :=\n  ∀ x : ℕ, 0 < x → ((∃ k : ℕ, 0 < k ∧ (bf a)^[n] k = x) ↔ kvzTest a n x)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℝ, Irrational a → 1 < a →\n    ((∀ n : ℕ, 1 ≤ n → Sn a n ≤ 1 → kvzExact a n) ∧\n     (∀ n : ℕ, 1 ≤ n → 1 < Sn a n → Transcendental ℚ a →\n        {x : ℕ | 0 < x ∧ (∃ k : ℕ, 0 < k ∧ (bf a)^[n] k = x) ∧ ¬ kvzTest a n x}.Infinite))\n",
+   "target_sha256": "70a607cb0aad1fdcb88adbd511ef42a14a7e7ee94bd60104014a1127fbbfdb93",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "70a607cb0aad1fdcb88adbd511ef42a14a7e7ee94bd60104014a1127fbbfdb93",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:57:41.066754435Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$S_n(a)=\\sum_{j=1}^n a^{-j}$. The conjunction (first)-(later): $1-1/a<\\{x/a\\}<1$ and $1-2/a<\\{x/a^i\\}-\\{x/a^{i-1}\\}/a<1-1/a$ for $2\\le i\\le n$. 'Exact at depth $n$': for every positive integer $x$, $x=f_a^n(k)$ for some positive integer $k$ iff the conjunction holds.",
+     "domains": "$a>1$ irrational real; $n\\ge1$ integer; $x,k$ positive integers.",
+     "quantifiers": "For all irrational $a>1$ and all $n$: (i) $S_n(a)\\le1$ implies for all positive $x$, range membership iff conjunction; (ii) $S_n(a)>1$ and $a$ transcendental implies the set of positive integers in the range of $f_a^n$ failing the conjunction is infinite.",
+     "assumptions": "$a>1$ irrational; for (ii) additionally $a$ transcendental and $S_n(a)>1$.",
+     "conclusions": "(i) exactness; (ii) infinitely many positive range elements fail the conjunction.",
+     "boundaries": "$S_n(a)=1$ is included in the exact case (for irrational $a$ equality is possible, e.g. algebraic roots). Algebraic non-transcendental $a$ with $S_n>1$ is not addressed.",
+     "nonvacuity": "(i) any irrational $a>2$ has $S_n(a)<1$; (ii) e.g. $a=\\pi/2$ ($1.57$) transcendental with $S_2>1$. Part (i) at $a=\\sqrt2$ with $n=1,2$ ($S_2=0.707+0.5>1$ fails; $n=1$ gives $S_1<1$).",
+     "why_useful": "Shows the depth/modulus threshold of the Khani-Valizadeh-Zarei test is sharp: exact exactly when the first $n$ reciprocal powers sum to at most one, at least for transcendental moduli.",
+     "prerequisites": "Theorem on exact test with corrections (c2); for (ii) the extended Kronecker density theorem of Khani-Valizadeh-Zarei (arXiv:2110.01673, Thm 3.4), cited as known."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp depth threshold for exactness of the iterated Beatty test",
+     "statement": "Let $a>1$ be irrational, $n\\ge1$, $S_n(a)=\\sum_{j=1}^n a^{-j}$, $f_a(k)=\\lfloor ak\\rfloor$, $\\{t\\}=t-\\lfloor t\\rfloor$. The KVZ test for $x$ is: $1-1/a<\\{x/a\\}<1$ and, for $2\\le i\\le n$, $1-2/a<\\{x/a^i\\}-\\{x/a^{i-1}\\}/a<1-1/a$. The test is exact at depth $n$ if for every positive integer $x$: $x=f_a^n(k)$ for some positive integer $k$ iff the test holds. (i) If $S_n(a)\\le1$ the test is exact at depth $n$. (ii) If $S_n(a)>1$ and $a$ is transcendental, then infinitely many positive integers in the range of $f_a^n$ fail the test.",
+     "motivation": "Determines exactly when the KVZ test is valid at a given depth, in terms of the sum of reciprocal powers of the modulus.",
+     "credit": "Proved by Ma and Zhang in this note, using the KVZ test and the extended Kronecker density theorem of Khani, Valizadeh and Zarei (arXiv:2110.01673, Thm 3.4).",
+     "contribution": "Part (i) follows from the mixed-moduli theorem: when $S_n(a)\\le1$ all corrections equal 1. For (ii), when $S_n(a)>1$ some correction can exceed 1, and the density theorem for transcendental $a$ produces infinitely many range points that the test misses."
+    },
+    "zh": {
+     "title": "迭代 Beatty 检验精确性的锐利深度阈值",
+     "statement": "设 $a>1$ 为无理数,$n\\ge1$,$S_n(a)=\\sum_{j=1}^n a^{-j}$,$f_a(k)=\\lfloor ak\\rfloor$,$\\{t\\}=t-\\lfloor t\\rfloor$。$x$ 的 KVZ 检验为:$1-1/a<\\{x/a\\}<1$,且对 $2\\le i\\le n$ 有 $1-2/a<\\{x/a^i\\}-\\{x/a^{i-1}\\}/a<1-1/a$。若对每个正整数 $x$,($x=f_a^n(k)$ 对某正整数 $k$ 成立)当且仅当检验成立,则称检验在深度 $n$ 精确。(i)若 $S_n(a)\\le1$,则检验在深度 $n$ 精确。(ii)若 $S_n(a)>1$ 且 $a$ 为超越数,则 $f_a^n$ 值域中有无穷多个正整数不满足检验。",
+     "motivation": "按模数倒数幂之和,精确刻画 KVZ 检验在给定深度何时有效。",
+     "credit": "由 Ma 与 Zhang 在本文中证明,使用 KVZ 检验及 Khani、Valizadeh、Zarei 的扩展 Kronecker 稠密性定理(arXiv:2110.01673,定理 3.4)。",
+     "contribution": "(i)由混合模数定理得出:当 $S_n(a)\\le1$ 时所有修正均为 1。(ii)当 $S_n(a)>1$ 时某些修正可超过 1,对超越数 $a$,稠密性定理给出无穷多个被检验漏掉的值域点。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Main sharpness theorem; part (i) is approachable once the mixed-moduli test is known.",
+     "zh": "主要锐度定理;掌握混合模数检验后 (i) 部分较易。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-ead4c6656602d0e0dcec0333"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "kvzExact encodes 'exact at depth n' as an iff over all positive x, with range membership by a positive k. Part (i) assumes S_n<=1 (equality included), and part (ii) assumes S_n>1 and Transcendental over Q, then concludes that the set of positive range elements failing the test is infinite. Both match the Theorem, with a>1 irrational and n>=1 as the domain."
+   },
+   "provenance": {
+    "whole_key": "146e662d47704a6e7baca2a5c9f7f66101a9e38c3b47fb848bb9053673f34d55",
+    "child_key": "b407ea79023ef28f0c9460a800744193590c12d27282b557ac22a9b512e1744b",
+    "whole_proposal_sha256": "dae8a62eeb363a0b042419699f27c885462a83a9e5ed97758b5a772b13319771",
+    "whole_audit_sha256": "d8013612753caa320afbd7efac68c282350b68e522ab5a7b37d4cf8d3cdcdc48",
+    "proposal_sha256": "f8a7c62fca886a673506baf3f7ca45d7c82b4e86db0325f859f649830e14eb03",
+    "audit_sha256": "d4ca95f08fc6aa645571262e707915e5e50defcc09ccf5dd615cbc73fd14053b"
+   }
+  },
+  {
+   "id": "direct-fe8337a8b8059130bf0e02ad",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "70f6031d0349758424f0861ecb595c98b566927b5f4faeba95e384b11d78f0ea",
+    "bytes": 10602,
+    "locator": "quote_1: bytes 7572..7751 sha256 bfd975b50be0389afbadb8bca533d2d77e8ee61c0e4525c80d277483d91c7ea9"
+   },
+   "lean": "import Mathlib\n\n-- f_a(k) = floor(a k) on nonnegative integers (source Section 1)\nnoncomputable def bf (a : ℝ) (k : ℕ) : ℕ := ⌊a * (k : ℝ)⌋₊\n\n-- the KVZ test: conjunction (first) and (later) of the source\ndef kvzTest (a : ℝ) (n x : ℕ) : Prop :=\n  (1 - 1 / a < Int.fract ((x : ℝ) / a) ∧ Int.fract ((x : ℝ) / a) < 1) ∧\n  ∀ i : ℕ, 2 ≤ i → i ≤ n →\n    (1 - 2 / a < Int.fract ((x : ℝ) / a ^ i) - Int.fract ((x : ℝ) / a ^ (i - 1)) / a ∧\n     Int.fract ((x : ℝ) / a ^ i) - Int.fract ((x : ℝ) / a ^ (i - 1)) / a < 1 - 1 / a)\n\n-- S_n(a) = sum_{j=1}^n a^{-j}\nnoncomputable def Sn (a : ℝ) (n : ℕ) : ℝ := ∑ j ∈ Finset.Icc 1 n, (a ^ j)⁻¹\n\n-- test exact at depth n: for every positive integer x, x in range of f_a^n iff test passes\ndef kvzExact (a : ℝ) (n : ℕ) : Prop :=\n  ∀ x : ℕ, 0 < x → ((∃ k : ℕ, 0 < k ∧ (bf a)^[n] k = x) ↔ kvzTest a n x)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 2 ≤ n → ∃! s : ℝ, 1 < s ∧ s < 2 ∧ Sn s n = 1) ∧\n  (∀ s : ℕ → ℝ, (∀ n : ℕ, 2 ≤ n → 1 < s n ∧ s n < 2 ∧ Sn (s n) n = 1) →\n    (∀ n : ℕ, 2 ≤ n →\n      IsLeast {c : ℝ | 1 < c ∧ ∀ a : ℝ, Irrational a → c ≤ a → kvzExact a n} (s n)) ∧\n    (∀ n : ℕ, 2 ≤ n → s n < s (n + 1)) ∧\n    Filter.Tendsto s Filter.atTop (nhds 2))\n",
+   "target_sha256": "b5b75209ef8201e675b84ac788dc8d91f02a10d45485ba5fd9a1961a82a85b25",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b5b75209ef8201e675b84ac788dc8d91f02a10d45485ba5fd9a1961a82a85b25",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:57:47.593267036Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$S_n(a)=\\sum_{j=1}^n a^{-j}$; exactness at depth $n$ as in the sharpness theorem (test conjunction (first)-(later) equivalent to range membership for all positive integers $x$). A 'lower cutoff' is $c>1$ such that the test is exact at depth $n$ for every irrational $a\\ge c$.",
+     "domains": "$n\\ge2$ integer; $s_n,c$ real in $(1,\\infty)$; $a$ irrational real.",
+     "quantifiers": "For every $n\\ge2$ there is a unique $s_n\\in(1,2)$ with $S_n(s_n)=1$; $s_n$ is the least $c>1$ such that for all irrational $a\\ge c$ the test is exact at depth $n$; $s_n<s_{n+1}$ and $s_n\\to2$.",
+     "assumptions": "$n\\ge2$.",
+     "conclusions": "Existence and uniqueness of the root, leastness of the cutoff, strict increase in $n$, and convergence to $2$.",
+     "boundaries": "$n=1$ excluded ($S_1(a)=1/a<1$ for $a>1$, no root in $(1,2)$). Cutoff $c\\le1$ excluded from the family by requiring $c>1$ (moduli must exceed 1 in the test).",
+     "nonvacuity": "$n=2$: $s_2$ is the root of $a^2-a-1=0$, the golden ratio $\\approx1.618$ in $(1,2)$.",
+     "why_useful": "Gives the exact threshold of validity of the test as a function of depth, covering every irrational $a>2$.",
+     "prerequisites": "Sharpness theorem (c4), existence of transcendentals in any interval, monotonic continuity of $S_n$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Optimal lower cutoffs for the test increase to two",
+     "statement": "With $S_n(a)=\\sum_{j=1}^n a^{-j}$ and exactness at depth $n$ as in the sharpness theorem: for every $n\\ge2$ there is a unique $s_n\\in(1,2)$ with $S_n(s_n)=1$. It is the least $c>1$ such that the KVZ test is exact at depth $n$ for every irrational $a\\ge c$. Moreover $s_n<s_{n+1}$ and $s_n\\to2$.",
+     "motivation": "Gives the exact range of moduli on which the test is valid at each depth; every irrational $a>2$ is covered at all depths.",
+     "credit": "Proved by Ma and Zhang in this note, as a corollary of the sharpness theorem. For $n=2$, $s_2$ is the golden ratio.",
+     "contribution": "Existence and uniqueness of $s_n$ follow from monotonicity and continuity of $S_n$, with $S_n(1)=n>1$ and $S_n(2)<1$. Leastness comes from the sharpness theorem, using transcendentals just below $s_n$. Monotonicity in $n$ and the limit follow from adding a term to $S_n$."
+    },
+    "zh": {
+     "title": "最优下界截断值递增趋于 2",
+     "statement": "设 $S_n(a)=\\sum_{j=1}^n a^{-j}$,深度 $n$ 的精确性如锐度定理中所定义:对每个 $n\\ge2$,存在唯一的 $s_n\\in(1,2)$ 使 $S_n(s_n)=1$;它是使 KVZ 检验对所有无理数 $a\\ge c$ 在深度 $n$ 精确的最小 $c>1$。此外 $s_n<s_{n+1}$ 且 $s_n\\to2$。",
+     "motivation": "给出在每个深度检验有效的模数范围;每个无理数 $a>2$ 在所有深度都被覆盖。",
+     "credit": "由 Ma 与 Zhang 在本文中作为锐度定理的推论证明。$n=2$ 时 $s_2$ 为黄金比。",
+     "contribution": "由 $S_n$ 的单调性与连续性及 $S_n(1)=n>1$、$S_n(2)<1$ 得 $s_n$ 的存在唯一性。最小性来自锐度定理(在 $s_n$ 下方取超越数)。关于 $n$ 的单调性与极限由 $S_n$ 增加一项得出。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Combines the sharpness theorem with analysis of the roots and a limit.",
+     "zh": "结合锐度定理与根的分析及极限。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-9347c1549b3319b1d01af4e4"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct gives existence and uniqueness of the root in (1,2) for n>=2, which holds because S_n(1)=n>1 and S_n(2)<1. The second conjunct quantifies over any choice of roots s and asserts IsLeast of the set of cutoffs c>1 for which every irrational a>=c is exact at depth n. It also asserts strict increase and convergence to 2. This is faithful to the Corollary, reading 'increase' as strict, and the quantification over s is equivalent to naming the root because of uniqueness."
+   },
+   "provenance": {
+    "whole_key": "146e662d47704a6e7baca2a5c9f7f66101a9e38c3b47fb848bb9053673f34d55",
+    "child_key": "b86b6064d2f7cdd592e9c63d0a7fc2c3604511deaa7f52ea593ec5f17c99d1bf",
+    "whole_proposal_sha256": "dae8a62eeb363a0b042419699f27c885462a83a9e5ed97758b5a772b13319771",
+    "whole_audit_sha256": "d8013612753caa320afbd7efac68c282350b68e522ab5a7b37d4cf8d3cdcdc48",
+    "proposal_sha256": "7a99bac9a8efe1310725eeacbe33d31c356a6a928dd6ae728a5ebd7b6d93a7c2",
+    "audit_sha256": "1d43c8855c1073361a04db51eb18bbd22794ac597f89ff6e930691708e967c3f"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Alternating-word corollary of the mixed-moduli test",
+   "reason": "supporting_only: a direct specialization of the range theorem (c2) to alternating moduli; 'gives a test using only fractional parts' is an informal remark, and 'both moduli exceed 2 gives corrections one' follows from B_i<1 by an induction in the proof."
+  }
+ ]
+}

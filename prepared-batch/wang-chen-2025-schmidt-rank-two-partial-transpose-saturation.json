@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "wang-chen-2025-schmidt-rank-two-partial-transpose-saturation",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25452731-saturation-of-the-partial-transpose-rank-bound-at-schmidt-rank-two",
+  "revision": "1a6d5520f5afb7f3126e904556804399f9be1c46",
+  "tree": "7d61cf150d3c6d9b2bebd0d0c25dd23adff8652b"
+ },
+ "archive_sha256": "8f627581e12e91f7257acce63b1153c2899fc7381e5b63edd812fb300c6c357e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25452731\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25452732\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9773, \"sha256\": \"8f627581e12e91f7257acce63b1153c2899fc7381e5b63edd812fb300c6c357e\", \"url\": \"/api/v1/collected-papers/wang-chen-2025-schmidt-rank-two-partial-transpose-saturation/files/source?version=1\"}, \"work\": \"wang-chen-2025-schmidt-rank-two-partial-transpose-saturation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-d3714c458c28cd175c2181dd",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "4756a4a3874a048f3263fc939319667aba4073a845cbdd990ad8d0f5f6595e41",
+    "bytes": 16406,
+    "locator": "quote_1: bytes 2898..2965 sha256 80234ba5d74b25a878689397ec22f3c4ec2802ab9b8b13387c09de07608747bc"
+   },
+   "lean": "import Mathlib\n\n/-- tensor `X = A1 ⊗ B1 + A2 ⊗ B2` (source Section 1) -/\ndef tX {mA nA mB nB : ℕ} (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ) :\n    Matrix (Fin mA × Fin mB) (Fin nA × Fin nB) ℂ :=\n  Matrix.kroneckerMap (· * ·) A1 B1 + Matrix.kroneckerMap (· * ·) A2 B2\n\n/-- partial transpose on the first factor, `X^Γ = A1^T ⊗ B1 + A2^T ⊗ B2` -/\ndef tXG {mA nA mB nB : ℕ} (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ) :\n    Matrix (Fin nA × Fin mB) (Fin mA × Fin nB) ℂ :=\n  Matrix.kroneckerMap (· * ·) A1.transpose B1 + Matrix.kroneckerMap (· * ·) A2.transpose B2\n\n/-- `h = rank [M1 M2]` -/\nnoncomputable def hRk {m n : ℕ} (M1 M2 : Matrix (Fin m) (Fin n) ℂ) : ℕ := (Matrix.fromCols M1 M2).rank\n/-- `v = rank [M1; M2]` -/\nnoncomputable def vRk {m n : ℕ} (M1 M2 : Matrix (Fin m) (Fin n) ℂ) : ℕ := (Matrix.fromRows M1 M2).rank\n\ndef wishpool_target_prop : Prop :=\n  ∀ (mA nA mB nB : ℕ) (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ),\n    LinearIndependent ℂ ![A1, A2] → LinearIndependent ℂ ![B1, B2] →\n    ((tXG A1 A2 B1 B2).rank = 2 * (tX A1 A2 B1 B2).rank ↔\n      ((vRk A1 A2 = 2 * hRk A1 A2 ∧ vRk B1 B2 = 2 * hRk B1 B2) ∨\n       (hRk A1 A2 = 2 * vRk A1 A2 ∧ hRk B1 B2 = 2 * vRk B1 B2))) ∧\n    ((vRk A1 A2 = 2 * hRk A1 A2 ∧ vRk B1 B2 = 2 * hRk B1 B2) →\n       (tX A1 A2 B1 B2).rank = hRk A1 A2 * hRk B1 B2) ∧\n    ((hRk A1 A2 = 2 * vRk A1 A2 ∧ hRk B1 B2 = 2 * vRk B1 B2) →\n       (tX A1 A2 B1 B2).rank = vRk A1 A2 * vRk B1 B2)\n",
+   "target_sha256": "ff805a3eaf8b1ba2fb1a6a260d82ec96f9730ed7d7064f0fbf127d17ac235021",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ff805a3eaf8b1ba2fb1a6a260d82ec96f9730ed7d7064f0fbf127d17ac235021",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T19:02:20.624186190Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "X = A_1⊗B_1 + A_2⊗B_2 (Kronecker products), X^Γ = A_1^T⊗B_1 + A_2^T⊗B_2 (partial transpose on the first factor, ordinary transpose). For M=A,B: h_M = rank [M_1 M_2] (horizontal concatenation), v_M = rank of [M_1; M_2] (vertical concatenation).",
+     "domains": "m_A,n_A,m_B,n_B natural numbers; A_i complex m_A×n_A matrices, B_i complex m_B×n_B matrices.",
+     "quantifiers": "For all sizes and all matrices A_1,A_2,B_1,B_2 satisfying the hypotheses: (rank X^Γ = 2 rank X) iff (criterion), and in the first case rank X = h_A h_B, in the second rank X = v_A v_B.",
+     "assumptions": "Schmidt rank two: (A_1,A_2) linearly independent over C and (B_1,B_2) linearly independent over C.",
+     "conclusions": "rank X^Γ = 2 rank X iff (v_A=2h_A and v_B=2h_B) or (h_A=2v_A and h_B=2v_B). If v_A=2h_A and v_B=2h_B then rank X = h_A h_B; if h_A=2v_A and h_B=2v_B then rank X = v_A v_B.",
+     "boundaries": "Rectangular sizes of any dimension (including 1-row/column cases); independence excludes zero coefficients, so all h,v are positive. Both cases cannot hold simultaneously with positive ranks.",
+     "nonvacuity": "Source example: A_i=E_{1i}^{2,d}, B_i=E_{1i}^{2,2} for d=2,3 are independent with (h,v)=(1,2) for both pairs, satisfying the first alternative; ranks are (1,2).",
+     "why_useful": "Resolves Wang and Chen's open problem of when partial transpose doubles the rank (saturation of the Song–Chen–Sun–Hu bound), in all dimensions, and corrects earlier exclusions in the literature.",
+     "prerequisites": "Kronecker canonical form of pencils, rank table for pairs of singular blocks (eq. table), regular pencils equivalent to their transposes."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exactly when partial transpose doubles the rank of a Schmidt-rank-two matrix",
+     "statement": "Let $A_1,A_2$ be complex $m_A\\times n_A$ matrices and $B_1,B_2$ complex $m_B\\times n_B$ matrices, with $(A_1,A_2)$ linearly independent over $\\mathbb C$ and $(B_1,B_2)$ linearly independent over $\\mathbb C$. Put $X=A_1\\otimes B_1+A_2\\otimes B_2$ (Kronecker products) and $X^\\Gamma=A_1^T\\otimes B_1+A_2^T\\otimes B_2$. For $M\\in\\{A,B\\}$ let $h_M=\\operatorname{rank}[M_1\\ M_2]$ (horizontal concatenation) and $v_M=\\operatorname{rank}\\begin{bmatrix}M_1\\\\M_2\\end{bmatrix}$ (vertical concatenation). Then $\\operatorname{rank}X^\\Gamma=2\\operatorname{rank}X$ if and only if ($v_A=2h_A$ and $v_B=2h_B$) or ($h_A=2v_A$ and $h_B=2v_B$). Moreover, if $v_A=2h_A$ and $v_B=2h_B$ then $\\operatorname{rank}X=h_Ah_B$, and if $h_A=2v_A$ and $h_B=2v_B$ then $\\operatorname{rank}X=v_Av_B$.",
+     "motivation": "For $X$ of Schmidt rank two, the partial transpose satisfies $\\operatorname{rank}X^\\Gamma\\le2\\operatorname{rank}X$. Knowing when this bound is attained, in all rectangular dimensions, is a natural question about how much the partial transpose can increase rank.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers the open problem of Wang and Chen (arXiv:2508.18644v1, §VI, p. 20), and builds on the bound of Song, Chen, Sun and Hu, work of Tan and of Wang and Chen, the Kronecker canonical form, and rank computations of Kosir and De Teran et al.",
+     "contribution": "The proof puts each pencil $A_1+tA_2$, $B_1+tB_2$ in Kronecker canonical form and computes ranks of $X$ and $X^\\Gamma$ on pairs of Kronecker blocks using a rank table. Regular pencils are equivalent to their transposes, so only singular blocks change the rank. Summing the block contributions gives the criterion in terms of the horizontal and vertical concatenation ranks. An example with $A_i=E_{1i}^{2,d}$, $B_i=E_{1i}^{2,2}$ shows the first alternative occurs."
+    },
+    "zh": {
+     "title": "当且仅当何时部分转置使施密特秩为二的矩阵的秩加倍",
+     "statement": "设 $A_1,A_2$ 为复 $m_A\\times n_A$ 矩阵，$B_1,B_2$ 为复 $m_B\\times n_B$ 矩阵，且 $(A_1,A_2)$ 与 $(B_1,B_2)$ 在 $\\mathbb C$ 上各自线性无关。令 $X=A_1\\otimes B_1+A_2\\otimes B_2$（Kronecker 积），$X^\\Gamma=A_1^T\\otimes B_1+A_2^T\\otimes B_2$。对 $M\\in\\{A,B\\}$，令 $h_M=\\operatorname{rank}[M_1\\ M_2]$（水平拼接），$v_M=\\operatorname{rank}\\begin{bmatrix}M_1\\\\M_2\\end{bmatrix}$（竖直拼接）。则 $\\operatorname{rank}X^\\Gamma=2\\operatorname{rank}X$ 当且仅当（$v_A=2h_A$ 且 $v_B=2h_B$）或（$h_A=2v_A$ 且 $h_B=2v_B$）。此外，若 $v_A=2h_A$ 且 $v_B=2h_B$，则 $\\operatorname{rank}X=h_Ah_B$；若 $h_A=2v_A$ 且 $h_B=2v_B$，则 $\\operatorname{rank}X=v_Av_B$。",
+     "motivation": "对施密特秩为二的 $X$，部分转置满足 $\\operatorname{rank}X^\\Gamma\\le2\\operatorname{rank}X$。在所有矩形维数下确定该界何时取到，是关于部分转置最多能使秩增大多少的自然问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Wang 和 Chen 的开放问题（arXiv:2508.18644v1，§VI，第20页），并建立在 Song、Chen、Sun、Hu 的界、Tan 以及 Wang 和 Chen 的工作、Kronecker 标准型以及 Kosir 与 De Teran 等人的秩计算之上。",
+     "contribution": "证明把两个矩阵束 $A_1+tA_2$、$B_1+tB_2$ 化为 Kronecker 标准型，并用秩表在 Kronecker 块对上计算 $X$ 与 $X^\\Gamma$ 的秩。正则矩阵束与其转置等价，故只有奇异块改变秩。对各块贡献求和即得用水平与竖直拼接秩表示的判据。例子 $A_i=E_{1i}^{2,d}$、$B_i=E_{1i}^{2,2}$ 表明第一种情形确实出现。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "This is the headline result, with a statement that needs only ranks of concatenated matrices and no Kronecker form.",
+     "zh": "这是核心结果，其陈述只需拼接矩阵的秩，无需 Kronecker 标准型。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement defines X and X^Γ exactly as in the source (Kronecker sums, transpose on the first factor), h as the rank of fromCols and v as the rank of fromRows, and assumes independence of both pairs via LinearIndependent ℂ ![A1,A2] and ![B1,B2]. The conclusion is the source's iff plus the two rank-value implications, in ℕ with no subtraction, over all rectangular sizes. The hypotheses are satisfiable (e.g. the source example), so the statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "d6e13f442cc7f7f1ca4aa5955f110d4f3e65db03e40b6228fce2475d0f57bdc7",
+    "child_key": "90411b8526143c907426a43140125c07353402cd44d83c9ce9be04e3e522cd98",
+    "whole_proposal_sha256": "f2c3da6ff3fdd7ad06b29bb80dd603b4e083b61d4a7b4078cd7b22cf3feac314",
+    "whole_audit_sha256": "6e44683a0bd5a92e430b0173de789eaa84e6f301f9234147425243e8e97a5227",
+    "proposal_sha256": "5643c00b003af98ea5cf864eb6491476075d8243897245f210b667622006a585",
+    "audit_sha256": "fff6225bc4ba965ab0e9306c248b985626275f9561867cf020f22203bb94c8d4"
+   }
+  },
+  {
+   "id": "direct-11a76c3539c89c2c2adc927b",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "4756a4a3874a048f3263fc939319667aba4073a845cbdd990ad8d0f5f6595e41",
+    "bytes": 16406,
+    "locator": "quote_1: bytes 11207..11281 sha256 48c3021a951b0f37c2f044ed93fcef0459baec1c799ad6808eb0ab4fb5fd8f7e"
+   },
+   "lean": "import Mathlib\n\n/-- Kronecker blocks (source Section 2): right singular `R_r = (E_r,F_r)` of size `r × (r+1)`,\nleft singular `L_r = (E_r^T,F_r^T)`, zero blocks, and regular square pencils. -/\ninductive Blk where\n  | R (r : ℕ)\n  | L (r : ℕ)\n  | Z (m n : ℕ)\n  | Reg (d : ℕ) (M1 M2 : Matrix (Fin d) (Fin d) ℂ)\n\ndef Blk.nr : Blk → ℕ\n  | .R r => r\n  | .L r => r + 1\n  | .Z m _ => m\n  | .Reg d _ _ => d\n\ndef Blk.nc : Blk → ℕ\n  | .R r => r + 1\n  | .L r => r\n  | .Z _ n => n\n  | .Reg d _ _ => d\n\n/-- first coefficient: `E_r = [I_r 0]`, `E_r^T`, `0`, `M1` -/\ndef Blk.e1 : (b : Blk) → Matrix (Fin b.nr) (Fin b.nc) ℂ\n  | .R _ => Matrix.of fun i j => if j.val = i.val then 1 else 0\n  | .L _ => Matrix.of fun i j => if i.val = j.val then 1 else 0\n  | .Z _ _ => 0\n  | .Reg _ M1 _ => M1\n\n/-- second coefficient: `F_r = [0 I_r]`, `F_r^T`, `0`, `M2` -/\ndef Blk.e2 : (b : Blk) → Matrix (Fin b.nr) (Fin b.nc) ℂ\n  | .R _ => Matrix.of fun i j => if j.val = i.val + 1 then 1 else 0\n  | .L _ => Matrix.of fun i j => if i.val = j.val + 1 then 1 else 0\n  | .Z _ _ => 0\n  | .Reg _ _ M2 => M2\n\n/-- regular blocks have an invertible scalar combination of their coefficients -/\ndef Blk.valid : Blk → Prop\n  | .Reg d M1 M2 => ∃ a c : ℂ, IsUnit (a • M1 + c • M2).det\n  | _ => True\n\n/-- sign `ε`: `1` for right, `-1` for left singular blocks, `0` otherwise -/\ndef Blk.eps : Blk → ℤ\n  | .R _ => 1\n  | .L _ => -1\n  | _ => 0\n\n/-- index `r` of singular blocks (`0` for others) -/\ndef Blk.idx : Blk → ℕ\n  | .R r => r\n  | .L r => r\n  | _ => 0\n\n/-- The pair `(A1,A2)` is equivalent (invertible row and column operations applied to both\ncoefficients) to the block diagonal pair of the blocks `b`, all blocks being valid. -/\ndef HasKCF {mA nA : ℕ} (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) {N : ℕ} (b : Fin N → Blk) : Prop :=\n  (∀ i, (b i).valid) ∧\n  ∃ (P : Matrix (Fin mA) (Σ i, Fin (b i).nr) ℂ) (P' : Matrix (Σ i, Fin (b i).nr) (Fin mA) ℂ)\n    (Q : Matrix (Σ i, Fin (b i).nc) (Fin nA) ℂ) (Q' : Matrix (Fin nA) (Σ i, Fin (b i).nc) ℂ),\n    P * P' = 1 ∧ P' * P = 1 ∧ Q * Q' = 1 ∧ Q' * Q = 1 ∧\n    A1 = P * Matrix.blockDiagonal' (fun i => (b i).e1) * Q ∧\n    A2 = P * Matrix.blockDiagonal' (fun i => (b i).e2) * Q\n\n/-- tensor `X = A1 ⊗ B1 + A2 ⊗ B2` -/\ndef tX {mA nA mB nB : ℕ} (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ) :\n    Matrix (Fin mA × Fin mB) (Fin nA × Fin nB) ℂ :=\n  Matrix.kroneckerMap (· * ·) A1 B1 + Matrix.kroneckerMap (· * ·) A2 B2\n\n/-- partial transpose on the first factor, `X^Γ = A1^T ⊗ B1 + A2^T ⊗ B2` -/\ndef tXG {mA nA mB nB : ℕ} (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ) :\n    Matrix (Fin nA × Fin mB) (Fin mA × Fin nB) ℂ :=\n  Matrix.kroneckerMap (· * ·) A1.transpose B1 + Matrix.kroneckerMap (· * ·) A2.transpose B2\n\ndef wishpool_target_prop : Prop :=\n  ∀ (mA nA mB nB : ℕ) (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ)\n    (NA NB : ℕ) (bA : Fin NA → Blk) (bB : Fin NB → Blk),\n    LinearIndependent ℂ ![A1, A2] → LinearIndependent ℂ ![B1, B2] →\n    HasKCF A1 A2 bA → HasKCF B1 B2 bB →\n    ((tXG A1 A2 B1 B2).rank : ℤ) - (tX A1 A2 B1 B2).rank\n        = ∑ i, ∑ j, (bA i).eps * (bB j).eps * ((min (bA i).idx (bB j).idx : ℕ) : ℤ) ∧\n    ((tXG A1 A2 B1 B2).rank : ℤ) - (tX A1 A2 B1 B2).rank\n        = ∑ k ∈ Finset.Icc 1 (∑ i, (bA i).idx + ∑ j, (bB j).idx),\n            (∑ i, if k ≤ (bA i).idx then (bA i).eps else 0) *\n            (∑ j, if k ≤ (bB j).idx then (bB j).eps else 0)\n",
+   "target_sha256": "1b2c1a5f55066ce41b99f47425000dc0189bf7dde59723ce7acf34ee8e8ed9d0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1b2c1a5f55066ce41b99f47425000dc0189bf7dde59723ce7acf34ee8e8ed9d0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T19:02:28.476569370Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Kronecker canonical form of the pencil A_1+tA_2 (resp. B_1+tB_2): blocks are right singular R_r=(E_r,F_r), E_r=[I_r 0], F_r=[0 I_r] of size r×(r+1); left singular L_r=(E_r^T,F_r^T); zero blocks; regular square blocks (some scalar combination of coefficients invertible). Each pair is equivalent (invertible row/column operations applied simultaneously to both coefficients) to the block diagonal pair. For positive singular block i of the first pencil: index r_i, sign ε_i=+1 for right, −1 for left; likewise s_j, η_j for the second. d_A(k)=Σ_{r_i≥k} ε_i, d_B(k)=Σ_{s_j≥k} η_j.",
+     "domains": "Complex matrices of arbitrary finite rectangular sizes; block indices natural numbers; sums finite; integer-valued difference.",
+     "quantifiers": "For all independent pairs (A_1,A_2),(B_1,B_2) and any Kronecker decomposition of each: rank X^Γ − rank X (as an integer) = Σ_{i,j} ε_iη_j min(r_i,s_j) = Σ_{k≥1} d_A(k)d_B(k).",
+     "assumptions": "Hypotheses of the main theorem: independence of (A_1,A_2) and of (B_1,B_2).",
+     "conclusions": "Both displayed equalities for the integer rank X^Γ − rank X; hence ranks are equal iff Σ_k d_A(k)d_B(k)=0.",
+     "boundaries": "Index-0 singular blocks contribute 0 to both sums (min with 0, and k≥1 only), so they may be included or omitted; regular and zero blocks have ε=0.",
+     "nonvacuity": "Source example: R_1⊕L_1 in the first pencil and R_s in the second give defect 0 by cancellation; any independent pair has a Kronecker form.",
+     "why_useful": "Gives an exact formula for the rank defect and a computable criterion for rank preservation, extending the saturation criterion.",
+     "prerequisites": "Rank table (eq. table) for pairs of Kronecker blocks, regular pencils equivalent to transposes, Kronecker canonical form."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Signed block-count formula for the change in rank under partial transpose",
+     "statement": "Fix independent pairs $(A_1,A_2)$ and $(B_1,B_2)$ of complex rectangular matrices, and Kronecker canonical forms of the pencils $A_1+tA_2$ and $B_1+tB_2$ (the pair is simultaneously equivalent, by invertible row and column operations applied to both coefficients, to a block-diagonal pair). Blocks are: right singular $R_r=(E_r,F_r)$ with $E_r=[I_r\\ 0]$, $F_r=[0\\ I_r]$ of size $r\\times(r+1)$; left singular $L_r=(E_r^T,F_r^T)$; zero blocks; and regular square blocks (some scalar combination of the coefficients is invertible). For a singular block of index $r_i$ in the first pencil put $\\varepsilon_i=+1$ if right and $-1$ if left, and likewise $s_j,\\eta_j$ for the second; regular and zero blocks have sign $0$. Let $d_A(k)=\\sum_{r_i\\ge k}\\varepsilon_i$ and $d_B(k)=\\sum_{s_j\\ge k}\\eta_j$. Then, as an integer, $\\operatorname{rank}X^\\Gamma-\\operatorname{rank}X=\\sum_{i,j}\\varepsilon_i\\eta_j\\min(r_i,s_j)=\\sum_{k\\ge1}d_A(k)d_B(k)$, where $X=A_1\\otimes B_1+A_2\\otimes B_2$ and $X^\\Gamma=A_1^T\\otimes B_1+A_2^T\\otimes B_2$. In particular the ranks are equal iff $\\sum_k d_A(k)d_B(k)=0$.",
+     "motivation": "Beyond asking when the rank doubles, one wants the exact change of rank under partial transpose, and a computable test for when rank is preserved.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary in the note, using the Kronecker canonical form and the rank table for pairs of blocks computed there; it extends the answer to the open problem of Wang and Chen (arXiv:2508.18644v1, §VI).",
+     "contribution": "Using the rank table for pairs of Kronecker blocks and the fact that regular pencils are equivalent to their transposes, each pair of singular blocks contributes $\\pm\\min(r_i,s_j)$ to the rank defect, with sign given by the product of the right/left signs. Regrouping the sum by thresholds $k$ gives the second form $\\sum_k d_A(k)d_B(k)$."
+    },
+    "zh": {
+     "title": "部分转置下秩变化的带符号块计数公式",
+     "statement": "固定复矩形矩阵的线性无关对 $(A_1,A_2)$、$(B_1,B_2)$，以及矩阵束 $A_1+tA_2$、$B_1+tB_2$ 的 Kronecker 标准型（即该对在对两个系数同时作可逆行、列变换下等价于分块对角对）。块包括：右奇异块 $R_r=(E_r,F_r)$，$E_r=[I_r\\ 0]$，$F_r=[0\\ I_r]$，大小 $r\\times(r+1)$；左奇异块 $L_r=(E_r^T,F_r^T)$；零块；以及正则方块（系数的某个标量组合可逆）。对第一个束中指标为 $r_i$ 的奇异块，右块取 $\\varepsilon_i=+1$，左块取 $-1$；对第二个束类似记 $s_j,\\eta_j$；正则块与零块符号为 $0$。令 $d_A(k)=\\sum_{r_i\\ge k}\\varepsilon_i$，$d_B(k)=\\sum_{s_j\\ge k}\\eta_j$。则作为整数，$\\operatorname{rank}X^\\Gamma-\\operatorname{rank}X=\\sum_{i,j}\\varepsilon_i\\eta_j\\min(r_i,s_j)=\\sum_{k\\ge1}d_A(k)d_B(k)$，其中 $X=A_1\\otimes B_1+A_2\\otimes B_2$，$X^\\Gamma=A_1^T\\otimes B_1+A_2^T\\otimes B_2$。特别地，两个秩相等当且仅当 $\\sum_k d_A(k)d_B(k)=0$。",
+     "motivation": "除了秩何时加倍之外，人们还希望知道部分转置下秩的精确变化量，以及秩保持不变的可计算判据。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在该文中作为推论证明，使用 Kronecker 标准型及文中计算的块对秩表；它推广了对 Wang 和 Chen 开放问题（arXiv:2508.18644v1，§VI）的回答。",
+     "contribution": "利用 Kronecker 块对的秩表以及正则矩阵束与其转置等价这一事实，每一对奇异块对秩差贡献 $\\pm\\min(r_i,s_j)$，符号由左右符号之积决定。按阈值 $k$ 重新分组即得第二种形式 $\\sum_k d_A(k)d_B(k)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It needs the Kronecker canonical form and block bookkeeping, but is a direct computation from the rank table.",
+     "zh": "它需要 Kronecker 标准型与块的记账，但是由秩表直接计算得到。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d3714c458c28cd175c2181dd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Blk encoding matches the source: R_r is r×(r+1) with E=[I 0], F=[0 I]; L_r is the transpose pair; zero blocks and regular blocks with an invertible scalar combination. HasKCF encodes simultaneous equivalence of the pair through explicit two-sided inverses. The defect is computed in ℤ, and both displayed equalities are stated, with ε=0 for non-singular blocks and the k-sum cut at a bound that covers every nonzero term. Extra index-0 or redundant blocks contribute zero, consistent with the source."
+   },
+   "provenance": {
+    "whole_key": "d6e13f442cc7f7f1ca4aa5955f110d4f3e65db03e40b6228fce2475d0f57bdc7",
+    "child_key": "ff01bf0ea578390417743ef449bb540af5ec856e68bd16e978aa54ffb9c7b53c",
+    "whole_proposal_sha256": "f2c3da6ff3fdd7ad06b29bb80dd603b4e083b61d4a7b4078cd7b22cf3feac314",
+    "whole_audit_sha256": "6e44683a0bd5a92e430b0173de789eaa84e6f301f9234147425243e8e97a5227",
+    "proposal_sha256": "8d350453bf70e8ab330f9e16475f06ed2b578f7b171ac28303794566dce91afe",
+    "audit_sha256": "fac3244cde26f108f36a21029e542f34aaa10228767de250a4260318cea4343e"
+   }
+  },
+  {
+   "id": "direct-ef7b48c9a275fcd95954f37e",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "4756a4a3874a048f3263fc939319667aba4073a845cbdd990ad8d0f5f6595e41",
+    "bytes": 16406,
+    "locator": "quote_1: bytes 12228..12530 sha256 fad263a160ca4dfa846bfc37791438b81a3807f788e0ab82985bca71a4265e4c"
+   },
+   "lean": "import Mathlib\n\n/-- Kronecker blocks (source Section 2): right singular `R_r = (E_r,F_r)` of size `r × (r+1)`,\nleft singular `L_r = (E_r^T,F_r^T)`, zero blocks, and regular square pencils. -/\ninductive Blk where\n  | R (r : ℕ)\n  | L (r : ℕ)\n  | Z (m n : ℕ)\n  | Reg (d : ℕ) (M1 M2 : Matrix (Fin d) (Fin d) ℂ)\n\ndef Blk.nr : Blk → ℕ\n  | .R r => r\n  | .L r => r + 1\n  | .Z m _ => m\n  | .Reg d _ _ => d\n\ndef Blk.nc : Blk → ℕ\n  | .R r => r + 1\n  | .L r => r\n  | .Z _ n => n\n  | .Reg d _ _ => d\n\n/-- first coefficient: `E_r = [I_r 0]`, `E_r^T`, `0`, `M1` -/\ndef Blk.e1 : (b : Blk) → Matrix (Fin b.nr) (Fin b.nc) ℂ\n  | .R _ => Matrix.of fun i j => if j.val = i.val then 1 else 0\n  | .L _ => Matrix.of fun i j => if i.val = j.val then 1 else 0\n  | .Z _ _ => 0\n  | .Reg _ M1 _ => M1\n\n/-- second coefficient: `F_r = [0 I_r]`, `F_r^T`, `0`, `M2` -/\ndef Blk.e2 : (b : Blk) → Matrix (Fin b.nr) (Fin b.nc) ℂ\n  | .R _ => Matrix.of fun i j => if j.val = i.val + 1 then 1 else 0\n  | .L _ => Matrix.of fun i j => if i.val = j.val + 1 then 1 else 0\n  | .Z _ _ => 0\n  | .Reg _ _ M2 => M2\n\n/-- regular blocks have an invertible scalar combination of their coefficients -/\ndef Blk.valid : Blk → Prop\n  | .Reg d M1 M2 => ∃ a c : ℂ, IsUnit (a • M1 + c • M2).det\n  | _ => True\n\ndef Blk.isR (k : ℕ) : Blk → Bool\n  | .R r => r == k\n  | _ => false\n\ndef Blk.isL (k : ℕ) : Blk → Bool\n  | .L r => r == k\n  | _ => false\n\n/-- The pair `(A1,A2)` is equivalent (invertible row and column operations applied to both\ncoefficients) to the block diagonal pair of the blocks `b`, all blocks being valid. -/\ndef HasKCF {mA nA : ℕ} (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) {N : ℕ} (b : Fin N → Blk) : Prop :=\n  (∀ i, (b i).valid) ∧\n  ∃ (P : Matrix (Fin mA) (Σ i, Fin (b i).nr) ℂ) (P' : Matrix (Σ i, Fin (b i).nr) (Fin mA) ℂ)\n    (Q : Matrix (Σ i, Fin (b i).nc) (Fin nA) ℂ) (Q' : Matrix (Fin nA) (Σ i, Fin (b i).nc) ℂ),\n    P * P' = 1 ∧ P' * P = 1 ∧ Q * Q' = 1 ∧ Q' * Q = 1 ∧\n    A1 = P * Matrix.blockDiagonal' (fun i => (b i).e1) * Q ∧\n    A2 = P * Matrix.blockDiagonal' (fun i => (b i).e2) * Q\n\n/-- tensor `X = A1 ⊗ B1 + A2 ⊗ B2` -/\ndef tX {mA nA mB nB : ℕ} (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ) :\n    Matrix (Fin mA × Fin mB) (Fin nA × Fin nB) ℂ :=\n  Matrix.kroneckerMap (· * ·) A1 B1 + Matrix.kroneckerMap (· * ·) A2 B2\n\n/-- partial transpose on the first factor, `X^Γ = A1^T ⊗ B1 + A2^T ⊗ B2` -/\ndef tXG {mA nA mB nB : ℕ} (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ) :\n    Matrix (Fin nA × Fin mB) (Fin mA × Fin nB) ℂ :=\n  Matrix.kroneckerMap (· * ·) A1.transpose B1 + Matrix.kroneckerMap (· * ·) A2.transpose B2\n\ndef wishpool_target_prop : Prop :=\n  ∀ (mA nA : ℕ) (A1 A2 : Matrix (Fin mA) (Fin nA) ℂ) (NA : ℕ) (bA : Fin NA → Blk),\n    LinearIndependent ℂ ![A1, A2] → HasKCF A1 A2 bA →\n    ((∀ (mB nB : ℕ) (B1 B2 : Matrix (Fin mB) (Fin nB) ℂ), LinearIndependent ℂ ![B1, B2] →\n        (tXG A1 A2 B1 B2).rank = (tX A1 A2 B1 B2).rank) ↔\n      (∀ k : ℕ, 0 < k →\n        (Finset.univ.filter fun i => (bA i).isR k = true).card =\n        (Finset.univ.filter fun i => (bA i).isL k = true).card)) ∧\n    ((tXG A1 A2 A1 A2).rank = (tX A1 A2 A1 A2).rank ↔\n      (∀ k : ℕ, 0 < k →\n        (Finset.univ.filter fun i => (bA i).isR k = true).card =\n        (Finset.univ.filter fun i => (bA i).isL k = true).card))\n",
+   "target_sha256": "1dd003f93efe735722fc844aefec0f498d40dc7669d924918f96e23d1d6c931c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1dd003f93efe735722fc844aefec0f498d40dc7669d924918f96e23d1d6c931c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T19:02:36.397314142Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Kronecker blocks R_r, L_r, zero and regular blocks, and equivalence of pairs, as in the Kronecker canonical form of the pencil A_1+tA_2. X, X^Γ as in the main theorem.",
+     "domains": "A_i complex m_A×n_A; partner B_i complex m_B×n_B with arbitrary m_B,n_B; index k positive natural number.",
+     "quantifiers": "Fix independent A_1,A_2 with Kronecker decomposition b. Then [for all sizes and all independent B_1,B_2: rank X^Γ = rank X] iff [for all k≥1: #right blocks of index k = #left blocks of index k]; and the test with partner B=A alone is equivalent to the same count condition.",
+     "assumptions": "(A_1,A_2) linearly independent; each partner pair (B_1,B_2) linearly independent.",
+     "conclusions": "Equivalence of: rank preservation for every partner; equal counts of right and left blocks at each positive index; rank preservation for the partner (A_1,A_2) itself.",
+     "boundaries": "Regular and zero blocks do not affect the condition (a regular pencil preserves rank against every partner). Index 0 excluded.",
+     "nonvacuity": "Source example: R_1⊕L_1 balanced; a regular square pencil satisfies the condition for every partner.",
+     "why_useful": "Characterizes pairs whose partial transpose never changes rank, reducing the quantification over all partners to one test.",
+     "prerequisites": "Corollary on the defect formula (eq. balance) with B_i=A_i giving Σ_k d_A(k)^2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rank preserved against every partner iff right and left singular blocks balance at each index",
+     "statement": "Fix linearly independent complex $m_A\\times n_A$ matrices $A_1,A_2$, with a Kronecker canonical form of the pencil $A_1+tA_2$ (blocks $R_r$, $L_r$, zero and regular, as above). The following are equivalent: (i) for all sizes $m_B,n_B$ and all linearly independent complex $m_B\\times n_B$ matrices $B_1,B_2$, $\\operatorname{rank}X^\\Gamma=\\operatorname{rank}X$, where $X=A_1\\otimes B_1+A_2\\otimes B_2$ and $X^\\Gamma=A_1^T\\otimes B_1+A_2^T\\otimes B_2$; (ii) for every positive integer $k$, the number of right blocks $R_k$ equals the number of left blocks $L_k$; (iii) rank is preserved for the partner $(B_1,B_2)=(A_1,A_2)$ itself.",
+     "motivation": "This characterizes the pairs whose partial transpose never changes rank, and shows the infinitely many partners can be replaced by a single test.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their defect formula, in the setting of the open problem of Wang and Chen (arXiv:2508.18644v1, §VI).",
+     "contribution": "By the defect formula, taking $B=A$ gives $\\sum_k d_A(k)^2$, which vanishes iff every $d_A(k)=0$, i.e. right and left counts agree at each index. Conversely, if all $d_A(k)=0$ the defect vanishes for every partner. This gives the equivalence of all three conditions."
+    },
+    "zh": {
+     "title": "当且仅当每个指标下左右奇异块数目相等时，秩对任意搭档保持不变",
+     "statement": "固定线性无关的复 $m_A\\times n_A$ 矩阵 $A_1,A_2$，及矩阵束 $A_1+tA_2$ 的 Kronecker 标准型（块 $R_r$、$L_r$、零块与正则块，同上）。以下条件等价：(i) 对所有尺寸 $m_B,n_B$ 及所有线性无关的复 $m_B\\times n_B$ 矩阵 $B_1,B_2$，均有 $\\operatorname{rank}X^\\Gamma=\\operatorname{rank}X$，其中 $X=A_1\\otimes B_1+A_2\\otimes B_2$，$X^\\Gamma=A_1^T\\otimes B_1+A_2^T\\otimes B_2$；(ii) 对每个正整数 $k$，右块 $R_k$ 的个数等于左块 $L_k$ 的个数；(iii) 对搭档 $(B_1,B_2)=(A_1,A_2)$ 本身秩保持不变。",
+     "motivation": "这刻画了部分转置永不改变秩的矩阵对，并表明无穷多个搭档可以用单一检验代替。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其秩差公式的推论证明，处于 Wang 和 Chen 开放问题（arXiv:2508.18644v1，§VI）的背景之下。",
+     "contribution": "由秩差公式，取 $B=A$ 得 $\\sum_k d_A(k)^2$，它为零当且仅当每个 $d_A(k)=0$，即各指标下左右块数相等。反之若所有 $d_A(k)=0$，则对任意搭档秩差为零。由此得到三个条件等价。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It requires the full defect formula and Kronecker form machinery and quantifies over all partners.",
+     "zh": "它依赖完整的秩差公式与 Kronecker 标准型，并对所有搭档作量化。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-11a76c3539c89c2c2adc927b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement fixes an independent pair with a Kronecker decomposition. It states that rank preservation for all independent partners of all sizes is equivalent to equal counts of right and left blocks of each positive index. It also states that the self-partner test B=A is equivalent to the same condition, which matches the 'suffices to test a copy' clause. The count uses Finset.filter cardinalities over the block list, which is faithful given the uniqueness of the KCF, and the universal quantification over partners is correctly scoped."
+   },
+   "provenance": {
+    "whole_key": "d6e13f442cc7f7f1ca4aa5955f110d4f3e65db03e40b6228fce2475d0f57bdc7",
+    "child_key": "a01b64c3b687fcb0d93c1f5be4b64af46156112f9d7160f3267ebd2b62779674",
+    "whole_proposal_sha256": "f2c3da6ff3fdd7ad06b29bb80dd603b4e083b61d4a7b4078cd7b22cf3feac314",
+    "whole_audit_sha256": "6e44683a0bd5a92e430b0173de789eaa84e6f301f9234147425243e8e97a5227",
+    "proposal_sha256": "213bee8b9b375565837f5cb51c8f76441c2b883ae77483960e43d72b8befffe2",
+    "audit_sha256": "b85cfaead5e22ac65190dfe42bc2ad2c11905b3d8b2914218f12913f3a41a8b0"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

@@ -1,0 +1,355 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hardin-a229635-six-column-recurrence",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25450951-extending-the-ma-zhang-proof-of-hardin-s-strip-recurrence-to-every-mistake",
+  "revision": "96b3d495265c26402e6ae82d4b3914c864401eb7",
+  "tree": "e1a96307238294b5dc54493eae0ceb0efd890a0b"
+ },
+ "archive_sha256": "d880ba8d288a9351af7a57e9a90be79587ec01a00e456be8228ea19f330a7c0d",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25450951\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25450952\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8898, \"sha256\": \"d880ba8d288a9351af7a57e9a90be79587ec01a00e456be8228ea19f330a7c0d\", \"url\": \"/api/v1/collected-papers/hardin-a229635-six-column-recurrence/files/source?version=1\"}, \"work\": \"hardin-a229635-six-column-recurrence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-186d4d9446e25b8c97832ed7",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "dbbbc47c9a505b653577334171e4cb39356c4223c320894fb77f3cb5b2a4cdc0",
+    "bytes": 12225,
+    "locator": "quote_1: bytes 2886..2955 sha256 2b6fa6002772f9d7763ce969ea381c78c4ead32b965d996d9cb4e0ecd5d512e4"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Colorings of an n x k rectangle with colors {0,1,2}; cells (i,j) in Fin n x Fin k (row i, column j).\n-- Source: \"colors first appear in increasing order when read row by row from left to right\":\n-- every color smaller than the color of a cell already occurs at an earlier cell in reading order.\ndef hcColorOK {n k : ℕ} (f : Fin n × Fin k → Fin 3) : Prop :=\n  ∀ p, ∀ c : Fin 3, c < f p → ∃ q, toLex q < toLex p ∧ f q = c\n\n-- Source: join horizontal neighbors and both diagonal pairs of every unit square (no vertical edges).\n-- Each undirected edge is listed once as an ordered pair (p,q).\ndef hcAdj {n k : ℕ} (p q : Fin n × Fin k) : Prop :=\n  (p.1 = q.1 ∧ p.2.val + 1 = q.2.val) ∨\n  (p.1.val + 1 = q.1.val ∧ p.2.val + 1 = q.2.val) ∨\n  (p.1.val + 1 = q.1.val ∧ p.2.val = q.2.val + 1)\n\n-- Source: a mistake is an edge whose two ends have equal colors.\nnoncomputable def hcMistakes {n k : ℕ} (f : Fin n × Fin k → Fin 3) : ℕ :=\n  Nat.card {e : (Fin n × Fin k) × (Fin n × Fin k) // hcAdj e.1 e.2 ∧ f e.1 = f e.2}\n\n-- Source: T_d(n,k), number of canonical colorings with exactly d mistakes.\nnoncomputable def hcT (d n k : ℕ) : ℕ :=\n  Nat.card {f : Fin n × Fin k → Fin 3 // hcColorOK f ∧ hcMistakes f = d}\n\n-- Source: eventual homogeneous linear recurrence of order p with rational coefficients.\ndef hcHasRec (a : ℕ → ℚ) (p : ℕ) : Prop :=\n  ∃ (c : Fin p → ℚ) (N : ℕ), ∀ m ≥ N, a (m + p) = ∑ j : Fin p, c j * a (m + j)\n\n-- Source: A_d(x) = sum_{m>=1} a_d(m) x^m.\nnoncomputable def hcSer (a : ℕ → ℚ) : PowerSeries ℚ :=\n  PowerSeries.mk fun m => if m = 0 then 0 else a m\n\n-- Column C_k (length m = n varies) when s.1 = true; row R_n (length m = k varies) when s.1 = false.\nnoncomputable def hcSeq (d : ℕ) (s : Bool × ℕ) (m : ℕ) : ℚ :=\n  if s.1 then (hcT d m s.2 : ℚ) else (hcT d s.2 m : ℚ)\n\n-- Source table: (is column, k or n, r).\ndef hcStrips : List (Bool × ℕ × ℕ) :=\n  [(true,2,1),(true,3,2),(true,4,2),(true,5,6),(true,6,9),(true,7,19),\n   (false,1,1),(false,2,2),(false,3,3),(false,4,6),(false,5,10),(false,6,23)]\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, ∀ s ∈ hcStrips,\n    IsLeast {p | hcHasRec (hcSeq d (s.1, s.2.1)) p} ((d + 1) * s.2.2) ∧\n    ∃ N Q : ℚ[X], Q.coeff 0 = 1 ∧ IsCoprime N Q ∧\n      (Q : PowerSeries ℚ) * hcSer (hcSeq d (s.1, s.2.1)) = (N : PowerSeries ℚ) ∧\n      Q.natDegree = (d + 1) * s.2.2\n",
+   "target_sha256": "11477c508913067e913627f6cf1a88d33b805291164d991c1c4ce7f2df3f54aa",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "11477c508913067e913627f6cf1a88d33b805291164d991c1c4ce7f2df3f54aa",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:53:08.434477244Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Colour an n x k rectangle (n,k>=1) with colours 0,1,2. Edges join horizontal neighbours (i,j)-(i,j+1) and both diagonal pairs of each unit square (no vertical edges). A mistake is an edge with equal colours at its ends. T_d(n,k) is the number of colourings with exactly d mistakes in which colours first appear in increasing order reading row by row left to right. For column C_k the sequence is a_d(m)=T_d(m,k) (m=n varies), for row R_n it is a_d(m)=T_d(n,m) (m=k varies); A_d(x)=sum_{m>=1} a_d(m)x^m. The order of an eventual homogeneous linear recurrence with rational coefficients is p when a(m+p)=sum_{j<p} c_j a(m+j) for all m>=N. D is the zero-cost transfer determinant det(I-xB); in the formalization D itself is not constructed, only its degree r is used (the table values).",
+     "domains": "d is a natural number (including 0); the strip is one of C_2,...,C_7 or R_1,...,R_6; coefficients rational.",
+     "quantifiers": "For all d>=0 and for each of the twelve strips: the least p admitting an eventual recurrence for a_d equals (d+1)r, and the reduced denominator of A_d (normalised to constant term 1) has degree (d+1)r.",
+     "assumptions": "None beyond the table of r: C_2..C_7 have r=1,2,2,6,9,19 and R_1..R_6 have r=1,2,3,6,10,23.",
+     "conclusions": "Minimal eventual order = (d+1)r; reduced denominator of A_d is D^{d+1} with deg D = r. The Lean statement asserts the minimal order and that the reduced denominator (constant term 1, coprime to numerator) has degree (d+1)r; the identification of the denominator with D^{d+1} is not expressed since D is not defined in the Lean target.",
+     "boundaries": "d=0 included (order r). Eventual recurrences with arbitrary starting index N allowed. Index m=0 is excluded from A_d. Order 0 is permitted as a candidate order (empty sum) but is not claimed minimal.",
+     "nonvacuity": "The source gives explicit instances: e.g. six columns have orders 9,18,27 and Hardin's order-27 recurrence at d=2; T_2(1,6)=40.",
+     "why_useful": "Turns Hardin's two-mistake recurrences into exact minimal orders for every mistake count and shows no factors cancel.",
+     "prerequisites": "Lemma on cancellation test (gcd(D,N_1)=1), degree bound (bound), finite computation of transfer matrices, determinants and gcds (verify.py), Ma-Zhang Theorem 3."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact minimal recurrence order for strip colourings with any number of mistakes",
+     "statement": "Colour an $n\\times k$ array with colours $0,1,2$. Edges join horizontal neighbours and both diagonal pairs in each unit square (no vertical edges). A mistake is an edge whose ends have equal colours. $T_d(n,k)$ counts colourings with exactly $d$ mistakes in which colours first appear in increasing order reading row by row, left to right. For a column $C_k$ put $a_d(m)=T_d(m,k)$; for a row $R_n$ put $a_d(m)=T_d(n,m)$; let $A_d(x)=\\sum_{m\\ge1}a_d(m)x^m$. An eventual recurrence of order $p$ means $a(m+p)=\\sum_{j<p}c_ja(m+j)$ for all $m\\ge N$, with rational $c_j$ and some $N$. Claim: for every $d\\ge0$ and each of the twelve strips $C_2,\\dots,C_7$ (with $r=1,2,2,6,9,19$) and $R_1,\\dots,R_6$ (with $r=1,2,3,6,10,23$), the least order of an eventual recurrence for $a_d$ is $(d+1)r$, and the reduced denominator of $A_d$ (constant term 1, coprime to the numerator) has degree $(d+1)r$. Here $r$ is the degree of the zero-cost transfer determinant $D=\\det(I-xB)$; the Lean target uses only the tabulated $r$ and does not express that the denominator equals $D^{d+1}$.",
+     "motivation": "Hardin's OEIS tables give linear recurrences for the number of such colourings with two mistakes. This result gives the exact minimal order for every mistake count, showing that no factor of the denominator cancels.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note), extending the Ma–Zhang proof (Corollary 4) of Hardin's empirical recurrences in OEIS A229635.",
+     "contribution": "The reduced denominator of the generating function is $D^{d+1}$ for all $d$, so the minimal order is $(d+1)r$. This is reduced via the cancellation test (gcd of $D$ and the one-mistake numerator) to a finite check of transfer determinants and gcds for the twelve strips, plus a degree bound."
+    },
+    "zh": {
+     "title": "任意错误数下条带着色递推的精确最小阶",
+     "statement": "用颜色 $0,1,2$ 给 $n\\times k$ 方阵着色。边连接水平相邻格以及每个单位方格的两条对角线（没有竖直边）。“错误”指两端颜色相同的边。$T_d(n,k)$ 是恰有 $d$ 个错误、且按逐行从左到右读取时颜色首次出现顺序递增的着色数。对列 $C_k$ 取 $a_d(m)=T_d(m,k)$；对行 $R_n$ 取 $a_d(m)=T_d(n,m)$；令 $A_d(x)=\\sum_{m\\ge1}a_d(m)x^m$。阶为 $p$ 的最终递推指：存在有理数 $c_j$ 与 $N$，使对所有 $m\\ge N$ 有 $a(m+p)=\\sum_{j<p}c_ja(m+j)$。命题：对每个 $d\\ge0$ 以及十二种条带 $C_2,\\dots,C_7$（$r=1,2,2,6,9,19$）和 $R_1,\\dots,R_6$（$r=1,2,3,6,10,23$），$a_d$ 的最终递推的最小阶为 $(d+1)r$，且 $A_d$ 的既约分母（常数项为 1，与分子互素）次数为 $(d+1)r$。其中 $r$ 是零代价转移行列式 $D=\\det(I-xB)$ 的次数；Lean 目标仅使用表中的 $r$，并未表达分母等于 $D^{d+1}$。",
+     "motivation": "Hardin 的 OEIS 表给出了两个错误时此类着色数的线性递推。该结果给出任意错误数下的精确最小阶，并说明分母没有因子相消。",
+     "credit": "Haobo Ma 与 Wenlin Zhang（本文），推广了 Ma–Zhang 对 OEIS A229635 中 Hardin 经验递推的证明（推论 4）。",
+     "contribution": "对所有 $d$，生成函数的既约分母为 $D^{d+1}$，故最小阶为 $(d+1)r$。借助消去检验（$D$ 与单错误分子的最大公因式），问题化为对十二种条带的转移行列式与最大公因式的有限计算，并配合次数上界。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The main theorem; it combines the cancellation lemma with heavy finite computations and the colouring model.",
+     "zh": "主定理；结合了消去引理、大量有限计算以及着色模型。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-147e5eecadbd2f3a6ab3246e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The colouring model matches the source: Fin 3 colourings of Fin n x Fin k, edges horizontal plus the two diagonals (each undirected edge listed once, no vertical edges), mistakes are equal-colour edges, and canonical form is first appearances in increasing order in row-major order (hcColorOK via toLex, equivalent). Columns C_k vary n and rows R_n vary k, and the strip table (k=2..7, r=1,2,2,6,9,19; n=1..6, r=1,2,3,6,10,23) is copied correctly. The conclusion IsLeast of eventual recurrence orders = (d+1)r, together with a reduced denominator Q (Q(0)=1, coprime to N, Q*A_d=N, deg (d+1)r), is the correct reading of 'minimal order (d+1)r' for all d>=0, with A_d starting at m=1. The only gap is the unexpressed D^{d+1} identification, which is minor."
+   },
+   "provenance": {
+    "whole_key": "1c9d857fb330f87e00047fc46236c5e82772e0dc014adf47dd53f246cf8220d5",
+    "child_key": "41d32ee276ab6ad8c3593adadfbcf1c58880fc2c91aa4af2af11103d30615feb",
+    "whole_proposal_sha256": "3ff018c871e1deca517023707564539ef47b10406c62670d42e1847940195db3",
+    "whole_audit_sha256": "cfda32cb5f7d39445a6027342cb31a54b875f632b466cb9551d94b033be4ff70",
+    "proposal_sha256": "49df1d35a9a201a4f18d05007428a7ee2dbdd224b261235059622f38303f1430",
+    "audit_sha256": "e148fc836e942861858a30c1da35a16299247dd9c03aac756a5c016496d5543f"
+   }
+  },
+  {
+   "id": "direct-147e5eecadbd2f3a6ab3246e",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "dbbbc47c9a505b653577334171e4cb39356c4223c320894fb77f3cb5b2a4cdc0",
+    "bytes": 12225,
+    "locator": "quote_1: bytes 3872..3944 sha256 9e6cc5e1f80c20823795040224e0ced191c2da200fb859fbcdd39045e6147f7d"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Source Section 2: F = U/V with U, V polynomials in (x,t) over Q, viewed as polynomials in t with\n-- coefficients in Q[x]; D = V(x,0) = V.coeff 0; L_d = [t^d] F, a power series in t over Q(x).\nnoncomputable def hcL (U V : ℚ[X][X]) (d : ℕ) : RatFunc ℚ :=\n  PowerSeries.coeff d\n    ((↑(U.map (algebraMap ℚ[X] (RatFunc ℚ))) : PowerSeries (RatFunc ℚ)) *\n      (↑(V.map (algebraMap ℚ[X] (RatFunc ℚ))) : PowerSeries (RatFunc ℚ))⁻¹)\n\ndef wishpool_target_prop : Prop :=\n  ∀ U V : ℚ[X][X], (V.coeff 0).coeff 0 = 1 →\n    (∀ d : ℕ, ∃ N : ℚ[X], algebraMap ℚ[X] (RatFunc ℚ) N =\n        (algebraMap ℚ[X] (RatFunc ℚ) (V.coeff 0)) ^ (d + 1) * hcL U V d) ∧\n    (∀ N₁ : ℚ[X], algebraMap ℚ[X] (RatFunc ℚ) N₁ =\n        (algebraMap ℚ[X] (RatFunc ℚ) (V.coeff 0)) ^ 2 * hcL U V 1 →\n      (∀ d ≥ 1, ∀ N : ℚ[X], algebraMap ℚ[X] (RatFunc ℚ) N =\n          (algebraMap ℚ[X] (RatFunc ℚ) (V.coeff 0)) ^ (d + 1) * hcL U V d →\n        (IsCoprime N ((V.coeff 0) ^ (d + 1)) ↔ IsCoprime (V.coeff 0) N₁)) ∧\n      (IsCoprime (V.coeff 0) N₁ → ∀ N : ℚ[X], algebraMap ℚ[X] (RatFunc ℚ) N =\n          (algebraMap ℚ[X] (RatFunc ℚ) (V.coeff 0)) ^ 1 * hcL U V 0 →\n        IsCoprime N (V.coeff 0)))\n",
+   "target_sha256": "0beb3eac722d9c76c3a7812a26aede239d85ffefe96c9b90bc91d38e01d6c6c1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0beb3eac722d9c76c3a7812a26aede239d85ffefe96c9b90bc91d38e01d6c6c1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:53:15.161357681Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F(x,t)=U(x,t)/V(x,t) with U,V polynomials in x,t over Q, D(x)=V(x,0) with D(0)=1, U_j=[t^j]U, V_j=[t^j]V, L_d=[t^d]F (expanded as a power series in t with coefficients in Q(x)), N_d=D^{d+1}L_d.",
+     "domains": "U,V in Q[x][t]; d natural number.",
+     "quantifiers": "For all U,V with D(0)=1: for all d, N_d is a polynomial; for all d>=1, the reduced denominator of L_d is D^{d+1} iff gcd(D,N_1)=1; and if gcd(D,N_1)=1 the formula holds also at d=0.",
+     "assumptions": "D=V(x,0) has D(0)=1 (so D is invertible as a power series and V is invertible in the t-power series ring over Q(x)). The normalisation of denominators is expressed through D(0)=1 only.",
+     "conclusions": "(i) N_d polynomial for every d; (ii) for d>=1, N_d coprime to D^{d+1} iff gcd(D,N_1)=1; (iii) if gcd(D,N_1)=1 then N_0 coprime to D.",
+     "boundaries": "d=0 only in the final clause; D constant (a unit) is allowed and trivial.",
+     "nonvacuity": "Applied in the source to the transfer-matrix generating functions of the strips, e.g. with D=1-3x for C_2.",
+     "why_useful": "Reduces the denominator for every mistake count to a one-mistake gcd check.",
+     "prerequisites": "Recursion N_d=D^d U_d - sum_{j=1}^d V_j D^{j-1} N_{d-j}; N_d congruent to (-V_1)^d U_0 mod D."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Cancellation test for the denominator of the mistake-count generating function",
+     "statement": "Let $U,V\\in\\mathbb{Q}[x][t]$ with $D(x)=V(x,0)$ and $D(0)=1$. Expand $F=U/V$ as a power series in $t$ with coefficients in $\\mathbb{Q}(x)$, $L_d=[t^d]F$, and $N_d=D^{d+1}L_d$. Then (i) $N_d$ is a polynomial for every $d\\ge0$; (ii) for $d\\ge1$, $N_d$ is coprime to $D^{d+1}$ (i.e. the reduced denominator of $L_d$ is $D^{d+1}$) if and only if $\\gcd(D,N_1)=1$; (iii) if $\\gcd(D,N_1)=1$ then $N_0$ is coprime to $D$ as well.",
+     "motivation": "It reduces checking that the denominator for every number of mistakes is the full power $D^{d+1}$ to a single gcd computation at one mistake.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note); the source gives an elementary proof by coefficient comparison.",
+     "contribution": "The proof uses the recursion $N_d=D^dU_d-\\sum_{j=1}^dV_jD^{j-1}N_{d-j}$, with $U_j,V_j$ the $t^j$-coefficients, to show polynomiality. It also uses the congruence $N_d\\equiv(-V_1)^dU_0 \\pmod D$ to compare the gcd at level $d$ with the gcd at level 1."
+    },
+    "zh": {
+     "title": "错误数生成函数分母的消去检验",
+     "statement": "设 $U,V\\in\\mathbb{Q}[x][t]$，$D(x)=V(x,0)$ 且 $D(0)=1$。将 $F=U/V$ 展开为 $t$ 的幂级数（系数在 $\\mathbb{Q}(x)$ 中），$L_d=[t^d]F$，$N_d=D^{d+1}L_d$。则 (i) 对每个 $d\\ge0$，$N_d$ 是多项式；(ii) 对 $d\\ge1$，$N_d$ 与 $D^{d+1}$ 互素（即 $L_d$ 的既约分母为 $D^{d+1}$）当且仅当 $\\gcd(D,N_1)=1$；(iii) 若 $\\gcd(D,N_1)=1$，则 $N_0$ 也与 $D$ 互素。",
+     "motivation": "它把“任意错误数下分母都是完整的 $D^{d+1}$”的验证化为只需在一个错误处做一次最大公因式计算。",
+     "credit": "Haobo Ma 与 Wenlin Zhang（本文）；原文通过比较系数给出初等证明。",
+     "contribution": "证明利用递推 $N_d=D^dU_d-\\sum_{j=1}^dV_jD^{j-1}N_{d-j}$（$U_j,V_j$ 为 $t^j$ 的系数）得到多项式性，并利用同余 $N_d\\equiv(-V_1)^dU_0 \\pmod D$ 把第 $d$ 层的最大公因式与第 1 层比较。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained, purely algebraic statement with no colouring model or heavy computation.",
+     "zh": "自包含的纯代数命题，不涉及着色模型或大量计算。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "U,V are bivariate polynomials over Q, viewed in Q[x][t]. D is V.coeff 0 with D(0)=1, and L_d is the t^d coefficient of U*V^{-1} in PowerSeries over RatFunc Q, as in the source. V is invertible because D is nonzero. The three parts are encoded faithfully: N_d=D^{d+1}L_d is a polynomial for all d, and for d>=1 the reduced denominator of L_d is D^{d+1} iff N_d is coprime to D^{d+1}, which holds iff IsCoprime D N_1. If gcd(D,N_1)=1, then N_0 is coprime to D, which is the d=0 denominator formula. The universal reading over d>=1 is equivalent to the per-d reading, and the statement is true (N_d ≡ (-V_1)^d U_0 mod D), non-vacuous and not an encoding accident."
+   },
+   "provenance": {
+    "whole_key": "1c9d857fb330f87e00047fc46236c5e82772e0dc014adf47dd53f246cf8220d5",
+    "child_key": "feb8f0b14900131c5f25d52f2617371dceffbe68c6365488832c9d9764b2a034",
+    "whole_proposal_sha256": "3ff018c871e1deca517023707564539ef47b10406c62670d42e1847940195db3",
+    "whole_audit_sha256": "cfda32cb5f7d39445a6027342cb31a54b875f632b466cb9551d94b033be4ff70",
+    "proposal_sha256": "31a96d72a900e7f3ad420d2fff94469d3176400fcc7dbd7a8a09393aa3377cb2",
+    "audit_sha256": "33ddbf1d6e77398811ebcba585b587d41a31f1477b6596e14a4dace89c6292ec"
+   }
+  },
+  {
+   "id": "direct-fa0bb5efba4f0e692741bbf0",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "dbbbc47c9a505b653577334171e4cb39356c4223c320894fb77f3cb5b2a4cdc0",
+    "bytes": 12225,
+    "locator": "quote_1: bytes 9337..9384 sha256 885ed15a6fe7055c18e2aab63cc02eaed97376cf537b561589e1e1f4b84b0a43; quote_2: bytes 9388..9446 sha256 9aa5e9f1fdc3beb92a11a92bdc7c23dcb8606bf9943d6572baa54e9ae670cccf"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Colorings of an n x k rectangle with colors {0,1,2}; cells (i,j) in Fin n x Fin k (row i, column j).\n-- Source: \"colors first appear in increasing order when read row by row from left to right\":\n-- every color smaller than the color of a cell already occurs at an earlier cell in reading order.\ndef hcColorOK {n k : ℕ} (f : Fin n × Fin k → Fin 3) : Prop :=\n  ∀ p, ∀ c : Fin 3, c < f p → ∃ q, toLex q < toLex p ∧ f q = c\n\n-- Source: join horizontal neighbors and both diagonal pairs of every unit square (no vertical edges).\n-- Each undirected edge is listed once as an ordered pair (p,q).\ndef hcAdj {n k : ℕ} (p q : Fin n × Fin k) : Prop :=\n  (p.1 = q.1 ∧ p.2.val + 1 = q.2.val) ∨\n  (p.1.val + 1 = q.1.val ∧ p.2.val + 1 = q.2.val) ∨\n  (p.1.val + 1 = q.1.val ∧ p.2.val = q.2.val + 1)\n\n-- Source: a mistake is an edge whose two ends have equal colors.\nnoncomputable def hcMistakes {n k : ℕ} (f : Fin n × Fin k → Fin 3) : ℕ :=\n  Nat.card {e : (Fin n × Fin k) × (Fin n × Fin k) // hcAdj e.1 e.2 ∧ f e.1 = f e.2}\n\n-- Source: T_d(n,k), number of canonical colorings with exactly d mistakes.\nnoncomputable def hcT (d n k : ℕ) : ℕ :=\n  Nat.card {f : Fin n × Fin k → Fin 3 // hcColorOK f ∧ hcMistakes f = d}\n\n-- Source: eventual homogeneous linear recurrence of order p with rational coefficients.\ndef hcHasRec (a : ℕ → ℚ) (p : ℕ) : Prop :=\n  ∃ (c : Fin p → ℚ) (N : ℕ), ∀ m ≥ N, a (m + p) = ∑ j : Fin p, c j * a (m + j)\n\n-- Source Section 4: the determinant P for six columns.\nnoncomputable def hcP : ℚ[X] :=\n  1 - 18 * X + 56 * X^2 + 81 * X^3 - 280 * X^4 - 12 * X^5 + 259 * X^6 - 78 * X^7 - 24 * X^8\n    + 5 * X^9\n\n-- a_n = T_2(n,6), q_j = [x^j] P^3.\ndef wishpool_target_prop : Prop :=\n  (∀ n ≥ 31, (hcT 2 n 6 : ℚ) =\n      - ∑ j ∈ Finset.Icc 1 27, (hcP ^ 3).coeff j * (hcT 2 (n - j) 6 : ℚ)) ∧\n  ((hcT 2 30 6 : ℚ) + ∑ j ∈ Finset.Icc 1 27, (hcP ^ 3).coeff j * (hcT 2 (30 - j) 6 : ℚ) = 128) ∧\n  IsLeast {p | hcHasRec (fun n => (hcT 2 n 6 : ℚ)) p} 27\n",
+   "target_sha256": "de92611f04319b354fe799415186a1b141d76fdc73d254aa34c52672a20e0c8b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "de92611f04319b354fe799415186a1b141d76fdc73d254aa34c52672a20e0c8b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:53:22.056669169Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_n=T_2(n,6), the number of canonical 3-colourings of an n x 6 array (horizontal and diagonal adjacency) with exactly two mistakes; P=1-18x+56x^2+81x^3-280x^4-12x^5+259x^6-78x^7-24x^8+5x^9; q_j=[x^j]P^3. Order = order of an eventual homogeneous linear recurrence with rational coefficients.",
+     "domains": "n natural number; coefficients rational.",
+     "quantifiers": "For all n>=31 the recurrence holds; the residual a_30+sum_{j=1}^{27} q_j a_{30-j}=128; 27 is the least order of any eventual recurrence.",
+     "assumptions": "None.",
+     "conclusions": "a_n=-sum_{j=1}^{27} q_j a_{n-j} for n>=31; residual 128 at n=30 (so the starting height 31 is sharp); minimal eventual order is 27.",
+     "boundaries": "n=30 fails with residual 128; all indices n-j are >=4 for n>=31 and >=3 at n=30, so no index below 1 arises.",
+     "nonvacuity": "Source gives the explicit coefficients q_1..q_3=54,-1140,11637 and last coefficients -2790,1800,-125 and the computed numerator coefficients -77620,2740,128,0,0,0.",
+     "why_useful": "Gives a proof of Hardin's empirical OEIS A229635 recurrence with sharp starting height.",
+     "prerequisites": "Degree bound (bound) deg(P^3 A_2)<=33, the finite coefficient computation, and Theorem (main) for minimality."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Hardin's order-27 recurrence for six columns with two mistakes",
+     "statement": "Colour an $n\\times 6$ array with colours $0,1,2$; edges join horizontal neighbours and both diagonal pairs in each unit square (no vertical edges); a mistake is an edge with equal end colours. Let $a_n=T_2(n,6)$ be the number of such colourings with exactly two mistakes in which colours first appear in increasing order reading row by row, left to right. Let $P=1-18x+56x^2+81x^3-280x^4-12x^5+259x^6-78x^7-24x^8+5x^9$ and $q_j=[x^j]P^3$. Then $a_n=-\\sum_{j=1}^{27}q_ja_{n-j}$ for all $n\\ge31$; at $n=30$ the residual $a_{30}+\\sum_{j=1}^{27}q_ja_{30-j}$ equals $128$ (so the starting height 31 is sharp); and 27 is the least order of any eventual homogeneous linear recurrence with rational coefficients for $(a_n)$.",
+     "motivation": "This proves Hardin's empirical recurrence for six columns in OEIS A229635 and fixes exactly where it starts and that its order cannot be lowered.",
+     "credit": "The recurrence is Hardin's empirical observation (OEIS A229635); it is proved in Ma–Zhang Corollary 4, and this note re-derives it with sharp start and minimal order (Haobo Ma and Wenlin Zhang).",
+     "contribution": "A degree bound gives $\\deg(P^3A_2)\\le33$, and a finite coefficient computation shows the numerator coefficients are $-77620,2740,128$ at degrees $28,29,30$ and zero above. Minimality of the order follows from the main theorem."
+    },
+    "zh": {
+     "title": "六列、两个错误时 Hardin 的 27 阶递推",
+     "statement": "用颜色 $0,1,2$ 给 $n\\times 6$ 方阵着色；边连接水平相邻格以及每个单位方格的两条对角线（无竖直边）；“错误”指两端同色的边。令 $a_n=T_2(n,6)$ 为恰有两个错误、且按逐行从左到右读取时颜色首次出现顺序递增的着色数。令 $P=1-18x+56x^2+81x^3-280x^4-12x^5+259x^6-78x^7-24x^8+5x^9$，$q_j=[x^j]P^3$。则对所有 $n\\ge31$ 有 $a_n=-\\sum_{j=1}^{27}q_ja_{n-j}$；在 $n=30$ 处残差 $a_{30}+\\sum_{j=1}^{27}q_ja_{30-j}$ 等于 $128$（故起始高度 31 是精确的）；且 27 是 $(a_n)$ 的有理系数最终齐次线性递推的最小阶。",
+     "motivation": "这证明了 OEIS A229635 中 Hardin 关于六列的经验递推，并确定其起点以及阶数不可再降。",
+     "credit": "该递推是 Hardin 的经验观察（OEIS A229635）；Ma–Zhang 推论 4 已证明，本文（Haobo Ma 与 Wenlin Zhang）重新推导并给出精确起点与最小阶。",
+     "contribution": "由次数上界得 $\\deg(P^3A_2)\\le33$，再通过有限的系数计算，得分子在 28、29、30 次的系数为 $-77620,2740,128$，更高次为零。阶数的最小性来自主定理。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete, checkable instance, but minimality needs the main theorem.",
+     "zh": "具体、可检验的实例，但最小性需要主定理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-186d4d9446e25b8c97832ed7"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "hcT 2 n 6 is T_2(n,6) with the same faithful colouring definitions as c1, and hcP is the source's degree-9 polynomial P, copied coefficient by coefficient. The recurrence a_n = -sum_{j=1}^{27} q_j a_{n-j} for all n>=31, with q_j=(P^3).coeff j, matches the source. For n>=31 and j<=27, n-j>=4, so there is no truncated-subtraction problem. The residual a_30+sum q_j a_{30-j}=128 matches the source's coefficient 128 at degree 30 of P^3 A_2 (30-j>=3, so no zero-index convention is needed). IsLeast of hasRec at 27 expresses minimality of the order exactly. All three conclusions are present and the boundary n=30 is handled."
+   },
+   "provenance": {
+    "whole_key": "1c9d857fb330f87e00047fc46236c5e82772e0dc014adf47dd53f246cf8220d5",
+    "child_key": "ec47a7ff286a641d96539f33922cbecdce676df48def4d6a3c3facb6052da901",
+    "whole_proposal_sha256": "3ff018c871e1deca517023707564539ef47b10406c62670d42e1847940195db3",
+    "whole_audit_sha256": "cfda32cb5f7d39445a6027342cb31a54b875f632b466cb9551d94b033be4ff70",
+    "proposal_sha256": "109f04696197beef9172415cb957298d25050890f85e1c86b5da737e1b113336",
+    "audit_sha256": "2f261ec2812fdd170822bdccb1b29a231db5f83dba0c00dab51331c6a1a948c4"
+   }
+  },
+  {
+   "id": "direct-8c1925203046c5e96fd31a15",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "dbbbc47c9a505b653577334171e4cb39356c4223c320894fb77f3cb5b2a4cdc0",
+    "bytes": 12225,
+    "locator": "quote_1: bytes 9860..9925 sha256 b51cdadb77e75415a1532ab254c00f945fd9cc5cde3ccffec11b3dcdc192564c"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n-- Colorings of an n x k rectangle with colors {0,1,2}; cells (i,j) in Fin n x Fin k (row i, column j).\n-- Source: \"colors first appear in increasing order when read row by row from left to right\":\n-- every color smaller than the color of a cell already occurs at an earlier cell in reading order.\ndef hcColorOK {n k : ℕ} (f : Fin n × Fin k → Fin 3) : Prop :=\n  ∀ p, ∀ c : Fin 3, c < f p → ∃ q, toLex q < toLex p ∧ f q = c\n\n-- Source: join horizontal neighbors and both diagonal pairs of every unit square (no vertical edges).\n-- Each undirected edge is listed once as an ordered pair (p,q).\ndef hcAdj {n k : ℕ} (p q : Fin n × Fin k) : Prop :=\n  (p.1 = q.1 ∧ p.2.val + 1 = q.2.val) ∨\n  (p.1.val + 1 = q.1.val ∧ p.2.val + 1 = q.2.val) ∨\n  (p.1.val + 1 = q.1.val ∧ p.2.val = q.2.val + 1)\n\n-- Source: a mistake is an edge whose two ends have equal colors.\nnoncomputable def hcMistakes {n k : ℕ} (f : Fin n × Fin k → Fin 3) : ℕ :=\n  Nat.card {e : (Fin n × Fin k) × (Fin n × Fin k) // hcAdj e.1 e.2 ∧ f e.1 = f e.2}\n\n-- Source: T_d(n,k), number of canonical colorings with exactly d mistakes.\nnoncomputable def hcT (d n k : ℕ) : ℕ :=\n  Nat.card {f : Fin n × Fin k → Fin 3 // hcColorOK f ∧ hcMistakes f = d}\n\n-- Source: A_d(x) = sum_{m>=1} a_d(m) x^m.\nnoncomputable def hcSer (a : ℕ → ℚ) : PowerSeries ℚ :=\n  PowerSeries.mk fun m => if m = 0 then 0 else a m\n\n-- Column C_k (length m = n varies) when s.1 = true; row R_n (length m = k varies) when s.1 = false.\nnoncomputable def hcSeq (d : ℕ) (s : Bool × ℕ) (m : ℕ) : ℚ :=\n  if s.1 then (hcT d m s.2 : ℚ) else (hcT d s.2 m : ℚ)\n\n-- Source Section 3 table (d = 2): (is column, k or n, r, b, u).\ndef hcTable : List (Bool × ℕ × ℕ × ℕ × ℤ) :=\n  [(true,2,1,5,-2),(true,3,2,7,-88),(true,4,2,9,25),(true,5,6,20,-80),(true,6,9,30,128),\n   (true,7,19,60,-20736),\n   (false,1,1,6,-4),(false,2,2,6,-20),(false,3,3,12,8),(false,4,6,21,-1280),\n   (false,5,10,33,8211456),(false,6,23,72,88260480000)]\n\n-- D^3 A_2 is a polynomial of degree b with leading coefficient u, where the multiplier D^3 is the\n-- reduced denominator of A_2 (normalised Q(0)=1, degree 3r by the main theorem).\ndef wishpool_target_prop : Prop :=\n  ∀ e ∈ hcTable,\n    ∃ N Q : ℚ[X], Q.coeff 0 = 1 ∧ IsCoprime N Q ∧ Q.natDegree = 3 * e.2.2.1 ∧\n      (Q : PowerSeries ℚ) * hcSer (hcSeq 2 (e.1, e.2.1)) = (N : PowerSeries ℚ) ∧\n      N.natDegree = e.2.2.2.1 ∧ N.leadingCoeff = (e.2.2.2.2 : ℚ)\n",
+   "target_sha256": "d7f3dfd837786f6ce28f4b6017fd490f828a659a617a4242866202d2dd0cc80d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d7f3dfd837786f6ce28f4b6017fd490f828a659a617a4242866202d2dd0cc80d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:53:28.179001299Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1: T_2, A_2 for columns C_k and rows R_n. D^3 is the reduced denominator of A_2 (degree 3r), normalised to constant term 1. b is the degree and u the leading coefficient of the polynomial D^3 A_2 as listed in the table.",
+     "domains": "Twelve strips: (C_k: k=2..7) with (r,b,u)=(1,5,-2),(2,7,-88),(2,9,25),(6,20,-80),(9,30,128),(19,60,-20736); (R_n: n=1..6) with (1,6,-4),(2,6,-20),(3,12,8),(6,21,-1280),(10,33,8211456),(23,72,88260480000).",
+     "quantifiers": "For each listed strip, D^3 A_2 is a polynomial of degree exactly b with leading coefficient u; equivalently the recurrence with multiplier D^3 holds for all lengths m>b with residual u at m=b.",
+     "assumptions": "None.",
+     "conclusions": "For each strip there are coprime polynomials N,Q over Q with Q(0)=1, deg Q=3r, Q A_2=N, deg N=b, lead(N)=u.",
+     "boundaries": "Indices below one are taken as zero (A_2 has no m=0 term); the column-one case T_2(n,1)=0 is not in the table.",
+     "nonvacuity": "C_6 instance: b=30,u=128 matches Corollary six; small cases C_2,C_3,R_1,R_2 are verified by cubing 1-3x, 1-5x+2x^2, 1-2x, 1-2x-2x^2.",
+     "why_useful": "Recovers all empirical ranges of Hardin's table with sharp starting heights.",
+     "prerequisites": "Theorem (main), bound (bound), finite computation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Two-mistake numerator degree and leading coefficient for the twelve strips",
+     "statement": "Use the colouring model of the main theorem (colours $0,1,2$, horizontal and diagonal edges, mistakes = equal-coloured edges, canonical colour order). For a strip (a column $C_k$ with length $n$ varying, or a row $R_n$ with length $k$ varying), let $A_2(x)=\\sum_{m\\ge1}T_2(\\cdot)x^m$ be the two-mistake generating function and $Q$ its reduced denominator ($Q(0)=1$, degree $3r$, equal to $D^3$). Then $N=QA_2$ is a polynomial coprime to $Q$ of degree exactly $b$ and leading coefficient $u$, where $(r,b,u)$ are: columns $C_2,\\dots,C_7$: $(1,5,-2),(2,7,-88),(2,9,25),(6,20,-80),(9,30,128),(19,60,-20736)$; rows $R_1,\\dots,R_6$: $(1,6,-4),(2,6,-20),(3,12,8),(6,21,-1280),(10,33,8211456),(23,72,88260480000)$. Equivalently the recurrence with multiplier $D^3$ holds for lengths $m>b$ with residual $u$ at $m=b$.",
+     "motivation": "It recovers all ranges of Hardin's empirical table with sharp starting heights.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note); the empirical ranges are Hardin's, partially proved in Ma–Zhang.",
+     "contribution": "The recurrence with multiplier $D^3$ holds for every entry of the table. It follows from the main theorem and the degree bound together with a finite computation of the numerator for each strip."
+    },
+    "zh": {
+     "title": "十二种条带在两个错误时的分子次数与首项系数",
+     "statement": "沿用主定理的着色模型（颜色 $0,1,2$，水平边与对角边，错误即同色边，规范颜色顺序）。对某条带（长度 $n$ 变化的列 $C_k$，或长度 $k$ 变化的行 $R_n$），设 $A_2(x)=\\sum_{m\\ge1}T_2(\\cdot)x^m$ 为两错误生成函数，$Q$ 为其既约分母（$Q(0)=1$，次数 $3r$，等于 $D^3$）。则 $N=QA_2$ 是与 $Q$ 互素的多项式，次数恰为 $b$，首项系数为 $u$，其中 $(r,b,u)$ 为：列 $C_2,\\dots,C_7$：$(1,5,-2),(2,7,-88),(2,9,25),(6,20,-80),(9,30,128),(19,60,-20736)$；行 $R_1,\\dots,R_6$：$(1,6,-4),(2,6,-20),(3,12,8),(6,21,-1280),(10,33,8211456),(23,72,88260480000)$。等价地，以 $D^3$ 为乘子的递推对长度 $m>b$ 成立，且在 $m=b$ 处残差为 $u$。",
+     "motivation": "它以精确的起始高度恢复了 Hardin 经验表的全部范围。",
+     "credit": "Haobo Ma 与 Wenlin Zhang（本文）；经验范围来自 Hardin，Ma–Zhang 部分证明。",
+     "contribution": "以 $D^3$ 为乘子的递推对表中每一项都成立。其证明依赖主定理与次数上界，并对每种条带做分子的有限计算。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A finite table of checks, but it relies on the main theorem and heavy computation.",
+     "zh": "是有限表格式的检验，但依赖主定理和大量计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-186d4d9446e25b8c97832ed7"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The table in Lean matches the source row by row: (k or n, r, b, u) for C_2..C_7 and R_1..R_6, including u=128 at C_6 and 88260480000 at R_6. The source's 'recurrence with multiplier D^3 holds for m>b with residual u at b, zero for indices below one' says exactly that the coefficients of D^3 A_2 vanish above b and equal u at b, with a_m taken as 0 for m<1. This is encoded by Q*hcSer(A_2)=N with deg N=b and leadingCoeff N=u, and hcSer sets the m=0 coefficient to 0. Since D^3 is the reduced denominator of A_2 by Theorem 1, the target is equivalent to the source corollary."
+   },
+   "provenance": {
+    "whole_key": "1c9d857fb330f87e00047fc46236c5e82772e0dc014adf47dd53f246cf8220d5",
+    "child_key": "da6f4f3f12ed87bc372e02ead343c41300307ff527803e7bc662eef39384bd3f",
+    "whole_proposal_sha256": "3ff018c871e1deca517023707564539ef47b10406c62670d42e1847940195db3",
+    "whole_audit_sha256": "cfda32cb5f7d39445a6027342cb31a54b875f632b466cb9551d94b033be4ff70",
+    "proposal_sha256": "8e455fa5d1d19481aec2de88c4cd205537d699d301e71bf7cca1373427f497c5",
+    "audit_sha256": "949db2fc20a98f4c15aea40d23074953bbe56d0075120a0960a3df9c1c623b80"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

@@ -1,0 +1,204 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "booth-vraciu-2026-determinant-degree",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25453906-exact-degrees-for-booth-and-vraciu-s-determinants-beyond-he-s-counterexample",
+  "revision": "0e2dcc6ac2e040e5fb124ab46e48fe277cb08be9",
+  "tree": "39250f889e0bbba2b03954e6574cec675ed0f6fc"
+ },
+ "archive_sha256": "83812ca29bf0298a33ce073374883f6fc42eef16742c86be25d78e44068743ad",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8683, \"sha256\": \"83812ca29bf0298a33ce073374883f6fc42eef16742c86be25d78e44068743ad\", \"url\": \"/api/v1/collected-papers/booth-vraciu-2026-determinant-degree/files/source?version=1\"}, \"work\": \"booth-vraciu-2026-determinant-degree\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-3af33112e38d06636d08a673",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "4b6155a78df438ccf77e2fde2cd9888db14c857ff718079958b3da92a834ada8",
+    "bytes": 11822,
+    "locator": "quote_1: bytes 3010..3229 sha256 1e6071320e7e6678fb0baf8012fe6d4f1271d48aa64bb687b2c7a52f33c2253f"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n/-- binomial coefficient `binom(x,k)=x(x-1)...(x-k+1)/k!` for `k ≥ 0`, as a polynomial in the\npolynomial argument `x`, zero for `k < 0` (source, Section 1). -/\nnoncomputable def bvBinom (x : ℚ[X]) (k : ℤ) : ℚ[X] :=\n  if k < 0 then 0 else C (1 / (k.toNat.factorial : ℚ)) * (descPochhammer ℚ k.toNat).comp x\n\n/-- The matrix `A^{(ε)}(t)` of size `2L` (source, Section 1); rows/columns numbered from one\nin the source, here `i.val + 1`, `j.val + 1`. `t` is the indeterminate `X`. -/\nnoncomputable def bvMatrix (K a L ε : ℕ) : Matrix (Fin (2 * L)) (Fin (2 * L)) ℚ[X] :=\n  fun i j =>\n    let ii : ℤ := (i.val : ℤ) + 1\n    let jj : ℤ := (j.val : ℤ) + 1\n    let δ : ℤ := (L : ℤ) - K\n    if jj ≤ 2 * (L : ℤ) - a then\n      (if ii ≤ L then bvBinom X (ii - jj + K) else bvBinom X (jj - ii + δ))\n    else\n      let ℓ : ℤ := jj - 1 - (2 * (L : ℤ) - a)\n      if ii ≤ L then\n        C ((-1 : ℚ) ^ (δ + ii - ℓ)) * bvBinom (X + C ((L : ℚ) - ii + ℓ)) ((a : ℤ) - 1)\n      else\n        C ((-1 : ℚ) ^ (ii - K - ℓ + ε)) * bvBinom (C ((2 * (L : ℚ)) - ii + ℓ)) ((a : ℤ) - 1)\n\nnoncomputable def bvD (K a L ε : ℕ) : ℚ[X] := (bvMatrix K a L ε).det\n\ndef wishpool_target_prop : Prop :=\n  ∀ K a L ε : ℕ, 1 ≤ K → 1 ≤ a → K + a ≤ L → ε ≤ 1 →\n    (bvD K a L ε = 0 ↔ (L = 2 * K + a ∧ Odd a ∧ ε = 0)) ∧\n    (¬ (L = 2 * K + a ∧ Odd a ∧ ε = 0) →\n      ∃ M : ℤ, (∃ h ∈ Finset.range (a + 1), M = (h : ℤ) * (((L : ℤ) - K) - K + 2 * a - 3 * h)) ∧\n        (∀ h ∈ Finset.range (a + 1), (h : ℤ) * (((L : ℤ) - K) - K + 2 * a - 3 * h) ≤ M) ∧\n        ((bvD K a L ε).natDegree : ℤ) = (L : ℤ) ^ 2 - a * ((L : ℤ) - K) + M)\n",
+   "target_sha256": "78b92bb1424af1724e9e213d34b2bcb99718440b58f1506d912ee257ea7aa28f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "78b92bb1424af1724e9e213d34b2bcb99718440b58f1506d912ee257ea7aa28f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:48:59.303909522Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "binom(x,k)=x(x-1)...(x-k+1)/k! for k>=0 (a polynomial in x), zero for k<0. delta=L-K, c=delta-K+2a. A^{(eps)}(t) is the 2L x 2L matrix (rows/columns numbered from one) with, for 1<=j<=2L-a: A_ij = binom(t,i-j+K) if i<=L, binom(t,j-i+delta) if i>L; and for 0<=l<a: A_{i,2L-a+1+l} = (-1)^{delta+i-l} binom(t+L-i+l,a-1) if i<=L, (-1)^{i-K-l+eps} binom(2L-i+l,a-1) if i>L. D_eps(t)=det A^{(eps)}(t), a polynomial in t over a field of characteristic zero (Lean: over Q).",
+     "domains": "K,a,L natural numbers with K>=1, a>=1, L>=K+a; eps in {0,1}; t an indeterminate.",
+     "quantifiers": "For all K,a,L,eps in the stated ranges: (D_eps=0 iff L=2K+a and a odd and eps=0), and if not that case then deg D_eps = L^2 - a*delta + max over h in {0..a} of h(c-3h).",
+     "assumptions": "K,a>=1, L>=K+a, eps in {0,1}; characteristic zero ground field. No restriction L<=2K.",
+     "conclusions": "D_eps is the zero polynomial iff L=2K+a, a odd, eps=0. Otherwise deg D_eps = L^2 - a(L-K) + max_{0<=h<=a} h(c-3h).",
+     "boundaries": "h ranges over 0..a inclusive (h=0 gives 0 in the max, so the max is >=0). The vanishing case L=2K+a requires a odd and eps=0; for eps=1 or a even on that line the degree formula applies (ties at h,h+1 add up). a=1 is included.",
+     "nonvacuity": "Instances are given: (5,10,5) has degree 83 for both parities, (5,11,5) has degree 101, (1,3,1) has D_0=0 and deg D_1=7 (all in the source); the accompanying verify.py checks many triples.",
+     "why_useful": "Gives the exact degree of the Booth-Vraciu determinants, extending He's counterexample to the conjectured formula, and bounds the number of exceptional integers for WLP failure.",
+     "prerequisites": "Laplace expansion along the last a columns, Vandermonde-type determinants, the leading coefficient of det of binom(t,s+i-j) (Booth-Vraciu Lemma 4.1), He's quadratic bound, and a comparison of tie terms by ratio of leading coefficients plus a symmetry argument for vanishing."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact degree and vanishing criterion for the Booth–Vraciu determinant",
+     "statement": "Let $K,a\\ge 1$ and $L\\ge K+a$ be natural numbers, $\\varepsilon\\in\\{0,1\\}$, $\\delta=L-K$ and $c=\\delta-K+2a$. Let $\\binom{x}{k}=x(x-1)\\cdots(x-k+1)/k!$ for $k\\ge0$ (a polynomial in $x$) and $\\binom{x}{k}=0$ for $k<0$. Let $A^{(\\varepsilon)}(t)$ be the $2L\\times 2L$ matrix (rows and columns numbered from one) with, for $1\\le j\\le 2L-a$: $A_{ij}=\\binom{t}{i-j+K}$ if $i\\le L$ and $A_{ij}=\\binom{t}{j-i+\\delta}$ if $i>L$; and for $0\\le \\ell<a$ in the last $a$ columns: $A_{i,2L-a+1+\\ell}=(-1)^{\\delta+i-\\ell}\\binom{t+L-i+\\ell}{a-1}$ if $i\\le L$, and $(-1)^{i-K-\\ell+\\varepsilon}\\binom{2L-i+\\ell}{a-1}$ if $i>L$. Put $D_\\varepsilon(t)=\\det A^{(\\varepsilon)}(t)$, a polynomial in $t$ over a field of characteristic zero (in Lean, over $\\mathbb{Q}$). Then $D_\\varepsilon=0$ if and only if $L=2K+a$, $a$ is odd and $\\varepsilon=0$. In all other cases $\\deg D_\\varepsilon = L^2-a\\delta+\\max_{h\\in\\{0,\\ldots,a\\}} h(c-3h)$. No restriction $L\\le 2K$ is imposed.",
+     "motivation": "The determinants $D_\\varepsilon$ are used to detect failure of the weak Lefschetz property. Booth and Vraciu conjectured a degree formula for them; Zixuan He found a counterexample at $(K,L,a)=(5,10,5)$. An exact degree formula settles the question for all parameters and bounds the number of exceptional integers at which the weak Lefschetz property can fail.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It builds on Booth and Vraciu's determinant family and their Lemma 4.1 on leading coefficients, and on Zixuan He's counterexample and quadratic degree bound.",
+     "contribution": "The proof expands the determinant by Laplace expansion along the last $a$ columns. Each term is a Vandermonde-type determinant whose leading coefficient is known from Booth–Vraciu Lemma 4.1, and He's quadratic bound gives the maximal possible degree. When two row selections attain the bound (ties at $h$ and $h+1$), their leading coefficients are compared through a ratio, and a symmetry argument shows exactly when they cancel, which gives the identically-zero case."
+    },
+    "zh": {
+     "title": "Booth–Vraciu 行列式的精确次数与恒为零判据",
+     "statement": "设 $K,a\\ge 1$，$L\\ge K+a$ 为自然数，$\\varepsilon\\in\\{0,1\\}$，$\\delta=L-K$，$c=\\delta-K+2a$。令 $\\binom{x}{k}=x(x-1)\\cdots(x-k+1)/k!$（$k\\ge0$，为 $x$ 的多项式），当 $k<0$ 时 $\\binom{x}{k}=0$。设 $A^{(\\varepsilon)}(t)$ 为 $2L\\times 2L$ 矩阵（行列从 1 开始编号）：对 $1\\le j\\le 2L-a$，当 $i\\le L$ 时 $A_{ij}=\\binom{t}{i-j+K}$，当 $i>L$ 时 $A_{ij}=\\binom{t}{j-i+\\delta}$；对最后 $a$ 列（$0\\le \\ell<a$），当 $i\\le L$ 时 $A_{i,2L-a+1+\\ell}=(-1)^{\\delta+i-\\ell}\\binom{t+L-i+\\ell}{a-1}$，当 $i>L$ 时 $A_{i,2L-a+1+\\ell}=(-1)^{i-K-\\ell+\\varepsilon}\\binom{2L-i+\\ell}{a-1}$。令 $D_\\varepsilon(t)=\\det A^{(\\varepsilon)}(t)$，它是特征为零的域上关于 $t$ 的多项式（Lean 中取 $\\mathbb{Q}$）。则 $D_\\varepsilon=0$ 当且仅当 $L=2K+a$、$a$ 为奇数且 $\\varepsilon=0$。在其余所有情形，$\\deg D_\\varepsilon = L^2-a\\delta+\\max_{h\\in\\{0,\\ldots,a\\}} h(c-3h)$。此处不要求 $L\\le 2K$。",
+     "motivation": "行列式 $D_\\varepsilon$ 用于检测弱 Lefschetz 性质的失效。Booth 与 Vraciu 曾猜想其次数公式，Zixuan He 在 $(K,L,a)=(5,10,5)$ 处给出反例。精确的次数公式对所有参数解决了该问题，并给出弱 Lefschetz 性质可能失效的例外整数个数的界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该结果建立在 Booth 与 Vraciu 的行列式族及其关于首项系数的引理 4.1，以及 Zixuan He 的反例和二次次数界之上。",
+     "contribution": "证明沿最后 $a$ 列做 Laplace 展开，每一项是 Vandermonde 型行列式，其首项系数由 Booth–Vraciu 引理 4.1 给出，He 的二次界给出可能的最大次数。当两种行选择同时达到该界（在 $h$ 与 $h+1$ 处并列）时，通过首项系数之比进行比较，并用对称性论证确定它们何时相消，从而得到恒为零的情形。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the paper's main theorem and requires the full determinant expansion and leading-coefficient analysis.",
+     "zh": "这是论文的主定理，需要完整的行列式展开与首项系数分析。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean matrix bvMatrix reproduces the source's A^(eps)(t) entry by entry: one-based indices via i.val+1, column split at 2L-a, l=j-1-(2L-a), signs (-1)^(delta+i-l) and (-1)^(i-K-l+eps), and arguments t+L-i+l and 2L-i+l. bvBinom is the falling factorial over k! and is zero for k<0. All index arithmetic is done in Z, so there are no truncation problems. The hypotheses 1<=K, 1<=a, K+a<=L, eps<=1 match the source, and L<=2K is correctly not imposed. The conclusion is D=0 iff (L=2K+a, a odd, eps=0). Otherwise natDegree = L^2 - a*delta + M, where M is the maximum of h(c-3h) over h in 0..a, encoded by an explicit maximizer, with c = delta-K+2a. That is exactly Theorem 1."
+   },
+   "provenance": {
+    "whole_key": "e15c219132560fef7482f75eb95455a60aac3ca001a88ffd2253eb6719c3c65a",
+    "child_key": "c5bf98801c74b9feeeb4421ed916a3a49f34c12cec7c7c50df8b02e6c7fc33d8",
+    "whole_proposal_sha256": "d491be3a8c72a666c5544d291f7ea9996427db8ce20904995e0812ddacde09e9",
+    "whole_audit_sha256": "57180c4d781331c2b2e0222faaff5a73b6cb5620492e4fe90a756967973b43c8",
+    "proposal_sha256": "7dfb1715eb2244a9b940dfda6f5742ef23ccdd0ecba6a55b1210d30a8bbbe8b1",
+    "audit_sha256": "24da68642a43e66b4f52266cfc36306046b2387c43142ba8f23bf01649944704"
+   }
+  },
+  {
+   "id": "direct-3099e3828394911be6602fa5",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "4b6155a78df438ccf77e2fde2cd9888db14c857ff718079958b3da92a834ada8",
+    "bytes": 11822,
+    "locator": "quote_1: bytes 8747..8859 sha256 b72e2c605a3f9508f77cda18e8c53a32b214fb6216c550d140a1ef0ab7823fda"
+   },
+   "lean": "import Mathlib\n\nopen Polynomial\n\n/-- binomial coefficient `binom(x,k)=x(x-1)...(x-k+1)/k!` for `k ≥ 0`, as a polynomial in the\npolynomial argument `x`, zero for `k < 0` (source, Section 1). -/\nnoncomputable def bvBinom (x : ℚ[X]) (k : ℤ) : ℚ[X] :=\n  if k < 0 then 0 else C (1 / (k.toNat.factorial : ℚ)) * (descPochhammer ℚ k.toNat).comp x\n\n/-- The matrix `A^{(ε)}(t)` of size `2L` (source, Section 1); rows/columns numbered from one\nin the source, here `i.val + 1`, `j.val + 1`. `t` is the indeterminate `X`. -/\nnoncomputable def bvMatrix (K a L ε : ℕ) : Matrix (Fin (2 * L)) (Fin (2 * L)) ℚ[X] :=\n  fun i j =>\n    let ii : ℤ := (i.val : ℤ) + 1\n    let jj : ℤ := (j.val : ℤ) + 1\n    let δ : ℤ := (L : ℤ) - K\n    if jj ≤ 2 * (L : ℤ) - a then\n      (if ii ≤ L then bvBinom X (ii - jj + K) else bvBinom X (jj - ii + δ))\n    else\n      let ℓ : ℤ := jj - 1 - (2 * (L : ℤ) - a)\n      if ii ≤ L then\n        C ((-1 : ℚ) ^ (δ + ii - ℓ)) * bvBinom (X + C ((L : ℚ) - ii + ℓ)) ((a : ℤ) - 1)\n      else\n        C ((-1 : ℚ) ^ (ii - K - ℓ + ε)) * bvBinom (C ((2 * (L : ℚ)) - ii + ℓ)) ((a : ℤ) - 1)\n\nnoncomputable def bvD (K a L ε : ℕ) : ℚ[X] := (bvMatrix K a L ε).det\n\ndef wishpool_target_prop : Prop :=\n  ∀ K a L ε : ℕ, 1 ≤ K → 1 ≤ a → K + a ≤ L → L ≤ 2 * K → ε ≤ 1 →\n    (((bvD K a L ε).natDegree : ℤ) =\n        (L : ℤ) ^ 2 - a * ((L : ℤ) - K) + max 0 (((L : ℤ) - K) - K + 2 * a - 3)\n      ↔ ((L : ℤ) - K) - K + 2 * a ≤ 9)\n",
+   "target_sha256": "ddaca739ec60ea4c17ac98dde79b64cb590e785036b51f94db2f0a5500f2d28a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ddaca739ec60ea4c17ac98dde79b64cb590e785036b51f94db2f0a5500f2d28a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:49:06.893527914Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same D_eps, delta=L-K, c=delta-K+2a as in the main theorem. Conjecture 3.7's prediction (under L<=2K) is deg D_eps = L^2 - a*delta + max{0,c-3}.",
+     "domains": "K,a,L natural numbers, eps in {0,1}.",
+     "quantifiers": "For all K,a>=1, L>=K+a with L<=2K, and each eps in {0,1}: the prediction holds iff c<=9.",
+     "assumptions": "K,a>=1, L>=K+a, L<=2K (the range of BV (12), as the note states the additional condition L<=2K); eps in {0,1}.",
+     "conclusions": "deg D_eps = L^2 - a(L-K) + max{0,c-3} if and only if c<=9.",
+     "boundaries": "c=9 included (formula correct); c=10 fails (e.g. (5,10,5), degree 83 not 82). Since L<=2K and a>=1, L=2K+a is impossible so D_eps is never zero in this range.",
+     "nonvacuity": "(5,10,5) has c=10 so the formula fails there; (4,7,2) etc. have c<=9 where it holds; both sides occur.",
+     "why_useful": "Pins down exactly when the conjectured degree formula of Booth and Vraciu is valid, refining He's counterexample.",
+     "prerequisites": "The main theorem; the stated range (12) of BV is taken as K,a>=1, L>=K+a, L<=2K as the note states."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The conjectured degree formula for the Booth–Vraciu determinant holds exactly when the parameter is at most nine",
+     "statement": "Let $K,a\\ge1$ and $L\\ge K+a$ with $L\\le 2K$, let $\\varepsilon\\in\\{0,1\\}$, and let $D_\\varepsilon$, $\\delta=L-K$, $c=\\delta-K+2a=L-2K+2a$ be as in the main theorem. Conjecture 3.7 of Booth and Vraciu predicts $\\deg D_\\varepsilon = L^2-a\\delta+\\max\\{0,c-3\\}$. Then this prediction holds if and only if $c\\le 9$.",
+     "motivation": "He's counterexample showed that the conjectured degree formula can fail. This result pins down exactly where the formula is valid in the range of Booth–Vraciu (12), as the note reads it.",
+     "credit": "Haobo Ma and Wenlin Zhang, as a consequence of their main theorem. It refines Zixuan He's counterexample to Booth and Vraciu's Conjecture 3.7.",
+     "contribution": "In the range $L\\le 2K$ the case $L=2K+a$ cannot occur, so $D_\\varepsilon$ is never zero and the main degree formula applies. One compares $\\max_h h(c-3h)$ with $\\max\\{0,c-3\\}$. They agree exactly when $c\\le 9$. For example, at $(5,10,5)$ we have $c=10$ and the true degree is 83, not 82."
+    },
+    "zh": {
+     "title": "Booth–Vraciu 行列式的猜想次数公式恰在参数不超过九时成立",
+     "statement": "设 $K,a\\ge1$，$L\\ge K+a$ 且 $L\\le 2K$，$\\varepsilon\\in\\{0,1\\}$，并设 $D_\\varepsilon$、$\\delta=L-K$、$c=\\delta-K+2a=L-2K+2a$ 与主定理中相同。Booth 与 Vraciu 的猜想 3.7 预测 $\\deg D_\\varepsilon = L^2-a\\delta+\\max\\{0,c-3\\}$。则该预测成立当且仅当 $c\\le 9$。",
+     "motivation": "He 的反例表明猜想的次数公式可能失效。本结果按该短文的理解，精确确定了公式在 Booth–Vraciu (12) 所述范围内何时成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其主定理的推论得到。它细化了 Zixuan He 对 Booth 与 Vraciu 猜想 3.7 的反例。",
+     "contribution": "在 $L\\le 2K$ 的范围内不可能出现 $L=2K+a$，因此 $D_\\varepsilon$ 恒不为零，可应用主次数公式。比较 $\\max_h h(c-3h)$ 与 $\\max\\{0,c-3\\}$，二者恰在 $c\\le 9$ 时相等。例如在 $(5,10,5)$ 处 $c=10$，真实次数为 83 而非 82。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Once the main theorem is available it is an elementary integer-arithmetic comparison, and it has concrete checkable instances.",
+     "zh": "在主定理已知的前提下，它只是初等的整数算术比较，并且有可具体验证的实例。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-3af33112e38d06636d08a673"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement uses the same definitions as c1 and restricts to L<=2K. It states natDegree = L^2 - a*delta + max 0 (c-3) iff c<=9, which is the corollary: Conjecture 3.7's prediction is correct exactly when c<=9. In this range L=2K+a is impossible, so D is never zero and natDegree equals the degree. Both sides of the iff are satisfiable, for example c=10 at (5,10,5) and c<=9 at other triples."
+   },
+   "provenance": {
+    "whole_key": "e15c219132560fef7482f75eb95455a60aac3ca001a88ffd2253eb6719c3c65a",
+    "child_key": "cc0d0ddabdb22dc56743d946186c44aa233b19071f779322fe82c92f43d6f59a",
+    "whole_proposal_sha256": "d491be3a8c72a666c5544d291f7ea9996427db8ce20904995e0812ddacde09e9",
+    "whole_audit_sha256": "57180c4d781331c2b2e0222faaff5a73b6cb5620492e4fe90a756967973b43c8",
+    "proposal_sha256": "a21467f10a97247675d6a20a578d0d6308528537d0792d42a1e0d793cfea23fa",
+    "audit_sha256": "235c923461983354d2bf84197aa75700fc49ed879561665f2fd42d4e5fc440e7"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Failure for L>2K; instances (5,11,5) and (1,3,1)",
+   "reason": "trivial_specialization_of:c1"
+  },
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Bound on number of WLP-failing integers t",
+   "reason": "not_formalizable_now: depends on Booth-Vraciu's algebra of Corollary 3.8 and the weak Lefschetz property for monomial almost complete intersections in three variables, whose definitions and the link to D_eps (proof of BV Cor. 3.8) are not stated in the manuscript and not available in Mathlib."
+  }
+ ]
+}
