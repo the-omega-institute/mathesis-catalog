@@ -1,0 +1,602 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "dubinsky-chao-massri-taubin-spanning-cycle-intersection",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25432638-proof-of-the-dubinsky-chao-massri-taubin-conjecture-on-spanning-tree-cycle",
+  "revision": "42ec1fc0ec97530e26dfda585b402832d68c0a41",
+  "tree": "2358d9de0e486c9e0672116fb47f7da20057b64b"
+ },
+ "archive_sha256": "69a80f6645c8d19601f8f6b194ace72cf894c2b60f4a235195015e97873e0c5c",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6941, \"sha256\": \"69a80f6645c8d19601f8f6b194ace72cf894c2b60f4a235195015e97873e0c5c\", \"url\": \"/api/v1/collected-papers/dubinsky-chao-massri-taubin-spanning-cycle-intersection/files/source?version=1\"}, \"work\": \"dubinsky-chao-massri-taubin-spanning-cycle-intersection\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-067a86e5a92b4a5440372b3a",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "06c32e0229d206b2b1cd2882a81236cd7e5222f287299b6d670bd496620deca7",
+    "bytes": 15057,
+    "locator": "quote_1: bytes 3027..3083 sha256 e052afee1bd5abd1ecc3b5ab4826d47e51e1cb0b2e6629ade844902b522c7b2f; quote_2: bytes 3087..3134 sha256 fe74b0e3f10f0adc58e68bd72b0f5f0140bfcb96c948df29fcf5a3f26a04201c"
+   },
+   "lean": "import Mathlib\n\n-- Unique tree path edges from x to y (source §1: tree path P_c); edge list in path order.\nopen Classical in\nnoncomputable def pathEdges {n : ℕ} (T : SimpleGraph (Fin n)) (x y : Fin n) : List (Sym2 (Fin n)) :=\n  if h : ∃ p : T.Walk x y, p.IsPath then h.choose.edges else []\n\n-- Edge set of the tree path P_c of a chord c = xy (orientation-independent).\ndef chordPath {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  {e | ∃ x y, c = s(x, y) ∧ e ∈ pathEdges T x y}\n\n-- Fundamental cycle of chord c: c together with its tree path.\ndef cycEdges {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  insert c (chordPath T c)\n\n-- Chords of H w.r.t. T (edges of H outside T).\ndef chordSet {n : ℕ} (H T : SimpleGraph (Fin n)) : Set (Sym2 (Fin n)) := H.edgeSet \\ T.edgeSet\n\n-- I_H(T): number of unordered pairs of distinct fundamental cycles sharing an edge.\nnoncomputable def Ifun {n : ℕ} (H T : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {p : Sym2 (Sym2 (Fin n)) | ∃ c1 c2, p = s(c1, c2) ∧ c1 ∈ chordSet H T ∧ c2 ∈ chordSet H T ∧\n    c1 ≠ c2 ∧ (cycEdges T c1 ∩ cycEdges T c2).Nonempty}\n\n-- I(H) = min over spanning trees T of I_H(T).\nnoncomputable def Imin {n : ℕ} (H : SimpleGraph (Fin n)) : ℕ :=\n  sInf {k | ∃ T : SimpleGraph (Fin n), T ≤ H ∧ T.IsTree ∧ Ifun H T = k}\n\n-- N = n-1, nu = m-N, 2 nu = q N + r, 0 ≤ r < N.\ndef qf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) / (n - 1)\ndef rf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) % (n - 1)\n-- B = N * C(q,2) + q r\ndef Bfun (n m : ℕ) : ℕ := (n - 1) * Nat.choose (qf n m) 2 + qf n m * rf n m\n\n-- nu-regular: universal vertex u, every other vertex has degree q+1 or q+2.\ndef NuRegular {n : ℕ} (G : SimpleGraph (Fin n)) (m : ℕ) : Prop :=\n  G.edgeSet.ncard = m ∧ ∃ u : Fin n, (∀ v, v ≠ u → G.Adj u v) ∧\n    ∀ v, v ≠ u → ((G.neighborSet v).ncard = qf n m + 1 ∨ (G.neighborSet v).ncard = qf n m + 2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ n m : ℕ, 2 ≤ n → n - 1 ≤ m → m ≤ n.choose 2 →\n    (∃ G : SimpleGraph (Fin n), NuRegular G m) ∧\n    (∀ G : SimpleGraph (Fin n), NuRegular G m →\n      ∃ T : SimpleGraph (Fin n), T ≤ G ∧ T.IsTree ∧ Ifun G T = Bfun n m) ∧\n    (∀ H : SimpleGraph (Fin n), H.Connected → H.edgeSet.ncard = m →\n      ∀ T : SimpleGraph (Fin n), T ≤ H → T.IsTree → Bfun n m ≤ Ifun H T) ∧\n    (∀ G : SimpleGraph (Fin n), NuRegular G m → Imin G = Bfun n m)\n",
+   "target_sha256": "3f2b1f32f4e33fb3f239a569eb3e98f71b8f8542e3f16367f52d6645de252019",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3f2b1f32f4e33fb3f239a569eb3e98f71b8f8542e3f16367f52d6645de252019",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:52:26.784091493Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a connected simple graph H and spanning tree T, each chord c=xy (edge of H outside T) has fundamental cycle = c plus the unique tree path P_c. I_H(T) = number of unordered pairs of distinct fundamental cycles sharing an edge; I(H)=min_T I_H(T). N=n-1, nu=m-N, 2nu=qN+r with 0<=r<N, B=N*C(q,2)+q*r. A graph G on n vertices with m edges is nu-regular if it has a universal vertex u and every other vertex has degree q+1 or q+2.",
+     "domains": "n,m natural numbers; graphs are finite simple graphs on n vertices (Lean: Fin n); T a spanning tree.",
+     "quantifiers": "For all n>=2 and n-1<=m<=C(n,2): a nu-regular graph exists; for every nu-regular G and every connected H with n vertices and m edges and every spanning tree T of H: I(G)=B<=I(H)<=I_H(T).",
+     "assumptions": "n>=2, n-1<=m<=C(n,2); H connected simple with n vertices and m edges; G nu-regular with the same n,m.",
+     "conclusions": "Existence of a nu-regular graph; I(G)=B; B <= I_H(T) for every spanning tree T of every such H (hence B<=I(H)<=I_H(T)).",
+     "boundaries": "n=2 (single edge, N=1, nu=0, B=0) and m=n-1 (trees, B=0) and m=C(n,2) (complete graph) are included.",
+     "nonvacuity": "Stars with evenly distributed extra edges are explicit nu-regular graphs; the paper's existence argument adjoins a universal vertex to a graph minimizing the sum of squared degrees.",
+     "why_useful": "Proves Conjecture 17 of Dubinsky–Chao–Massri–Taubin and Conjecture 22 of Dubinsky–Massri–Taubin, extending the Chen–Chao star optimality to graphs with no universal vertex.",
+     "prerequisites": "Excess identity (Lemma, c2); degree-transfer argument of Das for existence; Gutman identity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Graphs with a universal vertex and balanced degrees minimize fundamental cycle intersections",
+     "statement": "Setup. For a connected simple graph $H$ and a spanning tree $T$, each chord $c=xy$ (an edge of $H$ not in $T$) has a fundamental cycle: $c$ together with the unique tree path $P_c$ from $x$ to $y$. $I_H(T)$ is the number of unordered pairs of distinct fundamental cycles that share an edge, and $I(H)=\\min_T I_H(T)$. Put $N=n-1$, $\\nu=m-N$, write $2\\nu=qN+r$ with $0\\le r<N$, and set $B=N\\binom q2+qr$. A graph $G$ on $n$ vertices with $m$ edges is $\\nu$-regular if it has a universal vertex (adjacent to all others) and every other vertex has degree $q+1$ or $q+2$. Claim: for all $n\\ge2$ and $n-1\\le m\\le\\binom n2$, a $\\nu$-regular graph $G$ with $n$ vertices and $m$ edges exists; for every such $G$ we have $I(G)=B$ (attained by some spanning tree); and for every connected simple graph $H$ with $n$ vertices and $m$ edges and every spanning tree $T$ of $H$, $B\\le I(H)\\le I_H(T)$.",
+     "motivation": "The intersection number of fundamental cycles of a spanning tree is a natural complexity measure for cycle bases of a graph. The question is how small it can be when only the order $n$ and size $m$ are known. Earlier work conjectured that $\\nu$-regular graphs are extremal, extending the star-optimality result for graphs with a universal vertex.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It is Conjecture 17 of Dubinsky, Chao, Massri and Taubin (arXiv:2404.17428) and Conjecture 22 of Dubinsky, Massri and Taubin (arXiv:2301.07643). It builds on Chen–Chao, Gutman and Das, as cited in the paper.",
+     "contribution": "The proof uses an exact excess identity (see the excess-identity target) showing $I_H(T)\\ge B$ for every tree of every graph. For $\\nu$-regular graphs the star at the universal vertex has zero excess, so $I(G)=B$. Existence of $\\nu$-regular graphs follows by adjoining a universal vertex to a graph that minimizes the sum of squared degrees, using a degree-transfer argument."
+    },
+    "zh": {
+     "title": "具有万能顶点且度数均衡的图使基本圈相交数最小",
+     "statement": "设定。设 $H$ 为连通简单图，$T$ 为其生成树。每条弦 $c=xy$（$H$ 中不属于 $T$ 的边）对应一个基本圈：$c$ 加上 $T$ 中连接 $x,y$ 的唯一路径 $P_c$。$I_H(T)$ 为共享至少一条边的不同基本圈的无序对数，$I(H)=\\min_T I_H(T)$。令 $N=n-1$，$\\nu=m-N$，写 $2\\nu=qN+r$（$0\\le r<N$），并令 $B=N\\binom q2+qr$。若图 $G$ 有 $n$ 个顶点、$m$ 条边，含一个万能顶点（与其余所有顶点相邻），且其余每个顶点的度数为 $q+1$ 或 $q+2$，则称 $G$ 为 $\\nu$-正则图。命题：对所有 $n\\ge2$、$n-1\\le m\\le\\binom n2$，存在 $n$ 个顶点 $m$ 条边的 $\\nu$-正则图 $G$；对每个这样的 $G$ 有 $I(G)=B$（由某棵生成树达到）；并且对每个有 $n$ 个顶点 $m$ 条边的连通简单图 $H$ 及其每棵生成树 $T$，有 $B\\le I(H)\\le I_H(T)$。",
+     "motivation": "生成树的基本圈相交数是衡量图的圈基复杂度的自然指标。问题是在仅知阶 $n$ 与边数 $m$ 时它能有多小。已有工作猜想 $\\nu$-正则图是极值图，这推广了含万能顶点图中星形树最优的结果。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。这是 Dubinsky、Chao、Massri、Taubin（arXiv:2404.17428）的猜想 17，也是 Dubinsky、Massri、Taubin（arXiv:2301.07643）的猜想 22。文中还借助了 Chen–Chao、Gutman 与 Das 的结果。",
+     "contribution": "证明依赖一个精确的超额恒等式（见超额恒等式一项），它给出任意图的任意生成树都满足 $I_H(T)\\ge B$。对 $\\nu$-正则图，以万能顶点为中心的星形树超额为零，故 $I(G)=B$。$\\nu$-正则图的存在性通过给平方度数和最小的图添加一个万能顶点，并用度数转移论证得到。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem and combines the excess identity with an existence argument for $\\nu$-regular graphs.",
+     "zh": "这是主定理，结合了超额恒等式与 $\\nu$-正则图的存在性论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-ecf00a8d4093da14f58bbb67"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Ifun counts unordered pairs of distinct chords whose fundamental cycles (chord plus unique tree path) share an edge, and Imin is the infimum over spanning trees, as in the source. qf/rf/Bfun are floor division/mod of 2(m-(n-1)) by n-1, safe since m ≥ n-1. NuRegular (universal vertex, other degrees q+1 or q+2, m edges) is the source definition. The conjunction gives existence, attainment of B by a tree of every nu-regular G, Imin G = B, and B ≤ I_H(T) for every tree of every connected H with m edges; this is exactly I(G)=B ≤ I(H) ≤ I_H(T)."
+   },
+   "provenance": {
+    "whole_key": "01741c958552bdf3d0e085fa6bb8a391f0bb37aa9484fa1e5e5a0f5a649720fb",
+    "child_key": "4740d56583c87836a4fcf7db93814d414c8219e26a1c53d131fa74674a0c59c7",
+    "whole_proposal_sha256": "5c17a4d4a2781bc6b06bcef8e5e1e6c85d92f1bdaf7d381de2c79eff68ec0e68",
+    "whole_audit_sha256": "3abe539a795d5f15c0e2351140767d237e282204777deb73864674a81117b8e7",
+    "proposal_sha256": "992d0e22ed390901b4aa93ae4a578c84cafd784edd91d3f8c7c19dbb7f31fd1c",
+    "audit_sha256": "7fd43d1dba530f88dc35c89cc6cbd153d5b75618833494a6f28f695aff30a9dc"
+   }
+  },
+  {
+   "id": "direct-ecf00a8d4093da14f58bbb67",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "06c32e0229d206b2b1cd2882a81236cd7e5222f287299b6d670bd496620deca7",
+    "bytes": 15057,
+    "locator": "quote_1: bytes 4350..4402 sha256 029f6db4ab3b697ec5336584119774e6bab6071bc13fca29f47b58a8fceaf5df; quote_2: bytes 4418..4485 sha256 9b341782e6a8903a495dd2106a197846f1803023ab6447ca97e8f0056c7d063a"
+   },
+   "lean": "import Mathlib\n\n-- Unique tree path edges from x to y (source §1: tree path P_c); edge list in path order.\nopen Classical in\nnoncomputable def pathEdges {n : ℕ} (T : SimpleGraph (Fin n)) (x y : Fin n) : List (Sym2 (Fin n)) :=\n  if h : ∃ p : T.Walk x y, p.IsPath then h.choose.edges else []\n\n-- Edge set of the tree path P_c of a chord c = xy (orientation-independent).\ndef chordPath {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  {e | ∃ x y, c = s(x, y) ∧ e ∈ pathEdges T x y}\n\n-- Terminal pair A_c: first and last edge of P_c (source §2).\ndef termPair {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  {e | ∃ x y, c = s(x, y) ∧ (some e = (pathEdges T x y).head? ∨ some e = (pathEdges T x y).getLast?)}\n\n-- Fundamental cycle of chord c: c together with its tree path.\ndef cycEdges {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  insert c (chordPath T c)\n\n-- Chords of H w.r.t. T (edges of H outside T).\ndef chordSet {n : ℕ} (H T : SimpleGraph (Fin n)) : Set (Sym2 (Fin n)) := H.edgeSet \\ T.edgeSet\n\n-- I_H(T): number of unordered pairs of distinct fundamental cycles sharing an edge.\nnoncomputable def Ifun {n : ℕ} (H T : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {p : Sym2 (Sym2 (Fin n)) | ∃ c1 c2, p = s(c1, c2) ∧ c1 ∈ chordSet H T ∧ c2 ∈ chordSet H T ∧\n    c1 ≠ c2 ∧ (cycEdges T c1 ∩ cycEdges T c2).Nonempty}\n\n-- N = n-1, nu = m-N, 2 nu = q N + r, 0 ≤ r < N.\ndef qf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) / (n - 1)\ndef rf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) % (n - 1)\n-- B = N * C(q,2) + q r\ndef Bfun (n m : ℕ) : ℕ := (n - 1) * Nat.choose (qf n m) 2 + qf n m * rf n m\n\n-- d_e: number of chords having e as a terminal edge.\nnoncomputable def dfun {n : ℕ} (H T : SimpleGraph (Fin n)) (e : Sym2 (Fin n)) : ℕ :=\n  Set.ncard {c | c ∈ chordSet H T ∧ e ∈ termPair T c}\n\n-- X: unordered pairs of distinct chords with paths sharing an edge but disjoint terminal pairs.\nnoncomputable def Xfun {n : ℕ} (H T : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {p : Sym2 (Sym2 (Fin n)) | ∃ c1 c2, p = s(c1, c2) ∧ c1 ∈ chordSet H T ∧ c2 ∈ chordSet H T ∧\n    c1 ≠ c2 ∧ (chordPath T c1 ∩ chordPath T c2).Nonempty ∧ termPair T c1 ∩ termPair T c2 = ∅}\n\ndef wishpool_target_prop : Prop :=\n  ∀ n m : ℕ, 2 ≤ n → ∀ H : SimpleGraph (Fin n), H.Connected → H.edgeSet.ncard = m →\n    ∀ T : SimpleGraph (Fin n), T ≤ H → T.IsTree →\n      (((Ifun H T : ℚ) - (Bfun n m : ℚ)) = (Xfun H T : ℚ) +\n        (1 / 2 : ℚ) * ∑ᶠ e ∈ T.edgeSet,\n          (((dfun H T e : ℚ) - qf n m) * ((dfun H T e : ℚ) - qf n m - 1))) ∧\n      (Ifun H T = Bfun n m ↔\n        (Xfun H T = 0 ∧ ∀ e ∈ T.edgeSet, dfun H T e = qf n m ∨ dfun H T e = qf n m + 1))\n",
+   "target_sha256": "36b0cc7d42fad1b82b543f0f743074b35cf53c99d6c93b8ff54448561a89c013",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "36b0cc7d42fad1b82b543f0f743074b35cf53c99d6c93b8ff54448561a89c013",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:52:34.310896489Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the main theorem, plus: for a chord c the terminal pair A_c is the unordered pair of first and last edges of the tree path P_c; d_e = number of chords c with e in A_c; X = number of unordered pairs of distinct chords whose tree paths share an edge but whose terminal pairs are disjoint.",
+     "domains": "n>=2, m natural, H connected simple graph on n vertices with m edges, T spanning tree of H, e ranges over edges of T.",
+     "quantifiers": "For all such n,m,H,T: the identity holds, and I_H(T)=B iff X=0 and all d_e in {q,q+1}.",
+     "assumptions": "H connected, simple, n>=2 vertices, m edges; T a spanning tree.",
+     "conclusions": "I_H(T)-B = X + (1/2) sum_{e in E(T)} (d_e-q)(d_e-q-1), and I_H(T)=B iff X=0 and every d_e in {q,q+1}.",
+     "boundaries": "Trees (no chords, nu=0, q=r=0): all sides are 0. Product of consecutive integers is nonnegative, so equality case is exact.",
+     "nonvacuity": "Holds for e.g. star spanning trees of nu-regular graphs where X=0 and d_e in {q,q+1}.",
+     "why_useful": "Gives the lower bound I_H(T)>=B for every tree and characterizes equality.",
+     "prerequisites": "Chord is determined by its terminal pair; counting identity sum d_e=2nu; Gutman's identity or binomial expansion."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact excess identity for fundamental cycle intersections via terminal edges",
+     "statement": "Setup. For a connected simple graph $H$ and a spanning tree $T$, each chord $c=xy$ (an edge of $H$ not in $T$) has a fundamental cycle: $c$ together with the unique tree path $P_c$ from $x$ to $y$. $I_H(T)$ is the number of unordered pairs of distinct fundamental cycles that share an edge. Put $N=n-1$, $\\nu=m-N$, write $2\\nu=qN+r$ with $0\\le r<N$, and set $B=N\\binom q2+qr$. For a chord $c$ let $A_c$ be the unordered pair of the first and last edges of the tree path $P_c$. For a tree edge $e$ let $d_e$ be the number of chords $c$ with $e\\in A_c$. Let $X$ be the number of unordered pairs of distinct chords whose tree paths share an edge but whose terminal pairs are disjoint. Claim: for every connected simple $H$ with $n\\ge2$ vertices and $m$ edges and every spanning tree $T$, $I_H(T)-B=X+\\tfrac12\\sum_{e\\in E(T)}(d_e-q)(d_e-q-1)$. In particular $I_H(T)=B$ if and only if $X=0$ and every $d_e\\in\\{q,q+1\\}$.",
+     "motivation": "The identity gives the lower bound $I_H(T)\\ge B$ for every tree, because products of consecutive integers are nonnegative. It also gives an exact characterization of equality.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang by counting terminal edges of chord paths, using Gutman's identity.",
+     "contribution": "The proof counts intersecting pairs of chords by their terminal edges. A chord is determined by its terminal pair, and $\\sum_e d_e=2\\nu$. The pair count then reduces, by Gutman's identity or a binomial expansion, to $\\sum_e\\binom{d_e}{2}$ plus the correction $X$. Completing the square around $q$ gives the identity."
+    },
+    "zh": {
+     "title": "通过端边计数得到的基本圈相交数精确超额恒等式",
+     "statement": "设定。设 $H$ 为连通简单图，$T$ 为其生成树。每条弦 $c=xy$（$H$ 中不属于 $T$ 的边）对应一个基本圈：$c$ 加上 $T$ 中连接 $x,y$ 的唯一路径 $P_c$。$I_H(T)$ 为共享至少一条边的不同基本圈的无序对数。令 $N=n-1$，$\\nu=m-N$，写 $2\\nu=qN+r$（$0\\le r<N$），并令 $B=N\\binom q2+qr$。对弦 $c$，令 $A_c$ 为路径 $P_c$ 的首边与末边组成的无序对。对树边 $e$，令 $d_e$ 为满足 $e\\in A_c$ 的弦 $c$ 的个数。令 $X$ 为这样的无序弦对的个数：两弦的树路径共享某条边，但它们的端边对不相交。命题：对每个有 $n\\ge2$ 个顶点、$m$ 条边的连通简单图 $H$ 及其每棵生成树 $T$，有 $I_H(T)-B=X+\\tfrac12\\sum_{e\\in E(T)}(d_e-q)(d_e-q-1)$。特别地，$I_H(T)=B$ 当且仅当 $X=0$ 且每个 $d_e\\in\\{q,q+1\\}$。",
+     "motivation": "由于相邻整数之积非负，该恒等式给出每棵树都满足 $I_H(T)\\ge B$，同时精确刻画了取等条件。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 通过对弦路径的端边计数证明，并使用了 Gutman 恒等式。",
+     "contribution": "证明按端边对相交的弦对计数。弦由其端边对唯一确定，且 $\\sum_e d_e=2\\nu$。由 Gutman 恒等式或二项展开，弦对计数化为 $\\sum_e\\binom{d_e}{2}$ 加修正项 $X$。再围绕 $q$ 配方即得该恒等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the key counting lemma behind the other results, and its proof is self-contained combinatorics.",
+     "zh": "这是其他结果背后的关键计数引理，其证明是自成一体的组合论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "termPair is {first edge, last edge} of the tree path, orientation-independent. dfun, Xfun and the identity (in ℚ with the 1/2 factor, finsum over T's finite edge set) match the Lemma, and the iff clause is the stated equality criterion. Hypotheses n ≥ 2, H connected with m edges, T a spanning tree are those of the source."
+   },
+   "provenance": {
+    "whole_key": "01741c958552bdf3d0e085fa6bb8a391f0bb37aa9484fa1e5e5a0f5a649720fb",
+    "child_key": "c89774d57a471d5e56632b97f0bde6ebf6632f1a0de5a82162791f5e2e115ff5",
+    "whole_proposal_sha256": "5c17a4d4a2781bc6b06bcef8e5e1e6c85d92f1bdaf7d381de2c79eff68ec0e68",
+    "whole_audit_sha256": "3abe539a795d5f15c0e2351140767d237e282204777deb73864674a81117b8e7",
+    "proposal_sha256": "1eaffbcd64b5e7d8c8435677425d4b05becb6f0dca4ab1ef6bb5a43c9d635732",
+    "audit_sha256": "30f458f9e2d7afee204fef7e96353c650031fa9c1230c244e8c2eb0e2b703bf7"
+   }
+  },
+  {
+   "id": "direct-b2e51efe1d7225fac6d2d4d9",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "06c32e0229d206b2b1cd2882a81236cd7e5222f287299b6d670bd496620deca7",
+    "bytes": 15057,
+    "locator": "quote_1: bytes 6740..6806 sha256 b8873eeb8b18d98b11fb2646dd086922688a55c5b108d850f416e143db6ef0db"
+   },
+   "lean": "import Mathlib\n\n-- Unique tree path edges from x to y (source §1: tree path P_c); edge list in path order.\nopen Classical in\nnoncomputable def pathEdges {n : ℕ} (T : SimpleGraph (Fin n)) (x y : Fin n) : List (Sym2 (Fin n)) :=\n  if h : ∃ p : T.Walk x y, p.IsPath then h.choose.edges else []\n\n-- Edge set of the tree path P_c of a chord c = xy (orientation-independent).\ndef chordPath {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  {e | ∃ x y, c = s(x, y) ∧ e ∈ pathEdges T x y}\n\n-- Fundamental cycle of chord c: c together with its tree path.\ndef cycEdges {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  insert c (chordPath T c)\n\n-- Chords of H w.r.t. T (edges of H outside T).\ndef chordSet {n : ℕ} (H T : SimpleGraph (Fin n)) : Set (Sym2 (Fin n)) := H.edgeSet \\ T.edgeSet\n\n-- I_H(T): number of unordered pairs of distinct fundamental cycles sharing an edge.\nnoncomputable def Ifun {n : ℕ} (H T : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {p : Sym2 (Sym2 (Fin n)) | ∃ c1 c2, p = s(c1, c2) ∧ c1 ∈ chordSet H T ∧ c2 ∈ chordSet H T ∧\n    c1 ≠ c2 ∧ (cycEdges T c1 ∩ cycEdges T c2).Nonempty}\n\n-- N = n-1, nu = m-N, 2 nu = q N + r, 0 ≤ r < N.\ndef qf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) / (n - 1)\ndef rf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) % (n - 1)\n-- B = N * C(q,2) + q r\ndef Bfun (n m : ℕ) : ℕ := (n - 1) * Nat.choose (qf n m) 2 + qf n m * rf n m\n\ndef wishpool_target_prop : Prop :=\n  ∀ n m : ℕ, 2 ≤ n → 3 ≤ qf n m → ∀ H : SimpleGraph (Fin n), H.Connected → H.edgeSet.ncard = m →\n    ∀ T : SimpleGraph (Fin n), T ≤ H → T.IsTree →\n      (Ifun H T = Bfun n m ↔\n        ((∀ c ∈ chordSet H T, (cycEdges T c).ncard = 3) ∧\n         ∀ e ∈ T.edgeSet,\n           Set.ncard {c | c ∈ chordSet H T ∧ e ∈ chordPath T c} = qf n m ∨\n           Set.ncard {c | c ∈ chordSet H T ∧ e ∈ chordPath T c} = qf n m + 1))\n",
+   "target_sha256": "0f78112833ee1ac0fa8aaa55885d84c4aae50e3312eb03147fdc2eea631838a4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0f78112833ee1ac0fa8aaa55885d84c4aae50e3312eb03147fdc2eea631838a4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:52:41.400500326Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1; a tree edge lies in a fundamental cycle iff it is on the tree path of the chord.",
+     "domains": "n>=2, m natural, H connected simple graph, T spanning tree.",
+     "quantifiers": "For all n,m,H,T with q>=3: I_H(T)=B iff (every fundamental cycle is a triangle and every tree edge lies in q or q+1 fundamental cycles).",
+     "assumptions": "q=floor(2nu/N)>=3; H connected with n vertices and m edges; T spanning tree.",
+     "conclusions": "Equivalence stated above.",
+     "boundaries": "Threshold q>=3 is sharp: K_4 (q=2) has a tie with a 4-cycle.",
+     "nonvacuity": "Stars in nu-regular graphs with q>=3 (e.g. dense nu-regular graphs) satisfy the right side.",
+     "why_useful": "Shows optimal trees at q>=3 are star-like (all fundamental cycles triangles).",
+     "prerequisites": "Excess identity (c2)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "For q at least 3, equality forces all fundamental cycles to be triangles",
+     "statement": "Setup. For a connected simple graph $H$ and a spanning tree $T$, each chord $c=xy$ (an edge of $H$ not in $T$) has a fundamental cycle: $c$ together with the unique tree path $P_c$. $I_H(T)$ is the number of unordered pairs of distinct fundamental cycles that share an edge. Put $N=n-1$, $\\nu=m-N$, write $2\\nu=qN+r$ with $0\\le r<N$, and set $B=N\\binom q2+qr$. Assume $q\\ge3$. For connected simple $H$ with $n$ vertices and $m$ edges and a spanning tree $T$: $I_H(T)=B$ if and only if every fundamental cycle is a triangle and every tree edge lies in $q$ or $q+1$ fundamental cycles.",
+     "motivation": "It shows that optimal trees in the dense regime $q\\ge3$ are star-like, since every chord closes a triangle. The threshold is sharp: $K_4$ ($q=2$) has a tie with a 4-cycle.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a consequence of their excess identity.",
+     "contribution": "By the excess identity, equality means $X=0$ and all $d_e\\in\\{q,q+1\\}$. When $q\\ge3$ these conditions force each chord's tree path to have length two. Conversely, if all cycles are triangles, then $d_e$ equals the number of cycles through $e$, and the same identity gives equality."
+    },
+    "zh": {
+     "title": "当 q 至少为 3 时，取等条件迫使所有基本圈为三角形",
+     "statement": "设定。设 $H$ 为连通简单图，$T$ 为其生成树。每条弦 $c=xy$（$H$ 中不属于 $T$ 的边）对应一个基本圈：$c$ 加上 $T$ 中的唯一路径 $P_c$。$I_H(T)$ 为共享至少一条边的不同基本圈的无序对数。令 $N=n-1$，$\\nu=m-N$，写 $2\\nu=qN+r$（$0\\le r<N$），并令 $B=N\\binom q2+qr$。设 $q\\ge3$。对有 $n$ 个顶点 $m$ 条边的连通简单图 $H$ 及其生成树 $T$：$I_H(T)=B$ 当且仅当每个基本圈都是三角形，且每条树边恰属于 $q$ 或 $q+1$ 个基本圈。",
+     "motivation": "这表明在稠密情形 $q\\ge3$ 下最优树呈星形，因为每条弦都闭合出三角形。该阈值是尖锐的：$K_4$（$q=2$）存在与 4-圈并列的情形。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其超额恒等式的推论证明。",
+     "contribution": "由超额恒等式，取等意味着 $X=0$ 且所有 $d_e\\in\\{q,q+1\\}$。当 $q\\ge3$ 时，这些条件迫使每条弦的树路径长度为二。反之，若所有圈均为三角形，则 $d_e$ 等于经过 $e$ 的圈数，同一恒等式给出取等。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short consequence of the excess identity that sharpens the equality case.",
+     "zh": "这是超额恒等式的简短推论，细化了取等情形。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-ecf00a8d4093da14f58bbb67"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "q ≥ 3 is encoded as 3 ≤ qf n m. A triangle fundamental cycle is a cycle edge set of size 3, and the number of cycles through a tree edge is the number of chords whose path contains it. The iff is stated for all connected H and spanning trees T, as in the source."
+   },
+   "provenance": {
+    "whole_key": "01741c958552bdf3d0e085fa6bb8a391f0bb37aa9484fa1e5e5a0f5a649720fb",
+    "child_key": "41cdc70bd74d2bfad413672a89fcecea77a1dd94fda4b61063577894d9086d14",
+    "whole_proposal_sha256": "5c17a4d4a2781bc6b06bcef8e5e1e6c85d92f1bdaf7d381de2c79eff68ec0e68",
+    "whole_audit_sha256": "3abe539a795d5f15c0e2351140767d237e282204777deb73864674a81117b8e7",
+    "proposal_sha256": "1a99313a303f39a16184207bbc5a59069547df571eac167644fa84ba729385ed",
+    "audit_sha256": "61bf8f24f8e896d347c71336c27f77783d1b7e4f3a90080836291002933d53cc"
+   }
+  },
+  {
+   "id": "direct-d85f9951579626c7df852a0e",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "06c32e0229d206b2b1cd2882a81236cd7e5222f287299b6d670bd496620deca7",
+    "bytes": 15057,
+    "locator": "quote_1: bytes 7824..7891 sha256 9fc36aa4e9062528bffaebbaf0af51b760cfd2db1cba526cc2081aa7d6a4b34a"
+   },
+   "lean": "import Mathlib\n\n-- Unique tree path edges from x to y (source §1: tree path P_c); edge list in path order.\nopen Classical in\nnoncomputable def pathEdges {n : ℕ} (T : SimpleGraph (Fin n)) (x y : Fin n) : List (Sym2 (Fin n)) :=\n  if h : ∃ p : T.Walk x y, p.IsPath then h.choose.edges else []\n\n-- Edge set of the tree path P_c of a chord c = xy (orientation-independent).\ndef chordPath {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  {e | ∃ x y, c = s(x, y) ∧ e ∈ pathEdges T x y}\n\n-- Fundamental cycle of chord c: c together with its tree path.\ndef cycEdges {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  insert c (chordPath T c)\n\n-- Chords of H w.r.t. T (edges of H outside T).\ndef chordSet {n : ℕ} (H T : SimpleGraph (Fin n)) : Set (Sym2 (Fin n)) := H.edgeSet \\ T.edgeSet\n\n-- I_H(T): number of unordered pairs of distinct fundamental cycles sharing an edge.\nnoncomputable def Ifun {n : ℕ} (H T : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {p : Sym2 (Sym2 (Fin n)) | ∃ c1 c2, p = s(c1, c2) ∧ c1 ∈ chordSet H T ∧ c2 ∈ chordSet H T ∧\n    c1 ≠ c2 ∧ (cycEdges T c1 ∩ cycEdges T c2).Nonempty}\n\n-- N = n-1, nu = m-N, 2 nu = q N + r, 0 ≤ r < N.\ndef qf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) / (n - 1)\ndef rf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) % (n - 1)\n-- B = N * C(q,2) + q r\ndef Bfun (n m : ℕ) : ℕ := (n - 1) * Nat.choose (qf n m) 2 + qf n m * rf n m\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 6 ≤ n → ∃ H : SimpleGraph (Fin n), H.Connected ∧\n    (¬ ∃ u : Fin n, ∀ v, v ≠ u → H.Adj u v) ∧\n    ∃ T : SimpleGraph (Fin n), T ≤ H ∧ T.IsTree ∧ Ifun H T = Bfun n H.edgeSet.ncard\n",
+   "target_sha256": "a0e59785373d3af3dff4d21c6a0183f5d2e7a11e317955c27a385b4d71ab933b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a0e59785373d3af3dff4d21c6a0183f5d2e7a11e317955c27a385b4d71ab933b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:52:48.583804729Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1; universal vertex = adjacent to all other vertices; B computed at the graph's own size m.",
+     "domains": "n>=6 natural; H a graph on Fin n.",
+     "quantifiers": "For all n>=6 there exist a connected simple graph H on n vertices with no universal vertex and a spanning tree T with I_H(T)=B(n,|E(H)|).",
+     "assumptions": "n>=6.",
+     "conclusions": "Existence of such H and T; by c1 then I(H)=B.",
+     "boundaries": "n=6 is the smallest case (two triangles joined by a path of length 1).",
+     "nonvacuity": "Explicit: two disjoint triangles joined by a path of length n-5 (m=n+1, nu=2, B=0).",
+     "why_useful": "Shows nu-regular graphs are not the only minimizers; family for observation in Dubinsky et al.",
+     "prerequisites": "None beyond definitions (explicit construction)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimizing graphs with no universal vertex exist for every order at least 6",
+     "statement": "Setup. For a connected simple graph $H$ and a spanning tree $T$, each chord $c=xy$ (an edge of $H$ not in $T$) has a fundamental cycle: $c$ together with the unique tree path $P_c$. $I_H(T)$ is the number of unordered pairs of distinct fundamental cycles that share an edge. Put $N=n-1$, $\\nu=m-N$, write $2\\nu=qN+r$ with $0\\le r<N$, and set $B=N\\binom q2+qr$. Claim: for every $n\\ge6$ there exist a connected simple graph $H$ on $n$ vertices with no universal vertex and a spanning tree $T$ of $H$ with $I_H(T)=B$, where $B$ is computed with $m=|E(H)|$. By the main theorem, $I(H)=B$.",
+     "motivation": "It shows that $\\nu$-regular graphs are not the only minimizers, because the minimum $B$ can be attained without a universal vertex.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, as a family answering an observation in Dubinsky et al.",
+     "contribution": "The proof is an explicit construction: two disjoint triangles joined by a path of length $n-5$. This graph has $m=n+1$, so $\\nu=2$ and $B=0$. Its spanning tree has no two intersecting fundamental cycles. The case $n=6$ is two triangles joined by an edge."
+    },
+    "zh": {
+     "title": "对每个不小于六的顶点数，都存在不含万能顶点的极小图",
+     "statement": "设定。设 $H$ 为连通简单图，$T$ 为其生成树。每条弦 $c=xy$（$H$ 中不属于 $T$ 的边）对应一个基本圈：$c$ 加上 $T$ 中的唯一路径 $P_c$。$I_H(T)$ 为共享至少一条边的不同基本圈的无序对数。令 $N=n-1$，$\\nu=m-N$，写 $2\\nu=qN+r$（$0\\le r<N$），并令 $B=N\\binom q2+qr$。命题：对每个 $n\\ge6$，存在 $n$ 个顶点的连通简单图 $H$（没有万能顶点）及其生成树 $T$，使 $I_H(T)=B$，其中 $B$ 按 $m=|E(H)|$ 计算。由主定理，$I(H)=B$。",
+     "motivation": "这说明 $\\nu$-正则图并非唯一的极小图，因为最小值 $B$ 可以在没有万能顶点的图中取到。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，这一族图回应了 Dubinsky 等人文中的一个观察。",
+     "contribution": "证明是一个显式构造：两个不相交的三角形用长为 $n-5$ 的路径连接。该图 $m=n+1$，故 $\\nu=2$，$B=0$。其生成树中没有任何两个基本圈相交。$n=6$ 时即两个三角形由一条边相连。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained explicit construction needing only the definitions, so it is the most approachable entry point.",
+     "zh": "这是只需定义的自足显式构造，是最易入手的切入点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every n ≥ 6 the statement gives a connected H with no universal vertex and a spanning tree with Ifun = Bfun n |E(H)|. The source's two-triangles-plus-path example witnesses it with B=0, so the statement is non-vacuous. The negation of 'universal vertex' is correct and B is taken at H's own size."
+   },
+   "provenance": {
+    "whole_key": "01741c958552bdf3d0e085fa6bb8a391f0bb37aa9484fa1e5e5a0f5a649720fb",
+    "child_key": "72f9c5e253b04a3b8d4f5b46c2efd730c04ddfb8264606ccc6d5f968e9e15cf3",
+    "whole_proposal_sha256": "5c17a4d4a2781bc6b06bcef8e5e1e6c85d92f1bdaf7d381de2c79eff68ec0e68",
+    "whole_audit_sha256": "3abe539a795d5f15c0e2351140767d237e282204777deb73864674a81117b8e7",
+    "proposal_sha256": "09e7467c9c9fb3b948a3d77e3938bed19d78635e6ef9aabaf8868bf9b689a0e5",
+    "audit_sha256": "f35c03760a8647aeb9d0ec6a5611404d9b100d04da80edd782d25750463b8f62"
+   }
+  },
+  {
+   "id": "direct-8b631e71a9f9fc08fff0df9f",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "06c32e0229d206b2b1cd2882a81236cd7e5222f287299b6d670bd496620deca7",
+    "bytes": 15057,
+    "locator": "quote_1: bytes 8984..9001 sha256 66c318345ff7f317c792bc1b8b633b2bb831babbf845cd03cbed563169c659bf; quote_2: bytes 9276..9307 sha256 4d175612a76b5419d1dd9adacdc19ac0a759385070456f17fccc9f4663ffc747; quote_3: bytes 9331..9375 sha256 87ca0d1b3f2bfcc2d17236b233e4659d352583552f10c2a3837f4c72acaaa81f"
+   },
+   "lean": "import Mathlib\n\n-- Unique tree path edges from x to y (source §1: tree path P_c); edge list in path order.\nopen Classical in\nnoncomputable def pathEdges {n : ℕ} (T : SimpleGraph (Fin n)) (x y : Fin n) : List (Sym2 (Fin n)) :=\n  if h : ∃ p : T.Walk x y, p.IsPath then h.choose.edges else []\n\n-- Edge set of the tree path P_c of a chord c = xy (orientation-independent).\ndef chordPath {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  {e | ∃ x y, c = s(x, y) ∧ e ∈ pathEdges T x y}\n\n-- Fundamental cycle of chord c: c together with its tree path.\ndef cycEdges {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  insert c (chordPath T c)\n\n-- Chords of H w.r.t. T (edges of H outside T).\ndef chordSet {n : ℕ} (H T : SimpleGraph (Fin n)) : Set (Sym2 (Fin n)) := H.edgeSet \\ T.edgeSet\n\n-- I_H(T): number of unordered pairs of distinct fundamental cycles sharing an edge.\nnoncomputable def Ifun {n : ℕ} (H T : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {p : Sym2 (Sym2 (Fin n)) | ∃ c1 c2, p = s(c1, c2) ∧ c1 ∈ chordSet H T ∧ c2 ∈ chordSet H T ∧\n    c1 ≠ c2 ∧ (cycEdges T c1 ∩ cycEdges T c2).Nonempty}\n\n-- I(H) = min over spanning trees T of I_H(T).\nnoncomputable def Imin {n : ℕ} (H : SimpleGraph (Fin n)) : ℕ :=\n  sInf {k | ∃ T : SimpleGraph (Fin n), T ≤ H ∧ T.IsTree ∧ Ifun H T = k}\n\n-- N = n-1, nu = m-N, 2 nu = q N + r, 0 ≤ r < N.\ndef qf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) / (n - 1)\ndef rf (n m : ℕ) : ℕ := 2 * (m - (n - 1)) % (n - 1)\n-- B = N * C(q,2) + q r\ndef Bfun (n m : ℕ) : ℕ := (n - 1) * Nat.choose (qf n m) 2 + qf n m * rf n m\n\n-- D_n: K_n minus the perfect matching {2k, 2k+1} (source §4).\ndef Dn (n : ℕ) : SimpleGraph (Fin n) where\n  Adj x y := x ≠ y ∧ (x : ℕ) / 2 ≠ (y : ℕ) / 2\n  symm := ⟨fun x y h => ⟨h.1.symm, fun h' => h.2 h'.symm⟩⟩\n  loopless := ⟨fun x h => h.1 rfl⟩\n\n-- D_n^+: restore the matching edge {0,1}.\ndef DnPlus (n : ℕ) : SimpleGraph (Fin n) where\n  Adj x y := x ≠ y ∧ ((x : ℕ) / 2 ≠ (y : ℕ) / 2 ∨ ((x : ℕ) / 2 = 0 ∧ (y : ℕ) / 2 = 0))\n  symm := ⟨fun x y h => ⟨h.1.symm, by\n    rcases h.2 with h' | h'\n    · exact Or.inl (fun h'' => h' h''.symm)\n    · exact Or.inr ⟨h'.2, h'.1⟩⟩⟩\n  loopless := ⟨fun x h => h.1 rfl⟩\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 4 ≤ n → Even n →\n    ((Imin (Dn n) : ℤ) = (Bfun n (Dn n).edgeSet.ncard : ℤ) + ((n : ℤ) - 3) * ((n : ℤ) - 5) + 1) ∧\n    ((Imin (DnPlus n) : ℤ) = (Bfun n (Dn n).edgeSet.ncard : ℤ) + 2 * (n : ℤ) - 7) ∧\n    ((Imin (Dn n) : ℤ) - (Imin (DnPlus n) : ℤ) = (n : ℤ) ^ 2 - 10 * n + 23) ∧\n    ((Imin (Dn n) : ℤ) - (Imin (DnPlus n) : ℤ) = ((n : ℤ) - 5) ^ 2 - 2) ∧\n    (n < 8 → (Imin (Dn n) : ℤ) - (Imin (DnPlus n) : ℤ) < 0) ∧\n    (8 ≤ n → 0 < (Imin (Dn n) : ℤ) - (Imin (DnPlus n) : ℤ))\n",
+   "target_sha256": "a0344713f31545aeb05c2ece634b01b535cb558d4d2e310fe92deb8025d9aaf3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a0344713f31545aeb05c2ece634b01b535cb558d4d2e310fe92deb8025d9aaf3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:52:56.153541267Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "D_n = K_n minus a perfect matching (n even); D_n^+ = D_n with one matching edge restored; B_n = B at the size of D_n (q=n-4, r=n-2); I as in c1.",
+     "domains": "n even, n>=4.",
+     "quantifiers": "For all even n>=4: formulas for I(D_n), I(D_n^+), their difference, and its sign.",
+     "assumptions": "n even, n>=4.",
+     "conclusions": "I(D_n)=B_n+(n-3)(n-5)+1; I(D_n^+)=B_n+2n-7; difference = n^2-10n+23=(n-5)^2-2; negative for n=4,6 and positive for even n>=8.",
+     "boundaries": "n=4,6 give difference -1 (inequality reverses); n>=8 positive.",
+     "nonvacuity": "n=8 reproduces the table example (score drop 82 to 75 in the cited Table 2 context).",
+     "why_useful": "Proves the Dubinsky–Massri–Taubin conjecture that adding an edge can lower the intersection number, for every even n>=8.",
+     "prerequisites": "Excess identity (c2) and c1 (for D_n^+ which has a universal vertex)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Intersection numbers of the complete graph minus a perfect matching, before and after restoring one edge",
+     "statement": "Let $n\\ge4$ be even, $D_n=K_n$ minus a perfect matching, and $D_n^+$ the graph $D_n$ with one matching edge restored. $I(H)$ is the minimum over spanning trees $T$ of the number of unordered pairs of distinct fundamental cycles (chord plus tree path) sharing an edge. $B_n$ is the bound $B$ (with $N=n-1$, $\\nu=m-N$, $2\\nu=qN+r$, $B=N\\binom q2+qr$) at the size of $D_n$, where $q=n-4$ and $r=n-2$. Claim: $I(D_n)=B_n+(n-3)(n-5)+1$, $I(D_n^+)=B_n+2n-7$, and $I(D_n)-I(D_n^+)=n^2-10n+23=(n-5)^2-2$. This difference is negative for $n=4,6$ and positive for every even $n\\ge8$.",
+     "motivation": "It shows that adding an edge can lower the minimum fundamental cycle intersection number of a specific graph. This settles a conjecture about the effect of adding an edge.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering a conjecture of Dubinsky, Massri and Taubin.",
+     "contribution": "$D_n^+$ has a universal vertex, so $I(D_n^+)$ follows from the main theorem. For $D_n$, which has no universal vertex, the excess identity bounds the excess from below and an explicit tree attains it, giving the extra term $(n-3)(n-5)+1$. Subtracting yields $(n-5)^2-2$."
+    },
+    "zh": {
+     "title": "完全图去掉完美匹配后，恢复一条边前后的相交数",
+     "statement": "设 $n\\ge4$ 为偶数，$D_n$ 为 $K_n$ 去掉一个完美匹配所得的图，$D_n^+$ 为在 $D_n$ 中恢复一条匹配边所得的图。$I(H)$ 为生成树 $T$ 上共享边的不同基本圈（弦加树路径）无序对数的最小值。$B_n$ 为在 $D_n$ 的规模下的界 $B$（$N=n-1$，$\\nu=m-N$，$2\\nu=qN+r$，$B=N\\binom q2+qr$），此时 $q=n-4$，$r=n-2$。命题：$I(D_n)=B_n+(n-3)(n-5)+1$，$I(D_n^+)=B_n+2n-7$，且 $I(D_n)-I(D_n^+)=n^2-10n+23=(n-5)^2-2$。该差在 $n=4,6$ 时为负，在每个偶数 $n\\ge8$ 时为正。",
+     "motivation": "这表明对某个具体的图，加一条边可以降低基本圈相交数的最小值，从而解决了关于加边影响的一个猜想。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，回答了 Dubinsky、Massri 与 Taubin 的一个猜想。",
+     "contribution": "$D_n^+$ 有万能顶点，故 $I(D_n^+)$ 由主定理得出。对没有万能顶点的 $D_n$，用超额恒等式给出超额的下界，并由一棵显式的树达到，得到额外项 $(n-3)(n-5)+1$。相减得 $(n-5)^2-2$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the main theorem and a delicate exact computation for a graph with no universal vertex.",
+     "zh": "它需要主定理，并要对无万能顶点的图做精细的精确计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-067a86e5a92b4a5440372b3a"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-ecf00a8d4093da14f58bbb67"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Dn is K_n minus the matching {2k,2k+1}, and DnPlus restores {0,1}; the source says all choices are isomorphic. Its edge count n(n-2)/2 gives q=n-4, r=n-2, so Bfun at |E(D_n)| is B_n. Spot checks at n=4 (I(D_4)=0, I(D_4^+)=1) agree with the formulas. Integer casts avoid truncated subtraction. All conclusions are present: both formulas, both forms of the difference, negative below 8 and positive from 8."
+   },
+   "provenance": {
+    "whole_key": "01741c958552bdf3d0e085fa6bb8a391f0bb37aa9484fa1e5e5a0f5a649720fb",
+    "child_key": "3d323a8f940c380eb34ab0ed115db2b837236ecce761cc8bc0ac8284c6aff9f1",
+    "whole_proposal_sha256": "5c17a4d4a2781bc6b06bcef8e5e1e6c85d92f1bdaf7d381de2c79eff68ec0e68",
+    "whole_audit_sha256": "3abe539a795d5f15c0e2351140767d237e282204777deb73864674a81117b8e7",
+    "proposal_sha256": "f2d6daf918e5dced90a8458f263a0f70ef742a61ae3d3a6f4d35b4937eec60b7",
+    "audit_sha256": "deb027580575c8dd96a1b4e6c8f228813bf244035c340f37ce521003b17b9928"
+   }
+  },
+  {
+   "id": "direct-f6de8daca115bdcc5d5b372b",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "06c32e0229d206b2b1cd2882a81236cd7e5222f287299b6d670bd496620deca7",
+    "bytes": 15057,
+    "locator": "quote_1: bytes 12057..12103 sha256 38b706fdaf89fa810cae9496735e8c892c88c21f63b980c671e16c432e708726; quote_2: bytes 12154..12206 sha256 f79315ea58f7fb36a48c8ac939b8830fb604a4ca4d717c51d5b5f1bca3cf5479"
+   },
+   "lean": "import Mathlib\n\n-- Unique tree path edges from x to y (source §1: tree path P_c); edge list in path order.\nopen Classical in\nnoncomputable def pathEdges {n : ℕ} (T : SimpleGraph (Fin n)) (x y : Fin n) : List (Sym2 (Fin n)) :=\n  if h : ∃ p : T.Walk x y, p.IsPath then h.choose.edges else []\n\n-- Edge set of the tree path P_c of a chord c = xy (orientation-independent).\ndef chordPath {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  {e | ∃ x y, c = s(x, y) ∧ e ∈ pathEdges T x y}\n\n-- Fundamental cycle of chord c: c together with its tree path.\ndef cycEdges {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  insert c (chordPath T c)\n\n-- Chords of H w.r.t. T (edges of H outside T).\ndef chordSet {n : ℕ} (H T : SimpleGraph (Fin n)) : Set (Sym2 (Fin n)) := H.edgeSet \\ T.edgeSet\n\n-- I_H(T): number of unordered pairs of distinct fundamental cycles sharing an edge.\nnoncomputable def Ifun {n : ℕ} (H T : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {p : Sym2 (Sym2 (Fin n)) | ∃ c1 c2, p = s(c1, c2) ∧ c1 ∈ chordSet H T ∧ c2 ∈ chordSet H T ∧\n    c1 ≠ c2 ∧ (cycEdges T c1 ∩ cycEdges T c2).Nonempty}\n\n-- I(H) = min over spanning trees T of I_H(T).\nnoncomputable def Imin {n : ℕ} (H : SimpleGraph (Fin n)) : ℕ :=\n  sInf {k | ∃ T : SimpleGraph (Fin n), T ≤ H ∧ T.IsTree ∧ Ifun H T = k}\n\n-- The six-vertex graph of the proposition (source §5).\ndef G6 : SimpleGraph (Fin 6) :=\n  SimpleGraph.fromEdgeSet\n    {s(0,1), s(0,2), s(0,3), s(0,4), s(1,2), s(1,3), s(1,5), s(2,4), s(3,5)}\n\ndef wishpool_target_prop : Prop :=\n  ¬ ∃ T : SimpleGraph (Fin 6), T ≤ G6 ∧ T.IsTree ∧ Ifun G6 T = Imin G6 ∧\n    (∃ v, (T.neighborSet v).ncard = 4) ∧ ∀ w, (T.neighborSet w).ncard ≤ 4\n",
+   "target_sha256": "73be11e433132857f8a71953fe020fc7456eb75ca116f34c435367b15c1b6d30",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "73be11e433132857f8a71953fe020fc7456eb75ca116f34c435367b15c1b6d30",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:53:03.017002212Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G is the graph on vertices 0..5 with edges 01,02,03,04,12,13,15,24,35. An optimal spanning tree minimizes I_G(T) over spanning trees. Maximum degree of T = 4.",
+     "domains": "Spanning trees T of G on Fin 6.",
+     "quantifiers": "There is no spanning tree T of G with I_G(T)=I(G) and max degree of T equal to 4.",
+     "assumptions": "None beyond the graph.",
+     "conclusions": "No optimal spanning tree has maximum degree 4 (G itself has max degree 4, a negative answer to Question 2 of Dubinsky–Massri–Taubin).",
+     "boundaries": "Optimal value is 3 (tree 01,02,04,13,15).",
+     "nonvacuity": "Optimal trees exist (score 3) and G has vertices 0,1 of degree four.",
+     "why_useful": "Direct witness that optimal trees need not preserve the maximum degree.",
+     "prerequisites": "Finite case check."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A six-vertex graph with no optimal spanning tree of maximum degree four",
+     "statement": "Let $G$ be the graph on vertices $0,\\dots,5$ with edges $01,02,03,04,12,13,15,24,35$. For a spanning tree $T$ of $G$, $I_G(T)$ is the number of unordered pairs of distinct fundamental cycles (chord plus tree path) that share an edge, and $I(G)=\\min_T I_G(T)$. Claim: no spanning tree $T$ of $G$ with $I_G(T)=I(G)$ has maximum degree exactly four (some vertex of degree four, none higher).",
+     "motivation": "It asks whether an optimal tree can always keep the maximum degree of the graph. Here $G$ itself has maximum degree four, so the answer is negative.",
+     "credit": "Shown by Haobo Ma and Wenlin Zhang; it answers Question 2 of Dubinsky, Massri and Taubin in the negative.",
+     "contribution": "This is a finite check over the spanning trees of $G$. The optimal value is $3$, attained for example by the tree with edges $01,02,04,13,15$, and no optimal tree has a vertex of degree four."
+    },
+    "zh": {
+     "title": "一个不含最大度为四的最优生成树的六顶点图",
+     "statement": "设 $G$ 为顶点 $0,\\dots,5$ 上以 $01,02,03,04,12,13,15,24,35$ 为边的图。对 $G$ 的生成树 $T$，$I_G(T)$ 为共享边的不同基本圈（弦加树路径）的无序对数，$I(G)=\\min_T I_G(T)$。命题：不存在满足 $I_G(T)=I(G)$ 且最大度恰为四（有度为四的顶点，且无更高度数）的生成树 $T$。",
+     "motivation": "问题是最优树能否总保持图的最大度。此处 $G$ 本身最大度为四，而答案是否定的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 给出；它否定地回答了 Dubinsky、Massri 与 Taubin 的问题 2。",
+     "contribution": "这是对 $G$ 的生成树的有限验证。最优值为 $3$，例如由边 $01,02,04,13,15$ 构成的树达到，而任何最优树都没有度为四的顶点。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A finite case check on a six-vertex graph; approachable but requires enumerating spanning trees.",
+     "zh": "对六顶点图的有限情形验证，易于理解，但需枚举生成树。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "G6 is built via fromEdgeSet from exactly the nine listed edges. The statement says no spanning tree has Ifun = Imin together with maximum degree exactly 4 (some vertex of degree 4, all ≤ 4), which is 'no optimal spanning tree of maximum degree four'. Optimal trees exist (score 3), so it is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "01741c958552bdf3d0e085fa6bb8a391f0bb37aa9484fa1e5e5a0f5a649720fb",
+    "child_key": "b9b878ca2a44674e66a9b7533d4636b1db009276f198b891ed3f742e7f396e6d",
+    "whole_proposal_sha256": "5c17a4d4a2781bc6b06bcef8e5e1e6c85d92f1bdaf7d381de2c79eff68ec0e68",
+    "whole_audit_sha256": "3abe539a795d5f15c0e2351140767d237e282204777deb73864674a81117b8e7",
+    "proposal_sha256": "0fb31f595438cd5818428a6fe882f9273686b4f713c335b10b14c1199edead59",
+    "audit_sha256": "e6c1370eb3fbab10aaea5c42bc2d3c9c1fd6db126fd2b3c3ca6b953387c834c7"
+   }
+  },
+  {
+   "id": "direct-3f5056b7c4cd08eb86274921",
+   "candidate": "c7",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "06c32e0229d206b2b1cd2882a81236cd7e5222f287299b6d670bd496620deca7",
+    "bytes": 15057,
+    "locator": "quote_1: bytes 8252..8314 sha256 30295673e4f0b3e45c018a5beb210c60c9db3690abc8452ccf35ba68843340e4; quote_2: bytes 8517..8629 sha256 6a2308f7c6e9cf6b52a3acd0b58292f35110f3212a1233f24b6fc1f2220596e4"
+   },
+   "lean": "import Mathlib\n\n-- Unique tree path edges from x to y (source §1: tree path P_c); edge list in path order.\nopen Classical in\nnoncomputable def pathEdges {n : ℕ} (T : SimpleGraph (Fin n)) (x y : Fin n) : List (Sym2 (Fin n)) :=\n  if h : ∃ p : T.Walk x y, p.IsPath then h.choose.edges else []\n\n-- Edge set of the tree path P_c of a chord c = xy (orientation-independent).\ndef chordPath {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  {e | ∃ x y, c = s(x, y) ∧ e ∈ pathEdges T x y}\n\n-- Fundamental cycle of chord c: c together with its tree path.\ndef cycEdges {n : ℕ} (T : SimpleGraph (Fin n)) (c : Sym2 (Fin n)) : Set (Sym2 (Fin n)) :=\n  insert c (chordPath T c)\n\n-- Chords of H w.r.t. T (edges of H outside T).\ndef chordSet {n : ℕ} (H T : SimpleGraph (Fin n)) : Set (Sym2 (Fin n)) := H.edgeSet \\ T.edgeSet\n\n-- I_H(T): number of unordered pairs of distinct fundamental cycles sharing an edge.\nnoncomputable def Ifun {n : ℕ} (H T : SimpleGraph (Fin n)) : ℕ :=\n  Set.ncard {p : Sym2 (Sym2 (Fin n)) | ∃ c1 c2, p = s(c1, c2) ∧ c1 ∈ chordSet H T ∧ c2 ∈ chordSet H T ∧\n    c1 ≠ c2 ∧ (cycEdges T c1 ∩ cycEdges T c2).Nonempty}\n\n-- I(H) = min over spanning trees T of I_H(T).\nnoncomputable def Imin {n : ℕ} (H : SimpleGraph (Fin n)) : ℕ :=\n  sInf {k | ∃ T : SimpleGraph (Fin n), T ≤ H ∧ T.IsTree ∧ Ifun H T = k}\n\n-- minimum of I(H) over connected graphs on n vertices with m edges (source: \"minimum over graphs\").\nnoncomputable def minI (n m : ℕ) : ℕ :=\n  sInf {k | ∃ H : SimpleGraph (Fin n), H.Connected ∧ H.edgeSet.ncard = m ∧ Imin H = k}\n\n-- Corollary (minimum as a function of size): N = n-1, nu = m-N; increase floor(2nu/N)+floor((2nu+1)/N).\ndef wishpool_target_prop : Prop :=\n  ∀ n m : ℕ, 2 ≤ n → n - 1 ≤ m → m < n.choose 2 →\n    minI n m ≤ minI n (m + 1) ∧\n    minI n (m + 1) = minI n m + (2 * (m - (n - 1))) / (n - 1) + (2 * (m - (n - 1)) + 1) / (n - 1)\n",
+   "target_sha256": "3b6f8a00e50e3262680caa4586fe0d85f9c84c21adfaf74c5e35508b670ad4d5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3b6f8a00e50e3262680caa4586fe0d85f9c84c21adfaf74c5e35508b670ad4d5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:54:41.883925672Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "I(H) is the minimum over spanning trees T of I_H(T) (number of unordered pairs of distinct fundamental cycles sharing an edge). m_min(n,m) is the minimum of I(H) over connected simple graphs H on n vertices with m edges. N=n-1, nu=m-N; by the main theorem m_min(n,m)=B(n,m)=F(2nu) where F(t)=N*C(q,2)+q*r for t=qN+r, 0<=r<N.",
+     "domains": "n, m natural numbers; graphs on Fin n.",
+     "quantifiers": "For all n>=2 and all m with n-1<=m<C(n,2): m_min(n,m) <= m_min(n,m+1) and m_min(n,m+1)-m_min(n,m) = floor(2nu/N)+floor((2nu+1)/N) with nu=m-(n-1).",
+     "assumptions": "n>=2; n-1<=m<C(n,2) so that both m and m+1 edges are feasible for a connected graph.",
+     "conclusions": "The minimum at m+1 edges equals the minimum at m edges plus floor(2nu/N)+floor((2nu+1)/N) (a nonnegative integer), hence is nondecreasing in m.",
+     "boundaries": "m=n-1 (trees, nu=0) gives increase 0+floor(1/N); for n=2 there is no m with m<C(2,2)=1 and m>=1, so the statement is vacuous only for n=2. m=C(n,2) is the top end and not a source m (no m+1).",
+     "nonvacuity": "n>=3 gives feasible m, e.g. n=3, m=2: path vs K_3 (nu=0, N=2, increase floor(0/2)+floor(1/2)=0, both minima 0), and larger n give positive increases.",
+     "why_useful": "Confirms the observation suggested in Dubinsky-Massri-Taubin p.8 that the optimal intersection number never decreases when edges are added at fixed n.",
+     "prerequisites": "Main theorem (c1), and F(t+1)-F(t)=q from C(q+1,2)-C(q,2)=q."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The minimum intersection number is nondecreasing in the number of edges",
+     "statement": "For $n\\ge2$ and $m$ with $n-1\\le m<\\binom n2$, let $\\mu(n,m)$ be the minimum of $I(H)$ over connected simple graphs $H$ with $n$ vertices and $m$ edges, where $I(H)$ is the minimum over spanning trees of the number of unordered pairs of distinct fundamental cycles (chord plus tree path) sharing an edge. With $N=n-1$ and $\\nu=m-N$: $\\mu(n,m+1)-\\mu(n,m)=\\lfloor 2\\nu/N\\rfloor+\\lfloor(2\\nu+1)/N\\rfloor$. In particular $\\mu(n,m)\\le\\mu(n,m+1)$.",
+     "motivation": "It confirms the observation of Dubinsky, Massri and Taubin that the optimal intersection number never decreases when edges are added at fixed $n$. The minimum over all graphs is monotone even though a specific graph can improve after adding an edge.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their main theorem. The monotonicity was suggested in Dubinsky, Massri and Taubin.",
+     "contribution": "By the main theorem, $\\mu(n,m)=F(2\\nu)$ where $F(t)=N\\binom q2+qr$ for $t=qN+r$. Increasing $t$ by one adds $q=\\lfloor t/N\\rfloor$, since $\\binom{q+1}2-\\binom q2=q$. Going from $m$ to $m+1$ raises $t=2\\nu$ by two, which gives the stated increase."
+    },
+    "zh": {
+     "title": "最小相交数关于边数单调不减",
+     "statement": "对 $n\\ge2$ 及 $n-1\\le m<\\binom n2$，令 $\\mu(n,m)$ 为所有有 $n$ 个顶点 $m$ 条边的连通简单图 $H$ 上 $I(H)$ 的最小值，其中 $I(H)$ 为生成树上共享边的不同基本圈（弦加树路径）无序对数的最小值。令 $N=n-1$，$\\nu=m-N$，则 $\\mu(n,m+1)-\\mu(n,m)=\\lfloor 2\\nu/N\\rfloor+\\lfloor(2\\nu+1)/N\\rfloor$。特别地，$\\mu(n,m)\\le\\mu(n,m+1)$。",
+     "motivation": "这证实了 Dubinsky、Massri 与 Taubin 的观察：固定 $n$ 时，加边不会使最优相交数下降。尽管具体的图加边后可能变好，所有图上的最小值仍然单调。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为主定理的推论证明。单调性最初由 Dubinsky、Massri 与 Taubin 提出。",
+     "contribution": "由主定理，$\\mu(n,m)=F(2\\nu)$，其中对 $t=qN+r$ 有 $F(t)=N\\binom q2+qr$。$t$ 增加一时 $F$ 增加 $q=\\lfloor t/N\\rfloor$，因为 $\\binom{q+1}2-\\binom q2=q$。从 $m$ 到 $m+1$ 使 $t=2\\nu$ 增加二，即得所述增量。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the main theorem using elementary arithmetic of floors.",
+     "zh": "这是主定理的简短推论，只用到取整的初等算术。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-067a86e5a92b4a5440372b3a"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "minI n m is the infimum of Imin over connected graphs with n vertices and m edges. The statement for n-1 ≤ m < C(n,2) gives monotonicity and the exact increase floor(2ν/N)+floor((2ν+1)/N), in additive form that avoids truncated subtraction. This matches the source corollary, and the increase is consistent with F(t+1)-F(t)=floor(t/N). The earlier blocking omission is resolved."
+   },
+   "provenance": {
+    "whole_key": "01741c958552bdf3d0e085fa6bb8a391f0bb37aa9484fa1e5e5a0f5a649720fb",
+    "child_key": "a02b542c213fd9b4e0067329b01b6287e826a8463057f1c882c10fb258e5e0f7",
+    "whole_proposal_sha256": "5c17a4d4a2781bc6b06bcef8e5e1e6c85d92f1bdaf7d381de2c79eff68ec0e68",
+    "whole_audit_sha256": "3abe539a795d5f15c0e2351140767d237e282204777deb73864674a81117b8e7",
+    "proposal_sha256": "5fea986bda4cb513cfa46fdd7652fec530a72f7c91324f9b9261db87acfe651f",
+    "audit_sha256": "53a7515f9b2ad4e0d5682ed0bbf61a47afe4892b90337f85f21b829b908d021b"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [],
+   "title": "K_4 sharpness example for q>=3 threshold",
+   "reason": "supporting_only: illustrative example (path tree in K_4 with I=3=B), not a separate result; noted in c3 boundaries"
+  }
+ ]
+}

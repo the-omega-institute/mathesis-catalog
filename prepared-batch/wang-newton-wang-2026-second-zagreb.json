@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "wang-newton-wang-2026-second-zagreb",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25431478-extending-newton-s-tricyclic-theorem-to-prove-the-second-zagreb-spectral",
+  "revision": "1a12b95fbc7f45082a3f3d9a992a214839695d4d",
+  "tree": "a9e084653d480ebfa2b4ff05e33d13f952f6446b"
+ },
+ "archive_sha256": "efe0c47828466ce42b5cfb435335caec63bd35ab1560e312cc960076b5f05884",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25431478\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25431479\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8366, \"sha256\": \"efe0c47828466ce42b5cfb435335caec63bd35ab1560e312cc960076b5f05884\", \"url\": \"/api/v1/collected-papers/wang-newton-wang-2026-second-zagreb/files/source?version=2\"}, \"work\": \"wang-newton-wang-2026-second-zagreb\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-1cdc4c9599f8d62ccb42d248",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "73358563d250563034db859de30b21009746d5c3dbb8628ace83ba1d052e294b",
+    "bytes": 15279,
+    "locator": "quote_1: bytes 2690..2943 sha256 a14110ac5dff101b4641dee49852f88228ce76ecc94c2fba3288f14d2adfa158"
+   },
+   "lean": "import Mathlib\n\n/-- number of neighbours (source: d_i). -/\nnoncomputable def zdeg {n : ℕ} (G : SimpleGraph (Fin n)) (i : Fin n) : ℕ := Nat.card (G.neighborSet i)\n\n/- weighted matrix with entry w(d_i,d_j) on edges, 0 elsewhere (source: Z_alpha). -/\nopen Classical in\nnoncomputable def zmat {n : ℕ} (w : ℝ → ℝ → ℝ) (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=\n  fun i j => if G.Adj i j then w (zdeg G i : ℝ) (zdeg G j : ℝ) else 0\n\n/-- spectral radius of a real matrix: largest absolute value of a real eigenvalue\n(all eigenvalues of the symmetric matrices used here are real). -/\nnoncomputable def zrho {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  sSup {r : ℝ | ∃ t : ℝ, (∃ v : Fin n → ℝ, v ≠ 0 ∧ M.mulVec v = t • v) ∧ r = |t|}\n\n/-- the book H_{n,q}: u=0, v=1, common neighbours 2..q+1, then ceil((n-q-2)/2) leaves at u,\nthe rest at v (source: Section 1). -/\ndef hbook (n q : ℕ) : SimpleGraph (Fin n) :=\n  SimpleGraph.fromRel (fun i j : Fin n =>\n    (i.val = 0 ∧ j.val = 1) ∨\n    (2 ≤ i.val ∧ i.val < q + 2 ∧ j.val ≤ 1) ∨\n    (q + 2 ≤ i.val ∧ i.val < q + 2 + (n - q - 2 + 1) / 2 ∧ j.val = 0) ∨\n    (q + 2 + (n - q - 2 + 1) / 2 ≤ i.val ∧ j.val = 1))\n\n/-- cyclomatic number q: |E| - n + 1 = q (stated without subtraction). -/\ndef zcyc {n : ℕ} (G : SimpleGraph (Fin n)) (q : ℕ) : Prop := Nat.card G.edgeSet + 1 = n + q\n\ndef wishpool_target_prop : Prop :=\n  ∀ (q n : ℕ) (α : ℝ), 1 ≤ α → 10000 + 1000 * q ≤ n →\n    ∀ G : SimpleGraph (Fin n), G.Connected → zcyc G q →\n      zrho (zmat (fun x y => (x * y) ^ α) G) ≤ zrho (zmat (fun x y => (x * y) ^ α) (hbook n q)) ∧\n      (zrho (zmat (fun x y => (x * y) ^ α) G) = zrho (zmat (fun x y => (x * y) ^ α) (hbook n q)) ↔\n        Nonempty (G ≃g hbook n q))\n",
+   "target_sha256": "b7a4fbe854a9be6320e6484209b92a9820b45b44ff481b9eb8dda610c5b5c7f4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b7a4fbe854a9be6320e6484209b92a9820b45b44ff481b9eb8dda610c5b5c7f4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:15:19.474583070Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a finite simple graph G with degrees d_i, Z_alpha(G) is the symmetric matrix with entry (d_i d_j)^alpha when ij is an edge and 0 otherwise; rho_alpha(G) is its spectral radius. Cyclomatic number q = |E(G)| - n + 1. H_{n,q}: take an edge uv, join q further independent vertices to both u and v, then attach ceil((n-q-2)/2) leaves to u and floor((n-q-2)/2) leaves to v (n vertices, n+q-1 edges).",
+     "domains": "q, n natural numbers; alpha real; G a finite simple connected graph on n vertices (modelled as SimpleGraph (Fin n)).",
+     "quantifiers": "For all integers q>=0, n>=10000+1000q, real alpha>=1, and all connected G of order n with cyclomatic number q: rho_alpha(G) <= rho_alpha(H_{n,q}), and equality holds iff G is isomorphic to H_{n,q}.",
+     "assumptions": "q>=0, n>=10000+1000q, alpha>=1, G finite simple connected of order n with cyclomatic number q.",
+     "conclusions": "rho_alpha(G) <= rho_alpha(H_{n,q}) with equality iff G ≅ H_{n,q}.",
+     "boundaries": "q=0 (trees) included, where H_{n,0} is a double broom/balanced double star; alpha=1 included; equality case in the order bound n=10000+1000q included.",
+     "nonvacuity": "H_{n,q} itself is connected of order n with cyclomatic number q (n vertices, n+q-1 edges), so the hypotheses are satisfiable for every admissible q, n, alpha.",
+     "why_useful": "Proves Conjecture 6.1 of Wang-Newton-Wang with a bound linear in q (previously only q<=2 and q=3 for n>=10^40), and extends to all powers alpha>=1.",
+     "prerequisites": "Newton's tricyclic strategy, Perron-Frobenius/Rayleigh quotient arguments, Schur-complement elimination of the outside vertices, determinant identity (Section 4)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The balanced book uniquely maximizes the weighted second Zagreb spectral radius",
+     "statement": "For a finite simple graph $G$ with degrees $d_i$ and real $\\alpha$, let $Z_\\alpha(G)$ be the symmetric matrix with entry $(d_id_j)^\\alpha$ if $ij$ is an edge and $0$ otherwise, and let $\\rho_\\alpha(G)$ be its spectral radius. The cyclomatic number is $q=|E(G)|-n+1$. The balanced book $H_{n,q}$: take an edge $uv$, join $q$ further independent vertices to both $u$ and $v$, then attach $\\lceil (n-q-2)/2\\rceil$ leaves to $u$ and $\\lfloor (n-q-2)/2\\rfloor$ leaves to $v$ (it has $n$ vertices and $n+q-1$ edges). Theorem: for all integers $q\\ge 0$, $n\\ge 10000+1000q$, all real $\\alpha\\ge1$, and every finite simple connected graph $G$ of order $n$ and cyclomatic number $q$, $\\rho_\\alpha(G)\\le\\rho_\\alpha(H_{n,q})$, with equality if and only if $G\\cong H_{n,q}$. The case $q=0$ (trees) and $\\alpha=1$ are included.",
+     "motivation": "The second Zagreb spectral radius ($\\alpha=1$) is the spectral radius of the matrix with entries $d_id_j$ on edges. Wang, Newton and Wang conjectured (Conjecture 6.1) which graphs maximize it for given order and cyclomatic number. Earlier results covered only $q\\le2$, and $q=3$ for $n\\ge10^{40}$. This gives a bound linear in $q$ and covers all powers $\\alpha\\ge1$.",
+     "credit": "Proved by the paper's authors Haobo Ma and Wenlin Zhang, following the strategy of Newton's tricyclic theorem and extending the determinant identity of Wang, Newton and Wang. It settles Conjecture 6.1 of Wang, Newton and Wang.",
+     "contribution": "The proof forces every edge of a maximizer to meet one of two adjacent vertices, using Perron–Frobenius and Rayleigh quotient arguments. It then eliminates the outside vertices by a Schur complement, which reduces the problem to a small matrix, and finishes with a determinant identity (Section 4) that identifies the balanced book as the unique maximizer."
+    },
+    "zh": {
+     "title": "平衡书图唯一最大化加权第二Zagreb谱半径",
+     "statement": "对有限简单图 $G$（度为 $d_i$）和实数 $\\alpha$，令 $Z_\\alpha(G)$ 为对称矩阵：若 $ij$ 为边则第 $(i,j)$ 项为 $(d_id_j)^\\alpha$，否则为 $0$；$\\rho_\\alpha(G)$ 为其谱半径。圈数（cyclomatic number）为 $q=|E(G)|-n+1$。平衡书图 $H_{n,q}$：取一条边 $uv$，再取 $q$ 个互不相邻的新顶点并都与 $u,v$ 相连，然后给 $u$ 挂 $\\lceil (n-q-2)/2\\rceil$ 个叶子，给 $v$ 挂 $\\lfloor (n-q-2)/2\\rfloor$ 个叶子（共 $n$ 个顶点、$n+q-1$ 条边）。定理：对所有整数 $q\\ge0$、$n\\ge10000+1000q$、实数 $\\alpha\\ge1$，以及每个 $n$ 阶、圈数为 $q$ 的有限简单连通图 $G$，有 $\\rho_\\alpha(G)\\le\\rho_\\alpha(H_{n,q})$，且等号成立当且仅当 $G\\cong H_{n,q}$。包含 $q=0$（树）和 $\\alpha=1$ 的情形。",
+     "motivation": "第二Zagreb谱半径（$\\alpha=1$）是边上取 $d_id_j$ 的矩阵的谱半径。Wang、Newton 和 Wang 提出了猜想 6.1，即在给定阶数和圈数下哪些图使其最大。此前只有 $q\\le2$ 以及 $n\\ge10^{40}$ 时 $q=3$ 的结果。本结果的界对 $q$ 是线性的，并覆盖所有 $\\alpha\\ge1$。",
+     "credit": "由本文作者 Haobo Ma 和 Wenlin Zhang 证明，沿用 Newton 三圈定理的策略，并推广了 Wang、Newton 和 Wang 的行列式恒等式。该结果解决了 Wang、Newton 和 Wang 的猜想 6.1。",
+     "contribution": "证明利用 Perron–Frobenius 与 Rayleigh 商论证，迫使极大图的每条边都与两个相邻顶点之一相关联；随后用 Schur 补消去外部顶点，将问题化为小矩阵；最后用第4节的行列式恒等式确定平衡书图为唯一极大者。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The main theorem has a clean, self-contained statement and is the paper's central result. A newcomer can understand it and study the extremal graph first.",
+     "zh": "主定理表述简洁自足，是本文的核心结果，新人可先理解并研究其极值图。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over q, n >= 10000+1000q, real alpha >= 1 and connected G on Fin n with |E|+1 = n+q (the source's q = |E|-n+1 without subtraction). It concludes the inequality plus equality iff isomorphic, exactly as the theorem says. hbook's index ranges build the source's H_{n,q}: edge 0-1, q common neighbours, ceil((n-q-2)/2) leaves at u via (m+1)/2 and the rest at v. The matrix has entries (d_i d_j)^alpha on edges, and the spectral radius is the sup of |eigenvalue| for a symmetric matrix, which is the usual radius. Nonvacuity holds because H_{n,q} itself satisfies the hypotheses."
+   },
+   "provenance": {
+    "whole_key": "739314cc9f713181fdc06ce202044b5f9eb1b641fece91bc3d294cfe5ed6f997",
+    "child_key": "92739123cd5c5176cf9aacfebab2b6849c404b91b2666ab9dfd00f5c65f02ca6",
+    "whole_proposal_sha256": "da877ab7b640bc41d190fcf9d0a01748a6e37bc05c1f5475b778253bcae554de",
+    "whole_audit_sha256": "9682ac2e6df55665b9d883c9e881ba283f90be8bd4c691c48c022e95d5776f3f",
+    "proposal_sha256": "1457ed912fd1c83a82108a8e41d73ffa93c8d011688d385fd2b80a0cde0fd3e3",
+    "audit_sha256": "4e91114ce6560309afb02b6a357d51dcacbc4fd028a0257a557b8e3826c5f551"
+   }
+  },
+  {
+   "id": "direct-15b7b21fa29e4998e8a1a47e",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "73358563d250563034db859de30b21009746d5c3dbb8628ace83ba1d052e294b",
+    "bytes": 15279,
+    "locator": "quote_1: bytes 10196..10428 sha256 4b1c874a1d482b39b7fff4173d179f8ee54e7e2e4896bf6e0a339f92a3aad51c"
+   },
+   "lean": "import Mathlib\n\n/-- number of neighbours (source: d_i). -/\nnoncomputable def zdeg {n : ℕ} (G : SimpleGraph (Fin n)) (i : Fin n) : ℕ := Nat.card (G.neighborSet i)\n\n/- weighted matrix with entry w(d_i,d_j) on edges, 0 elsewhere (source: Z_alpha). -/\nopen Classical in\nnoncomputable def zmat {n : ℕ} (w : ℝ → ℝ → ℝ) (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=\n  fun i j => if G.Adj i j then w (zdeg G i : ℝ) (zdeg G j : ℝ) else 0\n\n/-- spectral radius of a real matrix: largest absolute value of a real eigenvalue. -/\nnoncomputable def zrho {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  sSup {r : ℝ | ∃ t : ℝ, (∃ v : Fin n → ℝ, v ≠ 0 ∧ M.mulVec v = t • v) ∧ r = |t|}\n\n/-- the book H_{n,q} (source: Section 1). -/\ndef hbook (n q : ℕ) : SimpleGraph (Fin n) :=\n  SimpleGraph.fromRel (fun i j : Fin n =>\n    (i.val = 0 ∧ j.val = 1) ∨\n    (2 ≤ i.val ∧ i.val < q + 2 ∧ j.val ≤ 1) ∨\n    (q + 2 ≤ i.val ∧ i.val < q + 2 + (n - q - 2 + 1) / 2 ∧ j.val = 0) ∨\n    (q + 2 + (n - q - 2 + 1) / 2 ≤ i.val ∧ j.val = 1))\n\n/-- s = n+q, P = floor(s^2/4), b = s/2+7q-1. The maximum is rho_1(H_{n,q}) by Theorem 1. -/\ndef wishpool_target_prop : Prop :=\n  (∃ C : ℝ, ∀ q n : ℕ, 10000 + 1000 * q ≤ n →\n    |zrho (zmat (fun x y => x * y) (hbook n q)) -\n      ((((n + q) * (n + q) / 4 : ℕ) : ℝ) + (((n + q : ℕ) : ℝ) / 2 + 7 * q - 1)\n        - (((n + q : ℕ) : ℝ) / 2 + 7 * q - 1) ^ 2 / (((n + q) * (n + q) / 4 : ℕ) : ℝ))|\n      ≤ C / ((n + q : ℕ) : ℝ)) ∧\n  (∀ q : ℕ, ∃ C : ℝ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    |zrho (zmat (fun x y => x * y) (hbook n q)) -\n      ((((n + q) * (n + q) / 4 : ℕ) : ℝ) + ((n + q : ℕ) : ℝ) / 2 + 7 * q - 2)|\n      ≤ C / ((n + q : ℕ) : ℝ))\n",
+   "target_sha256": "fadf533c38e461dd2753aa405729822db167e822019c81bf3ccb187f479bc64a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fadf533c38e461dd2753aa405729822db167e822019c81bf3ccb187f479bc64a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:15:26.098539406Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "rho_1(H_{n,q}) is the spectral radius of the matrix with entry d_i d_j on edges of the balanced book H_{n,q} (as in Theorem 1); s=n+q, P=floor(s^2/4), b=s/2+7q-1.",
+     "domains": "q, n natural numbers with n>=10000+1000q (first part); q fixed and n large (second part); implied constants real.",
+     "quantifiers": "Exists absolute C such that for all q>=0 and n>=10000+1000q: |rho_1(H_{n,q}) - (P+b-b^2/P)| <= C/s. And for every q there exist C_q, N such that for all n>=N: |rho_1(H_{n,q}) - (P+s/2+7q-2)| <= C_q/s.",
+     "assumptions": "n>=10000+1000q for the uniform statement; n sufficiently large for fixed q.",
+     "conclusions": "Maximum (equal to rho_1(H_{n,q}) by Theorem 1) equals P+b-b^2/P+O(1/s) uniformly, and P+s/2+7q-2+O_q(1/s) for fixed q.",
+     "boundaries": "q=0 included; the O-constants are absolute in the first part and depend on q in the second.",
+     "nonvacuity": "H_{n,q} exists for all admissible n,q; P>0 so b^2/P is defined.",
+     "why_useful": "Gives an explicit asymptotic value of the extremal radius, extending Theorem 1.2 of Wang-Newton-Wang to growing q.",
+     "prerequisites": "Section 4 determinant/2x2 matrix reduction for the balanced book, Theorem 1 (to identify the maximum)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Asymptotics of the maximum second Zagreb spectral radius",
+     "statement": "Let $s=n+q$, $P=\\lfloor s^2/4\\rfloor$, $b=s/2+7q-1$, and let $\\rho_1(H_{n,q})$ be the spectral radius of the matrix with entry $d_id_j$ on edges of the balanced book $H_{n,q}$ (defined as in the main theorem; by that theorem this is the maximum). (i) There is an absolute constant $C$ such that for all $q\\ge0$ and $n\\ge10000+1000q$, $|\\rho_1(H_{n,q})-(P+b-b^2/P)|\\le C/s$. (ii) For every fixed $q$ there are $C_q,N$ such that for all $n\\ge N$, $|\\rho_1(H_{n,q})-(P+s/2+7q-2)|\\le C_q/s$.",
+     "motivation": "It gives an explicit asymptotic value of the extremal radius, extending Theorem 1.2 of Wang, Newton and Wang from fixed $q$ to growing $q$.",
+     "credit": "Proved by the paper's authors Haobo Ma and Wenlin Zhang, with a short proof based on the Section 4 reduction. It extends Theorem 1.2 of Wang, Newton and Wang.",
+     "contribution": "The proof reduces the eigenvalue problem for the balanced book to a $2\\times2$ matrix via the Section 4 determinant reduction. It then expands the largest root asymptotically. The main theorem identifies this value with the maximum."
+    },
+    "zh": {
+     "title": "最大第二Zagreb谱半径的渐近式",
+     "statement": "令 $s=n+q$，$P=\\lfloor s^2/4\\rfloor$，$b=s/2+7q-1$，并令 $\\rho_1(H_{n,q})$ 为平衡书图 $H_{n,q}$（定义同主定理）上边权为 $d_id_j$ 的矩阵的谱半径（由主定理，它就是最大值）。(i) 存在绝对常数 $C$，使得对所有 $q\\ge0$ 和 $n\\ge10000+1000q$，$|\\rho_1(H_{n,q})-(P+b-b^2/P)|\\le C/s$。(ii) 对每个固定的 $q$，存在 $C_q,N$，使得对所有 $n\\ge N$，$|\\rho_1(H_{n,q})-(P+s/2+7q-2)|\\le C_q/s$。",
+     "motivation": "它给出了极值谱半径的显式渐近值，把 Wang、Newton 和 Wang 的定理 1.2 从固定 $q$ 推广到 $q$ 增长的情形。",
+     "credit": "由本文作者 Haobo Ma 和 Wenlin Zhang 证明，给出基于第4节约化的简短证明。它推广了 Wang、Newton 和 Wang 的定理 1.2。",
+     "contribution": "证明通过第4节的行列式约化，把平衡书图的特征值问题化为 $2\\times2$ 矩阵，再对最大根作渐近展开。主定理把该值等同于最大值。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the main theorem and the delicate determinant reduction with uniform error control.",
+     "zh": "它依赖主定理以及带一致误差控制的精细行列式约化。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-1cdc4c9599f8d62ccb42d248"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement has two conjuncts. The first is a uniform bound |rho_1(H) - (P+b-b^2/P)| <= C/s with an absolute C, for all q and n >= 10000+1000q. The second, for each q, has C and N depending on q, with target P+s/2+7q-2. These are the standard readings of O(1/s) uniformly and O_q(1/s) for fixed q. P is Nat floor division, which equals floor(s^2/4), and the casts are placed correctly."
+   },
+   "provenance": {
+    "whole_key": "739314cc9f713181fdc06ce202044b5f9eb1b641fece91bc3d294cfe5ed6f997",
+    "child_key": "cf2cd2f5f6a56fb44d31b71672b617f461c23a6cec07f543251e9089819ca403",
+    "whole_proposal_sha256": "da877ab7b640bc41d190fcf9d0a01748a6e37bc05c1f5475b778253bcae554de",
+    "whole_audit_sha256": "9682ac2e6df55665b9d883c9e881ba283f90be8bd4c691c48c022e95d5776f3f",
+    "proposal_sha256": "e25ccae4f5249076cc4b2a6d7b07100f57c5f0c4febf96aa4b98469a43ce8577",
+    "audit_sha256": "518852219577bdb103e264e846866a88211b3ed721f45b92d6fe8dbc72b41d00"
+   }
+  },
+  {
+   "id": "direct-fb942ab15018f472c32db4eb",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "73358563d250563034db859de30b21009746d5c3dbb8628ace83ba1d052e294b",
+    "bytes": 15279,
+    "locator": "quote_1: bytes 11820..11877 sha256 8ab98354018a0348ccdfcc6f7298451504156524841f8bce45379be1aff87c75"
+   },
+   "lean": "import Mathlib\n\n/-- number of neighbours (source: d_i). -/\nnoncomputable def zdeg {n : ℕ} (G : SimpleGraph (Fin n)) (i : Fin n) : ℕ := Nat.card (G.neighborSet i)\n\n/- weighted matrix with entry w(d_i,d_j) on edges, 0 elsewhere (source: rho_f). -/\nopen Classical in\nnoncomputable def zmat {n : ℕ} (w : ℝ → ℝ → ℝ) (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=\n  fun i j => if G.Adj i j then w (zdeg G i : ℝ) (zdeg G j : ℝ) else 0\n\n/-- spectral radius of a real matrix: largest absolute value of a real eigenvalue. -/\nnoncomputable def zrho {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  sSup {r : ℝ | ∃ t : ℝ, (∃ v : Fin n → ℝ, v ≠ 0 ∧ M.mulVec v = t • v) ∧ r = |t|}\n\n/-- the book H_{n,q} (source: Section 1). -/\ndef hbook (n q : ℕ) : SimpleGraph (Fin n) :=\n  SimpleGraph.fromRel (fun i j : Fin n =>\n    (i.val = 0 ∧ j.val = 1) ∨\n    (2 ≤ i.val ∧ i.val < q + 2 ∧ j.val ≤ 1) ∨\n    (q + 2 ≤ i.val ∧ i.val < q + 2 + (n - q - 2 + 1) / 2 ∧ j.val = 0) ∨\n    (q + 2 + (n - q - 2 + 1) / 2 ≤ i.val ∧ j.val = 1))\n\n/-- cyclomatic number q: |E| - n + 1 = q (stated without subtraction). -/\ndef zcyc {n : ℕ} (G : SimpleGraph (Fin n)) (q : ℕ) : Prop := Nat.card G.edgeSet + 1 = n + q\n\n/-- For g(x,y)=(x+y)^2+xy and q=0,1,2: for all large n, H_{n,q} is not a maximizer. -/\ndef wishpool_target_prop : Prop :=\n  ∀ q : ℕ, q ≤ 2 → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    ∃ G : SimpleGraph (Fin n), G.Connected ∧ zcyc G q ∧\n      zrho (zmat (fun x y => (x + y) ^ 2 + x * y) (hbook n q)) <\n        zrho (zmat (fun x y => (x + y) ^ 2 + x * y) G)\n",
+   "target_sha256": "88b9473be84187a4aa74e10f1e1a1097fb6ad92569aba4d71c6351722add7d36",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "88b9473be84187a4aa74e10f1e1a1097fb6ad92569aba4d71c6351722add7d36",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:15:32.839017093Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For weight function w, rho_w(G) is the spectral radius of the matrix with entry w(d_i,d_j) on edges ij of G and 0 elsewhere; here w=g(x,y)=(x+y)^2+xy. H_{n,q} is the balanced book as in Theorem 1; the 'three conclusions' are that for large n the graph with largest rho_f among trees, unicyclic and bicyclic graphs is H_{n,0}, H_{n,1}, H_{n,2} respectively.",
+     "domains": "q in {0,1,2}; n natural numbers; G connected simple graphs of order n with cyclomatic number q.",
+     "quantifiers": "For each q in {0,1,2} there is N such that for every n>=N there exists a connected graph G of order n and cyclomatic number q with rho_g(G) > rho_g(H_{n,q}).",
+     "assumptions": "None beyond q in {0,1,2} and n large.",
+     "conclusions": "H_{n,q} is not a maximizer of rho_g for q=0,1,2 and all large n (strict loss to a star with q disjoint edges added among the leaves).",
+     "boundaries": "q=0: the star with 0 added edges is a tree competitor; the paper's proof requires n>=2q+1.",
+     "nonvacuity": "Competitor graph is explicit: a star of order n with q disjoint edges added among its leaves, which is connected of cyclomatic number q for n>=2q+1.",
+     "why_useful": "Shows that Shen and Shan's property P** (increasing, convex, strictly decreasing in |x-y| at fixed sum) does not suffice for their Conjecture 6.7.",
+     "prerequisites": "Row-sum operator-norm bounds and comparison with constant-weight stars (written proof in the paper)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A quadratic weight for which balanced books fail to be extremal in the first three cases",
+     "statement": "For a weight function $w$, let $\\rho_w(G)$ be the spectral radius of the matrix with entry $w(d_i,d_j)$ on edges $ij$ of $G$ and $0$ elsewhere. Take $g(x,y)=(x+y)^2+xy$. For each $q\\in\\{0,1,2\\}$ there is $N$ such that for every $n\\ge N$ there exists a connected simple graph $G$ of order $n$ and cyclomatic number $q$ with $\\rho_g(G)>\\rho_g(H_{n,q})$, where $H_{n,q}$ is the balanced book of the main theorem. Hence $H_{n,q}$ is not a maximizer of $\\rho_g$. (The competitor is a star with $q$ disjoint edges added among its leaves, for $n\\ge2q+1$.)",
+     "motivation": "Shen and Shan's conditions on weights (increasing, convex, strictly decreasing in $|x-y|$ at fixed sum) were conjectured to give balanced books as maximizers. This example shows those conditions do not suffice.",
+     "credit": "Proved by the paper's authors Haobo Ma and Wenlin Zhang. The example refutes the broader condition of Shen and Shan (their Conjecture 6.7) as applied to this class of weights.",
+     "contribution": "The proof bounds the spectral radius of the balanced book from above by row-sum operator-norm estimates. It compares this with the radius of a star with extra disjoint edges, which is larger for this weight when $n$ is large. This gives the strict loss for $q=0,1,2$."
+    },
+    "zh": {
+     "title": "一个二次权的反例：平衡书图在前三种情形下不是极值图",
+     "statement": "对权函数 $w$，令 $\\rho_w(G)$ 为矩阵的谱半径，该矩阵在 $G$ 的边 $ij$ 处取 $w(d_i,d_j)$，其余为 $0$。取 $g(x,y)=(x+y)^2+xy$。对每个 $q\\in\\{0,1,2\\}$，存在 $N$，使得对每个 $n\\ge N$，存在 $n$ 阶、圈数为 $q$ 的连通简单图 $G$，满足 $\\rho_g(G)>\\rho_g(H_{n,q})$，其中 $H_{n,q}$ 为主定理中的平衡书图。因此 $H_{n,q}$ 不是 $\\rho_g$ 的最大化者。（竞争图为在星图的叶子之间加入 $q$ 条互不相交的边，需 $n\\ge2q+1$。）",
+     "motivation": "Shen 和 Shan 对权的条件（递增、凸、在和固定时随 $|x-y|$ 严格递减）曾被猜测可使平衡书图成为最大化者。该例子表明这些条件并不充分。",
+     "credit": "由本文作者 Haobo Ma 和 Wenlin Zhang 证明。该例子否定了 Shen 和 Shan 的更宽条件（其猜想 6.7）在此类权上的适用性。",
+     "contribution": "证明用行和算子范数估计给出平衡书图谱半径的上界，并与带额外不交边的星图的谱半径比较；对该权，当 $n$ 充分大时后者更大，从而对 $q=0,1,2$ 得到严格劣势。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a concrete counterexample, approachable once the setup of the main theorem is understood.",
+     "zh": "这是一个具体的反例，理解主定理的设定后即可着手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-1cdc4c9599f8d62ccb42d248"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The three conclusions are that H_{n,0}, H_{n,1}, H_{n,2} are the extremal graphs for large n. Failure is encoded as: for each q <= 2 and all large n, some connected graph with cyclomatic number q has strictly larger rho_g than H_{n,q}. This is what the proof's star-with-q-edges comparison shows (rho ~ n^{5/2} versus n^{5/2}/(4 sqrt 2)). The weight g(x,y)=(x+y)^2+xy and the encoding of H and q match c1's, and the statement is not vacuous because the competitor graph is explicit."
+   },
+   "provenance": {
+    "whole_key": "739314cc9f713181fdc06ce202044b5f9eb1b641fece91bc3d294cfe5ed6f997",
+    "child_key": "5727579ef1b18dd95d95e480b489e3ed4aac655f5ce16bdd5373def2c089a7c7",
+    "whole_proposal_sha256": "da877ab7b640bc41d190fcf9d0a01748a6e37bc05c1f5475b778253bcae554de",
+    "whole_audit_sha256": "9682ac2e6df55665b9d883c9e881ba283f90be8bd4c691c48c022e95d5776f3f",
+    "proposal_sha256": "8e99df5086ff97035bf03ac5352a08a6469c075b0b54507616e8c7a3dae189e8",
+    "audit_sha256": "9b60b27424d7f85b52d01f7d10173ccaa2487918a89603abba95013b21684f09"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

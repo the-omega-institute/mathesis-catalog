@@ -1,0 +1,352 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "penev-stein-trujillo-negrete-even-q-kernel",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25432020-strongly-connected-counterexamples-to-the-even-radius-q-kernel-question-of",
+  "revision": "0fcf30263bf305621da44cd2edc7d63eda936b7f",
+  "tree": "ceca41bc4a5a0d094a0a9409b3e4670ad3b43ae5"
+ },
+ "archive_sha256": "d1b3d5209bf415763d2332c55ccadd96e869664d23a57b9712f2f5d5bdfea75f",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25432020\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25432021\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10233, \"sha256\": \"d1b3d5209bf415763d2332c55ccadd96e869664d23a57b9712f2f5d5bdfea75f\", \"url\": \"/api/v1/collected-papers/penev-stein-trujillo-negrete-even-q-kernel/files/source?version=2\"}, \"work\": \"penev-stein-trujillo-negrete-even-q-kernel\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: SHA256SUMS not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-cb209b3848dc51aeaa7593ed",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3d477d2ebdd20565bd0764bcc32d20f6241ec7ebcdea551bb4e2e827506c632f",
+    "bytes": 12049,
+    "locator": "quote_1: bytes 4050..4212 sha256 76aa92f261e1223976e9cf682724368ee1f19c2a04eaac6db42a3d86e148a408"
+   },
+   "lean": "import Mathlib\n\n-- Walks of exactly k arcs (length zero allowed), used in the definition of q-kernel.\ndef Reach {V : Type} (Adj : V → V → Prop) : ℕ → V → V → Prop\n  | 0, u, v => u = v\n  | k+1, u, v => ∃ w, Adj u w ∧ Reach Adj k w v\n\n-- Source: \"A q-kernel is an independent vertex set from which every vertex is reachable\n-- by a directed path of at most q arcs, allowing length zero.\" Independence excludes arcs\n-- in either direction within the set.\ndef IsQKernel {V : Type} (Adj : V → V → Prop) (q : ℕ) (S : Finset V) : Prop :=\n  (∀ u ∈ S, ∀ v ∈ S, ¬ Adj u v) ∧ ∀ v, ∃ u ∈ S, ∃ k ≤ q, Reach Adj k u v\n\n-- ℓ ∈ L(D): there is a directed cycle (distinct vertices f 0..f (ℓ-1), closing up) of length ℓ.\ndef IsCycleLen {V : Type} (Adj : V → V → Prop) (ℓ : ℕ) : Prop :=\n  0 < ℓ ∧ ∃ f : ℕ → V, (∀ i j, i < ℓ → j < ℓ → f i = f j → i = j) ∧\n    (∀ i, i < ℓ → Adj (f i) (f (i+1))) ∧ f ℓ = f 0\n\n-- Paths of D(q,r,m,s): m paths from hub i (0-indexed i < r, i.e. 1-indexed i ≤ r), one otherwise.\nabbrev PathIdx (r m s : ℕ) := {p : Fin (r+s) × Fin m // (p.1 : ℕ) < r ∨ (p.2 : ℕ) = 0}\n\n-- Vertices: hubs h_i, and internal vertices x_{j+1} (position j : Fin (2q+1)) of each path.\nabbrev DV (q r m s : ℕ) := Fin (r+s) ⊕ (PathIdx r m s × Fin (2*q+1))\n\n-- Arcs of D(q,r,m,s) as in Section 2 (and no others).\ndef DAdj (q r m s : ℕ) : DV q r m s → DV q r m s → Prop\n  | Sum.inl i, Sum.inr (p, j) => p.1.1 = i ∧ (j : ℕ) = 0\n  | Sum.inr (p, j), Sum.inr (p', j') => p = p' ∧ (j' : ℕ) = j + 1\n  | Sum.inr (p, j), Sum.inl i =>\n      ((j : ℕ) = 2*q ∧ (i : ℕ) = ((p.1.1 : ℕ) + 1) % (r+s)) ∨\n      ((j : ℕ) = q ∧ (p.1.1 : ℕ) < i ∧ (i : ℕ) < r)\n  | Sum.inl _, Sum.inl _ => False\n\ndef wishpool_target_prop : Prop :=\n  ∀ q r m s : ℕ, Even q → 2 ≤ q → 2 ≤ r → 1 ≤ m →\n    (∀ u v, Relation.ReflTransGen (DAdj q r m s) u v) ∧\n    (∃ c : DV q r m s → Bool, ∀ u v, DAdj q r m s u v → c u ≠ c v) ∧\n    Nat.card (DV q r m s) = r + s + (r*m + s) * (2*q+1) ∧\n    IsLeast {ℓ | IsCycleLen (DAdj q r m s) ℓ} (q + 2 + (s+1)*(2*q+2)) ∧\n    IsLeast {k | ∃ S : Finset (DV q r m s), IsQKernel (DAdj q r m s) q S ∧ S.card = k}\n      (2*(r*m+s) + 1 - m)\n",
+   "target_sha256": "9ddf78657ada107bd2e43ffc8feb9a2f4dac368b80c0ba79318a1c4e638b0096",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9ddf78657ada107bd2e43ffc8feb9a2f4dac368b80c0ba79318a1c4e638b0096",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:11:04.702132458Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A q-kernel of a digraph is an independent vertex set (no arc in either direction inside the set) from which every vertex is reachable by a directed path of at most q arcs (length zero allowed). kappa_q(D) is the minimum size of a q-kernel; L(D) is the set of directed cycle lengths and g(D)=min L(D). D=D(q,r,m,s): distinct hubs h_1..h_{r+s} in cyclic order (h_{r+s+1}=h_1); from h_i to h_{i+1} draw m paths if i<=r and one path otherwise, each of the form h_i -> x_1 -> ... -> x_{2q+1} -> h_{i+1} with all internal vertices distinct; on every path starting at h_i with i<=r add arcs x_{q+1} -> h_j for i<j<=r. These are all arcs.",
+     "domains": "q even natural number >= 2; r>=2, m>=1, s>=0 integers. Digraphs are finite and loopless.",
+     "quantifiers": "For all even q>=2 and all r>=2, m>=1, s>=0: D(q,r,m,s) is strongly connected, bipartite, has n vertices, its girth is g and its minimum q-kernel has size kappa.",
+     "assumptions": "Only q even, q>=2, r>=2, m>=1, s>=0 as stated in Section 2.",
+     "conclusions": "D is strongly connected and bipartite (underlying graph); n=|V(D)|=r+s+(rm+s)(2q+1); g(D)=q+2+(s+1)(2q+2); kappa_q(D)=2(rm+s)-m+1.",
+     "boundaries": "s=0 allowed (then no single-path segments; girth 3q+4). m=1 allowed. r=2 minimal. Natural subtraction in 2(rm+s)-m+1 is harmless since 2rm>=m.",
+     "nonvacuity": "All parameters are satisfiable, e.g. q=2,r=2,m=1,s=0 gives a concrete digraph; the paper's Corollaries use m=2,s=ar and m=s=r.",
+     "why_useful": "Gives exact values of n, girth and minimum q-kernel, yielding strongly connected bipartite counterexamples with linear girth to the even-q analogue of Theorem 1.6 of Penev-Stein-Trujillo-Negrete and to Spiro's cycle-length bound.",
+     "prerequisites": "Elementary reachability arguments; computation of the sets B(v) of vertices reaching v within q arcs; independence forcing at most one exceptional path starting at a selected hub."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact order, girth and minimum q-kernel size of the hub-path digraph D(q,r,m,s)",
+     "statement": "A $q$-kernel of a digraph is an independent set (no arc in either direction between its vertices) from which every vertex is reachable by a directed path of at most $q$ arcs (length zero allowed); $\\kappa_q(D)$ is the minimum size of a $q$-kernel, $L(D)$ the set of directed cycle lengths, $g(D)=\\min L(D)$ the directed girth, and $n=|V(D)|$. Fix even $q\\ge2$, $r\\ge2$, $m\\ge1$, $s\\ge0$. $D=D(q,r,m,s)$ has distinct hubs $h_1,\\dots,h_{r+s}$ in cyclic order ($h_{r+s+1}=h_1$). From $h_i$ to $h_{i+1}$ draw $m$ paths if $i\\le r$ and one path otherwise, each of the form $h_i\\to x_1\\to\\dots\\to x_{2q+1}\\to h_{i+1}$ with all internal vertices distinct; on every path starting at $h_i$ with $i\\le r$ add arcs $x_{q+1}\\to h_j$ for $i<j\\le r$. These are all the arcs. Then $D$ is strongly connected and bipartite, and $n=r+s+(rm+s)(2q+1)$, $g(D)=q+2+(s+1)(2q+2)$, $\\kappa_q(D)=2(rm+s)-m+1$.",
+     "motivation": "The question after Theorem 1.6 of Penev, Stein and Trujillo-Negrete asks whether the bound $n/(q+1)+1$ on the minimum $q$-kernel persists for even $q$. Exact values of $n$, girth and $\\kappa_q$ give explicit test digraphs for this question and for Spiro's cycle-length bound.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note), answering a question of Penev, Stein and Trujillo-Negrete (arXiv:2608.00825) and building on Spiro's suggestion of cycles sharing a vertex.",
+     "contribution": "The proof computes, for each vertex $v$, the set $B(v)$ of vertices that reach $v$ within $q$ arcs, using elementary reachability arguments. Independence forces at most one exceptional path starting at a selected hub, which yields the exact minimum size. The vertex count and girth follow from the structure of the cycles through the hubs."
+    },
+    "zh": {
+     "title": "枢纽-路径有向图 D(q,r,m,s) 的阶、围长与最小 q-核大小的精确值",
+     "statement": "有向图的 $q$-核是一个独立集(集合内任意两点之间在任一方向上都无弧),且每个顶点都可由其中某点经至多 $q$ 条弧的有向路到达(允许长度为零);$\\kappa_q(D)$ 为最小 $q$-核的大小,$L(D)$ 为有向圈长度的集合,$g(D)=\\min L(D)$ 为有向围长,$n=|V(D)|$。取偶数 $q\\ge2$,$r\\ge2$,$m\\ge1$,$s\\ge0$。$D=D(q,r,m,s)$ 含按循环顺序排列的互异枢纽 $h_1,\\dots,h_{r+s}$($h_{r+s+1}=h_1$)。从 $h_i$ 到 $h_{i+1}$,当 $i\\le r$ 时画 $m$ 条路径,否则画一条,每条形如 $h_i\\to x_1\\to\\dots\\to x_{2q+1}\\to h_{i+1}$,内部顶点互不相同;对每条起点为 $h_i$($i\\le r$)的路径,添加弧 $x_{q+1}\\to h_j$($i<j\\le r$)。除此之外没有其他弧。则 $D$ 强连通且为二部图,并且 $n=r+s+(rm+s)(2q+1)$,$g(D)=q+2+(s+1)(2q+2)$,$\\kappa_q(D)=2(rm+s)-m+1$。",
+     "motivation": "Penev、Stein 与 Trujillo-Negrete 在定理 1.6 之后提出:对偶数 $q$,最小 $q$-核的上界 $n/(q+1)+1$ 是否仍成立。$n$、围长与 $\\kappa_q$ 的精确值为该问题及 Spiro 的圈长上界提供了明确的检验例。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文),回答 Penev、Stein 与 Trujillo-Negrete(arXiv:2608.00825)的问题,并建立在 Spiro 关于共享一个顶点的圈的建议之上。",
+     "contribution": "证明对每个顶点 $v$ 计算能在 $q$ 步内到达 $v$ 的顶点集 $B(v)$,只用到初等的可达性论证。独立性迫使在选定枢纽出发的路径中至多有一条例外路径,由此得到最小大小的精确值。顶点数与围长由经过枢纽的圈的结构得出。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the core technical theorem; the exact minimum q-kernel computation is the hardest part and the others rely on it.",
+     "zh": "这是核心技术定理,最小 q-核的精确计算最难,其余结果都依赖它。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean digraph DAdj encodes hubs Fin (r+s), paths indexed by (start hub, copy) with one copy when start>=r (0-indexed for i<=r), hub->x_1, x_j->x_{j+1}, x_{2q+1}->next hub mod r+s, and extra arcs x_{q+1}(position q)->h_j for start<j<r, exactly as in Section 2. Strong connectivity, bipartiteness of the underlying graph, vertex count, girth as IsLeast of cycle lengths (distinct vertices closing up) and kappa as IsLeast of q-kernel sizes (independence both directions, reach within <=q) match the theorem. The natural subtraction 2*(r*m+s)+1-m is safe since 2rm>=m; hypotheses q even >=2, r>=2, m>=1, s free match the source."
+   },
+   "provenance": {
+    "whole_key": "3bc1919591ab0477c0a0e9ab4831a1f208a101b33743106c90bbdc275bfecc5b",
+    "child_key": "98a6afa1d0bd6fcb0bf5ec4ff1d65ac4b0c9cac2fe939bcace71a58614e6d5ce",
+    "whole_proposal_sha256": "38e1ec9d6e390fec9ddf4482ad61cc6d7be3318f581a6b06e271313b8073cc72",
+    "whole_audit_sha256": "28ab39b58838112fdf9190199130f87b5e1f2e323354e2391aac2d8899a7e75a",
+    "proposal_sha256": "a4979620c9c2bd53fe82ab427170f924e85ea1c0a14b58cbd320ce27e130748f",
+    "audit_sha256": "66173484e63e873e5a510b86c6acf8af29f587e9e54c36ad4329a7c626e625b2"
+   }
+  },
+  {
+   "id": "direct-48350c053e281bfe7ba0c9bc",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3d477d2ebdd20565bd0764bcc32d20f6241ec7ebcdea551bb4e2e827506c632f",
+    "bytes": 12049,
+    "locator": "quote_1: bytes 6784..7109 sha256 0fdedbeefc890c73daf6d1921c94971b696c4749e9c724a206d614dba08d4f78"
+   },
+   "lean": "import Mathlib\n\n-- Walks of exactly k arcs (length zero allowed), used in the definition of q-kernel.\ndef Reach {V : Type} (Adj : V → V → Prop) : ℕ → V → V → Prop\n  | 0, u, v => u = v\n  | k+1, u, v => ∃ w, Adj u w ∧ Reach Adj k w v\n\n-- Source: \"A q-kernel is an independent vertex set from which every vertex is reachable\n-- by a directed path of at most q arcs, allowing length zero.\" Independence excludes arcs\n-- in either direction within the set.\ndef IsQKernel {V : Type} (Adj : V → V → Prop) (q : ℕ) (S : Finset V) : Prop :=\n  (∀ u ∈ S, ∀ v ∈ S, ¬ Adj u v) ∧ ∀ v, ∃ u ∈ S, ∃ k ≤ q, Reach Adj k u v\n\n-- ℓ ∈ L(D): there is a directed cycle (distinct vertices f 0..f (ℓ-1), closing up) of length ℓ.\ndef IsCycleLen {V : Type} (Adj : V → V → Prop) (ℓ : ℕ) : Prop :=\n  0 < ℓ ∧ ∃ f : ℕ → V, (∀ i j, i < ℓ → j < ℓ → f i = f j → i = j) ∧\n    (∀ i, i < ℓ → Adj (f i) (f (i+1))) ∧ f ℓ = f 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ q : ℕ, Even q → 2 ≤ q → ∀ α : ℝ, 0 < α → α < 1 →\n    ∃ c : ℝ, 0 < c ∧ ∀ N : ℕ, ∃ (V : Type) (_ : Finite V) (Adj : V → V → Prop),\n      N ≤ Nat.card V ∧\n      (∀ u v, Relation.ReflTransGen Adj u v) ∧\n      (∃ col : V → Bool, ∀ u v, Adj u v → col u ≠ col v) ∧\n      ∃ g κ : ℕ, IsLeast {ℓ | IsCycleLen Adj ℓ} g ∧\n        IsLeast {k | ∃ S : Finset V, IsQKernel Adj q S ∧ S.card = k} κ ∧\n        α * (Nat.card V : ℝ) < g ∧\n        (∀ ℓ, IsCycleLen Adj ℓ →\n          (κ : ℝ) - (Nat.card V : ℝ) * ((⌈(ℓ : ℝ) / (q+1)⌉₊ : ℝ) / ℓ) ≥ c * (Nat.card V : ℝ)) ∧\n        (κ : ℝ) - (Nat.card V : ℝ) / (q+1) ≥ c * (Nat.card V : ℝ)\n",
+   "target_sha256": "0137844531b8c6f5fc0ed0769740854a27a65e77a92e95058bced9c77283a5e2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0137844531b8c6f5fc0ed0769740854a27a65e77a92e95058bced9c77283a5e2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:11:12.368834500Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "q-kernel, kappa_q(D), L(D), g(D) as in the source: a q-kernel is an independent set from which every vertex is reachable by a directed path of at most q arcs (length zero allowed); kappa_q is the minimum size; L(D) the set of directed cycle lengths; g(D)=min L(D); n=|V(D)|.",
+     "domains": "q even natural >= 2; alpha real in (0,1); c>0 real depending only on q and alpha; D finite loopless digraphs.",
+     "quantifiers": "For all even q>=2 and 0<alpha<1 there exists c>0 such that for every N there is a strongly connected bipartite digraph D with n>=N, g(D)>alpha n and both gap inequalities.",
+     "assumptions": "q even, q>=2, 0<alpha<1.",
+     "conclusions": "g(D)>alpha n; kappa_q(D) - n*max_{l in L(D)} ceil(l/(q+1))/l >= c n; and also kappa_q(D) - n/(q+1) >= c n (the maximum is encoded as: the inequality holds for every l in L(D)).",
+     "boundaries": "q=2 is included; alpha arbitrarily close to 1 allowed; the max is over a nonempty finite set since a cycle exists.",
+     "nonvacuity": "Realized by D(q,r,2,ar) for large a and r, with n=Cr, C=4q+3+a(2q+2) (Theorem, proof of Corollary).",
+     "why_useful": "Shows Spiro's cycle-length bound question and the bound n/(q+1)+O_q(1) both fail for strongly connected bipartite digraphs, even with linear girth.",
+     "prerequisites": "Theorem on D(q,r,m,s) with m=2, s=ar."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Linear gap over the cycle-length bound and over n/(q+1) with linear girth",
+     "statement": "A $q$-kernel of a digraph is an independent set (no arc in either direction between its vertices) from which every vertex is reachable by a directed path of at most $q$ arcs (length zero allowed); $\\kappa_q(D)$ is the minimum size of a $q$-kernel, $L(D)$ the set of directed cycle lengths, $g(D)=\\min L(D)$ the directed girth, and $n=|V(D)|$. For each fixed even $q\\ge2$ and each $0<\\alpha<1$ there is $c=c(q,\\alpha)>0$ such that there are arbitrarily large strongly connected bipartite digraphs $D$ with $g(D)>\\alpha n$ and $\\kappa_q(D)-n\\max_{\\ell\\in L(D)}\\frac{\\lceil\\ell/(q+1)\\rceil}{\\ell}\\ge cn$. The same holds with the subtracted term replaced by $n/(q+1)$.",
+     "motivation": "Spiro's bound for $q$-kernels in terms of cycle lengths, and the $n/(q+1)+O_q(1)$ bound of Penev, Stein and Trujillo-Negrete for odd $q$, are natural candidates for strongly connected bipartite digraphs; this shows both fail even with linear girth.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note), from their theorem on $D(q,r,m,s)$; answers questions of Spiro and of Penev, Stein and Trujillo-Negrete.",
+     "contribution": "Take $D(q,r,2,ar)$ with $a$ and $r$ large. The exact formulas give $n=Cr$ with $C=4q+3+a(2q+2)$, girth linear in $n$ with ratio above $\\alpha$, and $\\kappa_q$ exceeding both bounds by a positive multiple of $n$. The choice of $a$ depends on $\\alpha$."
+    },
+    "zh": {
+     "title": "在线性围长下,超出圈长上界与 n/(q+1) 的线性差距",
+     "statement": "有向图的 $q$-核是一个独立集(集合内任意两点之间在任一方向上都无弧),且每个顶点都可由其中某点经至多 $q$ 条弧的有向路到达(允许长度为零);$\\kappa_q(D)$ 为最小 $q$-核的大小,$L(D)$ 为有向圈长度的集合,$g(D)=\\min L(D)$ 为有向围长,$n=|V(D)|$。对每个固定偶数 $q\\ge2$ 与每个 $0<\\alpha<1$,存在 $c=c(q,\\alpha)>0$,使得存在任意大的强连通二部有向图 $D$,满足 $g(D)>\\alpha n$ 且 $\\kappa_q(D)-n\\max_{\\ell\\in L(D)}\\frac{\\lceil\\ell/(q+1)\\rceil}{\\ell}\\ge cn$。将被减项换成 $n/(q+1)$ 时同样成立。",
+     "motivation": "Spiro 用圈长给出的 $q$-核上界,以及 Penev、Stein 与 Trujillo-Negrete 对奇数 $q$ 的 $n/(q+1)+O_q(1)$ 上界,对强连通二部有向图都是自然的猜想;本结果表明即使围长为线性,两者也都不成立。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文),源自其关于 $D(q,r,m,s)$ 的定理;回答 Spiro 以及 Penev、Stein 与 Trujillo-Negrete 的问题。",
+     "contribution": "取 $D(q,r,2,ar)$,其中 $a,r$ 充分大。精确公式给出 $n=Cr$($C=4q+3+a(2q+2)$),围长关于 $n$ 线性且比值大于 $\\alpha$,而 $\\kappa_q$ 比两个上界都大出 $n$ 的正比例倍。$a$ 的选取依赖于 $\\alpha$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the main formulas once they are known; the asymptotic bookkeeping is routine.",
+     "zh": "在主公式已知后是简短推论,渐近计算较为常规。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-cb209b3848dc51aeaa7593ed"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement quantifies q even >=2, alpha in (0,1), exists c>0 uniform in N, then for each N a finite strongly connected bipartite digraph with n>=N, g>alpha n, and the gap bounds. The max over L(D) is faithfully encoded as the inequality for every cycle length (equivalent since kappa - n*max = min of the differences and L(D) is nonempty because g exists), and the second claim with n/(q+1) uses the same c, as in 'the same holds'. Ceiling is Nat.ceil of the real quotient, correct."
+   },
+   "provenance": {
+    "whole_key": "3bc1919591ab0477c0a0e9ab4831a1f208a101b33743106c90bbdc275bfecc5b",
+    "child_key": "2f7ccbc03a1df5c5985ea2b7ca9bef57340f50de8a46b7d1122f1ef271645198",
+    "whole_proposal_sha256": "38e1ec9d6e390fec9ddf4482ad61cc6d7be3318f581a6b06e271313b8073cc72",
+    "whole_audit_sha256": "28ab39b58838112fdf9190199130f87b5e1f2e323354e2391aac2d8899a7e75a",
+    "proposal_sha256": "656c2036dd069aca6c9afbeca13ee1f6e0df1f31c14dbbdcdf106ddf8cc74b44",
+    "audit_sha256": "d33292500413e20d520eb26d68edd1ec8d42b47495e9d43ea06831b96e37754e"
+   }
+  },
+  {
+   "id": "direct-7ccf0c51d0965e53c944fe7b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3d477d2ebdd20565bd0764bcc32d20f6241ec7ebcdea551bb4e2e827506c632f",
+    "bytes": 12049,
+    "locator": "quote_1: bytes 8046..8194 sha256 bacdb9d8204665bab6d608b2ddc1dadea41199fb99cab4b5abfe913ce3fc9ab3"
+   },
+   "lean": "import Mathlib\n\n-- Walks of exactly k arcs (length zero allowed), used in the definition of q-kernel.\ndef Reach {V : Type} (Adj : V → V → Prop) : ℕ → V → V → Prop\n  | 0, u, v => u = v\n  | k+1, u, v => ∃ w, Adj u w ∧ Reach Adj k w v\n\n-- Source: \"A q-kernel is an independent vertex set from which every vertex is reachable\n-- by a directed path of at most q arcs, allowing length zero.\" Independence excludes arcs\n-- in either direction within the set.\ndef IsQKernel {V : Type} (Adj : V → V → Prop) (q : ℕ) (S : Finset V) : Prop :=\n  (∀ u ∈ S, ∀ v ∈ S, ¬ Adj u v) ∧ ∀ v, ∃ u ∈ S, ∃ k ≤ q, Reach Adj k u v\n\n-- ℓ ∈ L(D): there is a directed cycle (distinct vertices f 0..f (ℓ-1), closing up) of length ℓ.\ndef IsCycleLen {V : Type} (Adj : V → V → Prop) (ℓ : ℕ) : Prop :=\n  0 < ℓ ∧ ∃ f : ℕ → V, (∀ i j, i < ℓ → j < ℓ → f i = f j → i = j) ∧\n    (∀ i, i < ℓ → Adj (f i) (f (i+1))) ∧ f ℓ = f 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ q : ℕ, Even q → 2 ≤ q →\n    ∃ (V : ℕ → Type) (_ : ∀ k, Finite (V k)) (Adj : ∀ k, V k → V k → Prop) (g κ : ℕ → ℕ),\n      (∀ k, ∀ u v, Relation.ReflTransGen (Adj k) u v) ∧\n      (∀ k, ∃ col : V k → Bool, ∀ u v, Adj k u v → col u ≠ col v) ∧\n      (∀ k, IsLeast {ℓ | IsCycleLen (Adj k) ℓ} (g k)) ∧\n      (∀ k, IsLeast {x | ∃ S : Finset (V k), IsQKernel (Adj k) q S ∧ S.card = x} (κ k)) ∧\n      Filter.Tendsto g Filter.atTop Filter.atTop ∧\n      Filter.Tendsto (fun k => (κ k : ℝ) / (Nat.card (V k) : ℝ)) Filter.atTop\n        (nhds (2 / (2 * (q : ℝ) + 1)))\n",
+   "target_sha256": "14d5aca48fc5c3eb4318c957abe50eafe1dd9a0bccb33a9eadd55af0a053107b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "14d5aca48fc5c3eb4318c957abe50eafe1dd9a0bccb33a9eadd55af0a053107b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:11:19.020732809Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "q-kernel, kappa_q(D), directed girth g(D), n=|V(D)| as in the source.",
+     "domains": "q even natural >= 2; a sequence of finite loopless digraphs D_k indexed by natural k.",
+     "quantifiers": "For every even q>=2 there exists a sequence (D_k) of strongly connected bipartite digraphs with g(D_k)->infinity and kappa_q(D_k)/n_k -> 2/(2q+1).",
+     "assumptions": "q even, q>=2.",
+     "conclusions": "Each D_k strongly connected and bipartite, with finite girth g(D_k)->infinity and kappa_q(D_k)/|V(D_k)| -> 2/(2q+1).",
+     "boundaries": "q=2 included; limit is a real limit as k->infinity.",
+     "nonvacuity": "Given by D(q,r,r,r) with r->infinity (proof: kappa/n=(2r^2+r+1)/((2q+1)r^2+(2q+3)r)).",
+     "why_useful": "Gives a lower bound 2/(2q+1) on the coefficient c_q in any estimate kappa_q <= c_q n + O_q(1) for strongly connected bipartite digraphs.",
+     "prerequisites": "Theorem on D(q,r,m,s) with m=s=r."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Strongly connected bipartite digraphs with arbitrarily large directed girth whose minimum q-kernel is about two over (two q plus one) of the vertices",
+     "statement": "A $q$-kernel of a digraph is an independent set (no arc in either direction between its vertices) from which every vertex is reachable by a directed path of at most $q$ arcs (length zero allowed); $\\kappa_q(D)$ is the minimum size of a $q$-kernel, $g(D)$ the directed girth, and $n=|V(D)|$. For every fixed even $q\\ge2$ there are strongly connected bipartite digraphs $D_k$ whose directed girth tends to infinity and with $\\kappa_q(D_k)/n_k\\to 2/(2q+1)$.",
+     "motivation": "It gives a lower bound $2/(2q+1)$ for the coefficient $c_q$ in any estimate $\\kappa_q\\le c_q n+O_q(1)$ for strongly connected bipartite digraphs.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note), as a corollary of their theorem on $D(q,r,m,s)$.",
+     "contribution": "Take $D(q,r,r,r)$ with $r\\to\\infty$. By the exact formulas, $\\kappa_q/n=(2r^2+r+1)/((2q+1)r^2+(2q+3)r)$, which tends to $2/(2q+1)$, while the girth $q+2+(r+1)(2q+2)$ tends to infinity."
+    },
+    "zh": {
+     "title": "有向围长可任意大、且最小 q-核约占顶点总数 2/(2q+1) 的强连通二部有向图",
+     "statement": "有向图的 $q$-核是一个独立集(集合内任意两点之间在任一方向上都无弧),且每个顶点都可由其中某点经至多 $q$ 条弧的有向路到达(允许长度为零);$\\kappa_q(D)$ 为最小 $q$-核的大小,$g(D)$ 为有向围长,$n=|V(D)|$。对每个固定偶数 $q\\ge2$,存在强连通二部有向图 $D_k$,其有向围长趋于无穷,且 $\\kappa_q(D_k)/n_k\\to 2/(2q+1)$。",
+     "motivation": "它给出强连通二部有向图的任何估计 $\\kappa_q\\le c_q n+O_q(1)$ 中系数 $c_q$ 的下界 $2/(2q+1)$。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文),作为其关于 $D(q,r,m,s)$ 的定理的推论。",
+     "contribution": "取 $D(q,r,r,r)$ 并令 $r\\to\\infty$。由精确公式,$\\kappa_q/n=(2r^2+r+1)/((2q+1)r^2+(2q+3)r)$ 趋于 $2/(2q+1)$,而围长 $q+2+(r+1)(2q+2)$ 趋于无穷。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A clean asymptotic computation from the exact formulas of c1; a newcomer can check it directly.",
+     "zh": "由 c1 的精确公式作干净的渐近计算,新手可直接验证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-cb209b3848dc51aeaa7593ed"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every even q>=2 the Lean gives a sequence of finite strongly connected bipartite digraphs with exact girth tending to infinity and kappa/n tending to 2/(2q+1), with kappa and g given as IsLeast witnesses (so cycles and kernels exist). This is the source corollary exactly; the sequence is indexed by naturals and Nat.card gives n."
+   },
+   "provenance": {
+    "whole_key": "3bc1919591ab0477c0a0e9ab4831a1f208a101b33743106c90bbdc275bfecc5b",
+    "child_key": "07ae61707b64f2762673ebd960d1a1427855631efed8d1aa9ff3380feba38e07",
+    "whole_proposal_sha256": "38e1ec9d6e390fec9ddf4482ad61cc6d7be3318f581a6b06e271313b8073cc72",
+    "whole_audit_sha256": "28ab39b58838112fdf9190199130f87b5e1f2e323354e2391aac2d8899a7e75a",
+    "proposal_sha256": "bc063d69bf5c5edcccd3002a4ec64d5b401574f583877c4ce3adeb4ddd177e3d",
+    "audit_sha256": "f8da0c8214dc364bfd15e43f9d438eef5aca4d04b49dc02e3eee6ab1e4a6070d"
+   }
+  },
+  {
+   "id": "direct-df707ccd6c26269392df2462",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "3d477d2ebdd20565bd0764bcc32d20f6241ec7ebcdea551bb4e2e827506c632f",
+    "bytes": 12049,
+    "locator": "quote_1: bytes 9429..9590 sha256 bac22bf16b21290d350b5c909a6dff4a3167376da79a69bd2ed0a2cbd4ffe22f"
+   },
+   "lean": "import Mathlib\n\n-- Walks of exactly k arcs (length zero allowed), used in the definition of q-kernel.\ndef Reach {V : Type} (Adj : V → V → Prop) : ℕ → V → V → Prop\n  | 0, u, v => u = v\n  | k+1, u, v => ∃ w, Adj u w ∧ Reach Adj k w v\n\n-- Source: \"A q-kernel is an independent vertex set from which every vertex is reachable\n-- by a directed path of at most q arcs, allowing length zero.\" Independence excludes arcs\n-- in either direction within the set.\ndef IsQKernel {V : Type} (Adj : V → V → Prop) (q : ℕ) (S : Finset V) : Prop :=\n  (∀ u ∈ S, ∀ v ∈ S, ¬ Adj u v) ∧ ∀ v, ∃ u ∈ S, ∃ k ≤ q, Reach Adj k u v\n\n-- Vertices of F: cycle c_0..c_{q+1}, hub h, tail w_1..w_q, and m long paths x_1..x_{2q+1}.\nabbrev FV (q m : ℕ) := Fin (q+2) ⊕ Unit ⊕ Fin q ⊕ (Fin m × Fin (2*q+1))\n\n-- Arcs of F as in Section 4 (and no others).\ndef FAdj (q m : ℕ) : FV q m → FV q m → Prop\n  | Sum.inl i, Sum.inl j => (j : ℕ) = ((i : ℕ) + 1) % (q+2)\n  | Sum.inl i, Sum.inr (Sum.inl _) => (i : ℕ) = 0\n  | Sum.inr (Sum.inl _), Sum.inr (Sum.inr (Sum.inl j)) => (j : ℕ) = 0\n  | Sum.inr (Sum.inr (Sum.inl i)), Sum.inr (Sum.inr (Sum.inl j)) => (j : ℕ) = i + 1\n  | Sum.inr (Sum.inl _), Sum.inr (Sum.inr (Sum.inr (_, j))) => (j : ℕ) = 0\n  | Sum.inr (Sum.inr (Sum.inr (p, j))), Sum.inr (Sum.inr (Sum.inr (p', j'))) =>\n      p = p' ∧ (j' : ℕ) = j + 1\n  | Sum.inr (Sum.inr (Sum.inr (_, j))), Sum.inr (Sum.inl _) => (j : ℕ) = q\n  | _, _ => False\n\ndef wishpool_target_prop : Prop :=\n  ∀ q m : ℕ, Even q → 2 ≤ q → 1 ≤ m →\n    (∀ v, ∃ u, FAdj q m u v) ∧\n    (∃ col : FV q m → Bool, ∀ u v, FAdj q m u v → col u ≠ col v) ∧\n    (∃ root, ∀ v, Relation.ReflTransGen (FAdj q m) root v) ∧\n    Nat.card (FV q m) = 2*q + 3 + m*(2*q+1) ∧\n    IsLeast {k | ∃ S : Finset (FV q m), IsQKernel (FAdj q m) q S ∧ S.card = k} (3 + 2*m) ∧\n    ((3 + 2*m : ℕ) : ℝ) = (2*q + 3 + m*(2*q+1) : ℝ) / (q+1) + 1 + ((m : ℝ) - 1) / (q+1)\n",
+   "target_sha256": "fb8ddc56b3be5562a0679ce7a06e0a0483678bcfd621824b721dd0926a2a6ea5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fb8ddc56b3be5562a0679ce7a06e0a0483678bcfd621824b721dd0926a2a6ea5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:11:26.264542448Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F=F(q,m): a directed cycle c_0,...,c_{q+1},c_0, an arc c_0->h and a path h->w_1->...->w_q; add m paths h->x_1->...->x_{2q+1}, each with the extra arc x_{q+1}->h; labels local, all other vertices distinct, no other arcs. Source-free: every vertex has positive indegree. Out-branching: spanning tree directed away from a root (exists iff the root reaches every vertex). q-kernel and kappa_q as in the source.",
+     "domains": "q even natural >= 2; m>=1 natural.",
+     "quantifiers": "For all even q>=2 and m>=1, F(q,m) satisfies all listed properties.",
+     "assumptions": "q even, q>=2, m>=1.",
+     "conclusions": "F is source-free, bipartite, has an out-branching; |V(F)|=2q+3+m(2q+1); kappa_q(F)=3+2m, which equals |V(F)|/(q+1)+1+(m-1)/(q+1) (real arithmetic).",
+     "boundaries": "m=1 gives kappa=5 and the excess term (m-1)/(q+1)=0; the sink x_{2q+1} has no out-arc.",
+     "nonvacuity": "Explicit instance q=4, m=2 in the paper with kernel {0,2,7,11,16,20,25} of size 7.",
+     "why_useful": "A counterexample in exactly the class of Theorem 1.6 of Penev-Stein-Trujillo-Negrete (source-free bipartite with out-branching) for even q>=4, since kappa exceeds n/(q+1)+1 once m>1.",
+     "prerequisites": "The same predecessor-set analysis B(v) as in the main theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A smaller source-free example with an out-branching and minimum q-kernel size 3+2m",
+     "statement": "A $q$-kernel of a digraph is an independent set (no arc in either direction between its vertices) from which every vertex is reachable by a directed path of at most $q$ arcs (length zero allowed); $\\kappa_q$ is the minimum size of a $q$-kernel. For even $q\\ge2$ and $m\\ge1$, $F=F(q,m)$ consists of a directed cycle $c_0,\\dots,c_{q+1},c_0$, an arc $c_0\\to h$, a path $h\\to w_1\\to\\dots\\to w_q$, and $m$ paths $h\\to x_1\\to\\dots\\to x_{2q+1}$, each with the extra arc $x_{q+1}\\to h$; all other vertices are distinct and there are no other arcs. Then $F$ is source-free (every vertex has positive in-degree), bipartite, has an out-branching (a spanning tree directed away from a root, i.e. some root reaches every vertex), and $|V(F)|=2q+3+m(2q+1)$, $\\kappa_q(F)=3+2m=\\frac{|V(F)|}{q+1}+1+\\frac{m-1}{q+1}$.",
+     "motivation": "Theorem 1.6 of Penev, Stein and Trujillo-Negrete bounds $\\kappa_q$ by $n/(q+1)+1$ for odd $q$ in source-free bipartite digraphs with an out-branching. This family shows the bound fails for even $q\\ge4$ in exactly that class, since $\\kappa_q$ exceeds $n/(q+1)+1$ once $m>1$.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note).",
+     "contribution": "The proof uses the same predecessor-set analysis $B(v)$ as the main theorem to compute the minimum $q$-kernel exactly. Source-freeness, bipartiteness and the out-branching are checked directly from the construction. An explicit instance is $q=4$, $m=2$, with kernel $\\{0,2,7,11,16,20,25\\}$ of size 7."
+    },
+    "zh": {
+     "title": "更小的无源且含外分支的例子,其最小 q-核大小为 3+2m",
+     "statement": "有向图的 $q$-核是一个独立集(集合内任意两点之间在任一方向上都无弧),且每个顶点都可由其中某点经至多 $q$ 条弧的有向路到达(允许长度为零);$\\kappa_q$ 为最小 $q$-核的大小。对偶数 $q\\ge2$ 与 $m\\ge1$,$F=F(q,m)$ 由有向圈 $c_0,\\dots,c_{q+1},c_0$、弧 $c_0\\to h$、路径 $h\\to w_1\\to\\dots\\to w_q$,以及 $m$ 条路径 $h\\to x_1\\to\\dots\\to x_{2q+1}$ 组成,每条路径带额外弧 $x_{q+1}\\to h$;其余顶点互异,无其他弧。则 $F$ 无源(每个顶点入度为正)、是二部图、含外分支(以某根为起点、背离根的生成树,即某个根可到达所有顶点),并且 $|V(F)|=2q+3+m(2q+1)$,$\\kappa_q(F)=3+2m=\\frac{|V(F)|}{q+1}+1+\\frac{m-1}{q+1}$。",
+     "motivation": "Penev、Stein 与 Trujillo-Negrete 的定理 1.6 对含外分支的无源二部有向图、奇数 $q$ 给出 $\\kappa_q\\le n/(q+1)+1$。该族例子表明,在恰好同一类图中,对偶数 $q\\ge4$ 此界不成立,因为 $m>1$ 时 $\\kappa_q$ 超过 $n/(q+1)+1$。",
+     "credit": "Haobo Ma 与 Wenlin Zhang(本文)。",
+     "contribution": "证明用与主定理相同的前驱集 $B(v)$ 分析来精确计算最小 $q$-核。无源性、二部性与外分支可直接由构造验证。一个具体例子是 $q=4$、$m=2$,核为 $\\{0,2,7,11,16,20,25\\}$,大小为 7。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Self-contained construction in the exact class of the original theorem, but needs the same kernel analysis as c1.",
+     "zh": "在原定理的同一类图中的独立构造,但需要与 c1 相同的核分析。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "FV and FAdj encode the cycle c_0..c_{q+1} with closing arc, c_0->h, the tail h->w_1->..->w_q, and m paths h->x_1..x_{2q+1} each with x_{q+1}->h, and no other arcs; vertex count q+2+1+q+m(2q+1) matches 2q+3+m(2q+1). Source-free is positive indegree for all vertices, out-branching is encoded as a root reaching all vertices (equivalent for finite digraphs), bipartiteness on the underlying graph, kappa=3+2m via IsLeast, and the real-arithmetic identity is stated for the source's expression. Hypotheses q even>=2, m>=1 match."
+   },
+   "provenance": {
+    "whole_key": "3bc1919591ab0477c0a0e9ab4831a1f208a101b33743106c90bbdc275bfecc5b",
+    "child_key": "32e9c91edcb1b935a2f1bb184d2f9c1f8e47839cd182cd04cdcb3080d84dcb03",
+    "whole_proposal_sha256": "38e1ec9d6e390fec9ddf4482ad61cc6d7be3318f581a6b06e271313b8073cc72",
+    "whole_audit_sha256": "28ab39b58838112fdf9190199130f87b5e1f2e323354e2391aac2d8899a7e75a",
+    "proposal_sha256": "dd18300a9d748b470b797e741c4f0b4bd195ff9bfb7e7488acac14d43422548c",
+    "audit_sha256": "dbdb6ca5aa65865f96cda2d123ce429873ca74c07deab71ded9077064fb90a7e"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

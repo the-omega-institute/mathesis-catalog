@@ -1,0 +1,532 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "militaru-2026-question-2-rack-automorphism-groups",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25439089-realizing-powers-of-saki-s-counterexample-to-militaru-s-question-2-on-rack",
+  "revision": "4904b3fbc860823ffe0e9cfd381d6eae789b4874",
+  "tree": "0e1255c8800f8465bf1b19cb67b0ce5bef2517d1"
+ },
+ "archive_sha256": "6b5209fd85af3f244587e22def7dde309d6e713aa390feea6f7513a1b781092d",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8099, \"sha256\": \"6b5209fd85af3f244587e22def7dde309d6e713aa390feea6f7513a1b781092d\", \"url\": \"/api/v1/collected-papers/militaru-2026-question-2-rack-automorphism-groups/files/source?version=1\"}, \"work\": \"militaru-2026-question-2-rack-automorphism-groups\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-43db68cad12b3d2cecc7067e",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b8898f84d7612f7f580193bae4b2f2914bcd2abd58b87a018af25e2e96e5973e",
+    "bytes": 20332,
+    "locator": "quote_1: bytes 3126..3278 sha256 0ce628a2eb1cb358bc5876c32f962405d468eabb13d605b541dc4cd148080dc4"
+   },
+   "lean": "import Mathlib\n\n-- F = F_16 (source: \"Put F = F_16\")\nabbrev F16 := GaloisField 2 4\n\n-- Elements (v,z) d^i of G = P ⋊ D, with D = ⟨lam⟩ ≤ F^× cyclic of order five, written (v, z, μ), μ ∈ D.\n-- Source: P = F × F with (v,z)(w,t) = (v+w, z+t+v w^2), d (v,z) d^{-1} = (λ v, λ^3 z).\n-- (v,z) μ · (w,t) ν = (v,z)·(μ w, μ^3 t) · μ ν.\nstructure GG (lam : F16ˣ) where\n  v : F16\n  z : F16\n  μ : Subgroup.zpowers lam\n\nnoncomputable def GG.gmul {lam : F16ˣ} (a b : GG lam) : GG lam :=\n  ⟨a.v + (a.μ : F16ˣ) * b.v, a.z + ((a.μ : F16ˣ) : F16)^3 * b.z + a.v * (((a.μ : F16ˣ) : F16) * b.v)^2, a.μ * b.μ⟩\n\nnoncomputable def GG.gone {lam : F16ˣ} : GG lam := ⟨0, 0, 1⟩\n\nnoncomputable def GG.ginv {lam : F16ˣ} (a : GG lam) : GG lam :=\n  ⟨((a.μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) * a.v, (((a.μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) : F16)^3 * (a.z + a.v^3), a.μ⁻¹⟩\n\nnoncomputable instance (lam : F16ˣ) : Group (GG lam) where\n  mul := GG.gmul\n  one := GG.gone\n  inv := GG.ginv\n  mul_assoc a b c := by\n    obtain ⟨v,z,μ⟩ := a\n    obtain ⟨w,t,ν⟩ := b\n    obtain ⟨x,s,ρ⟩ := c\n    have h : (2 : F16) = 0 := CharP.cast_eq_zero F16 2\n    show GG.gmul (GG.gmul _ _) _ = GG.gmul _ (GG.gmul _ _)\n    simp only [GG.gmul, GG.mk.injEq, Subgroup.coe_mul, Units.val_mul]\n    refine ⟨by ring, ?_, mul_assoc _ _ _⟩\n    linear_combination (-(v * ((μ : F16ˣ) : F16)^2 * ((ν : F16ˣ) : F16) * w * x)) * h\n  one_mul a := by\n    obtain ⟨v,z,μ⟩ := a\n    show GG.gmul GG.gone _ = _\n    simp [GG.gmul, GG.gone]\n  mul_one a := by\n    obtain ⟨v,z,μ⟩ := a\n    show GG.gmul _ GG.gone = _\n    simp [GG.gmul, GG.gone]\n  inv_mul_cancel a := by\n    obtain ⟨v,z,μ⟩ := a\n    have h : (2 : F16) = 0 := CharP.cast_eq_zero F16 2\n    show GG.gmul (GG.ginv _) _ = GG.gone\n    simp only [GG.gmul, GG.ginv, GG.gone, GG.mk.injEq]\n    refine ⟨?_, ?_, inv_mul_cancel μ⟩\n    · linear_combination (((μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) * v : F16) * h\n    · linear_combination ((((μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) : F16)^3 * (z + v^3)) * h\n\n-- A rack in the source's convention: every right translation r_x(y) = y ◁ x is a bijection\n-- preserving the operation (right self-distributivity).\ndef IsRack {X : Type} (op : X → X → X) : Prop :=\n  (∀ x, Function.Bijective (fun y => op y x)) ∧ ∀ x y z, op (op y z) x = op (op y x) (op z x)\n\n-- Full automorphism group of the rack (X, op): operation-preserving permutations.\ndef RackAut {X : Type} (op : X → X → X) : Subgroup (Equiv.Perm X) where\n  carrier := {f | ∀ x y, f (op x y) = op (f x) (f y)}\n  mul_mem' := by\n    intro f g hf hg x y\n    have hf' : ∀ x y, f (op x y) = op (f x) (f y) := hf\n    have hg' : ∀ x y, g (op x y) = op (g x) (g y) := hg\n    simp only [Equiv.Perm.mul_apply, hg' x y, hf']\n  one_mem' := by\n    intro x y\n    rfl\n  inv_mem' := by\n    intro f hf x y\n    apply f.injective\n    rw [hf]\n    simp\n\n-- A subquotient of K is a quotient of a subgroup of K (the source's notion of subquotient-isomorphism).\ndef HasSubquotient (K G : Type) [Group K] [Group G] : Prop :=\n  ∃ (H : Subgroup K) (N : Subgroup H) (hN : N.Normal), haveI := hN; Nonempty ((H ⧸ N) ≃* G)\n\ndef wishpool_target_prop : Prop :=\n  ∀ lam : F16ˣ, orderOf lam = 5 →\n  ∀ (K : Type) [Group K], Subgroup.center K = ⊥ → ¬ HasSubquotient K (GG lam) →\n    Subgroup.center (GG lam × K) = ⊥ ∧\n    ¬ ∃ (X : Type) (op : X → X → X), IsRack op ∧ Nonempty (RackAut op ≃* (GG lam × K))\n",
+   "target_sha256": "324bf830ff71c725e4dd70f8d4f83e8d8ea5aa4b67854cdd71e2f3e4ef2b45e6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "324bf830ff71c725e4dd70f8d4f83e8d8ea5aa4b67854cdd71e2f3e4ef2b45e6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:05:51.629381452Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F = F_16, lambda in F^x of order five, P = F x F with (v,z)(w,t) = (v+w, z+t+v w^2), D = <d> cyclic of order 5, G = P x| D with d(v,z)d^{-1} = (lambda v, lambda^3 z). A section of a group is a quotient of one of its subgroups. A rack is a set with a binary operation y|>x = r_x(y) in which every right translation r_x is a bijection preserving the operation; its full automorphism group is the group of all operation-preserving bijections. In Lean G is realized as triples (v,z,mu) with mu in the cyclic subgroup <lambda> of F^x, product (v,z,mu)(w,t,nu) = (v+mu w, z+mu^3 t+v(mu w)^2, mu nu).",
+     "domains": "lambda in F_16^x with order 5; K an arbitrary group (type Type); racks are on arbitrary sets X (finite or infinite).",
+     "quantifiers": "For every lambda of order five and every group K: if K is centerless and has no section isomorphic to G then Z(G x K) is trivial and there is no rack X with Aut(X) isomorphic to G x K.",
+     "assumptions": "K centerless (trivial center); no section (quotient of a subgroup) of K is isomorphic to G.",
+     "conclusions": "G x K is centerless, and G x K is not isomorphic to the full automorphism group of any rack (hence of no quandle). Taking K = 1 gives a centerless group of order 1280 that is not the automorphism group of any rack or quandle.",
+     "boundaries": "K = 1 is allowed (it is the stated special case); K may be infinite, racks may be infinite; the empty rack has trivial automorphism group and is covered (G x K is nontrivial).",
+     "nonvacuity": "K = 1 satisfies the hypotheses (trivial group is centerless and has no subquotient isomorphic to the order-1280 group G); a lambda of order 5 exists since F_16^x is cyclic of order 15. G is an explicit group of order 1280 (source section 1).",
+     "why_useful": "Extends Saki's negative answer to Militaru's Question 2 from G to G x K, and, with the realization of G^n, shows that realizability is not inherited by direct factors.",
+     "prerequisites": "Saki's obstruction lemma (Lemma 'test' in the paper), Lemma on subgroups of C x E (Lemma 'quot'), Saki's outer automorphism alpha(d)=d, alpha(v,z)=(v,z+v^8), normalizer facts for p-groups, structure of normal subgroups of G."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The product of Saki's group with a centerless group is not the automorphism group of any rack",
+     "statement": "Let $F=\\mathbb F_{16}$, let $\\lambda\\in F^\\times$ have order five, let $P=F\\times F$ with product $(v,z)(w,t)=(v+w,\\,z+t+vw^2)$, and let $D=\\langle d\\rangle$ be cyclic of order 5. Let $G=P\\rtimes D$ with $d(v,z)d^{-1}=(\\lambda v,\\lambda^3 z)$; $G$ has order 1280. (Concretely G is the set of triples $(v,z,\\mu)$ with $\\mu\\in\\langle\\lambda\\rangle$ and product $(v,z,\\mu)(w,t,\\nu)=(v+\\mu w,\\ z+\\mu^3 t+v(\\mu w)^2,\\ \\mu\\nu)$.) A rack is a set $X$ with an operation $y\\triangleright x=r_x(y)$ such that every right translation $r_x$ is a bijection preserving the operation; its full automorphism group is the group of all operation-preserving bijections of $X$. A section of a group is a quotient of one of its subgroups. Claim: if $K$ is any centerless group (finite or infinite) with no section isomorphic to $G$, then $G\\times K$ is centerless, and there is no rack $X$ (finite or infinite) whose full automorphism group is isomorphic to $G\\times K$. In particular, for $K=1$ the centerless group $G$ of order 1280 is not the automorphism group of any rack or quandle.",
+     "motivation": "Militaru asked (Question 2) whether every finite centerless group is the full automorphism group of a finite rack or quandle. Saki answered no with the group G. This result shows that the obstruction is not an isolated accident of G, since it persists after taking a product with a suitable K, even allowing infinite racks.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It builds on Saki's counterexample and obstruction (arXiv:2611.35041), Kovacs's observation on self-normalizing subgroups of products, and Militaru's Lemma 2.1. It extends Saki's negative answer to Militaru's Question 2.",
+     "contribution": "The proof applies the obstruction lemma (c3) to the outer automorphism $\\alpha(d)=d$, $\\alpha(v,z)=(v,z+v^8)$ of G, extended by the identity on K. It must check that every pair $(H,s)$ with $H$ self-normalizing in the centralizer of $s$ is simultaneously conjugated by $\\alpha\\times\\mathrm{id}$. For this it uses the structure of subgroups of a direct product (c5), normalizer facts for p-groups, and the structure of normal subgroups of G. The hypothesis that K has no section isomorphic to G rules out the bad cases."
+    },
+    "zh": {
+     "title": "Saki 群与无中心群的直积不是任何 rack 的自同构群",
+     "statement": "设 $F=\\mathbb F_{16}$，$\\lambda\\in F^\\times$ 的阶为 5，$P=F\\times F$，乘法为 $(v,z)(w,t)=(v+w,\\,z+t+vw^2)$，$D=\\langle d\\rangle$ 为 5 阶循环群。令 $G=P\\rtimes D$，其中 $d(v,z)d^{-1}=(\\lambda v,\\lambda^3 z)$；$G$ 的阶为 1280。（具体地，G 是三元组 $(v,z,\\mu)$（$\\mu\\in\\langle\\lambda\\rangle$）的集合，乘法为 $(v,z,\\mu)(w,t,\\nu)=(v+\\mu w,\\ z+\\mu^3 t+v(\\mu w)^2,\\ \\mu\\nu)$。）rack 是带二元运算 $y\\triangleright x=r_x(y)$ 的集合 $X$，其中每个右平移 $r_x$ 都是保持该运算的双射；其完全自同构群是 $X$ 上所有保运算双射构成的群。群的截面（section）指其某个子群的商群。命题：若 $K$ 是任意无中心群（有限或无限）且没有同构于 $G$ 的截面，则 $G\\times K$ 无中心，并且不存在任何 rack $X$（有限或无限）使其完全自同构群同构于 $G\\times K$。特别地，取 $K=1$，则 1280 阶无中心群 $G$ 不是任何 rack 或 quandle 的自同构群。",
+     "motivation": "Militaru 提出（问题 2）：每个有限无中心群是否都是某个有限 rack 或 quandle 的完全自同构群。Saki 用群 G 给出了否定回答。本结果表明该障碍并非 G 独有的偶然现象：与合适的 K 取直积后障碍依然存在，甚至允许无限 rack。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它建立在 Saki 的反例与障碍（arXiv:2611.35041）、Kovacs 关于直积中自正规化子群的观察以及 Militaru 的引理 2.1 之上，并推广了 Saki 对 Militaru 问题 2 的否定回答。",
+     "contribution": "证明把障碍引理（c3）应用于 G 的外自同构 $\\alpha(d)=d$、$\\alpha(v,z)=(v,z+v^8)$（在 K 上取恒等扩张）。需要验证：凡在 $s$ 的中心化子中自正规化的子群 $H$，所成的对 $(H,s)$ 都被 $\\alpha\\times\\mathrm{id}$ 同时共轭保持。这用到直积子群的结构（c5）、p-群的正规化子性质以及 G 的正规子群结构；K 没有同构于 G 的截面这一条件排除了不良情形。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the main negative result and needs the obstruction lemma, the product-subgroup lemma and a detailed analysis of the group G.",
+     "zh": "这是主要的否定性结果，需要障碍引理、直积子群引理以及对群 G 的细致分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-26be851eae9c7943f1b11c0a"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-2969f4fc84b7243ece040814"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean group GG lam is the semidirect product from the source. Its multiplication is (v,z,μ)(w,t,ν) = (v+μw, z+μ^3 t+v(μw)^2, μν), which agrees with (v,z)(w,t) = (v+w,z+t+vw^2) and d(v,z)d^{-1} = (λv,λ^3 z). The inverse and associativity are proved in the instance. The hypotheses (K centerless, no section isomorphic to G, where a section is a quotient of a subgroup) are encoded exactly, and the conclusion is centerlessness of G×K together with non-existence of any rack X with Aut(X) ≅ G×K. The rack convention (right translations bijective, right self-distributivity) and RackAut are the standard ones. Infinite racks, the empty rack and K=1 are all covered, as the source requires."
+   },
+   "provenance": {
+    "whole_key": "244be708e4154a6189db3fe6949113c2e2cd27c44f84cd87337462fcb4f82b98",
+    "child_key": "cac2254b0c4ab4a7fb898c26ecb9cbc5ad960d9b61d837e73dba7cfe320301a5",
+    "whole_proposal_sha256": "4f3f64b7c9b690ada9522db846d006631ea9246c2767f65fcdcf3636da5834e4",
+    "whole_audit_sha256": "eab75afac82172afaf2e5e58ef3c46c008d630f38f3054b6d35660e81325072f",
+    "proposal_sha256": "a022e4a04539e6356dee19c8696e209fd0540ff5b7a036adc01fc028d7e9a216",
+    "audit_sha256": "2a1e3cd2b5da3cafac1ee6b79c3eafbb3023e172a60d5aee03669bcb6e9cc349"
+   }
+  },
+  {
+   "id": "direct-11acf5bc03958096cd8c197e",
+   "candidate": "c2",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b8898f84d7612f7f580193bae4b2f2914bcd2abd58b87a018af25e2e96e5973e",
+    "bytes": 20332,
+    "locator": "quote_1: bytes 3026..3125 sha256 e4cc7fc20a08c56dc855a6e98292a5a72c63a7c18690e4cba99ddb1235437210"
+   },
+   "lean": "import Mathlib\n\n-- F = F_16 (source: \"Put F = F_16\")\nabbrev F16 := GaloisField 2 4\n\n-- Elements (v,z) d^i of G = P ⋊ D, with D = ⟨lam⟩ ≤ F^× cyclic of order five, written (v, z, μ), μ ∈ D.\n-- Source: P = F × F with (v,z)(w,t) = (v+w, z+t+v w^2), d (v,z) d^{-1} = (λ v, λ^3 z).\n-- (v,z) μ · (w,t) ν = (v,z)·(μ w, μ^3 t) · μ ν.\nstructure GG (lam : F16ˣ) where\n  v : F16\n  z : F16\n  μ : Subgroup.zpowers lam\n\nnoncomputable def GG.gmul {lam : F16ˣ} (a b : GG lam) : GG lam :=\n  ⟨a.v + (a.μ : F16ˣ) * b.v, a.z + ((a.μ : F16ˣ) : F16)^3 * b.z + a.v * (((a.μ : F16ˣ) : F16) * b.v)^2, a.μ * b.μ⟩\n\nnoncomputable def GG.gone {lam : F16ˣ} : GG lam := ⟨0, 0, 1⟩\n\nnoncomputable def GG.ginv {lam : F16ˣ} (a : GG lam) : GG lam :=\n  ⟨((a.μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) * a.v, (((a.μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) : F16)^3 * (a.z + a.v^3), a.μ⁻¹⟩\n\nnoncomputable instance (lam : F16ˣ) : Group (GG lam) where\n  mul := GG.gmul\n  one := GG.gone\n  inv := GG.ginv\n  mul_assoc a b c := by\n    obtain ⟨v,z,μ⟩ := a\n    obtain ⟨w,t,ν⟩ := b\n    obtain ⟨x,s,ρ⟩ := c\n    have h : (2 : F16) = 0 := CharP.cast_eq_zero F16 2\n    show GG.gmul (GG.gmul _ _) _ = GG.gmul _ (GG.gmul _ _)\n    simp only [GG.gmul, GG.mk.injEq, Subgroup.coe_mul, Units.val_mul]\n    refine ⟨by ring, ?_, mul_assoc _ _ _⟩\n    linear_combination (-(v * ((μ : F16ˣ) : F16)^2 * ((ν : F16ˣ) : F16) * w * x)) * h\n  one_mul a := by\n    obtain ⟨v,z,μ⟩ := a\n    show GG.gmul GG.gone _ = _\n    simp [GG.gmul, GG.gone]\n  mul_one a := by\n    obtain ⟨v,z,μ⟩ := a\n    show GG.gmul _ GG.gone = _\n    simp [GG.gmul, GG.gone]\n  inv_mul_cancel a := by\n    obtain ⟨v,z,μ⟩ := a\n    have h : (2 : F16) = 0 := CharP.cast_eq_zero F16 2\n    show GG.gmul (GG.ginv _) _ = GG.gone\n    simp only [GG.gmul, GG.ginv, GG.gone, GG.mk.injEq]\n    refine ⟨?_, ?_, inv_mul_cancel μ⟩\n    · linear_combination (((μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) * v : F16) * h\n    · linear_combination ((((μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) : F16)^3 * (z + v^3)) * h\n\n-- A rack in the source's convention: every right translation r_x(y) = y ◁ x is a bijection\n-- preserving the operation (right self-distributivity).\ndef IsRack {X : Type} (op : X → X → X) : Prop :=\n  (∀ x, Function.Bijective (fun y => op y x)) ∧ ∀ x y z, op (op y z) x = op (op y x) (op z x)\n\n-- A quandle additionally satisfies r_x(x) = x.\ndef IsQuandle {X : Type} (op : X → X → X) : Prop :=\n  IsRack op ∧ ∀ x, op x x = x\n\n-- Full automorphism group of the rack (X, op): operation-preserving permutations.\ndef RackAut {X : Type} (op : X → X → X) : Subgroup (Equiv.Perm X) where\n  carrier := {f | ∀ x y, f (op x y) = op (f x) (f y)}\n  mul_mem' := by\n    intro f g hf hg x y\n    have hf' : ∀ x y, f (op x y) = op (f x) (f y) := hf\n    have hg' : ∀ x y, g (op x y) = op (g x) (g y) := hg\n    simp only [Equiv.Perm.mul_apply, hg' x y, hf']\n  one_mem' := by\n    intro x y\n    rfl\n  inv_mem' := by\n    intro f hf x y\n    apply f.injective\n    rw [hf]\n    simp\n\ndef wishpool_target_prop : Prop :=\n  ∀ lam : F16ˣ, orderOf lam = 5 →\n  ∀ n : ℕ, 2 ≤ n →\n    ∃ (X : Type) (op : X → X → X), Finite X ∧ IsQuandle op ∧\n      Nat.card X = 296 * n + 2560 * (n - 1) ∧\n      Nonempty (RackAut op ≃* (Fin n → GG lam))\n",
+   "target_sha256": "b5be806e358fd015d3764a427813705d42633cd6054f43bd5df32a1447b5a564",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b5be806e358fd015d3764a427813705d42633cd6054f43bd5df32a1447b5a564",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:05:59.068782630Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G = P x| D as in the source (F = F_16, lambda of order 5, (v,z)(w,t) = (v+w, z+t+v w^2), d(v,z)d^{-1} = (lambda v, lambda^3 z)); G^n is the n-fold direct product. A quandle is a rack (right translations bijective and operation-preserving) with y|>y = y; the full automorphism group is the group of operation-preserving bijections.",
+     "domains": "n a natural number with n >= 2; lambda in F_16^x of order 5; quandle on a finite set.",
+     "quantifiers": "For all lambda of order 5 and all n >= 2 there exist a finite set X with a quandle operation, with |X| = 296n + 2560(n-1), and an isomorphism Aut(X) ≅ G^n.",
+     "assumptions": "n >= 2.",
+     "conclusions": "There is a quandle with exactly 296n+2560(n-1) points whose full automorphism group is isomorphic to G^n.",
+     "boundaries": "n = 1 is excluded (and in fact false: G is not realizable). n = 2 gives 592+2560 = 3152 points.",
+     "nonvacuity": "The source constructs the quandle explicitly: per vertex orbits of the classes of d and u (1280/5 + 1280/32 = 296 points) plus one orbit of size 1280 per edge (n-1 edges, two graph subgroups each, hence 2560 per edge).",
+     "why_useful": "Shows that non-realizability of G disappears at the second power, so realizability by finite quandles is not inherited by direct factors.",
+     "prerequisites": "Realization half of the lemma 'test' (construction of a quandle from selected simultaneous conjugacy classes), Lemma 'shear' on class-preserving automorphisms of G, graph subgroups of G^2 being self-normalizing."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every power of Saki's group with exponent at least two is the automorphism group of a finite quandle",
+     "statement": "Let $G=P\\rtimes D$ be the group of order 1280 defined from $F=\\mathbb F_{16}$ and $\\lambda$ of order 5 as in c1 (with $(v,z)(w,t)=(v+w,z+t+vw^2)$ and $d(v,z)d^{-1}=(\\lambda v,\\lambda^3 z)$), and let $G^n$ be the $n$-fold direct product. A quandle is a rack (every right translation is an operation-preserving bijection) satisfying $x\\triangleright x=x$; its full automorphism group is the group of all operation-preserving bijections. Claim: for every $\\lambda$ of order 5 and every $n\\ge 2$ there is a quandle on a finite set $X$ with $|X|=296n+2560(n-1)$ points whose full automorphism group is isomorphic to $G^n$. For example $n=2$ gives 3152 points.",
+     "motivation": "G itself is not the automorphism group of any rack (c1 with K=1). This shows that the obstruction disappears at the second power, so realizability by finite quandles is not inherited by direct factors.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It uses Saki's construction (arXiv:2611.35041v2) of a quandle from selected conjugacy classes, and Jung's path construction for simple groups. It addresses Militaru's Question 2 on realizing centerless groups as rack automorphism groups.",
+     "contribution": "The quandle consists, for each of the $n$ factors, of the orbits of the classes of $d$ and $u=(1,0)$ (296 points), and for each of the $n-1$ consecutive pairs of factors, orbits attached to two graph subgroups of $G^2$ (2560 points). The graph subgroups are self-normalizing and kill the outer automorphisms, which by the classification of class-preserving automorphisms of G (c6) are the shears. The realization half of the lemma (c3) then gives a quandle whose automorphism group is exactly $G^n$."
+    },
+    "zh": {
+     "title": "Saki 群的每个指数至少为二的幂都是某个有限 quandle 的自同构群",
+     "statement": "设 $G=P\\rtimes D$ 为由 $F=\\mathbb F_{16}$ 与 5 阶元 $\\lambda$ 按 c1 所定义的 1280 阶群（$(v,z)(w,t)=(v+w,z+t+vw^2)$，$d(v,z)d^{-1}=(\\lambda v,\\lambda^3 z)$），$G^n$ 为 $n$ 重直积。quandle 是满足 $x\\triangleright x=x$ 的 rack（每个右平移都是保运算的双射）；其完全自同构群为所有保运算双射构成的群。命题：对任意 5 阶元 $\\lambda$ 与任意 $n\\ge 2$，存在有限集 $X$ 上的 quandle，恰有 $|X|=296n+2560(n-1)$ 个点，其完全自同构群同构于 $G^n$。例如 $n=2$ 时有 3152 个点。",
+     "motivation": "G 本身不是任何 rack 的自同构群（c1，取 K=1）。本结果表明障碍在第二次幂时消失，因此有限 quandle 的可实现性不能被直因子继承。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它使用 Saki 由选定共轭类构造 quandle 的方法（arXiv:2611.35041v2）以及 Jung 对单群的路径构造，回应 Militaru 关于把无中心群实现为 rack 自同构群的问题 2。",
+     "contribution": "该 quandle 对每个因子取 $d$ 与 $u=(1,0)$ 的共轭类的轨道（296 个点），对每对相邻因子取与 $G^2$ 的两个图子群相关的轨道（2560 个点）。图子群是自正规化的，用来消去外自同构；由 G 的保类自同构的分类（c6），这些外自同构正是剪切映射。再由引理（c3）的实现部分，得到自同构群恰为 $G^n$ 的 quandle。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the main positive result and requires an explicit construction plus the class-preserving automorphism analysis of G.",
+     "zh": "这是主要的正面结果，需要显式构造以及对 G 的保类自同构的分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-26be851eae9c7943f1b11c0a"
+     },
+     {
+      "entry_id": "c6",
+      "target_identity": "direct-89459a6de265fb7aabc37e17"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement says that for lam of order 5 and n ≥ 2 there is a finite quandle (IsQuandle includes op x x = x) with Nat.card X = 296n + 2560(n-1) and RackAut ≃* (Fin n → GG lam). This is exactly the first sentence of Theorem 1. The natural-number subtraction n-1 is harmless because n ≥ 2. The point count is consistent with the source's own computation: 296 per vertex plus 2560 per edge."
+   },
+   "provenance": {
+    "whole_key": "244be708e4154a6189db3fe6949113c2e2cd27c44f84cd87337462fcb4f82b98",
+    "child_key": "6b81fc5c8b19a75ae3f66800784f6225a26c67fa1f6e16255edfdc29e495a085",
+    "whole_proposal_sha256": "4f3f64b7c9b690ada9522db846d006631ea9246c2767f65fcdcf3636da5834e4",
+    "whole_audit_sha256": "eab75afac82172afaf2e5e58ef3c46c008d630f38f3054b6d35660e81325072f",
+    "proposal_sha256": "5cb23b3be128571a0733dc530e9abf9326b00a376c8db18f81c175474aab7b30",
+    "audit_sha256": "b63ac48b8788da6570c74304a7834d9e19961f8d3039a512499e837982d93bb2"
+   }
+  },
+  {
+   "id": "direct-26be851eae9c7943f1b11c0a",
+   "candidate": "c3",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b8898f84d7612f7f580193bae4b2f2914bcd2abd58b87a018af25e2e96e5973e",
+    "bytes": 20332,
+    "locator": "quote_1: bytes 3818..4439 sha256 468ad40f9a176c2c0277410fd76003db91413370906cd471a66865f6730603f7"
+   },
+   "lean": "import Mathlib\n\n-- A rack in the source's convention: every right translation r_x(y) = y ◁ x is a bijection\n-- preserving the operation (right self-distributivity).\ndef IsRack {X : Type} (op : X → X → X) : Prop :=\n  (∀ x, Function.Bijective (fun y => op y x)) ∧ ∀ x y z, op (op y z) x = op (op y x) (op z x)\n\n-- A quandle additionally satisfies r_x(x) = x.\ndef IsQuandle {X : Type} (op : X → X → X) : Prop :=\n  IsRack op ∧ ∀ x, op x x = x\n\n-- Full automorphism group of the rack (X, op): operation-preserving permutations.\ndef RackAut {X : Type} (op : X → X → X) : Subgroup (Equiv.Perm X) where\n  carrier := {f | ∀ x y, f (op x y) = op (f x) (f y)}\n  mul_mem' := by\n    intro f g hf hg x y\n    have hf' : ∀ x y, f (op x y) = op (f x) (f y) := hf\n    have hg' : ∀ x y, g (op x y) = op (g x) (g y) := hg\n    simp only [Equiv.Perm.mul_apply, hg' x y, hf']\n  one_mem' := by\n    intro x y\n    rfl\n  inv_mem' := by\n    intro f hf x y\n    apply f.injective\n    rw [hf]\n    simp\n\n-- Condition (pair): H ≤ C_L(s) and N_{C_L(s)}(H) = H.\ndef IsPairCond {L : Type} [Group L] (H : Subgroup L) (s : L) : Prop :=\n  H ≤ Subgroup.centralizer {s} ∧\n    ∀ g ∈ Subgroup.centralizer ({s} : Set L), g ∈ Subgroup.normalizer (H : Set L) → g ∈ H\n\n-- (H', s') is simultaneously conjugate to (H, s) by b.\ndef SimConj {L : Type} [Group L] (H' : Subgroup L) (s' : L) (H : Subgroup L) (s : L) (b : L) : Prop :=\n  H'  = H.map (MulAut.conj b).toMonoidHom ∧ s' = b * s * b⁻¹\n\ndef wishpool_target_prop : Prop :=\n  -- obstruction\n  (∀ (L : Type) [Group L], Subgroup.center L = ⊥ →\n    ∀ β : L ≃* L, (¬ ∃ g : L, ∀ x, β x = g * x * g⁻¹) →\n    (∀ (H : Subgroup L) (s : L), IsPairCond H s →\n      ∃ b : L, SimConj (H.map β.toMonoidHom) (β s) H s b) →\n    ¬ ∃ (X : Type) (op : X → X → X), IsRack op ∧ Nonempty (RackAut op ≃* L)) ∧\n  -- realization\n  (∀ (L : Type) [Group L] [Finite L], Subgroup.center L = ⊥ →\n    ∀ S : Set (Subgroup L × L),\n      (∀ p ∈ S, IsPairCond p.1 p.2) →\n      (∀ p ∈ S, ∀ g : L, (p.1.map (MulAut.conj g).toMonoidHom, g * p.2 * g⁻¹) ∈ S) →\n      (∀ φ : L ≃* L, (∀ p : Subgroup L × L, p ∈ S ↔ (p.1.map φ.toMonoidHom, φ p.2) ∈ S) →\n        ∃ g : L, ∀ x, φ x = g * x * g⁻¹) →\n      Subgroup.normalClosure {s : L | ∃ H : Subgroup L, (H, s) ∈ S} = ⊤ →\n      ∃ (X : Type) (op : X → X → X), Finite X ∧ IsQuandle op ∧ Nonempty (RackAut op ≃* L))\n",
+   "target_sha256": "363690728da0385780c665b257d9fcf13731ccf34b4770a285b14b6ea3db337c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "363690728da0385780c665b257d9fcf13731ccf34b4770a285b14b6ea3db337c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:06:06.235014752Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A pair (H,s) with s in L satisfies (pair) if H <= C_L(s) and N_{C_L(s)}(H) = H. Two pairs are simultaneously conjugate if one g in L conjugates both entries. Rack and full automorphism group as in the source (right translations bijective and operation-preserving; automorphisms = operation-preserving bijections). An outer automorphism is one that is not conjugation by an element of L.",
+     "domains": "L a group (finite in the realization part); beta an automorphism of L; H a subgroup of L; s in L; S a set of pairs (H,s).",
+     "quantifiers": "(1) For all centerless L and all outer beta: if for every pair (H,s) satisfying (pair) there is b with beta(H)=bHb^{-1} and beta(s)=bsb^{-1}, then no rack has full automorphism group isomorphic to L. (2) For every finite centerless L and every set S of pairs satisfying (pair), closed under simultaneous conjugation (a union of classes), such that every automorphism of L stabilizing S setwise is inner and such that the normal closure of the s occurring in S is L, there is a finite quandle with full automorphism group isomorphic to L.",
+     "assumptions": "Part 1: L centerless, beta outer, the simultaneous-conjugacy hypothesis. Part 2: L finite and centerless (the source's lemma opens with L centerless in the first part and the realization uses centerlessness), S a union of classes of pairs satisfying (pair), setwise stabilizer of S in Aut(L) consists of inner automorphisms, conjugates of the selected s generate L.",
+     "conclusions": "Part 1: no rack X has Aut(X) ≅ L. Part 2: some finite quandle has Aut ≅ L (in the source with one orbit L/H per selected class; the Lean statement records the existence of a finite quandle realizing L).",
+     "boundaries": "Trivial L is allowed in part 2 (empty or small quandle); S may be empty only if L is trivial (normal closure condition).",
+     "nonvacuity": "Instances: part 1 is applied to L = G x K with beta = alpha x id; part 2 is applied to L = G^n with selected classes of d_i, u_i and graph pairs (H_{i,k},1) in the proof of the main theorem.",
+     "why_useful": "Gives a usable criterion on pairs (stabilizer, translation) for non-realizability and a construction giving realization; it is the engine of both halves of the main theorem.",
+     "prerequisites": "Saki's obstruction and construction (arXiv:2611.35041), Militaru's Lemma 2.1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Obstruction and realization criterion for automorphism groups of racks",
+     "statement": "Call $(H,s)$ a pair for a group $L$ if $s\\in L$, $H\\le C_L(s)$ and $N_{C_L(s)}(H)=H$ (condition (pair)). Two pairs are simultaneously conjugate if a single $g\\in L$ conjugates both entries. A rack is a set with an operation whose right translations are operation-preserving bijections; its full automorphism group is the group of operation-preserving bijections. An outer automorphism is one that is not conjugation by an element of $L$. (1) Obstruction: let $L$ be centerless and $\\beta$ an outer automorphism of $L$. If for every pair $(H,s)$ there is $b\\in L$ with $\\beta(H)=bHb^{-1}$ and $\\beta(s)=bsb^{-1}$, then no rack has full automorphism group isomorphic to $L$. (2) Realization: let $L$ be finite and centerless, and let $S$ be a set of pairs satisfying (pair), closed under simultaneous conjugation (a union of classes). Suppose every automorphism of $L$ that stabilizes $S$ setwise is inner, and the normal closure of the elements $s$ occurring in $S$ is $L$. Then there is a finite quandle with full automorphism group isomorphic to $L$ (in the source, with one orbit $L/H$ for each selected class).",
+     "motivation": "It turns the question whether a group is a rack automorphism group into a checkable condition on pairs (subgroup, translation). It is the common engine for both the negative result and the positive result of the paper.",
+     "credit": "Proved in this paper by Haobo Ma and Wenlin Zhang as a restatement of the obstruction and construction due to Saki (Proposition 2 and Appendix of arXiv:2611.35041), using Militaru's Lemma 2.1.",
+     "contribution": "For the obstruction, a rack with automorphism group $L$ yields a pair $(L_x,r_x)$ at each point, and an outer automorphism that preserves all such pairs up to conjugacy would act trivially, contradicting outerness. For the realization, the selected classes give orbits $L/H$ on which a quandle operation is defined from $s$, and the stabilizer and generation conditions force the automorphism group to be exactly $L$."
+    },
+    "zh": {
+     "title": "rack 自同构群的障碍与实现判据",
+     "statement": "对群 $L$，若 $s\\in L$、$H\\le C_L(s)$ 且 $N_{C_L(s)}(H)=H$，则称 $(H,s)$ 为一个对（条件 (pair)）。若存在单个 $g\\in L$ 同时共轭两个分量，则称两个对同时共轭。rack 是带运算的集合，其右平移为保运算双射；完全自同构群为所有保运算双射构成的群。外自同构指不是 $L$ 中元素共轭的自同构。(1) 障碍：设 $L$ 无中心，$\\beta$ 是 $L$ 的外自同构。若对每个对 $(H,s)$ 都存在 $b\\in L$ 使 $\\beta(H)=bHb^{-1}$ 且 $\\beta(s)=bsb^{-1}$，则没有 rack 的完全自同构群同构于 $L$。(2) 实现：设 $L$ 有限无中心，$S$ 是满足 (pair) 的对的集合，且对同时共轭封闭（若干类之并）。若 $L$ 的每个整体稳定 $S$ 的自同构都是内自同构，且 $S$ 中出现的所有 $s$ 的正规闭包为 $L$，则存在有限 quandle，其完全自同构群同构于 $L$（原文中每个选定类对应一个轨道 $L/H$）。",
+     "motivation": "它把“一个群是否为 rack 自同构群”的问题化为对（子群，平移元）的可检验条件，是本文否定结果与肯定结果共同的核心工具。",
+     "credit": "本文由 Haobo Ma 与 Wenlin Zhang 给出，是对 Saki 的障碍与构造（arXiv:2611.35041 的命题 2 与附录）的重述，并使用了 Militaru 的引理 2.1。",
+     "contribution": "障碍部分：自同构群为 $L$ 的 rack 在每个点给出对 $(L_x,r_x)$，保持所有此类对（至共轭）的外自同构将作用平凡，与其为外自同构矛盾。实现部分：选定的类给出轨道 $L/H$，在其上由 $s$ 定义 quandle 运算，稳定子条件与生成条件迫使自同构群恰为 $L$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the general tool behind both main results and is a good second step once the definitions are familiar.",
+     "zh": "它是两个主要结果背后的通用工具，熟悉定义之后适合作为第二步。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-8b25a45814ac4f8fa683b5c7"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The obstruction half is faithful. It assumes L centerless, β a non-inner automorphism, and for every (H,s) with H ≤ C(s) and N_{C(s)}(H) = H a single b with β(H) = bHb⁻¹ and β(s) = bsb⁻¹. It concludes that no rack has Aut ≅ L. The realization half models the selected classes as a conjugation-closed set S of pairs satisfying (pair). It requires every automorphism stabilizing S setwise to be inner and the normal closure of the selected s to be ⊤, and it concludes that a finite quandle realizes L. The only loss is the orbit-structure remark, which is not needed for the realization claim itself."
+   },
+   "provenance": {
+    "whole_key": "244be708e4154a6189db3fe6949113c2e2cd27c44f84cd87337462fcb4f82b98",
+    "child_key": "b3395fdf11372a11fe95a6026612e3f37729d568cd8266d01c4217f4eca0a6a7",
+    "whole_proposal_sha256": "4f3f64b7c9b690ada9522db846d006631ea9246c2767f65fcdcf3636da5834e4",
+    "whole_audit_sha256": "eab75afac82172afaf2e5e58ef3c46c008d630f38f3054b6d35660e81325072f",
+    "proposal_sha256": "aa4eb67359ec3837c153356ee3a340f32ce5fe2401243f4be3970cc177def5db",
+    "audit_sha256": "3f13d226c92a0bece7eaaf5e797ae05529c9e5d0191727a19ffe226b83d03007"
+   }
+  },
+  {
+   "id": "direct-8b25a45814ac4f8fa683b5c7",
+   "candidate": "c4",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b8898f84d7612f7f580193bae4b2f2914bcd2abd58b87a018af25e2e96e5973e",
+    "bytes": 20332,
+    "locator": "quote_1: bytes 6510..6615 sha256 27ce711f398c29db32e449c6607cd6a5f8382241808221ca29c678bea1df398f"
+   },
+   "lean": "import Mathlib\n\n-- A rack in the source's convention: every right translation r_x(y) = y ◁ x is a bijection\n-- preserving the operation (right self-distributivity).\ndef IsRack {X : Type} (op : X → X → X) : Prop :=\n  (∀ x, Function.Bijective (fun y => op y x)) ∧ ∀ x y z, op (op y z) x = op (op y x) (op z x)\n\n-- Full automorphism group of the rack (X, op): operation-preserving permutations.\ndef RackAut {X : Type} (op : X → X → X) : Subgroup (Equiv.Perm X) where\n  carrier := {f | ∀ x y, f (op x y) = op (f x) (f y)}\n  mul_mem' := by\n    intro f g hf hg x y\n    have hf' : ∀ x y, f (op x y) = op (f x) (f y) := hf\n    have hg' : ∀ x y, g (op x y) = op (g x) (g y) := hg\n    simp only [Equiv.Perm.mul_apply, hg' x y, hf']\n  one_mem' := by\n    intro x y\n    rfl\n  inv_mem' := by\n    intro f hf x y\n    apply f.injective\n    rw [hf]\n    simp\n\ndef wishpool_target_prop : Prop :=\n  ∀ (L : Type) [Group L], Subgroup.center L = ⊥ →\n    ∀ (X : Type) (op : X → X → X), IsRack op → Nonempty (RackAut op ≃* L) →\n      (∀ x, op x x = x) ∧ (Finite L → Finite X)\n",
+   "target_sha256": "c6ba5c48333881d2769dc9b90b4842784365be22ae8faaa67325543cd378e550",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c6ba5c48333881d2769dc9b90b4842784365be22ae8faaa67325543cd378e550",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:06:15.328248389Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Rack: set with an operation whose right translations r_x(y)=y|>x are bijections preserving the operation; quandle: additionally r_x(x)=x. Full automorphism group: all operation-preserving bijections.",
+     "domains": "L a group; X a set with operation op.",
+     "quantifiers": "For all centerless groups L, all racks (X,op) with Aut(X,op) ≅ L: op x x = x for all x, and if L is finite then X is finite.",
+     "assumptions": "Aut of the rack is isomorphic to a group L with trivial center.",
+     "conclusions": "The rack is a quandle; if L is finite, X is finite.",
+     "boundaries": "Empty rack: Aut trivial, centerless, vacuous quandle and finite. Finite L of order 1 allowed.",
+     "nonvacuity": "Any quandle with centerless automorphism group, e.g. the quandle realizing G^n (n>=2) in the main theorem.",
+     "why_useful": "Reduces Militaru's Question 4 (rack vs quandle realization) to quandles for centerless groups, and gives finiteness of realizing racks.",
+     "prerequisites": "First part of the proof of the obstruction lemma (r_x lies in the stabilizer L_x), Saki's finiteness argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A rack with centerless automorphism group is a quandle",
+     "statement": "A rack is a set $X$ with an operation $y\\triangleright x=r_x(y)$ such that each right translation $r_x$ is a bijection preserving the operation; it is a quandle if moreover $x\\triangleright x=x$ for all $x$. Its full automorphism group is the group of all operation-preserving bijections of $X$. Claim: let $L$ be a group with trivial center and let $(X,\\triangleright)$ be a rack whose full automorphism group is isomorphic to $L$. Then $x\\triangleright x=x$ for all $x$, so the rack is a quandle; and if $L$ is finite, then $X$ is finite.",
+     "motivation": "It reduces Militaru's question about realizing centerless groups by racks to the same question for quandles, and it shows that realizing racks of finite centerless groups are automatically finite.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Saki's finiteness remark (arXiv:2611.35041v2) and Militaru's Lemma 2.1.",
+     "contribution": "Each right translation $r_x$ is an automorphism of the rack lying in the stabilizer of $x$, and it commutes with everything fixing $x$ in a way that makes it central in the relevant group, so centerlessness forces $r_x$ to fix $x$ (the quandle axiom). Finiteness of $X$ follows from the finite group acting with the orbit-stabilizer count."
+    },
+    "zh": {
+     "title": "自同构群无中心的 rack 必为 quandle",
+     "statement": "rack 是带运算 $y\\triangleright x=r_x(y)$ 的集合 $X$，其中每个右平移 $r_x$ 是保运算的双射；若还满足对所有 $x$ 有 $x\\triangleright x=x$，则称为 quandle。其完全自同构群为 $X$ 上所有保运算双射构成的群。命题：设 $L$ 是中心平凡的群，$(X,\\triangleright)$ 是完全自同构群同构于 $L$ 的 rack。则对所有 $x$ 有 $x\\triangleright x=x$，即该 rack 是 quandle；并且若 $L$ 有限，则 $X$ 有限。",
+     "motivation": "它把 Militaru 关于用 rack 实现无中心群的问题化为同一问题对 quandle 的情形，并说明有限无中心群的实现 rack 自动是有限的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，使用了 Saki 的有限性注记（arXiv:2611.35041v2）以及 Militaru 的引理 2.1。",
+     "contribution": "每个右平移 $r_x$ 是 rack 的自同构，且位于 $x$ 的稳定子中；无中心性迫使 $r_x$ 固定 $x$（即 quandle 公理）。有限性由有限群作用的轨道—稳定子计数得到。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is short, self-contained and needs only the definitions of racks and automorphisms, so it is the best entry point.",
+     "zh": "它简短、自成一体，只需 rack 与自同构的定义，是最好的切入点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For any centerless L and any rack (X,op) with RackAut ≃* L, the Lean statement concludes ∀ x, op x x = x and (Finite L → Finite X). This is exactly 'a rack with centerless full automorphism group is a quandle; if the group is finite, the rack is finite'. No assumptions are added or dropped, and the empty-rack boundary is handled correctly."
+   },
+   "provenance": {
+    "whole_key": "244be708e4154a6189db3fe6949113c2e2cd27c44f84cd87337462fcb4f82b98",
+    "child_key": "8d84be0058d76f925798fb44ae6905756b8740f22e93f5438cb34a53dcda23ce",
+    "whole_proposal_sha256": "4f3f64b7c9b690ada9522db846d006631ea9246c2767f65fcdcf3636da5834e4",
+    "whole_audit_sha256": "eab75afac82172afaf2e5e58ef3c46c008d630f38f3054b6d35660e81325072f",
+    "proposal_sha256": "926b012e5d3e7a1c03ae129a2527db454d31e5dabb62a07f5ca8966973b94764",
+    "audit_sha256": "a80183c9e2e397f1187b132b87a03f5cb79c7e6473b9a3110dc4d9691307bfe9"
+   }
+  },
+  {
+   "id": "direct-2969f4fc84b7243ece040814",
+   "candidate": "c5",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b8898f84d7612f7f580193bae4b2f2914bcd2abd58b87a018af25e2e96e5973e",
+    "bytes": 20332,
+    "locator": "quote_1: bytes 7475..7636 sha256 2747c34511602b6b881db490e1df9eae40060723585f0210ac15d2eb1bf86a6b"
+   },
+   "lean": "import Mathlib\n\n-- Setting of the source lemma: H ≤ C × E, A and B its two projections,\n-- A_0 = {a : (a,1) ∈ H}, B_0 = {b : (1,b) ∈ H} (normal in A, B respectively).\ndef wishpool_target_prop : Prop :=\n  ∀ (C E : Type) [Group C] [Group E] (H : Subgroup (C × E)),\n    Subgroup.normalizer (H : Set (C × E)) = H →\n    ∀ (A : Subgroup C) (B : Subgroup E),\n      A = H.map (MonoidHom.fst C E) → B = H.map (MonoidHom.snd C E) →\n      ∀ (A0 : Subgroup C) (B0 : Subgroup E),\n        A0 = H.comap (MonoidHom.inl C E) → B0 = H.comap (MonoidHom.inr C E) →\n      (∃ (hA : (A0.subgroupOf A).Normal) (hB : (B0.subgroupOf B).Normal),\n        haveI := hA\n        haveI := hB\n        Nonempty ((A ⧸ A0.subgroupOf A) ≃* (B ⧸ B0.subgroupOf B)) ∧\n          Subgroup.center (A ⧸ A0.subgroupOf A) = ⊥) ∧\n      (∀ (p : ℕ) [Fact p.Prime], Finite A → IsPGroup p A →\n        H = A.prod B ∧ Subgroup.normalizer (A : Set C) = A)\n",
+   "target_sha256": "89f438b711d7703805f8e78c5d4cac39ede7b016d3cecb0b81a096466feb6290",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "89f438b711d7703805f8e78c5d4cac39ede7b016d3cecb0b81a096466feb6290",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:06:22.591561788Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a subgroup H <= C x E, A and B are its projections to C and E, A_0 = {a : (a,1) in H}, B_0 = {b : (1,b) in H}; these are normal in A and B respectively. N_C(A) is the normalizer of A in C.",
+     "domains": "C, E arbitrary groups; H a subgroup of C x E; p a prime.",
+     "quantifiers": "For all groups C, E and subgroups H with N_{C x E}(H) = H: the quotients A/A_0 and B/B_0 are isomorphic and centerless; and for every prime p, if A is a finite p-group then H = A x B and N_C(A) = A.",
+     "assumptions": "H self-normalizing in C x E; for the second statement, A is a finite p-group.",
+     "conclusions": "A/A_0 ≅ B/B_0 with trivial center; in the p-group case H = A x B and N_C(A) = A.",
+     "boundaries": "A trivial (p-group of order 1) is allowed; H = C x E allowed (then A=C, B=E, A_0=C, B_0=E).",
+     "nonvacuity": "H = C x E is self-normalizing for any C, E; graph subgroups of G^2 in the construction are further instances.",
+     "why_useful": "Controls self-normalizing subgroups of products, used to verify condition (pair) for G x K in the exclusion theorem; observation due to Kovacs.",
+     "prerequisites": "Goursat-type isomorphism A/A_0 ≅ B/B_0, class equation (p-groups have nontrivial center)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Self-normalizing subgroups of a direct product have a common centerless quotient",
+     "statement": "Let $C,E$ be groups and $H\\le C\\times E$ a subgroup. Let $A$ and $B$ be the projections of $H$ to $C$ and $E$, and let $A_0=\\{a:(a,1)\\in H\\}$ and $B_0=\\{b:(1,b)\\in H\\}$; these are normal in $A$ and $B$ respectively. Claim: if $H$ is self-normalizing in $C\\times E$, i.e. $N_{C\\times E}(H)=H$, then $A/A_0\\cong B/B_0$ and this quotient is centerless. Moreover, for a prime $p$, if $A$ is a finite $p$-group, then $H=A\\times B$ and $N_C(A)=A$.",
+     "motivation": "It controls the self-normalizing subgroups of products that appear in condition (pair) of the obstruction lemma, which is needed to analyse $G\\times K$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The centerless common-quotient observation is credited to Kovacs (GAP Forum, 2002).",
+     "contribution": "The isomorphism $A/A_0\\cong B/B_0$ is the Goursat correspondence. If its center were nontrivial, an element lifting to a central element would normalize $H$ without lying in it, contradicting self-normalization. In the p-group case the class equation shows that a p-group has a nontrivial center, which forces the quotient to be trivial and hence $H=A\\times B$ with $N_C(A)=A$."
+    },
+    "zh": {
+     "title": "直积的自正规化子群具有共同的无中心商群",
+     "statement": "设 $C,E$ 为群，$H\\le C\\times E$ 为子群。设 $A,B$ 分别为 $H$ 在 $C,E$ 上的投影，$A_0=\\{a:(a,1)\\in H\\}$，$B_0=\\{b:(1,b)\\in H\\}$，它们分别在 $A,B$ 中正规。命题：若 $H$ 在 $C\\times E$ 中自正规化，即 $N_{C\\times E}(H)=H$，则 $A/A_0\\cong B/B_0$，且该商群无中心。此外，对素数 $p$，若 $A$ 是有限 $p$-群，则 $H=A\\times B$ 且 $N_C(A)=A$。",
+     "motivation": "它控制出现在障碍引理条件 (pair) 中的直积的自正规化子群，是分析 $G\\times K$ 所必需的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。无中心公共商群的观察归功于 Kovacs（GAP Forum，2002）。",
+     "contribution": "同构 $A/A_0\\cong B/B_0$ 即 Goursat 对应。若其中心非平凡，则可提升出一个正规化 $H$ 却不属于 $H$ 的元素，与自正规化矛盾。在 p-群情形，类方程说明 p-群的中心非平凡，从而商群平凡，故 $H=A\\times B$ 且 $N_C(A)=A$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a self-contained group-theory lemma (Goursat plus class equation), approachable after the definitions are clear.",
+     "zh": "这是一个自成一体的群论引理（Goursat 加类方程），在理解定义后即可上手。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement defines A and B as the projections of H, and A0 = comap inl and B0 = comap inr, which are {a : (a,1) ∈ H} and {b : (1,b) ∈ H}. Under N(H) = H it yields normality of A0 and B0 (as subgroupOf), an isomorphism A/A0 ≃ B/B0, and a trivial center of A/A0. For finite p-groups A it yields H = A.prod B and N_C(A) = A. This matches both sentences of the lemma, and the hypotheses are satisfiable (for example H = C×E)."
+   },
+   "provenance": {
+    "whole_key": "244be708e4154a6189db3fe6949113c2e2cd27c44f84cd87337462fcb4f82b98",
+    "child_key": "933e55073d865b0430256f4ab8c7fd56261b8aa631fd8efc7c822fd99419401f",
+    "whole_proposal_sha256": "4f3f64b7c9b690ada9522db846d006631ea9246c2767f65fcdcf3636da5834e4",
+    "whole_audit_sha256": "eab75afac82172afaf2e5e58ef3c46c008d630f38f3054b6d35660e81325072f",
+    "proposal_sha256": "94507b62a1dd906ad8d6c57d368d36bcc447c3e78ebb9cf30344281583c88c8c",
+    "audit_sha256": "31ddc066d94d0ec8a82b4dc90380c34b6ff9b089d34a09ea71816a04fda8c28a"
+   }
+  },
+  {
+   "id": "direct-89459a6de265fb7aabc37e17",
+   "candidate": "c6",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "b8898f84d7612f7f580193bae4b2f2914bcd2abd58b87a018af25e2e96e5973e",
+    "bytes": 20332,
+    "locator": "quote_1: bytes 13463..13670 sha256 f78eeadb467ce26b60e78af07ccb63b3e16268cbf673e7c72dc6b458adbad834"
+   },
+   "lean": "import Mathlib\n\n-- F = F_16 (source: \"Put F = F_16\")\nabbrev F16 := GaloisField 2 4\n\n-- Elements (v,z) d^i of G = P ⋊ D, with D = ⟨lam⟩ ≤ F^× cyclic of order five, written (v, z, μ), μ ∈ D.\n-- Source: P = F × F with (v,z)(w,t) = (v+w, z+t+v w^2), d (v,z) d^{-1} = (λ v, λ^3 z).\n-- (v,z) μ · (w,t) ν = (v,z)·(μ w, μ^3 t) · μ ν.\nstructure GG (lam : F16ˣ) where\n  v : F16\n  z : F16\n  μ : Subgroup.zpowers lam\n\nnoncomputable def GG.gmul {lam : F16ˣ} (a b : GG lam) : GG lam :=\n  ⟨a.v + (a.μ : F16ˣ) * b.v, a.z + ((a.μ : F16ˣ) : F16)^3 * b.z + a.v * (((a.μ : F16ˣ) : F16) * b.v)^2, a.μ * b.μ⟩\n\nnoncomputable def GG.gone {lam : F16ˣ} : GG lam := ⟨0, 0, 1⟩\n\nnoncomputable def GG.ginv {lam : F16ˣ} (a : GG lam) : GG lam :=\n  ⟨((a.μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) * a.v, (((a.μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) : F16)^3 * (a.z + a.v^3), a.μ⁻¹⟩\n\nnoncomputable instance (lam : F16ˣ) : Group (GG lam) where\n  mul := GG.gmul\n  one := GG.gone\n  inv := GG.ginv\n  mul_assoc a b c := by\n    obtain ⟨v,z,μ⟩ := a\n    obtain ⟨w,t,ν⟩ := b\n    obtain ⟨x,s,ρ⟩ := c\n    have h : (2 : F16) = 0 := CharP.cast_eq_zero F16 2\n    show GG.gmul (GG.gmul _ _) _ = GG.gmul _ (GG.gmul _ _)\n    simp only [GG.gmul, GG.mk.injEq, Subgroup.coe_mul, Units.val_mul]\n    refine ⟨by ring, ?_, mul_assoc _ _ _⟩\n    linear_combination (-(v * ((μ : F16ˣ) : F16)^2 * ((ν : F16ˣ) : F16) * w * x)) * h\n  one_mul a := by\n    obtain ⟨v,z,μ⟩ := a\n    show GG.gmul GG.gone _ = _\n    simp [GG.gmul, GG.gone]\n  mul_one a := by\n    obtain ⟨v,z,μ⟩ := a\n    show GG.gmul _ GG.gone = _\n    simp [GG.gmul, GG.gone]\n  inv_mul_cancel a := by\n    obtain ⟨v,z,μ⟩ := a\n    have h : (2 : F16) = 0 := CharP.cast_eq_zero F16 2\n    show GG.gmul (GG.ginv _) _ = GG.gone\n    simp only [GG.gmul, GG.ginv, GG.gone, GG.mk.injEq]\n    refine ⟨?_, ?_, inv_mul_cancel μ⟩\n    · linear_combination (((μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) * v : F16) * h\n    · linear_combination ((((μ⁻¹ : Subgroup.zpowers lam) : F16ˣ) : F16)^3 * (z + v^3)) * h\n\n-- The generator d of D (v = z = 0, μ = λ) and u = (1,0) ∈ P.\nnoncomputable def GG.dElt (lam : F16ˣ) : GG lam := ⟨0, 0, ⟨lam, Subgroup.mem_zpowers lam⟩⟩\nnoncomputable def GG.uElt (lam : F16ˣ) : GG lam := ⟨1, 0, 1⟩\n\n-- The shear S_c: d ↦ d, (v,z) ↦ (v, z + c v^8).\nnoncomputable def GG.shear {lam : F16ˣ} (c : F16) (a : GG lam) : GG lam :=\n  ⟨a.v, a.z + c * a.v ^ 8, a.μ⟩\n\ndef wishpool_target_prop : Prop :=\n  ∀ lam : F16ˣ, orderOf lam = 5 →\n    -- the S_c are endomorphisms (indeed automorphisms) of G\n    (∀ (c : F16) (a b : GG lam), GG.shear c (a * b) = GG.shear c a * GG.shear c b) ∧\n    -- every automorphism preserving the classes of d and u is an inner automorphism composed with some S_c\n    (∀ φ : GG lam ≃* GG lam,\n      (∃ g : GG lam, φ (GG.dElt lam) = g * GG.dElt lam * g⁻¹) →\n      (∃ g : GG lam, φ (GG.uElt lam) = g * GG.uElt lam * g⁻¹) →\n      ∃ (c : F16) (g : GG lam), ∀ x : GG lam, φ x = g * GG.shear c x * g⁻¹) ∧\n    -- the only inner S_c is S_0\n    (∀ (c : F16) (g : GG lam), (∀ x : GG lam, GG.shear c x = g * x * g⁻¹) → c = 0)\n",
+   "target_sha256": "3a0c562d8a6c9200268cdcfcc4c019b48ee260bf94eacfeec9e9436a660685a7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3a0c562d8a6c9200268cdcfcc4c019b48ee260bf94eacfeec9e9436a660685a7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:06:30.269549479Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G as in the source; d the generator of D, u = (1,0) in P; the shear S_c fixes d and sends (v,z) to (v, z + c v^8) (extended to G = P x| D by fixing the D-coordinate). A class of an element is its conjugacy class in G.",
+     "domains": "lambda in F_16^x of order 5; c in F_16; phi an automorphism of G.",
+     "quantifiers": "For every lambda of order 5: every automorphism phi of G with phi(d) conjugate to d and phi(u) conjugate to u equals g S_c g^{-1} for some c in F and g in G; moreover (S_c is multiplicative, i.e. an automorphism, as the proof notes) and if S_c is inner then c = 0.",
+     "assumptions": "phi preserves the conjugacy classes of d and u.",
+     "conclusions": "phi = Int(g) ∘ S_c for some c, g; S_c are endomorphisms of G; S_c inner implies c = 0.",
+     "boundaries": "c = 0 gives the identity (S_0); the identity and inner automorphisms conjugating d and u into their classes are included.",
+     "nonvacuity": "The identity automorphism satisfies the hypotheses; the source also shows (in the proof of the class-preservation step) that the shears are automorphisms, e.g. the outer automorphism alpha = S_1 of Saki.",
+     "why_useful": "Classifies the automorphisms to be killed by the graph-subgroup pairs, giving trivial stabilizer modulo inner automorphisms in the realization of G^n.",
+     "prerequisites": "Characteristic subgroups P and Z, F-linearity on P/Z, squares in P, irreducibility of Z and P/Z as D-modules, lambda^8 = lambda^3."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Class-preserving automorphisms of Saki's group are shears up to inner automorphisms",
+     "statement": "Let $G$ be the group of order 1280 from c1, with $d$ the generator of $D$ and $u=(1,0)\\in P$. For $c\\in F=\\mathbb F_{16}$ let $S_c$ be the map fixing $d$ and sending $(v,z)\\mapsto(v,z+cv^8)$ (extended to $G=P\\rtimes D$ by keeping the $D$-coordinate). Claim, for every $\\lambda$ of order 5: each $S_c$ is multiplicative (an automorphism of $G$); every automorphism $\\varphi$ of $G$ with $\\varphi(d)$ conjugate to $d$ and $\\varphi(u)$ conjugate to $u$ has the form $\\varphi=\\mathrm{Int}(g)\\circ S_c$ for some $c\\in F$ and $g\\in G$; and $S_c$ is inner only for $c=0$.",
+     "motivation": "It identifies exactly which outer automorphisms must be killed in the construction of the quandle for $G^n$. It shows that $\\mathrm{Out}$ restricted to class-preserving automorphisms is parametrized by $F$ via the shears, including Saki's outer automorphism $\\alpha=S_1$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Saki's outer automorphism $\\alpha$ (arXiv:2611.35041v2, Appendix A).",
+     "contribution": "The proof uses that $P$ and its center $Z$ are characteristic, that automorphisms are $F$-linear on $P/Z$, the structure of squares in $P$, and the irreducibility of $Z$ and $P/Z$ as $D$-modules, together with $\\lambda^8=\\lambda^3$. These facts show that a class-preserving automorphism acts on $P$ as a shear up to conjugation. A separate check shows that $S_c$ is inner only when $c=0$."
+    },
+    "zh": {
+     "title": "Saki 群的保类自同构在模去内自同构后为剪切映射",
+     "statement": "设 $G$ 为 c1 中的 1280 阶群，$d$ 为 $D$ 的生成元，$u=(1,0)\\in P$。对 $c\\in F=\\mathbb F_{16}$，令 $S_c$ 固定 $d$ 并把 $(v,z)\\mapsto(v,z+cv^8)$（保持 $D$ 分量，延拓到 $G=P\\rtimes D$）。对每个 5 阶元 $\\lambda$：每个 $S_c$ 是乘法保持的（即 $G$ 的自同构）；每个满足 $\\varphi(d)$ 与 $d$ 共轭、$\\varphi(u)$ 与 $u$ 共轭的自同构 $\\varphi$ 都形如 $\\varphi=\\mathrm{Int}(g)\\circ S_c$（某个 $c\\in F$、$g\\in G$）；且 $S_c$ 仅当 $c=0$ 时为内自同构。",
+     "motivation": "它精确指出在构造 $G^n$ 的 quandle 时必须消去哪些外自同构：保类自同构由参数 $F$ 的剪切映射刻画，其中包括 Saki 的外自同构 $\\alpha=S_1$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，建立在 Saki 的外自同构 $\\alpha$（arXiv:2611.35041v2，附录 A）之上。",
+     "contribution": "证明用到：$P$ 及其中心 $Z$ 是特征子群，自同构在 $P/Z$ 上 $F$-线性，$P$ 中平方元的结构，$Z$ 与 $P/Z$ 作为 $D$-模的不可约性，以及 $\\lambda^8=\\lambda^3$。由此保类自同构在 $P$ 上至共轭为剪切映射。另行验证 $S_c$ 仅当 $c=0$ 时为内自同构。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a concrete finite-field computation about one group, but it needs the explicit structure of G.",
+     "zh": "这是关于一个具体群的有限域计算，但需要对 G 的结构有具体了解。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean's shear (v,z,μ) ↦ (v, z+c v^8, μ) fixes d and agrees with the source on P. 'Modulo inner automorphisms' is read as φ = Int(g)∘S_c, which is the natural reading. The class-preservation hypotheses are conjugacy of φ(d) to d and of φ(u) to u, with d = (0,0,λ) and u = (1,0,1). The final clause, 'S_c inner implies c = 0', matches 'the only inner S_c is S_0'. The extra multiplicativity conjunct is accurate and consistent with the source's remark that the shears are automorphisms."
+   },
+   "provenance": {
+    "whole_key": "244be708e4154a6189db3fe6949113c2e2cd27c44f84cd87337462fcb4f82b98",
+    "child_key": "219844996c916aef26439301c7392fb8cc245f74e547088b457b02eed68e83af",
+    "whole_proposal_sha256": "4f3f64b7c9b690ada9522db846d006631ea9246c2767f65fcdcf3636da5834e4",
+    "whole_audit_sha256": "eab75afac82172afaf2e5e58ef3c46c008d630f38f3054b6d35660e81325072f",
+    "proposal_sha256": "a513cdd3dd59ceba398287bfbcef6426592e10b9933c772af6b04beaeb2682d9",
+    "audit_sha256": "8bd91529952f7f52cc37c8212d45c7263d1c6cb62325c33bef97d86739acf267"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s6"
+   ],
+   "title": "Realizability by finite quandles is not inherited by direct factors; G x S_3^m excluded",
+   "reason": "trivial_specialization_of:c1 (the second assertion is c1 with K = S_3^m, which is centerless of order prime to 5; the first assertion compares c2 with n=2 and c1 with K=1)."
+  },
+  {
+   "claims": [
+    "s7"
+   ],
+   "title": "Negative answer to Jung's third open question for a nonsplit extension with nonabelian simple kernel",
+   "reason": "source_incomplete: Jung's third open question is not stated in the manuscript (only cited from an external reference), so the statement is not self-contained; its concrete mathematical content (G x K, with K of order 720, is not a rack automorphism group) is a specialization of c1."
+  }
+ ]
+}

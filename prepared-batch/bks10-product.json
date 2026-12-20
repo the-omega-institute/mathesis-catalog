@@ -1,0 +1,355 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "bks10-product",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25434373-the-blitvic-kammoun-steingrimsson-product-for-135289467-and-a-family-of",
+  "revision": "8de0dc4125ecdc323c2269bf795a5a0e845118cf",
+  "tree": "9417222ba06a440732470164c7a07ddb9a306f5c"
+ },
+ "archive_sha256": "1a5545cd72a728d102898c35a82239ef2096178de6c70e33f0ad269fb1d82ded",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25434373\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25434374\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7606, \"sha256\": \"1a5545cd72a728d102898c35a82239ef2096178de6c70e33f0ad269fb1d82ded\", \"url\": \"/api/v1/collected-papers/bks10-product/files/source?version=2\"}, \"work\": \"bks10-product\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-41decb96499c9b49d1c2b074",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "754cf3d02ea1c6eb28ac5f8979d7322bba4bf856773f827f63e5b27e46c17536",
+    "bytes": 10866,
+    "locator": "quote_1: bytes 3084..3465 sha256 5c53b98b651244d83e343b6f0ce5b8bee557ae03d4cc69e83af31897e5fd4ffa"
+   },
+   "lean": "import Mathlib\n\n-- Pattern of form (chain): positions 0-indexed, K = u+v+t+6; A,B,C = 0,1,2; D,E,F = K-3,K-2,K-1.\n-- Increasing order of positions is A U B V D C E F T, i.e. value ranks (0-indexed):\n-- A=0, B=u+1, D=u+v+2, C=u+v+3, E=u+v+4, F=u+v+5; middle positions get the remaining values arbitrarily.\ndef IsChainPat (u v t : ℕ) (π : ℕ → ℕ) : Prop :=\n  Set.BijOn π (Set.Iio (u+v+t+6)) (Set.Iio (u+v+t+6)) ∧\n  π 0 = 0 ∧ π 1 = u+1 ∧ π 2 = u+v+3 ∧\n  π (u+v+t+3) = u+v+2 ∧ π (u+v+t+4) = u+v+4 ∧ π (u+v+t+5) = u+v+5\n\n-- a_j: permutations of length j*d+3 whose windows of length d+3 starting at (0-indexed) i*d,\n-- i<j, are order-isomorphic to the pattern π (other occurrences allowed).\nnoncomputable def packCount (d : ℕ) (π : ℕ → ℕ) (j : ℕ) : ℕ :=\n  Nat.card {σ : Equiv.Perm (Fin (j*d+3)) //\n    ∀ i < j, ∀ x < d+3, ∀ y < d+3, ∀ (hx : i*d+x < j*d+3) (hy : i*d+y < j*d+3),\n      (σ ⟨i*d+x, hx⟩ < σ ⟨i*d+y, hy⟩ ↔ π x < π y)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ u v t : ℕ, ∀ π : ℕ → ℕ, IsChainPat u v t π →\n    packCount (u+v+t+3) π 1 = 1 ∧\n    packCount (u+v+t+3) π 2 = (u+1) * Nat.choose (2*t+2) t ∧\n    (∀ j : ℕ, 3 ≤ j → ∀ N : ℕ, N = (j-2)*(u+v+t+3) + (t+1) - u →\n      packCount (u+v+t+3) π j = packCount (u+v+t+3) π (j-1) *\n        ∑ r ∈ Finset.range (u+1), Nat.choose (N+t+1+r) t ∧\n      ∑ r ∈ Finset.range (u+1), Nat.choose (N+t+1+r) t =\n        Nat.choose (N+t+u+2) (t+1) - Nat.choose (N+t+1) (t+1)) ∧\n    ∃ p : Polynomial ℚ, p.natDegree = t ∧\n      p.leadingCoeff = (u+1) * ((u+v+t+3 : ℚ)^t) / (Nat.factorial t) ∧\n      ∀ j : ℕ, 3 ≤ j →\n        p.eval (j : ℚ) = ((∑ r ∈ Finset.range (u+1),\n          Nat.choose (((j-2)*(u+v+t+3) + (t+1) - u) + t+1+r) t : ℕ) : ℚ)\n",
+   "target_sha256": "96aca84386be0c329bc2bd9ab6b47b130ba794a8aa86926b97e1ec1e278e79f0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "96aca84386be0c329bc2bd9ab6b47b130ba794a8aa86926b97e1ec1e278e79f0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:51:41.011007615Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Pattern of length K=d+3 (d=u+v+t+3) with increasing first triple (positions A,B,C) and last triple (D,E,F). Ordering positions by increasing value gives A U B V D C E F T, where U,V,T are lists of the remaining (middle) positions of lengths u,v,t (any assignment of middle positions). a_j counts permutations of length jd+3 whose windows of length K starting at 1,1+d,...,1+(j-1)d have this pattern (other occurrences allowed). In Lean: IsChainPat gives the ranks of the six corner positions, packCount counts permutations with order-isomorphic windows.",
+     "domains": "u,v,t,j natural numbers; pattern a permutation of the K positions; a_j natural numbers.",
+     "quantifiers": "For all u,v,t >= 0 and every pattern of the form (chain): a_1=1, a_2=(u+1)C(2t+2,t), and for all j>=3 with N=(j-2)d+t+1-u the ratio formula holds; the ratio is a polynomial in j of degree t with leading coefficient (u+1)d^t/t!.",
+     "assumptions": "Only that the pattern has the form (chain) (increasing first and last triples, rank order A U B V D C E F T).",
+     "conclusions": "a_1=1; a_2=(u+1)binom(2t+2,t); for j>=3, a_j/a_{j-1} = sum_{r=0}^u binom(N+t+1+r,t) = binom(N+t+u+2,t+1)-binom(N+t+1,t+1); this is polynomial in j of degree t with leading coeff (u+1)d^t/t!. Lean states the ratio as a_j = a_{j-1}*sum (avoids division).",
+     "boundaries": "u,v,t=0 allowed (then K=6... d=3). j=1,2 handled separately; N=(j-2)d+t+1-u is nonnegative for j>=3 since d>u. For t=0 the polynomial has degree 0 and constant u+1.",
+     "nonvacuity": "The example 135289467 has (u,v,t)=(1,0,2) (stated in the source); in general any permutation of the six corners with the stated ranks exists, e.g. middle positions in increasing order.",
+     "why_useful": "Gives the BKS product formula for 135289467 and a whole family of polynomial factors, answering a question about counts in terms of prefix/suffix rank gaps.",
+     "prerequisites": "Linear extensions of the packing poset count the permutations (BKS Theorem 5.3); shuffle counting; Pascal's identity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Ratio formula for packing counts in the three-gap family",
+     "statement": "Fix natural numbers $u,v,t$ and put $d=u+v+t+3$, $K=d+3$. A pattern of chain form is a permutation of the $K$ positions whose first three positions $A,B,C$ carry increasing values, whose last three positions $D,E,F$ carry increasing values, and which, listing positions by increasing value, reads $A\\,U\\,B\\,V\\,D\\,C\\,E\\,F\\,T$, where $U,V,T$ are lists of the remaining (middle) positions of lengths $u,v,t$ (any assignment of the middle positions). Let $a_j$ be the number of permutations of length $jd+3$ in which the windows of length $K$ starting at positions $1,1+d,\\dots,1+(j-1)d$ are all order-isomorphic to the pattern (other occurrences are allowed). Then $a_1=1$, $a_2=(u+1)\\binom{2t+2}{t}$, and for every $j\\ge3$, with $N=(j-2)d+t+1-u$, $$\\frac{a_j}{a_{j-1}}=\\sum_{r=0}^{u}\\binom{N+t+1+r}{t}=\\binom{N+t+u+2}{t+1}-\\binom{N+t+1}{t+1}.$$ In particular the ratio is a polynomial in $j$ of degree $t$ with leading coefficient $(u+1)d^t/t!$. (In Lean it is stated multiplicatively: $a_j=a_{j-1}\\cdot\\sum_r\\binom{N+t+1+r}{t}$.)",
+     "motivation": "Blitvić, Kammoun and Steingrímsson observed from data that packing counts for certain patterns have product formulas. This theorem covers a whole three-parameter family of patterns (gap lengths $u,v,t$) and gives explicit polynomial factors.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It builds on Blitvić–Kammoun–Steingrímsson: the packing poset (their Theorem 5.3, which identifies the counts with linear extensions) and the product formulas they reported from data.",
+     "contribution": "The count is rewritten as the number of linear extensions of the packing poset. Shuffle counting for each new window gives the successive ratio as a sum of binomial coefficients, and Pascal's identity collapses the sum to a difference of two binomials. The initial values $a_1,a_2$ are handled directly."
+    },
+    "zh": {
+     "title": "三间隙族中装填计数的比值公式",
+     "statement": "固定自然数 $u,v,t$,令 $d=u+v+t+3$,$K=d+3$。“链形”模式是 $K$ 个位置的一个排列:前三个位置 $A,B,C$ 的取值递增,后三个位置 $D,E,F$ 的取值递增,且按取值从小到大列出各位置时读作 $A\\,U\\,B\\,V\\,D\\,C\\,E\\,F\\,T$,其中 $U,V,T$ 是其余(中间)位置构成的列表,长度分别为 $u,v,t$(中间位置可任意分配)。记 $a_j$ 为长度为 $jd+3$ 的排列中,起点为 $1,1+d,\\dots,1+(j-1)d$ 的长度为 $K$ 的窗口都与该模式序同构的排列个数(允许出现其他出现位置)。则 $a_1=1$,$a_2=(u+1)\\binom{2t+2}{t}$,且对每个 $j\\ge3$,取 $N=(j-2)d+t+1-u$,有 $$\\frac{a_j}{a_{j-1}}=\\sum_{r=0}^{u}\\binom{N+t+1+r}{t}=\\binom{N+t+u+2}{t+1}-\\binom{N+t+1}{t+1}.$$ 特别地,该比值是 $j$ 的 $t$ 次多项式,首项系数为 $(u+1)d^t/t!$。(Lean 中以乘法形式表述:$a_j=a_{j-1}\\cdot\\sum_r\\binom{N+t+1+r}{t}$。)",
+     "motivation": "Blitvić、Kammoun 与 Steingrímsson 从数据中观察到某些模式的装填计数具有乘积公式。本定理涵盖一整个含三个参数(间隙长度 $u,v,t$)的模式族,并给出显式多项式因子。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。其基础是 Blitvić–Kammoun–Steingrímsson 的装填偏序(其定理 5.3,将计数等同于线性延拓数)以及他们由数据报告的乘积公式。",
+     "contribution": "将计数改写为装填偏序的线性延拓个数。对每个新增窗口做洗牌计数,得到逐次比值为一组二项式系数之和;再用 Pascal 恒等式把和化为两个二项式系数之差。初值 $a_1,a_2$ 直接处理。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The general theorem underlying the other results; the counting argument is self-contained but needs the packing poset machinery.",
+     "zh": "其他结果所依赖的一般定理;计数论证自包含,但需要装填偏序的工具。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsChainPat encodes A U B V D C E F T exactly. With 0-indexed ranks A=0, B=u+1, C=u+v+3, D=u+v+2, E=u+v+4, F=u+v+5, the middle positions 3..K-4 take the remaining values arbitrarily, as in the source's 'lists of remaining positions'. packCount counts permutations of Fin(jd+3) whose windows at offsets i*d (i<j) are order-isomorphic to π, with other occurrences allowed, as in the source. a_1, a_2, the ratio formula for j>=3 and the polynomial clause (natDegree t, leading coefficient (u+1)d^t/t!) all match the theorem. N = ((j-2)d + (t+1)) - u parses without truncation. The hypotheses are satisfiable, for example by 135289467."
+   },
+   "provenance": {
+    "whole_key": "def721f21cc5222826c57450edafd0c066bd44fe673f5ee4d3efa2b6477c35a8",
+    "child_key": "200bf766a08e308bede6be17beaf3868ac5a09f2e9b9300fab9bcd79c9592d8a",
+    "whole_proposal_sha256": "3d62516c85c7f3ef3aba87e5ae74d328e861b100b85001dcd5a58f8e71ea515a",
+    "whole_audit_sha256": "6753b07c37573b9278f8262b1c71926b65e7757f69f63fb7bc6ee59334297317",
+    "proposal_sha256": "6cb560726a953f37189d1bf0365b2d319dfabb0bced0c0e84dfb21645132bc98",
+    "audit_sha256": "47d9d149e5729fbfa75fbe0f9168ae120b805a9d2cfdce7117db79490bf726a7"
+   }
+  },
+  {
+   "id": "direct-06a552bcece5f5bf2778b488",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "754cf3d02ea1c6eb28ac5f8979d7322bba4bf856773f827f63e5b27e46c17536",
+    "bytes": 10866,
+    "locator": "quote_1: bytes 5692..5943 sha256 d41916fc3c45e72e965347b5c881e7f5e7fdb73bb5a593d7724161de5b9eb010"
+   },
+   "lean": "import Mathlib\n\n-- Pattern of form (chain): positions 0-indexed, K = u+v+t+6; A,B,C = 0,1,2; D,E,F = K-3,K-2,K-1.\n-- Increasing order of positions is A U B V D C E F T, i.e. value ranks (0-indexed):\n-- A=0, B=u+1, D=u+v+2, C=u+v+3, E=u+v+4, F=u+v+5; middle positions get the remaining values arbitrarily.\ndef IsChainPat (u v t : ℕ) (π : ℕ → ℕ) : Prop :=\n  Set.BijOn π (Set.Iio (u+v+t+6)) (Set.Iio (u+v+t+6)) ∧\n  π 0 = 0 ∧ π 1 = u+1 ∧ π 2 = u+v+3 ∧\n  π (u+v+t+3) = u+v+2 ∧ π (u+v+t+4) = u+v+4 ∧ π (u+v+t+5) = u+v+5\n\n-- a_j: permutations of length j*d+3 whose windows of length d+3 starting at (0-indexed) i*d,\n-- i<j, are order-isomorphic to the pattern π (other occurrences allowed).\nnoncomputable def packCount (d : ℕ) (π : ℕ → ℕ) (j : ℕ) : ℕ :=\n  Nat.card {σ : Equiv.Perm (Fin (j*d+3)) //\n    ∀ i < j, ∀ x < d+3, ∀ y < d+3, ∀ (hx : i*d+x < j*d+3) (hy : i*d+y < j*d+3),\n      (σ ⟨i*d+x, hx⟩ < σ ⟨i*d+y, hy⟩ ↔ π x < π y)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ v : ℕ, ∀ π : ℕ → ℕ, IsChainPat 1 v 2 π →\n    (∀ j : ℕ, 2 ≤ j → packCount (1+v+2+3) π j =\n      30 * ∏ i ∈ Finset.Icc 3 j, (((i-2)*(1+v+2+3) + 5)^2)) ∧\n    (∀ j : ℕ, 3 ≤ j → (6*j-7)^2 =\n      121 * Nat.choose (j-3) 0 + 168 * Nat.choose (j-3) 1 + 72 * Nat.choose (j-3) 2)\n",
+   "target_sha256": "948723af0cf604234f604c97b9b7b2f091733de297823356e52da1c992770c89",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "948723af0cf604234f604c97b9b7b2f091733de297823356e52da1c992770c89",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:51:47.897048887Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same as c1: pattern of form (chain), d=u+v+t+3, a_j the packing count. Here u=1,t=2 so d=v+6.",
+     "domains": "v,j natural numbers.",
+     "quantifiers": "For all v>=0 and all patterns of form (chain) with u=1,t=2: for all j>=2, a_j=30 prod_{i=3}^j((i-2)d+5)^2; for j>=3, (6j-7)^2 = 121C(j-3,0)+168C(j-3,1)+72C(j-3,2) (the factor for 135289467, d=6).",
+     "assumptions": "u=1, t=2, pattern of form (chain).",
+     "conclusions": "The product formula with empty product at j=2 (a_2=30), and the binomial expansion of the successive factor for 135289467.",
+     "boundaries": "j=2 gives empty product, a_2=30; j=1 excluded (a_1=1 separately). binomial with n<k is 0.",
+     "nonvacuity": "135289467 is an instance with (u,v,t)=(1,0,2), d=6.",
+     "why_useful": "This is the product formula reported by BKS (item 10) for 135289467.",
+     "prerequisites": "Main theorem (c1); identity C(N+3,2)+C(N+4,2)=(N+3)^2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Perfect square factors in the packing counts of a family of chain-form patterns",
+     "statement": "Use the notation of the three-gap family: $d=u+v+t+3$, chain-form patterns of length $d+3$ (increasing first and last triples, value order $A\\,U\\,B\\,V\\,D\\,C\\,E\\,F\\,T$ with $|U|=u$, $|V|=v$, $|T|=t$), and $a_j$ the number of permutations of length $jd+3$ whose length-$(d+3)$ windows starting at $1,1+d,\\dots,1+(j-1)d$ are all order-isomorphic to the pattern. Take $u=1$, $t=2$ (so $d=v+6$) and any $v\\ge0$. Then for all $j\\ge2$, $$a_j=30\\prod_{i=3}^{j}\\big((i-2)d+5\\big)^2$$ (empty product at $j=2$, so $a_2=30$). For the pattern 135289467 ($v=0$, $d=6$) the successive factor for $j\\ge3$ is $(6j-7)^2$, and $(6j-7)^2=121\\binom{j-3}{0}+168\\binom{j-3}{1}+72\\binom{j-3}{2}$.",
+     "motivation": "This is the product formula for 135289467 reported from data by Blitvić, Kammoun and Steingrímsson (§7, item 10); the note proves it and shows it holds for every gap length $v$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a consequence of their ratio theorem. The formula was reported from data by Blitvić–Kammoun–Steingrímsson.",
+     "contribution": "Specializing the ratio formula to $u=1$, $t=2$ gives $\\binom{N+3}{2}+\\binom{N+4}{2}$ with $N=(j-2)d+2$. The identity $\\binom{N+3}{2}+\\binom{N+4}{2}=(N+3)^2$ turns this into the square $((j-2)d+5)^2$. Multiplying from $a_2=30$ gives the product; for $d=6$ the factor is $(6j-7)^2$, and its binomial expansion is checked directly."
+    },
+    "zh": {
+     "title": "链形模式族装填计数中的完全平方因子",
+     "statement": "沿用三间隙族的记号:$d=u+v+t+3$,长度为 $d+3$ 的链形模式(前三个与后三个位置的取值各自递增,取值顺序为 $A\\,U\\,B\\,V\\,D\\,C\\,E\\,F\\,T$,$|U|=u$,$|V|=v$,$|T|=t$),$a_j$ 为长度为 $jd+3$ 的排列中,起点为 $1,1+d,\\dots,1+(j-1)d$ 的长度为 $d+3$ 的窗口都与该模式序同构的排列个数。取 $u=1$,$t=2$(故 $d=v+6$),$v\\ge0$ 任意。则对所有 $j\\ge2$,$$a_j=30\\prod_{i=3}^{j}\\big((i-2)d+5\\big)^2$$(当 $j=2$ 时为空积,故 $a_2=30$)。对模式 135289467($v=0$,$d=6$),$j\\ge3$ 时逐次因子为 $(6j-7)^2$,且 $(6j-7)^2=121\\binom{j-3}{0}+168\\binom{j-3}{1}+72\\binom{j-3}{2}$。",
+     "motivation": "这是 Blitvić、Kammoun 与 Steingrímsson 由数据报告的 135289467 的乘积公式(§7 第 10 项);本文给出证明,并说明它对每个间隙长度 $v$ 都成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其比值定理的推论证明。该公式最初由 Blitvić–Kammoun–Steingrímsson 由数据报告。",
+     "contribution": "将比值公式特化到 $u=1,t=2$,得到 $N=(j-2)d+2$ 时的 $\\binom{N+3}{2}+\\binom{N+4}{2}$。恒等式 $\\binom{N+3}{2}+\\binom{N+4}{2}=(N+3)^2$ 使其成为平方 $((j-2)d+5)^2$。从 $a_2=30$ 起连乘即得乘积公式;当 $d=6$ 时因子为 $(6j-7)^2$,其二项式展开可直接验证。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete corollary with explicit squares, good for checking the main formula on small cases.",
+     "zh": "带显式平方的具体推论,适合在小例子上检验主公式。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-41decb96499c9b49d1c2b074"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct is the product formula for every chain pattern with u=1, t=2 and every v. It holds for j>=2, with d=1+v+2+3 and an empty product (a_2=30) at j=2, matching the corollary exactly. The second conjunct is the stated binomial expansion, correct in ℕ because 6j>=18. The only loss is that the specific pattern 135289467 is not named in the second conjunct. The first conjunct at v=0 gives the factor, so the corollary's content is fully captured."
+   },
+   "provenance": {
+    "whole_key": "def721f21cc5222826c57450edafd0c066bd44fe673f5ee4d3efa2b6477c35a8",
+    "child_key": "8c27bdc935c9f278acc903ec353a0ac34d0f66c34791e93a1c485e4f0b543294",
+    "whole_proposal_sha256": "3d62516c85c7f3ef3aba87e5ae74d328e861b100b85001dcd5a58f8e71ea515a",
+    "whole_audit_sha256": "6753b07c37573b9278f8262b1c71926b65e7757f69f63fb7bc6ee59334297317",
+    "proposal_sha256": "1f3c515fd8868db79b1f271ebf831743f51e73bc4a6cf6b5c61ed3dd37d7e55c",
+    "audit_sha256": "d997812cf7c696d055618bb1706cfd6a6b803c1b9764122cac273a19bec162d4"
+   }
+  },
+  {
+   "id": "direct-f54a3725c49f4cd0f52d5168",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "754cf3d02ea1c6eb28ac5f8979d7322bba4bf856773f827f63e5b27e46c17536",
+    "bytes": 10866,
+    "locator": "quote_1: bytes 6212..6412 sha256 bb158111ff6030882badc8aa83024c9a7de7af088fa1215d7a2669fc9301a13e"
+   },
+   "lean": "import Mathlib\n\n-- Pattern of form (chain): positions 0-indexed, K = u+v+t+6; A,B,C = 0,1,2; D,E,F = K-3,K-2,K-1.\n-- Increasing order of positions is A U B V D C E F T, i.e. value ranks (0-indexed):\n-- A=0, B=u+1, D=u+v+2, C=u+v+3, E=u+v+4, F=u+v+5; middle positions get the remaining values arbitrarily.\ndef IsChainPat (u v t : ℕ) (π : ℕ → ℕ) : Prop :=\n  Set.BijOn π (Set.Iio (u+v+t+6)) (Set.Iio (u+v+t+6)) ∧\n  π 0 = 0 ∧ π 1 = u+1 ∧ π 2 = u+v+3 ∧\n  π (u+v+t+3) = u+v+2 ∧ π (u+v+t+4) = u+v+4 ∧ π (u+v+t+5) = u+v+5\n\n-- a_j: permutations of length j*d+3 whose windows of length d+3 starting at (0-indexed) i*d,\n-- i<j, are order-isomorphic to the pattern π (other occurrences allowed).\nnoncomputable def packCount (d : ℕ) (π : ℕ → ℕ) (j : ℕ) : ℕ :=\n  Nat.card {σ : Equiv.Perm (Fin (j*d+3)) //\n    ∀ i < j, ∀ x < d+3, ∀ y < d+3, ∀ (hx : i*d+x < j*d+3) (hy : i*d+y < j*d+3),\n      (σ ⟨i*d+x, hx⟩ < σ ⟨i*d+y, hy⟩ ↔ π x < π y)}\n\n-- Packing poset order: transitive closure of the window relations (position a below b\n-- if both lie in one window i and the pattern value at a is smaller).\ndef winRel (d : ℕ) (π : ℕ → ℕ) (j : ℕ) (a b : ℕ) : Prop :=\n  ∃ i < j, ∃ x < d+3, ∃ y < d+3, a = i*d+x ∧ b = i*d+y ∧ π x < π y\n\ndef packLt (d : ℕ) (π : ℕ → ℕ) (j : ℕ) : ℕ → ℕ → Prop :=\n  Relation.TransGen (winRel d π j)\n\n-- separator: comparable to all positions, with a nonchain (two distinct incomparable\n-- elements) strictly below it and one strictly above it.\ndef IsSeparator (d : ℕ) (π : ℕ → ℕ) (j s : ℕ) : Prop :=\n  s < j*d+3 ∧\n  (∀ x < j*d+3, x = s ∨ packLt d π j x s ∨ packLt d π j s x) ∧\n  (∃ x y, packLt d π j x s ∧ packLt d π j y s ∧ x ≠ y ∧\n      ¬ packLt d π j x y ∧ ¬ packLt d π j y x) ∧\n  (∃ x y, packLt d π j s x ∧ packLt d π j s y ∧ x ≠ y ∧\n      ¬ packLt d π j x y ∧ ¬ packLt d π j y x)\n\ndef wishpool_target_prop : Prop :=\n  ∀ u v t : ℕ, ∀ π : ℕ → ℕ, IsChainPat u v t π →\n    (t = 0 → ∀ j : ℕ, 1 ≤ j → packCount (u+v+t+3) π j = (u+1)^(j-1)) ∧\n    (∀ j : ℕ, 3 ≤ j →\n      ((∃ s, IsSeparator (u+v+t+3) π j s) ↔ 0 < u))\n",
+   "target_sha256": "92e7f92bf83a14e1ef4ad5d6dfa1f048c2ebf35d46ffdeb97b9e1d8fa8265d13",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "92e7f92bf83a14e1ef4ad5d6dfa1f048c2ebf35d46ffdeb97b9e1d8fa8265d13",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:51:55.769215512Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Packing poset on positions of the jd+3 permutation: transitive closure of the relations 'a<b if both in a window and the pattern value at a is smaller'. A separator is an element comparable to all positions with a nonchain (two distinct incomparable elements) among the elements below it and among those above it.",
+     "domains": "u,v,t,j natural numbers; pattern of form (chain).",
+     "quantifiers": "For all u,v,t and patterns of form (chain): if t=0 then for all j>=1 a_j=(u+1)^(j-1); for all t and all j>=3, (exists separator) iff u>0.",
+     "assumptions": "Pattern of form (chain); j>=3 for the separator statement.",
+     "conclusions": "a_j=(u+1)^{j-1} when t=0; separator exists iff u>0.",
+     "boundaries": "u=0: the poset is a chain below the rest (no separator); t=0,u=0 gives a chain. j=1,2 excluded from separator part.",
+     "nonvacuity": "Instances exist for all u,v,t (e.g. 135289467 with u=1,t=2 has a separator E_1).",
+     "why_useful": "Gives infinitely many patterns with pure power sequences and decides the existence of separators (BKS item 5).",
+     "prerequisites": "Main theorem (c1) for the t=0 part; poset structure of chains (chain) for the separator part."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Pure power sequences when the last gap is empty, and when separators exist",
+     "statement": "Use the notation of the three-gap family: $d=u+v+t+3$, chain-form patterns of length $d+3$, and $a_j$ the number of permutations of length $jd+3$ whose length-$(d+3)$ windows starting at $1,1+d,\\dots,1+(j-1)d$ are all order-isomorphic to the pattern. The packing poset on the positions of a permutation of length $jd+3$ is the transitive closure of the relations 'position $a$ lies below position $b$' whenever both lie in one window and the pattern value at $a$ is smaller than at $b$. A separator is a position comparable to every position such that the set of positions below it and the set above it each contain two distinct incomparable elements (neither is a chain). Claims: (i) if $t=0$ then $a_j=(u+1)^{j-1}$ for all $j\\ge1$; (ii) for every $u,v,t$ and every $j\\ge3$, the poset has a separator if and only if $u>0$.",
+     "motivation": "Separators are the structure that makes linear-extension counts of a packing poset factor into products (BKS §7, item 5). The note decides exactly when they occur in this family and exhibits infinitely many patterns with pure power sequences.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The notion of separator is from Blitvić–Kammoun–Steingrímsson (§7, item 5); the power-sequence classification is attributed in the note to the cited power-sequence note.",
+     "contribution": "For $t=0$ the ratio formula of the main theorem reduces to the constant $u+1$, giving the power sequence. For the separator statement the structure of the poset for chain-form patterns is analysed: when $u>0$ a corner element is comparable to everything with nonchains on both sides, and when $u=0$ no such element exists."
+    },
+    "zh": {
+     "title": "最后一个间隙为空时的纯幂次序列,以及分隔元何时存在",
+     "statement": "沿用三间隙族的记号:$d=u+v+t+3$,长度为 $d+3$ 的链形模式,$a_j$ 为长度为 $jd+3$ 的排列中,起点为 $1,1+d,\\dots,1+(j-1)d$ 的长度为 $d+3$ 的窗口都与该模式序同构的排列个数。长度为 $jd+3$ 的排列的位置上的装填偏序,是如下关系的传递闭包:当 $a,b$ 同在某个窗口内且模式在 $a$ 处的值小于在 $b$ 处的值时,称位置 $a$ 低于位置 $b$。分隔元是与所有位置都可比的位置,并且其下方位置集合与上方位置集合各自含两个互不可比的不同元素(即都不是链)。结论:(i) 若 $t=0$,则对所有 $j\\ge1$,$a_j=(u+1)^{j-1}$;(ii) 对任意 $u,v,t$ 与任意 $j\\ge3$,该偏序有分隔元当且仅当 $u>0$。",
+     "motivation": "分隔元是使装填偏序的线性延拓数分解为乘积的结构(BKS §7 第 5 项)。本文准确判定了该模式族中何时出现分隔元,并给出无穷多个具有纯幂次序列的模式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。分隔元概念来自 Blitvić–Kammoun–Steingrímsson(§7 第 5 项);幂次序列的分类在文中归功于所引用的幂次序列笔记。",
+     "contribution": "当 $t=0$ 时,主定理的比值公式化为常数 $u+1$,从而得到幂次序列。对分隔元部分,分析链形模式下偏序的结构:当 $u>0$ 时,某个角元素与所有位置可比且两侧都不是链;当 $u=0$ 时不存在这样的元素。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The most approachable target: the $t=0$ case is a direct specialization of the ratio formula and the separator criterion is elementary poset reasoning.",
+     "zh": "最易入手的目标:$t=0$ 情形是比值公式的直接特化,分隔元判据只需初等偏序推理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-41decb96499c9b49d1c2b074"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The t=0 part, a_j=(u+1)^(j-1) for all j>=1, matches the source with packCount as in c1. The poset is the transitive closure of the within-window relations, with the pattern value at a smaller than at b, as in the source. The separator definition (comparable to all positions, with a nonchain on each side) is faithfully encoded. The iff with 0<u is stated for all u,v,t and j>=3, as in the source."
+   },
+   "provenance": {
+    "whole_key": "def721f21cc5222826c57450edafd0c066bd44fe673f5ee4d3efa2b6477c35a8",
+    "child_key": "371235f04affd90700d87d9e75410758a0a9cd552e4ae1aa464a16fddac189b1",
+    "whole_proposal_sha256": "3d62516c85c7f3ef3aba87e5ae74d328e861b100b85001dcd5a58f8e71ea515a",
+    "whole_audit_sha256": "6753b07c37573b9278f8262b1c71926b65e7757f69f63fb7bc6ee59334297317",
+    "proposal_sha256": "9addf75250375c18f59a238fd2b566e5bf2bc4d086e854b1ab2b9d46813c41ac",
+    "audit_sha256": "c4d37ec1156b5cad9259c84e9b543c91dd0128fefe68bc55471ae93aa7d12721"
+   }
+  },
+  {
+   "id": "direct-8aaf4157b90ffa26dcc44300",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "754cf3d02ea1c6eb28ac5f8979d7322bba4bf856773f827f63e5b27e46c17536",
+    "bytes": 10866,
+    "locator": "quote_1: bytes 7353..7609 sha256 5bff442800b9fa1af39c77d00e5761c3cab16fc721221b5bd2c666ed8046f99f"
+   },
+   "lean": "import Mathlib\n\n-- Pattern of form (chain): positions 0-indexed, K = u+v+t+6; A,B,C = 0,1,2; D,E,F = K-3,K-2,K-1.\n-- Increasing order of positions is A U B V D C E F T, i.e. value ranks (0-indexed):\n-- A=0, B=u+1, D=u+v+2, C=u+v+3, E=u+v+4, F=u+v+5; middle positions get the remaining values arbitrarily.\ndef IsChainPat (u v t : ℕ) (π : ℕ → ℕ) : Prop :=\n  Set.BijOn π (Set.Iio (u+v+t+6)) (Set.Iio (u+v+t+6)) ∧\n  π 0 = 0 ∧ π 1 = u+1 ∧ π 2 = u+v+3 ∧\n  π (u+v+t+3) = u+v+2 ∧ π (u+v+t+4) = u+v+4 ∧ π (u+v+t+5) = u+v+5\n\n-- a_j: permutations of length j*d+3 whose windows of length d+3 starting at (0-indexed) i*d,\n-- i<j, are order-isomorphic to the pattern π (other occurrences allowed).\nnoncomputable def packCount (d : ℕ) (π : ℕ → ℕ) (j : ℕ) : ℕ :=\n  Nat.card {σ : Equiv.Perm (Fin (j*d+3)) //\n    ∀ i < j, ∀ x < d+3, ∀ y < d+3, ∀ (hx : i*d+x < j*d+3) (hy : i*d+y < j*d+3),\n      (σ ⟨i*d+x, hx⟩ < σ ⟨i*d+y, hy⟩ ↔ π x < π y)}\n\nopen MeasureTheory in\ndef wishpool_target_prop : Prop :=\n  ∀ v : ℕ, ∀ π : ℕ → ℕ, IsChainPat 1 v 2 π →\n    (¬ ∃ μ : Measure ℝ, ∀ n : ℕ, Integrable (fun x : ℝ => x^n) μ ∧\n        ∫ x, x^n ∂μ = (packCount (1+v+2+3) π (n+1) : ℝ)) ∧\n    (∀ n : ℕ, (packCount (1+v+2+3) π (n+2) : ℝ) / 30 =\n      ∫ p : ℝ × ℝ, (((1+v+2+3 : ℝ))^2 * p.1 * p.2)^n ∂\n        ((ProbabilityTheory.gammaMeasure (1 + 5/((1+v+2+3 : ℕ) : ℝ)) 1).prod\n         (ProbabilityTheory.gammaMeasure (1 + 5/((1+v+2+3 : ℕ) : ℝ)) 1)))\n",
+   "target_sha256": "1a42772ad1854eab021327f935967aee8847e784fe35d193a12c793fe5d40233",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1a42772ad1854eab021327f935967aee8847e784fe35d193a12c793fe5d40233",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T06:52:03.106779470Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same a_j and pattern family as c1 with u=1,t=2, d=v+6. A representing positive measure for (a_{n+1}) is a positive Borel measure mu on R with all x^n integrable and integral x^n dmu = a_{n+1}. gammaMeasure(s,1) is Mathlib's unit-rate gamma law with shape s.",
+     "domains": "v,n natural numbers; mu a measure on R; X,Y independent gamma variables (product measure).",
+     "quantifiers": "For all v and patterns of form (chain) with u=1,t=2: no positive measure mu on R has moments a_{n+1} for all n>=0; and for all n>=0, a_{n+2}/30 = E[(d^2 X Y)^n] with X,Y iid gamma(shape 1+5/d, rate 1).",
+     "assumptions": "u=1,t=2, pattern of form (chain), v>=0 arbitrary.",
+     "conclusions": "Non-representability of (a_{n+1})_{n>=0} on R, and the gamma-product moment formula for the tail.",
+     "boundaries": "n=0 in second part: a_2/30=1=E[1]. Measure may be any positive (finite) Borel measure.",
+     "nonvacuity": "Instances: 135289467 (v=0, d=6); the sequence is nonconstant with a_1=1, a_2=30.",
+     "why_useful": "Shows where the moment sequence must start in this family (Part II asks for moments starting at one window); deleting the first count is necessary and sufficient.",
+     "prerequisites": "Square-factor product formula (c2); gamma moments; Hilbert-space/analytic continuation argument in the proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Moment representation of the square-factor packing counts: impossible from the first term, possible with gamma variables after it",
+     "statement": "Use the notation of the three-gap family: $d=u+v+t+3$, chain-form patterns of length $d+3$, and $a_j$ the number of permutations of length $jd+3$ whose length-$(d+3)$ windows starting at $1,1+d,\\dots,1+(j-1)d$ are all order-isomorphic to the pattern. Take $u=1$, $t=2$ and any $v\\ge0$ (so $d=v+6$). Then (i) there is no positive Borel measure $\\mu$ on $\\mathbb R$ such that $x^n$ is $\\mu$-integrable and $\\int x^n\\,d\\mu=a_{n+1}$ for all $n\\ge0$; (ii) for every $n\\ge0$, $a_{n+2}/30=\\mathbb E[(d^2XY)^n]$, where $X,Y$ are independent unit-rate gamma variables of shape $1+5/d$.",
+     "motivation": "Part II of Blitvić–Kammoun–Steingrímsson asks about moment representations of packing-count sequences. In the square case the answer depends on where the sequence starts: deleting the first count is necessary and sufficient for a moment representation on the real line.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using their product formula and responding to the moment question of Blitvić–Kammoun–Steingrímsson, Part II.",
+     "contribution": "The square product formula expresses $a_{n+2}/30$ through gamma-function ratios, which are the moments of $d^2XY$ for gamma variables of shape $1+5/d$. For non-representability, a Hilbert-space / analytic-continuation argument shows that the sequence starting from $a_1=1$ cannot come from any positive measure on $\\mathbb R$."
+    },
+    "zh": {
+     "title": "平方因子装填计数的矩表示:从首项起不可能,去掉首项后可由伽马随机变量表示",
+     "statement": "沿用三间隙族的记号:$d=u+v+t+3$,长度为 $d+3$ 的链形模式,$a_j$ 为长度为 $jd+3$ 的排列中,起点为 $1,1+d,\\dots,1+(j-1)d$ 的长度为 $d+3$ 的窗口都与该模式序同构的排列个数。取 $u=1$,$t=2$,$v\\ge0$ 任意(故 $d=v+6$)。则 (i) 不存在 $\\mathbb R$ 上的正 Borel 测度 $\\mu$,使得对所有 $n\\ge0$,$x^n$ 关于 $\\mu$ 可积且 $\\int x^n\\,d\\mu=a_{n+1}$;(ii) 对每个 $n\\ge0$,$a_{n+2}/30=\\mathbb E[(d^2XY)^n]$,其中 $X,Y$ 是相互独立、形状参数为 $1+5/d$ 的单位速率伽马随机变量。",
+     "motivation": "Blitvić–Kammoun–Steingrímsson 第二部分询问装填计数序列的矩表示。在平方情形下,答案取决于序列的起点:去掉第一项计数,对于实直线上的矩表示既是必要的也是充分的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,依赖其乘积公式,并回应 Blitvić–Kammoun–Steingrímsson 第二部分提出的矩问题。",
+     "contribution": "平方乘积公式把 $a_{n+2}/30$ 表为伽马函数之比,恰是形状参数 $1+5/d$ 的伽马变量所对应的 $d^2XY$ 的矩。对于不可表示性,利用 Hilbert 空间/解析延拓论证,说明从 $a_1=1$ 起的序列不可能来自 $\\mathbb R$ 上任何正测度。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the square product formula together with moment-problem analysis and gamma-function computations.",
+     "zh": "需要平方乘积公式,并结合矩问题分析与伽马函数计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-06a552bcece5f5bf2778b488"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct says that no measure on ℝ has moments a_{n+1} for all n>=0 (with u=1, t=2, arbitrary v), which is the source's non-representation claim. The second conjunct says that a_{n+2}/30 equals the n-th moment of d^2*X*Y, where X and Y are iid gamma with shape 1+5/d and rate 1, and d=v+6 is cast to ℝ. This matches the tail statement for all n>=0. Both parts are non-vacuous, since a_1=1 and a_2=30, so the sequence is nontrivial."
+   },
+   "provenance": {
+    "whole_key": "def721f21cc5222826c57450edafd0c066bd44fe673f5ee4d3efa2b6477c35a8",
+    "child_key": "3a6d8284757c7146d9840e41855eae0f85e08a2e8773d62ae7563eee358a6b2b",
+    "whole_proposal_sha256": "3d62516c85c7f3ef3aba87e5ae74d328e861b100b85001dcd5a58f8e71ea515a",
+    "whole_audit_sha256": "6753b07c37573b9278f8262b1c71926b65e7757f69f63fb7bc6ee59334297317",
+    "proposal_sha256": "4de15de5afd534f9169a722f2aac3619281d9a077741a6cf9c71e9c42522f7c2",
+    "audit_sha256": "23fa8247ef33fb14343cec82d126adc0490407af943c6683be139c69aafba06a"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

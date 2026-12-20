@@ -1,0 +1,282 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "vasilev-2026-cycle-cube-interior-maximizers",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25434923-all-maximizers-in-vasilev-s-edge-isoperimetric-problem-for-powers-of-cycles",
+  "revision": "191cb325236f03e2a56b3701043585939f813240",
+  "tree": "f535e33b8d77b57f0281ed0cc72fad2d84612a50"
+ },
+ "archive_sha256": "2dcfe638c41554fc35bae406804982fcaeb1e39f5ca64ed3365c94b323c63a35",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25434923\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25434924\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6078, \"sha256\": \"2dcfe638c41554fc35bae406804982fcaeb1e39f5ca64ed3365c94b323c63a35\", \"url\": \"/api/v1/collected-papers/vasilev-2026-cycle-cube-interior-maximizers/files/source?version=1\"}, \"work\": \"vasilev-2026-cycle-cube-interior-maximizers\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-405e98fdd6ffcc5254205d97",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "953bcc186b9dc16659e2b3870f383da8ba1c7b805af053cc1beaf11c4771c322",
+    "bytes": 10482,
+    "locator": "quote_1: bytes 2411..2919 sha256 9b916188d8687144427626645bb2f104e659b4ac56a18087dcb9e4db32094ce7"
+   },
+   "lean": "import Mathlib\n\n-- cyclic distance between residues a, b (as naturals < n) on the n-cycle\ndef cdist (n a b : ℕ) : ℕ :=\n  min (Int.natAbs ((a : ℤ) - b)) (n - Int.natAbs ((a : ℤ) - b))\n\n-- e(U): number of induced edges of U in C_n^s (join distinct residues at cyclic distance ≤ s)\ndef edgeCnt (n s : ℕ) (U : Finset (Fin n)) : ℕ :=\n  ((U ×ˢ U).filter (fun p => p.1 < p.2 ∧ cdist n p.1.val p.2.val ≤ s)).card\n\n-- cyclic interval: consecutive residues\ndef IsCycInterval (n : ℕ) (U : Finset (Fin n)) : Prop :=\n  ∃ a : ℕ, ∀ x : Fin n, x ∈ U ↔ ∃ i < U.card, x.val = (a + i) % n\n\n-- W: smaller colour class (U in a tie)\ndef smallSide (n : ℕ) (U : Finset (Fin n)) : Finset (Fin n) :=\n  if U.card ≤ n - U.card then U else Uᶜ\n\ndef wishpool_target_prop : Prop :=\n  ∀ n s : ℕ, 2 ≤ n → 1 ≤ s → s < n → ∀ k : ℕ, k ≤ n →\n    (n ≤ 2 * s + 1 → ∀ U : Finset (Fin n), U.card = k → edgeCnt n s U = k.choose 2) ∧\n    (2 * s + 2 ≤ n →\n      let r := min k (n - k)\n      let M := if r ≤ s + 1 then s * (k - r) + r.choose 2 else s * k - (s + 1).choose 2\n      (∀ U : Finset (Fin n), U.card = k → edgeCnt n s U ≤ M) ∧\n      (∃ U : Finset (Fin n), U.card = k ∧ edgeCnt n s U = M) ∧\n      (r ≤ s + 1 → ∀ U : Finset (Fin n), U.card = k →\n        (edgeCnt n s U = M ↔ ∀ a ∈ smallSide n U, ∀ b ∈ smallSide n U, cdist n a.val b.val ≤ s)) ∧\n      (s + 1 ≤ r → 2 * s + 3 ≤ n → ∀ U : Finset (Fin n), U.card = k →\n        (edgeCnt n s U = M ↔ IsCycInterval n U)) ∧\n      (s + 1 ≤ r → n = 2 * s + 2 → ∀ U : Finset (Fin n), U.card = k →\n        (edgeCnt n s U = M ↔ ∀ a : Fin n, ∀ b : Fin n, cdist n a.val b.val = s + 1 →\n          ((a ∈ U ∧ b ∉ U) ∨ (a ∉ U ∧ b ∈ U)))))\n",
+   "target_sha256": "c4518b97ac890ddf38587dcf984adc85dff36ae1e9a70c13cb87b5db140eb38f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c4518b97ac890ddf38587dcf984adc85dff36ae1e9a70c13cb87b5db140eb38f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:13:23.888614329Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Cyclic distance on Z_n: d(a,b)=min(|a-b|, n-|a-b|) for residues in {0..n-1}. C_n^s joins distinct residues with d<=s. e(U) is the number of induced edges of U. A cyclic interval is a set of consecutive residues. W is the smaller of U and its complement (U in a tie), r=|W|.",
+     "domains": "n,s,k natural numbers with n>=2, 1<=s<n, 0<=k<=n; U a k-subset of Z_n.",
+     "quantifiers": "For all n,s,k as above: (i) if n<=2s+1 every k-set has C(k,2) edges; (ii) if n>=2s+2: for all U of size k, e(U)<=M_s(n,k), some U attains it, and the stated equality characterizations hold for all U of size k.",
+     "assumptions": "1<=s<n, n>=2, 0<=k<=n; case split n<=2s+1 versus n>=2s+2; equality characterizations: r<=s+1 (clique on W); r>=s+1 and n>=2s+3 (intervals); r>=s+1 and n=2s+2 (antipodal transversals).",
+     "conclusions": "M_s(n,k)=s(k-r)+C(r,2) if r<=s+1, and sk-C(s+1,2) if r>s+1, is the maximum of e(U); for r<=s+1 equality iff all pairs in W are at cyclic distance <=s; for r>=s+1 maximizers are exactly the cyclic intervals if n>=2s+3, and exactly the sets containing exactly one vertex of each antipodal pair if n=2s+2.",
+     "boundaries": "r=s+1 is covered by both formulas (they agree) and by all applicable equality statements; k=0 or k=n has r=0; n=2s+2 only has k=s+1 in the r>=s+1 range; n<=2s+1 gives the complete graph.",
+     "nonvacuity": "Explicit instance: s=2, n=6 (Vasilev's example {1,3,5} in the square of the six-cycle); intervals exist for every k; antipodal transversals exist at n=2s+2.",
+     "why_useful": "Answers Vasilev's open question by classifying all edge-isoperimetric maximizers in powers of cycles.",
+     "prerequisites": "Vasilev's Theorem 1 (interval maximality, cited); degree-sum identity; vertex-deletion reduction to order 2s+3 (proved in the note)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Classification of all maximizers of induced edges in powers of a cycle",
+     "statement": "Let $C_n^s$ be the graph on $\\mathbb{Z}_n$ joining distinct residues at cyclic distance $d(a,b)=\\min(|a-b|,n-|a-b|)\\le s$, with $1\\le s<n$, $n\\ge2$. For $U\\subseteq\\mathbb{Z}_n$ with $|U|=k$ let $e(U)$ be the number of edges induced by $U$. Let $W$ be the smaller of $U$ and its complement ($U$ in a tie) and $r=|W|=\\min(k,n-k)$. If $n\\le 2s+1$, every $k$-set has $\\binom k2$ edges. If $n\\ge 2s+2$, then $e(U)\\le M_s(n,k)$ for all $U$, with equality attained, where $M_s(n,k)=s(k-r)+\\binom r2$ if $r\\le s+1$ and $M_s(n,k)=sk-\\binom{s+1}2$ if $r>s+1$. For $r\\le s+1$, equality holds exactly when all pairs in $W$ are at cyclic distance at most $s$. For $r\\ge s+1$ the second formula also applies, and the maximizers are exactly the cyclic intervals (sets of consecutive residues) if $n\\ge2s+3$, and exactly the sets containing one vertex from each antipodal pair if $n=2s+2$.",
+     "motivation": "Vasilev showed that $k$ consecutive vertices maximize the number of induced edges in the $s$-th power of the $n$-cycle, and asked which sets are maximizers. This is an edge-isoperimetric problem on cycle powers.",
+     "credit": "Proved by Ma and Zhang (this note), building on Vasilev's Theorem 1 and answering the open question posed after it.",
+     "contribution": "The proof reduces by vertex deletion to order $2s+3$, using Vasilev's interval maximality (cited) and a degree-sum identity. It gives the exact maximum for every $k$ and identifies all equality cases: cliques on the small side, intervals, and antipodal transversals at $n=2s+2$."
+    },
+    "zh": {
+     "title": "圈的幂中诱导边数最大化集合的完全分类",
+     "statement": "设 $C_n^s$ 为顶点集 $\\mathbb{Z}_n$ 上的图，两个不同剩余类当循环距离 $d(a,b)=\\min(|a-b|,n-|a-b|)\\le s$ 时相连，其中 $1\\le s<n$，$n\\ge2$。对 $|U|=k$ 的 $U\\subseteq\\mathbb{Z}_n$，记 $e(U)$ 为 $U$ 诱导的边数。令 $W$ 为 $U$ 与其补集中较小者（相等时取 $U$），$r=|W|=\\min(k,n-k)$。若 $n\\le 2s+1$，则每个 $k$ 元集恰有 $\\binom k2$ 条边。若 $n\\ge 2s+2$，则对所有 $U$ 有 $e(U)\\le M_s(n,k)$ 且可取等，其中当 $r\\le s+1$ 时 $M_s(n,k)=s(k-r)+\\binom r2$，当 $r>s+1$ 时 $M_s(n,k)=sk-\\binom{s+1}2$。当 $r\\le s+1$ 时，等号成立当且仅当 $W$ 中所有点对的循环距离至多为 $s$。当 $r\\ge s+1$ 时第二个公式同样适用，且最大化集合恰为：$n\\ge2s+3$ 时的循环区间（连续剩余类构成的集合）；$n=2s+2$ 时从每对对径点中恰取一个顶点的集合。",
+     "motivation": "Vasilev 证明了 $n$ 圈的 $s$ 次幂中取 $k$ 个连续顶点可使诱导边数最大，并问哪些集合是最大化集合。这是圈的幂上的边等周问题。",
+     "credit": "由 Ma 与 Zhang（本文）证明，建立在 Vasilev 的定理 1 之上，回答了其后提出的开放问题。",
+     "contribution": "证明通过顶点删除归约到阶数 $2s+3$，使用 Vasilev 的区间最大性（引用）和度数和恒等式。它给出每个 $k$ 的精确最大值，并确定所有取等情形：小侧为团、区间，以及 $n=2s+2$ 时的对径横截集。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The main classification theorem with several equality cases and a vertex-deletion proof; the hardest target.",
+     "zh": "主分类定理，含多种取等情形并需顶点删除证明，是最难的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "cdist uses min(|a-b|, n-|a-b|) on residues < n, and edgeCnt counts pairs p.1<p.2 with distance <= s, which is e(U) in C_n^s. M is built from r = min k (n-k), which equals |W|, so the tie convention does not matter for M. The natural subtractions k-r and s*k - C(s+1,2) are safe in the branches where they are used. The Lean states every part of Theorem 1: the clique case, the bound with attainment, the r<=s+1 equality test on smallSide (U in a tie, as in the source), the interval characterization for s+1<=r and n>=2s+3, and the antipodal transversal characterization for n=2s+2. The antipodal clause uses 'distance = s+1', which at n=2s+2 means antipodal pairs, and it requires exactly one endpoint of each pair in U. The boundary cases r=s+1, k=0 and k=n behave as in the source: the empty set is vacuously an interval and is covered by the r<=s+1 clause."
+   },
+   "provenance": {
+    "whole_key": "09202687627afa6188e4aace06cac622f6723312fd4c53c6b6efa32d03516c16",
+    "child_key": "047d7e65564fd9576e0ceead98e9b2a0073e765a96b0abfdbce632f521ee496a",
+    "whole_proposal_sha256": "2a57fc9dbab2fed4c1454b31d40554962625fe4ba246f36450fd24d135d102a2",
+    "whole_audit_sha256": "04c63b7e2135aaa5a19daf3f7808e442d5affcbb957b985395d5b0c25f7a8ec5",
+    "proposal_sha256": "db5523d50733a101fee8c2a0f68d3336577cd09ac1f1d5372da59358bd339807",
+    "audit_sha256": "82a614cebea14ff46a38fa25d226a326e39a8a8aff4cbd79cd1156fa2414b13b"
+   }
+  },
+  {
+   "id": "direct-63ade5b9ec250fc88e8b78f1",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "953bcc186b9dc16659e2b3870f383da8ba1c7b805af053cc1beaf11c4771c322",
+    "bytes": 10482,
+    "locator": "quote_1: bytes 5498..5593 sha256 814105b7f1797cfa180cf31f5af69bd9f2d31ecf7cc4b2833b06e03b376988cf"
+   },
+   "lean": "import Mathlib\n\n-- cyclic distance between residues a, b (as naturals < n) on the n-cycle\ndef cdist (n a b : ℕ) : ℕ :=\n  min (Int.natAbs ((a : ℤ) - b)) (n - Int.natAbs ((a : ℤ) - b))\n\n-- e(U): number of induced edges of U in C_n^s\ndef edgeCnt (n s : ℕ) (U : Finset (Fin n)) : ℕ :=\n  ((U ×ˢ U).filter (fun p => p.1 < p.2 ∧ cdist n p.1.val p.2.val ≤ s)).card\n\n-- cyclic interval: consecutive residues\ndef IsCycInterval (n : ℕ) (U : Finset (Fin n)) : Prop :=\n  ∃ a : ℕ, ∀ x : Fin n, x ∈ U ↔ ∃ i < U.card, x.val = (a + i) % n\n\ndef wishpool_target_prop : Prop :=\n  ∀ n s k : ℕ, 1 ≤ s → 2 * s + 3 ≤ n → s + 1 ≤ k → k + s + 1 ≤ n →\n    (∀ U : Finset (Fin n), U.card = k → ¬ IsCycInterval n U →\n        edgeCnt n s U ≤ s * k - (s + 1).choose 2 - 1) ∧\n    (∃ U : Finset (Fin n), U.card = k ∧ ¬ IsCycInterval n U ∧\n        edgeCnt n s U = s * k - (s + 1).choose 2 - 1)\n",
+   "target_sha256": "8457ede859031b92750a34ac4dca983faa9f082c7a57bc83fe29885c2bc65083",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8457ede859031b92750a34ac4dca983faa9f082c7a57bc83fe29885c2bc65083",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:13:30.622463348Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Cyclic distance on Z_n: d(a,b)=min(|a-b|, n-|a-b|). C_n^s joins distinct residues with d<=s; e(U) counts induced edges; a non-interval is a set not consisting of consecutive residues.",
+     "domains": "n,s,k natural numbers, s>=1; U a k-subset of Z_n.",
+     "quantifiers": "For all n,s,k in range: every non-interval k-set has e(U)<=sk-C(s+1,2)-1, and some non-interval k-set attains it.",
+     "assumptions": "n>=2s+3 and s+1<=k<=n-s-1.",
+     "conclusions": "The maximum of e(U) over non-interval k-sets equals sk-C(s+1,2)-1.",
+     "boundaries": "k=s+1 and k=n-s-1 included.",
+     "nonvacuity": "The set {0,...,k-2,k} is a non-interval; the range is nonempty e.g. n=2s+3, k=s+1.",
+     "why_useful": "Shows the gap of exactly one edge between intervals and the best other sets.",
+     "prerequisites": "Main theorem (c1) for the upper bound; explicit replacement construction for attainment."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The best non-interval has exactly one fewer edge",
+     "statement": "Let $n\\ge2s+3$, $s\\ge1$ and $s+1\\le k\\le n-s-1$. Among all $k$-subsets of $\\mathbb{Z}_n$ that are not cyclic intervals, the maximum number of edges induced in $C_n^s$ equals $sk-\\binom{s+1}2-1$. That is, every non-interval $k$-set has at most this many induced edges, and some non-interval attains it.",
+     "motivation": "It measures the gap between the interval maximizers and all other sets: exactly one edge.",
+     "credit": "Proved by Ma and Zhang, deduced from their main classification theorem.",
+     "contribution": "The upper bound follows from the classification, since non-intervals cannot attain $sk-\\binom{s+1}2$. Attainment uses an explicit replacement construction, such as $\\{0,\\dots,k-2,k\\}$, which loses exactly one edge."
+    },
+    "zh": {
+     "title": "最佳非区间集合恰少一条边",
+     "statement": "设 $n\\ge2s+3$，$s\\ge1$，$s+1\\le k\\le n-s-1$。在 $\\mathbb{Z}_n$ 的所有不是循环区间的 $k$ 元子集中，$C_n^s$ 中诱导边数的最大值等于 $sk-\\binom{s+1}2-1$。即每个非区间 $k$ 元集至多有这么多诱导边，且某个非区间集合可取到。",
+     "motivation": "它刻画了区间最大化集合与其他集合之间恰好相差一条边的间隙。",
+     "credit": "由 Ma 与 Zhang 证明，由其主分类定理推出。",
+     "contribution": "上界由分类定理得出，因为非区间不能达到 $sk-\\binom{s+1}2$。可达性通过显式的替换构造（如 $\\{0,\\dots,k-2,k\\}$）得到，恰损失一条边。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the classification with a simple explicit construction.",
+     "zh": "分类定理的简短推论，构造简单明确。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-405e98fdd6ffcc5254205d97"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses 1<=s, n>=2s+3, s+1<=k<=n-s-1 are encoded exactly (k+s+1<=n). The upper bound for every non-interval k-set and the attainment by some non-interval k-set together say that the maximum over non-intervals is sk-C(s+1,2)-1. The same IsCycInterval and edgeCnt as in c1 are used, and the natural subtraction is safe because sk >= s(s+1) > C(s+1,2)+1 in range. The statement is non-vacuous, since non-intervals exist in this range."
+   },
+   "provenance": {
+    "whole_key": "09202687627afa6188e4aace06cac622f6723312fd4c53c6b6efa32d03516c16",
+    "child_key": "fc0392a4cd732e1bab48c9890365142b6c957218798f2c93609369f92b71a264",
+    "whole_proposal_sha256": "2a57fc9dbab2fed4c1454b31d40554962625fe4ba246f36450fd24d135d102a2",
+    "whole_audit_sha256": "04c63b7e2135aaa5a19daf3f7808e442d5affcbb957b985395d5b0c25f7a8ec5",
+    "proposal_sha256": "fc60d9d6ceaad41b968ecb9676f43f18354819a0da5e771ecac992cdbee3350e",
+    "audit_sha256": "6911e8e871b2c7049579a482d1e0f83db1c98c6ca94b829393c71d3f8a382efa"
+   }
+  },
+  {
+   "id": "direct-b3d36ff8bc605135c716be55",
+   "candidate": "c3",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "953bcc186b9dc16659e2b3870f383da8ba1c7b805af053cc1beaf11c4771c322",
+    "bytes": 10482,
+    "locator": "quote_1: bytes 6660..6715 sha256 9842e0e63659187234c3e25126d820aed551f3ac30bffe5a04ab0f426ac1f284"
+   },
+   "lean": "import Mathlib\n\n-- cyclic distance between residues a, b (as naturals < n) on the n-cycle\ndef cdist (n a b : ℕ) : ℕ :=\n  min (Int.natAbs ((a : ℤ) - b)) (n - Int.natAbs ((a : ℤ) - b))\n\n-- e(U): induced edges of U in C_n^s\ndef edgeCnt (n s : ℕ) (U : Finset (Fin n)) : ℕ :=\n  ((U ×ˢ U).filter (fun p => p.1 < p.2 ∧ cdist n p.1.val p.2.val ≤ s)).card\n\n-- colour of position i (read modulo n): \"in U\" iff i mod n lies in U\ndef colAt (n : ℕ) (U : Finset (Fin n)) (i : ℕ) : Prop :=\n  ∃ h : i % n < n, (⟨i % n, h⟩ : Fin n) ∈ U\n\nopen Classical in\n-- b: number of runs of U (the specified colour); there are 2b runs in all\nnoncomputable def runsB (n : ℕ) (U : Finset (Fin n)) : ℕ :=\n  ((Finset.range n).filter (fun i => colAt n U i ∧ ¬ colAt n U (i + n - 1))).card\n\nopen Classical in\n-- T: number of runs (either colour) of length ≥ 3, counted at their first vertex\nnoncomputable def runsT (n : ℕ) (U : Finset (Fin n)) : ℕ :=\n  ((Finset.range n).filter (fun i =>\n    (colAt n U (i + n - 1) ↔ ¬ colAt n U i) ∧ (colAt n U (i + 1) ↔ colAt n U i) ∧\n    (colAt n U (i + 2) ↔ colAt n U i))).card\n\nopen Classical in\n-- L: boundaries (between positions i-1 and i) between two runs both of length ≥ 2\nnoncomputable def boundL (n : ℕ) (U : Finset (Fin n)) : ℕ :=\n  ((Finset.range n).filter (fun i =>\n    (colAt n U (i + n - 1) ↔ ¬ colAt n U i) ∧ (colAt n U (i + 1) ↔ colAt n U i) ∧\n    (colAt n U (i + n - 2) ↔ colAt n U (i + n - 1)))).card\n\n-- 3k - e(U) = 2b + T + L, written without subtraction\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, 4 ≤ k → k + 4 ≤ n → ∀ U : Finset (Fin n), U.card = k →\n    3 * k = edgeCnt n 3 U + (2 * runsB n U + runsT n U + boundL n U)\n",
+   "target_sha256": "d948877cddb7f9a73634fe83b7395ddd11750e4f9c816b5a3e572cabc577468d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d948877cddb7f9a73634fe83b7395ddd11750e4f9c816b5a3e572cabc577468d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:13:37.902146030Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C_n^3 joins residues at cyclic distance <=3. Colour U and its complement differently; runs are maximal cyclic strings of one colour. b = number of runs of U (so 2b runs in all); T = number of runs (either colour) of length >=3; L = number of boundaries between adjacent runs both of length >=2.",
+     "domains": "n,k natural numbers, U a k-subset of Z_n.",
+     "quantifiers": "For all n,k with 4<=k<=n-4 and all k-sets U.",
+     "assumptions": "4<=k<=n-4 (so n>=8), |U|=k.",
+     "conclusions": "3k-e(U)=2b+T+L.",
+     "boundaries": "k=4 and k=n-4 included; an interval gives b=1, T=2, L=2 and loss 6.",
+     "nonvacuity": "Intervals with n>=8 satisfy the hypotheses and give 3k-(3k-6)=6=2+2+2.",
+     "why_useful": "Explicit combinatorial formula for the deficit of every set in the cube range.",
+     "prerequisites": "Degree-sum identity D=3k-e(U); arc counting argument in the proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Local loss formula for the cube of a cycle",
+     "statement": "Let $4\\le k\\le n-4$ and $U\\subseteq\\mathbb{Z}_n$ with $|U|=k$, in $C_n^3$ (distance at most 3). Colour $U$ and its complement differently; runs are maximal cyclic strings of one colour. Let $b$ be the number of runs of $U$ (so there are $2b$ runs in all), $T$ the number of runs of either colour of length at least 3, and $L$ the number of boundaries between adjacent runs that both have length at least 2. Then $3k-e(U)=2b+T+L$, i.e. $3k=e(U)+2b+T+L$.",
+     "motivation": "It gives an explicit combinatorial formula for the deficit $3k-e(U)$ of every set in the cube range. For an interval, $b=1$, $T=2$, $L=2$ and the loss is 6.",
+     "credit": "Proved by Ma and Zhang.",
+     "contribution": "The proof uses the degree-sum identity $D=3k-e(U)$ and an arc-counting argument over the runs, tallying each vertex's missing neighbours locally at run boundaries."
+    },
+    "zh": {
+     "title": "圈的三次幂的局部损失公式",
+     "statement": "设 $4\\le k\\le n-4$，$U\\subseteq\\mathbb{Z}_n$，$|U|=k$，在 $C_n^3$（距离至多为 3）中考虑。将 $U$ 与其补集染成不同颜色；游程是同色的极大循环串。令 $b$ 为 $U$ 的游程数（故总游程数为 $2b$），$T$ 为任一颜色中长度至少为 3 的游程数，$L$ 为相邻且两侧游程长度均至少为 2 的边界数。则 $3k-e(U)=2b+T+L$，即 $3k=e(U)+2b+T+L$。",
+     "motivation": "它给出立方范围内每个集合的亏量 $3k-e(U)$ 的显式组合公式。对区间有 $b=1$，$T=2$，$L=2$，损失为 6。",
+     "credit": "由 Ma 与 Zhang 证明。",
+     "contribution": "证明使用度数和恒等式 $D=3k-e(U)$ 与对游程的弧计数论证，在游程边界处局部统计各顶点缺失的邻点。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained, purely combinatorial identity for $s=3$ that can be attacked directly by counting over runs.",
+     "zh": "自成一体的 $s=3$ 纯组合恒等式，可直接通过对游程计数来证明。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean takes s=3 with 4<=k<=n-4 and every k-set U. It states 3k = e(U) + 2b + T + L, which is the source identity written without subtraction. runsB counts starts of U-runs, giving b. runsT counts run starts (either colour) whose next two positions share the colour, which is runs of length >=3, giving T. boundL counts boundaries where the runs on both sides have length >=2, giving L. Since n>=8 and both colours occur with at least 4 vertices, the 3- and 4-position windows do not wrap onto themselves. I checked an interval (6=2+2+2) and U={0,1,2,4} at n=9 (e=5, loss 7 = 4+2+1), and both agree. The definitions of b, T, L follow the source's definitions, and the unused A is not needed."
+   },
+   "provenance": {
+    "whole_key": "09202687627afa6188e4aace06cac622f6723312fd4c53c6b6efa32d03516c16",
+    "child_key": "a1003a5397158ffb2a5ce1069abf7e72c55ca12892dcfe6e980b02369ae40e33",
+    "whole_proposal_sha256": "2a57fc9dbab2fed4c1454b31d40554962625fe4ba246f36450fd24d135d102a2",
+    "whole_audit_sha256": "04c63b7e2135aaa5a19daf3f7808e442d5affcbb957b985395d5b0c25f7a8ec5",
+    "proposal_sha256": "57aab95af868322f5d905ac28cc5d23bae0a36ce93d3817849246c0bd2c236d2",
+    "audit_sha256": "e19bdadd8a66d50f9ca3f22aabda438c12074e7b10fd711cfe3304159ca0c688"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Cube case",
+   "reason": "trivial_specialization_of:c1 (s=3, with c2 for the 3k-7 non-interval bound)"
+  },
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "Squares and fourth powers",
+   "reason": "trivial_specialization_of:c1 (s=2 and s=4)"
+  }
+ ]
+}

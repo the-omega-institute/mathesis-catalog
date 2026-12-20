@@ -1,0 +1,370 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "kravitz-2026-nonhook-chromatic-schur",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25436753-sharp-schur-support-bounds-for-complete-multipartite-graphs-extending",
+  "revision": "495eea0a6a3e354f76e7f564f8bbe760ee59f208",
+  "tree": "49ddab0312205989b45f39eb6bcdb081cb57c859"
+ },
+ "archive_sha256": "05d02d6ea1f55f565ef2687f18c48102f0ff0d58e15fb7e16e4a9e51b996bd05",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8707, \"sha256\": \"05d02d6ea1f55f565ef2687f18c48102f0ff0d58e15fb7e16e4a9e51b996bd05\", \"url\": \"/api/v1/collected-papers/kravitz-2026-nonhook-chromatic-schur/files/source?version=1\"}, \"work\": \"kravitz-2026-nonhook-chromatic-schur\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-bf518c130e4b11c28256defa",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "7f0d3922662f1cd36ae6ba83682194a68b0665b8d63115b92cbf83ac133ed9cb",
+    "bytes": 15107,
+    "locator": "quote_1: bytes 2884..3202 sha256 d3618948d428acc2365c8ab54d6fa1951011df891a73139b779a07a0cd652b47"
+   },
+   "lean": "import Mathlib\n\n-- Schur coefficient [s_lam] X_{K_mu} for lam of length r = ell(mu): by the bialternant argument in the\n-- proof of Theorem 1, equals the coefficient of x^{lam+delta} in Delta * X_{K_mu}(x_1..x_r), where\n-- K_mu has vertex set (i, a) with a < mu_i, edges between different parts, X_G sums over proper colourings.\nopen Classical in\nnoncomputable def kCoeff (r : ℕ) (mu lam : Fin r → ℕ) : ℤ :=\n  let X : MvPolynomial (Fin r) ℤ :=\n    ∑ κ ∈ (Finset.univ : Finset ((Σ i : Fin r, Fin (mu i)) → Fin r)).filter\n        (fun κ => ∀ u v : (Σ i : Fin r, Fin (mu i)), u.1 ≠ v.1 → κ u ≠ κ v),\n      ∏ v, (MvPolynomial.X (κ v) : MvPolynomial (Fin r) ℤ)\n  let Δ : MvPolynomial (Fin r) ℤ :=\n    Matrix.det (Matrix.of fun (i j : Fin r) => (MvPolynomial.X i : MvPolynomial (Fin r) ℤ) ^ (r - 1 - (j : ℕ)))\n  (Δ * X).coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin r => lam i + (r - 1 - (i : ℕ))))\n\n-- partition with exactly r positive parts\ndef IsPartR (r : ℕ) (lam : Fin r → ℕ) : Prop := Antitone lam ∧ ∀ i, 0 < lam i\n\n-- S_mu = indices of length r with nonzero coefficient\ndef suppS (r : ℕ) (mu : Fin r → ℕ) : Set (Fin r → ℕ) :=\n  {lam | IsPartR r lam ∧ kCoeff r mu lam ≠ 0}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (r : ℕ), 1 ≤ r → ∀ mu : Fin r → ℕ, IsPartR r mu →\n    ((suppS r mu).Finite ∧ (suppS r mu).ncard ≤ r.factorial) ∧\n    ((suppS r mu).ncard = r.factorial ↔ ∀ i : Fin r, ∀ h : (i : ℕ) + 1 < r, mu ⟨i + 1, h⟩ + r ≤ mu i) ∧\n    ((∀ i : Fin r, ∀ h : (i : ℕ) + 1 < r, mu ⟨i + 1, h⟩ + r ≤ mu i) →\n      ∀ lam : Fin r → ℕ,\n        ((lam ∈ suppS r mu) ↔ ∃ σ : Equiv.Perm (Fin r), ∀ i : Fin r, (lam i : ℤ) = mu i + (i : ℕ) - (σ i : ℕ)) ∧\n        ∀ σ : Equiv.Perm (Fin r), (∀ i : Fin r, (lam i : ℤ) = mu i + (i : ℕ) - (σ i : ℕ)) →\n          kCoeff r mu lam = (Equiv.Perm.sign σ : ℤˣ))\n",
+   "target_sha256": "a7a2427e7ada1ab26e50a8af3cdfb00e396c1cc1f1865b4451fd32683a5f5225",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a7a2427e7ada1ab26e50a8af3cdfb00e396c1cc1f1865b4451fd32683a5f5225",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:02:41.870125196Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "X_G = sum over proper colourings kappa:V(G)->positive integers of prod_v x_{kappa(v)}. For a partition mu = (mu_1>=...>=mu_r>0), K_mu is the complete multipartite graph with independent parts of sizes mu_i and all edges between different parts; its chromatic number is r. [s_lambda]X_G is the coefficient of the Schur function s_lambda in X_G. S_mu = {lambda : l(lambda)=r, [s_lambda] X_{K_mu} != 0}.",
+     "domains": "r a positive integer; mu a partition with exactly r positive parts; lambda ranges over partitions with exactly r positive parts; sigma in the symmetric group S_r.",
+     "quantifiers": "For all r>=1 and all partitions mu of length r: |S_mu| <= r!; and |S_mu| = r! iff for all i<r, mu_i - mu_{i+1} >= r; and in that case S_mu = {lambda : exists sigma in S_r, lambda_i = mu_i + i - sigma(i) for all i} with [s_lambda]X_{K_mu} = sgn(sigma).",
+     "assumptions": "mu is a partition of length r (positive weakly decreasing parts). No other hypothesis.",
+     "conclusions": "The support size at length r is at most r!; equality holds iff all consecutive gaps are >= r; in the equality case the support is exactly the set of lambda_i = mu_i+i-sigma(i) and the coefficient at that index is sgn(sigma).",
+     "boundaries": "r=1: K_mu is an edgeless graph, S_mu = {(mu_1)}, size 1 = 1!, the gap condition is vacuous. Gap exactly r is allowed in the equality case. Repeated parts (gap 0) force strict inequality for r>=2.",
+     "nonvacuity": "Equality is attained e.g. for the staircase-type mu_i = 1+(r-i)r (see the Corollary on smallest order); for r=2, mu=(3,1) gives lambda in {(3,1),(2,2)} with coefficients +1,-1.",
+     "why_useful": "Gives a sharp size bound on simultaneously nonzero Schur coefficients at the chromatic number and the exact support in the extremal case, yielding simultaneous negative coefficients on one graph.",
+     "prerequisites": "Bialternant formula for Schur functions (Tamvakis), specialization of X_{K_mu} in r variables to a sum over S_r (Newton Lemma 2.1), alternant sorting argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp bound on the number of nonzero Schur coefficients of a complete multipartite graph at its chromatic number",
+     "statement": "Let $X_G=\\sum_\\kappa\\prod_v x_{\\kappa(v)}$, summed over proper colourings $\\kappa:V(G)\\to\\mathbb{Z}_{>0}$. For a partition $\\mu=(\\mu_1\\ge\\dots\\ge\\mu_r>0)$ let $K_\\mu$ be the complete multipartite graph with independent parts of sizes $\\mu_i$ and all edges between different parts (chromatic number $r$). Let $S_\\mu$ be the set of partitions $\\lambda$ with exactly $r$ positive parts such that $[s_\\lambda]X_{K_\\mu}\\ne0$. Then $|S_\\mu|\\le r!$, with equality if and only if $\\mu_i-\\mu_{i+1}\\ge r$ for all $i<r$. In the equality case $S_\\mu=\\{\\lambda:\\lambda_i=\\mu_i+i-\\sigma(i),\\ \\sigma\\in S_r\\}$ and $[s_\\lambda]X_{K_\\mu}=\\operatorname{sgn}(\\sigma)$.",
+     "motivation": "Kravitz asked about the signs of Schur coefficients of chromatic symmetric functions at nonhook shapes, and Newton showed each nonhook occurs with a negative coefficient on some graph. This result asks which indices can be nonzero (and negative) together on a single graph.",
+     "credit": "Proved by the paper's authors (Ma and Zhang), using the bialternant formula for Schur functions (Tamvakis) and Newton's r-variable specialization of $X_{K_\\mu}$. It extends Newton's answer to Kravitz's question.",
+     "contribution": "Restricting to $r$ variables, $X_{K_\\mu}$ becomes a sum over $S_r$, and Schur coefficients of length-$r$ indices are read off from the alternant $\\Delta X_{K_\\mu}$. An alternant sorting argument bounds the number of distinct indices by $r!$ and shows equality exactly when the gaps are at least $r$, giving the explicit indices and signs."
+    },
+    "zh": {
+     "title": "完全多部图在色数处非零Schur系数个数的精确上界",
+     "statement": "设 $X_G=\\sum_\\kappa\\prod_v x_{\\kappa(v)}$，对 $V(G)\\to\\mathbb{Z}_{>0}$ 的所有正常染色 $\\kappa$ 求和。对划分 $\\mu=(\\mu_1\\ge\\dots\\ge\\mu_r>0)$，令 $K_\\mu$ 为完全多部图：各部为大小 $\\mu_i$ 的独立集，不同部之间全部连边（色数为 $r$）。令 $S_\\mu$ 为恰有 $r$ 个正部分且 $[s_\\lambda]X_{K_\\mu}\\ne0$ 的划分 $\\lambda$ 之集。则 $|S_\\mu|\\le r!$，且等号成立当且仅当对所有 $i<r$ 有 $\\mu_i-\\mu_{i+1}\\ge r$。等号成立时 $S_\\mu=\\{\\lambda:\\lambda_i=\\mu_i+i-\\sigma(i),\\ \\sigma\\in S_r\\}$，且 $[s_\\lambda]X_{K_\\mu}=\\operatorname{sgn}(\\sigma)$。",
+     "motivation": "Kravitz 询问了色对称函数在非钩形上的Schur系数符号问题，Newton 证明每个非钩形都在某个图上以负系数出现。本结果探讨哪些指标可以在同一个图上同时非零（及为负）。",
+     "credit": "由本文作者（Ma 与 Zhang）证明，使用Schur函数的双交错式公式（Tamvakis）及 Newton 对 $X_{K_\\mu}$ 的 $r$ 变量特化。它推广了 Newton 对 Kravitz 问题的回答。",
+     "contribution": "限制到 $r$ 个变量后，$X_{K_\\mu}$ 化为 $S_r$ 上的求和，长度为 $r$ 的指标的Schur系数可由交错式 $\\Delta X_{K_\\mu}$ 读出。通过交错式排序论证，得到不同指标至多 $r!$ 个，且当且仅当间隔至少为 $r$ 时取等，同时给出显式指标与符号。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The central, self-contained theorem; the other targets build on it.",
+     "zh": "核心且自成一体的定理，其余目标均以其为基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over all r>=1 and partitions mu of length r (Antitone, positive parts). It states |S_mu| <= r!, with equality iff mu_{i+1}+r <= mu_i for every i, which is the source's mu_i-mu_{i+1}>=r written without truncated subtraction. In the equality case it states lambda in S_mu iff lambda_i = mu_i + i - sigma(i) for some sigma, and that the coefficient is sgn(sigma). Indices are 0-indexed but the shift i - sigma(i) is unchanged, and the identity is stated over the integers. These are exactly the source's claims. In the equality case the right-hand side lambdas are automatically partitions of length r, so the iff with membership in S_mu is consistent. The graph, with vertex set Sigma i, Fin (mu i), complete multipartite edges and proper colourings in Fin r, and the bialternant extraction match the proof, so the statement is non-vacuous and faithful."
+   },
+   "provenance": {
+    "whole_key": "05c91f22d1ceb78f757111430adf454f01aa60497ae6bda7b7998c0275695e0f",
+    "child_key": "d6ed1648568157b0b493ffd9026e2ecc6de04e6aa994c944590de0da2509174a",
+    "whole_proposal_sha256": "1b689461a488c854df314f979a873da792293f4ff42ba26270de908a01b2959a",
+    "whole_audit_sha256": "9a7e5f10f7b84500008e37fd01030e1d238411b4e484795393683110331310f1",
+    "proposal_sha256": "8b44f25bf54ff986e4d9c31bb5115e0afc63c781854aafd4fc052093711f9fd8",
+    "audit_sha256": "892f402aed7417a34881f2d51f1a063e10c90e7f664a8b55a17e528477f2dd98"
+   }
+  },
+  {
+   "id": "direct-ad2e40082383fca784a58a36",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "7f0d3922662f1cd36ae6ba83682194a68b0665b8d63115b92cbf83ac133ed9cb",
+    "bytes": 15107,
+    "locator": "quote_1: bytes 5330..5511 sha256 a65e42194d8c0ce25c9c5929309e2a2a59f70b07b4085ab1df932c9c13aa0c13"
+   },
+   "lean": "import Mathlib\n\n-- Schur coefficient [s_lam] X_{K_mu} for lam of length r = ell(mu): by the bialternant argument in the\n-- proof of Theorem 1, equals the coefficient of x^{lam+delta} in Delta * X_{K_mu}(x_1..x_r), where\n-- K_mu has vertex set (i, a) with a < mu_i, edges between different parts, X_G sums over proper colourings.\nopen Classical in\nnoncomputable def kCoeff (r : ℕ) (mu lam : Fin r → ℕ) : ℤ :=\n  let X : MvPolynomial (Fin r) ℤ :=\n    ∑ κ ∈ (Finset.univ : Finset ((Σ i : Fin r, Fin (mu i)) → Fin r)).filter\n        (fun κ => ∀ u v : (Σ i : Fin r, Fin (mu i)), u.1 ≠ v.1 → κ u ≠ κ v),\n      ∏ v, (MvPolynomial.X (κ v) : MvPolynomial (Fin r) ℤ)\n  let Δ : MvPolynomial (Fin r) ℤ :=\n    Matrix.det (Matrix.of fun (i j : Fin r) => (MvPolynomial.X i : MvPolynomial (Fin r) ℤ) ^ (r - 1 - (j : ℕ)))\n  (Δ * X).coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin r => lam i + (r - 1 - (i : ℕ))))\n\n-- partition with exactly r positive parts\ndef IsPartR (r : ℕ) (lam : Fin r → ℕ) : Prop := Antitone lam ∧ ∀ i, 0 < lam i\n\n-- S_mu = indices of length r with nonzero coefficient\ndef suppS (r : ℕ) (mu : Fin r → ℕ) : Set (Fin r → ℕ) :=\n  {lam | IsPartR r lam ∧ kCoeff r mu lam ≠ 0}\n\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 2 ≤ r →\n    (∀ mu : Fin r → ℕ, IsPartR r mu → (suppS r mu).ncard = r.factorial →\n      2 * {lam | lam ∈ suppS r mu ∧ kCoeff r mu lam < 0}.ncard = r.factorial) ∧\n    IsLeast {n : ℕ | ∃ mu : Fin r → ℕ, IsPartR r mu ∧ (∑ i, mu i) = n ∧ (suppS r mu).ncard = r.factorial}\n      (r + r * Nat.choose r 2)\n",
+   "target_sha256": "ab96891e5c1482992ac4e60e9ee8f3362023d2f2c745cecbb5cce967be455b02",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ab96891e5c1482992ac4e60e9ee8f3362023d2f2c745cecbb5cce967be455b02",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:02:49.148830905Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the main theorem: S_mu, K_mu, [s_lambda]X_{K_mu}. Full support means |S_mu| = r!. The order of K_mu is |mu| = sum of parts.",
+     "domains": "r >= 2 integer; mu a partition with exactly r positive parts.",
+     "quantifiers": "For all r>=2: (for all mu of length r with |S_mu| = r!, the number of lambda in S_mu with negative coefficient equals r!/2) and (the minimum of |mu| over mu of length r with |S_mu| = r! equals r + r*C(r,2)).",
+     "assumptions": "r >= 2; |S_mu| = r! for the first part.",
+     "conclusions": "Exactly r!/2 of the nonzero coefficients are negative; the least order of a full-support complete r-partite graph is r + r*binom(r,2), attained by parts 1+(r-i)r.",
+     "boundaries": "r=2: 1 negative coefficient, minimal order 2+2=4 (mu=(3,1)). r=1 excluded.",
+     "nonvacuity": "mu_i = 1+(r-i)r has full support by the main theorem; for r=2 mu=(3,1) has coefficients +1 and -1.",
+     "why_useful": "Exhibits r!/2 simultaneously negative Schur coefficients on one graph, and the smallest such graph.",
+     "prerequisites": "Main theorem (coefficients sgn(sigma), gaps >= r)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Full Schur support gives half negative coefficients, and the smallest graph attaining it",
+     "statement": "Let $r\\ge2$ and let $\\mu$ be a partition with exactly $r$ positive parts, with $S_\\mu$ as in the support theorem. If $|S_\\mu|=r!$ (full support), then exactly $r!/2$ of the indices $\\lambda\\in S_\\mu$ have negative coefficient $[s_\\lambda]X_{K_\\mu}$. Moreover, the minimum of the order $|\\mu|=\\sum\\mu_i$ over all $\\mu$ of length $r$ with full support equals $r+r\\binom r2$.",
+     "motivation": "It exhibits many simultaneously negative Schur coefficients on one graph, and identifies the smallest complete $r$-partite graph doing so.",
+     "credit": "Proved by the paper's authors as a corollary of their support theorem.",
+     "contribution": "By the equality case, the coefficients are $\\operatorname{sgn}(\\sigma)$ over $\\sigma\\in S_r$, and exactly half of the permutations are odd. Full support requires gaps at least $r$, so the minimal parts are $1+(r-i)r$, whose sum is $r+r\\binom r2$."
+    },
+    "zh": {
+     "title": "满支撑时恰有一半系数为负，以及达到满支撑的最小图",
+     "statement": "设 $r\\ge2$，$\\mu$ 为恰有 $r$ 个正部分的划分，$S_\\mu$ 同支撑定理。若 $|S_\\mu|=r!$（满支撑），则 $S_\\mu$ 中恰有 $r!/2$ 个指标 $\\lambda$ 使 $[s_\\lambda]X_{K_\\mu}$ 为负。并且，在所有长度为 $r$ 的满支撑 $\\mu$ 中，阶 $|\\mu|=\\sum\\mu_i$ 的最小值等于 $r+r\\binom r2$。",
+     "motivation": "它给出同一个图上同时为负的大量Schur系数，并确定了做到这一点的最小完全 $r$ 部图。",
+     "credit": "由本文作者作为其支撑定理的推论证明。",
+     "contribution": "由等号情形，系数为 $\\operatorname{sgn}(\\sigma)$（$\\sigma\\in S_r$），而恰有一半置换为奇置换。满支撑要求间隔至少为 $r$，故最小的部分为 $1+(r-i)r$，其和为 $r+r\\binom r2$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of the main theorem.",
+     "zh": "主定理的简短推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-bf518c130e4b11c28256defa"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For r>=2 and any partition mu of length r with ncard S_mu = r!, the Lean statement says 2*#{negative-coefficient lambda} = r!, which is the source's r!/2 negative coefficients with division avoided. It also says IsLeast of the set of orders |mu| over full-support mu equals r + r*C(r,2), matching the source. Full support is encoded as ncard = r!, and an infinite support gives ncard 0, so it cannot spuriously satisfy the hypothesis for r>=2. The minimum is attained by parts 1+(r-i)r, whose sum is r + r*C(r,2). The statement is faithful and non-vacuous."
+   },
+   "provenance": {
+    "whole_key": "05c91f22d1ceb78f757111430adf454f01aa60497ae6bda7b7998c0275695e0f",
+    "child_key": "7f13486cad7068833e778169cc39093dbfbe40c8c6d1fd758150f3254bed1bfa",
+    "whole_proposal_sha256": "1b689461a488c854df314f979a873da792293f4ff42ba26270de908a01b2959a",
+    "whole_audit_sha256": "9a7e5f10f7b84500008e37fd01030e1d238411b4e484795393683110331310f1",
+    "proposal_sha256": "f1b6b0b4bad5732ab6d8ba17afea41520f424e6e80d927961333acd9aee41fe2",
+    "audit_sha256": "2220ae1bb0a374fa7d877eb7cde7dc402f052c038ea3421117654f304e783518"
+   }
+  },
+  {
+   "id": "direct-b289053adfedc041d62618d6",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "7f0d3922662f1cd36ae6ba83682194a68b0665b8d63115b92cbf83ac133ed9cb",
+    "bytes": 15107,
+    "locator": "quote_1: bytes 6054..6218 sha256 5d03aaa203d4266a66fadf62bb0c5d6af0b9bb54c63ccc542defaf69742910a0"
+   },
+   "lean": "import Mathlib\n\n-- Schur coefficient [s_lam] X_{K_mu} for lam of length r = ell(mu): by the bialternant argument in the\n-- proof of Theorem 1, equals the coefficient of x^{lam+delta} in Delta * X_{K_mu}(x_1..x_r), where\n-- K_mu has vertex set (i, a) with a < mu_i, edges between different parts, X_G sums over proper colourings.\nopen Classical in\nnoncomputable def kCoeff (r : ℕ) (mu lam : Fin r → ℕ) : ℤ :=\n  let X : MvPolynomial (Fin r) ℤ :=\n    ∑ κ ∈ (Finset.univ : Finset ((Σ i : Fin r, Fin (mu i)) → Fin r)).filter\n        (fun κ => ∀ u v : (Σ i : Fin r, Fin (mu i)), u.1 ≠ v.1 → κ u ≠ κ v),\n      ∏ v, (MvPolynomial.X (κ v) : MvPolynomial (Fin r) ℤ)\n  let Δ : MvPolynomial (Fin r) ℤ :=\n    Matrix.det (Matrix.of fun (i j : Fin r) => (MvPolynomial.X i : MvPolynomial (Fin r) ℤ) ^ (r - 1 - (j : ℕ)))\n  (Δ * X).coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin r => lam i + (r - 1 - (i : ℕ))))\n\n-- partition with exactly r positive parts\ndef IsPartR (r : ℕ) (lam : Fin r → ℕ) : Prop := Antitone lam ∧ ∀ i, 0 < lam i\n\n-- M(mu) = prod_a m_a(mu)!\ndef multM (r : ℕ) (mu : Fin r → ℕ) : ℕ :=\n  ∏ a ∈ Finset.univ.image mu, (Finset.univ.filter (fun i => mu i = a)).card.factorial\n\n-- C(u,v): sum of sgn(sigma) over sigma in S_d such that the entries u_i + sigma(i) - i rearrange v\ndef blockC (d : ℕ) (u v : Fin d → ℤ) : ℤ :=\n  open Classical in\n  ∑ σ : Equiv.Perm (Fin d),\n    if (Finset.univ.val.map (fun i : Fin d => u i + ((σ i : ℕ) : ℤ) - ((i : ℕ) : ℤ))) =\n        Finset.univ.val.map v then ((Equiv.Perm.sign σ : ℤˣ) : ℤ) else 0\n\n-- extension of a function on Fin r to ℕ (junk value 0 outside; never used inside blocks)\ndef extN {r : ℕ} (f : Fin r → ℕ) (n : ℕ) : ℤ := if h : n < r then (f ⟨n, h⟩ : ℤ) else 0\n\n-- cut points: 0 and every k in 1..r with sum_{i<=k}(mu_i - lam_i) = 0 (r always qualifies)\ndef cutSet (r : ℕ) (mu lam : Fin r → ℕ) : Finset ℕ :=\n  open Classical in\n  (Finset.range (r + 1)).filter (fun k => k = 0 ∨ ∑ i ∈ Finset.range k, (extN mu i - extN lam i) = 0)\n\n-- product over consecutive blocks [a,b) between adjacent cut points\ndef blockProd (r : ℕ) (mu lam : Fin r → ℕ) : ℤ :=\n  open Classical in\n  ∏ p ∈ ((cutSet r mu lam) ×ˢ (cutSet r mu lam)).filter\n      (fun p => p.1 < p.2 ∧ ∀ c ∈ cutSet r mu lam, ¬ (p.1 < c ∧ c < p.2)),\n    blockC (p.2 - p.1) (fun i => extN lam (p.1 + i)) (fun i => extN mu (p.1 + i))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (r : ℕ), 1 ≤ r → ∀ mu lam : Fin r → ℕ, IsPartR r mu → IsPartR r lam → ∑ i, mu i = ∑ i, lam i →\n    kCoeff r mu lam = (multM r mu : ℤ) * blockProd r mu lam\n",
+   "target_sha256": "8c6a1b099d00bec74e9714826e8e05eecdfbbe7cbec4a37471d19b193942af6d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8c6a1b099d00bec74e9714826e8e05eecdfbbe7cbec4a37471d19b193942af6d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:02:59.021807161Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For partitions lambda, mu of the same size and length r: M(mu) = prod_{a>=1} m_a(mu)! with m_a the multiplicity of a in mu. For integer lists u,v of length d, C(u,v) = sum of sgn(sigma) over sigma in S_d such that the entries u_i + sigma(i) - i rearrange (form the same multiset as) v. Cuts are the indices k (1<=k<=r) with sum_{i<=k}(mu_i - lambda_i) = 0 (k=r always qualifies); the blocks I are the resulting consecutive index intervals, lambda_I, mu_I the restricted lists. Schur coefficients as in c1.",
+     "domains": "r>=1; lambda, mu partitions with exactly r positive parts and equal size.",
+     "quantifiers": "For all r, all such lambda, mu: [s_lambda]X_{K_mu} = M(mu) * prod over blocks I of C(lambda_I, mu_I).",
+     "assumptions": "lambda and mu have the same size and length r.",
+     "conclusions": "The integer identity [s_lambda]X_{K_mu} = M(mu) * prod_I C(lambda_I, mu_I).",
+     "boundaries": "If no interior cut exists there is a single block (whole list). Ties among parts are accounted for by M(mu) and multiset rearrangement.",
+     "nonvacuity": "Applies to e.g. mu=(5,3,1), lambda=(4,4,1): prefix sums of mu-lambda are 1,0,0, giving cuts after 2 and 3; the coefficient is -1 as in the paper's example.",
+     "why_useful": "Reduces Schur coefficients at the chromatic number to small local signed counts; it drives the staircase and single-cell results.",
+     "prerequisites": "Bialternant extraction of x^{lambda+delta} from Delta*X_{K_mu} as in the proof of the main theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Block factorization of Schur coefficients of a complete multipartite graph at equal prefix sums",
+     "statement": "Let $\\lambda,\\mu$ be partitions of the same size with exactly $r$ positive parts. Let $M(\\mu)=\\prod_{a\\ge1}m_a(\\mu)!$, where $m_a$ is the multiplicity of $a$ in $\\mu$. For integer lists $u,v$ of length $d$, let $C(u,v)=\\sum\\operatorname{sgn}(\\sigma)$ over those $\\sigma\\in S_d$ for which the multiset $\\{u_i+\\sigma(i)-i\\}$ equals the multiset of entries of $v$. Cut after every $k$ with $\\sum_{i\\le k}(\\mu_i-\\lambda_i)=0$ (always including $k=r$), giving consecutive blocks $I$. Then $[s_\\lambda]X_{K_\\mu}=M(\\mu)\\prod_I C(\\lambda_I,\\mu_I)$.",
+     "motivation": "It reduces Schur coefficients at the chromatic number to small local signed counts, and drives the staircase results.",
+     "credit": "Proved by the paper's authors with the alternant method (bialternant formula of Tamvakis; Newton's specialization).",
+     "contribution": "The coefficient of $x^{\\lambda+\\delta}$ in $\\Delta X_{K_\\mu}$ is a signed count of permutations. Zero prefix sums of $\\mu-\\lambda$ force the matching to split into independent blocks, and ties among parts of $\\mu$ contribute the factor $M(\\mu)$."
+    },
+    "zh": {
+     "title": "完全多部图Schur系数在前缀和相等处的分块分解",
+     "statement": "设 $\\lambda,\\mu$ 为大小相同且恰有 $r$ 个正部分的划分。令 $M(\\mu)=\\prod_{a\\ge1}m_a(\\mu)!$，其中 $m_a$ 为 $a$ 在 $\\mu$ 中的重数。对长度为 $d$ 的整数列 $u,v$，令 $C(u,v)=\\sum\\operatorname{sgn}(\\sigma)$，其中求和遍历满足“多重集 $\\{u_i+\\sigma(i)-i\\}$ 等于 $v$ 的元素多重集”的 $\\sigma\\in S_d$。在每个满足 $\\sum_{i\\le k}(\\mu_i-\\lambda_i)=0$ 的 $k$ 后切开（总包含 $k=r$），得到连续分块 $I$。则 $[s_\\lambda]X_{K_\\mu}=M(\\mu)\\prod_I C(\\lambda_I,\\mu_I)$。",
+     "motivation": "它把色数处的Schur系数化为小规模的局部带符号计数，并推动阶梯形结果。",
+     "credit": "由本文作者用交错式方法证明（Tamvakis 双交错式公式；Newton 特化）。",
+     "contribution": "$\\Delta X_{K_\\mu}$ 中 $x^{\\lambda+\\delta}$ 的系数是置换的带符号计数。$\\mu-\\lambda$ 的前缀和为零迫使匹配分裂为独立分块，$\\mu$ 中相等的部分贡献因子 $M(\\mu)$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "A technical factorization with multiset bookkeeping; needed for the staircase result.",
+     "zh": "涉及多重集记账的技术性分解，是阶梯形结果的基础。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-bf518c130e4b11c28256defa"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "M(mu) is the product of the factorials of the multiplicities. blockC sums sgn over S_d of those sigma for which the multiset {u_i+sigma(i)-i} equals the multiset of v, with u=lambda_I and v=mu_I, as in the source. The cut set is 0 plus every k in 1..r with prefix sum of (mu-lambda) equal to zero, computed in the integers, and r always qualifies because the sizes are equal. The blocks are adjacent cut pairs and the product is taken over them. I checked the source example mu=(5,3,1), lambda=(4,4,1): the blocks are [0,2) and [2,3), and C((4,4),(5,3)) = -1. The hypotheses (same size, both of length r) match the source, so the statement is faithful."
+   },
+   "provenance": {
+    "whole_key": "05c91f22d1ceb78f757111430adf454f01aa60497ae6bda7b7998c0275695e0f",
+    "child_key": "9086424836caf9aa591fd878d60153ab1377f40b7c659d01a6da964892661b4c",
+    "whole_proposal_sha256": "1b689461a488c854df314f979a873da792293f4ff42ba26270de908a01b2959a",
+    "whole_audit_sha256": "9a7e5f10f7b84500008e37fd01030e1d238411b4e484795393683110331310f1",
+    "proposal_sha256": "eb38f492d17b36757763b10b9a3883d1c63846eb5829525216e0a9e21f53d490",
+    "audit_sha256": "210d083ac1d69ae6a6075e94dd14ced37d579e3b702aeb82b2c77131e5a108a1"
+   }
+  },
+  {
+   "id": "direct-744896b9577ab9fb5b5ea5df",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "7f0d3922662f1cd36ae6ba83682194a68b0665b8d63115b92cbf83ac133ed9cb",
+    "bytes": 15107,
+    "locator": "quote_1: bytes 7177..7466 sha256 84fb2a2773f3c41ccf814a8af4b30ea8b7ce049d73ac6ae9e0a180b4c28ddfcb"
+   },
+   "lean": "import Mathlib\n\n-- Schur coefficient [s_lam] X_{K_mu} for lam of length r = ell(mu): by the bialternant argument in the\n-- proof of Theorem 1, equals the coefficient of x^{lam+delta} in Delta * X_{K_mu}(x_1..x_r), where\n-- K_mu has vertex set (i, a) with a < mu_i, edges between different parts, X_G sums over proper colourings.\nopen Classical in\nnoncomputable def kCoeff (r : ℕ) (mu lam : Fin r → ℕ) : ℤ :=\n  let X : MvPolynomial (Fin r) ℤ :=\n    ∑ κ ∈ (Finset.univ : Finset ((Σ i : Fin r, Fin (mu i)) → Fin r)).filter\n        (fun κ => ∀ u v : (Σ i : Fin r, Fin (mu i)), u.1 ≠ v.1 → κ u ≠ κ v),\n      ∏ v, (MvPolynomial.X (κ v) : MvPolynomial (Fin r) ℤ)\n  let Δ : MvPolynomial (Fin r) ℤ :=\n    Matrix.det (Matrix.of fun (i j : Fin r) => (MvPolynomial.X i : MvPolynomial (Fin r) ℤ) ^ (r - 1 - (j : ℕ)))\n  (Δ * X).coeff (Finsupp.equivFunOnFinite.symm (fun i : Fin r => lam i + (r - 1 - (i : ℕ))))\n\n-- partition with exactly r positive parts\ndef IsPartR (r : ℕ) (lam : Fin r → ℕ) : Prop := Antitone lam ∧ ∀ i, 0 < lam i\n\n-- the odd staircase (2r-1, 2r-3, ..., 1)\ndef stair (r : ℕ) : Fin r → ℕ := fun i => 2 * r - 1 - 2 * (i : ℕ)\n\n-- Blocks are cut by the set B of break points (B ⊆ {1,..,r-1}); the block containing row i is [s,e)\n-- with s the largest element of B ∪ {0} that is ≤ i and e the least element of B ∪ {r} that is > i.\nnoncomputable def blkStart (B : Finset ℕ) (i : ℕ) : ℕ := sSup {b | b ∈ insert 0 B ∧ b ≤ i}\nnoncomputable def blkEnd (r : ℕ) (B : Finset ℕ) (i : ℕ) : ℕ := sInf {b | b ∈ insert r B ∧ i < b}\n\n-- lambda: replace each entry by the mean of its block of the staircase (exact integer division)\nnoncomputable def blockMeanPart (r : ℕ) (B : Finset ℕ) : Fin r → ℕ := fun i =>\n  (((∑ j ∈ Finset.Ico (blkStart B i) (blkEnd r B i), (2 * (r : ℤ) - 1 - 2 * (j : ℤ))) /\n      ((blkEnd r B i : ℤ) - (blkStart B i : ℤ))).toNat)\n\n-- exponent sum_j binom(d_j, 2) over blocks of lengths d_j\ndef blockSignExp (r : ℕ) (B : Finset ℕ) : ℕ :=\n  open Classical in\n  ∑ p ∈ ((insert 0 (insert r B)) ×ˢ (insert 0 (insert r B))).filter\n      (fun p => p.1 < p.2 ∧ ∀ c ∈ insert 0 (insert r B), ¬ (p.1 < c ∧ c < p.2)),\n    Nat.choose (p.2 - p.1) 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 1 ≤ r →\n    (∀ B ∈ (Finset.Ico 1 r).powerset,\n      IsPartR r (blockMeanPart r B) ∧\n      kCoeff r (stair r) (blockMeanPart r B) = (-1) ^ blockSignExp r B) ∧\n    Set.InjOn (blockMeanPart r) (((Finset.Ico 1 r).powerset : Finset (Finset ℕ)) : Set (Finset ℕ))\n",
+   "target_sha256": "f664e910e82c2a48c4d2aae0a120b389ad9091e1f39e09cf4d51537e41f7b079",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f664e910e82c2a48c4d2aae0a120b389ad9091e1f39e09cf4d51537e41f7b079",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T07:03:08.519794659Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "mu = (2r-1, 2r-3, ..., 1), a partition of r^2 with r parts. A block splitting is a composition d_1+...+d_t = r, equivalently a set of break points B subset of {1..r-1}; lambda replaces each row of mu by the mean of its block (an integer since the block is an arithmetic progression of odd numbers). Schur coefficients as in c1.",
+     "domains": "r>=1; B any subset of {1,...,r-1} (2^(r-1) choices).",
+     "quantifiers": "For all r>=1 and all compositions (d_j) of r: [s_lambda]X_{K_mu} = (-1)^{sum_j C(d_j,2)}; and distinct compositions give distinct lambda.",
+     "assumptions": "None beyond r>=1.",
+     "conclusions": "The coefficient at the block-mean partition lambda equals (-1)^{sum C(d_j,2)}, and the 2^(r-1) compositions give 2^(r-1) distinct lambda (all of length r, partitions of r^2).",
+     "boundaries": "r=1: single index (1) with coefficient 1. All singleton blocks give lambda=mu with coefficient +1. Single block gives (r,...,r) with sign (-1)^{C(r,2)}.",
+     "nonvacuity": "r=3: mu=(5,3,1) and e.g. blocks (3) gives lambda=(3,3,3) with coefficient (-1)^3=-1, matching the paper's example.",
+     "why_useful": "Gives exponentially many (2^(r-1)) simultaneously nonzero Schur coefficients with prescribed signs on a graph with r^2 vertices.",
+     "prerequisites": "Factorization proposition (c3) and M(mu)=1 for distinct parts."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Odd staircase: exponentially many Schur indices with explicit signs on r squared vertices",
+     "statement": "Let $\\mu=(2r-1,2r-3,\\dots,1)$, a partition of $r^2$ with $r$ parts. Split the rows into consecutive blocks of lengths $d_1,\\dots,d_t$ and replace each entry by the mean of its block to form $\\lambda$. Then $[s_\\lambda]X_{K_\\mu}=(-1)^{\\sum_j\\binom{d_j}{2}}$. The $2^{r-1}$ compositions of $r$ give $2^{r-1}$ distinct indices $\\lambda$.",
+     "motivation": "It shows exponentially many simultaneously nonzero Schur coefficients, with prescribed signs, on a graph with only $r^2$ vertices.",
+     "credit": "Proved by the paper's authors from their cut-factorization proposition.",
+     "contribution": "The block means are integers since each block is an arithmetic progression of odd numbers. Prefix sums of $\\mu-\\lambda$ vanish exactly at block ends, so the factorization applies, with $M(\\mu)=1$ because the parts are distinct. Each block of length $d$ contributes the sign $(-1)^{\\binom{d}{2}}$."
+    },
+    "zh": {
+     "title": "奇数阶梯形图：顶点数为 r 的平方时，指数多个Schur指标具有明确的符号",
+     "statement": "设 $\\mu=(2r-1,2r-3,\\dots,1)$，是 $r^2$ 的含 $r$ 个部分的划分。把各行分为长度为 $d_1,\\dots,d_t$ 的连续块，并把每个元素替换为其所在块的平均值，得到 $\\lambda$。则 $[s_\\lambda]X_{K_\\mu}=(-1)^{\\sum_j\\binom{d_j}{2}}$。$r$ 的 $2^{r-1}$ 种合成给出 $2^{r-1}$ 个互不相同的指标 $\\lambda$。",
+     "motivation": "它表明在仅有 $r^2$ 个顶点的图上，存在指数多个同时非零且符号明确的Schur系数。",
+     "credit": "由本文作者由其割点分解命题证明。",
+     "contribution": "每块是奇数等差数列，故块平均值为整数。$\\mu-\\lambda$ 的前缀和恰在块末为零，因此可用分解公式，且 $\\mu$ 各部互异故 $M(\\mu)=1$。长度为 $d$ 的每个块贡献符号 $(-1)^{\\binom{d}{2}}$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete family once the factorization is known.",
+     "zh": "在已知分解公式后的具体族。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-b289053adfedc041d62618d6"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The staircase is 2r-1-2i for i<r, which is positive, so natural subtraction is safe. Splittings are encoded as break sets B contained in {1..r-1}, which are in bijection with compositions of r. lambda is the exact integer block mean, computed in the integers over the block of the row. The exponent sum_j C(d_j,2) is summed over adjacent cut pairs of B together with 0 and r. The Lean statement asserts that lambda is a partition of length r, that the coefficient equals (-1)^exponent, and that the map is injective. This is the source's corollary, and it is non-vacuous (for example r=3, B=empty gives lambda=(3,3,3) with sign -1)."
+   },
+   "provenance": {
+    "whole_key": "05c91f22d1ceb78f757111430adf454f01aa60497ae6bda7b7998c0275695e0f",
+    "child_key": "95cdd972583ad1a37c8607fbbef92d9499d709e3c974ec5dbf64e7c80b42f6b9",
+    "whole_proposal_sha256": "1b689461a488c854df314f979a873da792293f4ff42ba26270de908a01b2959a",
+    "whole_audit_sha256": "9a7e5f10f7b84500008e37fd01030e1d238411b4e484795393683110331310f1",
+    "proposal_sha256": "78db9d95a9828c7ff09ec041679cf10f05da4fd02df2feb5481cf106444ab9c9",
+    "audit_sha256": "e6b70eb67093f39e0ad85bcabb7b2aaf15f8e82152bb2ddf3bc37164f1b49ea8"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "Single-cell matching corollary",
+   "reason": "supporting_only: a descriptive specialization of the cut proposition to one-cell differences, used for the nonhook witness; not a separately precise closed statement."
+  },
+  {
+   "claims": [
+    "s6"
+   ],
+   "title": "Newton's nonhook witness / hooks universally nonnegative",
+   "reason": "known_cited_result: attributed to Newton (Corollary titled 'Newton' with citation) and Kaliszewski for hooks; the paper only reproves a known result."
+  }
+ ]
+}
