@@ -1,0 +1,189 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "op-cazenave2611c4",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25453927-a-sharp-coefficient-for-cazenave-s-conjecture-4-extending-the-bound-of-zhu",
+  "revision": "d9321f2f97e7e9b9291d8750affeb4a5dbc0afeb",
+  "tree": "4253f16553f33784c1289a3a086346f0720c1849"
+ },
+ "archive_sha256": "1da3f829badc73cf8ed1750edcbbf91fc73b31a82df5ca3195c71f32c779d0e3",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7696, \"sha256\": \"1da3f829badc73cf8ed1750edcbbf91fc73b31a82df5ca3195c71f32c779d0e3\", \"url\": \"/api/v1/collected-papers/op-cazenave2611c4/files/source?version=2\"}, \"work\": \"op-cazenave2611c4\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-9aef23a033436acfebbe64fc",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "18b3d65ec5a5e5dabdd71138dac19a7b006beee3b42ee9f2cab832df2c7ae458",
+    "bytes": 9353,
+    "locator": "quote_1: bytes 2571..2907 sha256 a3a21e99b08fe94e4357f14c2c1da720d142f7621589d20550900b01bc4b921b"
+   },
+   "lean": "import Mathlib\n\n-- k-th largest eigenvalue (0-indexed, with multiplicity) of a real symmetric matrix\n-- (source: lambda_1 = largest adjacency eigenvalue, mu_2 = second-largest Laplacian eigenvalue)\nnoncomputable def cazEig {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) : ℝ :=\n  if h : A.IsHermitian ∧ k < n then h.1.eigenvalues₀ ⟨k, by simpa using h.2⟩ else 0\n\n-- Randić index R = sum over edges {x,y} of (d_x d_y)^(-1/2)\nnoncomputable def cazRandic {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : ℝ :=\n  (1 / 2 : ℝ) * ∑ x : Fin n, ∑ y : Fin n,\n    if G.Adj x y then 1 / Real.sqrt ((G.degree x : ℝ) * (G.degree y : ℝ)) else 0\n\n-- Δ and d are the two largest degrees counted with repetition (attained at distinct u, v)\ndef cazTopDeg {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Δ d : ℕ) : Prop :=\n  ∃ u v : Fin n, u ≠ v ∧ G.degree u = Δ ∧ G.degree v = d ∧\n    (∀ w, G.degree w ≤ Δ) ∧ (∀ w, w ≠ u → G.degree w ≤ d)\n\ndef cazStar {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=\n  ∃ c : Fin n, ∀ x y, G.Adj x y ↔ ((x = c ∧ y ≠ c) ∨ (y = c ∧ x ≠ c))\n\ndef wishpool_target_prop : Prop :=\n  (∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 3 ≤ n → G.Connected →\n    ∀ Δ d : ℕ, cazTopDeg G Δ d →\n      cazEig (G.adjMatrix ℝ) 0 - cazRandic G ≤ ((d : ℝ) - 1) / 2 ∧\n      ((d : ℝ) - 1) / 2 ≤ (cazEig (G.lapMatrix ℝ) 1 - 1) / 2 ∧\n      (cazEig (G.adjMatrix ℝ) 0 - cazRandic G = ((d : ℝ) - 1) / 2 ↔ (cazStar G ∨ G = ⊤)) ∧\n      (((d : ℝ) - 1) / 2 = (cazEig (G.lapMatrix ℝ) 1 - 1) / 2 ↔ cazStar G)) ∧\n  IsLeast {c : ℝ | ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 3 ≤ n → G.Connected →\n      cazEig (G.adjMatrix ℝ) 0 - cazRandic G ≤ c * (cazEig (G.lapMatrix ℝ) 1 - 1)} (1 / 2)\n",
+   "target_sha256": "dd6e9ca04908002ceed5da9da63a4f8859b15eb0260832aa6e4d9137ad46c0a8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dd6e9ca04908002ceed5da9da63a4f8859b15eb0260832aa6e4d9137ad46c0a8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:58:49.525189512Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G is a finite simple undirected connected graph with n vertices. d_x is the degree of x; Delta >= d are the two largest degrees counted with repetition (degree sequence sorted decreasingly, first two entries). lambda_1 is the largest eigenvalue of the adjacency matrix A. mu_2 is the second-largest eigenvalue, with multiplicity, of the Laplacian L = diag(d_x) - A. R is the Randic index, the sum over edges {x,y} of (d_x d_y)^(-1/2). A star is K_{1,n-1}; complete graph is K_n.",
+     "domains": "n natural number, n >= 3; G a simple graph on n vertices; lambda_1, R, mu_2, c real numbers; Delta, d natural numbers.",
+     "quantifiers": "For all n >= 3 and all connected simple graphs G on n vertices: the chain of inequalities holds; first inequality is equality iff G is a star or complete; the two ends are equal iff G is a star. Additionally, c = 1/2 is the least real c such that for all such n and G, lambda_1 - R <= c(mu_2 - 1).",
+     "assumptions": "G connected, simple, finite, n >= 3.",
+     "conclusions": "lambda_1 - R <= (d-1)/2 <= (mu_2-1)/2; lambda_1 - R = (d-1)/2 iff G is a star or a complete graph; (d-1)/2 = (mu_2-1)/2 iff G is a star; the set of constants c with lambda_1 - R <= c(mu_2-1) for all such graphs has least element 1/2.",
+     "boundaries": "n = 3 included (the star P_3 and K_3 are the only connected graphs). n <= 2 excluded. For complete graphs the first inequality is equality but the second is strict; for stars d = 1 and mu_2 = 1 so both are equalities.",
+     "nonvacuity": "Stars and complete graphs are explicit instances (source computes lambda_1 = sqrt(n-1), R = sqrt(n-1)... for stars, and lambda = n-1, R = n/2, d = n-1, mu_2 = n for K_n), so the equality statements and the sharpness ratio (n-2)/(2(n-1)) -> 1/2 are non-vacuous.",
+     "why_useful": "Halves the Zhu-Wang constant in lambda_1 <= R + mu_2 - 1 (Cazenave's Conjecture 4 refinement) and gives a degree-based intermediate bound with full equality characterization.",
+     "prerequisites": "Favaron-Maheo-Saclé and Hong bounds m <= lambda R and lambda^2 <= 2m-n+1; Shu-Wu/Liu-Weng bound lambda^2 <= (d-1)lambda + Delta; Li-Pan inequality mu_2 >= d (compression proof given); Perron-Frobenius, Rayleigh and min-max principles."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp bound on spectral radius minus Randić index by half the second-largest degree minus one",
+     "statement": "Let $G$ be a connected simple graph on $n\\ge3$ vertices, with degrees $d_x$. Let $\\Delta\\ge d$ be the two largest entries of the decreasingly sorted degree sequence (counted with repetition), $\\lambda_1$ the largest adjacency eigenvalue, $\\mu_2$ the second-largest Laplacian eigenvalue (with multiplicity; Laplacian $L=\\mathrm{diag}(d_x)-A$), and $R=\\sum_{xy\\in E}(d_xd_y)^{-1/2}$ the Randić index. Then $\\lambda_1-R\\le \\frac{d-1}{2}\\le\\frac{\\mu_2-1}{2}$. Equality in the first inequality holds exactly when $G$ is a star $K_{1,n-1}$ or a complete graph $K_n$. The two right-hand quantities are equal exactly when $G$ is a star. Moreover $1/2$ is the least real $c$ such that $\\lambda_1-R\\le c(\\mu_2-1)$ for all such $n$ and $G$.",
+     "motivation": "It refines Zhu and Wang's bound $\\lambda_1\\le R+\\mu_2-1$ (Cazenave's Conjecture 4) by halving the constant, and gives an intermediate degree-based bound with full equality characterization.",
+     "credit": "Proved by the paper's authors, Ma and Zhang. It builds on Zhu and Wang's Corollary 2, Cazenave's Theorem 35 (v2), the Favaron–Mahéo–Saclé and Hong bounds, the Shu–Wu / Liu–Weng bound, and the Li–Pan inequality.",
+     "contribution": "The proof adds two bounds on $\\lambda_1^2$: $\\lambda^2\\le 2m-n+1$ together with $m\\le\\lambda R$, and $\\lambda^2\\le(d-1)\\lambda+\\Delta$, which yield $\\lambda_1-R\\le(d-1)/2$. The Li–Pan inequality $\\mu_2\\ge d$ (proved by a compression argument) gives the second inequality. Stars and complete graphs give the equality cases, and complete graphs show the ratio $(n-2)/(2(n-1))\\to1/2$, so $1/2$ is optimal."
+    },
+    "zh": {
+     "title": "谱半径减去Randić指数的锐利上界：第二大度减一的一半",
+     "statement": "设 $G$ 为 $n\\ge3$ 个顶点的连通简单图，顶点度为 $d_x$。设 $\\Delta\\ge d$ 为按递减排序的度序列（计重复）的前两项，$\\lambda_1$ 为邻接矩阵的最大特征值，$\\mu_2$ 为 Laplace 矩阵 $L=\\mathrm{diag}(d_x)-A$ 的第二大特征值（计重数），$R=\\sum_{xy\\in E}(d_xd_y)^{-1/2}$ 为 Randić 指数。则 $\\lambda_1-R\\le \\frac{d-1}{2}\\le\\frac{\\mu_2-1}{2}$。第一个不等式取等号当且仅当 $G$ 为星图 $K_{1,n-1}$ 或完全图 $K_n$；两个右端量相等当且仅当 $G$ 为星图。此外，$1/2$ 是使得对所有这样的 $n$ 与 $G$ 都有 $\\lambda_1-R\\le c(\\mu_2-1)$ 的最小实数 $c$。",
+     "motivation": "它通过将常数减半，改进了 Zhu 与 Wang 的界 $\\lambda_1\\le R+\\mu_2-1$（Cazenave 猜想 4），并给出带完整等号刻画的基于度的中间界。",
+     "credit": "由本文作者 Ma 与 Zhang 证明，建立在 Zhu–Wang 的推论 2、Cazenave 的定理 35（v2）、Favaron–Mahéo–Saclé 与 Hong 的界、Shu–Wu / Liu–Weng 的界以及 Li–Pan 不等式之上。",
+     "contribution": "证明叠加了 $\\lambda_1^2$ 的两个上界：$\\lambda^2\\le 2m-n+1$ 配合 $m\\le\\lambda R$，以及 $\\lambda^2\\le(d-1)\\lambda+\\Delta$，从而得到 $\\lambda_1-R\\le(d-1)/2$。Li–Pan 不等式 $\\mu_2\\ge d$（用压缩论证证明）给出第二个不等式。星图与完全图给出等号情形，完全图使比值 $(n-2)/(2(n-1))\\to1/2$，故 $1/2$ 最优。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the main theorem, combining several spectral bounds with equality characterizations and optimality.",
+     "zh": "这是主定理，结合了多个谱界、等号刻画与最优性。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over n >= 3, connected SimpleGraph (Fin n), and all (Delta, d) witnessing the two largest degrees (cazTopDeg: u of maximal degree, v distinct from u with maximal degree among the rest). It then asserts lambda_1 - R <= (d-1)/2 <= (mu_2-1)/2 and the two iff equality characterisations (star or G = top; star), exactly as in Theorem 1. cazEig uses Mathlib's antitone eigenvalues₀, so index 0 is the largest adjacency eigenvalue and index 1 the second-largest Laplacian eigenvalue with multiplicity. cazRandic is half the ordered-pair double sum, which equals the edge sum, and degrees are positive because the graph is connected with n >= 3. The optimality clause IsLeast {c | forall n>=3, connected G, lambda_1 - R <= c(mu_2-1)} (1/2) matches 'the least constant c is 1/2'. Membership holds by the chain, and minimality holds via K_n with ratio (n-2)/(2(n-1)) -> 1/2. The hypotheses are satisfiable (stars, K_n), and the equality cases at n = 3 (P_3 and K_3) check out."
+   },
+   "provenance": {
+    "whole_key": "930ff943426ef3a25490edc3cebb002b27e6460570cf762b5c81c6aaaee27349",
+    "child_key": "18eecd7ef9f0f16fa67fb1b8ffbfb51ac3b24bbcdd26de56eda605a9879807c6",
+    "whole_proposal_sha256": "b169adbaf596cdf13704e4253b89ff8af07a1302d339dbb33cd70204b4fd66fd",
+    "whole_audit_sha256": "53c3f380aac6a4d623acbda93aedfd8ccb028e75568be148bc545882a7d2744c",
+    "proposal_sha256": "4ded41febe3e45e940b4c2ab6e7fe7b5af82d1921a5e56077f9145207590abc6",
+    "audit_sha256": "c4880f3c0d7ab39b76c4841818b5ce46f614cdf09c1eacb467ca83e85deb9ca6"
+   }
+  },
+  {
+   "id": "direct-62d9c1aad1017f9cd6fd7128",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "18b3d65ec5a5e5dabdd71138dac19a7b006beee3b42ee9f2cab832df2c7ae458",
+    "bytes": 9353,
+    "locator": "quote_1: bytes 7164..7309 sha256 ef232939ca21aed4d1cc3a73ab45e00e911135ee0628e4e97574885bfe6e7da2"
+   },
+   "lean": "import Mathlib\n\n-- k-th largest eigenvalue (0-indexed, with multiplicity) of a real symmetric matrix\n-- (source: lambda_1 = largest adjacency eigenvalue, mu_2 = second-largest Laplacian eigenvalue)\nnoncomputable def cazEig {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (k : ℕ) : ℝ :=\n  if h : A.IsHermitian ∧ k < n then h.1.eigenvalues₀ ⟨k, by simpa using h.2⟩ else 0\n\n-- Randić index R = sum over edges {x,y} of (d_x d_y)^(-1/2)\nnoncomputable def cazRandic {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : ℝ :=\n  (1 / 2 : ℝ) * ∑ x : Fin n, ∑ y : Fin n,\n    if G.Adj x y then 1 / Real.sqrt ((G.degree x : ℝ) * (G.degree y : ℝ)) else 0\n\ndef cazStar {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=\n  ∃ c : Fin n, ∀ x y, G.Adj x y ↔ ((x = c ∧ y ≠ c) ∨ (y = c ∧ x ≠ c))\n\ndef wishpool_target_prop : Prop :=\n  (∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 3 ≤ n → G.Connected →\n    cazEig (G.adjMatrix ℝ) 0 ≤ cazRandic G + cazEig (G.lapMatrix ℝ) 1 - 1 ∧\n    (cazEig (G.adjMatrix ℝ) 0 = cazRandic G + cazEig (G.lapMatrix ℝ) 1 - 1 ↔ cazStar G)) ∧\n  (∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], 2 ≤ n → G.Connected →\n    cazEig (G.adjMatrix ℝ) 0 ≤ cazRandic G + cazEig (G.lapMatrix ℝ) 1 ∧\n    (cazEig (G.adjMatrix ℝ) 0 = cazRandic G + cazEig (G.lapMatrix ℝ) 1 ↔ (n = 2 ∧ G = ⊤)))\n",
+   "target_sha256": "2a614d8e62a016b8fc1808529b1977d3da9763abcfadd9a72bdcf83dfb9aff4a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2a614d8e62a016b8fc1808529b1977d3da9763abcfadd9a72bdcf83dfb9aff4a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:58:55.823426861Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "lambda_1 largest adjacency eigenvalue, mu_2 second-largest Laplacian eigenvalue (with multiplicity), R the Randic index sum over edges of (d_x d_y)^(-1/2), for a connected simple graph; star = K_{1,n-1}.",
+     "domains": "n natural number; G connected simple graph on n vertices; eigenvalues and R real.",
+     "quantifiers": "For all n >= 3 and connected G: inequality, and equality iff G is a star. For all n >= 2 and connected G: inequality, and equality iff G is K_2.",
+     "assumptions": "G finite, simple, connected; n >= 3 for the first statement, n >= 2 for the second.",
+     "conclusions": "lambda_1 <= R + mu_2 - 1 with equality exactly for stars (n >= 3); lambda_1 <= R + mu_2 with equality exactly for K_2 (n >= 2).",
+     "boundaries": "n = 2: G = K_2 with (lambda_1, R, mu_2) = (1,1,0), equality in the second statement. For n >= 3 the second inequality is strict. n >= 3 stars give equality in the first.",
+     "nonvacuity": "Stars and K_2 are explicit instances achieving equality (source computes values for K_2 as (1,1,0) and for stars).",
+     "why_useful": "This is Cazenave's Conjecture 4 (second statement) and Zhu-Wang's Corollary 2, with equality characterization.",
+     "prerequisites": "Theorem 1 of the note (c1) together with mu_2 >= d >= 1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Spectral radius is at most Randić index plus second Laplacian eigenvalue (minus one)",
+     "statement": "For a connected simple graph $G$ with $\\lambda_1$, $R$, $\\mu_2$ as above: if $n\\ge3$ then $\\lambda_1\\le R+\\mu_2-1$, with equality exactly for stars $K_{1,n-1}$. If $n\\ge2$ then $\\lambda_1\\le R+\\mu_2$, with equality exactly for $K_2$ (where $(\\lambda_1,R,\\mu_2)=(1,1,0)$). Here $\\lambda_1$ is the largest adjacency eigenvalue, $\\mu_2$ the second-largest Laplacian eigenvalue (with multiplicity), and $R=\\sum_{xy\\in E}(d_xd_y)^{-1/2}$.",
+     "motivation": "This is Cazenave's Conjecture 4 (second statement), a bound relating the adjacency spectral radius to the Randić index and the Laplacian spectrum.",
+     "credit": "The inequality is Zhu and Wang's Corollary 2; the conjecture was proved by Cazenave (Theorem 35 in v2). The paper's authors, Ma and Zhang, reprove it with equality cases from their main theorem.",
+     "contribution": "It follows from the main chain: $\\lambda_1-R\\le(\\mu_2-1)/2\\le\\mu_2-1$ since $\\mu_2\\ge d\\ge1$, and equality forces a star. For $n=2$ the only connected graph is $K_2$, which gives equality in the weaker form, and for $n\\ge3$ it is strict."
+    },
+    "zh": {
+     "title": "谱半径不超过 Randić 指数加第二大 Laplace 特征值（减一）",
+     "statement": "设 $G$ 为连通简单图，$\\lambda_1$、$R$、$\\mu_2$ 如上。若 $n\\ge3$，则 $\\lambda_1\\le R+\\mu_2-1$，等号当且仅当 $G$ 为星图 $K_{1,n-1}$。若 $n\\ge2$，则 $\\lambda_1\\le R+\\mu_2$，等号当且仅当 $G$ 为 $K_2$（此时 $(\\lambda_1,R,\\mu_2)=(1,1,0)$）。其中 $\\lambda_1$ 为邻接矩阵最大特征值，$\\mu_2$ 为 Laplace 矩阵第二大特征值（计重数），$R=\\sum_{xy\\in E}(d_xd_y)^{-1/2}$。",
+     "motivation": "这是 Cazenave 猜想 4 的第二个陈述，联系了邻接谱半径、Randić 指数与 Laplace 谱。",
+     "credit": "该不等式即 Zhu 与 Wang 的推论 2；该猜想由 Cazenave 证明（v2 中的定理 35）。本文作者 Ma 与 Zhang 借助主定理重新证明并给出等号情形。",
+     "contribution": "它由主链推出：因 $\\mu_2\\ge d\\ge1$，有 $\\lambda_1-R\\le(\\mu_2-1)/2\\le\\mu_2-1$，等号迫使 $G$ 为星图。当 $n=2$ 时唯一的连通图是 $K_2$，使较弱形式取等号；$n\\ge3$ 时严格成立。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A short, self-contained corollary statement that a newcomer can approach first, with simple equality cases.",
+     "zh": "这是一个简短、自包含的推论，等号情形简单，适合新人先入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9aef23a033436acfebbe64fc"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct (n >= 3, connected) gives lambda_1 <= R + mu_2 - 1 with equality iff cazStar, as in Corollary 2. The second conjunct (n >= 2, connected) gives lambda_1 <= R + mu_2 with equality iff n = 2 and G = top, which is K_2 (the only connected graph on 2 vertices). That matches 'equality precisely for K_2'. For K_2 the Lean values are lambda_1 = 1, R = 1 and mu_2 = 0 (eigenvalues₀ index 1 of a 2x2 Hermitian matrix), so the equality case is non-vacuous and agrees with the source triple (1,1,0). Reusing the same encodings as c1 is faithful, and the role other_result is appropriate for a corollary credited to Zhu-Wang."
+   },
+   "provenance": {
+    "whole_key": "930ff943426ef3a25490edc3cebb002b27e6460570cf762b5c81c6aaaee27349",
+    "child_key": "d814910cae260f516daae6e0fef3a54a28e609adec5be613bbd7cc270f43467e",
+    "whole_proposal_sha256": "b169adbaf596cdf13704e4253b89ff8af07a1302d339dbb33cd70204b4fd66fd",
+    "whole_audit_sha256": "53c3f380aac6a4d623acbda93aedfd8ccb028e75568be148bc545882a7d2744c",
+    "proposal_sha256": "836eeb919f050c36296d89757428efcae3d75ece4935a1ea17e1dc4862b03278",
+    "audit_sha256": "d100883c305aaba1328d7b58e0cacdee71fff5f84e743c3dc81819d2eb52b215"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

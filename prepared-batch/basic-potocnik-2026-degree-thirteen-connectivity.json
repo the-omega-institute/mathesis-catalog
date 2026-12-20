@@ -1,0 +1,345 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "basic-potocnik-2026-degree-thirteen-connectivity",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25451373-extremizers-for-basic-and-potocnik-s-degree-thirteen-connectivity-question",
+  "revision": "f6e30068093ca4ae23a7a1e73aa177ae3d069c44",
+  "tree": "fa335d2a043cf9c48fb540944e3eda140fc81490"
+ },
+ "archive_sha256": "e29390a31a229790c8f9405f8581ae88e09f1b6f638467605513d9c936989c6f",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25451373\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25451374\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 5579, \"sha256\": \"e29390a31a229790c8f9405f8581ae88e09f1b6f638467605513d9c936989c6f\", \"url\": \"/api/v1/collected-papers/basic-potocnik-2026-degree-thirteen-connectivity/files/source?version=1\"}, \"work\": \"basic-potocnik-2026-degree-thirteen-connectivity\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-44481d3400847eda6f3f82f2",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "a050c9d22ef0fda0eb36a6fd6a0cf46bcd49725154a55d3c6f2fe89822f67e97",
+    "bytes": 12100,
+    "locator": "quote_1: bytes 2703..2960 sha256 dfe4e1c492bf701305ad2cd77fe1819df095d05dfb6e9380693c671b1b19815b"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- vertex connectivity kappa(G): K_n has n-1; otherwise the least size of a vertex set whose removal leaves a non-connected graph\nnoncomputable def Kappa {V : Type} (G : SimpleGraph V) : ℕ :=\n  if G = ⊤ then Nat.card V - 1\n  else sInf {k | ∃ S : Set V, S.ncard = k ∧ ¬ (G.induce Sᶜ).Connected}\n\n-- d-regular\ndef RegDeg {V : Type} (G : SimpleGraph V) (d : ℕ) : Prop := ∀ v, (G.neighborSet v).ncard = d\n\n-- at most n orbits of unordered edges under the full automorphism group\ndef EdgeOrbitsLE {V : Type} (G : SimpleGraph V) (n : ℕ) : Prop :=\n  ∃ s : Set (Sym2 V), s.ncard ≤ n ∧ s ⊆ G.edgeSet ∧\n    ∀ e ∈ G.edgeSet, ∃ f ∈ s, ∃ φ : G ≃g G, Sym2.map (fun x => φ x) f = e\n\n-- exactly two edge orbits\ndef EdgeOrbitsTwo {V : Type} (G : SimpleGraph V) : Prop :=\n  EdgeOrbitsLE G 2 ∧ ¬ EdgeOrbitsLE G 1\n\ndef VertexTrans {V : Type} (G : SimpleGraph V) : Prop := ∀ u v, ∃ φ : G ≃g G, φ u = v\n\ndef EdgeTrans {V : Type} (G : SimpleGraph V) : Prop :=\n  ∀ e ∈ G.edgeSet, ∀ f ∈ G.edgeSet, ∃ φ : G ≃g G, Sym2.map (fun x => φ x) e = f\n\n-- Q[K_2]: each vertex replaced by a clique of order 2, complete joins between adjacent vertices\ndef Blow {W : Type} (Q : SimpleGraph W) : SimpleGraph (W × Fin 2) where\n  Adj x y := (x.1 = y.1 ∧ x.2 ≠ y.2) ∨ Q.Adj x.1 y.1\n  symm := ⟨fun x y h => by\n    rcases h with h | h\n    · exact Or.inl ⟨h.1.symm, fun e => h.2 e.symm⟩\n    · exact Or.inr h.symm⟩\n  loopless := ⟨fun x h => by\n    rcases h with h | h\n    · exact h.2 rfl\n    · exact Q.irrefl h⟩\n\ndef wishpool_target_prop : Prop :=\n  (∀ (V : Type) [Finite V] (G : SimpleGraph V), G.Connected → RegDeg G 13 → EdgeOrbitsLE G 2 →\n    12 ≤ Kappa G ∧\n    (Kappa G = 12 ↔ ∃ (W : Type) (_ : Finite W) (Q : SimpleGraph W),\n      Q.Connected ∧ Q ≠ ⊤ ∧ RegDeg Q 6 ∧ VertexTrans Q ∧ EdgeTrans Q ∧ Nonempty (G ≃g Blow Q))) ∧\n  (∀ (W : Type) (_ : Finite W) (Q : SimpleGraph W),\n      Q.Connected → Q ≠ ⊤ → RegDeg Q 6 → VertexTrans Q → EdgeTrans Q →\n      (Blow Q).Connected ∧ RegDeg (Blow Q) 13 ∧ Kappa (Blow Q) = 12 ∧ EdgeOrbitsTwo (Blow Q))\n",
+   "target_sha256": "d095c4f4546830b0d5dadef234dd90b66b87bf95fbf337471e4997a9562f14cb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d095c4f4546830b0d5dadef234dd90b66b87bf95fbf337471e4997a9562f14cb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:49:56.644535344Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "All graphs finite simple. Edge orbits are orbits of unordered edges under the full automorphism group. kappa(G) is the minimum number of vertices whose removal disconnects G, with kappa(K_n)=n-1. Q[K_s] replaces each vertex of Q by a clique of order s, with all edges between cliques corresponding to adjacent vertices of Q and none otherwise (here s=2).",
+     "domains": "G is a finite connected simple graph; Q is a finite connected simple graph; kappa is a natural number.",
+     "quantifiers": "For all finite connected 13-regular G with at most two edge orbits: kappa(G) >= 12, and kappa(G)=12 iff G is isomorphic to Q[K_2] for some connected noncomplete 6-regular vertex- and edge-transitive Q. Moreover for every such Q, Q[K_2] is connected, 13-regular, has kappa 12 and exactly two edge orbits.",
+     "assumptions": "G connected, 13-regular, at most two edge orbits. For Q: connected, noncomplete, 6-regular, vertex-transitive, edge-transitive.",
+     "conclusions": "kappa(G) >= 12; equality holds exactly for the graphs Q[K_2] described; each such graph has exactly two edge orbits (and degree 13, kappa 12).",
+     "boundaries": "Equality kappa=12 included and characterized. Complete graph K_14 has kappa 13 so is not an extremizer. Q noncomplete is required (Q=K_7 gives K_14 with one orbit).",
+     "nonvacuity": "The paper's order-16 example: Q = complete 4-partite graph K_{2,2,2,2} (order 8) gives Q[K_2], the join of four copies of 2K_2.",
+     "why_useful": "Answers the degree-13 case of Basic-Potocnik's question: minimum connectivity is 12, with full classification of extremizers.",
+     "prerequisites": "Basic-Potocnik atom argument (Corollary 15, Section 4.2 Claims 1-3), their Theorem 2, plus the paper's counting arguments on atom size a in {2,3,4,6}."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Degree-13 connectivity bound and classification of extremizers",
+     "statement": "All graphs are finite and simple. Edge orbits are orbits of unordered edges under the full automorphism group; $\\kappa(G)$ is the minimum number of vertices whose removal disconnects $G$, with $\\kappa(K_n)=n-1$. For a graph $Q$, $Q[K_2]$ replaces each vertex of $Q$ by an edge (a clique of order 2), with all edges between the two cliques of adjacent vertices of $Q$ and none otherwise. Claim: every connected 13-regular graph $G$ with at most two edge orbits has $\\kappa(G)\\ge 12$, and $\\kappa(G)=12$ if and only if $G\\cong Q[K_2]$ for some connected, noncomplete, 6-regular, vertex-transitive and edge-transitive graph $Q$. Moreover, for every such $Q$, the graph $Q[K_2]$ is connected, 13-regular, has $\\kappa=12$ and exactly two edge orbits.",
+     "motivation": "Bašić and Potočnik asked for the minimum vertex connectivity of connected $d$-regular graphs with at most two edge orbits, for primes $d\\equiv 1 \\pmod 6$, $d\\ge 13$. This settles the first case $d=13$ and identifies all extremal graphs.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, deducing it from the atom argument and results of Bašić and Potočnik (arXiv:2612.18646), whose question (§6) it answers.",
+     "contribution": "The proof starts from the Bašić–Potočnik atom argument (Corollary 15 and Claims 1–3 of Section 4.2, together with their Theorem 2), which restricts the size of a minimum-cut atom. A counting argument over the possible atom sizes $a\\in\\{2,3,4,6\\}$ gives $\\kappa\\ge 12$ and shows that equality forces atoms of size 2, i.e. the structure $Q[K_2]$ with $Q$ vertex- and edge-transitive and 6-regular. Conversely each such $Q[K_2]$ is checked directly to have the stated properties."
+    },
+    "zh": {
+     "title": "十三度图的连通度下界与极值图分类",
+     "statement": "所有图均为有限简单图。边轨道指无序边在全自同构群作用下的轨道;$\\kappa(G)$ 为使 $G$ 不连通所需删去的最少顶点数,并规定 $\\kappa(K_n)=n-1$。对图 $Q$,$Q[K_2]$ 表示把 $Q$ 的每个顶点替换为一条边(阶为 2 的团),$Q$ 中相邻顶点对应的两个团之间的所有边都连上,其余不连。命题:每个至多有两个边轨道的连通 13-正则图 $G$ 满足 $\\kappa(G)\\ge 12$,并且 $\\kappa(G)=12$ 当且仅当 $G\\cong Q[K_2]$,其中 $Q$ 为连通、非完全、6-正则、点传递且边传递的图。此外,对每个这样的 $Q$,$Q[K_2]$ 连通、13-正则、$\\kappa=12$,且恰有两个边轨道。",
+     "motivation": "Bašić 与 Potočnik 询问:对素数 $d\\equiv 1 \\pmod 6$、$d\\ge 13$,至多有两个边轨道的连通 $d$-正则图的最小顶点连通度是多少。本结果解决了首个情形 $d=13$,并确定了全部极值图。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,从 Bašić 与 Potočnik(arXiv:2612.18646)的原子论证及其结果推出,回答了他们在 §6 提出的问题。",
+     "contribution": "证明从 Bašić–Potočnik 的原子论证出发(第 4.2 节的推论 15 与断言 1–3,以及其定理 2),它限制了最小割原子的大小。对原子大小 $a\\in\\{2,3,4,6\\}$ 作计数论证,得到 $\\kappa\\ge 12$,且等号迫使原子大小为 2,即结构为 $Q[K_2]$,其中 $Q$ 为点、边传递的 6-正则图。反之,对每个这样的 $Q[K_2]$ 直接验证上述性质。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "This is the paper's main theorem and the other targets build on it; its statement is self-contained and concrete.",
+     "zh": "这是论文的主定理,其余目标都以它为基础;陈述自成一体且具体。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Kappa gives n-1 for the complete graph and otherwise the least size of S with G.induce Sᶜ not connected. Mathlib's Connected requires nonempty, so S = V is allowed, but a noncomplete graph always has a smaller cut, so the definition is right. Blow Q on W × Fin 2 is adjacent iff same fibre and different index, or Q-adjacent fibres. That is exactly Q[K_2]. The statement has the bound 12 ≤ κ and the iff 'κ=12 ↔ G ≅ Q[K_2]' for connected, noncomplete, 6-regular, vertex- and edge-transitive Q. It also has the converse facts (connected, 13-regular, κ=12, exactly two edge orbits via ≤2 and not ≤1). This is the theorem as stated."
+   },
+   "provenance": {
+    "whole_key": "132c6f9bd7356db63ad540f376dcb97a95d0b07af94a5ac136ca516ac3daf20b",
+    "child_key": "7dcf09ad6d186feab96f8b61e54c87edc56cf30fcb4bdf2e9cbd52b7d0135b65",
+    "whole_proposal_sha256": "2669f104e6267249bc38f163b91d7a9e9a363f4294825128b24812da943e79de",
+    "whole_audit_sha256": "bb118714e225572e533bdd5ea3c9db56ea6654e2647e6076cc2cb87fe0acbaa3",
+    "proposal_sha256": "a66dd874cf729e8424afe13aba237537e10ddfaefae320bb974ddfbc419e66d3",
+    "audit_sha256": "32ebc1f6200eedb9950126d9a493a2dd90502a9a7566888d06e3f21b676a610b"
+   }
+  },
+  {
+   "id": "direct-08173b4c0e1c765fb90d32db",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "a050c9d22ef0fda0eb36a6fd6a0cf46bcd49725154a55d3c6f2fe89822f67e97",
+    "bytes": 12100,
+    "locator": "quote_1: bytes 6803..6884 sha256 655b3c57196f81354949db580319b459bff71966cb85612efe17c18916b355b3"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- vertex connectivity kappa(G): K_n has n-1; otherwise the least size of a vertex set whose removal leaves a non-connected graph\nnoncomputable def Kappa {V : Type} (G : SimpleGraph V) : ℕ :=\n  if G = ⊤ then Nat.card V - 1\n  else sInf {k | ∃ S : Set V, S.ncard = k ∧ ¬ (G.induce Sᶜ).Connected}\n\n-- d-regular\ndef RegDeg {V : Type} (G : SimpleGraph V) (d : ℕ) : Prop := ∀ v, (G.neighborSet v).ncard = d\n\n-- at most n orbits of unordered edges under the full automorphism group\ndef EdgeOrbitsLE {V : Type} (G : SimpleGraph V) (n : ℕ) : Prop :=\n  ∃ s : Set (Sym2 V), s.ncard ≤ n ∧ s ⊆ G.edgeSet ∧\n    ∀ e ∈ G.edgeSet, ∃ f ∈ s, ∃ φ : G ≃g G, Sym2.map (fun x => φ x) f = e\n\n-- join of four copies of 2K_2: part p, edge index i, endpoint j\ndef J4 : SimpleGraph (Fin 4 × Fin 2 × Fin 2) where\n  Adj x y := x.1 ≠ y.1 ∨ (x.1 = y.1 ∧ x.2.1 = y.2.1 ∧ x.2.2 ≠ y.2.2)\n  symm := ⟨fun x y h => by\n    rcases h with h | h\n    · exact Or.inl h.symm\n    · exact Or.inr ⟨h.1.symm, h.2.1.symm, fun e => h.2.2 e.symm⟩⟩\n  loopless := ⟨fun x h => by\n    rcases h with h | h\n    · exact h rfl\n    · exact h.2.2 rfl⟩\n\ndef wishpool_target_prop : Prop :=\n  (J4.Connected ∧ RegDeg J4 13 ∧ EdgeOrbitsLE J4 2 ∧ Kappa J4 = 12) ∧\n  ∀ (V : Type) [Finite V] (G : SimpleGraph V), G.Connected → RegDeg G 13 → EdgeOrbitsLE G 2 →\n    Kappa G = 12 → 16 ≤ Nat.card V ∧ (Nat.card V = 16 → Nonempty (G ≃g J4))\n",
+   "target_sha256": "11af85403c4b864b3d763d3847e3898f7d001866eab0432013377c5e57b96063",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "11af85403c4b864b3d763d3847e3898f7d001866eab0432013377c5e57b96063",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:50:04.347202047Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Extremizer: finite connected 13-regular graph with at most two edge orbits and kappa=12. Join of four copies of 2K_2 (two disjoint edges): vertex set 4 parts of 4 vertices; vertices in different parts are adjacent, within a part adjacent iff in the same K_2 copy.",
+     "domains": "Finite simple graphs.",
+     "quantifiers": "The join J is an extremizer; every extremizer has order >= 16, and any extremizer of order 16 is isomorphic to J.",
+     "assumptions": "G extremizer as defined.",
+     "conclusions": "J (order 16) is an extremizer, every extremizer has at least 16 vertices, and the only one of order 16 up to isomorphism is J.",
+     "boundaries": "Order exactly 16 is attained; uniqueness is up to isomorphism.",
+     "nonvacuity": "J has degree 12+1=13, is Q[K_2] for Q=K_{2,2,2,2}, per the paper.",
+     "why_useful": "Identifies the smallest extremizer concretely (complement of 4C_4).",
+     "prerequisites": "Main classification (c1); Q must have at least 8 vertices as 6-regular noncomplete, and at order 8 its complement is a perfect matching."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unique smallest extremal thirteen-regular graph is the join of four copies of two disjoint edges",
+     "statement": "Call a finite connected 13-regular graph with at most two edge orbits and $\\kappa=12$ an extremizer. Let $J$ be the join of four copies of $2K_2$ (two disjoint edges): its vertex set is four parts of four vertices each; vertices in different parts are adjacent, and within a part two vertices are adjacent iff they lie in the same $K_2$. Claim: $J$ is an extremizer, every extremizer has at least 16 vertices, and every extremizer of order 16 is isomorphic to $J$.",
+     "motivation": "It identifies concretely the smallest graph attaining the minimum connectivity 12 at degree 13 (it is $Q[K_2]$ with $Q=K_{2,2,2,2}$).",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a consequence of their classification; the paper notes the example also appears in work of van Dam, Goryainov–Shalaginov and Panasenko.",
+     "contribution": "By the classification, an extremizer is $Q[K_2]$ with $Q$ connected, noncomplete and 6-regular, so $Q$ has at least 8 vertices. At 8 vertices the complement of $Q$ is a perfect matching, so $Q=K_{2,2,2,2}$ and $Q[K_2]=J$. Direct checking shows $J$ is 13-regular with $\\kappa=12$ and at most two edge orbits."
+    },
+    "zh": {
+     "title": "最小的十三正则极值图是四个两条不相交边的联图",
+     "statement": "称有限连通 13-正则、至多两个边轨道且 $\\kappa=12$ 的图为极值图。设 $J$ 为四个 $2K_2$(两条不相交的边)的联图:顶点集分为四部分,每部分四个顶点;不同部分的顶点相邻,同一部分内两顶点相邻当且仅当它们属于同一个 $K_2$。命题:$J$ 是极值图,每个极值图至少有 16 个顶点,且每个 16 阶极值图都同构于 $J$。",
+     "motivation": "它具体给出了 $d=13$ 时达到最小连通度 12 的最小图(即 $Q=K_{2,2,2,2}$ 时的 $Q[K_2]$)。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其分类定理的推论证明;论文指出该例也出现在 van Dam、Goryainov–Shalaginov 与 Panasenko 的工作中。",
+     "contribution": "由分类定理,极值图为 $Q[K_2]$,其中 $Q$ 连通、非完全、6-正则,故 $Q$ 至少有 8 个顶点。8 个顶点时 $Q$ 的补图是完美匹配,故 $Q=K_{2,2,2,2}$,$Q[K_2]=J$。直接验证 $J$ 为 13-正则、$\\kappa=12$ 且至多两个边轨道。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete corollary of the main classification; it needs c1 plus only a small extra counting step.",
+     "zh": "这是主分类定理的具体推论,依赖 c1,只需少量额外计数。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-44481d3400847eda6f3f82f2"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "J4 on Fin 4 × Fin 2 × Fin 2 is adjacent across parts, or within a part when the copy index matches and the endpoints differ. That is the join of four copies of 2K_2, with degree 12+1 = 13. The statement says J4 is an extremizer (connected, 13-regular, ≤2 orbits, κ=12). It also says every extremizer has order ≥ 16 and any extremizer of order 16 is isomorphic to J4. This is the corollary's 'unique smallest extremizer of order 16'."
+   },
+   "provenance": {
+    "whole_key": "132c6f9bd7356db63ad540f376dcb97a95d0b07af94a5ac136ca516ac3daf20b",
+    "child_key": "f3d2ed9c25268e50100ecd2f5b5e3a17e6e54cbf2064c9c407732e361b1ee1bb",
+    "whole_proposal_sha256": "2669f104e6267249bc38f163b91d7a9e9a363f4294825128b24812da943e79de",
+    "whole_audit_sha256": "bb118714e225572e533bdd5ea3c9db56ea6654e2647e6076cc2cb87fe0acbaa3",
+    "proposal_sha256": "9eed4689ee64ec41a3aa0db05deb7a1d5e38c15adb4fdac17d8bee193124a277",
+    "audit_sha256": "dd2168736c65862af95ecbfc66ee324672068a90b0a1bee99fc09433da7571f9"
+   }
+  },
+  {
+   "id": "direct-456dbc2167a168ea4ce2595b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "a050c9d22ef0fda0eb36a6fd6a0cf46bcd49725154a55d3c6f2fe89822f67e97",
+    "bytes": 12100,
+    "locator": "quote_1: bytes 7906..8085 sha256 fa7e8dc84e2e72b5c45a3299925b885f7a883e104a488147103a0324a6908ed2"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- vertex connectivity kappa(G): K_n has n-1; otherwise the least size of a vertex set whose removal leaves a non-connected graph\nnoncomputable def Kappa {V : Type} (G : SimpleGraph V) : ℕ :=\n  if G = ⊤ then Nat.card V - 1\n  else sInf {k | ∃ S : Set V, S.ncard = k ∧ ¬ (G.induce Sᶜ).Connected}\n\n-- d-regular\ndef RegDeg {V : Type} (G : SimpleGraph V) (d : ℕ) : Prop := ∀ v, (G.neighborSet v).ncard = d\n\n-- at most n orbits of unordered edges under the full automorphism group\ndef EdgeOrbitsLE {V : Type} (G : SimpleGraph V) (n : ℕ) : Prop :=\n  ∃ s : Set (Sym2 V), s.ncard ≤ n ∧ s ⊆ G.edgeSet ∧\n    ∀ e ∈ G.edgeSet, ∃ f ∈ s, ∃ φ : G ≃g G, Sym2.map (fun x => φ x) f = e\n\ndef wishpool_target_prop : Prop :=\n  ∀ t : ℕ, 3 ≤ t → (6 * t + 1).Prime →\n    (t = 3 → IsLeast {k : ℕ | ∃ (V : Type) (_ : Finite V) (G : SimpleGraph V),\n        G.Connected ∧ RegDeg G (6 * t + 1) ∧ EdgeOrbitsLE G 2 ∧ Kappa G = k} 15) ∧\n    (4 ≤ t → ∀ (V : Type) (_ : Finite V) (G : SimpleGraph V),\n        G.Connected → RegDeg G (6 * t + 1) → EdgeOrbitsLE G 2 → 4 * t + 4 ≤ Kappa G)\n",
+   "target_sha256": "19a6b7b4ba68b88f88e7820bbb8ae70a0315a0d093ce033ab161678cbdc5bb6f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "19a6b7b4ba68b88f88e7820bbb8ae70a0315a0d093ce033ab161678cbdc5bb6f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:50:12.077684332Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "kappa(G) vertex connectivity (kappa(K_n)=n-1); edge orbits under the full automorphism group.",
+     "domains": "t natural number >= 3 with 6t+1 prime; G finite connected simple graph.",
+     "quantifiers": "For all t>=3 with 6t+1 prime: if t=3 the minimum of kappa over connected 19-regular graphs with at most two edge orbits is 15; if t>=4, every connected (6t+1)-regular graph with at most two edge orbits has kappa >= 4t+4.",
+     "assumptions": "d=6t+1 prime, connected d-regular, at most two edge orbits.",
+     "conclusions": "Min is 15 at d=19 (attained and a lower bound); lower bound 4t+4 for t>=4.",
+     "boundaries": "t=3 gives exactly 15; t>=4 only a lower bound (the minimum is not claimed).",
+     "nonvacuity": "d=19 (t=3, prime); K_{3,3}[K_5] attains 15 with two edge orbits per the paper. Primes 6t+1 with t>=4 exist, e.g. 37.",
+     "why_useful": "Settles degree 19 of Basic-Potocnik's question and improves the general 4t+3 bound by one.",
+     "prerequisites": "Basic-Potocnik Corollary 6 (bound 4t+3), Case II atom argument, Proposition 17 for K_{3,3}[K_5]."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimum vertex connectivity of regular graphs with two edge orbits at prime degree one more than a multiple of six",
+     "statement": "Let $t\\ge 3$ with $d=6t+1$ prime. Consider connected $d$-regular finite simple graphs with at most two edge orbits (edge orbits under the full automorphism group, $\\kappa(K_n)=n-1$). If $t=3$ (so $d=19$), the minimum of $\\kappa$ is exactly 15: all such graphs satisfy $\\kappa\\ge 15$ and 15 is attained. If $t\\ge 4$, every such graph has $\\kappa\\ge 4t+4$ (it is not claimed that this is the minimum).",
+     "motivation": "This addresses Bašić and Potočnik's question for primes $d\\equiv 1\\pmod 6$ beyond $d=13$, settling $d=19$ and improving their general lower bound $4t+3$ by one.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Bašić and Potočnik's Corollary 6 (bound $4t+3$), their atom argument and their Proposition 17 on $K_{3,3}[K_5]$.",
+     "contribution": "A Case II refinement of the Bašić–Potočnik atom argument raises the lower bound $4t+3$ to $4t+4$; for $t=3$ this gives 15. Attainment at $d=19$ is by $K_{3,3}[K_5]$, which has two edge orbits and connectivity 15 (Proposition 17 of Bašić–Potočnik)."
+    },
+    "zh": {
+     "title": "度数为六的倍数加一的素数时,至多两个边轨道的正则图的最小顶点连通度",
+     "statement": "设 $t\\ge 3$ 且 $d=6t+1$ 为素数。考虑至多有两个边轨道(边轨道取自全自同构群,$\\kappa(K_n)=n-1$)的连通 $d$-正则有限简单图。若 $t=3$(即 $d=19$),则 $\\kappa$ 的最小值恰为 15:所有此类图满足 $\\kappa\\ge 15$,且 15 可以取到。若 $t\\ge 4$,则每个此类图都有 $\\kappa\\ge 4t+4$(不断言这是最小值)。",
+     "motivation": "这回答了 Bašić 与 Potočnik 关于素数 $d\\equiv 1\\pmod 6$ 的问题在 $d=13$ 之外的情形,解决了 $d=19$,并把他们的一般下界 $4t+3$ 提高了 1。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,基于 Bašić 与 Potočnik 的推论 6(下界 $4t+3$)、原子论证及关于 $K_{3,3}[K_5]$ 的命题 17。",
+     "contribution": "对 Bašić–Potočnik 原子论证的情形 II 作细化,把下界 $4t+3$ 提高到 $4t+4$;$t=3$ 时得到 15。$d=19$ 的可达性由 $K_{3,3}[K_5]$ 给出,它有两个边轨道且连通度为 15(Bašić–Potočnik 命题 17)。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the full case analysis of the atom argument for general t, plus the sharpness example.",
+     "zh": "需要对一般 t 进行原子论证的完整情形分析,并配合可达性例子。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For t ≥ 3 with 6t+1 prime, the t=3 clause says 15 is the least value of κ over connected 19-regular graphs with ≤2 edge orbits, so the bound and attainment are both stated. The t ≥ 4 clause is the universal lower bound 4t+4, with no minimum claimed, as in the source. Primality is kept as a hypothesis, and the degrees and edge-orbit definition are correct."
+   },
+   "provenance": {
+    "whole_key": "132c6f9bd7356db63ad540f376dcb97a95d0b07af94a5ac136ca516ac3daf20b",
+    "child_key": "d0e2eb6fcfbf7128b4a0e4453bdb03bf5299ae7dd078b9bf74bf81dd67928bc2",
+    "whole_proposal_sha256": "2669f104e6267249bc38f163b91d7a9e9a363f4294825128b24812da943e79de",
+    "whole_audit_sha256": "bb118714e225572e533bdd5ea3c9db56ea6654e2647e6076cc2cb87fe0acbaa3",
+    "proposal_sha256": "5f24e98414a932b329568715764df35c92e726ab7f8b78463f6864ff50adae28",
+    "audit_sha256": "90f3c3930b00bcd12d555755aa484fb77f3705d3b0adb998ba0faf9f1d9c209f"
+   }
+  },
+  {
+   "id": "direct-38ea7022d6d80050af21a3a7",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "a050c9d22ef0fda0eb36a6fd6a0cf46bcd49725154a55d3c6f2fe89822f67e97",
+    "bytes": 12100,
+    "locator": "quote_1: bytes 8653..8782 sha256 09544d02f2c7112925d3b180695737fdf98f26ce04e8ad0699139f62780b3d05"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- vertex connectivity kappa(G): K_n has n-1; otherwise the least size of a vertex set whose removal leaves a non-connected graph\nnoncomputable def Kappa {V : Type} (G : SimpleGraph V) : ℕ :=\n  if G = ⊤ then Nat.card V - 1\n  else sInf {k | ∃ S : Set V, S.ncard = k ∧ ¬ (G.induce Sᶜ).Connected}\n\n-- d-regular\ndef RegDeg {V : Type} (G : SimpleGraph V) (d : ℕ) : Prop := ∀ v, (G.neighborSet v).ncard = d\n\n-- at most n orbits of unordered edges under the full automorphism group\ndef EdgeOrbitsLE {V : Type} (G : SimpleGraph V) (n : ℕ) : Prop :=\n  ∃ s : Set (Sym2 V), s.ncard ≤ n ∧ s ⊆ G.edgeSet ∧\n    ∀ e ∈ G.edgeSet, ∃ f ∈ s, ∃ φ : G ≃g G, Sym2.map (fun x => φ x) f = e\n\n-- exactly two edge orbits\ndef EdgeOrbitsTwo {V : Type} (G : SimpleGraph V) : Prop :=\n  EdgeOrbitsLE G 2 ∧ ¬ EdgeOrbitsLE G 1\n\ndef VertexTrans {V : Type} (G : SimpleGraph V) : Prop := ∀ u v, ∃ φ : G ≃g G, φ u = v\n\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 2 ≤ r → ∃ (V : Type) (_ : Finite V) (G : SimpleGraph V),\n    G.Connected ∧ VertexTrans G ∧ RegDeg G (3 * r) ∧ EdgeOrbitsTwo G ∧ Kappa G = 2 * r + 2\n",
+   "target_sha256": "b00f0eda23300c12c680d32f105cd99c9b7d8b3b54e6588835e0e5006a89803f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b00f0eda23300c12c680d32f105cd99c9b7d8b3b54e6588835e0e5006a89803f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T18:50:19.244383694Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "kappa(G) vertex connectivity; edge orbits under the full automorphism group; vertex-transitive: automorphism group transitive on vertices.",
+     "domains": "r natural number >= 2; graphs finite simple.",
+     "quantifiers": "For all r>=2 there exists a finite graph G with the stated properties.",
+     "assumptions": "r >= 2.",
+     "conclusions": "G connected, vertex-transitive, 3r-regular, exactly two edge orbits, kappa(G)=2r+2.",
+     "boundaries": "r=2 gives degree 6, connectivity 6 (the construction's boundary case where 2r+2=3r).",
+     "nonvacuity": "Explicit construction: four cliques of order r+1 around a square with label-avoiding matchings removed between successive cliques.",
+     "why_useful": "Shows Mader's bound is sharp at multiples of three, a case left aside by Basic-Potocnik.",
+     "prerequisites": "Basic-Potocnik Theorem 2(ii) (Mader's bound) for the lower bound on connectivity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Mader bound attained at every multiple of three from six",
+     "statement": "For every integer $r\\ge 2$ there is a finite connected vertex-transitive $3r$-regular graph with exactly two edge orbits (under the full automorphism group) and vertex connectivity $\\kappa=2r+2$.",
+     "motivation": "Mader's bound (Theorem 2(ii) of Bašić–Potočnik) limits how small the connectivity can be for such graphs; this shows it is sharp at every multiple of three starting at six, a case left aside by Bašić and Potočnik.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Theorem 2 of Bašić and Potočnik (including Mader's bound).",
+     "contribution": "The construction places four cliques of order $r+1$ around a square and removes label-avoiding matchings between successive cliques, giving a vertex-transitive $3r$-regular graph with two edge orbits. The lower bound $\\kappa\\ge 2r+2$ comes from Mader's bound as in Bašić–Potočnik Theorem 2(ii), and a cut of that size shows equality. At $r=2$ the degree and connectivity are both 6."
+    },
+    "zh": {
+     "title": "Mader 界在从六开始的每个三的倍数度数处可达",
+     "statement": "对每个整数 $r\\ge 2$,存在有限连通、点传递的 $3r$-正则图,它恰有两个边轨道(取自全自同构群),且顶点连通度 $\\kappa=2r+2$。",
+     "motivation": "Mader 界(Bašić–Potočnik 定理 2(ii))限制了此类图连通度的下限;本结果表明该界在从六开始的每个三的倍数处都是紧的,而这一情形被 Bašić 与 Potočnik 搁置。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用了 Bašić 与 Potočnik 的定理 2(包括 Mader 界)。",
+     "contribution": "构造把四个 $r+1$ 阶团放在正方形四周,并在相继的团之间去掉避开标号的匹配,得到点传递、两个边轨道的 $3r$-正则图。下界 $\\kappa\\ge 2r+2$ 来自 Mader 界(Bašić–Potočnik 定理 2(ii)),并由该大小的割给出等号。$r=2$ 时度数与连通度均为 6。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A self-contained explicit construction independent of the other targets, though it needs vertex-transitivity and edge-orbit verification.",
+     "zh": "自成一体的显式构造,与其他目标无关,但需验证点传递与边轨道。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every r ≥ 2 the statement gives a finite graph that is connected, vertex-transitive and 3r-regular, with exactly two edge orbits and κ = 2r+2. This matches the corollary. The definitions (EdgeOrbitsTwo as ≤2 and not ≤1, Kappa) are the same faithful ones used in c1. The existence statement is satisfiable, e.g. the paper's construction."
+   },
+   "provenance": {
+    "whole_key": "132c6f9bd7356db63ad540f376dcb97a95d0b07af94a5ac136ca516ac3daf20b",
+    "child_key": "4c9a2d9766d39c8ad98fa08355502bc8674b8fcfd329a36aef005be576e33924",
+    "whole_proposal_sha256": "2669f104e6267249bc38f163b91d7a9e9a363f4294825128b24812da943e79de",
+    "whole_audit_sha256": "bb118714e225572e533bdd5ea3c9db56ea6654e2647e6076cc2cb87fe0acbaa3",
+    "proposal_sha256": "45a5c995fda20cd17b45932ec5aad851f72f68ddf9d0c1ef7af30e1daac7143a",
+    "audit_sha256": "5fb6829c8dae680b7ff7af5951c0fee95c7bf6a6d55976605403f20788416daa"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

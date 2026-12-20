@@ -1,0 +1,355 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "seo-wada-yamazaki-2026-problem-3-11-spectral-ando-hiai",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25452703-two-exponents-in-seo-wada-and-yamazaki-s-spectral-ando-hiai-problem-an",
+  "revision": "bfb04718711240960dc4ce518978841a97ec5c90",
+  "tree": "c9dc9e113ee86dd905c26195fa4533b104add016"
+ },
+ "archive_sha256": "04a232e7629c48d8d932b9e2177e896475b50220cd91e856c356f5e227a0911c",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25452703\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25452704\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8385, \"sha256\": \"04a232e7629c48d8d932b9e2177e896475b50220cd91e856c356f5e227a0911c\", \"url\": \"/api/v1/collected-papers/seo-wada-yamazaki-2026-problem-3-11-spectral-ando-hiai/files/source?version=2\"}, \"work\": \"seo-wada-yamazaki-2026-problem-3-11-spectral-ando-hiai\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-fb13e0ae23233ad49c786bd2",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "39f613c55014d0b7b5c9f4bc9cbd8c6acfee09cc3887e83be34544df1c071a68",
+    "bytes": 13236,
+    "locator": "quote_1: bytes 3097..3406 sha256 da34362efebd2a73282f539a028a703a39fd82af2089a767ca7e63015f512bf5"
+   },
+   "lean": "import Mathlib\n\n-- Spectral power of a real symmetric matrix via continuous functional calculus.\nnoncomputable def wp_pw (A : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  cfc (fun x : ℝ => x ^ p) A\n\n-- P = A^{-1/2} (A^{1/2} B A^{1/2})^{1/2} A^{-1/2}  (source, Section 1)\nnoncomputable def wp_P (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw A (-1/2) * wp_pw (wp_pw A (1/2) * B * wp_pw A (1/2)) (1/2) * wp_pw A (-1/2)\n\n-- F_t(A,B) = P^t A P^t  (weighted spectral geometric mean)\nnoncomputable def wp_F (t : ℝ) (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw (wp_P A B) t * A * wp_pw (wp_P A B) t\n\n-- theta_{r,s}(t) = r t / (s(1-t) + r t)\nnoncomputable def wp_theta (r s t : ℝ) : ℝ := r * t / (s * (1 - t) + r * t)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℝ, 0 < a →\n  ∀ K : Set (ℝ × ℝ), K.Nonempty → IsCompact K →\n    K ⊆ {p : ℝ × ℝ | 0 < p.2 ∧ p.2 ≤ p.1 ∧ p.1 ≤ 1} \\ {((1 : ℝ), (1 : ℝ))} →\n    ∃ B : Matrix (Fin 2) (Fin 2) ℝ, B.PosDef ∧\n      ∃ δ : ℝ, 0 < δ ∧ δ < 1/2 ∧\n        (∀ p ∈ K, ∀ t : ℝ, 0 < t → t < δ →\n          (1 - wp_F t (Matrix.diagonal ![(1 : ℝ), Real.exp (-a)]) B).PosDef ∧\n          ¬ (1 - wp_F (wp_theta p.1 p.2 t) (wp_pw (Matrix.diagonal ![(1 : ℝ), Real.exp (-a)]) p.1) (wp_pw B p.2)).PosSemidef) ∧\n        (∀ p ∈ K, ∀ t : ℝ, 1 - δ < t → t < 1 →\n          (1 - wp_F t B (Matrix.diagonal ![(1 : ℝ), Real.exp (-a)])).PosDef ∧\n          ¬ (1 - wp_F (wp_theta p.2 p.1 t) (wp_pw B p.2) (wp_pw (Matrix.diagonal ![(1 : ℝ), Real.exp (-a)]) p.1)).PosSemidef)\n",
+   "target_sha256": "c14d5bffe31fbe5f0f66978f846569a900b2108157195d85a8092971ab872b66",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c14d5bffe31fbe5f0f66978f846569a900b2108157195d85a8092971ab872b66",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T19:00:08.509654034Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For strictly positive A,B, P = A^{-1/2}(A^{1/2}BA^{1/2})^{1/2}A^{-1/2} is the unique positive solution of PAP=B; F_t(A,B)=P^t A P^t (weighted spectral geometric mean); theta_{r,s}(t)=rt/(s(1-t)+rt). Powers are spectral powers; order is Loewner order; X<I means I-X is positive definite.",
+     "domains": "a real >0; K a nonempty compact subset of R^2 contained in {(r,s): 0<s<=r<=1} minus {(1,1)}; B a real symmetric positive definite 2x2 matrix; delta in (0,1/2); t real.",
+     "quantifiers": "For all a>0 and all such K: there exist B and delta such that for all (r,s) in K and all t in (0,delta), F_t(A,B)<I and F_theta(A^r,B^s) is not <= I. B and delta depend on a and K only (not on (r,s) or t). The swapped statement: for the same B, delta, for all (r,s) in K and t in (1-delta,1): F_t(B,A)<I and F_{theta_{s,r}(t)}(B^s,A^r) not <= I.",
+     "assumptions": "A=diag(1,e^{-a}), a>0; K compact nonempty, K inside {0<s<=r<=1}, (1,1) not in K.",
+     "conclusions": "I-F_t(A,B) positive definite while I-F_theta(A^r,B^s) is not positive semidefinite, for all t in (0,delta) and (r,s) in K; and the interchanged failures for t in (1-delta,1).",
+     "boundaries": "r=s allowed (diagonal case) and r=1 with s<1 allowed; (1,1) excluded (there the implication is trivial). t endpoints 0,1 excluded; delta<1/2 so t=1/2 never involved.",
+     "nonvacuity": "The proof gives an explicit family B = e^b(e^u Q+e^{-u}(I-Q)) with Q the projection on v=(sqrt3/2,1/2); K=(1/2,1/2) singleton etc. are admissible, and Kang's earlier counterexamples show failures exist.",
+     "why_useful": "Shows the Ando-Hiai-type implication of Seo-Wada-Yamazaki Problems 3.11 and 4.4 fails for every nontrivial power pair in dimension two, with a single counterexample serving a compact set of powers.",
+     "prerequisites": "Slope computation of the (1,1) entry at weight zero, explicit square root formula for 2x2 positive matrices, strict concavity/monotonicity of g(r)=ar/4-(1/2)log m_r, continuity/compactness arguments, and identity F_{1-t}(B,A)=F_t(A,B)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Failure of the spectral Ando–Hiai implication near the weight endpoints, uniformly on compact sets of powers",
+     "statement": "For strictly positive $A,B$, let $P=A^{-1/2}(A^{1/2}BA^{1/2})^{1/2}A^{-1/2}$, the unique positive solution of $PAP=B$, and $F_t(A,B)=P^tAP^t$ (weighted spectral geometric mean). Put $\\theta_{r,s}(t)=\\frac{rt}{s(1-t)+rt}$. Powers are spectral powers and $\\le$ is the Loewner order. Fix $a>0$ and a nonempty compact $K\\subset\\{(r,s):0<s\\le r\\le1\\}\\setminus\\{(1,1)\\}$, and let $A=\\mathrm{diag}(1,e^{-a})$. Then there exist a real symmetric positive definite $2\\times2$ matrix $B$ and $\\delta\\in(0,1/2)$, depending only on $a,K$, such that for all $(r,s)\\in K$ and $0<t<\\delta$: $I-F_t(A,B)$ is positive definite, but $I-F_{\\theta_{r,s}(t)}(A^r,B^s)$ is not positive semidefinite. Moreover, for the same $B,\\delta$, for all $(r,s)\\in K$ and $t\\in(1-\\delta,1)$: $F_t(B,A)<I$ while $F_{\\theta_{s,r}(t)}(B^s,A^r)\\nleq I$.",
+     "motivation": "Seo, Wada and Yamazaki asked (Problems 3.11 and 4.4) whether $F_t(A,B)\\le I$ implies $F_\\theta(A^r,B^s)\\le I$, an Ando–Hiai-type property for the spectral geometric mean; Kang gave counterexamples for one case.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It extends Kang's negative answer (Theorem 3.6 of Kang) to the independent powers of Problem 4.4 of Seo, Wada and Yamazaki.",
+     "contribution": "The proof computes the slope at weight zero of the $(1,1)$ entry of $F_t$, using the explicit square root of $2\\times2$ positive matrices, and separates the roles of $r$ and $s$. A strict concavity/monotonicity argument for an auxiliary function plus compactness gives one $B$ and one $\\delta$ for the whole set $K$. The swapped statement follows from $F_{1-t}(B,A)=F_t(A,B)$."
+    },
+    "zh": {
+     "title": "谱 Ando–Hiai 蕴含在权重端点附近的失效(对幂的紧集一致)",
+     "statement": "对严格正矩阵 $A,B$,令 $P=A^{-1/2}(A^{1/2}BA^{1/2})^{1/2}A^{-1/2}$(方程 $PAP=B$ 的唯一正解),$F_t(A,B)=P^tAP^t$(加权谱几何平均)。记 $\\theta_{r,s}(t)=\\frac{rt}{s(1-t)+rt}$。幂为谱幂,$\\le$ 为 Loewner 序。固定 $a>0$ 及非空紧集 $K\\subset\\{(r,s):0<s\\le r\\le1\\}\\setminus\\{(1,1)\\}$,取 $A=\\mathrm{diag}(1,e^{-a})$。则存在仅依赖于 $a,K$ 的实对称正定 $2\\times2$ 矩阵 $B$ 与 $\\delta\\in(0,1/2)$,使得对所有 $(r,s)\\in K$ 及 $0<t<\\delta$:$I-F_t(A,B)$ 正定,但 $I-F_{\\theta_{r,s}(t)}(A^r,B^s)$ 不是半正定。并且对同一 $B,\\delta$,对所有 $(r,s)\\in K$ 及 $t\\in(1-\\delta,1)$:$F_t(B,A)<I$ 而 $F_{\\theta_{s,r}(t)}(B^s,A^r)\\nleq I$。",
+     "motivation": "Seo、Wada 和 Yamazaki(问题 3.11 与 4.4)问:$F_t(A,B)\\le I$ 是否蕴含 $F_\\theta(A^r,B^s)\\le I$,即谱几何平均的 Ando–Hiai 型性质;Kang 对一种情形给出了反例。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;它把 Kang 的否定回答(Kang 的定理 3.6)推广到 Seo、Wada、Yamazaki 问题 4.4 中相互独立的幂。",
+     "contribution": "证明计算 $F_t$ 的 $(1,1)$ 元在权重零处的斜率(利用 $2\\times2$ 正矩阵的显式平方根),并分离 $r$ 与 $s$ 的作用;再通过辅助函数的严格凹性/单调性与紧性,得到对整个 $K$ 通用的 $B$ 与 $\\delta$。交换版本由 $F_{1-t}(B,A)=F_t(A,B)$ 得到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the core theorem; it needs the slope computation and uniformity argument, but it is the base for the others.",
+     "zh": "这是核心定理,需要斜率计算与一致性论证,其余结果都基于它。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean defs wp_P, wp_F, wp_theta reproduce P = A^{-1/2}(A^{1/2}BA^{1/2})^{1/2}A^{-1/2}, F_t = P^t A P^t and theta = rt/(s(1-t)+rt) exactly. The quantifier order (a, K, then B and delta uniform in (r,s) and t), the K-region {0<s<=r<=1} minus (1,1), and delta in (0,1/2) match Theorem 1. X<I is encoded as (1-X).PosDef and X not<= I as not PosSemidef. The interchange sentence is encoded with the same B and delta, F_t(B,A), powers (B^s, A^r), theta_{s,r}, and t in (1-delta,1), which matches the source's 'interchanging A,B and r,s'."
+   },
+   "provenance": {
+    "whole_key": "93b66ef332ed5673e1e58d53860805acf68db21b74fcc0903b81b69b5977c381",
+    "child_key": "0d698c86e502195b7facd6343d14e0405e46255e58391cba16b6bf27e71c7bc9",
+    "whole_proposal_sha256": "4bb269689e26efa77ebce7ac47396476de9d8c70c574c0715e0189b291b0c4ee",
+    "whole_audit_sha256": "ac97c0b809770f8edf82cd8eb157b77cb2bbf6436b9ba793a6c414da7d5ce3c0",
+    "proposal_sha256": "93c3eb9a705ba941b1b6676e1a1578f9e0fc8bfe88608dfec6980897e8abc499",
+    "audit_sha256": "864581bc0e4b3f37dc5a3def1a93f1ef6eed70c66935e84f990349e6116b360a"
+   }
+  },
+  {
+   "id": "direct-f6fa7ba1d6dafa54387b28c0",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "39f613c55014d0b7b5c9f4bc9cbd8c6acfee09cc3887e83be34544df1c071a68",
+    "bytes": 13236,
+    "locator": "quote_1: bytes 6682..6824 sha256 faa93ac532d2d468a6fd8089fbf892837e09eb9cf01116dcdef1c15468f7b8e9"
+   },
+   "lean": "import Mathlib\n\n-- Spectral power of a real symmetric matrix via continuous functional calculus.\nnoncomputable def wp_pw (A : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  cfc (fun x : ℝ => x ^ p) A\n\n-- P = A^{-1/2} (A^{1/2} B A^{1/2})^{1/2} A^{-1/2}  (source, Section 1)\nnoncomputable def wp_P (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw A (-1/2) * wp_pw (wp_pw A (1/2) * B * wp_pw A (1/2)) (1/2) * wp_pw A (-1/2)\n\n-- F_t(A,B) = P^t A P^t  (weighted spectral geometric mean)\nnoncomputable def wp_F (t : ℝ) (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw (wp_P A B) t * A * wp_pw (wp_P A B) t\n\n-- theta_{r,s}(t) = r t / (s(1-t) + r t)\nnoncomputable def wp_theta (r s t : ℝ) : ℝ := r * t / (s * (1 - t) + r * t)\n\ndef wishpool_target_prop : Prop :=\n  ∀ r s : ℝ, 0 < r → r ≤ 1 → 0 < s → s ≤ 1 →\n    ((∀ A B : Matrix (Fin 2) (Fin 2) ℝ, A.PosDef → B.PosDef →\n        ∀ t : ℝ, 0 < t → t < 1 → t ≠ 1/2 →\n          (1 - wp_F t A B).PosSemidef →\n          (1 - wp_F (wp_theta r s t) (wp_pw A r) (wp_pw B s)).PosSemidef)\n      ↔ (r = 1 ∧ s = 1))\n",
+   "target_sha256": "b7460fa37d5846b7b6fbc5bd1b04ec8276aebb6fc20a74a9a44cb94362ce41f3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b7460fa37d5846b7b6fbc5bd1b04ec8276aebb6fc20a74a9a44cb94362ce41f3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T19:00:15.052033075Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F_t(A,B)=P^tAP^t with P the transport from A to B (PAP=B); theta_{r,s}(t)=rt/(s(1-t)+rt); (question) is the implication F_t(A,B)<=I => F_theta(A^r,B^s)<=I; order is Loewner.",
+     "domains": "r,s real in (0,1]; A,B real symmetric positive definite 2x2 matrices (strictly positive matrices of size two); t in (0,1)\\{1/2}.",
+     "quantifiers": "For all r,s in (0,1]: [for all A,B 2x2 positive definite, for all t in (0,1)\\{1/2}: F_t(A,B)<=I implies F_theta(A^r,B^s)<=I] iff r=s=1.",
+     "assumptions": "0<r,s<=1 only.",
+     "conclusions": "The universal implication holds exactly when r=s=1.",
+     "boundaries": "r=s=1 gives theta=t and the conclusion repeats the hypothesis (holds). t=1/2 excluded. Matrices are taken real (the source says strictly positive matrices of size two; the counterexamples are real, so real vs complex does not change the iff for the failure direction; the holding direction is trivial).",
+     "nonvacuity": "Both sides are satisfiable: for r=s=1 the implication is trivial, and for other pairs Theorem (c1) provides explicit failing pairs.",
+     "why_useful": "Gives a complete answer to Seo-Wada-Yamazaki Problems 3.11 and 4.4 in dimension two.",
+     "prerequisites": "Theorem c1 applied to singletons, swapping powers when r<s via the identity F_{1-t}(B,A)=F_t(A,B)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Only the powers (1,1) satisfy the spectral Ando–Hiai implication in dimension two",
+     "statement": "For strictly positive $A,B$, let $P=A^{-1/2}(A^{1/2}BA^{1/2})^{1/2}A^{-1/2}$, the unique positive solution of $PAP=B$, and $F_t(A,B)=P^tAP^t$. Put $\\theta_{r,s}(t)=\\frac{rt}{s(1-t)+rt}$. Powers are spectral powers and $\\le$ is the Loewner order. For $r,s\\in(0,1]$: the implication ``$F_t(A,B)\\le I\\Rightarrow F_{\\theta_{r,s}(t)}(A^r,B^s)\\le I$'' holds for all positive definite $2\\times2$ pairs $A,B$ and all $t\\in(0,1)\\setminus\\{1/2\\}$ if and only if $r=s=1$.",
+     "motivation": "It completely answers Problems 3.11 and 4.4 of Seo, Wada and Yamazaki in dimension two.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their main theorem, answering Seo, Wada and Yamazaki's Problems 3.11 and 4.4.",
+     "contribution": "For $r=s=1$ we have $\\theta=t$ and the implication is trivial. Otherwise apply the main theorem to the singleton $K=\\{(r,s)\\}$ (after swapping the roles via $F_{1-t}(B,A)=F_t(A,B)$ when $r<s$) to obtain a failing pair."
+    },
+    "zh": {
+     "title": "在二维情形下只有幂 (1,1) 满足谱 Ando–Hiai 蕴含",
+     "statement": "对严格正矩阵 $A,B$,令 $P=A^{-1/2}(A^{1/2}BA^{1/2})^{1/2}A^{-1/2}$(方程 $PAP=B$ 的唯一正解),$F_t(A,B)=P^tAP^t$。记 $\\theta_{r,s}(t)=\\frac{rt}{s(1-t)+rt}$。幂为谱幂,$\\le$ 为 Loewner 序。对 $r,s\\in(0,1]$:蕴含“$F_t(A,B)\\le I\\Rightarrow F_{\\theta_{r,s}(t)}(A^r,B^s)\\le I$”对所有正定 $2\\times2$ 矩阵对 $A,B$ 及所有 $t\\in(0,1)\\setminus\\{1/2\\}$ 成立,当且仅当 $r=s=1$。",
+     "motivation": "它在二维情形下完整回答了 Seo、Wada、Yamazaki 的问题 3.11 与 4.4。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为主定理的推论证明,回答了 Seo、Wada、Yamazaki 的问题 3.11 与 4.4。",
+     "contribution": "当 $r=s=1$ 时 $\\theta=t$,蕴含平凡。否则对单点集 $K=\\{(r,s)\\}$ 应用主定理(当 $r<s$ 时利用 $F_{1-t}(B,A)=F_t(A,B)$ 交换角色),得到反例。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Its statement is short and self-contained, and the nontrivial direction is a direct specialization of the main theorem.",
+     "zh": "陈述简短自足,非平凡方向是主定理的直接特例。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-fb13e0ae23233ad49c786bd2"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement is forall r,s in (0,1], (forall A,B PD 2x2, t in (0,1)\\{1/2}, F_t<=I -> F_theta(A^r,B^s)<=I) iff r=s=1, which is the corollary verbatim. The r=s=1 direction is trivial since theta=t and A^1=A. The failing direction follows from Theorem 1 on a singleton, swapped when r<s, so the encoding is faithful and non-vacuous."
+   },
+   "provenance": {
+    "whole_key": "93b66ef332ed5673e1e58d53860805acf68db21b74fcc0903b81b69b5977c381",
+    "child_key": "2df8ea40ee9f1ce7aa445ccaa859e612aeb2e447e9245d733ff0c8b17f34233a",
+    "whole_proposal_sha256": "4bb269689e26efa77ebce7ac47396476de9d8c70c574c0715e0189b291b0c4ee",
+    "whole_audit_sha256": "ac97c0b809770f8edf82cd8eb157b77cb2bbf6436b9ba793a6c414da7d5ce3c0",
+    "proposal_sha256": "7482b19c9119adb595a069ba0359bcc3179643f0248bff3d4da00ddbcc1cfa81",
+    "audit_sha256": "01435b5597ae81258aae65bd3986f7a4cbf361be9312ec906d008a7cbde563b4"
+   }
+  },
+  {
+   "id": "direct-fa1dd5aa2d897651740c0ba4",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "39f613c55014d0b7b5c9f4bc9cbd8c6acfee09cc3887e83be34544df1c071a68",
+    "bytes": 13236,
+    "locator": "quote_1: bytes 7369..7524 sha256 12759538b488967c24ee203046085300dfc25668ac33338a29377fa493838ec0"
+   },
+   "lean": "import Mathlib\n\n-- Spectral power of a real symmetric matrix via continuous functional calculus.\nnoncomputable def wp_pw (A : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  cfc (fun x : ℝ => x ^ p) A\n\n-- P = A^{-1/2} (A^{1/2} B A^{1/2})^{1/2} A^{-1/2}  (source, Section 1)\nnoncomputable def wp_P (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw A (-1/2) * wp_pw (wp_pw A (1/2) * B * wp_pw A (1/2)) (1/2) * wp_pw A (-1/2)\n\n-- F_t(A,B) = P^t A P^t  (weighted spectral geometric mean)\nnoncomputable def wp_F (t : ℝ) (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw (wp_P A B) t * A * wp_pw (wp_P A B) t\n\n-- S_{t,p} = F_t(A^p, B^p)^{1/p}  (source, Section 3)\nnoncomputable def wp_S (t p : ℝ) (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw (wp_F t (wp_pw A p) (wp_pw B p)) (1 / p)\n\n-- Log-majorization X ≺_log Y for Hermitian 2x2 matrices (source, Section 3):\n-- products of the j largest eigenvalues of X are ≤ those of Y, with equality at full size.\ndef wp_logmaj (X Y : Matrix (Fin 2) (Fin 2) ℝ) : Prop :=\n  ∃ (hX : X.IsHermitian) (hY : Y.IsHermitian),\n    (∀ j : ℕ, j ≤ 2 →\n      ∏ i ∈ Finset.univ.filter (fun i : Fin (Fintype.card (Fin 2)) => (i : ℕ) < j), hX.eigenvalues₀ i ≤\n      ∏ i ∈ Finset.univ.filter (fun i : Fin (Fintype.card (Fin 2)) => (i : ℕ) < j), hY.eigenvalues₀ i) ∧\n    ∏ i, hX.eigenvalues₀ i = ∏ i, hY.eigenvalues₀ i\n\n-- A unitarily invariant norm on complex 2x2 matrices.\ndef wp_UINorm (N : Matrix (Fin 2) (Fin 2) ℂ → ℝ) : Prop :=\n  (∀ x, N x = 0 ↔ x = 0) ∧ (∀ (c : ℂ) x, N (c • x) = ‖c‖ * N x) ∧\n  (∀ x y, N (x + y) ≤ N x + N y) ∧\n  (∀ U V : Matrix (Fin 2) (Fin 2) ℂ, U ∈ Matrix.unitaryGroup (Fin 2) ℂ →\n    V ∈ Matrix.unitaryGroup (Fin 2) ℂ → ∀ x, N (U * x * V) = N x)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℝ, 0 < a →\n  ∀ lo hi : ℝ, 0 < lo → lo ≤ hi → hi < 1 →\n    ∃ B : Matrix (Fin 2) (Fin 2) ℝ, B.PosDef ∧\n      ∃ δ : ℝ, 0 < δ ∧\n        ∀ q ∈ Set.Icc lo hi, ∀ t : ℝ, 0 < t → t < δ →\n          (¬ wp_logmaj (wp_S t q (Matrix.diagonal ![(1 : ℝ), Real.exp (-a)]) B)\n                       (wp_S t 1 (Matrix.diagonal ![(1 : ℝ), Real.exp (-a)]) B)) ∧\n          (∀ N : Matrix (Fin 2) (Fin 2) ℂ → ℝ, wp_UINorm N →\n            N ((wp_S t 1 (Matrix.diagonal ![(1 : ℝ), Real.exp (-a)]) B).map (algebraMap ℝ ℂ)) <\n            N ((wp_S t q (Matrix.diagonal ![(1 : ℝ), Real.exp (-a)]) B).map (algebraMap ℝ ℂ)))\n",
+   "target_sha256": "3c3ed362a292048b4870d9bfceefa12009ed29835e4d6022c4d5a0a9b019b512",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3c3ed362a292048b4870d9bfceefa12009ed29835e4d6022c4d5a0a9b019b512",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T19:00:21.067013294Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "S_{t,p}=F_t(A^p,B^p)^{1/p}. Log-majorization X ≺_log Y: product of the j largest eigenvalues of X is at most that of Y for every j, with equality at full size. Unitarily invariant norm: norm N on matrices with N(UXV)=N(X) for unitary U,V.",
+     "domains": "J=[lo,hi] with 0<lo<=hi<1; A=diag(1,e^{-a}) with a>0; B real symmetric positive definite 2x2; q in J; t small positive; norms on complex 2x2 matrices.",
+     "quantifiers": "For all a>0 and all compact intervals J in (0,1): there exist B and delta>0 such that for all q in J and all t in (0,delta): S_{t,q} is not log-majorized by S_{t,1} and, for every unitarily invariant norm N, N(S_{t,q}) > N(S_{t,1}).",
+     "assumptions": "A and B as in the main theorem (the pair obtained from Theorem with K={(q,q):q in J}).",
+     "conclusions": "S_{t,q} not ≺_log S_{t,1}, and strict norm inequality for every unitarily invariant norm.",
+     "boundaries": "q=1 excluded from J (J inside (0,1)); t=0 excluded.",
+     "nonvacuity": "Follows from main theorem with K the diagonal segment; the proof exhibits x>1>y for the top eigenvalues.",
+     "why_useful": "Rules out monotone decrease in p of S_{t,p} in log-majorization/norm, contradicting claims in the literature (Gan-Tam).",
+     "prerequisites": "Theorem c1 with K={(q,q)}; determinant identity det S = (det A)^{1-t}(det B)^t; weak majorization argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Failure of log-majorization and norm monotonicity for the weighted spectral power means",
+     "statement": "With $F_t$ as in the main theorem (weighted spectral geometric mean $F_t(A,B)=P^tAP^t$, $PAP=B$), let $S_{t,p}=F_t(A^p,B^p)^{1/p}$. For every $a>0$ and every compact interval $J\\subset(0,1)$ there exist a real positive definite $2\\times2$ matrix $B$ and $\\delta>0$ such that, with $A=\\mathrm{diag}(1,e^{-a})$, for all $q\\in J$ and $0<t<\\delta$: $S_{t,q}$ is not log-majorized by $S_{t,1}$ (log-majorization $X\\prec_{\\log}Y$: the product of the $j$ largest eigenvalues of $X$ is $\\le$ that of $Y$ for every $j$, with equal total product), and $N(S_{t,q})>N(S_{t,1})$ for every unitarily invariant norm $N$.",
+     "motivation": "Monotone decrease in $p$ of $S_{t,p}$ in log-majorization or norm had been claimed in the literature; this shows it fails.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang from their main theorem, building on Kang's counterexamples; it contradicts claims attributed to Gan and Tam in the paper.",
+     "contribution": "Apply the main theorem with $K=\\{(q,q):q\\in J\\}$ and use the determinant identity $\\det S=(\\det A)^{1-t}(\\det B)^t$. The proof exhibits top eigenvalues $x>1>y$ and a weak majorization argument, which gives failure of log-majorization and strict norm inequality."
+    },
+    "zh": {
+     "title": "加权谱幂平均的对数控制与范数单调性的失效",
+     "statement": "沿用主定理中的 $F_t$(加权谱几何平均 $F_t(A,B)=P^tAP^t$,$PAP=B$),令 $S_{t,p}=F_t(A^p,B^p)^{1/p}$。对每个 $a>0$ 与每个紧区间 $J\\subset(0,1)$,存在实正定 $2\\times2$ 矩阵 $B$ 与 $\\delta>0$,使得取 $A=\\mathrm{diag}(1,e^{-a})$ 时,对所有 $q\\in J$ 及 $0<t<\\delta$:$S_{t,q}$ 不被 $S_{t,1}$ 对数控制(对数控制 $X\\prec_{\\log}Y$:对每个 $j$,$X$ 的最大 $j$ 个特征值之积 $\\le$ $Y$ 的相应乘积,且全部特征值之积相等),且对每个酉不变范数 $N$ 有 $N(S_{t,q})>N(S_{t,1})$。",
+     "motivation": "文献中曾声称 $S_{t,p}$ 关于 $p$ 在对数控制或范数意义下单调递减;此结果表明这不成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 基于主定理证明,建立在 Kang 的反例之上;它与论文中提到的 Gan–Tam 的断言相矛盾。",
+     "contribution": "取 $K=\\{(q,q):q\\in J\\}$ 应用主定理,并利用行列式恒等式 $\\det S=(\\det A)^{1-t}(\\det B)^t$。证明给出最大特征值 $x>1>y$,再用弱控制论证,得到对数控制失效与严格范数不等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A consequence of the main theorem that additionally needs majorization machinery.",
+     "zh": "它是主定理的推论,另外需要用到控制(majorization)理论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-fb13e0ae23233ad49c786bd2"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "S_{t,p}=F_t(A^p,B^p)^{1/p} and log-majorization (partial products of sorted eigenvalues <=, equality of total product) are encoded as in the source. Negating this for S_{t,q} vs S_{t,1} and requiring N(S_{t,q}) > N(S_{t,1}) for every unitarily invariant norm on complex 2x2 matrices matches the corollary. A=diag(1,e^{-a}) with a free, and J=[lo,hi] subset of (0,1), match the setup."
+   },
+   "provenance": {
+    "whole_key": "93b66ef332ed5673e1e58d53860805acf68db21b74fcc0903b81b69b5977c381",
+    "child_key": "b3e6fe038071bd1013482b2ab019ae02471e7df3f77af0b96448e13c31fd9e1c",
+    "whole_proposal_sha256": "4bb269689e26efa77ebce7ac47396476de9d8c70c574c0715e0189b291b0c4ee",
+    "whole_audit_sha256": "ac97c0b809770f8edf82cd8eb157b77cb2bbf6436b9ba793a6c414da7d5ce3c0",
+    "proposal_sha256": "1fa27dd23cb7424ec16c6af1c5abc80d2e823e86c03c5911323765ae7eb0a551",
+    "audit_sha256": "47f640e48601887da18d9d406d2f63a2abcc34a8592e3200ce84bc306e11c7f8"
+   }
+  },
+  {
+   "id": "direct-550b0027d4dc2eed5a64f7a2",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "39f613c55014d0b7b5c9f4bc9cbd8c6acfee09cc3887e83be34544df1c071a68",
+    "bytes": 13236,
+    "locator": "quote_1: bytes 9646..9785 sha256 48fc38fd9079aab5c2e7c6e426e96131787a3989464573554132bd98cd191a28"
+   },
+   "lean": "import Mathlib\n\n-- Spectral power of a real symmetric matrix via continuous functional calculus.\nnoncomputable def wp_pw (A : Matrix (Fin 2) (Fin 2) ℝ) (p : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  cfc (fun x : ℝ => x ^ p) A\n\n-- P = A^{-1/2} (A^{1/2} B A^{1/2})^{1/2} A^{-1/2}  (source, Section 1)\nnoncomputable def wp_P (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw A (-1/2) * wp_pw (wp_pw A (1/2) * B * wp_pw A (1/2)) (1/2) * wp_pw A (-1/2)\n\n-- F_t(A,B) = P^t A P^t  (weighted spectral geometric mean)\nnoncomputable def wp_F (t : ℝ) (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw (wp_P A B) t * A * wp_pw (wp_P A B) t\n\n-- C_k = A^{-1/2} (A^{1/2} B A^{1/2})^k A^{-1/2}  (source, Corollary 3)\nnoncomputable def wp_C (k : ℝ) (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw A (-1/2) * wp_pw (wp_pw A (1/2) * B * wp_pw A (1/2)) k * wp_pw A (-1/2)\n\n-- G_k = C_k^{1/2} A^{2(1-k)} C_k^{1/2}  (source, Corollary 3)\nnoncomputable def wp_G (k : ℝ) (A B : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  wp_pw (wp_C k A B) (1/2) * wp_pw A (2 * (1 - k)) * wp_pw (wp_C k A B) (1/2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ t k : ℝ, 0 < t → t < 1 → 0 < k → k < 1 → ¬ (t = 1/2 ∧ k = 1/2) →\n    (¬ ∀ A B : Matrix (Fin 2) (Fin 2) ℝ, A.PosDef → B.PosDef →\n        (wp_G k A B - wp_F t A B).PosSemidef) ∧\n    (¬ ∀ A B : Matrix (Fin 2) (Fin 2) ℝ, A.PosDef → B.PosDef →\n        (wp_F t A B - wp_G k A B).PosSemidef)\n",
+   "target_sha256": "8af4247529aa0f2a53820f965669ac13ec065ee6e03111cfc5878bb42d5c6ffb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8af4247529aa0f2a53820f965669ac13ec065ee6e03111cfc5878bb42d5c6ffb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T19:00:27.648801601Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F_t(A,B)=P^tAP^t; G_k=C_k^{1/2}A^{2(1-k)}C_k^{1/2} with C_k=A^{-1/2}(A^{1/2}BA^{1/2})^kA^{-1/2}; order is Loewner.",
+     "domains": "t,k in (0,1); A,B positive definite matrices (encoded as real 2x2).",
+     "quantifiers": "For all t,k in (0,1) with (t,k)≠(1/2,1/2): (not for all A,B: F_t<=G_k) and (not for all A,B: G_k<=F_t).",
+     "assumptions": "Interior weights, not both equal 1/2.",
+     "conclusions": "Neither F_t<=G_k nor G_k<=F_t holds universally.",
+     "boundaries": "t=k=1/2 excluded because the means coincide there (C_{1/2}=P). The case t=k≠1/2 and t≠k handled separately in the proof.",
+     "nonvacuity": "For t≠k, A=I and B=cI with c on either side of 1 distinguishes; for t=k a 2x2 pair as in the theorem with B→Q gives different limits via strict Jensen.",
+     "why_useful": "Answers the Loewner-order reading of Seo-Wada-Yamazaki Problem 6.7 negatively.",
+     "prerequisites": "Main theorem setup (A=diag(1,e^{-a}), Q projection), determinant identity, strict Jensen inequality."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "No universal Loewner-order comparison between two spectral means of positive matrices",
+     "statement": "Let $F_t(A,B)=P^tAP^t$ with $P=A^{-1/2}(A^{1/2}BA^{1/2})^{1/2}A^{-1/2}$, and let $C_k=A^{-1/2}(A^{1/2}BA^{1/2})^kA^{-1/2}$, $G_k=C_k^{1/2}A^{2(1-k)}C_k^{1/2}$. Order is Loewner. For all $t,k\\in(0,1)$ with $(t,k)\\ne(1/2,1/2)$, neither ``$F_t(A,B)\\le G_k(A,B)$ for all positive definite $A,B$'' nor ``$G_k(A,B)\\le F_t(A,B)$ for all positive definite $A,B$'' holds (here for real $2\\times2$ matrices).",
+     "motivation": "It answers negatively the Loewner-order reading of Problem 6.7 of Seo, Wada and Yamazaki.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the question is Problem 6.7 of Seo, Wada and Yamazaki.",
+     "contribution": "For $t\\ne k$, the pairs $A=I$, $B=cI$ with $c$ on either side of $1$ separate the two means. For $t=k\\ne1/2$, a $2\\times2$ pair as in the main setup with $B$ tending to the projection $Q$ gives different limits by the strict Jensen inequality, together with a determinant identity."
+    },
+    "zh": {
+     "title": "两个正矩阵谱平均之间不存在普遍的 Loewner 序比较",
+     "statement": "令 $F_t(A,B)=P^tAP^t$,其中 $P=A^{-1/2}(A^{1/2}BA^{1/2})^{1/2}A^{-1/2}$;再令 $C_k=A^{-1/2}(A^{1/2}BA^{1/2})^kA^{-1/2}$,$G_k=C_k^{1/2}A^{2(1-k)}C_k^{1/2}$。序为 Loewner 序。对所有 $t,k\\in(0,1)$ 且 $(t,k)\\ne(1/2,1/2)$,“对所有正定 $A,B$ 有 $F_t(A,B)\\le G_k(A,B)$”与“对所有正定 $A,B$ 有 $G_k(A,B)\\le F_t(A,B)$”均不成立(此处取实 $2\\times2$ 矩阵)。",
+     "motivation": "它否定地回答了 Seo、Wada、Yamazaki 问题 6.7 的 Loewner 序理解。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;所答问题为 Seo、Wada、Yamazaki 的问题 6.7。",
+     "contribution": "当 $t\\ne k$ 时,取 $A=I$、$B=cI$,$c$ 在 $1$ 的两侧即可区分两种平均。当 $t=k\\ne1/2$ 时,采用主设定中的 $2\\times2$ 矩阵对,令 $B$ 趋于投影 $Q$,借助严格 Jensen 不等式与行列式恒等式得到不同极限。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The diagonal case $t=k$ needs a delicate limiting argument beyond the main setup.",
+     "zh": "对角情形 $t=k$ 需要超出主设定的精细极限论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-fb13e0ae23233ad49c786bd2"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "wp_C and wp_G match C_k and G_k = C_k^{1/2}A^{2(1-k)}C_k^{1/2}. The Lean states, for all t,k in (0,1) other than t=k=1/2, that neither G-F nor F-G is PSD for all A,B. This is the corollary's 'neither universal direction holds ... except t=k=1/2', with Loewner order encoded as PosSemidef of the difference."
+   },
+   "provenance": {
+    "whole_key": "93b66ef332ed5673e1e58d53860805acf68db21b74fcc0903b81b69b5977c381",
+    "child_key": "93b201e4ed8b93038a77b4c269d54a24bbfda213eff1846a107357b203675732",
+    "whole_proposal_sha256": "4bb269689e26efa77ebce7ac47396476de9d8c70c574c0715e0189b291b0c4ee",
+    "whole_audit_sha256": "ac97c0b809770f8edf82cd8eb157b77cb2bbf6436b9ba793a6c414da7d5ce3c0",
+    "proposal_sha256": "5957ae65a62019e54401ed1752fd7c10e9d1db04efcfe45f9862d57d63daf15a",
+    "audit_sha256": "a083281e0977e53c913d3db3374974cefd273c01feaaa483d362778f256bbd99"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
