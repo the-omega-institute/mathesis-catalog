@@ -439,6 +439,156 @@ fn original() -> (tempfile::TempDir, Memory, Remote, String) {
         key,
     )
 }
+
+fn unresolved_binding_fixture() -> (tempfile::TempDir, Memory, Remote, String, Value) {
+    let (dir, mut memory, mut remote, key) = original();
+    remote.publication["stage"] = json!("provisioning");
+    let record = &mut memory.state.as_mut().unwrap()["records"][&key];
+    record["remote"] = Value::Null;
+    record["status"] = json!("sending");
+    record["attempts"] = json!(1);
+    let pin = json!({"identity":record["identity"],"request_sha256":record["requestSha256"],"package_sha256":record["packageSha256"],
+        "publication_id":remote.publication["id"],"problem_id":remote.publication["problemId"],"repository_id":remote.publication["repository"]["id"]});
+    (dir, memory, remote, key, pin)
+}
+fn write_binding(root: &Path, pin: &Value) {
+    write(
+        &root.join("lean4human-original-bindings.json"),
+        &json!({"schema":"mathesis.lean4human-original-bindings.v1","entries":[pin]}),
+    )
+    .unwrap();
+}
+
+#[test]
+fn pinned_management_read_reconnects_only_the_original_intent_without_a_receiver_post() {
+    let (dir, mut memory, mut remote, key, pin) = unresolved_binding_fixture();
+    let old_files = memory.files.clone();
+    let record = memory.state.as_ref().unwrap()["records"][&key].clone();
+    write_binding(dir.path(), &pin);
+    let events =
+        super::bindings::reconnect(dir.path(), "subject", 1000, &mut memory, &mut remote).unwrap();
+    assert_eq!(events[0]["stage"], "original_publication_reconnected");
+    assert_eq!(events[0]["receiver_mutations"], 0);
+    let bound = memory.state.as_ref().unwrap()["records"][&key].clone();
+    assert_eq!(bound["remote"]["id"], pin["publication_id"]);
+    assert_eq!(
+        bound["originalResolution"]["evidence_kind"],
+        "receiver_management_read"
+    );
+    assert_eq!(bound["originalResolution"]["verified"], true);
+    assert_eq!(bound["status"], "accepted");
+    for field in [
+        "identity",
+        "idempotencyKey",
+        "requestSha256",
+        "packageSha256",
+        "attempts",
+    ] {
+        assert_eq!(bound[field], record[field]);
+    }
+    assert!(
+        super::bindings::reconnect(dir.path(), "subject", 1100, &mut memory, &mut remote)
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        remote.publication_reads, 1,
+        "a bound original is not looked up again"
+    );
+    assert!(remote.recovered.is_empty());
+    assert!(remote.submissions.is_empty());
+    for (path, bytes) in old_files {
+        assert_eq!(memory.files[&path], bytes);
+    }
+    let continued = step("subject", 1, dir.path(), 1100, &mut memory, &mut remote).unwrap();
+    assert_eq!(continued["events"][0]["stage"], "review_submitted");
+    assert_eq!(
+        remote.submissions.len(),
+        1,
+        "normal original-ID intake resumes after the GET-only binding"
+    );
+}
+
+#[test]
+fn original_binding_rejects_changed_pins_key_or_an_unattempted_intent_before_receiver_io() {
+    for field in [
+        "request_sha256",
+        "package_sha256",
+        "key",
+        "attempts",
+        "duplicate",
+    ] {
+        let (dir, mut memory, mut remote, key, mut pin) = unresolved_binding_fixture();
+        match field {
+            "key" => {
+                memory.state.as_mut().unwrap()["records"][&key]["idempotencyKey"] =
+                    json!("different")
+            }
+            "attempts" => memory.state.as_mut().unwrap()["records"][&key]["attempts"] = json!(0),
+            "duplicate" => {
+                memory.state.as_mut().unwrap()["records"]["other"] =
+                    json!({"remote":{"id":pin["publication_id"]}})
+            }
+            _ => pin[field] = json!("0".repeat(64)),
+        }
+        write_binding(dir.path(), &pin);
+        assert!(
+            super::bindings::reconnect(dir.path(), "subject", 1000, &mut memory, &mut remote)
+                .is_err()
+        );
+        assert_eq!(remote.publication_reads, 0);
+        assert!(remote.recovered.is_empty());
+        assert!(remote.submissions.is_empty());
+        assert!(memory.state.as_ref().unwrap()["records"][&key]["remote"].is_null());
+    }
+}
+
+#[test]
+fn original_binding_retains_a_rejected_read_and_never_adopts_changed_identity_or_content() {
+    for field in ["owner", "target", "title", "repository", "status"] {
+        let (dir, mut memory, mut remote, key, pin) = unresolved_binding_fixture();
+        match field {
+            "owner" => remote.publication["publishedBy"] = json!("another-account"),
+            "target" => remote.publication["content"]["leanStatement"] = json!("different Target"),
+            "title" => remote.publication["content"]["title"] = json!("edited title"),
+            "repository" => remote.publication["repository"]["id"] = json!("99"),
+            "status" => remote.publication_status = 503,
+            _ => unreachable!(),
+        }
+        write_binding(dir.path(), &pin);
+        assert!(
+            super::bindings::reconnect(dir.path(), "subject", 1000, &mut memory, &mut remote)
+                .is_err()
+        );
+        let record = &memory.state.as_ref().unwrap()["records"][&key];
+        assert!(record["remote"].is_null());
+        assert_eq!(record["originalResolution"]["verified"], false);
+        assert!(memory
+            .files
+            .contains_key(s(&record["originalResolution"]["responsePath"])));
+        assert!(remote.recovered.is_empty());
+        assert!(remote.submissions.is_empty());
+    }
+}
+
+#[test]
+fn original_binding_honors_existing_backoff_and_refuses_conflicting_confirmed_coordinates() {
+    let (dir, mut memory, mut remote, key, pin) = unresolved_binding_fixture();
+    write_binding(dir.path(), &pin);
+    memory.state.as_mut().unwrap()["records"][&key]["nextAttemptAt"] = json!(2000);
+    assert!(
+        super::bindings::reconnect(dir.path(), "subject", 1000, &mut memory, &mut remote)
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(remote.publication_reads, 0);
+    super::bindings::reconnect(dir.path(), "subject", 2000, &mut memory, &mut remote).unwrap();
+    memory.state.as_mut().unwrap()["records"][&key]["remote"]["repositoryId"] = json!("99");
+    assert!(
+        super::bindings::reconnect(dir.path(), "subject", 2100, &mut memory, &mut remote).is_err()
+    );
+    assert_eq!(remote.publication_reads, 1);
+}
 #[test]
 fn publication_reads_defer_transient_errors_preserve_evidence_and_honor_deadlines() {
     for (status, retry_at) in [

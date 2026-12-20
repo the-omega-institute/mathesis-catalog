@@ -5,6 +5,7 @@
 use super::*;
 use crate::doi::Fetch;
 use std::collections::BTreeSet;
+mod bindings;
 
 const INPUT_SCHEMA: &str = include_str!("../../contracts/lean4human-review-input-v1.schema.json");
 const KIND: &str = "mathesis.lean4human-source-review.v1";
@@ -1448,6 +1449,7 @@ pub fn advance(
         // A zero budget means exactly one complete pass.
         let spent = || budget_seconds > 0 && began.elapsed().as_secs() >= budget_seconds;
         let clock = chrono::Utc::now().timestamp();
+        let reconnected = bindings::reconnect(root, &subject, clock, &mut journal, &mut receiver)?;
         let mut result = if pool.is_empty() {
             step_until(
                 &subject,
@@ -1473,6 +1475,11 @@ pub fn advance(
                 },
             )?
         };
+        if !reconnected.is_empty() {
+            let mut events = reconnected;
+            events.extend(result["events"].as_array().cloned().unwrap_or_default());
+            result["events"] = json!(events);
+        }
         if result["waiting_until"]
             .as_i64()
             .is_some_and(|at| at > chrono::Utc::now().timestamp())
