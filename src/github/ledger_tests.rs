@@ -212,7 +212,16 @@ impl Api for Git {
             let files: Vec<Value> = names
                 .into_iter()
                 .filter(|name| tree.get(*name) != parent.and_then(|t| t.get(*name)))
-                .map(|name| json!({"filename":name}))
+                .map(|name| {
+                    let status = if !tree.contains_key(name) {
+                        "removed"
+                    } else if parent.is_some_and(|p| p.contains_key(name)) {
+                        "modified"
+                    } else {
+                        "added"
+                    };
+                    json!({"filename":name,"status":status})
+                })
                 .collect();
             return Ok(Some(json!({"sha":sha,"files":files})));
         }

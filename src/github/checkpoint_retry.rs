@@ -9,8 +9,8 @@
 //! read individually and touches nothing outside `lean4human-sync/`.
 use super::*;
 
-/// Intervening Lean4Human-only commits one job transition may pass.
-const MAX_LEAN4HUMAN_COMMITS: u64 = 60;
+/// Maximum number of independent commits to inspect after a definite refusal.
+const MAX_INDEPENDENT_COMMITS: u64 = 60;
 /// GitHub lists at most this many files for one commit; a full list may be cut.
 const COMMIT_FILE_LIMIT: usize = 300;
 
@@ -58,14 +58,32 @@ fn lean4human_path(path: &str) -> bool {
     path.starts_with("lean4human-sync/")
 }
 
-/// Every commit after `base` up to `head` changes only the Lean4Human delivery
-/// namespace. Each commit is read on its own, so a job file that changed and
-/// was restored inside the range is seen and refused.
-pub(super) fn only_lean4human_commits(api: &mut dyn Api, comparison: &Value) -> Result<bool> {
+pub(super) fn lean4human_change(file: &Value) -> bool {
+    file["filename"].as_str().is_some_and(lean4human_path)
+        && file["previous_filename"]
+            .as_str()
+            .is_none_or(lean4human_path)
+}
+
+pub(super) fn added_check(file: &Value) -> bool {
+    file["status"] == "added"
+        && file["previous_filename"].is_null()
+        && file["filename"].as_str().is_some_and(independent_check)
+}
+
+/// Inspect each commit so a file changed and restored within the range
+/// cannot disappear from the final tree comparison.
+pub(super) fn only_commits(
+    api: &mut dyn Api,
+    comparison: &Value,
+    allowed: fn(&Value) -> bool,
+) -> Result<bool> {
     let Some(commits) = comparison["commits"].as_array() else {
         return Ok(false);
     };
-    if comparison["ahead_by"].as_u64() != Some(commits.len() as u64) {
+    if comparison["ahead_by"].as_u64() != Some(commits.len() as u64)
+        || !(2..=MAX_INDEPENDENT_COMMITS).contains(&(commits.len() as u64))
+    {
         return Ok(false);
     }
     for commit in commits {
@@ -85,15 +103,7 @@ pub(super) fn only_lean4human_commits(api: &mut dyn Api, comparison: &Value) -> 
         let Some(files) = detail["files"].as_array() else {
             return Ok(false);
         };
-        if files.is_empty()
-            || files.len() >= COMMIT_FILE_LIMIT
-            || !files.iter().all(|file| {
-                file["filename"].as_str().is_some_and(lean4human_path)
-                    && file["previous_filename"]
-                        .as_str()
-                        .is_none_or(lean4human_path)
-            })
-        {
+        if files.is_empty() || files.len() >= COMMIT_FILE_LIMIT || !files.iter().all(allowed) {
             return Ok(false);
         }
     }
@@ -129,10 +139,15 @@ fn refresh(
         .keys()
         .chain(fresh.entries.keys())
         .collect();
-    let mut only_lean4human = true;
+    let mut independent_run = true;
     for path in paths {
         if original.entries.get(path) != fresh.entries.get(path) {
-            only_lean4human &= lean4human_path(path);
+            independent_run &= match scope {
+                Scope::StatementChecks => lean4human_path(path),
+                Scope::Lean4HumanObservation => {
+                    independent_check(path) && !original.entries.contains_key(path)
+                }
+            };
             compatible(
                 !files.contains_key(path)
                     && match scope {
@@ -162,21 +177,15 @@ fn refresh(
             && comparison["merge_base_commit"]["sha"] == original.parent,
         "checkpoint branch is not ahead of its original snapshot",
     )?;
-    // A single intervening commit also rules out a job changing and then
-    // being reverted between snapshots. A longer history is accepted only for
-    // a job transition whose every intervening commit is confined to the
-    // Lean4Human namespace; anything else needs an explicit fresh read and the
-    // caller's ordinary domain reconciliation.
+    // Only receipt writers can cross a run of independent check appends.
+    // Reuse the exact held bytes without invoking the receiver again.
     let single = comparison["ahead_by"] == 1;
-    let lean4human_run = !single
-        && matches!(scope, Scope::StatementChecks)
-        && only_lean4human
-        && comparison["ahead_by"]
-            .as_u64()
-            .is_some_and(|n| (2..=MAX_LEAN4HUMAN_COMMITS).contains(&n))
-        && only_lean4human_commits(api, &comparison)?;
+    let allowed = match scope {
+        Scope::StatementChecks => lean4human_change,
+        Scope::Lean4HumanObservation => added_check,
+    };
     compatible(
-        single || lean4human_run,
+        single || (independent_run && only_commits(api, &comparison, allowed)?),
         "checkpoint branch is not one commit beyond its original snapshot",
     )?;
     Ok(fresh)

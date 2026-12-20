@@ -364,8 +364,10 @@ are unchanged. See the receiver's
 Existing-ID intake checkpoints only its original index and immutable response
 artifacts. If Git rejects a ref update because one unrelated job commit moved
 the shared branch, intake can retry that same checkpoint through the bounded
-receipt writer. It never replays a receiver operation inside this retry. A changed
-sync index or sync evidence, uncertain ref response, longer intervening history or
+receipt writer. This writer also accepts a bounded run of independent
+statement-check additions as described below. It never replays a receiver
+operation inside this retry. A changed sync index or sync evidence, uncertain
+ref response, incompatible intervening history or
 exhausted retry budget still requires a fresh domain read. New-publication sender
 and capacity-reservation checkpoints retain their existing strict fences.
 
@@ -710,8 +712,12 @@ checkpoint retries. After a definite rejected non-force ref update, they may
 commit the already collected bytes on one verified descendant commit if every
 intervening change is outside `lean4human-sync/`. The held index and immutable
 evidence must remain unchanged, and at most three commit attempts are made.
-Same-namespace changes, uncertain outcomes, other ref errors and longer histories
-still stop for reconciliation. Publication, recovery/adoption and paid job or
+For both observation and existing-ID intake receipts, a run of 2 to 60 commits
+is eligible only when all changes are new `prepared-checks/<64 hex digits>.json`
+files. The complete comparison and each commit are read individually. Empty
+or potentially truncated file lists, edits, removals and renames are refused.
+Same-namespace changes, uncertain outcomes, other ref errors and any other
+multi-commit histories stop for reconciliation. Publication, recovery/adoption and paid job or
 capacity transitions retain their existing checkpoint policy.
 
 A definite rejected ref update is GitHub's HTTP 422 on the non-force `PATCH` with
