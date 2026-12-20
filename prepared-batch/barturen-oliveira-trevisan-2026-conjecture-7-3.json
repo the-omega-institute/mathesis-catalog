@@ -1,0 +1,589 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "barturen-oliveira-trevisan-2026-conjecture-7-3",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25428823-the-last-midrange-crossing-of-a-tree-a-proof-of-the-conjecture-of-barturen",
+  "revision": "f659db3d53eed1f8fab780c2f54e6e98cf2939d6",
+  "tree": "d5981fdd4fa552f1cdda826f2fbc716e6d40cd59"
+ },
+ "archive_sha256": "7afa43af7e67847a675d2bda22bda6f649287fd2fc5f793858bfde6358fc38dc",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6689, \"sha256\": \"7afa43af7e67847a675d2bda22bda6f649287fd2fc5f793858bfde6358fc38dc\", \"url\": \"/api/v1/collected-papers/barturen-oliveira-trevisan-2026-conjecture-7-3/files/source?version=1\"}, \"work\": \"barturen-oliveira-trevisan-2026-conjecture-7-3\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-edd4a1b74e7a1116370ddd56",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fb7141b527456204e19dec86cba37d89be3d8d9cca76654032032140213d8034",
+    "bytes": 15239,
+    "locator": "quote_1: bytes 3192..3269 sha256 ea514785f6067705b2f6ab29468f8da635e1650d08b372a523a0ffe112c6d49b"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- number of eigenvalues (with multiplicity, via roots of the characteristic polynomial) that are <= x\nnoncomputable def eigCount {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (x : ℝ) : ℕ :=\n  (M.charpoly.roots.filter (· ≤ x)).card\n\n-- k-th smallest eigenvalue (k from 1) of a real symmetric matrix, ties counted\nnoncomputable def kthEig {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (k : ℕ) : ℝ :=\n  sInf {x : ℝ | k ≤ eigCount M x}\n\n-- Nikiforov matrix A_alpha = (1-alpha) A + alpha D\nnoncomputable def aAlpha {V : Type} [Fintype V] (G : SimpleGraph V) (α : ℝ) : Matrix V V ℝ :=\n  Matrix.of fun u v => (1 - α) * (if G.Adj u v then (1:ℝ) else 0)\n    + (if u = v then α * (G.degree u : ℝ) else 0)\n\n-- k_n = ceil(n/2)\ndef kn (n : ℕ) : ℕ := (n + 1) / 2\n\n-- alpha_0(T) = max {alpha in [1/2,1] : lambda_{k_n}(A_alpha) <= d_alpha}, d_alpha = alpha(2-2/n)\nnoncomputable def alpha0 {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  sSup {α : ℝ | α ∈ Set.Icc (1/2 : ℝ) 1 ∧\n    kn (Fintype.card V) ≤ eigCount (aAlpha G α) (α * (2 - 2 / (Fintype.card V : ℝ)))}\n\nnoncomputable def numLeaves {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  (Finset.univ.filter fun v => G.degree v = 1).card\n\n-- adjacency matrix of the subgraph F_2 induced on all degree-two vertices\nnoncomputable def f2Mat {V : Type} [Fintype V] (G : SimpleGraph V) :\n    Matrix {v : V // G.degree v = 2} {v : V // G.degree v = 2} ℝ :=\n  Matrix.of fun u v => if G.Adj u v then (1:ℝ) else 0\n\n-- theta = lambda_j(A(F_2)), j = k_n - p\nnoncomputable def theta {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  kthEig (f2Mat G) (kn (Fintype.card V) - numLeaves G)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (V : Type) [Fintype V] (G : SimpleGraph V), G.IsTree → 5 ≤ Fintype.card V →\n    numLeaves G < kn (Fintype.card V) →\n    0 < -theta G → 9 ≤ (Fintype.card V : ℝ) * (-theta G) →\n    54 ≤ (Fintype.card V : ℝ) * (-theta G) ^ 2 →\n    |1 - alpha0 G - 2 / (2 - (Fintype.card V : ℝ) * theta G)| ≤\n      54 / ((Fintype.card V : ℝ) ^ 2 * (-theta G) ^ 3)) ∧\n  (∀ δ : ℝ, 0 < δ → ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ G : SimpleGraph (Fin n),\n    G.IsTree → numLeaves G < kn n → theta G ≤ -δ →\n    |1 - alpha0 G - 2 / (2 - (n : ℝ) * theta G)| ≤ ε / n)\n",
+   "target_sha256": "499be37190963d999041c954ce9831672f98e854782318b33074bf534e019983",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "499be37190963d999041c954ce9831672f98e854782318b33074bf534e019983",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:54:21.625240566Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "T is a tree on n>=5 vertices with adjacency matrix A and degree matrix D; A_alpha=(1-alpha)A+alpha D; d_alpha=tr(A_alpha)/n=alpha(2-2/n); eigenvalues ordered increasingly with multiplicity; k_n=ceil(n/2); P_alpha means lambda_{k_n}(A_alpha)<=d_alpha; S(T)={alpha in [1/2,1]: P_alpha}; alpha_0(T)=max S(T). p is the number of leaves, assumed p<k_n. F_2 is the subgraph induced by all vertices of degree two, j=k_n-p, theta=lambda_j(A(F_2)) (j-th smallest eigenvalue), kappa=-theta.",
+     "domains": "n natural number >=5; T a tree on n vertices; alpha in [1/2,1]; theta, kappa real; delta, epsilon positive reals.",
+     "quantifiers": "For all trees T with n>=5 vertices and p<k_n leaves: if kappa>0, n*kappa>=9 and n*kappa^2>=54 then |1-alpha_0(T)-2/(2-n theta)| <= 54/(n^2 kappa^3). Consequently for each delta>0 and eps>0 there is N such that for all n>=N and all trees with p<k_n and theta<=-delta, |1-alpha_0-2/(2-n theta)|<=eps/n (i.e. o(1/n) uniformly).",
+     "assumptions": "T is a tree with n>=5 vertices, p<k_n leaves; kappa>0, n kappa>=9, n kappa^2>=54 (for the quantitative bound); theta<=-delta for the uniform o(1/n) statement.",
+     "conclusions": "The bound |1-alpha_0(T)-2/(2-n theta)|<=54/(n^2 kappa^3), and the uniform asymptotic 1-alpha_0(T)=2/(2-n theta)+o(1/n) over trees with p<k_n and theta<=-delta.",
+     "boundaries": "kappa=0 (theta=0) is excluded. alpha_0 exists since the set S(T) is closed, nonempty (contains 1/2 by Barturen-Oliveira). The condition p<k_n guarantees j>=1 and |F_2|>=j.",
+     "nonvacuity": "Source Proposition on spiders with r legs of length three has theta=-1, n=3r+1, p=r<k_n, satisfying all hypotheses for large r (n*kappa>=9, n*kappa^2>=54 once n>=54).",
+     "why_useful": "Proves Conjecture 7.3 of Barturen-Oliveira-Trevisan: a uniform first-order law for the last midrange crossing, with an explicit O(n^-2) error whenever the forest eigenvalue stays below a negative constant.",
+     "prerequisites": "Edge estimate of BOT Lemma 8.1; Barturen-Oliveira Theorem 1.1 (P_alpha for alpha<=1/2); continuity of ordered eigenvalues; Courant-Fischer-type counting of nonpositive eigenvalues."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Uniform first-order law for the last midrange crossing of a tree",
+     "statement": "Setup: $T$ is a tree on $n\\ge5$ vertices with adjacency matrix $A$ and degree matrix $D$; $A_\\alpha=(1-\\alpha)A+\\alpha D$; $d_\\alpha=\\mathrm{tr}(A_\\alpha)/n=\\alpha(2-2/n)$; eigenvalues are ordered increasingly with multiplicity; $k_n=\\lceil n/2\\rceil$; $\\alpha_0(T)$ is the largest $\\alpha\\in[1/2,1]$ with $\\lambda_{k_n}(A_\\alpha)\\le d_\\alpha$. Let $p$ be the number of leaves, with $p<k_n$; $F_2$ is the subgraph induced by the vertices of degree two, $j=k_n-p$, $\\theta=\\lambda_j(A(F_2))$ (the $j$-th smallest eigenvalue) and $\\kappa=-\\theta$. Claim (a): if $\\kappa>0$, $n\\kappa\\ge9$ and $n\\kappa^2\\ge54$, then $\\left|1-\\alpha_0(T)-\\frac{2}{2-n\\theta}\\right|\\le \\frac{54}{n^2\\kappa^3}$. Claim (b): for every $\\delta>0$ and $\\varepsilon>0$ there is $N$ such that for all $n\\ge N$ and all trees on $n$ vertices with $p<k_n$ and $\\theta\\le-\\delta$, $\\left|1-\\alpha_0-\\frac{2}{2-n\\theta}\\right|\\le\\varepsilon/n$; i.e. $1-\\alpha_0=\\frac{2}{2-n\\theta}+o(1/n)$ uniformly. The case $\\theta=0$ is excluded.",
+     "motivation": "For $\\alpha\\le1/2$ the $k_n$-th smallest eigenvalue of $A_\\alpha$ of a tree lies at or below the mean (Barturen–Oliveira). The natural question is how far beyond $1/2$ this persists, i.e. the size of $\\alpha_0(T)$; Barturen, Oliveira and Trevisan conjectured a uniform first-order law for $1-\\alpha_0$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It settles Conjecture 7.3 of Barturén, Oliveira and Trevisan (BOT), and uses the edge estimate of BOT Lemma 8.1 and Barturen–Oliveira Theorem 1.1.",
+     "contribution": "The proof bounds the relevant quadratic form from both sides using the whole forest of degree-two vertices (not just single vertices), and counts nonpositive eigenvalues via Courant–Fischer-type arguments and continuity of ordered eigenvalues. This pins the crossing point to $2/(2-n\\theta)$ with an explicit $O(n^{-2})$ error when $\\theta$ stays below a negative constant."
+    },
+    "zh": {
+     "title": "树的最后一次中段穿越的一致一阶律",
+     "statement": "设定：$T$ 是 $n\\ge5$ 个顶点的树，邻接矩阵为 $A$，度矩阵为 $D$；$A_\\alpha=(1-\\alpha)A+\\alpha D$；$d_\\alpha=\\mathrm{tr}(A_\\alpha)/n=\\alpha(2-2/n)$；特征值按重数递增排列；$k_n=\\lceil n/2\\rceil$；$\\alpha_0(T)$ 是使 $\\lambda_{k_n}(A_\\alpha)\\le d_\\alpha$ 成立的最大 $\\alpha\\in[1/2,1]$。设 $p$ 为叶子数，$p<k_n$；$F_2$ 是由所有度为 2 的顶点导出的子图，$j=k_n-p$，$\\theta=\\lambda_j(A(F_2))$（第 $j$ 小的特征值），$\\kappa=-\\theta$。断言 (a)：若 $\\kappa>0$，$n\\kappa\\ge9$ 且 $n\\kappa^2\\ge54$，则 $\\left|1-\\alpha_0(T)-\\frac{2}{2-n\\theta}\\right|\\le \\frac{54}{n^2\\kappa^3}$。断言 (b)：对任意 $\\delta>0$、$\\varepsilon>0$，存在 $N$，使得对所有 $n\\ge N$ 以及所有 $n$ 个顶点、$p<k_n$、$\\theta\\le-\\delta$ 的树，有 $\\left|1-\\alpha_0-\\frac{2}{2-n\\theta}\\right|\\le\\varepsilon/n$；即一致地 $1-\\alpha_0=\\frac{2}{2-n\\theta}+o(1/n)$。不含 $\\theta=0$ 的情形。",
+     "motivation": "对 $\\alpha\\le1/2$，树的 $A_\\alpha$ 的第 $k_n$ 小特征值不超过平均值（Barturen–Oliveira）。自然的问题是这一性质在 $1/2$ 之后还能持续多远，即 $\\alpha_0(T)$ 的大小；Barturen、Oliveira 与 Trevisan 猜想 $1-\\alpha_0$ 满足一致的一阶律。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它解决了 Barturén、Oliveira 与 Trevisan（BOT）的猜想 7.3，并使用了 BOT 引理 8.1 的边估计以及 Barturen–Oliveira 定理 1.1。",
+     "contribution": "证明利用度为 2 的顶点所构成的整个森林（而非单个顶点）从两侧估计相应的二次型，并通过 Courant–Fischer 型论证与有序特征值的连续性来计数非正特征值。由此在 $\\theta$ 保持在某个负常数以下时，把穿越点确定为 $2/(2-n\\theta)$，误差明确为 $O(n^{-2})$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem and the other results build on or illustrate it; its proof is the technically hardest.",
+     "zh": "这是主定理，其余结果都依赖或例示它，其证明技术上最难。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean defs (eigCount via charpoly roots, kthEig, aAlpha, kn=(n+1)/2=ceil(n/2), alpha0 over [1/2,1], F_2 on degree-two vertices, theta=lambda_{kn-p}) match the source definitions. Both the explicit bound 54/(n^2 kappa^3) under kappa>0, n kappa>=9, n kappa^2>=54 and the uniform o(1/n) consequence (eps/n for n>=N, theta<=-delta, p<k_n) are stated faithfully; the natural subtraction kn-p is exact given p<k_n."
+   },
+   "provenance": {
+    "whole_key": "4a494c3575e95d45a790ec61e264e907dc3d8fc450405efae98098e62037f21d",
+    "child_key": "1bb80a8e97c378933833cee4318b6404e8c6ce0f4623a955a72dfb05368f2b19",
+    "whole_proposal_sha256": "37168ba1c04f9f83bb57f8384d2bbb053767a7470aad6b2b107bd067decfbe98",
+    "whole_audit_sha256": "a15cfa98bb2cffeb2a7e13121f87b7e8566888c80d63948447d10242cf862e58",
+    "proposal_sha256": "a9cda608eb7448cbf9ebb588a26d810368959a7c24a3040b4a9e18599a48e339",
+    "audit_sha256": "6cdfc2d64d047ceebd049cfccf446c5e03d0a36eb3710f040035c15f9e6cc315"
+   }
+  },
+  {
+   "id": "direct-2935bf962f5787f6532b0092",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fb7141b527456204e19dec86cba37d89be3d8d9cca76654032032140213d8034",
+    "bytes": 15239,
+    "locator": "quote_1: bytes 6352..6426 sha256 0447c5693060d01be3a7d6588537eee9bbabaec2a87e1bc20810e55efc4ae440"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- number of eigenvalues (with multiplicity, via roots of the characteristic polynomial) that are <= x\nnoncomputable def eigCount {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (x : ℝ) : ℕ :=\n  (M.charpoly.roots.filter (· ≤ x)).card\n\n-- k-th smallest eigenvalue (k from 1) of a real symmetric matrix, ties counted\nnoncomputable def kthEig {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (k : ℕ) : ℝ :=\n  sInf {x : ℝ | k ≤ eigCount M x}\n\n-- Nikiforov matrix A_alpha = (1-alpha) A + alpha D\nnoncomputable def aAlpha {V : Type} [Fintype V] (G : SimpleGraph V) (α : ℝ) : Matrix V V ℝ :=\n  Matrix.of fun u v => (1 - α) * (if G.Adj u v then (1:ℝ) else 0)\n    + (if u = v then α * (G.degree u : ℝ) else 0)\n\n-- k_n = ceil(n/2)\ndef kn (n : ℕ) : ℕ := (n + 1) / 2\n\n-- alpha_0(T) = max {alpha in [1/2,1] : lambda_{k_n}(A_alpha) <= d_alpha}, d_alpha = alpha(2-2/n)\nnoncomputable def alpha0 {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  sSup {α : ℝ | α ∈ Set.Icc (1/2 : ℝ) 1 ∧\n    kn (Fintype.card V) ≤ eigCount (aAlpha G α) (α * (2 - 2 / (Fintype.card V : ℝ)))}\n\nnoncomputable def numLeaves {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  (Finset.univ.filter fun v => G.degree v = 1).card\n\n-- adjacency matrix of the subgraph F_2 induced on all degree-two vertices\nnoncomputable def f2Mat {V : Type} [Fintype V] (G : SimpleGraph V) :\n    Matrix {v : V // G.degree v = 2} {v : V // G.degree v = 2} ℝ :=\n  Matrix.of fun u v => if G.Adj u v then (1:ℝ) else 0\n\n-- theta = lambda_j(A(F_2)), j = k_n - p\nnoncomputable def theta {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  kthEig (f2Mat G) (kn (Fintype.card V) - numLeaves G)\n\n-- Corollary: relative error (error divided by 2/(2+n kappa), kappa = -theta) is small as n kappa^2 grows\ndef wishpool_target_prop : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ M : ℝ, 54 ≤ M ∧ ∀ (V : Type) [Fintype V] (G : SimpleGraph V),\n    G.IsTree → 5 ≤ Fintype.card V → numLeaves G < kn (Fintype.card V) →\n    0 < -theta G → M ≤ (Fintype.card V : ℝ) * (-theta G) ^ 2 →\n    |1 - alpha0 G - 2 / (2 - (Fintype.card V : ℝ) * theta G)| /\n      (2 / (2 + (Fintype.card V : ℝ) * (-theta G))) ≤ ε\n",
+   "target_sha256": "04f2dfddd70326862921bfc5a01dddbbce038eb44ff32a46d8cbcaedf74900fd",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "04f2dfddd70326862921bfc5a01dddbbce038eb44ff32a46d8cbcaedf74900fd",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:54:29.456442074Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in Theorem 1 (alpha_0, theta, kappa=-theta, p, k_n). Relative error = |1-alpha_0-2/(2+n kappa)| divided by 2/(2+n kappa).",
+     "domains": "Trees T with n>=5 vertices and p<k_n leaves; kappa real >0.",
+     "quantifiers": "For every eps>0 there exists M>=54 such that for every tree T (n>=5, p<k_n) with kappa>0 and n kappa^2>=M, the relative error is <= eps. (Formalizes 'n kappa^2 -> infinity implies relative error -> 0'.)",
+     "assumptions": "kappa>0, p<k_n, n>=5, n kappa^2 >= M. The size conditions n kappa>=9, n kappa^2>=54 of Theorem 1 follow from n kappa^2>=M>=54 (as kappa<=2 for a degree<=2 forest, n kappa>=27).",
+     "conclusions": "Relative error <= eps; the source's explicit bound is (27/(n kappa^2))(1+2/(n kappa)).",
+     "boundaries": "kappa may tend to zero; kappa=0 excluded.",
+     "nonvacuity": "Spiders with r legs of length three have kappa=1 and n kappa^2=3r+1 arbitrarily large (source Proposition on spiders).",
+     "why_useful": "Shows the approximation is asymptotically exact in relative terms even when kappa -> 0 as long as n kappa^2 -> infinity.",
+     "prerequisites": "Theorem 1 (c1) and the algebra dividing its bound by 2/(2+n kappa)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Relative error of the first-order law tends to zero when n times kappa squared tends to infinity",
+     "statement": "Setup and notation as in the main theorem: $T$ a tree on $n\\ge5$ vertices with $p<k_n=\\lceil n/2\\rceil$ leaves, $\\alpha_0(T)$ the largest $\\alpha\\in[1/2,1]$ with $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$, $\\theta=\\lambda_{k_n-p}(A(F_2))$ for the forest $F_2$ induced by the degree-two vertices, and $\\kappa=-\\theta$. For every $\\varepsilon>0$ there is $M\\ge54$ such that for every such tree with $\\kappa>0$ and $n\\kappa^2\\ge M$, the relative error $\\left|1-\\alpha_0-\\frac{2}{2+n\\kappa}\\right|\\Big/\\frac{2}{2+n\\kappa}$ is at most $\\varepsilon$. (The source's explicit bound is $\\frac{27}{n\\kappa^2}\\left(1+\\frac{2}{n\\kappa}\\right)$.)",
+     "motivation": "It shows the first-order approximation is asymptotically exact in relative terms even when $\\kappa\\to0$, as long as $n\\kappa^2\\to\\infty$.",
+     "credit": "Ma and Zhang, as a corollary of their main theorem.",
+     "contribution": "Divide the explicit bound $54/(n^2\\kappa^3)$ of the main theorem by $2/(2+n\\kappa)$. Since $\\kappa\\le2$ for a forest of maximum degree at most two, $n\\kappa^2\\ge M\\ge54$ implies the size hypotheses of the main theorem."
+    },
+    "zh": {
+     "title": "当 n 乘 kappa 平方趋于无穷时一阶律的相对误差趋于零",
+     "statement": "设定与记号同主定理：$T$ 是 $n\\ge5$ 个顶点、$p<k_n=\\lceil n/2\\rceil$ 片叶子的树，$\\alpha_0(T)$ 是使 $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$ 成立的最大 $\\alpha\\in[1/2,1]$，$\\theta=\\lambda_{k_n-p}(A(F_2))$（$F_2$ 为由度为 2 的顶点导出的森林），$\\kappa=-\\theta$。对任意 $\\varepsilon>0$，存在 $M\\ge54$，使得对每棵满足 $\\kappa>0$ 且 $n\\kappa^2\\ge M$ 的这样的树，相对误差 $\\left|1-\\alpha_0-\\frac{2}{2+n\\kappa}\\right|\\Big/\\frac{2}{2+n\\kappa}$ 至多为 $\\varepsilon$。（原文的显式界为 $\\frac{27}{n\\kappa^2}\\left(1+\\frac{2}{n\\kappa}\\right)$。）",
+     "motivation": "它表明只要 $n\\kappa^2\\to\\infty$，即使 $\\kappa\\to0$，一阶近似在相对意义下仍是渐近精确的。",
+     "credit": "Ma 与 Zhang，作为其主定理的推论。",
+     "contribution": "将主定理的显式界 $54/(n^2\\kappa^3)$ 除以 $2/(2+n\\kappa)$。由于最大度不超过 2 的森林满足 $\\kappa\\le2$，条件 $n\\kappa^2\\ge M\\ge54$ 蕴含主定理的规模假设。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary of c1; accessible once the main statement is understood.",
+     "zh": "c1 的简短推论；理解主陈述后即可上手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-edd4a1b74e7a1116370ddd56"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The corollary is encoded as: for every eps there is M>=54 such that n kappa^2>=M forces the relative error (divided by 2/(2+n kappa)) to be <= eps, uniformly over trees. This is the standard uniform reading of 'n kappa^2 -> infinity implies error -> 0', and the size conditions of Theorem 1 follow, as the source notes."
+   },
+   "provenance": {
+    "whole_key": "4a494c3575e95d45a790ec61e264e907dc3d8fc450405efae98098e62037f21d",
+    "child_key": "324fa90e4d77b651c978e9a6c3b52fe12def3f671ee2c2d4f22a906b67863f3f",
+    "whole_proposal_sha256": "37168ba1c04f9f83bb57f8384d2bbb053767a7470aad6b2b107bd067decfbe98",
+    "whole_audit_sha256": "a15cfa98bb2cffeb2a7e13121f87b7e8566888c80d63948447d10242cf862e58",
+    "proposal_sha256": "451284d7482972810e8ccf89db4aa0c491f1836a341f31f91a1537c250cbb7d6",
+    "audit_sha256": "56d867364dd739bc9b79265bfd419a34e0f6df638ee30f6f950b41769d0b13b5"
+   }
+  },
+  {
+   "id": "direct-3628a0b789e98c8d5a5109f4",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fb7141b527456204e19dec86cba37d89be3d8d9cca76654032032140213d8034",
+    "bytes": 15239,
+    "locator": "quote_1: bytes 7321..7463 sha256 743794cdfb869f7602b67285645158a62c1625704a13ca10e109bc8d1d69a723"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- number of eigenvalues (with multiplicity, via roots of the characteristic polynomial) that are <= x\nnoncomputable def eigCount {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (x : ℝ) : ℕ :=\n  (M.charpoly.roots.filter (· ≤ x)).card\n\n-- k-th smallest eigenvalue (k from 1) of a real symmetric matrix, ties counted\nnoncomputable def kthEig {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (k : ℕ) : ℝ :=\n  sInf {x : ℝ | k ≤ eigCount M x}\n\n-- Nikiforov matrix A_alpha = (1-alpha) A + alpha D\nnoncomputable def aAlpha {V : Type} [Fintype V] (G : SimpleGraph V) (α : ℝ) : Matrix V V ℝ :=\n  Matrix.of fun u v => (1 - α) * (if G.Adj u v then (1:ℝ) else 0)\n    + (if u = v then α * (G.degree u : ℝ) else 0)\n\n-- k_n = ceil(n/2)\ndef kn (n : ℕ) : ℕ := (n + 1) / 2\n\n-- alpha_0(T) = max {alpha in [1/2,1] : lambda_{k_n}(A_alpha) <= d_alpha}, d_alpha = alpha(2-2/n)\nnoncomputable def alpha0 {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  sSup {α : ℝ | α ∈ Set.Icc (1/2 : ℝ) 1 ∧\n    kn (Fintype.card V) ≤ eigCount (aAlpha G α) (α * (2 - 2 / (Fintype.card V : ℝ)))}\n\nnoncomputable def numLeaves {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  (Finset.univ.filter fun v => G.degree v = 1).card\n\n-- adjacency matrix of the subgraph F_2 induced on all degree-two vertices\nnoncomputable def f2Mat {V : Type} [Fintype V] (G : SimpleGraph V) :\n    Matrix {v : V // G.degree v = 2} {v : V // G.degree v = 2} ℝ :=\n  Matrix.of fun u v => if G.Adj u v then (1:ℝ) else 0\n\n-- theta = lambda_j(A(F_2)), j = k_n - p\nnoncomputable def theta {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  kthEig (f2Mat G) (kn (Fintype.card V) - numLeaves G)\n\n-- Spider: hub `none`; leg i has vertices `some ⟨i,t⟩`, t < len i, at distance t+1 from the hub\n-- (leg length = number of edges = len i).\ndef spider {m : ℕ} (len : Fin m → ℕ) : SimpleGraph (Option (Σ i : Fin m, Fin (len i))) :=\n  SimpleGraph.fromRel fun u v =>\n    match u, v with\n    | none, some ⟨_, t⟩ => t.val = 0\n    | some ⟨i, t⟩, some ⟨i', t'⟩ => i = i' ∧ t'.val = t.val + 1\n    | _, _ => False\n\n-- Proposition: spider with r >= 3 legs of length three\ndef wishpool_target_prop : Prop :=\n  (∀ r : ℕ, 3 ≤ r →\n    Fintype.card (Option (Σ i : Fin r, Fin ((fun _ : Fin r => 3) i))) = 3 * r + 1 ∧\n    theta (spider (fun _ : Fin r => 3)) = -1) ∧\n  Filter.Tendsto\n    (fun r : ℕ => ((3 * r + 1 : ℕ) : ℝ) ^ 2 *\n      (1 - alpha0 (spider (fun _ : Fin r => 3)) - 2 / (((3 * r + 1 : ℕ) : ℝ) + 2)))\n    Filter.atTop (nhds 2)\n",
+   "target_sha256": "daa458c74175ac15a296151918b041e8c20a7bb0ca7b21f26bb12938e607a34c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "daa458c74175ac15a296151918b041e8c20a7bb0ca7b21f26bb12938e607a34c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:54:36.644551680Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Spider: r paths (legs) glued at a common endpoint, the hub; length counts edges. alpha_0, theta, as in Theorem 1.",
+     "domains": "r natural number >=3; n=3r+1.",
+     "quantifiers": "For every r>=3: n=3r+1 and theta=-1; and as r->infinity, n^2(1-alpha_0-2/(n+2)) -> 2.",
+     "assumptions": "The tree is the spider with exactly r>=3 legs each of length three.",
+     "conclusions": "n=3r+1, theta=-1, and the limit n^2(1-alpha_0-2/(n+2)) tends to 2 as r->infinity.",
+     "boundaries": "r<3 excluded.",
+     "nonvacuity": "The spider with r=3 legs of length three has 10 vertices, 3 leaves < k_10=5.",
+     "why_useful": "Shows the n^-2 order of the error in Theorem 1 is attained.",
+     "prerequisites": "Schur-complement analysis of C(s)=D-(2-a)I+sA after deleting the hub; Theorem 1 framework (a=2/n, s=(1-alpha)/alpha)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Spiders with r legs of length three: sharp inverse-square error",
+     "statement": "Notation: $A_\\alpha=(1-\\alpha)A+\\alpha D$, $k_n=\\lceil n/2\\rceil$, and $\\alpha_0(T)$ is the largest $\\alpha\\in[1/2,1]$ with $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$. Let $S$ be the spider with $r\\ge3$ legs, each of length three (edges), glued at a hub; $n=3r+1$. Then $\\theta=-1$ (with $\\theta$ the forest eigenvalue of the main theorem), and as $r\\to\\infty$, $n^2\\left(1-\\alpha_0-\\frac{2}{n+2}\\right)\\to2$.",
+     "motivation": "It shows that the $O(n^{-2})$ error in the main theorem is attained, so the order of the error cannot be improved.",
+     "credit": "Ma and Zhang; for equal legs they use the spectral decomposition of generalized Bethe trees (Nikiforov–Pasten–Rojo–Soto).",
+     "contribution": "After deleting the hub, the proof analyzes a Schur complement of the matrix $C(s)=D-(2-a)I+sA$ with $a=2/n$, $s=(1-\\alpha)/\\alpha$, using the symmetry among the legs. This gives the crossing point exactly enough to extract the limit $2$."
+    },
+    "zh": {
+     "title": "腿长为三的多腿蜘蛛树：平方反比误差阶的尖锐性",
+     "statement": "记号：$A_\\alpha=(1-\\alpha)A+\\alpha D$，$k_n=\\lceil n/2\\rceil$，$\\alpha_0(T)$ 是使 $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$ 成立的最大 $\\alpha\\in[1/2,1]$。设 $S$ 为有 $r\\ge3$ 条腿、每条腿长为三（边数）且在一个中心点相接的蜘蛛树；$n=3r+1$。则 $\\theta=-1$（$\\theta$ 为主定理中的森林特征值），且当 $r\\to\\infty$ 时，$n^2\\left(1-\\alpha_0-\\frac{2}{n+2}\\right)\\to2$。",
+     "motivation": "它说明主定理中的 $O(n^{-2})$ 误差可以达到，因而误差阶不可改进。",
+     "credit": "Ma 与 Zhang；对于等长的腿，他们使用了广义 Bethe 树的谱分解（Nikiforov–Pasten–Rojo–Soto）。",
+     "contribution": "删去中心点后，证明分析矩阵 $C(s)=D-(2-a)I+sA$（$a=2/n$，$s=(1-\\alpha)/\\alpha$）的 Schur 补，并利用各腿之间的对称性。这足以精确确定穿越点，从而得到极限 $2$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete, self-contained example computation showing sharpness of c1.",
+     "zh": "一个具体且自足的算例，说明 c1 的尖锐性。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-edd4a1b74e7a1116370ddd56"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The spider with r legs of length three is built with the hub as none and legs with len=3 vertices, giving 3r+1 vertices; theta=-1 and the limit n^2(1-alpha0-2/(n+2)) -> 2 over r match the source proposition. The r<3 values do not affect the limit and the first conjunct is guarded by 3<=r."
+   },
+   "provenance": {
+    "whole_key": "4a494c3575e95d45a790ec61e264e907dc3d8fc450405efae98098e62037f21d",
+    "child_key": "5972e43a6e89742affd1d45040d455eb811cecfd273d4d58d59ba75690e54589",
+    "whole_proposal_sha256": "37168ba1c04f9f83bb57f8384d2bbb053767a7470aad6b2b107bd067decfbe98",
+    "whole_audit_sha256": "a15cfa98bb2cffeb2a7e13121f87b7e8566888c80d63948447d10242cf862e58",
+    "proposal_sha256": "b8c22b54cc7625753443b2876f42ba3c75f1503555a46ba2ee7b557ea2da0518",
+    "audit_sha256": "7c2fb479d53b1d91ae9bad0eeef0b380d76b34dee2b1c2f70905a42b4cf24e0d"
+   }
+  },
+  {
+   "id": "direct-4eed9920e28dc571b6c60659",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fb7141b527456204e19dec86cba37d89be3d8d9cca76654032032140213d8034",
+    "bytes": 15239,
+    "locator": "quote_1: bytes 8446..8639 sha256 c471670df0bcfb0ef0244b0971535a48a69c913664e78dbe07236a7b5987dee3"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- number of eigenvalues (with multiplicity, via roots of the characteristic polynomial) that are <= x\nnoncomputable def eigCount {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (x : ℝ) : ℕ :=\n  (M.charpoly.roots.filter (· ≤ x)).card\n\n-- Nikiforov matrix A_alpha = (1-alpha) A + alpha D\nnoncomputable def aAlpha {V : Type} [Fintype V] (G : SimpleGraph V) (α : ℝ) : Matrix V V ℝ :=\n  Matrix.of fun u v => (1 - α) * (if G.Adj u v then (1:ℝ) else 0)\n    + (if u = v then α * (G.degree u : ℝ) else 0)\n\n-- k_n = ceil(n/2)\ndef kn (n : ℕ) : ℕ := (n + 1) / 2\n\n-- alpha_0(T) = max {alpha in [1/2,1] : lambda_{k_n}(A_alpha) <= d_alpha}, d_alpha = alpha(2-2/n)\nnoncomputable def alpha0 {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  sSup {α : ℝ | α ∈ Set.Icc (1/2 : ℝ) 1 ∧\n    kn (Fintype.card V) ≤ eigCount (aAlpha G α) (α * (2 - 2 / (Fintype.card V : ℝ)))}\n\n-- Spider: hub `none`; leg i has vertices `some ⟨i,t⟩`, t < len i, at distance t+1 from the hub\n-- (leg length = number of edges = len i).\ndef spider {m : ℕ} (len : Fin m → ℕ) : SimpleGraph (Option (Σ i : Fin m, Fin (len i))) :=\n  SimpleGraph.fromRel fun u v =>\n    match u, v with\n    | none, some ⟨_, t⟩ => t.val = 0\n    | some ⟨i, t⟩, some ⟨i', t'⟩ => i = i' ∧ t'.val = t.val + 1\n    | _, _ => False\n\n-- S_n^*: k_n - 2 legs of length one and one leg of length floor(n/2)+1 (k_n - 1 legs in total)\ndef starLen (n : ℕ) : Fin (kn n - 1) → ℕ := fun i => if i.val = 0 then n / 2 + 1 else 1\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 7 ≤ n →\n    Fintype.card (Option (Σ i : Fin (kn n - 1), Fin (starLen n i))) = n ∧\n    (n : ℝ) * Real.cos (Real.pi / ((n / 2 : ℕ) : ℝ)) ≤\n        alpha0 (spider (starLen n)) / (1 - alpha0 (spider (starLen n))) ∧\n    alpha0 (spider (starLen n)) / (1 - alpha0 (spider (starLen n))) ≤\n        (n : ℝ) * Real.cos (Real.pi / (((n / 2 : ℕ) : ℝ) + 2))) ∧\n  ∃ C : ℝ, ∀ n : ℕ, 7 ≤ n →\n    |1 / (1 - alpha0 (spider (starLen n))) - ((n : ℝ) + 1 - 2 * Real.pi ^ 2 / n)| ≤ C / (n : ℝ) ^ 2\n",
+   "target_sha256": "2e54b4e7add338b4a8c470af44cfd88c43d6c58785b13eaa91dee5c54ce7b778",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2e54b4e7add338b4a8c470af44cfd88c43d6c58785b13eaa91dee5c54ce7b778",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:54:44.752721160Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For n>=7, ell=floor(n/2); S_n^* is the spider (BOT Definition 6.1) with k_n-2 legs of length one and one leg of length ell+1 (n vertices in total). alpha_0 as in Theorem 1; t_0=alpha_0/(1-alpha_0).",
+     "domains": "n natural number >=7; ell=floor(n/2); t_0 real.",
+     "quantifiers": "For all n>=7: n cos(pi/ell) <= t_0 <= n cos(pi/(ell+2)); and there exists C such that for all n>=7, |1/(1-alpha_0) - (n+1-2pi^2/n)| <= C/n^2.",
+     "assumptions": "The tree is S_n^*, n>=7.",
+     "conclusions": "The two-sided bound on t_0 and the expansion 1/(1-alpha_0)=n+1-2pi^2/n+O(n^-2).",
+     "boundaries": "n>=7 required; n odd and even both included (ell=floor(n/2)).",
+     "nonvacuity": "n=7: k_7=4, ell=3, S_7^* has 2 legs of length one and one of length 4: 1+2+4=7 vertices.",
+     "why_useful": "Confirms the second-order term predicted in BOT (p.23) for the spider with one long leg.",
+     "prerequisites": "BOT Theorem 6.2 (lower bound), BOT Lemma 2.6 (least eigenvalue of a path matrix), Cauchy-interlacing-type counting from Section 2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Crossing of the spider with one long leg and its second-order term",
+     "statement": "Notation: $A_\\alpha=(1-\\alpha)A+\\alpha D$, $k_n=\\lceil n/2\\rceil$, and $\\alpha_0(T)$ is the largest $\\alpha\\in[1/2,1]$ with $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$. For $n\\ge7$ let $\\ell=\\lfloor n/2\\rfloor$ and let $S_n^*$ be the spider with $k_n-2$ legs of length one and one leg of length $\\ell+1$ (so $n$ vertices; BOT Definition 6.1). Put $t_0=\\alpha_0/(1-\\alpha_0)$ for $S_n^*$. Then for all $n\\ge7$: $n\\cos\\frac{\\pi}{\\ell}\\le t_0\\le n\\cos\\frac{\\pi}{\\ell+2}$, and consequently $\\frac{1}{1-\\alpha_0}=n+1-\\frac{2\\pi^2}{n}+O(n^{-2})$ (there is an absolute $C$ with error at most $C/n^2$ for all $n\\ge7$).",
+     "motivation": "BOT predicted the second-order behaviour of the crossing for the spider with one long leg; this confirms it.",
+     "credit": "Ma and Zhang. The lower bound is BOT Theorem 6.2 and the least eigenvalue of a path matrix is BOT Lemma 2.6; the second-order term was predicted in BOT (p. 23).",
+     "contribution": "The proof combines the BOT lower bound with an interlacing-type counting argument from Section 2 and the explicit least eigenvalue of the path matrix to get the upper bound. Expanding the cosines gives the $-2\\pi^2/n$ correction."
+    },
+    "zh": {
+     "title": "单条长腿蜘蛛树的穿越点及其二阶项",
+     "statement": "记号：$A_\\alpha=(1-\\alpha)A+\\alpha D$，$k_n=\\lceil n/2\\rceil$，$\\alpha_0(T)$ 是使 $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$ 成立的最大 $\\alpha\\in[1/2,1]$。对 $n\\ge7$，令 $\\ell=\\lfloor n/2\\rfloor$，$S_n^*$ 为有 $k_n-2$ 条长度为一的腿和一条长度为 $\\ell+1$ 的腿的蜘蛛树（共 $n$ 个顶点；BOT 定义 6.1）。对 $S_n^*$ 令 $t_0=\\alpha_0/(1-\\alpha_0)$。则对所有 $n\\ge7$：$n\\cos\\frac{\\pi}{\\ell}\\le t_0\\le n\\cos\\frac{\\pi}{\\ell+2}$，因而 $\\frac{1}{1-\\alpha_0}=n+1-\\frac{2\\pi^2}{n}+O(n^{-2})$（存在绝对常数 $C$，使得对所有 $n\\ge7$ 误差至多为 $C/n^2$）。",
+     "motivation": "BOT 预测了单条长腿蜘蛛树穿越点的二阶行为；本结果证实了该预测。",
+     "credit": "Ma 与 Zhang。下界为 BOT 定理 6.2，路径矩阵最小特征值为 BOT 引理 2.6；二阶项由 BOT（第 23 页）预测。",
+     "contribution": "证明把 BOT 的下界与第 2 节的交错型计数论证结合，并利用路径矩阵最小特征值的显式表达得到上界。展开余弦即得 $-2\\pi^2/n$ 的修正项。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete family with explicit two-sided bounds, but it needs the BOT background results.",
+     "zh": "具体的一族树并有显式双侧界，但需要 BOT 的背景结果。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "S_n^* is encoded with k_n-1 legs (k_n-2 of length one, one of length floor(n/2)+1) and the vertex count n is asserted, matching the source definition. The two-sided bound on t_0=alpha0/(1-alpha0) and the O(n^-2) expansion of 1/(1-alpha0) around n+1-2pi^2/n are faithfully stated, with O encoded by an absolute constant for n>=7."
+   },
+   "provenance": {
+    "whole_key": "4a494c3575e95d45a790ec61e264e907dc3d8fc450405efae98098e62037f21d",
+    "child_key": "68da08dfd0871ae2f4e6bd01706067c195e2a5f82f97b509a63b79e31cdc01f9",
+    "whole_proposal_sha256": "37168ba1c04f9f83bb57f8384d2bbb053767a7470aad6b2b107bd067decfbe98",
+    "whole_audit_sha256": "a15cfa98bb2cffeb2a7e13121f87b7e8566888c80d63948447d10242cf862e58",
+    "proposal_sha256": "2e7e0b076cdf1c64fc8970e7079c8eec189fc187c8d7ac182e41a3abe3774bdc",
+    "audit_sha256": "b32b5b9ba54dade28563c0d107734af129e9c218f39d50546e5a93b616115a78"
+   }
+  },
+  {
+   "id": "direct-5d41366dc0c581ed607891e7",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fb7141b527456204e19dec86cba37d89be3d8d9cca76654032032140213d8034",
+    "bytes": 15239,
+    "locator": "quote_1: bytes 9657..9996 sha256 c170176390a291e6a395a55eb7dfb61ffc6b89d80de8c0dc83ed00068628fb92"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- A(P_m) + b E_m : path adjacency matrix on m vertices (0..m-1) plus b at each extremal vertex\n-- on the diagonal; for m = 1 the sole vertex is both extremities, so it receives 2b.\nnoncomputable def pathPert (m : ℕ) (b : ℝ) : Matrix (Fin m) (Fin m) ℝ :=\n  Matrix.of fun i j =>\n    (if i.val + 1 = j.val ∨ j.val + 1 = i.val then (1:ℝ) else 0) +\n    (if i = j then b * ((if i.val = 0 then 1 else 0) + (if i.val + 1 = m then 1 else 0)) else 0)\n\n-- Lemma (phase counting)\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m → ∀ b : ℝ, |b| ≤ 1/2 → ∀ x : ℝ, 0 ≤ x → x < Real.pi →\n    let φ : ℝ := Complex.arg (1 - (b : ℂ) * Complex.exp (-(x : ℂ) * Complex.I))\n    (-(Real.pi / 2) < φ ∧ φ < Real.pi / 2) ∧ |φ| ≤ 2 * |b| ∧\n    (((pathPert m b).charpoly.roots.filter (fun e => 2 * Real.cos x ≤ e)).card : ℤ) =\n      ⌊((m + 1 : ℝ) * x + 2 * φ) / Real.pi⌋\n",
+   "target_sha256": "b4eed5d2c62e377a010846bc31dd4a451c3738b72e2ce84844d8b210bf5662cc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b4eed5d2c62e377a010846bc31dd4a451c3738b72e2ce84844d8b210bf5662cc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:54:52.756311420Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "P_m is the path on m vertices, A(P_m) its adjacency matrix; E_m is the diagonal matrix with 1 at each of the two end vertices of P_m (the sole vertex gets 2 when m=1); arg is the principal argument.",
+     "domains": "m natural number >=1; b real with |b|<=1/2; x real in [0,pi).",
+     "quantifiers": "For all m>=1, all b with |b|<=1/2, all x in [0,pi): the count of eigenvalues (with multiplicity) of A(P_m)+bE_m that are >= 2cos x equals the floor expression, with the argument in (-pi/2,pi/2) and of modulus <=2|b|.",
+     "assumptions": "|b|<=1/2, 0<=x<pi, m>=1.",
+     "conclusions": "Eigenvalue count equals floor(((m+1)x+2 arg(1-b e^{-ix}))/pi); the arg lies in (-pi/2,pi/2) and |arg|<=2|b|.",
+     "boundaries": "x=0 included (count 0 expected); b=0 gives floor((m+1)x/pi); m=1 has diagonal entry 2b.",
+     "nonvacuity": "m=1,b=0,x=pi/2: matrix [0], eigenvalues >=0: 1; floor(2*(pi/2)/pi)=1. Consistent.",
+     "why_useful": "Exact eigenvalue counting for paths with end perturbations, used to prove the 1/(pi p) law.",
+     "prerequisites": "Chebyshev-type recurrence sin((m+1)x)/sin x for the path characteristic polynomial; monotonicity of the phase."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Eigenvalue-counting lemma for paths with perturbed ends",
+     "statement": "Let $P_m$ be the path on $m\\ge1$ vertices with adjacency matrix $A(P_m)$, and let $E_m$ be the diagonal matrix with $1$ at each of the two end vertices (the sole vertex receives $2$ when $m=1$). For $|b|\\le1/2$ and $0\\le x<\\pi$, the number of eigenvalues (with multiplicity) of $A(P_m)+bE_m$ that are at least $2\\cos x$ equals $\\left\\lfloor\\frac{(m+1)x+2\\arg(1-be^{-ix})}{\\pi}\\right\\rfloor$, where the argument lies in $(-\\pi/2,\\pi/2)$ and has modulus at most $2|b|$.",
+     "motivation": "It gives exact eigenvalue counts for path blocks with sharpened ends, which are needed to locate the crossing for trees with few leaves.",
+     "credit": "Ma and Zhang.",
+     "contribution": "The characteristic polynomial of the path satisfies a Chebyshev-type recurrence, giving $\\sin((m+1)x)/\\sin x$ in the unperturbed case. The end perturbation shifts the phase by $2\\arg(1-be^{-ix})$, and monotonicity of the phase turns the sign-change count into the stated floor."
+    },
+    "zh": {
+     "title": "端点被扰动的路径的特征值计数引理",
+     "statement": "设 $P_m$ 为 $m\\ge1$ 个顶点的路，邻接矩阵为 $A(P_m)$，$E_m$ 为在两个端点处取 $1$ 的对角矩阵（当 $m=1$ 时唯一的顶点取 $2$）。对 $|b|\\le1/2$ 与 $0\\le x<\\pi$，$A(P_m)+bE_m$ 的不小于 $2\\cos x$ 的特征值（计重数）个数等于 $\\left\\lfloor\\frac{(m+1)x+2\\arg(1-be^{-ix})}{\\pi}\\right\\rfloor$，其中辐角落在 $(-\\pi/2,\\pi/2)$ 内，且模至多为 $2|b|$。",
+     "motivation": "它给出端点被加强的路径块的精确特征值计数，用于确定叶子较少的树的穿越点。",
+     "credit": "Ma 与 Zhang。",
+     "contribution": "路的特征多项式满足 Chebyshev 型递推，无扰动时给出 $\\sin((m+1)x)/\\sin x$。端点扰动使相位平移 $2\\arg(1-be^{-ix})$，由相位的单调性，符号变化的计数化为所述的取整。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained statement about explicit small matrices (paths); no tree spectral background is needed.",
+     "zh": "这是关于显式小矩阵（路）的自足陈述，无需树谱理论背景。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "pathPert adds b at both end diagonal entries (2b when m=1), matching E_m. The conclusion that the count of roots >= 2cos x equals the integer floor of ((m+1)x+2 arg(1-b e^{-ix}))/pi, together with arg in (-pi/2,pi/2) and |arg|<=2|b|, for m>=1, |b|<=1/2, 0<=x<pi, is exactly the lemma."
+   },
+   "provenance": {
+    "whole_key": "4a494c3575e95d45a790ec61e264e907dc3d8fc450405efae98098e62037f21d",
+    "child_key": "22fe1a7c0052388e028476256baddc7b1deb4f81676e3620e637052f7aa9d30b",
+    "whole_proposal_sha256": "37168ba1c04f9f83bb57f8384d2bbb053767a7470aad6b2b107bd067decfbe98",
+    "whole_audit_sha256": "a15cfa98bb2cffeb2a7e13121f87b7e8566888c80d63948447d10242cf862e58",
+    "proposal_sha256": "0849e59e40db44b733079ef0a6acdebf5995d268a72c7375f468fc2e9e7b37c7",
+    "audit_sha256": "7c342f9a8fd42cc0fae3df905b006b72c5c7bcdb6a17b142e216591366d3b198"
+   }
+  },
+  {
+   "id": "direct-6cc23fa851fdde3b9e0733ac",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fb7141b527456204e19dec86cba37d89be3d8d9cca76654032032140213d8034",
+    "bytes": 15239,
+    "locator": "quote_1: bytes 10669..10747 sha256 cafbbd7793e834f1349d32187d0c652572d630f78f1115b03fdd15b844924546"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- number of eigenvalues (with multiplicity, via roots of the characteristic polynomial) that are <= x\nnoncomputable def eigCount {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (x : ℝ) : ℕ :=\n  (M.charpoly.roots.filter (· ≤ x)).card\n\n-- Nikiforov matrix A_alpha = (1-alpha) A + alpha D\nnoncomputable def aAlpha {V : Type} [Fintype V] (G : SimpleGraph V) (α : ℝ) : Matrix V V ℝ :=\n  Matrix.of fun u v => (1 - α) * (if G.Adj u v then (1:ℝ) else 0)\n    + (if u = v then α * (G.degree u : ℝ) else 0)\n\n-- k_n = ceil(n/2)\ndef kn (n : ℕ) : ℕ := (n + 1) / 2\n\n-- alpha_0(T) = max {alpha in [1/2,1] : lambda_{k_n}(A_alpha) <= d_alpha}, d_alpha = alpha(2-2/n)\nnoncomputable def alpha0 {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  sSup {α : ℝ | α ∈ Set.Icc (1/2 : ℝ) 1 ∧\n    kn (Fintype.card V) ≤ eigCount (aAlpha G α) (α * (2 - 2 / (Fintype.card V : ℝ)))}\n\nnoncomputable def numLeaves {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  (Finset.univ.filter fun v => G.degree v = 1).card\n\n-- alpha_max(n,p) = largest alpha_0(T) over trees of order n with p leaves\nnoncomputable def alphaMax (n p : ℕ) : ℝ :=\n  sSup {a : ℝ | ∃ G : SimpleGraph (Fin n), G.IsTree ∧ numLeaves G = p ∧ a = alpha0 G}\n\n-- Theorem: 1 - alpha_max(n,p) ~ 1/(pi p) as p -> infinity with p = o(n)\n-- (uniform form: for every eps there are P and eta > 0 such that p >= P, p <= eta n gives relative error <= eps)\ndef wishpool_target_prop : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ P : ℕ, ∃ η : ℝ, 0 < η ∧ ∀ n p : ℕ, P ≤ p → (p : ℝ) ≤ η * n →\n    p < kn n → |(1 - alphaMax n p) * (Real.pi * p) - 1| ≤ ε\n",
+   "target_sha256": "2592e3f77cfd7a48f2da419b5a908f76aa8977bedaee87d46be10482c621798e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2592e3f77cfd7a48f2da419b5a908f76aa8977bedaee87d46be10482c621798e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:54:59.881191201Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "alpha_max(n,p) is the largest alpha_0(T) over trees T of order n with p leaves; alpha_0 as in Theorem 1 (p<k_n assumed).",
+     "domains": "n, p natural numbers with p<k_n.",
+     "quantifiers": "For every eps>0 there exist P and eta>0 such that for all n,p with p>=P, p<=eta n and p<k_n: |(1-alpha_max(n,p))*pi*p-1|<=eps. This is the uniform formalization of the asymptotic equivalence as p->infinity, p=o(n).",
+     "assumptions": "p->infinity and p/n->0; p<k_n (automatic for p/n small).",
+     "conclusions": "(1-alpha_max(n,p))*pi*p -> 1.",
+     "boundaries": "Constants p bounded or p linear in n are outside the statement; p>=2 needed for trees of order n with p leaves to exist (ensured by p>=P>=2).",
+     "nonvacuity": "Trees with n vertices and p leaves exist for 2<=p<=n-1, e.g. spiders with p legs; the paper's lower construction is a spider with p legs.",
+     "why_useful": "Answers the question left open in BOT Remark 8.14 about first-order behaviour for few leaves, for all sublinear unbounded leaf counts.",
+     "prerequisites": "Section 2 edge comparison with end-sharpened blocks, Lemma (phase counting, c5), explicit spider construction."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Extremal crossing distance 1/(pi p) for trees with p leaves",
+     "statement": "Notation: $A_\\alpha=(1-\\alpha)A+\\alpha D$, $k_n=\\lceil n/2\\rceil$, and $\\alpha_0(T)$ is the largest $\\alpha\\in[1/2,1]$ with $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$. For $p<k_n$ let $\\alpha_{\\max}(n,p)$ be the largest $\\alpha_0(T)$ over trees $T$ of order $n$ with exactly $p$ leaves. Then $1-\\alpha_{\\max}(n,p)\\sim\\frac{1}{\\pi p}$ as $p\\to\\infty$ with $p=o(n)$; precisely, for every $\\varepsilon>0$ there are $P$ and $\\eta>0$ such that for all $n,p$ with $p\\ge P$, $p\\le\\eta n$ and $p<k_n$: $\\left|(1-\\alpha_{\\max}(n,p))\\pi p-1\\right|\\le\\varepsilon$.",
+     "motivation": "It answers the question left open in BOT Remark 8.14 about the first-order behaviour of the crossing for trees with few leaves.",
+     "credit": "Ma and Zhang, extending BOT Remark 8.14.",
+     "contribution": "The upper bound uses an edge comparison with end-sharpened blocks (Section 2) together with the phase-counting lemma c5 to count eigenvalues, and the lower bound comes from an explicit spider with $p$ legs. Both give $1-\\alpha_0$ of order $1/(\\pi p)$ with matching constants."
+    },
+    "zh": {
+     "title": "p 片叶子的树的极值穿越距离 1/(πp)",
+     "statement": "记号：$A_\\alpha=(1-\\alpha)A+\\alpha D$，$k_n=\\lceil n/2\\rceil$，$\\alpha_0(T)$ 是使 $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$ 成立的最大 $\\alpha\\in[1/2,1]$。对 $p<k_n$，令 $\\alpha_{\\max}(n,p)$ 为所有阶为 $n$、恰有 $p$ 片叶子的树 $T$ 的 $\\alpha_0(T)$ 的最大值。则当 $p\\to\\infty$ 且 $p=o(n)$ 时 $1-\\alpha_{\\max}(n,p)\\sim\\frac{1}{\\pi p}$；精确地说，对任意 $\\varepsilon>0$，存在 $P$ 与 $\\eta>0$，使得对所有满足 $p\\ge P$、$p\\le\\eta n$、$p<k_n$ 的 $n,p$：$\\left|(1-\\alpha_{\\max}(n,p))\\pi p-1\\right|\\le\\varepsilon$。",
+     "motivation": "它回答了 BOT 注记 8.14 中留下的关于叶子较少的树的穿越点一阶行为的问题。",
+     "credit": "Ma 与 Zhang，推广了 BOT 注记 8.14。",
+     "contribution": "上界利用与端点加强块的边比较（第 2 节）及相位计数引理 c5 来计数特征值，下界来自具有 $p$ 条腿的显式蜘蛛树。两者都给出阶为 $1/(\\pi p)$、常数吻合的 $1-\\alpha_0$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the full comparison machinery plus the phase-counting lemma and an extremal construction, and optimizes over all trees.",
+     "zh": "需要完整的比较工具、相位计数引理与极值构造，并对所有树取最优。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-5d41366dc0c581ed607891e7"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "alphaMax n p is the sup of alpha0 over trees on Fin n with p leaves; the statement is the uniform eps-P-eta form of 1-alpha_max ~ 1/(pi p) as p->infinity, p=o(n), with p<k_n as the paper's standing assumption. For p>=2 and p<k_n the set is nonempty so the sup is meaningful, and the encoding is equivalent to the asymptotic."
+   },
+   "provenance": {
+    "whole_key": "4a494c3575e95d45a790ec61e264e907dc3d8fc450405efae98098e62037f21d",
+    "child_key": "6b4363d77dc140c46ab08a2afc5af1fdb150e6f5c3f5ae896861177c63e8f210",
+    "whole_proposal_sha256": "37168ba1c04f9f83bb57f8384d2bbb053767a7470aad6b2b107bd067decfbe98",
+    "whole_audit_sha256": "a15cfa98bb2cffeb2a7e13121f87b7e8566888c80d63948447d10242cf862e58",
+    "proposal_sha256": "21bb04aeecbb1b14335f10cd9465be619dda0a2d69cdb2ee42045a1bd76d7383",
+    "audit_sha256": "7b5d7bf0f20f964186b047cf6edd1061132c2a68f271f5eefc101c5acebb9d15"
+   }
+  },
+  {
+   "id": "direct-68cf9ea3ec1159d50ff070ab",
+   "candidate": "c7",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fb7141b527456204e19dec86cba37d89be3d8d9cca76654032032140213d8034",
+    "bytes": 15239,
+    "locator": "quote_1: bytes 12907..13096 sha256 209c1e047c7145d47642ccb261d66f9ea39d2efb38c95dae0fbfdda2e30dbb75"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- number of eigenvalues (with multiplicity, via roots of the characteristic polynomial) that are <= x\nnoncomputable def eigCount {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (x : ℝ) : ℕ :=\n  (M.charpoly.roots.filter (· ≤ x)).card\n\n-- k-th smallest eigenvalue (k from 1) of a real symmetric matrix, ties counted\nnoncomputable def kthEig {ι : Type} [Fintype ι] (M : Matrix ι ι ℝ) (k : ℕ) : ℝ :=\n  sInf {x : ℝ | k ≤ eigCount M x}\n\n-- Nikiforov matrix A_alpha = (1-alpha) A + alpha D\nnoncomputable def aAlpha {V : Type} [Fintype V] (G : SimpleGraph V) (α : ℝ) : Matrix V V ℝ :=\n  Matrix.of fun u v => (1 - α) * (if G.Adj u v then (1:ℝ) else 0)\n    + (if u = v then α * (G.degree u : ℝ) else 0)\n\n-- k_n = ceil(n/2)\ndef kn (n : ℕ) : ℕ := (n + 1) / 2\n\n-- alpha_0(T) = max {alpha in [1/2,1] : lambda_{k_n}(A_alpha) <= d_alpha}, d_alpha = alpha(2-2/n)\nnoncomputable def alpha0 {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  sSup {α : ℝ | α ∈ Set.Icc (1/2 : ℝ) 1 ∧\n    kn (Fintype.card V) ≤ eigCount (aAlpha G α) (α * (2 - 2 / (Fintype.card V : ℝ)))}\n\nnoncomputable def numLeaves {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  (Finset.univ.filter fun v => G.degree v = 1).card\n\n-- adjacency matrix of the subgraph F_2 induced on all degree-two vertices\nnoncomputable def f2Mat {V : Type} [Fintype V] (G : SimpleGraph V) :\n    Matrix {v : V // G.degree v = 2} {v : V // G.degree v = 2} ℝ :=\n  Matrix.of fun u v => if G.Adj u v then (1:ℝ) else 0\n\n-- theta = lambda_j(A(F_2)), j = k_n - p\nnoncomputable def theta {V : Type} [Fintype V] (G : SimpleGraph V) : ℝ :=\n  kthEig (f2Mat G) (kn (Fintype.card V) - numLeaves G)\n\n-- Centre `none`; r neighbours `some (i, none)`; each neighbour carries two legs of length two:\n-- leg l (l : Fin 2) of neighbour i has vertices `some (i, some (l, 0))` (adjacent to the neighbour)\n-- and `some (i, some (l, 1))` (the leaf).\ndef branchTree (r : ℕ) : SimpleGraph (Option (Fin r × Option (Fin 2 × Fin 2))) :=\n  SimpleGraph.fromRel fun u v =>\n    match u, v with\n    | none, some (_, none) => True\n    | some (i, none), some (i', some (_, t)) => i = i' ∧ t.val = 0\n    | some (i, some (l, t)), some (i', some (l', t')) => i = i' ∧ l = l' ∧ t.val = 0 ∧ t'.val = 1\n    | _, _ => False\n\n-- Corollary\ndef wishpool_target_prop : Prop :=\n  (∀ r : ℕ, 3 ≤ r →\n    Fintype.card (Option (Fin r × Option (Fin 2 × Fin 2))) = 5 * r + 1 ∧\n    theta (branchTree r) = 0 ∧\n    (1 - alpha0 (branchTree r)) / alpha0 (branchTree r) =\n      Real.sqrt ((2 / ((5 * r + 1 : ℕ) : ℝ)) * (1 - 2 / ((5 * r + 1 : ℕ) : ℝ)) *\n          (1 + 2 / ((5 * r + 1 : ℕ) : ℝ)) / (1 - 3 * (2 / ((5 * r + 1 : ℕ) : ℝ))))) ∧\n  Filter.Tendsto\n    (fun r : ℕ => (1 - alpha0 (branchTree r)) / Real.sqrt (2 / ((5 * r + 1 : ℕ) : ℝ)))\n    Filter.atTop (nhds 1)\n",
+   "target_sha256": "0dedfa544bef9a7ad561d5ef2cbf83e8715558a62c8e5e17abb73d4ddb493836",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0dedfa544bef9a7ad561d5ef2cbf83e8715558a62c8e5e17abb73d4ddb493836",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:55:07.669343701Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "The tree: a central vertex adjacent to r>=3 neighbours, each neighbour carrying two pendant paths of length two (2 edges); n=5r+1. a=2/n, s_0=(1-alpha_0)/alpha_0; alpha_0, theta as in Theorem 1.",
+     "domains": "r natural number >=3; a=2/n.",
+     "quantifiers": "For all r>=3: n=5r+1, theta=0 and s_0=sqrt(a(1-a)(1+a)/(1-3a)); and (1-alpha_0)/sqrt(2/n) -> 1 as r->infinity.",
+     "assumptions": "The tree is as described, r>=3 (so a<=1/8 and 1-3a>0).",
+     "conclusions": "n=5r+1, theta=0, exact formula for s_0, and 1-alpha_0 ~ sqrt(2/n).",
+     "boundaries": "r<3 excluded; theta=0 is outside the hypothesis kappa>0 of Theorem 1, showing the scale sqrt(2/n).",
+     "nonvacuity": "r=3: n=16 vertices, p=6 leaves < k_16=8; F_2 consists of 6 isolated vertices so theta=0.",
+     "why_useful": "Realizes the heuristic scale of BOT Remark 7.4 when the forest eigenvalue is zero: crossing distance of order n^{-1/2}.",
+     "prerequisites": "Schur-complement elimination in C(s); Barturen-Oliveira Proposition 6.1(3) identifying the parameter of multiplicity r-1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A tree with a zero forest eigenvalue whose crossing distance is of inverse square-root order in the number of vertices",
+     "statement": "Notation: $A_\\alpha=(1-\\alpha)A+\\alpha D$, $k_n=\\lceil n/2\\rceil$, and $\\alpha_0(T)$ is the largest $\\alpha\\in[1/2,1]$ with $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$. Let $T$ be the tree obtained by joining a central vertex to $r\\ge3$ neighbours, each of which carries two pendant paths of length two; $n=5r+1$. With $a=2/n$ and $s_0=(1-\\alpha_0)/\\alpha_0$, one has $\\theta=0$ (with $\\theta$ the forest eigenvalue of the main theorem), $s_0=\\sqrt{\\frac{a(1-a)(1+a)}{1-3a}}$, and $1-\\alpha_0\\sim\\sqrt{2/n}$ as $r\\to\\infty$ (the ratio tends to $1$).",
+     "motivation": "When $\\theta=0$ the main theorem does not apply; this example realizes the heuristic scale $n^{-1/2}$ of BOT Remark 7.4 for the crossing distance.",
+     "credit": "Ma and Zhang, building on Barturen–Oliveira Proposition 6.1(3) and BOT Remark 7.4.",
+     "contribution": "Schur-complement elimination in $C(s)$ reduces the crossing condition to an explicit equation, solved by the stated $s_0$; the parameter of multiplicity $r-1$ is identified through Barturen–Oliveira Proposition 6.1(3). Expanding $s_0$ in $a=2/n$ gives $1-\\alpha_0\\sim\\sqrt{2/n}$."
+    },
+    "zh": {
+     "title": "森林特征值为零且穿越距离为顶点数平方根倒数阶的树",
+     "statement": "记号：$A_\\alpha=(1-\\alpha)A+\\alpha D$，$k_n=\\lceil n/2\\rceil$，$\\alpha_0(T)$ 是使 $\\lambda_{k_n}(A_\\alpha)\\le\\alpha(2-2/n)$ 成立的最大 $\\alpha\\in[1/2,1]$。设 $T$ 为这样的树：一个中心点与 $r\\ge3$ 个邻点相连，每个邻点上各挂两条长度为二的悬挂路；$n=5r+1$。记 $a=2/n$，$s_0=(1-\\alpha_0)/\\alpha_0$，则 $\\theta=0$（$\\theta$ 为主定理中的森林特征值），$s_0=\\sqrt{\\frac{a(1-a)(1+a)}{1-3a}}$，且当 $r\\to\\infty$ 时 $1-\\alpha_0\\sim\\sqrt{2/n}$（比值趋于 $1$）。",
+     "motivation": "当 $\\theta=0$ 时主定理不适用；该例实现了 BOT 注记 7.4 中关于穿越距离的启发式尺度 $n^{-1/2}$。",
+     "credit": "Ma 与 Zhang，基于 Barturen–Oliveira 命题 6.1(3) 与 BOT 注记 7.4。",
+     "contribution": "对 $C(s)$ 做 Schur 补消元，把穿越条件化为显式方程，其解即所述 $s_0$；重数为 $r-1$ 的参数由 Barturen–Oliveira 命题 6.1(3) 确定。把 $s_0$ 按 $a=2/n$ 展开即得 $1-\\alpha_0\\sim\\sqrt{2/n}$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "An explicit example that marks the boundary of c1 (the excluded case theta = 0).",
+     "zh": "一个显式例子，刻画 c1 的边界（被排除的 θ=0 情形）。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The tree (centre, r neighbours each with two length-two legs) has 5r+1 vertices, theta=0 (2r isolated degree-two vertices), the exact formula s_0=(1-alpha0)/alpha0=sqrt(a(1-a)(1+a)/(1-3a)) with a=2/n, and (1-alpha0)/sqrt(2/n) -> 1. This matches the source corollary."
+   },
+   "provenance": {
+    "whole_key": "4a494c3575e95d45a790ec61e264e907dc3d8fc450405efae98098e62037f21d",
+    "child_key": "91119e575f3778ca45f095b753901283e611df9d1cc9b759f7c1c7ccecfa4315",
+    "whole_proposal_sha256": "37168ba1c04f9f83bb57f8384d2bbb053767a7470aad6b2b107bd067decfbe98",
+    "whole_audit_sha256": "a15cfa98bb2cffeb2a7e13121f87b7e8566888c80d63948447d10242cf862e58",
+    "proposal_sha256": "7f0890987b96bdb85c0c1129e69cab7c2f1be8bde985e10d84210bde7b4534f2",
+    "audit_sha256": "0a12792e4e752e979737b08997e24e071c3d8acac04ba10b4153680e3cdd142f"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

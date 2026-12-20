@@ -1,0 +1,532 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "rakic-2026-theorem-3-19-ring-extension",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25429648-where-rakic-s-transitivity-criterion-for-the-g-plus-relation-fails-over",
+  "revision": "42fded606c7a8b83e8a9c5213d35ea9fc0236436",
+  "tree": "6eb2096e5f1b850755f57bbcf2e4892a9c62d706"
+ },
+ "archive_sha256": "cc9680b4eb55beeadbae09748cd7aecc56e31dc52f26377084853c168d318e2d",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9104, \"sha256\": \"cc9680b4eb55beeadbae09748cd7aecc56e31dc52f26377084853c168d318e2d\", \"url\": \"/api/v1/collected-papers/rakic-2026-theorem-3-19-ring-extension/files/source?version=2\"}, \"work\": \"rakic-2026-theorem-3-19-ring-extension\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-b400a7c74e3e55f8c2f993df",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1e14389c866a654fd60bc81e9d81fbd6089e20c1357e515f6ab0c760b99ec2ae",
+    "bytes": 15819,
+    "locator": "quote_1: bytes 4067..4133 sha256 407ecb9b26d08e10a43591627f100d727d56632afa1daecf924bb302f9063ea9"
+   },
+   "lean": "import Mathlib\n\n/-- Ring of upper triangular `3×3` matrices over a field `F` (Section 2). -/\ndef triSub (F : Type) [Field F] : Subring (Matrix (Fin 3) (Fin 3) F) where\n  carrier := {M | ∀ i j : Fin 3, j < i → M i j = 0}\n  mul_mem' := by\n    intro M N hM hN i j hij\n    simp only [Matrix.mul_apply]\n    apply Finset.sum_eq_zero\n    intro k _\n    by_cases hk : k < i\n    · simp [hM i k hk]\n    · have : j < k := lt_of_lt_of_le hij (not_lt.mp hk)\n      simp [hN k j this]\n  one_mem' := by\n    intro i j hij\n    simp [Matrix.one_apply, ne_of_gt hij]\n  add_mem' := by\n    intro M N hM hN i j hij\n    simp [hM i j hij, hN i j hij]\n  zero_mem' := by intro i j _; simp\n  neg_mem' := by\n    intro M hM i j hij\n    simp [hM i j hij]\n\n/-- space preorder: `x ∈ yR ∩ Ry` (Section 1). -/\ndef spcOrd {R : Type} [Ring R] (x y : R) : Prop :=\n  (∃ r, x = y * r) ∧ (∃ l, x = l * y)\n\n/-- minus relation on inverses: `u ≤⁻ v` iff ∃ h, uhu=u, hu=hv, uh=vh (Section 1). -/\ndef minusRel {R : Type} [Ring R] (u v : R) : Prop :=\n  ∃ h : R, u * h * u = u ∧ h * u = h * v ∧ u * h = v * h\n\n/-- the g-plus relation for a selection `G` (each `G x` empty or singleton):\n`x ≤G+ y` iff `G x = {u}`, `x ≤s y`, `x = x u y u x`. -/\ndef gPlus {R : Type} [Ring R] (G : R → Set R) (x y : R) : Prop :=\n  ∃ u ∈ G x, spcOrd x y ∧ x = x * u * y * u * x\n\n/-- strong g-plus relation. -/\ndef sgPlus {R : Type} [Ring R] (G : R → Set R) (x y : R) : Prop :=\n  spcOrd x y ∧ ∃ u ∈ G x, ∃ v ∈ G y, minusRel u v\n\n/-- `G` is a selection: each `G x` is empty or a singleton of a reflexive inverse. -/\ndef IsSel {R : Type} [Ring R] (G : R → Set R) : Prop :=\n  ∀ x, (G x).Subsingleton ∧ ∀ u ∈ G x, x * u * x = x ∧ u * x * u = u\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F],\n    ∀ (a b c : triSub F),\n      (a : Matrix (Fin 3) (Fin 3) F) = Matrix.single 0 0 1 →\n      (b : Matrix (Fin 3) (Fin 3) F) = Matrix.single 0 0 1 + Matrix.single 1 1 1 →\n      (c : Matrix (Fin 3) (Fin 3) F) = Matrix.single 0 0 1 + Matrix.single 1 1 1 + Matrix.single 0 2 1 →\n      ∀ G : triSub F → Set (triSub F),\n        (∀ x, G x = {u | (x = 0 ∧ u = 0) ∨ (x = a ∧ u = a) ∨ (x = b ∧ u = c) ∨\n                          (IsUnit x ∧ u = Ring.inverse x)}) →\n        IsSel G ∧\n        (∀ x y z : triSub F, gPlus G x y → gPlus G y z → gPlus G x z) ∧\n        (gPlus G a b ∧ gPlus G b 1 ∧ (1 : triSub F) ≠ b ∧ ¬ sgPlus G a b)\n",
+   "target_sha256": "ef502821d4a9edcbfab75b76ab957042b3ca94288980a7215906e77fbdabf336",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ef502821d4a9edcbfab75b76ab957042b3ca94288980a7215906e77fbdabf336",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:11.634154614Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "R = upper triangular 3x3 matrices over a field F; E_ij matrix units; a=E11, b=E11+E22, c=b+E13. Selection G: G(0)={0}, G(a)={a}, G(b)={c}, G(x)={x^{-1}} at units, empty elsewhere (reflexive inverses: xux=x, uxu=u). Space preorder x<=^s y iff x in yR ∩ Ry. Minus: u<=^- v iff exists h with uhu=u, hu=hv, uh=vh. x<=^G_+ y iff G(x)={u}, x<=^s y and x=xuyux. x ⪯^G_+ y iff x<=^s y, G(x)={u}, G(y)={v}, u<=^- v. Condition (cond): a<=^G_+ b and some z≠b with b<=^G_+ z imply a ⪯^G_+ b.",
+     "domains": "F any field; elements of R are upper triangular matrices over F.",
+     "quantifiers": "For every field F (with the above selection): G is a valid selection, and for all x,y,z in R, x<=^G_+ y<=^G_+ z implies x<=^G_+ z; moreover a<=^G_+ b, b<=^G_+ 1, 1≠b, and not a ⪯^G_+ b.",
+     "assumptions": "Only that F is a field; the selection is as specified. Matrices a,b,c given explicitly.",
+     "conclusions": "The selection is reflexive, the relation <=^G_+ is transitive on R, yet (cond) fails at (a,b) with witness z=1.",
+     "boundaries": "Includes all fields including characteristic 2. G(0)={0}; units have only themselves as successors.",
+     "nonvacuity": "The matrices a,b,c are explicit elements of R for every field; the source verifies a<=^G_+ b<=^G_+ 1 and checks all of F_2 by computer.",
+     "why_useful": "Shows condition (3.4) of Rakić's Theorem 3.19 is not necessary for transitivity in general rings, answering part of the ring question negatively.",
+     "prerequisites": "Direct matrix computation; transitivity of the space preorder."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A triangular-matrix example where the g-plus relation is transitive but Rakić's condition (3.4) fails",
+     "statement": "Let $F$ be any field and $R$ the ring of upper triangular $3\\times 3$ matrices over $F$, with matrix units $E_{ij}$. Put $a=E_{11}$, $b=E_{11}+E_{22}$, $c=b+E_{13}$. Define a selection $G$ of reflexive inverses ($xux=x$, $uxu=u$) by $G(0)=\\{0\\}$, $G(a)=\\{a\\}$, $G(b)=\\{c\\}$, $G(x)=\\{x^{-1}\\}$ for units $x$, and $G(x)=\\emptyset$ elsewhere. The space preorder is $x\\le^s y$ iff $x\\in yR\\cap Ry$. Write $x\\le^G_+ y$ iff $G(x)=\\{u\\}$, $x\\le^s y$ and $x=xuyux$. The strong relation $x\\preceq^G_+ y$ holds iff $x\\le^s y$, $G(x)=\\{u\\}$, $G(y)=\\{v\\}$ and $u\\le^- v$, where $u\\le^- v$ means there is $h$ with $uhu=u$, $hu=hv$, $uh=vh$. Claim: $G$ is a valid (reflexive) selection; $\\le^G_+$ is transitive on $R$; and $a\\le^G_+ b$, $b\\le^G_+ 1$, $1\\ne b$, but NOT $a\\preceq^G_+ b$. Hence the analogue of condition (3.4) (if $a\\le^G_+ b$ and $b$ has a successor $z\\ne b$, then $a\\preceq^G_+ b$) fails at $(a,b)$ with witness $z=1$, although the relation is transitive.",
+     "motivation": "Rakić's Theorem 3.19 characterizes transitivity of the g-plus relation through condition (3.4) in a setting with more structure, and he asked which results survive in general rings. The question is whether (3.4) is also necessary for transitivity when the space preorder is defined by both principal ideals.",
+     "credit": "Proved by Ma and Zhang in this note. It answers part of the ring question posed by Rakić (arXiv:2611.34245v1, §4, pp. 33–34) about condition (3.4) of his Theorem 3.19, and it uses Rakić's definitions of the g-plus relation.",
+     "contribution": "The proof is a direct matrix computation. It checks that the selection is reflexive, verifies $a\\le^G_+ b\\le^G_+ 1$, and shows the minus-order comparison between $G(a)$ and $G(b)$ fails, so the strong relation does not hold. Transitivity is checked on all of $R$, and the source also confirms the case $F=\\mathbb F_2$ by computer. The example works over every field."
+    },
+    "zh": {
+     "title": "上三角矩阵反例：g-plus 关系可传递，但 Rakić 的条件 (3.4) 不成立",
+     "statement": "设 $F$ 为任意域，$R$ 为 $F$ 上 $3\\times 3$ 上三角矩阵环，$E_{ij}$ 为矩阵单位。令 $a=E_{11}$，$b=E_{11}+E_{22}$，$c=b+E_{13}$。定义自反逆元的选择 $G$（$xux=x$，$uxu=u$）：$G(0)=\\{0\\}$，$G(a)=\\{a\\}$，$G(b)=\\{c\\}$，对可逆元 $x$ 有 $G(x)=\\{x^{-1}\\}$，其余处 $G(x)=\\emptyset$。空间预序为：$x\\le^s y$ 当且仅当 $x\\in yR\\cap Ry$。$x\\le^G_+ y$ 当且仅当 $G(x)=\\{u\\}$，$x\\le^s y$ 且 $x=xuyux$。强关系 $x\\preceq^G_+ y$ 当且仅当 $x\\le^s y$，$G(x)=\\{u\\}$，$G(y)=\\{v\\}$ 且 $u\\le^- v$，其中 $u\\le^- v$ 表示存在 $h$ 使 $uhu=u$，$hu=hv$，$uh=vh$。断言：$G$ 是合法（自反）选择；$\\le^G_+$ 在 $R$ 上传递；并且 $a\\le^G_+ b$，$b\\le^G_+ 1$，$1\\ne b$，但 $a\\preceq^G_+ b$ 不成立。因此条件 (3.4) 的类比（若 $a\\le^G_+ b$ 且 $b$ 有后继 $z\\ne b$，则 $a\\preceq^G_+ b$）在 $(a,b)$ 处失败（见证 $z=1$），尽管该关系是传递的。",
+     "motivation": "Rakić 的定理 3.19 在更有结构的情形下用条件 (3.4) 刻画 g-plus 关系的传递性，并询问其结果有哪些在一般环中仍成立。问题在于：当空间预序由两侧主理想定义时，(3.4) 是否也是传递性的必要条件。",
+     "credit": "由 Ma 和 Zhang 在本文中证明。它回答了 Rakić 提出的环问题（arXiv:2611.34245v1，§4，第 33–34 页）中关于其定理 3.19 的条件 (3.4) 的一部分，并使用了 Rakić 对 g-plus 关系的定义。",
+     "contribution": "证明是直接的矩阵计算：验证选择是自反的，验证 $a\\le^G_+ b\\le^G_+ 1$，并说明 $G(a)$ 与 $G(b)$ 的 minus 序比较不成立，从而强关系不成立。传递性在整个 $R$ 上验证，原文还对 $F=\\mathbb F_2$ 做了计算机验证。该例对每个域都成立。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a fully explicit, self-contained finite matrix computation that needs no earlier lemma.",
+     "zh": "这是一个完全明确、自成一体的有限矩阵计算，不依赖其他引理。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The ring is the explicit upper triangular subring of 3x3 matrices, a, b, c are pinned by Matrix.single to E11, E11+E22, b+E13, and G is exactly the Section 2 selection (0->0, a->a, b->c, units->inverse, empty elsewhere). gPlus, sgPlus, spcOrd and minusRel follow the source definitions. The conclusion gives transitivity on all of R together with a ≤ b, b ≤ 1, 1 ≠ b and not a ⪯ b, which is exactly failure of (cond) at (a,b) with z=1."
+   },
+   "provenance": {
+    "whole_key": "f187c01233ecefd84695febb02f0d6eb2d78f87a460e10b7eb4ed453c014860b",
+    "child_key": "c7f00d7caeb3ef283980687e4e3b90ed800a066fe0866bfb13f9361097b721c5",
+    "whole_proposal_sha256": "c0613cd37a1b39e69b8537ad291925765e5c177f14e547bcabc440da9de3dd0d",
+    "whole_audit_sha256": "670f6041985c6f36c663d87c8eb1d0206bc3c03bc9dde8bdbdacbbd85e8ae907",
+    "proposal_sha256": "761b42843a5e44c0e58aa3ca909b48c71c60bcad52648a9485f6f636b95e832e",
+    "audit_sha256": "b9e3d3f9b378f08f371b832dcad7b528997d4d13689c2a150b4ea0749e0d3045"
+   }
+  },
+  {
+   "id": "direct-e4fc4afe5d075ddc53ee78b2",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1e14389c866a654fd60bc81e9d81fbd6089e20c1357e515f6ab0c760b99ec2ae",
+    "bytes": 15819,
+    "locator": "quote_1: bytes 5433..5476 sha256 678260f0abe424d9934bdedcbd32a4db12be07de429076d986b4b95eb3cf35e4"
+   },
+   "lean": "import Mathlib\n\n/-- space preorder: `x ∈ yR ∩ Ry` (Section 1). -/\ndef spcOrd {R : Type} [Ring R] (x y : R) : Prop :=\n  (∃ r, x = y * r) ∧ (∃ l, x = l * y)\n\n/-- `H_b = RpRq + pRqR` for `G(b) = {v}`, `e = bv`, `f = vb`, `p = 1 - e`, `q = 1 - f`\n(Section 3; products of additive subgroups are finite sums of products). -/\ndef Hspan {R : Type} [Ring R] (b v : R) : AddSubgroup R :=\n  AddSubgroup.closure\n    ({x | ∃ r s : R, x = r * (1 - b * v) * s * (1 - v * b)} ∪\n     {x | ∃ r s : R, x = (1 - b * v) * r * (1 - v * b) * s})\n\ndef wishpool_target_prop : Prop :=\n  ∀ (R : Type) [Ring R] (b v : R), b * v * b = b → v * b * v = v →\n    AddSubgroup.closure {t : R | ∃ z : R, t = z - b ∧ spcOrd b z ∧ b = b * v * z * v * b}\n      = Hspan b v\n",
+   "target_sha256": "fbb865bee6a12c90f47fac4da52efe16d59bff7fff28e1611a3031f56b798ad6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fbb865bee6a12c90f47fac4da52efe16d59bff7fff28e1611a3031f56b798ad6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:18.305771421Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a reflexive pair (b,v) (bvb=b, vbv=v): e=bv, f=vb, p=1-e, q=1-f; S_b={z-b : b<=^G_+ z}, i.e. z with b in zR∩Rz and b=bvzvb. H_b = RpRq + pRqR with products of additive subgroups meaning finite sums of products.",
+     "domains": "R an associative unital ring; b,v in R.",
+     "quantifiers": "For all rings R and all reflexive pairs b,v: the additive subgroup generated by S_b equals H_b.",
+     "assumptions": "bvb=b and vbv=v.",
+     "conclusions": "AddSubgroup.closure(S_b) = RpRq + pRqR.",
+     "boundaries": "If p=0 or q=0 both sides are 0 (b has no distinct successor).",
+     "nonvacuity": "Any reflexive pair, e.g. b=v=0 or the matrices of Section 2.",
+     "why_useful": "Gives the exact computation of the subgroup that decides transitivity.",
+     "prerequisites": "Direct ring calculations."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The subgroup generated by increments of successors equals the sum of two product subgroups",
+     "statement": "Let $R$ be an associative unital ring and $b,v\\in R$ with $bvb=b$ and $vbv=v$. Put $p=1-bv$, $q=1-vb$. Let $S_b=\\{z-b : b\\le^s z,\\ b=bvzvb\\}$, i.e. the increments $z-b$ over successors $z$ of $b$ when $G(b)=\\{v\\}$, where $b\\le^s z$ means $b\\in zR\\cap Rz$. Let $H_b=RpRq+pRqR$, where a product of additive subgroups means the set of finite sums of products. Then the additive subgroup generated by $S_b$ equals $H_b$.",
+     "motivation": "Transitivity of the g-plus relation reduces to whether certain increments $z-b$ are killed by the chosen inverse. This lemma computes the subgroup that all these increments generate, which turns the question into a single ring-theoretic condition.",
+     "credit": "Proved by Ma and Zhang. The note compares it with Lemma 3(ii) of Alahmadi–Jain–Leroy, which treats the version without the space comparison. It is set in the g-plus framework of Rakić.",
+     "contribution": "Direct ring calculations show that each increment lies in $RpRq+pRqR$ and, conversely, that the generators $rpsq$ and $prqs$ of $H_b$ arise as sums of increments. If $p=0$ or $q=0$ both sides are $0$, so $b$ has no distinct successor."
+    },
+    "zh": {
+     "title": "后继增量生成的子群等于两个乘积子群之和",
+     "statement": "设 $R$ 为结合含幺环，$b,v\\in R$ 满足 $bvb=b$，$vbv=v$。令 $p=1-bv$，$q=1-vb$。令 $S_b=\\{z-b : b\\le^s z,\\ b=bvzvb\\}$，即当 $G(b)=\\{v\\}$ 时 $b$ 的后继 $z$ 的增量 $z-b$，其中 $b\\le^s z$ 表示 $b\\in zR\\cap Rz$。令 $H_b=RpRq+pRqR$，其中加法子群的乘积指有限个乘积之和。则由 $S_b$ 生成的加法子群等于 $H_b$。",
+     "motivation": "g-plus 关系的传递性归结为某些增量 $z-b$ 是否被所选逆元消去。本引理计算这些增量所生成的子群，把问题化为单一的环论条件。",
+     "credit": "由 Ma 和 Zhang 证明。本文将其与 Alahmadi–Jain–Leroy 的引理 3(ii)（不含空间比较的版本）作了比较，背景是 Rakić 的 g-plus 框架。",
+     "contribution": "通过直接的环运算证明：每个增量都落在 $RpRq+pRqR$ 中；反之 $H_b$ 的生成元 $rpsq$、$prqs$ 可表示为增量之和。若 $p=0$ 或 $q=0$，两边均为 $0$，即 $b$ 没有不同的后继。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a self-contained ring identity, but it takes more care than the example and feeds the main criteria.",
+     "zh": "这是一个自成一体的环恒等式，但比例子更需要细致推导，并且是主要判据的基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For any ring and reflexive pair (b,v) the Lean states closure{z-b | b ≤s z, b = bvzvb} = closure({r p s q} ∪ {p r q s}) with p=1-bv, q=1-vb. This is S_b (b ≤G+ z with G(b)={v}) and H_b = RpRq+pRqR, since finite sums of such products are the additive span of these generators. The hypotheses bvb=b and vbv=v are exactly the reflexivity of G(b)."
+   },
+   "provenance": {
+    "whole_key": "f187c01233ecefd84695febb02f0d6eb2d78f87a460e10b7eb4ed453c014860b",
+    "child_key": "607ed101e1b8bdace1d48fccd37fb6393311487bdb4cea4d1b9863308099cfb2",
+    "whole_proposal_sha256": "c0613cd37a1b39e69b8537ad291925765e5c177f14e547bcabc440da9de3dd0d",
+    "whole_audit_sha256": "670f6041985c6f36c663d87c8eb1d0206bc3c03bc9dde8bdbdacbbd85e8ae907",
+    "proposal_sha256": "1685ae5ebb9018668f9cb58fe3426d09f0430fe104a4561e9df25ecf73093068",
+    "audit_sha256": "f28ac2d66de833b10d3b26ada77fe8d9964cc604a61412aba675cbac6c76e0b7"
+   }
+  },
+  {
+   "id": "direct-fb518a481b6f4fcf8fa54415",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1e14389c866a654fd60bc81e9d81fbd6089e20c1357e515f6ab0c760b99ec2ae",
+    "bytes": 15819,
+    "locator": "quote_1: bytes 6446..6500 sha256 d2fda1262d2bfa492cef2d4576e9b057861e978671d114044f3a19dded330099"
+   },
+   "lean": "import Mathlib\n\n/-- space preorder: `x ∈ yR ∩ Ry` (Section 1). -/\ndef spcOrd {R : Type} [Ring R] (x y : R) : Prop :=\n  (∃ r, x = y * r) ∧ (∃ l, x = l * y)\n\n/-- minus relation on inverses (Section 1). -/\ndef minusRel {R : Type} [Ring R] (u v : R) : Prop :=\n  ∃ h : R, u * h * u = u ∧ h * u = h * v ∧ u * h = v * h\n\n/-- g-plus relation for a selection `G` (Section 1): `G x = {u}`, `x ≤s y`, `x = x u y u x`. -/\ndef gPlus {R : Type} [Ring R] (G : R → Set R) (x y : R) : Prop :=\n  ∃ u ∈ G x, spcOrd x y ∧ x = x * u * y * u * x\n\n/-- strong g-plus relation (Section 1). -/\ndef sgPlus {R : Type} [Ring R] (G : R → Set R) (x y : R) : Prop :=\n  spcOrd x y ∧ ∃ u ∈ G x, ∃ v ∈ G y, minusRel u v\n\n/-- selection: each `G x` is empty or a singleton `{u}` with `xux = x`, `uxu = u`. -/\ndef IsSel {R : Type} [Ring R] (G : R → Set R) : Prop :=\n  ∀ x, (G x).Subsingleton ∧ ∀ u ∈ G x, x * u * x = x ∧ u * x * u = u\n\n/-- `H_b = RpRq + pRqR` (Section 3). -/\ndef Hspan {R : Type} [Ring R] (b v : R) : AddSubgroup R :=\n  AddSubgroup.closure\n    ({x | ∃ r s : R, x = r * (1 - b * v) * s * (1 - v * b)} ∪\n     {x | ∃ r s : R, x = (1 - b * v) * r * (1 - v * b) * s})\n\ndef wishpool_target_prop : Prop :=\n  ∀ (R : Type) [Ring R] (G : R → Set R), IsSel G →\n    ((∀ x y z : R, gPlus G x y → gPlus G y z → gPlus G x z) ↔\n      (∀ a b u v : R, gPlus G a b → u ∈ G a → v ∈ G b → ∀ h ∈ Hspan b v, u * h * u = 0)) ∧\n    ((∀ a b : R, (G b).Nonempty → gPlus G a b → (∃ z : R, z ≠ b ∧ gPlus G b z) →\n        sgPlus G a b) →\n      (∀ x y z : R, gPlus G x y → gPlus G y z → gPlus G x z)) ∧\n    ((∀ x y : R, (∀ r : R, x * r * y = 0) → x = 0 ∨ y = 0) →\n      (∀ x y z : R, gPlus G x y → gPlus G y z → gPlus G x z) →\n      ∀ a b : R, (G b).Nonempty → gPlus G a b → (∃ z : R, z ≠ b ∧ gPlus G b z) →\n        sgPlus G a b)\n",
+   "target_sha256": "0e057726336fb290b0d35f66f7fd0e3ac0bdc2e5b35f5bafd08eda29491234f1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0e057726336fb290b0d35f66f7fd0e3ac0bdc2e5b35f5bafd08eda29491234f1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:25.198350244Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1/c2: selection G (empty or singleton reflexive inverses), spc, minus, <=^G_+, strong ⪯^G_+, H_b. Prime: xRy=0 implies x=0 or y=0.",
+     "domains": "R any associative unital ring; G a selection on R; a,b in Ω={x: G(x)≠∅}.",
+     "quantifiers": "For every ring R and selection G: (transitive iff for all a,b in Ω with a<=^G_+ b, G(a)={u}, G(b)={v}: uH_{b}u=0) and ((cond) implies transitive) and (R prime and transitive implies (cond)).",
+     "assumptions": "Selection is empty or singleton of reflexive inverse; primeness only for the last part.",
+     "conclusions": "The three statements above.",
+     "boundaries": "Zero ring is prime and trivially covered; b with no distinct successor gives H_b=0.",
+     "nonvacuity": "Example of c1 shows transitive non-prime case where (cond) fails; any prime ring such as matrix rings gives instances.",
+     "why_useful": "Gives exact transitivity test and recovers Rakić's equivalence in prime rings.",
+     "prerequisites": "Lemma on H_b (c2); minus-order criterion u<=^- v iff up=qu=0 (Rakić, ELA 2012)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact transitivity test for the g-plus relation in rings",
+     "statement": "Let $R$ be an associative unital ring and $G$ a selection assigning to each $x$ either the empty set or a singleton $\\{u\\}$ with $xux=x$, $uxu=u$. Let $\\Omega=\\{x: G(x)\\ne\\emptyset\\}$. Let $x\\le^G_+ y$ iff $x\\le^s y$ ($x\\in yR\\cap Ry$), $G(x)=\\{u\\}$ and $x=xuyux$. Let $\\preceq^G_+$ be the strong relation (requiring $x\\le^s y$, $G(x)=\\{u\\}$, $G(y)=\\{v\\}$, $u\\le^- v$), where $u\\le^- v$ means $\\exists h$ with $uhu=u$, $hu=hv$, $uh=vh$. Let $H_b$ be as in the increment lemma with $G(b)=\\{v\\}$. Then: (1) $\\le^G_+$ is transitive iff for all $a,b\\in\\Omega$ with $a\\le^G_+ b$, $G(a)=\\{u\\}$, $G(b)=\\{v\\}$, one has $uH_bu=0$. (2) If condition (cond) holds — $a\\le^G_+ b$ and some $z\\ne b$ with $b\\le^G_+ z$ imply $a\\preceq^G_+ b$ — then $\\le^G_+$ is transitive. (3) If $R$ is prime (i.e. $xRy=0$ implies $x=0$ or $y=0$) and $\\le^G_+$ is transitive, then (cond) holds.",
+     "motivation": "Rakić's Theorem 3.19 ties transitivity to condition (3.4). Over general rings that equivalence fails (see the triangular example), so one wants an exact criterion that recovers the equivalence in the cases where it is true.",
+     "credit": "Proved by Ma and Zhang. It uses Rakić's minus-order lemma (u ≤^- v iff up=qu=0, from his Electronic Journal of Linear Algebra paper of 2012) and the increment lemma, and recovers Rakić's Theorem 3.19 equivalence in prime rings.",
+     "contribution": "By the increment lemma, transitivity is equivalent to $u$ annihilating, on both sides, the subgroup generated by increments of successors, which is the condition $uH_bu=0$. Condition (cond) forces $up=qu=0$ via the minus-order criterion, which gives $uH_bu=0$ and hence sufficiency. In a prime ring, $uH_bu=0$ gives $up=0$ and $qu=0$ whenever a distinct successor exists, so (cond) follows."
+    },
+    "zh": {
+     "title": "环中 g-plus 关系传递性的精确判据",
+     "statement": "设 $R$ 为结合含幺环，$G$ 为选择，使每个 $x$ 对应空集或单点集 $\\{u\\}$，满足 $xux=x$，$uxu=u$。令 $\\Omega=\\{x: G(x)\\ne\\emptyset\\}$。$x\\le^G_+ y$ 当且仅当 $x\\le^s y$（$x\\in yR\\cap Ry$），$G(x)=\\{u\\}$ 且 $x=xuyux$。强关系 $\\preceq^G_+$ 要求 $x\\le^s y$，$G(x)=\\{u\\}$，$G(y)=\\{v\\}$，$u\\le^- v$，其中 $u\\le^- v$ 指存在 $h$ 使 $uhu=u$，$hu=hv$，$uh=vh$。令 $H_b$ 如增量引理，取 $G(b)=\\{v\\}$。则：(1) $\\le^G_+$ 传递当且仅当对所有 $a,b\\in\\Omega$，$a\\le^G_+ b$，$G(a)=\\{u\\}$，$G(b)=\\{v\\}$，有 $uH_bu=0$。(2) 若条件 (cond) 成立——$a\\le^G_+ b$ 且存在 $z\\ne b$ 使 $b\\le^G_+ z$，则 $a\\preceq^G_+ b$——则 $\\le^G_+$ 传递。(3) 若 $R$ 是素环（$xRy=0$ 蕴含 $x=0$ 或 $y=0$）且 $\\le^G_+$ 传递，则 (cond) 成立。",
+     "motivation": "Rakić 的定理 3.19 将传递性与条件 (3.4) 联系起来。在一般环中该等价不再成立（见上三角例子），因此需要一个精确判据，并在等价成立的情形恢复它。",
+     "credit": "由 Ma 和 Zhang 证明。使用了 Rakić 的 minus 序引理（u ≤^- v 当且仅当 up=qu=0，见其 2012 年 Electronic Journal of Linear Algebra 论文）及增量引理，并在素环中恢复了 Rakić 定理 3.19 的等价。",
+     "contribution": "由增量引理，传递性等价于 $u$ 双侧零化后继增量所生成的子群，即条件 $uH_bu=0$。条件 (cond) 通过 minus 序判据推出 $up=qu=0$，从而 $uH_bu=0$，得充分性。在素环中，只要存在不同后继，$uH_bu=0$ 即推出 $up=0$ 与 $qu=0$，故 (cond) 成立。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the central exact criterion, and it builds directly on the increment lemma.",
+     "zh": "它是核心的精确判据，直接建立在增量引理之上。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-e4fc4afe5d075ddc53ee78b2"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean conjunction reproduces the three parts of the criterion theorem. Transitivity is equivalent to uH_bu=0 for all a ≤G+ b, u∈G(a), v∈G(b) (a,b∈Ω is forced by the memberships). Condition (cond), with b∈Ω, a ≤G+ b and a distinct successor z implying a ⪯G+ b, implies transitivity on any ring. In a prime ring (xRy=0 forces x=0 or y=0), transitivity implies (cond). The selection is empty-or-singleton reflexive, as in Section 1."
+   },
+   "provenance": {
+    "whole_key": "f187c01233ecefd84695febb02f0d6eb2d78f87a460e10b7eb4ed453c014860b",
+    "child_key": "1eae15c41a0cc2bda94eb1c29bcfb388305221b2d429c060977f19adb84119fa",
+    "whole_proposal_sha256": "c0613cd37a1b39e69b8537ad291925765e5c177f14e547bcabc440da9de3dd0d",
+    "whole_audit_sha256": "670f6041985c6f36c663d87c8eb1d0206bc3c03bc9dde8bdbdacbbd85e8ae907",
+    "proposal_sha256": "650ced56a91588aece90bc796fa6ec4932bda0253a0f2f738ce8bce494c6badf",
+    "audit_sha256": "aba347389706774d0d3195582ae6e3fdd860a4fc8a5b18050e5b8d98b48eba15"
+   }
+  },
+  {
+   "id": "direct-f51c85ea2bc29df665472206",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1e14389c866a654fd60bc81e9d81fbd6089e20c1357e515f6ab0c760b99ec2ae",
+    "bytes": 15819,
+    "locator": "quote_1: bytes 8721..8777 sha256 295d2b10cc5e294cb1e1d039772e263969dc2094ef598a5242225741826e82be"
+   },
+   "lean": "import Mathlib\n\n/-- space preorder: `x ∈ yR ∩ Ry` (Section 1). -/\ndef spcOrd {R : Type} [Ring R] (x y : R) : Prop :=\n  (∃ r, x = y * r) ∧ (∃ l, x = l * y)\n\n/-- g-plus relation, existential over the finite set of choices (Section 4). -/\ndef gPlus {R : Type} [Ring R] (G : R → Set R) (x y : R) : Prop :=\n  ∃ u ∈ G x, spcOrd x y ∧ x = x * u * y * u * x\n\n/-- each `G x` is a finite (possibly empty) set of reflexive inverses of `x`. -/\ndef IsFinSel {R : Type} [Ring R] (G : R → Set R) : Prop :=\n  ∀ x, (G x).Finite ∧ ∀ u ∈ G x, x * u * x = x ∧ u * x * u = u\n\n/-- `H_{b,v} = RpRq + pRqR` (Section 3/4). -/\ndef Hspan {R : Type} [Ring R] (b v : R) : AddSubgroup R :=\n  AddSubgroup.closure\n    ({x | ∃ r s : R, x = r * (1 - b * v) * s * (1 - v * b)} ∪\n     {x | ∃ r s : R, x = (1 - b * v) * r * (1 - v * b) * s})\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] [Infinite K] (R : Type) [Ring R] [Algebra K R] (G : R → Set R),\n    IsFinSel G →\n    ((∀ x y z : R, gPlus G x y → gPlus G y z → gPlus G x z) ↔\n      (∀ a b : R, gPlus G a b → (G b).Nonempty → ∀ v ∈ G b, ∃ u ∈ G a,\n        u * b * u = u ∧ ∀ h ∈ Hspan b v, u * h * u = 0))\n",
+   "target_sha256": "550b7a2e1ec95b583bb284b2f8f0490233e9c1913db2e5d88b9eb0a438ae1a0d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "550b7a2e1ec95b583bb284b2f8f0490233e9c1913db2e5d88b9eb0a438ae1a0d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:31.677686103Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "G(x) a finite set of reflexive inverses; x<=^G_+ y iff x<=^s y and x=xuyux for some u in G(x) (existential); H_{b,v} is RpRq+pRqR built from v in G(b).",
+     "domains": "R a unital associative algebra over an infinite field K.",
+     "quantifiers": "Transitive iff for all a,b with a<=^G_+ b, b in Ω, and all v in G(b), there exists u in G(a) with ubu=u and uH_{b,v}u=0.",
+     "assumptions": "K infinite; each G(x) finite set of reflexive inverses.",
+     "conclusions": "Equivalence of transitivity and the stated condition.",
+     "boundaries": "G(x) may be empty; singleton case reduces to the criterion of c3.",
+     "nonvacuity": "Any matrix algebra over Q with G(x) the set of reflexive inverses restricted to a finite set; singleton case is c1.",
+     "why_useful": "Extends the test to non-singleton choices, addressing Rakić's question on p.34.",
+     "prerequisites": "Lemma on H_b (c2); polynomial argument over infinite fields."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Transitivity criterion for finite sets of reflexive choices over infinite fields",
+     "statement": "Let $K$ be an infinite field and $R$ a unital associative $K$-algebra. Let $G(x)$ be a finite (possibly empty) set of reflexive inverses of $x$ ($xux=x$, $uxu=u$), and $\\Omega=\\{x:G(x)\\ne\\emptyset\\}$. Define $x\\le^G_+ y$ iff $x\\le^s y$ and $x=xuyux$ for some $u\\in G(x)$. For $b\\in\\Omega$ and $v\\in G(b)$ let $H_{b,v}=RpRq+pRqR$ with $p=1-bv$, $q=1-vb$. Then $\\le^G_+$ is transitive on $R$ iff for all $a,b$ with $a\\le^G_+ b$ and $b\\in\\Omega$, and every $v\\in G(b)$, there exists $u\\in G(a)$ with $ubu=u$ and $uH_{b,v}u=0$.",
+     "motivation": "The exact test for a single chosen inverse does not cover selections with several candidate inverses. Rakić raised the question of such non-singleton choices (p. 34), and the existential definition makes the problem harder.",
+     "credit": "Proved by Ma and Zhang. It addresses a question of Rakić (p. 34 of arXiv:2611.34245v1) and extends the singleton criterion of the same note.",
+     "contribution": "The proof uses the increment subgroup for each choice $v$. A polynomial argument over an infinite field shows that a family of successors can be parametrized so that the existential choice of $u$ can be made uniformly. The singleton case recovers the earlier criterion."
+    },
+    "zh": {
+     "title": "无限域上有限自反选择集的传递性判据",
+     "statement": "设 $K$ 为无限域，$R$ 为含幺结合 $K$-代数。$G(x)$ 为 $x$ 的有限（可为空）自反逆元集（$xux=x$，$uxu=u$），$\\Omega=\\{x:G(x)\\ne\\emptyset\\}$。定义 $x\\le^G_+ y$ 当且仅当 $x\\le^s y$ 且存在 $u\\in G(x)$ 使 $x=xuyux$。对 $b\\in\\Omega$，$v\\in G(b)$，令 $H_{b,v}=RpRq+pRqR$，其中 $p=1-bv$，$q=1-vb$。则 $\\le^G_+$ 在 $R$ 上传递，当且仅当对所有满足 $a\\le^G_+ b$、$b\\in\\Omega$ 的 $a,b$ 以及每个 $v\\in G(b)$，存在 $u\\in G(a)$ 使 $ubu=u$ 且 $uH_{b,v}u=0$。",
+     "motivation": "针对单个逆元选择的精确判据不适用于有多个候选逆元的选择。Rakić 提出了这类非单点选择的问题（第 34 页），而存在性定义使问题更难。",
+     "credit": "由 Ma 和 Zhang 证明。它回应了 Rakić 的问题（arXiv:2611.34245v1 第 34 页），并推广了本文的单点判据。",
+     "contribution": "证明对每个选择 $v$ 使用增量子群。在无限域上用多项式论证说明后继族可被参数化，使得对 $u$ 的存在性选择可以统一进行。单点情形恢复先前的判据。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the increment lemma, the singleton criterion and a polynomial argument over infinite fields.",
+     "zh": "它需要增量引理、单点判据以及无限域上的多项式论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-e4fc4afe5d075ddc53ee78b2"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-fb518a481b6f4fcf8fa54415"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean quantifies over an infinite field K, a K-algebra R, and finite possibly-empty sets of reflexive inverses, with gPlus existential over G x as Section 4 specifies. The equivalence (transitive iff for all a ≤G+ b, b∈Ω, every v∈G(b) has u∈G(a) with ubu=u and uH_{b,v}u=0) matches the finite-choices theorem exactly. R : Type is a harmless universe restriction."
+   },
+   "provenance": {
+    "whole_key": "f187c01233ecefd84695febb02f0d6eb2d78f87a460e10b7eb4ed453c014860b",
+    "child_key": "1a6e8b0c5d259e90d7820eadba7ed96f25b682c65e2b8cbc0700c5b97688fa70",
+    "whole_proposal_sha256": "c0613cd37a1b39e69b8537ad291925765e5c177f14e547bcabc440da9de3dd0d",
+    "whole_audit_sha256": "670f6041985c6f36c663d87c8eb1d0206bc3c03bc9dde8bdbdacbbd85e8ae907",
+    "proposal_sha256": "11944d4ca6dee0afa6a47cdae4e09b6a1fb278c2bfaf754f760439807d0f1926",
+    "audit_sha256": "6275d1c360dbc240391dc9d00b2fc7513edc56f86e9a97d313ec6518e2fc30ed"
+   }
+  },
+  {
+   "id": "direct-6dbb8f1699bcd9786cdf0cef",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1e14389c866a654fd60bc81e9d81fbd6089e20c1357e515f6ab0c760b99ec2ae",
+    "bytes": 15819,
+    "locator": "quote_1: bytes 10298..10371 sha256 d5cbac754762d93fd3fdca3c34098b85ce6363e703e94ee7582cd77af4091302"
+   },
+   "lean": "import Mathlib\n\n/-- space preorder: `x ∈ yR ∩ Ry` (Section 1). -/\ndef spcOrd {R : Type} [Ring R] (x y : R) : Prop :=\n  (∃ r, x = y * r) ∧ (∃ l, x = l * y)\n\n/-- minus relation on inverses (Section 1). -/\ndef minusRel {R : Type} [Ring R] (u v : R) : Prop :=\n  ∃ h : R, u * h * u = u ∧ h * u = h * v ∧ u * h = v * h\n\n/-- g-plus relation, existential over the finite set of choices (Section 4). -/\ndef gPlus {R : Type} [Ring R] (G : R → Set R) (x y : R) : Prop :=\n  ∃ u ∈ G x, spcOrd x y ∧ x = x * u * y * u * x\n\n/-- strong g-plus relation, existential over choices (Sections 1, 4). -/\ndef sgPlus {R : Type} [Ring R] (G : R → Set R) (x y : R) : Prop :=\n  spcOrd x y ∧ ∃ u ∈ G x, ∃ v ∈ G y, minusRel u v\n\n/-- each `G x` is a finite (possibly empty) set of reflexive inverses of `x`. -/\ndef IsFinSel {R : Type} [Ring R] (G : R → Set R) : Prop :=\n  ∀ x, (G x).Finite ∧ ∀ u ∈ G x, x * u * x = x ∧ u * x * u = u\n\n/-- partial order of a relation `r` on the set `Ω = {x | G x ≠ ∅}`. -/\ndef IsPOOn {R : Type} (Ω : Set R) (r : R → R → Prop) : Prop :=\n  (∀ x ∈ Ω, r x x) ∧ (∀ x ∈ Ω, ∀ y ∈ Ω, r x y → r y x → x = y) ∧\n  (∀ x ∈ Ω, ∀ y ∈ Ω, ∀ z ∈ Ω, r x y → r y z → r x z)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] [Infinite K] (R : Type) [Ring R] [Algebra K R] (G : R → Set R),\n    IsFinSel G → (∀ x y : R, (∀ r : R, x * r * y = 0) → x = 0 ∨ y = 0) →\n    ((∀ x y z : R, gPlus G x y → gPlus G y z → gPlus G x z) ↔\n      (∀ a b : R, gPlus G a b → (∃ z : R, z ≠ b ∧ gPlus G b z) →\n        ∀ v ∈ G b, ∃ u ∈ G a, minusRel u v)) ∧\n    ((∀ a b : R, gPlus G a b → (∃ z : R, z ≠ b ∧ gPlus G b z) →\n        ∀ v ∈ G b, ∃ u ∈ G a, minusRel u v) →\n      IsPOOn {x | (G x).Nonempty} (gPlus G) ∧ IsPOOn {x | (G x).Nonempty} (sgPlus G))\n",
+   "target_sha256": "e119e65ab2db02f079f702b4a757871ed138d2869b0415f453bdc864128bacb8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e119e65ab2db02f079f702b4a757871ed138d2869b0415f453bdc864128bacb8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:31:38.136384647Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c4, plus minus relation u<=^-v iff exists h with uhu=u, hu=hv, uh=vh; strong relation ⪯^G_+ existential over choices. Partial order on Ω: reflexive, antisymmetric, transitive on Ω={x:G(x)≠∅}.",
+     "domains": "R a prime unital algebra over an infinite field; finite sets G(x) of reflexive inverses.",
+     "quantifiers": "Transitive iff for all a<=^G_+ b with b having a distinct successor and all v in G(b) there is u in G(a) with u<=^- v; and under that condition both relations are partial orders on Ω.",
+     "assumptions": "R prime, algebra over infinite field, G(x) finite sets.",
+     "conclusions": "The equivalence and partial-order property of <=^G_+ and ⪯^G_+ on Ω.",
+     "boundaries": "Equality case b=z immediate.",
+     "nonvacuity": "Full matrix algebras over infinite fields are prime.",
+     "why_useful": "Gives the prime-ring equivalence with the strengthened (3.4) and order-theoretic consequences.",
+     "prerequisites": "Theorem on finite choices (c4), Lemma c2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Prime algebras: transitivity is equivalent to a strengthened condition, giving partial orders",
+     "statement": "Let $R$ be a prime unital algebra over an infinite field, and $G(x)$ finite sets of reflexive inverses, with $\\Omega=\\{x:G(x)\\ne\\emptyset\\}$, $\\le^G_+$ existential as in the finite-choice theorem, and $\\preceq^G_+$ the corresponding strong relation. Write $u\\le^- v$ iff $\\exists h$ with $uhu=u$, $hu=hv$, $uh=vh$. Then $\\le^G_+$ is transitive iff for all $a\\le^G_+ b$ such that $b$ has a distinct successor $z\\ne b$ ($b\\le^G_+ z$), and all $v\\in G(b)$, there is $u\\in G(a)$ with $u\\le^- v$. Under this condition, both $\\le^G_+$ and $\\preceq^G_+$ are partial orders (reflexive, antisymmetric, transitive) on $\\Omega$.",
+     "motivation": "In prime rings Rakić's condition (3.4) should characterize transitivity. This result states the correct version for several choices of inverse, and shows the relations are then genuine orders on $\\Omega$.",
+     "credit": "Proved by Ma and Zhang, extending Rakić's Proposition 3.18 and his Theorem 3.19 setting.",
+     "contribution": "The finite-choice criterion is combined with primeness: $uH_{b,v}u=0$ forces $up=0=qu$ when a distinct successor exists, which by the minus-order lemma is $u\\le^- v$. The partial-order properties then follow from transitivity of the strong relation under this condition."
+    },
+    "zh": {
+     "title": "素代数：传递性等价于加强条件，并得到偏序",
+     "statement": "设 $R$ 为无限域上的素含幺代数，$G(x)$ 为有限自反逆元集，$\\Omega=\\{x:G(x)\\ne\\emptyset\\}$，$\\le^G_+$ 如有限选择定理中那样为存在性定义，$\\preceq^G_+$ 为相应的强关系。$u\\le^- v$ 指存在 $h$ 使 $uhu=u$，$hu=hv$，$uh=vh$。则 $\\le^G_+$ 传递，当且仅当对所有 $a\\le^G_+ b$，其中 $b$ 有不同的后继 $z\\ne b$（$b\\le^G_+ z$），以及所有 $v\\in G(b)$，存在 $u\\in G(a)$ 使 $u\\le^- v$。在此条件下，$\\le^G_+$ 与 $\\preceq^G_+$ 都是 $\\Omega$ 上的偏序（自反、反对称、传递）。",
+     "motivation": "在素环中 Rakić 的条件 (3.4) 应当刻画传递性。本结果给出了多个逆元选择情形下的正确版本，并说明此时这些关系是 $\\Omega$ 上真正的序。",
+     "credit": "由 Ma 和 Zhang 证明，推广了 Rakić 的命题 3.18 及其定理 3.19 的情形。",
+     "contribution": "将有限选择判据与素性结合：当存在不同后继时，$uH_{b,v}u=0$ 推出 $up=0=qu$，由 minus 序引理即 $u\\le^- v$。偏序性质随后由该条件下强关系的传递性得出。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a clean corollary once the finite-choice theorem is available.",
+     "zh": "一旦有了有限选择定理，它是一个简洁的推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-e4fc4afe5d075ddc53ee78b2"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-f51c85ea2bc29df665472206"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean assumes a prime algebra over an infinite field with finite reflexive choice sets. It states transitivity iff (a ≤G+ b, b with a distinct successor, ∀v∈G(b) ∃u∈G(a) with u ≤- v), and that this condition makes both ≤G+ and ⪯G+ partial orders on Ω={x | G x nonempty}. This is the corollary, reading 'in this case' as under the strengthened condition, which is equivalent to transitivity. The relations are existential as in Section 4."
+   },
+   "provenance": {
+    "whole_key": "f187c01233ecefd84695febb02f0d6eb2d78f87a460e10b7eb4ed453c014860b",
+    "child_key": "f395bcf2367ad85e7e20d0405cf6d36eb18f67e29be45aceb6ee171462c2c70a",
+    "whole_proposal_sha256": "c0613cd37a1b39e69b8537ad291925765e5c177f14e547bcabc440da9de3dd0d",
+    "whole_audit_sha256": "670f6041985c6f36c663d87c8eb1d0206bc3c03bc9dde8bdbdacbbd85e8ae907",
+    "proposal_sha256": "ce689e15b369c622b678cf1646d7bf5739af968053e520fe341c476a4bd21109",
+    "audit_sha256": "387658e49a26bc7c8d21a048eca639f16796f15e60d15b5fbe423d8ff720bda1"
+   }
+  },
+  {
+   "id": "direct-362527e095e3e98120bbd00b",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "1e14389c866a654fd60bc81e9d81fbd6089e20c1357e515f6ab0c760b99ec2ae",
+    "bytes": 15819,
+    "locator": "quote_1: bytes 12023..12130 sha256 c7d34a3c4554748dbbbf0289eeec7c75d03da438488f259a299cc51ef1a625e1"
+   },
+   "lean": "import Mathlib\n\n/-! Rectangular matrices: maps `x : Matrix (Fin m) (Fin n) K`, inverses `u : Matrix (Fin n) (Fin m) K`. -/\n\n/-- space comparison `x = y r = l y` (proof of Corollary `operators`). -/\ndef mSpc {K : Type} [Field K] {m n : ℕ} (x y : Matrix (Fin m) (Fin n) K) : Prop :=\n  (∃ r : Matrix (Fin n) (Fin n) K, x = y * r) ∧ (∃ l : Matrix (Fin m) (Fin m) K, x = l * y)\n\n/-- minus relation on inverses. -/\ndef mMinus {K : Type} [Field K] {m n : ℕ} (u v : Matrix (Fin n) (Fin m) K) : Prop :=\n  ∃ h : Matrix (Fin m) (Fin n) K, u * h * u = u ∧ h * u = h * v ∧ u * h = v * h\n\n/-- g-plus relation, existential over the choices. -/\ndef mGPlus {K : Type} [Field K] {m n : ℕ} (G : Matrix (Fin m) (Fin n) K → Set (Matrix (Fin n) (Fin m) K))\n    (x y : Matrix (Fin m) (Fin n) K) : Prop :=\n  ∃ u ∈ G x, mSpc x y ∧ x = x * u * y * u * x\n\n/-- strong g-plus relation. -/\ndef mSGPlus {K : Type} [Field K] {m n : ℕ} (G : Matrix (Fin m) (Fin n) K → Set (Matrix (Fin n) (Fin m) K))\n    (x y : Matrix (Fin m) (Fin n) K) : Prop :=\n  mSpc x y ∧ ∃ u ∈ G x, ∃ v ∈ G y, mMinus u v\n\ndef mFinSel {K : Type} [Field K] {m n : ℕ} (G : Matrix (Fin m) (Fin n) K → Set (Matrix (Fin n) (Fin m) K)) : Prop :=\n  ∀ x, (G x).Finite ∧ ∀ u ∈ G x, x * u * x = x ∧ u * x * u = u\n\ndef IsPOOn' {α : Type} (Ω : Set α) (r : α → α → Prop) : Prop :=\n  (∀ x ∈ Ω, r x x) ∧ (∀ x ∈ Ω, ∀ y ∈ Ω, r x y → r y x → x = y) ∧\n  (∀ x ∈ Ω, ∀ y ∈ Ω, ∀ z ∈ Ω, r x y → r y z → r x z)\n\n/-- the criterion of Corollary `prime`: transitivity iff strengthened condition, and the\ncondition gives partial orders on Ω. -/\ndef mCriterion {K : Type} [Field K] {m n : ℕ} (G : Matrix (Fin m) (Fin n) K → Set (Matrix (Fin n) (Fin m) K)) : Prop :=\n  ((∀ x y z, mGPlus G x y → mGPlus G y z → mGPlus G x z) ↔\n      (∀ a b, mGPlus G a b → (∃ z, z ≠ b ∧ mGPlus G b z) →\n        ∀ v ∈ G b, ∃ u ∈ G a, mMinus u v)) ∧\n    ((∀ a b, mGPlus G a b → (∃ z, z ≠ b ∧ mGPlus G b z) →\n        ∀ v ∈ G b, ∃ u ∈ G a, mMinus u v) →\n      IsPOOn' {x | (G x).Nonempty} (mGPlus G) ∧ IsPOOn' {x | (G x).Nonempty} (mSGPlus G))\n\n/-! Bounded operators `E →L[ℂ] F`, inverses `F →L[ℂ] E`. -/\n\ndef oSpc {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F] (x y : E →L[ℂ] F) : Prop :=\n  (∃ r : E →L[ℂ] E, x = y ∘L r) ∧ (∃ l : F →L[ℂ] F, x = l ∘L y)\n\ndef oMinus {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F] (u v : F →L[ℂ] E) : Prop :=\n  ∃ h : E →L[ℂ] F, u ∘L h ∘L u = u ∧ h ∘L u = h ∘L v ∧ u ∘L h = v ∘L h\n\ndef oGPlus {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]\n    (G : (E →L[ℂ] F) → Set (F →L[ℂ] E)) (x y : E →L[ℂ] F) : Prop :=\n  ∃ u ∈ G x, oSpc x y ∧ x = x ∘L u ∘L y ∘L u ∘L x\n\ndef oSGPlus {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]\n    (G : (E →L[ℂ] F) → Set (F →L[ℂ] E)) (x y : E →L[ℂ] F) : Prop :=\n  oSpc x y ∧ ∃ u ∈ G x, ∃ v ∈ G y, oMinus u v\n\ndef oFinSel {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]\n    (G : (E →L[ℂ] F) → Set (F →L[ℂ] E)) : Prop :=\n  ∀ x, (G x).Finite ∧ ∀ u ∈ G x, x ∘L u ∘L x = x ∧ u ∘L x ∘L u = u\n\ndef oCriterion {E F : Type} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]\n    (G : (E →L[ℂ] F) → Set (F →L[ℂ] E)) : Prop :=\n  ((∀ x y z, oGPlus G x y → oGPlus G y z → oGPlus G x z) ↔\n      (∀ a b, oGPlus G a b → (∃ z, z ≠ b ∧ oGPlus G b z) →\n        ∀ v ∈ G b, ∃ u ∈ G a, oMinus u v)) ∧\n    ((∀ a b, oGPlus G a b → (∃ z, z ≠ b ∧ oGPlus G b z) →\n        ∀ v ∈ G b, ∃ u ∈ G a, oMinus u v) →\n      IsPOOn' {x | (G x).Nonempty} (oGPlus G) ∧ IsPOOn' {x | (G x).Nonempty} (oSGPlus G))\n\ndef wishpool_target_prop : Prop :=\n  (∀ (K : Type) [Field K] [Infinite K] (m n : ℕ)\n      (G : Matrix (Fin m) (Fin n) K → Set (Matrix (Fin n) (Fin m) K)),\n      mFinSel G → mCriterion G) ∧\n  (∀ (K : Type) [Field K] (m n : ℕ)\n      (G : Matrix (Fin m) (Fin n) K → Set (Matrix (Fin n) (Fin m) K)),\n      mFinSel G → (∀ x, (G x).Subsingleton) → mCriterion G) ∧\n  (∀ (E F : Type) [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]\n      [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F]\n      (G : (E →L[ℂ] F) → Set (F →L[ℂ] E)),\n      oFinSel G → oCriterion G)\n",
+   "target_sha256": "377329f3cbe3c2d1824c03fb7c87544040513c50eb83c51f3fac72750f278fc8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "377329f3cbe3c2d1824c03fb7c87544040513c50eb83c51f3fac72750f278fc8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:33:37.449075069Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c4/c5, transported to maps: x ≤s y iff x=yr=ly with r an endomorphism of the domain and l of the codomain; inverses u act in the opposite direction; u ≤- v iff ∃h with uhu=u, hu=hv, uh=vh; x ≤G+ y iff ∃u∈G(x), x≤s y and x=xuyux; strong relation as in c4. Criterion of Corollary prime: transitivity of ≤G+ iff for all a ≤G+ b with b having a distinct successor and all v∈G(b) there is u∈G(a) with u ≤- v; under this condition both relations are partial orders on Ω={x: G(x)≠∅}.",
+     "domains": "Matrices Fin m × Fin n over a field K with inverses n×m; or bounded operators E→F between complex Hilbert spaces with bounded inverses F→E; G(x) finite sets of reflexive inverses (xux=x, uxu=u).",
+     "quantifiers": "For all infinite K, m, n and finite-choice G the criterion holds; for all fields K, m, n and singleton-or-empty G it holds; for all complex Hilbert spaces E,F and finite-choice G it holds.",
+     "assumptions": "Infinite field in part 1; singleton/empty choices in part 2 (any field); finite choice sets in part 3. Primeness is not assumed (rectangular spaces are not rings; the paper uses a rank-one argument instead).",
+     "conclusions": "The criterion (transitivity iff the strengthened condition, and partial orders on Ω under it) in each setting.",
+     "boundaries": "m or n may be 0 (X trivial); G(x) may be empty. The last sentence (operator analogue of Theorem 3.19 answered affirmatively) is the interpretation covered by part 3.",
+     "nonvacuity": "Any m,n≥1 over Q or ℂ with G(x) a finite set of reflexive inverses satisfies the hypotheses; Hilbert spaces such as ℂ^k.",
+     "why_useful": "Gives an affirmative answer to the operator analogue of Rakić's Theorem 3.19 with two-sided factorization.",
+     "prerequisites": "Lemma on span, Theorems criterion and finite, Corollary prime, rank-one argument (paper's proof)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The prime-algebra criterion for rectangular matrices and Hilbert-space operators",
+     "statement": "In the non-square setting, let $x\\le^s y$ mean $x=yr=\\ell y$ with $r$ an endomorphism of the domain and $\\ell$ of the codomain. Inverses $u$ of $x$ act in the opposite direction ($xux=x$, $uxu=u$). Define $u\\le^- v$ iff $\\exists h$ with $uhu=u$, $hu=hv$, $uh=vh$; $x\\le^G_+ y$ iff $\\exists u\\in G(x)$ with $x\\le^s y$ and $x=xuyux$; the strong relation as in the finite-choice setting; $\\Omega=\\{x:G(x)\\ne\\emptyset\\}$. The criterion: $\\le^G_+$ is transitive iff for all $a\\le^G_+ b$ with $b$ having a distinct successor and all $v\\in G(b)$ there is $u\\in G(a)$ with $u\\le^- v$; under it both relations are partial orders on $\\Omega$. This holds (1) for $m\\times n$ matrices over an infinite field with finite sets $G(x)$ of reflexive inverses; (2) for $m\\times n$ matrices over any field when each $G(x)$ is empty or a singleton; (3) for bounded operators $E\\to F$ between complex Hilbert spaces with finite sets $G(x)$ of bounded reflexive inverses $F\\to E$. Primeness is not assumed.",
+     "motivation": "Rakić's Theorem 3.19 concerns operators and rectangular matrices, which are not rings, so the prime-ring result does not apply directly. The question is whether the criterion survives in this operator setting.",
+     "credit": "Proved by Ma and Zhang, extending Rakić's Theorem 3.19. The final part gives an affirmative answer to the operator analogue of his Theorem 3.19 with two-sided factorization.",
+     "contribution": "Primeness is replaced by a rank-one argument. The prime-algebra criterion is transported to rectangular matrices and bounded operators, using the finite-choice and singleton criteria. The three settings are infinite fields, arbitrary fields with singleton choices, and complex Hilbert spaces."
+    },
+    "zh": {
+     "title": "矩形矩阵与 Hilbert 空间算子的素代数判据",
+     "statement": "在非方阵情形，$x\\le^s y$ 指 $x=yr=\\ell y$，其中 $r$ 为定义域的自同态，$\\ell$ 为余域的自同态。$x$ 的逆元 $u$ 作用方向相反（$xux=x$，$uxu=u$）。定义 $u\\le^- v$ 当且仅当存在 $h$ 使 $uhu=u$，$hu=hv$，$uh=vh$；$x\\le^G_+ y$ 当且仅当存在 $u\\in G(x)$ 使 $x\\le^s y$ 且 $x=xuyux$；强关系同有限选择情形；$\\Omega=\\{x:G(x)\\ne\\emptyset\\}$。判据：$\\le^G_+$ 传递当且仅当对所有 $a\\le^G_+ b$（$b$ 有不同后继）及所有 $v\\in G(b)$，存在 $u\\in G(a)$ 使 $u\\le^- v$；此时两个关系都是 $\\Omega$ 上的偏序。该结论成立于：(1) 无限域上 $m\\times n$ 矩阵，$G(x)$ 为有限自反逆元集；(2) 任意域上 $m\\times n$ 矩阵，每个 $G(x)$ 为空集或单点集；(3) 复 Hilbert 空间 $E\\to F$ 的有界算子，$G(x)$ 为有界自反逆元 $F\\to E$ 的有限集。不假设素性。",
+     "motivation": "Rakić 的定理 3.19 涉及算子与矩形矩阵，它们不是环，因此素环结果不能直接应用。问题是该判据在算子情形是否仍成立。",
+     "credit": "由 Ma 和 Zhang 证明，推广了 Rakić 的定理 3.19。最后一部分对其定理 3.19 在双侧分解下的算子类比给出了肯定回答。",
+     "contribution": "用秩一论证代替素性。利用有限选择与单点判据，将素代数判据移植到矩形矩阵和有界算子上。三种情形为：无限域、任意域的单点选择、复 Hilbert 空间。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It combines three settings and relies on the earlier criteria plus a rank-one argument outside the ring framework.",
+     "zh": "它综合三种情形，依赖前面的判据，并需要环框架之外的秩一论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-fb518a481b6f4fcf8fa54415"
+     },
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-f51c85ea2bc29df665472206"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-6dbb8f1699bcd9786cdf0cef"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean conjunction states the Corollary prime criterion (transitivity iff the strengthened condition, and then both relations are partial orders on Ω) for three settings. These are rectangular Fin m × Fin n matrices over infinite fields with finite reflexive choices, the same over any field with Subsingleton choices, and bounded operators E→F between complex Hilbert spaces with finite choices. The space comparison x=yr=ly with r on the domain and l on the codomain, and the inverses acting in the opposite direction, follow the proof. Primeness is not assumed, as in the source. The earlier exclusion gap for s6 is resolved."
+   },
+   "provenance": {
+    "whole_key": "f187c01233ecefd84695febb02f0d6eb2d78f87a460e10b7eb4ed453c014860b",
+    "child_key": "cdd2fb18f94fabc3531e99195bed142f154c737ce8a9af63bd09df31f9318c2d",
+    "whole_proposal_sha256": "c0613cd37a1b39e69b8537ad291925765e5c177f14e547bcabc440da9de3dd0d",
+    "whole_audit_sha256": "670f6041985c6f36c663d87c8eb1d0206bc3c03bc9dde8bdbdacbbd85e8ae907",
+    "proposal_sha256": "4408fa6074589a36158efe301a549ab5c6662410ef148b6e427b852a10a7a43f",
+    "audit_sha256": "ce72053fdec72f65967d796a3320f08bde5d773004ca030bba073fea44c498b7"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

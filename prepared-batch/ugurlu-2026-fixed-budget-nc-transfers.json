@@ -1,0 +1,345 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "ugurlu-2026-fixed-budget-nc-transfers",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25426610-sharp-bounds-for-ugurlu-s-component-count-question-on-vertex-deletion",
+  "revision": "8beabde079fd7ffe6822b751ddcb4dd1eb2c8ac7",
+  "tree": "860d6e88fba8f4ff0592f8e3c4ab3af00814dde4"
+ },
+ "archive_sha256": "74270f1b95e1ae3edb03b584f8a691ef767901a2722986d342caf9e9eb507314",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25426610\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25426611\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9318, \"sha256\": \"74270f1b95e1ae3edb03b584f8a691ef767901a2722986d342caf9e9eb507314\", \"url\": \"/api/v1/collected-papers/ugurlu-2026-fixed-budget-nc-transfers/files/source?version=2\"}, \"work\": \"ugurlu-2026-fixed-budget-nc-transfers\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-3189cb7031cac5078830347e",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f0e108298294881283ee077916720c9dfaebbcda189a43e7ad147d8d1aa71a29",
+    "bytes": 17153,
+    "locator": "quote_1: bytes 3625..4389 sha256 b3e9b5b041a196122183c62679e61eade3c07b108adfc0d0d79a93eccc2b8cb3"
+   },
+   "lean": "import Mathlib\n\n-- Number of connected components of G - S (source: m, Section 1).\nnoncomputable def nComp {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  Nat.card (G.induce {v | v ∉ S}).ConnectedComponent\n\n-- Largest component size c_1 of G - S (0 if G - S is empty).\nnoncomputable def maxComp {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  ⨆ c : (G.induce {v | v ∉ S}).ConnectedComponent, c.supp.ncard\n\n-- Q = sum_i binom(c_i, 2) over components of G - S (Section 1).\nnoncomputable def pairsQ {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  ∑ᶠ c : (G.induce {v | v ∉ S}).ConnectedComponent, (c.supp.ncard).choose 2\n\n-- Damages: w = 0 is PC, w = 1 is LCC, w = 2 is NC.  surv = false: inclusive\n-- convention (n); surv = true: survivor convention (n replaced by N = n - |S|).\nnoncomputable def dmg {n : ℕ} (G : SimpleGraph (Fin n)) (surv : Bool) (w : Fin 3)\n    (S : Finset (Fin n)) : ℝ :=\n  let m : ℝ := if surv then (n : ℝ) - S.card else n\n  if w = 0 then m * (m - 1) / 2 - (pairsQ G S : ℝ)\n  else if w = 1 then m - (maxComp G S : ℝ)\n  else (nComp G S : ℝ) - 1\n\n-- M_u : maximum damage over attacks of exactly b vertices.\nnoncomputable def Mx {n : ℕ} (b : ℕ) (f : Finset (Fin n) → ℝ) : ℝ :=\n  ⨆ S : {S : Finset (Fin n) // S.card = b}, f S.1\n\n-- S in Top_u.\ndef IsOpt {n : ℕ} (b : ℕ) (f : Finset (Fin n) → ℝ) (S : Finset (Fin n)) : Prop :=\n  S.card = b ∧ ∀ T : Finset (Fin n), T.card = b → f T ≤ f S\n\ndef wishpool_target_prop : Prop :=\n  ∀ b : ℕ, 2 ≤ b → ∀ surv : Bool,\n    (∀ ε : ℝ, 0 < ε → ∃ (n : ℕ) (G : SimpleGraph (Fin n)), G.IsTree ∧ b < n ∧\n      (∀ w : Fin 3, 0 < Mx b (dmg G surv w)) ∧\n      (∀ u w : Fin 3, ((u = 2 ∧ w ≠ 2) ∨ (u ≠ 2 ∧ w = 2)) →\n        ∀ S, IsOpt b (dmg G surv u) S → dmg G surv w S < ε * Mx b (dmg G surv w))) ∧\n    (∀ Δ : ℕ, 3 ≤ Δ →\n      (∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected → b < n →\n        (∀ v, (G.neighborSet v).ncard ≤ Δ) →\n        ∀ u : Fin 3, u ≠ 2 → ∀ S, IsOpt b (dmg G surv u) S →\n          0 < Mx b (dmg G surv 2) →\n          1 / ((b : ℝ) * ((Δ : ℝ) - 1)) ≤ dmg G surv 2 S / Mx b (dmg G surv 2)) ∧\n      (∃ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected ∧ b < n ∧\n        (∀ v, (G.neighborSet v).ncard ≤ Δ) ∧\n        ∀ u : Fin 3, u ≠ 2 → (∃ S, IsOpt b (dmg G surv u) S) ∧\n          ∀ S, IsOpt b (dmg G surv u) S →\n            dmg G surv 2 S / Mx b (dmg G surv 2) = 1 / ((b : ℝ) * ((Δ : ℝ) - 1))) ∧\n      (∀ ε : ℝ, 0 < ε → ∃ (n : ℕ) (G : SimpleGraph (Fin n)), G.IsTree ∧ b < n ∧\n        (∀ v, (G.neighborSet v).ncard ≤ 3) ∧\n        (∀ u : Fin 3, u ≠ 2 → 0 < Mx b (dmg G surv u) ∧\n          ∀ S, IsOpt b (dmg G surv 2) S → dmg G surv u S < ε * Mx b (dmg G surv u)))) ∧\n    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected → b < n →\n      (∀ v, (G.neighborSet v).ncard ≤ 2) →\n      (∃ S, ∀ w : Fin 3, IsOpt b (dmg G surv w) S) ∧\n      ∀ u w : Fin 3, 0 < Mx b (dmg G surv w) →\n        ∃ S, IsOpt b (dmg G surv u) S ∧ dmg G surv w S / Mx b (dmg G surv w) = 1)\n",
+   "target_sha256": "555a3fffd1d49bfd84a3fa4f90e8df51b4376522703ad74cd25a5068d591bd97",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "555a3fffd1d49bfd84a3fa4f90e8df51b4376522703ad74cd25a5068d591bd97",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:36:26.607873044Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a finite simple connected graph $G$ of order $n>b$ and an attack $S$ of exactly $b$ vertices, let $c_1\\ge\\dots\\ge c_m>0$ be the component sizes of $G-S$, $N=n-b$, $Q=\\sum_i\\binom{c_i}{2}$. Damages: $d_{PC}=\\binom n2-Q$, $d_{LCC}=n-c_1$, $d_{NC}=m-1$ (inclusive convention); the survivor convention replaces $n$ by $N$ in PC and LCC. $M_u$ is the maximum of $d_u$ over attacks, $\\mathrm{Top}_u$ the set of maximizers. If $M_w>0$, the optimistic ratio $\\tau^+_{u\\to w}$ is the max of $d_w(S)/M_w$ over $S\\in\\mathrm{Top}_u$, the pessimistic ratio $\\tau^-_{u\\to w}$ the min.",
+     "domains": "$b\\ge2$ integer, $\\Delta\\ge3$ integer, $\\varepsilon>0$ real; $G$ finite simple connected graphs with $n>b$ vertices (trees in parts 1 and the zero infima).",
+     "quantifiers": "For all $b\\ge2$ and each convention: (1) for all $\\varepsilon>0$ there is a tree on which all maxima are positive and all four optimistic ratios between NC and {PC,LCC} are $<\\varepsilon$; (2) for all $\\Delta\\ge3$: every graph of max degree $\\le\\Delta$ has $\\tau^\\pm_{u\\to NC}\\ge 1/[b(\\Delta-1)]$, some single graph attains equality for both tie rules and both $u$, and for every $\\varepsilon$ there is a subcubic tree with $\\tau^+_{NC\\to u}<\\varepsilon$ (so both $\\tau^\\pm$ infima are 0); (3) every connected graph of max degree $\\le2$ has a common optimizer of all three damages and all ordered optimistic ratios (with positive target) equal 1.",
+     "assumptions": "Connected finite simple graphs, $n>b$, $b\\ge2$; ratios only where the target maximum $M_w$ is positive. In the Lean file the sizes of graphs are quantified existentially/universally over $n$ with vertex type Fin n.",
+     "conclusions": "The four statements above: vanishing transfers on one tree; exact minimum $1/[b(\\Delta-1)]$ of transfers into NC for max degree $\\le\\Delta$ (attained by one graph under both tie rules) and zero infima of transfers out of NC on subcubic trees; common optimizer and unit ratios at max degree two.",
+     "boundaries": "$b=2$ included; $\\Delta=3$ included (subcubic); pessimistic and optimistic ties both treated; in the degree-two part the case $N=1$ is included whenever the target is positive.",
+     "nonvacuity": "Explicit constructions in Sections 2 and 3: the hub/tail tree with $k$ leaves per hub, and the $b$-row path graph with hub centers (max degree $\\Delta$), as well as any path or cycle for part 3.",
+     "why_useful": "Shows NC transfers are sharp on bounded-degree graphs and can fail completely on trees, answering the component-count part of Ugurlu's main open question.",
+     "prerequisites": "Degree bound $M_{NC}\\le b(\\Delta-1)$, disconnected remainder beats connected one, block/row construction, balanced-part counting, Cauchy-Schwarz, averaging argument on paths and cycles (Sections 2-4)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp component-count transfers on trees, bounded-degree graphs and degree-two graphs",
+     "statement": "Setup: for a finite simple connected graph $G$ on $n>b$ vertices and an attack $S$ of exactly $b$ vertices, let $c_1\\ge\\dots\\ge c_m>0$ be the component sizes of $G-S$, $N=n-b$, $Q=\\sum_i\\binom{c_i}{2}$. Damages: $d_{PC}=\\binom n2-Q$, $d_{LCC}=n-c_1$, $d_{NC}=m-1$ (inclusive convention); the survivor convention replaces $n$ by $N$ in PC and LCC. $M_u=\\max_S d_u(S)$ and $\\mathrm{Top}_u$ is the set of maximizers. When $M_w>0$, the optimistic ratio $\\tau^+_{u\\to w}$ is the max of $d_w(S)/M_w$ over $S\\in\\mathrm{Top}_u$, and the pessimistic ratio $\\tau^-_{u\\to w}$ is the min. Fix $b\\ge2$ and either convention (ratios only where the target maximum is positive). (1) For every $\\varepsilon>0$ there is a tree with all three maxima positive on which all four optimistic ratios between NC and $\\{PC,LCC\\}$ are below $\\varepsilon$. (2) For each integer $\\Delta\\ge3$, over connected graphs of maximum degree at most $\\Delta$ and $u\\in\\{PC,LCC\\}$, $\\min_G\\tau^\\pm_{u\\to NC}=1/[b(\\Delta-1)]$ (every such graph satisfies the bound, and one graph attains it for both tie rules), while $\\inf_G\\tau^\\pm_{NC\\to u}=0$; subcubic trees suffice for the zero infima. (3) Every connected graph of maximum degree at most two has a common optimizer of PC, LCC and NC, and all ordered optimistic ratios there equal one.",
+     "motivation": "It answers the component-count part of Uğurlu's main open question: if an optimizer of pair connectivity or largest-component damage is chosen, how many components must it create, and conversely.",
+     "credit": "Proved by the paper's authors (Ma and Zhang) in Sections 2-4; builds on the framework and definitions of Uğurlu (arXiv:2609.34394) and a path-forcing idea from Knop, Melissinos and Vasilakis.",
+     "contribution": "Hub-and-tail trees separate hubs (which maximize component count) from balanced cuts (which maximize PC/LCC), making all four transfers vanish. For bounded degree, $M_{NC}\\le b(\\Delta-1)$ together with the fact that a disconnected remainder beats a connected one gives the lower bound, and a $b$-row path construction with hub centres attains it. On paths and cycles an averaging/balanced-part counting argument with Cauchy–Schwarz yields a common optimizer."
+    },
+    "zh": {
+     "title": "树、有界度图与度至多为二的图上的组件数转移的精确界",
+     "statement": "设定:$G$ 为 $n>b$ 个顶点的有限简单连通图,攻击 $S$ 恰含 $b$ 个顶点;设 $G-S$ 的连通分量大小为 $c_1\\ge\\dots\\ge c_m>0$,$N=n-b$,$Q=\\sum_i\\binom{c_i}{2}$。损伤:$d_{PC}=\\binom n2-Q$,$d_{LCC}=n-c_1$,$d_{NC}=m-1$(含入约定);幸存者约定则在 PC 与 LCC 中以 $N$ 代替 $n$。$M_u=\\max_S d_u(S)$,$\\mathrm{Top}_u$ 为最大化者集合。当 $M_w>0$ 时,乐观比 $\\tau^+_{u\\to w}$ 为 $S\\in\\mathrm{Top}_u$ 上 $d_w(S)/M_w$ 的最大值,悲观比 $\\tau^-_{u\\to w}$ 为最小值。固定 $b\\ge2$ 及任一约定(仅在目标最大值为正时考虑比值)。(1) 对任意 $\\varepsilon>0$,存在一棵三个最大值均为正的树,其上 NC 与 $\\{PC,LCC\\}$ 之间的四个乐观比均小于 $\\varepsilon$。(2) 对每个整数 $\\Delta\\ge3$,在最大度至多为 $\\Delta$ 的连通图上,对 $u\\in\\{PC,LCC\\}$,$\\min_G\\tau^\\pm_{u\\to NC}=1/[b(\\Delta-1)]$(每个此类图均满足该下界,且存在一个图对两种并列规则均取到),而 $\\inf_G\\tau^\\pm_{NC\\to u}=0$;零下确界由次三次树即可实现。(3) 最大度至多为二的每个连通图都有 PC、LCC、NC 的公共最优攻击,且其上所有有序乐观比均等于 1。",
+     "motivation": "它回答了 Uğurlu 主要开放问题中关于组件数的部分:若选取成对连通性或最大连通分量损伤的最优攻击,它必须产生多少个组件,反之亦然。",
+     "credit": "由本文作者(Ma 与 Zhang)在第 2–4 节证明;建立在 Uğurlu(arXiv:2609.34394)的框架与定义,以及 Knop、Melissinos 与 Vasilakis 的路径强制思想之上。",
+     "contribution": "枢纽加尾部的树把(最大化组件数的)枢纽攻击与(最大化 PC/LCC 的)均衡切割分离,使四个转移同时趋于零。对有界度,$M_{NC}\\le b(\\Delta-1)$ 以及“不连通的剩余图优于连通的”给出下界,以枢纽为中心的 $b$ 行路径构造达到该界。在路径与圈上,利用平均论证、均衡部分计数与 Cauchy–Schwarz 得到公共最优攻击。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the paper's main theorem, combining several constructions and extremal arguments.",
+     "zh": "这是本文的主定理,综合了多种构造与极值论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The damages dmg (PC = m(m-1)/2 - Q, LCC = m - c_1, NC = #components - 1, with m = n or n-|S|) match the source definitions under both conventions, and the real-valued PC avoids truncated subtraction. Parts (1)-(3) are encoded faithfully: one tree with all maxima positive and every NC/PC/LCC optimizer below eps (equivalent to the optimistic ratio being below eps), a lower bound 1/(b(Δ-1)) for all optimizers plus one graph where every optimizer gives exactly that value (both tie rules), subcubic trees for the zero infima, and for degree ≤2 a common optimizer with optimistic ratio 1 wherever the target maximum is positive. b≥2, Δ≥3, b<n, connectivity, and positive-target restrictions are all present."
+   },
+   "provenance": {
+    "whole_key": "1c5e1670670914cca6600205faa75cf3f95b50d04d76ef19e023e1ce5694e33f",
+    "child_key": "a97a06e3d5e026d36c003b869e9404bfd5b556482e1ccef5d730e21b1c70dcba",
+    "whole_proposal_sha256": "6dd87889699326630c43292ec2f8195e1ebc07bdbc3b500319d54caca0b32575",
+    "whole_audit_sha256": "8150920e3899b65d539b64d3f556848e87bdf450d5397fb5c31055c563044c8a",
+    "proposal_sha256": "2824e12681181c0e6d316435922519c17e14230edbb3649ba43f71cf63e32258",
+    "audit_sha256": "5a05cc48f877df73e51961c4beca10eef049c019014fad55da3dcf108a50c26c"
+   }
+  },
+  {
+   "id": "direct-2caf63d8e6fed6cf00b24459",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f0e108298294881283ee077916720c9dfaebbcda189a43e7ad147d8d1aa71a29",
+    "bytes": 17153,
+    "locator": "quote_1: bytes 10564..10779 sha256 da976128e4153a90e59ada59f33a1af620956f247d875019c0dda02e12b881d2"
+   },
+   "lean": "import Mathlib\n\n-- Number of connected components of G - S (source: m, Section 1).\nnoncomputable def nComp {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  Nat.card (G.induce {v | v ∉ S}).ConnectedComponent\n\n-- Largest component size c_1 of G - S (0 if G - S is empty).\nnoncomputable def maxComp {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  ⨆ c : (G.induce {v | v ∉ S}).ConnectedComponent, c.supp.ncard\n\n-- Q = sum_i binom(c_i, 2) over components of G - S (Section 1).\nnoncomputable def pairsQ {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  ∑ᶠ c : (G.induce {v | v ∉ S}).ConnectedComponent, (c.supp.ncard).choose 2\n\n-- Damages: w = 0 is PC, w = 1 is LCC, w = 2 is NC.  surv = false: inclusive\n-- convention (n); surv = true: survivor convention (n replaced by N = n - |S|).\nnoncomputable def dmg {n : ℕ} (G : SimpleGraph (Fin n)) (surv : Bool) (w : Fin 3)\n    (S : Finset (Fin n)) : ℝ :=\n  let m : ℝ := if surv then (n : ℝ) - S.card else n\n  if w = 0 then m * (m - 1) / 2 - (pairsQ G S : ℝ)\n  else if w = 1 then m - (maxComp G S : ℝ)\n  else (nComp G S : ℝ) - 1\n\n-- M_u : maximum damage over attacks of exactly b vertices.\nnoncomputable def Mx {n : ℕ} (b : ℕ) (f : Finset (Fin n) → ℝ) : ℝ :=\n  ⨆ S : {S : Finset (Fin n) // S.card = b}, f S.1\n\n-- q_C = max_{|S|=b} min_{u in C} d_u(S)/M_u (Section 5, after [u, Def. 24]).\nnoncomputable def qC {n : ℕ} (G : SimpleGraph (Fin n)) (surv : Bool) (b : ℕ)\n    (C : Finset (Fin 3)) : ℝ :=\n  ⨆ S : {S : Finset (Fin n) // S.card = b},\n    ⨅ u : {u : Fin 3 // u ∈ C}, dmg G surv u.1 S.1 / Mx b (dmg G surv u.1)\n\ndef wishpool_target_prop : Prop :=\n  ∀ b : ℕ, 2 ≤ b → ∀ surv : Bool, ∀ C : Finset (Fin 3), 2 ∈ C → (0 ∈ C ∨ 1 ∈ C) →\n    (∀ Δ : ℕ, 3 ≤ Δ →\n      (∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected → b < n →\n        (∀ v, (G.neighborSet v).ncard ≤ Δ) → (∀ u ∈ C, 0 < Mx b (dmg G surv u)) →\n        1 / ((b : ℝ) * ((Δ : ℝ) - 1)) ≤ qC G surv b C) ∧\n      (∃ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected ∧ b < n ∧\n        (∀ v, (G.neighborSet v).ncard ≤ Δ) ∧ (∀ u ∈ C, 0 < Mx b (dmg G surv u)) ∧\n        qC G surv b C = 1 / ((b : ℝ) * ((Δ : ℝ) - 1)))) ∧\n    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.IsTree → b < n →\n      (∀ u ∈ C, 0 < Mx b (dmg G surv u)) → 1 / 2 ≤ qC G surv b C) ∧\n    (b = 2 → ∀ ε : ℝ, 0 < ε → ∃ (n : ℕ) (G : SimpleGraph (Fin n)), G.IsTree ∧ b < n ∧\n      (∀ u ∈ C, 0 < Mx b (dmg G surv u)) ∧ qC G surv b C < 1 / 2 + ε) ∧\n    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected → b < n →\n      (∀ v, (G.neighborSet v).ncard ≤ 2) → (∀ u ∈ C, 0 < Mx b (dmg G surv u)) →\n      qC G surv b C = 1)\n",
+   "target_sha256": "23a786fc78c719bf503261b2cc8a105871e0ec84c5501edcbe65572cf8f96e43",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "23a786fc78c719bf503261b2cc8a105871e0ec84c5501edcbe65572cf8f96e43",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:36:34.209756586Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a family $C$ of objectives with positive maxima, $q_C=\\max_{|S|=b}\\min_{u\\in C}d_u(S)/M_u$. $C$ contains NC and one or both of PC, LCC. Damages, $M_u$ as in Section 1 (inclusive or survivor convention).",
+     "domains": "$b\\ge2$ integer, $\\Delta\\ge3$ integer; $G$ finite simple connected graph on $n>b$ vertices; $C\\subseteq\\{PC,LCC,NC\\}$ with NC in $C$ and $C\\cap\\{PC,LCC\\}\\ne\\emptyset$.",
+     "quantifiers": "For all $b\\ge2$, convention, admissible $C$: for all $\\Delta\\ge3$, $\\min q_C=1/[b(\\Delta-1)]$ over connected graphs with max degree $\\le\\Delta$ (bound holds for all, attained by some graph); $q_C\\ge1/2$ for every tree; for $b=2$ the infimum over trees is $1/2$; $q_C=1$ for max degree $\\le2$.",
+     "assumptions": "Connected graph, $n>b$, all maxima $M_u$ ($u\\in C$) positive.",
+     "conclusions": "Exact minimum $1/[b(\\Delta-1)]$ at degree bound $\\Delta$; tree bound $1/2$ with infimum $1/2$ at $b=2$; value 1 at max degree two.",
+     "boundaries": "$b=2$ is where the tree infimum $1/2$ is sharp; for $b>2$ only the lower bound $1/2$ is claimed. Both conventions.",
+     "nonvacuity": "Section 2 graphs (large $L$) attain the minimum; Section 3 trees with $b=2$ approach 1/2; paths/cycles give 1.",
+     "why_useful": "Gives sharp uniform guarantees for a single attack that simultaneously serves NC and PC/LCC; addresses Remark 30 of Ugurlu.",
+     "prerequisites": "Theorem 1, the PC/LCC comparison $N(N-a)/2\\le$ survivor PC damage $\\le N(N-a)$, the centroid-deletion argument on trees (Section 5)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp one-attack guarantee for objective families containing component count",
+     "statement": "For a family $C\\subseteq\\{PC,LCC,NC\\}$ with positive maxima, $q_C=\\max_{|S|=b}\\min_{u\\in C}d_u(S)/M_u$ (damages $d_u$, maxima $M_u$ as in the main transfer theorem, with $c_i$ the component sizes of $G-S$; either the inclusive or survivor convention). Let $C$ contain NC and at least one of PC, LCC, and fix $b\\ge2$. Over connected graphs of maximum degree at most $\\Delta$ ($\\Delta\\ge3$), $\\min q_C=1/[b(\\Delta-1)]$ (every such graph satisfies the bound and some graph attains it). On every tree $q_C\\ge1/2$, and for $b=2$ the infimum over trees is $1/2$. At maximum degree at most two, $q_C=1$.",
+     "motivation": "A single attack that serves several objectives at once is practically useful; this quantifies how much of every optimum one attack can guarantee (cf. Remark 30 of Uğurlu).",
+     "credit": "Proved by the paper's authors; builds on Uğurlu's definition of $q_C$ (Definition 24) and the paper's transfer theorem.",
+     "contribution": "The bounded-degree minimum follows from the transfer theorem and its extremal graph. For trees, deleting centroid-type vertices and comparing PC with the survivor bounds $N(N-a)/2\\le$ PC damage $\\le N(N-a)$ gives the $1/2$ guarantee, and trees with $b=2$ show sharpness. Paths and cycles use the common optimizer."
+    },
+    "zh": {
+     "title": "包含组件数的目标族的精确单次攻击保证",
+     "statement": "对满足最大值为正的族 $C\\subseteq\\{PC,LCC,NC\\}$,$q_C=\\max_{|S|=b}\\min_{u\\in C}d_u(S)/M_u$(损伤 $d_u$ 与最大值 $M_u$ 同主转移定理,$c_i$ 为 $G-S$ 的分量大小;含入或幸存者约定均可)。设 $C$ 含 NC 且至少含 PC、LCC 之一,固定 $b\\ge2$。在最大度至多为 $\\Delta$($\\Delta\\ge3$)的连通图上,$\\min q_C=1/[b(\\Delta-1)]$(每个此类图满足该下界,且某图取到)。在任意树上 $q_C\\ge1/2$,且 $b=2$ 时树上的下确界为 $1/2$。在最大度至多为二时 $q_C=1$。",
+     "motivation": "能同时兼顾多个目标的单次攻击具有实际价值;该结果量化了一次攻击能保证每个最优值的多大比例(参见 Uğurlu 的注记 30)。",
+     "credit": "由本文作者证明;建立在 Uğurlu 对 $q_C$ 的定义(定义 24)与本文转移定理之上。",
+     "contribution": "有界度的最小值由转移定理及其极端图得到。对树,删除重心型顶点并将 PC 与幸存者界 $N(N-a)/2\\le$ PC 损伤 $\\le N(N-a)$ 比较,得到 $1/2$ 的保证,$b=2$ 的树说明其精确性。路径与圈则用公共最优攻击。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Builds on the main transfer theorem and its extremal graphs.",
+     "zh": "建立在主转移定理及其极端图之上。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-3189cb7031cac5078830347e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "qC is max over attacks of min over u in C of d_u/M_u, as in the source. C is required to contain NC and PC or LCC, and positive maxima are assumed. The Lean statement gives the lower bound 1/(b(Δ-1)) for all connected graphs of max degree ≤Δ and an attaining graph, q_C ≥ 1/2 on trees, trees with q_C < 1/2+eps at b=2, and q_C = 1 at degree ≤2. These are exactly the three sentences of the corollary, under both conventions."
+   },
+   "provenance": {
+    "whole_key": "1c5e1670670914cca6600205faa75cf3f95b50d04d76ef19e023e1ce5694e33f",
+    "child_key": "93c6a743877041330ed6bd83a8ff0d206d66cb89011f6a73e2c2b1c6e45849a2",
+    "whole_proposal_sha256": "6dd87889699326630c43292ec2f8195e1ebc07bdbc3b500319d54caca0b32575",
+    "whole_audit_sha256": "8150920e3899b65d539b64d3f556848e87bdf450d5397fb5c31055c563044c8a",
+    "proposal_sha256": "85f9b25241555d844d22493210dd538bde5844977b863b2308c0929f09cefe92",
+    "audit_sha256": "2d6c0ef935075b7a0f18d8a6a2337691cb4ab8c772e38f9132847d001a0a9551"
+   }
+  },
+  {
+   "id": "direct-5165ccd0de9a77a888ae91e3",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f0e108298294881283ee077916720c9dfaebbcda189a43e7ad147d8d1aa71a29",
+    "bytes": 17153,
+    "locator": "quote_1: bytes 13273..13461 sha256 04b10a2f77a39342f1241a4151ff7aaa9c129dcf9181980f6da4742dc917a4a4"
+   },
+   "lean": "import Mathlib\n\n-- Number of connected components of G - S (source: m, Section 1).\nnoncomputable def nComp {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  Nat.card (G.induce {v | v ∉ S}).ConnectedComponent\n\n-- Largest component size c_1 of G - S (0 if G - S is empty).\nnoncomputable def maxComp {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  ⨆ c : (G.induce {v | v ∉ S}).ConnectedComponent, c.supp.ncard\n\n-- Q = sum_i binom(c_i, 2) over components of G - S (Section 1).\nnoncomputable def pairsQ {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  ∑ᶠ c : (G.induce {v | v ∉ S}).ConnectedComponent, (c.supp.ncard).choose 2\n\n-- Damages: w = 0 is PC, w = 1 is LCC, w = 2 is NC.  surv = false: inclusive\n-- convention (n); surv = true: survivor convention (n replaced by N = n - |S|).\nnoncomputable def dmg {n : ℕ} (G : SimpleGraph (Fin n)) (surv : Bool) (w : Fin 3)\n    (S : Finset (Fin n)) : ℝ :=\n  let m : ℝ := if surv then (n : ℝ) - S.card else n\n  if w = 0 then m * (m - 1) / 2 - (pairsQ G S : ℝ)\n  else if w = 1 then m - (maxComp G S : ℝ)\n  else (nComp G S : ℝ) - 1\n\n-- M_u : maximum damage over attacks of exactly b vertices.\nnoncomputable def Mx {n : ℕ} (b : ℕ) (f : Finset (Fin n) → ℝ) : ℝ :=\n  ⨆ S : {S : Finset (Fin n) // S.card = b}, f S.1\n\n-- S in Top_u.\ndef IsOpt {n : ℕ} (b : ℕ) (f : Finset (Fin n) → ℝ) (S : Finset (Fin n)) : Prop :=\n  S.card = b ∧ ∀ T : Finset (Fin n), T.card = b → f T ≤ f S\n\ndef wishpool_target_prop : Prop :=\n  ∀ ρ : ℝ, 0 < ρ → ρ < 1 → ∀ nseq bseq : ℕ → ℕ,\n    Filter.Tendsto nseq Filter.atTop Filter.atTop →\n    Filter.Tendsto (fun k => (bseq k : ℝ) / (nseq k : ℝ)) Filter.atTop (nhds ρ) →\n    ∀ surv : Bool,\n      (∃ δ : ℝ, 0 < δ ∧ ∃ K : ℕ, ∀ k ≥ K, ∀ G : SimpleGraph (Fin (nseq k)),\n        G.IsTree → bseq k < nseq k →\n        ∀ u w : Fin 3, ((u = 2 ∧ w ≠ 2) ∨ (u ≠ 2 ∧ w = 2)) →\n          ∀ S, IsOpt (bseq k) (dmg G surv u) S → 0 < Mx (bseq k) (dmg G surv w) →\n            δ ≤ dmg G surv w S / Mx (bseq k) (dmg G surv w)) ∧\n      (∀ ε : ℝ, 0 < ε → ∃ K : ℕ, ∀ k ≥ K, ∀ G : SimpleGraph (Fin (nseq k)),\n        G.IsTree → bseq k < nseq k →\n        ∀ u w : Fin 3, u ≠ 2 → w ≠ 2 → u ≠ w →\n          ∀ S, IsOpt (bseq k) (dmg G surv u) S → 0 < Mx (bseq k) (dmg G surv w) →\n            1 - ε ≤ dmg G surv w S / Mx (bseq k) (dmg G surv w))\n",
+   "target_sha256": "2b660df19f5ec562eac65ced711082793dac4dc8ca98a0a3229791f335b87055",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2b660df19f5ec562eac65ced711082793dac4dc8ca98a0a3229791f335b87055",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:36:41.616957553Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Damages, $M_u$, Top$_u$, ratios as in Section 1 with inclusive ($n$) or survivor ($N=n-b$) convention.",
+     "domains": "$\\rho\\in(0,1)$; sequences $n_k\\to\\infty$, $b_k<n_k$ naturals with $b_k/n_k\\to\\rho$; trees on $n_k$ vertices.",
+     "quantifiers": "For every $\\rho$ and sequences with $b_k/n_k\\to\\rho$ and each convention: there exist $\\delta>0$ and $K$ such that for all $k\\ge K$, all trees on $n_k$ vertices, all four ordered pairs between NC and PC/LCC, every optimizer of the source objective achieves at least $\\delta$ of the target maximum (when positive); and for every $\\varepsilon>0$ eventually all PC-vs-LCC transfers (both directions, every optimizer) are $\\ge1-\\varepsilon$.",
+     "assumptions": "Trees, $b_k/n_k\\to\\rho\\in(0,1)$, targets with positive maximum.",
+     "conclusions": "Uniform positive lower bound for NC transfers (pessimistic, hence for every tie) and convergence to one for PC$\\leftrightarrow$LCC transfers.",
+     "boundaries": "$\\rho$ strictly inside $(0,1)$; extremes $\\rho\\in\\{0,1\\}$ excluded. The PC-LCC statement is formalized with pessimistic ratios, which implies the optimistic one.",
+     "nonvacuity": "Any sequence such as $n_k=k$, $b_k=\\lfloor k/2\\rfloor$ and path trees satisfy the hypotheses.",
+     "why_useful": "Shows that the vanishing of NC transfers needs bounded budget relative to size; transfers are well-behaved at linear budgets.",
+     "prerequisites": "Rooted-tree deletion lemma bounding the largest component by $s=\\lceil N/(b+1)\\rceil$, the PC estimate from Section 5."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Component-count transfers on trees with linear budget",
+     "statement": "Damages, optimizers and ratios are as in the main transfer theorem (either convention). Let $\\rho\\in(0,1)$ and let $n_k\\to\\infty$, $b_k<n_k$ with $b_k/n_k\\to\\rho$. Then there are $\\delta>0$ and $K$ such that for all $k\\ge K$, every tree on $n_k$ vertices and each of the four ordered pairs between NC and PC/LCC, every optimizer of the source objective achieves at least $\\delta$ of the target maximum (when it is positive). Moreover, for every $\\varepsilon>0$, eventually both the PC-to-LCC and LCC-to-PC transfers are at least $1-\\varepsilon$ for every optimizer.",
+     "motivation": "It shows that the vanishing of NC transfers needs a budget small relative to the graph size; at linear budgets the transfers are well behaved.",
+     "credit": "Proved by the paper's authors (corollary in Section 6).",
+     "contribution": "A rooted-tree deletion lemma bounds the largest surviving component by $s=\\lceil N/(b+1)\\rceil$. Together with the PC estimate of Section 5 this gives uniform lower bounds on all four NC transfers and ratios tending to one between PC and LCC."
+    },
+    "zh": {
+     "title": "线性预算下树上的组件数转移",
+     "statement": "损伤、最优攻击与比值同主转移定理(任一约定)。设 $\\rho\\in(0,1)$,$n_k\\to\\infty$,$b_k<n_k$ 且 $b_k/n_k\\to\\rho$。则存在 $\\delta>0$ 与 $K$,使得对所有 $k\\ge K$、$n_k$ 个顶点的每棵树、NC 与 PC/LCC 之间的四个有序对,源目标的每个最优攻击都至少达到目标最大值(为正时)的 $\\delta$ 倍。此外,对任意 $\\varepsilon>0$,最终 PC 到 LCC 与 LCC 到 PC 的转移对每个最优攻击都至少为 $1-\\varepsilon$。",
+     "motivation": "这表明组件数转移的消失要求预算相对图的规模较小;在线性预算下转移表现良好。",
+     "credit": "由本文作者证明(第 6 节的推论)。",
+     "contribution": "有根树删除引理将幸存的最大分量限制在 $s=\\lceil N/(b+1)\\rceil$ 内,结合第 5 节的 PC 估计,得到四个 NC 转移的一致下界,以及 PC 与 LCC 之间趋于 1 的比值。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A self-contained asymptotic statement about trees, contrasting with the vanishing result.",
+     "zh": "关于树的自成体系的渐近结论,与转移消失的结果形成对照。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The sequences n_k→∞ and b_k/n_k→ρ∈(0,1) are encoded with Tendsto. The conclusion is a uniform δ>0 and K such that every optimizer on every tree on n_k vertices retains at least δ for the four NC pairs. The PC↔LCC transfers are ≥1-ε eventually (ratios are ≤1 automatically). Using all optimizers (pessimistic) covers 'every tie' and is what the source proof supports. Positive-target domains are respected."
+   },
+   "provenance": {
+    "whole_key": "1c5e1670670914cca6600205faa75cf3f95b50d04d76ef19e023e1ce5694e33f",
+    "child_key": "2a9d6648bf3405105590882adea087192010518d1c72cf3be4e1189438132b7f",
+    "whole_proposal_sha256": "6dd87889699326630c43292ec2f8195e1ebc07bdbc3b500319d54caca0b32575",
+    "whole_audit_sha256": "8150920e3899b65d539b64d3f556848e87bdf450d5397fb5c31055c563044c8a",
+    "proposal_sha256": "4907c21652a72651dc5e707216d4b7612d913061dfc82426ddc0690592a04387",
+    "audit_sha256": "2d2f828c50da64b8ad79602f3f29bf347f1c32746b976425c4b771c6a620e9ff"
+   }
+  },
+  {
+   "id": "direct-8581f6587444c90e60a168ab",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f0e108298294881283ee077916720c9dfaebbcda189a43e7ad147d8d1aa71a29",
+    "bytes": 17153,
+    "locator": "quote_1: bytes 14572..14813 sha256 3908d1d9c50b7b2cb6be27d549e2ac97ae4bcfb1a4ec268688b8028a02597499"
+   },
+   "lean": "import Mathlib\n\n-- Number of connected components of G - S (source: m, Section 1).\nnoncomputable def nComp {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  Nat.card (G.induce {v | v ∉ S}).ConnectedComponent\n\n-- Largest component size c_1 of G - S (0 if G - S is empty).\nnoncomputable def maxComp {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  ⨆ c : (G.induce {v | v ∉ S}).ConnectedComponent, c.supp.ncard\n\n-- Q = sum_i binom(c_i, 2) over components of G - S (Section 1).\nnoncomputable def pairsQ {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) : ℕ :=\n  ∑ᶠ c : (G.induce {v | v ∉ S}).ConnectedComponent, (c.supp.ncard).choose 2\n\n-- sum_i c_i^p over components of G - S.\nnoncomputable def powSum {n : ℕ} (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (p : ℝ) : ℝ :=\n  ∑ᶠ c : (G.induce {v | v ∉ S}).ConnectedComponent, ((c.supp.ncard : ℕ) : ℝ) ^ p\n\n-- Damages: w = 0 is PC, w = 1 is LCC, w = 2 is NC.  surv = false: inclusive\n-- convention (n); surv = true: survivor convention (n replaced by N = n - |S|).\nnoncomputable def dmg {n : ℕ} (G : SimpleGraph (Fin n)) (surv : Bool) (w : Fin 3)\n    (S : Finset (Fin n)) : ℝ :=\n  let m : ℝ := if surv then (n : ℝ) - S.card else n\n  if w = 0 then m * (m - 1) / 2 - (pairsQ G S : ℝ)\n  else if w = 1 then m - (maxComp G S : ℝ)\n  else (nComp G S : ℝ) - 1\n\n-- M_u : maximum damage over attacks of exactly b vertices.\nnoncomputable def Mx {n : ℕ} (b : ℕ) (f : Finset (Fin n) → ℝ) : ℝ :=\n  ⨆ S : {S : Finset (Fin n) // S.card = b}, f S.1\n\n-- S in Top_u.\ndef IsOpt {n : ℕ} (b : ℕ) (f : Finset (Fin n) → ℝ) (S : Finset (Fin n)) : Prop :=\n  S.card = b ∧ ∀ T : Finset (Fin n), T.card = b → f T ≤ f S\n\n-- D_p = N^p - sum_i c_i^p (Section 6), N = n - |S|.\nnoncomputable def dp {n : ℕ} (G : SimpleGraph (Fin n)) (p : ℝ) (S : Finset (Fin n)) : ℝ :=\n  ((n : ℝ) - S.card) ^ p - powSum G S p\n\ndef wishpool_target_prop : Prop :=\n  (∀ p : ℝ, 1 < p → ∀ (n b : ℕ) (G : SimpleGraph (Fin n)), b < n →\n    (∀ S, IsOpt b (dp G p) S → 0 < Mx b (dmg G true 1) →\n      min 1 (p - 1) / p ≤ dmg G true 1 S / Mx b (dmg G true 1)) ∧\n    (∀ S, IsOpt b (dmg G true 1) S → 0 < Mx b (dp G p) →\n      min 1 (p - 1) / p ≤ dp G p S / Mx b (dp G p))) ∧\n  (∀ (n b : ℕ) (G : SimpleGraph (Fin n)), G.Connected → b < n →\n    (∀ v, (G.neighborSet v).ncard ≤ 2) →\n    ∃ S, (∀ w : Fin 3, IsOpt b (dmg G true w) S) ∧ ∀ p : ℝ, 1 < p → IsOpt b (dp G p) S)\n",
+   "target_sha256": "16ef8425d7a0a6e44d93ffe2fdda9ab1e525db2980a0e036d079dff32b4cbd52",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "16ef8425d7a0a6e44d93ffe2fdda9ab1e525db2980a0e036d079dff32b4cbd52",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:36:49.263242953Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$D_p(S)=N^p-\\sum_i c_i^p$ where $c_i$ are the component sizes of $G-S$ and $N=n-b$. Survivor LCC damage is $N-c_1$. PC, NC as in Section 1 (survivor convention).",
+     "domains": "$p>1$ real; $G$ a finite graph; $b<n$ natural; attacks of exactly $b$ vertices; for the second part, connected graphs of max degree $\\le2$ (paths and cycles).",
+     "quantifiers": "For all real $p>1$ and every graph and budget: every $D_p$-optimizer has survivor LCC damage at least $\\min(1,p-1)/p$ times $M_{LCC}$ (when positive), and every LCC optimizer has $D_p$ at least that fraction of the maximum $D_p$ (when positive). Additionally on every path or cycle there is one attack that is simultaneously optimal for PC, LCC, NC and $D_p$ for all $p>1$.",
+     "assumptions": "$p>1$; targets with positive maximum; second part: connected graph with maximum degree at most two.",
+     "conclusions": "Both transfers retain at least $\\min(1,p-1)/p$; a simultaneous common optimizer exists on paths and cycles.",
+     "boundaries": "$p\\to1^+$ makes the constant tend to 0; $p=2$ gives constant $1/2$ (the PC case); $p\\ge2$ constant $1/p$. Isolated/empty cases covered by 'whenever defined'.",
+     "nonvacuity": "Any graph with positive maxima, e.g. a path on 5 vertices with $b=1$; paths and cycles for the second part.",
+     "why_useful": "Extends the LCC–PC transfer to a family of strictly convex objectives with explicit constants.",
+     "prerequisites": "Tangent inequality $1-x^{p-1}\\ge\\min(1,p-1)(1-x)$, power-mean bounds $c_i^p\\le c_ic_1^{p-1}$, and the balancing argument of Section 4 using strict convexity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Convex-power damage versus largest-component damage; balanced attack on paths and cycles",
+     "statement": "For real $p>1$ let $D_p(S)=N^p-\\sum_i c_i^p$, where $N=n-b$ and $c_i$ are the component sizes of $G-S$ (survivor convention); survivor LCC damage is $N-c_1$. For any graph and budget $b<n$, every $D_p$-optimizer achieves at least a $\\min(1,p-1)/p$ fraction of the maximum survivor LCC damage, and every LCC-optimizer achieves at least that fraction of the maximum $D_p$ (whenever the target maximum is positive). On every connected graph of maximum degree at most two (paths and cycles), one attack is simultaneously optimal for PC, LCC, NC and $D_p$ for all $p>1$.",
+     "motivation": "It extends the PC–LCC transfer ($p=2$ gives constant $1/2$) to a family of strictly convex damage functions with explicit constants.",
+     "credit": "Proved by the paper's authors (final corollary, proof sketched); builds on the Section 4 balancing argument.",
+     "contribution": "The tangent inequality $1-x^{p-1}\\ge\\min(1,p-1)(1-x)$ and the bound $c_i^p\\le c_ic_1^{p-1}$ compare $D_p$ with LCC damage. On paths and cycles, strict convexity makes the balanced attack of Section 4 optimal for every $D_p$ as well as for PC, LCC and NC."
+    },
+    "zh": {
+     "title": "凸幂损伤与最大连通分量损伤;路径和圈上的均衡攻击",
+     "statement": "对实数 $p>1$,令 $D_p(S)=N^p-\\sum_i c_i^p$,其中 $N=n-b$,$c_i$ 为 $G-S$ 的分量大小(幸存者约定);幸存者 LCC 损伤为 $N-c_1$。对任意图与预算 $b<n$,$D_p$ 的每个最优攻击至少达到幸存者 LCC 损伤最大值的 $\\min(1,p-1)/p$ 倍,LCC 的每个最优攻击也至少达到 $D_p$ 最大值的该比例(目标最大值为正时)。在最大度至多为二的每个连通图(路径与圈)上,存在一个攻击同时对 PC、LCC、NC 以及所有 $p>1$ 的 $D_p$ 最优。",
+     "motivation": "它把 PC–LCC 转移($p=2$ 时常数为 $1/2$)推广到一族严格凸损伤函数,并给出显式常数。",
+     "credit": "由本文作者证明(最后的推论,证明为概述);建立在第 4 节的均衡论证之上。",
+     "contribution": "切线不等式 $1-x^{p-1}\\ge\\min(1,p-1)(1-x)$ 与界 $c_i^p\\le c_ic_1^{p-1}$ 用于比较 $D_p$ 与 LCC 损伤。在路径与圈上,严格凸性使第 4 节的均衡攻击对每个 $D_p$ 以及 PC、LCC、NC 同时最优。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Elementary inequalities and a clean statement make it the most approachable entry point.",
+     "zh": "只用初等不等式且表述简洁,是最易入手的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "D_p = N^p - Σ c_i^p with real powers and N = n-|S| matches, and both transfers between D_p and survivor LCC are bounded below by min(1,p-1)/p for every optimizer, whenever the target maximum is positive. The source proof uses no connectivity, so general graphs are acceptable. The second sentence is encoded as a single attack that is simultaneously optimal for PC, LCC, NC (survivor) and D_p for all p>1 on connected graphs of max degree ≤2, which is what 'maximizes all these damages simultaneously' says."
+   },
+   "provenance": {
+    "whole_key": "1c5e1670670914cca6600205faa75cf3f95b50d04d76ef19e023e1ce5694e33f",
+    "child_key": "7676b0dee4120383aa189642e3e2eae46541a574e29ec79a6c9792c44f97843e",
+    "whole_proposal_sha256": "6dd87889699326630c43292ec2f8195e1ebc07bdbc3b500319d54caca0b32575",
+    "whole_audit_sha256": "8150920e3899b65d539b64d3f556848e87bdf450d5397fb5c31055c563044c8a",
+    "proposal_sha256": "fad7f44740a3d6769d942e1c8c2fc0bef9bcacaf065e13ef33f3e1b9e356d8b2",
+    "audit_sha256": "b05bfe031f15e1f0ea4b5dd66b3fabd447f2a6b4f55237daf8ec9a4481a94ee2"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

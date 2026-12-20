@@ -1,0 +1,514 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "cafaro-schneeloch-2026-volume-complexity-triangle",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25430629-failure-of-the-triangle-inequality-for-cafaro-and-schneeloch-s-qubit-volume",
+  "revision": "70aba3452a79b7fe950f80afff8be45b1111400d",
+  "tree": "ef16f27cdfa0f71289fa7bd647ede7759e14618d"
+ },
+ "archive_sha256": "92389fa4f2ea1046b4ca6c57b8446ff69ba308ed42b98ac7a7b67e4508c33ac7",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6436, \"sha256\": \"92389fa4f2ea1046b4ca6c57b8446ff69ba308ed42b98ac7a7b67e4508c33ac7\", \"url\": \"/api/v1/collected-papers/cafaro-schneeloch-2026-volume-complexity-triangle/files/source?version=2\"}, \"work\": \"cafaro-schneeloch-2026-volume-complexity-triangle\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-57cb48bfe1a8165743fde012",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "11da15e490b58163352ead87ecc8cbe8f928f8202a54fd6552653fee345dba3d",
+    "bytes": 13895,
+    "locator": "quote_1: bytes 3520..3775 sha256 9ae89710cc42ada298b8f2b2fb7f2be7955a7ce6cc27f5f0f8a752e603f55143"
+   },
+   "lean": "import Mathlib\n\nopen Real MeasureTheory\n\n-- Source Sec. 1: normalized qubit state psi(t) = (cos(theta/2), e^{i phi} sin(theta/2)).\nnoncomputable def qpsi (θ φ : ℝ → ℝ) (t : ℝ) : Fin 2 → ℂ :=\n  ![((Real.cos (θ t / 2) : ℝ) : ℂ),\n    Complex.exp (Complex.I * ((φ t : ℝ) : ℂ)) * ((Real.sin (θ t / 2) : ℝ) : ℂ)]\n\n-- Source Thm 1 / Sec. 1: C^1 angles in the chart 0<theta<pi, evolving under one\n-- continuous Hermitian Hamiltonian (i psi' = H psi, hbar = 1).\ndef Admissible (θ φ : ℝ → ℝ) : Prop :=\n  ContDiff ℝ 1 θ ∧ ContDiff ℝ 1 φ ∧ (∀ t, 0 < θ t ∧ θ t < Real.pi) ∧\n  ∃ H : ℝ → Matrix (Fin 2) (Fin 2) ℂ, Continuous H ∧ (∀ t, (H t).IsHermitian) ∧\n    ∀ t, HasDerivAt (qpsi θ φ) (-Complex.I • ((H t).mulVec (qpsi θ φ t))) t\n\n-- Source Sec. 1: Delta_I f = max_I f - min_I f\nnoncomputable def Dl (f : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  sSup (f '' Set.Icc u v) - sInf (f '' Set.Icc u v)\n\n-- Source eq. (volume),(mean) with x = -cos theta, y = phi.\nnoncomputable def Mx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := (1/4) * Dl x u v * Dl y u v\nnoncomputable def Vbar (x y : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  (1 / (v - u)) * ∫ t in u..v, (1/4) * |x t - x u| * |y t - y u|\nnoncomputable def Cx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := 1 - Vbar x y u v / Mx x y u v\nnoncomputable def xs (θ : ℝ → ℝ) (t : ℝ) : ℝ := -Real.cos (θ t)\n\ndef MonoR (f : ℝ → ℝ) (a c : ℝ) : Prop := MonotoneOn f (Set.Icc a c) ∨ AntitoneOn f (Set.Icc a c)\n\ndef DistinctRays (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  (∀ l : ℂ, qpsi θ φ a ≠ l • qpsi θ φ b) ∧ (∀ l : ℂ, qpsi θ φ b ≠ l • qpsi θ φ c) ∧\n  (∀ l : ℂ, qpsi θ φ a ≠ l • qpsi θ φ c)\n\n-- both coordinates vary on [u,v]\ndef Varies (θ φ : ℝ → ℝ) (u v : ℝ) : Prop := 0 < Dl (xs θ) u v ∧ 0 < Dl φ u v\n\n-- general path (not nec. monotone), both coordinates vary on [a,b],[b,c]\ndef QPath (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  a < b ∧ b < c ∧ Admissible θ φ ∧ Varies θ φ a b ∧ Varies θ φ b c\n\n-- monotone path of Sec. 3\ndef MPath (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  QPath θ φ a b c ∧ MonoR (xs θ) a c ∧ MonoR φ a c\n\ndef wishpool_target_prop : Prop :=\n  ∃ θ φ : ℝ → ℝ, Admissible θ φ ∧ DistinctRays θ φ 0 1 2 ∧\n    Varies θ φ 0 1 ∧ Varies θ φ 1 2 ∧ Varies θ φ 0 2 ∧\n    Cx (xs θ) φ 0 2 - Cx (xs θ) φ 0 1 - Cx (xs θ) φ 1 2 = 27 / 280\n",
+   "target_sha256": "1e49b54c30c290834fb01e9350804af43f3616645347cdea0fab66e4e9d96201",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1e49b54c30c290834fb01e9350804af43f3616645347cdea0fab66e4e9d96201",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:22.809596714Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Qubit state psi(t)=(cos(theta/2), e^{i phi} sin(theta/2)) with continuous angles, 0<theta<pi; x=-cos theta, y=phi. For I=[u,v], Delta_I f = max_I f - min_I f; M_I = (1/4) Delta_I x Delta_I y; V_u(t)=(1/4)|x(t)-x(u)||y(t)-y(u)|; Vbar_I = (1/(v-u)) int_u^v V_u(t) dt; C(u,v)=1-Vbar_I/M_I (requires both coordinates to vary on I). Rays: ψ(s),ψ(t) define the same ray iff proportional by a complex scalar.",
+     "domains": "Time t real; theta, phi : R -> R of class C^1 with 0<theta<pi; H : R -> 2x2 complex matrices.",
+     "quantifiers": "There exist theta, phi (hence a state) and a continuous Hermitian Hamiltonian H such that i psi' = H psi, the rays at times 0,1,2 are pairwise distinct, both coordinates vary on [0,1],[1,2],[0,2], and C(0,2)-C(0,1)-C(1,2)=27/280.",
+     "assumptions": "None beyond the existence claim.",
+     "conclusions": "C(0,2)-C(0,1)-C(1,2)=27/280 > 0, so the triangle inequality C(a,c)<=C(a,b)+C(b,c) fails for a=0,b=1,c=2.",
+     "boundaries": "Intervals [0,1],[1,2],[0,2] are nondegenerate; both Delta_I x and Delta_I y are positive on each, so C is defined.",
+     "nonvacuity": "The proof gives the explicit path q(t)=S(4t)-S(4(t-1))/2, theta=arccos(1/2-q), phi=q, with rows C(0,1)=C(1,2)=11/70, C(0,2)=23/56.",
+     "why_useful": "Answers negatively the triangle-inequality question left open by Cafaro and Schneeloch.",
+     "prerequisites": "Definitions of Cafaro-Schneeloch complexity; elementary integrals of the cubic smoothstep ramp."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "An explicit qubit path that violates the triangle inequality by 27/280",
+     "statement": "Setup. A qubit state $\\psi(t)=(\\cos(\\theta/2),e^{i\\phi}\\sin(\\theta/2))$ has $C^1$ angles with $0<\\theta<\\pi$ and evolves by $i\\psi'=H\\psi$ with $H$ a continuous Hermitian Hamiltonian. Put $x=-\\cos\\theta$, $y=\\phi$. For $I=[u,v]$ let $\\Delta_If=\\max_If-\\min_If$, $M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$, $V_u(t)=\\tfrac14|x(t)-x(u)||y(t)-y(u)|$, $\\bar V_I=\\frac1{v-u}\\int_u^vV_u(t)\\,dt$ and $C(u,v)=1-\\bar V_I/M_I$ (defined when both coordinates vary on $I$). Statement: there exist $C^1$ angles $\\theta,\\phi$ and a continuous Hermitian $H$ with $i\\psi'=H\\psi$ such that the rays of $\\psi(0),\\psi(1),\\psi(2)$ are pairwise distinct (no two are proportional by a complex scalar), both coordinates vary on $[0,1]$, $[1,2]$ and $[0,2]$, and $C(0,2)-C(0,1)-C(1,2)=\\tfrac{27}{280}$. Hence $C(a,c)\\le C(a,b)+C(b,c)$ fails for $a=0,b=1,c=2$.",
+     "motivation": "Cafaro and Schneeloch's qubit volume complexity is a geometric complexity measure, and a metric-like triangle inequality $C(a,c)\\le C(a,b)+C(b,c)$ would be natural. Their paper left open whether it holds.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note). It answers the triangle-inequality question that Cafaro and Schneeloch (arXiv:2612.02111v1) left for future work, and uses their definition of the qubit volume complexity.",
+     "contribution": "The path is $q(t)=S(4t)-\\tfrac12S(4(t-1))$ with $S$ a clamped cubic smoothstep, $\\theta=\\arccos(1/2-q)$, $\\phi=q$: the state moves and then retraces half of its trajectory. Elementary integrals of the ramp give $C(0,1)=C(1,2)=11/70$ and $C(0,2)=23/56$, so the excess is $27/280>0$."
+    },
+    "zh": {
+     "title": "违反三角不等式 27/280 的显式量子比特路径",
+     "statement": "设定。量子比特态 $\\psi(t)=(\\cos(\\theta/2),e^{i\\phi}\\sin(\\theta/2))$ 的角度为 $C^1$ 且 $0<\\theta<\\pi$，按 $i\\psi'=H\\psi$ 演化，其中 $H$ 为连续的 Hermite 哈密顿量。令 $x=-\\cos\\theta$，$y=\\phi$。对 $I=[u,v]$，记 $\\Delta_If=\\max_If-\\min_If$，$M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$，$V_u(t)=\\tfrac14|x(t)-x(u)||y(t)-y(u)|$，$\\bar V_I=\\frac1{v-u}\\int_u^vV_u(t)\\,dt$，$C(u,v)=1-\\bar V_I/M_I$（要求两个坐标在 $I$ 上都有变化）。命题：存在 $C^1$ 角度 $\\theta,\\phi$ 与连续 Hermite 的 $H$ 满足 $i\\psi'=H\\psi$，使 $\\psi(0),\\psi(1),\\psi(2)$ 的射线两两不同（任意两者之间不差一个复标量），两个坐标在 $[0,1]$、$[1,2]$、$[0,2]$ 上都有变化，且 $C(0,2)-C(0,1)-C(1,2)=\\tfrac{27}{280}$。因此对 $a=0,b=1,c=2$，$C(a,c)\\le C(a,b)+C(b,c)$ 不成立。",
+     "motivation": "Cafaro 与 Schneeloch 的量子比特体积复杂度是一种几何复杂度度量，类似度量的三角不等式 $C(a,c)\\le C(a,b)+C(b,c)$ 很自然。他们的论文留下了它是否成立的问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang（本文）证明。它回答了 Cafaro 与 Schneeloch（arXiv:2612.02111v1）留作未来工作的三角不等式问题，并使用了他们对量子比特体积复杂度的定义。",
+     "contribution": "路径为 $q(t)=S(4t)-\\tfrac12S(4(t-1))$，$S$ 为截断的三次 smoothstep，$\\theta=\\arccos(1/2-q)$，$\\phi=q$：态先运动，再沿原轨迹回退一半。对斜坡函数作初等积分得 $C(0,1)=C(1,2)=11/70$，$C(0,2)=23/56$，故超出量为 $27/280>0$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A single explicit counterexample checkable by elementary integrals; it needs only the definitions.",
+     "zh": "单个显式反例，只需初等积分即可验证，仅依赖定义。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions of qpsi, Dl, Mx, Vbar and Cx follow the source's eqs. (volume),(mean) with x=-cos theta, y=phi. Admissible encodes C^1 angles, 0<theta<pi and a continuous Hermitian H with psi' = -i H psi, which is i psi' = H psi. The conclusion has the three distinct rays, variation on all three intervals and the excess 27/280, as in Theorem 1. The statement is an existence claim that is satisfiable by the source's path, so it is nonvacuous."
+   },
+   "provenance": {
+    "whole_key": "acb2d6467341dcd6721415bb689cd8e2722beecf57d605d4abf5448f03c8e3df",
+    "child_key": "d84c5282c680e876c7a9283469cef00109136fd442c9c1e5417b83a94ade1c4b",
+    "whole_proposal_sha256": "4201278b171cd286136f0a4b82c296194fa3668a0431c1b47c39e6b5b59bf561",
+    "whole_audit_sha256": "f6eff0faeb4e4c3e7d2d72c29219668b8c26da8f41d7f9209853782870fd1541",
+    "proposal_sha256": "a565ffbd1712d57711e92d7a074a8b8948402053203582f5b159d35948d811cd",
+    "audit_sha256": "13249de50c6bc820f3504331611afbbb724569b400de56041da46b28eb240e28"
+   }
+  },
+  {
+   "id": "direct-9b68d6330896e385b4cd552e",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "11da15e490b58163352ead87ecc8cbe8f928f8202a54fd6552653fee345dba3d",
+    "bytes": 13895,
+    "locator": "quote_1: bytes 6459..6680 sha256 4eb9e15f57e6f018cfba4f1caaf4afb45607238104bb737d97d646cd16d16c74"
+   },
+   "lean": "import Mathlib\n\nopen Real MeasureTheory\n\n-- Source Sec. 1: normalized qubit state psi(t) = (cos(theta/2), e^{i phi} sin(theta/2)).\nnoncomputable def qpsi (θ φ : ℝ → ℝ) (t : ℝ) : Fin 2 → ℂ :=\n  ![((Real.cos (θ t / 2) : ℝ) : ℂ),\n    Complex.exp (Complex.I * ((φ t : ℝ) : ℂ)) * ((Real.sin (θ t / 2) : ℝ) : ℂ)]\n\n-- Source Thm 1 / Sec. 1: C^1 angles in the chart 0<theta<pi, evolving under one\n-- continuous Hermitian Hamiltonian (i psi' = H psi, hbar = 1).\ndef Admissible (θ φ : ℝ → ℝ) : Prop :=\n  ContDiff ℝ 1 θ ∧ ContDiff ℝ 1 φ ∧ (∀ t, 0 < θ t ∧ θ t < Real.pi) ∧\n  ∃ H : ℝ → Matrix (Fin 2) (Fin 2) ℂ, Continuous H ∧ (∀ t, (H t).IsHermitian) ∧\n    ∀ t, HasDerivAt (qpsi θ φ) (-Complex.I • ((H t).mulVec (qpsi θ φ t))) t\n\n-- Source Sec. 1: Delta_I f = max_I f - min_I f\nnoncomputable def Dl (f : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  sSup (f '' Set.Icc u v) - sInf (f '' Set.Icc u v)\n\n-- Source eq. (volume),(mean) with x = -cos theta, y = phi.\nnoncomputable def Mx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := (1/4) * Dl x u v * Dl y u v\nnoncomputable def Vbar (x y : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  (1 / (v - u)) * ∫ t in u..v, (1/4) * |x t - x u| * |y t - y u|\nnoncomputable def Cx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := 1 - Vbar x y u v / Mx x y u v\nnoncomputable def xs (θ : ℝ → ℝ) (t : ℝ) : ℝ := -Real.cos (θ t)\n\ndef MonoR (f : ℝ → ℝ) (a c : ℝ) : Prop := MonotoneOn f (Set.Icc a c) ∨ AntitoneOn f (Set.Icc a c)\n\ndef DistinctRays (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  (∀ l : ℂ, qpsi θ φ a ≠ l • qpsi θ φ b) ∧ (∀ l : ℂ, qpsi θ φ b ≠ l • qpsi θ φ c) ∧\n  (∀ l : ℂ, qpsi θ φ a ≠ l • qpsi θ φ c)\n\n-- both coordinates vary on [u,v]\ndef Varies (θ φ : ℝ → ℝ) (u v : ℝ) : Prop := 0 < Dl (xs θ) u v ∧ 0 < Dl φ u v\n\n-- general path (not nec. monotone), both coordinates vary on [a,b],[b,c]\ndef QPath (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  a < b ∧ b < c ∧ Admissible θ φ ∧ Varies θ φ a b ∧ Varies θ φ b c\n\n-- monotone path of Sec. 3\ndef MPath (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  QPath θ φ a b c ∧ MonoR (xs θ) a c ∧ MonoR φ a c\n\ndef wishpool_target_prop : Prop :=\n  ∀ w p q C₁ C₂ : ℝ, w ∈ Set.Ioo (0:ℝ) 1 → p ∈ Set.Ioo (0:ℝ) 1 → q ∈ Set.Ioo (0:ℝ) 1 →\n    C₁ ∈ Set.Ioo (0:ℝ) 1 → C₂ ∈ Set.Ioo (0:ℝ) 1 →\n    let r := p * q\n    let m := max p q\n    let D := w * (1 - r + r * C₁)\n    let L := D + (1 - w) * (1 - m) * C₂\n    let R := D + (1 - w) * (1 - r) * C₂\n    (∀ θ φ a b c, MPath θ φ a b c →\n      (b - a) / (c - a) = w → Dl (xs θ) a b / Dl (xs θ) a c = p →\n      Dl φ a b / Dl φ a c = q → Cx (xs θ) φ a b = C₁ → Cx (xs θ) φ b c = C₂ →\n      L < Cx (xs θ) φ a c ∧ Cx (xs θ) φ a c < R) ∧\n    (∀ h : ℝ, L < h → h < R →\n      ∃ θ φ a b c, MPath θ φ a b c ∧ DistinctRays θ φ a b c ∧\n      (b - a) / (c - a) = w ∧ Dl (xs θ) a b / Dl (xs θ) a c = p ∧\n      Dl φ a b / Dl φ a c = q ∧ Cx (xs θ) φ a b = C₁ ∧ Cx (xs θ) φ b c = C₂ ∧\n      Cx (xs θ) φ a c = h)\n",
+   "target_sha256": "b1b84107822abb0d649b837f8fed7525c0ccbfda408514d2c9a9833d8f244d8c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b1b84107822abb0d649b837f8fed7525c0ccbfda408514d2c9a9833d8f244d8c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:29.374404691Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1. Additionally w=(b-a)/(c-a), p=Delta_{[a,b]}x/Delta_{[a,c]}x, q=Delta_{[a,b]}y/Delta_{[a,c]}y, r=pq, m=max(p,q), C1=C(a,b), C2=C(b,c); D=w(1-r+rC1), L=D+(1-w)(1-m)C2, R=D+(1-w)(1-r)C2.",
+     "domains": "w,p,q,C1,C2 in (0,1); a<b<c real; paths with C^1 angles; h real.",
+     "quantifiers": "For all five data in (0,1): (i) every monotone admissible path with those data has L<C(a,c)<R; and (ii) for every h in (L,R) there exists such a path, with distinct rays at a,b,c, having C(a,c)=h.",
+     "assumptions": "Both angle coordinates x=-cos theta and y=phi monotone (either direction) on [a,c], each varying on both [a,b] and [b,c]; the five data take the prescribed values.",
+     "conclusions": "The set of possible C(a,c) is exactly the open interval (L,R).",
+     "boundaries": "Endpoints L and R are never attained (strict inequalities); data restricted to the open interval (0,1) as the source shows they necessarily lie there.",
+     "nonvacuity": "Any monotone nonconstant example, e.g. the source instance w=p=q=1/2, C1=1/5, C2=3/10 with L=19/40<R=41/80; the source's proof constructs paths for every interior value.",
+     "why_useful": "Determines exactly when local data force or forbid the triangle inequality for monotone paths.",
+     "prerequisites": "Definitions of C, monotone-coordinate area decomposition, smooth cubic-ramp constructions."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact range of the full complexity for monotone paths at fixed local data",
+     "statement": "Definitions as in the qubit volume complexity: $x=-\\cos\\theta$, $y=\\phi$, $\\Delta_If=\\max_If-\\min_If$, $M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$, $V_u(t)=\\tfrac14|x(t)-x(u)||y(t)-y(u)|$, $\\bar V_I=\\frac1{v-u}\\int_u^vV_u\\,dt$, $C(u,v)=1-\\bar V_I/M_I$, for $C^1$ angles $0<\\theta<\\pi$ evolving under a continuous Hermitian Hamiltonian. Take $a<b<c$ and paths with $x$ and $y$ each monotone (in either direction) on $[a,c]$ and varying on both $[a,b]$ and $[b,c]$. Set $w=\\frac{b-a}{c-a}$, $p=\\frac{\\Delta_{[a,b]}x}{\\Delta_{[a,c]}x}$, $q=\\frac{\\Delta_{[a,b]}y}{\\Delta_{[a,c]}y}$, $r=pq$, $m=\\max(p,q)$, $C_1=C(a,b)$, $C_2=C(b,c)$, $D=w(1-r+rC_1)$, $L=D+(1-w)(1-m)C_2$, $R=D+(1-w)(1-r)C_2$. For all $w,p,q,C_1,C_2\\in(0,1)$: (i) every such path with these data satisfies $L<C(a,c)<R$; (ii) every $h\\in(L,R)$ equals $C(a,c)$ for some such path with distinct rays at $a,b,c$. So the possible values are exactly the open interval $(L,R)$.",
+     "motivation": "Whether the triangle inequality for $C$ holds is the question at stake. For monotone paths one can ask exactly when the local data force or forbid it.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), building on the definitions of Cafaro and Schneeloch (arXiv:2612.02111v1).",
+     "contribution": "The proof decomposes the area integral for monotone coordinates into contributions from $[a,b]$ and $[b,c]$, which gives the bounds $L<C(a,c)<R$. Smooth cubic-ramp constructions then realize every interior value with the prescribed data."
+    },
+    "zh": {
+     "title": "单调路径在固定局部数据下整体复杂度的精确取值范围",
+     "statement": "定义同量子比特体积复杂度：$x=-\\cos\\theta$，$y=\\phi$，$\\Delta_If=\\max_If-\\min_If$，$M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$，$V_u(t)=\\tfrac14|x(t)-x(u)||y(t)-y(u)|$，$\\bar V_I=\\frac1{v-u}\\int_u^vV_u\\,dt$，$C(u,v)=1-\\bar V_I/M_I$，其中角度为 $C^1$，$0<\\theta<\\pi$，在连续 Hermite 哈密顿量下演化。取 $a<b<c$，路径的 $x,y$ 在 $[a,c]$ 上各自单调（任一方向），且在 $[a,b]$ 与 $[b,c]$ 上都有变化。令 $w=\\frac{b-a}{c-a}$，$p=\\frac{\\Delta_{[a,b]}x}{\\Delta_{[a,c]}x}$，$q=\\frac{\\Delta_{[a,b]}y}{\\Delta_{[a,c]}y}$，$r=pq$，$m=\\max(p,q)$，$C_1=C(a,b)$，$C_2=C(b,c)$，$D=w(1-r+rC_1)$，$L=D+(1-w)(1-m)C_2$，$R=D+(1-w)(1-r)C_2$。对所有 $w,p,q,C_1,C_2\\in(0,1)$：(i) 具有这些数据的每条此类路径满足 $L<C(a,c)<R$；(ii) 对每个 $h\\in(L,R)$，存在此类路径（在 $a,b,c$ 处射线两两不同）使 $C(a,c)=h$。故可能取值恰为开区间 $(L,R)$。",
+     "motivation": "问题的关键是 $C$ 的三角不等式是否成立。对单调路径可以精确地问：局部数据何时迫使或禁止它成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang（本文）证明，建立在 Cafaro 与 Schneeloch（arXiv:2612.02111v1）的定义之上。",
+     "contribution": "证明把单调坐标下的面积积分分解为 $[a,b]$ 与 $[b,c]$ 两部分的贡献，得到界 $L<C(a,c)<R$；再用光滑三次斜坡构造，对每个内部值给出具有指定数据的路径。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The sharp two-sided characterization with a realization construction is the paper's central and most technical result.",
+     "zh": "带有构造性实现的双侧精确刻画是本文最核心、技术性最强的结果。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement splits 'possible values form exactly (L,R)' into (i) every monotone path with the data has L<C(a,c)<R and (ii) every h in (L,R) is attained by a monotone path with distinct rays and the same data. D, L and R are copied exactly from the source. The five data are quantified in (0,1) as the source says they necessarily are. The data equalities (w, p, q, C1, C2) are imposed correctly via MPath, which requires both coordinates to vary on [a,b] and [b,c]."
+   },
+   "provenance": {
+    "whole_key": "acb2d6467341dcd6721415bb689cd8e2722beecf57d605d4abf5448f03c8e3df",
+    "child_key": "1204c77616b836f89e4d4a9bae458cdd38eba9e2dc491316583187c53e73f2d1",
+    "whole_proposal_sha256": "4201278b171cd286136f0a4b82c296194fa3668a0431c1b47c39e6b5b59bf561",
+    "whole_audit_sha256": "f6eff0faeb4e4c3e7d2d72c29219668b8c26da8f41d7f9209853782870fd1541",
+    "proposal_sha256": "7259499a583386d5028e7a7513a822ad4f8398cc4d494aa7e6433e3aad9cc011",
+    "audit_sha256": "bd61a9b8c86b1deedd5ccfc4cee2e991efc9b3ac7a87d7d14f5a9184e9b93b87"
+   }
+  },
+  {
+   "id": "direct-7baf85e9c1a7a83bda77843b",
+   "candidate": "c3",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "11da15e490b58163352ead87ecc8cbe8f928f8202a54fd6552653fee345dba3d",
+    "bytes": 13895,
+    "locator": "quote_1: bytes 9429..9577 sha256 f8de98c5d290deebb4f8dfb72e8f816d6e1ddfd63ef41dd59aac2eaac3bd1013"
+   },
+   "lean": "import Mathlib\n\nopen Real MeasureTheory\n\n-- Source Sec. 1: normalized qubit state psi(t) = (cos(theta/2), e^{i phi} sin(theta/2)).\nnoncomputable def qpsi (θ φ : ℝ → ℝ) (t : ℝ) : Fin 2 → ℂ :=\n  ![((Real.cos (θ t / 2) : ℝ) : ℂ),\n    Complex.exp (Complex.I * ((φ t : ℝ) : ℂ)) * ((Real.sin (θ t / 2) : ℝ) : ℂ)]\n\n-- Source Thm 1 / Sec. 1: C^1 angles in the chart 0<theta<pi, evolving under one\n-- continuous Hermitian Hamiltonian (i psi' = H psi, hbar = 1).\ndef Admissible (θ φ : ℝ → ℝ) : Prop :=\n  ContDiff ℝ 1 θ ∧ ContDiff ℝ 1 φ ∧ (∀ t, 0 < θ t ∧ θ t < Real.pi) ∧\n  ∃ H : ℝ → Matrix (Fin 2) (Fin 2) ℂ, Continuous H ∧ (∀ t, (H t).IsHermitian) ∧\n    ∀ t, HasDerivAt (qpsi θ φ) (-Complex.I • ((H t).mulVec (qpsi θ φ t))) t\n\n-- Source Sec. 1: Delta_I f = max_I f - min_I f\nnoncomputable def Dl (f : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  sSup (f '' Set.Icc u v) - sInf (f '' Set.Icc u v)\n\n-- Source eq. (volume),(mean) with x = -cos theta, y = phi.\nnoncomputable def Mx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := (1/4) * Dl x u v * Dl y u v\nnoncomputable def Vbar (x y : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  (1 / (v - u)) * ∫ t in u..v, (1/4) * |x t - x u| * |y t - y u|\nnoncomputable def Cx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := 1 - Vbar x y u v / Mx x y u v\nnoncomputable def xs (θ : ℝ → ℝ) (t : ℝ) : ℝ := -Real.cos (θ t)\n\ndef MonoR (f : ℝ → ℝ) (a c : ℝ) : Prop := MonotoneOn f (Set.Icc a c) ∨ AntitoneOn f (Set.Icc a c)\n\n-- both coordinates vary on [u,v]\ndef Varies (θ φ : ℝ → ℝ) (u v : ℝ) : Prop := 0 < Dl (xs θ) u v ∧ 0 < Dl φ u v\n\n-- general path (not nec. monotone), both coordinates vary on [a,b],[b,c]\ndef QPath (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  a < b ∧ b < c ∧ Admissible θ φ ∧ Varies θ φ a b ∧ Varies θ φ b c\n\n-- monotone path of Sec. 3\ndef MPath (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  QPath θ φ a b c ∧ MonoR (xs θ) a c ∧ MonoR φ a c\n\ndef wishpool_target_prop : Prop :=\n  ∀ w r : ℝ, w ∈ Set.Ioo (0:ℝ) 1 → r ∈ Set.Ioo (0:ℝ) 1 →\n    IsLUB {E : ℝ | ∃ θ φ a b c, MPath θ φ a b c ∧\n      (b - a) / (c - a) = w ∧ Mx (xs θ) φ a b / Mx (xs θ) φ a c = r ∧\n      E = Cx (xs θ) φ a c - (Cx (xs θ) φ a b + Cx (xs θ) φ b c)} (w * (1 - r)) ∧\n    (¬ ∃ θ φ a b c, MPath θ φ a b c ∧\n      (b - a) / (c - a) = w ∧ Mx (xs θ) φ a b / Mx (xs θ) φ a c = r ∧\n      w * (1 - r) = Cx (xs θ) φ a c - (Cx (xs θ) φ a b + Cx (xs θ) φ b c)) ∧\n    ∀ K : ℝ, ∃ θ φ a b c, MPath θ φ a b c ∧\n      (b - a) / (c - a) = w ∧ Mx (xs θ) φ a b / Mx (xs θ) φ a c = r ∧\n      K < Cx (xs θ) φ a c / (Cx (xs θ) φ a b + Cx (xs θ) φ b c)\n",
+   "target_sha256": "2932211514fcf5f2a77adf37ca361a5522d8f14e731780cd8e3e4012bffe3445",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2932211514fcf5f2a77adf37ca361a5522d8f14e731780cd8e3e4012bffe3445",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:36.486379931Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c2: T=C(a,b)+C(b,c), excess = C(a,c)-T; M_I=(1/4)Delta x Delta y; r=M_{[a,b]}/M_{[a,c]}.",
+     "domains": "w,r in (0,1); monotone admissible paths on a<b<c.",
+     "quantifiers": "For all w,r in (0,1): the set of excesses over monotone paths with (b-a)/(c-a)=w and M_{[a,b]}/M_{[a,c]}=r has least upper bound w(1-r), not attained; and for every K some such path has C(a,c)/T > K.",
+     "assumptions": "Monotone coordinates on [a,c], both varying on [a,b] and [b,c], fixed w and r; local complexities and p,q free.",
+     "conclusions": "sup excess = w(1-r), not attained; ratio C(a,c)/T unbounded.",
+     "boundaries": "w and r strictly in (0,1); T>0 for these paths so the ratio is defined.",
+     "nonvacuity": "The proof takes p=q=sqrt r and C1=C2 -> 0, so L,R -> w(1-r)>0.",
+     "why_useful": "Shows the violation can be of arbitrarily large relative size even for monotone angles.",
+     "prerequisites": "Theorem on the exact range (c2)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Supremum of the triangle excess for monotone paths, and unbounded ratio",
+     "statement": "Definitions as in the qubit volume complexity $C$ (with $M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$, $x=-\\cos\\theta$, $y=\\phi$). Let $T=C(a,b)+C(b,c)$ and excess $=C(a,c)-T$. Fix $w=\\frac{b-a}{c-a}\\in(0,1)$ and $r=M_{[a,b]}/M_{[a,c]}\\in(0,1)$. Among monotone paths (both coordinates monotone on $[a,c]$ and varying on $[a,b]$ and $[b,c]$) with these $w,r$, the excess has least upper bound $w(1-r)$, which is not attained, and $C(a,c)/T$ is unbounded: for every $K$ some such path has $C(a,c)/T>K$.",
+     "motivation": "It shows the violation of the triangle inequality can be arbitrarily large in relative size even when both angles are monotone.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), as a corollary of their sharp-range theorem; it answers the triangle-inequality question left by Cafaro and Schneeloch (arXiv:2612.02111v1).",
+     "contribution": "Apply the exact range theorem with $p=q=\\sqrt r$ and local complexities $C_1=C_2\\to0$: then $L,R\\to w(1-r)$ while $T\\to0$, giving the supremum and, since the excess stays near $w(1-r)>0$, an unbounded ratio. The strict upper bound $R$ gives non-attainment."
+    },
+    "zh": {
+     "title": "单调路径三角超出量的上确界与比值无界",
+     "statement": "定义同量子比特体积复杂度 $C$（$M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$，$x=-\\cos\\theta$，$y=\\phi$）。令 $T=C(a,b)+C(b,c)$，超出量 $=C(a,c)-T$。固定 $w=\\frac{b-a}{c-a}\\in(0,1)$ 与 $r=M_{[a,b]}/M_{[a,c]}\\in(0,1)$。在具有这些 $w,r$ 的单调路径（两坐标在 $[a,c]$ 上单调，且在 $[a,b]$、$[b,c]$ 上有变化）中，超出量的最小上界为 $w(1-r)$，且不可达；并且 $C(a,c)/T$ 无界：对每个 $K$ 存在此类路径使 $C(a,c)/T>K$。",
+     "motivation": "表明即使两个角度都单调，违反三角不等式的相对幅度也可以任意大。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang（本文）作为其精确范围定理的推论证明；它回答了 Cafaro 与 Schneeloch（arXiv:2612.02111v1）留下的三角不等式问题。",
+     "contribution": "在精确范围定理中取 $p=q=\\sqrt r$ 且局部复杂度 $C_1=C_2\\to0$：则 $L,R\\to w(1-r)$ 而 $T\\to0$，由此得到上确界，并因超出量保持在 $w(1-r)>0$ 附近而比值无界。严格的上界 $R$ 给出不可达性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct corollary of the exact-range theorem; accessible once that statement is understood.",
+     "zh": "精确范围定理的直接推论，理解该定理后即可进入。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-9b68d6330896e385b4cd552e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsLUB of the set of excesses over monotone paths with fixed w and r (r taken as the Mx ratio), non-attainment of w(1-r), and unboundedness of C(a,c)/T all match the corollary. Distinct rays are not required, which agrees with the corollary's wording, since it says 'monotone paths of Theorem 2' only loosely. The supremum is the same either way, because the source's construction has distinct rays."
+   },
+   "provenance": {
+    "whole_key": "acb2d6467341dcd6721415bb689cd8e2722beecf57d605d4abf5448f03c8e3df",
+    "child_key": "e3d223af2e62affa1f425fd714fe9c24eee98ed2fa4d8d6fe8920544d8b11a04",
+    "whole_proposal_sha256": "4201278b171cd286136f0a4b82c296194fa3668a0431c1b47c39e6b5b59bf561",
+    "whole_audit_sha256": "f6eff0faeb4e4c3e7d2d72c29219668b8c26da8f41d7f9209853782870fd1541",
+    "proposal_sha256": "7f865828c0a8859fab232a9b92b6cd81d40cf11d373aba213017acea4cb527b1",
+    "audit_sha256": "f0b360c6e549b9e20a2c82b880ee64924b3c7c2511bae691c88a1eec75ee146d"
+   }
+  },
+  {
+   "id": "direct-68a42abd2b2078bb960b6c86",
+   "candidate": "c4",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "11da15e490b58163352ead87ecc8cbe8f928f8202a54fd6552653fee345dba3d",
+    "bytes": 13895,
+    "locator": "quote_1: bytes 9838..9967 sha256 21c4a57af139d86d96660ac3b91cbadf9b8761d53df957a20acd92a2caf96f1e"
+   },
+   "lean": "import Mathlib\n\nopen Real MeasureTheory\n\n-- Source Sec. 1: normalized qubit state psi(t) = (cos(theta/2), e^{i phi} sin(theta/2)).\nnoncomputable def qpsi (θ φ : ℝ → ℝ) (t : ℝ) : Fin 2 → ℂ :=\n  ![((Real.cos (θ t / 2) : ℝ) : ℂ),\n    Complex.exp (Complex.I * ((φ t : ℝ) : ℂ)) * ((Real.sin (θ t / 2) : ℝ) : ℂ)]\n\n-- Source Thm 1 / Sec. 1: C^1 angles in the chart 0<theta<pi, evolving under one\n-- continuous Hermitian Hamiltonian (i psi' = H psi, hbar = 1).\ndef Admissible (θ φ : ℝ → ℝ) : Prop :=\n  ContDiff ℝ 1 θ ∧ ContDiff ℝ 1 φ ∧ (∀ t, 0 < θ t ∧ θ t < Real.pi) ∧\n  ∃ H : ℝ → Matrix (Fin 2) (Fin 2) ℂ, Continuous H ∧ (∀ t, (H t).IsHermitian) ∧\n    ∀ t, HasDerivAt (qpsi θ φ) (-Complex.I • ((H t).mulVec (qpsi θ φ t))) t\n\n-- Source Sec. 1: Delta_I f = max_I f - min_I f\nnoncomputable def Dl (f : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  sSup (f '' Set.Icc u v) - sInf (f '' Set.Icc u v)\n\n-- Source eq. (volume),(mean) with x = -cos theta, y = phi.\nnoncomputable def Mx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := (1/4) * Dl x u v * Dl y u v\nnoncomputable def Vbar (x y : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  (1 / (v - u)) * ∫ t in u..v, (1/4) * |x t - x u| * |y t - y u|\nnoncomputable def Cx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := 1 - Vbar x y u v / Mx x y u v\nnoncomputable def xs (θ : ℝ → ℝ) (t : ℝ) : ℝ := -Real.cos (θ t)\n\n-- both coordinates vary on [u,v]\ndef Varies (θ φ : ℝ → ℝ) (u v : ℝ) : Prop := 0 < Dl (xs θ) u v ∧ 0 < Dl φ u v\n\n-- general path (not nec. monotone), both coordinates vary on [a,b],[b,c]\ndef QPath (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  a < b ∧ b < c ∧ Admissible θ φ ∧ Varies θ φ a b ∧ Varies θ φ b c\n\ndef wishpool_target_prop : Prop :=\n  ∀ w r : ℝ, w ∈ Set.Ioo (0:ℝ) 1 → r ∈ Set.Ioc (0:ℝ) 1 →\n    IsLUB {E : ℝ | ∃ θ φ a b c, QPath θ φ a b c ∧ 0 < Dl (xs θ) a c ∧ 0 < Dl φ a c ∧\n      (b - a) / (c - a) = w ∧ Mx (xs θ) φ a b / Mx (xs θ) φ a c = r ∧\n      E = Cx (xs θ) φ a c - (Cx (xs θ) φ a b + Cx (xs θ) φ b c)} (1 - w * r)\n",
+   "target_sha256": "7295ff45c050168a65113244df88df38d30f0b74ec0b3135be722e04ccdf3205",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7295ff45c050168a65113244df88df38d30f0b74ec0b3135be722e04ccdf3205",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:43.838184369Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c3; no monotonicity assumed.",
+     "domains": "w in (0,1), r in (0,1]; admissible paths on a<b<c.",
+     "quantifiers": "For all w,r: the least upper bound over admissible paths with (b-a)/(c-a)=w and M ratio = r of C(a,c)-C(a,b)-C(b,c) equals 1-wr.",
+     "assumptions": "Both coordinates vary on [a,b], [b,c] (and [a,c]); no monotonicity.",
+     "conclusions": "sup of excess = 1-wr.",
+     "boundaries": "r=1 is included (source handles it by a separate path).",
+     "nonvacuity": "The source constructs paths in the unit square via (0,0)->(1,r)->(0,1) approaching the supremum.",
+     "why_useful": "Gives the sharp bound on triangle violation in general.",
+     "prerequisites": "Cubic-ramp path construction of the note."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp supremum of the triangle excess without monotonicity",
+     "statement": "Definitions as in the qubit volume complexity $C$ (with $M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$, $x=-\\cos\\theta$, $y=\\phi$, $C^1$ angles). Let $a<b<c$, $w=\\frac{b-a}{c-a}\\in(0,1)$, $r=M_{[a,b]}/M_{[a,c]}\\in(0,1]$. Over all admissible paths (no monotonicity) on which both coordinates vary on $[a,b]$, $[b,c]$ and $[a,c]$ and with these $w,r$, the least upper bound of $C(a,c)-C(a,b)-C(b,c)$ equals $1-wr$.",
+     "motivation": "It gives the best possible general bound on how badly the triangle inequality can fail.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), for the complexity and the triangle-inequality question of Cafaro and Schneeloch (arXiv:2612.02111v1).",
+     "contribution": "Cubic-ramp paths in the coordinate unit square going $(0,0)\\to(1,r)\\to(0,1)$ approach the value $1-wr$, and a general estimate on the area integrals shows the excess does not exceed it. The case $r=1$ uses a separate path."
+    },
+    "zh": {
+     "title": "无单调性假设时三角超出量的精确上确界",
+     "statement": "定义同量子比特体积复杂度 $C$（$M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$，$x=-\\cos\\theta$，$y=\\phi$，角度 $C^1$）。设 $a<b<c$，$w=\\frac{b-a}{c-a}\\in(0,1)$，$r=M_{[a,b]}/M_{[a,c]}\\in(0,1]$。在所有容许路径（不要求单调；两坐标在 $[a,b]$、$[b,c]$、$[a,c]$ 上都有变化）且具有这些 $w,r$ 时，$C(a,c)-C(a,b)-C(b,c)$ 的最小上界等于 $1-wr$。",
+     "motivation": "给出三角不等式失效程度的一般最优界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang（本文）证明，针对 Cafaro 与 Schneeloch（arXiv:2612.02111v1）的复杂度及其三角不等式问题。",
+     "contribution": "用三次斜坡构造坐标单位正方形中 $(0,0)\\to(1,r)\\to(0,1)$ 的路径，使超出量逼近 $1-wr$；对面积积分的一般估计表明超出量不会超过它。$r=1$ 的情形用另一条路径处理。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A self-contained sharp bound, independent of the monotone theory but needing similar ramp constructions.",
+     "zh": "自成一体的精确界，独立于单调理论，但需类似的斜坡构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsLUB (1 - w*r) of the excess over general admissible paths, with w in (0,1) and r in (0,1], matches 'sharp supremum is 1-wr' without monotonicity. Both coordinates vary on [a,b] and [b,c] via QPath, plus on [a,c], so every complexity is defined."
+   },
+   "provenance": {
+    "whole_key": "acb2d6467341dcd6721415bb689cd8e2722beecf57d605d4abf5448f03c8e3df",
+    "child_key": "7201614200f9c0be255d7af4e9cadf34f59de348b3850886699fb369a65bfaa1",
+    "whole_proposal_sha256": "4201278b171cd286136f0a4b82c296194fa3668a0431c1b47c39e6b5b59bf561",
+    "whole_audit_sha256": "f6eff0faeb4e4c3e7d2d72c29219668b8c26da8f41d7f9209853782870fd1541",
+    "proposal_sha256": "56460b011c7c75caa9d0c1e0a7b31c295301213df5336dc2b4f1e513de9ca79d",
+    "audit_sha256": "967ef9cc163092e12e1f49f7e323a15e938c2542062ec828ad3979094a8de3cc"
+   }
+  },
+  {
+   "id": "direct-7009457f9dffa443466b3467",
+   "candidate": "c5",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "11da15e490b58163352ead87ecc8cbe8f928f8202a54fd6552653fee345dba3d",
+    "bytes": 13895,
+    "locator": "quote_1: bytes 10763..10940 sha256 42e8cf8d7e2b5dcbbc4e9760b06cf29b171f7c31f44bd9f020381a90b69e7e8b"
+   },
+   "lean": "import Mathlib\n\nopen Real MeasureTheory\n\n-- Source Sec. 1: Delta_I f = max_I f - min_I f\nnoncomputable def Dl (f : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  sSup (f '' Set.Icc u v) - sInf (f '' Set.Icc u v)\n\n-- Source eq. (volume),(mean) with x = -cos theta, y = phi.\nnoncomputable def Mx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := (1/4) * Dl x u v * Dl y u v\nnoncomputable def Vbar (x y : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  (1 / (v - u)) * ∫ t in u..v, (1/4) * |x t - x u| * |y t - y u|\nnoncomputable def Cx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := 1 - Vbar x y u v / Mx x y u v\nnoncomputable def xs (θ : ℝ → ℝ) (t : ℝ) : ℝ := -Real.cos (θ t)\n\n-- Source Sec. 2: s(z) = 3z^2 - 2z^3, S(z) = s(min(1, max(0, z)))\nnoncomputable def sCub (z : ℝ) : ℝ := 3 * z ^ 2 - 2 * z ^ 3\nnoncomputable def SCub (z : ℝ) : ℝ := sCub (min 1 (max 0 z))\n\n-- Sec. 2 path with 4t replaced by t/alpha and 4(t-1) by (t-1)/beta (Sec. 5);\n-- theta = arccos(1/2 - q), phi = q.\nnoncomputable def qpath (α β : ℝ) (t : ℝ) : ℝ := SCub (t / α) - (1/2) * SCub ((t - 1) / β)\nnoncomputable def thpath (α β : ℝ) (t : ℝ) : ℝ := Real.arccos (1/2 - qpath α β t)\n\ndef wishpool_target_prop : Prop :=\n  ∀ α β : ℝ, 0 < α → α ≤ 1 → 0 < β → β ≤ 1 →\n    Cx (xs (thpath α β)) (qpath α β) 0 2 - Cx (xs (thpath α β)) (qpath α β) 0 1\n      - Cx (xs (thpath α β)) (qpath α β) 1 2 = 3/8 - (11/35) * α - (4/5) * β\n",
+   "target_sha256": "e845aea265d1e8939646d1df7043e6367ee661f6d11bb7acfb3d45407be29f72",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e845aea265d1e8939646d1df7043e6367ee661f6d11bb7acfb3d45407be29f72",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:50.305057960Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Path of Theorem 1: s(z)=3z^2-2z^3, S(z)=s(min(1,max(0,z))), q(t)=S(t/alpha)-(1/2)S((t-1)/beta), theta=arccos(1/2-q), phi=q, x=-cos theta, y=phi; C as in c1.",
+     "domains": "alpha,beta in (0,1].",
+     "quantifiers": "For all alpha,beta in (0,1].",
+     "assumptions": "0<alpha<=1, 0<beta<=1.",
+     "conclusions": "C(0,2)-C(0,1)-C(1,2)=3/8-11alpha/35-4beta/5.",
+     "boundaries": "alpha=1 and beta=1 included; alpha=beta=1/4 recovers 27/280.",
+     "nonvacuity": "alpha=beta=1/4 is Theorem 1 and gives 3/8-11/140-1/5=27/280.",
+     "why_useful": "Shows violation sign depends on the speed of the moves; a controlled family of explicit tests.",
+     "prerequisites": "Theorem 1 computations of the ramp moments."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A two-parameter family of paths with excess 3/8 minus 11 alpha/35 minus 4 beta/5",
+     "statement": "Let $s(z)=3z^2-2z^3$, $S(z)=s(\\min(1,\\max(0,z)))$, and for $\\alpha,\\beta\\in(0,1]$ let $q(t)=S(t/\\alpha)-\\tfrac12S((t-1)/\\beta)$, $\\theta=\\arccos(1/2-q)$, $\\phi=q$, $x=-\\cos\\theta$, $y=\\phi$. With $C(u,v)=1-\\bar V_I/M_I$ the qubit volume complexity ($M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$, $V_u(t)=\\tfrac14|x(t)-x(u)||y(t)-y(u)|$, $\\bar V_I$ the time average of $V_u$ over $I=[u,v]$), for all $\\alpha,\\beta\\in(0,1]$: $C(0,2)-C(0,1)-C(1,2)=\\tfrac38-\\tfrac{11}{35}\\alpha-\\tfrac45\\beta$. For $\\alpha=\\beta=\\tfrac14$ this equals $\\tfrac{27}{280}$.",
+     "motivation": "It shows how the sign of the violation depends on the speed of the moves, giving a controlled family of explicit tests.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note); it generalizes their first example, which answers the question of Cafaro and Schneeloch (arXiv:2612.02111v1).",
+     "contribution": "Replace $4t$ and $4(t-1)$ in the first example by $t/\\alpha$ and $(t-1)/\\beta$ and redo the ramp-moment integrals; the excess comes out affine in $\\alpha$ and $\\beta$."
+    },
+    "zh": {
+     "title": "超出量为 3/8 − 11α/35 − 4β/5 的双参数路径族",
+     "statement": "令 $s(z)=3z^2-2z^3$，$S(z)=s(\\min(1,\\max(0,z)))$，对 $\\alpha,\\beta\\in(0,1]$ 令 $q(t)=S(t/\\alpha)-\\tfrac12S((t-1)/\\beta)$，$\\theta=\\arccos(1/2-q)$，$\\phi=q$，$x=-\\cos\\theta$，$y=\\phi$。设 $C(u,v)=1-\\bar V_I/M_I$ 为量子比特体积复杂度（$M_I=\\tfrac14\\Delta_Ix\\,\\Delta_Iy$，$V_u(t)=\\tfrac14|x(t)-x(u)||y(t)-y(u)|$，$\\bar V_I$ 为 $V_u$ 在 $I=[u,v]$ 上的时间平均）。则对所有 $\\alpha,\\beta\\in(0,1]$：$C(0,2)-C(0,1)-C(1,2)=\\tfrac38-\\tfrac{11}{35}\\alpha-\\tfrac45\\beta$。当 $\\alpha=\\beta=\\tfrac14$ 时等于 $\\tfrac{27}{280}$。",
+     "motivation": "表明违反的符号取决于运动的快慢，给出一族可控的显式检验。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang（本文）证明；它推广了其第一个例子，该例回答了 Cafaro 与 Schneeloch（arXiv:2612.02111v1）的问题。",
+     "contribution": "把第一个例子中的 $4t$、$4(t-1)$ 换成 $t/\\alpha$、$(t-1)/\\beta$，重算斜坡矩的积分；超出量关于 $\\alpha,\\beta$ 是仿射的。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A computational generalization of the first example.",
+     "zh": "第一个例子的计算型推广。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-57cb48bfe1a8165743fde012"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "qpath is SCub(t/alpha) - (1/2) SCub((t-1)/beta), the source's replacement of 4t by t/alpha and 4(t-1) by (t-1)/beta. thpath is arccos(1/2-q), phi = q, and 1/2-q lies in [-1/2,1/2], so xs = q-1/2. The conclusion 3/8 - 11 alpha/35 - 4 beta/5 is stated for 0<alpha,beta<=1, and I checked that it gives 27/280 at alpha=beta=1/4. I also rederived the formula from the source's proof."
+   },
+   "provenance": {
+    "whole_key": "acb2d6467341dcd6721415bb689cd8e2722beecf57d605d4abf5448f03c8e3df",
+    "child_key": "2f15b5175ffaaabfcef597f44f388b96c11335b8e22ed2f9f8f6a6798529aa04",
+    "whole_proposal_sha256": "4201278b171cd286136f0a4b82c296194fa3668a0431c1b47c39e6b5b59bf561",
+    "whole_audit_sha256": "f6eff0faeb4e4c3e7d2d72c29219668b8c26da8f41d7f9209853782870fd1541",
+    "proposal_sha256": "b88eb9a9c25b18b59cfd03d3187f5df174c118c892884d7465ecc2c5b2f1cb93",
+    "audit_sha256": "356193568075a4e515df501173d779a3355df382e995b57791f2c6a2c8fb213c"
+   }
+  },
+  {
+   "id": "direct-88550e2292d93df83443cf3f",
+   "candidate": "c6",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "11da15e490b58163352ead87ecc8cbe8f928f8202a54fd6552653fee345dba3d",
+    "bytes": 13895,
+    "locator": "quote_1: bytes 11279..11384 sha256 d7b32fe4d5df27068b8f097a95b822764a1f65d8f2c5010fb7940cd09ba6bc56"
+   },
+   "lean": "import Mathlib\n\nopen Real MeasureTheory\n\n-- Source Sec. 1: normalized qubit state psi(t) = (cos(theta/2), e^{i phi} sin(theta/2)).\nnoncomputable def qpsi (θ φ : ℝ → ℝ) (t : ℝ) : Fin 2 → ℂ :=\n  ![((Real.cos (θ t / 2) : ℝ) : ℂ),\n    Complex.exp (Complex.I * ((φ t : ℝ) : ℂ)) * ((Real.sin (θ t / 2) : ℝ) : ℂ)]\n\n-- Source Thm 1 / Sec. 1: C^1 angles in the chart 0<theta<pi, evolving under one\n-- continuous Hermitian Hamiltonian (i psi' = H psi, hbar = 1).\ndef Admissible (θ φ : ℝ → ℝ) : Prop :=\n  ContDiff ℝ 1 θ ∧ ContDiff ℝ 1 φ ∧ (∀ t, 0 < θ t ∧ θ t < Real.pi) ∧\n  ∃ H : ℝ → Matrix (Fin 2) (Fin 2) ℂ, Continuous H ∧ (∀ t, (H t).IsHermitian) ∧\n    ∀ t, HasDerivAt (qpsi θ φ) (-Complex.I • ((H t).mulVec (qpsi θ φ t))) t\n\n-- Source Sec. 1: Delta_I f = max_I f - min_I f\nnoncomputable def Dl (f : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  sSup (f '' Set.Icc u v) - sInf (f '' Set.Icc u v)\n\n-- Source eq. (volume),(mean) with x = -cos theta, y = phi.\nnoncomputable def Mx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := (1/4) * Dl x u v * Dl y u v\nnoncomputable def Vbar (x y : ℝ → ℝ) (u v : ℝ) : ℝ :=\n  (1 / (v - u)) * ∫ t in u..v, (1/4) * |x t - x u| * |y t - y u|\nnoncomputable def Cx (x y : ℝ → ℝ) (u v : ℝ) : ℝ := 1 - Vbar x y u v / Mx x y u v\nnoncomputable def xs (θ : ℝ → ℝ) (t : ℝ) : ℝ := -Real.cos (θ t)\n\n-- both coordinates vary on [u,v]\ndef Varies (θ φ : ℝ → ℝ) (u v : ℝ) : Prop := 0 < Dl (xs θ) u v ∧ 0 < Dl φ u v\n\n-- general path (not nec. monotone), both coordinates vary on [a,b],[b,c]\ndef QPath (θ φ : ℝ → ℝ) (a b c : ℝ) : Prop :=\n  a < b ∧ b < c ∧ Admissible θ φ ∧ Varies θ φ a b ∧ Varies θ φ b c\n\ndef wishpool_target_prop : Prop :=\n  ∀ θ φ a b c, QPath θ φ a b c → Varies θ φ a c →\n    ((∃ k m : ℝ, k ≠ 0 ∧ ∀ t ∈ Set.Icc a c, xs θ t = k * t + m) ∨\n     (∃ k m : ℝ, k ≠ 0 ∧ ∀ t ∈ Set.Icc a c, φ t = k * t + m)) →\n    Cx (xs θ) φ a c < Cx (xs θ) φ a b + Cx (xs θ) φ b c\n",
+   "target_sha256": "9013d4d6a4d0c078fcbc7778858b40b0bfc3c05fdf3147dc1bfbda69401da505",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9013d4d6a4d0c078fcbc7778858b40b0bfc3c05fdf3147dc1bfbda69401da505",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:57.710511735Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1; the three intervals are [a,b],[b,c],[a,c].",
+     "domains": "Admissible C^1 paths on a<b<c.",
+     "quantifiers": "For all admissible paths and a<b<c: if x or y is nonconstant affine (on [a,c]) and the other varies on each of the three intervals, then C(a,c)<C(a,b)+C(b,c).",
+     "assumptions": "One coordinate x=-cos theta or y=phi is nonconstant affine on [a,c]; the other varies on [a,b],[b,c],[a,c].",
+     "conclusions": "Strict triangle inequality C(a,c) < C(a,b)+C(b,c).",
+     "boundaries": "Affine slope nonzero; affine on [a,c] only.",
+     "nonvacuity": "The Cafaro-Schneeloch example phi=nu_0 t, x=-cos(2 omega_0 t) is of this kind, as the source notes.",
+     "why_useful": "Explains the four instances in Eq. (115) of Cafaro-Schneeloch.",
+     "prerequisites": "Definitions of C; continuity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Strict triangle inequality when one coordinate is affine",
+     "statement": "Definitions as in the qubit volume complexity $C$ for $C^1$ angles $0<\\theta<\\pi$, with $x=-\\cos\\theta$, $y=\\phi$. Let $a<b<c$. If one of $x,y$ is nonconstant affine on $[a,c]$ and the other varies on each of $[a,b]$, $[b,c]$, $[a,c]$, then $C(a,c)<C(a,b)+C(b,c)$.",
+     "motivation": "It explains why the examples of Cafaro and Schneeloch (their Eq. (115)) satisfy the triangle inequality.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), explaining examples of Cafaro and Schneeloch (arXiv:2612.02111v1).",
+     "contribution": "With one coordinate affine, the area integral reduces to a one-variable expression in the other coordinate, and continuity together with the variation hypotheses yields a strict inequality."
+    },
+    "zh": {
+     "title": "一个坐标为仿射时三角不等式严格成立",
+     "statement": "定义同量子比特体积复杂度 $C$，角度 $C^1$，$0<\\theta<\\pi$，$x=-\\cos\\theta$，$y=\\phi$。设 $a<b<c$。若 $x,y$ 之一在 $[a,c]$ 上为非常值仿射函数，且另一个在 $[a,b]$、$[b,c]$、$[a,c]$ 上都有变化，则 $C(a,c)<C(a,b)+C(b,c)$。",
+     "motivation": "解释了 Cafaro 与 Schneeloch 的例子（其式 (115)）为何满足三角不等式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang（本文）证明，用以解释 Cafaro 与 Schneeloch（arXiv:2612.02111v1）的例子。",
+     "contribution": "当一个坐标为仿射时，面积积分化为关于另一坐标的单变量表达式，再利用连续性与变化性假设得到严格不等式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A positive result with a short argument; a good complement to the counterexamples.",
+     "zh": "论证较短的正面结果，是反例的良好补充。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every QPath, if x or y is a nonconstant affine function on [a,c], then C(a,c) < C(a,b)+C(b,c). This is the source's strict triangle inequality. Both coordinates vary on all three intervals, so the complexities are defined. The case is nonvacuous: it includes the Cafaro-Schneeloch example the source cites."
+   },
+   "provenance": {
+    "whole_key": "acb2d6467341dcd6721415bb689cd8e2722beecf57d605d4abf5448f03c8e3df",
+    "child_key": "e8197e621ee49991444a4da2cd62515f45d9ce3560aacf3b70c15b43a197c621",
+    "whole_proposal_sha256": "4201278b171cd286136f0a4b82c296194fa3668a0431c1b47c39e6b5b59bf561",
+    "whole_audit_sha256": "f6eff0faeb4e4c3e7d2d72c29219668b8c26da8f41d7f9209853782870fd1541",
+    "proposal_sha256": "bca14f955fd3c0601547946d94ab976295f3c79d4b1da94023e60065b1ac88c1",
+    "audit_sha256": "c007ef99e6cf426616e12ec119e5dafc473a733dfae61c55c88c20aeed316aae"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Trichotomy for T=C1+C2 relative to (L,R)",
+   "reason": "trivial_specialization_of:c2"
+  }
+ ]
+}

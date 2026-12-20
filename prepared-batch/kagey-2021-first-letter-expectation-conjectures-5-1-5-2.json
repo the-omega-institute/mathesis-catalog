@@ -1,0 +1,511 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "kagey-2021-first-letter-expectation-conjectures-5-1-5-2",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25425629-a-two-block-limit-and-proofs-of-peter-kagey-s-first-letter-conjectures",
+  "revision": "d96d8a6c21f8cff4411f7a3e79d7e2e1f3086175",
+  "tree": "c9373ca5bca306de2f552d574120d9d3e4bfd226"
+ },
+ "archive_sha256": "6762e60a8e3a33cae708394de675d4278d4d8c2b46d7ef4e4ec7a3c3a0eabc49",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25425629\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25425630\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 12530, \"sha256\": \"6762e60a8e3a33cae708394de675d4278d4d8c2b46d7ef4e4ec7a3c3a0eabc49\", \"url\": \"/api/v1/collected-papers/kagey-2021-first-letter-expectation-conjectures-5-1-5-2/files/source?version=1\"}, \"work\": \"kagey-2021-first-letter-expectation-conjectures-5-1-5-2\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-27299936a543ed5dd335a3a0",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9ea5f60b11135242d63ffa3c7cdc2699c776bd83a3dfcd1e87c63b77d5f7839e",
+    "bytes": 19458,
+    "locator": "quote_1: bytes 4013..4077 sha256 d92af95d449281c9abae6229559d1f14aa1be1f9c6128e3a79649d0373096678; quote_2: bytes 4078..4096 sha256 78fc867fa10d36f5de022354c503f7d9b99714d15fbb2cca3e0192ba473ac365"
+   },
+   "lean": "import Mathlib\n\n-- Letter at 0-based position i (values in 1..n); 0 if out of range.\ndef permVal {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : ℕ) : ℕ :=\n  if h : i < n then ((σ ⟨i, h⟩ : Fin n) : ℕ) + 1 else 0\n\n-- inv(π): pairs i<j with π(i)>π(j)\ndef invCount {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=\n  ((Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2 ∧ σ p.2 < σ p.1)).card\n\n-- M(n,k): number of permutations of [n] with k inversions (0 for k<0)\ndef Mah (n : ℕ) (k : ℤ) : ℕ :=\n  ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => (invCount σ : ℤ) = k)).card\n\n-- mean first letter over the uniform distribution on the class {π : p π}\nopen Classical in\nnoncomputable def condMean (n : ℕ) (p : Equiv.Perm (Fin n) → Prop) : ℚ :=\n  (∑ σ ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))).filter p, (permVal σ 0 : ℚ)) /\n    (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter p).card : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, k < n →\n    condMean n (fun σ => invCount σ = k) = (Mah (n + 1) (k : ℤ) : ℚ) / (Mah n (k : ℤ) : ℚ)\n",
+   "target_sha256": "b7b88c647e4eed3e354b8e1f91cd14b1158ef2d7821febf94f226e9e5f90c437",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b7b88c647e4eed3e354b8e1f91cd14b1158ef2d7821febf94f226e9e5f90c437",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:14:24.812524441Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "inv(π) = number of pairs i<j with π(i)>π(j); M(n,k) = number of permutations of [n] with k inversions, M(n,k)=0 for k<0, M(0,0)=1. Expectation is over the uniform distribution on {π in S_n : inv(π)=k}.",
+     "domains": "n,k natural numbers; π ranges over S_n; first letter π(1) in {1..n}.",
+     "quantifiers": "For all n and all k with 0<=k<n: E[π(1) | inv(π)=k] = M(n+1,k)/M(n,k).",
+     "assumptions": "0<=k<n.",
+     "conclusions": "The conditional mean of π(1) equals the rational number M(n+1,k)/M(n,k).",
+     "boundaries": "k=0 included (mean 1 = M(n+1,0)/M(n,0)); k=n-1 included; k>=n excluded.",
+     "nonvacuity": "The class is nonempty for k<n: first letter k+1 followed by the other letters increasing has k inversions (source proof). E.g. n=2,k=1: mean 2 = M(3,1)/M(2,1) = 2/1.",
+     "why_useful": "Proves Kagey's Conjecture 5.1 in closed form via deletion of the first letter.",
+     "prerequisites": "Deletion recurrence: sum_u M(r,u)q^u = prod_{i<=r}[i]_q."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Mean first letter of permutations with a fixed number of inversions",
+     "statement": "For a permutation $\\pi$ of $\\{1,\\dots,n\\}$ let $\\mathrm{inv}(\\pi)$ be the number of pairs $i<j$ with $\\pi(i)>\\pi(j)$, and let $M(n,k)$ be the number of permutations of $[n]$ with exactly $k$ inversions ($M(n,k)=0$ for $k<0$, $M(0,0)=1$). For all $n$ and all $0\\le k<n$, the mean of $\\pi(1)$ over the uniform distribution on $\\{\\pi\\in S_n:\\mathrm{inv}(\\pi)=k\\}$ equals $M(n+1,k)/M(n,k)$. The class is nonempty for $k<n$.",
+     "motivation": "Peter Kagey (arXiv:2112.05281v1, 2021, Section 5.2) conjectured closed forms for the mean first letter of a permutation at fixed inversion number or major index. This is the inversion-number case (Conjecture 5.1), a clean ratio of Mahonian numbers.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; it settles Peter Kagey's Conjecture 5.1. It uses the classical deletion recurrence, i.e. the $q$-factorial generating function $\\prod_{i\\le r}[i]_q$.",
+     "contribution": "Deleting the first letter $j$ of a permutation removes exactly $j-1$ inversions and leaves an arbitrary permutation of the remaining letters. This turns the sum of first letters into a coefficient count in the $q$-factorial generating function, which collapses to $M(n+1,k)$."
+    },
+    "zh": {
+     "title": "固定逆序数的排列的首字母均值",
+     "statement": "对 $\\{1,\\dots,n\\}$ 的排列 $\\pi$,令 $\\mathrm{inv}(\\pi)$ 为满足 $i<j$ 且 $\\pi(i)>\\pi(j)$ 的数对个数,$M(n,k)$ 为恰有 $k$ 个逆序的 $[n]$ 的排列个数($k<0$ 时 $M(n,k)=0$,$M(0,0)=1$)。对所有 $n$ 与所有 $0\\le k<n$,在 $\\{\\pi\\in S_n:\\mathrm{inv}(\\pi)=k\\}$ 上的均匀分布下,$\\pi(1)$ 的均值等于 $M(n+1,k)/M(n,k)$。当 $k<n$ 时该类非空。",
+     "motivation": "Peter Kagey(arXiv:2112.05281v1,2021,第5.2节)猜想了在固定逆序数或主指标下排列首字母均值的闭式。这是逆序数情形(猜想5.1),结果是马洪数之比的简洁形式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,解决了 Peter Kagey 的猜想5.1;用到经典的删除递推,即 $q$-阶乘生成函数 $\\prod_{i\\le r}[i]_q$。",
+     "contribution": "删去排列的首字母 $j$ 恰减少 $j-1$ 个逆序,其余字母构成任意排列。由此首字母之和化为 $q$-阶乘生成函数的系数计数,并化简为 $M(n+1,k)$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained exact identity with an elementary deletion proof; the natural entry point.",
+     "zh": "自成一体的精确恒等式,证明为初等的删除法,是自然的入手点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "invCount counts pairs p.1<p.2 with σ p.2 < σ p.1 over Fin n, matching inv; Mah is the count of permutations with k inversions (integer k, zero for negatives). condMean is the sum of first letters (permVal σ 0 = σ(0)+1) over the class divided by its size, and the target is exactly ∀ k<n, mean = Mah(n+1,k)/Mah n k. The class is nonempty (shown in the source), so the Lean division matches the source claim with no truncation issues."
+   },
+   "provenance": {
+    "whole_key": "6aa72d557d4880cdd1dd2a90116aa21d27c812c1ba0695f1c23fa26fde617e34",
+    "child_key": "7f9d12fa2853312efb157dfa5efb1fc07f11740f33c2a14662400d193bfedb7f",
+    "whole_proposal_sha256": "9586c9f0f1e79775b997753bcf54d7231061b27f8ce164bbf5b83488a4188cb3",
+    "whole_audit_sha256": "a5a70540a3ffa352048b0b34f3261568b2329909b4618615e5de1a96144f2b71",
+    "proposal_sha256": "b1f20fe69c0d0c536b82657b9ed6c2a17f22686dcdb968a4e6aa1d8506cd1df1",
+    "audit_sha256": "9166a8a2574878377827ed6e67b88613b8cc9383aacf7625263ae547ba2fda60"
+   }
+  },
+  {
+   "id": "direct-c75e800691d344f7e2c59766",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9ea5f60b11135242d63ffa3c7cdc2699c776bd83a3dfcd1e87c63b77d5f7839e",
+    "bytes": 19458,
+    "locator": "quote_1: bytes 4874..4933 sha256 701ddf50d41c222288e6d249b1d3ea952bbc16d28e42a720060df76fad006b44; quote_2: bytes 4937..4999 sha256 d0bf4886d127ea28b70b0057825c67398681e293c3cff379e53efc6d1eeb758a; quote_3: bytes 5072..5125 sha256 225e6d0e539a6594114317433b5ecd19c1a06a82c515a2267afd4ab7a24c6119"
+   },
+   "lean": "import Mathlib\n\n-- Letter at 0-based position i (values in 1..n); 0 if out of range.\ndef permVal {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : ℕ) : ℕ :=\n  if h : i < n then ((σ ⟨i, h⟩ : Fin n) : ℕ) + 1 else 0\n\n-- inv(π): pairs i<j with π(i)>π(j)\ndef invCount {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=\n  ((Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2 ∧ σ p.2 < σ p.1)).card\n\n-- M(n,k): number of permutations of [n] with k inversions (0 for k<0)\ndef Mah (n : ℕ) (k : ℤ) : ℕ :=\n  ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => (invCount σ : ℤ) = k)).card\n\n-- mean first letter over the uniform distribution on the class {π : p π}\nopen Classical in\nnoncomputable def condMean (n : ℕ) (p : Equiv.Perm (Fin n) → Prop) : ℚ :=\n  (∑ σ ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))).filter p, (permVal σ 0 : ℚ)) /\n    (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter p).card : ℚ)\n\n-- P(π(1)=j | inv π = k) under the uniform law on the inversion class\nopen Classical in\nnoncomputable def probFirstInv (n k j : ℕ) : ℝ :=\n  (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter\n      (fun σ => invCount σ = k ∧ permVal σ 0 = j)).card : ℝ) /\n    (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => invCount σ = k)).card : ℝ)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n k j : ℕ, 0 < Mah n (k : ℤ) → 1 ≤ j → j ≤ n →\n      probFirstInv n k j = (Mah (n - 1) ((k : ℤ) - j + 1) : ℝ) / (Mah n (k : ℤ) : ℝ)) ∧\n  (∀ k : ℕ, 0 < k →\n      ∃ C : ℝ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n → 0 < n →\n        |(condMean n (fun σ => invCount σ = k) : ℝ) - (1 + (k : ℝ) / n)| ≤ C / (n : ℝ) ^ 2) ∧\n  (∀ k t : ℕ, t ≤ k →\n      Filter.Tendsto\n        (fun n : ℕ => probFirstInv n k (t + 1) /\n          ((k.descFactorial t : ℝ) * ((n : ℝ) ^ t)⁻¹))\n        Filter.atTop (nhds 1))\n",
+   "target_sha256": "1ac8fd98628ff9e7904617be3839722205e3f7759f13bef45c47eb3894e5654f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1ac8fd98628ff9e7904617be3839722205e3f7759f13bef45c47eb3894e5654f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:14:31.413373410Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "inv and M(n,k) as in c1 (M(n,k)=0 for k<0). k!/(k-t)! is the falling factorial.",
+     "domains": "n,k,j,t natural numbers.",
+     "quantifiers": "(i) for all n,k,j with nonempty class and 1<=j<=n: P(π(1)=j | inv=k) = M(n-1,k-j+1)/M(n,k). (ii) for each fixed k>0 there exist C,N with |E[π(1)|inv=k] - (1+k/n)| <= C/n^2 for n>=N. (iii) for each fixed k and 0<=t<=k, P(π(1)=t+1 | inv=k) ~ k!/(k-t)! n^{-t} as n->infinity.",
+     "assumptions": "Nonempty inversion class (M(n,k)>0) for (i); k>0 for (ii); t<=k for (iii).",
+     "conclusions": "Exact point probability formula, and the stated asymptotics of the mean and of the point probabilities.",
+     "boundaries": "j=1 gives M(n-1,k)/M(n,k); k-j+1<0 gives probability 0. t=0 gives ratio ->1; k=0 excluded in (ii).",
+     "nonvacuity": "The class is nonempty for n>k (see c1). E.g. n=3,k=1: P(π(1)=2) = M(2,0)/M(3,1) = 1/2.",
+     "why_useful": "Gives the full law of the first letter at fixed inversion number and large-n expansions.",
+     "prerequisites": "Deletion count of c1; Earnest's coefficient formula M(n,k)=sum_d a_d C(n+k-d-1,k-d); M(n,k)=n^k/k!+O(n^{k-1})."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "First-letter distribution at fixed inversion number and its large-n behaviour",
+     "statement": "With $\\mathrm{inv}$ and $M(n,k)$ as above: (i) whenever $M(n,k)>0$ and $1\\le j\\le n$, $P(\\pi(1)=j\\mid\\mathrm{inv}(\\pi)=k)=M(n-1,k-j+1)/M(n,k)$ (zero if $k-j+1<0$). (ii) For fixed $k>0$ there are $C,N$ with $|E[\\pi(1)\\mid\\mathrm{inv}=k]-(1+k/n)|\\le C/n^2$ for $n\\ge N$. (iii) For fixed $k$ and $0\\le t\\le k$, $P(\\pi(1)=t+1\\mid\\mathrm{inv}=k)\\sim \\frac{k!}{(k-t)!}n^{-t}$ as $n\\to\\infty$.",
+     "motivation": "It describes the full law of the first letter at fixed inversion number, not only its mean, and gives the large-$n$ expansion.",
+     "credit": "Proved by Ma and Zhang, building on the deletion count of their Theorem 1 and Earnest's coefficient formula for $M(n,k)$.",
+     "contribution": "The point probability comes from the deletion count. The asymptotics follow from Earnest's formula $M(n,k)=\\sum_d a_d\\binom{n+k-d-1}{k-d}$ and $M(n,k)=n^k/k!+O(n^{k-1})$, which control ratios of consecutive Mahonian numbers."
+    },
+    "zh": {
+     "title": "固定逆序数下首字母的分布及其在排列长度趋于无穷时的渐近行为",
+     "statement": "沿用 $\\mathrm{inv}$、$M(n,k)$。(i)当 $M(n,k)>0$ 且 $1\\le j\\le n$ 时,$P(\\pi(1)=j\\mid\\mathrm{inv}(\\pi)=k)=M(n-1,k-j+1)/M(n,k)$($k-j+1<0$ 时为零)。(ii)对固定 $k>0$,存在 $C,N$,使 $n\\ge N$ 时 $|E[\\pi(1)\\mid\\mathrm{inv}=k]-(1+k/n)|\\le C/n^2$。(iii)对固定 $k$ 与 $0\\le t\\le k$,当 $n\\to\\infty$ 时 $P(\\pi(1)=t+1\\mid\\mathrm{inv}=k)\\sim \\frac{k!}{(k-t)!}n^{-t}$。",
+     "motivation": "它刻画了固定逆序数下首字母的完整分布而不仅是均值,并给出大 $n$ 展开。",
+     "credit": "由 Ma 与 Zhang 证明,基于其定理1的删除计数与 Earnest 的 $M(n,k)$ 系数公式。",
+     "contribution": "点概率来自删除计数;渐近式由 Earnest 公式 $M(n,k)=\\sum_d a_d\\binom{n+k-d-1}{k-d}$ 及 $M(n,k)=n^k/k!+O(n^{k-1})$ 控制相邻马洪数之比得到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A refinement of c1 that needs asymptotics of Mahonian numbers.",
+     "zh": "是 c1 的细化,需要马洪数的渐近估计。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-27299936a543ed5dd335a3a0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part (i) assumes a nonempty class and 1≤j≤n, and equates the conditional probability with Mah (n-1) (k-j+1)/Mah n k, with the argument taken in ℤ so there is no ℕ truncation. Part (ii) encodes 1+k/n+O_k(n^-2) as an existential constant and threshold for each k>0. Part (iii) encodes ~ as the ratio tending to 1 for 0≤t≤k, which is the source's asymptotic statement. All three parts of the corollary are covered."
+   },
+   "provenance": {
+    "whole_key": "6aa72d557d4880cdd1dd2a90116aa21d27c812c1ba0695f1c23fa26fde617e34",
+    "child_key": "bf3aa6b568c9e67e9c0ed45e261ea69b053ee1dfc44e3ed977f3adb2ec366637",
+    "whole_proposal_sha256": "9586c9f0f1e79775b997753bcf54d7231061b27f8ce164bbf5b83488a4188cb3",
+    "whole_audit_sha256": "a5a70540a3ffa352048b0b34f3261568b2329909b4618615e5de1a96144f2b71",
+    "proposal_sha256": "bf812aac2a910a0d29b0b9b0d891d52dd79a3d20aa726f4dc08bf617d0d68e83",
+    "audit_sha256": "df2114fbee96ed18fe17417c3bc251ed2cb460a7ab56b5594f404c3d50e715d7"
+   }
+  },
+  {
+   "id": "direct-e0d0ac93f2a956a93b3d0472",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9ea5f60b11135242d63ffa3c7cdc2699c776bd83a3dfcd1e87c63b77d5f7839e",
+    "bytes": 19458,
+    "locator": "quote_1: bytes 7092..7167 sha256 50fe8d5c125f949f96fe6b74d223313c8fdc7949ee830c35a739b189df07ec72; quote_2: bytes 7232..7291 sha256 d2d713665417c48ce8c2af05ac4cc778ece4b8dca424e28debf00a76f2c86ea1"
+   },
+   "lean": "import Mathlib\n\n-- Letter at 0-based position i (values in 1..n); 0 if out of range.\ndef permVal {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : ℕ) : ℕ :=\n  if h : i < n then ((σ ⟨i, h⟩ : Fin n) : ℕ) + 1 else 0\n\n-- inv(π): pairs i<j with π(i)>π(j)\ndef invCount {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=\n  ((Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2 ∧ σ p.2 < σ p.1)).card\n\n-- M(n,k): number of permutations of [n] with k inversions\ndef Mah (n : ℕ) (k : ℤ) : ℕ :=\n  ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => (invCount σ : ℤ) = k)).card\n\n-- Des(π): 1-indexed positions i<n with π(i)>π(i+1)\ndef desSet {n : ℕ} (σ : Equiv.Perm (Fin n)) : Finset ℕ :=\n  (Finset.Icc 1 (n - 1)).filter (fun i => permVal σ i < permVal σ (i - 1))\n\n-- maj(π): sum of descent positions\ndef majIdx {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ := ∑ i ∈ desSet σ, i\n\nopen Classical in\nnoncomputable def condMean (n : ℕ) (p : Equiv.Perm (Fin n) → Prop) : ℚ :=\n  (∑ σ ∈ (Finset.univ : Finset (Equiv.Perm (Fin n))).filter p, (permVal σ 0 : ℚ)) /\n    (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter p).card : ℚ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 0 < k →\n    ∃ P Q : Polynomial ℤ, P.Monic ∧ Q.Monic ∧ P.natDegree = k + 1 ∧ Q.natDegree = k ∧\n      ∀ n : ℕ, k ≤ n →\n        0 < ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => majIdx σ = k)).card →\n          condMean n (fun σ => majIdx σ = k) =\n              ((P.eval (n : ℤ) : ℤ) : ℚ) / (((k : ℚ) + 1) * ((Q.eval (n : ℤ) : ℤ) : ℚ)) ∧\n            Q.eval (n : ℤ) = (k.factorial : ℤ) * (Mah n (k : ℤ) : ℤ)\n",
+   "target_sha256": "41ade60109674371d0f663ca626df450ad46aa26898f4cd5e09e3baeb865d3e5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "41ade60109674371d0f663ca626df450ad46aa26898f4cd5e09e3baeb865d3e5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:14:39.663734427Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Des(π) = positions i<n with π(i)>π(i+1); maj(π) = sum of the elements of Des(π); M(n,k) = number of permutations of [n] with k inversions; C_k(n) = number of permutations in S_n of major index k. Expectation is over the uniform law on the major-index-k class.",
+     "domains": "k>0 natural; P_k,Q_k integer polynomials; n>=k natural.",
+     "quantifiers": "For all k>0, there exist monic P,Q in Z[X] of degrees k+1 and k such that for every n>=k with C_k(n)>0: E[π(1)|maj=k] = P(n)/((k+1)Q(n)) and Q(n) = k!*M(n,k).",
+     "assumptions": "k>0; n>=k; the major-index class is nonempty.",
+     "conclusions": "Existence of the polynomials with the stated monicity, degrees, rational formula and Q_k(n)=k!M(n,k).",
+     "boundaries": "n=k allowed; the classes (n,k)=(1,1),(2,2) are empty and excluded by C_k(n)>0.",
+     "nonvacuity": "k=1: P=n^2+n-2, Q=n-1 (Example in source); n=3 gives P(3)/(2Q(3)) = 10/4 = 5/2, matching the class {213, 312} with first letters 2 and 3.",
+     "why_useful": "Proves Kagey's Conjecture 5.2: a closed rational-function form for the mean first letter at fixed major index.",
+     "prerequisites": "Inclusion-exclusion over descent sets, block counts B_T(n,a), Stanley Prop. 1.4.1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Mean first letter at fixed major index as a rational function of n",
+     "statement": "Let $\\mathrm{Des}(\\pi)=\\{i<n:\\pi(i)>\\pi(i+1)\\}$, $\\mathrm{maj}(\\pi)=\\sum_{i\\in\\mathrm{Des}(\\pi)}i$, $M(n,k)$ the number of permutations of $[n]$ with $k$ inversions, and $C_k(n)$ the number with major index $k$. For every $k>0$ there are monic $P_k,Q_k\\in\\mathbb Z[X]$ of degrees $k+1$ and $k$ such that for every $n\\ge k$ with $C_k(n)>0$, $E[\\pi(1)\\mid\\mathrm{maj}(\\pi)=k]=\\frac{P_k(n)}{(k+1)Q_k(n)}$, and $Q_k(n)=k!\\,M(n,k)$.",
+     "motivation": "Peter Kagey (arXiv:2112.05281v1, 2021, Section 5.2) conjectured closed forms for the mean first letter at fixed inversion number or major index. This is the major-index case (Conjecture 5.2).",
+     "credit": "Proved by Ma and Zhang; it settles Peter Kagey's Conjecture 5.2, using Stanley's descent-set counting (Prop. 1.4.1).",
+     "contribution": "Deleting the first letter and counting increasing blocks, the class is decomposed by descent sets using inclusion-exclusion with block counts $B_T(n,a)$. The resulting sums are polynomial in $n$, and the denominator is identified with $k!\\,M(n,k)$."
+    },
+    "zh": {
+     "title": "固定主指标下首字母均值是排列长度的有理函数",
+     "statement": "令 $\\mathrm{Des}(\\pi)=\\{i<n:\\pi(i)>\\pi(i+1)\\}$,$\\mathrm{maj}(\\pi)=\\sum_{i\\in\\mathrm{Des}(\\pi)}i$,$M(n,k)$ 为恰有 $k$ 个逆序的 $[n]$ 的排列数,$C_k(n)$ 为主指标为 $k$ 的排列数。对每个 $k>0$,存在首一整系数多项式 $P_k,Q_k$,次数分别为 $k+1$ 与 $k$,使得对每个满足 $C_k(n)>0$ 的 $n\\ge k$,有 $E[\\pi(1)\\mid\\mathrm{maj}(\\pi)=k]=\\frac{P_k(n)}{(k+1)Q_k(n)}$,且 $Q_k(n)=k!\\,M(n,k)$。",
+     "motivation": "Peter Kagey(arXiv:2112.05281v1,2021,第5.2节)猜想了在固定逆序数或主指标下首字母均值的闭式。这是主指标情形(猜想5.2)。",
+     "credit": "由 Ma 与 Zhang 证明,解决了 Peter Kagey 的猜想5.2,用到 Stanley 的下降集计数(命题1.4.1)。",
+     "contribution": "删去首字母并计数递增块,用容斥按下降集分解该类,涉及块计数 $B_T(n,a)$。所得和式为 $n$ 的多项式,分母被识别为 $k!\\,M(n,k)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Main result for major index; needs descent-set inclusion-exclusion.",
+     "zh": "主指标的主要结果,需要下降集容斥。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "desSet is correct: 1-indexed position i is a descent iff permVal σ i < permVal σ (i-1), and the range is Icc 1 (n-1). The statement is ∀ k>0 ∃ monic P,Q over ℤ of degrees k+1 and k such that for all n≥k with nonempty maj=k class, the mean equals P(n)/((k+1)Q(n)) and Q(n)=k!·M(n,k). This is exactly the source theorem, with the polynomials depending only on k. The precedence of → and ∧ groups the equation and the Q identity as the conclusion."
+   },
+   "provenance": {
+    "whole_key": "6aa72d557d4880cdd1dd2a90116aa21d27c812c1ba0695f1c23fa26fde617e34",
+    "child_key": "509ddf6a93f40824739ad50f9e1a028c7ff849fda7790d041a8781bdcf582878",
+    "whole_proposal_sha256": "9586c9f0f1e79775b997753bcf54d7231061b27f8ce164bbf5b83488a4188cb3",
+    "whole_audit_sha256": "a5a70540a3ffa352048b0b34f3261568b2329909b4618615e5de1a96144f2b71",
+    "proposal_sha256": "5da9fcba9d7ff8bfb2f037999a588dbd6928191c301f4a337114d0bb3f829c8f",
+    "audit_sha256": "98461e919689b8afbf5be815b7c115e185fe6444b276886804c654178cb93bbe"
+   }
+  },
+  {
+   "id": "direct-ff9b852c16d153dcd01e7a5d",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9ea5f60b11135242d63ffa3c7cdc2699c776bd83a3dfcd1e87c63b77d5f7839e",
+    "bytes": 19458,
+    "locator": "quote_1: bytes 10906..10979 sha256 c2454b2867086fd09e8e217cc1d2a29207f427b5e1f473bd2e3b30fe3b27697a; quote_2: bytes 11122..11157 sha256 4aca476b2cf85d59e1051089e5a47a1469cd635e07a9b6c43a398f092129cfff"
+   },
+   "lean": "import Mathlib\n\n-- Letter at 0-based position i (values in 1..n); 0 if out of range.\ndef permVal {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : ℕ) : ℕ :=\n  if h : i < n then ((σ ⟨i, h⟩ : Fin n) : ℕ) + 1 else 0\n\n-- Des(π): 1-indexed positions i<n with π(i)>π(i+1)\ndef desSet {n : ℕ} (σ : Equiv.Perm (Fin n)) : Finset ℕ :=\n  (Finset.Icc 1 (n - 1)).filter (fun i => permVal σ i < permVal σ (i - 1))\n\n-- maj(π): sum of descent positions\ndef majIdx {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ := ∑ i ∈ desSet σ, i\n\n-- P(π(1)/n > x | maj π = k) under the uniform law on the major-index class\nopen Classical in\nnoncomputable def survMaj (n k : ℕ) (x : ℝ) : ℝ :=\n  (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter\n      (fun σ => majIdx σ = k ∧ x < (permVal σ 0 : ℝ) / n)).card : ℝ) /\n    (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => majIdx σ = k)).card : ℝ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 0 < k →\n    (∀ x : ℝ, 0 ≤ x → x ≤ 1 →\n      Filter.Tendsto (fun n : ℕ => survMaj n k x) Filter.atTop (nhds ((1 - x) ^ k))) ∧\n    (∃ C : ℝ, ∀ n : ℕ, k ≤ n → 0 < n →\n      0 < ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => majIdx σ = k)).card →\n        ∀ x : ℝ, 0 ≤ x → x ≤ 1 → |survMaj n k x - (1 - x) ^ k| ≤ C / (n : ℝ))\n",
+   "target_sha256": "b9e06fc81de7a7f2cc136cdb505888ad00232f5429bf3c8331b4a62d55e587a8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b9e06fc81de7a7f2cc136cdb505888ad00232f5429bf3c8331b4a62d55e587a8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:14:48.501202526Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "maj as in c3. Survival function S_n(x) = P(π(1)/n > x | maj(π)=k) under the uniform law on the class.",
+     "domains": "k>0 fixed natural; x real in [0,1]; n>=k natural.",
+     "quantifiers": "For each k>0: (a) for each x in [0,1], S_n(x) -> (1-x)^k as n->infinity; (b) there is C (depending on k) with |S_n(x)-(1-x)^k| <= C/n for all n>=k with nonempty class and all x in [0,1].",
+     "assumptions": "k>0; nonempty class in (b).",
+     "conclusions": "Convergence in distribution of π(1)/n to Beta(1,k) (survival (1-x)^k), with uniform O(1/n) error.",
+     "boundaries": "x=0 and x=1 included (S_n(1)=0 since π(1)<=n). The nonempty-class hypothesis in (b) avoids 0/0.",
+     "nonvacuity": "The class is nonempty for n>k (source), so the statement is nontrivial.",
+     "why_useful": "Identifies the limiting law of the first letter at fixed major index.",
+     "prerequisites": "Inclusion-exclusion formula (eq. sieve), block counts, C_k(n)=n^k/k!+O(n^{k-1})."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Beta(1,k) limit of the scaled first letter at fixed major index",
+     "statement": "Fix $k>0$ and let $S_n(x)=P(\\pi(1)/n>x\\mid\\mathrm{maj}(\\pi)=k)$ under the uniform law on permutations of $[n]$ with major index $k$. Then (a) $S_n(x)\\to(1-x)^k$ for every $x\\in[0,1]$, i.e. $\\pi(1)/n$ converges in distribution to Beta$(1,k)$; and (b) there is $C=C(k)$ with $|S_n(x)-(1-x)^k|\\le C/n$ for all $x\\in[0,1]$ and all $n\\ge k$ with nonempty class.",
+     "motivation": "It identifies the limiting shape of the first letter at fixed major index, complementing the exact mean in c3.",
+     "credit": "Proved by Ma and Zhang.",
+     "contribution": "From the inclusion-exclusion (sieve) formula and block counts, together with $C_k(n)=n^k/k!+O(n^{k-1})$, the survival function is shown to equal $(1-x)^k$ up to an $O(1/n)$ error, uniformly in $x$."
+    },
+    "zh": {
+     "title": "固定主指标下标度首字母的 Beta(1,k) 极限",
+     "statement": "固定 $k>0$,令 $S_n(x)=P(\\pi(1)/n>x\\mid\\mathrm{maj}(\\pi)=k)$,概率取自主指标为 $k$ 的 $[n]$ 的排列上的均匀分布。则(a)对每个 $x\\in[0,1]$,$S_n(x)\\to(1-x)^k$,即 $\\pi(1)/n$ 依分布收敛于 Beta$(1,k)$;(b)存在 $C=C(k)$,使对所有 $x\\in[0,1]$ 及类非空的 $n\\ge k$,$|S_n(x)-(1-x)^k|\\le C/n$。",
+     "motivation": "它给出固定主指标下首字母的极限形状,补充 c3 中的精确均值。",
+     "credit": "由 Ma 与 Zhang 证明。",
+     "contribution": "由容斥(筛)公式与块计数,加上 $C_k(n)=n^k/k!+O(n^{k-1})$,证明生存函数等于 $(1-x)^k$,误差对 $x$ 一致为 $O(1/n)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Asymptotic refinement building on the sieve formula behind c3.",
+     "zh": "基于 c3 背后筛公式的渐近细化。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-e0d0ac93f2a956a93b3d0472"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "survMaj is P(π(1)/n > x | maj=k) under the uniform law on the class. Pointwise convergence to (1-x)^k for x∈[0,1] is equivalent to convergence in distribution to the continuous Beta(1,k) law. The uniform bound C/n over all x∈[0,1] and n≥k with nonempty class is the stated O_k(1/n). Both claims in the corollary are covered."
+   },
+   "provenance": {
+    "whole_key": "6aa72d557d4880cdd1dd2a90116aa21d27c812c1ba0695f1c23fa26fde617e34",
+    "child_key": "f71e3f086a21711be1436728a621d313621227ccb1feeaded839148d7404cdbe",
+    "whole_proposal_sha256": "9586c9f0f1e79775b997753bcf54d7231061b27f8ce164bbf5b83488a4188cb3",
+    "whole_audit_sha256": "a5a70540a3ffa352048b0b34f3261568b2329909b4618615e5de1a96144f2b71",
+    "proposal_sha256": "e09a2a1ce8aafbdee29b937e7e09b98cd1708942002d6e535da0691b60deac25",
+    "audit_sha256": "614d84a1028be0ad54badc5c57fa9be0e5de1681745ddc4de2a3d8308237cef6"
+   }
+  },
+  {
+   "id": "direct-a3491906f8637c77b731967b",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9ea5f60b11135242d63ffa3c7cdc2699c776bd83a3dfcd1e87c63b77d5f7839e",
+    "bytes": 19458,
+    "locator": "quote_1: bytes 12080..12131 sha256 2630fadeb670796b0d9067e3f342816bc78c7e0827af7e2a7b25f6de9fae820a; quote_2: bytes 12194..12262 sha256 61b8ae900592c701a6ba6bbf931a46b22a92d3fb4aa067769f6f74c6565074a0; quote_3: bytes 12317..12385 sha256 435d328fcd7ed2ce87e2713252aaae4fd642c16c4508a8b7c6e582f4de274a60"
+   },
+   "lean": "import Mathlib\n\n-- Letter at 0-based position i (values in 1..n); 0 if out of range.\ndef permVal {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : ℕ) : ℕ :=\n  if h : i < n then ((σ ⟨i, h⟩ : Fin n) : ℕ) + 1 else 0\n\ndef invCount {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=\n  ((Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2 ∧ σ p.2 < σ p.1)).card\n\n-- M(n,k)\ndef Mah (n : ℕ) (k : ℤ) : ℕ :=\n  ((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => (invCount σ : ℤ) = k)).card\n\ndef desSet {n : ℕ} (σ : Equiv.Perm (Fin n)) : Finset ℕ :=\n  (Finset.Icc 1 (n - 1)).filter (fun i => permVal σ i < permVal σ (i - 1))\n\ndef majIdx {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ := ∑ i ∈ desSet σ, i\n\n-- A: permutations listing a k-subset increasingly followed by its complement\n-- increasingly, i.e. increasing on positions 1..k and on positions k+1..n.\ndef twoBlock {n : ℕ} (k : ℕ) (σ : Equiv.Perm (Fin n)) : Prop :=\n  (∀ i j : Fin n, i < j → j.val < k → σ i < σ j) ∧\n  (∀ i j : Fin n, i < j → k ≤ i.val → σ i < σ j)\n\n-- total variation distance between uniform laws on A and on C = {maj = k}\nopen Classical in\nnoncomputable def tvDist (n k : ℕ) : ℝ :=\n  (1 / 2) * ∑ σ : Equiv.Perm (Fin n),\n    |(if twoBlock k σ then\n        1 / (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (twoBlock k)).card : ℝ)\n      else 0) -\n     (if majIdx σ = k then\n        1 / (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun τ => majIdx τ = k)).card : ℝ)\n      else 0)|\n\n-- P(Des π = {k} | maj π = k)\nopen Classical in\nnoncomputable def probSingleDes (n k : ℕ) : ℝ :=\n  (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter\n      (fun σ => desSet σ = {k} ∧ majIdx σ = k)).card : ℝ) /\n    (((Finset.univ : Finset (Equiv.Perm (Fin n))).filter (fun σ => majIdx σ = k)).card : ℝ)\n\ndef wishpool_target_prop : Prop :=\n  (∀ n k : ℕ, 1 ≤ k → k < n →\n    tvDist n k = 1 - (((n.choose k : ℕ) : ℝ) - 1) / max ((n.choose k : ℕ) : ℝ) (Mah n (k : ℤ) : ℝ) ∧\n    probSingleDes n k = (((n.choose k : ℕ) : ℝ) - 1) / (Mah n (k : ℤ) : ℝ)) ∧\n  (∀ (kk : ℕ → ℕ) (c : ℝ), 0 ≤ c → (∀ n, 2 ≤ n → 1 ≤ kk n ∧ kk n < n) →\n    Filter.Tendsto (fun n : ℕ => (kk n : ℝ) / Real.sqrt n) Filter.atTop (nhds c) →\n    Filter.Tendsto (fun n : ℕ => tvDist n (kk n)) Filter.atTop (nhds (1 - Real.exp (-(c ^ 2)))) ∧\n    Filter.Tendsto (fun n : ℕ => probSingleDes n (kk n)) Filter.atTop (nhds (Real.exp (-(c ^ 2))))) ∧\n  (∀ kk : ℕ → ℕ, (∀ n, 2 ≤ n → 1 ≤ kk n ∧ kk n < n) →\n    Filter.Tendsto (fun n : ℕ => (kk n : ℝ) / Real.sqrt n) Filter.atTop Filter.atTop →\n    Filter.Tendsto (fun n : ℕ => tvDist n (kk n)) Filter.atTop (nhds 1) ∧\n    Filter.Tendsto (fun n : ℕ => probSingleDes n (kk n)) Filter.atTop (nhds 0)) ∧\n  (∀ k : ℕ, 1 ≤ k → k ≤ 2 → ∀ n : ℕ, k < n → tvDist n k = 1 / ((n.choose k : ℕ) : ℝ)) ∧\n  (∀ k : ℕ, 3 ≤ k → ∃ C : ℝ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n    |tvDist n k - (k : ℝ) * ((k : ℝ) - 2) / n| ≤ C / (n : ℝ) ^ 2)\n",
+   "target_sha256": "db540f727bf834f5a6448a0da185ebf25c75950dad31016dc62a8fe80e4bc5cb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "db540f727bf834f5a6448a0da185ebf25c75950dad31016dc62a8fe80e4bc5cb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:14:56.488205396Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For 1<=k<n, A = set of permutations obtained by listing a k-subset in increasing order followed by its complement in increasing order (|A| = C(n,k) = N); C = permutations of major index k, |C| = M(n,k); delta_{n,k} = total variation distance (half the sum of absolute differences of point masses) between the uniform laws on A and C.",
+     "domains": "n,k naturals with 1<=k<n; c in [0,infinity].",
+     "quantifiers": "(1) for all 1<=k<n: delta = 1-(N-1)/max{N,M(n,k)} and P(Des(π)={k} | maj(π)=k) = (N-1)/M(n,k). (2) for any sequence k=k(n) with 1<=k<n and k/sqrt(n)->c in [0,infinity): delta -> 1-e^{-c^2} and the probability -> e^{-c^2}; if k/sqrt(n)->infinity: delta->1 and probability->0. (3) fixed k=1,2: delta=1/N for n>k; fixed k>=3: delta = k(k-2)/n + O_k(n^{-2}).",
+     "assumptions": "1<=k<n.",
+     "conclusions": "Exact formulas, the sharp transition at k ~ c sqrt(n), and the fixed-k expansions.",
+     "boundaries": "c=0 included (limits 0 and 1); c=infinity treated separately. For fixed k in (3), n>k.",
+     "nonvacuity": "A is nonempty (N>=n) and C is nonempty for these n,k; e.g. n=3,k=1: N=3, M=2, delta = 1-2/3 = 1/3 = 1/N.",
+     "why_useful": "Shows precisely when two increasing blocks essentially describe the major-index class.",
+     "prerequisites": "Mahonian generating function, Earnest's coefficient formula, union bound and Taylor estimates."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Two-block comparison with the major-index class: total variation distance",
+     "statement": "For $1\\le k<n$ let $A$ be the set of permutations formed by a $k$-subset of $[n]$ in increasing order followed by its complement in increasing order ($|A|=\\binom nk=N$), $C$ the set of permutations of major index $k$ ($|C|=M(n,k)$), and $\\delta_{n,k}$ the total variation distance between the uniform laws on $A$ and on $C$. Then (1) $\\delta_{n,k}=1-\\frac{N-1}{\\max\\{N,M(n,k)\\}}$ and $P(\\mathrm{Des}(\\pi)=\\{k\\}\\mid\\mathrm{maj}=k)=(N-1)/M(n,k)$. (2) If $k/\\sqrt n\\to c\\in[0,\\infty)$ then $\\delta\\to1-e^{-c^2}$ and the probability tends to $e^{-c^2}$; if $k/\\sqrt n\\to\\infty$ then $\\delta\\to1$ and the probability tends to $0$. (3) For fixed $k=1,2$ and $n>k$, $\\delta=1/N$; for fixed $k\\ge3$, $\\delta=k(k-2)/n+O_k(n^{-2})$.",
+     "motivation": "It quantifies how well two increasing blocks describe permutations of a given major index, with a sharp transition at $k\\asymp\\sqrt n$.",
+     "credit": "Proved by Ma and Zhang; uses Earnest's coefficient formula.",
+     "contribution": "The exact formula comes from comparing the $N-1$ one-descent permutations with $M(n,k)$ via the Mahonian generating function. Union bounds and Taylor estimates based on Earnest's formula give the $\\sqrt n$ threshold and the fixed-$k$ expansions."
+    },
+    "zh": {
+     "title": "与主指标类的两块比较:全变差距离",
+     "statement": "对 $1\\le k<n$,令 $A$ 为由 $[n]$ 的某个 $k$ 元子集按递增排列后接其补集按递增排列所得排列之集($|A|=\\binom nk=N$),$C$ 为主指标为 $k$ 的排列之集($|C|=M(n,k)$),$\\delta_{n,k}$ 为 $A$ 与 $C$ 上均匀分布的全变差距离。则(1)$\\delta_{n,k}=1-\\frac{N-1}{\\max\\{N,M(n,k)\\}}$,且 $P(\\mathrm{Des}(\\pi)=\\{k\\}\\mid\\mathrm{maj}=k)=(N-1)/M(n,k)$。(2)若 $k/\\sqrt n\\to c\\in[0,\\infty)$,则 $\\delta\\to1-e^{-c^2}$,该概率趋于 $e^{-c^2}$;若 $k/\\sqrt n\\to\\infty$,则 $\\delta\\to1$,概率趋于 $0$。(3)固定 $k=1,2$ 且 $n>k$ 时 $\\delta=1/N$;固定 $k\\ge3$ 时 $\\delta=k(k-2)/n+O_k(n^{-2})$。",
+     "motivation": "它量化了两个递增块对给定主指标排列的刻画程度,并在 $k\\asymp\\sqrt n$ 处有尖锐相变。",
+     "credit": "由 Ma 与 Zhang 证明;用到 Earnest 系数公式。",
+     "contribution": "通过马洪生成函数比较 $N-1$ 个单下降排列与 $M(n,k)$ 得精确公式;再基于 Earnest 公式用并集界与泰勒估计得出 $\\sqrt n$ 阈值及固定 $k$ 展开。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Combines exact counting with delicate uniform asymptotics in $k(n)$; the hardest target.",
+     "zh": "把精确计数与关于 $k(n)$ 的精细一致渐近结合,是最难的目标。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-e0d0ac93f2a956a93b3d0472"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "twoBlock (increasing on the first k positions and on the last n-k positions) is exactly the set of a k-subset in increasing order followed by its complement in increasing order, and its size is C(n,k). tvDist is half the L1 distance between the uniform laws on A and on {maj=k}. The exact formulas hold for 1≤k<n, and the c<∞, c=∞, k=1,2 and fixed k≥3 clauses reproduce the source, including the sequence k(n) with k/√n→c. For fixed k≥3 the O(n^-2) is encoded as an existential constant and threshold. The claim is fully covered."
+   },
+   "provenance": {
+    "whole_key": "6aa72d557d4880cdd1dd2a90116aa21d27c812c1ba0695f1c23fa26fde617e34",
+    "child_key": "a6930d5f0f38fe04603d1556613509b6a0a340c975979d16e61212a85d369cf5",
+    "whole_proposal_sha256": "9586c9f0f1e79775b997753bcf54d7231061b27f8ce164bbf5b83488a4188cb3",
+    "whole_audit_sha256": "a5a70540a3ffa352048b0b34f3261568b2329909b4618615e5de1a96144f2b71",
+    "proposal_sha256": "5bfe3fb23274675b1ad9966c9839f48bb0bb2a13cd3f94d175756a3b9f104c66",
+    "audit_sha256": "44e88cfb32aceeeeb706923989dea588b45609074c03677f94deec02d6a160d6"
+   }
+  },
+  {
+   "id": "direct-257a74ee44c19d9793b8182a",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "9ea5f60b11135242d63ffa3c7cdc2699c776bd83a3dfcd1e87c63b77d5f7839e",
+    "bytes": 19458,
+    "locator": "quote_1: bytes 14146..14218 sha256 c24e61b83d38fc582ff56507676cad70cadc20fbd0c11de2bcadcb135e1b8874; quote_2: bytes 14219..14272 sha256 64fcc42a050f5811bb043203ada5f945370b79c1c2109d54ebcca7b3d66a53f4"
+   },
+   "lean": "import Mathlib\n\n-- a_d = [q^d] ∏_{i≥1} (1 - q^i); factors with i > d do not affect the coefficient of q^d.\nnoncomputable def pentCoeff (d : ℕ) : ℤ :=\n  (∏ i ∈ Finset.Icc 1 d, (1 - Polynomial.X ^ i : Polynomial ℤ)).coeff d\n\n-- Q_k(X) = k! M(X,k) = Σ_{d=0}^k a_d · k!/(k-d)! · ∏_{i<k-d} (X+i)\n-- (using r! C(X+r-1, r) = ∏_{i<r}(X+i), with r = k-d); Q_0 = 1.\nnoncomputable def mahPoly (k : ℕ) : Polynomial ℚ :=\n  ∑ d ∈ Finset.range (k + 1),\n    Polynomial.C ((pentCoeff d : ℚ) * (k.descFactorial d : ℚ)) * ascPochhammer ℚ (k - d)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, ∃ p : Polynomial ℚ, p.natDegree = 2 * m ∧\n    p.coeff (2 * m) = 1 / ((2 : ℚ) ^ m * (m.factorial : ℚ)) ∧\n    ∀ k : ℕ, m ≤ k → (mahPoly k).coeff (k - m) = p.eval (k : ℚ)\n",
+   "target_sha256": "167bd296c8964d4f63de44b254dfe34ad85bd6dc582691ca67193697b0d5f495",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "167bd296c8964d4f63de44b254dfe34ad85bd6dc582691ca67193697b0d5f495",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:15:03.597937297Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a_d = [q^d] prod_{i>=1}(1-q^i). Q_k(X) = k!*M(X,k) = sum_{d=0}^k a_d * k!/(k-d)! * prod_{i<k-d}(X+i) (source eq. mahonian-polynomial times k!, using r! C(X+r-1,r) = prod_{i<r}(X+i)), with Q_0=1; it agrees with k!M(n,k) for n>=max(1,k).",
+     "domains": "m,k naturals; coefficients rational.",
+     "quantifiers": "For every m>=0 there is a rational polynomial p of degree 2m with leading coefficient 1/(2^m m!) such that for all k>=m, [X^{k-m}]Q_k(X) = p(k).",
+     "assumptions": "k>=m.",
+     "conclusions": "The m-th diagonal [X^{k-m}]Q_k is a polynomial in k of degree 2m with leading coefficient 1/(2^m m!).",
+     "boundaries": "m=0: p=1. k=m included.",
+     "nonvacuity": "m=1: (k^2-3k)/2; m=2 and m=3 given explicitly in the source.",
+     "why_useful": "Proves the diagonal conjecture for the coefficient triangle A342645.",
+     "prerequisites": "Earnest's coefficient formula; elementary symmetric polynomials of 0..k-1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Diagonals of the Mahonian coefficient triangle are polynomial in k",
+     "statement": "Let $a_d=[q^d]\\prod_{i\\ge1}(1-q^i)$ and $Q_k(X)=\\sum_{d=0}^k a_d\\frac{k!}{(k-d)!}\\prod_{i<k-d}(X+i)$ (so $Q_k(n)=k!\\,M(n,k)$ for $n\\ge\\max(1,k)$; $Q_0=1$). For every $m\\ge0$ there is a rational polynomial $p$ of degree $2m$ with leading coefficient $1/(2^m m!)$ such that $[X^{k-m}]Q_k(X)=p(k)$ for all $k\\ge m$.",
+     "motivation": "These coefficients form the triangle of OEIS A342645, whose diagonals Kagey conjectured to be polynomial in $k$.",
+     "credit": "Proved by Ma and Zhang using Earnest's formula; the diagonal conjecture is Kagey's.",
+     "contribution": "Expanding Earnest's formula, each diagonal coefficient is a finite combination of elementary symmetric polynomials of $0,\\dots,k-1$ with falling-factorial weights, hence polynomial in $k$. Tracking the top terms gives degree $2m$ and leading coefficient $1/(2^m m!)$."
+    },
+    "zh": {
+     "title": "马洪系数三角形的各条对角线是对角线编号的多项式",
+     "statement": "令 $a_d=[q^d]\\prod_{i\\ge1}(1-q^i)$,$Q_k(X)=\\sum_{d=0}^k a_d\\frac{k!}{(k-d)!}\\prod_{i<k-d}(X+i)$(故 $n\\ge\\max(1,k)$ 时 $Q_k(n)=k!\\,M(n,k)$;$Q_0=1$)。对每个 $m\\ge0$,存在次数为 $2m$、首项系数为 $1/(2^m m!)$ 的有理系数多项式 $p$,使得对所有 $k\\ge m$,$[X^{k-m}]Q_k(X)=p(k)$。",
+     "motivation": "这些系数构成 OEIS A342645 的三角形,Kagey 猜想其对角线是 $k$ 的多项式。",
+     "credit": "由 Ma 与 Zhang 借助 Earnest 公式证明;对角线猜想为 Kagey 所提。",
+     "contribution": "展开 Earnest 公式,每条对角线系数是 $0,\\dots,k-1$ 的初等对称多项式以降阶乘为权的有限组合,故为 $k$ 的多项式;追踪最高次项得次数 $2m$ 与首项系数 $1/(2^m m!)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Purely algebraic and independent of the probabilistic statements.",
+     "zh": "纯代数性质,独立于概率类结论。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "pentCoeff d is the coefficient of q^d in ∏_{i≤d}(1-q^i), which equals a_d because larger factors do not affect q^d. mahPoly k = Σ a_d·k!/(k-d)!·∏_{i<k-d}(X+i), which is k! times the source's formula (using r!·C(X+r-1,r) = ascPochhammer r), and gives 1 at k=0. The statement gives, for each m, a rational polynomial p of degree 2m with leading coefficient 1/(2^m m!) agreeing with [X^{k-m}]Q_k for all k≥m. This is the source corollary, and k-d, k-m are safe since d,m≤k."
+   },
+   "provenance": {
+    "whole_key": "6aa72d557d4880cdd1dd2a90116aa21d27c812c1ba0695f1c23fa26fde617e34",
+    "child_key": "0ecc178a3d8dcb7d08eb3328677967eef8d100d93438fa73d3a219e38dc77da5",
+    "whole_proposal_sha256": "9586c9f0f1e79775b997753bcf54d7231061b27f8ce164bbf5b83488a4188cb3",
+    "whole_audit_sha256": "a5a70540a3ffa352048b0b34f3261568b2329909b4618615e5de1a96144f2b71",
+    "proposal_sha256": "d028fdda6195575f4068f2f15c88184ebc1b37992d21f3233176eb7d9d06df43",
+    "audit_sha256": "2dcca163c274375ee53a444bf34c135f647fdbbf1bad712956b5121a218899b9"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

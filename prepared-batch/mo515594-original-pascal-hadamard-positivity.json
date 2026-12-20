@@ -1,0 +1,267 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mo515594-original-pascal-hadamard-positivity",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25424449-sign-laws-for-vsp-s-pascal-minors-extending-mcilwain-s-refutation",
+  "revision": "ee504927731788b2d8b4929796adc1ca0741d8e6",
+  "tree": "9c09aab9ed7b08e06b88eb6b7b0bf881faaef4ed"
+ },
+ "archive_sha256": "a4b0a13412355ef884aca960b58e4e5936d35a2f3b35f688636cc6aac22a1ef1",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25424449\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25424450\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9594, \"sha256\": \"a4b0a13412355ef884aca960b58e4e5936d35a2f3b35f688636cc6aac22a1ef1\", \"url\": \"/api/v1/collected-papers/mo515594-original-pascal-hadamard-positivity/files/source?version=3\"}, \"work\": \"mo515594-original-pascal-hadamard-positivity\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-1ebb8627651e77eed215894c",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "57a25446e435f101e84caf74bc5222a1c300cfb1362641b59862997f40bbd312",
+    "bytes": 13372,
+    "locator": "quote_1: bytes 3131..3423 sha256 8efeaf7fa6d8ee934724f18aa49a222c6c82b189ff4e8b56a3e065042374f208"
+   },
+   "lean": "import Mathlib\n\n-- Hadamard power of Pascal minor: det [binom(rows i, cols j)^r], real power r (source: Theorem, D(r))\nnoncomputable def pascalMinor3 (rows cols : Fin 3 → ℕ) (r : ℝ) : ℝ :=\n  Matrix.det (fun i j : Fin 3 => ((Nat.choose (rows i) (cols j) : ℝ) ^ r))\n\ndef wishpool_target_prop : Prop :=\n  ∀ d e f a b c : ℕ, d < e → e < f → f < a → a < b → b < c →\n    ∃! ρ : ℝ, (0 < ρ ∧ ρ < 1 ∧ pascalMinor3 ![a, b, c] ![d, e, f] ρ = 0) ∧\n      deriv (pascalMinor3 ![a, b, c] ![d, e, f]) ρ ≠ 0 ∧\n      (∀ r : ℝ, 0 < r → r < ρ → pascalMinor3 ![a, b, c] ![d, e, f] r < 0) ∧\n      (∀ r : ℝ, ρ < r → 0 < pascalMinor3 ![a, b, c] ![d, e, f] r)\n",
+   "target_sha256": "a06ea25e4879d95db322ba7c0b41deb7ffa70453a568e0a791fbdcf838ead61a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a06ea25e4879d95db322ba7c0b41deb7ffa70453a568e0a791fbdcf838ead61a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:22:44.337682305Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "D(r) = det of the 3x3 matrix with entries binom(i,j)^r, i in (a,b,c) rows, j in (d,e,f) columns, r real, binom(i,j) a positive integer (since each row index exceeds each column index), real power. A zero is simple if D'(rho) != 0.",
+     "domains": "d,e,f,a,b,c natural numbers; r, rho real.",
+     "quantifiers": "For all integers 0<=d<e<f<a<b<c: there exists a unique rho in (0,1) with D(rho)=0; D'(rho)!=0; for all r with 0<r<rho, D(r)<0; for all r>rho, D(r)>0.",
+     "assumptions": "0<=d<e<f<a<b<c integers.",
+     "conclusions": "Unique zero rho in (0,1), simple; D<0 on (0,rho), D>0 on (rho,infinity).",
+     "boundaries": "Uniqueness is within (0,1) as stated, which with the sign statement means rho is the only positive zero. Zero exponent not included; d=0 allowed.",
+     "nonvacuity": "Rows (3,4,5), columns (0,1,2) is an instance (Corollary), with zero in (1/9,1/5).",
+     "why_useful": "Gives the exact sign pattern, refuting strict positivity of separated minors for small exponents, and a threshold exponent for order three.",
+     "prerequisites": "Secant slope / mean value argument, Laguerre rule of signs for exponential sums, normalization of Fallat-Johnson-Sokal."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sign law for separated three-by-three Pascal minors under entrywise powers",
+     "statement": "Let $0\\le d<e<f<a<b<c$ be integers. Since every row index exceeds every column index, each $\\binom{i}{j}$ with $i\\in\\{a,b,c\\}$, $j\\in\\{d,e,f\\}$ is a positive integer. For real $r$ let $D(r)=\\det\\big[\\binom{i}{j}^{r}\\big]$ with rows $(a,b,c)$ and columns $(d,e,f)$. Then there is a unique $\\rho\\in(0,1)$ with $D(\\rho)=0$; this zero is simple, i.e. $D'(\\rho)\\neq 0$; $D(r)<0$ for all $0<r<\\rho$; and $D(r)>0$ for all $r>\\rho$. (Hence $\\rho$ is the only positive zero. The case $d=0$ is allowed.)",
+     "motivation": "VSP asked on MathOverflow (question 515594) whether separated minors of the Pascal matrix remain strictly positive after taking positive real Hadamard (entrywise) powers. McIlwain gave a negative answer; this theorem gives the exact sign pattern in order three, showing that every separated 3x3 minor changes sign at a single threshold exponent in (0,1).",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending McIlwain's refutation of VSP's question and using the zero-counting approach of Fallat, Johnson and Sokal.",
+     "contribution": "Secant-slope (mean value) arguments give the two signs of D near the ends of the exponent range. A zero count for exponential sums (Laguerre's rule of signs, with the normalization of Fallat-Johnson-Sokal) shows D has exactly one positive zero, and that it is simple. Together these give the unique simple zero in (0,1) with negative sign before it and positive sign after it."
+    },
+    "zh": {
+     "title": "分离型三阶Pascal子式在逐项幂下的符号规律",
+     "statement": "设 $0\\le d<e<f<a<b<c$ 为整数。由于每个行指标都大于每个列指标，对 $i\\in\\{a,b,c\\}$、$j\\in\\{d,e,f\\}$，$\\binom{i}{j}$ 均为正整数。对实数 $r$，令 $D(r)=\\det\\big[\\binom{i}{j}^{r}\\big]$，行为 $(a,b,c)$，列为 $(d,e,f)$。则存在唯一的 $\\rho\\in(0,1)$ 使 $D(\\rho)=0$；该零点是单零点，即 $D'(\\rho)\\neq 0$；对所有 $0<r<\\rho$ 有 $D(r)<0$；对所有 $r>\\rho$ 有 $D(r)>0$。（因此 $\\rho$ 是唯一的正零点。允许 $d=0$。）",
+     "motivation": "VSP 在 MathOverflow（问题 515594）上询问：Pascal 矩阵的分离型子式在取正实数 Hadamard（逐项）幂后是否仍严格为正。McIlwain 给出了否定回答；本定理给出三阶情形的精确符号规律：每个分离型三阶子式在 (0,1) 内恰有一个阈值指数处变号。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，推广了 McIlwain 对 VSP 问题的否定回答，并采用了 Fallat、Johnson 与 Sokal 的零点计数方法。",
+     "contribution": "利用割线斜率（中值）论证得到 D 在指数范围两端的符号。再用指数和的零点计数（Laguerre 符号规则，结合 Fallat-Johnson-Sokal 的归一化）证明 D 恰有一个正零点且为单零点。由此得到 (0,1) 内唯一的单零点，其之前为负、之后为正。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "General order-three theorem; its proof needs secant-slope and exponential-sum zero-counting tools, so it is a good second step after the explicit example.",
+     "zh": "这是一般的三阶定理，证明需要割线斜率与指数和零点计数工具，适合在显式例子之后作为第二步。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The matrix det of Nat.choose casts to the real power r, with rows (a,b,c) and columns (d,e,f), matches D(r). Hypotheses d<e<f<a<b<c over ℕ match the source (0≤d is automatic). Simplicity is encoded as deriv ≠ 0, which also forces differentiability, and the sign clauses on (0,rho) and (rho,∞) are exactly as stated."
+   },
+   "provenance": {
+    "whole_key": "95fcb1a482146b0f41bb4e1a9a5f8ac9023fbc686f20ed764ca7e7641e94dc4f",
+    "child_key": "80a07f8084262e568769b674d7ebcddf3eee94f4487badad84f5c7f063948ff6",
+    "whole_proposal_sha256": "f90e7dcfa2e21c38965739bc48527b6ec0b8d29594c70b0eee6166d91fa96c2b",
+    "whole_audit_sha256": "2a174b1a00a8a646772bc3ac39d6dd1a8845c0ebf350cb549693ac5eb0b0c39a",
+    "proposal_sha256": "6d9ae55f401d158d4660c13cb834f96d62464d798d89a66cb499c09cffb081b0",
+    "audit_sha256": "d87e70fa821621187b04eac860b41f6ba1bedcb0aff792ae9a289baf2ec96e79"
+   }
+  },
+  {
+   "id": "direct-ac61c4672dc4b4f26a6c917a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "57a25446e435f101e84caf74bc5222a1c300cfb1362641b59862997f40bbd312",
+    "bytes": 13372,
+    "locator": "quote_1: bytes 6943..7062 sha256 f2c1ad09e1a727ab409aa8a81202e6e7a5d3c67eb506eeeb53eb95e59e7828b5"
+   },
+   "lean": "import Mathlib\n\n-- D(r) for rows (3,4,5), columns (0,1,2) (source: Corollary)\nnoncomputable def pascalMinor3 (rows cols : Fin 3 → ℕ) (r : ℝ) : ℝ :=\n  Matrix.det (fun i j : Fin 3 => ((Nat.choose (rows i) (cols j) : ℝ) ^ r))\n\ndef wishpool_target_prop : Prop :=\n  (∃ ρ : ℝ, 1/9 < ρ ∧ ρ < 1/5 ∧ pascalMinor3 ![3, 4, 5] ![0, 1, 2] ρ = 0 ∧\n    ∀ r : ℝ, 0 < r → pascalMinor3 ![3, 4, 5] ![0, 1, 2] r = 0 → r = ρ) ∧\n  pascalMinor3 ![3, 4, 5] ![0, 1, 2] (1/10) < -(30 / 10^6)\n",
+   "target_sha256": "09bc3be7d384cb86f7116c5e4a7b29bd1d52c422e6dc7b83ca25b010fb6462ad",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "09bc3be7d384cb86f7116c5e4a7b29bd1d52c422e6dc7b83ca25b010fb6462ad",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:22:51.952991886Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "D(r)=det[binom(i,j)^r] for rows 3,4,5 and columns 0,1,2, equal to 40^r+18^r+15^r-2*30^r-12^r.",
+     "domains": "r real.",
+     "quantifiers": "There exists rho in (1/9,1/5) with D(rho)=0 and every positive zero equals rho; and D(1/10) < -30/10^6.",
+     "assumptions": "None.",
+     "conclusions": "Unique positive zero lies strictly in (1/9,1/5); D(1/10) < -30/10^6.",
+     "boundaries": "Open interval endpoints excluded.",
+     "nonvacuity": "Concrete numeric instance; verified by integer certificate in the paper.",
+     "why_useful": "Gives an exact counterexample to strict positivity of separated Pascal minors at r=1/10.",
+     "prerequisites": "Theorem on thresholds (c1), concavity/convexity of secant slopes, exact integer comparisons."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Explicit negative witness for rows 3, 4, 5 and columns 0, 1, 2",
+     "statement": "Let $D(r)=\\det\\big[\\binom{i}{j}^{r}\\big]$ with rows $i=3,4,5$ and columns $j=0,1,2$, which equals $40^r+18^r+15^r-2\\cdot 30^r-12^r$ for real $r$. Then there is $\\rho\\in(1/9,1/5)$ (open interval) with $D(\\rho)=0$, every positive zero of $D$ equals $\\rho$, and $D(1/10)<-30/10^6$.",
+     "motivation": "It gives a fully explicit, integer-certified counterexample to strict positivity of separated Pascal minors under a Hadamard power, here at exponent $r=1/10$, sharpening McIlwain's negative witness at $r=1/8$.",
+     "credit": "Haobo Ma and Wenlin Zhang; builds on McIlwain's negative witness at r=1/8.",
+     "contribution": "The location of the zero follows from the sign theorem for separated three-by-three minors together with explicit evaluations at the endpoints of the interval. The bound $D(1/10)<-30/10^6$ is certified by exact integer comparisons, with concavity/convexity of secant slopes controlling the intermediate steps."
+    },
+    "zh": {
+     "title": "行 3,4,5、列 0,1,2 的显式负值见证",
+     "statement": "令 $D(r)=\\det\\big[\\binom{i}{j}^{r}\\big]$，行 $i=3,4,5$，列 $j=0,1,2$，对实数 $r$ 它等于 $40^r+18^r+15^r-2\\cdot 30^r-12^r$。则存在 $\\rho\\in(1/9,1/5)$（开区间）使 $D(\\rho)=0$，$D$ 的每个正零点都等于 $\\rho$，并且 $D(1/10)<-30/10^6$。",
+     "motivation": "它给出了分离型 Pascal 子式在 Hadamard 幂下不严格为正的完全显式、由整数验证的反例（指数 $r=1/10$），改进了 McIlwain 在 $r=1/8$ 处的负值见证。",
+     "credit": "Haobo Ma 与 Wenlin Zhang；建立在 McIlwain 在 r=1/8 处的负值见证之上。",
+     "contribution": "零点的位置由分离型三阶子式的符号定理加上区间端点处的显式计算得到。界 $D(1/10)<-30/10^6$ 由精确的整数比较验证，中间步骤用割线斜率的凹凸性控制。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A concrete one-variable inequality about $40^r+18^r+15^r-2\\cdot30^r-12^r$ that a newcomer can check directly with integer arithmetic.",
+     "zh": "这是关于 $40^r+18^r+15^r-2\\cdot30^r-12^r$ 的具体一元不等式，新手可直接用整数运算验证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-1ebb8627651e77eed215894c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean gives a rho in (1/9,1/5) that is a zero of D for rows (3,4,5), columns (0,1,2), and every positive zero equals rho. This is the 'unique positive zero lies in (1/9,1/5)' of the source. It also gives D(1/10) < -(30/10^6), which is the stated bound. The definitions are the same as in c1 and nothing is weakened or added."
+   },
+   "provenance": {
+    "whole_key": "95fcb1a482146b0f41bb4e1a9a5f8ac9023fbc686f20ed764ca7e7641e94dc4f",
+    "child_key": "da1b79df97a68beab1bdde9a52d558d8e991991754f3d931fda092da3cbae086",
+    "whole_proposal_sha256": "f90e7dcfa2e21c38965739bc48527b6ec0b8d29594c70b0eee6166d91fa96c2b",
+    "whole_audit_sha256": "2a174b1a00a8a646772bc3ac39d6dd1a8845c0ebf350cb549693ac5eb0b0c39a",
+    "proposal_sha256": "226dcd4df957337bbbcc5a047dd31c0dbe56ce9b3d72b1365f8dfdb28be006cc",
+    "audit_sha256": "bbfdd51756082f82af78d3006f7ac6c18cd270ffa11770e734ea8e61296f536c"
+   }
+  },
+  {
+   "id": "direct-e8984eb8ef55359a3c65e51b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "57a25446e435f101e84caf74bc5222a1c300cfb1362641b59862997f40bbd312",
+    "bytes": 13372,
+    "locator": "quote_1: bytes 9335..9547 sha256 da3adc225bb5e038c1d2e1194fb105ed7befb7421f0fe691cd189c65eab74557"
+   },
+   "lean": "import Mathlib\n\n-- Pascal minor with Hadamard power r on index lists alpha, beta (source: Proposition)\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℝ, 2 ≤ r → ∀ (k : ℕ) (α β : Fin k → ℕ), StrictMono α → StrictMono β →\n    (∀ i, β i ≤ α i) →\n    0 < Matrix.det (fun i j : Fin k => ((Nat.choose (α i) (β j) : ℝ) ^ r))\n",
+   "target_sha256": "21b62c720e83b5a450007230b3a94542dad491e92a346499c6bca7bd3aabae47",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "21b62c720e83b5a450007230b3a94542dad491e92a346499c6bca7bd3aabae47",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:22:58.750816336Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Pascal minor: det[binom(alpha_i,beta_j)^r]_{i,j=1..k}, real power of the entry; binom(i,j)=0 for j>i (and 0^r=0 for r>0).",
+     "domains": "r real >= 2; k natural; alpha,beta strictly increasing lists of natural numbers of length k.",
+     "quantifiers": "For all real r>=2, all k, all strictly increasing alpha,beta : Fin k -> N with beta_i<=alpha_i for all i: det > 0.",
+     "assumptions": "r>=2; alpha, beta strictly increasing; beta_i<=alpha_i.",
+     "conclusions": "The minor is strictly positive; in particular separated minors (beta_k<alpha_1) are positive.",
+     "boundaries": "k=0 gives det of empty matrix =1>0. Entries with beta_j>alpha_i are 0^r=0 (r>=2>0).",
+     "nonvacuity": "Any alpha=beta (diagonal-dominant) or separated lists satisfy the hypotheses.",
+     "why_useful": "Uniform range r>=2 of strict positivity in every order, complementing McIlwain's non-uniform large r result.",
+     "prerequisites": "Kabluchko-Marynych Le Roy series factorization (Props 6.2-6.3), Cauchy-Binet and bidiagonal total nonnegativity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Strict positivity of Pascal minors under entrywise powers at least two",
+     "statement": "For a real number $r\\ge 2$, a natural number $k$, and strictly increasing lists $\\alpha=(\\alpha_1<\\dots<\\alpha_k)$ and $\\beta=(\\beta_1<\\dots<\\beta_k)$ of natural numbers with $\\beta_i\\le\\alpha_i$ for every $i$, the Pascal minor $\\det\\big[\\binom{\\alpha_i}{\\beta_j}^{r}\\big]_{i,j=1}^{k}$ is strictly positive. Here $\\binom{n}{m}=0$ for $m>n$ and $0^r=0$ for $r>0$. In particular every separated minor (all column indices less than all row indices) is positive. For $k=0$ the empty determinant is $1>0$.",
+     "motivation": "It shows strict positivity of Pascal minors under Hadamard powers holds uniformly for all exponents $r\\ge 2$ and in every order, complementing McIlwain's result for large exponents, which was not uniform, and the order-three sign-change picture for small exponents.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Kabluchko and Marynych's real-rootedness results for the Le Roy series (their Propositions 6.2 and 6.3); it complements McIlwain's large-exponent result.",
+     "contribution": "The Le Roy series factorization of Kabluchko and Marynych is used to write the Hadamard power of the Pascal matrix as a product of totally nonnegative factors. Cauchy-Binet expansion and total nonnegativity of bidiagonal matrices then give nonnegativity of the minors, and the condition $\\beta_i\\le\\alpha_i$ ensures at least one strictly positive term, giving strict positivity."
+    },
+    "zh": {
+     "title": "指数不小于二时 Pascal 子式在逐项幂下的严格正性",
+     "statement": "设实数 $r\\ge 2$，自然数 $k$，以及自然数的严格递增列 $\\alpha=(\\alpha_1<\\dots<\\alpha_k)$ 与 $\\beta=(\\beta_1<\\dots<\\beta_k)$，且对每个 $i$ 有 $\\beta_i\\le\\alpha_i$。则 Pascal 子式 $\\det\\big[\\binom{\\alpha_i}{\\beta_j}^{r}\\big]_{i,j=1}^{k}$ 严格为正。这里当 $m>n$ 时 $\\binom{n}{m}=0$，且 $r>0$ 时 $0^r=0$。特别地，每个分离型子式（所有列指标都小于所有行指标）都为正。当 $k=0$ 时空行列式为 $1>0$。",
+     "motivation": "它表明 Pascal 子式在 Hadamard 幂下的严格正性对所有指数 $r\\ge 2$ 和所有阶数一致成立，补充了 McIlwain 关于大指数的（非一致）结果，以及小指数下三阶子式变号的图景。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，使用了 Kabluchko 与 Marynych 关于 Le Roy 级数实根性的结果（其命题 6.2 与 6.3）；补充了 McIlwain 的大指数结果。",
+     "contribution": "利用 Kabluchko-Marynych 的 Le Roy 级数分解，把 Pascal 矩阵的 Hadamard 幂写成全非负因子的乘积。再由 Cauchy-Binet 展开及双对角矩阵的全非负性得到子式的非负性，条件 $\\beta_i\\le\\alpha_i$ 保证至少有一个严格为正的项，从而得到严格正性。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Holds in every order and relies on external real-rootedness results for the Le Roy series plus total nonnegativity machinery, so it is the hardest target.",
+     "zh": "该结论对所有阶数成立，并依赖 Le Roy 级数实根性的外部结果及全非负性工具，是最难的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For all real r≥2, all k, and all strictly increasing alpha, beta : Fin k → ℕ with beta_i ≤ alpha_i, the Lean states 0 < det of choose(alpha_i,beta_j)^r. This is the proposition. Real.rpow gives 0^r=0 for r≠0, matching binom=0 for j>i. The k=0 case is trivially true, as in the source. The 'in particular separated minors' clause is a direct corollary and is not separately needed."
+   },
+   "provenance": {
+    "whole_key": "95fcb1a482146b0f41bb4e1a9a5f8ac9023fbc686f20ed764ca7e7641e94dc4f",
+    "child_key": "34572d5b26ef1d275259bebfd4be7be5a0dbc9db75bb63c1b12506886d613379",
+    "whole_proposal_sha256": "f90e7dcfa2e21c38965739bc48527b6ec0b8d29594c70b0eee6166d91fa96c2b",
+    "whole_audit_sha256": "2a174b1a00a8a646772bc3ac39d6dd1a8845c0ebf350cb549693ac5eb0b0c39a",
+    "proposal_sha256": "403e1185992bb284bab636a11fe9aee1275c233b3742055c99f461e0ea47544e",
+    "audit_sha256": "de5a323b6cfaa4d29d27b542d8184751fb5a32b7270aca0a7dc4d8d3da4a461e"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

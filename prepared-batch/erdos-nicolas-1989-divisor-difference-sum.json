@@ -1,0 +1,280 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "erdos-nicolas-1989-divisor-difference-sum",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25427951-proof-of-the-erdos-nicolas-conjecture-on-reciprocal-divisor-gaps",
+  "revision": "2075127c3950765eafe64dc57b7fd670c5d8f491",
+  "tree": "1064225a729f8927e43fa0d57e18a762d545f864"
+ },
+ "archive_sha256": "9b837ca9c87f689ddd897c89ae1977904ae987b927246ccc966868ca71bfcfbd",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25427951\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25427952\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8973, \"sha256\": \"9b837ca9c87f689ddd897c89ae1977904ae987b927246ccc966868ca71bfcfbd\", \"url\": \"/api/v1/collected-papers/erdos-nicolas-1989-divisor-difference-sum/files/source?version=2\"}, \"work\": \"erdos-nicolas-1989-divisor-difference-sum\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-130337ef0b4d967a01843264",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "89ba4c727a775eb7f570152ce05e22ad33e3abd942423dd088f136cccf6830e8",
+    "bytes": 13738,
+    "locator": "quote_1: bytes 2678..2891 sha256 f7c2d8081870e23f9cc59c82aeab0389c8f0a3cdea4594cfbb7521f3fbcf6eef"
+   },
+   "lean": "import Mathlib\n\n-- Source: \\widehat H(n)=\\sum_{1\\le i<j\\le\\tau(n)} 1/(d_j-d_i), sum over unordered pairs of distinct divisors.\nnoncomputable def Hhat (n : ℕ) : ℝ :=\n  ∑ x ∈ (n.divisors ×ˢ n.divisors).filter (fun x => x.1 < x.2), 1 / ((x.2 : ℝ) - (x.1 : ℝ))\n\nnoncomputable def tauR (n : ℕ) : ℝ := (n.divisors.card : ℝ)\n\n-- The exceptional set \\mathcal E.\ndef exSet : Finset ℕ := {12,24,60,120,180,240,360,420,720,840,1260,1680,2520,5040}\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 0 < n →\n    (n ∈ exSet → tauR n < Hhat n ∧ Hhat n < (8/7 : ℝ) * tauR n) ∧\n    (n ∉ exSet → Hhat n < tauR n)\n",
+   "target_sha256": "c14ac3435dc907db8972fb06708ec5418f5fb6e52e254745a99fcf1c15a8c6be",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c14ac3435dc907db8972fb06708ec5418f5fb6e52e254745a99fcf1c15a8c6be",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:34.002902850Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$\\tau(n)$ is the number of positive divisors of $n$. $\\widehat H(n)=\\sum_{1\\le i<j\\le\\tau(n)} 1/(d_j-d_i)$ where $1=d_1<\\dots<d_{\\tau(n)}=n$ are the divisors of $n$ (sum over unordered pairs of distinct divisors, each once). $\\mathcal E=\\{12,24,60,120,180,240,360,420,720,840,1260,1680,2520,5040\\}$.",
+     "domains": "$n$ is a positive integer; $\\widehat H(n)$ is a rational (real) number.",
+     "quantifiers": "For all positive integers $n$: if $n\\in\\mathcal E$ then $\\tau(n)<\\widehat H(n)<\\frac87\\tau(n)$; if $n\\notin\\mathcal E$ then $\\widehat H(n)<\\tau(n)$.",
+     "assumptions": "None beyond $n\\ge1$.",
+     "conclusions": "Exactly the two-case inequality above. Consequently 5040 is the largest exception, the inequality $\\widehat H(n)<\\tau(n)$ holds for all $n>5040$ (the Erdős–Nicolas conjecture), and $\\widehat H(n)=\\tau(n)$ never occurs.",
+     "boundaries": "n=1: no pairs, $\\widehat H(1)=0<1=\\tau(1)$. Primes: one pair, $1/(p-1)<2$. Both strict inequalities on $\\mathcal E$ are included; equality is excluded everywhere.",
+     "nonvacuity": "The exceptional set is nonempty, e.g. $n=12$ has divisors 1,2,3,4,6,12 and $\\widehat H(12)>6$, as reported by Erdős–Nicolas and checked in the paper's verify.py; non-exceptional n such as 1 or primes make the second case non-vacuous.",
+     "why_useful": "Settles the Erdős–Nicolas conjecture (1989) with an exact threshold 5040 and determines all fourteen exceptions, with an explicit upper bound 8/7 tau(n) on the exceptional excess.",
+     "prerequisites": "Two-block splitting lemma with positive semidefinite kernel (Lemma 2), tables of exponent/prime thresholds, and finite computer verification (verify.py); Tenenbaum's inequality is cited only as background."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Classification of integers whose reciprocal divisor-gap sum exceeds the number of divisors",
+     "statement": "For a positive integer $n$ let $\\tau(n)$ be the number of its divisors and let $1=d_1<\\dots<d_{\\tau(n)}=n$ be the divisors. Define $\\widehat H(n)=\\sum_{1\\le i<j\\le\\tau(n)}\\frac1{d_j-d_i}$, the sum over unordered pairs of distinct divisors, each pair once. Let $\\mathcal E=\\{12,24,60,120,180,240,360,420,720,840,1260,1680,2520,5040\\}$. Then for every positive integer $n$: if $n\\in\\mathcal E$ then $\\tau(n)<\\widehat H(n)<\\frac87\\tau(n)$; if $n\\notin\\mathcal E$ then $\\widehat H(n)<\\tau(n)$. Hence 5040 is the last exception, $\\widehat H(n)<\\tau(n)$ for all $n>5040$, and equality $\\widehat H(n)=\\tau(n)$ never occurs. (For $n=1$ there are no pairs and $\\widehat H(1)=0<1$.)",
+     "motivation": "Erdős and Nicolas studied sums of reciprocal differences of divisors and conjectured that this pair-sum stays below the divisor count once $n$ is large. The question asks how far the divisor count controls a natural measure of how closely divisors cluster.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The conjecture is due to Erdős and Nicolas (1989); the list of exceptions agrees with OEIS A330076.",
+     "contribution": "For $n=p^a m$ the divisors are split into two blocks (the divisors of $n/p$ and the $p^a$-multiples of divisors of $m$), and the cross-interaction is bounded by a positive semidefinite kernel up to a short-range error that is computed explicitly. This gives a test (the two-block lemma) that reduces the bound for $n$ to bounds for smaller integers. Tables of exponent and prime thresholds plus a finite computer verification close the argument and identify the fourteen exceptions exactly."
+    },
+    "zh": {
+     "title": "倒数因子间隔之和超过因子个数的整数的分类",
+     "statement": "对正整数 $n$,令 $\\tau(n)$ 为其正因子个数,$1=d_1<\\dots<d_{\\tau(n)}=n$ 为其全部因子。定义 $\\widehat H(n)=\\sum_{1\\le i<j\\le\\tau(n)}\\frac1{d_j-d_i}$,即对不同因子的无序对求和,每对只计一次。令 $\\mathcal E=\\{12,24,60,120,180,240,360,420,720,840,1260,1680,2520,5040\\}$。则对每个正整数 $n$:若 $n\\in\\mathcal E$,则 $\\tau(n)<\\widehat H(n)<\\frac87\\tau(n)$;若 $n\\notin\\mathcal E$,则 $\\widehat H(n)<\\tau(n)$。因此 5040 是最后一个例外,对所有 $n>5040$ 有 $\\widehat H(n)<\\tau(n)$,且等式 $\\widehat H(n)=\\tau(n)$ 永不成立。(当 $n=1$ 时没有因子对,$\\widehat H(1)=0<1$。)",
+     "motivation": "Erdős 与 Nicolas 研究了因子倒数差之和,并猜想当 $n$ 充分大时这一对和始终小于因子个数。该问题考察因子个数在多大程度上控制因子聚集程度这一自然度量。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该猜想由 Erdős 与 Nicolas(1989)提出;例外列表与 OEIS A330076 一致。",
+     "contribution": "对 $n=p^a m$,将因子分成两个块(即 $n/p$ 的因子与 $m$ 的因子的 $p^a$ 倍),并用半正定核加上显式计算的短程误差来控制块间相互作用,得到一个判别法(两块引理),把 $n$ 的界归结为更小整数的界。再借助指数与素数阈值表和有限的计算机验证完成论证,并精确确定十四个例外。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the headline theorem; its statement is elementary, but the proof needs the two-block lemma and finite computation.",
+     "zh": "这是论文的主定理,陈述初等,但证明需要两块引理和有限计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-137e61c16ebf699dfc1aa418"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Hhat sums 1/(y-x) over divisor pairs with x<y, cast to ℝ, which is exactly the unordered-pair sum over 1≤i<j≤τ(n); no truncated subtraction. exSet is the source's list of fourteen integers, and the two cases and strict inequalities (τ<H<8/7 τ on E, H<τ elsewhere) are quantified over all n>0 as in Theorem 1."
+   },
+   "provenance": {
+    "whole_key": "6c0e0b70113964277ee6fb90f41fef0d6259fcd1ec90817c895e23b12bb77278",
+    "child_key": "96fd8f68a6bbe63d79b45cdc15a96fcd05bda15006b7d8cb4492f82a7e7d59ea",
+    "whole_proposal_sha256": "f208358d4adc9a5ac67c8dd0ed2e685d9e274513bf730f26e103054bc26f7f40",
+    "whole_audit_sha256": "aac360fb9e28c5e48ef4883fe631df972ee47a68d6631a5e57c821197ef46c19",
+    "proposal_sha256": "85276504fac6022a5f12a0c9d73585862c3c55ebf0b942210600a2e5bf8de7e5",
+    "audit_sha256": "1d94625b9d3e6090824e123b401580aad19499d8f7e854d0f2f73253f3b80761"
+   }
+  },
+  {
+   "id": "direct-137e61c16ebf699dfc1aa418",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "89ba4c727a775eb7f570152ce05e22ad33e3abd942423dd088f136cccf6830e8",
+    "bytes": 13738,
+    "locator": "quote_1: bytes 3828..3958 sha256 a014de437acfc80449800d291aacd5210971d9f3bca0e682f8d70d9ee7dde991"
+   },
+   "lean": "import Mathlib\n\n-- Source: \\widehat H(n)=\\sum_{1\\le i<j\\le\\tau(n)} 1/(d_j-d_i), sum over unordered pairs of distinct divisors.\nnoncomputable def Hhat (n : ℕ) : ℝ :=\n  ∑ x ∈ (n.divisors ×ˢ n.divisors).filter (fun x => x.1 < x.2), 1 / ((x.2 : ℝ) - (x.1 : ℝ))\n\nnoncomputable def tauR (n : ℕ) : ℝ := (n.divisors.card : ℝ)\n\n-- Source: w(r) = (L-r)_+^2/(L^2 r), r>0.\nnoncomputable def wK (L : ℕ) (r : ℝ) : ℝ := (max ((L : ℝ) - r) 0) ^ 2 / ((L : ℝ) ^ 2 * r)\n\n-- Source: f(r) = \\sum_{k\\in\\mathbb Z} w(|r-kp|), for r not divisible by p (finitely many nonzero terms).\nnoncomputable def fK (L p : ℕ) (r : ℕ) : ℝ := ∑' k : ℤ, wK L |(r : ℝ) - (k : ℝ) * (p : ℝ)|\n\ndef wishpool_target_prop : Prop :=\n  ∀ (p a m n L : ℕ) (b F : ℝ),\n    p.Prime → 1 ≤ a → ¬ p ∣ m → n = p ^ a * m → 0 < L →\n    Hhat m / tauR m ≤ b →\n    Hhat (n / p) / ((a : ℝ) * tauR m) ≤ b →\n    (1 / tauR m) * ∑ d ∈ m.divisors, fK L p d ≤ F →\n    0 < (a : ℝ) + 1 - b - a * b / p - F →\n    4 * a * (b + 1 / (L : ℝ)) * (b / p + 1 / (L : ℝ)) < ((a : ℝ) + 1 - b - a * b / p - F) ^ 2 →\n    Hhat n < tauR n\n",
+   "target_sha256": "1e5be142c1944df86922537fb96622f213c3b4cf29948342b85aab318ea8770c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1e5be142c1944df86922537fb96622f213c3b4cf29948342b85aab318ea8770c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:41.103135810Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$n=p^a m$ with $p$ prime, $a\\ge1$, $p\\nmid m$; $t=\\tau(m)$. $L$ is a positive integer; $w(r)=(L-r)_+^2/(L^2 r)$ for $r>0$ with $x_+=\\max(x,0)$; for $r\\not\\equiv0 \\pmod p$, $f(r)=\\sum_{k\\in\\mathbb Z}w(|r-kp|)$ (finitely many nonzero terms). $F$ is any real with $F\\ge\\frac1t\\sum_{d\\mid m}f(d)$. $G=a+1-b-ab/p-F$. $\\widehat H$ as in the main theorem.",
+     "domains": "$p,a,m,n,L$ natural numbers with $p$ prime, $a\\ge1$, $L\\ge1$; $b,F$ real numbers.",
+     "quantifiers": "For all $p,a,m,L,b,F$ (with $n=p^am$): if the stated hypotheses hold then $\\widehat H(n)<\\tau(n)$.",
+     "assumptions": "$\\widehat H(m)/t\\le b$ and $\\widehat H(n/p)/(at)\\le b$ (the standing hypotheses of Section 2: both blocks have average at most $b$); $F\\ge\\frac1t\\sum_{d\\mid m}f(d)$; $G>0$; $G^2>4a(b+1/L)(b/p+1/L)$.",
+     "conclusions": "$\\widehat H(n)<\\tau(n)=(a+1)t$.",
+     "boundaries": "Strict inequalities in the hypotheses (G>0 and strict square inequality) and in the conclusion. $a=1$ is allowed. $m=1$ is allowed (t=1).",
+     "nonvacuity": "The hypotheses are satisfied in the paper's proof, e.g. in the tables of Section 3 where (a,L) are listed for each b and p (such as p=2, b=8/7, a=28, L=8), and the closing induction applies the lemma with b=8/7 or b=1.",
+     "why_useful": "It is the engine of the proof: it reduces the pair-sum bound for n to bounds for the smaller integers m and n/p plus a computable short-range correction F.",
+     "prerequisites": "Positive semidefiniteness of the tent-kernel K via the integral representation, Cauchy–Schwarz for the Gram kernel, dilation by p scaling gaps."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Two-block test lemma: a sufficient condition for the reciprocal-gap sum to be below the divisor count",
+     "statement": "Let $p$ be prime, $a\\ge1$, $m$ a positive integer with $p\\nmid m$, $n=p^a m$, $t=\\tau(m)$, so $\\tau(n)=(a+1)t$. Let $L\\ge1$ be an integer, $w(r)=(L-r)_+^2/(L^2 r)$ for $r>0$ (with $x_+=\\max(x,0)$), and for $r\\not\\equiv0\\pmod p$ let $f(r)=\\sum_{k\\in\\mathbb Z}w(|r-kp|)$ (finitely many nonzero terms). Let $b,F$ be real numbers with $\\widehat H(m)/t\\le b$, $\\widehat H(n/p)/(at)\\le b$ and $F\\ge\\frac1t\\sum_{d\\mid m}f(d)$. Put $G=a+1-b-ab/p-F$. If $G>0$ and $G^2>4a(b+1/L)(b/p+1/L)$, then $\\widehat H(n)<\\tau(n)$. Here $\\widehat H(k)=\\sum 1/(d'-d)$ over pairs of divisors $d<d'$ of $k$.",
+     "motivation": "It reduces the pair-sum bound for $n$ to bounds for the smaller integers $m$ and $n/p$ plus a computable short-range correction, which makes an induction on $n$ possible.",
+     "credit": "Haobo Ma and Wenlin Zhang; the lemma is original to this paper as presented.",
+     "contribution": "Divisor pairs inside the two blocks are bounded by the hypotheses on $m$ and $n/p$. The cross terms between blocks are controlled by a positive semidefinite tent-type kernel, using Cauchy–Schwarz for its Gram form and a dilation by $p$ that scales the gaps. The remaining short-range error is the quantity $F$, and the two displayed inequalities are exactly what makes the resulting quadratic inequality close."
+    },
+    "zh": {
+     "title": "两块判别引理:倒数间隔之和小于因子个数的充分条件",
+     "statement": "设 $p$ 为素数,$a\\ge1$,$m$ 为满足 $p\\nmid m$ 的正整数,$n=p^a m$,$t=\\tau(m)$,故 $\\tau(n)=(a+1)t$。设 $L\\ge1$ 为整数,对 $r>0$ 令 $w(r)=(L-r)_+^2/(L^2 r)$(其中 $x_+=\\max(x,0)$),对 $r\\not\\equiv0\\pmod p$ 令 $f(r)=\\sum_{k\\in\\mathbb Z}w(|r-kp|)$(只有有限项非零)。设实数 $b,F$ 满足 $\\widehat H(m)/t\\le b$,$\\widehat H(n/p)/(at)\\le b$,且 $F\\ge\\frac1t\\sum_{d\\mid m}f(d)$。令 $G=a+1-b-ab/p-F$。若 $G>0$ 且 $G^2>4a(b+1/L)(b/p+1/L)$,则 $\\widehat H(n)<\\tau(n)$。这里 $\\widehat H(k)=\\sum 1/(d'-d)$,对 $k$ 的因子对 $d<d'$ 求和。",
+     "motivation": "它把 $n$ 的对和上界归结为较小整数 $m$ 与 $n/p$ 的上界,再加上一个可计算的短程修正,从而使对 $n$ 的归纳成为可能。",
+     "credit": "Haobo Ma 与 Wenlin Zhang;该引理如本文所述为本文原创。",
+     "contribution": "两个块内部的因子对由关于 $m$ 与 $n/p$ 的假设控制。块间交叉项用半正定的帐篷型核来控制,利用其 Gram 形式的 Cauchy–Schwarz 不等式以及按 $p$ 伸缩间隔的膨胀。剩余的短程误差即量 $F$,而所列两个不等式恰好使得到的二次不等式成立。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained inequality statement about explicit quantities, and a newcomer can approach it without the large finite computations.",
+     "zh": "它是关于显式量的自包含不等式陈述,新手无需大规模有限计算即可入手。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement has all of the source's assumptions: n=p^a m with p prime and p∤m, a≥1, L>0, Hhat m/τ(m)≤b, Hhat(n/p)/(aτ(m))≤b, F≥(1/t)Σ_{d|m} f(d), G>0 and G²>4a(b+1/L)(b/p+1/L). The conclusion is Hhat n<τ(n). The kernel f is a tsum over ℤ of w(|r-kp|) with w=(L-r)_+²/(L²r); it has finite support and r is never a multiple of p, so there is no division by zero. Natural division n/p is exact, and the real casts are fine. The hypotheses are satisfiable, and the proof goes through for any real b because b≥0 follows from the block hypotheses."
+   },
+   "provenance": {
+    "whole_key": "6c0e0b70113964277ee6fb90f41fef0d6259fcd1ec90817c895e23b12bb77278",
+    "child_key": "0386ab0f925b18fb2e81bf7cd5a527714eb690fe32682f56168339d3851c373e",
+    "whole_proposal_sha256": "f208358d4adc9a5ac67c8dd0ed2e685d9e274513bf730f26e103054bc26f7f40",
+    "whole_audit_sha256": "aac360fb9e28c5e48ef4883fe631df972ee47a68d6631a5e57c821197ef46c19",
+    "proposal_sha256": "e4c4bc3f6a188166d9f47165097dd0bbd84c53f627786a81870baaa8f76da6ee",
+    "audit_sha256": "458e14c1a15e8fd59a03fa1f3f7faee8214287f7505a60dde357a0c558abfadc"
+   }
+  },
+  {
+   "id": "direct-aeecb6dac0dd0a4434448015",
+   "candidate": "c3",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "89ba4c727a775eb7f570152ce05e22ad33e3abd942423dd088f136cccf6830e8",
+    "bytes": 13738,
+    "locator": "quote_1: bytes 10196..10282 sha256 2526ce0aa823ffd84edb1116ac89d482125b7d39876a3e992c406c12611c5647; quote_2: bytes 10406..10729 sha256 f968f03afe9c4ceeb3522dc416790320b26d0e97e7b0b4cc4bf7ada1b532ad89"
+   },
+   "lean": "import Mathlib\n\n-- Source: \\widehat H(n)=\\sum_{1\\le i<j\\le\\tau(n)} 1/(d_j-d_i), sum over unordered pairs of distinct divisors.\nnoncomputable def Hhat (n : ℕ) : ℝ :=\n  ∑ x ∈ (n.divisors ×ˢ n.divisors).filter (fun x => x.1 < x.2), 1 / ((x.2 : ℝ) - (x.1 : ℝ))\n\nnoncomputable def tauR (n : ℕ) : ℝ := (n.divisors.card : ℝ)\n\n-- \\ell_n(c) = \\widehat H(n) - c\\tau(n)\nnoncomputable def ell (n : ℕ) (c : ℝ) : ℝ := Hhat n - c * tauR n\n\n-- B(c) = max{0, ell_2520(c), ell_360(c), ell_60(c)}\nnoncomputable def Bfun (c : ℝ) : ℝ := max (max 0 (ell 2520 c)) (max (ell 360 c) (ell 60 c))\n\nnoncomputable def alphaC : ℝ := (Hhat 2520 - Hhat 360) / 24\nnoncomputable def betaC : ℝ := (Hhat 360 - Hhat 60) / 12\nnoncomputable def gammaC : ℝ := Hhat 60 / 12\n\ndef wishpool_target_prop : Prop :=\n  (∀ c : ℝ, 1 ≤ c →\n    IsLeast {B : ℝ | 0 ≤ B ∧ ∀ n : ℕ, 0 < n → Hhat n ≤ c * tauR n + B} (Bfun c)) ∧\n  (∀ c : ℝ, 1 ≤ c → c < alphaC →\n    {n : ℕ | 0 < n ∧ Hhat n = c * tauR n + Bfun c} = {2520}) ∧\n  ({n : ℕ | 0 < n ∧ Hhat n = alphaC * tauR n + Bfun alphaC} = {2520, 360}) ∧\n  (∀ c : ℝ, alphaC < c → c < betaC →\n    {n : ℕ | 0 < n ∧ Hhat n = c * tauR n + Bfun c} = {360}) ∧\n  ({n : ℕ | 0 < n ∧ Hhat n = betaC * tauR n + Bfun betaC} = {360, 60}) ∧\n  (∀ c : ℝ, betaC < c → c ≤ gammaC →\n    {n : ℕ | 0 < n ∧ Hhat n = c * tauR n + Bfun c} = {60}) ∧\n  (∀ c : ℝ, gammaC < c → ∀ n : ℕ, 0 < n → Hhat n < c * tauR n) ∧\n  (∀ n : ℕ, 0 < n → n ≠ 60 → Hhat n / tauR n < gammaC) ∧\n  (∀ n : ℕ, 0 < n → n ≠ 2520 → Hhat n - tauR n < Hhat 2520 - tauR 2520)\n",
+   "target_sha256": "1102ce3f467c7608e113c84a98a5db6c62f1761cf2a7361401002997eacb63a7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1102ce3f467c7608e113c84a98a5db6c62f1761cf2a7361401002997eacb63a7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T00:59:47.697213562Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$\\ell_n(c)=\\widehat H(n)-c\\,\\tau(n)$. For real $c\\ge1$, $B(c)$ is the least nonnegative $B$ such that $\\widehat H(n)\\le c\\tau(n)+B$ for every $n$. $\\alpha=(\\widehat H(2520)-\\widehat H(360))/24$, $\\beta=(\\widehat H(360)-\\widehat H(60))/12$, $\\gamma=\\widehat H(60)/12$ (numerically $1.110<\\alpha<1.111$, $1.122<\\beta<1.123$, $1.126<\\gamma<1.127$).",
+     "domains": "$c$ real, $c\\ge1$; $n$ positive integers.",
+     "quantifiers": "For every real $c\\ge1$, the least admissible $B$ equals $\\max\\{0,\\ell_{2520}(c),\\ell_{360}(c),\\ell_{60}(c)\\}$; the set of $n$ attaining equality $\\widehat H(n)=c\\tau(n)+B(c)$ is as stated by ranges of $c$; for all $c>\\gamma$ and all $n$, $\\widehat H(n)<c\\tau(n)$; for all $n\\ne60$, $\\widehat H(n)/\\tau(n)<\\gamma$; for all $n\\ne2520$, $\\widehat H(n)-\\tau(n)<\\widehat H(2520)-\\tau(2520)$.",
+     "assumptions": "$c\\ge1$ for the first parts, $c>\\gamma$ for the strictness part.",
+     "conclusions": "Formalized as: B(c) is the least element of {B≥0 : ∀n, H^(n) ≤ cτ(n)+B}; the equality set is {2520} for c in [1,α), {2520,360} at α, {360} on (α,β), {360,60} at β, {60} on (β,γ]; strictness for c>γ; unique maxima of the ratio at 60 (value γ) and of the excess at 2520.",
+     "boundaries": "Shared endpoints α, β have two maximizers; at c=γ, B=0 and equality holds only at 60; c=1 is included.",
+     "nonvacuity": "All objects are explicit; e.g. at c=1 B(1)=ℓ_2520(1)=H^(2520)-48>0 as the paper's computations show, and the exceptional set is nonempty.",
+     "why_useful": "Gives the sharp form of the Erdős–Nicolas inequality: the exact extremal values of H^(n)/τ(n) (at n=60) and H^(n)-τ(n) (at n=2520).",
+     "prerequisites": "Main classification theorem (outside E, H^<τ), exact rational evaluation of H^(e) for e in E (verify.py), linear interpolation of the lines ℓ_e."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp linear bounds for the reciprocal-gap sum, with extremal integers 2520, 360 and 60",
+     "statement": "With $\\widehat H$ and $\\tau$ as in the classification theorem, set $\\ell_n(c)=\\widehat H(n)-c\\,\\tau(n)$, $\\alpha=(\\widehat H(2520)-\\widehat H(360))/24$, $\\beta=(\\widehat H(360)-\\widehat H(60))/12$, $\\gamma=\\widehat H(60)/12$ (numerically $1.110<\\alpha<1.111$, $1.122<\\beta<1.123$, $1.126<\\gamma<1.127$). For real $c\\ge1$, the least $B\\ge0$ with $\\widehat H(n)\\le c\\,\\tau(n)+B$ for all positive integers $n$ is $B(c)=\\max\\{0,\\ell_{2520}(c),\\ell_{360}(c),\\ell_{60}(c)\\}$. Equality $\\widehat H(n)=c\\tau(n)+B(c)$ holds exactly for $n=2520$ when $1\\le c<\\alpha$, for $n\\in\\{2520,360\\}$ when $c=\\alpha$, $n=360$ when $\\alpha<c<\\beta$, $n\\in\\{360,60\\}$ when $c=\\beta$, and $n=60$ when $\\beta<c\\le\\gamma$. For $c>\\gamma$, $\\widehat H(n)<c\\tau(n)$ for all $n$. In particular $\\widehat H(n)/\\tau(n)<\\gamma$ for all $n\\ne60$ (so the ratio is uniquely maximal at $60$), and $\\widehat H(n)-\\tau(n)<\\widehat H(2520)-\\tau(2520)$ for all $n\\ne2520$.",
+     "motivation": "The classification shows $\\widehat H(n)<\\tau(n)$ outside a finite set. The natural sharper question is the best linear bound $\\widehat H(n)\\le c\\tau(n)+B$, and where the ratio and the excess over $\\tau(n)$ are largest.",
+     "credit": "Haobo Ma and Wenlin Zhang, as a consequence of the classification theorem together with exact comparisons for the exceptional integers.",
+     "contribution": "By the classification theorem, only the fourteen exceptional integers can beat $\\tau(n)$, so the supremum of $\\ell_n(c)$ reduces to a finite maximum of lines in $c$. Exact rational evaluation of $\\widehat H$ on that set shows that only the lines for 2520, 360 and 60 appear on the upper envelope, and their crossing points are $\\alpha$ and $\\beta$. The extremal claims follow by reading off this envelope."
+    },
+    "zh": {
+     "title": "倒数间隔之和的尖锐线性上界及极值整数 2520、360、60",
+     "statement": "沿用分类定理中的 $\\widehat H$ 与 $\\tau$,令 $\\ell_n(c)=\\widehat H(n)-c\\,\\tau(n)$,$\\alpha=(\\widehat H(2520)-\\widehat H(360))/24$,$\\beta=(\\widehat H(360)-\\widehat H(60))/12$,$\\gamma=\\widehat H(60)/12$(数值上 $1.110<\\alpha<1.111$,$1.122<\\beta<1.123$,$1.126<\\gamma<1.127$)。对实数 $c\\ge1$,使得对所有正整数 $n$ 都有 $\\widehat H(n)\\le c\\,\\tau(n)+B$ 的最小 $B\\ge0$ 为 $B(c)=\\max\\{0,\\ell_{2520}(c),\\ell_{360}(c),\\ell_{60}(c)\\}$。等式 $\\widehat H(n)=c\\tau(n)+B(c)$ 恰在以下情形成立:$1\\le c<\\alpha$ 时仅 $n=2520$;$c=\\alpha$ 时 $n\\in\\{2520,360\\}$;$\\alpha<c<\\beta$ 时仅 $n=360$;$c=\\beta$ 时 $n\\in\\{360,60\\}$;$\\beta<c\\le\\gamma$ 时仅 $n=60$。当 $c>\\gamma$ 时,对所有 $n$ 有 $\\widehat H(n)<c\\tau(n)$。特别地,对所有 $n\\ne60$ 有 $\\widehat H(n)/\\tau(n)<\\gamma$(故比值在 $60$ 处唯一取得最大值),且对所有 $n\\ne2520$ 有 $\\widehat H(n)-\\tau(n)<\\widehat H(2520)-\\tau(2520)$。",
+     "motivation": "分类定理表明在一个有限集之外 $\\widehat H(n)<\\tau(n)$。更精细的自然问题是最佳线性上界 $\\widehat H(n)\\le c\\tau(n)+B$,以及比值和超出 $\\tau(n)$ 的量在何处最大。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,作为分类定理加上对例外整数的精确比较的推论。",
+     "contribution": "由分类定理,只有十四个例外整数可能超过 $\\tau(n)$,因此 $\\ell_n(c)$ 的上确界化为关于 $c$ 的有限条直线的最大值。对该集合上的 $\\widehat H$ 作精确有理数计算,可知上包络中只出现 2520、360、60 对应的直线,其交点为 $\\alpha$ 与 $\\beta$。极值结论由读取该包络得到。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It depends on the classification theorem and on exact rational values of $\\widehat H$ at the exceptional integers, and has many case ranges.",
+     "zh": "它依赖分类定理以及例外整数处 $\\widehat H$ 的精确有理值,且包含许多分段情形。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-130337ef0b4d967a01843264"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Bfun is the stated max, and IsLeast on {B≥0 | ∀n>0, H(n)≤cτ(n)+B} encodes 'least such B' for c≥1. The equality sets are {2520} for c<α, {2520,360} at α, {360} on (α,β), {360,60} at β and {60} on (β,γ], which is the source's 'including both values at each shared endpoint'. The strictness for c>γ and the unique maxima of the ratio at 60 (value γ) and of the excess at 2520 are stated as strict inequalities for all other n. α,β,γ are defined from Hhat as in the source. Splitting the corollary into one conjunction is a reasonable formalization."
+   },
+   "provenance": {
+    "whole_key": "6c0e0b70113964277ee6fb90f41fef0d6259fcd1ec90817c895e23b12bb77278",
+    "child_key": "bfc8bade2727a15320392892e8a288ffd2f9405c228f5e9280d399dad03940df",
+    "whole_proposal_sha256": "f208358d4adc9a5ac67c8dd0ed2e685d9e274513bf730f26e103054bc26f7f40",
+    "whole_audit_sha256": "aac360fb9e28c5e48ef4883fe631df972ee47a68d6631a5e57c821197ef46c19",
+    "proposal_sha256": "7853b4dac32adc0ece5d6158240e2b1cb8ccacb3509432485f2d164a0b2cea25",
+    "audit_sha256": "aa91c6b12165be5de39a8e3094c71611fcbecbf6ed799eab8dd29d804178c949"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "OEIS A330076/A330077/A330078 completeness corollary",
+   "reason": "trivial_specialization_of:c1 — the paper's proof is a one-line restatement (P_n/Q_n = H^(n), multiply by Q_n); it also refers to external OEIS entries not available as Mathlib definitions."
+  }
+ ]
+}

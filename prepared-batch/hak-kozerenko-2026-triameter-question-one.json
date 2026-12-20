@@ -1,0 +1,189 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hak-kozerenko-2026-triameter-question-one",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25415191-chains-of-split-cliques-and-their-connectivity-an-answer-to-hak-and",
+  "revision": "e22454d7cdabebac7bde95c430ad95751c08479c",
+  "tree": "69010e5fcf155a494e5095af957506f9e702d4bd"
+ },
+ "archive_sha256": "379c7d48c7ae5d944a53f8c37374f04228819b999e43d96f8888a156c3cae68c",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25415191\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25415192\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9860, \"sha256\": \"379c7d48c7ae5d944a53f8c37374f04228819b999e43d96f8888a156c3cae68c\", \"url\": \"/api/v1/collected-papers/hak-kozerenko-2026-triameter-question-one/files/source?version=3\"}, \"work\": \"hak-kozerenko-2026-triameter-question-one\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-794bee4827432803b4258b17",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "74c65e8c6f1664b73ced239a371d12559b62db749548771d295c4a368f9b2162",
+    "bytes": 12307,
+    "locator": "quote_1: bytes 3063..3623 sha256 0d5ad5889292d9e4be9657e74d3926291e5ec286879a7024fd6f3b498c7f7008"
+   },
+   "lean": "import Mathlib\n\n-- triameter: maximum of d(a1,a2)+d(a1,a3)+d(a2,a3) over triples (repetitions allowed)\nnoncomputable def tr {V : Type} (G : SimpleGraph V) : ℕ :=\n  sSup {s | ∃ a b c : V, s = G.dist a b + G.dist a c + G.dist b c}\n\n-- part of a layer label (i,d): the centre for d = 0, else the clique L_{i,2t-1} ∪ L_{i,2t}, t = (d+1)/2\ndef part (l : Fin 3 × ℕ) : Fin 3 × ℕ := if l.2 = 0 then (0, 0) else (l.1, (l.2 + 1) / 2)\n\n-- layered decomposition of the theorem: `lab x = (i,d)` means x ∈ L_{i,d}\ndef IsDecomp {V : Type} (G : SimpleGraph V) (q : Fin 3 → ℕ) (lab : V → Fin 3 × ℕ) : Prop :=\n  (∀ x, (lab x).2 ≤ 2 * q (lab x).1) ∧\n  (∀ i d, d ≤ 2 * q i → ∃ x, lab x = (i, d)) ∧\n  (∀ x y, x ≠ y → part (lab x) = part (lab y) → G.Adj x y) ∧\n  (∀ x y, G.Adj x y → part (lab x) = part (lab y) ∨\n    ∃ i t, t < q i ∧ ((lab x = (i, 2 * t) ∧ lab y = (i, 2 * t + 1)) ∨\n                      (lab x = (i, 2 * t + 1) ∧ lab y = (i, 2 * t)))) ∧\n  (∀ i t, t < q i → ∃ x y, lab x = (i, 2 * t) ∧ lab y = (i, 2 * t + 1) ∧ G.Adj x y)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Finite V] (G : SimpleGraph V), G.Connected →\n    (tr G = 4 * G.indepNum - 1 ↔ ∃ (q : Fin 3 → ℕ) (lab : V → Fin 3 × ℕ), IsDecomp G q lab)\n",
+   "target_sha256": "180d906ddd00f88b33e9e8836572bec4dd751f4287882710475f69039fd0c32a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "180d906ddd00f88b33e9e8836572bec4dd751f4287882710475f69039fd0c32a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:05:38.683080345Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "d_G is shortest-path distance; alpha(G) is the independence number; tr(G) (triameter) is the maximum of d(a1,a2)+d(a1,a3)+d(a2,a3) over triples of vertices (repetitions allowed). 'Of the stated form' means: there are integers q_1,q_2,q_3>=0 and a partition of V(G) into nonempty layers L_{i,d} (i=1,2,3, 0<=d<=2q_i); the union of the L_{i,0} (the centre) is a clique; for each i and 1<=t<=q_i the set L_{i,2t-1} u L_{i,2t} is a clique; the only edges between distinct parts (centre, or the cliques L_{i,2t-1} u L_{i,2t}) are edges between L_{i,2t} and L_{i,2t+1} (0<=t<q_i), and each such interface carries at least one edge.",
+     "domains": "G is a finite connected simple graph; q_i are natural numbers; layer indices i in {1,2,3}, d in {0,...,2q_i}.",
+     "quantifiers": "For all finite connected simple G: tr(G)=4*alpha(G)-1 iff there exist q_1,q_2,q_3 and a layer partition satisfying the stated clique/edge conditions.",
+     "assumptions": "G finite, connected, simple. No further hypotheses (in particular no block-graph or order assumption).",
+     "conclusions": "Equivalence between equality tr(G)=4*alpha(G)-1 and the chain-of-split-cliques structure around a central clique.",
+     "boundaries": "q_i=0 allowed (empty chain; the layer L_{i,0} is still nonempty, so the centre has at least 3 vertices). Interface edge sets between L_{i,2t} and L_{i,2t+1} are arbitrary but nonempty. Graphs with fewer than 3 vertices never have the form and never satisfy equality (K1: tr=0, K2: tr=2).",
+     "nonvacuity": "All q_i=0 gives a complete graph K_n (n>=3) with tr=3 and alpha=1, so tr=4*alpha-1 holds; a nontrivial instance is the triangle with attached paths of even length, as in the source's even-path triangle (order 2*alpha+1).",
+     "why_useful": "Answers the k=1 case of Hak and Kozerenko's Question 1 by a complete structural classification of equality graphs of their triameter bound.",
+     "prerequisites": "Hak-Kozerenko Theorem 1.1 (tr <= 4*alpha-1) and the nonexpanding projection onto a triangle with attached paths (their Lemma 3.2); basic distance arguments."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Graphs whose triameter equals four times the independence number minus one are chains of split cliques around a central clique",
+     "statement": "Let $G$ be a finite connected simple graph, $d$ its shortest-path distance, $\\alpha(G)$ its independence number, and $\\operatorname{tr}(G)=\\max\\{d(a_1,a_2)+d(a_1,a_3)+d(a_2,a_3)\\}$ over triples of vertices (repetitions allowed). Then $\\operatorname{tr}(G)=4\\alpha(G)-1$ if and only if $G$ has the following form: there are integers $q_1,q_2,q_3\\ge 0$ and a partition of $V(G)$ into nonempty layers $L_{i,d}$ ($i=1,2,3$, $0\\le d\\le 2q_i$) such that (a) the central part $\\bigcup_i L_{i,0}$ is a clique; (b) for each $i$ and $1\\le t\\le q_i$, the set $L_{i,2t-1}\\cup L_{i,2t}$ is a clique; (c) the only edges between distinct parts (the centre and the cliques in (b)) are edges between $L_{i,2t}$ and $L_{i,2t+1}$ for $0\\le t<q_i$, and each such interface contains at least one edge; the edge sets at interfaces are otherwise arbitrary.",
+     "motivation": "Hak and Kozerenko proved $\\operatorname{tr}(G)\\le 4\\alpha(G)-1$ for connected graphs and asked in Question 1 which graphs attain equality. This result settles the case $k=1$ by a complete structural classification of the extremal graphs.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers the $k=1$ case of Question 1 of Hak and Kozerenko (Triameter, distance packings, and vertex connectivity), and uses their bound $\\operatorname{tr}(G)\\le 4\\alpha(G)-1$ and their nonexpanding projection lemma onto a triangle with attached paths.",
+     "contribution": "The proof projects the graph nonexpandingly onto a triangle with attached paths, which yields a partition of the vertices. Independent sets avoiding one part at a time are then used to force each part to be a clique. The converse direction checks directly that graphs of this form attain the bound. Examples: complete graphs $K_n$ ($n\\ge3$) and a triangle with attached even-length paths."
+    },
+    "zh": {
+     "title": "三角直径等于四倍独立数减一的图恰为围绕中心团的分裂团链",
+     "statement": "设 $G$ 为有限连通简单图,$d$ 为最短路距离,$\\alpha(G)$ 为独立数,$\\operatorname{tr}(G)=\\max\\{d(a_1,a_2)+d(a_1,a_3)+d(a_2,a_3)\\}$(对顶点三元组取最大,允许重复)。则 $\\operatorname{tr}(G)=4\\alpha(G)-1$ 当且仅当 $G$ 具有如下形式:存在整数 $q_1,q_2,q_3\\ge 0$ 及顶点集的一个划分,分为非空的层 $L_{i,d}$($i=1,2,3$,$0\\le d\\le 2q_i$),使得 (a) 中心部分 $\\bigcup_i L_{i,0}$ 是团;(b) 对每个 $i$ 及 $1\\le t\\le q_i$,$L_{i,2t-1}\\cup L_{i,2t}$ 是团;(c) 不同部分(中心及 (b) 中的各团)之间仅有的边是 $L_{i,2t}$ 与 $L_{i,2t+1}$($0\\le t<q_i$)之间的边,且每个这样的界面至少含一条边;界面上的边集其余任意。",
+     "motivation": "Hak 与 Kozerenko 证明了连通图满足 $\\operatorname{tr}(G)\\le 4\\alpha(G)-1$,并在问题 1 中询问哪些图取等号。本结果通过完整的结构分类解决了 $k=1$ 的情形。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Hak 与 Kozerenko(Triameter, distance packings, and vertex connectivity)问题 1 的 $k=1$ 情形,并使用了他们的界 $\\operatorname{tr}(G)\\le 4\\alpha(G)-1$ 以及到带悬挂路径的三角形上的非扩张投影引理。",
+     "contribution": "证明先将图非扩张地投影到带悬挂路径的三角形上,得到顶点集的一个划分;再利用每次避开一个部分的独立集,迫使每个部分成为团。反方向则直接验证这种形式的图达到该界。例如完全图 $K_n$($n\\ge3$)以及带偶数长悬挂路径的三角形。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the main classification and is self-contained; the proof needs only basic distance arguments and the cited bound.",
+     "zh": "这是主要的分类结果,自成体系;证明只需基本的距离论证与所引用的界。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean IsDecomp encodes the layers by a labelling lab : V -> Fin 3 x N. It requires d <= 2q_i, every layer (i,d) nonempty, each part (the centre, or L_{i,2t-1} u L_{i,2t} via (d+1)/2) a clique, every edge either inside a part or across an interface L_{i,2t}-L_{i,2t+1} with t<q_i, and every interface nonempty. This is exactly the source's form, including q_i=0 and the three nonempty centre layers. tr is the sSup of triple distance sums with repetitions allowed, which is the source definition and well-defined for finite connected G. The iff with tr = 4*indepNum - 1 has no truncated-subtraction problem because indepNum >= 1. The statement is non-vacuous: K_n for n>=3 has tr=3 and alpha=1, and small graphs fail both sides."
+   },
+   "provenance": {
+    "whole_key": "a41f5a637b17a51a668fdf20ee22e44118262abd44708d50ea69922d9fc02183",
+    "child_key": "423cc76fb798f3537f953ecb8cccd7adb32222791edccc6bd179c7cb3557fe9a",
+    "whole_proposal_sha256": "39730dc66232e4fc3f2603f9ac9e791f9698a3e0f3bb60747d30e97fabb03545",
+    "whole_audit_sha256": "1f1837586c0ff3a0acd0a2cf759097c1a9b2a2a85486a549c0385ef7997191d7",
+    "proposal_sha256": "69b5e8ca07343e8d048c1fb3250eafa4f48fdb7e010d02e56f518248e1018708",
+    "audit_sha256": "83ea67a1a7d44f8efe146ebac701a52da0683d5ce63867faeb4781eb6354b59c"
+   }
+  },
+  {
+   "id": "direct-738e2e8bf813ed8ebd704790",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "74c65e8c6f1664b73ced239a371d12559b62db749548771d295c4a368f9b2162",
+    "bytes": 12307,
+    "locator": "quote_1: bytes 8545..8774 sha256 ec2871709a4be0c7c37f05f2575a1ad97fae18bc386d96cf572bd31013a27bff; quote_2: bytes 8813..9117 sha256 958b217e5d24500ed72cccb43658b366b1c8c1e2bfe39a62ec54dd37077724fe"
+   },
+   "lean": "import Mathlib\n\n-- triameter: maximum of d(a1,a2)+d(a1,a3)+d(a2,a3) over triples (repetitions allowed)\nnoncomputable def tr {V : Type} (G : SimpleGraph V) : ℕ :=\n  sSup {s | ∃ a b c : V, s = G.dist a b + G.dist a c + G.dist b c}\n\ndef part (l : Fin 3 × ℕ) : Fin 3 × ℕ := if l.2 = 0 then (0, 0) else (l.1, (l.2 + 1) / 2)\n\n-- decomposition of Theorem 1: `lab x = (i,d)` means x ∈ L_{i,d}\ndef IsDecomp {V : Type} (G : SimpleGraph V) (q : Fin 3 → ℕ) (lab : V → Fin 3 × ℕ) : Prop :=\n  (∀ x, (lab x).2 ≤ 2 * q (lab x).1) ∧\n  (∀ i d, d ≤ 2 * q i → ∃ x, lab x = (i, d)) ∧\n  (∀ x y, x ≠ y → part (lab x) = part (lab y) → G.Adj x y) ∧\n  (∀ x y, G.Adj x y → part (lab x) = part (lab y) ∨\n    ∃ i t, t < q i ∧ ((lab x = (i, 2 * t) ∧ lab y = (i, 2 * t + 1)) ∨\n                      (lab x = (i, 2 * t + 1) ∧ lab y = (i, 2 * t)))) ∧\n  (∀ i t, t < q i → ∃ x y, lab x = (i, 2 * t) ∧ lab y = (i, 2 * t + 1) ∧ G.Adj x y)\n\n-- vertex connectivity of a noncomplete graph: least size of a vertex set whose deletion disconnects\nnoncomputable def kappa {V : Type} (G : SimpleGraph V) : ℕ :=\n  sInf {k | ∃ S : Finset V, S.card = k ∧ ¬ (G.induce (↑S : Set V)ᶜ).Preconnected}\n\n-- maximum matching size of the bipartite graph of edges between L_{i,2t} and L_{i,2t+1}\nnoncomputable def nu {V : Type} (G : SimpleGraph V) (lab : V → Fin 3 × ℕ) (i : Fin 3) (t : ℕ) : ℕ :=\n  sSup {k | ∃ M : Finset (V × V), M.card = k ∧\n    (∀ p ∈ M, lab p.1 = (i, 2 * t) ∧ lab p.2 = (i, 2 * t + 1) ∧ G.Adj p.1 p.2) ∧\n    Set.InjOn Prod.fst (↑M : Set (V × V)) ∧ Set.InjOn Prod.snd (↑M : Set (V × V))}\n\n-- S covers every edge of the interface between L_{i,2t} and L_{i,2t+1}\ndef IsCover {V : Type} (G : SimpleGraph V) (lab : V → Fin 3 × ℕ) (i : Fin 3) (t : ℕ)\n    (S : Finset V) : Prop :=\n  ∀ x y, lab x = (i, 2 * t) → lab y = (i, 2 * t + 1) → G.Adj x y → x ∈ S ∨ y ∈ S\n\ndef wishpool_target_prop : Prop :=\n  (∀ (V : Type) [Finite V] (G : SimpleGraph V), G.Connected → 3 ≤ Nat.card V → G ≠ ⊤ →\n    tr G = 4 * G.indepNum - 1 →\n    ∀ (q : Fin 3 → ℕ) (lab : V → Fin 3 × ℕ), IsDecomp G q lab →\n      (∃ i t, t < q i ∧ nu G lab i t = kappa G) ∧\n      (∀ i t, t < q i → kappa G ≤ nu G lab i t) ∧\n      (∀ S : Finset V, (S.card = kappa G ∧ ¬ (G.induce (↑S : Set V)ᶜ).Preconnected) ↔\n        ∃ i t, t < q i ∧ nu G lab i t = kappa G ∧ IsCover G lab i t S ∧ S.card = kappa G)) ∧\n  (∀ α n : ℕ, 2 ≤ α → 2 * α + 1 ≤ n →\n    IsGreatest {k : ℕ | ∃ G : SimpleGraph (Fin n), G.Connected ∧ tr G = 4 * α - 1 ∧\n        G.indepNum = α ∧ kappa G = k}\n      ((n - 3) / (2 * (α - 1))))\n",
+   "target_sha256": "b8e36b72012939ddf3b9e10420b429014b6b6f09abd87930b1a23c1a75e3966b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b8e36b72012939ddf3b9e10420b429014b6b6f09abd87930b1a23c1a75e3966b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:05:47.184317624Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Equality graph: finite connected simple graph with at least three vertices and tr(G)=4*alpha(G)-1. Interface I=(i,t), 0<=t<q_i: the set of edges between L_{i,2t} and L_{i,2t+1} of a decomposition as in the main theorem. nu(I): maximum matching size of the bipartite graph of those edges. kappa(G): vertex connectivity, the minimum size of a vertex set whose deletion disconnects G (G noncomplete). A minimum vertex cut is a disconnecting set of size kappa(G); a vertex cover of I is a vertex set meeting every edge of I.",
+     "domains": "G finite connected simple graph on >=3 vertices; q_i naturals with layer labelling; alpha, n natural numbers.",
+     "quantifiers": "For every noncomplete equality graph G and every decomposition of G as in the main theorem: kappa(G)=min over interfaces of nu(I); a set S is a minimum vertex cut iff it is a minimum vertex cover of some interface attaining that minimum. Separately, for all alpha>=2, n>=2alpha+1, the maximum of kappa over equality graphs of order n and independence number alpha is floor((n-3)/(2(alpha-1))).",
+     "assumptions": "G noncomplete equality graph with a decomposition (which gives Q=sum q_i>=1 so interfaces exist). For the last part alpha>=2 and n>=2*alpha+1.",
+     "conclusions": "(1) kappa(G)=min_I nu(I). (2) minimum vertex cuts are exactly the minimum vertex covers of interfaces I with nu(I)=kappa(G). (3) max kappa over equality graphs of order n and independence number alpha equals floor((n-3)/(2(alpha-1))).",
+     "boundaries": "Complete graphs excluded in (1),(2) (kappa undefined/n-1). q_i=0 chains contribute no interface. In (3), n=2alpha+1 gives floor((2alpha-2)/(2(alpha-1)))=1, attained by the triangle with even-length attached paths. The max is attained (greatest element).",
+     "nonvacuity": "The source's construction: one chain of Q=alpha-1 cliques, interface layers of size m=floor((n-3)/(2Q)) with perfect matchings, the three unused layers singletons plus leftover vertices; this gives an equality graph with kappa=m. Noncomplete equality graphs exist for every alpha>=2 (e.g. the triangle with attached even paths).",
+     "why_useful": "Computes vertex connectivity of all equality graphs combinatorially and shows the Hak-Kozerenko separator bound 2(alpha-1)kappa<=n-3 is sharp at every feasible order and independence number.",
+     "prerequisites": "Main theorem (c1); Konig's matching theorem; Hak-Kozerenko separator bound (Lemma 6.1 and (9) of the second version)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Vertex connectivity of extremal triameter graphs via interface matchings",
+     "statement": "Call a finite connected simple graph with at least three vertices and $\\operatorname{tr}(G)=4\\alpha(G)-1$ an equality graph. Let $G$ be a noncomplete equality graph with a decomposition as in the characterization theorem (so $Q=\\sum_i q_i\\ge1$). An interface $I=(i,t)$, $0\\le t<q_i$, is the bipartite graph of edges between $L_{i,2t}$ and $L_{i,2t+1}$; $\\nu(I)$ is its maximum matching size. Then (1) the vertex connectivity satisfies $\\kappa(G)=\\min_I \\nu(I)$; (2) a vertex set is a minimum vertex cut of $G$ exactly when it is a minimum vertex cover of some interface $I$ with $\\nu(I)=\\kappa(G)$ (i.e. a cover of size $\\kappa(G)$); (3) for $\\alpha\\ge2$ and $n\\ge 2\\alpha+1$, the maximum of $\\kappa$ over equality graphs of order $n$ and independence number $\\alpha$ equals $\\lfloor (n-3)/(2(\\alpha-1))\\rfloor$ (and is attained).",
+     "motivation": "Hak and Kozerenko related triameter to vertex connectivity through a separator bound $2(\\alpha-1)\\kappa\\le n-3$. This result computes connectivity of all extremal graphs combinatorially and shows that bound is sharp for every feasible order and independence number.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using König's matching theorem and Hak and Kozerenko's separator bound.",
+     "contribution": "A minimum vertex cut must separate the chain at some interface, so it is a vertex cover of that interface; by König's theorem the minimum cover size is the matching number $\\nu(I)$, giving (1) and (2). For (3), the upper bound is the Hak–Kozerenko separator bound. Sharpness uses one chain of $\\alpha-1$ cliques whose interface layers have size $\\lfloor (n-3)/(2Q)\\rfloor$ with perfect matchings, the other layers singletons and leftover vertices placed appropriately."
+    },
+    "zh": {
+     "title": "极值三角直径图的顶点连通度与界面匹配数",
+     "statement": "称至少有三个顶点且满足 $\\operatorname{tr}(G)=4\\alpha(G)-1$ 的有限连通简单图为等号图。设 $G$ 为非完全等号图,并取定如刻画定理中的一个分解(故 $Q=\\sum_i q_i\\ge1$)。界面 $I=(i,t)$($0\\le t<q_i$)是 $L_{i,2t}$ 与 $L_{i,2t+1}$ 之间边构成的二部图;$\\nu(I)$ 为其最大匹配大小。则 (1) 顶点连通度 $\\kappa(G)=\\min_I \\nu(I)$;(2) 顶点集是 $G$ 的最小点割当且仅当它是某个满足 $\\nu(I)=\\kappa(G)$ 的界面 $I$ 的最小点覆盖(即大小为 $\\kappa(G)$ 的覆盖);(3) 对 $\\alpha\\ge2$、$n\\ge 2\\alpha+1$,阶为 $n$、独立数为 $\\alpha$ 的等号图的 $\\kappa$ 最大值等于 $\\lfloor (n-3)/(2(\\alpha-1))\\rfloor$(且可取到)。",
+     "motivation": "Hak 与 Kozerenko 通过分离集界 $2(\\alpha-1)\\kappa\\le n-3$ 将三角直径与顶点连通度联系起来。本结果以组合方式算出所有极值图的连通度,并说明该界对每个可行的阶与独立数都是紧的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用了 König 匹配定理以及 Hak 与 Kozerenko 的分离集界。",
+     "contribution": "最小点割必在链的某个界面处分离图,因而是该界面的点覆盖;由 König 定理,最小覆盖大小即匹配数 $\\nu(I)$,由此得 (1)(2)。对 (3),上界即 Hak–Kozerenko 分离集界;紧性通过一条含 $\\alpha-1$ 个团的链构造,界面层大小为 $\\lfloor (n-3)/(2Q)\\rfloor$ 且带完美匹配,其余层取单点并适当安置剩余顶点。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It builds on the main characterization and adds matching/cut arguments and an extremal construction.",
+     "zh": "它建立在主刻画定理之上,并增加了匹配/点割论证与极值构造。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-794bee4827432803b4258b17"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Parts (1) and (2) assume a connected, noncomplete graph on at least 3 vertices with tr=4*alpha-1, together with an arbitrary decomposition. They conclude kappa = min nu(I) (some interface attains kappa, and kappa <= nu for all interfaces). They also conclude that the minimum cuts are exactly the size-kappa covers of interfaces with nu=kappa. kappa is defined as the minimum size of a set whose removal leaves a non-preconnected graph, which is the correct connectivity for noncomplete G. Part (3) uses IsGreatest over graphs on Fin n with connected, tr=4*alpha-1, indepNum=alpha, and kappa=k, at the value floor((n-3)/(2(alpha-1))). Natural-number division is safe since n>=5 and alpha>=2, and alpha>=2 forces noncompleteness. Bundling the maximum into one proposition matches the source's single proposition."
+   },
+   "provenance": {
+    "whole_key": "a41f5a637b17a51a668fdf20ee22e44118262abd44708d50ea69922d9fc02183",
+    "child_key": "5ae31960fde992748a6fcf6a599419ad1f8e5ba8e6363b7decd7505672a63d6f",
+    "whole_proposal_sha256": "39730dc66232e4fc3f2603f9ac9e791f9698a3e0f3bb60747d30e97fabb03545",
+    "whole_audit_sha256": "1f1837586c0ff3a0acd0a2cf759097c1a9b2a2a85486a549c0385ef7997191d7",
+    "proposal_sha256": "f454c91b91afaf9d292a42323d77062afd498241bca91922e6c1628eee1fac4e",
+    "audit_sha256": "6ec56e5625ea8fff36bef7dd61108ada3e8730ee856b8aa1b33144e51b8da838"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

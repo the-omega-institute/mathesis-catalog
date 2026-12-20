@@ -1,0 +1,430 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "guyot-2024-square-root-state-complexity",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25429642-exponential-counterexamples-to-guyot-s-square-root-state-complexity",
+  "revision": "8afb16bdf4c06d6c19d1e7dc681ed8d7df83966c",
+  "tree": "d1864c3cfe8049f6a71ed4f7b7994723fb86e7f5"
+ },
+ "archive_sha256": "ee135a8e834f3aec5dfb8d291386ead6db77a49821254d6f52c263662441decd",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9429, \"sha256\": \"ee135a8e834f3aec5dfb8d291386ead6db77a49821254d6f52c263662441decd\", \"url\": \"/api/v1/collected-papers/guyot-2024-square-root-state-complexity/files/source?version=1\"}, \"work\": \"guyot-2024-square-root-state-complexity\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: maxima.cpp not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-50b67748f626a5e595824cec",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "65d4be2eb43f73a8e26c6925d43c74c65f7d77ecb22e3ec1c55c427a95511b12",
+    "bytes": 15117,
+    "locator": "quote_1: bytes 3007..3069 sha256 7854c9e0f4a77a2ce2f20232ed849c4b19bcbe61381ae319f54bf00a88790572"
+   },
+   "lean": "import Mathlib\n\n-- Source: root language {x : x^r ≼ w}, where ≼ is the subword (scattered subsequence) order.\ndef rootLang {α : Type} (r : ℕ) (w : List α) : Set (List α) :=\n  {x | List.Sublist (List.replicate r x).flatten w}\n\n-- Source: left quotient K/p = {y : p y ∈ K}.\ndef lquot {α : Type} (K : Set (List α)) (p : List α) : Set (List α) :=\n  {y | p ++ y ∈ K}\n\n-- Source: κ(K) = number of all left quotients (including the empty one), finite here.\nnoncomputable def kappa {α : Type} (K : Set (List α)) : ℕ :=\n  (Set.range (lquot K)).ncard\n\n-- Source: α(n) = max over words of length ≤ n over finite nonempty alphabets (r = 2 is the square root).\nnoncomputable def alphaR (r n : ℕ) : ℕ :=\n  sSup {k | ∃ q : ℕ, 1 ≤ q ∧ ∃ w : List (Fin q), w.length ≤ n ∧ kappa (rootLang r w) = k}\n\n-- Source: binary maximum.\nnoncomputable def alphaBinR (r n : ℕ) : ℕ :=\n  sSup {k | ∃ w : List (Fin 2), w.length ≤ n ∧ kappa (rootLang r w) = k}\n\nnoncomputable def alpha (n : ℕ) : ℕ := alphaR 2 n\nnoncomputable def alpha2 (n : ℕ) : ℕ := alphaBinR 2 n\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    2 ^ ((n + 1) / 8) ≤ alpha2 n ∧ alpha2 n ≤ alpha n ∧ alpha n ≤ 2 ^ n + 1\n",
+   "target_sha256": "dfdb52848bdb5b1657fe70b91a10f157cda92f5c7fbe816fff7a135233a038c6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dfdb52848bdb5b1657fe70b91a10f157cda92f5c7fbe816fff7a135233a038c6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:05:31.182598469Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For words x,w, x \\preceq w means x is a subword (scattered subsequence) of w. L(w)={x : xx \\preceq w}. For a language K, the left quotient is K/p={y : py in K}; kappa(K) is the number of distinct left quotients of K (including the empty one). alpha(n)=max over finite nonempty alphabets and words w of length <= n of kappa(L(w)); alpha_2(n) is the same maximum restricted to the binary alphabet.",
+     "domains": "n is a positive integer; words over Fin q (q>=1) resp. Fin 2; values are natural numbers; floor is natural-number division.",
+     "quantifiers": "For all n>=1: 2^{floor((n+1)/8)} <= alpha_2(n) <= alpha(n) <= 2^n+1.",
+     "assumptions": "Only n >= 1.",
+     "conclusions": "The chain of three inequalities: exponential lower bound for the binary maximum, monotonicity binary <= general, and the upper bound 2^n+1.",
+     "boundaries": "For n<8 the lower bound equals 1 and is automatic. n=1 is included (alpha(1)=2 <= 3).",
+     "nonvacuity": "The paper's explicit family W=ABD of length 8k-1 witnesses 2^k quotients; the maxima are finite, being bounded by 2^n+1.",
+     "why_useful": "Shows the state complexity of the square root of a subword closure is exponential in the word length, refuting Guyot's quadratic conjecture.",
+     "prerequisites": "Explicit construction W=ABD with the selection test (x_b y_j)^2 \\preceq W iff b_j=0; deletion-closure of L(w) for the upper bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exponential growth of the square-root state complexity of subword closures",
+     "statement": "For words $x,w$ write $x\\preceq w$ if $x$ is a subword (scattered subsequence) of $w$. Let $L(w)=\\{x : xx\\preceq w\\}$. For a language $K$ and word $p$, the left quotient is $K/p=\\{y: py\\in K\\}$, and $\\kappa(K)$ is the number of distinct left quotients of $K$ (the empty quotient included). Let $\\alpha(n)$ be the maximum of $\\kappa(L(w))$ over finite nonempty alphabets and words $w$ of length at most $n$, and $\\alpha_2(n)$ the same maximum over the binary alphabet. Then for every $n\\ge1$: $2^{\\lfloor (n+1)/8\\rfloor}\\le\\alpha_2(n)\\le\\alpha(n)\\le 2^n+1$.",
+     "motivation": "Guyot conjectured that the minimal automaton of the square root of a subword-closed language has only quadratically many states. Determining the true growth is the natural state-complexity question for this operation.",
+     "credit": "Proved by the paper's authors (Ma and Zhang). It refutes Guyot's Conjecture 2.10 and the quadratic growth conjecture; the selection idea is attributed to Bringmann–Ray Chaudhury and DiCicco–Reichman.",
+     "contribution": "The paper builds an explicit binary word $W=ABD$ of length $8k-1$ in which a suffix selects a bit by aligning it with an empty gap: a test word satisfies $(x_by_j)^2\\preceq W$ iff $b_j=0$. This yields $2^k$ distinct left quotients. The upper bound $2^n+1$ follows from deletion-closure of $L(w)$."
+    },
+    "zh": {
+     "title": "子词闭包平方根状态复杂度的指数增长",
+     "statement": "对于单词 $x,w$，记 $x\\preceq w$ 表示 $x$ 是 $w$ 的子词（离散子序列）。令 $L(w)=\\{x : xx\\preceq w\\}$。对语言 $K$ 与单词 $p$，左商为 $K/p=\\{y: py\\in K\\}$，$\\kappa(K)$ 为 $K$ 的不同左商个数（包含空商）。令 $\\alpha(n)$ 为在所有有限非空字母表上、长度至多为 $n$ 的单词 $w$ 上 $\\kappa(L(w))$ 的最大值，$\\alpha_2(n)$ 为仅限二元字母表时的相应最大值。则对每个 $n\\ge1$：$2^{\\lfloor (n+1)/8\\rfloor}\\le\\alpha_2(n)\\le\\alpha(n)\\le 2^n+1$。",
+     "motivation": "Guyot 猜想子词封闭语言的平方根的最小自动机只有二次多个状态。确定真实的增长速度是该运算状态复杂度的自然问题。",
+     "credit": "由本文作者（Ma 与 Zhang）证明。它反驳了 Guyot 的猜想 2.10 及二次增长猜想；选择思想归功于 Bringmann–Ray Chaudhury 与 DiCicco–Reichman。",
+     "contribution": "文章构造了长度为 $8k-1$ 的显式二元单词 $W=ABD$，其中后缀通过把一个比特与空隙对齐来选择该比特：测试词满足 $(x_by_j)^2\\preceq W$ 当且仅当 $b_j=0$。由此得到 $2^k$ 个不同左商。上界 $2^n+1$ 由 $L(w)$ 的删除封闭性得出。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The central result of the paper, with a clean statement and an elementary explicit construction.",
+     "zh": "本文的核心结果，陈述清晰，构造初等且显式。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "rootLang 2 w = {x | (replicate 2 x).flatten <+ w} is exactly {x : xx ⪯ w}; lquot/kappa count all left quotients (the empty one included) via ncard of the range, which is finite, so ncard is the true count. alpha/alpha2 are sSup over achievable kappa values in ℕ with q≥1 alphabets; the set is nonempty and bounded by the theorem's own bound, so sSup is the maximum. The chain 2^((n+1)/8) ≤ alpha2 ≤ alpha ≤ 2^n+1 for n≥1 uses ℕ floor division, as the source's floor does."
+   },
+   "provenance": {
+    "whole_key": "b5272b26d9356ab5a074cc4f177c0b348b73852e759becf97babaa8f7580a68c",
+    "child_key": "2fea25d40f5a2c5f75ea1a339a7e3b40e95f67a6560f8975006085ee8847b28c",
+    "whole_proposal_sha256": "2a3d2ec054bb39517a8fed245a23c6b8d8874fd9b51ecf087bcba5becd7da39f",
+    "whole_audit_sha256": "1b02647ea8fb5a8f0f37f28fa4a7059f054425a1938fd6bd334ea1fbd7d6b3bc",
+    "proposal_sha256": "0713b9893802d687b58673436b5911a4f59a5bbe71414aaa99ee3f9ed5eaef7a",
+    "audit_sha256": "ca6b50c259a62665960bb12a57338584a031866a7f023d2abd630a519a18c1e5"
+   }
+  },
+  {
+   "id": "direct-c43ba50f4a2091fe9d84ab47",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "65d4be2eb43f73a8e26c6925d43c74c65f7d77ecb22e3ec1c55c427a95511b12",
+    "bytes": 15117,
+    "locator": "quote_1: bytes 5184..5250 sha256 e60b41760334f33847551b0b28d9fe8c435b090f8f663b1475db3027ab6a173a"
+   },
+   "lean": "import Mathlib\n\n-- Source: root language {x : x^r ≼ w}, where ≼ is the subword (scattered subsequence) order.\ndef rootLang {α : Type} (r : ℕ) (w : List α) : Set (List α) :=\n  {x | List.Sublist (List.replicate r x).flatten w}\n\n-- Source: left quotient K/p = {y : p y ∈ K}.\ndef lquot {α : Type} (K : Set (List α)) (p : List α) : Set (List α) :=\n  {y | p ++ y ∈ K}\n\n-- Source: κ(K) = number of all left quotients (including the empty one), finite here.\nnoncomputable def kappa {α : Type} (K : Set (List α)) : ℕ :=\n  (Set.range (lquot K)).ncard\n\n-- Source: maximum of κ over words of length ≤ n over finite nonempty alphabets (r-th root).\nnoncomputable def alphaR (r n : ℕ) : ℕ :=\n  sSup {k | ∃ q : ℕ, 1 ≤ q ∧ ∃ w : List (Fin q), w.length ≤ n ∧ kappa (rootLang r w) = k}\n\n-- Source: binary maximum (r-th root).\nnoncomputable def alphaBinR (r n : ℕ) : ℕ :=\n  sSup {k | ∃ w : List (Fin 2), w.length ≤ n ∧ kappa (rootLang r w) = k}\n\n-- 2^{Θ(n)}: exponent bounded between positive linear functions for all large n.\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 2 ≤ r →\n    (∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n        (2 : ℝ) ^ (a * n) ≤ (alphaBinR r n : ℝ) ∧ (alphaBinR r n : ℝ) ≤ (2 : ℝ) ^ (b * n)) ∧\n    (∃ a b : ℝ, 0 < a ∧ 0 < b ∧ ∃ N : ℕ, ∀ n : ℕ, N ≤ n →\n        (2 : ℝ) ^ (a * n) ≤ (alphaR r n : ℝ) ∧ (alphaR r n : ℝ) ≤ (2 : ℝ) ^ (b * n))\n",
+   "target_sha256": "4ee0568770a2223e520c7e8d9e4b3bf33359bbdff7548e68286f636b2ff9689a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4ee0568770a2223e520c7e8d9e4b3bf33359bbdff7548e68286f636b2ff9689a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:05:40.215206731Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a word w, the r-th root language is {x : x^r \\preceq w} (x repeated r times is a subword of w). kappa counts all left quotients K/p={y: py in K}. M_r(n) is the maximum of kappa over words w of length <= n (binary alphabet, resp. any finite nonempty alphabet).",
+     "domains": "r integer >= 2; n natural; words over Fin 2 resp. Fin q for any q>=1.",
+     "quantifiers": "For every r>=2 there exist positive reals a,b and N such that for all n>=N: 2^{a n} <= M_r(n) <= 2^{b n}, for the binary maximum and for the arbitrary-alphabet maximum.",
+     "assumptions": "r >= 2 fixed.",
+     "conclusions": "M_r(n) = 2^{Theta(n)} in both settings.",
+     "boundaries": "Asymptotic statement; small n are excluded via N. r=2 recovers the square-root case.",
+     "nonvacuity": "The paper prepends r-2 copies of (01)^{2k} to W giving host length 4rk-1 with 2^k quotients; upper bound by deletion closure gives at most 2^n+1.",
+     "why_useful": "Extends the exponential refutation to all higher roots and larger alphabets.",
+     "prerequisites": "Theorem on binary construction (test (x_b y_j)^2 \\preceq W iff b_j=0) and the deletion-closure upper bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exponential growth of the state complexity of higher-order roots of subword closures",
+     "statement": "For a word $w$ the $r$-th root language is $\\{x : x^r\\preceq w\\}$, where $\\preceq$ is the subword (scattered subsequence) relation. $\\kappa$ counts all left quotients $K/p=\\{y:py\\in K\\}$ (the empty one included). Let $M_r(n)$ be the maximum of $\\kappa$ over words of length at most $n$ (over the binary alphabet, resp. over any finite nonempty alphabet). For every fixed integer $r\\ge2$ there are positive reals $a,b$ and $N$ such that $2^{an}\\le M_r(n)\\le 2^{bn}$ for all $n\\ge N$, in both settings; i.e. $M_r(n)=2^{\\Theta(n)}$.",
+     "motivation": "It extends the exponential refutation of the quadratic conjecture from square roots to all higher roots and larger alphabets.",
+     "credit": "Proved by the paper's authors, building on their square-root construction.",
+     "contribution": "Prepending $r-2$ copies of $(01)^{2k}$ to the binary word $W$ gives a host word of length $4rk-1$ with $2^k$ quotients. The upper bound follows from deletion-closure, giving at most $2^n+1$ quotients."
+    },
+    "zh": {
+     "title": "子词闭包的高次根的状态复杂度的指数增长",
+     "statement": "对单词 $w$，$r$ 次根语言为 $\\{x : x^r\\preceq w\\}$，其中 $\\preceq$ 为子词（离散子序列）关系。$\\kappa$ 统计所有左商 $K/p=\\{y:py\\in K\\}$（含空商）。令 $M_r(n)$ 为长度至多 $n$ 的单词上 $\\kappa$ 的最大值（分别针对二元字母表与任意有限非空字母表）。对每个固定整数 $r\\ge2$，存在正实数 $a,b$ 与 $N$，使得对所有 $n\\ge N$ 有 $2^{an}\\le M_r(n)\\le 2^{bn}$，两种设定均成立；即 $M_r(n)=2^{\\Theta(n)}$。",
+     "motivation": "它把对二次猜想的指数型反驳从平方根推广到所有更高次根及更大字母表。",
+     "credit": "由本文作者在其平方根构造的基础上证明。",
+     "contribution": "在二元单词 $W$ 前添加 $r-2$ 个 $(01)^{2k}$，得到长度为 $4rk-1$、具有 $2^k$ 个左商的宿主词。上界由删除封闭性得出，至多 $2^n+1$ 个左商。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a direct extension of the main construction and needs it first.",
+     "zh": "它是主构造的直接推广，需先掌握主构造。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-50b67748f626a5e595824cec"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The corollary says the r-th root maximum is 2^{Θ(n)} for each fixed r≥2, binary and over arbitrary finite alphabets. The Lean statement quantifies over r≥2 and gives positive real a,b and a threshold N with 2^(a n) ≤ M ≤ 2^(b n), which is the standard meaning of 2^{Θ(n)}, in both settings. It reuses the c1 definitions with general r and sSup, which is faithful. The upper bound is satisfiable with b>1, and the lower bound follows from the paper's construction."
+   },
+   "provenance": {
+    "whole_key": "b5272b26d9356ab5a074cc4f177c0b348b73852e759becf97babaa8f7580a68c",
+    "child_key": "2a71f9d9ea12c6094b3e232336389b1d91279bbbb601244c6614d30445f0d3fa",
+    "whole_proposal_sha256": "2a3d2ec054bb39517a8fed245a23c6b8d8874fd9b51ecf087bcba5becd7da39f",
+    "whole_audit_sha256": "1b02647ea8fb5a8f0f37f28fa4a7059f054425a1938fd6bd334ea1fbd7d6b3bc",
+    "proposal_sha256": "80a099696f18463b7c3956e86ef6f7d2499688553d1c29dd7ad0ce381b21b850",
+    "audit_sha256": "8d0fdaa4360c5216d89559512ca2734129441be81a6587e8a21fc6e71e45548e"
+   }
+  },
+  {
+   "id": "direct-55e42cdffea1f1a61af1e070",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "65d4be2eb43f73a8e26c6925d43c74c65f7d77ecb22e3ec1c55c427a95511b12",
+    "bytes": 15117,
+    "locator": "quote_1: bytes 6417..6461 sha256 d8484518391b84fcd875f3cd0e479962061cf5ee526a16505364379047babc5c"
+   },
+   "lean": "import Mathlib\n\n-- Source: root language {x : x^r ≼ w}, where ≼ is the subword (scattered subsequence) order.\ndef rootLang {α : Type} (r : ℕ) (w : List α) : Set (List α) :=\n  {x | List.Sublist (List.replicate r x).flatten w}\n\n-- Source: left quotient K/p = {y : p y ∈ K}.\ndef lquot {α : Type} (K : Set (List α)) (p : List α) : Set (List α) :=\n  {y | p ++ y ∈ K}\n\n-- Source: κ(K) = number of all left quotients (including the empty one), finite here.\nnoncomputable def kappa {α : Type} (K : Set (List α)) : ℕ :=\n  (Set.range (lquot K)).ncard\n\n-- Source: α(n) = max of κ(L(w)) over words of length ≤ n over finite nonempty alphabets.\nnoncomputable def alpha (n : ℕ) : ℕ :=\n  sSup {k | ∃ q : ℕ, 1 ≤ q ∧ ∃ w : List (Fin q), w.length ≤ n ∧ kappa (rootLang 2 w) = k}\n\n-- Letters 1..m are Fin m indices 0..m-1; e = m-1 (index m-2), f = m (index m-1).\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, ∀ hm : 4 ≤ m,\n    let V : ℕ → List (Fin m) := fun r => (List.finRange m).take r\n    let f : Fin m := ⟨m - 1, by omega⟩\n    let e : Fin m := ⟨m - 2, by omega⟩\n    let T : List (Fin m) := V m ++ V m ++ V (m - 2) ++ [f, e]\n    let U : List (Fin m) := V m ++ V m ++ V m\n    alpha (3 * m) ≥ kappa (rootLang 2 T) ∧ kappa (rootLang 2 T) = m ^ 2 ∧\n      m ^ 2 > m ^ 2 - m + 3 ∧ kappa (rootLang 2 U) = m ^ 2 - m + 3\n",
+   "target_sha256": "9572701abe8ca38d1bba57156bf7e4ef5534cb8bb463e851c0c16baacce9e4b7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9572701abe8ca38d1bba57156bf7e4ef5534cb8bb463e851c0c16baacce9e4b7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:05:48.399523246Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "V_r is the word of the first r letters 1,2,...,r in order (V_0 empty); over alphabet {1..m}, e=m-1 and f=m. T_m = V_m V_m V_{m-2} f e (length 3m). U_{3m}=V_m^3. L(w)={x: xx \\preceq w}; kappa(K) = number of left quotients of K; alpha(n) = max of kappa(L(w)) over words of length <= n over finite nonempty alphabets.",
+     "domains": "m integer >= 4; words over an m-letter alphabet.",
+     "quantifiers": "For all m>=4: alpha(3m) >= kappa(L(T_m)) = m^2 > m^2-m+3 = kappa(L(U_{3m})).",
+     "assumptions": "m >= 4.",
+     "conclusions": "kappa(L(T_m)) = m^2, kappa(L(U_{3m})) = m^2-m+3, so m^2 > m^2-m+3 and alpha(3m) >= m^2, contradicting Guyot's claim that U_{3m} is a maximizer.",
+     "boundaries": "m=4 is the first case (16 vs 15 states, word abcdabcdabdc). m<4 excluded.",
+     "nonvacuity": "Explicit word abcdabcdabdc for m=4; the paper's check script verifies the counts for 4<=m<=8.",
+     "why_useful": "Refutes Guyot's Conjecture 2.10 and answers Remark 2.11 negatively at length 12.",
+     "prerequisites": "Lemma describing L(U_{3m}) and L(T_m); Guyot's count m^2-m+3 (Props 2.5, 2.6 of Guyot); quotient classification by intervals on the cyclic order."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Swapping the last two letters of Guyot's proposed maximizing word gives strictly more left quotients",
+     "statement": "Let $V_r$ be the word $12\\cdots r$ (the first $r$ letters in order; $V_0$ empty), over the alphabet $\\{1,\\dots,m\\}$ with $e=m-1$, $f=m$. Put $T_m=V_mV_mV_{m-2}fe$ (length $3m$) and $U_{3m}=V_m^3$. With $L(w)=\\{x:xx\\preceq w\\}$ and $\\kappa$ the number of left quotients, for all $m\\ge4$: $\\alpha(3m)\\ge\\kappa(L(T_m))=m^2>m^2-m+3=\\kappa(L(U_{3m}))$, where $\\alpha(n)$ is the maximum of $\\kappa(L(w))$ over words of length at most $n$ over finite nonempty alphabets.",
+     "motivation": "Guyot proposed $U_{3m}$ as a maximizer at length $3m$; the result shows it is not, answering Guyot's Remark 2.11 negatively.",
+     "credit": "Proved by the paper's authors; the count $\\kappa(L(U_{3m}))=m^2-m+3$ is Guyot's (re-derived in the paper). It refutes Guyot's Conjecture 2.10.",
+     "contribution": "Using the description of $L(U_{3m})$ and $L(T_m)$, the left quotients are classified by intervals in the cyclic order of letters, yielding exactly $m^2$ for $T_m$. For $m=4$ this is $abcdabcdabdc$ with 16 versus 15 quotients."
+    },
+    "zh": {
+     "title": "交换 Guyot 所设最大化单词的最后两个字母会得到严格更多的左商",
+     "statement": "令 $V_r$ 为单词 $12\\cdots r$（按顺序的前 $r$ 个字母，$V_0$ 为空），字母表为 $\\{1,\\dots,m\\}$，$e=m-1$，$f=m$。令 $T_m=V_mV_mV_{m-2}fe$（长度 $3m$），$U_{3m}=V_m^3$。设 $L(w)=\\{x:xx\\preceq w\\}$，$\\kappa$ 为左商个数，则对所有 $m\\ge4$：$\\alpha(3m)\\ge\\kappa(L(T_m))=m^2>m^2-m+3=\\kappa(L(U_{3m}))$，其中 $\\alpha(n)$ 为任意有限非空字母表上长度至多 $n$ 的单词的 $\\kappa(L(w))$ 的最大值。",
+     "motivation": "Guyot 提出 $U_{3m}$ 为长度 $3m$ 处的最大化词；该结果表明并非如此，对 Guyot 的注记 2.11 给出否定回答。",
+     "credit": "由本文作者证明；$\\kappa(L(U_{3m}))=m^2-m+3$ 为 Guyot 的结果（文中重新推导）。它反驳了 Guyot 的猜想 2.10。",
+     "contribution": "利用 $L(U_{3m})$ 与 $L(T_m)$ 的刻画，按字母循环序中的区间对左商分类，得到 $T_m$ 恰有 $m^2$ 个左商。$m=4$ 时即词 $abcdabcdabdc$，16 个对 15 个左商。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete finite-structure counting argument, accessible once the root languages are described.",
+     "zh": "这是具体的有限结构计数论证，在掌握根语言的刻画后即可入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-26b5ff367f00cd7eeb23f509"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Letters 1..m map to Fin m indices 0..m-1, so f = m is index m-1 and e = m-1 is index m-2. V r = take r (finRange m), T = V_m V_m V_{m-2} f e has length 3m, and U = V_m^3. The conjunction alpha(3m) ≥ kappa(T) = m^2, m^2 > m^2-m+3 and kappa(U) = m^2-m+3 is the theorem for all m≥4. Truncated ℕ subtraction is harmless because m^2 ≥ m. The alphabet Fin m is one admissible alphabet for alpha."
+   },
+   "provenance": {
+    "whole_key": "b5272b26d9356ab5a074cc4f177c0b348b73852e759becf97babaa8f7580a68c",
+    "child_key": "c8ee2c6d9f31cc72a2472d5e7d4948311306c9d2f1431070783d0770407b9f08",
+    "whole_proposal_sha256": "2a3d2ec054bb39517a8fed245a23c6b8d8874fd9b51ecf087bcba5becd7da39f",
+    "whole_audit_sha256": "1b02647ea8fb5a8f0f37f28fa4a7059f054425a1938fd6bd334ea1fbd7d6b3bc",
+    "proposal_sha256": "b590c5534345999e3d19f443c22fba95c96e2477e9762af1fd48453868a1a535",
+    "audit_sha256": "99a83508c29395b25dac7b5b454c3ac0f67b79e9927f001ee4ddf42f305a32fe"
+   }
+  },
+  {
+   "id": "direct-26b5ff367f00cd7eeb23f509",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "65d4be2eb43f73a8e26c6925d43c74c65f7d77ecb22e3ec1c55c427a95511b12",
+    "bytes": 15117,
+    "locator": "quote_1: bytes 7081..7106 sha256 2c74c1514c8aac09f2e4e0167277d0aa22510ea8e8364f180b0c20d8d004a42d"
+   },
+   "lean": "import Mathlib\n\n-- Source: root language {x : x^r ≼ w}, where ≼ is the subword (scattered subsequence) order.\ndef rootLang {α : Type} (r : ℕ) (w : List α) : Set (List α) :=\n  {x | List.Sublist (List.replicate r x).flatten w}\n\n-- Letters 1..m are Fin m indices 0..m-1; e = m-1 (index m-2), f = m (index m-1).\n-- C = words that are subwords of some cyclic shift of V_m (including ε).\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, ∀ hm : 4 ≤ m,\n    let V : ℕ → List (Fin m) := fun r => (List.finRange m).take r\n    let f : Fin m := ⟨m - 1, by omega⟩\n    let e : Fin m := ⟨m - 2, by omega⟩\n    let T : List (Fin m) := V m ++ V m ++ V (m - 2) ++ [f, e]\n    let U : List (Fin m) := V m ++ V m ++ V m\n    let C : Set (List (Fin m)) := {x | ∃ k : ℕ, List.Sublist x ((V m).rotate k)}\n    rootLang 2 U = C ∧\n      rootLang 2 T = C ∪ {x | ∃ z : List (Fin m), z ≠ [] ∧ List.Sublist z (V (m - 2)) ∧ x = z ++ [f, e]}\n",
+   "target_sha256": "1e63618055af0b5df2ebd0f9694681ce1bf59308dbc3f0a26057183cc06bb9e6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1e63618055af0b5df2ebd0f9694681ce1bf59308dbc3f0a26057183cc06bb9e6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:05:57.009587559Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "V_r = first r letters in order; e=m-1, f=m; T_m=V_mV_mV_{m-2}fe, U_{3m}=V_m^3. L(w)={x: xx \\preceq w}. C is the set of cyclically increasing words, i.e. subwords of some cyclic shift of V_m (including the empty word); equivalently strictly increasing words or two nonempty strictly increasing runs AB with every letter of B smaller than every letter of A.",
+     "domains": "m>=4; words over the alphabet {1,...,m}.",
+     "quantifiers": "For all m>=4: L(U_{3m}) = C and L(T_m) = C union {zfe : z nonempty, z \\preceq V_{m-2}}.",
+     "assumptions": "m >= 4 (the context of the theorem).",
+     "conclusions": "Two set equalities of languages.",
+     "boundaries": "z must be nonempty since fe already lies in C; the empty word is in C.",
+     "nonvacuity": "For m=4, T_4 = abcdabcdabdc; the extra words are zfe = zdc with z a nonempty subword of ab (e.g. adc, bdc, abdc), and the paper's check script verifies the resulting quotient counts for 4<=m<=8.",
+     "why_useful": "The structural lemma behind the exact quotient count m^2 for T_m.",
+     "prerequisites": "Each letter occurs three times so roots have distinct letters; block-embedding arguments."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Explicit description of the square-root languages of Guyot's word and its swapped variant",
+     "statement": "With $V_r$, $e=m-1$, $f=m$, $T_m=V_mV_mV_{m-2}fe$, $U_{3m}=V_m^3$ as above, let $C$ be the set of cyclically increasing words: subwords of some cyclic shift of $V_m$ (the empty word included). For all $m\\ge4$: $L(U_{3m})=C$ and $L(T_m)=C\\cup\\{zfe : z\\neq\\varepsilon,\\ z\\preceq V_{m-2}\\}$, where $L(w)=\\{x:xx\\preceq w\\}$.",
+     "motivation": "It is the structural lemma behind the exact quotient count $m^2$ for $T_m$.",
+     "credit": "Proved by the paper's authors.",
+     "contribution": "Since each letter occurs three times, roots have distinct letters, and block-embedding arguments identify exactly which words $x$ satisfy $xx\\preceq w$. The extra words $zfe$ arise from the swapped final letters."
+    },
+    "zh": {
+     "title": "Guyot 所设单词及其交换变体的平方根语言的显式刻画",
+     "statement": "沿用上文 $V_r$、$e=m-1$、$f=m$、$T_m=V_mV_mV_{m-2}fe$、$U_{3m}=V_m^3$，令 $C$ 为循环递增词的集合：即 $V_m$ 某个循环移位的子词（含空词）。则对所有 $m\\ge4$：$L(U_{3m})=C$，且 $L(T_m)=C\\cup\\{zfe : z\\neq\\varepsilon,\\ z\\preceq V_{m-2}\\}$，其中 $L(w)=\\{x:xx\\preceq w\\}$。",
+     "motivation": "它是 $T_m$ 恰有 $m^2$ 个左商这一计数背后的结构引理。",
+     "credit": "由本文作者证明。",
+     "contribution": "由于每个字母出现三次，根中的字母互不相同，借助分块嵌入论证可准确确定满足 $xx\\preceq w$ 的 $x$。额外的词 $zfe$ 来自被交换的末尾两个字母。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained combinatorics-on-words characterization with elementary proof.",
+     "zh": "一个自成体系的词组合刻画，证明初等。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "C is encoded as the words that are sublists of some rotation of V_m, which is the source's definition (subword of a cyclic shift of V_m, ε included). The two set equalities match the lemma: L(U_3m)=C and L(T_m)=C ∪ {zfe : ε≠z ⪯ V_{m-2}}, with the same letter indexing as c3 and m≥4. The z ≠ [] condition is kept."
+   },
+   "provenance": {
+    "whole_key": "b5272b26d9356ab5a074cc4f177c0b348b73852e759becf97babaa8f7580a68c",
+    "child_key": "170455d1eb2493a4c95897fbe59e8ea9b2b0835f7d6c316cf7a0888b61d2c7a4",
+    "whole_proposal_sha256": "2a3d2ec054bb39517a8fed245a23c6b8d8874fd9b51ecf087bcba5becd7da39f",
+    "whole_audit_sha256": "1b02647ea8fb5a8f0f37f28fa4a7059f054425a1938fd6bd334ea1fbd7d6b3bc",
+    "proposal_sha256": "c2e227686b60cb89962a228899f57986c4f8d7311ebe1dde0cf6df1f94b7d5e6",
+    "audit_sha256": "c59b742905f61824da1e51012cbdd6a9cc3992427235090722f231f65b880f7c"
+   }
+  },
+  {
+   "id": "direct-53973f9445124d956430c57c",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "65d4be2eb43f73a8e26c6925d43c74c65f7d77ecb22e3ec1c55c427a95511b12",
+    "bytes": 15117,
+    "locator": "quote_1: bytes 11606..11665 sha256 8353a18fe9b8a3d9fa82e069fc3f8757fc108442a317e551224ce487ed251037"
+   },
+   "lean": "import Mathlib\n\n-- Source: root language {x : x^r ≼ w}, where ≼ is the subword (scattered subsequence) order.\ndef rootLang {α : Type} (r : ℕ) (w : List α) : Set (List α) :=\n  {x | List.Sublist (List.replicate r x).flatten w}\n\n-- Source: left quotient K/p = {y : p y ∈ K}.\ndef lquot {α : Type} (K : Set (List α)) (p : List α) : Set (List α) :=\n  {y | p ++ y ∈ K}\n\n-- Source: κ(K) = number of all left quotients (including the empty one), finite here.\nnoncomputable def kappa {α : Type} (K : Set (List α)) : ℕ :=\n  (Set.range (lquot K)).ncard\n\n-- Source: α(n) = max of κ(L(w)) over words of length ≤ n over finite nonempty alphabets.\nnoncomputable def alpha (n : ℕ) : ℕ :=\n  sSup {k | ∃ q : ℕ, 1 ≤ q ∧ ∃ w : List (Fin q), w.length ≤ n ∧ kappa (rootLang 2 w) = k}\n\n-- Letters a,b,c,d are 0,1,2,3.\ndef wishpool_target_prop : Prop :=\n  alpha 1 = 2 ∧ alpha 2 = 3 ∧ alpha 3 = 3 ∧ alpha 4 = 4 ∧ alpha 5 = 5 ∧ alpha 6 = 5 ∧\n  alpha 7 = 7 ∧ alpha 8 = 9 ∧ alpha 9 = 9 ∧ alpha 10 = 12 ∧ alpha 11 = 15 ∧\n  alpha 12 = 17 ∧ alpha 13 = 20 ∧\n  kappa (rootLang 2 ([0,1,2,0,2,0,1,2,0,2,0,1] : List (Fin 4))) = 17 ∧\n  kappa (rootLang 2 ([0,1,2,0,3,0,1,2,0,3,1,0,2] : List (Fin 4))) = 20\n",
+   "target_sha256": "55c137788d92e8b67414c26d8cf9b037c2e09325d58864b262d6d46b315d3a5d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "55c137788d92e8b67414c26d8cf9b037c2e09325d58864b262d6d46b315d3a5d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:06:05.788578935Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "alpha(n)=max over words w of length <= n over finite nonempty alphabets of kappa(L(w)), L(w)={x: xx \\preceq w}, kappa = number of left quotients (including the empty one).",
+     "domains": "n in 1..13; words over Fin q, q>=1; letters a,b,c,d are 0,1,2,3.",
+     "quantifiers": "alpha(1..13) equal 2,3,3,4,5,5,7,9,9,12,15,17,20 respectively; kappa(L(abcacabcacab))=17 and kappa(L(abcadabcadbac))=20.",
+     "assumptions": "None.",
+     "conclusions": "The thirteen exact values, and that the last two are attained at the two named words.",
+     "boundaries": "n=1 (alpha=2: quotients {epsilon} and empty) is included.",
+     "nonvacuity": "Values come from the paper's exhaustive search (maxima.cpp); the named words have lengths 12 and 13.",
+     "why_useful": "Exact small values showing the maximum exceeds Guyot's proposed bound already at n=12 and 13 (e.g. 17 > 15).",
+     "prerequisites": "Exhaustive enumeration (computer search) with reductions: letters occurring once can be deleted; alphabet at most six letters."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact maximal quotient counts for words of length up to 13",
+     "statement": "With $\\alpha(n)$ the maximum of $\\kappa(L(w))$ over words of length at most $n$ over any finite nonempty alphabet, $L(w)=\\{x:xx\\preceq w\\}$, the values $\\alpha(1),\\dots,\\alpha(13)$ are $2,3,3,4,5,5,7,9,9,12,15,17,20$ respectively. Moreover $\\kappa(L(abcacabcacab))=17$ and $\\kappa(L(abcadabcadbac))=20$.",
+     "motivation": "Exact small values show the maximum exceeds Guyot's proposed bound already at lengths 12 and 13 (e.g. 17 versus 15).",
+     "credit": "Computed by the paper's authors via exhaustive search.",
+     "contribution": "The values come from an exhaustive computer search, reduced by deleting letters that occur once and bounding the alphabet by six letters. The two named words attain the maxima at lengths 12 and 13."
+    },
+    "zh": {
+     "title": "长度至多为 13 的单词的左商数最大值的精确值",
+     "statement": "设 $\\alpha(n)$ 为任意有限非空字母表上长度至多 $n$ 的单词的 $\\kappa(L(w))$ 最大值，$L(w)=\\{x:xx\\preceq w\\}$，则 $\\alpha(1),\\dots,\\alpha(13)$ 依次为 $2,3,3,4,5,5,7,9,9,12,15,17,20$。并且 $\\kappa(L(abcacabcacab))=17$，$\\kappa(L(abcadabcadbac))=20$。",
+     "motivation": "精确的小值表明最大值在长度 12、13 时就已超过 Guyot 所设的界（如 17 对 15）。",
+     "credit": "由本文作者通过穷举搜索计算得到。",
+     "contribution": "这些值来自穷举计算机搜索，并通过删除仅出现一次的字母及将字母表限制在至多六个字母来化简。两个所列单词分别在长度 12 与 13 处达到最大值。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Relies on exhaustive computer enumeration, so a formal proof is heavy.",
+     "zh": "依赖穷举的计算机枚举，形式化证明负担较重。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The thirteen values alpha 1..13 = 2,3,3,4,5,5,7,9,9,12,15,17,20 match the proposition, with alpha taken over all Fin q alphabets as in the source. The witness words abcacabcacab (length 12) and abcadabcadbac (length 13) are transcribed correctly as Fin 4 lists with a,b,c,d = 0..3, and they are asserted to have kappa 17 and 20, which equal alpha 12 and alpha 13. The statement does not state the word lengths explicitly, but they are evident from the lists, so this is a minor point."
+   },
+   "provenance": {
+    "whole_key": "b5272b26d9356ab5a074cc4f177c0b348b73852e759becf97babaa8f7580a68c",
+    "child_key": "3f2ab42f5505ec8e4eea3e7b5c716c6437834e92ad883d4760109243834e4029",
+    "whole_proposal_sha256": "2a3d2ec054bb39517a8fed245a23c6b8d8874fd9b51ecf087bcba5becd7da39f",
+    "whole_audit_sha256": "1b02647ea8fb5a8f0f37f28fa4a7059f054425a1938fd6bd334ea1fbd7d6b3bc",
+    "proposal_sha256": "4e9ae94b32acfd608b099934177123cc5761f835bc5d7f4de041770b8a9b3345",
+    "audit_sha256": "cc02352e8dd46476664a695f0009ae6ace6e5aa650fa8787653d22ca23de4cc4"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

@@ -1,0 +1,523 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "cody-detore-2026-question-6-7-refutation",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25423519-a-sharp-answer-to-cody-and-detore-s-tree-perfection-question",
+  "revision": "aeab169629cb216159941c2d894ef0012ca8464f",
+  "tree": "e9d373583c3ba596f5e15e3c1ecf47d3633de089"
+ },
+ "archive_sha256": "8f3a344f1dd8064ab4e7f8ca43128dc537acfa3f0884a3f095760a2fc3e61202",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25423519\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25423520\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7364, \"sha256\": \"8f3a344f1dd8064ab4e7f8ca43128dc537acfa3f0884a3f095760a2fc3e61202\", \"url\": \"/api/v1/collected-papers/cody-detore-2026-question-6-7-refutation/files/source?version=2\"}, \"work\": \"cody-detore-2026-question-6-7-refutation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-9f68ce115a4b64a456e45080",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "028b31c393d67d64367164b99a8d08181977af7c1e778b6065ae7408f8b21113",
+    "bytes": 12911,
+    "locator": "quote_1: bytes 3129..3254 sha256 fcac14fc1d1503489065df46cc53d892548cb7c345250197ad0424c3f1e0deb0"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Source Sec.1: vertex set of a shortest path of at most d edges (Def. 1.1/3.1 of [cd]).\ndef IsGeoSet {V : Type} (G : SimpleGraph V) (d : ℕ) (P : Set V) : Prop :=\n  ∃ (u v : V) (p : G.Walk u v), p.length = G.dist u v ∧ p.length ≤ d ∧ P = {w | w ∈ p.support}\n\n-- Source Sec.1: k,d-clique = set whose every k-element subset lies on one such path.\ndef IsKDClique {V : Type} (G : SimpleGraph V) (k d : ℕ) (S : Set V) : Prop :=\n  ∀ T : Set V, T ⊆ S → T.ncard = k → ∃ P, IsGeoSet G d P ∧ T ⊆ P\n\n-- omega^k_d(G): maximum size of a k,d-clique.\nnoncomputable def omegaKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sSup {n | ∃ S : Set V, IsKDClique G k d S ∧ S.ncard = n}\n\n-- k,d-proper coloring with c colors: each color used at most k-1 times on each such path.\ndef IsProperKD {V : Type} (G : SimpleGraph V) (k d c : ℕ) (f : V → Fin c) : Prop :=\n  ∀ P, IsGeoSet G d P → ∀ i : Fin c, {w | w ∈ P ∧ f w = i}.ncard ≤ k - 1\n\n-- chi^k_d(G): least positive number of colors of a k,d-proper coloring.\nnoncomputable def chiKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sInf {c : ℕ | 0 < c ∧ ∃ f : V → Fin c, IsProperKD G k d c f}\n\n-- k,d-perfect: chi = ceil(omega/(k-1)) on every nonempty induced subgraph (paths measured inside it).\nnoncomputable def IsPerfectKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : Prop :=\n  ∀ S : Set V, S.Nonempty →\n    chiKD (G.induce S) k d = ⌈(omegaKD (G.induce S) k d : ℚ) / ((k : ℚ) - 1)⌉₊\n\n-- Sec.3: B(s) and Q(s) (for fixed k).\nnoncomputable def BB (k s : ℕ) : ℕ := ⌈((s : ℚ) + 1) / ((k : ℚ) - 1)⌉₊\nnoncomputable def QQ (k s : ℕ) : ℕ := max (BB k s) ⌈((s : ℚ) - 1) / ((k : ℚ) - 2)⌉₊\n\n-- Sec.2: S_{m,r}: hub (none) and m arms of r vertices; arm i, position j (depth j+1).\ndef armRel (m r : ℕ) : Option (Fin m × Fin r) → Option (Fin m × Fin r) → Prop\n  | none, some x => x.2.val = 0\n  | some x, some y => x.1 = y.1 ∧ y.2.val = x.2.val + 1\n  | _, _ => False\n\ndef Sarm (m r : ℕ) : SimpleGraph (Option (Fin m × Fin r)) := SimpleGraph.fromRel (armRel m r)\n\n-- Sec.3: rooted tree with q children per internal vertex, leaves at depth d-1.\ndef RootedTreeQ (q d : ℕ) : SimpleGraph {l : List (Fin q) // l.length ≤ d - 1} :=\n  SimpleGraph.fromRel (fun u v => ∃ i : Fin q, v.1 = u.1 ++ [i])\n\ndef AllTreesPerfect (k d : ℕ) : Prop :=\n  ∀ (V : Type) (_ : Finite V) (G : SimpleGraph V), G.IsTree → IsPerfectKD G k d\n\ndef wishpool_target_prop : Prop :=\n  omegaKD (Sarm 4 4) 4 8 = 9 ∧ chiKD (Sarm 4 4) 4 8 = 4 ∧ ¬ IsPerfectKD (Sarm 4 4) 4 8\n",
+   "target_sha256": "bdf713fb272bb63050914a2a1d1a973855146624dd205caa0572f7ed3f049255",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bdf713fb272bb63050914a2a1d1a973855146624dd205caa0572f7ed3f049255",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:00:48.523190322Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Shortest path of at most d edges: a path of G realizing the distance between its endpoints, with at most d edges. k,d-clique: a vertex set all of whose k-element subsets lie on one such path; omega^k_d(H) is the maximum size. k,d-proper coloring: each color used at most k-1 times on each such path; chi^k_d(H) is the least positive number of colors. k,d-perfect: chi^k_d(H)=ceil(omega^k_d(H)/(k-1)) for every nonempty induced subgraph H (paths measured in H). S_{m,r}: m disjoint paths of r edges with one endpoint of each identified to a hub (1+mr vertices); S_{4,4} has 17 vertices.",
+     "domains": "The single graph T=S_{4,4}, with k=4 and d=8 (admissible: 2<=k<=d+1).",
+     "quantifiers": "No free variables: a statement about one explicit finite graph.",
+     "assumptions": "None beyond k=4, d=8, T=S_{4,4}.",
+     "conclusions": "omega^4_8(S_{4,4})=9 and chi^4_8(S_{4,4})=4; hence chi=4 differs from ceil(9/3)=3, so S_{4,4} (a tree) is not 4,8-perfect, already for H equal to the whole graph.",
+     "boundaries": "The ten-vertex sets and 3-colorings are the excluded boundary cases; the 9-clique is the diameter-8 path through the hub.",
+     "nonvacuity": "The graph is the explicit 17-vertex tree of the proof; the paper gives a nine-vertex clique (two arms plus the hub), a 4-coloring by distance to hub mod 4, and a finite computer check (check.py) plus a Lean proof.",
+     "why_useful": "Gives the negative answer to Cody and Detore's Question 6.7: not all finite trees are k,d-perfect.",
+     "prerequisites": "Elementary path counting on a spider; pigeonhole on repeated colors of arms."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A star-shaped tree with four arms of four edges each is not perfect for the chosen path-length and clique parameters",
+     "statement": "Definitions. A shortest path of at most $d$ edges in a graph $G$ is a path realizing the distance between its endpoints and having at most $d$ edges. A $k,d$-clique is a vertex set all of whose $k$-element subsets lie on one such path; $\\omega^k_d(H)$ is the maximum size of a $k,d$-clique of $H$. A $k,d$-proper coloring uses each color at most $k-1$ times on each such path; $\\chi^k_d(H)$ is the least positive number of colors of such a coloring. $H$ is $k,d$-perfect if $\\chi^k_d(H')=\\lceil \\omega^k_d(H')/(k-1)\\rceil$ for every nonempty induced subgraph $H'$ (paths measured inside $H'$). $S_{m,r}$ is the tree formed by $m$ disjoint paths of $r$ edges, one endpoint of each identified to a common hub ($1+mr$ vertices). Statement. For $k=4$, $d=8$ and $T=S_{4,4}$ (17 vertices), $\\omega^4_8(T)=9$ and $\\chi^4_8(T)=4$. Since $\\lceil 9/3\\rceil=3\\neq 4$, the tree $T$ is not $4,8$-perfect, already for the induced subgraph equal to the whole graph.",
+     "motivation": "Cody and Detore asked (Question 6.7) whether every finite tree is $k,d$-perfect, i.e. whether the chromatic number of the $k,d$-general-position coloring always equals the rounded clique lower bound. This single explicit tree gives a negative answer.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in this note. It answers Question 6.7 of Cody and Detore (arXiv:2601.04351).",
+     "contribution": "The clique bound comes from the diameter-8 path through the hub: two arms plus the hub give nine vertices, and no ten-vertex set qualifies. The upper bound $\\chi\\le 4$ is given by coloring each vertex by its distance to the hub modulo 4. A pigeonhole argument on repeated colors along the arms rules out 3 colors. The note also supplies a finite computer check and a Lean proof."
+    },
+    "zh": {
+     "title": "四条臂各含四条边的星形树在所取的路径长度与团参数下不是完美的",
+     "statement": "定义。图 $G$ 中至多 $d$ 条边的最短路是实现两端点距离且至多含 $d$ 条边的路径。$k,d$-团是这样的顶点集:其所有 $k$ 元子集都落在某条此类路径上;$\\omega^k_d(H)$ 为 $H$ 的最大 $k,d$-团的大小。$k,d$-正常染色要求每种颜色在每条此类路径上至多出现 $k-1$ 次;$\\chi^k_d(H)$ 为此类染色所需的最少正整数颜色数。若对 $H$ 的每个非空导出子图 $H'$ 都有 $\\chi^k_d(H')=\\lceil \\omega^k_d(H')/(k-1)\\rceil$(路径在 $H'$ 内度量),则称 $H$ 是 $k,d$-完美的。$S_{m,r}$ 是由 $m$ 条互不相交、各含 $r$ 条边的路径将各自一个端点等同为公共中心点所得的树(共 $1+mr$ 个顶点)。命题。对 $k=4$、$d=8$ 及 $T=S_{4,4}$(17 个顶点),有 $\\omega^4_8(T)=9$ 且 $\\chi^4_8(T)=4$。由于 $\\lceil 9/3\\rceil=3\\neq 4$,树 $T$ 不是 $4,8$-完美的,甚至取整个图作为导出子图即已失败。",
+     "motivation": "Cody 与 Detore 提出(问题 6.7):每棵有限树是否都是 $k,d$-完美的,即 $k,d$-一般位置染色的色数是否总等于取整后的团下界。这一个显式的树给出了否定回答。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在本文中证明,回答了 Cody 与 Detore 的问题 6.7(arXiv:2601.04351)。",
+     "contribution": "团的下界来自经过中心点的直径为 8 的路径:两条臂加中心点共九个顶点,且没有十个顶点的集合满足条件。上界 $\\chi\\le 4$ 由按到中心点的距离模 4 染色给出。对各臂上重复颜色的鸽巢论证排除了 3 色染色。文中还给出有限的计算机检验和 Lean 证明。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is one explicit 17-vertex tree and a finite check, so it is self-contained and the most approachable target.",
+     "zh": "它只涉及一棵显式的 17 顶点树和有限验证,自成一体,是最易入手的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions IsGeoSet (walk with length = dist and length <= d), IsKDClique, omegaKD, IsProperKD (count <= k-1), chiKD (least positive c) and IsPerfectKD (equality on every nonempty induced subgraph, distances in the induced graph) follow the source definitions. Sarm 4 4 on Option (Fin 4 × Fin 4) is the 17-vertex spider with hub adjacent to position 0 of each arm. The conclusion omega=9 ∧ chi=4 ∧ ¬perfect is exactly the proposition; failure is witnessed by S = univ, as in the source."
+   },
+   "provenance": {
+    "whole_key": "4e6be6f6b4a695cab00d17a655cb556fa435694ab7542166a0509bc947858a02",
+    "child_key": "aaa0847940e4b0688977b97505d0385d3a2361c88c3afc2647ef93be7eeaa4cb",
+    "whole_proposal_sha256": "0735039c5a92a93d53e3ea642c5012d463a042b2926fda8d7c7964310252f238",
+    "whole_audit_sha256": "ebab40e86e7ee5ec14572c97b07b3d68adc75b81f74086d144473f7b3aefdc8c",
+    "proposal_sha256": "c78f9afcfbdb8397ec5f9d84c0a7fa5d3241e7086e5d8e8208a3740952b852fb",
+    "audit_sha256": "2bd290eb941c029a03469b8bbd790128e89ba5454c4fd29a3c860aa7a0e46332"
+   }
+  },
+  {
+   "id": "direct-45e71da7100a7b8caf2dcb8f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "028b31c393d67d64367164b99a8d08181977af7c1e778b6065ae7408f8b21113",
+    "bytes": 12911,
+    "locator": "quote_1: bytes 4801..5002 sha256 06f381bfb8615740fd483767035a375054ccc599e7bda8bf113e5292a387a429"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Source Sec.1: vertex set of a shortest path of at most d edges (Def. 1.1/3.1 of [cd]).\ndef IsGeoSet {V : Type} (G : SimpleGraph V) (d : ℕ) (P : Set V) : Prop :=\n  ∃ (u v : V) (p : G.Walk u v), p.length = G.dist u v ∧ p.length ≤ d ∧ P = {w | w ∈ p.support}\n\n-- k,d-proper coloring with c colors: each color used at most k-1 times on each such path.\ndef IsProperKD {V : Type} (G : SimpleGraph V) (k d c : ℕ) (f : V → Fin c) : Prop :=\n  ∀ P, IsGeoSet G d P → ∀ i : Fin c, {w | w ∈ P ∧ f w = i}.ncard ≤ k - 1\n\n-- chi^k_d(G): least positive number of colors of a k,d-proper coloring.\nnoncomputable def chiKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sInf {c : ℕ | 0 < c ∧ ∃ f : V → Fin c, IsProperKD G k d c f}\n\n-- Sec.3: B(s) and Q(s) (for fixed k).\nnoncomputable def BB (k s : ℕ) : ℕ := ⌈((s : ℚ) + 1) / ((k : ℚ) - 1)⌉₊\nnoncomputable def QQ (k s : ℕ) : ℕ := max (BB k s) ⌈((s : ℚ) - 1) / ((k : ℚ) - 2)⌉₊\n\n-- Sec.3: rooted tree with q children per internal vertex, leaves at depth d-1\n-- (vertices = words over q letters of length <= d-1; children append a letter).\ndef RootedTreeQ (q d : ℕ) : SimpleGraph {l : List (Fin q) // l.length ≤ d - 1} :=\n  SimpleGraph.fromRel (fun u v => ∃ i : Fin q, v.1 = u.1 ++ [i])\n\ndef wishpool_target_prop : Prop :=\n  ∀ k d : ℕ, 3 ≤ k → k ≤ d + 1 →\n    (∀ (V : Type) (_ : Finite V) (G : SimpleGraph V), G.IsTree →\n        chiKD G k d ≤ QQ k (min G.diam d) ∧ chiKD G k d ≤ QQ k d) ∧\n    (RootedTreeQ (QQ k d) d).IsTree ∧ chiKD (RootedTreeQ (QQ k d) d) k d = QQ k d\n",
+   "target_sha256": "e99a4cb76a635f032419c330b93fa12da911a237659fca47eb409cfe7dd9de33",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e99a4cb76a635f032419c330b93fa12da911a237659fca47eb409cfe7dd9de33",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:00:56.561645976Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1 for chi^k_d. Fix k>=3. B(s)=ceil((s+1)/(k-1)); Q(s)=max{B(s), ceil((s-1)/(k-2))}. For a tree T of diameter D, s=min{D,d}. The rooted tree R: root with Q(d) children, every internal vertex has Q(d) children, all leaves at depth d-1 (vertices = words over Q(d) letters of length at most d-1).",
+     "domains": "Integers k>=3, d with k<=d+1; T a finite tree (nonempty, connected, acyclic).",
+     "quantifiers": "For all k,d admissible: (for all finite trees T, chi^k_d(T)<=Q(min{diam T,d}) and hence <=Q(d)) and (R is a tree and chi^k_d(R)=Q(d)).",
+     "assumptions": "3<=k<=d+1 (the source fixes k>=3 in Section 3 and the problem requires k<=d+1).",
+     "conclusions": "chi^k_d(T)<=Q(s) for every finite tree; the maximum of chi^k_d over all finite trees is Q(d), attained by R.",
+     "boundaries": "s=0 (single vertex) gives Q(0)=1. Q(d)>=2 so R has branching; d=k-1 allowed.",
+     "nonvacuity": "R is explicit (the proof notes Q(d)>=2 and that R contains a path of length d); e.g. k=3,d=2 gives Q=2.",
+     "why_useful": "Determines the exact worst-case chromatic number of finite trees, driving the classification of perfect parameters and the degree-bounded corollary.",
+     "prerequisites": "Depth-modulo-q coloring (Cody-Detore Prop. 3.6); pigeonhole on sibling-colored descending chains."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp upper bound on the chromatic number of finite trees, attained by a regular rooted tree",
+     "statement": "Fix integers $k\\ge3$ and $d$ with $k\\le d+1$; $\\chi^k_d$ is as in the definition of $k,d$-proper coloring (each color used at most $k-1$ times on every shortest path of at most $d$ edges). Put $B(s)=\\lceil (s+1)/(k-1)\\rceil$ and $Q(s)=\\max\\{B(s),\\lceil (s-1)/(k-2)\\rceil\\}$. For a finite tree $T$ of diameter $D$ let $s=\\min\\{D,d\\}$. Then $\\chi^k_d(T)\\le Q(s)$, hence $\\chi^k_d(T)\\le Q(d)$ for every finite tree. Moreover the rooted tree $R$ in which every internal vertex (including the root) has $Q(d)$ children and all leaves lie at depth $d-1$ (vertices are words of length at most $d-1$ over a $Q(d)$-letter alphabet) is a tree with $\\chi^k_d(R)=Q(d)$. So the maximum of $\\chi^k_d$ over all finite trees is $Q(d)$.",
+     "motivation": "Cody and Detore's question on tree perfection needs to know how large the chromatic number of a tree can be. This gives the exact worst case for all trees of any order, which then drives the classification of perfect parameters.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The upper bound uses the depth-modulo coloring (the parity coloring) of Cody and Detore, Proposition 3.6.",
+     "contribution": "The upper bound colors vertices by depth modulo a suitable number, as in Cody–Detore Proposition 3.6, with a refinement depending on the diameter. The lower bound for $R$ uses a pigeonhole argument on sibling-colored descending chains, showing that fewer than $Q(d)$ colors force some color to appear too often on a path of length $d$."
+    },
+    "zh": {
+     "title": "有限树色数的精确上界,并由正则有根树取到",
+     "statement": "固定整数 $k\\ge3$ 与 $d$,满足 $k\\le d+1$;$\\chi^k_d$ 如 $k,d$-正常染色的定义(每种颜色在每条至多 $d$ 条边的最短路上至多出现 $k-1$ 次)。令 $B(s)=\\lceil (s+1)/(k-1)\\rceil$,$Q(s)=\\max\\{B(s),\\lceil (s-1)/(k-2)\\rceil\\}$。对直径为 $D$ 的有限树 $T$,令 $s=\\min\\{D,d\\}$。则 $\\chi^k_d(T)\\le Q(s)$,因而对每棵有限树有 $\\chi^k_d(T)\\le Q(d)$。此外,设有根树 $R$ 的每个内部顶点(含根)都有 $Q(d)$ 个孩子,且所有叶子深度为 $d-1$(顶点为 $Q(d)$ 个字母上长度至多 $d-1$ 的字),则 $R$ 是树且 $\\chi^k_d(R)=Q(d)$。故 $\\chi^k_d$ 在所有有限树上的最大值为 $Q(d)$。",
+     "motivation": "Cody 与 Detore 关于树完美性的问题需要知道树的色数最大能有多大。本结果给出任意阶树的精确最坏情形,并由此推出完美参数的分类。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。上界使用 Cody 与 Detore 命题 3.6 中的按深度取模染色(奇偶染色)。",
+     "contribution": "上界按深度模某个适当的数染色,如 Cody–Detore 命题 3.6,并依据直径作了细化。$R$ 的下界使用对兄弟染色的下降链的鸽巢论证:若颜色少于 $Q(d)$,则必有某种颜色在长为 $d$ 的路径上出现过多。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the central general theorem and the other results use it, but it needs both a coloring construction and an extremal lower bound.",
+     "zh": "这是核心的一般性定理,其他结果都要用到它,但需要同时给出染色构造与极值下界。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement quantifies over 3<=k<=d+1 and all finite trees, and gives chi <= Q(min(diam,d)) and chi <= Q(d). The rooted q-ary tree of depth d-1 (lists of length <= d-1, parent/child by appending a letter) is stated to be a tree with chi = Q(d), which is the 'attained' part. Nat.ceil of a negative rational is 0 and B(0)=1, so the max Q is unaffected by truncation. The conjunction captures 'maximum over all trees is Q(d)'."
+   },
+   "provenance": {
+    "whole_key": "4e6be6f6b4a695cab00d17a655cb556fa435694ab7542166a0509bc947858a02",
+    "child_key": "387042e54d124effafa8f854bd6ffcead48fbee655dfbf2308df69998d8a4968",
+    "whole_proposal_sha256": "0735039c5a92a93d53e3ea642c5012d463a042b2926fda8d7c7964310252f238",
+    "whole_audit_sha256": "ebab40e86e7ee5ec14572c97b07b3d68adc75b81f74086d144473f7b3aefdc8c",
+    "proposal_sha256": "69b44e5445fe248d7a8aaecbc9b4bbacd9cc04db68b42ef114b3476669ab2671",
+    "audit_sha256": "a94a7815a0cdd038e6efae110a53ce6fecbd7261f380edb203b292b24ce9513e"
+   }
+  },
+  {
+   "id": "direct-9fd16b7ea827bb79729c151c",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "028b31c393d67d64367164b99a8d08181977af7c1e778b6065ae7408f8b21113",
+    "bytes": 12911,
+    "locator": "quote_1: bytes 6333..6480 sha256 dcb6b062861fc0d67e9c572ddd38c463cfc029f1d927cf6fe17b3e27c78088c7"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Source Sec.1: vertex set of a shortest path of at most d edges (Def. 1.1/3.1 of [cd]).\ndef IsGeoSet {V : Type} (G : SimpleGraph V) (d : ℕ) (P : Set V) : Prop :=\n  ∃ (u v : V) (p : G.Walk u v), p.length = G.dist u v ∧ p.length ≤ d ∧ P = {w | w ∈ p.support}\n\n-- k,d-proper coloring with c colors: each color used at most k-1 times on each such path.\ndef IsProperKD {V : Type} (G : SimpleGraph V) (k d c : ℕ) (f : V → Fin c) : Prop :=\n  ∀ P, IsGeoSet G d P → ∀ i : Fin c, {w | w ∈ P ∧ f w = i}.ncard ≤ k - 1\n\n-- chi^k_d(G): least positive number of colors of a k,d-proper coloring.\nnoncomputable def chiKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sInf {c : ℕ | 0 < c ∧ ∃ f : V → Fin c, IsProperKD G k d c f}\n\n-- Sec.3: B(s) and Q(s) (for fixed k).\nnoncomputable def BB (k s : ℕ) : ℕ := ⌈((s : ℚ) + 1) / ((k : ℚ) - 1)⌉₊\nnoncomputable def QQ (k s : ℕ) : ℕ := max (BB k s) ⌈((s : ℚ) - 1) / ((k : ℚ) - 2)⌉₊\n\ndef wishpool_target_prop : Prop :=\n  ∀ k d : ℕ, 3 ≤ k → k ≤ d + 1 →\n    ∀ n : ℕ, (∑ i ∈ Finset.range d, (QQ k d) ^ i) ≤ n →\n      IsGreatest {c : ℕ | ∃ G : SimpleGraph (Fin n), G.IsTree ∧\n          (∀ v, (G.neighborSet v).ncard ≤ QQ k d + 1) ∧ chiKD G k d = c} (QQ k d)\n",
+   "target_sha256": "062dd010c9eea18bf3ec2dcbb168071419d5f2ebf50e122f2946e3c3595afa56",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "062dd010c9eea18bf3ec2dcbb168071419d5f2ebf50e122f2946e3c3595afa56",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:01:03.904516367Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "chi^k_d, Q as in c2; q=Q(d); N=1+q+...+q^{d-1}, the number of vertices of the regular rooted tree with q children and depth d-1.",
+     "domains": "k>=3, d>=1 with k<=d+1, n a natural number.",
+     "quantifiers": "For all admissible k,d, for all n>=N: the set {chi^k_d(T): T tree on n vertices with max degree <= q+1} has greatest element q.",
+     "assumptions": "3<=k<=d+1; n>=N; trees have n vertices and every degree at most q+1.",
+     "conclusions": "The maximum of chi^k_d over such trees equals q (upper bound from c2, attained by extending a leaf of the regular tree by a path).",
+     "boundaries": "n=N is included (the regular tree itself, with root degree q and internal degree q+1).",
+     "nonvacuity": "The extremal tree of c2 has N vertices and max degree q+1; padding by a path keeps it valid.",
+     "why_useful": "Gives lower bound q for the graph extremum of Cody-Detore Question 6.3 (a different statement, not claimed settled).",
+     "prerequisites": "c2 (sharp bound and extremal tree)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Maximum chromatic number of bounded-degree trees equals Q(d) for all large orders",
+     "statement": "Let $k\\ge3$, $d\\ge1$ with $k\\le d+1$, let $q=Q(d)$ be as in the sharp bound for trees, and let $N=1+q+q^2+\\cdots+q^{d-1}$. Then for every $n\\ge N$, the maximum of $\\chi^k_d(T)$ over all trees $T$ on $n$ vertices with maximum degree at most $q+1$ exists and equals $q$.",
+     "motivation": "It gives a lower bound $q$ for the extremal problem of Cody and Detore's Question 6.3 on graphs of bounded degree. The note does not claim to settle that question.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The upper bound $q$ is the sharp tree bound. For the lower bound, take the regular rooted tree with $q$ children per internal vertex and depth $d-1$. It has $N$ vertices and maximum degree $q+1$, and its chromatic number is $q$. For larger $n$, extend a leaf by a path, which keeps the degree bound and the chromatic number."
+    },
+    "zh": {
+     "title": "有界度树的最大色数在阶数足够大时等于 Q(d)",
+     "statement": "设 $k\\ge3$,$d\\ge1$ 且 $k\\le d+1$,令 $q=Q(d)$ 为树的精确上界中的量,并令 $N=1+q+q^2+\\cdots+q^{d-1}$。则对每个 $n\\ge N$,在所有 $n$ 个顶点且最大度至多为 $q+1$ 的树 $T$ 上,$\\chi^k_d(T)$ 的最大值存在且等于 $q$。",
+     "motivation": "它为 Cody 与 Detore 问题 6.3(有界度图的极值问题)给出下界 $q$。本文并不声称解决了该问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "上界 $q$ 来自树的精确上界。下界取每个内部顶点有 $q$ 个孩子、深度为 $d-1$ 的正则有根树:它有 $N$ 个顶点,最大度为 $q+1$,色数为 $q$。对更大的 $n$,在一个叶子上接一条路径,度数界与色数保持不变。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short corollary of the sharp bound and extremal tree, so it is approachable once that is available.",
+     "zh": "它是精确上界与极值树的简短推论,有了前者即可入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-45e71da7100a7b8caf2dcb8f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsGreatest of the set of chi values over trees on Fin n with every neighbor set of size <= Q(d)+1, with value Q(d), for every n >= sum_{i<d} Q(d)^i, matches the corollary. The omitted sentence about Question 6.3 is a remark, not a mathematical claim. The degree bound and N are encoded without subtraction pitfalls."
+   },
+   "provenance": {
+    "whole_key": "4e6be6f6b4a695cab00d17a655cb556fa435694ab7542166a0509bc947858a02",
+    "child_key": "30d7536815ad35537cd47aa0538b47a27f8d6e25301e3035b95207c6d9055299",
+    "whole_proposal_sha256": "0735039c5a92a93d53e3ea642c5012d463a042b2926fda8d7c7964310252f238",
+    "whole_audit_sha256": "ebab40e86e7ee5ec14572c97b07b3d68adc75b81f74086d144473f7b3aefdc8c",
+    "proposal_sha256": "234a9e59bf6519519af4e0052f2525848fe3b51af68ede0873d124cae29b583e",
+    "audit_sha256": "c11400592afcce4477fffe46ae81db1830fe6b334d1563f5000198653f18dd05"
+   }
+  },
+  {
+   "id": "direct-245407834c6a120804d53675",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "028b31c393d67d64367164b99a8d08181977af7c1e778b6065ae7408f8b21113",
+    "bytes": 12911,
+    "locator": "quote_1: bytes 6832..6900 sha256 bbcf980abd40c2fb7f9c625df4c363495af67fd5330036d441e9ecc9551a36e6; quote_2: bytes 6988..7017 sha256 06c5a83d9db25c68173e426d045aaa1314ad06fd4381bf16f370b844d972f5ac"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Source Sec.1: vertex set of a shortest path of at most d edges (Def. 1.1/3.1 of [cd]).\ndef IsGeoSet {V : Type} (G : SimpleGraph V) (d : ℕ) (P : Set V) : Prop :=\n  ∃ (u v : V) (p : G.Walk u v), p.length = G.dist u v ∧ p.length ≤ d ∧ P = {w | w ∈ p.support}\n\n-- Source Sec.1: k,d-clique = set whose every k-element subset lies on one such path.\ndef IsKDClique {V : Type} (G : SimpleGraph V) (k d : ℕ) (S : Set V) : Prop :=\n  ∀ T : Set V, T ⊆ S → T.ncard = k → ∃ P, IsGeoSet G d P ∧ T ⊆ P\n\n-- omega^k_d(G): maximum size of a k,d-clique.\nnoncomputable def omegaKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sSup {n | ∃ S : Set V, IsKDClique G k d S ∧ S.ncard = n}\n\n-- k,d-proper coloring with c colors: each color used at most k-1 times on each such path.\ndef IsProperKD {V : Type} (G : SimpleGraph V) (k d c : ℕ) (f : V → Fin c) : Prop :=\n  ∀ P, IsGeoSet G d P → ∀ i : Fin c, {w | w ∈ P ∧ f w = i}.ncard ≤ k - 1\n\n-- chi^k_d(G): least positive number of colors of a k,d-proper coloring.\nnoncomputable def chiKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sInf {c : ℕ | 0 < c ∧ ∃ f : V → Fin c, IsProperKD G k d c f}\n\n-- k,d-perfect: chi = ceil(omega/(k-1)) on every nonempty induced subgraph (paths measured inside it).\nnoncomputable def IsPerfectKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : Prop :=\n  ∀ S : Set V, S.Nonempty →\n    chiKD (G.induce S) k d = ⌈(omegaKD (G.induce S) k d : ℚ) / ((k : ℚ) - 1)⌉₊\n\n-- Sec.3: B(s) = ceil((s+1)/(k-1)).\nnoncomputable def BB (k s : ℕ) : ℕ := ⌈((s : ℚ) + 1) / ((k : ℚ) - 1)⌉₊\n\n-- All finite trees (nonempty, connected, acyclic) are k,d-perfect.\ndef AllTreesPerfect (k d : ℕ) : Prop :=\n  ∀ (V : Type) (_ : Finite V) (G : SimpleGraph V), G.IsTree → IsPerfectKD G k d\n\ndef wishpool_target_prop : Prop :=\n  ∀ k d : ℕ, 2 ≤ k → k ≤ d + 1 →\n    (AllTreesPerfect k d ↔\n      (k = 2 ∨ (k % 2 = 1 ∧ 3 ≤ k ∧ d ≤ (k - 2) * BB k d + 1) ∨\n        (k % 2 = 0 ∧ 4 ≤ k ∧ d + 4 < 3 * k)))\n",
+   "target_sha256": "1c0751b0aae6f6849861ad8f938590a662e71060cae88c68ec809e356c8488df",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1c0751b0aae6f6849861ad8f938590a662e71060cae88c68ec809e356c8488df",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:01:12.098931225Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "k,d-perfect as in c1 (equality chi=ceil(omega/(k-1)) on every nonempty induced subgraph). B(d)=ceil((d+1)/(k-1)).",
+     "domains": "Integers k,d with 2<=k<=d+1; V ranges over finite types.",
+     "quantifiers": "For all admissible k,d: (every finite tree is k,d-perfect) iff (k=2, or k>=3 odd and d-1<=(k-2)B(d), or k>=4 even and d<3k-4).",
+     "assumptions": "2<=k<=d+1 (the admissible range in the paper's setup).",
+     "conclusions": "The stated iff.",
+     "boundaries": "k=2 holds for all d; k=3 gives d in {2,3,4} (the corollary); even k: threshold d<3k-4 included strictly.",
+     "nonvacuity": "Both sides are satisfiable and falsifiable: (k,d)=(4,8) fails (c1), (2,d) always holds, (3,2) holds.",
+     "why_useful": "Fully determines when the Cody-Detore question has a positive answer; refutes it exactly outside this range.",
+     "prerequisites": "c2 (sharp bound), Cody-Detore Corollary 3.5 for k=2, a depth-coloring for small-diameter trees, and S_{4,3a+1} for the converse in even case."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact classification of the parameters for which every finite tree is perfect",
+     "statement": "Let $k,d$ be integers with $2\\le k\\le d+1$ and $B(d)=\\lceil (d+1)/(k-1)\\rceil$. Every finite tree is $k,d$-perfect (i.e. $\\chi^k_d(H)=\\lceil\\omega^k_d(H)/(k-1)\\rceil$ for every nonempty induced subgraph $H$, distances measured inside $H$) if and only if one of the following holds: (i) $k=2$; (ii) $k\\ge3$ is odd and $d-1\\le (k-2)B(d)$; (iii) $k\\ge4$ is even and $d<3k-4$.",
+     "motivation": "Cody and Detore asked whether all finite trees are $k,d$-perfect. This determines exactly for which parameters the answer is yes, and shows it is no everywhere else.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The case $k=2$ comes from Cody and Detore, Corollary 3.5.",
+     "contribution": "The positive direction combines the sharp tree bound with a depth-coloring for small-diameter trees, and uses Cody–Detore Corollary 3.5 for $k=2$. For the converse in the even case, the subdivided stars $S_{4,3a+1}$ give trees that are not perfect. The case $S_{4,4}$ with $k=4$, $d=8$ is the first instance."
+    },
+    "zh": {
+     "title": "所有有限树都完美的参数的精确分类",
+     "statement": "设整数 $k,d$ 满足 $2\\le k\\le d+1$,令 $B(d)=\\lceil (d+1)/(k-1)\\rceil$。每棵有限树都是 $k,d$-完美的(即对每个非空导出子图 $H$ 有 $\\chi^k_d(H)=\\lceil\\omega^k_d(H)/(k-1)\\rceil$,距离在 $H$ 内度量),当且仅当下列之一成立:(i) $k=2$;(ii) $k\\ge3$ 为奇数且 $d-1\\le (k-2)B(d)$;(iii) $k\\ge4$ 为偶数且 $d<3k-4$。",
+     "motivation": "Cody 与 Detore 问是否所有有限树都是 $k,d$-完美的。本结果精确确定了答案为“是”的参数范围,并表明在其余参数下答案为“否”。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。$k=2$ 的情形来自 Cody 与 Detore 的推论 3.5。",
+     "contribution": "正向部分结合树的精确上界与小直径树的深度染色,并对 $k=2$ 使用 Cody–Detore 推论 3.5。偶数情形的反向部分由细分星 $S_{4,3a+1}$ 给出不完美的树。$k=4$、$d=8$ 的 $S_{4,4}$ 是其第一个实例。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the full classification and needs the sharp bound, a depth-coloring construction and a family of counterexamples across parities.",
+     "zh": "这是完整的分类,需要精确上界、深度染色构造以及跨奇偶情形的反例族。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9f68ce115a4b64a456e45080"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-45e71da7100a7b8caf2dcb8f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For 2<=k<=d+1 the Lean iff has right side k=2, or odd k>=3 with d <= (k-2)B(d)+1 (equivalent to d-1 <= (k-2)B(d) with no ℕ truncation), or even k>=4 with d+4<3k (equivalent to d<3k-4). AllTreesPerfect quantifies over all finite trees and uses the induced-subgraph definition of perfection. This is exactly Theorem 'class'."
+   },
+   "provenance": {
+    "whole_key": "4e6be6f6b4a695cab00d17a655cb556fa435694ab7542166a0509bc947858a02",
+    "child_key": "405e8bd11f0aaa86d671d9a8a69d8e910a2fac17d96df78757087b60fcc54578",
+    "whole_proposal_sha256": "0735039c5a92a93d53e3ea642c5012d463a042b2926fda8d7c7964310252f238",
+    "whole_audit_sha256": "ebab40e86e7ee5ec14572c97b07b3d68adc75b81f74086d144473f7b3aefdc8c",
+    "proposal_sha256": "003b8df958f67efddfa50d0b16697f84054316fbf6c5c1063c76d77a46141785",
+    "audit_sha256": "2e407eb026ff5d4886e71fdb60cc5d67f870f017a2a375a7948ab30a5f8dbfaf"
+   }
+  },
+  {
+   "id": "direct-dce5cc0539460d194994134e",
+   "candidate": "c5",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "028b31c393d67d64367164b99a8d08181977af7c1e778b6065ae7408f8b21113",
+    "bytes": 12911,
+    "locator": "quote_1: bytes 9277..9342 sha256 996d976af0c0d9112db2f49548d6c7b363d09ecc74f2226cef54c13070916724; quote_2: bytes 9347..9378 sha256 8c1c6c7b41e38509338bc63fd4b0e41e917a80b28a1584df0431dd132dd31d37"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Source Sec.1: vertex set of a shortest path of at most d edges (Def. 1.1/3.1 of [cd]).\ndef IsGeoSet {V : Type} (G : SimpleGraph V) (d : ℕ) (P : Set V) : Prop :=\n  ∃ (u v : V) (p : G.Walk u v), p.length = G.dist u v ∧ p.length ≤ d ∧ P = {w | w ∈ p.support}\n\n-- Source Sec.1: k,d-clique = set whose every k-element subset lies on one such path.\ndef IsKDClique {V : Type} (G : SimpleGraph V) (k d : ℕ) (S : Set V) : Prop :=\n  ∀ T : Set V, T ⊆ S → T.ncard = k → ∃ P, IsGeoSet G d P ∧ T ⊆ P\n\n-- omega^k_d(G): maximum size of a k,d-clique.\nnoncomputable def omegaKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sSup {n | ∃ S : Set V, IsKDClique G k d S ∧ S.ncard = n}\n\n-- k,d-proper coloring with c colors: each color used at most k-1 times on each such path.\ndef IsProperKD {V : Type} (G : SimpleGraph V) (k d c : ℕ) (f : V → Fin c) : Prop :=\n  ∀ P, IsGeoSet G d P → ∀ i : Fin c, {w | w ∈ P ∧ f w = i}.ncard ≤ k - 1\n\n-- chi^k_d(G): least positive number of colors of a k,d-proper coloring.\nnoncomputable def chiKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sInf {c : ℕ | 0 < c ∧ ∃ f : V → Fin c, IsProperKD G k d c f}\n\n-- Sec.2: S_{m,r}: hub (none) and m arms of r vertices; arm i, position j (depth j+1).\ndef armRel (m r : ℕ) : Option (Fin m × Fin r) → Option (Fin m × Fin r) → Prop\n  | none, some x => x.2.val = 0\n  | some x, some y => x.1 = y.1 ∧ y.2.val = x.2.val + 1\n  | _, _ => False\n\ndef Sarm (m r : ℕ) : SimpleGraph (Option (Fin m × Fin r)) := SimpleGraph.fromRel (armRel m r)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a m r d : ℕ, 1 ≤ a → 2 ≤ m → a + 1 ≤ r → 2 * r ≤ d →\n    omegaKD (Sarm m r) (2 * a + 2) d = 2 * r + 1 ∧\n    chiKD (Sarm m r) (2 * a + 2) d = ⌈((m * r + 1 : ℕ) : ℚ) / ((m * a + 1 : ℕ) : ℚ)⌉₊\n",
+   "target_sha256": "893d36cb9a6b089e305a2bf46f5b79d17415e4123e64563698444e891367fdd5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "893d36cb9a6b089e305a2bf46f5b79d17415e4123e64563698444e891367fdd5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:01:19.439835812Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "omega^k_d, chi^k_d as in c1; S_{m,r} the hub with m arms of r vertices each (paths of r edges from the hub).",
+     "domains": "Integers a>=1, m>=2, r>=a+1, d>=2r; k=2a+2.",
+     "quantifiers": "For all such a,m,r,d: omega^{2a+2}_d(S_{m,r})=2r+1 and chi^{2a+2}_d(S_{m,r})=ceil((mr+1)/(ma+1)).",
+     "assumptions": "a>=1, m>=2, r>=a+1, d>=2r (so k<=d+1 and the diameter 2r<=d).",
+     "conclusions": "Both exact values.",
+     "boundaries": "r=a+1 and d=2r exactly are included; m=2 (a path) gives chi=ceil((2r+1)/(2a+1)) matching the clique bound.",
+     "nonvacuity": "For a=1,m=4,r=4,d=8 it gives omega=9 and chi=ceil(17/5)=4, matching c1.",
+     "why_useful": "Computes both invariants exactly, exhibiting growing gaps for m>=3 (c6).",
+     "prerequisites": "Section 3 clique calculation; per-color counting bound ma+1 and explicit coloring."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact clique number and chromatic number of equal-arm stars",
+     "statement": "Let $a\\ge1$, $m\\ge2$, $r\\ge a+1$, $d\\ge 2r$ be integers and $k=2a+2$. Let $S_{m,r}$ be the tree with a hub and $m$ arms, each a path of $r$ edges from the hub ($1+mr$ vertices). Then $\\omega^k_d(S_{m,r})=2r+1$ and $\\chi^k_d(S_{m,r})=\\lceil (mr+1)/(ma+1)\\rceil$, where $\\omega^k_d$ and $\\chi^k_d$ are the $k,d$-clique number and $k,d$-chromatic number defined in the first target.",
+     "motivation": "It computes both invariants exactly on a family of trees, which shows how far the chromatic number can exceed the rounded clique bound.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The clique number is computed by analyzing which vertex sets lie pairwise on shortest paths; the longest such path through the hub has $2r+1$ vertices. The lower bound on $\\chi$ uses a per-color counting bound: each color class has at most $ma+1$ vertices. The matching upper bound is an explicit coloring."
+    },
+    "zh": {
+     "title": "等臂星形树团数与色数的精确值",
+     "statement": "设 $a\\ge1$,$m\\ge2$,$r\\ge a+1$,$d\\ge 2r$ 为整数,$k=2a+2$。$S_{m,r}$ 是有一个中心点和 $m$ 条臂的树,每条臂是从中心点出发含 $r$ 条边的路径(共 $1+mr$ 个顶点)。则 $\\omega^k_d(S_{m,r})=2r+1$,且 $\\chi^k_d(S_{m,r})=\\lceil (mr+1)/(ma+1)\\rceil$,其中 $\\omega^k_d$ 与 $\\chi^k_d$ 为第一个目标中定义的 $k,d$-团数与 $k,d$-色数。",
+     "motivation": "它在一族树上精确计算两个不变量,说明色数能比取整后的团下界大多少。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "团数通过分析哪些顶点集两两位于最短路上来计算;经过中心点的最长此类路径有 $2r+1$ 个顶点。$\\chi$ 的下界使用逐色计数:每个颜色类至多有 $ma+1$ 个顶点。匹配的上界由显式染色给出。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is self-contained and concrete, but needs a careful clique computation and a counting argument.",
+     "zh": "它自成一体且具体,但需要仔细的团计算与计数论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Hypotheses a>=1, m>=2, r>=a+1, d>=2r with k=2a+2 match the source, and the conclusions omega=2r+1 and chi=ceil((mr+1)/(ma+1)) are encoded as a conjunction using rational ceilings of ℕ casts. Sarm m r has arms of r vertices (r edges from the hub), as in the source."
+   },
+   "provenance": {
+    "whole_key": "4e6be6f6b4a695cab00d17a655cb556fa435694ab7542166a0509bc947858a02",
+    "child_key": "22138dfb02e4c28ed9143c76d7b6fa58ffcc3c910d0d832cbcd640e6d9ddc640",
+    "whole_proposal_sha256": "0735039c5a92a93d53e3ea642c5012d463a042b2926fda8d7c7964310252f238",
+    "whole_audit_sha256": "ebab40e86e7ee5ec14572c97b07b3d68adc75b81f74086d144473f7b3aefdc8c",
+    "proposal_sha256": "e502685d130ca2903e6d81e4a84135e515f5e26103e720df59637f0f0ea4d6a2",
+    "audit_sha256": "eeaadd5a6743383f1ed20e36e6fdb8f4e2fd2b5f1d5882531ff6eb7ba3bb674d"
+   }
+  },
+  {
+   "id": "direct-6b044c21c742b056416a729d",
+   "candidate": "c6",
+   "claims": [
+    "s7"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "028b31c393d67d64367164b99a8d08181977af7c1e778b6065ae7408f8b21113",
+    "bytes": 12911,
+    "locator": "quote_1: bytes 10423..10524 sha256 785046d43f849ed3a9bf5525f8079a8841d4df84a011f07c8ec0c00fee05418a"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Source Sec.1: vertex set of a shortest path of at most d edges (Def. 1.1/3.1 of [cd]).\ndef IsGeoSet {V : Type} (G : SimpleGraph V) (d : ℕ) (P : Set V) : Prop :=\n  ∃ (u v : V) (p : G.Walk u v), p.length = G.dist u v ∧ p.length ≤ d ∧ P = {w | w ∈ p.support}\n\n-- Source Sec.1: k,d-clique = set whose every k-element subset lies on one such path.\ndef IsKDClique {V : Type} (G : SimpleGraph V) (k d : ℕ) (S : Set V) : Prop :=\n  ∀ T : Set V, T ⊆ S → T.ncard = k → ∃ P, IsGeoSet G d P ∧ T ⊆ P\n\n-- omega^k_d(G): maximum size of a k,d-clique.\nnoncomputable def omegaKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sSup {n | ∃ S : Set V, IsKDClique G k d S ∧ S.ncard = n}\n\n-- k,d-proper coloring with c colors: each color used at most k-1 times on each such path.\ndef IsProperKD {V : Type} (G : SimpleGraph V) (k d c : ℕ) (f : V → Fin c) : Prop :=\n  ∀ P, IsGeoSet G d P → ∀ i : Fin c, {w | w ∈ P ∧ f w = i}.ncard ≤ k - 1\n\n-- chi^k_d(G): least positive number of colors of a k,d-proper coloring.\nnoncomputable def chiKD {V : Type} (G : SimpleGraph V) (k d : ℕ) : ℕ :=\n  sInf {c : ℕ | 0 < c ∧ ∃ f : V → Fin c, IsProperKD G k d c f}\n\n-- Sec.2: S_{m,r}: hub (none) and m arms of r vertices; arm i, position j (depth j+1).\ndef armRel (m r : ℕ) : Option (Fin m × Fin r) → Option (Fin m × Fin r) → Prop\n  | none, some x => x.2.val = 0\n  | some x, some y => x.1 = y.1 ∧ y.2.val = x.2.val + 1\n  | _, _ => False\n\ndef Sarm (m r : ℕ) : SimpleGraph (Option (Fin m × Fin r)) := SimpleGraph.fromRel (armRel m r)\n\n-- additive gap chi - ceil(omega/(k-1)) is unbounded as r grows, with d = 2r, k = 2a+2.\ndef wishpool_target_prop : Prop :=\n  ∀ a m : ℕ, 1 ≤ a → 3 ≤ m → ∀ M : ℕ, ∃ r : ℕ, a + 1 ≤ r ∧\n    ⌈(omegaKD (Sarm m r) (2 * a + 2) (2 * r) : ℚ) / (((2 * a + 2 : ℕ) : ℚ) - 1)⌉₊ + M\n      ≤ chiKD (Sarm m r) (2 * a + 2) (2 * r)\n",
+   "target_sha256": "1e0fe85b5abbdc6b6b70c0b2cf58c4cf1f69ed18c073ce05d93789d8981d659f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1e0fe85b5abbdc6b6b70c0b2cf58c4cf1f69ed18c073ce05d93789d8981d659f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T01:01:26.220971726Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Additive gap = chi^k_d(S_{m,r}) - ceil(omega^k_d(S_{m,r})/(k-1)); other notions as in c1 and c5.",
+     "domains": "a>=1 (k=2a+2>=4), m>=3, r natural >=a+1, d=2r.",
+     "quantifiers": "For all a>=1, m>=3 and every bound M there exists r>=a+1 such that the gap at d=2r is at least M.",
+     "assumptions": "k=2a+2>=4, m>=3, d=2r.",
+     "conclusions": "The gap is unbounded (sup over r is infinity).",
+     "boundaries": "m=2 excluded (gap zero); a=1,m=4 gives explicit values 12t+4 vs 10t+3 at r=15t+4.",
+     "nonvacuity": "The paper's explicit instance a=1,m=4,r=15t+4 gives gap t+1 colors.",
+     "why_useful": "Shows the failure of perfection is quantitatively unbounded, not just by one.",
+     "prerequisites": "c5 (exact values)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The additive gap between chromatic number and the clique bound is unbounded on stars",
+     "statement": "Fix integers $a\\ge1$ (so $k=2a+2\\ge4$) and $m\\ge3$. For $r\\ge a+1$ and $d=2r$ define the gap $g(r)=\\chi^k_d(S_{m,r})-\\lceil\\omega^k_d(S_{m,r})/(k-1)\\rceil$. Then for every $M$ there is $r\\ge a+1$ with $g(r)\\ge M$; that is, the gap is unbounded.",
+     "motivation": "It shows the failure of perfection is quantitatively unbounded and not just an off-by-one phenomenon.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "It follows from the exact values of $\\omega$ and $\\chi$ on equal-arm stars: $\\omega=2r+1$, so the clique bound grows like $2r/(2a+1)$, while $\\chi=\\lceil (mr+1)/(ma+1)\\rceil$ grows faster for $m\\ge3$. For $a=1$, $m=4$, $r=15t+4$ the values are $12t+4$ against $10t+3$, a gap of $t+1$. For $m=2$ the gap is zero."
+    },
+    "zh": {
+     "title": "星形树上色数与团下界的加性差距无界",
+     "statement": "固定整数 $a\\ge1$(故 $k=2a+2\\ge4$)与 $m\\ge3$。对 $r\\ge a+1$ 及 $d=2r$,定义差距 $g(r)=\\chi^k_d(S_{m,r})-\\lceil\\omega^k_d(S_{m,r})/(k-1)\\rceil$。则对每个 $M$,存在 $r\\ge a+1$ 使 $g(r)\\ge M$,即该差距无界。",
+     "motivation": "它表明完美性的失败在数量上是无界的,而不只是差一。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "它由等臂星形树上 $\\omega$ 与 $\\chi$ 的精确值推出:$\\omega=2r+1$,故团下界约以 $2r/(2a+1)$ 增长,而当 $m\\ge3$ 时 $\\chi=\\lceil (mr+1)/(ma+1)\\rceil$ 增长更快。对 $a=1$、$m=4$、$r=15t+4$,两者分别为 $12t+4$ 与 $10t+3$,差距为 $t+1$。当 $m=2$ 时差距为零。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short asymptotic consequence of the exact star values, so it is approachable once those are known.",
+     "zh": "它是星形树精确值的简短渐近推论,知道这些值后即可入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-dce5cc0539460d194994134e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For fixed a>=1, m>=3, the Lean statement says that for every M some r>=a+1 has ceil(omega/(k-1)) + M <= chi at k=2a+2, d=2r. That is the additive-gap-unbounded claim without ℕ subtraction. Lean's omega and chi are the true invariants, and the source's explicit family (a=1, m=4) supports non-vacuity."
+   },
+   "provenance": {
+    "whole_key": "4e6be6f6b4a695cab00d17a655cb556fa435694ab7542166a0509bc947858a02",
+    "child_key": "8fc359c10623a19397f2616ed33c385c48890f051f1beb440414b7af02908d7d",
+    "whole_proposal_sha256": "0735039c5a92a93d53e3ea642c5012d463a042b2926fda8d7c7964310252f238",
+    "whole_audit_sha256": "ebab40e86e7ee5ec14572c97b07b3d68adc75b81f74086d144473f7b3aefdc8c",
+    "proposal_sha256": "ea7e5b580eeacac46c985c5b1f947d6c97849c85bb439ec868b6cda812e71a22",
+    "audit_sha256": "d490b1eb511d6e3c0c7c81d8fdc283aedc6e61197c454290c1fd9effd6901e2b"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "d for which all trees are 3,d-perfect are exactly 2,3,4",
+   "reason": "trivial_specialization_of:c4"
+  }
+ ]
+}
