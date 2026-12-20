@@ -1,0 +1,273 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "qi-cui-xu-2026-open-problem-2",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25443277-prescribed-dependency-cycles-in-irreducible-biquadratic-forms-extending",
+  "revision": "aed4e6a08f558005f102ffbe8f5db497bf5c36b9",
+  "tree": "95fff2f40e274687bcd629f3ea6a1f44c2510313"
+ },
+ "archive_sha256": "2490169026d61e7722a518115ed7ea3a74a52ea6f9d261b659956a3d76b43906",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6998, \"sha256\": \"2490169026d61e7722a518115ed7ea3a74a52ea6f9d261b659956a3d76b43906\", \"url\": \"/api/v1/collected-papers/qi-cui-xu-2026-open-problem-2/files/source?version=1\"}, \"work\": \"qi-cui-xu-2026-open-problem-2\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-02e20cac3740f7c1b621c45f",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "f13a8ce1ea7faa7552cb85ac6590ff9601d2fdb2223a69abbbe76732927212b1",
+    "bytes": 16708,
+    "locator": "quote_1: bytes 4668..4896 sha256 1693a4fe52885762ace4aac5baa0df67f6d9b6b5e955c96834359f164302ba79"
+   },
+   "lean": "import Mathlib\n\n-- Conventions of the source (Section 1): arrays with rows ρ and columns γ,\n-- 1-edges E1 (single cells), 2-edges given as an indexed family of pairs of cells.\n/-- the form P_G(x,y) = Σ_{E1} x_i²y_j² + Σ_{E2} (x_i y_j + x_s y_t)² -/\nnoncomputable def PG {ρ γ ι : Type} [Fintype ρ] [Fintype γ] [Fintype ι]\n    (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) (x : ρ → ℝ) (y : γ → ℝ) : ℝ :=\n  (∑ᶠ c ∈ E1, x c.1 ^ 2 * y c.2 ^ 2) +\n  ∑ i, (x (E2 i).1.1 * y (E2 i).1.2 + x (E2 i).2.1 * y (E2 i).2.2) ^ 2\n\n/-- an r-square real bilinear representation of P_G -/\ndef IsSOSRep {ρ γ ι : Type} [Fintype ρ] [Fintype γ] [Fintype ι]\n    (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) (r : ℕ) : Prop :=\n  ∃ v : Fin r → ρ → γ → ℝ, ∀ x y,\n    PG E1 E2 x y = ∑ k, (∑ p, ∑ s, v k p s * x p * y s) ^ 2\n\n/-- C4: a rectangle of four 1-edges -/\ndef HasC4 {ρ γ : Type} (E1 : Set (ρ × γ)) : Prop :=\n  ∃ p q s t, p ≠ q ∧ s ≠ t ∧ (p, s) ∈ E1 ∧ (p, t) ∈ E1 ∧ (q, s) ∈ E1 ∧ (q, t) ∈ E1\n\ndef occ {ρ γ ι : Type} (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) : Set (ρ × γ) :=\n  E1 ∪ Set.range (fun i => (E2 i).1) ∪ Set.range (fun i => (E2 i).2)\n\n/-- nondegenerate 2-edge: distinct rows and distinct columns -/\ndef nondeg {ρ γ : Type} (e : (ρ × γ) × (ρ × γ)) : Prop := e.1.1 ≠ e.2.1 ∧ e.1.2 ≠ e.2.2\n\n/-- opposite cells of e=(i,j;s,t) are (i,t) and (s,j) -/\ndef opp1 {ρ γ : Type} (e : (ρ × γ) × (ρ × γ)) : ρ × γ := (e.1.1, e.2.2)\ndef opp2 {ρ γ : Type} (e : (ρ × γ) × (ρ × γ)) : ρ × γ := (e.2.1, e.1.2)\n\n/-- arc e → f of the dependency graph -/\ndef Arc {ρ γ ι : Type} (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) (e f : (ρ × γ) × (ρ × γ)) : Prop :=\n  f ≠ e ∧ opp1 e ∈ occ E1 E2 ∧ opp2 e ∈ occ E1 E2 ∧\n    (opp1 e = f.1 ∨ opp1 e = f.2 ∨ opp2 e = f.1 ∨ opp2 e = f.2)\n\n/-- complementary: f uses both opposite cells of e -/\ndef CompPair {ρ γ : Type} (e f : (ρ × γ) × (ρ × γ)) : Prop :=\n  (opp1 e = f.1 ∨ opp1 e = f.2) ∧ (opp2 e = f.1 ∨ opp2 e = f.2)\n\n/-- (W2'): both opposite cells of some nondegenerate 2-edge are 1-edges -/\ndef W2' {ρ γ ι : Type} (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) : Prop :=\n  ∃ i, nondeg (E2 i) ∧ opp1 (E2 i) ∈ E1 ∧ opp2 (E2 i) ∈ E1\n\n/-- (W3): two edges (cell sets; singletons for 1-edges, pairs for 2-edges), at least one a\n2-edge, with disjoint row sets and disjoint column sets, all of whose cross cells are occupied. -/\ndef W3 {ρ γ ι : Type} (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) : Prop :=\n  ∃ e f : Set (ρ × γ),\n    (e ∈ (fun c => ({c} : Set (ρ × γ))) '' E1 ∨ e ∈ Set.range (fun i => ({(E2 i).1, (E2 i).2} : Set (ρ × γ)))) ∧\n    (f ∈ (fun c => ({c} : Set (ρ × γ))) '' E1 ∨ f ∈ Set.range (fun i => ({(E2 i).1, (E2 i).2} : Set (ρ × γ)))) ∧\n    (e ∈ Set.range (fun i => ({(E2 i).1, (E2 i).2} : Set (ρ × γ))) ∨\n      f ∈ Set.range (fun i => ({(E2 i).1, (E2 i).2} : Set (ρ × γ)))) ∧\n    Disjoint (Prod.fst '' e) (Prod.fst '' f) ∧ Disjoint (Prod.snd '' e) (Prod.snd '' f) ∧\n    (∀ r ∈ Prod.fst '' e, ∀ c ∈ Prod.snd '' f, (r, c) ∈ occ E1 E2) ∧\n    (∀ r ∈ Prod.fst '' f, ∀ c ∈ Prod.snd '' e, (r, c) ∈ occ E1 E2)\n\n/-- rows of the construction: one row R_st per unordered pair of distinct columns, plus K rows -/\nabbrev RowT (n K : ℕ) := {p : Sym2 (Fin n) // ¬ p.IsDiag} ⊕ Fin K\n\n/-- base 1-edges: two cells in R_st (columns s,t), one cell (i, c_i) in each new row i -/\ndef baseE1 (n K : ℕ) (c : Fin K → Fin n) : Set (RowT n K × Fin n) :=\n  {z | match z.1 with\n    | Sum.inl p => z.2 ∈ p.1\n    | Sum.inr i => z.2 = c i}\n\n/-- 2-edges e_i = (i,a ; σ(i), b) -/\ndef pairE2 (n K : ℕ) (σ : Equiv.Perm (Fin K)) (a b : Fin n) (i : Fin K) :\n    (RowT n K × Fin n) × (RowT n K × Fin n) :=\n  ((Sum.inr i, a), (Sum.inr (σ i), b))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n K : ℕ) (σ : Equiv.Perm (Fin K)) (a b : Fin n) (c : Fin K → Fin n),\n    3 ≤ K → a ≠ b →\n    -- all cycles of σ have length ≥ 3\n    (∀ i, 3 ≤ Function.minimalPeriod σ i) →\n    -- n ≥ 2 + max{L, O}\n    (∀ i, 2 + Function.minimalPeriod σ i ≤ n) →\n    2 + Nat.card {i : Fin K // Odd (Function.minimalPeriod σ i)} ≤ n →\n    -- labels are columns other than a, b\n    (∀ i, c i ≠ a ∧ c i ≠ b) →\n    -- labels distinct within each cycle\n    (∀ i j, i ≠ j → σ.SameCycle i j → c i ≠ c j) →\n    -- indices in odd cycles have mutually distinct labels\n    (∀ i j, i ≠ j → Odd (Function.minimalPeriod σ i) → Odd (Function.minimalPeriod σ j) →\n      c i ≠ c j) →\n    let E1 := baseE1 n K c\n    let E2 := pairE2 n K σ a b\n    -- simple: no cell used twice\n    ((Function.Injective (fun z : Fin K × Bool =>\n        if z.2 then (E2 z.1).1 else (E2 z.1).2)) ∧\n      (∀ i, (E2 i).1 ∉ E1 ∧ (E2 i).2 ∉ E1)) ∧\n    -- limited: E1 is C4-free of maximum size\n    (¬ HasC4 E1 ∧ ∀ E' : Set (RowT n K × Fin n), ¬ HasC4 E' → E'.ncard ≤ E1.ncard) ∧\n    -- avoids (W1), (W2'), (W3)\n    ¬ HasC4 E1 ∧ ¬ W2' E1 E2 ∧ ¬ W3 E1 E2 ∧\n    -- dependency graph: vertices nondegenerate, arcs exactly along σ in both directions,\n    -- no complementary pairs\n    (∀ i, nondeg (E2 i)) ∧\n    (∀ i j, Arc E1 E2 (E2 i) (E2 j) ↔ (j = σ i ∨ i = σ j)) ∧\n    (∀ i j, Arc E1 E2 (E2 i) (E2 j) → ¬ CompPair (E2 i) (E2 j)) ∧\n    -- real bilinear SOS rank is 2m\n    (IsSOSRep E1 E2 (2 * Fintype.card (RowT n K)) ∧\n      ∀ r, IsSOSRep E1 E2 r → 2 * Fintype.card (RowT n K) ≤ r)\n",
+   "target_sha256": "99dbf90e74773545209918551520b151eb4dba041bdd02386225161a1622a9da",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "99dbf90e74773545209918551520b151eb4dba041bdd02386225161a1622a9da",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:04:50.631720109Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Array conventions of Qi-Cui-Xu: cells (row, column); 1-edges E_1 (single cells), 2-edges (i,j;s,t) (pairs of cells); occupied cells; P_G(x,y)=sum_{E_1} x_i^2 y_j^2 + sum_{E_2}(x_i y_j+x_s y_t)^2; SOS rank = least number of squares of real bilinear forms summing to P_G. C4 = rectangle of four 1-edges (W1). Nondegenerate 2-edge e=(i,j;s,t): distinct rows and columns; opposite cells (i,t),(s,j). Dependency graph: vertices the nondegenerate 2-edges, arc e->f (f != e) if both opposite cells of e are occupied and f uses at least one; complementary if f uses both. (W2') both opposite cells of some nondegenerate 2-edge are 1-edges. (W3): two edges with disjoint row sets and disjoint column sets, at least one a 2-edge, all cells crossing rows of either with columns of the other occupied. Construction: sigma permutation of K indices, all cycles length >= 3, L longest cycle, O number of indices in odd cycles; n >= 2+max{L,O} columns, two named a,b, N=C(n,2), m=N+K; labels c_i (columns other than a,b) distinct within each cycle and mutually distinct over all indices in odd cycles. Rows: R_st for each column pair with 1-edges in columns s,t; K extra rows i with a 1-edge in column c_i; 2-edges e_i=(i,a;sigma(i),b). Lean: rows = non-diagonal Sym2 pairs (Fin n) ⊕ Fin K.",
+     "domains": "n,K natural numbers, K>=3; sigma a permutation of Fin K; a,b distinct columns in Fin n; labels c: Fin K -> Fin n.",
+     "quantifiers": "For all n,K,sigma,a,b,c satisfying the construction hypotheses: the array (simple, limited) avoids (W1),(W2'),(W3); every e_i is nondegenerate and for all i,j there is an arc e_i->e_j iff j=sigma(i) or i=sigma(j), none complementary; and SOS rank equals 2m (a representation with 2m squares exists, and none with fewer).",
+     "assumptions": "All cycles of sigma have length >= 3; n >= 2+L and n >= 2+O; labels differ from a,b, are distinct within each cycle, and distinct on all indices in odd cycles. (The n-bound only guarantees labels exist; it is kept as in the source.)",
+     "conclusions": "Simple (no cell used twice); E_1 is C4-free of maximum size (limited); (W1),(W2'),(W3) all fail; dependency graph consists exactly of the cycles of sigma with both orientations on every edge and no complementary pair; real bilinear SOS rank = 2N+2K = 2m, i.e. the form is irreducible (|E_1|+|E_2| = 2N+K+K).",
+     "boundaries": "Cycle length exactly 3 allowed (sigma(i) != sigma^{-1}(i)); fixed points and 2-cycles excluded; n minimal = 2+max{L,O}; a,b are distinct core columns; R_ab included in the base.",
+     "nonvacuity": "Take a single 3-cycle, K=3, n=5, a,b two columns, labels the three remaining columns; hypotheses hold (Corollary: a single length k needs at most k+2 columns).",
+     "why_useful": "Answers affirmatively Qi-Cui-Xu Open Problem 2 for every list of cycle lengths >=3 while keeping irreducibility with a maximum base.",
+     "prerequisites": "Hanselka-Sinn polynomial matrix criterion (Cor. 2.7) for the determinant step; counting bound |E_1| <= m + sum C(d_r,2) <= m+N for C4-free bases."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Arrays with prescribed dependency cycles are irreducible and have exactly that dependency graph",
+     "statement": "Array conventions (Qi–Cui–Xu): an array has cells (row, column); 1-edges $E_1$ are single cells and 2-edges $(i,j;s,t)$ are pairs of cells. The form is $P_G(x,y)=\\sum_{E_1}x_i^2y_j^2+\\sum_{E_2}(x_iy_j+x_sy_t)^2$, and its SOS rank is the least number of squares of real bilinear forms summing to $P_G$. A 2-edge $e=(i,j;s,t)$ is nondegenerate if its rows and columns are distinct; its opposite cells are $(i,t)$ and $(s,j)$. The dependency graph has the nondegenerate 2-edges as vertices, with an arc $e\\to f$ ($f\\ne e$) if both opposite cells of $e$ are occupied and $f$ uses at least one of them; the arc is complementary if $f$ uses both. (W1): four 1-edges form a rectangle (a C4). (W2'): both opposite cells of some nondegenerate 2-edge are 1-edges. (W3): two edges with disjoint row sets and disjoint column sets, at least one a 2-edge, such that all cells crossing the rows of one with the columns of the other are occupied.\n\nConstruction. Let $\\sigma$ be a permutation of $K\\ge 3$ indices, all of whose cycles have length $\\ge 3$; let $L$ be the longest cycle length and $O$ the number of indices lying in odd cycles. Take $n\\ge 2+\\max\\{L,O\\}$ columns, two of them named $a\\ne b$, and let $N=\\binom n2$, $m=N+K$. Choose labels $c_i$ among the columns other than $a,b$, distinct within each cycle of $\\sigma$ and mutually distinct over all indices in odd cycles. Rows: a row $R_{st}$ for each pair of columns, carrying 1-edges in columns $s$ and $t$ (including $R_{ab}$); and $K$ extra rows $i$, each with a 1-edge in column $c_i$. The 2-edges are $e_i=(i,a;\\sigma(i),b)$.\n\nClaim: the array is simple (no cell used twice); $E_1$ is $C_4$-free of maximum size among $C_4$-free sets (limited); (W1), (W2') and (W3) all fail; every $e_i$ is nondegenerate; there is an arc $e_i\\to e_j$ iff $j=\\sigma(i)$ or $i=\\sigma(j)$, with no complementary pair (so the dependency graph is exactly the cycles of $\\sigma$ with both orientations on each edge); and the real bilinear SOS rank of $P_G$ equals $2N+2K=2m$, so the form is irreducible ($|E_1|+|E_2|=2N+K+K$).",
+     "motivation": "Qi, Cui and Xu gave a weak-acyclicity test for sums of squares of bilinear forms and asked (Open Problem 2) whether longer dependency cycles can be permitted while the form stays irreducible, i.e. its SOS rank equals the number of squares. This theorem supplies such arrays with any prescribed cycle structure on a maximum rectangle-free base.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers Open Problem 2 of Qi, Cui and Xu (Mathematics 14 (2026), 3052, §9), extends examples implicit in Chen and Chen's arrays (arXiv:2609.11093v1), and uses the Qi–Cui–Xu conventions and the Hanselka–Sinn polynomial matrix criterion (Cor. 2.7).",
+     "contribution": "A maximum C4-free base on n columns supplies the bulk of the 1-edges, and the 2-edges $e_i$ are attached through the permutation $\\sigma$. Alternating labels let even cycles reuse columns. Direct inspection shows that (W1), (W2') and (W3) fail and that the dependency arcs are exactly those of $\\sigma$ and $\\sigma^{-1}$. A determinant computation, via the Hanselka–Sinn criterion, forces the SOS rank up to the full count $2m$."
+    },
+    "zh": {
+     "title": "具有预设依赖环的数组是不可约的，且其依赖图恰为该环结构",
+     "statement": "数组约定（Qi–Cui–Xu）：数组的格子为（行，列）；1-边 $E_1$ 为单个格子，2-边 $(i,j;s,t)$ 为一对格子。形式 $P_G(x,y)=\\sum_{E_1}x_i^2y_j^2+\\sum_{E_2}(x_iy_j+x_sy_t)^2$，其 SOS 秩为把 $P_G$ 写成实双线性形式平方和所需平方个数的最小值。2-边 $e=(i,j;s,t)$ 称为非退化的，若其行与列均互异；其对角格为 $(i,t)$ 与 $(s,j)$。依赖图以非退化 2-边为顶点，若 $e$ 的两个对角格都被占用且 $f\\neq e$ 至少使用其中一个，则有弧 $e\\to f$；若 $f$ 同时使用两个则称为互补。(W1)：四个 1-边构成矩形（C4）。(W2')：某个非退化 2-边的两个对角格都是 1-边。(W3)：存在行集与列集均不相交的两条边（至少一条为 2-边），使得其中一条的行与另一条的列交叉形成的所有格子都被占用。\n\n构造：设 $\\sigma$ 为 $K\\ge 3$ 个指标上的置换，其所有轮换长度 $\\ge 3$；$L$ 为最长轮换长度，$O$ 为位于奇轮换中的指标个数。取 $n\\ge 2+\\max\\{L,O\\}$ 列，其中两列记为 $a\\ne b$，令 $N=\\binom n2$，$m=N+K$。在 $a,b$ 以外的列中选取标签 $c_i$，使其在 $\\sigma$ 的每个轮换内互异，且在所有奇轮换指标上两两互异。行：对每一对列 $\\{s,t\\}$ 有一行 $R_{st}$，在第 $s,t$ 列各有一个 1-边（含 $R_{ab}$）；另有 $K$ 个额外行 $i$，各在第 $c_i$ 列有一个 1-边。2-边为 $e_i=(i,a;\\sigma(i),b)$。\n\n结论：数组是简单的（无格子被重复使用）；$E_1$ 无 C4 且在无 C4 集合中基数最大（limited）；(W1)、(W2')、(W3) 均不成立；每个 $e_i$ 非退化；弧 $e_i\\to e_j$ 存在当且仅当 $j=\\sigma(i)$ 或 $i=\\sigma(j)$，且无互补对（即依赖图恰为 $\\sigma$ 的各轮换，每条边两个方向都有）；$P_G$ 的实双线性 SOS 秩等于 $2N+2K=2m$，故该形式不可约（$|E_1|+|E_2|=2N+K+K$）。",
+     "motivation": "Qi、Cui 与 Xu 给出了双线性形式平方和的弱无环性判别法，并提出开放问题 2：能否允许更长的依赖环，同时保持形式不可约，即 SOS 秩等于平方个数。该定理在最大无矩形基底上给出了具有任意预设环结构的此类数组。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Qi、Cui、Xu 的开放问题 2（Mathematics 14 (2026), 3052, §9），推广了 Chen 与 Chen 的数组（arXiv:2609.11093v1）中隐含的例子，并使用了 Qi–Cui–Xu 的约定与 Hanselka–Sinn 多项式矩阵判别法（Cor. 2.7）。",
+     "contribution": "n 列上的最大无 C4 基底提供绝大部分 1-边，2-边 $e_i$ 通过置换 $\\sigma$ 附加。交替的标签使偶轮换可以复用列。直接检验表明 (W1)、(W2')、(W3) 均不成立，且依赖弧恰为 $\\sigma$ 与 $\\sigma^{-1}$ 所给的弧。借助 Hanselka–Sinn 判别法的行列式计算，把 SOS 秩推到完整的 $2m$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the paper's main theorem and contains the whole construction together with the determinant rank argument, so it is the hardest target.",
+     "zh": "这是论文的主定理，包含完整构造及行列式秩论证，是最难的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean array matches the source construction: non-diagonal Sym2 rows R_st with 1-edges in columns s,t (including R_ab), K new rows with the single cell (i,c_i), and 2-edges e_i=(i,a;sigma(i),b). Hypotheses (cycle lengths >=3 via minimalPeriod, n>=2+L, n>=2+O with O the count of odd-period indices, labels not a,b, distinct within cycles, distinct on odd-cycle indices) are exactly the source's. The conclusions (simple, limited as C4-free of maximum ncard, no W1/W2'/W3, nondegenerate, Arc e_i->e_j iff j=sigma i or i=sigma j, no complementary pairs, rank exactly 2*card rows = 2N+2K) are exactly Theorem 1. The opposite-cell, arc, W2' and W3 definitions agree with the source, and the 3-cycle, n=5 example shows non-vacuity."
+   },
+   "provenance": {
+    "whole_key": "92aa71e810bb8ae92ce420e932e8324b88cbfe25f29b90a78c8ce8febf181a1b",
+    "child_key": "da43cf6f26e2c2074f70367bb92e56a11608f438e3c94d71fc807858d8a55cc1",
+    "whole_proposal_sha256": "18c0fa65ff6465ba6075d9b61c2d82e9114d6796be451100e17473adaaee7901",
+    "whole_audit_sha256": "5037782e47f5873c361513784d3296755750224c956d2e8053c1eb932fa686c0",
+    "proposal_sha256": "34bbed0c684801de555e22b45db292ea45af71f673fea255717e7a8a565ee77c",
+    "audit_sha256": "b085b0a52a1ede1d4d59e0ad9b5cc1bf8c0f2d6e1b38cf7774f9e26c90f5444f"
+   }
+  },
+  {
+   "id": "direct-f73ad29eff420d1e197c2d69",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "f13a8ce1ea7faa7552cb85ac6590ff9601d2fdb2223a69abbbe76732927212b1",
+    "bytes": 16708,
+    "locator": "quote_1: bytes 8826..9043 sha256 febc220f98183b83d9cf3158053cbce7c033cc35d706cef1e381abfc17660451"
+   },
+   "lean": "import Mathlib\n\n/-- hypotheses on the data (n, K, σ, a, b, labels c) of the construction in Section 2:\nσ has all cycles of length ≥ 3, n ≥ 2 + max{L, O}, labels are columns other than a, b,\ndistinct within each cycle, and mutually distinct on indices in odd cycles. -/\ndef GoodData (n K : ℕ) (σ : Equiv.Perm (Fin K)) (a b : Fin n) (c : Fin K → Fin n) : Prop :=\n  3 ≤ K ∧ a ≠ b ∧\n  (∀ i, 3 ≤ Function.minimalPeriod σ i) ∧\n  (∀ i, 2 + Function.minimalPeriod σ i ≤ n) ∧\n  2 + Nat.card {i : Fin K // Odd (Function.minimalPeriod σ i)} ≤ n ∧\n  (∀ i, c i ≠ a ∧ c i ≠ b) ∧\n  (∀ i j, i ≠ j → σ.SameCycle i j → c i ≠ c j) ∧\n  (∀ i j, i ≠ j → Odd (Function.minimalPeriod σ i) → Odd (Function.minimalPeriod σ j) →\n      c i ≠ c j)\n\ndef wishpool_target_prop : Prop :=\n  ∀ l : List ℕ, l ≠ [] → (∀ k ∈ l, 3 ≤ k) →\n    ∀ n : ℕ, (∀ k ∈ l, 2 + k ≤ n) → 2 + (l.filter (fun k => decide (Odd k))).sum ≤ n →\n      ∃ (K : ℕ) (σ : Equiv.Perm (Fin K)) (a b : Fin n) (c : Fin K → Fin n),\n        GoodData n K σ a b c ∧ σ.cycleType = (l : Multiset ℕ)\n",
+   "target_sha256": "be7d9bf38c9b103946038e25125ff85201b1b2b4f52a3fed23aa6416f824f374",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "be7d9bf38c9b103946038e25125ff85201b1b2b4f52a3fed23aa6416f824f374",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:04:57.685788834Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "GoodData n K sigma a b c: the hypotheses of the construction (K>=3, a != b, all cycles of sigma have length >= 3, n >= 2+L, n >= 2+O, labels c_i not in {a,b}, distinct within each cycle and distinct over indices in odd cycles). Cycle type = multiset of cycle lengths.",
+     "domains": "l a list of natural numbers; n natural; K natural; sigma in Perm(Fin K); a,b in Fin n; c : Fin K -> Fin n.",
+     "quantifiers": "For every nonempty list l of lengths >= 3 and every n with n >= 2+max(l) and n >= 2+(sum of odd entries of l), there exist K, sigma, a, b, c satisfying the construction hypotheses with cycle type exactly l.",
+     "assumptions": "l nonempty, all entries >= 3; n >= 2+L, n >= 2+O where L = max l and O = total of odd entries.",
+     "conclusions": "Realization of l as cycle type of a permutation satisfying the hypotheses of the main theorem. Column bounds: a single length k works with n=k+2 (L=k, O<=k); even lengths <= L work with n=L+2 since O=0, independent of the number of cycles; both are instances of the n-bound.",
+     "boundaries": "Lengths exactly 3 allowed; single-element lists allowed; n exactly 2+max{L,O} allowed.",
+     "nonvacuity": "l=[3], n=5 gives sigma a 3-cycle on Fin 3 with labels the 3 columns other than a,b.",
+     "why_useful": "Shows Theorem 1 covers every prescribed list of cycle lengths and gives explicit column counts.",
+     "prerequisites": "Main theorem; elementary label assignment (odd cycles labeled first, then labels reused on each even cycle)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every nonempty list of cycle lengths at least three is realized, with column bounds",
+     "statement": "Call data $(n,K,\\sigma,a,b,c)$ good if it satisfies the hypotheses of the construction in the main theorem: $K\\ge3$; $\\sigma$ is a permutation of $K$ indices all of whose cycles have length $\\ge 3$; $a\\ne b$ are columns among $n$ columns; $n\\ge 2+L$ and $n\\ge 2+O$ ($L$ the longest cycle length, $O$ the number of indices in odd cycles); and labels $c_i\\notin\\{a,b\\}$ are distinct within each cycle and distinct over all indices in odd cycles. Claim: for every nonempty list $\\ell$ of natural numbers all $\\ge3$ and every $n$ with $n\\ge 2+\\max\\ell$ and $n\\ge 2+(\\text{sum of the odd entries of }\\ell)$, there exist good data with $n$ columns whose permutation has cycle type exactly $\\ell$. In particular a single length $k$ needs at most $k+2$ columns, and if all lengths are even and at most $L$, then $L+2$ columns suffice regardless of the number of cycles.",
+     "motivation": "The main theorem is stated for a permutation with cycles of length at least three. This result shows that every desired list of cycle lengths actually occurs, so Open Problem 2 is answered for any finite list, and it gives explicit column counts.",
+     "credit": "Haobo Ma and Wenlin Zhang; it follows from the construction by taking disjoint cycles. It answers Qi, Cui and Xu's Open Problem 2 for every list of lengths at least three.",
+     "contribution": "Take a permutation with disjoint cycles of the prescribed lengths. Assign labels to the odd cycles first, using pairwise distinct columns, and then reuse labels on each even cycle, with alternating signs allowing the reuse. The column bounds are then instances of $n\\ge2+\\max\\{L,O\\}$."
+    },
+    "zh": {
+     "title": "每个由不小于三的环长组成的非空列表均可实现，并给出列数界",
+     "statement": "称数据 $(n,K,\\sigma,a,b,c)$ 为良好的，若其满足主定理构造的假设：$K\\ge3$；$\\sigma$ 为 $K$ 个指标上的置换，所有轮换长度 $\\ge 3$；$a\\ne b$ 为 $n$ 列中的两列；$n\\ge 2+L$ 且 $n\\ge 2+O$（$L$ 为最长轮换长度，$O$ 为奇轮换中指标个数）；标签 $c_i\\notin\\{a,b\\}$ 在每个轮换内互异，且在所有奇轮换指标上互异。结论：对任意各项均 $\\ge3$ 的非空自然数列表 $\\ell$，以及任意满足 $n\\ge 2+\\max\\ell$ 且 $n\\ge 2+(\\ell$ 中奇数项之和$)$ 的 $n$，存在 $n$ 列的良好数据，其置换的轮换型恰为 $\\ell$。特别地，单个长度 $k$ 至多需要 $k+2$ 列；若所有长度均为偶数且不超过 $L$，则无论有多少个环，$L+2$ 列即足够。",
+     "motivation": "主定理针对轮换长度至少为三的置换。该结果表明任意所需的环长列表都能实际出现，从而对任意有限列表回答了开放问题 2，并给出明确的列数。",
+     "credit": "Haobo Ma 与 Wenlin Zhang；由取不相交轮换的构造直接得到。它对每个不小于三的环长列表回答了 Qi、Cui、Xu 的开放问题 2。",
+     "contribution": "取具有预设长度的不相交轮换的置换。先给奇轮换分配两两不同的列作标签，再在每个偶轮换上复用标签，交替符号使复用成为可能。列数界即是 $n\\ge2+\\max\\{L,O\\}$ 的特例。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is an elementary combinatorial label assignment, but its statement relies on the construction hypotheses from the main theorem.",
+     "zh": "这是初等的组合标签分配，但其陈述依赖主定理中的构造假设。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-02e20cac3740f7c1b621c45f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every nonempty list of lengths >=3 and every n meeting the bounds, the Lean statement gives K, sigma, a, b, c satisfying GoodData, which is the hypothesis set of the main theorem, with cycleType equal to the list. Since minimalPeriod >=3 rules out fixed points, cycleType records all cycles. The quantification over n includes n=k+2 for a single length (O<=k) and n=L+2 for even lengths (O=0), so it implies the source's column-count claims."
+   },
+   "provenance": {
+    "whole_key": "92aa71e810bb8ae92ce420e932e8324b88cbfe25f29b90a78c8ce8febf181a1b",
+    "child_key": "d04f21d1f2697e402a8062c442428daf6c05337909e4977e3e147c977261d4f1",
+    "whole_proposal_sha256": "18c0fa65ff6465ba6075d9b61c2d82e9114d6796be451100e17473adaaee7901",
+    "whole_audit_sha256": "5037782e47f5873c361513784d3296755750224c956d2e8053c1eb932fa686c0",
+    "proposal_sha256": "19b570e163151603c934c3cd6b30fbaa4f8d121fd6cf0a3335f7361fe5061fc5",
+    "audit_sha256": "c6a2d058c86263bc6906dc4467a1ebb0718857c685c6a137e3f6da4447bc3b64"
+   }
+  },
+  {
+   "id": "direct-9ac50fe19cd56eb063c83af6",
+   "candidate": "c3",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "f13a8ce1ea7faa7552cb85ac6590ff9601d2fdb2223a69abbbe76732927212b1",
+    "bytes": 16708,
+    "locator": "quote_1: bytes 10277..10355 sha256 8e92f977fb7055abd50be2bb8fabb12fe2ced0773dc19bb67f602383e189dd8d"
+   },
+   "lean": "import Mathlib\n\n-- Conventions of the source (Section 1): arrays with rows ρ and columns γ,\n-- 1-edges E1 (single cells), 2-edges given as an indexed family of pairs of cells.\n/-- the form P_G(x,y) = Σ_{E1} x_i²y_j² + Σ_{E2} (x_i y_j + x_s y_t)² -/\nnoncomputable def PG {ρ γ ι : Type} [Fintype ρ] [Fintype γ] [Fintype ι]\n    (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) (x : ρ → ℝ) (y : γ → ℝ) : ℝ :=\n  (∑ᶠ c ∈ E1, x c.1 ^ 2 * y c.2 ^ 2) +\n  ∑ i, (x (E2 i).1.1 * y (E2 i).1.2 + x (E2 i).2.1 * y (E2 i).2.2) ^ 2\n\n/-- an r-square real bilinear representation of P_G -/\ndef IsSOSRep {ρ γ ι : Type} [Fintype ρ] [Fintype γ] [Fintype ι]\n    (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) (r : ℕ) : Prop :=\n  ∃ v : Fin r → ρ → γ → ℝ, ∀ x y,\n    PG E1 E2 x y = ∑ k, (∑ p, ∑ s, v k p s * x p * y s) ^ 2\n\n/-- C4: a rectangle of four 1-edges (W1) -/\ndef HasC4 {ρ γ : Type} (E1 : Set (ρ × γ)) : Prop :=\n  ∃ p q s t, p ≠ q ∧ s ≠ t ∧ (p, s) ∈ E1 ∧ (p, t) ∈ E1 ∧ (q, s) ∈ E1 ∧ (q, t) ∈ E1\n\ndef occ {ρ γ ι : Type} (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) : Set (ρ × γ) :=\n  E1 ∪ Set.range (fun i => (E2 i).1) ∪ Set.range (fun i => (E2 i).2)\n\n/-- nondegenerate 2-edge: distinct rows and distinct columns -/\ndef nondeg {ρ γ : Type} (e : (ρ × γ) × (ρ × γ)) : Prop := e.1.1 ≠ e.2.1 ∧ e.1.2 ≠ e.2.2\n\n/-- opposite cells of e=(i,j;s,t) are (i,t) and (s,j) -/\ndef opp1 {ρ γ : Type} (e : (ρ × γ) × (ρ × γ)) : ρ × γ := (e.1.1, e.2.2)\ndef opp2 {ρ γ : Type} (e : (ρ × γ) × (ρ × γ)) : ρ × γ := (e.2.1, e.1.2)\n\n/-- arc e → f of the dependency graph -/\ndef Arc {ρ γ ι : Type} (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) (e f : (ρ × γ) × (ρ × γ)) : Prop :=\n  f ≠ e ∧ opp1 e ∈ occ E1 E2 ∧ opp2 e ∈ occ E1 E2 ∧\n    (opp1 e = f.1 ∨ opp1 e = f.2 ∨ opp2 e = f.1 ∨ opp2 e = f.2)\n\n/-- complementary: f uses both opposite cells of e -/\ndef CompPair {ρ γ : Type} (e f : (ρ × γ) × (ρ × γ)) : Prop :=\n  (opp1 e = f.1 ∨ opp1 e = f.2) ∧ (opp2 e = f.1 ∨ opp2 e = f.2)\n\n/-- (W2'): both opposite cells of some nondegenerate 2-edge are 1-edges -/\ndef W2' {ρ γ ι : Type} (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) : Prop :=\n  ∃ i, nondeg (E2 i) ∧ opp1 (E2 i) ∈ E1 ∧ opp2 (E2 i) ∈ E1\n\n/-- (W3): two edges (cell sets), at least one a 2-edge, with disjoint row sets and disjoint\ncolumn sets, all of whose cross cells are occupied. -/\ndef W3 {ρ γ ι : Type} (E1 : Set (ρ × γ)) (E2 : ι → (ρ × γ) × (ρ × γ)) : Prop :=\n  ∃ e f : Set (ρ × γ),\n    (e ∈ (fun c => ({c} : Set (ρ × γ))) '' E1 ∨ e ∈ Set.range (fun i => ({(E2 i).1, (E2 i).2} : Set (ρ × γ)))) ∧\n    (f ∈ (fun c => ({c} : Set (ρ × γ))) '' E1 ∨ f ∈ Set.range (fun i => ({(E2 i).1, (E2 i).2} : Set (ρ × γ)))) ∧\n    (e ∈ Set.range (fun i => ({(E2 i).1, (E2 i).2} : Set (ρ × γ))) ∨\n      f ∈ Set.range (fun i => ({(E2 i).1, (E2 i).2} : Set (ρ × γ)))) ∧\n    Disjoint (Prod.fst '' e) (Prod.fst '' f) ∧ Disjoint (Prod.snd '' e) (Prod.snd '' f) ∧\n    (∀ r ∈ Prod.fst '' e, ∀ c ∈ Prod.snd '' f, (r, c) ∈ occ E1 E2) ∧\n    (∀ r ∈ Prod.fst '' f, ∀ c ∈ Prod.snd '' e, (r, c) ∈ occ E1 E2)\n\n/-- rows: cyclic rows 1..k plus one blank row; columns: a = none, b_i = some i -/\nabbrev DRow (k : ℕ) := Fin k ⊕ Unit\nabbrev DCol (k : ℕ) := Option (Fin k)\n\n/-- E1 = {(i,b_i)} -/\ndef dE1 (k : ℕ) : Set (DRow k × DCol k) := {z | ∃ i : Fin k, z = (Sum.inl i, some i)}\n\n/-- f_i = (i,a ; i+1, b_i), indices cyclic -/\ndef dE2 (k : ℕ) (i : Fin k) : (DRow k × DCol k) × (DRow k × DCol k) :=\n  ((Sum.inl i, none), (Sum.inl (finRotate k i), some i))\n\ndef wishpool_target_prop : Prop :=\n  ∀ k : ℕ, 3 ≤ k →\n    -- cells distinct (simple)\n    ((Function.Injective (fun z : Fin k × Bool =>\n        if z.2 then (dE2 k z.1).1 else (dE2 k z.1).2)) ∧\n      (∀ i, (dE2 k i).1 ∉ dE1 k ∧ (dE2 k i).2 ∉ dE1 k)) ∧\n    -- avoids (W1), (W2'), (W3)\n    ¬ HasC4 (dE1 k) ∧ ¬ W2' (dE1 k) (dE2 k) ∧ ¬ W3 (dE1 k) (dE2 k) ∧\n    -- dependency graph is exactly the forward directed cycle, no complementary pairs\n    (∀ i, nondeg (dE2 k i)) ∧\n    (∀ i j, Arc (dE1 k) (dE2 k) (dE2 k i) (dE2 k j) ↔ j = finRotate k i) ∧\n    (∀ i j, Arc (dE1 k) (dE2 k) (dE2 k i) (dE2 k j) → ¬ CompPair (dE2 k i) (dE2 k j)) ∧\n    -- real bilinear SOS rank is exactly 2k\n    (IsSOSRep (dE1 k) (dE2 k) (2 * k) ∧ ∀ r, IsSOSRep (dE1 k) (dE2 k) r → 2 * k ≤ r)\n",
+   "target_sha256": "fc77f7b80348ae2a0e480bb7f125f0d925621751141458f4fbbed64cf055d1d7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fc77f7b80348ae2a0e480bb7f125f0d925621751141458f4fbbed64cf055d1d7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:06:38.673848654Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Array conventions as in c1 (P_G, nondegenerate 2-edge, opposite cells, dependency graph arcs, complementary pairs, (W1) = rectangle of four 1-edges, (W2'), (W3)). Construction: columns a,b_1,...,b_k; rows 1..k (cyclic, indices mod k) plus one blank row; E_1={(i,b_i)}, E_2={f_i=(i,a;i+1,b_i)}.",
+     "domains": "k a natural number, k>=3 (the source takes cyclic k>=3); rows Fin k plus one blank row; columns Option (Fin k) with none=a, some i=b_i.",
+     "quantifiers": "For every k>=3: the stated properties of this fixed array hold.",
+     "assumptions": "k>=3 only.",
+     "conclusions": "The 2k cells are distinct (E_1 and 2-edge cells disjoint, all 2-edge cells distinct); the base avoids (W1), the array avoids (W2') and (W3); every f_i is nondegenerate; the dependency graph has an arc f_i->f_j exactly when j=i+1 (a single forward directed k-cycle, no reverse arcs), with no complementary pairs; the real bilinear SOS rank is exactly 2k (a representation with 2k squares exists and none with fewer).",
+     "boundaries": "k=3 included; no maximality (limited) condition is claimed; the blank row is empty and only ensures m=n.",
+     "nonvacuity": "k=3 gives three rows, columns a,b_1,b_2,b_3, E_1={(i,b_i)}, f_i=(i,a;i+1,b_i); all cells are explicit.",
+     "why_useful": "Removes even the reverse arcs: a cyclic dependency graph consisting of a single directed cycle that still yields an irreducible form, strengthening the answer to Open Problem 2 (abstract: 'a single directed cycle with no reverse arcs').",
+     "prerequisites": "Coefficient comparison as in the rectangle relation of Theorem 1's proof; setting y_a=0 leaves 2k monomial squares forcing orthonormal vectors."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A single directed cycle with no reverse arcs and full sum-of-squares rank",
+     "statement": "Use the array conventions of the main theorem (forms $P_G$, nondegenerate 2-edges and their opposite cells, dependency graph arcs, complementary pairs, (W1), (W2'), (W3)). Fix $k\\ge3$ and index rows cyclically modulo $k$. The array has rows $1,\\dots,k$ plus one blank row, and columns $a,b_1,\\dots,b_k$. Let $E_1=\\{(i,b_i):1\\le i\\le k\\}$ and $E_2=\\{f_i=(i,a;\\,i+1,b_i):1\\le i\\le k\\}$. Claim: the $2k$ cells are distinct (the cells of $E_1$ and of the 2-edges are disjoint and all 2-edge cells are distinct); the base $E_1$ has no rectangle of four 1-edges (W1), and the array avoids (W2') and (W3); every $f_i$ is nondegenerate; the dependency graph has an arc $f_i\\to f_j$ exactly when $j=i+1$, i.e. it is a single forward directed $k$-cycle with no reverse arcs, and there are no complementary pairs; and the real bilinear SOS rank of $P_G$ is exactly $2k$ (a representation with $2k$ squares exists and none has fewer). No maximality of the base is claimed.",
+     "motivation": "The main construction has every arc present in both directions. This separate construction removes the reverse arcs and still yields an irreducible form, which strengthens the answer to Qi, Cui and Xu's Open Problem 2.",
+     "credit": "Haobo Ma and Wenlin Zhang give this separate construction in their note, with a written proof. The question it addresses is Open Problem 2 of Qi, Cui and Xu (Mathematics 14 (2026), 3052, §9).",
+     "contribution": "The opposite cells of $f_i$ are $(i,b_i)\\in E_1$ and $(i+1,a)$, the first cell of $f_{i+1}$, so the only arc out of $f_i$ is to $f_{i+1}$. For the rank, setting $y_a=0$ leaves $2k$ monomial squares, which forces the representing vectors to be orthonormal. A coefficient comparison like the rectangle relation in the proof of the main theorem then gives the lower bound $2k$."
+    },
+    "zh": {
+     "title": "无反向弧的单个有向环且具有满平方和秩",
+     "statement": "采用主定理的数组约定（形式 $P_G$、非退化 2-边及其对角格、依赖图的弧、互补对、(W1)、(W2')、(W3)）。固定 $k\\ge3$，行指标按模 $k$ 循环。数组有行 $1,\\dots,k$ 及一个空白行，列为 $a,b_1,\\dots,b_k$。令 $E_1=\\{(i,b_i):1\\le i\\le k\\}$，$E_2=\\{f_i=(i,a;\\,i+1,b_i):1\\le i\\le k\\}$。结论：这 $2k$ 个格子互异（$E_1$ 与 2-边的格子不相交，且所有 2-边格子互异）；基底 $E_1$ 不含四个 1-边构成的矩形 (W1)，数组不满足 (W2') 与 (W3)；每个 $f_i$ 非退化；依赖图中弧 $f_i\\to f_j$ 存在当且仅当 $j=i+1$，即为单个正向有向 $k$-环且无反向弧，也无互补对；$P_G$ 的实双线性 SOS 秩恰为 $2k$（存在 $2k$ 个平方的表示，且没有更少的表示）。不声称基底的极大性。",
+     "motivation": "主构造中每条弧都在两个方向上出现。这一单独的构造去掉了反向弧，形式仍然不可约，从而加强了对 Qi、Cui、Xu 开放问题 2 的回答。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 在其笔记中给出这一单独的构造并附有书面证明。所回答的问题为 Qi、Cui、Xu 的开放问题 2（Mathematics 14 (2026), 3052, §9）。",
+     "contribution": "$f_i$ 的对角格为 $(i,b_i)\\in E_1$ 与 $(i+1,a)$（即 $f_{i+1}$ 的第一个格子），故 $f_i$ 唯一的出弧指向 $f_{i+1}$。关于秩，令 $y_a=0$ 后剩下 $2k$ 个单项式平方，这迫使表示向量标准正交；再作类似主定理证明中矩形关系的系数比较，即得下界 $2k$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The array is small and fully explicit, and the proof is a direct check plus a coefficient comparison, so it is the most self-contained target.",
+     "zh": "该数组规模小且完全显式，证明只是直接检验加系数比较，是最自足的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean array is the source's: columns a=none, b_i=some i, rows Fin k plus a blank row, E1={(i,b_i)}, f_i=(i,a;i+1,b_i) with i+1 = finRotate. The opposite cells of f_i are (i,b_i), a 1-edge, and (i+1,a), the first cell of f_{i+1}. So the arc relation is exactly j=i+1, which is a forward k-cycle with no reverse arcs for k>=3. The Lean also states distinct cells, no W1/W2'/W3, nondegeneracy and no complementary pairs. It states rank exactly 2k as existence of a 2k-square representation plus a lower bound for every representation, matching the source. Nothing is claimed about maximality, as in the source."
+   },
+   "provenance": {
+    "whole_key": "92aa71e810bb8ae92ce420e932e8324b88cbfe25f29b90a78c8ce8febf181a1b",
+    "child_key": "0d5dbb5ae42d0af153742b3c3657516b9fb56244ffa18d2d51bc16ee24477b02",
+    "whole_proposal_sha256": "18c0fa65ff6465ba6075d9b61c2d82e9114d6796be451100e17473adaaee7901",
+    "whole_audit_sha256": "5037782e47f5873c361513784d3296755750224c956d2e8053c1eb932fa686c0",
+    "proposal_sha256": "068eb9985b473aa100559e3b0990d27704bf841cb6e0c4b43d338f0c8af9bd07",
+    "audit_sha256": "683a75d3ae3c8bace53bb38bebdd0eeda2cebe10cdc103bee55e2d80f505cd36"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Subfamilies of published arrays contain prescribed cycles",
+   "reason": "source_incomplete: the statement is a finite check on specific arrays from other papers (Chen-Chen Figs. 3-4, Chen-Chen-Qi, Lebedev) whose cell contents are not given in the manuscript; also supporting-only examples relying on cited rank results."
+  }
+ ]
+}

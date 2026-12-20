@@ -1,0 +1,279 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "bergman-question23",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25447366-counterexamples-to-bergman-s-annihilator-inequality-extending-stanley-s",
+  "revision": "237149004eb7aa5d15799a205999dc60c46353b7",
+  "tree": "9db5e10dde519bb06cd2c3093215857678d3ad9e"
+ },
+ "archive_sha256": "47684b274b764081bdb65eaa1dae98f88d04b71e7075918be88601dcf6e297db",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8923, \"sha256\": \"47684b274b764081bdb65eaa1dae98f88d04b71e7075918be88601dcf6e297db\", \"url\": \"/api/v1/collected-papers/bergman-question23/files/source?version=1\"}, \"work\": \"bergman-question23\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "unresolved omission: Corollary (s4) first sentence: for the Theorem-1 idealization with s=n+2, Bergman's inequality fails precisely at 2<=d<=s-2 (proved from Hilbert function h_d=H_d+H_{s-d}); not targeted nor excluded.",
+   "unresolved candidate: c4"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-5c1436a833906209f03367dd",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "88ce1f8b5dedffcd0fc61909b4a376dc4bb63bc50ca3e3f2cdcd8d72bdc75b77",
+    "bytes": 13712,
+    "locator": "quote_1: bytes 2928..3109 sha256 04c60cbe67f4bf07cf220dbbec980266d631289750a0661cfae117ad9e2ac7e8; quote_2: bytes 3222..3269 sha256 d96e6706030a5e6651e3ce5156217b67d8a6bc4876b1952a2e3bd23e3e0d9920"
+   },
+   "lean": "import Mathlib\n\n-- Products of k+1 elements of a set S (source: \"V^n is the span of all products of n vectors of V\").\ndef pwSet {R : Type} [Mul R] (S : Set R) : ℕ → Set R\n  | 0 => S\n  | k + 1 => {x | ∃ a ∈ pwSet S k, ∃ b ∈ S, x = a * b}\n\n-- V^n (n ≥ 1): span of all products of n vectors of V (works in non-unital algebras too).\ndef bpow {F R : Type} [Field F] [NonUnitalCommRing R] [Module F R]\n    (V : Submodule F R) (n : ℕ) : Submodule F R :=\n  Submodule.span F (pwSet (V : Set R) (n - 1))\n\n-- ann_V(W) = {v ∈ V : v W = 0}.\ndef annV {F R : Type} [Field F] [NonUnitalCommRing R] [Module F R]\n    [IsScalarTower F R R] [SMulCommClass F R R]\n    (V W : Submodule F R) : Submodule F R :=\n  V ⊓ ⨅ w ∈ W, LinearMap.ker (LinearMap.mulRight F w)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F] (m n : ℕ), 3 ≤ m → 2 ≤ n →\n    ∃ (R : Type) (_ : NonUnitalCommRing R) (_ : Module F R) (_ : IsScalarTower F R R)\n      (_ : SMulCommClass F R R) (V : Submodule F R),\n      Module.Finite F R ∧\n      (Submodule.span F (pwSet ((⊤ : Submodule F R) : Set R) (n + 2)) = ⊥) ∧\n      annV V (bpow V n) = ⊥ ∧\n      Module.finrank F R = 2 * Nat.choose (m + n + 1) (n + 1) - 1 ∧\n      Module.finrank F V = m + Nat.choose (m + n) (n + 1) ∧\n      Module.finrank F (bpow V n) = Nat.choose (m + n - 1) n + Nat.choose (m + 1) 2\n",
+   "target_sha256": "84f3ff7d6ffabf5435a0410e0fc49f93b28445c3f987ed44b5eb083386e36e28",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "84f3ff7d6ffabf5435a0410e0fc49f93b28445c3f987ed44b5eb083386e36e28",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:50:18.515658855Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "V^n is the span of all products of n elements of V; R^{k} is the span of all products of k elements of R; Ann_V(W) = {v in V : vW = 0}. The algebra R is the positive-degree part of the idealization A = S + S^vee (S = F[x_1..x_m]/(x_1..x_m)^{n+2}, S^vee its F-dual with (s phi)(u)=phi(su), product (s,phi)(u,psi)=(su, s psi+u phi)), hence a commutative algebra without unit (nilpotent).",
+     "domains": "F an arbitrary field; m, n natural numbers with m>=3, n>=2; R a finite-dimensional commutative (non-unital, nilpotent) F-algebra; V an F-subspace of R.",
+     "quantifiers": "For all fields F, for all m>=3 and n>=2, there exist R and V such that R^{n+3}=0, Ann_V(V^n)=0 and the three dimension equalities hold.",
+     "assumptions": "Only F a field, m>=3, n>=2.",
+     "conclusions": "R^{n+3}=0; Ann_V(V^n)=0; dim R = 2*C(m+n+1,n+1)-1; dim V = dim(V/Ann_V(V^n)) = m + C(m+n,n+1); dim V^n = C(m+n-1,n)+C(m+1,2). Consequently dim V - dim V^n = C(m+n-1,n+1)-C(m,2) >= C(m,3) > 0 and the ratio is at least (m+n)/(2(n+1)), so Bergman's inequality fails and no constant multiple of dim V^n bounds the quotient dimension (the Lean target states the existence with dimension equalities; the inequality consequences are arithmetic corollaries).",
+     "boundaries": "m=3,n=2 gives dim R=39, dim V=13, dim V^2=12 (included). m<3 or n<2 are excluded (n=1 is true by the paper).",
+     "nonvacuity": "The paper's explicit idealization instance (m,n)=(3,2) with dims 39, 13, 12, as in the three-variable case (Stanley's example); the proof constructs R for all m,n.",
+     "why_useful": "Answers Bergman's Question 23 negatively over every field and every exponent n>=2, with unbounded ratio.",
+     "prerequisites": "Stanley's idealization (Example 4.3); coordinate functional factorization; Pascal identity counting of monomials."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counterexamples to Bergman's annihilator inequality for every field and every exponent at least 2",
+     "statement": "Let $F$ be any field, $m\\ge 3$ and $n\\ge 2$. For a subspace $W$ of a commutative algebra, $W^k$ denotes the span of all products of $k$ elements of $W$, and $\\mathrm{Ann}_V(W)=\\{v\\in V: vW=0\\}$. Then there exist a finite-dimensional commutative (non-unital, nilpotent) $F$-algebra $R$ and an $F$-subspace $V\\subseteq R$ such that $R^{n+3}=0$, $\\mathrm{Ann}_V(V^n)=0$, $\\dim R=2\\binom{m+n+1}{n+1}-1$, $\\dim V=\\dim(V/\\mathrm{Ann}_V(V^n))=m+\\binom{m+n}{n+1}$, and $\\dim V^n=\\binom{m+n-1}{n}+\\binom{m+1}{2}$. Consequently $\\dim V-\\dim V^n=\\binom{m+n-1}{n+1}-\\binom m2\\ge\\binom m3>0$, so Bergman's inequality $\\dim(V/\\mathrm{Ann}_V(V^n))\\le\\dim V^n$ fails. (The Lean target states the existence together with the dimension equalities; the inequalities are arithmetic corollaries.) The algebra $R$ is the positive-degree part of the idealization $S+S^\\vee$, where $S=F[x_1,\\dots,x_m]/(x_1,\\dots,x_m)^{n+2}$, $S^\\vee$ is its $F$-dual with $(s\\varphi)(u)=\\varphi(su)$, and the product is $(s,\\varphi)(u,\\psi)=(su,s\\psi+u\\varphi)$. For $(m,n)=(3,2)$: $\\dim R=39$, $\\dim V=13$, $\\dim V^2=12$.",
+     "motivation": "Bergman's Question 23 asks whether $\\dim_F(V/\\mathrm{Ann}_V(V^n))\\le\\dim_F V^n$ for every finite-dimensional subspace $V$ of a commutative algebra. This is a natural growth-type inequality. The result shows it fails at every $n\\ge2$ over every field, with unbounded ratio.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending Stanley's idealization (Hilbert functions of graded algebras, Example 4.3). It answers Question 23 of Bergman's 'Thoughts on Eggert's conjecture' (arXiv:1206.0326, §6) in the negative.",
+     "contribution": "The proof builds the idealization of a truncated polynomial ring with its dual and takes $V$ to be spanned by the variables together with a suitable part of the dual. A coordinate-functional factorization shows that $V^n$ is small while no nonzero element of $V$ annihilates $V^n$. The dimensions are then counted by monomial (Pascal identity) counts, which gives the stated equalities and the gap."
+    },
+    "zh": {
+     "title": "对任意域和任意不小于二的指数，伯格曼零化子不等式不成立的反例",
+     "statement": "设 $F$ 为任意域,$m\\ge3$,$n\\ge2$。对交换代数的子空间 $W$,$W^k$ 表示 $W$ 中 $k$ 个元素之积张成的子空间,$\\mathrm{Ann}_V(W)=\\{v\\in V: vW=0\\}$。则存在有限维交换(无单位、幂零)$F$-代数 $R$ 及子空间 $V\\subseteq R$,使得 $R^{n+3}=0$,$\\mathrm{Ann}_V(V^n)=0$,$\\dim R=2\\binom{m+n+1}{n+1}-1$,$\\dim V=\\dim(V/\\mathrm{Ann}_V(V^n))=m+\\binom{m+n}{n+1}$,$\\dim V^n=\\binom{m+n-1}{n}+\\binom{m+1}{2}$。因此 $\\dim V-\\dim V^n=\\binom{m+n-1}{n+1}-\\binom m2\\ge\\binom m3>0$,故 Bergman 不等式 $\\dim(V/\\mathrm{Ann}_V(V^n))\\le\\dim V^n$ 不成立。(Lean 目标陈述存在性及维数等式,不等式为算术推论。)$R$ 是理想化(idealization)$S+S^\\vee$ 的正次部分,其中 $S=F[x_1,\\dots,x_m]/(x_1,\\dots,x_m)^{n+2}$,$S^\\vee$ 为其 $F$-对偶,$(s\\varphi)(u)=\\varphi(su)$,乘法为 $(s,\\varphi)(u,\\psi)=(su,s\\psi+u\\varphi)$。当 $(m,n)=(3,2)$ 时:$\\dim R=39$,$\\dim V=13$,$\\dim V^2=12$。",
+     "motivation": "Bergman 的问题 23 问:对交换代数的每个有限维子空间 $V$,是否有 $\\dim_F(V/\\mathrm{Ann}_V(V^n))\\le\\dim_F V^n$。这是一个自然的增长型不等式。本结果表明它在任意域上、对每个 $n\\ge2$ 都不成立,且比值无界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,推广了 Stanley 的理想化构造(分次代数的 Hilbert 函数,例 4.3)。它否定地回答了 Bergman 的 'Thoughts on Eggert's conjecture'(arXiv:1206.0326,§6)中的问题 23。",
+     "contribution": "证明构造截断多项式环与其对偶的理想化,取 $V$ 为变量与对偶的适当部分所张成的空间。坐标泛函分解表明 $V^n$ 较小,而 $V$ 中无非零元素零化 $V^n$。再通过单项式计数(Pascal 恒等式)得到维数等式与差值估计。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the paper's central construction, but it needs the idealization and careful dimension counting.",
+     "zh": "这是论文的核心构造,但需要理想化构造和细致的维数计数。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "pwSet S k is products of k+1 factors, so bpow V n = span(pwSet (n-1)) is the span of n-fold products and span(pwSet ⊤ (n+2)) = ⊥ is R^{n+3}=0. annV is V ⊓ ⋂ ker(mulRight w) over w in V^n, i.e. Ann_V(V^n). The quantifiers (for all F, m>=3, n>=2, exist non-unital commutative finite-dimensional R and V) and the three dimension equalities match Theorem 1; nat subtraction is harmless (2*C-1 with C>=1, m+n-1>=4). The statement is satisfiable (the paper's idealization) and non-trivial."
+   },
+   "provenance": {
+    "whole_key": "77d3b5bbc2e72c94a08be8b4a2111df0edf5fc0d9c7d7fc27e25ab4546b8e38f",
+    "child_key": "ff247f3e32f06b77697dedee5bd2673618f9f965b808ac3192d6963141df83b5",
+    "whole_proposal_sha256": "2994de9e14541949d0d372e9ebed3a9eb144dcea2976baadd7c6b81f3852db62",
+    "whole_audit_sha256": "8b71ba626afc7cd705d9243e23879888e8a60cf74d9bb7d93a089fad22ef9ae7",
+    "proposal_sha256": "0527387afbaa34a493d618dfa7e6fd53d7e4c45a30d49a5a2fc36ff42f76d9c5",
+    "audit_sha256": "abde6848fa107a36a70578050401649500ffe3e0bffdeda8c8b1fffdcb5021ba"
+   }
+  },
+  {
+   "id": "direct-21fee902c8971010c93c3ad8",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "88ce1f8b5dedffcd0fc61909b4a376dc4bb63bc50ca3e3f2cdcd8d72bdc75b77",
+    "bytes": 13712,
+    "locator": "quote_1: bytes 6050..6116 sha256 e51ee6cde59de0c8b63a8b59244515c98cba9769408bde01c1a52fc7319b9f67; quote_2: bytes 6161..6371 sha256 6c7d70771029e57f35a672fe85f12703f5a4fe10f5846c96bb6440728ae33cca"
+   },
+   "lean": "import Mathlib\n\n-- Products of k+1 elements of a set S (source: \"V^n is the span of all products of n vectors of V\").\ndef pwSet {R : Type} [Mul R] (S : Set R) : ℕ → Set R\n  | 0 => S\n  | k + 1 => {x | ∃ a ∈ pwSet S k, ∃ b ∈ S, x = a * b}\n\n-- V^n (n ≥ 1): span of all products of n vectors of V (works in non-unital algebras too).\ndef bpow {F R : Type} [Field F] [NonUnitalCommRing R] [Module F R]\n    (V : Submodule F R) (n : ℕ) : Submodule F R :=\n  Submodule.span F (pwSet (V : Set R) (n - 1))\n\n-- ann_V(W) = {v ∈ V : v W = 0}.\ndef annV {F R : Type} [Field F] [NonUnitalCommRing R] [Module F R]\n    [IsScalarTower F R R] [SMulCommClass F R R]\n    (V W : Submodule F R) : Submodule F R :=\n  V ⊓ ⨅ w ∈ W, LinearMap.ker (LinearMap.mulRight F w)\n\n-- Part 1: dim (V / ann_V(V^n)) ≤ k dim V^n with k = dim V^{n+1}, written as\n-- dim V ≤ dim ann_V(V^n) + k * dim V^n (avoids truncated subtraction; ann ≤ V).\n-- Part 2: sharpness of the factor k, in algebras R = ⊕_{d=1}^{n+1} V^d with R^{n+2} = 0,\n-- zero relative annihilator and dim V^{n+1} = k, with ratio dim V / dim V^n above any c < k and below k.\ndef wishpool_target_prop : Prop :=\n  (∀ (F : Type) [Field F] (R : Type) [NonUnitalCommRing R] [Module F R] [IsScalarTower F R R]\n      [SMulCommClass F R R] (V : Submodule F R) (n : ℕ), 2 ≤ n → Module.Finite F V →\n      Module.finrank F V ≤ Module.finrank F (annV V (bpow V n)) +\n        Module.finrank F (bpow V (n + 1)) * Module.finrank F (bpow V n)) ∧\n  (∀ (F : Type) [Field F] (n k : ℕ), 2 ≤ n → 2 ≤ k → ∀ c : ℝ, c < k →\n    ∃ (R : Type) (_ : NonUnitalCommRing R) (_ : Module F R) (_ : IsScalarTower F R R)\n      (_ : SMulCommClass F R R) (V : Submodule F R),\n      Module.Finite F R ∧\n      (Submodule.span F (pwSet ((⊤ : Submodule F R) : Set R) (n + 1)) = ⊥) ∧\n      (⨆ d ∈ Finset.Icc 1 (n + 1), bpow V d) = ⊤ ∧\n      Module.finrank F R = ∑ d ∈ Finset.Icc 1 (n + 1), Module.finrank F (bpow V d) ∧\n      annV V (bpow V n) = ⊥ ∧\n      Module.finrank F (bpow V (n + 1)) = k ∧\n      c < (Module.finrank F V : ℝ) / (Module.finrank F (bpow V n) : ℝ) ∧\n      (Module.finrank F V : ℝ) / (Module.finrank F (bpow V n) : ℝ) < k)\n",
+   "target_sha256": "ff034455dc69aec01de5d4e8475278defbcce9017f20e22816b44c0592d5e495",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ff034455dc69aec01de5d4e8475278defbcce9017f20e22816b44c0592d5e495",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:50:25.831499810Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "V^n, R^k, Ann_V(W) as in the main theorem (spans of products; Ann_V(W)={v in V: vW=0}).",
+     "domains": "F any field; n>=2; k>=2 natural; V a finite-dimensional subspace of a commutative F-algebra R; c a real number.",
+     "quantifiers": "(1) For all F, commutative algebras R, finite-dimensional subspaces V, n>=2: dim(V/Ann_V(V^n)) <= dim V^{n+1} * dim V^n. (2) For all n>=2, k>=2 and real c<k there exist R, V with R=direct sum of V^d (d=1..n+1), R^{n+2}=0, Ann_V(V^n)=0, dim V^{n+1}=k and c < dim V/dim V^n < k.",
+     "assumptions": "V finite-dimensional (so dimensions are meaningful); n>=2 as in the paper's setting.",
+     "conclusions": "The bound dim V <= dim Ann_V(V^n) + k dim V^n (equivalent to the quotient bound since Ann_V(V^n) is a subspace of V); and the factor k cannot be improved: the ratio dim V/dim V^n approaches k from below with zero relative annihilator in algebras with R^{n+2}=0.",
+     "boundaries": "k=1 and n=1 excluded from part (2); the strict upper bound ratio<k is used for k>=2. If R^{n+1}=0 the bound gives quotient zero.",
+     "nonvacuity": "Source example m=n=k=2: dim V=8, dim V^2=7, dim V^3=2 (ratio 8/7>1); general ratio is (m+kB)/(B+km) with B=C(m+n-1,n).",
+     "why_useful": "Gives the sharp universal factor replacing Bergman's conjectured factor 1, and shows nilpotence index n+2 is minimal for a counterexample.",
+     "prerequisites": "Multiplication gives an injection V/Ann_V(V^n) -> Hom(V^n,V^{n+1}); idealization S + (S^vee tensor W) with W of dimension k and the coordinate-functional factorization of the main theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp universal bound on the annihilator quotient in terms of the dimension of the next power",
+     "statement": "Notation as in the previous result. (1) For every field $F$, every commutative $F$-algebra $R$, every finite-dimensional subspace $V\\subseteq R$ and every $n\\ge2$: $\\dim(V/\\mathrm{Ann}_V(V^n))\\le\\dim V^{n+1}\\cdot\\dim V^n$. Equivalently, with $k=\\dim V^{n+1}$, $\\dim V\\le\\dim\\mathrm{Ann}_V(V^n)+k\\dim V^n$. (2) For every $n\\ge2$, every integer $k\\ge2$ and every real $c<k$ there exist a commutative algebra $R=\\bigoplus_{d=1}^{n+1}V^d$ with $R^{n+2}=0$ and a subspace $V$ with $\\mathrm{Ann}_V(V^n)=0$, $\\dim V^{n+1}=k$ and $c<\\dim V/\\dim V^n<k$. So the factor $k$ cannot be improved.",
+     "motivation": "Once Bergman's inequality with factor 1 fails, one asks for the correct universal constant. This gives a bound by $\\dim V^{n+1}$ and shows it is sharp, even with nilpotency index $n+2$, the smallest possible for a counterexample.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Stanley's idealization. It concerns Bergman's Question 23.",
+     "contribution": "Multiplication gives an injection $V/\\mathrm{Ann}_V(V^n)\\to\\mathrm{Hom}(V^n,V^{n+1})$, which yields the upper bound. For sharpness the paper uses the idealization $S+(S^\\vee\\otimes W)$ with $\\dim W=k$ and the coordinate-functional factorization of the main construction. The ratio approaches $k$ from below."
+    },
+    "zh": {
+     "title": "以下一次幂的维数表示的零化子商空间维数的最优普适上界",
+     "statement": "记号同上一结果。(1) 对任意域 $F$、任意交换 $F$-代数 $R$、任意有限维子空间 $V\\subseteq R$ 及 $n\\ge2$:$\\dim(V/\\mathrm{Ann}_V(V^n))\\le\\dim V^{n+1}\\cdot\\dim V^n$。等价地,令 $k=\\dim V^{n+1}$,则 $\\dim V\\le\\dim\\mathrm{Ann}_V(V^n)+k\\dim V^n$。(2) 对每个 $n\\ge2$、整数 $k\\ge2$ 及实数 $c<k$,存在交换代数 $R=\\bigoplus_{d=1}^{n+1}V^d$($R^{n+2}=0$)及子空间 $V$,使 $\\mathrm{Ann}_V(V^n)=0$,$\\dim V^{n+1}=k$,且 $c<\\dim V/\\dim V^n<k$。因此因子 $k$ 不可改进。",
+     "motivation": "系数为 1 的 Bergman 不等式失效后,自然要问正确的普适常数。本结果给出以 $\\dim V^{n+1}$ 表示的上界并证明其最优,即使幂零指数为 $n+2$(反例所需的最小值)时亦然。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,建立在 Stanley 的理想化构造之上,涉及 Bergman 的问题 23。",
+     "contribution": "乘法给出单射 $V/\\mathrm{Ann}_V(V^n)\\to\\mathrm{Hom}(V^n,V^{n+1})$,由此得上界。最优性使用理想化 $S+(S^\\vee\\otimes W)$($\\dim W=k$)及主构造中的坐标泛函分解;比值从下方趋于 $k$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It combines a universal bound with a parametrized sharpness construction extending the main one.",
+     "zh": "它将普适上界与推广主构造的带参数最优性构造结合在一起。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-5c1436a833906209f03367dd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part 1 states dim V <= dim Ann_V(V^n) + dim V^{n+1} * dim V^n for finite-dimensional V in an arbitrary commutative algebra, equivalent to the quotient bound with k = dim V^{n+1}. Part 2 requires R = sum of V^d (iSup = ⊤ plus the finrank-sum equation forcing directness), R^{n+2}=0 (pwSet (n+1) has n+2 factors), Ann=⊥, dim V^{n+1}=k and ratio in (c,k) for n,k>=2; this is the sharpness assertion of Theorem 2."
+   },
+   "provenance": {
+    "whole_key": "77d3b5bbc2e72c94a08be8b4a2111df0edf5fc0d9c7d7fc27e25ab4546b8e38f",
+    "child_key": "acbfb7ed03f87ab9e7fbe0674403462d2f9d87e5166c217b17c84ba2447d8080",
+    "whole_proposal_sha256": "2994de9e14541949d0d372e9ebed3a9eb144dcea2976baadd7c6b81f3852db62",
+    "whole_audit_sha256": "8b71ba626afc7cd705d9243e23879888e8a60cf74d9bb7d93a089fad22ef9ae7",
+    "proposal_sha256": "c12885ffe26f6052f7567238f8382c91468e51c39aff805cea7ed795b370e712",
+    "audit_sha256": "f217e3a7f6ab4c9b5c7f3c64b72da7ea04657ba4725e368571bd81e61ff8305f"
+   }
+  },
+  {
+   "id": "direct-a5e7fd78a95b716031ae316c",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "88ce1f8b5dedffcd0fc61909b4a376dc4bb63bc50ca3e3f2cdcd8d72bdc75b77",
+    "bytes": 13712,
+    "locator": "quote_1: bytes 8043..8193 sha256 0251a0321332d1f164d596485d8dc6667168bc8a87ff557c2a7a06017bfc3848; quote_2: bytes 8342..8538 sha256 2cffa74310613842f216852e0951099b2c6cdac056c1b2a12e532f598031aaba"
+   },
+   "lean": "import Mathlib\n\n-- ann_V(W) = {v ∈ V : v W = 0} in a commutative F-algebra A.\ndef annV3 {F A : Type} [Field F] [CommRing A] [Algebra F A]\n    (V W : Submodule F A) : Submodule F A :=\n  V ⊓ ⨅ w ∈ W, LinearMap.ker (LinearMap.mulRight F w)\n\n-- A = ⊕_{j=0}^s A_j standard graded, A_0 = F, socle (annihilator of A_{>0}) equals A_s and has dimension one.\n-- V = A_1, h_j = dim A_j. Conclusions: for 1 ≤ d < s, V^d = A_d and ann_V(V^d) = 0;\n-- if s ≥ 2 then h_1 = h_{s-1}; for d ≥ s, ann_V(V^d) = V (quotient has dimension zero).\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F] (A : Type) [CommRing A] [Algebra F A] [FiniteDimensional F A]\n    (𝒜 : ℕ → Submodule F A) (s : ℕ), 1 ≤ s →\n    GradedAlgebra 𝒜 →\n    (∀ j, s < j → 𝒜 j = ⊥) →\n    Module.finrank F (𝒜 0) = 1 →\n    Algebra.adjoin F (𝒜 1 : Set A) = ⊤ →\n    (∀ a : A, (∀ j, 1 ≤ j → ∀ b ∈ 𝒜 j, a * b = 0) ↔ a ∈ 𝒜 s) →\n    Module.finrank F (𝒜 s) = 1 →\n    (∀ d, 1 ≤ d → d < s → (𝒜 1) ^ d = 𝒜 d ∧ annV3 (𝒜 1) ((𝒜 1) ^ d) = ⊥) ∧\n    (2 ≤ s → Module.finrank F (𝒜 1) = Module.finrank F (𝒜 (s - 1))) ∧\n    (∀ d, s ≤ d → annV3 (𝒜 1) ((𝒜 1) ^ d) = 𝒜 1)\n",
+   "target_sha256": "e2723459a850dac9ff8c0e56fed6786382dcc0fd78dc312d479c2d54eb5561fc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e2723459a850dac9ff8c0e56fed6786382dcc0fd78dc312d479c2d54eb5561fc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:50:33.139714298Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Standard graded: A generated as an algebra by A_1. Socle: annihilator of A_{>0} in A. V=A_1, h_j=dim A_j. V^d is the span of d-fold products; Ann_V(W)={v in V: vW=0}.",
+     "domains": "F field; A a finite-dimensional commutative unital F-algebra with grading A=⊕_{j=0}^s A_j; s>=1; d natural.",
+     "quantifiers": "For all F, A, grading, s>=1 satisfying the hypotheses: for all 1<=d<s, V^d=A_d and Ann_V(V^d)=0; if s>=2 then h_1=h_{s-1}; for all d>=s Ann_V(V^d)=V.",
+     "assumptions": "A_0=F (dim 1), A_j=0 for j>s, generated by A_1, socle equals A_s and dim A_s=1.",
+     "conclusions": "V^d=A_d and zero relative annihilator for 1<=d<s (so the inequality at d reads h_1<=h_d); h_1=h_{s-1} when s>=2; for d>=s the quotient V/Ann_V(V^d) is zero.",
+     "boundaries": "s=1: the range 1<=d<s is empty, d>=1 gives quotient zero. d=s-1 gives equality. d>=s included.",
+     "nonvacuity": "E.g. A=F[x]/(x^2) (s=1) or the Gorenstein algebras of Corollary (idealizations) with s=n+2.",
+     "why_useful": "Reduces Bergman's inequality for graded Artinian Gorenstein algebras to a comparison of Hilbert function values h_1<=h_d; shows it holds with equality at s-1.",
+     "prerequisites": "Nondegenerate multiplication pairing A_i x A_{s-i} -> A_s for Gorenstein socle (proved in the paper)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Bergman's inequality for standard graded Gorenstein algebras as a Hilbert function comparison",
+     "statement": "Let $F$ be a field and $A=\\bigoplus_{j=0}^s A_j$ a finite-dimensional commutative standard graded $F$-algebra (generated by $A_1$) with $A_0=F$, $s\\ge1$, $A_j=0$ for $j>s$, whose socle (the annihilator of $A_{>0}$) equals $A_s$ and has dimension one. Put $V=A_1$, $h_j=\\dim A_j$, $V^d$ the span of $d$-fold products, $\\mathrm{Ann}_V(W)=\\{v\\in V: vW=0\\}$. Then: for $1\\le d<s$, $V^d=A_d$ and $\\mathrm{Ann}_V(V^d)=0$, so Bergman's inequality at $d$ reads $h_1\\le h_d$; if $s\\ge2$, then $h_1=h_{s-1}$; for $d\\ge s$, $\\mathrm{Ann}_V(V^d)=V$, i.e. the quotient has dimension zero.",
+     "motivation": "It reduces Bergman's inequality for graded Artinian Gorenstein algebras to a comparison of Hilbert function values $h_1\\le h_d$, and shows that it holds with equality at $d=s-1$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (written proof in the paper); it concerns Bergman's Question 23.",
+     "contribution": "The proof uses the nondegenerate multiplication pairing $A_i\\times A_{s-i}\\to A_s$ coming from the one-dimensional socle. This pairing shows that no nonzero element of $A_1$ kills $A_d$ for $d<s$, and gives $h_1=h_{s-1}$ by duality. For $d\\ge s$ the power $V^d$ lies in degrees at or above $s$, which $A_1$ annihilates."
+    },
+    "zh": {
+     "title": "标准分次 Gorenstein 代数的 Bergman 不等式与 Hilbert 函数比较",
+     "statement": "设 $F$ 为域,$A=\\bigoplus_{j=0}^s A_j$ 为有限维交换标准分次 $F$-代数(由 $A_1$ 生成),$A_0=F$,$s\\ge1$,$j>s$ 时 $A_j=0$,其socle(即 $A_{>0}$ 的零化子)等于 $A_s$ 且维数为 1。令 $V=A_1$,$h_j=\\dim A_j$,$V^d$ 为 $d$ 重积张成的空间,$\\mathrm{Ann}_V(W)=\\{v\\in V: vW=0\\}$。则:当 $1\\le d<s$ 时,$V^d=A_d$ 且 $\\mathrm{Ann}_V(V^d)=0$,故 $d$ 处的 Bergman 不等式即 $h_1\\le h_d$;若 $s\\ge2$,则 $h_1=h_{s-1}$;当 $d\\ge s$ 时,$\\mathrm{Ann}_V(V^d)=V$,即商空间维数为零。",
+     "motivation": "它把分次 Artin Gorenstein 代数的 Bergman 不等式化为 Hilbert 函数值的比较 $h_1\\le h_d$,并表明在 $d=s-1$ 处取等号。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明(论文中给出书面证明),涉及 Bergman 的问题 23。",
+     "contribution": "证明利用一维 socle 带来的非退化乘法配对 $A_i\\times A_{s-i}\\to A_s$。该配对说明当 $d<s$ 时 $A_1$ 中无非零元素零化 $A_d$,并由对偶给出 $h_1=h_{s-1}$。当 $d\\ge s$ 时,$V^d$ 位于次数不低于 $s$ 的部分,而 $A_1$ 将其零化。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained and elementary, needing only the socle pairing, so it is the most approachable target.",
+     "zh": "它自成一体且较初等,只需用到 socle 配对,是最易入手的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Hypotheses are faithfully encoded: Mathlib GradedAlgebra on a finite-dimensional commutative F-algebra, A_j=0 for j>s, dim A_0=1, Algebra.adjoin of A_1 = ⊤, socle (annihilator of homogeneous positive-degree elements) iff membership in A_s, dim A_s=1, s>=1. Conclusions V^d=A_d and Ann=⊥ for 1<=d<s, h_1=h_{s-1} for s>=2, and Ann_V(V^d)=V (zero quotient) for d>=s match the proposition, including the s=1 and d=s-1, d=s boundaries."
+   },
+   "provenance": {
+    "whole_key": "77d3b5bbc2e72c94a08be8b4a2111df0edf5fc0d9c7d7fc27e25ab4546b8e38f",
+    "child_key": "20b2bef6fd315ef9ff5bf4030c25798e4ae21dac2a4365843850de735d2bb483",
+    "whole_proposal_sha256": "2994de9e14541949d0d372e9ebed3a9eb144dcea2976baadd7c6b81f3852db62",
+    "whole_audit_sha256": "8b71ba626afc7cd705d9243e23879888e8a60cf74d9bb7d93a089fad22ef9ae7",
+    "proposal_sha256": "7d7120e28b63729bdfb7b2ba4f55d27ddd34c2222a20b8931c704eecb90b4019",
+    "audit_sha256": "17c630cce0c6e7690d609a4f418494fd2c797c824a16e3de77e417fb62c5799c"
+   }
+  }
+ ],
+ "withheld": [
+  {
+   "candidate": "c4",
+   "title": "Minimal socle degree n+2 for failure of Bergman's inequality among graded Gorenstein algebras",
+   "reasons": [
+    "audit_gap",
+    "blocking_audit_issue"
+   ]
+  }
+ ],
+ "excluded": []
+}

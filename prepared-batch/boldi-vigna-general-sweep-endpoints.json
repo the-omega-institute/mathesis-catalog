@@ -1,0 +1,516 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "boldi-vigna-general-sweep-endpoints",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25444131-minimum-sweeps-and-the-width-endpoints-in-boldi-and-vigna-s-question",
+  "revision": "a9a80255550fcc085ba8ffd07c471a0b83d79e38",
+  "tree": "381a3f8ab4f6f43c6ce696473858f7f1b6447776"
+ },
+ "archive_sha256": "5d16425306be25a8a8e3813633ae28245c7904f4450800d014049e8a4e341223",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8659, \"sha256\": \"5d16425306be25a8a8e3813633ae28245c7904f4450800d014049e8a4e341223\", \"url\": \"/api/v1/collected-papers/boldi-vigna-general-sweep-endpoints/files/source?version=1\"}, \"work\": \"boldi-vigna-general-sweep-endpoints\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-bbbd40127e0f17c2e1eaae43",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "1adbbb445a48b8346c7056bd5739a8ac88fe4f014d6a10362794286b8bd2b8ce",
+    "bytes": 12819,
+    "locator": "quote_1: bytes 3165..3385 sha256 65344ac8036921eb1a5da7785bcaaf3f9818348d71bebc93164c9d8f36d72caa"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Source Sec. 1 (BV Def. 1): sweep system of size k = k linear orders (bijections to Fin n);\nfor every convex I and y ∉ I some sweep puts y before all of I. -/\ndef IsSweepSystem (α : Type) [Fintype α] [PartialOrder α] {k : ℕ}\n    (σ : Fin k → (α ≃ Fin (Fintype.card α))) : Prop :=\n  ∀ I : Set α, I.OrdConnected → ∀ y, y ∉ I → ∃ j, ∀ x ∈ I, σ j y < σ j x\n\n/-- minimum size of a sweep system -/\nnoncomputable def sweepDim (α : Type) [Fintype α] [PartialOrder α] : ℕ :=\n  sInf {k | ∃ σ : Fin k → (α ≃ Fin (Fintype.card α)), IsSweepSystem α σ}\n\n/-- width: largest antichain size -/\nnoncomputable def width (α : Type) [Fintype α] [PartialOrder α] : ℕ :=\n  (Finset.univ.filter (fun S : Finset α => IsAntichain (· ≤ ·) (S : Set α))).sup Finset.card\n\n/-- θ: largest size of a subset with no three-element chain -/\nnoncomputable def theta (α : Type) [Fintype α] [PartialOrder α] : ℕ :=\n  (Finset.univ.filter (fun S : Finset α =>\n    ¬ ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S, a < b ∧ b < c)).sup Finset.card\n\n/-- an order meets (y,i): y before all of I_i(y), I_0(y) = P \\ {x ≥ y}, I_1(y) = P \\ {x ≤ y}. -/\ndef Meets {α : Type} [Fintype α] [PartialOrder α] (s : α ≃ Fin (Fintype.card α))\n    (p : α × Fin 2) : Prop :=\n  ∀ x : α, (if p.2 = 0 then ¬ p.1 ≤ x else ¬ x ≤ p.1) → s p.1 < s x\n\ndef wishpool_target_prop : Prop :=\n  ∀ (α : Type) [Fintype α] [PartialOrder α],\n    (∀ T : Set (α × Fin 2),\n      (∃ s : α ≃ Fin (Fintype.card α), ∀ p ∈ T, Meets s p) ↔ IsChain (· ≤ ·) T) ∧\n    (∀ (k : ℕ) (σ : Fin k → (α ≃ Fin (Fintype.card α))),\n      IsSweepSystem α σ ↔ ∀ p : α × Fin 2, ∃ j, Meets (σ j) p) ∧\n    sweepDim α = width (α × Fin 2) ∧ width (α × Fin 2) = theta α\n",
+   "target_sha256": "049cb04de6baf7e2d37f7da4e6698104e00c727f8bbd4a90b4b269b38971513c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "049cb04de6baf7e2d37f7da4e6698104e00c727f8bbd4a90b4b269b38971513c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:50:12.129263682Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "P finite poset. Interval = order-convex subset. A sweep is a linear order on P (no compatibility with the partial order). A family of sweeps (repetitions allowed) is a sweep system if for every interval I and y not in I some sweep puts y before all of I; sweepdim(P) is the minimum size. Q = P x {0<1} with componentwise order. I_0(y)=P\\{x : x>=y}, I_1(y)=P\\{x : x<=y}; an order meets (y,i) if it puts y before all of I_i(y). w = largest antichain size; theta(P) = largest size of a subset of P with no three-element chain.",
+     "domains": "P any finite poset (including empty); Q = P x Fin 2; sweeps are bijections P -> {0..n-1}; T ranges over subsets of Q.",
+     "quantifiers": "For all finite posets P: (for all T subset of Q, some single order meets every requirement of T iff T is a chain) and (for all families, sweep system iff the orders collectively meet all of Q) and sweepdim(P)=w(Q)=theta(P).",
+     "assumptions": "P is a finite poset; nothing else.",
+     "conclusions": "Chain characterisation of simultaneously meetable requirements; family criterion; sweepdim(P)=w(Q)=theta(P). The final sentence (all minimum systems arise from chain partitions of Q) is not encoded separately.",
+     "boundaries": "Empty P: zero sweeps, all quantities 0. Singleton: one sweep needed; w(Q)=theta=1. Empty interval counts, so a singleton needs one sweep.",
+     "nonvacuity": "Any finite poset, e.g. a two-element chain gives sweepdim 2 = w(Q) = theta(P); the source notes it recovers BV's values for chains, antichains, complete bipartite orders.",
+     "why_useful": "Gives the exact numerical sweep dimension (answering the width-endpoints question) and an explicit description of minimum sweep systems via Dilworth in P x 2.",
+     "prerequisites": "Dilworth's theorem; Greene-Kleitman form in Trotter's handbook chapter; elementary projection/tagging argument in the proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sweep dimension equals the width of P times a two-element chain",
+     "statement": "Throughout, P is a finite poset. An interval is an order-convex subset of P (the empty set is allowed). A sweep is a linear order on P, with no compatibility required with the partial order; a family of sweeps may repeat orders. A sweep separates y from an interval I if it puts y before every element of I. A family of sweeps is a sweep system if for every interval $I$ and every $y\\notin I$ some sweep in the family separates $y$ from $I$. The sweep dimension $\\mathrm{sd}(P)$ is the minimum size of a sweep system. Let $Q=P\\times\\{0<1\\}$ with the componentwise order. For $y\\in P$ put $I_0(y)=P\\setminus\\{x: x\\ge y\\}$ and $I_1(y)=P\\setminus\\{x:x\\le y\\}$. A sweep meets the requirement $(y,i)\\in Q$ if it puts $y$ before all of $I_i(y)$. Let $w$ denote the largest size of an antichain, and let $\\theta(P)$ be the largest size of a subset of $P$ containing no three-element chain. Claim: (i) a set $T\\subseteq Q$ of requirements can be met simultaneously by one sweep if and only if $T$ is a chain in $Q$; (ii) a family of sweeps is a sweep system if and only if its sweeps collectively meet every requirement in $Q$; (iii) $\\mathrm{sd}(P)=w(Q)=\\theta(P)$. For the empty poset all these quantities are 0; a singleton needs one sweep.",
+     "motivation": "Boldi and Vigna asked for the exact value of the sweep dimension between the bounds $\\max(2,w)$ and $2w$ in terms of width. This result gives it exactly, as a width computation in $P\\times 2$ (so Dilworth's theorem applies), and recovers the known values for chains, antichains and complete bipartite orders.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers the open question of Boldi and Vigna (arXiv:2610.41385v1, §6, p. 31, second bullet) and uses their setup, including the lower bound $\\theta(P)$ and the upper bound $2w(P)$ from their Proposition 3, together with Dilworth's theorem.",
+     "contribution": "The proof shows that one sweep can meet a set of requirements in $Q$ exactly when they form a chain, by a projection/tagging argument. A sweep system is therefore the same as a cover of $Q$ by chains, so the minimum size is the width of $Q$ by Dilworth's theorem. Matching this width with $\\theta(P)$ uses the Greene–Kleitman form of Dilworth's theorem. The paper also notes that minimum systems come from partitions of $Q$ into chains; that last remark is not part of the formal target."
+    },
+    "zh": {
+     "title": "扫描维数等于 P 与二元链之积的宽度",
+     "statement": "本文中 P 为有限偏序集。区间指 P 的序凸子集(允许为空集)。扫描(sweep)是 P 上的一个线性序,不要求与偏序相容;扫描族中可以重复。若一个扫描把 y 排在 I 的所有元素之前,则称它把 y 与 I 分离。若对每个区间 $I$ 与每个 $y\\notin I$,族中都有某个扫描把 $y$ 与 $I$ 分离,则称该扫描族为扫描系统。扫描维数 $\\mathrm{sd}(P)$ 为扫描系统的最小规模。令 $Q=P\\times\\{0<1\\}$,取分量序。对 $y\\in P$,令 $I_0(y)=P\\setminus\\{x:x\\ge y\\}$,$I_1(y)=P\\setminus\\{x:x\\le y\\}$。若一个扫描把 $y$ 排在 $I_i(y)$ 全体之前,则称其满足需求 $(y,i)\\in Q$。$w$ 表示最大反链的大小,$\\theta(P)$ 表示不含三元素链的子集的最大大小。结论:(i) 需求集 $T\\subseteq Q$ 可被同一个扫描同时满足,当且仅当 $T$ 是 $Q$ 中的链;(ii) 一个扫描族是扫描系统,当且仅当其扫描合起来满足 $Q$ 中的所有需求;(iii) $\\mathrm{sd}(P)=w(Q)=\\theta(P)$。空偏序集上这些量都为 0;单点集需要一个扫描。",
+     "motivation": "Boldi 与 Vigna 询问扫描维数在 $\\max(2,w)$ 与 $2w$ 之间的精确值如何用宽度表示。该结果把它精确地表示为 $P\\times 2$ 的宽度(从而可用 Dilworth 定理),并恢复了链、反链和完全二部序的已知值。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Boldi 与 Vigna 的公开问题(arXiv:2610.41385v1,§6,第 31 页,第二条),并使用了他们的设定,包括其命题 3 中的下界 $\\theta(P)$ 与上界 $2w(P)$,以及 Dilworth 定理。",
+     "contribution": "证明先用投影/标记论证说明:一个扫描能满足 $Q$ 中一组需求,当且仅当它们构成链。因此扫描系统等价于 $Q$ 的链覆盖,由 Dilworth 定理其最小规模为 $Q$ 的宽度。再借助 Dilworth 定理的 Greene–Kleitman 形式把该宽度与 $\\theta(P)$ 对应。论文还指出最小系统来自 $Q$ 的链划分,该附注不在形式化目标之内。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained statement with a clean chain characterisation, and every other target builds on it.",
+     "zh": "陈述自成一体,链的刻画清晰,其余目标都建立在它之上。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsSweepSystem quantifies over all Set.OrdConnected I and y ∉ I with sweeps as bijections to Fin (card α), matching the source definition and allowing repetitions via Fin k. Meets encodes I_0(y)={x | ¬ y ≤ x} and I_1(y)={x | ¬ x ≤ y} exactly, and Q = α × Fin 2 carries the componentwise order with 0<1. The three conjuncts (chain iff for all T, family criterion for all k and σ, and the equalities sweepDim = w(Q) = θ) are exactly the displayed theorem; width and theta are sups over all antichains and all chain-3-free subsets, so the empty poset gives 0 as in the source."
+   },
+   "provenance": {
+    "whole_key": "60e50bcc96c936bd29d7c68e7599ac893fd7e9b71880e8d8bc4b4ab8cf7012fb",
+    "child_key": "520fdb445d6569ae67da8ea668f5c1a2c179cb581031d5a8c11ca1028f9fb475",
+    "whole_proposal_sha256": "6a4755458888d6dba3467e752e99116cd06f38aeb689ae93c7cecbf9fe51639f",
+    "whole_audit_sha256": "f70e121107f6f6227228e576d2d6b4a33c325341dda808c227b21075a81810aa",
+    "proposal_sha256": "dd8e9ea56b3c040fc147a3f94c8155ce8e4467ade7f182fa12581c060a5bf29c",
+    "audit_sha256": "2840d64e2a1a5533af92d1366ac8778e214a6f588a89d9b98632efa8f9a74c28"
+   }
+  },
+  {
+   "id": "direct-d190fea1d3247bb8b811208a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "1adbbb445a48b8346c7056bd5739a8ac88fe4f014d6a10362794286b8bd2b8ce",
+    "bytes": 12819,
+    "locator": "quote_1: bytes 5491..5672 sha256 9b0f14e0424d8ef8c3de9472dd11c5de1bfce7cd22239258222d6f6a1ed910c5"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Source Sec. 1 (BV Def. 1): sweep system and sweep dimension. -/\ndef IsSweepSystem (α : Type) [Fintype α] [PartialOrder α] {k : ℕ}\n    (σ : Fin k → (α ≃ Fin (Fintype.card α))) : Prop :=\n  ∀ I : Set α, I.OrdConnected → ∀ y, y ∉ I → ∃ j, ∀ x ∈ I, σ j y < σ j x\n\nnoncomputable def sweepDim (α : Type) [Fintype α] [PartialOrder α] : ℕ :=\n  sInf {k | ∃ σ : Fin k → (α ≃ Fin (Fintype.card α)), IsSweepSystem α σ}\n\n/-- width: largest antichain size -/\nnoncomputable def width (α : Type) [Fintype α] [PartialOrder α] : ℕ :=\n  (Finset.univ.filter (fun S : Finset α => IsAntichain (· ≤ ·) (S : Set α))).sup Finset.card\n\ndef wishpool_target_prop : Prop :=\n  ∀ (α : Type) [Fintype α] [PartialOrder α], 2 ≤ Fintype.card α →\n    max 2 (width α) ≤ sweepDim α ∧ sweepDim α ≤ 2 * width α ∧\n    (sweepDim α = max 2 (width α) ↔\n      (IsChain (· ≤ ·) (Set.univ : Set α) ∨ IsAntichain (· ≤ ·) (Set.univ : Set α))) ∧\n    (sweepDim α = 2 * width α ↔\n      ∃ A B : Finset α, IsAntichain (· ≤ ·) (A : Set α) ∧ IsAntichain (· ≤ ·) (B : Set α) ∧\n        A.card = width α ∧ B.card = width α ∧ Disjoint A B)\n",
+   "target_sha256": "186565a4505839bbc8af9fba11fe88113620fcb4988d9c57169befaa8d50205c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "186565a4505839bbc8af9fba11fe88113620fcb4988d9c57169befaa8d50205c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:50:19.120786401Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "sweepdim(P), w(P) as in the paper: sweepdim is the minimum size of a sweep system (family of linear orders such that for every convex I and y not in I some order puts y before all of I); w is the largest antichain size.",
+     "domains": "P finite poset with at least two elements.",
+     "quantifiers": "For all finite posets P with |P|>=2: the two inequalities hold, and the two equivalences hold.",
+     "assumptions": "|P| >= 2.",
+     "conclusions": "max(2,w) <= sweepdim <= 2w (Boldi-Vigna bounds, included for context); sweepdim = max(2,w) iff P is a chain or an antichain; sweepdim = 2w iff there exist two disjoint maximum antichains.",
+     "boundaries": "|P|=2 included: chain and antichain both give 2 (and 2w=2 for the antichain, 4 is not attained for the chain). Two disjoint maximum antichains for w=1 means |P|>=2 chain, where sweepdim=2=2w.",
+     "nonvacuity": "Chains of length >=2 and antichains of size >=2 satisfy the first equivalence; the source's proof uses union of two disjoint maximum antichains for the upper bound.",
+     "why_useful": "Resolves the endpoints in Boldi and Vigna's open question (second bullet, p. 31).",
+     "prerequisites": "Theorem 1 (sweepdim = theta(P)), tagging argument, BV Prop. 3."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "When the width bounds on sweep dimension are attained",
+     "statement": "Throughout, P is a finite poset. An interval is an order-convex subset of P (the empty set is allowed). A sweep is a linear order on P, with no compatibility required with the partial order; a family of sweeps may repeat orders. A sweep separates y from an interval I if it puts y before every element of I. A sweep system is a family of sweeps such that for every interval $I$ and $y\\notin I$ some sweep separates $y$ from $I$; $\\mathrm{sd}(P)$ is the minimum size of one, and $w(P)$ is the largest antichain size. Let $|P|\\ge2$. Then $\\max(2,w(P))\\le \\mathrm{sd}(P)\\le 2w(P)$ (the Boldi–Vigna bounds). Moreover $\\mathrm{sd}(P)=\\max(2,w(P))$ if and only if $P$ is a chain or an antichain, and $\\mathrm{sd}(P)=2w(P)$ if and only if $P$ has two disjoint maximum antichains.",
+     "motivation": "Boldi and Vigna's open question asked about the endpoints of the width bounds on sweep dimension. This result says exactly which posets sit at each endpoint.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering the open question of Boldi and Vigna (§6, p. 31, second bullet). The two inequalities are due to Boldi and Vigna (their Proposition 3).",
+     "contribution": "The proof uses the formula $\\mathrm{sd}(P)=\\theta(P)$ of the first result together with the tagging argument. The lower endpoint is analysed by characterising when the largest set without a three-element chain has the minimum possible size. The upper endpoint is attained exactly when two disjoint maximum antichains give a chain-3-free set of size $2w$."
+    },
+    "zh": {
+     "title": "扫描维数的宽度界何时取到等号",
+     "statement": "本文中 P 为有限偏序集。区间指 P 的序凸子集(允许为空集)。扫描(sweep)是 P 上的一个线性序,不要求与偏序相容;扫描族中可以重复。若一个扫描把 y 排在 I 的所有元素之前,则称它把 y 与 I 分离。扫描系统是满足下述条件的扫描族:对每个区间 $I$ 与 $y\\notin I$,某个扫描把 $y$ 与 $I$ 分离;$\\mathrm{sd}(P)$ 为其最小规模,$w(P)$ 为最大反链的大小。设 $|P|\\ge2$。则 $\\max(2,w(P))\\le \\mathrm{sd}(P)\\le 2w(P)$(Boldi–Vigna 界)。并且 $\\mathrm{sd}(P)=\\max(2,w(P))$ 当且仅当 $P$ 是链或反链;$\\mathrm{sd}(P)=2w(P)$ 当且仅当 $P$ 有两个不相交的最大反链。",
+     "motivation": "Boldi 与 Vigna 的公开问题询问扫描维数宽度界的两个端点。该结果准确指出了哪些偏序集处于各个端点。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,回答了 Boldi 与 Vigna 的公开问题(§6,第 31 页,第二条)。两个不等式出自 Boldi 与 Vigna(其命题 3)。",
+     "contribution": "证明使用第一个结果 $\\mathrm{sd}(P)=\\theta(P)$ 及标记论证。下端点通过刻画无三元素链的最大子集何时取到最小可能大小来分析。上端点恰在两个不相交最大反链给出大小为 $2w$ 的无三元素链子集时取到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct consequence of the first result, needing a short structural analysis of the extremal cases.",
+     "zh": "它是第一个结果的直接推论,只需对极端情形做简短的结构分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-bbbd40127e0f17c2e1eaae43"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypothesis 2 ≤ Fintype.card α is |P| ≥ 2. The two equivalences are sweepDim = max 2 w iff (IsChain univ ∨ IsAntichain univ), and sweepDim = 2w iff there exist disjoint antichains A, B with card = width, i.e. two disjoint maximum antichains. These are the corollary's two statements verbatim. Boundary cases (|P|=2 chain, antichain, w=1) behave consistently with the source proof."
+   },
+   "provenance": {
+    "whole_key": "60e50bcc96c936bd29d7c68e7599ac893fd7e9b71880e8d8bc4b4ab8cf7012fb",
+    "child_key": "5ab0da900c1c4ecfa01fe7937a56f55ab7e4866b4ed0ed736a21aee94151a5fa",
+    "whole_proposal_sha256": "6a4755458888d6dba3467e752e99116cd06f38aeb689ae93c7cecbf9fe51639f",
+    "whole_audit_sha256": "f70e121107f6f6227228e576d2d6b4a33c325341dda808c227b21075a81810aa",
+    "proposal_sha256": "fb0d33b2abb1901400082b2c6ed3aa349e3cb3de1caa0b66f74cca54486e9712",
+    "audit_sha256": "d5403f981cdf751e0010421abf3fd0c212d8c8f1940eab1aacf28cf84afb7135"
+   }
+  },
+  {
+   "id": "direct-63a2c2a7c3fd3ed059a2b606",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "1adbbb445a48b8346c7056bd5739a8ac88fe4f014d6a10362794286b8bd2b8ce",
+    "bytes": 12819,
+    "locator": "quote_1: bytes 6210..6460 sha256 0b7db5714db9f1b175c5be3bb09eee87a66edd20be7fc11eab5e6aa22a8b8468"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Corollary (multiplicities): least k such that k sweeps exist with, for every interval I and\ny ∉ I, at least m y sweeps putting y before all of I. Compared with the max of ∑ m over\nsubsets with no three-element chain. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (α : Type) [Fintype α] [PartialOrder α] (m : α → ℕ),\n    sInf {k : ℕ | ∃ σ : Fin k → (α ≃ Fin (Fintype.card α)),\n        ∀ I : Set α, I.OrdConnected → ∀ y, y ∉ I →\n          m y ≤ (Finset.univ.filter (fun j : Fin k => ∀ x ∈ I, σ j y < σ j x)).card}\n      = (Finset.univ.filter (fun S : Finset α =>\n          ¬ ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S, a < b ∧ b < c)).sup (fun S => ∑ y ∈ S, m y)\n",
+   "target_sha256": "1162c7a097cec3c9e91f38b19c696e841fb4a70071758625698292e6e48895bd",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1162c7a097cec3c9e91f38b19c696e841fb4a70071758625698292e6e48895bd",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:50:26.174384683Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A sweep separates y from interval I if it puts y before all of I. A family of k sweeps (with repetitions counted) is admissible for multiplicities m if for every interval I and y not in I, at least m_y of the k sweeps separate y from I.",
+     "domains": "P finite poset; m : P -> N; k natural.",
+     "quantifiers": "For all finite posets P and all m: the minimum k admitting an admissible family equals the maximum over S subset P without a three-element chain of sum_{y in S} m_y.",
+     "assumptions": "m_y >= 0 integers; no other.",
+     "conclusions": "Minimum family size = max over chain-3-free S of sum of m_y over S.",
+     "boundaries": "m identically 0: both sides 0 (including S empty). All m_y=1 recovers sweepdim=theta. Empty P gives 0.",
+     "nonvacuity": "Taking m=1 gives the sweep dimension of Theorem 1; any finite poset works.",
+     "why_useful": "Generalises the width endpoint result to weighted separation requirements.",
+     "prerequisites": "Theorem 1, Dilworth's theorem on the expanded poset."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sweep dimension with a separation multiplicity at each point",
+     "statement": "Throughout, P is a finite poset. An interval is an order-convex subset of P (the empty set is allowed). A sweep is a linear order on P, with no compatibility required with the partial order; a family of sweeps may repeat orders. A sweep separates y from an interval I if it puts y before every element of I. Fix integers $m_y\\ge0$ for $y\\in P$. A family of $k$ sweeps (repetitions counted) is admissible if for every interval $I$ and every $y\\notin I$, at least $m_y$ of the $k$ sweeps separate $y$ from $I$. Claim: the minimum $k$ for which an admissible family exists equals $\\max\\{\\sum_{y\\in S}m_y : S\\subseteq P \\text{ has no three-element chain}\\}$. For $m\\equiv0$ both sides are 0, and $m\\equiv1$ gives $\\mathrm{sd}(P)=\\theta(P)$.",
+     "motivation": "It shows that the width-endpoint description is robust: it allows a different required separation multiplicity at each point, not just one separating sweep per point.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending their sweep-dimension theorem for the Boldi–Vigna question.",
+     "contribution": "The proof reduces the multiplicity version to the case of the first result by expanding the poset so that each point $y$ carries $m_y$ copies. Dilworth's theorem on the expanded poset then gives the minimum number of sweeps as a maximum weighted chain-3-free set."
+    },
+    "zh": {
+     "title": "各点带有分离重数的扫描维数",
+     "statement": "本文中 P 为有限偏序集。区间指 P 的序凸子集(允许为空集)。扫描(sweep)是 P 上的一个线性序,不要求与偏序相容;扫描族中可以重复。若一个扫描把 y 排在 I 的所有元素之前,则称它把 y 与 I 分离。对每个 $y\\in P$ 固定整数 $m_y\\ge0$。若对每个区间 $I$ 与每个 $y\\notin I$,$k$ 个扫描(计重复)中至少有 $m_y$ 个把 $y$ 与 $I$ 分离,则称该族为可容许的。结论:存在可容许族的最小 $k$ 等于 $\\max\\{\\sum_{y\\in S}m_y : S\\subseteq P\\text{ 不含三元素链}\\}$。当 $m\\equiv0$ 时两边均为 0;当 $m\\equiv1$ 时即 $\\mathrm{sd}(P)=\\theta(P)$。",
+     "motivation": "它表明宽度端点的刻画是稳健的:可以对每个点要求不同的分离重数,而不仅是每点一个分离扫描。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,推广了他们针对 Boldi–Vigna 问题的扫描维数定理。",
+     "contribution": "证明把重数版本通过扩张偏序集(每个点 $y$ 取 $m_y$ 个副本)归约到第一个结果的情形。对扩张后的偏序集应用 Dilworth 定理,即得最小扫描数等于加权无三元素链集的最大值。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A weighted version of the first result that reduces to it by duplicating points.",
+     "zh": "是第一个结果的加权版本,通过复制点归约到它。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-bbbd40127e0f17c2e1eaae43"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The minimum is the sInf over k such that some Fin k-indexed family of bijections has, for every convex I (empty included) and y ∉ I, at least m y sweeps with y before all of I; repetitions are counted since the count is over indices j. The right side is the sup over all chain-3-free finsets S of ∑ m y, with S empty allowed. m : α → ℕ matches m_y ≥ 0, the all-zero case gives k = 0 on both sides, and the statement is quantified over all finite posets."
+   },
+   "provenance": {
+    "whole_key": "60e50bcc96c936bd29d7c68e7599ac893fd7e9b71880e8d8bc4b4ab8cf7012fb",
+    "child_key": "108bf9ac0f2d3d58b58ce147ec727c07dd1b2d914d25d2bcdd9909cf097dde1d",
+    "whole_proposal_sha256": "6a4755458888d6dba3467e752e99116cd06f38aeb689ae93c7cecbf9fe51639f",
+    "whole_audit_sha256": "f70e121107f6f6227228e576d2d6b4a33c325341dda808c227b21075a81810aa",
+    "proposal_sha256": "3b421f765160716a3a148d14278a876de15f458437aa2736b709c19852feaea2",
+    "audit_sha256": "eb78b3e3484fff23ff4011194a0471606eafacb24b6f146b6e615738944cfb43"
+   }
+  },
+  {
+   "id": "direct-b44d482127a7c38a7eb1ce8b",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "1adbbb445a48b8346c7056bd5739a8ac88fe4f014d6a10362794286b8bd2b8ce",
+    "bytes": 12819,
+    "locator": "quote_1: bytes 7339..7471 sha256 99e8e09ad51e2e4c9ce95b551aee42a4652ad787c8dc999bae60a8ea793bafc5"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Source Sec. 1 (BV Def. 1): sweep system and sweep dimension. -/\ndef IsSweepSystem (α : Type) [Fintype α] [PartialOrder α] {k : ℕ}\n    (σ : Fin k → (α ≃ Fin (Fintype.card α))) : Prop :=\n  ∀ I : Set α, I.OrdConnected → ∀ y, y ∉ I → ∃ j, ∀ x ∈ I, σ j y < σ j x\n\nnoncomputable def sweepDim (α : Type) [Fintype α] [PartialOrder α] : ℕ :=\n  sInf {k | ∃ σ : Fin k → (α ≃ Fin (Fintype.card α)), IsSweepSystem α σ}\n\n/-- Forest ordered by ancestry (ancestors smaller): every principal down-set is a chain.\nL = leaves (no strictly larger element); M = maximal nonleaves (nonleaf with no nonleaf above). -/\ndef wishpool_target_prop : Prop :=\n  ∀ (α : Type) [Fintype α] [PartialOrder α],\n    (∀ x : α, IsChain (· ≤ ·) {y : α | y ≤ x}) →\n    sweepDim α =\n      (Finset.univ.filter (fun x : α => ¬ ∃ y, x < y)).card +\n      (Finset.univ.filter (fun x : α => (∃ y, x < y) ∧ ¬ ∃ z, x < z ∧ ∃ w, z < w)).card\n",
+   "target_sha256": "63fd25e9ce01793d0b6c913b0cccb9269bf3ff80be523c5d065bf38e2c058db8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "63fd25e9ce01793d0b6c913b0cccb9269bf3ff80be523c5d065bf38e2c058db8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:50:33.437712716Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Forest ordered by ancestry with ancestors smaller: finite poset in which the set of elements below any x is a chain. L = leaves (elements with nothing strictly above); M = maximal nonleaves (nonleaf elements with no nonleaf strictly above).",
+     "domains": "P finite poset.",
+     "quantifiers": "For all finite forest posets P: sweepdim(P) = |L|+|M|.",
+     "assumptions": "Every principal down-set {y : y <= x} is a chain.",
+     "conclusions": "sweepdim(P)=|L|+|M|. The additional remark that the value is six in BV's Figure 6 is an instance not formalized.",
+     "boundaries": "Empty forest: 0=0. Single vertex: L={v}, M empty, value 1. Chains: one leaf, M = its parent when length>=2: value 2.",
+     "nonvacuity": "Any rooted tree, e.g. BV Fig. 6 with L={x,t,v,z}, M={y,w}.",
+     "why_useful": "Closed formula for the tree class in Boldi-Vigna's question.",
+     "prerequisites": "Theorem 1 (sweepdim=theta) and a matching argument on subtrees."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sweep dimension of a forest",
+     "statement": "Throughout, P is a finite poset. A sweep is a linear order on P, with no compatibility required with the partial order; $\\mathrm{sd}(P)$ is the minimum size of a family of sweeps such that for every order-convex set $I$ and every $y\\notin I$ some sweep puts $y$ before every element of $I$. Let $P$ be a forest ordered by ancestry with ancestors smaller, i.e. a finite poset in which the set of elements below any $x$ is a chain. Let $L$ be the set of leaves (elements with nothing strictly above them) and $M$ the set of maximal nonleaves (nonleaf elements with no nonleaf strictly above them). Then $\\mathrm{sd}(P)=|L|+|M|$.",
+     "motivation": "Boldi and Vigna's question concerns exact values for natural classes; trees and forests are a basic class, and this gives a closed formula.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as an application of their sweep-dimension theorem. The paper also notes the value six in Figure 6 of Boldi and Vigna; that instance is not part of the formal target.",
+     "contribution": "Using $\\mathrm{sd}(P)=\\theta(P)$, the proof computes the largest subset of the forest with no three-element chain. A matching argument on subtrees shows this is attained by taking the leaves together with the maximal nonleaves, giving $|L|+|M|$."
+    },
+    "zh": {
+     "title": "森林的扫描维数",
+     "statement": "本文中 P 为有限偏序集。扫描(sweep)是 P 上的一个线性序,不要求与偏序相容;$\\mathrm{sd}(P)$ 为满足下述条件的扫描族的最小规模:对每个序凸集 $I$ 与每个 $y\\notin I$,某个扫描把 $y$ 排在 $I$ 的所有元素之前。设 $P$ 为按祖先关系排序、祖先较小的森林,即任一元素 $x$ 之下的元素集合是链的有限偏序集。令 $L$ 为叶子集(其上无严格更大元素的元素),$M$ 为极大非叶子集(其上不存在严格更大的非叶子的非叶元素)。则 $\\mathrm{sd}(P)=|L|+|M|$。",
+     "motivation": "Boldi 与 Vigna 的问题关心自然类的精确值;树与森林是基本的一类,这里给出了封闭公式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其扫描维数定理的应用证明。论文还提到 Boldi 与 Vigna 图 6 中的值为六;该实例不在形式化目标内。",
+     "contribution": "利用 $\\mathrm{sd}(P)=\\theta(P)$,证明计算森林中不含三元素链的最大子集。借助子树上的匹配论证,说明取叶子与极大非叶子即可达到最大,得 $|L|+|M|$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete application to forests once the formula $\\mathrm{sd}=\\theta$ is available.",
+     "zh": "在有了公式 $\\mathrm{sd}=\\theta$ 之后,这是对森林的具体应用。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-bbbd40127e0f17c2e1eaae43"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "A forest ordered by ancestry with ancestors smaller is encoded as a finite poset whose principal down-sets are chains, the standard characterization. L = elements with nothing strictly above (leaves), and M = nonleaves x with no z > x that is itself a nonleaf (∃ w, z < w), the maximal nonleaves. Checking chains of length 1, 2, 3 and the empty forest gives the correct values θ, so the stated equation sweepDim = |L| + |M| is exactly the corollary."
+   },
+   "provenance": {
+    "whole_key": "60e50bcc96c936bd29d7c68e7599ac893fd7e9b71880e8d8bc4b4ab8cf7012fb",
+    "child_key": "4f3964601eda4cdb974efe9dec28faefbd51ab7b0d2aaa9bfc40fde32ec62d31",
+    "whole_proposal_sha256": "6a4755458888d6dba3467e752e99116cd06f38aeb689ae93c7cecbf9fe51639f",
+    "whole_audit_sha256": "f70e121107f6f6227228e576d2d6b4a33c325341dda808c227b21075a81810aa",
+    "proposal_sha256": "6ed6ddc4dc37b51c0eabefa2e8b20db9f75707b6df93a9857123a381d10badc4",
+    "audit_sha256": "c7e98bf09cfda579e7e68721779b0f0c3a198e4364f890d254ffffb1d88d68b0"
+   }
+  },
+  {
+   "id": "direct-7a0e06a3fc0d049dbac4fefc",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "1adbbb445a48b8346c7056bd5739a8ac88fe4f014d6a10362794286b8bd2b8ce",
+    "bytes": 12819,
+    "locator": "quote_1: bytes 8159..8420 sha256 a3fb7ab4fe02f9f6e2be4063996492f8ebe112c8e46b4b05c712c339c36a5051"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Source Sec. 1 (BV Def. 1): sweep system and sweep dimension. -/\ndef IsSweepSystem (α : Type) [Fintype α] [PartialOrder α] {k : ℕ}\n    (σ : Fin k → (α ≃ Fin (Fintype.card α))) : Prop :=\n  ∀ I : Set α, I.OrdConnected → ∀ y, y ∉ I → ∃ j, ∀ x ∈ I, σ j y < σ j x\n\nnoncomputable def sweepDim (α : Type) [Fintype α] [PartialOrder α] : ℕ :=\n  sInf {k | ∃ σ : Fin k → (α ≃ Fin (Fintype.card α)), IsSweepSystem α σ}\n\n/-- Grid ∏ {0..a_i} with product order; c_j = number of points of coordinate sum j. -/\ndef wishpool_target_prop : Prop :=\n  (∀ (d : ℕ) (a : Fin d → ℕ),\n    sweepDim (∀ i, Fin (a i + 1)) =\n      (Finset.univ.filter (fun x : (∀ i, Fin (a i + 1)) =>\n        ∑ i, (x i : ℕ) = (∑ i, a i) / 2)).card +\n      (Finset.univ.filter (fun x : (∀ i, Fin (a i + 1)) =>\n        ∑ i, (x i : ℕ) = (∑ i, a i) / 2 + 1)).card) ∧\n  (∀ d : ℕ, sweepDim (Fin d → Fin 2) = Nat.choose (d + 1) ((d + 1) / 2))\n",
+   "target_sha256": "cd8ef707a264a42aaa222f6a4340171355cb90e84f578fc2dc1a5df2fbe4231b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cd8ef707a264a42aaa222f6a4340171355cb90e84f578fc2dc1a5df2fbe4231b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:50:40.250507170Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "P is the product of chains {0..a_i} with the componentwise order; c_j is the number of points whose coordinates sum to j; r is the sum of the a_i.",
+     "domains": "d natural; a_i natural numbers (>=0).",
+     "quantifiers": "For all d and a: sweepdim(P)=c_{floor(r/2)}+c_{floor(r/2)+1}; for all d: sweepdim({0,1}^d)=C(d+1, floor((d+1)/2)).",
+     "assumptions": "a_i >= 0 integers.",
+     "conclusions": "The two formulas.",
+     "boundaries": "d=0: P singleton, r=0, c_0=1,c_1=0, sweepdim 1 = C(1,0). Some a_i=0 allowed (trivial factor).",
+     "nonvacuity": "d=1,a=1: P is the 2-chain, c_0=c_1=1, value 2 = C(2,1).",
+     "why_useful": "Explicit sweep dimension for products of chains, including the Boolean lattice.",
+     "prerequisites": "Theorem 1 and a symmetric chain-style partition of the grid."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sweep dimension of grids and Boolean lattices",
+     "statement": "Throughout, P is a finite poset. A sweep is a linear order on P, with no compatibility required with the partial order; $\\mathrm{sd}(P)$ is the minimum size of a family of sweeps such that for every order-convex set $I$ and every $y\\notin I$ some sweep puts $y$ before every element of $I$. Let $P=\\prod_{i=1}^d\\{0,\\ldots,a_i\\}$ with integers $a_i\\ge0$ and the componentwise order. Let $r=\\sum_i a_i$ and let $c_j$ be the number of points of $P$ whose coordinate sum is $j$. Then $\\mathrm{sd}(P)=c_{\\lfloor r/2\\rfloor}+c_{\\lfloor r/2\\rfloor+1}$. In particular $\\mathrm{sd}(\\{0,1\\}^d)=\\binom{d+1}{\\lfloor (d+1)/2\\rfloor}$.",
+     "motivation": "Products of chains and Boolean lattices are standard test families, and this gives explicit values of the sweep dimension for them.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as an application of their sweep-dimension theorem.",
+     "contribution": "By $\\mathrm{sd}(P)=\\theta(P)$ the problem becomes the largest subset with no three-element chain. A symmetric chain-style partition of the grid shows that the two middle rank levels, of coordinate sums $\\lfloor r/2\\rfloor$ and $\\lfloor r/2\\rfloor+1$, give the optimum. The Boolean case follows from Pascal's rule."
+    },
+    "zh": {
+     "title": "网格与布尔格的扫描维数",
+     "statement": "本文中 P 为有限偏序集。扫描(sweep)是 P 上的一个线性序,不要求与偏序相容;$\\mathrm{sd}(P)$ 为满足下述条件的扫描族的最小规模:对每个序凸集 $I$ 与每个 $y\\notin I$,某个扫描把 $y$ 排在 $I$ 的所有元素之前。设 $P=\\prod_{i=1}^d\\{0,\\ldots,a_i\\}$,其中整数 $a_i\\ge0$,取分量序。令 $r=\\sum_i a_i$,$c_j$ 为坐标和为 $j$ 的点的个数。则 $\\mathrm{sd}(P)=c_{\\lfloor r/2\\rfloor}+c_{\\lfloor r/2\\rfloor+1}$。特别地,$\\mathrm{sd}(\\{0,1\\}^d)=\\binom{d+1}{\\lfloor (d+1)/2\\rfloor}$。",
+     "motivation": "链的乘积与布尔格是标准的检验族,这里给出了它们扫描维数的显式值。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其扫描维数定理的应用证明。",
+     "contribution": "由 $\\mathrm{sd}(P)=\\theta(P)$,问题化为不含三元素链的最大子集。网格的对称链式划分表明,坐标和为 $\\lfloor r/2\\rfloor$ 与 $\\lfloor r/2\\rfloor+1$ 的两个中间层给出最优值。布尔格情形由 Pascal 法则得到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete computation on grids that requires a symmetric chain-style decomposition.",
+     "zh": "这是网格上的具体计算,需要对称链式分解。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-bbbd40127e0f17c2e1eaae43"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The grid is ∀ i, Fin (a i + 1) with the Pi order, which is ∏{0..a_i} with a_i ≥ 0 and includes d = 0 (where r=0, c_0=1, c_1=0, value 1). The two filters count points with coordinate sum ⌊r/2⌋ and ⌊r/2⌋+1 using ℕ division, which is the intended floor with no truncated-subtraction hazard. The Boolean case Fin d → Fin 2 with Nat.choose (d+1) ((d+1)/2) is exactly the stated particular case, quantified over all d."
+   },
+   "provenance": {
+    "whole_key": "60e50bcc96c936bd29d7c68e7599ac893fd7e9b71880e8d8bc4b4ab8cf7012fb",
+    "child_key": "81b14bc0a3d8d94ecd7147ff115897d59c51f9a75e747620c323071f198a3b8b",
+    "whole_proposal_sha256": "6a4755458888d6dba3467e752e99116cd06f38aeb689ae93c7cecbf9fe51639f",
+    "whole_audit_sha256": "f70e121107f6f6227228e576d2d6b4a33c325341dda808c227b21075a81810aa",
+    "proposal_sha256": "e5df8ba005ec0e2fabce62034593273537ecbae1e9287696bbfe39b1ba9d77de",
+    "audit_sha256": "104f32e9e53e81c11d9e990f18abf0d2305199fba97a64365ebcb807b25503a2"
+   }
+  },
+  {
+   "id": "direct-a589a1a46650629183b62580",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "1adbbb445a48b8346c7056bd5739a8ac88fe4f014d6a10362794286b8bd2b8ce",
+    "bytes": 12819,
+    "locator": "quote_1: bytes 9604..9735 sha256 7c6d9f39a6bc900ade848f0eb78e4c93742fb0d29003eed0daff572b2eb601af"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n/-- Source Sec. 1 (BV Def. 1): sweep system of size k. -/\ndef IsSweepSystem (α : Type) [Fintype α] [PartialOrder α] {k : ℕ}\n    (σ : Fin k → (α ≃ Fin (Fintype.card α))) : Prop :=\n  ∀ I : Set α, I.OrdConnected → ∀ y, y ∉ I → ∃ j, ∀ x ∈ I, σ j y < σ j x\n\n/-- φ(x): vector of positions of x (numbered from zero) -/\ndef phiVec {α : Type} [Fintype α] {k : ℕ} (σ : Fin k → (α ≃ Fin (Fintype.card α)))\n    (x : α) : Fin k → ℕ := fun j => ((σ j x : Fin (Fintype.card α)) : ℕ)\n\n/-- v(I): coordinatewise minimum of the vectors of I (I nonempty). -/\nnoncomputable def vMin {α : Type} [Fintype α] {k : ℕ} (σ : Fin k → (α ≃ Fin (Fintype.card α)))\n    (I : Set α) : Fin k → ℕ := fun j => sInf ((fun x => phiVec σ x j) '' I)\n\n/-- F_t = {x : φ(x) ≥ t} -/\ndef Ft {α : Type} [Fintype α] {k : ℕ} (σ : Fin k → (α ≃ Fin (Fintype.card α)))\n    (t : Fin k → ℕ) : Set α := {x | t ≤ phiVec σ x}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (α : Type) [Fintype α] [PartialOrder α], Nonempty α →\n  ∀ (k : ℕ) (σ : Fin k → (α ≃ Fin (Fintype.card α))), IsSweepSystem α σ →\n  ∀ L : Set (Fin k → ℕ),\n    (∀ g ∈ L, ∀ j, g j < Fintype.card α) → IsLowerSet L →\n    ((∃ 𝒜 : Set (Set α),\n        (∀ I ∈ 𝒜, I.Nonempty ∧ I.OrdConnected) ∧\n        (∀ I ∈ 𝒜, ∀ J ∈ 𝒜, I ⊆ J → I = J) ∧\n        L = {g | (∀ j, g j < Fintype.card α) ∧ ∃ I ∈ 𝒜, g ≤ vMin σ I}) ↔\n     ∀ t, Maximal (fun g => g ∈ L) t →\n       (Ft σ t).Nonempty ∧ (Ft σ t).OrdConnected ∧ vMin σ (Ft σ t) = t)\n",
+   "target_sha256": "25df7b8e043a02fdf35f21b2c595fa295b3c27fcb4a063c7457ef43fd44ac6f4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "25df7b8e043a02fdf35f21b2c595fa295b3c27fcb4a063c7457ef43fd44ac6f4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:52:13.663023399Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Fix k sweeps forming a sweep system on a finite poset P with n>=1 points. phi(x) in {0..n-1}^k is the vector of positions of x (numbered from zero). For a nonempty interval (order-convex set) I, v(I) is the coordinatewise minimum of the vectors phi(x), x in I. An inclusion antichain of nonempty intervals generates the lower set of all grid points of {0..n-1}^k dominated by some v(I) (BV Def. 2). Maximal point = maximal element of the lower set in the coordinatewise order. F_t={x : phi(x)>=t}.",
+     "domains": "P finite nonempty poset; k natural; sweeps are bijections P -> Fin n; L a lower set contained in {0..n-1}^k (functions Fin k -> N).",
+     "quantifiers": "For all P, k, sweep systems sigma of size k, and lower sets L of the grid: L is generated by some inclusion antichain of nonempty intervals iff for every maximal point t of L, F_t is nonempty, convex and v(F_t)=t.",
+     "assumptions": "sigma is a sweep system (every interval I and y outside I is placed before all of I by some sweep); n>=1; L is a lower set inside the grid.",
+     "conclusions": "Equivalence between L occurring as a generated lower set and the F_t criterion at maximal points. The second sentence of the corollary (region families agree iff relabelling by a convexity-preserving permutation) is NOT encoded: 'family of regions' and 'ordered system' are only defined in the cited BV paper.",
+     "boundaries": "Empty L has no maximal points: criterion vacuous, generated by the empty antichain (the proof says 'including the empty case'). k=0 allowed (grid is one point). Singleton P allowed.",
+     "nonvacuity": "A single point with k=1 sweep: L={0} is generated by the antichain {{p}}, and F_0=P is convex with v(F_0)=0.",
+     "why_useful": "Characterises which lower sets arise as region families of sweep systems, via the F_t sets.",
+     "prerequisites": "Separation property of sweep systems (F_{v(I)}=I), BV Theorem 9 (maximal points are generating vectors)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Which lower sets arise as region families of a sweep system",
+     "statement": "Let $P$ be a finite poset with $n\\ge1$ points and let $\\sigma_1,\\dots,\\sigma_k$ be a sweep system on $P$ (linear orders such that for every order-convex set $I$ and $y\\notin I$ some order puts $y$ before all of $I$). Number positions from zero and let $\\phi(x)\\in\\{0,\\dots,n-1\\}^k$ be the vector of positions of $x$. For a nonempty interval $I$ let $v(I)$ be the coordinatewise minimum of $\\phi(x)$, $x\\in I$. An inclusion antichain of nonempty intervals generates the lower set of all grid points of $\\{0,\\dots,n-1\\}^k$ lying below some $v(I)$ in the coordinatewise order (Boldi–Vigna Definition 2). For a lower set $L$ of the grid and a maximal point $t$ of $L$, put $F_t=\\{x:\\phi(x)\\ge t\\}$. Claim: $L$ is generated by some inclusion antichain of nonempty intervals if and only if for every maximal point $t$ of $L$ the set $F_t$ is nonempty and convex and $v(F_t)=t$. The empty $L$ is allowed and is generated by the empty antichain. The corollary's remark on relabelling of region families is not formalized.",
+     "motivation": "It characterises which lower sets of the grid occur as region families of a sweep system, in terms of the explicit sets $F_t$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Boldi and Vigna's Definition 2 and Theorem 9 (maximal points are generating vectors).",
+     "contribution": "The proof uses the separation property of sweep systems, $F_{v(I)}=I$ for every interval $I$. Together with the Boldi–Vigna fact that the maximal points of a generated lower set are generating vectors, this gives both directions of the criterion, including the empty case."
+    },
+    "zh": {
+     "title": "哪些下集可作为扫描系统的区域族出现",
+     "statement": "设 $P$ 为含 $n\\ge1$ 个点的有限偏序集,$\\sigma_1,\\dots,\\sigma_k$ 为 $P$ 上的扫描系统(线性序族,使得对每个序凸集 $I$ 与 $y\\notin I$,某个序把 $y$ 排在 $I$ 全体之前)。位置从 0 起编号,令 $\\phi(x)\\in\\{0,\\dots,n-1\\}^k$ 为 $x$ 的位置向量。对非空区间 $I$,令 $v(I)$ 为 $\\phi(x)$($x\\in I$)的分量取最小。由非空区间构成的包含反链生成下集:即 $\\{0,\\dots,n-1\\}^k$ 中在分量序下低于某个 $v(I)$ 的所有格点(Boldi–Vigna 定义 2)。对网格的下集 $L$ 与其极大点 $t$,令 $F_t=\\{x:\\phi(x)\\ge t\\}$。结论:$L$ 由某个非空区间的包含反链生成,当且仅当对 $L$ 的每个极大点 $t$,$F_t$ 非空、凸且 $v(F_t)=t$。允许 $L$ 为空,此时由空反链生成。推论中关于区域族重新标号的说明未形式化。",
+     "motivation": "它用显式集合 $F_t$ 刻画了网格的哪些下集会作为扫描系统的区域族出现。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,建立在 Boldi 与 Vigna 的定义 2 与定理 9(极大点是生成向量)之上。",
+     "contribution": "证明用到扫描系统的分离性质:对每个区间 $I$ 有 $F_{v(I)}=I$。结合 Boldi–Vigna 的事实(生成下集的极大点是生成向量),即得判据的两个方向,包括空集情形。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the Boldi–Vigna notions of region families and generating vectors, which are the most technical in this paper.",
+     "zh": "它需要 Boldi–Vigna 的区域族与生成向量等概念,是本文中技术性最强的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypotheses match the paragraph before the corollary: a sweep system σ of size k on n ≥ 1 points, φ as 0-based position vectors, v(I) as the coordinatewise minimum, and the generated lower set as the grid points dominated by some v(I) for an inclusion antichain 𝒜 of nonempty convex sets, with L restricted to the grid {0..n-1}^k. The conclusion is the iff 'L is generated ⇔ for every maximal t of L, F_t is nonempty, OrdConnected and vMin F_t = t', with F_t = {x | t ≤ φ x}. Edge cases (L empty, vacuous criterion and empty antichain; k = 0) are consistent with the source's 'including the empty case', and the previous audit's exclusion gap on s6 is resolved."
+   },
+   "provenance": {
+    "whole_key": "60e50bcc96c936bd29d7c68e7599ac893fd7e9b71880e8d8bc4b4ab8cf7012fb",
+    "child_key": "9b04ae2dd330934881bca496cbbcf30eb19b387d48e210b934388e3dd3fadda8",
+    "whole_proposal_sha256": "6a4755458888d6dba3467e752e99116cd06f38aeb689ae93c7cecbf9fe51639f",
+    "whole_audit_sha256": "f70e121107f6f6227228e576d2d6b4a33c325341dda808c227b21075a81810aa",
+    "proposal_sha256": "32fe800db187c478ab86bc86a27c923742c28bb855b8fcae77b8a537b1ec87d1",
+    "audit_sha256": "50b7193f6a49e2f1182a273626caf4f40cc4a2750b3a7a8cfb96f75996d1d623"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

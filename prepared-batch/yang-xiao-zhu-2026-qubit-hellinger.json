@@ -1,0 +1,353 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "yang-xiao-zhu-2026-qubit-hellinger",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25445569-improving-the-odd-order-hellinger-bounds-of-yang-xiao-and-zhu-in-every",
+  "revision": "4b0a176115eaad729c363b730153024957037f81",
+  "tree": "3028dc93bd36910b8c7e83a8dfbfe2e1ac52466e"
+ },
+ "archive_sha256": "4f40a0419bcd4dfc92549684e57e96b84270a9b10d2b627b0f5a728e0ead0179",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6662, \"sha256\": \"4f40a0419bcd4dfc92549684e57e96b84270a9b10d2b627b0f5a728e0ead0179\", \"url\": \"/api/v1/collected-papers/yang-xiao-zhu-2026-qubit-hellinger/files/source?version=1\"}, \"work\": \"yang-xiao-zhu-2026-qubit-hellinger\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-30c3379e57f784e71457a86d",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "7513070559ea3833052530c301fc35bfaa52f8c3055e622901cdf97271dd0851",
+    "bytes": 14083,
+    "locator": "quote_1: bytes 3289..3344 sha256 5bee89e11c38c8383b785cb7e2e99ff46ad7f92a3be14f765a2cec338e6f95e9"
+   },
+   "lean": "import Mathlib\n\n-- Rising factorial (a)_j = prod_{l<j} (a+l), as in the source.\nnoncomputable def poch (a : ℝ) (j : ℕ) : ℝ := ∏ l ∈ Finset.range j, (a + l)\n\n-- Complex projective t-design in C^d (source Sec. 1): finite family of unit vectors u_i\n-- (projectors phi_i = |u_i><u_i|) with weights pi_i > 0 summing to 1 whose j-th moments\n-- (1 <= j <= t) equal Haar moments. Encoded via the equivalent scalar form: for every v,\n-- sum_i pi_i |<v,u_i>|^{2j} = E_Haar |<v,u>|^{2j} = j!/(d)_j * |v|^{2j}.\ndef IsDesign (d t : ℕ) {n : ℕ} (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d)) : Prop :=\n  (∀ i, 0 < π i) ∧ (∑ i, π i = 1) ∧ (∀ i, ‖u i‖ = 1) ∧\n  ∀ j : ℕ, 1 ≤ j → j ≤ t → ∀ v : EuclideanSpace ℂ (Fin d),\n    ∑ i, π i * ‖inner ℂ v (u i)‖ ^ (2 * j) = (j.factorial : ℝ) / poch d j * ‖v‖ ^ (2 * j)\n\n-- H^2 = sum_i (sqrt p_rho(i) - sqrt p_sigma(i))^2, p_rho(i) = d pi_i tr(rho phi_i),\n-- rho = |a><a|, sigma = |b><b|, tr(rho phi_i) = |<a,u_i>|^2.\nnoncomputable def hell2 (d : ℕ) {n : ℕ} (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d))\n    (a b : EuclideanSpace ℂ (Fin d)) : ℝ :=\n  ∑ i, (Real.sqrt (d * π i * ‖inner ℂ a (u i)‖ ^ 2) - Real.sqrt (d * π i * ‖inner ℂ b (u i)‖ ^ 2)) ^ 2\n\n-- b_{d,k} from Proposition 13 of the source.\nnoncomputable def bdk (d k : ℕ) : ℝ :=\n  (1 / 3) * (1 - poch ((d : ℝ) - 2) (k - 1) / ((Nat.choose (k + 2) 3 : ℝ) * poch ((d : ℝ) + 1) (k - 1)))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (d k t : ℕ), 2 ≤ d → 3 ≤ k → 2 * k - 1 ≤ t →\n  ∀ (n : ℕ) (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d)),\n    IsDesign d t π u →\n    ∀ a b : EuclideanSpace ℂ (Fin d), ‖a‖ = 1 → ‖b‖ = 1 →\n      let ε : ℝ := 1 - ‖inner ℂ a b‖ ^ 2\n      let A : ℝ := 2 * (d + 3) * (d + 4) / (75 * (d + 1) * (d + 2))\n      let B : ℝ := (d + 4) ^ 3 / (72 * (d + 1) * (d + 2) * (d + 3))\n      hell2 d π u a b ≥ ε * (bdk d k + A * (1 - ε) + B * ε) ∧\n      hell2 d π u a b ≥ ε * (bdk d k + B) ∧\n      B > 1 / 72 ∧ (d = 2 → bdk d k + B = 23 / 60)\n",
+   "target_sha256": "dd6d13d20ba08fbded6aaaf848cda8c05aaccf5c49db07b7d271e1b1bcae8709",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dd6d13d20ba08fbded6aaaf848cda8c05aaccf5c49db07b7d271e1b1bcae8709",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:08:45.866784047Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Complex projective t-design in C^d: finite family of rank-one projectors phi_i=|u_i><u_i| with weights pi_i>0, sum pi_i=1, and sum_i pi_i phi_i^{(x)j}=E_Haar phi^{(x)j} for 1<=j<=t. For pure states rho,sigma: p_rho(i)=d pi_i tr(rho phi_i), epsilon=1-tr(rho sigma), H^2=sum_i (sqrt p_rho(i)-sqrt p_sigma(i))^2. (a)_j=prod_{l<j}(a+l); b_{d,k}=(1/3)(1-(d-2)_{k-1}/(binom(k+2,3)(d+1)_{k-1})). A_d=2(d+3)(d+4)/(75(d+1)(d+2)), B_d=(d+4)^3/(72(d+1)(d+2)(d+3)). kappa = infimum of H^2/epsilon over distinct pairs.",
+     "domains": "Integers d>=2, k>=3, t>=2k-1; any finite design (any number of points); rho,sigma pure states of C^d (unit vectors a,b up to phase); epsilon in [0,1].",
+     "quantifiers": "For all d>=2, k>=3, t>=2k-1, for every t-design, for all pure states rho,sigma: H^2 >= epsilon[b_{d,k}+A_d(1-epsilon)+B_d epsilon]. Consequences: kappa>=b_{d,k}+B_d, B_d>1/72, and for d=2 kappa>=23/60.",
+     "assumptions": "The family is an exact projective design of strength t>=2k-1 with positive weights summing to one; k>=3, d>=2.",
+     "conclusions": "H^2 >= epsilon[b_{d,k}+A_d(1-epsilon)+B_d epsilon]; in particular H^2 >= epsilon (b_{d,k}+B_d) (since A_d>=B_d, shown in the proof), b_{d,k}+B_d>b_{d,k}+1/72, and for d=2, b_{2,k}+B_2=1/3+1/20=23/60.",
+     "boundaries": "epsilon=0 (equal states): both sides zero. epsilon=1 (orthogonal): bound is b+B_d. d=2: (d-2)_{k-1}=0 so b=1/3. Points with y=0 handled by zero convention.",
+     "nonvacuity": "Designs of every strength exist (e.g. weighted spherical designs / the finite extremizers cited in the source); for d=2 the paper constructs an explicit exact 5-design (Corollary on orthogonal qubit pairs), and designs of every strength exist for qubits as spherical designs.",
+     "why_useful": "Shows the Yang-Xiao-Zhu coefficient b_{d,k} is not optimal for k>2: the separation coefficient increases by more than 1/72 in every dimension (qubits 1/3 to 23/60).",
+     "prerequisites": "Proposition 13, Lemma 26 and Eqs. (F25),(F29) of Yang-Xiao-Zhu; Haar moments of the plane overlap s (Beta(2,d-2)); Jensen/convexity; Cauchy-Schwarz for reproducing kernels."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Improved higher-order Hellinger bound for designs of strength at least 2k-1",
+     "statement": "Setup. A complex projective $t$-design in $\\mathbb C^d$ is a finite family of unit vectors $u_i$ with weights $\\pi_i>0$, $\\sum\\pi_i=1$, such that $\\sum_i\\pi_i\\phi_i^{\\otimes j}=\\mathbb E_{\\rm Haar}\\phi^{\\otimes j}$ for $1\\le j\\le t$, where $\\phi_i=|u_i\\rangle\\langle u_i|$. For pure states $\\rho,\\sigma$ put $p_\\rho(i)=d\\pi_i\\,\\mathrm{tr}(\\rho\\phi_i)$, $\\epsilon=1-\\mathrm{tr}(\\rho\\sigma)$ and $H^2=\\sum_i(\\sqrt{p_\\rho(i)}-\\sqrt{p_\\sigma(i)})^2$. Here $(a)_j=\\prod_{l<j}(a+l)$ and $b_{d,k}=\\frac13\\big(1-\\frac{(d-2)_{k-1}}{\\binom{k+2}{3}(d+1)_{k-1}}\\big)$. Let $A_d=\\frac{2(d+3)(d+4)}{75(d+1)(d+2)}$ and $B_d=\\frac{(d+4)^3}{72(d+1)(d+2)(d+3)}$. Claim: for all $d\\ge2$, $k\\ge3$, $t\\ge2k-1$, every $t$-design and all pure states, $H^2\\ge\\epsilon\\,[\\,b_{d,k}+A_d(1-\\epsilon)+B_d\\epsilon\\,]$. Consequently (since $A_d\\ge B_d$) $H^2\\ge\\epsilon(b_{d,k}+B_d)$, $B_d>1/72$, and for $d=2$, $b_{2,k}+B_2=1/3+1/20=23/60$.",
+     "motivation": "Measuring with a fixed design separates two pure states at a rate governed by the coefficient of $\\epsilon$ in the Hellinger distance; Yang, Xiao and Zhu asked whether their coefficient $b_{d,k}$ is optimal for $k>2$. The answer here is no.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Proposition 13 and Appendix F of Yang, Xiao and Zhu (arXiv:2611.17288), answering their optimality question.",
+     "contribution": "The proof starts from the pointwise bound of Yang-Xiao-Zhu and keeps an additional angular term and a quartic term. It evaluates Haar moments of the plane overlap (Beta(2,d-2)-distributed), and uses Jensen/convexity and Cauchy-Schwarz for reproducing kernels. This raises the coefficient of $\\epsilon$ by more than 1/72 in every dimension (qubits: 1/3 to 23/60)."
+    },
+    "zh": {
+     "title": "强度至少为 2k-1 的设计的改进高阶 Hellinger 下界",
+     "statement": "设定。$\\mathbb C^d$ 中的复射影 $t$-设计是一族有限个单位向量 $u_i$ 及权重 $\\pi_i>0$、$\\sum\\pi_i=1$,使得对 $1\\le j\\le t$ 有 $\\sum_i\\pi_i\\phi_i^{\\otimes j}=\\mathbb E_{\\rm Haar}\\phi^{\\otimes j}$,其中 $\\phi_i=|u_i\\rangle\\langle u_i|$。对纯态 $\\rho,\\sigma$,令 $p_\\rho(i)=d\\pi_i\\,\\mathrm{tr}(\\rho\\phi_i)$,$\\epsilon=1-\\mathrm{tr}(\\rho\\sigma)$,$H^2=\\sum_i(\\sqrt{p_\\rho(i)}-\\sqrt{p_\\sigma(i)})^2$。这里 $(a)_j=\\prod_{l<j}(a+l)$,$b_{d,k}=\\frac13\\big(1-\\frac{(d-2)_{k-1}}{\\binom{k+2}{3}(d+1)_{k-1}}\\big)$。令 $A_d=\\frac{2(d+3)(d+4)}{75(d+1)(d+2)}$,$B_d=\\frac{(d+4)^3}{72(d+1)(d+2)(d+3)}$。命题:对所有 $d\\ge2$、$k\\ge3$、$t\\ge2k-1$、任意 $t$-设计及任意纯态,$H^2\\ge\\epsilon\\,[\\,b_{d,k}+A_d(1-\\epsilon)+B_d\\epsilon\\,]$。因此(由 $A_d\\ge B_d$)$H^2\\ge\\epsilon(b_{d,k}+B_d)$,$B_d>1/72$,且 $d=2$ 时 $b_{2,k}+B_2=1/3+1/20=23/60$。",
+     "motivation": "用固定的设计进行测量时,两纯态的可区分程度由 Hellinger 距离中 $\\epsilon$ 的系数刻画;Yang、Xiao 与 Zhu 曾问其系数 $b_{d,k}$ 在 $k>2$ 时是否最优。本文的回答是否定的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,基于 Yang、Xiao、Zhu(arXiv:2611.17288)的命题 13 及附录 F,回答了他们的最优性问题。",
+     "contribution": "证明从 Yang-Xiao-Zhu 的逐点不等式出发,保留额外的角度项与四次项,计算平面重叠量(Beta(2,d-2) 分布)的 Haar 矩,并使用 Jensen/凸性及再生核的 Cauchy-Schwarz 不等式。由此在每个维数下 $\\epsilon$ 的系数提高超过 1/72(量子比特:1/3 提高到 23/60)。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The headline result, but it needs heavy Haar-moment computations.",
+     "zh": "这是主要结果,但需要大量 Haar 矩计算。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsDesign encodes the design in scalar form: sum pi_i |<v,u_i>|^{2j} = j!/(d)_j |v|^{2j} for 1<=j<=t, with pi_i>0, sum pi_i=1 and unit u_i. This is equivalent to the source's tensor-moment condition, since both sides live on Sym^j and are determined by v^{(x)j}, and the Haar value is j!/(d)_j. hell2, epsilon = 1-|<a,b>|^2, A_d, B_d and bdk (real rising factorials, no truncated subtraction) match the source formulas. Quantifiers (d>=2, k>=3, t>=2k-1, any design, any unit a,b) match Theorem 1. B_2 = 1/20 and b_{2,k} = 1/3 (poch 0 (k-1) = 0), so 23/60 checks. The target is non-vacuous because designs of every strength exist."
+   },
+   "provenance": {
+    "whole_key": "ab65919147c35efdef8fbcd350c9d4a1af2018886c20f049d295af84cb2c2317",
+    "child_key": "8a3336960d886a67bee0fa46193aecdf3aae06d8c9a46b07bea69605c632f9b8",
+    "whole_proposal_sha256": "1cdfe18880d3d2e8e44b97ef1bbee04163f4387fd14c64c0195fa2b49d86018c",
+    "whole_audit_sha256": "deb70f7c4df4c02eaa3cfc74c422bbabdc7bdd47a9e590b79c208da79bb3e9c2",
+    "proposal_sha256": "10527642d1a374f9a0339c936b4ac7f7975ed6fcc2a2c84117457bbbc430a6d6",
+    "audit_sha256": "c5f4430f5156e62f1046254d1650880b5938ba527626078652b6f0e89c096b80"
+   }
+  },
+  {
+   "id": "direct-1e9cafb2764147543bc7000a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "7513070559ea3833052530c301fc35bfaa52f8c3055e622901cdf97271dd0851",
+    "bytes": 14083,
+    "locator": "quote_1: bytes 8396..8448 sha256 f21bd3d4488a52542ddc8fa70832f6a05e499a7293660ed96bb3b4278936a41f"
+   },
+   "lean": "import Mathlib\n\n-- Rising factorial (a)_j = prod_{l<j} (a+l), as in the source.\nnoncomputable def poch (a : ℝ) (j : ℕ) : ℝ := ∏ l ∈ Finset.range j, (a + l)\n\n-- Complex projective t-design in C^d (source Sec. 1): finite family of unit vectors u_i\n-- (projectors phi_i = |u_i><u_i|) with weights pi_i > 0 summing to 1 whose j-th moments\n-- (1 <= j <= t) equal Haar moments. Encoded via the equivalent scalar form: for every v,\n-- sum_i pi_i |<v,u_i>|^{2j} = E_Haar |<v,u>|^{2j} = j!/(d)_j * |v|^{2j}.\ndef IsDesign (d t : ℕ) {n : ℕ} (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d)) : Prop :=\n  (∀ i, 0 < π i) ∧ (∑ i, π i = 1) ∧ (∀ i, ‖u i‖ = 1) ∧\n  ∀ j : ℕ, 1 ≤ j → j ≤ t → ∀ v : EuclideanSpace ℂ (Fin d),\n    ∑ i, π i * ‖inner ℂ v (u i)‖ ^ (2 * j) = (j.factorial : ℝ) / poch d j * ‖v‖ ^ (2 * j)\n\n-- H^2 = sum_i (sqrt p_rho(i) - sqrt p_sigma(i))^2, p_rho(i) = d pi_i tr(rho phi_i),\n-- rho = |a><a|, sigma = |b><b|, tr(rho phi_i) = |<a,u_i>|^2.\nnoncomputable def hell2 (d : ℕ) {n : ℕ} (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d))\n    (a b : EuclideanSpace ℂ (Fin d)) : ℝ :=\n  ∑ i, (Real.sqrt (d * π i * ‖inner ℂ a (u i)‖ ^ 2) - Real.sqrt (d * π i * ‖inner ℂ b (u i)‖ ^ 2)) ^ 2\n\n-- b_{d,k} from Proposition 13 of the source.\nnoncomputable def bdk (d k : ℕ) : ℝ :=\n  (1 / 3) * (1 - poch ((d : ℝ) - 2) (k - 1) / ((Nat.choose (k + 2) 3 : ℝ) * poch ((d : ℝ) + 1) (k - 1)))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (d t : ℕ), 2 ≤ d → 4 ≤ t →\n  ∀ (n : ℕ) (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d)),\n    IsDesign d t π u →\n    ∀ a b : EuclideanSpace ℂ (Fin d), ‖a‖ = 1 → ‖b‖ = 1 →\n      let ε : ℝ := 1 - ‖inner ℂ a b‖ ^ 2\n      let c : ℝ := ((d : ℝ) + 2) / 4\n      let m4 : ℝ := poch 2 4 / poch d 4\n      hell2 d π u a b ≥\n        ε * (bdk d 2 + d * c ^ 2 * m4 / 60 * (1 - ε) + d * m4 / 320 * ε)\n",
+   "target_sha256": "907449014f17df29a0cb062db05272ce6da3564106b079e67db94c75b5be48bc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "907449014f17df29a0cb062db05272ce6da3564106b079e67db94c75b5be48bc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:08:52.726452206Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same design, H^2, epsilon, (a)_j conventions as c1. b_{d,2}=(d+2)/[4(d+1)] (the case k=2 of b_{d,k}). c=(d+2)/4, m_4=(2)_4/(d)_4.",
+     "domains": "Integers d>=2, t>=4; any finite exact projective t-design; pure states rho,sigma; epsilon in [0,1].",
+     "quantifiers": "For all d>=2, t>=4, every t-design and all pure states: H^2 >= epsilon[b_{d,2}+(d c^2 m_4/60)(1-epsilon)+(d m_4/320) epsilon].",
+     "assumptions": "Exact projective design of strength t>=4.",
+     "conclusions": "H^2 >= epsilon[b_{d,2} + d c^2 m_4 (1-epsilon)/60 + d m_4 epsilon/320].",
+     "boundaries": "Equal states (epsilon=0) trivial. epsilon=1 gives coefficient b_{d,2}+d m_4/320.",
+     "nonvacuity": "Designs of strength >=4 exist in every dimension (e.g. the qubit 5-design built in the paper for d=2); the bound is a genuine improvement over b_{d,2}.",
+     "why_useful": "Strength four already strictly improves the sharp third-order guarantee b_{d,2} in every dimension; yields the qubit bound 163/480 and the threshold corollary.",
+     "prerequisites": "Pointwise inequality (scalar) H^2>= (d/2)E[x^2/y + x^4/(4y^3)]; Haar angular moments of s,U,V; 1/y>=2c-c^2y+(1-cy)^2/2 for 0<y<=2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Fourth-moment Hellinger bound for strength-four designs",
+     "statement": "Setup. A complex projective $t$-design in $\\mathbb C^d$ is a finite family of unit vectors $u_i$ with weights $\\pi_i>0$, $\\sum\\pi_i=1$, such that $\\sum_i\\pi_i\\phi_i^{\\otimes j}=\\mathbb E_{\\rm Haar}\\phi^{\\otimes j}$ for $1\\le j\\le t$, where $\\phi_i=|u_i\\rangle\\langle u_i|$. For pure states $\\rho,\\sigma$ put $p_\\rho(i)=d\\pi_i\\,\\mathrm{tr}(\\rho\\phi_i)$, $\\epsilon=1-\\mathrm{tr}(\\rho\\sigma)$ and $H^2=\\sum_i(\\sqrt{p_\\rho(i)}-\\sqrt{p_\\sigma(i)})^2$. With $(a)_j=\\prod_{l<j}(a+l)$, let $b_{d,2}=\\frac{d+2}{4(d+1)}$, $c=(d+2)/4$, $m_4=(2)_4/(d)_4$. Claim: for all $d\\ge2$, $t\\ge4$, every $t$-design and all pure states, $H^2\\ge\\epsilon\\,[\\,b_{d,2}+\\frac{d\\,c^2m_4}{60}(1-\\epsilon)+\\frac{d\\,m_4}{320}\\epsilon\\,]$.",
+     "motivation": "Measuring with a fixed design separates two pure states at a rate governed by the coefficient of $\\epsilon$ in the Hellinger distance. Strength four already improves the sharp third-order coefficient $b_{d,2}$ in every dimension.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Yang, Xiao and Zhu (arXiv:2611.17288).",
+     "contribution": "Starting from the pointwise inequality $H^2\\ge\\frac d2\\mathbb E[x^2/y+x^4/(4y^3)]$, the proof computes Haar angular moments of the relevant overlaps and uses the elementary bound $1/y\\ge2c-c^2y+(1-cy)^2/2$ for $0<y\\le2$. This gives a strictly positive improvement over $b_{d,2}$ in every dimension."
+    },
+    "zh": {
+     "title": "强度为四的设计的四阶矩 Hellinger 下界",
+     "statement": "设定。$\\mathbb C^d$ 中的复射影 $t$-设计是一族有限个单位向量 $u_i$ 及权重 $\\pi_i>0$、$\\sum\\pi_i=1$,使得对 $1\\le j\\le t$ 有 $\\sum_i\\pi_i\\phi_i^{\\otimes j}=\\mathbb E_{\\rm Haar}\\phi^{\\otimes j}$,其中 $\\phi_i=|u_i\\rangle\\langle u_i|$。对纯态 $\\rho,\\sigma$,令 $p_\\rho(i)=d\\pi_i\\,\\mathrm{tr}(\\rho\\phi_i)$,$\\epsilon=1-\\mathrm{tr}(\\rho\\sigma)$,$H^2=\\sum_i(\\sqrt{p_\\rho(i)}-\\sqrt{p_\\sigma(i)})^2$。其中 $(a)_j=\\prod_{l<j}(a+l)$,令 $b_{d,2}=\\frac{d+2}{4(d+1)}$,$c=(d+2)/4$,$m_4=(2)_4/(d)_4$。命题:对所有 $d\\ge2$、$t\\ge4$、任意 $t$-设计及任意纯态,$H^2\\ge\\epsilon\\,[\\,b_{d,2}+\\frac{d\\,c^2m_4}{60}(1-\\epsilon)+\\frac{d\\,m_4}{320}\\epsilon\\,]$。",
+     "motivation": "用固定的设计进行测量时,两纯态的可区分程度由 Hellinger 距离中 $\\epsilon$ 的系数刻画。强度为四时已在每个维数下严格改进了三阶的最优系数 $b_{d,2}$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,基于 Yang、Xiao、Zhu(arXiv:2611.17288)。",
+     "contribution": "从逐点不等式 $H^2\\ge\\frac d2\\mathbb E[x^2/y+x^4/(4y^3)]$ 出发,计算相关重叠量的 Haar 角矩,并使用初等不等式 $1/y\\ge2c-c^2y+(1-cy)^2/2$($0<y\\le2$)。由此在每个维数下都严格优于 $b_{d,2}$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained strength-four statement with a short, elementary moment computation.",
+     "zh": "自成一体的强度四命题,矩的计算较短且初等。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement takes d>=2, t>=4, any exact design and unit a,b. It concludes hell2 >= eps*(bdk d 2 + d c^2 m4/60 (1-eps) + d m4/320 eps) with c=(d+2)/4 and m4=(2)_4/(d)_4 in the reals, exactly as in Proposition 'four'. bdk d 2 = (1/3)(1-(d-2)/(4(d+1))) = (d+2)/(4(d+1)), which is the source's b_{d,2}. The design and H^2 definitions are the same as in c1. No hypotheses are added or dropped."
+   },
+   "provenance": {
+    "whole_key": "ab65919147c35efdef8fbcd350c9d4a1af2018886c20f049d295af84cb2c2317",
+    "child_key": "4d682fcdf107d824db2559611202480ba83776dd0cf6dc3bb650b294f9fad524",
+    "whole_proposal_sha256": "1cdfe18880d3d2e8e44b97ef1bbee04163f4387fd14c64c0195fa2b49d86018c",
+    "whole_audit_sha256": "deb70f7c4df4c02eaa3cfc74c422bbabdc7bdd47a9e590b79c208da79bb3e9c2",
+    "proposal_sha256": "ed483ba23e3245bf6fc4d2619d8537fa1c65219ba3006cd62ebe5382481c3e07",
+    "audit_sha256": "fc0f3e5a54a2d92603a5ab19b9cd21c854f949a9a25778d015a87ae1c95d62b8"
+   }
+  },
+  {
+   "id": "direct-a4b840c3db6113f742749c04",
+   "candidate": "c3",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "7513070559ea3833052530c301fc35bfaa52f8c3055e622901cdf97271dd0851",
+    "bytes": 14083,
+    "locator": "quote_1: bytes 10467..10586 sha256 011b89503993d4d2e014136485032fa3ca76631247e4b3ee9122ba0688c640a3"
+   },
+   "lean": "import Mathlib\n\n-- Rising factorial (a)_j = prod_{l<j} (a+l), as in the source.\nnoncomputable def poch (a : ℝ) (j : ℕ) : ℝ := ∏ l ∈ Finset.range j, (a + l)\n\n-- Complex projective t-design in C^d (source Sec. 1): finite family of unit vectors u_i\n-- (projectors phi_i = |u_i><u_i|) with weights pi_i > 0 summing to 1 whose j-th moments\n-- (1 <= j <= t) equal Haar moments. Encoded via the equivalent scalar form: for every v,\n-- sum_i pi_i |<v,u_i>|^{2j} = E_Haar |<v,u>|^{2j} = j!/(d)_j * |v|^{2j}.\ndef IsDesign (d t : ℕ) {n : ℕ} (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d)) : Prop :=\n  (∀ i, 0 < π i) ∧ (∑ i, π i = 1) ∧ (∀ i, ‖u i‖ = 1) ∧\n  ∀ j : ℕ, 1 ≤ j → j ≤ t → ∀ v : EuclideanSpace ℂ (Fin d),\n    ∑ i, π i * ‖inner ℂ v (u i)‖ ^ (2 * j) = (j.factorial : ℝ) / poch d j * ‖v‖ ^ (2 * j)\n\n-- H^2 = sum_i (sqrt p_rho(i) - sqrt p_sigma(i))^2, p_rho(i) = d pi_i tr(rho phi_i),\n-- rho = |a><a|, sigma = |b><b|, tr(rho phi_i) = |<a,u_i>|^2.\nnoncomputable def hell2 (d : ℕ) {n : ℕ} (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d))\n    (a b : EuclideanSpace ℂ (Fin d)) : ℝ :=\n  ∑ i, (Real.sqrt (d * π i * ‖inner ℂ a (u i)‖ ^ 2) - Real.sqrt (d * π i * ‖inner ℂ b (u i)‖ ^ 2)) ^ 2\n\ndef wishpool_target_prop : Prop :=\n  (∀ (t : ℕ), 4 ≤ t →\n    ∀ (n : ℕ) (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin 2)),\n      IsDesign 2 t π u →\n      ∀ a b : EuclideanSpace ℂ (Fin 2), ‖a‖ = 1 → ‖b‖ = 1 → inner ℂ a b = 0 →\n        hell2 2 π u a b ≥ (10 / 9) * (1 - Real.sqrt (2 / 5))) ∧\n  (∃ (n : ℕ) (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin 2)),\n      IsDesign 2 5 π u ∧\n      ∃ a b : EuclideanSpace ℂ (Fin 2), ‖a‖ = 1 ∧ ‖b‖ = 1 ∧ inner ℂ a b = 0 ∧\n        hell2 2 π u a b = (10 / 9) * (1 - Real.sqrt (2 / 5)))\n",
+   "target_sha256": "ea9e4f0fe4805e98e00f8f3c63982015742d74c63c8a14e5fc1154dd24917859",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ea9e4f0fe4805e98e00f8f3c63982015742d74c63c8a14e5fc1154dd24917859",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:08:59.924200441Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same design/H^2 conventions as c1 with d=2. Orthogonal pair: epsilon=1, i.e. <a,b>=0.",
+     "domains": "t>=4 integer; finite qubit designs; orthonormal pair of unit vectors a,b in C^2.",
+     "quantifiers": "For all t>=4, all qubit t-designs and all orthogonal pure-state pairs, H^2>=(10/9)(1-sqrt(2/5)); and there exist a design (strength 5, hence also 4) and an orthogonal pair attaining equality.",
+     "assumptions": "d=2, strength t>=4, epsilon=1.",
+     "conclusions": "H^2 >= (10/9)(1-sqrt(2/5)), and equality is attained by some exact 5-design (which is also a 4-design) and orthogonal pair.",
+     "boundaries": "Only epsilon=1; equality when every nonzero T=x^2 equals 3/5.",
+     "nonvacuity": "The source builds explicit hexagon-on-latitudes exact projective 5-design on the Bloch sphere with weights 4/9,5/18,5/18 attaining equality.",
+     "why_useful": "Gives the exact minimum of H^2 over orthogonal qubit pairs for strengths four and five, showing the epsilon=1 restricted bound is sharp.",
+     "prerequisites": "Moments E T=1/3, E T^2=1/5 for T=x^2; convexity of F(u)=2/(1+sqrt(1-u)); Jensen with weights 3 pi_i T_i; explicit hexagon construction."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp Hellinger bound for orthogonal qubit pairs at strength four, attained at strength five",
+     "statement": "Setup. A projective $t$-design in $\\mathbb C^2$ is a finite family of unit vectors $u_i$ with weights $\\pi_i>0$, $\\sum\\pi_i=1$, such that $\\sum_i\\pi_i\\phi_i^{\\otimes j}=\\mathbb E_{\\rm Haar}\\phi^{\\otimes j}$ for $1\\le j\\le t$, $\\phi_i=|u_i\\rangle\\langle u_i|$. For pure states $\\rho,\\sigma$ put $p_\\rho(i)=2\\pi_i\\,\\mathrm{tr}(\\rho\\phi_i)$ and $H^2=\\sum_i(\\sqrt{p_\\rho(i)}-\\sqrt{p_\\sigma(i)})^2$. Take orthogonal states ($\\epsilon=1-\\mathrm{tr}(\\rho\\sigma)=1$). Claim: for every $t\\ge4$ and every qubit $t$-design, $H^2\\ge\\frac{10}{9}\\big(1-\\sqrt{2/5}\\big)$; and there is an exact 5-design (hence also a 4-design) and an orthogonal pair for which equality holds.",
+     "motivation": "Orthogonal states are the easiest to distinguish, so the exact minimum of $H^2$ shows how sharp the general bounds can be.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the paper also notes that it follows from the weighted spherical quadrature theorem (Thm 5.2) of Borodachov et al.",
+     "contribution": "With $T=x^2$ on the Bloch sphere one uses $\\mathbb E T=1/3$, $\\mathbb E T^2=1/5$, convexity of $F(u)=2/(1+\\sqrt{1-u})$ and Jensen with weights $3\\pi_iT_i$. Equality needs every nonzero $T$ to equal $3/5$, realized by an explicit hexagon-on-latitudes 5-design with weights 4/9, 5/18, 5/18."
+    },
+    "zh": {
+     "title": "强度为四的量子比特正交态对的最优 Hellinger 下界,强度五时取等",
+     "statement": "设定。$\\mathbb C^2$ 中的射影 $t$-设计是一族有限个单位向量 $u_i$ 及权重 $\\pi_i>0$、$\\sum\\pi_i=1$,使得对 $1\\le j\\le t$ 有 $\\sum_i\\pi_i\\phi_i^{\\otimes j}=\\mathbb E_{\\rm Haar}\\phi^{\\otimes j}$,$\\phi_i=|u_i\\rangle\\langle u_i|$。对纯态 $\\rho,\\sigma$,令 $p_\\rho(i)=2\\pi_i\\,\\mathrm{tr}(\\rho\\phi_i)$,$H^2=\\sum_i(\\sqrt{p_\\rho(i)}-\\sqrt{p_\\sigma(i)})^2$。取正交态($\\epsilon=1-\\mathrm{tr}(\\rho\\sigma)=1$)。命题:对每个 $t\\ge4$ 与每个量子比特 $t$-设计,$H^2\\ge\\frac{10}{9}\\big(1-\\sqrt{2/5}\\big)$;并且存在一个精确 5-设计(因而也是 4-设计)及一对正交态使等号成立。",
+     "motivation": "正交态最易区分,$H^2$ 的精确最小值说明一般下界可以多么紧。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;文中还指出它可由 Borodachov 等人的加权球面求积定理(定理 5.2)推出。",
+     "contribution": "在 Bloch 球上取 $T=x^2$,利用 $\\mathbb E T=1/3$、$\\mathbb E T^2=1/5$、$F(u)=2/(1+\\sqrt{1-u})$ 的凸性及权为 $3\\pi_iT_i$ 的 Jensen 不等式。等号要求每个非零 $T$ 都等于 $3/5$,由权重为 4/9、5/18、5/18 的显式“纬线上的六边形”5-设计实现。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs both a sharp convexity argument and an explicit design construction.",
+     "zh": "既需要精细的凸性论证,又需要显式构造设计。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part one quantifies over t>=4, all finite qubit designs and orthogonal unit pairs (inner a b = 0, so epsilon=1). It bounds hell2 below by (10/9)(1-sqrt(2/5)), as in the corollary. Part two asserts a 5-design and an orthogonal pair with equality, matching the hexagon construction in the source. The hypotheses are satisfiable and the statement is not trivial."
+   },
+   "provenance": {
+    "whole_key": "ab65919147c35efdef8fbcd350c9d4a1af2018886c20f049d295af84cb2c2317",
+    "child_key": "27ac39a3f5d396b11fc121dd6b54c302a6e978e7ef7841bb158c15b74d527e34",
+    "whole_proposal_sha256": "1cdfe18880d3d2e8e44b97ef1bbee04163f4387fd14c64c0195fa2b49d86018c",
+    "whole_audit_sha256": "deb70f7c4df4c02eaa3cfc74c422bbabdc7bdd47a9e590b79c208da79bb3e9c2",
+    "proposal_sha256": "95b16bea19d2ebb6bc570b8328c864eed4c70b8aa07b254288ddbf1b2b31c183",
+    "audit_sha256": "c21be75d11a0aa49fda23fd612b296864bd2b2a9aa8624675a3a394f5c4c1942"
+   }
+  },
+  {
+   "id": "direct-dfe4bb7b8e1719319e07727b",
+   "candidate": "c4",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "7513070559ea3833052530c301fc35bfaa52f8c3055e622901cdf97271dd0851",
+    "bytes": 14083,
+    "locator": "quote_1: bytes 9410..9471 sha256 c9f8ba8ce1200c7c58f736652ba9a0abc6455ba9ba1d2cfc192949bbf760d266"
+   },
+   "lean": "import Mathlib\n\n-- Rising factorial (a)_j = prod_{l<j} (a+l), as in the source.\nnoncomputable def poch (a : ℝ) (j : ℕ) : ℝ := ∏ l ∈ Finset.range j, (a + l)\n\n-- Complex projective t-design in C^d (source Sec. 1), scalar form of the moment conditions.\ndef IsDesign (d t : ℕ) {n : ℕ} (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d)) : Prop :=\n  (∀ i, 0 < π i) ∧ (∑ i, π i = 1) ∧ (∀ i, ‖u i‖ = 1) ∧\n  ∀ j : ℕ, 1 ≤ j → j ≤ t → ∀ v : EuclideanSpace ℂ (Fin d),\n    ∑ i, π i * ‖inner ℂ v (u i)‖ ^ (2 * j) = (j.factorial : ℝ) / poch d j * ‖v‖ ^ (2 * j)\n\n-- H^2 of the outcome distributions p_rho(i) = d pi_i |<a,u_i>|^2.\nnoncomputable def hell2 (d : ℕ) {n : ℕ} (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d))\n    (a b : EuclideanSpace ℂ (Fin d)) : ℝ :=\n  ∑ i, (Real.sqrt (d * π i * ‖inner ℂ a (u i)‖ ^ 2) - Real.sqrt (d * π i * ‖inner ℂ b (u i)‖ ^ 2)) ^ 2\n\n-- Source: b_{d,2} = (d+2)/[4(d+1)].\nnoncomputable def b2 (d : ℕ) : ℝ := ((d : ℝ) + 2) / (4 * ((d : ℝ) + 1))\n\n-- Corollary (threshold), gain half: at strength four the uniform coefficient exceeds\n-- b_{d,2} by at least 3/[8(d+1)(d+2)(d+3)].\ndef wishpool_target_prop : Prop :=\n  ∀ (d t : ℕ), 2 ≤ d → 4 ≤ t →\n  ∀ (n : ℕ) (π : Fin n → ℝ) (u : Fin n → EuclideanSpace ℂ (Fin d)),\n    IsDesign d t π u →\n    ∀ a b : EuclideanSpace ℂ (Fin d), ‖a‖ = 1 → ‖b‖ = 1 →\n      hell2 d π u a b ≥ (1 - ‖inner ℂ a b‖ ^ 2) *\n        (b2 d + 3 / (8 * ((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) + 3)))\n",
+   "target_sha256": "8ddaf816c812b1cfddc23fcf1d3c207c99614d1ab963b6f471e2721143adb895",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8ddaf816c812b1cfddc23fcf1d3c207c99614d1ab963b6f471e2721143adb895",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:10:19.368269065Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same design and H^2 conventions as c1; b_{d,2}=(d+2)/[4(d+1)]. The gain is the increase of the uniform coefficient H^2/epsilon over b_{d,2}. The first sentence of the corollary (four is the least strength guaranteeing a uniform gain) depends on the cited strength-three extremizer of Yang-Xiao-Zhu and is not part of this target.",
+     "domains": "Integers d>=2, t>=4; any finite exact projective t-design; unit vectors a,b in C^d.",
+     "quantifiers": "For all d>=2, t>=4, every t-design and all pure states: H^2 >= epsilon (b_{d,2} + 3/[8(d+1)(d+2)(d+3)]).",
+     "assumptions": "Exact projective design of strength t>=4; no other hypotheses.",
+     "conclusions": "H^2 >= epsilon*(b_{d,2}+3/[8(d+1)(d+2)(d+3)]), where epsilon=1-|<a,b>|^2.",
+     "boundaries": "epsilon=0 trivial (both sides zero); epsilon=1 included.",
+     "nonvacuity": "Qubit exact 5-design constructed in the paper (hexagon on latitudes); designs of every strength exist.",
+     "why_useful": "Quantifies the uniform improvement over the sharp strength-three coefficient: positive for every d.",
+     "prerequisites": "Proposition 'four' (c2): since c>=1 the smaller correction coefficient is d m_4/320 = 3/[8(d+1)(d+2)(d+3)]."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Uniform gain at strength four over the third-order coefficient",
+     "statement": "Setup. A complex projective $t$-design in $\\mathbb C^d$ is a finite family of unit vectors $u_i$ with weights $\\pi_i>0$, $\\sum\\pi_i=1$, such that $\\sum_i\\pi_i\\phi_i^{\\otimes j}=\\mathbb E_{\\rm Haar}\\phi^{\\otimes j}$ for $1\\le j\\le t$, $\\phi_i=|u_i\\rangle\\langle u_i|$. For pure states $\\rho,\\sigma$ put $p_\\rho(i)=d\\pi_i\\,\\mathrm{tr}(\\rho\\phi_i)$, $\\epsilon=1-\\mathrm{tr}(\\rho\\sigma)$ and $H^2=\\sum_i(\\sqrt{p_\\rho(i)}-\\sqrt{p_\\sigma(i)})^2$. Let $b_{d,2}=\\frac{d+2}{4(d+1)}$. Claim: for all $d\\ge2$, $t\\ge4$, every $t$-design and all pure states, $H^2\\ge\\epsilon\\big(b_{d,2}+\\frac{3}{8(d+1)(d+2)(d+3)}\\big)$.",
+     "motivation": "Measuring with a fixed design separates two pure states at a rate governed by the coefficient of $\\epsilon$ in the Hellinger distance. This quantifies the uniform gain of strength four over the sharp third-order coefficient.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, as a corollary of their strength-four proposition, building on Yang, Xiao and Zhu.",
+     "contribution": "Since $c\\ge1$, the smaller of the two correction coefficients in the strength-four bound is $d\\,m_4/320=3/[8(d+1)(d+2)(d+3)]$, which bounds both terms below uniformly in $\\epsilon$."
+    },
+    "zh": {
+     "title": "强度为四时相对三阶系数的一致增益",
+     "statement": "设定。$\\mathbb C^d$ 中的复射影 $t$-设计是一族有限个单位向量 $u_i$ 及权重 $\\pi_i>0$、$\\sum\\pi_i=1$,使得对 $1\\le j\\le t$ 有 $\\sum_i\\pi_i\\phi_i^{\\otimes j}=\\mathbb E_{\\rm Haar}\\phi^{\\otimes j}$,$\\phi_i=|u_i\\rangle\\langle u_i|$。对纯态 $\\rho,\\sigma$,令 $p_\\rho(i)=d\\pi_i\\,\\mathrm{tr}(\\rho\\phi_i)$,$\\epsilon=1-\\mathrm{tr}(\\rho\\sigma)$,$H^2=\\sum_i(\\sqrt{p_\\rho(i)}-\\sqrt{p_\\sigma(i)})^2$。令 $b_{d,2}=\\frac{d+2}{4(d+1)}$。命题:对所有 $d\\ge2$、$t\\ge4$、任意 $t$-设计及任意纯态,$H^2\\ge\\epsilon\\big(b_{d,2}+\\frac{3}{8(d+1)(d+2)(d+3)}\\big)$。",
+     "motivation": "用固定的设计进行测量时,两纯态的可区分程度由 Hellinger 距离中 $\\epsilon$ 的系数刻画。这量化了强度四相对三阶最优系数的一致增益。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,作为其强度四命题的推论,基于 Yang、Xiao、Zhu。",
+     "contribution": "由于 $c\\ge1$,强度四下界中两个修正系数里较小者为 $d\\,m_4/320=3/[8(d+1)(d+2)(d+3)]$,它对任意 $\\epsilon$ 一致地给出下界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the strength-four bound is known.",
+     "zh": "在强度四下界之上的简短推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-1e9cafb2764147543bc7000a"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean states hell2 >= eps*(b2 d + 3/(8(d+1)(d+2)(d+3))) for d>=2, t>=4, any design and unit a,b, with b2 d = (d+2)/(4(d+1)). By the source, since c>=1 the smaller correction coefficient is d m4/320, and (2)_4 = 120 gives d m4/320 = 3/(8(d+1)(d+2)(d+3)). The statement is the uniform 'gain at least' claim and is not weaker or stronger. The issue raised in audit-1 (s3 uncovered) is resolved by this target."
+   },
+   "provenance": {
+    "whole_key": "ab65919147c35efdef8fbcd350c9d4a1af2018886c20f049d295af84cb2c2317",
+    "child_key": "250b8fb1494b73aa48e9d535204f5d3d6454b3fe86d13fadf58e5aadf744b03f",
+    "whole_proposal_sha256": "1cdfe18880d3d2e8e44b97ef1bbee04163f4387fd14c64c0195fa2b49d86018c",
+    "whole_audit_sha256": "deb70f7c4df4c02eaa3cfc74c422bbabdc7bdd47a9e590b79c208da79bb3e9c2",
+    "proposal_sha256": "a20f50ab73c5de38469ec45908931377a0e9ed6d07df123e188429195a9287b8",
+    "audit_sha256": "6002c2e29d2ce26eef8f35dd79bf619375fe6437c299997a10fe5a457a92aafd"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Qubit strength-four bound 163/480",
+   "reason": "trivial_specialization_of:c2"
+  }
+ ]
+}

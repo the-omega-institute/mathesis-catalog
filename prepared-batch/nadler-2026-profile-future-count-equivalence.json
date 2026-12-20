@@ -1,0 +1,359 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "nadler-2026-profile-future-count-equivalence",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25440612-counting-classes-in-nadler-s-profile-problem-by-depth-an-extension-of",
+  "revision": "a00637ac7e1fb9038b5c71f07d731b371d8f7e89",
+  "tree": "9a7ee85b9e5a8bdd2c770d0fdc77cc2666a5b2bb"
+ },
+ "archive_sha256": "7d8d9a44c30e35797d992a92f1b4c4da0a7314339e75a51800a9bc841298a936",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25440612\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25440613\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7528, \"sha256\": \"7d8d9a44c30e35797d992a92f1b4c4da0a7314339e75a51800a9bc841298a936\", \"url\": \"/api/v1/collected-papers/nadler-2026-profile-future-count-equivalence/files/source?version=2\"}, \"work\": \"nadler-2026-profile-future-count-equivalence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-d5a48d9fde3a183a377c5fc8",
+   "candidate": "c1",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e35a71fd1f0902f019c5e190c4baad0f03229c1ab228bb17c0063b4eb1125391",
+    "bytes": 12991,
+    "locator": "quote_1: bytes 7062..7130 sha256 cd68b397b5f816d43cd91c173868542f4146de583529ae8de41aee6e70a2846a"
+   },
+   "lean": "import Mathlib\n\n-- State space Ω_m (source §1): dagger = [], strictly increasing nonempty lists in {0..m-1},\n-- or such a list followed by its least missing nonnegative integer, smaller than the last entry.\ndef nadIsOmega (m : ℕ) (ω : List ℕ) : Prop :=\n  ω = [] ∨\n  ((∀ x ∈ ω, x < m) ∧ ω.Pairwise (· < ·)) ∨\n  (∃ (l : List ℕ) (c M : ℕ), l ≠ [] ∧ ω = l ++ [c] ∧ (∀ x ∈ l, x < m) ∧ l.Pairwise (· < ·) ∧\n    c ∉ l ∧ (∀ i, i < c → i ∈ l) ∧ l.getLast? = some M ∧ c < M)\n\n-- trim_m: truncation just before the first m (list kept if m absent).\ndef nadTrim (m : ℕ) (l : List ℕ) : List ℕ := l.takeWhile (fun x => x ≠ m)\n\n-- Child Φ_{m,j}(ω) from inserting the next maximum at site j.\ndef nadPhi (m j : ℕ) (ω : List ℕ) : List ℕ :=\n  if j = 0 then nadTrim m (0 :: ω.map (· + 1))\n  else nadTrim m ((ω.take j).map (· + 1) ++ [0])\n\n-- F_t(ω): number of walks of length t, recursion (rec) of the source.\ndef nadF (m : ℕ) : ℕ → List ℕ → ℕ\n  | 0, _ => 1\n  | t + 1, ω => ∑ j ∈ Finset.range ω.length, nadF m t (nadPhi m j ω)\n\n-- L_b(ω): length of the longest initial segment with all entries < b.\ndef nadL (b : ℕ) (ω : List ℕ) : ℕ := (ω.takeWhile (fun x => decide (x < b))).length\n\ndef wishpool_target_prop : Prop :=\n  ∀ m k : ℕ, 1 ≤ k → k ≤ m →\n    (((Set.image (fun ω : List ℕ => (fun t : Fin k => nadF m (t.val + 1) ω))\n        {ω | nadIsOmega m ω}).ncard : ℤ)\n      = ((m : ℤ) - k + 2) * (2 ^ k - 1) - k + 1)\n",
+   "target_sha256": "f2d496042059969ea2669e346d9778af3c08a719ec70fba2086c7ce740454be0",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f2d496042059969ea2669e346d9778af3c08a719ec70fba2086c7ce740454be0",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:00:06.367120227Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Omega_m: the dead state (empty list) together with the lists in {0,...,m-1} that are either nonempty strictly increasing, or a nonempty strictly increasing list followed by its least missing nonnegative integer, provided that integer is smaller than the last entry of the increasing list. trim_m truncates a list just before the first m (list unchanged if m absent). For a list omega=(d_1..d_l) the child at site j (0<=j<l) is Phi_{m,j}(omega)=trim_m(0,d_1+1,...,d_l+1) for j=0 and trim_m(d_1+1,...,d_j+1,0) for 1<=j<l. F_0=1, F_{t+1}(omega)=sum_{0<=j<l} F_t(Phi_{m,j}(omega)) (empty sum at the dead state), so F_1=l.",
+     "domains": "m, k natural numbers; omega ranges over Omega_m (lists of naturals); F_t natural-valued.",
+     "quantifiers": "For all m and all k with 1<=k<=m: the cardinality of the set {(F_1(omega),...,F_k(omega)) : omega in Omega_m} equals the stated number.",
+     "assumptions": "1<=k<=m only.",
+     "conclusions": "The number of distinct vectors (F_1,...,F_k) on Omega_m is (m-k+2)(2^k-1)-k+1.",
+     "boundaries": "k=m gives 2^{m+1}-m-1, the full number of profiles (Nadler Cor. 4); k=1 gives (m+1) distinct lengths. Both included.",
+     "nonvacuity": "Omega_m is nonempty and finite (contains the dead state); the paper reports for m=4 the class numbers 5,11,19,27 for k=1..4, matching the formula.",
+     "why_useful": "Quantifies exactly how many profile classes can be merged when only the first k counts are retained, extending He's separation theorem (k=m) and answering Nadler's merger question by depth.",
+     "prerequisites": "Lemma (He's comparison) relating F-vectors to the L-vectors; reconstruction of the profile from L_b; Nadler's state-space description."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Number of classes distinguished by the first k completion counts",
+     "statement": "Let $\\Omega_m$ be the dead state (the empty list) together with the nonempty lists in $\\{0,\\dots,m-1\\}$ that are strictly increasing, or a nonempty strictly increasing list followed by its least missing nonnegative integer, provided that integer is smaller than the last entry of the increasing list. Let $\\mathrm{trim}_m$ cut a list just before its first entry $m$ (unchanged if $m$ is absent). For $\\omega=(d_1,\\dots,d_l)$ the child at site $j$ is $\\Phi_{m,0}(\\omega)=\\mathrm{trim}_m(0,d_1+1,\\dots,d_l+1)$ and, for $1\\le j<l$, $\\Phi_{m,j}(\\omega)=\\mathrm{trim}_m(d_1+1,\\dots,d_j+1,0)$. Set $F_0=1$ and $F_{t+1}(\\omega)=\\sum_{0\\le j<l}F_t(\\Phi_{m,j}(\\omega))$ (an empty sum at the dead state), so $F_1=l$. Then for $1\\le k\\le m$, the number of distinct vectors $(F_1(\\omega),\\dots,F_k(\\omega))$ as $\\omega$ ranges over $\\Omega_m$ equals $(m-k+2)(2^k-1)-k+1$.",
+     "motivation": "Nadler's enumeration of 123-avoiding permutations with adjacent differences at most $m$ uses a finite set of profiles, and he asked whether profiles with the same future counting behaviour can be merged. This result says exactly how many classes remain when only the first $k$ counts are kept.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Zixuan He's Theorem 1 (the first $m$ counts separate all profiles, a negative answer to the merger question in Nadler's Remark 1 and §9.1) and on Nadler's state space and enumeration.",
+     "contribution": "The proof compares the count vectors lexicographically with the visible prefix-maximum lengths $L_b$ (via He's comparison), reconstructs a profile from those lengths, and counts the resulting distinct data. For $k=m$ the formula gives $2^{m+1}-m-1$, all profiles; for $k=1$ it gives $m+1$ distinct lengths."
+    },
+    "zh": {
+     "title": "前 k 个补全计数所区分的类的个数",
+     "statement": "设 $\\Omega_m$ 为死状态(空列表)以及取值于 $\\{0,\\dots,m-1\\}$ 的非空列表之集合,这些列表或者严格递增,或者是一个非空严格递增列表后接其最小缺失非负整数,且该整数小于该递增列表的末项。$\\mathrm{trim}_m$ 在列表第一个等于 $m$ 的项之前截断(无 $m$ 则不变)。对 $\\omega=(d_1,\\dots,d_l)$,位置 $j$ 处的子状态为 $\\Phi_{m,0}(\\omega)=\\mathrm{trim}_m(0,d_1+1,\\dots,d_l+1)$,以及当 $1\\le j<l$ 时 $\\Phi_{m,j}(\\omega)=\\mathrm{trim}_m(d_1+1,\\dots,d_j+1,0)$。令 $F_0=1$,$F_{t+1}(\\omega)=\\sum_{0\\le j<l}F_t(\\Phi_{m,j}(\\omega))$(死状态处为空和),故 $F_1=l$。则对 $1\\le k\\le m$,当 $\\omega$ 取遍 $\\Omega_m$ 时,不同向量 $(F_1(\\omega),\\dots,F_k(\\omega))$ 的个数等于 $(m-k+2)(2^k-1)-k+1$。",
+     "motivation": "Nadler 对相邻差至多为 $m$ 的 123-避免排列的计数使用了有限的轮廓集合,他问未来计数行为相同的轮廓能否合并。本结果精确给出只保留前 $k$ 个计数时剩余的类数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,建立在 Zixuan He 的定理 1(前 $m$ 个计数可区分所有轮廓,对 Nadler 注记 1 与 §9.1 中的合并问题给出否定回答)以及 Nadler 的状态空间与计数之上。",
+     "contribution": "证明通过 He 的比较引理,将计数向量按字典序与可见前缀最大值长度 $L_b$ 比较,由这些长度重构轮廓,并计数所得的不同数据。$k=m$ 时公式给出 $2^{m+1}-m-1$(全部轮廓);$k=1$ 时给出 $m+1$ 个不同长度。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the headline result with a clean closed-form statement and self-contained definitions.",
+     "zh": "这是主结果,公式简洁,定义自包含。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-f3ca626d6be482cc4cc84b7d"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "nadIsOmega, nadTrim, nadPhi (take j for 1<=j<l, 0::map(+1) for j=0) and nadF follow the source definitions and recursion (rec) directly, not the closed formula. The statement takes Set.ncard of the image into Fin k -> N (finite set) for 1<=k<=m and compares it in Z with ((m:Z)-k+2)*(2^k-1)-k+1, so there is no truncated subtraction."
+   },
+   "provenance": {
+    "whole_key": "30522858713937ab004d0d2904c816ec725e1f58dd6b3ac09fa9d426ffc1ed0b",
+    "child_key": "1dfd0d7d1e15df7ffe139ad77764664b34b135e0b069c9b77cdf541d78fe88a5",
+    "whole_proposal_sha256": "2b37b8c9a3773ee53acf77781bca9d9711a534c0e216156211b52195b831710d",
+    "whole_audit_sha256": "7ccfcdde46fa211dc82a2e3024d8a8d828898d62504d04444c41c86cef2bb441",
+    "proposal_sha256": "d05324c8bb0e38cf0f0ffc83bb5ca1f1af838a192ede0edd2b3c46a993be4141",
+    "audit_sha256": "68e411387a59b6cb6c44e86962da16e1a61619012cceef462f7ebec9c8025018"
+   }
+  },
+  {
+   "id": "direct-f3ca626d6be482cc4cc84b7d",
+   "candidate": "c2",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e35a71fd1f0902f019c5e190c4baad0f03229c1ab228bb17c0063b4eb1125391",
+    "bytes": 12991,
+    "locator": "quote_1: bytes 4447..4515 sha256 dc6d8f46b6450a237ecce4fc708d9b92264d27a12d0845ae1eb34c05ec804a47"
+   },
+   "lean": "import Mathlib\n\n-- State space Ω_m (source §1): dagger = [], strictly increasing nonempty lists in {0..m-1},\n-- or such a list followed by its least missing nonnegative integer, smaller than the last entry.\ndef nadIsOmega (m : ℕ) (ω : List ℕ) : Prop :=\n  ω = [] ∨\n  ((∀ x ∈ ω, x < m) ∧ ω.Pairwise (· < ·)) ∨\n  (∃ (l : List ℕ) (c M : ℕ), l ≠ [] ∧ ω = l ++ [c] ∧ (∀ x ∈ l, x < m) ∧ l.Pairwise (· < ·) ∧\n    c ∉ l ∧ (∀ i, i < c → i ∈ l) ∧ l.getLast? = some M ∧ c < M)\n\n-- trim_m: truncation just before the first m (list kept if m absent).\ndef nadTrim (m : ℕ) (l : List ℕ) : List ℕ := l.takeWhile (fun x => x ≠ m)\n\n-- Child Φ_{m,j}(ω) from inserting the next maximum at site j.\ndef nadPhi (m j : ℕ) (ω : List ℕ) : List ℕ :=\n  if j = 0 then nadTrim m (0 :: ω.map (· + 1))\n  else nadTrim m ((ω.take j).map (· + 1) ++ [0])\n\n-- F_t(ω): number of walks of length t, recursion (rec) of the source.\ndef nadF (m : ℕ) : ℕ → List ℕ → ℕ\n  | 0, _ => 1\n  | t + 1, ω => ∑ j ∈ Finset.range ω.length, nadF m t (nadPhi m j ω)\n\n-- L_b(ω): length of the longest initial segment with all entries < b.\ndef nadL (b : ℕ) (ω : List ℕ) : ℕ := (ω.takeWhile (fun x => decide (x < b))).length\n\n-- Histories W_t(ω): sequences of sites along a walk of length t.\ndef nadW (m : ℕ) : ℕ → List ℕ → Set (List ℕ)\n  | 0, _ => {[]}\n  | t + 1, ω => {h | ∃ j, j < ω.length ∧ ∃ h', h' ∈ nadW m t (nadPhi m j ω) ∧ h = j :: h'}\n\ndef nadFV (m k : ℕ) (ω : List ℕ) : List ℕ := (List.range k).map (fun t => nadF m (t + 1) ω)\ndef nadLV (m k : ℕ) (ω : List ℕ) : List ℕ := (List.range k).map (fun s => nadL (m - s) ω)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m k : ℕ, 1 ≤ k → k ≤ m →\n    (∀ x y : List ℕ, nadIsOmega m x → nadIsOmega m y →\n      ((nadFV m k x < nadFV m k y ↔ nadLV m k x < nadLV m k y) ∧\n       (nadFV m k x = nadFV m k y ↔ nadLV m k x = nadLV m k y))) ∧\n    (∀ x y : List ℕ, nadIsOmega m x → nadIsOmega m y → ∀ r, r < k →\n      ((∀ s, s < r → nadF m (s + 1) x = nadF m (s + 1) y) ↔\n        (∀ s, s < r → nadL (m - s) x = nadL (m - s) y)) ∧\n      ((∀ s, s < r → nadF m (s + 1) x = nadF m (s + 1) y) →\n        ((nadF m (r + 1) x < nadF m (r + 1) y ↔ nadL (m - r) x < nadL (m - r) y) ∧\n         (nadF m (r + 1) x < nadF m (r + 1) y →\n           (∀ t, t ≤ r → nadW m t x = nadW m t y) ∧ nadW m (r + 1) x ⊂ nadW m (r + 1) y)))) ∧\n    (k = m →\n      (∀ x y : List ℕ, nadIsOmega m x → nadIsOmega m y →\n        (nadFV m m x = nadFV m m y → x = y) ∧ (nadLV m m x = nadLV m m y → x = y)) ∧\n      (∀ j, j < m → ∃ x y : List ℕ, nadIsOmega m x ∧ nadIsOmega m y ∧ x ≠ y ∧\n        nadFV m j x = nadFV m j y))\n",
+   "target_sha256": "19f34cf9bdf8ada95f715c2bd6738da3ef18558e72cfaac622118a6ae8744b58",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "19f34cf9bdf8ada95f715c2bd6738da3ef18558e72cfaac622118a6ae8744b58",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:00:12.767380176Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Omega_m, Phi_{m,j}, F_t as in the main class-count result. L_b(omega) (0<=b<=m) is the length of the longest initial segment of omega with all entries strictly below b. A history records the sites chosen along a walk; W_0={empty history}, W_{t+1}(omega)= {j::h : 0<=j<l, h in W_t(Phi_{m,j}(omega))}, so |W_t|=F_t.",
+     "domains": "m,k naturals, 1<=k<=m; x,y in Omega_m; r a natural coordinate index (0-based, depth r+1).",
+     "quantifiers": "For all m, 1<=k<=m, for all x,y in Omega_m: the lexicographic comparisons of (F_1..F_k) and (L_m,...,L_{m-k+1}) agree (both < and =); for each 0<=r<k, agreement on the first r coordinates holds for F iff for L, and then (F_{r+1} x < F_{r+1} y iff L_{m-r} x < L_{m-r} y) and if so the histories agree at all depths <=r and W_{r+1}(x) is a proper subset of W_{r+1}(y).",
+     "assumptions": "1<=k<=m; x,y in Omega_m.",
+     "conclusions": "Same lexicographic order including ties; first differences at the same coordinate; histories agree at earlier depths and at the first difference the smaller count corresponds to a proper subset of histories; for k=m either vector determines the profile and no shorter initial segment (any length j<m) suffices.",
+     "boundaries": "Ties included; k=m sharpness: for j<m a pair of distinct profiles with equal first j counts exists ((1) and (0) for m>=2; dead state and (0) for m=1 with j=0). Depth-zero (j=0) segment included.",
+     "nonvacuity": "Omega_m has distinct profiles; the paper's example m=4: (0,3,1),(1,3,0) have equal (L_4,L_3,L_2) and are separated by F_4 only.",
+     "why_useful": "Reduces the comparison of completion counts to explicit prefix lengths, the engine for counting classes and for showing the first m counts are needed and sufficient.",
+     "prerequisites": "Recursion for L_b of children (formula (child)), monotonicity of g_j, reconstruction of the running maxima from the L_b."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "He's comparison: completion counts and prefix lengths give the same lexicographic order",
+     "statement": "Let $\\Omega_m$, $\\Phi_{m,j}$, $F_t$ be as in the class-count result (dead state = empty list; $F_0=1$, $F_{t+1}(\\omega)=\\sum_{0\\le j<l}F_t(\\Phi_{m,j}(\\omega))$). Let $L_b(\\omega)$ ($0\\le b\\le m$) be the length of the longest initial segment of $\\omega$ with all entries strictly below $b$. A history records the sites chosen along a walk: $W_0=\\{\\text{empty history}\\}$, $W_{t+1}(\\omega)=\\{j::h: 0\\le j<l,\\ h\\in W_t(\\Phi_{m,j}(\\omega))\\}$, so $|W_t|=F_t$. For $1\\le k\\le m$ and $x,y\\in\\Omega_m$: the lexicographic comparisons (both $<$ and $=$) of $(F_1,\\dots,F_k)$ and of $(L_m,\\dots,L_{m-k+1})$ agree. More precisely, for each $0\\le r<k$, the first $r$ coordinates agree for $F$ iff they agree for $L$; in that case $F_{r+1}(x)<F_{r+1}(y)$ iff $L_{m-r}(x)<L_{m-r}(y)$, and then the histories agree at all depths $\\le r$ and $W_{r+1}(x)$ is a proper subset of $W_{r+1}(y)$. For $k=m$ either vector determines the profile, and for every $j<m$ there are distinct profiles with equal first $j$ counts.",
+     "motivation": "Reducing the comparison of completion counts to explicit prefix lengths is the engine for counting classes and for showing that the first $m$ counts are both needed and sufficient.",
+     "credit": "Haobo Ma and Wenlin Zhang give a recursive proof of an argument of Zixuan He (Section 4 and Appendix A of the note).",
+     "contribution": "The proof uses the recursion for $L_b$ of children and monotonicity of the associated maps to show that the first difference of $F$-vectors occurs at the same coordinate as that of $L$-vectors, with history inclusion. The running maxima are reconstructed from the $L_b$, giving injectivity for $k=m$; sharpness is shown by explicit pairs such as $(1)$ and $(0)$."
+    },
+    "zh": {
+     "title": "He 的比较引理:补全计数与前缀长度诱导相同的字典序",
+     "statement": "设 $\\Omega_m$、$\\Phi_{m,j}$、$F_t$ 同类数结果(死状态为空列表;$F_0=1$,$F_{t+1}(\\omega)=\\sum_{0\\le j<l}F_t(\\Phi_{m,j}(\\omega))$)。令 $L_b(\\omega)$($0\\le b\\le m$)为 $\\omega$ 中所有项严格小于 $b$ 的最长初始段的长度。历史记录沿路径所选位置:$W_0=\\{\\text{空历史}\\}$,$W_{t+1}(\\omega)=\\{j::h: 0\\le j<l,\\ h\\in W_t(\\Phi_{m,j}(\\omega))\\}$,故 $|W_t|=F_t$。对 $1\\le k\\le m$ 及 $x,y\\in\\Omega_m$:$(F_1,\\dots,F_k)$ 与 $(L_m,\\dots,L_{m-k+1})$ 的字典序比较($<$ 与 $=$)一致。更精确地,对每个 $0\\le r<k$,前 $r$ 个坐标对 $F$ 相等当且仅当对 $L$ 相等;此时 $F_{r+1}(x)<F_{r+1}(y)$ 当且仅当 $L_{m-r}(x)<L_{m-r}(y)$,并且历史在深度 $\\le r$ 处一致,$W_{r+1}(x)$ 是 $W_{r+1}(y)$ 的真子集。当 $k=m$ 时任一向量决定轮廓,且对每个 $j<m$ 存在前 $j$ 个计数相同的不同轮廓。",
+     "motivation": "把补全计数的比较化为显式的前缀长度,是计数类的个数以及证明前 $m$ 个计数既必要又充分的核心工具。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 给出了 Zixuan He 一个论证的递归证明(见该短文第 4 节与附录 A)。",
+     "contribution": "证明利用子状态的 $L_b$ 递推及相关映射的单调性,说明 $F$ 向量与 $L$ 向量在同一坐标处首次出现差异,并伴随历史包含关系。由 $L_b$ 重构运行最大值,从而得 $k=m$ 时的单射性;尖锐性由 $(1)$ 与 $(0)$ 等显式例子给出。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the technical engine of the paper, with a multi-part statement and an inductive proof.",
+     "zh": "这是全文的技术核心,陈述多部分且证明需归纳。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The lexicographic order on equal-length lists (<) and the equality comparisons are stated for nadFV and nadLV, with L_{m-s} for s<k<=m exact. Histories nadW follow the source recursion. The earlier-depth agreement (t<=r) and proper-subset conclusions are encoded. The k=m injectivity and the sharpness witnesses for every j<m (including j=0 at m=1) match the lemma's last sentence."
+   },
+   "provenance": {
+    "whole_key": "30522858713937ab004d0d2904c816ec725e1f58dd6b3ac09fa9d426ffc1ed0b",
+    "child_key": "f65ba98201dff6a1127dc7cc4f08534312232884e38a6fb0c4e0d080453d2d0e",
+    "whole_proposal_sha256": "2b37b8c9a3773ee53acf77781bca9d9711a534c0e216156211b52195b831710d",
+    "whole_audit_sha256": "7ccfcdde46fa211dc82a2e3024d8a8d828898d62504d04444c41c86cef2bb441",
+    "proposal_sha256": "a5205e89ba13e3f7c3ae544a814440ce04347dcd1db97465429980662166910f",
+    "audit_sha256": "aaef25b7671e0dcd06c34302cc8a007cc4616e12874a750392da1040ce58237a"
+   }
+  },
+  {
+   "id": "direct-aa8e9252039d87142d018011",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e35a71fd1f0902f019c5e190c4baad0f03229c1ab228bb17c0063b4eb1125391",
+    "bytes": 12991,
+    "locator": "quote_1: bytes 8239..8292 sha256 23a016f12eb7645dabbf906c284f50dc988ca83461648970ca650810bc3cd91f"
+   },
+   "lean": "import Mathlib\n\n-- State space Ω_m (source §1): dagger = [], strictly increasing nonempty lists in {0..m-1},\n-- or such a list followed by its least missing nonnegative integer, smaller than the last entry.\ndef nadIsOmega (m : ℕ) (ω : List ℕ) : Prop :=\n  ω = [] ∨\n  ((∀ x ∈ ω, x < m) ∧ ω.Pairwise (· < ·)) ∨\n  (∃ (l : List ℕ) (c M : ℕ), l ≠ [] ∧ ω = l ++ [c] ∧ (∀ x ∈ l, x < m) ∧ l.Pairwise (· < ·) ∧\n    c ∉ l ∧ (∀ i, i < c → i ∈ l) ∧ l.getLast? = some M ∧ c < M)\n\n-- L_b(ω): length of the longest initial segment with all entries < b.\ndef nadL (b : ℕ) (ω : List ℕ) : ℕ := (ω.takeWhile (fun x => decide (x < b))).length\n\n-- Class of ω: profiles with the same (L_m, ..., L_q), q = m-k+1 (the \"list\" of the source).\n-- a = L_q(ω); S nonempty iff a < L_m(ω) = length.\ndef wishpool_target_prop : Prop :=\n  ∀ m k : ℕ, 1 ≤ k → k ≤ m → ∀ ω : List ℕ, nadIsOmega m ω →\n    (({ω' | nadIsOmega m ω' ∧ ∀ b, m - k + 1 ≤ b → b ≤ m → nadL b ω' = nadL b ω}.ncard : ℤ)\n      = if nadL (m - k + 1) ω < nadL m ω then ((m - k + 1).choose (nadL (m - k + 1) ω) : ℤ)\n        else if nadL (m - k + 1) ω = 0 then 1\n        else ((m - k + 2).choose (nadL (m - k + 1) ω) : ℤ) - 1)\n",
+   "target_sha256": "f7deeb4eb5d54233f139f88c370154f16dfa8243a43d8ebbc367b27b4ecc0e6d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f7deeb4eb5d54233f139f88c370154f16dfa8243a43d8ebbc367b27b4ecc0e6d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:00:19.393668226Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Omega_m, L_b as before. With q=m-k+1, the list of an omega is max(q-1,M_i) for the running maxima M_i of omega, determined equivalently by (L_m,...,L_q). a is the length of its initial block of q-1's, i.e. a=L_q(omega); S is the set of higher entries (in {q..m-1}); S is nonempty iff a<L_m(omega)=length of omega.",
+     "domains": "m,k naturals with 1<=k<=m, q=m-k+1; omega in Omega_m.",
+     "quantifiers": "For all m, 1<=k<=m, all omega in Omega_m: the number of omega' in Omega_m with L_b(omega')=L_b(omega) for all q<=b<=m equals the stated case value.",
+     "assumptions": "1<=k<=m; the list occurs (omega in Omega_m).",
+     "conclusions": "The class has C(q,a) elements if S is nonempty, 1 if S is empty and a=0, and C(q+1,a)-1 if S is empty and a>0.",
+     "boundaries": "a=0 with S empty is the dead state (size 1); a=q included; a>0 with S empty counts increasing profiles plus descents.",
+     "nonvacuity": "Example in the paper: m=4,k=3,q=2, list (1,3,3) has a=1, S={3}, class {(0,3,1),(1,3,0)} of size C(2,1)=2.",
+     "why_useful": "Gives the exact sizes of the merged classes, completing the class-count theorem.",
+     "prerequisites": "Class-count theorem's parametrization by (a,S); missing-value criterion for descents."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sizes of the classes of profiles with equal first k counts",
+     "statement": "Let $\\Omega_m$ and $L_b$ be as in the comparison lemma. Fix $1\\le k\\le m$ and $q=m-k+1$. For $\\omega\\in\\Omega_m$, its list is $\\max(q-1,M_i)$ for the running maxima $M_i$ of $\\omega$ (determined equivalently by $(L_m,\\dots,L_q)$). Let $a=L_q(\\omega)$, the length of the initial block of $q-1$'s, and let $S$ be the set of higher entries (in $\\{q,\\dots,m-1\\}$); $S$ is nonempty iff $a<L_m(\\omega)$, the length of $\\omega$. The class of $\\omega$ is the set of $\\omega'\\in\\Omega_m$ with $L_b(\\omega')=L_b(\\omega)$ for all $q\\le b\\le m$. Its size is $\\binom{q}{a}$ if $S\\neq\\emptyset$; $1$ if $S=\\emptyset$ and $a=0$ (the dead state); and $\\binom{q+1}{a}-1$ if $S=\\emptyset$ and $a>0$.",
+     "motivation": "Together with the class count, the sizes describe exactly how profiles merge when only the first $k$ counts are retained.",
+     "credit": "Haobo Ma and Wenlin Zhang.",
+     "contribution": "By the comparison lemma, the class of equal $F_1,\\dots,F_k$ coincides with the class of equal $L_m,\\dots,L_q$. The class is then parametrized by $(a,S)$, and its members are counted using the missing-value criterion for descents. Example: $m=4$, $k=3$, list $(1,3,3)$ has class $\\{(0,3,1),(1,3,0)\\}$ of size $2$."
+    },
+    "zh": {
+     "title": "前 k 个计数相同的轮廓类的大小",
+     "statement": "设 $\\Omega_m$ 与 $L_b$ 同比较引理。固定 $1\\le k\\le m$,$q=m-k+1$。对 $\\omega\\in\\Omega_m$,其列表为 $\\max(q-1,M_i)$,其中 $M_i$ 为 $\\omega$ 的运行最大值(等价地由 $(L_m,\\dots,L_q)$ 决定)。令 $a=L_q(\\omega)$,即开头一段 $q-1$ 的长度,$S$ 为较大项(取值于 $\\{q,\\dots,m-1\\}$)之集合;$S$ 非空当且仅当 $a<L_m(\\omega)$(即 $\\omega$ 的长度)。$\\omega$ 的类是所有满足对一切 $q\\le b\\le m$ 有 $L_b(\\omega')=L_b(\\omega)$ 的 $\\omega'\\in\\Omega_m$ 之集合。其大小为:$S\\neq\\emptyset$ 时 $\\binom{q}{a}$;$S=\\emptyset$ 且 $a=0$(死状态)时 $1$;$S=\\emptyset$ 且 $a>0$ 时 $\\binom{q+1}{a}-1$。",
+     "motivation": "结合类的个数,类的大小精确刻画了只保留前 $k$ 个计数时轮廓如何合并。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。",
+     "contribution": "由比较引理,$F_1,\\dots,F_k$ 相同的类与 $L_m,\\dots,L_q$ 相同的类一致。该类由 $(a,S)$ 参数化,并利用下降的缺失值判据计数其成员。例:$m=4$,$k=3$,列表 $(1,3,3)$ 的类为 $\\{(0,3,1),(1,3,0)\\}$,大小为 $2$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A refinement of the class count that needs the comparison lemma and a combinatorial case analysis.",
+     "zh": "是类个数结果的细化,需比较引理和组合情形分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-d5a48d9fde3a183a377c5fc8"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-f3ca626d6be482cc4cc84b7d"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The three cases are C(q,a) if a<L_m, 1 if a=0 with S empty, and C(q+1,a)-1 otherwise, cast in Z so the -1 is not truncated. The quantification over all omega in Omega_m with q=m-k+1 covers every list that occurs. The class set is finite, so ncard is faithful."
+   },
+   "provenance": {
+    "whole_key": "30522858713937ab004d0d2904c816ec725e1f58dd6b3ac09fa9d426ffc1ed0b",
+    "child_key": "6207ff568cfe81a398bc5095b324175ee35c5c5b2eeb6ee3280011e874eeb653",
+    "whole_proposal_sha256": "2b37b8c9a3773ee53acf77781bca9d9711a534c0e216156211b52195b831710d",
+    "whole_audit_sha256": "7ccfcdde46fa211dc82a2e3024d8a8d828898d62504d04444c41c86cef2bb441",
+    "proposal_sha256": "b382bb05fbfc7cb4901d3b2e66b55042d452ddd819d290b7bf496f7736d3e546",
+    "audit_sha256": "36ab818c8c27e30e685670f029c04ecdc5f1964402cb182281afeb108d825212"
+   }
+  },
+  {
+   "id": "direct-a4f0f075f8f9fd926c1457e9",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e35a71fd1f0902f019c5e190c4baad0f03229c1ab228bb17c0063b4eb1125391",
+    "bytes": 12991,
+    "locator": "quote_1: bytes 10092..10140 sha256 3185568ca6a7560ca2cfb157e27c5d62e72807b9012a25f0ff13e237876fbc61"
+   },
+   "lean": "import Mathlib\n\n-- State space Ω_m (source §1): dagger = [], strictly increasing nonempty lists in {0..m-1},\n-- or such a list followed by its least missing nonnegative integer, smaller than the last entry.\ndef nadIsOmega (m : ℕ) (ω : List ℕ) : Prop :=\n  ω = [] ∨\n  ((∀ x ∈ ω, x < m) ∧ ω.Pairwise (· < ·)) ∨\n  (∃ (l : List ℕ) (c M : ℕ), l ≠ [] ∧ ω = l ++ [c] ∧ (∀ x ∈ l, x < m) ∧ l.Pairwise (· < ·) ∧\n    c ∉ l ∧ (∀ i, i < c → i ∈ l) ∧ l.getLast? = some M ∧ c < M)\n\n-- trim_m: truncation just before the first m (list kept if m absent).\ndef nadTrim (m : ℕ) (l : List ℕ) : List ℕ := l.takeWhile (fun x => x ≠ m)\n\n-- Child Φ_{m,j}(ω) from inserting the next maximum at site j.\ndef nadPhi (m j : ℕ) (ω : List ℕ) : List ℕ :=\n  if j = 0 then nadTrim m (0 :: ω.map (· + 1))\n  else nadTrim m ((ω.take j).map (· + 1) ++ [0])\n\n-- F_t(ω): number of walks of length t, recursion (rec) of the source.\ndef nadF (m : ℕ) : ℕ → List ℕ → ℕ\n  | 0, _ => 1\n  | t + 1, ω => ∑ j ∈ Finset.range ω.length, nadF m t (nadPhi m j ω)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m k : ℕ, 1 ≤ k → k ≤ m →\n    (∃ rows : Fin (k + 1) → List ℕ, (∀ i, nadIsOmega m (rows i)) ∧\n      Matrix.det (Matrix.of fun (i j : Fin (k + 1)) => (nadF m j.val (rows i) : ℤ)) = 1) ∧\n    (∀ (K : Type) [Field K],\n      (∀ r : ℕ, (∃ (U : Matrix {ω : List ℕ // nadIsOmega m ω} (Fin r) K)\n            (V : Matrix (Fin r) (Fin (k + 1)) K),\n          U * V = Matrix.of fun (ω : {ω : List ℕ // nadIsOmega m ω}) (t : Fin (k + 1)) =>\n            (nadF m t.val ω.1 : K)) → k + 1 ≤ r) ∧\n      ∃ (U : Matrix {ω : List ℕ // nadIsOmega m ω} (Fin (k + 1)) K)\n        (V : Matrix (Fin (k + 1)) (Fin (k + 1)) K),\n        U * V = Matrix.of fun (ω : {ω : List ℕ // nadIsOmega m ω}) (t : Fin (k + 1)) =>\n          (nadF m t.val ω.1 : K))\n",
+   "target_sha256": "d60d2c5a238d443b0f68820882187c2c879d6d839065b0d03dab384f48a5fd83",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d60d2c5a238d443b0f68820882187c2c879d6d839065b0d03dab384f48a5fd83",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:00:25.956087598Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "B_k is the integer matrix (F_t(omega)) with rows omega in Omega_m and columns t=0..k, F_t as in the class-count result. A factorization over a field K is B_k = U V with U a (rows x r) and V an (r x (k+1)) matrix over K; r is its inner dimension.",
+     "domains": "m,k naturals, 1<=k<=m; K any field; r natural.",
+     "quantifiers": "For all m, 1<=k<=m: there exist k+1 rows of Omega_m such that the (k+1)x(k+1) submatrix on all columns has determinant 1; and for every field K, every factorization of B_k over K has inner dimension >=k+1 and one with inner dimension k+1 exists.",
+     "assumptions": "1<=k<=m only.",
+     "conclusions": "B_k has a minor of order k+1 with determinant one; consequently the least inner dimension of a factorization of B_k over any field is k+1.",
+     "boundaries": "Column t=0 (F_0=1) included; rows are the dead state and the singletons (m-1),...,(m-k); factorization B_k = B_k I_{k+1} attains the bound.",
+     "nonvacuity": "Omega_m contains the dead state and singletons (m-1)..(m-k) used in the proof (k<=m); matrix has rows for every profile.",
+     "why_useful": "Shows the first k+1 columns of count data are linearly independent, so a linear model recovering counts needs dimension k+1.",
+     "prerequisites": "The comparison lemma (singleton count differences exactly one at depth r)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unimodular minor of the completion-count matrix and minimal factorization dimension",
+     "statement": "Let $\\Omega_m$ and $F_t$ be as in the class-count result. For $1\\le k\\le m$ let $B_k$ be the integer matrix $(F_t(\\omega))$ with rows indexed by $\\omega\\in\\Omega_m$ and columns $t=0,\\dots,k$. Then $B_k$ has a $(k+1)\\times(k+1)$ minor (on all columns $0,\\dots,k$) with determinant $1$. Consequently, for every field $K$, every factorization $B_k=UV$ over $K$ with $U$ of size (rows)$\\times r$ and $V$ of size $r\\times(k+1)$ has $r\\ge k+1$, and one with $r=k+1$ exists; so the minimal factorization dimension is $k+1$.",
+     "motivation": "It shows the first $k+1$ columns of count data are linearly independent, so any linear model recovering these counts needs dimension $k+1$.",
+     "credit": "Haobo Ma and Wenlin Zhang.",
+     "contribution": "The rows used are the dead state and the singletons $(m-1),\\dots,(m-k)$; the comparison lemma shows their count differences are exactly one at the relevant depth, making the minor triangular with determinant one. The trivial factorization $B_k=B_kI_{k+1}$ attains the bound."
+    },
+    "zh": {
+     "title": "补全计数矩阵的幺模子式与最小分解维数",
+     "statement": "设 $\\Omega_m$ 与 $F_t$ 同类数结果。对 $1\\le k\\le m$,令 $B_k$ 为整数矩阵 $(F_t(\\omega))$,行由 $\\omega\\in\\Omega_m$ 索引,列为 $t=0,\\dots,k$。则 $B_k$ 有一个(取全部列 $0,\\dots,k$ 的)$(k+1)\\times(k+1)$ 子式,其行列式为 $1$。因此对任意域 $K$,$K$ 上任一分解 $B_k=UV$($U$ 为(行数)$\\times r$,$V$ 为 $r\\times(k+1)$)满足 $r\\ge k+1$,且存在 $r=k+1$ 的分解;故最小分解维数为 $k+1$。",
+     "motivation": "这说明计数数据的前 $k+1$ 列线性无关,因而任何恢复这些计数的线性模型至少需要维数 $k+1$。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。",
+     "contribution": "所用的行为死状态与单元素列表 $(m-1),\\dots,(m-k)$;比较引理表明它们在相应深度的计数之差恰为一,使该子式为三角形且行列式为 $1$。平凡分解 $B_k=B_kI_{k+1}$ 达到下界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A self-contained linear-algebra consequence once the comparison lemma is available.",
+     "zh": "在比较引理之下是自包含的线性代数推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-f3ca626d6be482cc4cc84b7d"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Existence of k+1 rows in Omega_m with det of the integer matrix (F_t(row_i)), columns 0..k, equal to 1 matches the minor claim. The factorization statement quantifies over every field K and every r, and gives the lower bound k+1<=r together with an inner dimension k+1 factorization, which is exactly 'least inner dimension is k+1'. The rows of B_k are indexed by the subtype of Omega_m, as in the source."
+   },
+   "provenance": {
+    "whole_key": "30522858713937ab004d0d2904c816ec725e1f58dd6b3ac09fa9d426ffc1ed0b",
+    "child_key": "61e5a6e37e76521701a86cf7d82fee0bc082b2b2f4a5c0065b38411ab1e08627",
+    "whole_proposal_sha256": "2b37b8c9a3773ee53acf77781bca9d9711a534c0e216156211b52195b831710d",
+    "whole_audit_sha256": "7ccfcdde46fa211dc82a2e3024d8a8d828898d62504d04444c41c86cef2bb441",
+    "proposal_sha256": "87c3bf98b61a686e2de31e43c9ef6b74a9d85dd11234a66093af7c827c98f6eb",
+    "audit_sha256": "c82ead5711ef4f897f33a977b6d896622e2e04f8f21d49b956c561f7ea557799"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

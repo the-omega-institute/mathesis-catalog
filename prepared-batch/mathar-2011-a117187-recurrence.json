@@ -1,0 +1,348 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mathar-2011-a117187-recurrence",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25440610-sharp-order-and-degree-bounds-for-mathar-s-conjectured-recurrence-on-barry",
+  "revision": "6808219b1dc028cba1114340ebd7f6acad1e3551",
+  "tree": "eef32f302a2f5ac1bccc1b73397839530bce2dcb"
+ },
+ "archive_sha256": "da0767cf00720b2bab20a2f4df99c87ee5e95f73de6c7c83aa5a6626275c5e70",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25440610\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25440611\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11768, \"sha256\": \"da0767cf00720b2bab20a2f4df99c87ee5e95f73de6c7c83aa5a6626275c5e70\", \"url\": \"/api/v1/collected-papers/mathar-2011-a117187-recurrence/files/source?version=3\"}, \"work\": \"mathar-2011-a117187-recurrence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-12bbe8f69a7bee30822986d1",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "2af65d702610565aa430d37dc25a6b867b911cef4ecb3cd893bb258741dcd608",
+    "bytes": 19354,
+    "locator": "quote_1: bytes 3065..3129 sha256 9924ec86e7a9cbb572977c627d7297dd04dd58c3ff2fb699359c988e474e2ec4; quote_2: bytes 3016..3049 sha256 9dc32a53cebb2638ed368d2c2b5979b915fc7a7b36fd7befd347f731cb45e44f"
+   },
+   "lean": "import Mathlib\n\n-- Catalan series C(t)=sum_m (1/(m+1)) binom(2m,m) t^m, evaluated at t = x^2 (source Section 1)\nnoncomputable def catSq : PowerSeries ℚ :=\n  PowerSeries.mk fun n => if 2 ∣ n then (Nat.centralBinom (n / 2) : ℚ) / ((n / 2 : ℕ) + 1) else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ A S : PowerSeries ℚ,\n    PowerSeries.constantCoeff S = 1 → S * S = 1 - 4 * PowerSeries.X ^ 2 →\n    A * ((1 - PowerSeries.X ^ 2 * catSq) * S) = (1 + PowerSeries.X) * catSq →\n    (∀ m : ℕ, PowerSeries.coeff (2 * m) A = (Nat.choose (2 * m + 2) m : ℚ) ∧\n              PowerSeries.coeff (2 * m + 1) A = (Nat.choose (2 * m + 2) m : ℚ)) ∧\n    (∀ n : ℕ, 3 ≤ n →\n      ((n : ℚ) + 4) * (31 * n - 12) * PowerSeries.coeff n A\n      + (37 * (n : ℚ) ^ 2 + 24 * n - 156) * PowerSeries.coeff (n - 1) A\n      - 4 * (31 * (n : ℚ) ^ 2 + 81 * n + 24) * PowerSeries.coeff (n - 2) A\n      - 4 * (37 * (n : ℚ) + 24) * (n - 1) * PowerSeries.coeff (n - 3) A = 0)\n",
+   "target_sha256": "ffd973e0fe24be4c6186dee459133a37486560012215f911052fc9d7fe7d6506",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ffd973e0fe24be4c6186dee459133a37486560012215f911052fc9d7fe7d6506",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:56:19.944957213Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C(t)=sum_{m>=0} (1/(m+1)) binom(2m,m) t^m is the Catalan series. a_n=[x^n]A(x) with A(x)=(1+x)C(x^2)/((1-x^2 C(x^2)) sqrt(1-4x^2)), where the radical is the formal square root with constant term 1.",
+     "domains": "m, n natural numbers; a_n rational (in fact integer) coefficients of a formal power series.",
+     "quantifiers": "For all m>=0: a_{2m}=a_{2m+1}=binom(2m+2,m). For all n>=3: the four-term relation holds.",
+     "assumptions": "A is the formal power series defined above; no other hypotheses.",
+     "conclusions": "a_{2m}=a_{2m+1}=binom(2m+2,m) for all m>=0, and (n+4)(31n-12)a_n+(37n^2+24n-156)a_{n-1}-4(31n^2+81n+24)a_{n-2}-4(37n+24)(n-1)a_{n-3}=0 for all n>=3.",
+     "boundaries": "Recurrence is claimed from n=3 (uses a_0); n=3 is included. m=0 gives a_0=a_1=1.",
+     "nonvacuity": "The series A is uniquely determined (the denominator is a unit), e.g. a_0=a_1=binom(2,0)=1, a_2=a_3=binom(4,1)=4; the source checks the recurrence numerically through degree 257.",
+     "why_useful": "Proves Mathar's conjecture in OEIS A117187 and gives a closed form for the sequence.",
+     "prerequisites": "C=1+tC^2, (1-2tC)C'=C^2, uniqueness of formal square roots in Z[[t]], ratio b_m/b_{m-1}, Mathar's A001791 recurrence."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Paired coefficients and Mathar's four-term recurrence for A117187",
+     "statement": "Let $C(t)=\\sum_{m\\ge0}\\frac{1}{m+1}\\binom{2m}{m}t^m$ be the Catalan series, and let $\\sqrt{1-4x^2}$ denote the formal square root with constant term $1$. Define the formal power series $A(x)=\\dfrac{(1+x)\\,C(x^2)}{\\bigl(1-x^2C(x^2)\\bigr)\\sqrt{1-4x^2}}=\\sum_{n\\ge0}a_nx^n$ (the denominator is a unit, so $A$ is uniquely determined). Then (i) $a_{2m}=a_{2m+1}=\\binom{2m+2}{m}$ for all $m\\ge0$ (so $a_0=a_1=1$, $a_2=a_3=4$), and (ii) for all $n\\ge3$: $(n+4)(31n-12)a_n+(37n^2+24n-156)a_{n-1}-4(31n^2+81n+24)a_{n-2}-4(37n+24)(n-1)a_{n-3}=0.$",
+     "motivation": "The sequence A117187 (diagonal sums of Barry's Catalan array) in the OEIS carried a conjectured four-term recurrence with quadratic coefficients. Proving it also yields a closed form for the sequence.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The recurrence is a conjecture of R. J. Mathar in OEIS A117187; the generating function comes from P. Barry.",
+     "contribution": "The proof first shows that the coefficients are paired, $a_{2m}=a_{2m+1}=\\binom{2m+2}{m}$, using the Catalan identities $C=1+tC^2$ and $(1-2tC)C'=C^2$ and uniqueness of formal square roots. The recurrence is then reduced to the ratio of consecutive binomial coefficients $b_m/b_{m-1}$ and to a known recurrence for the sequence A001791, and checked for the even and odd indices separately."
+    },
+    "zh": {
+     "title": "A117187 的系数成对相等与 Mathar 四项递推",
+     "statement": "设 $C(t)=\\sum_{m\\ge0}\\frac{1}{m+1}\\binom{2m}{m}t^m$ 为 Catalan 级数，$\\sqrt{1-4x^2}$ 表示常数项为 $1$ 的形式平方根。定义形式幂级数 $A(x)=\\dfrac{(1+x)\\,C(x^2)}{\\bigl(1-x^2C(x^2)\\bigr)\\sqrt{1-4x^2}}=\\sum_{n\\ge0}a_nx^n$（分母是单位，故 $A$ 唯一确定）。则 (i) 对所有 $m\\ge0$，$a_{2m}=a_{2m+1}=\\binom{2m+2}{m}$（即 $a_0=a_1=1$，$a_2=a_3=4$）；(ii) 对所有 $n\\ge3$：$(n+4)(31n-12)a_n+(37n^2+24n-156)a_{n-1}-4(31n^2+81n+24)a_{n-2}-4(37n+24)(n-1)a_{n-3}=0$。",
+     "motivation": "OEIS 中序列 A117187（Barry 的 Catalan 数组的对角线和）带有一个猜想的、系数为二次多项式的四项递推。证明它同时给出该序列的闭式。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。该递推是 R. J. Mathar 在 OEIS A117187 中的猜想；生成函数来自 P. Barry。",
+     "contribution": "证明首先利用 Catalan 恒等式 $C=1+tC^2$ 与 $(1-2tC)C'=C^2$ 以及形式平方根的唯一性，证明系数成对相等 $a_{2m}=a_{2m+1}=\\binom{2m+2}{m}$。随后将递推归结为相邻二项式系数之比 $b_m/b_{m-1}$ 以及序列 A001791 的已知递推，并对偶数与奇数下标分别验证。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the paper's headline result, but it needs formal power series manipulation and the closed form before the recurrence check.",
+     "zh": "这是本文的主要结果，但需要先处理形式幂级数和闭式，才能验证递推。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "catSq encodes C(x^2) with coefficient centralBinom(n/2)/(n/2+1) at even n, matching the source's Catalan series. A is characterised by A*((1-X^2*catSq)*S)=(1+X)*catSq with S a constant-term-1 square root of 1-4X^2. The denominator is a unit and S is unique, so A is exactly the source's A(x). The pair identity a_{2m}=a_{2m+1}=choose(2m+2,m) and the four-term recurrence for n>=3 are transcribed with the correct coefficients. The natural subtractions n-1, n-2, n-3 are safe for n>=3. The hypotheses are satisfiable, so the statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "9d5cc146dd7269533c7cf36bd05a8efcdad2d8eefe04eb099c26351f7e87a453",
+    "child_key": "d366f820d2b24cd0d15a7a2023b5995bbeab4231573aeb709c08a44290ee29e6",
+    "whole_proposal_sha256": "3b9b430f37a0f3a9809cc18fe0228463eb30cbfccc6a768ff9e4b005fb0bf3f9",
+    "whole_audit_sha256": "37333a825a9e8184baaa217de1d92294ef6524f5ab959c4a1a656df32beba1b0",
+    "proposal_sha256": "fa467e604c56f775b12723571482ca4012b4e0e4a926788225971795a05ede60",
+    "audit_sha256": "b580c2be0fc2d91c5d68e705be87ebfb753437622e9ada26b6848e4cc19300bf"
+   }
+  },
+  {
+   "id": "direct-c7df9e9888b0fd0e153b919f",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "2af65d702610565aa430d37dc25a6b867b911cef4ecb3cd893bb258741dcd608",
+    "bytes": 19354,
+    "locator": "quote_1: bytes 6106..6281 sha256 573f84af744b71f1a84f3f6e9d387cbf7dd5a60d82789dbed72044eca5e9fe89"
+   },
+   "lean": "import Mathlib\n\n-- b_m = binom(2m+2, m); v_n = b_{floor(n/d)} (source Section 2)\ndef vSeq (d n : ℕ) : ℚ := (Nat.choose (2 * (n / d) + 2) (n / d) : ℚ)\n\n-- V_d(r,h): tuples (p_0..p_r) of rational polynomials of degree <= h with\n-- sum_j p_j(n) v_{n-j} = 0 for all n >= r.\ndef Vset (d r h : ℕ) : Set (Fin (r + 1) → Polynomial ℚ) :=\n  {p | (∀ j, (p j).degree ≤ (h : WithBot ℕ)) ∧\n    ∀ n : ℕ, r ≤ n → ∑ j : Fin (r + 1), (p j).eval (n : ℚ) * vSeq d (n - j) = 0}\n\n-- same, but the relation is only required for all sufficiently large n\ndef VsetEv (d r h : ℕ) : Set (Fin (r + 1) → Polynomial ℚ) :=\n  {p | (∀ j, (p j).degree ≤ (h : WithBot ℕ)) ∧\n    ∃ N : ℕ, ∀ n : ℕ, max r N ≤ n → ∑ j : Fin (r + 1), (p j).eval (n : ℚ) * vSeq d (n - j) = 0}\n\nnoncomputable def dimV (d r h : ℕ) : ℤ :=\n  (Module.finrank ℚ (Submodule.span ℚ (Vset d r h)) : ℤ)\n\ndef wishpool_target_prop : Prop :=\n  ∀ d r h : ℕ, 1 ≤ d →\n    Module.finrank ℚ (Submodule.span ℚ (VsetEv d r h)) = Module.finrank ℚ (Submodule.span ℚ (Vset d r h)) ∧\n    (h = 0 → dimV d r h = 0) ∧\n    (h = 1 → dimV d r h = max ((r : ℤ) - 3 * d + 2) 0) ∧\n    (2 ≤ h →\n      (r < d → dimV d r h = 0) ∧\n      (∀ k : ℕ, k < d → r = d + k →\n        dimV d r h = (k : ℤ) * ((h : ℤ) - 2) + max ((h : ℤ) - 2 * ((d : ℤ) - k) + 1) 0) ∧\n      (2 * d ≤ r → dimV d r h = (h : ℤ) * ((r : ℤ) + 1 - d) + 1 - 2 * d))\n",
+   "target_sha256": "63dd74d6b9c274c916c3e9fd366d6cbac1e6327e6c5b688f5fbde9a9b67296da",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "63dd74d6b9c274c916c3e9fd366d6cbac1e6327e6c5b688f5fbde9a9b67296da",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:56:26.798342761Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "b_m=binom(2m+2,m); for d>=1, v_n=b_{floor(n/d)} (n>=0). V_d(r,h) is the Q-vector space of tuples (p_0,...,p_r) of polynomials in Q[n] of degree at most h (zero entries allowed) with sum_{j=0}^r p_j(n) v_{n-j}=0 for all n>=r. [z]_+=max(z,0).",
+     "domains": "d>=1, r,h>=0 integers; p_j in Q[n].",
+     "quantifiers": "For all d>=1 and all r,h>=0: dim V_d(r,h) equals the stated value (and equals the dimension of the analogous space where the relation is only required for all sufficiently large n).",
+     "assumptions": "d>=1 only.",
+     "conclusions": "dim is unchanged under requiring the relation only for large n; it is 0 for h=0; [r-3d+2]_+ for h=1; for h>=2 it is 0 if r<d, k(h-2)+[h-2(d-k)+1]_+ if r=d+k with 0<=k<d, and h(r+1-d)+1-2d if r>=2d. Consequences stated: least orders at degree <=1 and <=2 are 3d-1 and 2d-1 with unique recurrence up to scale; least order with unrestricted degree is d, with least degree 2d (these follow from the dimension formula).",
+     "boundaries": "At r=2d-1 (k=d-1) and r=2d both middle/last formulas apply to different r; h=2 gives kernel dimension zero in the proof. Overlap r>=2d only in the third case.",
+     "nonvacuity": "For d=2, r=3, h=2, Mathar's recurrence of Theorem 1 gives a nonzero member (formula gives dimension 1). The source also checks nullities by finite matrices for d=1..5.",
+     "why_useful": "Shows Mathar's recurrence is the unique (up to scale) minimal-order recurrence of degree <=2, explaining the four terms, and gives the full order-degree trade-off.",
+     "prerequisites": "Generating function F=U C'(x^d), differential operators in theta=x d/dx, algebraic function argument for sqrt(1-4x^d), residue-class analysis with cumulative sums."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Dimension of polynomial-coefficient recurrence spaces for block-repeated binomials",
+     "statement": "Let $b_m=\\binom{2m+2}{m}$. For an integer $d\\ge1$ let $v_n=b_{\\lfloor n/d\\rfloor}$ for $n\\ge0$. For integers $r,h\\ge0$ let $V_d(r,h)$ be the $\\mathbb{Q}$-vector space of tuples $(p_0,\\dots,p_r)$ of polynomials in $\\mathbb{Q}[n]$ of degree at most $h$ (zero allowed) such that $\\sum_{j=0}^r p_j(n)\\,v_{n-j}=0$ for all $n\\ge r$. Write $[z]_+=\\max(z,0)$. Then $\\dim V_d(r,h)$ is unchanged if the relation is required only for all sufficiently large $n$, and it equals: $0$ if $h=0$; $[r-3d+2]_+$ if $h=1$; and for $h\\ge2$: $0$ if $r<d$; $k(h-2)+[h-2(d-k)+1]_+$ if $r=d+k$ with $0\\le k<d$; and $h(r+1-d)+1-2d$ if $r\\ge2d$. (Consequences: for degree at most $1$ the least order is $3d-1$, for degree at most $2$ it is $2d-1$, each with a unique recurrence up to scale; the least order with unrestricted degree is $d$, with least degree $2d$.)",
+     "motivation": "It explains why Mathar's recurrence has four terms and quadratic coefficients: it is the unique, up to scale, minimal-order recurrence of degree at most $2$. It also gives the complete order–degree trade-off for sequences obtained by repeating each binomial coefficient a fixed number of times.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The paper compares the result with the order–degree curve results of Chen, Jaroschek, Kauers and Singer.",
+     "contribution": "The proof turns a recurrence into a differential-operator relation for the generating function $F=U\\,C'(x^d)$ in the operator $\\theta=x\\,d/dx$. It uses the algebraicity of $\\sqrt{1-4x^d}$ and a residue-class analysis with cumulative sums to compute the dimension in each case. The paper also checks the nullities by finite matrices for $d=1,\\dots,5$."
+    },
+    "zh": {
+     "title": "分块重复二项式系数序列的多项式系数递推空间的维数",
+     "statement": "设 $b_m=\\binom{2m+2}{m}$。对整数 $d\\ge1$，令 $v_n=b_{\\lfloor n/d\\rfloor}$（$n\\ge0$）。对整数 $r,h\\ge0$，令 $V_d(r,h)$ 为所有元组 $(p_0,\\dots,p_r)$ 构成的 $\\mathbb{Q}$-向量空间，其中 $p_j\\in\\mathbb{Q}[n]$ 次数至多为 $h$（允许为零），且对所有 $n\\ge r$ 有 $\\sum_{j=0}^r p_j(n)\\,v_{n-j}=0$。记 $[z]_+=\\max(z,0)$。则若只要求该关系对充分大的 $n$ 成立，$\\dim V_d(r,h)$ 不变，并且它等于：$h=0$ 时为 $0$；$h=1$ 时为 $[r-3d+2]_+$；$h\\ge2$ 时：$r<d$ 为 $0$；$r=d+k$（$0\\le k<d$）为 $k(h-2)+[h-2(d-k)+1]_+$；$r\\ge2d$ 为 $h(r+1-d)+1-2d$。（推论：次数至多为 $1$ 时最小阶为 $3d-1$，次数至多为 $2$ 时最小阶为 $2d-1$，且在最小阶时递推在相差常数倍意义下唯一；不限次数时最小阶为 $d$，此时最小次数为 $2d$。）",
+     "motivation": "它解释了为什么 Mathar 递推有四项且系数为二次：它是次数至多为 $2$ 的、在相差常数倍意义下唯一的最小阶递推。它还给出了将每个二项式系数重复固定次数所得序列的完整阶–次数权衡。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。本文将结果与 Chen、Jaroschek、Kauers 和 Singer 的阶–次数曲线结果作了比较。",
+     "contribution": "证明将递推转化为生成函数 $F=U\\,C'(x^d)$ 关于算子 $\\theta=x\\,d/dx$ 的微分算子关系，利用 $\\sqrt{1-4x^d}$ 的代数性以及带累加和的剩余类分析，分情形计算维数。文章还对 $d=1,\\dots,5$ 用有限矩阵验证了零化度。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is a complete dimension formula with many cases, proved with differential operators and algebraic function arguments.",
+     "zh": "这是一个分多种情形的完整维数公式，证明用到微分算子和代数函数论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "vSeq d n = choose(2*(n/d)+2, n/d) is b_{floor(n/d)}. Vset requires degree <= h and the relation for all n>=r, and n-j never truncates because n>=r>=j. VsetEv uses n >= max r N for some N, which matches 'sufficiently large n'. The dimension is cast to ℤ, so the max-based [.]_+ terms and the subtraction in h(r+1-d)+1-2d are exact. The case split matches the source: h=0, h=1, and for h>=2 the three cases r<d, r=d+k with k<d, and r>=2d. The quantification is d>=1 and all r,h."
+   },
+   "provenance": {
+    "whole_key": "9d5cc146dd7269533c7cf36bd05a8efcdad2d8eefe04eb099c26351f7e87a453",
+    "child_key": "f3bf4d34f22bc47e6a72ec6bfcc050df475ca868afc364e2d191335dab6590ca",
+    "whole_proposal_sha256": "3b9b430f37a0f3a9809cc18fe0228463eb30cbfccc6a768ff9e4b005fb0bf3f9",
+    "whole_audit_sha256": "37333a825a9e8184baaa217de1d92294ef6524f5ab959c4a1a656df32beba1b0",
+    "proposal_sha256": "14eea153385d35cb4c2d7d220a9555725ed4b39d1356572293f97c165840318b",
+    "audit_sha256": "9ac5b02d68cfcda7d929c965ab04e759f7cc6ebc3c17f19840962ed52a5375ee"
+   }
+  },
+  {
+   "id": "direct-dfd001c5b76598b7f4d78ee8",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "2af65d702610565aa430d37dc25a6b867b911cef4ecb3cd893bb258741dcd608",
+    "bytes": 19354,
+    "locator": "quote_1: bytes 11849..11935 sha256 3cc5e131c2778bc9194aec15ebff9fbb8fcada0172dba2c8f803c7868154fab0"
+   },
+   "lean": "import Mathlib\n\nnoncomputable def catSq : PowerSeries ℚ :=\n  PowerSeries.mk fun n => if 2 ∣ n then (Nat.centralBinom (n / 2) : ℚ) / ((n / 2 : ℕ) + 1) else 0\n\n-- u_n: number of length-n binary words with strictly more ones than zeros\ndef majCount (n : ℕ) : ℕ :=\n  (Finset.univ.filter (fun w : Fin n → Bool =>\n    n < 2 * (Finset.univ.filter (fun i => w i = true)).card)).card\n\n-- S = sqrt(1-4x^2), f = x C(x^2), g = (1+x)C(x^2)/S, B = g/(1-f)  (i.e. B*(1-f)*S = (1+x)C(x^2))\ndef wishpool_target_prop : Prop :=\n  ∀ S B : PowerSeries ℚ,\n    PowerSeries.constantCoeff S = 1 → S * S = 1 - 4 * PowerSeries.X ^ 2 →\n    B * ((1 - PowerSeries.X * catSq) * S) = (1 + PowerSeries.X) * catSq →\n    (∀ n : ℕ, PowerSeries.coeff n B = (majCount n : ℚ) + (majCount (n + 1) : ℚ)) ∧\n    (∀ n : ℕ, 4 ≤ n →\n      -((n : ℚ) + 1) * PowerSeries.coeff n B + ((n : ℚ) + 1) * PowerSeries.coeff (n - 1) B\n      + 2 * (3 * (n : ℚ) - 2) * PowerSeries.coeff (n - 2) B\n      - 4 * n * PowerSeries.coeff (n - 3) B\n      + 8 * (3 - (n : ℚ)) * PowerSeries.coeff (n - 4) B = 0)\n",
+   "target_sha256": "fb837afe1ed8c630eff793c0914d4dd331983b84744ca4e48867b89add4bab89",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fb837afe1ed8c630eff793c0914d4dd331983b84744ca4e48867b89add4bab89",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:56:33.455965952Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "S=sqrt(1-4x^2) (constant term 1), f=xC(x^2), g=(1+x)C(x^2)/S, B=g/(1-f)=sum q_n x^n (row sums of the Riordan array T(n,k)=[x^n] g f^k). u_n = number of length-n binary words with strictly more ones than zeros.",
+     "domains": "n natural numbers; q_n rational, u_n natural numbers.",
+     "quantifiers": "For all n>=0: q_n=u_n+u_{n+1}. For all n>=4: the five-term relation holds.",
+     "assumptions": "None beyond the definition of B.",
+     "conclusions": "q_n=u_n+u_{n+1} (n>=0) and 0=-(n+1)q_n+(n+1)q_{n-1}+2(3n-2)q_{n-2}-4n q_{n-3}+8(3-n)q_{n-4} (n>=4).",
+     "boundaries": "n=0 is included in the first identity (u_0=0, u_1=1 giving q_0=1); the recurrence starts at n=4.",
+     "nonvacuity": "B is a well-defined series (q_0=1); source gives q_n=(3*2^n-d_n)/2 with d_n=binom(2ceil(n/2),ceil(n/2)), e.g. q_0=1, q_1=2.",
+     "why_useful": "Settles two conjectures of Mathar in OEIS A117186.",
+     "prerequisites": "Rationalization B=((1+x)/(2x))(1/(1-2x)-1/S), complement symmetry counting, central binomial relation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Mathar's row-sum conjectures for Barry's Riordan array (A117186)",
+     "statement": "Let $S=\\sqrt{1-4x^2}$ (constant term $1$), $f=xC(x^2)$, $g=(1+x)C(x^2)/S$, and $B=\\dfrac{g}{1-f}=\\sum_{n\\ge0}q_nx^n$, the row sums of the Riordan array $T(n,k)=[x^n]\\,g f^k$. Let $u_n$ be the number of binary words of length $n$ with strictly more ones than zeros. Then (i) $q_n=u_n+u_{n+1}$ for all $n\\ge0$, and (ii) for all $n\\ge4$: $0=-(n+1)q_n+(n+1)q_{n-1}+2(3n-2)q_{n-2}-4n\\,q_{n-3}+8(3-n)q_{n-4}$.",
+     "motivation": "These two identities were conjectured for the row sums of Barry's array in the OEIS entry A117186. Proving them gives a combinatorial interpretation of the row sums.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The two statements are conjectures of R. J. Mathar in OEIS A117186; the formula for the generating function is due to P. Barry.",
+     "contribution": "The proof rationalizes the generating function as $B=\\frac{1+x}{2x}\\bigl(\\frac{1}{1-2x}-\\frac{1}{S}\\bigr)$. This gives $q_n=(3\\cdot2^n-d_n)/2$ with $d_n=\\binom{2\\lceil n/2\\rceil}{\\lceil n/2\\rceil}$. The identity with $u_n$ follows by a complement-symmetry count of words, and the recurrence follows from a central binomial relation."
+    },
+    "zh": {
+     "title": "Barry 的 Riordan 数组（A117186）行和的 Mathar 猜想",
+     "statement": "设 $S=\\sqrt{1-4x^2}$（常数项为 $1$），$f=xC(x^2)$，$g=(1+x)C(x^2)/S$，$B=\\dfrac{g}{1-f}=\\sum_{n\\ge0}q_nx^n$，即 Riordan 数组 $T(n,k)=[x^n]\\,g f^k$ 的行和。设 $u_n$ 为长度为 $n$ 的二进制字中 1 严格多于 0 的个数。则 (i) 对所有 $n\\ge0$，$q_n=u_n+u_{n+1}$；(ii) 对所有 $n\\ge4$：$0=-(n+1)q_n+(n+1)q_{n-1}+2(3n-2)q_{n-2}-4n\\,q_{n-3}+8(3-n)q_{n-4}$。",
+     "motivation": "这两个恒等式是 OEIS 条目 A117186 中针对 Barry 数组行和提出的猜想。证明它们给出了行和的组合解释。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。这两个命题是 R. J. Mathar 在 OEIS A117186 中的猜想；生成函数公式归功于 P. Barry。",
+     "contribution": "证明将生成函数有理化为 $B=\\frac{1+x}{2x}\\bigl(\\frac{1}{1-2x}-\\frac{1}{S}\\bigr)$，得到 $q_n=(3\\cdot2^n-d_n)/2$，其中 $d_n=\\binom{2\\lceil n/2\\rceil}{\\lceil n/2\\rceil}$。与 $u_n$ 的恒等式通过对二进制字的补对称计数得到，递推则由中心二项式系数关系得到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a closed-form computation after rationalizing the generating function, with a short counting argument.",
+     "zh": "有理化生成函数后是闭式计算，并配有简短的计数论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "B is characterised by B*((1-X*catSq)*S)=(1+X)*catSq, which is B=g/(1-f) with f=xC(x^2) and g=(1+x)C(x^2)/S, as in the source. majCount counts words w:Fin n->Bool with n<2*#true, which is exactly strictly more ones than zeros. The identity q_n=u_n+u_{n+1} for all n>=0 and the five-term recurrence for n>=4 are transcribed with the correct signs and coefficients: -(n+1), (n+1), 2(3n-2), -4n, 8(3-n). Subtractions are safe for n>=4. The hypotheses are satisfiable (S exists and B is unique)."
+   },
+   "provenance": {
+    "whole_key": "9d5cc146dd7269533c7cf36bd05a8efcdad2d8eefe04eb099c26351f7e87a453",
+    "child_key": "4f32988a88ca3e4948e402e7d656dfbd6917214a1f97730721f5d775b8ae34b6",
+    "whole_proposal_sha256": "3b9b430f37a0f3a9809cc18fe0228463eb30cbfccc6a768ff9e4b005fb0bf3f9",
+    "whole_audit_sha256": "37333a825a9e8184baaa217de1d92294ef6524f5ab959c4a1a656df32beba1b0",
+    "proposal_sha256": "e933b40faf09b2266182cbe4dcc5901c575aa758787d370afc6685bb1319060e",
+    "audit_sha256": "ad223eb65f0cafe56850b5d270743266c7e2c142b33d23f1d52c289f8d66f7d2"
+   }
+  },
+  {
+   "id": "direct-86100192663d6d38415e7d2b",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "2af65d702610565aa430d37dc25a6b867b911cef4ecb3cd893bb258741dcd608",
+    "bytes": 19354,
+    "locator": "quote_1: bytes 13290..13408 sha256 ae57b327776a8b826f56c7efc8d16368bc5501bf284f1f0d2a8681a94c250567"
+   },
+   "lean": "import Mathlib\n\n-- u_n: number of length-n binary words with strictly more ones than zeros\ndef majCount (n : ℕ) : ℕ :=\n  (Finset.univ.filter (fun w : Fin n → Bool =>\n    n < 2 * (Finset.univ.filter (fun i => w i = true)).card)).card\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 3 ≤ n →\n    (n : ℤ) * majCount n + 2 * (1 - (n : ℤ)) * majCount (n - 1)\n      + 4 * (1 - (n : ℤ)) * majCount (n - 2) + 8 * ((n : ℤ) - 2) * majCount (n - 3) = 0\n",
+   "target_sha256": "de0953087811a7632f6e18fae37ba143c6bee5d09578eeeefcde69ee5e5c05d1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "de0953087811a7632f6e18fae37ba143c6bee5d09578eeeefcde69ee5e5c05d1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:56:40.004328395Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "u_n = number of length-n binary words with strictly more ones than zeros.",
+     "domains": "n natural number, n>=3; u_n natural numbers.",
+     "quantifiers": "For all n>=3.",
+     "assumptions": "n>=3.",
+     "conclusions": "n u_n + 2(1-n)u_{n-1} + 4(1-n)u_{n-2} + 8(n-2)u_{n-3} = 0.",
+     "boundaries": "n=3 included (uses u_0=0).",
+     "nonvacuity": "u_0=0,u_1=1,u_2=1,u_3=4; n=3: 3*4-4*1-8*1+8*0=0.",
+     "why_useful": "Proves Mathar's 2021 recurrence for A058622.",
+     "prerequisites": "2u_n=2^n-e_n with e_{2m}=binom(2m,m), e_{2m+1}=0; central binomial relation m*D_m=(4m-2)D_{m-1}."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Recurrence for strict-majority binary word counts (A058622)",
+     "statement": "Let $u_n$ be the number of binary words of length $n$ with strictly more ones than zeros (so $u_0=0$, $u_1=1$, $u_2=1$, $u_3=4$). Then for all $n\\ge3$: $n\\,u_n+2(1-n)u_{n-1}+4(1-n)u_{n-2}+8(n-2)u_{n-3}=0$.",
+     "motivation": "This is a conjectured recurrence in the OEIS entry A058622 for the number of binary words with a strict majority of ones.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. The recurrence was conjectured by R. J. Mathar (OEIS formula dated 23 September 2021).",
+     "contribution": "The proof writes $2u_n=2^n-e_n$, where $e_{2m}=\\binom{2m}{m}$ and $e_{2m+1}=0$. It substitutes this into the recurrence. The $2^n$ terms cancel, and the remaining identity follows from the central binomial relation $m D_m=(4m-2)D_{m-1}$."
+    },
+    "zh": {
+     "title": "严格多数二进制字计数的递推（A058622）",
+     "statement": "设 $u_n$ 为长度为 $n$ 的二进制字中 1 严格多于 0 的个数（即 $u_0=0$，$u_1=1$，$u_2=1$，$u_3=4$）。则对所有 $n\\ge3$：$n\\,u_n+2(1-n)u_{n-1}+4(1-n)u_{n-2}+8(n-2)u_{n-3}=0$。",
+     "motivation": "这是 OEIS 条目 A058622（1 严格占多数的二进制字个数）中猜想的一个递推。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。该递推由 R. J. Mathar 猜想（OEIS 公式，日期为 2021 年 9 月 23 日）。",
+     "contribution": "证明将 $2u_n$ 写成 $2^n-e_n$，其中 $e_{2m}=\\binom{2m}{m}$，$e_{2m+1}=0$，并代入递推。$2^n$ 项相互抵消，其余恒等式由中心二项式系数关系 $m D_m=(4m-2)D_{m-1}$ 得出。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained and elementary: it needs only a count of binary words and the central binomial coefficient relation.",
+     "zh": "它自成一体且较为初等，只需二进制字计数和中心二项式系数关系。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "majCount is the same strict-majority count. The relation n u_n + 2(1-n)u_{n-1} + 4(1-n)u_{n-2} + 8(n-2)u_{n-3} = 0 is stated in ℤ with casts for all n>=3, matching the source exactly. No truncated subtraction occurs, and n=3 is included."
+   },
+   "provenance": {
+    "whole_key": "9d5cc146dd7269533c7cf36bd05a8efcdad2d8eefe04eb099c26351f7e87a453",
+    "child_key": "167224a6fa680dc6a33ae81156abc16fcc70f6c5c356d650179b209775ba2b20",
+    "whole_proposal_sha256": "3b9b430f37a0f3a9809cc18fe0228463eb30cbfccc6a768ff9e4b005fb0bf3f9",
+    "whole_audit_sha256": "37333a825a9e8184baaa217de1d92294ef6524f5ab959c4a1a656df32beba1b0",
+    "proposal_sha256": "cba3f72a71064d7fafd62f2062666886bff2d4a52e5b3042945f74f431344662",
+    "audit_sha256": "b8151b64680e7fc12bf5d9e4fba6d4ba7fea85d8f268f78b5ffd7ee658bbbbc2"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "Barry's column formulas and inverse array",
+   "reason": "not_formalizable_now: the statement refers to 'Barry's binomial and Bessel formulas' and 'Barry's stated Riordan inverse' defined only by external OEIS entries and not written out in the manuscript, so no self-contained precise statement can be extracted faithfully."
+  }
+ ]
+}
