@@ -407,6 +407,59 @@ fn observation_retains_a_fixed_retry_budget_across_busy_job_writers() {
 
 #[cfg(feature = "pipeline")]
 #[test]
+fn intake_preserves_four_concurrent_prepared_checks_and_the_original_receipt() {
+    let path = "lean4human-sync/state.json";
+    let old = json!({"original":"held"});
+    let mut api = Git::new(&BTreeMap::from([(path.into(), packed(&old))]));
+    api.wire_ref_errors = true;
+    let mut peer = api.peer();
+    api.at("POST", "/commits", move || {
+        for digit in ['a', 'b', 'c', 'd'] {
+            append_check(&mut peer, digit);
+        }
+    });
+    let mut ledger = Ledger::new(&mut api, "production-state").unwrap();
+    ledger.get_bytes(path).unwrap();
+    let next = json!({"original":"held","observed":1});
+    let receipt = packed(&json!({"original":"response"}));
+    let saved = format!("lean4human-sync/receipts/{}.json", sha(&receipt));
+    ledger
+        .put_lean4human_intake_receipts(&next, BTreeMap::from([(saved.clone(), receipt.clone())]))
+        .unwrap();
+    drop(ledger);
+    let objects = api.objects.lock().unwrap();
+    assert_eq!(objects.rejected_refs, 1);
+    let files = objects.files();
+    assert_eq!(files[path], packed(&next));
+    assert_eq!(files[&saved], receipt);
+    for digit in ['a', 'b', 'c', 'd'] {
+        let key = digit.to_string().repeat(64);
+        assert_eq!(
+            files[&format!("prepared-checks/{key}.json")],
+            packed(&json!({"key":key,"state":"passed"}))
+        );
+    }
+}
+
+#[test]
+fn intake_history_only_accepts_new_check_paths() {
+    let path = format!("prepared-checks/{}.json", "a".repeat(64));
+    let added = json!({"filename":path,"status":"added"});
+    assert!(checkpoint_retry::added_check(&added));
+    for file in [
+        json!({"filename":path}),
+        json!({"filename":path,"status":"removed"}),
+        json!({"filename":path,"status":"modified"}),
+        json!({"filename":path,"status":"added","previous_filename":"jobs/state.json"}),
+        json!({"filename":"lean4human-sync/state.json","status":"added"}),
+        json!({"filename":"prepared-checks/other.json","status":"added"}),
+    ] {
+        assert!(!checkpoint_retry::added_check(&file));
+    }
+}
+
+#[cfg(feature = "pipeline")]
+#[test]
 fn observation_does_not_rebase_over_a_longer_intervening_history() {
     let path = "lean4human-sync/state.json";
     let old = json!({"original":"keep"});
@@ -537,7 +590,8 @@ fn each_commit_of_a_lean4human_run_is_read_and_must_stay_inside_the_namespace() 
             (a.clone(), inside.clone()),
             (b.clone(), second),
         ]));
-        checkpoint_retry::only_lean4human_commits(&mut api, comparison).unwrap()
+        checkpoint_retry::only_commits(&mut api, comparison, checkpoint_retry::lean4human_change)
+            .unwrap()
     };
     assert!(check(inside.clone(), &comparison));
     // A job file changed and later restored is absent from the endpoint diff.
