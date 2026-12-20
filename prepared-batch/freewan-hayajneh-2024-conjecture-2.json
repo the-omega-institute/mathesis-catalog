@@ -1,0 +1,352 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "freewan-hayajneh-2024-conjecture-2",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25249193-sharp-exponents-in-freewan-and-hayajneh-s-norm-conjectures-for-geometric",
+  "revision": "2be724d7551b34c62840864a586f995688ae80e7",
+  "tree": "a7daebb7d6be70de55cb6c95d1fe429ccc20b1d4"
+ },
+ "archive_sha256": "4fd138a37e56fe121c09a8707da7873983a77b91dacbed954bb91bd795f0bae7",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25249193\", \"current_version\": 3, \"doi\": \"10.5281/zenodo.25249194\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10429, \"sha256\": \"4fd138a37e56fe121c09a8707da7873983a77b91dacbed954bb91bd795f0bae7\", \"url\": \"/api/v1/collected-papers/freewan-hayajneh-2024-conjecture-2/files/source?version=3\"}, \"work\": \"freewan-hayajneh-2024-conjecture-2\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-e438d6f794d5a9ec7221f71c",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "4fd49eef700ce0738023c4e1a4bc0b1220eb20ad4d5966e9105163e513d07c46",
+    "bytes": 19704,
+    "locator": "quote_1: bytes 3511..3581 sha256 acff44ead7dee23294f5f6c04c4f80a90d990c2132f7c0e087802e617b9aa3f7; quote_2: bytes 3582..3618 sha256 1f2b9950b5e526449ecac019612ca899ad323347d0a2938641191e454ec4a552; quote_3: bytes 3622..3646 sha256 028ec2df657ffd4fa96de9f1bd61014ca7caf36015c9efb4fb75787c3faae02c; quote_4: bytes 3681..3731 sha256 cd4c7151f16ba93a4a043507ecd06a7a5112dbcb3103ceef0989fb8d57c544c1"
+   },
+   "lean": "import Mathlib\n\n-- Spectral (real) power of a Hermitian matrix, via the Hermitian functional calculus\n-- (source: use spectral powers). For positive definite M this is the usual M^e.\nnoncomputable def spow {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (M : Matrix n n 𝕜) (e : ℝ) : Matrix n n 𝕜 :=\n  if h : M.IsHermitian then h.cfc (fun x : ℝ => x ^ e) else 0\n\n-- Weighted geometric mean geometric mean of X, Y with weight t: X^{1/2} (X^{-1/2} Y X^{-1/2})^t X^{1/2}.\nnoncomputable def gmean {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (t : ℝ) (X Y : Matrix n n 𝕜) : Matrix n n 𝕜 :=\n  spow X (1/2) * spow (spow X (-1/2) * Y * spow X (-1/2)) t * spow X (1/2)\n\n-- L = sum_i (A_i^s gm_t B_i^s)^r  (equation (claim))\nnoncomputable def Lmat {𝕜 : Type*} [RCLike 𝕜] {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]\n    (A B : m → Matrix n n 𝕜) (s r t : ℝ) : Matrix n n 𝕜 :=\n  ∑ i, spow (gmean t (spow (A i) s) (spow (B i) s)) r\n\n-- R = (A^{(1-t)qp/2} B^{tqp} A^{(1-t)qp/2})^{1/p}, q = s r, A = sum A_i, B = sum B_i\nnoncomputable def Rmat {𝕜 : Type*} [RCLike 𝕜] {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]\n    (A B : m → Matrix n n 𝕜) (s r t p : ℝ) : Matrix n n 𝕜 :=\n  spow (spow (∑ i, A i) ((1 - t) * (s * r) * p / 2) * spow (∑ i, B i) (t * (s * r) * p) *\n    spow (∑ i, A i) ((1 - t) * (s * r) * p / 2)) (1 / p)\n\n-- Ky Fan k-norm of a Hermitian positive semidefinite matrix: sum of the k largest\n-- eigenvalues (= singular values in that case).\nnoncomputable def kyfan {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (M : Matrix n n 𝕜) (k : ℕ) : ℝ :=\n  if h : M.IsHermitian then\n    sSup {x : ℝ | ∃ S : Finset n, S.card = k ∧ x = ∑ i ∈ S, h.eigenvalues i}\n  else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ s : ℝ, 0 < s → s ≠ 1 → ∀ m n : ℕ, 2 ≤ m → 2 ≤ n → ∀ ε : ℝ, 0 < ε →\n    ∃ A B : Fin m → Matrix (Fin n) (Fin n) ℝ,\n      (∀ i, (A i).PosDef ∧ (B i).PosDef ∧\n        ∀ a b, |A i a b - (1 : Matrix (Fin n) (Fin n) ℝ) a b| < ε ∧\n               |B i a b - (1 : Matrix (Fin n) (Fin n) ℝ) a b| < ε) ∧\n      ∑ i, A i = (m : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) ∧\n      ∑ i, B i = (m : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) ∧\n      ∀ k : ℕ, 1 ≤ k → k < n → ∀ t : ℝ, 0 < t → t < 1 → ∀ p : ℝ, 0 < p →\n        kyfan (Lmat A B s (1 / s) t) k > kyfan (Rmat A B s (1 / s) t p) k\n",
+   "target_sha256": "013c8ba3211017dfc956b0a35687fd8bfac8b17d0eda070ce1f87146fe5feef2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "013c8ba3211017dfc956b0a35687fd8bfac8b17d0eda070ce1f87146fe5feef2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:51:34.831954888Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Spectral powers of positive definite matrices; $X\\sharp_t Y=X^{1/2}(X^{-1/2}YX^{-1/2})^tX^{1/2}$; $A=\\sum_i A_i$, $B=\\sum_i B_i$, $q=sr$; $L=\\sum_{i=1}^m (A_i^s\\sharp_t B_i^s)^r$, $R=(A^{(1-t)qp/2}B^{tqp}A^{(1-t)qp/2})^{1/p}$; $\\|\\cdot\\|_{(k)}$ is the Ky Fan $k$-norm (sum of the $k$ largest singular values). In Lean, L and R are positive definite Hermitian so singular values equal eigenvalues, and the Ky Fan norm is the sup over $k$-subsets of the eigenvalue sum.",
+     "domains": "$s>0$ real, $s\\ne1$; integers $m,n\\ge2$; $\\varepsilon>0$; $A_i,B_i$ real symmetric positive definite $n\\times n$ matrices; $k$ integer with $1\\le k<n$; $t\\in(0,1)$; $p>0$; $r=1/s$ (so $sr=1$).",
+     "quantifiers": "For all $s\\ne1$, $m,n\\ge2$ and every closeness $\\varepsilon>0$, there exist inputs $(A_i,B_i)_{i\\le m}$ (depending on $s,m,n,\\varepsilon$ only) such that for all $k\\in[1,n)$, all $t\\in(0,1)$, all $p>0$ simultaneously, $\\|L\\|_{(k)}>\\|R\\|_{(k)}$.",
+     "assumptions": "$sr=1$ (i.e. $r=1/s$), $s\\ne1$, $m,n\\ge2$. Inputs are asked to be within $\\varepsilon$ of $I_n$ entrywise (the source says arbitrarily close to $I_n$) and to have $A=B=mI_n$ (stated in the theorem).",
+     "conclusions": "$\\|L\\|_{(k)}>\\|R\\|_{(k)}$ for all $1\\le k<n$, $0<t<1$, $p>0$, with $\\sum A_i=\\sum B_i=mI_n$ (hence $R=mI_n$). Only the negative (counterexample) part of the theorem is targeted; the positive part (s=1 or t in {0,1} holds universally) rests on Dinh's cited theorem and is not included.",
+     "boundaries": "$k=n$ (trace norm) is excluded because the trace inequality holds; $t\\in\\{0,1\\}$ excluded since the bound holds there; $s=1$ excluded.",
+     "nonvacuity": "The proof constructs explicit inputs: $A_i=c_iP_i$, $B_i=c_iQ_i$ with $P_i=I+h_ixF$, $Q_i=P_i+\\delta h_iH$ for two pairs ($m=2$, $n=2$), padded by identity pairs and direct sums with identity. They are positive definite and arbitrarily close to $I$ by taking $\\lambda$ near 1, then $x,\\delta$ small.",
+     "why_useful": "Refutes Freewan–Hayajneh Conjectures 2 and 3 in the operator norm for every $s\\ne1$ and every interior weight, extending Colbrook's and Kang's counterexamples, showing that the inner power must be one at the boundary.",
+     "prerequisites": "Lemma on the second variation (claim s3), analyticity of spectral powers near $I$, Ky Fan norm bound by largest eigenvalue / diagonal entry."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counterexamples to the norm inequality for sums of weighted matrix geometric means at the boundary exponent",
+     "statement": "Notation: for positive definite matrices, $X\\sharp_t Y=X^{1/2}(X^{-1/2}YX^{-1/2})^tX^{1/2}$ and powers are spectral. Let $s>0$, $s\\ne1$, integers $m,n\\ge2$, $r=1/s$ (so $q=sr=1$) and $\\varepsilon>0$. For positive definite $A_i,B_i$ ($i\\le m$) put $A=\\sum A_i$, $B=\\sum B_i$, $L=\\sum_{i=1}^m (A_i^s\\sharp_t B_i^s)^r$, $R=(A^{(1-t)qp/2}B^{tqp}A^{(1-t)qp/2})^{1/p}$, and let $\\|\\cdot\\|_{(k)}$ be the Ky Fan $k$-norm (sum of the $k$ largest singular values). Claim: there exist real symmetric positive definite $n\\times n$ matrices $A_i,B_i$, each entrywise within $\\varepsilon$ of $I_n$, with $\\sum A_i=\\sum B_i=mI_n$ (hence $R=mI_n$), such that simultaneously for all $1\\le k<n$, all $t\\in(0,1)$ and all $p>0$: $\\|L\\|_{(k)}>\\|R\\|_{(k)}$. Only this counterexample part is formalized.",
+     "motivation": "Freewan and Hayajneh conjectured that the norm bound $N(L)\\le N(R)$ holds for every unitarily invariant norm when $q=sr\\ge1$. The boundary $sr=1$ is the simplest case, and the question is whether the earlier special counterexamples reflect a general phenomenon.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang. It answers Conjectures 2 and 3 of Freewan and Hayajneh (Mathematical Inequalities & Applications 27, 2024, §1, pp. 194–195); it extends the counterexamples of Colbrook (Theorem 1.1) and Kang (Theorem 2.2) to every interior weight and every positive $s\\ne1$.",
+     "contribution": "Using a second-variation computation near the identity (the lemma c3), the authors build two pairs of order two, padded by identity pairs and direct sums, with $A_i=c_iP_i$, $B_i=c_iQ_i$ close to $I$. The second derivative in the weight shows the largest eigenvalue of $L$ exceeds $m$, while $R=mI$, so every Ky Fan $k$-norm with $k<n$ violates the bound, uniformly in $t$ and $p$."
+    },
+    "zh": {
+     "title": "加权矩阵几何平均之和的范数不等式在边界指数处的反例",
+     "statement": "记号:对正定矩阵,$X\\sharp_t Y=X^{1/2}(X^{-1/2}YX^{-1/2})^tX^{1/2}$,幂为谱幂。设 $s>0$,$s\\ne1$,整数 $m,n\\ge2$,$r=1/s$(故 $q=sr=1$),$\\varepsilon>0$。对正定矩阵 $A_i,B_i$($i\\le m$),令 $A=\\sum A_i$,$B=\\sum B_i$,$L=\\sum_{i=1}^m (A_i^s\\sharp_t B_i^s)^r$,$R=(A^{(1-t)qp/2}B^{tqp}A^{(1-t)qp/2})^{1/p}$,$\\|\\cdot\\|_{(k)}$ 为 Ky Fan $k$-范数(最大的 $k$ 个奇异值之和)。断言:存在实对称正定 $n\\times n$ 矩阵 $A_i,B_i$,各元素与 $I_n$ 的距离小于 $\\varepsilon$,且 $\\sum A_i=\\sum B_i=mI_n$(从而 $R=mI_n$),使得对所有 $1\\le k<n$、所有 $t\\in(0,1)$、所有 $p>0$ 同时有 $\\|L\\|_{(k)}>\\|R\\|_{(k)}$。形式化仅包含此反例部分。",
+     "motivation": "Freewan 与 Hayajneh 猜想:当 $q=sr\\ge1$ 时,对任意酉不变范数都有 $N(L)\\le N(R)$。边界 $sr=1$ 是最简单的情形,问题在于此前的个别反例是否反映了一般现象。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。它回应 Freewan 与 Hayajneh 的猜想 2 和 3(Mathematical Inequalities & Applications 27, 2024, §1, 第194–195页);它把 Colbrook(定理1.1)和 Kang(定理2.2)的反例推广到每个内部权重和每个正数 $s\\ne1$。",
+     "contribution": "利用单位矩阵附近的二阶变分计算(引理 c3),作者构造了两对二阶矩阵,并用单位对及直和补齐,取 $A_i=c_iP_i$,$B_i=c_iQ_i$ 且接近 $I$。关于权重的二阶导数表明 $L$ 的最大特征值大于 $m$,而 $R=mI$,因此对 $k<n$ 的每个 Ky Fan $k$-范数,不等式都被违反,且对 $t$、$p$ 一致。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The headline counterexample; it needs the second-variation lemma but its statement is concrete.",
+     "zh": "核心反例结果;依赖二阶变分引理,但陈述具体。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-481da76efea401d827a0a771"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement faithfully transcribes the negative part: for s>0, s≠1, m,n≥2 and every ε>0 there exist real PD inputs within ε entrywise of I with ∑A_i=∑B_i=mI such that for all 1≤k<n, t∈(0,1), p>0 simultaneously, kyfan(L)>kyfan(R) with r=1/s, so sr=1. The quantifier order (inputs chosen before k,t,p) matches 'simultaneously', L and R match the displayed formulas (gmean, spow, exponents (1-t)qp/2 and tqp), and A=B=R=mI is encoded via the sums. The only shortfall is the omitted positive half of the theorem."
+   },
+   "provenance": {
+    "whole_key": "7dd366a794f1edff45ceb98985d6306a71da0d0cdd51287ca0ca93af63e2e47b",
+    "child_key": "73d8c7ed1c917e26a405290e735fcc493e932faad993a9f0ae4d1191793d2a91",
+    "whole_proposal_sha256": "fb803dc2e966c0cf49092600696dc71490ee9c443516fbd6188fbe8943915f4b",
+    "whole_audit_sha256": "31bc683f97bfa39678363ea0dea228870b6762b60bce48a97f451df306725be9",
+    "proposal_sha256": "b99f428edea41ccde54c1632d70bcb55bf711574004d345bbc898af0e5ad6e56",
+    "audit_sha256": "3817a938cb2b7153f07aaaa5d2895279551d1205703c8c4f2a57bc58231f3bf0"
+   }
+  },
+  {
+   "id": "direct-3f1fea213f2a70a720980949",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "4fd49eef700ce0738023c4e1a4bc0b1220eb20ad4d5966e9105163e513d07c46",
+    "bytes": 19704,
+    "locator": "quote_1: bytes 3776..3871 sha256 f32466a5011183cc8bd5dbe59986ba67578741d7dd5b68e2a840021432695e89"
+   },
+   "lean": "import Mathlib\n\n-- Spectral (real) power of a Hermitian matrix, via the Hermitian functional calculus\n-- (source: use spectral powers). For positive definite M this is the usual M^e.\nnoncomputable def spow {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (M : Matrix n n 𝕜) (e : ℝ) : Matrix n n 𝕜 :=\n  if h : M.IsHermitian then h.cfc (fun x : ℝ => x ^ e) else 0\n\n-- Weighted geometric mean of X, Y with weight t: X^{1/2} (X^{-1/2} Y X^{-1/2})^t X^{1/2}.\nnoncomputable def gmean {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (t : ℝ) (X Y : Matrix n n 𝕜) : Matrix n n 𝕜 :=\n  spow X (1/2) * spow (spow X (-1/2) * Y * spow X (-1/2)) t * spow X (1/2)\n\n-- L = sum_i (A_i^s gm_t B_i^s)^r  (equation (claim))\nnoncomputable def Lmat {𝕜 : Type*} [RCLike 𝕜] {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]\n    (A B : m → Matrix n n 𝕜) (s r t : ℝ) : Matrix n n 𝕜 :=\n  ∑ i, spow (gmean t (spow (A i) s) (spow (B i) s)) r\n\n-- R = (A^{(1-t)qp/2} B^{tqp} A^{(1-t)qp/2})^{1/p}, q = s r, A = sum A_i, B = sum B_i\nnoncomputable def Rmat {𝕜 : Type*} [RCLike 𝕜] {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]\n    (A B : m → Matrix n n 𝕜) (s r t p : ℝ) : Matrix n n 𝕜 :=\n  spow (spow (∑ i, A i) ((1 - t) * (s * r) * p / 2) * spow (∑ i, B i) (t * (s * r) * p) *\n    spow (∑ i, A i) ((1 - t) * (s * r) * p / 2)) (1 / p)\n\n-- Hermitian positive definite complex matrix\ndef IsPD {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n ℂ) : Prop :=\n  M.IsHermitian ∧ ∀ x : n → ℂ, x ≠ 0 → 0 < (star x ⬝ᵥ M.mulVec x).re\n\ndef wishpool_target_prop : Prop :=\n  ∀ m n : ℕ, 1 ≤ m → 1 ≤ n → ∀ s r p t : ℝ, 0 < s → 0 < r → 0 < p → 1 ≤ s * r →\n    0 ≤ t → t ≤ 1 →\n    ∀ A B : Fin m → Matrix (Fin n) (Fin n) ℂ, (∀ i, IsPD (A i) ∧ IsPD (B i)) →\n      (Matrix.trace (Lmat A B s r t)).re ≤ (Matrix.trace (Rmat A B s r t p)).re ∧\n      (1 < m → 1 < s * r →\n        (Matrix.trace (Lmat A B s r t)).re < (Matrix.trace (Rmat A B s r t p)).re)\n",
+   "target_sha256": "9d7550fed17ffec1e15754288a02744f37a489cbb1571d7ddf0f4e010a221eff",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9d7550fed17ffec1e15754288a02744f37a489cbb1571d7ddf0f4e010a221eff",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:51:41.969397536Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same $L$, $R$, $\\sharp_t$ and spectral powers as in the paper: $L=\\sum_i (A_i^s\\sharp_t B_i^s)^r$, $R=(A^{(1-t)qp/2}B^{tqp}A^{(1-t)qp/2})^{1/p}$, $q=sr$, $A=\\sum A_i$, $B=\\sum B_i$.",
+     "domains": "$m,n\\ge1$ integers; $A_i,B_i$ complex Hermitian positive definite $n\\times n$; $s,r,p>0$; $t\\in[0,1]$.",
+     "quantifiers": "For all $m,n$, $s,r,p$, $t$ and all inputs $A_i,B_i$ with $sr\\ge1$: $\\mathrm{tr}L\\le\\mathrm{tr}R$; moreover if $m>1$ and $sr>1$ the inequality is strict.",
+     "assumptions": "$sr\\ge1$; positive definiteness of the inputs; $t\\in[0,1]$, $p>0$. Strictness requires $m>1$ and $sr>1$.",
+     "conclusions": "$\\operatorname{tr}L\\le\\operatorname{tr}R$ (both traces are real); strict inequality when $m>1$ and $sr>1$.",
+     "boundaries": "$t=0,1$ included; $sr=1$ gives only non-strict inequality (equality can occur, e.g. $A_i=B_i$ at $q=1$); $m=1$ gives only non-strict.",
+     "nonvacuity": "Any positive definite family works, e.g. identity inputs with $m=2$ give $\\operatorname{tr} L=2n<2^{sr}n=\\operatorname{tr} R$ for $sr>1$.",
+     "why_useful": "Shows the norm bound survives in the trace norm throughout $sr\\ge1$, answering Kang's question about trace for $s<1$, and shows that the distinction between operator and trace norms is essential.",
+     "prerequisites": "Hiai's log-majorization (Ando–Hiai) comparison, Lieb's joint concavity (Hansen, Tropp), Araki's comparison, operator monotonicity of log."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Trace inequality for sums of weighted matrix geometric means when the product of the exponents is at least one",
+     "statement": "Notation: $X\\sharp_t Y=X^{1/2}(X^{-1/2}YX^{-1/2})^tX^{1/2}$, powers spectral. Let $m,n\\ge1$, $s,r,p>0$ with $sr\\ge1$, $q=sr$, $t\\in[0,1]$, and $A_i,B_i$ complex Hermitian positive definite $n\\times n$ matrices, $A=\\sum A_i$, $B=\\sum B_i$, $L=\\sum_{i=1}^m (A_i^s\\sharp_t B_i^s)^r$, $R=(A^{(1-t)qp/2}B^{tqp}A^{(1-t)qp/2})^{1/p}$. Then $\\operatorname{tr}L\\le\\operatorname{tr}R$ (both traces are real), and the inequality is strict if $m>1$ and $sr>1$.",
+     "motivation": "The operator-norm version of the conjecture fails (c1), so it is natural to ask which norms keep the bound; the trace norm is the one where it survives, which was asked for $s<1$ by Kang.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang. It answers Conjectures 2 and 3 of Freewan and Hayajneh (Mathematical Inequalities & Applications 27, 2024, §1, pp. 194–195) in the trace norm and Kang's question about the trace for $s<1$. The proof uses Hiai's log-majorization, Lieb's joint concavity (in the treatments of Hansen and Tropp) and Araki's inequality.",
+     "contribution": "The authors reduce the trace comparison, via log-majorization and Araki's inequality, to a trace functional of the form appearing in Lieb's theorem. Lieb's joint concavity then gives the inequality across the whole range $sr\\ge1$, and a strictness argument gives strict inequality for $m>1$, $sr>1$."
+    },
+    "zh": {
+     "title": "指数乘积不小于一时加权矩阵几何平均之和的迹不等式",
+     "statement": "记号:$X\\sharp_t Y=X^{1/2}(X^{-1/2}YX^{-1/2})^tX^{1/2}$,幂为谱幂。设 $m,n\\ge1$,$s,r,p>0$ 且 $sr\\ge1$,$q=sr$,$t\\in[0,1]$,$A_i,B_i$ 为复 Hermite 正定 $n\\times n$ 矩阵,$A=\\sum A_i$,$B=\\sum B_i$,$L=\\sum_{i=1}^m (A_i^s\\sharp_t B_i^s)^r$,$R=(A^{(1-t)qp/2}B^{tqp}A^{(1-t)qp/2})^{1/p}$。则 $\\operatorname{tr}L\\le\\operatorname{tr}R$(两个迹均为实数),且当 $m>1$ 且 $sr>1$ 时不等式严格成立。",
+     "motivation": "范数猜想的算子范数版本不成立(c1),因此自然要问哪些范数仍保持该界;迹范数正是其中之一,Kang 曾就 $s<1$ 的情形提出该问题。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。它在迹范数下回应 Freewan 与 Hayajneh 的猜想 2 和 3(Mathematical Inequalities & Applications 27, 2024, §1, 第194–195页),并回答 Kang 关于 $s<1$ 时迹的问题。证明使用了 Hiai 的对数控制、Lieb 联合凹性(Hansen 与 Tropp 的处理)以及 Araki 不等式。",
+     "contribution": "作者借助对数控制和 Araki 不等式,把迹的比较化为 Lieb 定理中出现的迹泛函。随后 Lieb 联合凹性给出整个 $sr\\ge1$ 范围内的不等式,并通过严格性论证在 $m>1$、$sr>1$ 时得到严格不等式。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Requires Lieb's joint concavity and several matrix-analysis inequalities.",
+     "zh": "需要 Lieb 联合凹性及多个矩阵分析不等式。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over m,n≥1, s,r,p>0, sr≥1, t∈[0,1] and complex Hermitian positive definite inputs, concluding Re tr L ≤ Re tr R and strictness when 1<m and 1<sr, exactly as in Theorem (trace). The extra hypothesis r>0 is implied by s>0 and sr≥1, and L,R are Hermitian so traces are real and taking .re is harmless; the strictness conjunct is correctly an implication under m>1, sr>1."
+   },
+   "provenance": {
+    "whole_key": "7dd366a794f1edff45ceb98985d6306a71da0d0cdd51287ca0ca93af63e2e47b",
+    "child_key": "64ad730562bbb9d8db899219c57a6d635fcc08e4b4c4302818f159d5619326be",
+    "whole_proposal_sha256": "fb803dc2e966c0cf49092600696dc71490ee9c443516fbd6188fbe8943915f4b",
+    "whole_audit_sha256": "31bc683f97bfa39678363ea0dea228870b6762b60bce48a97f451df306725be9",
+    "proposal_sha256": "602d38e4bce8b3ae2ae1f1fdcd81badeb8ab78ff23b6dd6373a1d495678a0f1d",
+    "audit_sha256": "d09342ef50d006f47045dbc776e7bb72518bdfa751762ecb04f57021947a91b7"
+   }
+  },
+  {
+   "id": "direct-481da76efea401d827a0a771",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "4fd49eef700ce0738023c4e1a4bc0b1220eb20ad4d5966e9105163e513d07c46",
+    "bytes": 19704,
+    "locator": "quote_1: bytes 5826..5898 sha256 03b6c8a5e56f9f28f59e93dde9fd9eb5b246d1b233482136eaca1be76be6941b"
+   },
+   "lean": "import Mathlib\n\n-- Spectral (real) power of a Hermitian matrix, via the Hermitian functional calculus\n-- (source: use spectral powers). For positive definite M this is the usual M^e.\nnoncomputable def spow {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (M : Matrix n n 𝕜) (e : ℝ) : Matrix n n 𝕜 :=\n  if h : M.IsHermitian then h.cfc (fun x : ℝ => x ^ e) else 0\n\n-- f(X) = (X^s - I)/s\nnoncomputable def fmat (s : ℝ) (X : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  (1 / s) • (spow X s - 1)\n\n-- Df_X[H]: first derivative of f at X in the direction H (entrywise derivative along the line)\nnoncomputable def dF (s : ℝ) (X H : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  Matrix.of fun i j => deriv (fun τ : ℝ => fmat s (X + τ • H) i j) 0\n\n-- D^2 f_X[H,H]: second derivative of tau -> f(X + tau H) at 0\nnoncomputable def d2F (s : ℝ) (X H : Matrix (Fin 2) (Fin 2) ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=\n  Matrix.of fun i j => deriv (deriv (fun τ : ℝ => fmat s (X + τ • H) i j)) 0\n\n-- G_X(H) is a Hermitian G with Df_X[G] = D^2 f_X[H,H] - s Df_X[H] X^{-s} Df_X[H]  (equation (G))\ndef IsGSol (s : ℝ) (X H G : Matrix (Fin 2) (Fin 2) ℝ) : Prop :=\n  G.IsHermitian ∧\n    dF s X G = d2F s X H - s • (dF s X H * spow X (-s) * dF s X H)\n\ndef wishpool_target_prop : Prop :=\n  ∀ s : ℝ, 0 < s → ∀ a : ℝ, ∃ C δ : ℝ, 0 < C ∧ 0 < δ ∧ ∀ x : ℝ, 0 < |x| → |x| < δ →\n    (∃ G, IsGSol s (1 + x • !![0, 1; 1, 0]) (!![0, 0; 0, 1] + (a * x) • !![0, 1; 1, 0]) G) ∧\n    ∀ G, IsGSol s (1 + x • !![0, 1; 1, 0]) (!![0, 0; 0, 1] + (a * x) • !![0, 1; 1, 0]) G →\n      |G 0 0 - ((((s ^ 2 - 1) / 6) ^ 2 - (a + (s ^ 2 - 1) / 6) ^ 2) * x ^ 2)| ≤ C * |x| ^ 3\n",
+   "target_sha256": "3fdbe2bc4e9a6003bdfeeba6e6646ce34d216d6ce9aa83f6574c6de5492ac2a5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3fdbe2bc4e9a6003bdfeeba6e6646ce34d216d6ce9aa83f6574c6de5492ac2a5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:51:49.328775353Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$f(X)=(X^s-I)/s$ on positive definite $2\\times2$ matrices near $I$; $Df_X$, $D^2f_X$ its first and second derivatives; for a Hermitian direction $H$, $G_X(H)$ is defined by $Df_X[G_X(H)]=D^2f_X[H,H]-s\\,Df_X[H]X^{-s}Df_X[H]$ (Df_X is invertible near $I$). $E=\\operatorname{diag}(0,1)$, $F=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$.",
+     "domains": "$s>0$, $a\\in\\mathbb R$, $x\\to0$ real; $2\\times 2$ real symmetric matrices.",
+     "quantifiers": "For each $s>0$ and real $a$ there are constants $C,\\delta>0$ such that for all $0<|x|<\\delta$ the equation defining $G_T(H)$ has a Hermitian solution $G$ and every such solution satisfies $|G_{11}-(u^2-(a+u)^2)x^2|\\le C|x|^3$.",
+     "assumptions": "$T=I+xF$, $H=E+axF$, $u=(s^2-1)/6$, $s>0$.",
+     "conclusions": "$(G_T(H))_{11}=(u^2-(a+u)^2)x^2+O(x^3)$.",
+     "boundaries": "$s=1$ allowed ($u=0$, $G_{11}=-a^2x^2+O(x^3)$); $x=0$ excluded in the Lean statement but the expansion is trivial there.",
+     "nonvacuity": "Existence of the solution is part of the Lean statement; the paper's proof computes the expansion explicitly by binomial series.",
+     "why_useful": "Gives the sign of the second derivative of the diagonal entry of $L$ in $t$, which yields the counterexamples of the boundary theorem.",
+     "prerequisites": "Binomial-series expansion of $f(I+W)$ and direct computation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Second-order expansion of the geodesic-curvature operator for the power map near the identity",
+     "statement": "Let $s>0$ and $f(X)=(X^s-I)/s$ on positive definite $2\\times2$ matrices near $I$, with first and second derivatives $Df_X$, $D^2f_X$. For a Hermitian direction $H$, $G_X(H)$ is the Hermitian matrix solving $Df_X[G]=D^2f_X[H,H]-s\\,Df_X[H]\\,X^{-s}\\,Df_X[H]$. Put $E=\\operatorname{diag}(0,1)$, $F=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, $T=I+xF$, $H=E+axF$ with $a\\in\\mathbb R$, and $u=(s^2-1)/6$. Claim: there are $C,\\delta>0$ such that for $0<|x|<\\delta$ a Hermitian solution $G$ exists and every such solution satisfies $|G_{11}-(u^2-(a+u)^2)x^2|\\le C|x|^3$; that is, $(G_T(H))_{11}=(u^2-(a+u)^2)x^2+O(x^3)$.",
+     "motivation": "This expansion determines the sign of the second derivative in the weight of the diagonal entry of $L$, which is exactly what is needed to produce the counterexamples of c1.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang, by direct computation.",
+     "contribution": "The proof expands $f(I+W)$ by the binomial series, computes $Df$ and $D^2f$ on the directions $E$ and $F$ to second order in $x$, and solves the defining equation for the $(1,1)$ entry of $G$, giving the stated $x^2$ coefficient with an $O(x^3)$ remainder."
+    },
+    "zh": {
+     "title": "单位矩阵附近幂映射测地曲率算子的二阶展开",
+     "statement": "设 $s>0$,$f(X)=(X^s-I)/s$ 定义在 $I$ 附近的 $2\\times2$ 正定矩阵上,其一阶、二阶导数为 $Df_X$,$D^2f_X$。对 Hermite 方向 $H$,$G_X(H)$ 是满足 $Df_X[G]=D^2f_X[H,H]-s\\,Df_X[H]\\,X^{-s}\\,Df_X[H]$ 的 Hermite 矩阵。令 $E=\\operatorname{diag}(0,1)$,$F=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$,$T=I+xF$,$H=E+axF$($a\\in\\mathbb R$),$u=(s^2-1)/6$。断言:存在 $C,\\delta>0$,使得当 $0<|x|<\\delta$ 时存在 Hermite 解 $G$,且每个这样的解都满足 $|G_{11}-(u^2-(a+u)^2)x^2|\\le C|x|^3$,即 $(G_T(H))_{11}=(u^2-(a+u)^2)x^2+O(x^3)$。",
+     "motivation": "该展开决定了 $L$ 的对角元关于权重的二阶导数的符号,这正是构造 c1 反例所需要的。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 通过直接计算证明。",
+     "contribution": "证明用二项级数展开 $f(I+W)$,在方向 $E$ 与 $F$ 上把 $Df$、$D^2f$ 计算到 $x$ 的二阶,再对定义方程求解 $G$ 的 $(1,1)$ 元,得到所述 $x^2$ 系数及 $O(x^3)$ 余项。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained explicit computation with $2\\times2$ matrices; the best entry point.",
+     "zh": "关于 $2\\times2$ 矩阵的自包含显式计算,是最合适的入门点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean encodes f(X)=(X^s-I)/s, equation (G) with X^{-s} as spow X (-s), T=I+xF, H=E+axF, u=(s^2-1)/6, and the (1,1) entry as G 0 0 with the claimed x^2 coefficient and an O(|x|^3) bound with explicit constants C,δ. Sanity check at s=1 gives G11=-a^2x^2+O(x^3), consistent with the source formula. Quantifiers (fixed s,a, then constants, then small x) match the 'for fixed real a, as x→0' statement."
+   },
+   "provenance": {
+    "whole_key": "7dd366a794f1edff45ceb98985d6306a71da0d0cdd51287ca0ca93af63e2e47b",
+    "child_key": "abd5e8d22f617a76baca3728b9bc7f059a1f66433faf6db00172ca5d181601ac",
+    "whole_proposal_sha256": "fb803dc2e966c0cf49092600696dc71490ee9c443516fbd6188fbe8943915f4b",
+    "whole_audit_sha256": "31bc683f97bfa39678363ea0dea228870b6762b60bce48a97f451df306725be9",
+    "proposal_sha256": "769365b6433a6bf97c4923da2163d129001e0470cb0995bd39945b6cffc0b4eb",
+    "audit_sha256": "fa2d3cf6c8c78fade7c3864cf3cfcafeb05e08d05302ca74f2be7288bcbb5571"
+   }
+  },
+  {
+   "id": "direct-63bb7a22f37cccb2a74babe0",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "4fd49eef700ce0738023c4e1a4bc0b1220eb20ad4d5966e9105163e513d07c46",
+    "bytes": 19704,
+    "locator": "quote_1: bytes 9451..9510 sha256 6d73b7dec9306120b31b3f70d171d4e50898e5b85a489e49f6419a258de4cc91; quote_2: bytes 9580..9650 sha256 9858b40b302eff610c6fa1fba7a25d53e14f0ffc9658c8aa9ee99aeb102ae108"
+   },
+   "lean": "import Mathlib\n\n-- Spectral (real) power of a Hermitian matrix, via the Hermitian functional calculus\n-- (source: use spectral powers). For positive definite M this is the usual M^e.\nnoncomputable def spow {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (M : Matrix n n 𝕜) (e : ℝ) : Matrix n n 𝕜 :=\n  if h : M.IsHermitian then h.cfc (fun x : ℝ => x ^ e) else 0\n\n-- Weighted geometric mean of X, Y with weight t: X^{1/2} (X^{-1/2} Y X^{-1/2})^t X^{1/2}.\nnoncomputable def gmean {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (t : ℝ) (X Y : Matrix n n 𝕜) : Matrix n n 𝕜 :=\n  spow X (1/2) * spow (spow X (-1/2) * Y * spow X (-1/2)) t * spow X (1/2)\n\n-- L = sum_i (A_i^s gm_t B_i^s)^r  (equation (claim))\nnoncomputable def Lmat {𝕜 : Type*} [RCLike 𝕜] {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]\n    (A B : m → Matrix n n 𝕜) (s r t : ℝ) : Matrix n n 𝕜 :=\n  ∑ i, spow (gmean t (spow (A i) s) (spow (B i) s)) r\n\n-- R = (A^{(1-t)qp/2} B^{tqp} A^{(1-t)qp/2})^{1/p}, q = s r, A = sum A_i, B = sum B_i\nnoncomputable def Rmat {𝕜 : Type*} [RCLike 𝕜] {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]\n    (A B : m → Matrix n n 𝕜) (s r t p : ℝ) : Matrix n n 𝕜 :=\n  spow (spow (∑ i, A i) ((1 - t) * (s * r) * p / 2) * spow (∑ i, B i) (t * (s * r) * p) *\n    spow (∑ i, A i) ((1 - t) * (s * r) * p / 2)) (1 / p)\n\n-- Ky Fan k-norm of a Hermitian positive semidefinite matrix: sum of the k largest\n-- eigenvalues (= singular values in that case).\nnoncomputable def kyfan {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]\n    (M : Matrix n n 𝕜) (k : ℕ) : ℝ :=\n  if h : M.IsHermitian then\n    sSup {x : ℝ | ∃ S : Finset n, S.card = k ∧ x = ∑ i ∈ S, h.eigenvalues i}\n  else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ s : ℝ, 0 < s → s ≠ 1 → ∀ m n : ℕ, 2 ≤ m → 2 ≤ n → ∀ ε : ℝ, 0 < ε →\n    ∃ A B : Fin m → Matrix (Fin n) (Fin n) ℝ,\n      (∀ i, (A i).PosDef ∧ (B i).PosDef ∧\n        ∀ a b, |A i a b - (1 : Matrix (Fin n) (Fin n) ℝ) a b| < ε ∧\n               |B i a b - (1 : Matrix (Fin n) (Fin n) ℝ) a b| < ε) ∧\n      ∑ i, A i = (m : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) ∧\n      ∑ i, B i = (m : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) ∧\n      (∀ k : ℕ, 1 ≤ k → k < n → ∀ t : ℝ, 0 < t → t < 1 → ∀ p : ℝ, 0 < p →\n        kyfan (Lmat A B s (1 / s) t) k > kyfan (Rmat A B s (1 / s) t p) k) ∧\n      ∀ lo hi : ℝ, 0 < lo → lo ≤ hi → hi < 1 →\n        ∃ η : ℝ, 0 < η ∧ ∀ r : ℝ, 1 < s * r → s * r < 1 + η →\n          ∀ t : ℝ, lo ≤ t → t ≤ hi → ∀ p : ℝ, 0 < p →\n            ∀ k : ℕ, 1 ≤ k → k < n →\n              kyfan (Lmat A B s r t) k > kyfan (Rmat A B s r t p) k\n",
+   "target_sha256": "85fe5a66eda3d90e2a6d58684e2fcc46a8187ff07ab2394f00798b3eb6d38ed1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "85fe5a66eda3d90e2a6d58684e2fcc46a8187ff07ab2394f00798b3eb6d38ed1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:51:56.374263153Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1: $L$, $R$, spectral powers, geometric means, Ky Fan norms; here $r$ varies with $s$ fixed and $q=sr$.",
+     "domains": "$s>0$, $s\\ne1$; $m,n\\ge2$; $\\varepsilon>0$; $r>0$; $t$ in a compact interval $[lo,hi]\\subset(0,1)$; $p>0$; $1\\le k<n$.",
+     "quantifiers": "For all $s\\ne1$, $m,n\\ge2$, $\\varepsilon>0$ there are inputs as in Theorem 1 such that for every compact interval $J=[lo,hi]\\subset(0,1)$ there is $\\eta>0$ with $\\|L\\|_{(k)}>\\|R\\|_{(k)}$ for all $r$ with $1<sr<1+\\eta$, all $t\\in J$, all $p>0$ and all $1\\le k<n$.",
+     "assumptions": "The inputs are those of the boundary theorem (positive definite, within $\\varepsilon$ of $I$, $A=B=mI$, strict inequality on $sr=1$).",
+     "conclusions": "Strict inequalities of Ky Fan norms persist for $1<sr<1+\\eta$ uniformly in $p>0$, $t\\in J$, $k<n$.",
+     "boundaries": "$t\\notin J$ (near $0,1$) not covered; $sr=1$ itself is covered by the boundary theorem (also conjoined in the Lean statement).",
+     "nonvacuity": "The inputs exist by the boundary theorem's explicit construction; the Lean statement conjoins the boundary conclusion so the existential is non-trivial.",
+     "why_useful": "Shows the failure of Conjecture 3 is not confined to the exact boundary $sr=1$ but occurs for a range of exponents $sr>1$.",
+     "prerequisites": "Boundary theorem (c1); $R=m^{sr}I_n$; continuity of the norm differences in $(t,r)$ and independence of $p$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counterexamples to the norm inequality persist for exponents slightly above the boundary",
+     "statement": "Notation: $X\\sharp_t Y=X^{1/2}(X^{-1/2}YX^{-1/2})^tX^{1/2}$, powers spectral, $\\|\\cdot\\|_{(k)}$ the Ky Fan $k$-norm. Let $s>0$, $s\\ne1$, $m,n\\ge2$, $\\varepsilon>0$. There are real positive definite inputs $A_i,B_i$ as in c1 (within $\\varepsilon$ of $I_n$, $\\sum A_i=\\sum B_i=mI_n$, with $\\|L\\|_{(k)}>\\|R\\|_{(k)}$ on $sr=1$ for all $1\\le k<n$, $t\\in(0,1)$, $p>0$) such that for every compact interval $J=[lo,hi]\\subset(0,1)$ there is $\\eta>0$ with $\\|L\\|_{(k)}>\\|R\\|_{(k)}$ for all $r$ with $1<sr<1+\\eta$, all $t\\in J$, all $p>0$ and all $1\\le k<n$. Here $L=\\sum_i (A_i^s\\sharp_t B_i^s)^r$, $R=(A^{(1-t)qp/2}B^{tqp}A^{(1-t)qp/2})^{1/p}$, $q=sr$.",
+     "motivation": "It shows the failure of the conjecture is not confined to the exact boundary $sr=1$ but occurs for a range of exponents with $sr>1$.",
+     "credit": "Proved by the note's authors, Haobo Ma and Wenlin Zhang. It concerns Conjecture 3 of Freewan and Hayajneh (Mathematical Inequalities & Applications 27, 2024, pp. 194–195); the note compares it with Kang's revision, Remark 2.3.",
+     "contribution": "Starting from the boundary inputs of c1, where $R=m^{sr}I_n$ is explicit, the authors use continuity of the norm differences in $(t,r)$ on the compact set $J$ and independence of $p$ to propagate the strict inequality to a neighbourhood $1<sr<1+\\eta$."
+    },
+    "zh": {
+     "title": "范数不等式的反例在略高于边界的指数处仍然成立",
+     "statement": "记号:$X\\sharp_t Y=X^{1/2}(X^{-1/2}YX^{-1/2})^tX^{1/2}$,幂为谱幂,$\\|\\cdot\\|_{(k)}$ 为 Ky Fan $k$-范数。设 $s>0$,$s\\ne1$,$m,n\\ge2$,$\\varepsilon>0$。存在如 c1 中的实正定输入 $A_i,B_i$(与 $I_n$ 距离小于 $\\varepsilon$,$\\sum A_i=\\sum B_i=mI_n$,且在 $sr=1$ 上对所有 $1\\le k<n$、$t\\in(0,1)$、$p>0$ 有 $\\|L\\|_{(k)}>\\|R\\|_{(k)}$),使得对每个紧区间 $J=[lo,hi]\\subset(0,1)$,存在 $\\eta>0$,对所有满足 $1<sr<1+\\eta$ 的 $r$、所有 $t\\in J$、所有 $p>0$ 及所有 $1\\le k<n$,都有 $\\|L\\|_{(k)}>\\|R\\|_{(k)}$。其中 $L=\\sum_i (A_i^s\\sharp_t B_i^s)^r$,$R=(A^{(1-t)qp/2}B^{tqp}A^{(1-t)qp/2})^{1/p}$,$q=sr$。",
+     "motivation": "它表明猜想的失效并不局限于精确边界 $sr=1$,而是在 $sr>1$ 的一段指数范围内也会发生。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。它涉及 Freewan 与 Hayajneh 的猜想 3(Mathematical Inequalities & Applications 27, 2024, 第194–195页);本文将其与 Kang 修订版的注记 2.3 作了比较。",
+     "contribution": "从 c1 的边界输入出发(此时 $R=m^{sr}I_n$ 显式已知),作者利用范数差在紧集 $J$ 上关于 $(t,r)$ 的连续性以及与 $p$ 无关,把严格不等式延拓到邻域 $1<sr<1+\\eta$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A continuity extension of c1, so best read after it.",
+     "zh": "c1 的连续性推广,宜在其后阅读。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e438d6f794d5a9ec7221f71c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement gives inputs with the boundary properties (PD, within ε of I, sums mI, strict Ky Fan inequality at r=1/s) and, for every interval [lo,hi] with 0<lo≤hi<1, an η>0 such that for all r with 1<sr<1+η, t∈[lo,hi], p>0, 1≤k<n the strict inequality holds with L using the varied r. This matches the corollary's 'for each compact J there is η' ordering and the all-p uniformity. The role other_result is appropriate."
+   },
+   "provenance": {
+    "whole_key": "7dd366a794f1edff45ceb98985d6306a71da0d0cdd51287ca0ca93af63e2e47b",
+    "child_key": "50145495ecbd20d86f9bbf9c7f68ae3b4af13545e41521006c5399cfe2b94f92",
+    "whole_proposal_sha256": "fb803dc2e966c0cf49092600696dc71490ee9c443516fbd6188fbe8943915f4b",
+    "whole_audit_sha256": "31bc683f97bfa39678363ea0dea228870b6762b60bce48a97f451df306725be9",
+    "proposal_sha256": "f576ac3ccb3cbbb867d31b96cfe46949b0e21ce95f9de923dbc0bd328daa1622",
+    "audit_sha256": "b6a661efebacc2d741f7313fc469e6681927734d7447abdf8e70dcd9399ef10a"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

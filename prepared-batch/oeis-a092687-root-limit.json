@@ -1,0 +1,345 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "oeis-a092687-root-limit",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25445170-periodic-fluctuations-in-hanna-s-sequence-extending-kapre-s-and-cydeweys",
+  "revision": "594c87cfa343d0166bd5d9c6ef47c73e6fcbe89d",
+  "tree": "61eb77482ce98abfa8c79faf0e73b715033d98ab"
+ },
+ "archive_sha256": "c53a5008892e4b381e2d5854d6abc30cb95cb0b6f4c4a34dd1da028da3d1f0e1",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9765, \"sha256\": \"c53a5008892e4b381e2d5854d6abc30cb95cb0b6f4c4a34dd1da028da3d1f0e1\", \"url\": \"/api/v1/collected-papers/oeis-a092687-root-limit/files/source?version=1\"}, \"work\": \"oeis-a092687-root-limit\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-1f49eadc9382922bef8c2208",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "56a2c09d43e37e7e0a2d2ed356be59572ad2727423ebd52ed2b4e6f4b3c1f919",
+    "bytes": 15598,
+    "locator": "quote_1: bytes 2178..2254 sha256 d4bc24d257e38c4fcdf7d4611d73ce3d7677819c8110ab9f5803b6fd1645fa39; quote_2: bytes 2373..2451 sha256 519aa6698cfb0561d47611a98389c6b9109360b34913555170fefd6e94902a30"
+   },
+   "lean": "import Mathlib\n\n-- delta = d/2 with d = log_2 3 (source: \"d=\\log_2 3 and \\delta=d/2\")\nnoncomputable def hδ : ℝ := Real.logb 2 3 / 2\n\n-- Hanna's recurrence (rec) for a(n), as hypotheses on a : ℕ → ℕ\ndef HannaRec (a : ℕ → ℕ) : Prop :=\n  a 0 = 1 ∧ ∀ n, 1 ≤ n →\n    a n = ∑ k ∈ Finset.range (n / 2 + 1), Nat.choose (n - k) k * 2 ^ (n - 2 * k) * a k\n\n-- F as in the Theorem: positive, nonconstant, smooth, 1-periodic, with the O(log^2 n / n) relative error\ndef IsHannaF (a : ℕ → ℕ) (F : ℝ → ℝ) : Prop :=\n  ContDiff ℝ (⊤ : ℕ∞) F ∧ Function.Periodic F 1 ∧ (∀ x, 0 < F x) ∧ (∃ x y, F x ≠ F y) ∧\n  ∃ C : ℝ, ∀ n : ℕ, 2 ≤ n →\n    |(a n : ℝ) / 3 ^ n - (n : ℝ) ^ (hδ - 1) * F (Real.logb 4 n)|\n      ≤ (n : ℝ) ^ (hδ - 1) * (C * (Real.log n) ^ 2 / n)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℕ → ℕ, HannaRec a →\n    ∃ F : ℝ → ℝ, IsHannaF a F ∧\n      Filter.Tendsto (fun n : ℕ => (a n : ℝ) / 3 ^ n) Filter.atTop (nhds 0) ∧\n      Filter.Tendsto (fun n : ℕ => (a n : ℝ) ^ ((1 : ℝ) / n)) Filter.atTop (nhds 3) ∧\n      ¬ ∃ L : ℝ, Filter.Tendsto (fun n : ℕ => (n : ℝ) ^ (1 - hδ) * ((a n : ℝ) / 3 ^ n))\n        Filter.atTop (nhds L)\n",
+   "target_sha256": "05176fb7dd4bfb0aa3e68129efee87ecb2423613aa643107166a5fddd968639b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "05176fb7dd4bfb0aa3e68129efee87ecb2423613aa643107166a5fddd968639b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:00:49.580384084Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a(n) is determined by Hanna's recurrence a(0)=1, a(n)=sum_{0<=k<=n/2} binom(n-k,k) 2^{n-2k} a(k) for n>=1. b_n=a(n)/3^n, d=log_2 3, delta=d/2. In Lean the recurrence is a hypothesis on a : N -> N (the solution is unique, and exists by strong recursion).",
+     "domains": "n natural number; a(n) natural numbers; F : R -> R; log_4 n real logarithm base 4; constant in O() is a real number.",
+     "quantifiers": "For the sequence a defined by the recurrence, there exists F (smooth, 1-periodic, positive, nonconstant) and a constant C such that for all n>=2, |b_n - n^(delta-1)F(log_4 n)| <= n^(delta-1) C log^2(n)/n; moreover b_n->0, a(n)^(1/n)->3, and n^(1-delta) b_n has no limit.",
+     "assumptions": "Only Hanna's recurrence with a(0)=1.",
+     "conclusions": "Existence of F with the stated properties and the asymptotic b_n = n^(delta-1)(F(log_4 n)+O(log^2 n/n)); and b_n->0, a(n)^(1/n)->3, and non-convergence of n^(1-delta) b_n.",
+     "boundaries": "The big-O statement is for n large; as log n>0 for n>=2 and finitely many n can be absorbed into the constant, 'for all n>=2 with some C' is equivalent. n=0,1 excluded (log_4 0 undefined).",
+     "nonvacuity": "The recurrence has the solution 1,2,6,16,46,... (checked against the OEIS table through n=850 in the source's verify.py).",
+     "why_useful": "Resolves Kotesovec's root-limit conjecture a(n)^(1/n)->3 and identifies the exact periodic fluctuation of the sequence.",
+     "prerequisites": "Functional equation A(x)=(1-2x)^(-1)A(x^2/(1-2x)), product formula xA(x)=zH(z) with H=prod(1+z^(2^i)+z^(2^(i+1))), local limit estimate for the trinomial walk, scaling of the measure mu."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Periodic fluctuation of Hanna's sequence relative to powers of three, and its root limit equal to three",
+     "statement": "Let $a(0)=1$ and $a(n)=\\sum_{0\\le k\\le n/2}\\binom{n-k}{k}2^{n-2k}a(k)$ for $n\\ge1$ (Hanna's recurrence, OEIS A092687: 1, 2, 6, 16, 46, ...). Put $b_n=a(n)/3^n$ and $\\delta=\\tfrac12\\log_2 3$. Then there exist a smooth, positive, nonconstant, 1-periodic function $F:\\mathbb R\\to\\mathbb R$ and a constant $C$ such that for all $n\\ge2$, $|b_n-n^{\\delta-1}F(\\log_4 n)|\\le C\\,n^{\\delta-1}\\log^2 n/n$; that is, $b_n=n^{\\delta-1}(F(\\log_4 n)+O(\\log^2 n/n))$. Consequently $b_n\\to0$, $a(n)^{1/n}\\to3$, and $n^{1-\\delta}b_n$ has no limit.",
+     "motivation": "Kotesovec conjectured (OEIS A092687 comment) that $a(n)^{1/n}\\to3$. Beyond the root limit, one wants the precise size of $a(n)/3^n$ and the shape of its fluctuations.",
+     "credit": "Ma and Zhang (this note). It extends the proofs of the root-limit conjecture by Kapre and CydeWeys, and uses the exponent result of Coulembier-Etingof-Ostrik-Tubbenhauer.",
+     "contribution": "The proof uses the functional equation $A(x)=(1-2x)^{-1}A(x^2/(1-2x))$ and the product formula $xA(x)=zH(z)$ with $H=\\prod_i(1+z^{2^i}+z^{2^{i+1}})$. A local limit estimate for the trinomial walk and scaling of the digit-$\\{0,1,2\\}$ measure then give the periodic factor $F$ as a Gaussian integral. The non-constancy of $F$ rules out a limit of $n^{1-\\delta}b_n$."
+    },
+    "zh": {
+     "title": "Hanna 序列相对于三的幂的周期波动,及其根极限等于三",
+     "statement": "设 $a(0)=1$,且对 $n\\ge1$ 有 $a(n)=\\sum_{0\\le k\\le n/2}\\binom{n-k}{k}2^{n-2k}a(k)$(Hanna 递推,OEIS A092687:1, 2, 6, 16, 46, ...)。记 $b_n=a(n)/3^n$,$\\delta=\\tfrac12\\log_2 3$。则存在光滑、恒正、非常数的 1-周期函数 $F:\\mathbb R\\to\\mathbb R$ 和常数 $C$,使得对所有 $n\\ge2$ 有 $|b_n-n^{\\delta-1}F(\\log_4 n)|\\le C\\,n^{\\delta-1}\\log^2 n/n$,即 $b_n=n^{\\delta-1}(F(\\log_4 n)+O(\\log^2 n/n))$。因此 $b_n\\to0$,$a(n)^{1/n}\\to3$,且 $n^{1-\\delta}b_n$ 没有极限。",
+     "motivation": "Kotesovec 在 OEIS A092687 的评注中猜想 $a(n)^{1/n}\\to3$。除根极限外,人们还希望了解 $a(n)/3^n$ 的精确大小及其波动形态。",
+     "credit": "Ma 与 Zhang(本文)。本文推广了 Kapre 与 CydeWeys 对该根极限猜想的证明,并使用了 Coulembier-Etingof-Ostrik-Tubbenhauer 关于指数的结果。",
+     "contribution": "证明利用函数方程 $A(x)=(1-2x)^{-1}A(x^2/(1-2x))$ 与乘积公式 $xA(x)=zH(z)$,其中 $H=\\prod_i(1+z^{2^i}+z^{2^{i+1}})$。再结合三项随机游走的局部极限估计以及数字取 $\\{0,1,2\\}$ 的测度的标度性质,将周期因子 $F$ 写成高斯积分。$F$ 非常数从而排除了 $n^{1-\\delta}b_n$ 的极限存在。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the paper's main theorem and needs the full generating-function and local-limit machinery.",
+     "zh": "这是本文的主定理,需要完整的生成函数与局部极限工具。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "HannaRec encodes a(0)=1 and a(n)=sum_{k<=n/2} C(n-k,k)2^(n-2k)a(k) for n>=1 exactly. The ℕ subtractions n-k and n-2k never truncate because k<=n/2. hδ=logb 2 3/2 matches delta=d/2. IsHannaF gives smooth (ContDiff ⊤), 1-periodic, positive and nonconstant F, plus the O(log^2 n/n) relative error as an explicit constant C for n>=2. That is equivalent to the source's big-O, since finitely many n can be absorbed into C. The conclusions b_n->0, a(n)^(1/n)->3 and 'n^(1-δ)b_n has no limit' are stated as in the Theorem. The statement is not vacuous: the recurrence has the unique solution 1,2,6,16,46 and F exists by the Theorem."
+   },
+   "provenance": {
+    "whole_key": "dba98f3f62f404b4b44e9676a72b470e3445ca154a7e6be281c3333bf33297e3",
+    "child_key": "8710396bd394bd6a78978836a6bfd7b49f8a84948462b8753cd541181c714881",
+    "whole_proposal_sha256": "4bef056b7c4b526136f721b5725fcf1459023a19c1b23f897de8690985e5bc63",
+    "whole_audit_sha256": "9cac0fad582835ddee0ce1388dc519a94f0e8b4aa89efe353d8baff6fc9db10c",
+    "proposal_sha256": "1fd4b1d734d71c8295ff50b65ad2d3d1ee78767557e2b72e8c75bbe01434fe10",
+    "audit_sha256": "5f31c020877e675c166faf2616e96ade32690e3a4f900b638e907896eeea4560"
+   }
+  },
+  {
+   "id": "direct-8a49840220223544882a66c9",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "56a2c09d43e37e7e0a2d2ed356be59572ad2727423ebd52ed2b4e6f4b3c1f919",
+    "bytes": 15598,
+    "locator": "quote_1: bytes 7968..8034 sha256 bdbbbe2cf9ce66846220cfd01244876035bddfebe85bba1d0144eb6b326db13b"
+   },
+   "lean": "import Mathlib\n\n-- Hanna's recurrence (rec) for a(n)\ndef HannaRec (a : ℕ → ℕ) : Prop :=\n  a 0 = 1 ∧ ∀ n, 1 ≤ n →\n    a n = ∑ k ∈ Finset.range (n / 2 + 1), Nat.choose (n - k) k * 2 ^ (n - 2 * k) * a k\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℕ → ℕ, HannaRec a → ∀ n : ℕ, 1 ≤ n →\n    (2 / 3 : ℝ) * (n : ℝ) ^ (-Real.logb 2 (4 / 3)) ≤ (a n : ℝ) / 3 ^ n ∧\n    (a n : ℝ) / 3 ^ n ≤ 1\n",
+   "target_sha256": "0d64a0b446923758bb4ac2a29dde8b30a68195a2a2e87398e70dc7f3b99e04e3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0d64a0b446923758bb4ac2a29dde8b30a68195a2a2e87398e70dc7f3b99e04e3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:00:56.037199911Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "a(n) via Hanna's recurrence as in c1; b_n=a(n)/3^n; beta=log_2(4/3).",
+     "domains": "n natural number >=1; reals for the bounds.",
+     "quantifiers": "For all n>=1: (2/3)n^(-beta) <= b_n <= 1.",
+     "assumptions": "Hanna's recurrence with a(0)=1.",
+     "conclusions": "The two-sided explicit bound for every n>=1.",
+     "boundaries": "n=1: b_1=2/3 and bound (2/3)*1 holds with equality; n=0 not included.",
+     "nonvacuity": "The recurrence has a unique solution a=1,2,6,16,...; e.g. b_1=2/3.",
+     "why_useful": "Gives an explicit non-asymptotic lower bound, strengthening Kapre-CydeWeys's 1/(n+1) lower bound, and elementary upper bound giving a(n)<=3^n.",
+     "prerequisites": "Weight sum identity s_n=(3+(-1/3)^n)/4 and induction."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Explicit upper and lower bounds for Hanna's sequence relative to powers of three",
+     "statement": "Let $a(0)=1$ and $a(n)=\\sum_{0\\le k\\le n/2}\\binom{n-k}{k}2^{n-2k}a(k)$ for $n\\ge1$. With $b_n=a(n)/3^n$ and $\\beta=\\log_2(4/3)$, for every $n\\ge1$: $\\tfrac23 n^{-\\beta}\\le b_n\\le1$.",
+     "motivation": "An explicit non-asymptotic bound gives $a(n)\\le3^n$ and a quantitative lower bound toward the root limit $a(n)^{1/n}\\to3$.",
+     "credit": "Ma and Zhang (this note), using the weight-sum identity from CydeWeys; it strengthens the $1/(n+1)$ lower bound of Kapre and CydeWeys.",
+     "contribution": "The weight-sum identity $s_n=(3+(-1/3)^n)/4$ is combined with induction on the recurrence to get both bounds. The case $n=1$ is an equality in the lower bound, since $b_1=2/3$."
+    },
+    "zh": {
+     "title": "Hanna 序列相对于三的幂的显式上界与下界",
+     "statement": "设 $a(0)=1$,且对 $n\\ge1$ 有 $a(n)=\\sum_{0\\le k\\le n/2}\\binom{n-k}{k}2^{n-2k}a(k)$。记 $b_n=a(n)/3^n$,$\\beta=\\log_2(4/3)$。则对每个 $n\\ge1$ 有 $\\tfrac23 n^{-\\beta}\\le b_n\\le1$。",
+     "motivation": "显式的非渐近界给出 $a(n)\\le3^n$,并为根极限 $a(n)^{1/n}\\to3$ 提供定量的下界。",
+     "credit": "Ma 与 Zhang(本文),使用了 CydeWeys 的权重和恒等式;它加强了 Kapre 与 CydeWeys 的下界 $1/(n+1)$。",
+     "contribution": "将权重和恒等式 $s_n=(3+(-1/3)^n)/4$ 与对递推式的归纳结合,得到两个界。下界在 $n=1$ 时取等号,因为 $b_1=2/3$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained elementary statement proved by induction; the best entry point.",
+     "zh": "自足的初等命题,可用归纳法证明,是最好的入门点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement is the recurrence hypothesis followed by, for all n>=1, (2/3) n^(-logb 2 (4/3)) <= a(n)/3^n <= 1, with real division and rpow. This is exactly the Corollary with beta=log_2(4/3). The boundary n=1 gives equality (2/3)*1 = b_1, and n=0 is excluded as in the source. The recurrence is the same as in c1."
+   },
+   "provenance": {
+    "whole_key": "dba98f3f62f404b4b44e9676a72b470e3445ca154a7e6be281c3333bf33297e3",
+    "child_key": "f6fbe3ed8769b9a7c7b9e3197c4e3281f6cf5456ca2b8405844c291b0522b805",
+    "whole_proposal_sha256": "4bef056b7c4b526136f721b5725fcf1459023a19c1b23f897de8690985e5bc63",
+    "whole_audit_sha256": "9cac0fad582835ddee0ce1388dc519a94f0e8b4aa89efe353d8baff6fc9db10c",
+    "proposal_sha256": "6f9350d3833ec38ac5fe2f1e717418b2c4469646c8dbde5dc6c8f0548b8e4ea0",
+    "audit_sha256": "e1a453e7be31b504e4100d0cffb8f796b689a8398b8c2d324a563874a6de049e"
+   }
+  },
+  {
+   "id": "direct-0acb4cb92045d7fc40930350",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "56a2c09d43e37e7e0a2d2ed356be59572ad2727423ebd52ed2b4e6f4b3c1f919",
+    "bytes": 15598,
+    "locator": "quote_1: bytes 9030..9100 sha256 2831aa41620af09da06a1f1ea28eaa6197b71d461135f2b7d1fc625082074c27; quote_2: bytes 9212..9409 sha256 b54349b8ff515fadc89bcff13a8bba10f4fb1f144ffdc4a106f504d6be4d2c89"
+   },
+   "lean": "import Mathlib\n\nnoncomputable def hδ : ℝ := Real.logb 2 3 / 2\n\ndef HannaRec (a : ℕ → ℕ) : Prop :=\n  a 0 = 1 ∧ ∀ n, 1 ≤ n →\n    a n = ∑ k ∈ Finset.range (n / 2 + 1), Nat.choose (n - k) k * 2 ^ (n - 2 * k) * a k\n\ndef IsHannaF (a : ℕ → ℕ) (F : ℝ → ℝ) : Prop :=\n  ContDiff ℝ (⊤ : ℕ∞) F ∧ Function.Periodic F 1 ∧ (∀ x, 0 < F x) ∧ (∃ x y, F x ≠ F y) ∧\n  ∃ C : ℝ, ∀ n : ℕ, 2 ≤ n →\n    |(a n : ℝ) / 3 ^ n - (n : ℝ) ^ (hδ - 1) * F (Real.logb 4 n)|\n      ≤ (n : ℝ) ^ (hδ - 1) * (C * (Real.log n) ^ 2 / n)\n\n-- Triangle of the source: row n has entries Q n 0..Q n n (Q n j = 0 for j > n).\n-- Row n+1 is row n convolved with (1,q) (entry j is q*Q n j + Q n (j+1)), the last\n-- entry then being set equal to the first (Hanna's rule: yQ_n=(1+qy)Q_{n-1}-e_{n-1}+y^{n+1}e_n).\ndef RowRec (q : ℕ) (Q : ℕ → ℕ → ℕ) : Prop :=\n  Q 0 0 = 1 ∧ (∀ j, 1 ≤ j → Q 0 j = 0) ∧\n  ∀ n j, Q (n + 1) j =\n    if j = n + 1 then Q (n + 1) 0\n    else if j ≤ n then q * Q n j + Q n (j + 1) else 0\n\n-- G(u) = (2/3) ∫_0^1 v^{δ-1} F(u + log_4 v) dv\nnoncomputable def GF (F : ℝ → ℝ) (u : ℝ) : ℝ :=\n  (2 / 3) * ∫ v in (0 : ℝ)..1, v ^ (hδ - 1) * F (u + Real.logb 4 v)\n\ndef wishpool_target_prop : Prop :=\n  ∀ a : ℕ → ℕ, HannaRec a → ∀ F : ℝ → ℝ, IsHannaF a F →\n  ∀ Q2 : ℕ → ℕ → ℕ, RowRec 2 Q2 → ∀ Q1 : ℕ → ℕ → ℕ, RowRec 1 Q1 →\n    (∀ n, Q2 n 0 = a n) ∧\n    Filter.Tendsto (fun n : ℕ =>\n        (((∑ j ∈ Finset.range (n + 1), Q2 n j : ℕ) : ℝ) / 3 ^ n) / (n : ℝ) ^ hδ\n          - GF F (Real.logb 4 n)) Filter.atTop (nhds 0) ∧\n    (∀ u, 0 < GF F u) ∧ (∃ u v, GF F u ≠ GF F v) ∧ Function.Periodic (GF F) 1 ∧\n    Filter.Tendsto (fun n : ℕ => (((∑ j ∈ Finset.range (n + 1), Q2 n j : ℕ) : ℝ)) ^ ((1 : ℝ) / n))\n      Filter.atTop (nhds 3) ∧\n    Filter.Tendsto (fun n : ℕ => ((∑ j ∈ Finset.range (n + 1), Q2 n j : ℕ) : ℝ) / 3 ^ n)\n      Filter.atTop Filter.atTop ∧\n    Filter.Tendsto (fun n : ℕ => ((∑ j ∈ Finset.range (n + 1), Q2 n j : ℕ) : ℝ) / (n * 3 ^ n))\n      Filter.atTop (nhds 0) ∧\n    Filter.Tendsto (fun n : ℕ => ((Q1 n 0 : ℕ) : ℝ) ^ ((1 : ℝ) / n)) Filter.atTop (nhds 2) ∧\n    Filter.Tendsto (fun n : ℕ => (((∑ j ∈ Finset.range (n + 1), Q1 n j : ℕ) : ℝ)) ^ ((1 : ℝ) / n))\n      Filter.atTop (nhds 2)\n",
+   "target_sha256": "0250572a416db2f9e67693bca6c65a891d6de296c87144b404845880bcddda90",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0250572a416db2f9e67693bca6c65a891d6de296c87144b404845880bcddda90",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:01:02.710464211Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Triangle with parameter q: Q_0=1; row n has n+1 entries; row n is the previous row convolved with (1,q) (entry j = q*Q_{n-1,j}+Q_{n-1,j+1}, n entries), followed by an appended last entry equal to the first (equivalently yQ_n=(1+qy)Q_{n-1}-e_{n-1}+y^{n+1}e_n, e_n=Q_n(0)). R_n=Q_n(1) row sum. delta=log_2(3)/2. F is the function of the Theorem (c1); G(u)=(2/3) int_0^1 v^(delta-1) F(u+log_4 v) dv.",
+     "domains": "Q : N -> N -> N (row, index); q in {1,2}; F : R -> R; u real.",
+     "quantifiers": "For every F with the properties of the Theorem for a, and the triangles for q=2 and q=1: endpoints for q=2 equal a(n); R_n/(3^n n^delta) - G(log_4 n) -> 0; G positive, nonconstant, 1-periodic; R_n^(1/n)->3, R_n/3^n->infinity, R_n/(n 3^n)->0; for q=1 both the endpoints and the row sums have n-th root tending to 2.",
+     "assumptions": "a satisfies Hanna's recurrence; F smooth, 1-periodic, positive, nonconstant and satisfies the asymptotic of the Theorem (such F exists by c1 and is unique as the set of subsequential limits); triangles satisfy the stated row rule.",
+     "conclusions": "As in quantifiers: identification of endpoints with a(n), asymptotic with periodic factor G, properties of G, root limits and growth rates, and the q=1 root limit 2.",
+     "boundaries": "The o(1) is as n->infinity; n=0 term irrelevant to limits. Division by n (R_n/(n 3^n)) is real division, for n=0 it is 0 in Lean but irrelevant to the limit.",
+     "nonvacuity": "Triangle rows [1],[2,2],[6,4,6],... for q=2 (verify.py reproduces these), F exists by the Theorem.",
+     "why_useful": "Gives the exact growth of the row sums A092688 with its periodic oscillation and the root limits of the triangles for q=1 and 2.",
+     "prerequisites": "Theorem (c1), identity R_n/3^n=b_n+(2/3)sum_{k<n}b_k, Riemann sum argument, fixed-vector analysis for q=1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Row sums of Hanna's triangle: periodic factor and root limits",
+     "statement": "Define triangles $Q$ with parameter $q\\in\\{1,2\\}$: $Q_0=1$; row $n$ is row $n-1$ convolved with $(1,q)$ (entry $j$ is $qQ_{n-1,j}+Q_{n-1,j+1}$, giving $n$ entries), followed by one appended last entry equal to the first. Let $R_n$ be the row sum. For $q=2$ the rows begin $[1],[2,2],[6,4,6],\\dots$. Let $F$ be the function of the main theorem (c1), $\\delta=\\tfrac12\\log_23$, and $G(u)=\\tfrac23\\int_0^1 v^{\\delta-1}F(u+\\log_4 v)\\,dv$. Then for $q=2$ the endpoints equal $a(n)$; $R_n/(3^n n^\\delta)-G(\\log_4 n)\\to0$; $G$ is positive, nonconstant and 1-periodic; and $R_n^{1/n}\\to3$, $R_n/3^n\\to\\infty$, $R_n/(n3^n)\\to0$. For $q=1$ both the endpoints (A092684) and the row sums (A092685) have $n$-th root tending to $2$.",
+     "motivation": "The row sums of the triangle (A092688) have a related asymptotic and root limit that the original conjecture did not cover.",
+     "credit": "Ma and Zhang (this note), using Hanna's generating-function identities from OEIS.",
+     "contribution": "The identity $R_n/3^n=b_n+\\tfrac23\\sum_{k<n}b_k$ and a Riemann-sum argument, based on the asymptotics of $b_n$ from c1, produce the periodic factor $G$. For $q=1$ a fixed-vector analysis gives the root limit $2$."
+    },
+    "zh": {
+     "title": "Hanna 三角形的行和:周期因子与根极限",
+     "statement": "对参数 $q\\in\\{1,2\\}$ 定义三角形 $Q$:$Q_0=1$;第 $n$ 行由第 $n-1$ 行与 $(1,q)$ 卷积得到(第 $j$ 项为 $qQ_{n-1,j}+Q_{n-1,j+1}$,共 $n$ 项),再在末尾补上一项,其值等于首项。记 $R_n$ 为行和。$q=2$ 时各行起始为 $[1],[2,2],[6,4,6],\\dots$。设 $F$ 为主定理(c1)中的函数,$\\delta=\\tfrac12\\log_23$,$G(u)=\\tfrac23\\int_0^1 v^{\\delta-1}F(u+\\log_4 v)\\,dv$。则对 $q=2$,端点项等于 $a(n)$;$R_n/(3^n n^\\delta)-G(\\log_4 n)\\to0$;$G$ 恒正、非常数且 1-周期;并且 $R_n^{1/n}\\to3$,$R_n/3^n\\to\\infty$,$R_n/(n3^n)\\to0$。对 $q=1$,端点项(A092684)与行和(A092685)的 $n$ 次根都趋于 $2$。",
+     "motivation": "该三角形的行和(A092688)具有相关的渐近式和根极限,原猜想并未涉及。",
+     "credit": "Ma 与 Zhang(本文),使用了 OEIS 中 Hanna 的生成函数恒等式。",
+     "contribution": "利用恒等式 $R_n/3^n=b_n+\\tfrac23\\sum_{k<n}b_k$ 及 c1 中 $b_n$ 的渐近式,通过黎曼和论证得到周期因子 $G$。对 $q=1$,通过不动向量分析得到根极限 $2$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It builds on the main theorem's periodic function and adds an integral/Riemann-sum analysis.",
+     "zh": "它建立在主定理的周期函数之上,并需要额外的积分/黎曼和分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-1f49eadc9382922bef8c2208"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "RowRec reproduces the source's row rule yQ_n=(1+qy)Q_{n-1}-e_{n-1}+y^{n+1}e_n. Entry j of row n+1 is q*Q n j+Q n (j+1) for j<=n, and the last entry is Q(n+1,0). I checked this by hand: q=2 gives rows [1],[2,2],[6,4,6] and q=1 gives the expected rows. The conclusions cover the source's claims: endpoints equal a(n); R_n/3^n=n^δ(G+o(1)), written as R_n/3^n/n^δ - G(log_4 n)->0; G positive, nonconstant and periodic; the three q=2 growth statements; and root limit 2 for the q=1 endpoints and row sums. F enters through the IsHannaF hypothesis, which pins it down uniquely by continuity and density, so this is faithful. The integral is integrable because delta-1>-1, so Lean's junk value 0 does not arise. Bundling several conclusions into one conjunction is acceptable."
+   },
+   "provenance": {
+    "whole_key": "dba98f3f62f404b4b44e9676a72b470e3445ca154a7e6be281c3333bf33297e3",
+    "child_key": "f0deae86f4353ce1b4a48c19e0f306d7d7d5b2b57ff694255c80be2e2d5e1622",
+    "whole_proposal_sha256": "4bef056b7c4b526136f721b5725fcf1459023a19c1b23f897de8690985e5bc63",
+    "whole_audit_sha256": "9cac0fad582835ddee0ce1388dc519a94f0e8b4aa89efe353d8baff6fc9db10c",
+    "proposal_sha256": "bdd7a232cd123325f6e4b28a47cadf8e0e3c4900027a6161ce92d307fd41280b",
+    "audit_sha256": "d2c91cf23910574b99e1434c593348cb2b689a9ff146cde69510bba5160d2ebf"
+   }
+  },
+  {
+   "id": "direct-6b4fcbd60610db600e2bdfde",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "56a2c09d43e37e7e0a2d2ed356be59572ad2727423ebd52ed2b4e6f4b3c1f919",
+    "bytes": 15598,
+    "locator": "quote_1: bytes 11380..11505 sha256 1ed31947d82a24bbc502038c0c89efe8d09beedbe6278557a747e47df7282d34; quote_2: bytes 11572..11600 sha256 67ab6a5ad24936cfd81d4c9f473636dd517c014df787e504694c6db60f6512c5"
+   },
+   "lean": "import Mathlib\n\n-- Modified triangle (A092689): row n+1 is row n convolved with (1,2), the last convolved\n-- entry halved (2*Q n n / 2 = Q n n), and the last entry then set equal to the first.\ndef RowRecHalf (Q : ℕ → ℕ → ℕ) : Prop :=\n  Q 0 0 = 1 ∧ (∀ j, 1 ≤ j → Q 0 j = 0) ∧\n  ∀ n j, Q (n + 1) j =\n    if j = n + 1 then Q (n + 1) 0\n    else if j = n then Q n n\n    else if j < n then 2 * Q n j + Q n (j + 1) else 0\n\n-- central trinomial coefficient = [z^0] (1+z+1/z)^n\ndef centralTrinomial (n : ℕ) : ℕ :=\n  ∑ k ∈ Finset.range (n / 2 + 1), Nat.choose n (2 * k) * Nat.choose (2 * k) k\n\ndef wishpool_target_prop : Prop :=\n  ∀ Q : ℕ → ℕ → ℕ, RowRecHalf Q →\n    (∀ n, Q n 0 = centralTrinomial n) ∧\n    Filter.Tendsto (fun n : ℕ =>\n        ((∑ j ∈ Finset.range (n + 1), Q n j : ℕ) : ℝ) / (3 ^ n * Real.sqrt (n / (3 * Real.pi))))\n      Filter.atTop (nhds 1)\n",
+   "target_sha256": "9336c378611074b0ba74ca7e2bdc4d41a7530467370426d4e8d4c07cbabd8711",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9336c378611074b0ba74ca7e2bdc4d41a7530467370426d4e8d4c07cbabd8711",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:01:09.288613773Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Triangle as in c3 with q=2 except that the last convolved entry (2 times the last entry of the previous row) is halved before the last entry is set equal to the first. c_n = endpoint = Q_n(0); S_n = row sum. Central trinomial coefficient = [z^0](1+z+z^-1)^n = sum_k binom(n,2k)binom(2k,k).",
+     "domains": "Q : N -> N -> N; n natural; limits over n->infinity.",
+     "quantifiers": "For every triangle Q satisfying the modified rule: for all n, Q_n(0)=central trinomial coefficient; and S_n/(3^n sqrt(n/(3 pi))) -> 1.",
+     "assumptions": "The modified row rule.",
+     "conclusions": "c_n are the central trinomial coefficients and S_n ~ 3^n sqrt(n/(3 pi)).",
+     "boundaries": "n=0: c_0=1; the ratio at n=0 is division by zero in Lean but irrelevant to the limit.",
+     "nonvacuity": "Rows [1],[1,1],[3,1,3],[7,5,3,7],... with c_n=1,1,3,7,19 and S_n=1,2,7,22.",
+     "why_useful": "Proves Kotesovec's conjectured asymptotic for A092690 and identifies A092689 endpoints.",
+     "prerequisites": "Functional equation C(x)=((1-x)/(1-2x))C(x^2/(1-2x)), C(x)=((1+x)(1-3x))^(-1/2), Gaussian local estimate for the trinomial walk."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Modified triangle: central trinomial endpoints and Kotesovec's row-sum asymptotic",
+     "statement": "Take the $q=2$ triangle as in c3, except that the last convolved entry (twice the last entry of the previous row) is halved before the final entry is set equal to the first. Then the endpoints $c_n=Q_n(0)$ are the central trinomial coefficients $[z^0](1+z+z^{-1})^n=\\sum_k\\binom{n}{2k}\\binom{2k}{k}$ (1, 1, 3, 7, 19, ...), and the row sums satisfy $S_n\\sim3^n\\sqrt{n/(3\\pi)}$.",
+     "motivation": "The modified triangle (A092689) is a close variant of Hanna's triangle whose endpoints and row sums (A092690) have exactly computable behaviour.",
+     "credit": "Ma and Zhang (this note) prove it. The row-sum formula is attributed to Kotesovec (OEIS comment, 9 Feb 2026) as a formula, and is proved here.",
+     "contribution": "The functional equation $C(x)=\\frac{1-x}{1-2x}C(x^2/(1-2x))$ is solved by $C(x)=((1+x)(1-3x))^{-1/2}$, which identifies the central trinomial coefficients. A Gaussian local estimate for the trinomial walk then yields the row-sum asymptotic."
+    },
+    "zh": {
+     "title": "修改后的三角形:中心三项式系数端点与 Kotesovec 行和渐近式",
+     "statement": "取 c3 中 $q=2$ 的三角形,但把最后一个卷积项(上一行末项的两倍)减半,然后再令末项等于首项。则端点 $c_n=Q_n(0)$ 为中心三项式系数 $[z^0](1+z+z^{-1})^n=\\sum_k\\binom{n}{2k}\\binom{2k}{k}$(1, 1, 3, 7, 19, ...),并且行和满足 $S_n\\sim3^n\\sqrt{n/(3\\pi)}$。",
+     "motivation": "修改后的三角形(A092689)是 Hanna 三角形的近亲,其端点和行和(A092690)的行为可以精确计算。",
+     "credit": "由 Ma 与 Zhang(本文)证明。行和公式作为一个公式归于 Kotesovec(OEIS 评注,2026 年 2 月 9 日),在本文中得到证明。",
+     "contribution": "函数方程 $C(x)=\\frac{1-x}{1-2x}C(x^2/(1-2x))$ 的解为 $C(x)=((1+x)(1-3x))^{-1/2}$,由此识别出中心三项式系数。再结合三项随机游走的高斯局部估计,得到行和渐近式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Independent of the main theorem, with closed-form generating functions, but needs a local limit estimate.",
+     "zh": "独立于主定理,生成函数有封闭形式,但需要局部极限估计。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "RowRecHalf encodes the convolution with (1,2), with the last convolved entry 2*Q n n halved to Q n n, and the last entry set equal to the first. This matches the source's 'subtracts y^n c_{n-1}'. I hand-checked that the endpoints are 1,1,3,7 with row sums 1,2,7,22, consistent with the central trinomial numbers. centralTrinomial = sum_k C(n,2k)C(2k,k) is the correct coefficient of z^0 in (1+z+1/z)^n. The conclusions are Q n 0 = c_n for all n and S_n/(3^n sqrt(n/(3π)))->1, which is the formula S_n ~ 3^n sqrt(n/(3π)). The triangle's definition comes from the OEIS description, and the encoding is a reasonable reading of the source's wording."
+   },
+   "provenance": {
+    "whole_key": "dba98f3f62f404b4b44e9676a72b470e3445ca154a7e6be281c3333bf33297e3",
+    "child_key": "580c797e998b5312dc6f3cec12898b3c844603927e4b1b01305c50ed29947ba0",
+    "whole_proposal_sha256": "4bef056b7c4b526136f721b5725fcf1459023a19c1b23f897de8690985e5bc63",
+    "whole_audit_sha256": "9cac0fad582835ddee0ce1388dc519a94f0e8b4aa89efe353d8baff6fc9db10c",
+    "proposal_sha256": "6bb0200b4bcc0e7511305b3fcb4cabceee875a8ba4cde509e6f46defe598eeb8",
+    "audit_sha256": "5fbfe0966f33a50a2bcf3def9ea669faca36fe59fbb85e2cb6ef65ea25154a01"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

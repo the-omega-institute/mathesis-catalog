@@ -1,0 +1,276 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "sikora-2026-paint-threshold",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25444136-a-linear-bound-for-sikora-s-paint-threshold",
+  "revision": "3020be41fec6c6ef38fb6b4f8edcc89c47395fd4",
+  "tree": "2976549952d5ffb3e26884a618770c10dda3dcfb"
+ },
+ "archive_sha256": "2ea7c8f90b713323fe837e98c47f6fe28982902ab2e687c6082d1c0b0e79d5bf",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 4384, \"sha256\": \"2ea7c8f90b713323fe837e98c47f6fe28982902ab2e687c6082d1c0b0e79d5bf\", \"url\": \"/api/v1/collected-papers/sikora-2026-paint-threshold/files/source?version=2\"}, \"work\": \"sikora-2026-paint-threshold\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-cbda884ce4698a3969ea2f57",
+   "candidate": "c1",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b727416a39ad51b0b5ead66f30f9d30d3aba474320cce8b71514edfa1b3e3d59",
+    "bytes": 10172,
+    "locator": "quote_1: bytes 3201..3328 sha256 bbd5e78384d2c2a5610876a4f0845a6263bf9f3a4245f63a1bb90a1f93375b20"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Painting game (Kozik–Micek–Zhu, as described in the source). PW fuel U f: Painter wins from\n-- (uncoloured set U, token function f). Painter has won if U is empty; otherwise every\n-- uncoloured vertex must have a token, and for every nonempty mark M ⊆ U (one token removed from\n-- each marked vertex) Painter picks an independent I ⊆ M to colour such that every vertex still\n-- uncoloured has a token left (a vertex may be coloured on its last token) and wins from the\n-- new position. The fuel only bounds the recursion depth; it is chosen larger than the total\n-- number of tokens, which strictly decreases every round, so it never runs out.\ndef PW {V : Type} (G : SimpleGraph V) : ℕ → Finset V → (V → ℕ) → Prop\n  | 0, U, _ => U = ∅\n  | n + 1, U, f => U = ∅ ∨ ((∀ v ∈ U, 0 < f v) ∧\n      ∀ M : Finset V, M ⊆ U → M.Nonempty → ∃ I : Finset V, I ⊆ M ∧\n        (∀ u ∈ I, ∀ v ∈ I, ¬ G.Adj u v) ∧\n        (∀ v ∈ U \\ I, 0 < (if v ∈ M then f v - 1 else f v)) ∧\n        PW G n (U \\ I) (fun v => if v ∈ M then f v - 1 else f v))\n\n-- t-paintable: uniform budget t on every vertex\ndef Paintable {V : Type} [Fintype V] (G : SimpleGraph V) (t : ℕ) : Prop :=\n  PW G (Fintype.card V * t + 1) Finset.univ (fun _ => t)\n\n-- paint number: least t such that G is t-paintable\nnoncomputable def paintNumber {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  sInf {t : ℕ | Paintable G t}\n\n-- join G ∨ K_k: add a clique of k vertices adjacent to all of G\ndef joinK {V : Type} (G : SimpleGraph V) (k : ℕ) : SimpleGraph (V ⊕ Fin k) :=\n  SimpleGraph.fromRel (fun x y => match x, y with\n    | Sum.inl a, Sum.inl b => G.Adj a b\n    | _, _ => True)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n q : ℕ) (V : Type) [Fintype V] (G : SimpleGraph V),\n    Fintype.card V = n → 2 ≤ q → G.chromaticNumber = q →\n    ∀ k : ℕ, ((q : ℤ) - 1) * n - q ≤ k → paintNumber (joinK G k) = k + q\n",
+   "target_sha256": "dc643d567e58b15c06bb3fcb5513ab8972d31baac2b9a5ca3a89a5f43655ca61",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dc643d567e58b15c06bb3fcb5513ab8972d31baac2b9a5ca3a89a5f43655ca61",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:24.728690975Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Painting game: each vertex starts with t tokens. Each round Lister marks a nonempty set of uncoloured vertices, removing one token from each. Painter colours an independent subset of the mark (possibly empty) with a fresh colour. Lister wins if an uncoloured vertex then has no tokens; Painter wins when all vertices are coloured (a vertex may be coloured on its last token). The paint number chi_P is the least t for which Painter has a winning strategy. G join K_k adds a clique of k vertices adjacent to all of G (k=0 allowed).",
+     "domains": "G a finite simple graph on n vertices; n, q, k natural numbers (q >= 2); the inequality is over integers.",
+     "quantifiers": "For all finite graphs G with n vertices and chromatic number q >= 2, for all integers k >= (q-1)n - q: chi_P(G v K_k) = k+q.",
+     "assumptions": "G has n vertices, chromatic number q >= 2, and k >= (q-1)n - q (k a nonnegative integer).",
+     "conclusions": "chi_P(G join K_k) = k + q.",
+     "boundaries": "k = 0 is covered whenever (q-1)n - q <= 0. The bound (q-1)n-q may be below 0, in which case all k >= 0 are covered. q=2 is the smallest chromatic number allowed.",
+     "nonvacuity": "Any graph with chromatic number q >= 2 qualifies, e.g. K_{m,m} (q=2, n=2m), as used in the proof of the main theorem; k = (q-1)n - q or larger is a legitimate integer.",
+     "why_useful": "Gives an explicit linear bound on the number of universal vertices needed for paint number to equal chromatic number, improving the quadratic-order bounds of Kozik-Micek-Zhu and Sikora.",
+     "prerequisites": "Weighted potential argument (written in the paper); the lower bound chi_P >= chi and chi(G v K_k) = q+k; Kozik-Micek-Zhu painting game."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Paint number of a graph joined with a large clique equals clique size plus chromatic number",
+     "statement": "Painting game: every vertex starts with $t$ tokens. In each round Lister marks a nonempty set of uncoloured vertices, removing one token from each; Painter then colours an independent subset of the marked set (possibly empty) with a fresh colour. Lister wins if some uncoloured vertex has no tokens left; Painter wins when every vertex is coloured (a vertex may be coloured using its last token). The paint number $\\chi_P(G)$ is the least $t$ for which Painter has a winning strategy. $G\\vee K_k$ is $G$ with $k$ extra mutually adjacent vertices, each adjacent to every vertex of $G$ ($k=0$ allowed). Statement: for every finite graph $G$ with $n$ vertices and chromatic number $q\\ge2$, and every integer $k\\ge (q-1)n-q$ (all $k\\ge0$ if the right side is negative), $\\chi_P(G\\vee K_k)=k+q$.",
+     "motivation": "Paint number is always at least chromatic number, and $\\chi(G\\vee K_k)=q+k$. The question is how many universal vertices are needed before the two coincide. Earlier bounds (Kozik–Micek–Zhu, Sikora) were of larger order; this gives an explicit bound linear in $n$.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, by a weighted painting strategy. It extends the existence result of Kozik, Micek and Zhu (their Theorem 3).",
+     "contribution": "Painter keeps a weight function, reserving one reply per colour class, and adjusts the weight as the clique part shrinks. A potential argument shows Painter can always colour so that the potential stays below the available tokens. With $k\\ge(q-1)n-q$ this guarantees every vertex gets coloured with $k+q$ tokens each."
+    },
+    "zh": {
+     "title": "图与大团的联接的绘制数等于团的大小加色数",
+     "statement": "绘制游戏：每个顶点起初有 $t$ 个令牌。每一轮 Lister 标记一个非空的未着色顶点集合，并从每个被标记顶点移除一个令牌；随后 Painter 用一个新颜色给被标记集合的某个独立子集着色（可以为空）。若某个未着色顶点没有令牌，则 Lister 获胜；当所有顶点都被着色时 Painter 获胜（顶点可以用其最后一个令牌着色）。绘制数 $\\chi_P(G)$ 是使 Painter 有必胜策略的最小 $t$。$G\\vee K_k$ 是在 $G$ 上添加 $k$ 个两两相邻、且与 $G$ 的每个顶点相邻的顶点（允许 $k=0$）。命题：对每个有 $n$ 个顶点、色数为 $q\\ge2$ 的有限图 $G$，以及每个整数 $k\\ge (q-1)n-q$（若右端为负则对所有 $k\\ge0$），有 $\\chi_P(G\\vee K_k)=k+q$。",
+     "motivation": "绘制数总不小于色数，且 $\\chi(G\\vee K_k)=q+k$。问题是需要添加多少个全邻顶点才能使二者相等。此前的界（Kozik–Micek–Zhu、Sikora）阶数更大；这里给出关于 $n$ 的显式线性界。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 通过加权绘制策略证明，推广了 Kozik、Micek 和 Zhu 的存在性结果（其定理 3）。",
+     "contribution": "Painter 维护一个权重函数，为每个颜色类保留一次应答，并随团部分缩小调整权重。势函数论证表明 Painter 总能着色使势保持低于可用令牌数。当 $k\\ge(q-1)n-q$ 时，这保证每个顶点有 $k+q$ 个令牌即可全部着色。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The key technical lemma; the strategy argument needs care but is self-contained.",
+     "zh": "关键技术引理；策略论证需要仔细但自成一体。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "PW encodes the painting game as in the source: nonempty mark, independent subset coloured, a vertex may be coloured on its last token, and Lister wins if an uncoloured vertex has no tokens. The fuel card*t+1 exceeds the total token count, which drops by at least 1 each round, so it never binds. joinK adds a clique adjacent to all of G, with k=0 allowed. The hypotheses are card V = n, 2 ≤ q, chromaticNumber = q and (q-1)n-q ≤ k in ℤ, so there is no truncated subtraction. The conclusion paintNumber = k+q is exactly Theorem 2."
+   },
+   "provenance": {
+    "whole_key": "3e415dd81295cc6e2b38fac353960a4bde35d7453caeaf87e8b6b34b2f53d39e",
+    "child_key": "d228686b983a77fbe2d0f45a4dba3b3ca57f8f60f7e1b147928ddfbc08682516",
+    "whole_proposal_sha256": "19e34930ededf26d8655b61a51f60a233f74d449177dde9d387c9ab21249e84a",
+    "whole_audit_sha256": "6e9ff6774075055ebe1dc47d060433c6dca219dce4aebea8bd3e9be704f48cdd",
+    "proposal_sha256": "9ce59e6418e50c8ac14c9f0df7eda7ce2c693e0429543f097a2b11138585e31c",
+    "audit_sha256": "fbdb2f96a46caa9a9e1a5e4356ce2b857c68b8d8c057a95b6c70d62102e8b4d5"
+   }
+  },
+  {
+   "id": "direct-999c66dc6aca27ef9cedcbb9",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b727416a39ad51b0b5ead66f30f9d30d3aba474320cce8b71514edfa1b3e3d59",
+    "bytes": 10172,
+    "locator": "quote_1: bytes 6171..6463 sha256 650504331876fe3a65bf811ddc9e3359dc36c2a8fdb2992b2b28eb9435c6ef21"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Painting game (Kozik–Micek–Zhu, as described in the source). PW fuel U f: Painter wins from\n-- (uncoloured set U, token function f). Painter has won if U is empty; otherwise every\n-- uncoloured vertex must have a token, and for every nonempty mark M ⊆ U (one token removed from\n-- each marked vertex) Painter picks an independent I ⊆ M to colour such that every vertex still\n-- uncoloured has a token left (a vertex may be coloured on its last token) and wins from the\n-- new position. The fuel only bounds the recursion depth; it is chosen larger than the total\n-- number of tokens, which strictly decreases every round, so it never runs out.\ndef PW {V : Type} (G : SimpleGraph V) : ℕ → Finset V → (V → ℕ) → Prop\n  | 0, U, _ => U = ∅\n  | n + 1, U, f => U = ∅ ∨ ((∀ v ∈ U, 0 < f v) ∧\n      ∀ M : Finset V, M ⊆ U → M.Nonempty → ∃ I : Finset V, I ⊆ M ∧\n        (∀ u ∈ I, ∀ v ∈ I, ¬ G.Adj u v) ∧\n        (∀ v ∈ U \\ I, 0 < (if v ∈ M then f v - 1 else f v)) ∧\n        PW G n (U \\ I) (fun v => if v ∈ M then f v - 1 else f v))\n\n-- t-paintable: uniform budget t on every vertex\ndef Paintable {V : Type} [Fintype V] (G : SimpleGraph V) (t : ℕ) : Prop :=\n  PW G (Fintype.card V * t + 1) Finset.univ (fun _ => t)\n\n-- paint number: least t such that G is t-paintable\nnoncomputable def paintNumber {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  sInf {t : ℕ | Paintable G t}\n\n-- join G ∨ K_k: add a clique of k vertices adjacent to all of G\ndef joinK {V : Type} (G : SimpleGraph V) (k : ℕ) : SimpleGraph (V ⊕ Fin k) :=\n  SimpleGraph.fromRel (fun x y => match x, y with\n    | Sum.inl a, Sum.inl b => G.Adj a b\n    | _, _ => True)\n\n-- threshold: least k ≥ 0 with χ_P(G ∨ K_k) = k + q\nnoncomputable def threshold {V : Type} [Fintype V] (G : SimpleGraph V) (q : ℕ) : ℕ :=\n  sInf {k : ℕ | paintNumber (joinK G k) = k + q}\n\ndef wishpool_target_prop : Prop :=\n  (∀ (q : ℕ) (a : Fin q → ℕ), 2 ≤ q → (∀ i, 0 < a i) →\n    ∀ s : ℕ, (∃ i j : Fin q, i ≠ j ∧ a j = s ∧ s ≤ a i ∧ ∀ l, l ≠ i → a l ≤ s) →\n      IsLeast {k : ℕ | paintNumber (joinK (SimpleGraph.completeMultipartiteGraph\n          (fun i : Fin q => Fin (a i))) k) = k + q}\n        (threshold (SimpleGraph.completeMultipartiteGraph (fun i : Fin q => Fin (a i))) q) ∧\n      max 0 ((s : ℤ) - q) ≤ threshold (SimpleGraph.completeMultipartiteGraph\n          (fun i : Fin q => Fin (a i))) q ∧\n      (threshold (SimpleGraph.completeMultipartiteGraph (fun i : Fin q => Fin (a i))) q : ℤ)\n        ≤ ((q : ℤ) - 1) * (∑ i, a i) - q) ∧\n  -- Theta(m) for fixed q with all parts of size m\n  (∀ q : ℕ, 2 ≤ q → ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∃ M : ℕ, ∀ m : ℕ, M ≤ m →\n    c * m ≤ (threshold (SimpleGraph.completeMultipartiteGraph\n          (fun _ : Fin q => Fin m)) q : ℝ) ∧\n    (threshold (SimpleGraph.completeMultipartiteGraph\n          (fun _ : Fin q => Fin m)) q : ℝ) ≤ C * m)\n",
+   "target_sha256": "85e3dfe3770b868827c6d148c58ef49fbc48c754b330a4927e628022c7b7e11f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "85e3dfe3770b868827c6d148c58ef49fbc48c754b330a4927e628022c7b7e11f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:31.702154778Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Paint number chi_P and join G v K_k as in the paper (painting game with t tokens per vertex). Second largest part size s counts ties: if sizes sorted decreasingly are a_1 >= a_2 >= ..., s = a_2. Theta(m) means bounded between positive constant multiples of m for all large m.",
+     "domains": "q >= 2 natural; part sizes a_i positive naturals (i < q); n = sum a_i; s natural; k natural.",
+     "quantifiers": "For every complete q-partite graph G with q >= 2 nonempty parts, the least k >= 0 with chi_P(G v K_k) = k+q exists and lies in [max{0,s-q}, (q-1)n-q]. Furthermore for each fixed q >= 2 there are constants 0<c<C and M with c m <= threshold <= C m for all m >= M, when all q parts have size m.",
+     "assumptions": "G complete multipartite with q >= 2 nonempty parts; s is the second largest part size.",
+     "conclusions": "The minimal k exists, max{0,s-q} <= k_min <= (q-1)n-q, and for equal parts of size m the minimum is Theta(m) for fixed q.",
+     "boundaries": "If s <= q the lower bound is 0. The Theta statement is asymptotic in m (lower bound m-q is positive only for m>q).",
+     "nonvacuity": "K_{m,m} (q=2, s=m, n=2m) is an instance; the lower bound s-q follows from a Lister strategy given in the proof.",
+     "why_useful": "Shows the threshold is linear in the part size for complete multipartite graphs and gives the lower bound needed for the main theorem.",
+     "prerequisites": "Theorem for clique joins (upper bound, chi(G)=q); an explicit Lister strategy on two largest parts for the lower bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Threshold bounds for complete multipartite graphs",
+     "statement": "Painting game: every vertex starts with $t$ tokens. In each round Lister marks a nonempty set of uncoloured vertices, removing one token from each; Painter then colours an independent subset of the marked set (possibly empty) with a fresh colour. Lister wins if some uncoloured vertex has no tokens left; Painter wins when every vertex is coloured (a vertex may be coloured using its last token). The paint number $\\chi_P(G)$ is the least $t$ for which Painter has a winning strategy. $G\\vee K_k$ is $G$ with $k$ extra mutually adjacent vertices, each adjacent to every vertex of $G$ ($k=0$ allowed). Statement: let $G$ be a complete $q$-partite graph with $q\\ge2$ nonempty parts, $n$ vertices, and second largest part size $s$ (counting ties). Then the least $k\\ge0$ with $\\chi_P(G\\vee K_k)=k+q$ exists and lies between $\\max\\{0,s-q\\}$ and $(q-1)n-q$. Consequently, for fixed $q\\ge2$ and all parts of size $m$, this least $k$ is $\\Theta(m)$.",
+     "motivation": "It shows the number of universal vertices needed is linear in the part size, with a matching lower bound coming from a Lister strategy.",
+     "credit": "Proved by the paper's authors, Ma and Zhang: the upper bound comes from their join theorem and the lower bound from an explicit Lister strategy.",
+     "contribution": "The upper bound is the join theorem, since a complete $q$-partite graph has chromatic number $q$. For the lower bound, Lister plays on the two largest parts, forcing a loss unless at least $s-q$ universal vertices are present. For equal parts of size $m$ the two bounds are both linear in $m$, hence $\\Theta(m)$."
+    },
+    "zh": {
+     "title": "完全多部图的阈值界",
+     "statement": "绘制游戏：每个顶点起初有 $t$ 个令牌。每一轮 Lister 标记一个非空的未着色顶点集合，并从每个被标记顶点移除一个令牌；随后 Painter 用一个新颜色给被标记集合的某个独立子集着色（可以为空）。若某个未着色顶点没有令牌，则 Lister 获胜；当所有顶点都被着色时 Painter 获胜（顶点可以用其最后一个令牌着色）。绘制数 $\\chi_P(G)$ 是使 Painter 有必胜策略的最小 $t$。$G\\vee K_k$ 是在 $G$ 上添加 $k$ 个两两相邻、且与 $G$ 的每个顶点相邻的顶点（允许 $k=0$）。命题：设 $G$ 为有 $q\\ge2$ 个非空部分、$n$ 个顶点的完全 $q$ 部图，$s$ 为第二大部分的大小（计重数）。则使 $\\chi_P(G\\vee K_k)=k+q$ 的最小 $k\\ge0$ 存在，且介于 $\\max\\{0,s-q\\}$ 与 $(q-1)n-q$ 之间。因此对固定 $q\\ge2$ 且各部分大小均为 $m$，该最小 $k$ 为 $\\Theta(m)$。",
+     "motivation": "它表明所需全邻顶点数关于部分大小是线性的，且匹配的下界来自 Lister 的策略。",
+     "credit": "由本文作者 Ma 与 Zhang 证明：上界来自其联接定理，下界来自明确的 Lister 策略。",
+     "contribution": "上界即联接定理，因为完全 $q$ 部图的色数为 $q$。下界方面，Lister 在两个最大部分上博弈，除非至少有 $s-q$ 个全邻顶点，否则迫使 Painter 失败。各部分大小均为 $m$ 时，上下界都关于 $m$ 线性，故为 $\\Theta(m)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Combines the join theorem with an explicit Lister strategy.",
+     "zh": "将联接定理与明确的 Lister 策略结合。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-cbda884ce4698a3969ea2f57"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The complete q-partite graph is completeMultipartiteGraph on Fin (a i) with every a i > 0. The second-largest part with ties is correctly encoded: i is a largest part, a j = s ≤ a i, and every l ≠ i has a l ≤ s. The statement asserts that the least k exists, the bounds max{0,s-q} ≤ k ≤ (q-1)n-q hold in ℤ, and for each fixed q ≥ 2 with all parts of size m the threshold is bounded between c·m and C·m for large m. This is the Corollary, including its Θ claim."
+   },
+   "provenance": {
+    "whole_key": "3e415dd81295cc6e2b38fac353960a4bde35d7453caeaf87e8b6b34b2f53d39e",
+    "child_key": "a824a3264a6d579c35fc28be212f0f29500141b9ef5c79f3d66a45eec12e39a8",
+    "whole_proposal_sha256": "19e34930ededf26d8655b61a51f60a233f74d449177dde9d387c9ab21249e84a",
+    "whole_audit_sha256": "6e9ff6774075055ebe1dc47d060433c6dca219dce4aebea8bd3e9be704f48cdd",
+    "proposal_sha256": "272659029eff093f53b840fccda3b1f8fbf941921c041e27c02c91283e28b95d",
+    "audit_sha256": "3d01e639ce9751f2cc4de2ea9d16b755c2b0f443e01f2854789500998d94f14a"
+   }
+  },
+  {
+   "id": "direct-f47b561258285928bc9734cf",
+   "candidate": "c3",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b727416a39ad51b0b5ead66f30f9d30d3aba474320cce8b71514edfa1b3e3d59",
+    "bytes": 10172,
+    "locator": "quote_1: bytes 3028..3118 sha256 b1f8d7d3694df1b8cc3d85d1f183c174a74ba3ebb7e2d6b77b20fe8bd5f3c15b"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Painting game (Kozik–Micek–Zhu, as described in the source). PW fuel U f: Painter wins from\n-- (uncoloured set U, token function f). Painter has won if U is empty; otherwise every\n-- uncoloured vertex must have a token, and for every nonempty mark M ⊆ U (one token removed from\n-- each marked vertex) Painter picks an independent I ⊆ M to colour such that every vertex still\n-- uncoloured has a token left (a vertex may be coloured on its last token) and wins from the\n-- new position. The fuel only bounds the recursion depth; it is chosen larger than the total\n-- number of tokens, which strictly decreases every round, so it never runs out.\ndef PW {V : Type} (G : SimpleGraph V) : ℕ → Finset V → (V → ℕ) → Prop\n  | 0, U, _ => U = ∅\n  | n + 1, U, f => U = ∅ ∨ ((∀ v ∈ U, 0 < f v) ∧\n      ∀ M : Finset V, M ⊆ U → M.Nonempty → ∃ I : Finset V, I ⊆ M ∧\n        (∀ u ∈ I, ∀ v ∈ I, ¬ G.Adj u v) ∧\n        (∀ v ∈ U \\ I, 0 < (if v ∈ M then f v - 1 else f v)) ∧\n        PW G n (U \\ I) (fun v => if v ∈ M then f v - 1 else f v))\n\n-- t-paintable: uniform budget t on every vertex\ndef Paintable {V : Type} [Fintype V] (G : SimpleGraph V) (t : ℕ) : Prop :=\n  PW G (Fintype.card V * t + 1) Finset.univ (fun _ => t)\n\n-- paint number: least t such that G is t-paintable\nnoncomputable def paintNumber {V : Type} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  sInf {t : ℕ | Paintable G t}\n\n-- join G ∨ K_k: add a clique of k vertices adjacent to all of G\ndef joinK {V : Type} (G : SimpleGraph V) (k : ℕ) : SimpleGraph (V ⊕ Fin k) :=\n  SimpleGraph.fromRel (fun x y => match x, y with\n    | Sum.inl a, Sum.inl b => G.Adj a b\n    | _, _ => True)\n\n-- T(m) = min {k ≥ 0 : χ_P(K_{m,m} ∨ K_k) = k + 2}, with K_{m,m} the complete 2-partite graph\nnoncomputable def threshold {V : Type} [Fintype V] (G : SimpleGraph V) (q : ℕ) : ℕ :=\n  sInf {k : ℕ | paintNumber (joinK G k) = k + q}\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m →\n    IsLeast {k : ℕ | paintNumber (joinK (SimpleGraph.completeMultipartiteGraph\n        (fun _ : Fin 2 => Fin m)) k) = k + 2}\n      (threshold (SimpleGraph.completeMultipartiteGraph (fun _ : Fin 2 => Fin m)) 2) ∧\n    max 0 ((m : ℤ) - 2) ≤ threshold (SimpleGraph.completeMultipartiteGraph\n        (fun _ : Fin 2 => Fin m)) 2 ∧\n    (threshold (SimpleGraph.completeMultipartiteGraph (fun _ : Fin 2 => Fin m)) 2 : ℤ)\n      ≤ 2 * m - 2\n",
+   "target_sha256": "1e400cd06a28afa9315faccef515c21aa08a23c3eef57f9ab21c2590c8537d25",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1e400cd06a28afa9315faccef515c21aa08a23c3eef57f9ab21c2590c8537d25",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:38.818926587Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "T(m) = min{k in Z_{>=0} : chi_P(K_{m,m} v K_k) = k+2}, where chi_P is the paint number of the painting game and K_{m,m} v K_k adds k universal vertices (a clique) to the balanced complete bipartite graph.",
+     "domains": "m a positive integer; k a nonnegative integer.",
+     "quantifiers": "For all m >= 1: the minimum T(m) exists and max{0,m-2} <= T(m) <= 2m-2.",
+     "assumptions": "m >= 1.",
+     "conclusions": "T(m) is well defined and satisfies max{0,m-2} <= T(m) <= 2m-2; hence T(m) = Theta(m), answering Sikora's Question 9.5 affirmatively.",
+     "boundaries": "m=1: both bounds are 0, forcing T(1)=0; m=2: bounds 0 and 2. m-2 is truncated at 0 via the max.",
+     "nonvacuity": "The set of k with chi_P = k+2 is nonempty by the join theorem with q=2, n=2m, giving k = 2m-2.",
+     "why_useful": "Resolves Sikora's Question 9.5: the threshold is linear in m rather than quadratic (earlier bound floor((m-1)^2/2)).",
+     "prerequisites": "Corollary for complete multipartite graphs (q=2, s=m, n=2m) and the join theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sikora's paint threshold for the balanced complete bipartite graph is linear",
+     "statement": "Painting game: every vertex starts with $t$ tokens. In each round Lister marks a nonempty set of uncoloured vertices, removing one token from each; Painter then colours an independent subset of the marked set (possibly empty) with a fresh colour. Lister wins if some uncoloured vertex has no tokens left; Painter wins when every vertex is coloured (a vertex may be coloured using its last token). The paint number $\\chi_P(G)$ is the least $t$ for which Painter has a winning strategy. $K_{m,m}\\vee K_k$ adds $k$ mutually adjacent universal vertices to the complete bipartite graph $K_{m,m}$. Let $T(m)=\\min\\{k\\ge0:\\chi_P(K_{m,m}\\vee K_k)=k+2\\}$. Statement: for every integer $m\\ge1$, $T(m)$ exists and $\\max\\{0,m-2\\}\\le T(m)\\le 2m-2$; in particular $T(m)=\\Theta(m)$.",
+     "motivation": "Sikora asked (Question 9.5) whether the number of universal vertices needed for $K_{m,m}$ is linear in $m$; the earlier upper bound was quadratic, $\\lfloor (m-1)^2/2\\rfloor$.",
+     "credit": "Proved by the paper's authors, Ma and Zhang, as the $q=2$ case of their multipartite corollary. It answers Question 9.5 of Sikora affirmatively. The lower bound for $m\\ge4$ also follows from Theorem 8 of Cano et al.",
+     "contribution": "Apply the multipartite corollary to $K_{m,m}$ with $q=2$, $s=m$, $n=2m$. The join theorem gives the upper bound $2m-2$, and the Lister strategy gives the lower bound $m-2$."
+    },
+    "zh": {
+     "title": "Sikora 的平衡完全二部图绘制阈值是线性的",
+     "statement": "绘制游戏：每个顶点起初有 $t$ 个令牌。每一轮 Lister 标记一个非空的未着色顶点集合，并从每个被标记顶点移除一个令牌；随后 Painter 用一个新颜色给被标记集合的某个独立子集着色（可以为空）。若某个未着色顶点没有令牌，则 Lister 获胜；当所有顶点都被着色时 Painter 获胜（顶点可以用其最后一个令牌着色）。绘制数 $\\chi_P(G)$ 是使 Painter 有必胜策略的最小 $t$。$K_{m,m}\\vee K_k$ 是在完全二部图 $K_{m,m}$ 上添加 $k$ 个两两相邻的全邻顶点。令 $T(m)=\\min\\{k\\ge0:\\chi_P(K_{m,m}\\vee K_k)=k+2\\}$。命题：对每个整数 $m\\ge1$，$T(m)$ 存在且 $\\max\\{0,m-2\\}\\le T(m)\\le 2m-2$；特别地 $T(m)=\\Theta(m)$。",
+     "motivation": "Sikora 提出（问题 9.5）：$K_{m,m}$ 所需的全邻顶点数是否关于 $m$ 线性；此前的上界是二次的，$\\lfloor (m-1)^2/2\\rfloor$。",
+     "credit": "由本文作者 Ma 与 Zhang 作为其多部图推论的 $q=2$ 情形证明，肯定地回答了 Sikora 的问题 9.5。$m\\ge4$ 时的下界也可由 Cano 等人的定理 8 得到。",
+     "contribution": "对 $K_{m,m}$ 应用多部图推论，取 $q=2$、$s=m$、$n=2m$。联接定理给出上界 $2m-2$，Lister 策略给出下界 $m-2$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Concrete, easy to state, and the headline answer to Sikora's question.",
+     "zh": "具体、易于陈述，是对 Sikora 问题的核心回答。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-999c66dc6aca27ef9cedcbb9"
+     },
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-cbda884ce4698a3969ea2f57"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "K_{m,m} is completeMultipartiteGraph on Fin 2 with parts Fin m. The statement asserts that the least k with χ_P(K_{m,m}∨K_k)=k+2 exists for m ≥ 1 and satisfies max{0,m-2} ≤ T(m) ≤ 2m-2 in ℤ. This is the source Theorem. The Θ(m) consequence follows directly from the two bounds, so leaving it unencoded is acceptable."
+   },
+   "provenance": {
+    "whole_key": "3e415dd81295cc6e2b38fac353960a4bde35d7453caeaf87e8b6b34b2f53d39e",
+    "child_key": "d1c4e405b3d9f040e12a65bb76e8b9ac4ee1df3b89728120c6fd41fc501dc81f",
+    "whole_proposal_sha256": "19e34930ededf26d8655b61a51f60a233f74d449177dde9d387c9ab21249e84a",
+    "whole_audit_sha256": "6e9ff6774075055ebe1dc47d060433c6dca219dce4aebea8bd3e9be704f48cdd",
+    "proposal_sha256": "9da6bb6e1cf851184dc1bcb2c2676344e436d1751322a005dfe59b0c82727096",
+    "audit_sha256": "14ff0285abfabed80a504dfc98038d0445d028f345899f2af10ec1a9d4856ed7"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

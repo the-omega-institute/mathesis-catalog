@@ -1,0 +1,114 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hanna181316",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25443272-exact-denominators-extending-li-s-criterion-for-hanna-s-q-integer",
+  "revision": "6fac05bd1a3a7af42d3a1a7b2cd37d394fd53867",
+  "tree": "353c04b893af7f11af5874ed8e3743ce1832259d"
+ },
+ "archive_sha256": "cd0341b9539b01cd4ccbb59b51fac271cb6215f4e1292650af59c20c1a96fa38",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7647, \"sha256\": \"cd0341b9539b01cd4ccbb59b51fac271cb6215f4e1292650af59c20c1a96fa38\", \"url\": \"/api/v1/collected-papers/hanna181316/files/source?version=2\"}, \"work\": \"hanna181316\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-606933299f7cfa54668831f6",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "dfb8074eb0e78b028d160c702df0648f102d33f3b127ea2e3e59eff64f8756aa",
+    "bytes": 10580,
+    "locator": "quote_1: bytes 2736..3207 sha256 3a77342b3f8ef4a06501690ef4f8ac8127eabf2f80c6f2603d10c6437ad13f9d"
+   },
+   "lean": "import Mathlib\n\n-- S_n(u,v) = sum_{j=0}^{n-1} u^{n-1-j} v^j  (source definition; 0^0 = 1 as in Lean)\ndef hannaS (u v : ℤ) (n : ℕ) : ℤ := ∑ j ∈ Finset.range n, u ^ (n - 1 - j) * v ^ j\n\n-- b_n = c * S_n(u,v)^{e(n)}\ndef hannaB (u v c : ℤ) (e : ℕ → ℕ) (n : ℕ) : ℤ := c * hannaS u v n ^ e n\n\n-- coefficients f_n of F(x) = exp(sum_{n>=1} b_n x^n / n) over Q, via the equivalent\n-- recurrence n f_n = sum_{k=1}^n b_k f_{n-k}, f_0 = 1 (from F' = F * sum b_n x^{n-1})\nnoncomputable def hannaF (u v c : ℤ) (e : ℕ → ℕ) : ℕ → ℚ\n  | 0 => 1\n  | (n+1) => (∑ k : Fin (n+1), (hannaB u v c e (k.1+1) : ℚ) * hannaF u v c e (n - k.1)) / (n+1)\ntermination_by n => n\ndecreasing_by omega\n\ndef wishpool_target_prop : Prop :=\n  ∀ (u v c : ℤ) (e : ℕ → ℕ),\n    (∀ n, 2 ≤ n → 0 < e n) →\n    (∀ p n : ℕ, p.Prime → 1 ≤ n →\n      (e (p * n) : ℤ) ≡ (e n : ℤ) [ZMOD ((p : ℤ) - 1) * (p : ℤ) ^ padicValNat p n]) →\n    let B : Set ℕ := {p | p.Prime ∧ (p : ℤ) ∣ u - v ∧ ¬ (p : ℤ) ∣ c}\n    (∀ N : ℕ, IsLeast {D : ℕ | 0 < D ∧ ∀ j ≤ N, ∃ z : ℤ, (D : ℚ) * hannaF u v c e j = z}\n        (∏ p ∈ (Finset.range (N + 1)).filter (fun p => p ∈ B), p ^ padicValNat p N.factorial)) ∧\n    (∀ p ∈ B, ∀ k : ℕ, 1 ≤ k →\n        padicValNat p (hannaF u v c e (k * p)).den = padicValNat p (k * p).factorial) ∧\n    ((∀ n, ∃ z : ℤ, hannaF u v c e n = z) ↔ B = ∅) ∧\n    (B.Nonempty → IsLeast {n : ℕ | ¬ ∃ z : ℤ, hannaF u v c e n = z} (sInf B))\n",
+   "target_sha256": "88f8114ab115ae89a20aa5dab2eb6b8ff05d743b9c743af631d37d17220588e2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "88f8114ab115ae89a20aa5dab2eb6b8ff05d743b9c743af631d37d17220588e2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:54:32.223902429Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "S_n(u,v)=sum_{j=0}^{n-1} u^{n-1-j} v^j (with 0^0=1); b_n = c*S_n(u,v)^{e(n)}; F(x)=exp(sum_{n>=1} b_n x^n/n)=sum f_n x^n as a formal series over Q (equivalently f_0=1, n f_n = sum_{k=1}^n b_k f_{n-k}); B = {p prime : p | u-v, p does not divide c}; nu_p = p-adic valuation. The exponent sequence e(n) consists of nonnegative integers, positive for n>=2, with e(pn) = e(n) mod (p-1)p^{nu_p(n)} for every prime p and n>=1.",
+     "domains": "u,v,c integers; e: positive integers -> nonnegative integers; N>=0 and k>=1 naturals; p prime; f_n rational.",
+     "quantifiers": "For all integers u,v,c and all admissible e: (i) for all N>=0, D_N (the least positive integer D with D f_j integral for all 0<=j<=N) equals prod_{p in B, p<=N} p^{nu_p(N!)}; (ii) for all p in B and all k>=1, the p-adic valuation of the denominator of f_{kp} is nu_p((kp)!); (iii) F integral iff B empty; (iv) if B nonempty, the least n with f_n non-integral is min B.",
+     "assumptions": "u,v,c integers; e(n)>=0, e(n)>=1 for n>=2, and e(pn) congruent e(n) mod (p-1)p^{nu_p(n)} for all primes p, n>=1. No other hypotheses (u=v allowed, then every prime not dividing c is in B).",
+     "conclusions": "D_N = prod_{p in B, p<=N} p^{nu_p(N!)}; for p in B and k>=1 the p-part of the reduced denominator of f_{kp} is exactly p^{nu_p((kp)!)}; F in 1+xZ[[x]] iff B is empty; otherwise the first non-integral coefficient is in degree min B.",
+     "boundaries": "N=0 gives D_0=1 (empty product). B empty gives all D_N=1. If c=0 then B is empty and F=1. The primes p>N never contribute. Degree-1 coefficient f_1=c is integral, consistent with min B>=2.",
+     "nonvacuity": "Source gives explicit instances: e(n)=n-1 or e(n)=n satisfy the congruence condition; u=q,v=1,c=1 with e(n)=n, q=3 or 4 gives B={2} or {3} (Corollary), so the denominator statement is non-trivial; u=q,v=1,c=q-1 gives B empty (Hanna's series).",
+     "why_useful": "Extends Li's integrality criterion to an exact, sharp determination of the least common denominator in every degree, showing exactly which primes obstruct integrality and how strongly.",
+     "prerequisites": "Li's congruence argument for the exponent condition; Dold congruence criterion (Byszewski-Graff-Ward, Thm 2.5 and Lemma 2.6) giving integrality at primes outside B; the permutation-cycle expansion n! f_n = sum over permutations of product of cycle weights b_j, and conjugation by a p-cycle giving T_n = (b_1-b_p) T_{n-p} mod p."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact least common denominators of the exponential of a weighted sum of powers of geometric sums",
+     "statement": "Let $u,v,c$ be integers and $S_n(u,v)=\\sum_{j=0}^{n-1}u^{n-1-j}v^j$ (with $0^0=1$). Let $e:\\mathbb{Z}_{>0}\\to\\mathbb{Z}_{\\ge0}$ satisfy $e(n)\\ge1$ for $n\\ge2$ and $e(pn)\\equiv e(n)\\pmod{(p-1)p^{\\nu_p(n)}}$ for every prime $p$ and every $n\\ge1$ ($e(1)$ is only required to be nonnegative). Put $b_n=c\\,S_n(u,v)^{e(n)}$ and $F(x)=\\exp\\big(\\sum_{n\\ge1}b_nx^n/n\\big)=\\sum_{n\\ge0}f_nx^n$ over $\\mathbb{Q}$, equivalently $f_0=1$ and $nf_n=\\sum_{k=1}^n b_kf_{n-k}$. Let $B=\\{p\\text{ prime}: p\\mid u-v,\\ p\\nmid c\\}$. Then: (i) for every $N\\ge0$, the least positive integer $D_N$ such that $D_Nf_j\\in\\mathbb{Z}$ for all $0\\le j\\le N$ is $D_N=\\prod_{p\\in B,\\,p\\le N}p^{\\nu_p(N!)}$; (ii) for every $p\\in B$ and $k\\ge1$, the $p$-adic valuation of the denominator of $f_{kp}$ (in lowest terms) is exactly $\\nu_p((kp)!)$; (iii) $F\\in1+x\\mathbb{Z}[[x]]$ if and only if $B=\\emptyset$; (iv) if $B\\ne\\emptyset$, the first non-integral coefficient is $f_n$ with $n=\\min B$.",
+     "motivation": "Paul Hanna's conjecture (OEIS A181316) asserts that $\\exp\\big(\\sum (q-1)((q^n-1)/(q-1))^{n-1}x^n/n\\big)$ has integer coefficients. Li showed that replacing the factor $q-1$ by an integer $c$ preserves integrality exactly when every prime dividing $q-1$ divides $c$. This result goes further and gives, in every degree, the exact common denominator, showing which primes obstruct integrality and how strongly, for general bases and exponent sequences.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang in the note. It extends Wentao Li's multiplier criterion for Hanna's integrality conjecture (OEIS A181316) and uses the Dold congruence criterion of Byszewski, Graff and Ward.",
+     "contribution": "Primes outside $B$ are shown to cause no denominators by Dold-type congruences (Li's congruence argument together with the Byszewski–Graff–Ward criterion). For $p\\in B$, the permutation-cycle expansion of $n!f_n$ as a sum over permutations of products of cycle weights $b_j$ is used, and conjugation by a $p$-cycle gives a congruence $T_n\\equiv(b_1-b_p)T_{n-p}$ mod $p$. This forces the $p$-part of the denominator of $f_{kp}$ to be exactly $p^{\\nu_p((kp)!)}$, which gives sharpness and the formula for $D_N$."
+    },
+    "zh": {
+     "title": "几何和幂加权求和之指数函数的精确最小公分母",
+     "statement": "设 $u,v,c$ 为整数,$S_n(u,v)=\\sum_{j=0}^{n-1}u^{n-1-j}v^j$(约定 $0^0=1$)。设 $e:\\mathbb{Z}_{>0}\\to\\mathbb{Z}_{\\ge0}$ 满足:当 $n\\ge2$ 时 $e(n)\\ge1$,且对每个素数 $p$ 与每个 $n\\ge1$ 有 $e(pn)\\equiv e(n)\\pmod{(p-1)p^{\\nu_p(n)}}$($e(1)$ 仅要求非负)。令 $b_n=c\\,S_n(u,v)^{e(n)}$,并在 $\\mathbb{Q}$ 上令 $F(x)=\\exp\\big(\\sum_{n\\ge1}b_nx^n/n\\big)=\\sum_{n\\ge0}f_nx^n$,等价地 $f_0=1$,$nf_n=\\sum_{k=1}^n b_kf_{n-k}$。令 $B=\\{p\\text{ 素数}: p\\mid u-v,\\ p\\nmid c\\}$。则:(i) 对每个 $N\\ge0$,使得 $D_Nf_j\\in\\mathbb{Z}$ 对所有 $0\\le j\\le N$ 成立的最小正整数 $D_N$ 等于 $\\prod_{p\\in B,\\,p\\le N}p^{\\nu_p(N!)}$;(ii) 对每个 $p\\in B$ 与 $k\\ge1$,$f_{kp}$(既约形式)分母的 $p$-进赋值恰为 $\\nu_p((kp)!)$;(iii) $F\\in1+x\\mathbb{Z}[[x]]$ 当且仅当 $B=\\emptyset$;(iv) 若 $B\\ne\\emptyset$,则第一个非整系数为 $f_n$,其中 $n=\\min B$。",
+     "motivation": "Paul Hanna 猜想(OEIS A181316)断言 $\\exp\\big(\\sum (q-1)((q^n-1)/(q-1))^{n-1}x^n/n\\big)$ 的系数均为整数。Li 证明了将因子 $q-1$ 换成整数 $c$ 后,整性保持当且仅当 $q-1$ 的每个素因子都整除 $c$。本结果更进一步,对一般的底数与指数序列,在每个次数给出精确的公分母,说明哪些素数构成整性的障碍及其强度。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在该笔记中证明。它推广了 Wentao Li 关于 Hanna 整性猜想(OEIS A181316)的乘子判据,并使用了 Byszewski、Graff 与 Ward 的 Dold 同余判据。",
+     "contribution": "对 $B$ 之外的素数,利用 Dold 型同余(Li 的同余论证与 Byszewski–Graff–Ward 判据)说明不产生分母。对 $p\\in B$,将 $n!f_n$ 展开为对置换的求和,每项为各循环权重 $b_j$ 之积;通过 $p$-循环共轭得到模 $p$ 同余 $T_n\\equiv(b_1-b_p)T_{n-p}$。由此 $f_{kp}$ 分母的 $p$-部分恰为 $p^{\\nu_p((kp)!)}$,从而得到结果的精确性(不可改进)及 $D_N$ 的公式。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the only target of the paper, and its statement is self-contained and elementary.",
+     "zh": "这是本文唯一的目标,其陈述自足且初等。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions hannaS, hannaB and the recurrence for hannaF match the source: S_n is the sum over range n of u^(n-1-j) v^j, which is safe in ℕ since j<n, b_n = c*S_n^e(n), and n f_n = sum b_k f_{n-k} is the exp recurrence. The hypotheses on e (positive for n>=2, congruence mod (p-1)p^{ν_p(n)} for all primes p and n>=1, e(1) free) agree with the source. The four conclusions are all encoded as stated. D_N is the IsLeast of positive D with D f_j integral for all j<=N, equal to the product over primes in B up to N of p^{ν_p(N!)}. The p-part of the reduced denominator of f_{kp} is exactly ν_p((kp)!). F is integral iff B=∅. The first non-integral index is sInf B when B is nonempty. Boundary cases (N=0, c=0, u=v) are handled consistently, and the statement is non-vacuous since e(n)=n-1 and e(n)=n are admissible and B can be nonempty."
+   },
+   "provenance": {
+    "whole_key": "0c7037d74aab9f5aa147efa3679e768405f244890d0bb4508eb2f4c0432655b9",
+    "child_key": "d82b2e19d96f897356a71800c6c76ad3b91c984fe29c72d124ed2bc0c4134f0a",
+    "whole_proposal_sha256": "31bd2aa0698d449c1b12aa5cf74ed9b35109839e433e8f0fe905d8c16cd6947e",
+    "whole_audit_sha256": "19187539d7acc93bf22d49e3245fdc9ba2d63477c7677651d31a4219492504d9",
+    "proposal_sha256": "3fb30c795dcf29880793cb3ae0bd20370ba61963cb8f509ffc0f9c462d69bed0",
+    "audit_sha256": "2216c45b5e8fd77023e92f10354ff7521ac80bada465219bd049adff5a609379"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s2"
+   ],
+   "title": "Corollary for Hanna's series and q=3,4 denominators",
+   "reason": "trivial_specialization_of:c1"
+  }
+ ]
+}

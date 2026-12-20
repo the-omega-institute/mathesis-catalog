@@ -1,0 +1,515 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "polishchuk-ryan-2026-characteristic-two",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25441366-a-sharp-asymptotic-for-polishchuk-and-ryan-s-characteristic-two-problem",
+  "revision": "905bd842be2cc9a0d520dc90e557770b50776e34",
+  "tree": "5a21fd62ea83053a96e06366b1196bcfb6c435a1"
+ },
+ "archive_sha256": "ad13715b4dba2d6e182cba3250867d9c8f1cc63ce48b98f6d53a1c9ae072d597",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25441366\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25441367\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7337, \"sha256\": \"ad13715b4dba2d6e182cba3250867d9c8f1cc63ce48b98f6d53a1c9ae072d597\", \"url\": \"/api/v1/collected-papers/polishchuk-ryan-2026-characteristic-two/files/source?version=2\"}, \"work\": \"polishchuk-ryan-2026-characteristic-two\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-fc8a52595d6b8005e4a0afee",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "74659b4d04a17092868e5973ce68980568aff93d46c37c156de6c3c293865801",
+    "bytes": 13563,
+    "locator": "quote_1: bytes 3581..3876 sha256 baedf03b846fffe2bcd496b83b5a5f256d9b6b5982f8bc47e8eddd41b6cd60c1"
+   },
+   "lean": "import Mathlib\n\n/-- The projective plane over `F`. -/\nabbrev PlanePt (F : Type) [Field F] : Type := Projectivization F (Fin 3 → F)\n\n/-- Lines of the projective plane: point sets of 2-dimensional subspaces of `F^3`. -/\ndef IsLine {F : Type} [Field F] (X : Set (PlanePt F)) : Prop :=\n  ∃ L : Submodule F (Fin 3 → F), Module.finrank F L = 2 ∧ X = {x | x.submodule ≤ L}\n\n/-- `A_X = {f ∈ k^P : f|_X = 0}` (source: definition of `A_X`). -/\ndef Asub (k : Type) [DivisionRing k] {F : Type} [Field F] (X : Set (PlanePt F)) :\n    Submodule k (PlanePt F → k) where\n  carrier := {f | ∀ x ∈ X, f x = 0}\n  add_mem' := by\n    intro a b ha hb x hx\n    simp [ha x hx, hb x hx]\n  zero_mem' := by\n    intro x hx\n    rfl\n  smul_mem' := by\n    intro c a ha x hx\n    simp [ha x hx]\n\n/-- `d(A,B) = dim_k (A / (A ∩ B))`. -/\nnoncomputable def dsub {k V : Type} [DivisionRing k] [AddCommGroup V] [Module k V]\n    (A B : Submodule k V) : ℕ :=\n  Module.finrank k (A ⧸ B.comap A.subtype)\n\n/-- Action `(g f)(x) = f(g⁻¹ x)` of `GL_3(F)` on `k^P`. -/\ndef actF {F : Type} [Field F] (k : Type) (g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F))\n    (f : PlanePt F → k) : PlanePt F → k :=\n  fun x => f (g⁻¹ • x)\n\n/-- Invariant subspaces of `k^P` under `GL_3(F)`. -/\ndef InvSub {F : Type} [Field F] {k : Type} [DivisionRing k] (W : Submodule k (PlanePt F → k)) :\n    Prop :=\n  ∀ g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F), ∀ f ∈ W, actF k g f ∈ W\n\n/-- The line `C` of functions equal to a fixed scalar everywhere. -/\ndef constLine (k : Type) [DivisionRing k] (F : Type) [Field F] : Submodule k (PlanePt F → k) :=\n  Submodule.span k {fun _ => (1 : k)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F] [Fintype F] (k : Type) [DivisionRing k] [CharP k 2],\n    Odd (Fintype.card F) →\n    (∀ X, IsLine X → Module.finrank k (Asub (F := F) k X) = Fintype.card F ^ 2) ∧\n    (∀ X Y, IsLine X → IsLine Y → X ≠ Y →\n      dsub (Asub (F := F) k X) (Asub (F := F) k Y) = Fintype.card F) ∧\n    (∀ X Y, IsLine X → IsLine Y →\n      ∃ g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F),\n        ∀ f, f ∈ Asub (F := F) k X ↔ actF k g f ∈ Asub (F := F) k Y) ∧\n    (∀ X, IsLine X → ∀ W : Submodule k (PlanePt F → k),\n      (InvSub W ∧ dsub W (Asub (F := F) k X) ≤ Fintype.card F) ↔\n        (W = ⊥ ∨ W = constLine k F)) ∧\n    (∀ X, IsLine X → ∀ W : Submodule k (PlanePt F → k),\n      (W = ⊥ ∨ W = constLine k F) → dsub (Asub (F := F) k X) W = Fintype.card F ^ 2)\n",
+   "target_sha256": "53770e2d84a30d6d7c6935d20365e526d10f3b7f931c532d5f6a91b7d49a894b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "53770e2d84a30d6d7c6935d20365e526d10f3b7f931c532d5f6a91b7d49a894b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:00.721296421Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "k a division ring, d(A,B)=dim_k(A/(A∩B)) for subspaces of a left k-vector space. q an odd prime power, P the points of the projective plane over F_q, G=GL_3(F_q), V=k^P with (gf)(x)=f(g^{-1}x). For X⊆P, A_X={f∈V : f|_X=0}; A_ℓ for a line ℓ (point set of a 2-dimensional subspace of F_q^3). C is the line of constant functions. A subspace W is invariant if gW=W for all g∈G.",
+     "domains": "F_q a finite field of odd order q; k a division ring with char k=2; ℓ,m lines of P(F_q^3); W a k-subspace of k^P.",
+     "quantifiers": "For all odd prime powers q and all division rings k of characteristic 2: (i) every A_ℓ has dimension q^2, d(A_ℓ,A_m)=q for ℓ≠m, and any two A_ℓ, A_m are related by some g∈G; (ii) for every line ℓ and every subspace W: W invariant with d(W,A_ℓ)≤q iff W=0 or W=C; (iii) for those W, d(A_ℓ,W)=q^2.",
+     "assumptions": "char k = 2; q odd prime power. No other hypotheses.",
+     "conclusions": "The family {A_ℓ} is a single G-orbit of subspaces of dimension q^2 with pairwise directed distance q; the invariant W with d(W,A_ℓ)≤q are exactly 0 and C; both have d(A_ℓ,W)=q^2.",
+     "boundaries": "W=0 and W=C are included (d(C,A_ℓ)=1≤q, C∩A_ℓ=0). Distinctness ℓ≠m is required for the distance q. q=1 excluded (q odd prime power ≥3).",
+     "nonvacuity": "q=3, k=F_2 is an explicit instance (the paper's accompanying binary calculation checks Theorem 1 for q=3 over F_2); the plane has q^2+q+1 points and lines exist.",
+     "why_useful": "Shows that in characteristic two a single orbit at forward distance q forces reverse distance q^2, giving quadratic lower bounds for the Polishchuk-Ryan one-sided problem and excluding affine-linear bounds.",
+     "prerequisites": "Lemma on coordinate differences (s2); double transitivity of GL_3(F_q) on points; counting of points/lines; restriction-rank argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "In characteristic two with odd q, the only invariant subspaces near a line subspace are zero and the constants, at full reverse distance",
+     "statement": "Setting: $k$ is a division ring, $d(A,B)=\\dim_k(A/(A\\cap B))$ for subspaces of a left $k$-vector space; $q$ is a prime power, $P$ the point set of the projective plane over $\\mathbb F_q$, $G=GL_3(\\mathbb F_q)$ acting on $V=k^P$ by $(gf)(x)=f(g^{-1}x)$; for $X\\subseteq P$, $A_X=\\{f: f|_X=0\\}$, and $A_\\ell$ is this for a line $\\ell$; $C$ is the line of constant functions; $W$ is invariant if $gW=W$ for all $g\\in G$. Let $q$ be odd and $\\operatorname{char}k=2$. Then every $A_\\ell$ has dimension $q^2$; $d(A_\\ell,A_m)=q$ for distinct lines $\\ell\\ne m$; any two $A_\\ell,A_m$ are carried to each other by some $g\\in G$ (a single orbit); for every line $\\ell$ and every subspace $W$, $W$ is invariant with $d(W,A_\\ell)\\le q$ if and only if $W=0$ or $W=C$; and for both, $d(A_\\ell,W)=q^2$.",
+     "motivation": "Polishchuk and Ryan asked, for a finite group acting linearly and a subspace $A$ with $d(A,gA)\\le r$ for all $g$, for an invariant $W$ with $d(W,A)\\le r$ and $d(A,W)$ as small as possible; their upper bound is $r(r+1)$, and the characteristic-two lower bound was left open. This theorem shows that in characteristic two a single orbit at forward distance $q$ forces reverse distance $q^2$, so no affine-linear bound in $r$ is possible.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending Ryan's quadratic bound and addressing the characteristic-two case left open by Polishchuk and Ryan; the projective plane example comes from Polishchuk–Ryan Theorem 6.1.",
+     "contribution": "The proof uses a lemma that an invariant subspace containing a nonconstant function contains all $e_x-e_y$, then a restriction-rank count on lines to show such a subspace is too far from $A_\\ell$. This leaves only $0$ and $C$, both with $d(A_\\ell,W)=q^2$."
+    },
+    "zh": {
+     "title": "特征 2 且 q 为奇数时,与直线子空间接近的不变子空间只有零空间和常值函数空间,且反向距离达到最大",
+     "statement": "设定:$k$ 为除环,子空间 $A,B$ 的距离 $d(A,B)=\\dim_k(A/(A\\cap B))$;$q$ 为素数幂,$P$ 为 $\\mathbb F_q$ 上射影平面的点集,$G=GL_3(\\mathbb F_q)$ 按 $(gf)(x)=f(g^{-1}x)$ 作用于 $V=k^P$;对 $X\\subseteq P$,$A_X=\\{f: f|_X=0\\}$,$A_\\ell$ 为直线 $\\ell$ 对应者;$C$ 为常值函数构成的一维子空间;若对所有 $g\\in G$ 有 $gW=W$,则称 $W$ 不变。设 $q$ 为奇数,$\\operatorname{char}k=2$。则每个 $A_\\ell$ 的维数为 $q^2$;对不同直线 $\\ell\\ne m$ 有 $d(A_\\ell,A_m)=q$;任意两个 $A_\\ell,A_m$ 可由某个 $g\\in G$ 互相映射(单一轨道);对任意直线 $\\ell$ 与子空间 $W$,$W$ 不变且 $d(W,A_\\ell)\\le q$ 当且仅当 $W=0$ 或 $W=C$;并且对二者均有 $d(A_\\ell,W)=q^2$。",
+     "motivation": "Polishchuk 与 Ryan 研究:对有限群的线性作用及满足 $d(A,gA)\\le r$ 的子空间 $A$,寻找不变子空间 $W$ 使 $d(W,A)\\le r$ 且 $d(A,W)$ 尽可能小;其上界为 $r(r+1)$,而特征 2 情形的下界问题当时未解决。该定理表明在特征 2 下,正向距离 $q$ 的单一轨道迫使反向距离为 $q^2$,因而不可能有关于 $r$ 的仿射线性界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,推广了 Ryan 的二次下界,处理了 Polishchuk 与 Ryan 留下的特征 2 情形;射影平面例子来自 Polishchuk–Ryan 定理 6.1。",
+     "contribution": "证明先利用引理:含非常值函数的不变子空间包含所有 $e_x-e_y$;再用直线上的限制秩计数说明这样的子空间离 $A_\\ell$ 太远。于是只剩 $0$ 与 $C$,二者都有 $d(A_\\ell,W)=q^2$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The central theorem; it needs the key lemma c2 and some counting on the projective plane.",
+     "zh": "核心定理;需要关键引理 c2 及射影平面上的计数。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-a44318470c6c0aa1cb559bdd"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement uses the paper's definitions: A_X = functions vanishing on X, d(A,B)=finrank(A/(A∩B)) via comap, the action (gf)(x)=f(g⁻¹x), lines as point sets of 2-dimensional subspaces, and C as the span of the constant function. It states dimension q^2, d(A_X,A_Y)=q for X≠Y, transitivity on lines, the iff 'invariant with d(W,A_ℓ)≤q ⟺ W=⊥ or W=C', and d(A_ℓ,W)=q^2 for both, all with CharP k 2 and Odd q as in the source. Invariance is stated as g f ∈ W for all g, which is the same as gW=W for a group. The hypotheses are satisfiable (q=3, k=F_2) and nothing is weakened or strengthened."
+   },
+   "provenance": {
+    "whole_key": "242c1068b57df854e551b527b8e398d9fe73034d8cd54ae9ee7718e04ab520ce",
+    "child_key": "6c179d48de618f7a01e8f06cf7ab1ff013f137332dbcaffbb6ad94b0ea663db4",
+    "whole_proposal_sha256": "bed508e53e5542d73e32307d47ab0e59426446a6e9ea0dc6ddad42b6320f7ea0",
+    "whole_audit_sha256": "78cdecad63277accc13f9e42388fddea9f3ee68401525e6b2b0d822e02bffdf9",
+    "proposal_sha256": "3db18ad198dc9f77eac8dcd2aa0a791d75d9a13ae86748c9bc5b4fc918e6669a",
+    "audit_sha256": "e72e1ed22e49b74c88cf1630d6a61afb61f85280df4d0337ca13b9cd82f7a717"
+   }
+  },
+  {
+   "id": "direct-a44318470c6c0aa1cb559bdd",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "74659b4d04a17092868e5973ce68980568aff93d46c37c156de6c3c293865801",
+    "bytes": 13563,
+    "locator": "quote_1: bytes 4868..4990 sha256 f4ddb9aeb7100b37b36aafa843e4e9eefc76ad2ab26c20314bdb230628b6b73e"
+   },
+   "lean": "import Mathlib\n\n/-- The projective plane over `F`. -/\nabbrev PlanePt (F : Type) [Field F] : Type := Projectivization F (Fin 3 → F)\n\n/-- Action `(g f)(x) = f(g⁻¹ x)` of `GL_3(F)` on `k^P`. -/\ndef actF {F : Type} [Field F] (k : Type) (g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F))\n    (f : PlanePt F → k) : PlanePt F → k :=\n  fun x => f (g⁻¹ • x)\n\n/-- Invariant subspaces of `k^P` under `GL_3(F)`. -/\ndef InvSub {F : Type} [Field F] {k : Type} [DivisionRing k] (W : Submodule k (PlanePt F → k)) :\n    Prop :=\n  ∀ g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F), ∀ f ∈ W, actF k g f ∈ W\n\n/-- The indicator `e_x` of the point `x`. -/\nnoncomputable def ind{F : Type} [Field F] (k : Type) [DivisionRing k] (x : PlanePt F) : PlanePt F → k :=\n  Set.indicator {x} (fun _ => (1 : k))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F] [Fintype F] (k : Type) [DivisionRing k] [CharP k 2],\n    Odd (Fintype.card F) →\n    ∀ W : Submodule k (PlanePt F → k), InvSub W →\n      (∃ f ∈ W, ∃ x y : PlanePt F, f x ≠ f y) →\n      ∀ x y : PlanePt F, ind k x - ind k y ∈ W\n",
+   "target_sha256": "884fbbefa0264b4494cdae603c7d156f008ab3e6ee31e3d71885ab45e6d579bf",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "884fbbefa0264b4494cdae603c7d156f008ab3e6ee31e3d71885ab45e6d579bf",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:07.685585264Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Setting of the paper: q odd prime power, P points of the projective plane over F_q, G=GL_3(F_q) acting on V=k^P by (gf)(x)=f(g^{-1}x); e_x the indicator of x. Invariant: gW=W for all g.",
+     "domains": "F_q finite field of odd order; k a division ring of characteristic 2; W a k-subspace of k^P; x,y∈P.",
+     "quantifiers": "For all q, k, invariant W: if some f∈W is nonconstant then for all x,y∈P, e_x-e_y∈W.",
+     "assumptions": "char k=2, q odd (standing assumption of the section), W invariant under G, W contains a nonconstant function.",
+     "conclusions": "e_x - e_y ∈ W for all points x,y.",
+     "boundaries": "x=y gives 0∈W trivially.",
+     "nonvacuity": "W=k^P is invariant and contains nonconstant functions; q=3 gives a concrete instance.",
+     "why_useful": "Key step forcing every invariant subspace to be 0, a subspace of C, or to contain the zero-sum subspace; used to prove Theorem 1.",
+     "prerequisites": "Double transitivity of GL_3(F_q) on points; translations T_b and dilations D_a of F_{q^2}⊕F_q; q odd so q^2-1 is even."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Invariant subspaces with a nonconstant function contain all differences of point indicators",
+     "statement": "Setting: $k$ is a division ring; $q$ is a prime power, $P$ the points of the projective plane over $\\mathbb F_q$, $G=GL_3(\\mathbb F_q)$ acting on $V=k^P$ by $(gf)(x)=f(g^{-1}x)$; $e_x$ is the indicator of $x$; $W$ is invariant if $gW=W$ for all $g\\in G$. Let $q$ be odd, $\\operatorname{char}k=2$, and $W\\subseteq k^P$ an invariant subspace containing a nonconstant function $f$ (that is, $f(x)\\ne f(y)$ for some $x,y$). Then $e_x-e_y\\in W$ for all points $x,y\\in P$.",
+     "motivation": "This is the key step that forces every invariant subspace to be $0$, inside the constants, or to contain the zero-sum functions; it drives Theorem 1 (c1) and with it the lower bound for the Polishchuk–Ryan problem in characteristic two.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the module-theoretic content relates to Mortimer's result as cited in Zarhin.",
+     "contribution": "The proof uses double transitivity of $GL_3(\\mathbb F_q)$ on points together with translations and dilations of $\\mathbb F_{q^2}\\oplus\\mathbb F_q$. Since $q$ is odd, $q^2-1$ is even, which makes the characteristic-two cancellation work."
+    },
+    "zh": {
+     "title": "含非常值函数的不变子空间包含所有点指示函数之差",
+     "statement": "设定:$k$ 为除环;$q$ 为素数幂,$P$ 为 $\\mathbb F_q$ 上射影平面的点集,$G=GL_3(\\mathbb F_q)$ 按 $(gf)(x)=f(g^{-1}x)$ 作用于 $V=k^P$;$e_x$ 为点 $x$ 的指示函数;若对所有 $g\\in G$ 有 $gW=W$,则称 $W$ 不变。设 $q$ 为奇数,$\\operatorname{char}k=2$,$W\\subseteq k^P$ 为含非常值函数 $f$(即存在 $x,y$ 使 $f(x)\\ne f(y)$)的不变子空间。则对所有点 $x,y\\in P$ 有 $e_x-e_y\\in W$。",
+     "motivation": "这是迫使每个不变子空间为 $0$、含于常值函数空间或包含和为零函数的关键一步,用于证明定理 1(c1),进而得到特征 2 下 Polishchuk–Ryan 问题的下界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;其模论内容与 Zarhin 所引的 Mortimer 结果相关。",
+     "contribution": "证明利用 $GL_3(\\mathbb F_q)$ 在点上的二重传递性,以及 $\\mathbb F_{q^2}\\oplus\\mathbb F_q$ 的平移与伸缩。由于 $q$ 为奇数,$q^2-1$ 为偶数,使特征 2 下的抵消成立。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A short, self-contained lemma about a concrete permutation module, with an elementary group-action proof.",
+     "zh": "关于具体置换模的简短自含引理,证明为初等的群作用论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement says that for odd q, char k=2 and G-invariant W, a nonconstant f∈W gives e_x - e_y ∈ W for all x,y, with e_x the indicator of {x}. This is exactly Lemma 2 under the standing assumption that q is odd, which the proof uses. 'Nonconstant' is encoded as ∃x y, f x ≠ f y, which is correct."
+   },
+   "provenance": {
+    "whole_key": "242c1068b57df854e551b527b8e398d9fe73034d8cd54ae9ee7718e04ab520ce",
+    "child_key": "cd59d5e5b246342ec751f3892943a33371993bf87e9b42cd6ced8fd073f752c7",
+    "whole_proposal_sha256": "bed508e53e5542d73e32307d47ab0e59426446a6e9ea0dc6ddad42b6320f7ea0",
+    "whole_audit_sha256": "78cdecad63277accc13f9e42388fddea9f3ee68401525e6b2b0d822e02bffdf9",
+    "proposal_sha256": "f89a2b4beae754d728f33a3987104af5a8996431612241ad38fdee7c79092199",
+    "audit_sha256": "91a6a7840434fbd2553a111eb8137d58cef54540989bb8b6167b458baf52eb0c"
+   }
+  },
+  {
+   "id": "direct-eda983cf81382d9b1d507395",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "74659b4d04a17092868e5973ce68980568aff93d46c37c156de6c3c293865801",
+    "bytes": 13563,
+    "locator": "quote_1: bytes 6747..6985 sha256 13de7a646f4cd085fe2f52bac1cb181016b418059058dfc52cb3fada0f50f2ed"
+   },
+   "lean": "import Mathlib\n\n/-- The projective plane over `F`. -/\nabbrev PlanePt (F : Type) [Field F] : Type := Projectivization F (Fin 3 → F)\n\n/-- Lines of the projective plane: point sets of 2-dimensional subspaces of `F^3`. -/\ndef IsLine {F : Type} [Field F] (X : Set (PlanePt F)) : Prop :=\n  ∃ L : Submodule F (Fin 3 → F), Module.finrank F L = 2 ∧ X = {x | x.submodule ≤ L}\n\n/-- `A_X = {f ∈ k^P : f|_X = 0}` (source: definition of `A_X`). -/\ndef Asub (k : Type) [DivisionRing k] {F : Type} [Field F] (X : Set (PlanePt F)) :\n    Submodule k (PlanePt F → k) where\n  carrier := {f | ∀ x ∈ X, f x = 0}\n  add_mem' := by\n    intro a b ha hb x hx\n    simp [ha x hx, hb x hx]\n  zero_mem' := by\n    intro x hx\n    rfl\n  smul_mem' := by\n    intro c a ha x hx\n    simp [ha x hx]\n\n/-- `d(A,B) = dim_k (A / (A ∩ B))`. -/\nnoncomputable def dsub {k V : Type} [DivisionRing k] [AddCommGroup V] [Module k V]\n    (A B : Submodule k V) : ℕ :=\n  Module.finrank k (A ⧸ B.comap A.subtype)\n\n/-- Action `(g f)(x) = f(g⁻¹ x)` of `GL_3(F)` on `k^P`. -/\ndef actF {F : Type} [Field F] (k : Type) (g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F))\n    (f : PlanePt F → k) : PlanePt F → k :=\n  fun x => f (g⁻¹ • x)\n\n/-- Invariant subspaces of `k^P` under `GL_3(F)`. -/\ndef InvSub {F : Type} [Field F] {k : Type} [DivisionRing k] (W : Submodule k (PlanePt F → k)) :\n    Prop :=\n  ∀ g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F), ∀ f ∈ W, actF k g f ∈ W\n\n/-- Span of the differences `1_m - 1_n` of line indicators. -/\ndef diffSpan (F : Type) [Field F] (k : Type) [DivisionRing k] : Submodule k (PlanePt F → k) :=\n  Submodule.span k {f | ∃ m n : Set (PlanePt F), IsLine m ∧ IsLine n ∧\n    f = Set.indicator m (fun _ => (1 : k)) - Set.indicator n (fun _ => (1 : k))}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F] [Fintype F] (k : Type) [DivisionRing k] [CharP k 2],\n    Even (Fintype.card F) →\n    InvSub (diffSpan F k) ∧\n    ∀ X, IsLine X →\n      dsub (diffSpan F k) (Asub (F := F) k X) = Fintype.card F ∧\n      dsub (Asub (F := F) k X) (diffSpan F k) + Fintype.card F ≤ Fintype.card F ^ 2 + 1\n",
+   "target_sha256": "a3e3ae7abb832fb97351575bf5dc884c570ba979a43ce07dc98284e130b5e83e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a3e3ae7abb832fb97351575bf5dc884c570ba979a43ce07dc98284e130b5e83e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:14.731963725Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same P, G, V=k^P, A_ℓ, d as in the paper; 1_m is the indicator function of line m; W = k-span of all 1_m - 1_n over lines m,n.",
+     "domains": "q even prime power, F_q finite field; k division ring of characteristic 2; ℓ,m,n lines.",
+     "quantifiers": "For all even prime powers q, all k of char 2: W is invariant, and for every line ℓ: d(W,A_ℓ)=q and d(A_ℓ,W)≤q^2-(q-1).",
+     "assumptions": "q even, char k=2.",
+     "conclusions": "W invariant; d(W,A_ℓ)=q; d(A_ℓ,W)≤q^2-(q-1).",
+     "boundaries": "q=2 included (Fano plane); the bound q^2-q+1 is only an upper bound.",
+     "nonvacuity": "q=2, k=F_2: seven points, seven lines.",
+     "why_useful": "Shows the argument still gives a nontrivial non-example (reverse distance below q^2) for even q for unrestricted invariant subspaces, explaining why the restriction to odd q is used.",
+     "prerequisites": "Every line meets ℓ in 1 or q+1 points (odd count when q even); lines through a fixed point of ℓ."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "For even q in characteristic two, the span of differences of line indicator functions is invariant with reverse distance below the odd-q value",
+     "statement": "Setting: $k$ is a division ring, $d(A,B)=\\dim_k(A/(A\\cap B))$; $q$ is a prime power, $P$ the points of the projective plane over $\\mathbb F_q$, $G=GL_3(\\mathbb F_q)$ acting on $V=k^P$ by $(gf)(x)=f(g^{-1}x)$; $A_\\ell=\\{f: f|_\\ell=0\\}$ for a line $\\ell$; $\\mathbf 1_m$ is the indicator function of the line $m$. Let $q$ be even and $\\operatorname{char}k=2$, and let $W$ be the $k$-span of all differences $\\mathbf 1_m-\\mathbf 1_n$ of line indicators. Then $W$ is invariant and for every line $\\ell$, $d(W,A_\\ell)=q$ and $d(A_\\ell,W)\\le q^2-(q-1)$.",
+     "motivation": "It shows that for unrestricted invariant subspaces the odd-$q$ argument cannot be extended verbatim to even $q$, since the reverse distance drops below $q^2$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; Ryan observed the failure of the binary permutation example at $q=2$ (Remark B1).",
+     "contribution": "Invariance is clear since $G$ permutes lines. The distances come from counting: every line meets $\\ell$ in $1$ or $q+1$ points, an odd number when $q$ is even, and from the lines through a fixed point of $\\ell$."
+    },
+    "zh": {
+     "title": "特征 2 且 q 为偶数时,直线指示函数之差张成的子空间是不变的,其反向距离小于 q 为奇数时的值",
+     "statement": "设定:$k$ 为除环,$d(A,B)=\\dim_k(A/(A\\cap B))$;$q$ 为素数幂,$P$ 为 $\\mathbb F_q$ 上射影平面的点集,$G=GL_3(\\mathbb F_q)$ 按 $(gf)(x)=f(g^{-1}x)$ 作用于 $V=k^P$;对直线 $\\ell$,$A_\\ell=\\{f: f|_\\ell=0\\}$;$\\mathbf 1_m$ 为直线 $m$ 的指示函数。设 $q$ 为偶数,$\\operatorname{char}k=2$,$W$ 为所有直线指示函数之差 $\\mathbf 1_m-\\mathbf 1_n$ 张成的 $k$-子空间。则 $W$ 不变,且对每条直线 $\\ell$,$d(W,A_\\ell)=q$,$d(A_\\ell,W)\\le q^2-(q-1)$。",
+     "motivation": "它说明对一般不变子空间,奇数 $q$ 的论证不能直接推广到偶数 $q$,因为反向距离低于 $q^2$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;Ryan 观察到二元置换例子在 $q=2$ 时失效(注记 B1)。",
+     "contribution": "不变性由 $G$ 置换直线即得。距离由计数得到:每条直线与 $\\ell$ 交于 $1$ 或 $q+1$ 个点($q$ 为偶数时为奇数个),并利用过 $\\ell$ 上固定点的直线。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Self-contained and concrete (even $q=2$ is the Fano plane), but a side result.",
+     "zh": "自含且具体($q=2$ 即 Fano 平面),但属旁支结果。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean has Even (card F) and CharP k 2, W as the span of 1_m - 1_n over all lines m,n, and InvSub W. For every line it gives d(W,A_ℓ)=q and d(A_ℓ,W)+q ≤ q^2+1, which is q^2-(q-1) without truncated subtraction, since q^2+1-q = q^2-(q-1). This matches Proposition 3 exactly, with q=2 allowed as in the source."
+   },
+   "provenance": {
+    "whole_key": "242c1068b57df854e551b527b8e398d9fe73034d8cd54ae9ee7718e04ab520ce",
+    "child_key": "8f81f6b37783ffbf2415f46018e6d0dfa8924096576cfc613dd3cf17639d5525",
+    "whole_proposal_sha256": "bed508e53e5542d73e32307d47ab0e59426446a6e9ea0dc6ddad42b6320f7ea0",
+    "whole_audit_sha256": "78cdecad63277accc13f9e42388fddea9f3ee68401525e6b2b0d822e02bffdf9",
+    "proposal_sha256": "d8b02697dd8e873e8285ff850ee652d913413c92acecca8eecaa0cb51522da26",
+    "audit_sha256": "ec8c89610319c2cbdaa9e30fd69852718503f2297c1dcb86807e73f7a7de9d9e"
+   }
+  },
+  {
+   "id": "direct-a11c74c25070bc7353584505",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "74659b4d04a17092868e5973ce68980568aff93d46c37c156de6c3c293865801",
+    "bytes": 13563,
+    "locator": "quote_1: bytes 7648..7842 sha256 6e5fa5a5f5516374b51228e8731b765b0b4b6aa0a1a757064476191c095ed242"
+   },
+   "lean": "import Mathlib\n\n/-- The projective plane over `F`. -/\nabbrev PlanePt (F : Type) [Field F] : Type := Projectivization F (Fin 3 → F)\n\n/-- Lines of the projective plane: point sets of 2-dimensional subspaces of `F^3`. -/\ndef IsLine {F : Type} [Field F] (X : Set (PlanePt F)) : Prop :=\n  ∃ L : Submodule F (Fin 3 → F), Module.finrank F L = 2 ∧ X = {x | x.submodule ≤ L}\n\n/-- `A_X = {f ∈ k^P : f|_X = 0}` (source: definition of `A_X`). -/\ndef Asub (k : Type) [DivisionRing k] {F : Type} [Field F] (X : Set (PlanePt F)) :\n    Submodule k (PlanePt F → k) where\n  carrier := {f | ∀ x ∈ X, f x = 0}\n  add_mem' := by\n    intro a b ha hb x hx\n    simp [ha x hx, hb x hx]\n  zero_mem' := by\n    intro x hx\n    rfl\n  smul_mem' := by\n    intro c a ha x hx\n    simp [ha x hx]\n\n/-- `d(A,B) = dim_k (A / (A ∩ B))`. -/\nnoncomputable def dsub {k V : Type} [DivisionRing k] [AddCommGroup V] [Module k V]\n    (A B : Submodule k V) : ℕ :=\n  Module.finrank k (A ⧸ B.comap A.subtype)\n\n/-- Action `(g f)(x) = f(g⁻¹ x)` of `GL_3(F)` on `k^P`. -/\ndef actF {F : Type} [Field F] (k : Type) (g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F))\n    (f : PlanePt F → k) : PlanePt F → k :=\n  fun x => f (g⁻¹ • x)\n\n/-- Invariant subspaces of `k^P` under `GL_3(F)`. -/\ndef InvSub {F : Type} [Field F] {k : Type} [DivisionRing k] (W : Submodule k (PlanePt F → k)) :\n    Prop :=\n  ∀ g : (Fin 3 → F) ≃ₗ[F] (Fin 3 → F), ∀ f ∈ W, actF k g f ∈ W\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F] [Fintype F] (k : Type) [DivisionRing k],\n    ∀ (n : ℕ) (S : Fin n → Finset (Set (PlanePt F))),\n      (∀ i, (S i).Nonempty) → (∀ i, ∀ X ∈ S i, IsLine X) →\n      ∀ ℓ, IsLine ℓ →\n        (InvSub (⨆ i, ⨅ X ∈ S i, Asub (F := F) k X) ∧\n          dsub (⨆ i, ⨅ X ∈ S i, Asub (F := F) k X) (Asub (F := F) k ℓ) ≤ Fintype.card F) →\n        (⨆ i, ⨅ X ∈ S i, Asub (F := F) k X) = ⊥ ∧\n          dsub (Asub (F := F) k ℓ) (⨆ i, ⨅ X ∈ S i, Asub (F := F) k X) = Fintype.card F ^ 2\n",
+   "target_sha256": "1aaaa44d4d3e8c861bc49e82f22b56705d9550bde05a69262903203a8376c53b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "1aaaa44d4d3e8c861bc49e82f22b56705d9550bde05a69262903203a8376c53b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:21.818658288Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same P, G, V=k^P, A_ℓ, d as in the paper. W is a finite sum Σ_i ∩_{ℓ∈S_i} A_ℓ with each S_i a nonempty finite set of lines.",
+     "domains": "F_q finite field of any prime power order; k any division ring; n a natural number, S_i finite nonempty sets of lines.",
+     "quantifiers": "For all q, k, all finite families (S_i)_{i<n} of nonempty finite sets of lines, and every line ℓ: if W=Σ_i ∩_{X∈S_i}A_X is invariant with d(W,A_ℓ)≤q then W=0 and d(A_ℓ,W)=q^2.",
+     "assumptions": "None on k or q beyond prime power; W of the stated form, invariant, d(W,A_ℓ)≤q.",
+     "conclusions": "W=0 and d(A_ℓ,0)=q^2.",
+     "boundaries": "The empty sum (n=0) gives W=0 which is allowed. Families with all intersections nonempty index sets.",
+     "nonvacuity": "n=0 or W=0 satisfies hypotheses; any q, e.g. 2, 3.",
+     "why_useful": "Shows the lower example works over every division ring (even q included) for the restricted (finite sum of intersections) version of the problem.",
+     "prerequisites": "Sums and intersections of coordinate subspaces are coordinate subspaces; transitivity on points; restriction rank of the whole space is q+1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The only invariant finite sum of finite intersections of line subspaces close to a line subspace is zero, at full reverse distance",
+     "statement": "Setting: $k$ is a division ring, $d(A,B)=\\dim_k(A/(A\\cap B))$; $q$ is a prime power, $P$ the points of the projective plane over $\\mathbb F_q$, $G=GL_3(\\mathbb F_q)$ acting on $V=k^P$ by $(gf)(x)=f(g^{-1}x)$; $A_\\ell=\\{f: f|_\\ell=0\\}$. Let $q$ be any prime power and $k$ any division ring. Let $S_1,\\dots,S_n$ be nonempty finite sets of lines and $W=\\sum_i\\bigcap_{\\ell\\in S_i}A_\\ell$ (the empty sum $n=0$ gives $W=0$). If $W$ is invariant and $d(W,A_\\ell)\\le q$ for a line $\\ell$, then $W=0$ and $d(A_\\ell,0)=q^2$.",
+     "motivation": "It shows that the lower example works over every division ring, including even $q$, for the restricted version of the problem where $W$ must be built from the translates of $A$ by finite sums and intersections.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; it builds on the Polishchuk–Ryan restricted-form problem.",
+     "contribution": "Sums and intersections of coordinate subspaces are again coordinate subspaces, so $W$ is determined by a set of points. Transitivity on points and the fact that the restriction rank of the whole space is $q+1$ force an invariant such $W$ close to $A_\\ell$ to be $0$."
+    },
+    "zh": {
+     "title": "与直线子空间接近的、由直线子空间有限交的有限和构成的不变子空间只能是零空间,且反向距离达到最大",
+     "statement": "设定:$k$ 为除环,$d(A,B)=\\dim_k(A/(A\\cap B))$;$q$ 为素数幂,$P$ 为 $\\mathbb F_q$ 上射影平面的点集,$G=GL_3(\\mathbb F_q)$ 按 $(gf)(x)=f(g^{-1}x)$ 作用于 $V=k^P$;$A_\\ell=\\{f: f|_\\ell=0\\}$。设 $q$ 为任意素数幂,$k$ 为任意除环。设 $S_1,\\dots,S_n$ 为非空有限直线集,$W=\\sum_i\\bigcap_{\\ell\\in S_i}A_\\ell$($n=0$ 时 $W=0$)。若 $W$ 不变且对某直线 $\\ell$ 有 $d(W,A_\\ell)\\le q$,则 $W=0$ 且 $d(A_\\ell,0)=q^2$。",
+     "motivation": "它表明在 $W$ 须由 $A$ 的平移经有限和与交构造的受限问题中,该下界例子对任意除环(含偶数 $q$)都成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明;建立在 Polishchuk–Ryan 的受限形式问题之上。",
+     "contribution": "坐标子空间的和与交仍是坐标子空间,故 $W$ 由一个点集决定。点上的传递性以及全空间的限制秩为 $q+1$,迫使与 $A_\\ell$ 接近的这类不变 $W$ 只能为 $0$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Elementary combinatorics of coordinate subspaces, valid for all $q$ and $k$.",
+     "zh": "坐标子空间的初等组合论证,对所有 $q,k$ 成立。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Lean takes any finite field F and any division ring k, a finite family of nonempty finite sets S_i of lines, and W=⨆_i ⨅_{X∈S_i} A_X. Invariance and d(W,A_ℓ)≤q give W=⊥ and d(A_ℓ,W)=q^2. This is the Corollary as written, with no characteristic assumption and q any prime power. Intersections of distinct line-subspaces are proper, so the statement is non-trivial."
+   },
+   "provenance": {
+    "whole_key": "242c1068b57df854e551b527b8e398d9fe73034d8cd54ae9ee7718e04ab520ce",
+    "child_key": "23b575247dbd8282528b256741aaba2a7ecb37294293587e842d6332de76d352",
+    "whole_proposal_sha256": "bed508e53e5542d73e32307d47ab0e59426446a6e9ea0dc6ddad42b6320f7ea0",
+    "whole_audit_sha256": "78cdecad63277accc13f9e42388fddea9f3ee68401525e6b2b0d822e02bffdf9",
+    "proposal_sha256": "aaf3ddfa39291278d83b7df37067036ce2b92ee08dc351440fc7bcd01a2313b7",
+    "audit_sha256": "65fe3e228547af4b167938c367965f79c86d9457641031f8e464a2f29abe923c"
+   }
+  },
+  {
+   "id": "direct-d084baa49fba3af827f98382",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "74659b4d04a17092868e5973ce68980568aff93d46c37c156de6c3c293865801",
+    "bytes": 13563,
+    "locator": "quote_1: bytes 8648..8867 sha256 4dd4d1029032eafc77ecb7488c173192f217d1ed01dc4d0c1da43b47728d9541"
+   },
+   "lean": "import Mathlib\n\n/-- `d(A,B) = dim_k (A / (A ∩ B))`. -/\nnoncomputable def dsub {k V : Type} [DivisionRing k] [AddCommGroup V] [Module k V]\n    (A B : Submodule k V) : ℕ :=\n  Module.finrank k (A ⧸ B.comap A.subtype)\n\n/-- `b` is an admissible uniform bound at radius `r`: for every finite group acting linearly\non a finite-dimensional `k`-space and every `A` with `d(A,gA) ≤ r` for all `g`, some invariant\n`W` has `d(W,A) ≤ r` and `d(A,W) ≤ b`.  `B_k(r)` is the least such `b`. -/\ndef AdmB (k : Type) [DivisionRing k] (r b : ℕ) : Prop :=\n  ∀ (G : Type) [Group G] [Finite G] (V : Type) [AddCommGroup V] [Module k V]\n    [FiniteDimensional k V] (ρ : G →* (V ≃ₗ[k] V)) (A : Submodule k V),\n    (∀ g, dsub A (A.map (ρ g).toLinearMap) ≤ r) →\n    ∃ W : Submodule k V, (∀ g, W.map (ρ g).toLinearMap ≤ W) ∧ dsub W A ≤ r ∧ dsub A W ≤ b\n\ndef wishpool_target_prop : Prop :=\n  (∀ (F : Type) [Field F] [Fintype F] (k : Type) [DivisionRing k] [CharP k 2],\n    Odd (Fintype.card F) →\n    ∀ r : ℕ, Fintype.card F ≤ r → r < Fintype.card F ^ 2 + Fintype.card F →\n      ∀ b : ℕ, AdmB k r b → Fintype.card F ^ 2 + Fintype.card F ≤ r + b) ∧\n  (∀ (k : Type) [DivisionRing k] [CharP k 2],\n    Filter.Tendsto (fun r : ℕ => ((sInf {b : ℕ | AdmB k r b} : ℕ) : ℝ) / ((r : ℝ) ^ 2))\n      Filter.atTop (nhds 1))\n",
+   "target_sha256": "564acfe48f93ab084bded1a1e68762e5057dba38330700912228f16ed94b60f9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "564acfe48f93ab084bded1a1e68762e5057dba38330700912228f16ed94b60f9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:29.025167593Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a division ring k of characteristic two, B_k(r) is the least integer b such that for every finite group acting linearly on a finite-dimensional k-space and every subspace A with d(A,gA)≤r for all g, some invariant W satisfies d(W,A)≤r and d(A,W)≤b. d(A,B)=dim_k(A/(A∩B)).",
+     "domains": "q odd prime power (finite field F_q); r natural number with q≤r<q^2+q; k division ring with char k = 2.",
+     "quantifiers": "For all odd prime powers q and integers r with q≤r<q^2+q: B_k(r)≥q^2+q-r. And lim_{r→∞} B_k(r)/r^2 = 1.",
+     "assumptions": "char k=2; q odd prime power for the inequality.",
+     "conclusions": "B_k(r)≥q^2+q-r in the range; in particular B_k(q)≥q^2; B_k(r)/r^2→1 (with B_k(r)≤r(r+1) from Polishchuk-Ryan Theorem 5.2).",
+     "boundaries": "r=q gives q^2; r just below q^2+q gives lower bound near 1. The lower bound is stated only in the range q≤r<q^2+q.",
+     "nonvacuity": "q=3, r=3..11 over F_2; B_k is finite since B_k(r)≤r(r+1) (so the infimum is over a nonempty set).",
+     "why_useful": "Asymptotically sharp quadratic growth of the optimal reverse bound for unrestricted invariant subspaces, ruling out affine-linear bounds.",
+     "prerequisites": "Theorem 1 argument with X of r+1 points containing a line; Polishchuk-Ryan Theorem 5.2 (upper bound r(r+1)); Dusart's prime-gap estimate (Proposition 6.8)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "In characteristic two, a lower bound for the optimal reverse distance bound and its quadratic asymptotic growth",
+     "statement": "Let $k$ be a division ring of characteristic two and $d(A,B)=\\dim_k(A/(A\\cap B))$. Let $B_k(r)$ be the least integer $b$ such that for every finite group acting linearly on a finite-dimensional $k$-space and every subspace $A$ with $d(A,gA)\\le r$ for all $g$, there is an invariant $W$ with $d(W,A)\\le r$ and $d(A,W)\\le b$. Then for each odd prime power $q$ and each integer $q\\le r<q^2+q$, $B_k(r)\\ge q^2+q-r$. In particular $B_k(q)\\ge q^2$, so no affine-linear bound holds. Moreover $B_k(r)/r^2\\to1$ as $r\\to\\infty$ through the integers.",
+     "motivation": "Polishchuk and Ryan gave the upper bound $r(r+1)$ and left the characteristic-two lower bound open. This result pins down the growth of the optimal reverse bound and rules out affine-linear bounds in $r$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, extending Ryan's quadratic bound. The matching upper bound $B_k(r)\\le r(r+1)$ is Polishchuk–Ryan Theorem 5.2; the asymptotics also use Dusart's explicit prime bounds.",
+     "contribution": "Replacing a line by a set $X$ of $r+1$ points containing a line, the Theorem 1 argument gives reverse distance at least $q^2+q-r$. Choosing odd prime powers $q$ close to $r$ via Dusart's prime-gap estimate, and combining with the upper bound $r(r+1)$, gives $B_k(r)/r^2\\to1$."
+    },
+    "zh": {
+     "title": "特征 2 下最优反向距离界的一个下界及其二次渐近增长",
+     "statement": "设 $k$ 为特征 2 的除环,$d(A,B)=\\dim_k(A/(A\\cap B))$。$B_k(r)$ 定义为最小整数 $b$,使得对每个有限群在有限维 $k$-空间上的线性作用及每个满足对所有 $g$ 有 $d(A,gA)\\le r$ 的子空间 $A$,存在不变子空间 $W$ 满足 $d(W,A)\\le r$ 且 $d(A,W)\\le b$。则对每个奇素数幂 $q$ 及整数 $q\\le r<q^2+q$,有 $B_k(r)\\ge q^2+q-r$。特别地 $B_k(q)\\ge q^2$,故不存在仿射线性界。此外当整数 $r\\to\\infty$ 时 $B_k(r)/r^2\\to1$。",
+     "motivation": "Polishchuk 与 Ryan 给出了上界 $r(r+1)$,而特征 2 的下界问题未解决。该结果确定了最优反向界的增长阶,并排除了关于 $r$ 的仿射线性界。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,推广了 Ryan 的二次下界。匹配的上界 $B_k(r)\\le r(r+1)$ 来自 Polishchuk–Ryan 定理 5.2;渐近性还用到 Dusart 的显式素数界。",
+     "contribution": "将直线换成包含一条直线的 $r+1$ 个点的集合 $X$,定理 1 的论证给出反向距离至少 $q^2+q-r$。借助 Dusart 的素数间隙估计选取接近 $r$ 的奇素数幂 $q$,再结合上界 $r(r+1)$,得 $B_k(r)/r^2\\to1$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Combines the main theorem with an enlarging argument, the Polishchuk–Ryan upper bound and analytic prime estimates.",
+     "zh": "综合主定理、扩张论证、Polishchuk–Ryan 上界与解析素数估计。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-fc8a52595d6b8005e4a0afee"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "B_k(r) is formalized as sInf of the admissible b, with admissibility the paper's condition: for every finite group G acting linearly on a finite-dimensional space and every A with d(A,gA)≤r, some invariant W has d(W,A)≤r and d(A,W)≤b. The lower bound q^2+q ≤ r+b for every admissible b, in the range q≤r<q^2+q with Odd q and char k=2, is equivalent to B_k(r) ≥ q^2+q-r. The limit B_k(r)/r^2 → 1 is stated for every k of characteristic 2. Together this is the corollary, with 'in particular B_k(q)≥q^2' following."
+   },
+   "provenance": {
+    "whole_key": "242c1068b57df854e551b527b8e398d9fe73034d8cd54ae9ee7718e04ab520ce",
+    "child_key": "367ebb79821ab2cba60a0fc4dd87e6da71e4b509d3ff0a1d59c77e98c6909b10",
+    "whole_proposal_sha256": "bed508e53e5542d73e32307d47ab0e59426446a6e9ea0dc6ddad42b6320f7ea0",
+    "whole_audit_sha256": "78cdecad63277accc13f9e42388fddea9f3ee68401525e6b2b0d822e02bffdf9",
+    "proposal_sha256": "145924b90268b01f952e023596a281f674e987cfe01317a41aca01538885da22",
+    "audit_sha256": "d3f8f0f525df02bab2a7b5d80ffee1b766b3324fd1035e82299d8102f0670438"
+   }
+  },
+  {
+   "id": "direct-5ddfb461ab8f7050b6265d77",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "74659b4d04a17092868e5973ce68980568aff93d46c37c156de6c3c293865801",
+    "bytes": 13563,
+    "locator": "quote_1: bytes 9723..9990 sha256 5ead961a697ff7c1044debaac35b972f4bf96693a83c2b0874f5332ab561fae3"
+   },
+   "lean": "import Mathlib\n\n/-- `d(A,B) = dim_k (A / (A ∩ B))`. -/\nnoncomputable def dsub {k V : Type} [DivisionRing k] [AddCommGroup V] [Module k V]\n    (A B : Submodule k V) : ℕ :=\n  Module.finrank k (A ⧸ B.comap A.subtype)\n\n/-- `b` is an admissible uniform bound at radius `r` (unrestricted invariant `W`).\n`B_k(r)` is the least such `b`. -/\ndef AdmB (k : Type) [DivisionRing k] (r b : ℕ) : Prop :=\n  ∀ (G : Type) [Group G] [Finite G] (V : Type) [AddCommGroup V] [Module k V]\n    [FiniteDimensional k V] (ρ : G →* (V ≃ₗ[k] V)) (A : Submodule k V),\n    (∀ g, dsub A (A.map (ρ g).toLinearMap) ≤ r) →\n    ∃ W : Submodule k V, (∀ g, W.map (ρ g).toLinearMap ≤ W) ∧ dsub W A ≤ r ∧ dsub A W ≤ b\n\n/-- Same as `AdmB`, but `W` must be a finite sum of nonempty finite intersections of the\nmembers `gA` of the orbit of `A` (the \"finite-sum condition\"). -/\ndef AdmBRes (k : Type) [DivisionRing k] (r b : ℕ) : Prop :=\n  ∀ (G : Type) [Group G] [Finite G] (V : Type) [AddCommGroup V] [Module k V]\n    [FiniteDimensional k V] (ρ : G →* (V ≃ₗ[k] V)) (A : Submodule k V),\n    (∀ g, dsub A (A.map (ρ g).toLinearMap) ≤ r) →\n    ∃ W : Submodule k V, (∀ g, W.map (ρ g).toLinearMap ≤ W) ∧\n      (∃ (n : ℕ) (S : Fin n → Finset G), (∀ i, (S i).Nonempty) ∧\n        W = ⨆ i, ⨅ g ∈ S i, A.map (ρ g).toLinearMap) ∧\n      dsub W A ≤ r ∧ dsub A W ≤ b\n\ndef wishpool_target_prop : Prop :=\n  ∀ (k : Type) [DivisionRing k],\n    (∀ (F : Type) [Field F] [Fintype F],\n      ∀ r : ℕ, Fintype.card F ≤ r → r < Fintype.card F ^ 2 + Fintype.card F →\n        ∀ b : ℕ, AdmBRes k r b → Fintype.card F ^ 2 + Fintype.card F ≤ r + b) ∧\n    Filter.Tendsto (fun r : ℕ => ((sInf {b : ℕ | AdmB k r b} : ℕ) : ℝ) / ((r : ℝ) ^ 2))\n      Filter.atTop (nhds 1)\n",
+   "target_sha256": "9ce9b95e6028e882dc7ee0dbfd16160a091a5eb6aa378596a30300483fb31ae6",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9ce9b95e6028e882dc7ee0dbfd16160a091a5eb6aa378596a30300483fb31ae6",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T13:05:36.310236748Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c5; the finite-sum condition requires the invariant W to be a finite sum of nonempty finite intersections of the translates gA of A. B_k(r) is the least b admissible for the unrestricted problem.",
+     "domains": "k any division ring; q any prime power (finite field F_q); r natural number with q≤r<q^2+q.",
+     "quantifiers": "For all division rings k: (a) for all prime powers q and q≤r<q^2+q, any uniform bound b for the finite-sum-restricted problem satisfies b≥q^2+q-r; (b) B_k(r)/r^2→1.",
+     "assumptions": "No characteristic assumption; q any prime power.",
+     "conclusions": "Restricted lower bound q^2+q-r over every division ring; unrestricted limit B_k(r)/r^2→1 over every division ring.",
+     "boundaries": "q=2 and even q included; r in the half-open range [q,q^2+q).",
+     "nonvacuity": "k=Q (char 0), q=2 or 3; the restricted problem is solvable (Polishchuk-Ryan polynomial bounds) so admissible b exist.",
+     "why_useful": "Removes the characteristic-two and odd-q restriction by adding coordinate sign changes in characteristic ≠2.",
+     "prerequisites": "c5, c4, Polishchuk-Ryan Theorem 6.1 (sign changes), Theorem 5.2, Dusart."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Over every division ring, a lower bound for the finite-sum restricted problem and quadratic asymptotic growth for the unrestricted problem",
+     "statement": "Let $k$ be any division ring, with no assumption on the characteristic, and let $B_k(r)$ be as in c5. (a) For every prime power $q$ and $q\\le r<q^2+q$, any uniform bound $b$ for the finite-sum-restricted problem (where the invariant $W$ must be a finite sum of nonempty finite intersections of translates $gA$ of $A$) satisfies $b\\ge q^2+q-r$. (b) For the unrestricted problem, $B_k(r)/r^2\\to1$ as $r\\to\\infty$.",
+     "motivation": "This removes the characteristic-two and odd-$q$ restrictions of c5 and c1, so the quadratic growth of the optimal reverse bound holds over every division ring.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on Polishchuk–Ryan Theorem 6.1 (sign changes) and Theorem 5.2, with Dusart's prime bounds.",
+     "contribution": "In characteristic different from two, coordinate sign changes are added to the construction, following Polishchuk–Ryan; combined with the finite-sum case of c4 and the enlarging argument of c5, this gives both statements. The paper only sketches this proof."
+    },
+    "zh": {
+     "title": "对任意除环,有限和受限问题的一个下界与无限制问题的二次渐近增长",
+     "statement": "设 $k$ 为任意除环,对特征不作假设,$B_k(r)$ 如 c5 所定义。(a) 对每个素数幂 $q$ 及 $q\\le r<q^2+q$,有限和受限问题(要求不变子空间 $W$ 为 $A$ 的平移 $gA$ 的非空有限交的有限和)的任何一致界 $b$ 都满足 $b\\ge q^2+q-r$。(b) 对无限制问题,当 $r\\to\\infty$ 时 $B_k(r)/r^2\\to1$。",
+     "motivation": "这去掉了 c5 与 c1 中特征 2 与 $q$ 为奇数的限制,使最优反向界的二次增长对任意除环成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,建立在 Polishchuk–Ryan 定理 6.1(符号变换)与定理 5.2 以及 Dusart 素数界之上。",
+     "contribution": "在特征不为 2 时,按 Polishchuk–Ryan 的做法在构造中加入坐标符号变换;结合 c4 的有限和情形与 c5 的扩张论证,即得两个结论。论文仅给出该证明的概要。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Extends everything to arbitrary division rings and relies on cited external results; the proof is only sketched.",
+     "zh": "将结果推广到任意除环并依赖外部引用结果;证明仅为概要。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-a11c74c25070bc7353584505"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-d084baa49fba3af827f98382"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every division ring k, Lean states that any b admissible for the restricted problem (W a finite sum of nonempty finite intersections of translates of A) satisfies q^2+q ≤ r+b for any finite field F and q≤r<q^2+q. It also states that the unrestricted limit holds over every division ring. This matches the two sentences of the corollary, with no odd-q or characteristic hypothesis. Both parts are non-vacuous, and the additive form avoids truncated subtraction."
+   },
+   "provenance": {
+    "whole_key": "242c1068b57df854e551b527b8e398d9fe73034d8cd54ae9ee7718e04ab520ce",
+    "child_key": "c6755b59c3560565048f1fa9ee8ba8cd1516cf9598ea89477d076e972094f7a2",
+    "whole_proposal_sha256": "bed508e53e5542d73e32307d47ab0e59426446a6e9ea0dc6ddad42b6320f7ea0",
+    "whole_audit_sha256": "78cdecad63277accc13f9e42388fddea9f3ee68401525e6b2b0d822e02bffdf9",
+    "proposal_sha256": "d56288329dc62e0354da7f502131de4c7ed420bea3e6777841506dac6a999859",
+    "audit_sha256": "1cbc89d82df0ddaa35d068ac2c08e8bc933b508100088cf3b27e61cbe306688c"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

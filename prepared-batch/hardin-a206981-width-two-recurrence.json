@@ -1,0 +1,513 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hardin-a206981-width-two-recurrence",
+ "version": 5,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25447373-why-hardin-s-width-three-recurrence-starts-at-height-eight-extending-the",
+  "revision": "9399446c098de0cfaf8497c3509647b53cec11da",
+  "tree": "52dc1b359548adbfef11a2e65b50f6bac94856b0"
+ },
+ "archive_sha256": "b4edb3922e466051cadcb2a64f0f1c007d577e4d79880c72205aff16a1266b0f",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 5, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 17213, \"sha256\": \"b4edb3922e466051cadcb2a64f0f1c007d577e4d79880c72205aff16a1266b0f\", \"url\": \"/api/v1/collected-papers/hardin-a206981-width-two-recurrence/files/source?version=5\"}, \"work\": \"hardin-a206981-width-two-recurrence\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "partial",
+  "gaps": [
+   "source gap: check.rs not read: unsupported, symlink or exceeds member limit"
+  ]
+ },
+ "entries": [
+  {
+   "id": "direct-617b512c53b4a366ddc1d010",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v5/manuscript/note.tex",
+    "sha256": "a3155cb40bd3302e38eef3c7b2f4f8794206849f294444e7a3520731bdadf7e8",
+    "bytes": 24013,
+    "locator": "quote_1: bytes 4046..4120 sha256 08c3028c2514ca5f0673f5cdfa12a957e070b4f7aa67e76c2d69481ef86a2c4b; quote_2: bytes 4275..4374 sha256 f6e6208de69ae4e4ed15434978e3a01fe9d07fcd16a0b7ef77aadb88ff7501a6; quote_3: bytes 4449..4506 sha256 9a075d85a1c07873b549b994ed87c4369c773588702d3e58ba6e6b4a7d87ef99"
+   },
+   "lean": "import Mathlib\n\n-- Source (Section 1): binary n x k rectangles avoiding 010 and 101 in three\n-- consecutive cells of any row, column or diagonal of either slope.\ndef hbDirs : List (ℤ × ℤ) := [(0, 1), (1, 0), (1, 1), (1, -1)]\n\ndef hbLegal (n k : ℕ) (f : Fin n → Fin k → Bool) : Prop :=\n  ∀ p q r : Fin n × Fin k,\n    (∃ d ∈ hbDirs, (q.1 : ℤ) = p.1 + d.1 ∧ (q.2 : ℤ) = p.2 + d.2 ∧\n        (r.1 : ℤ) = q.1 + d.1 ∧ (r.2 : ℤ) = q.2 + d.2) →\n      ¬ (f r.1 r.2 = f p.1 p.2 ∧ f q.1 q.2 ≠ f p.1 p.2)\n\n-- T(n,k): number of legal n x k rectangles\nnoncomputable def hbT (n k : ℕ) : ℕ := Nat.card {f : Fin n → Fin k → Bool // hbLegal n k f}\n\n-- number of changes between consecutive entries of column c\nnoncomputable def hbChanges (n k : ℕ) (f : Fin n → Fin k → Bool) (c : Fin k) : ℕ :=\n  Nat.card {i : Fin n // ∃ h : (i : ℕ) + 1 < n, f i c ≠ f ⟨i + 1, h⟩ c}\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, 1 ≤ n → ∀ i j : ℕ, i ≤ n / 2 → j ≤ n / 2 →\n    Nat.card {f : Fin n → Fin 2 → Bool // hbLegal n 2 f ∧\n        hbChanges n 2 f 0 = i ∧ hbChanges n 2 f 1 = j}\n      = 4 * Nat.choose (n - i) i * Nat.choose (n - j) j) ∧\n  (∀ n : ℕ, 1 ≤ n → ∀ f : Fin n → Fin 2 → Bool, hbLegal n 2 f →\n    hbChanges n 2 f 0 ≤ n / 2 ∧ hbChanges n 2 f 1 ≤ n / 2) ∧\n  (∀ n : ℕ, 1 ≤ n → hbT n 2 = 4 * (Nat.fib (n + 1)) ^ 2) ∧\n  (∀ n : ℕ, 4 ≤ n →\n    (hbT n 2 : ℤ) = 2 * (hbT (n - 1) 2 : ℤ) + 2 * (hbT (n - 2) 2 : ℤ) - (hbT (n - 3) 2 : ℤ)) ∧\n  ((1 + PowerSeries.X) * (1 - 3 * PowerSeries.X + PowerSeries.X ^ 2) *\n      (PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else (hbT n 2 : ℤ)))\n    = 4 * PowerSeries.X * (1 + 2 * PowerSeries.X - PowerSeries.X ^ 2))\n",
+   "target_sha256": "a655b0c703be2fd294af93f5b1e2b14a631a3a1f60ef30e1a7ced425cffc1ddd",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a655b0c703be2fd294af93f5b1e2b14a631a3a1f60ef30e1a7ced425cffc1ddd",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:58:59.942310678Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a_n=T(n,2)$ is the number of binary $n\\times2$ arrays with no 010 or 101 in three consecutive cells of any row, column or diagonal of either slope. A change in a column is a pair of consecutive entries that differ. $F$ is the Fibonacci sequence with $F_0=0,F_1=1$.",
+     "domains": "$n\\ge1$ natural; $i,j$ natural numbers with $i,j\\le\\lfloor n/2\\rfloor$; entries are bits.",
+     "quantifiers": "For all $n\\ge1$ and all $0\\le i,j\\le\\lfloor n/2\\rfloor$: the number of legal arrays with $i$ changes in column one and $j$ in column two equals $4\\binom{n-i}{i}\\binom{n-j}{j}$. For all $n\\ge1$ and every legal array, each column has at most $\\lfloor n/2\\rfloor$ changes. For $n\\ge1$, $a_n=4F_{n+1}^2$. For $n\\ge4$, $a_n=2a_{n-1}+2a_{n-2}-a_{n-3}$. The generating function identity holds in $\\mathbb Z[[x]]$.",
+     "assumptions": "None beyond the ranges above.",
+     "conclusions": "The joint count formula, the change bound, $a_n=4F_{n+1}^2$, Hardin's recurrence of order three for $n\\ge4$, and $\\sum_{n\\ge1}a_nx^n=4x(1+2x-x^2)/((1+x)(1-3x+x^2))$ (stated in Lean as the cleared identity $(1+x)(1-3x+x^2)\\cdot\\sum a_nx^n=4x(1+2x-x^2)$ in $\\mathbb Z[[x]]$, equivalent since $(1+x)(1-3x+x^2)$ has constant term 1 and is a unit).",
+     "boundaries": "$n=1$ is included (four arrays, $i=j=0$); $i,j=0$ gives $4$ constant-column arrays times; the series starts at $n=1$ so the empty array is excluded (constant term zero).",
+     "nonvacuity": "$a_1=4,a_2=16,a_3=36$ are given in the proof, e.g. $n=2$: $i=j=1$ gives $4\\binom11\\binom11=4$.",
+     "why_useful": "Proves Hardin's empirical recurrence from n=4 and Mathar's series for A206981, and the joint change distribution supports the order analysis of later sections.",
+     "prerequisites": "Munarini and Zagaglia Salvi's adjacent-XOR map onto words without adjacent ones and the count $\\binom{n-i}{i}$; independence of the two columns at width two."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counting two-column binary arrays with no alternating triple: change distribution, Fibonacci-square formula, Hardin's recurrence and generating function",
+     "statement": "Call a binary $n\\times k$ array legal if no three consecutive cells in any row, column or diagonal (of either slope) read 010 or 101. Let $a_n=T(n,2)$ be the number of legal $n\\times2$ arrays, and let $F$ be the Fibonacci sequence with $F_0=0,F_1=1$. A change in a column is a pair of consecutive entries that differ. For all $n\\ge1$: (i) for all $0\\le i,j\\le\\lfloor n/2\\rfloor$, the number of legal arrays with $i$ changes in column one and $j$ changes in column two is $4\\binom{n-i}{i}\\binom{n-j}{j}$; (ii) every legal array has at most $\\lfloor n/2\\rfloor$ changes in each column; (iii) $a_n=4F_{n+1}^2$; (iv) for $n\\ge4$, $a_n=2a_{n-1}+2a_{n-2}-a_{n-3}$ (Hardin's recurrence); (v) in $\\mathbb Z[[x]]$, $(1+x)(1-3x+x^2)\\sum_{n\\ge1}a_nx^n=4x(1+2x-x^2)$, i.e. $\\sum_{n\\ge1}a_nx^n=\\frac{4x(1+2x-x^2)}{(1+x)(1-3x+x^2)}$ (Mathar's series).",
+     "motivation": "The counts of such arrays form OEIS A206981-A206987. At width two the columns decouple, so the sequence can be pinned down exactly. This proves Hardin's empirical recurrence from $n=4$ and Mathar's series for A206981, and the joint change distribution is the basis for the order analysis in the later sections.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It builds on the column count of Munarini and Zagaglia Salvi and on the two-column enumeration of Dougherty-Bliss et al. (companion example A206981). Jarosciak gives an independent proof of the recurrence.",
+     "contribution": "Using Munarini and Zagaglia Salvi's adjacent-XOR map onto words without adjacent ones, the number of legal columns with $i$ changes is $2\\binom{n-i}{i}$. At width two the two columns are independent, which gives the joint formula. Summing over $i,j$ gives $4F_{n+1}^2$. The recurrence and the rational generating function then follow from the Fibonacci structure."
+    },
+    "zh": {
+     "title": "无交替三元组的二列二元数组的计数：变化数分布、Fibonacci 平方公式、Hardin 递推与生成函数",
+     "statement": "称二元 $n\\times k$ 数组为合法，若其任一行、列或对角线（两种斜率）上的连续三格都不读作 010 或 101。令 $a_n=T(n,2)$ 为合法 $n\\times2$ 数组的个数，$F$ 为 Fibonacci 数列，$F_0=0,F_1=1$。某一列中相邻两项不同称为一次变化。对所有 $n\\ge1$：(i) 对所有 $0\\le i,j\\le\\lfloor n/2\\rfloor$，第一列恰有 $i$ 次变化且第二列恰有 $j$ 次变化的合法数组个数为 $4\\binom{n-i}{i}\\binom{n-j}{j}$；(ii) 每个合法数组的每一列至多有 $\\lfloor n/2\\rfloor$ 次变化；(iii) $a_n=4F_{n+1}^2$；(iv) 当 $n\\ge4$ 时 $a_n=2a_{n-1}+2a_{n-2}-a_{n-3}$（Hardin 递推）；(v) 在 $\\mathbb Z[[x]]$ 中 $(1+x)(1-3x+x^2)\\sum_{n\\ge1}a_nx^n=4x(1+2x-x^2)$，即 $\\sum_{n\\ge1}a_nx^n=\\frac{4x(1+2x-x^2)}{(1+x)(1-3x+x^2)}$（Mathar 级数）。",
+     "motivation": "这类数组的计数构成 OEIS A206981-A206987。宽度为二时两列相互独立，因此可以精确确定该数列。结论证明了 Hardin 从 $n=4$ 起的经验递推和 A206981 的 Mathar 级数，其联合变化数分布也是后文阶数分析的基础。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。结果建立在 Munarini 与 Zagaglia Salvi 的列计数以及 Dougherty-Bliss 等人的两列枚举（配套例子 A206981）之上。Jarosciak 给出了该递推的独立证明。",
+     "contribution": "利用 Munarini 与 Zagaglia Salvi 的相邻异或映射（映到无相邻 1 的字），恰有 $i$ 次变化的合法列数为 $2\\binom{n-i}{i}$。宽度为二时两列独立，由此得到联合公式。对 $i,j$ 求和得 $4F_{n+1}^2$，递推与有理生成函数随后由 Fibonacci 结构得出。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained and elementary (columns are independent, Fibonacci counting), and the other results build on it.",
+     "zh": "它自成一体且较为初等（列相互独立、Fibonacci 计数），其余结果都以它为基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "hbLegal forbids x y x with y != x along the four directions (0,1),(1,0),(1,1),(1,-1) for every consecutive triple, which is the source's 010/101 avoidance in rows, columns and both diagonal slopes. The five conjuncts are the joint change count 4*C(n-i,i)*C(n-j,j) for 0<=i,j<=n/2, the change bound, a_n=4F_{n+1}^2 via Nat.fib (n+1), the recurrence for n>=4 cast to Z (so there is no truncated subtraction, and n-3>=1), and the series identity with the denominator cleared. The cleared form is equivalent because the denominator has constant term 1, and the series has a_0 term 0, as the source's n>=1 sum requires. The n=1 boundary is correct: four arrays, i=j=0."
+   },
+   "provenance": {
+    "whole_key": "966eab573d7329e80bbf31fe9b5c8537b7e91657819067f8c4fa10cb623de2e0",
+    "child_key": "11cc334e883c176a4b7fe467230a8234638942a17113f8d5e2572e4676279575",
+    "whole_proposal_sha256": "541730caa6e2a62aec85c0de2de8c6697bf724707aee376789628ee91c36a0cf",
+    "whole_audit_sha256": "2282de2e17e813724b1b841515116fb6af1a5d459f4f0332ee6375486d77dc0e",
+    "proposal_sha256": "e215aad85a005f50e14d5bedfb296c8db81b1fb4ddb8cebee0561981148394d1",
+    "audit_sha256": "f2cb4c9bf3888f1f31a22ba7c4383c8f6440b53d8d2b6674787ce2f9a5dd81ed"
+   }
+  },
+  {
+   "id": "direct-16d26751252732b494f7d2dd",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v5/manuscript/note.tex",
+    "sha256": "a3155cb40bd3302e38eef3c7b2f4f8794206849f294444e7a3520731bdadf7e8",
+    "bytes": 24013,
+    "locator": "quote_1: bytes 6061..6110 sha256 313ee3eba81acec4c76450a60d4fb078b0455eb8f305621c8c0a032b05301057; quote_2: bytes 6111..6151 sha256 23efea1e4d1581977fabc1392c730dbae2077952f0ec1662b14043bbdf4779a3"
+   },
+   "lean": "import Mathlib\n\n-- Source (Section 1): binary n x k rectangles avoiding 010 and 101 in three\n-- consecutive cells of any row, column or diagonal of either slope.\ndef hbDirs : List (ℤ × ℤ) := [(0, 1), (1, 0), (1, 1), (1, -1)]\n\ndef hbLegal (n k : ℕ) (f : Fin n → Fin k → Bool) : Prop :=\n  ∀ p q r : Fin n × Fin k,\n    (∃ d ∈ hbDirs, (q.1 : ℤ) = p.1 + d.1 ∧ (q.2 : ℤ) = p.2 + d.2 ∧\n        (r.1 : ℤ) = q.1 + d.1 ∧ (r.2 : ℤ) = q.2 + d.2) →\n      ¬ (f r.1 r.2 = f p.1 p.2 ∧ f q.1 q.2 ≠ f p.1 p.2)\n\n-- T(n,k): number of legal n x k rectangles\nnoncomputable def hbT (n k : ℕ) : ℕ := Nat.card {f : Fin n → Fin k → Bool // hbLegal n k f}\n\n-- A080097(m) = F_{m+2}^2 - 1 (offset 0), as quoted in the source\ndef hbA080097 (m : ℕ) : ℕ := Nat.fib (m + 2) ^ 2 - 1\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    hbT n 2 = 4 * (hbA080097 (n - 1) + 1) ∧ hbT n 1 = 2 * Nat.fib (n + 1)\n",
+   "target_sha256": "dffbb36e4163447a688af592f1413ba332ed345f2e49344481c71387d5fbef60",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dffbb36e4163447a688af592f1413ba332ed345f2e49344481c71387d5fbef60",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:59:06.872095667Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$T(n,k)$ counts legal binary $n\\times k$ arrays (no 010/101 in three consecutive cells of a row, column or diagonal). $\\mathrm{A080097}(m)=F_{m+2}^2-1$ for $m\\ge0$ (as the source quotes it). $\\mathrm{A006355}(n+2)=2F_{n+1}$ is the source's stated value, used as such.",
+     "domains": "$n\\ge1$ natural.",
+     "quantifiers": "For all $n\\ge1$: $a_n=T(n,2)=4(\\mathrm{A080097}(n-1)+1)$ and $T(n,1)=2F_{n+1}$.",
+     "assumptions": "None.",
+     "conclusions": "$T(n,2)=4(F_{n+1}^2-1+1)$ and $T(n,1)=2F_{n+1}$; the latter is stated in terms of the Fibonacci closed form.",
+     "boundaries": "$n=1$ included: $T(1,2)=4$, $T(1,1)=2$.",
+     "nonvacuity": "$T(1,1)=2=2F_2$, $T(2,1)=4=2F_3$, $T(3,1)=6=2F_4$ (no 010/101 vertically).",
+     "why_useful": "Corrects the offset in Ettl's empirical formula and identifies the width-one count with A006355.",
+     "prerequisites": "Theorem 1 ($a_n=4F_{n+1}^2$); the run-length bijection with binary words whose runs have length at least two."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Reindexed Fibonacci-square formula for two-column arrays, and the Fibonacci count for one-column arrays",
+     "statement": "With $T(n,k)$ the number of legal binary $n\\times k$ arrays (no 010 or 101 in three consecutive cells of a row, column or diagonal) and $\\mathrm{A080097}(m)=F_{m+2}^2-1$ for $m\\ge0$, for all $n\\ge1$: $T(n,2)=4(\\mathrm{A080097}(n-1)+1)$ and $T(n,1)=2F_{n+1}$ (the source identifies the latter with $\\mathrm{A006355}(n+2)$).",
+     "motivation": "It corrects the index offset in Ettl's empirical formula for A206981 and identifies the width-one count with A006355.",
+     "credit": "Haobo Ma and Wenlin Zhang. The OEIS formulas involved are those of Ettl, Lang and Arndt, and the A006355 interpretations of Fulop and Balado, as cited in the paper.",
+     "contribution": "The width-two statement is a reindexing of $a_n=4F_{n+1}^2$ from the main width-two theorem. For width one only vertical triples matter, so legal columns correspond via run lengths to binary words whose runs have length at least two, and these number $2F_{n+1}$."
+    },
+    "zh": {
+     "title": "二列数组的重新索引 Fibonacci 平方公式，以及单列数组的 Fibonacci 计数",
+     "statement": "设 $T(n,k)$ 为合法二元 $n\\times k$ 数组（任一行、列或对角线上的连续三格都不为 010 或 101）的个数，并设 $\\mathrm{A080097}(m)=F_{m+2}^2-1$（$m\\ge0$）。则对所有 $n\\ge1$：$T(n,2)=4(\\mathrm{A080097}(n-1)+1)$ 且 $T(n,1)=2F_{n+1}$（原文将后者等同于 $\\mathrm{A006355}(n+2)$）。",
+     "motivation": "它修正了 Ettl 关于 A206981 的经验公式中的下标偏移，并把宽度一的计数与 A006355 等同起来。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。涉及的 OEIS 公式来自 Ettl、Lang 和 Arndt，A006355 的解释来自 Fulop 与 Balado，均如论文所引。",
+     "contribution": "宽度二的结论是主定理 $a_n=4F_{n+1}^2$ 的重新索引。宽度一时只需考虑竖直方向的三元组，合法列通过游程长度与游程长度至少为 2 的二元字一一对应，其个数为 $2F_{n+1}$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the width-two enumeration is known; the width-one count is a quick independent exercise.",
+     "zh": "在已知宽度二的枚举后是个简短的推论；宽度一的计数是个独立的小练习。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-617b512c53b4a366ddc1d010"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "hbA080097 m = fib(m+2)^2 - 1 is the source's closed form (natural subtraction is safe because fib >= 1 for m+2>=1). The statement T(n,2)=4(A080097(n-1)+1) and T(n,1)=2F_{n+1} for all n>=1 is exactly Corollary 2. Both T values use the same legality predicate as c1; at k=1 only vertical triples apply, matching the source."
+   },
+   "provenance": {
+    "whole_key": "966eab573d7329e80bbf31fe9b5c8537b7e91657819067f8c4fa10cb623de2e0",
+    "child_key": "7f59fc0f616e869d39dfd9e3efb1894986693b73d02aac9a78bf666f6617af07",
+    "whole_proposal_sha256": "541730caa6e2a62aec85c0de2de8c6697bf724707aee376789628ee91c36a0cf",
+    "whole_audit_sha256": "2282de2e17e813724b1b841515116fb6af1a5d459f4f0332ee6375486d77dc0e",
+    "proposal_sha256": "e905403870e1da0dfb3ef88a44c2a00b853fbb3670a4a1f7ef813f20571b550a",
+    "audit_sha256": "8e59abed20c86a4531e738f2dfe5c2b6428ec5265ad72a597748a2095ca24111"
+   }
+  },
+  {
+   "id": "direct-5fea0f0a049bd66c38c9a768",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v5/manuscript/note.tex",
+    "sha256": "a3155cb40bd3302e38eef3c7b2f4f8794206849f294444e7a3520731bdadf7e8",
+    "bytes": 24013,
+    "locator": "quote_1: bytes 8692..8755 sha256 1ce86691c02bb479531e07c3a652b18fb50ae198200a77ca72b7a2be99b4cff8; quote_2: bytes 8756..8820 sha256 a01a189522fd8237f2348a91be4c1be6e0bb55318832a07ed51a395a4cfeca1c; quote_3: bytes 8821..8884 sha256 d58c66fc81417dccba4b36ad0b640a572ac8d4952443e5c133924651a211c511; quote_4: bytes 8885..8945 sha256 1fd4376b01f1c9572a65b3e2c81cada92c0a57b4620cebac0f757cd6de5557f7"
+   },
+   "lean": "import Mathlib\n\n-- P_n(t): weighted count of legal change sets in one column with first bit fixed:\n-- P_0 = P_1 = 1, P_n = P_{n-1} + t P_{n-2}\ndef hbP {K : Type*} [Field K] (t : K) : ℕ → K\n  | 0 => 1\n  | 1 => 1\n  | (n + 2) => hbP t (n + 1) + t * hbP t n\n\n-- eventual order: least d such that a homogeneous linear recurrence with\n-- fixed coefficients of order d holds on a tail\nnoncomputable def hbEvOrder {K : Type*} [Field K] (x : ℕ → K) : ℕ :=\n  sInf {d : ℕ | ∃ c : Fin d → K, ∃ N : ℕ, ∀ n ≥ N, x (n + d) = ∑ j : Fin d, c j * x (n + j)}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] (s t : K),\n    let ord := hbEvOrder (fun n => hbP s n * hbP t n)\n    (s ≠ 0 → t ≠ 0 → s ≠ t → ord = 4) ∧\n    (s ≠ 0 → s = t → ringChar K ≠ 2 → ord = 3) ∧\n    (s ≠ 0 → s = t → ringChar K = 2 → ord = 2) ∧\n    ((s = 0 ∧ t ≠ 0) ∨ (s ≠ 0 ∧ t = 0) → ord = 2) ∧\n    (s = 0 → t = 0 → ord = 1)\n",
+   "target_sha256": "c388d4ba9887cf85fc4bb14009d3d9b5c2ead50b49cbf155c2c8f001f1846f49",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c388d4ba9887cf85fc4bb14009d3d9b5c2ead50b49cbf155c2c8f001f1846f49",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:59:13.632907545Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$P_0(t)=P_1(t)=1$, $P_n(t)=P_{n-1}(t)+tP_{n-2}(t)$ for $n\\ge2$ (weighted count of legal change sets in one column with the first bit fixed). The eventual order of a sequence is the least $d$ such that a homogeneous linear recurrence with fixed coefficients of order $d$ holds on a tail.",
+     "domains": "Any field $K$; weights $s,t\\in K$; sequence index $n\\ge0$.",
+     "quantifiers": "For every field $K$ and all $s,t\\in K$, the eventual order of $(P_n(s)P_n(t))_{n\\ge0}$ is as listed by case.",
+     "assumptions": "Cases: $s,t$ nonzero and distinct; $s=t\\ne0$ (char $\\ne2$ and char $=2$ separately); exactly one of $s,t$ zero; both zero.",
+     "conclusions": "Order 4 for distinct nonzero weights; 3 for equal nonzero weights except 2 in characteristic two; 2 with exactly one nonzero weight; 1 with neither.",
+     "boundaries": "Zero weights included; characteristic two treated separately; $s=t$ is the repeated-root case.",
+     "nonvacuity": "Over $\\mathbb R$ with $s=t=1$ the product is $F_{n+1}^2$, eventual order 3 as in the width-two recurrence; the generating function (wg) is given explicitly in the proof.",
+     "why_useful": "Shows that unequal positive change weights raise the least order from three to four, explaining why the order drops at equal weights.",
+     "prerequisites": "Generating-function identity for $\\sum P_n(s)P_n(t)x^n$ and a reduced-denominator computation."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Least recurrence order of the product of two weighted column counts",
+     "statement": "Over a field $K$, define $P_0(t)=P_1(t)=1$ and $P_n(t)=P_{n-1}(t)+tP_{n-2}(t)$ for $n\\ge2$ (the weighted count of legal change sets in one column with the first bit fixed). The eventual order of a sequence is the least $d$ such that some homogeneous linear recurrence of order $d$ with fixed coefficients holds on a tail. For $s,t\\in K$, the eventual order of $(P_n(s)P_n(t))_{n\\ge0}$ is: 4 if $s,t$ are nonzero and distinct; 3 if $s=t\\ne0$, except 2 when $K$ has characteristic two; 2 if exactly one of $s,t$ is nonzero; 1 if $s=t=0$.",
+     "motivation": "Giving the two columns separate change weights shows that unequal positive weights raise the least recurrence order from three to four. This explains why the order drops at equal weights, as in the Hardin recurrence.",
+     "credit": "Haobo Ma and Wenlin Zhang, inspired by the Kauers-Zeilberger product rule for C-finite sequences.",
+     "contribution": "The proof writes $\\sum P_n(s)P_n(t)x^n$ as an explicit rational function and computes its reduced denominator in each case. The denominator has four distinct roots for distinct nonzero weights. Repeated roots appear when $s=t$, and in characteristic two further cancellation lowers the order."
+    },
+    "zh": {
+     "title": "两个加权列计数之积的最小递推阶",
+     "statement": "在域 $K$ 上定义 $P_0(t)=P_1(t)=1$，$P_n(t)=P_{n-1}(t)+tP_{n-2}(t)$（$n\\ge2$）（固定首位比特时单列合法变化集的加权计数）。数列的最终阶是使某个固定系数的 $d$ 阶齐次线性递推在某个尾段成立的最小 $d$。对 $s,t\\in K$，数列 $(P_n(s)P_n(t))_{n\\ge0}$ 的最终阶为：$s,t$ 非零且不相等时为 4；$s=t\\ne0$ 时为 3，但在特征为 2 的域中为 2；$s,t$ 中恰有一个非零时为 2；$s=t=0$ 时为 1。",
+     "motivation": "给两列分别赋予不同的变化权重后可见，不等的正权重把最小递推阶从三提高到四。这解释了为何在权重相等时阶会下降，正如 Hardin 递推所示。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，受 Kauers-Zeilberger 关于 C-有限数列乘积规则的启发。",
+     "contribution": "证明把 $\\sum P_n(s)P_n(t)x^n$ 写成显式有理函数，并在各情形下计算其既约分母。权重非零且不同时分母有四个不同的根；$s=t$ 时出现重根；在特征 2 时进一步的约分使阶再降低。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Self-contained linear-recurrence algebra over arbitrary fields, a little more delicate than the basic enumeration because of the case analysis.",
+     "zh": "这是任意域上自成一体的线性递推代数问题，因需分情形讨论，比基本枚举略为细致。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "hbP is P_0=P_1=1, P_{n+2}=P_{n+1}+tP_n, which is the source's recursion. hbEvOrder is the least d admitting a constant-coefficient order-d recurrence on a tail, the source's eventual order. The five cases (distinct nonzero gives 4; equal nonzero gives 3 in characteristic not 2 and 2 in characteristic 2; exactly one zero gives 2; both zero gives 1) are exactly the stated theorem, with s,t in any field. The case split is exhaustive and each case is non-vacuous (e.g. K=R, s=t=1 gives F_{n+1}^2 with order 3)."
+   },
+   "provenance": {
+    "whole_key": "966eab573d7329e80bbf31fe9b5c8537b7e91657819067f8c4fa10cb623de2e0",
+    "child_key": "ed2b22686ec8f6084c8b247f7889d229786d4724247618eed8ec3dc8da9b9e3a",
+    "whole_proposal_sha256": "541730caa6e2a62aec85c0de2de8c6697bf724707aee376789628ee91c36a0cf",
+    "whole_audit_sha256": "2282de2e17e813724b1b841515116fb6af1a5d459f4f0332ee6375486d77dc0e",
+    "proposal_sha256": "fb602f6e7dd6d75e37f4101565a4e0a59dfd71d0ea7105a448ab3c333cd82742",
+    "audit_sha256": "52a96eb209650725dfded6bcf3510e05892f173b9cd4ecaa557f05153209f04e"
+   }
+  },
+  {
+   "id": "direct-1f77b75ec688dd4ef38c78d6",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v5/manuscript/note.tex",
+    "sha256": "a3155cb40bd3302e38eef3c7b2f4f8794206849f294444e7a3520731bdadf7e8",
+    "bytes": 24013,
+    "locator": "quote_1: bytes 10560..10618 sha256 93a18e1444fd03d2a3a1d709593db696d8bfa5e0c57830329f3ec6713cfb3f5d; quote_2: bytes 10703..10772 sha256 a275625ce49ac850933ffbc070bd852ed66ae8cebec67699e9cd9af77c3a9004; quote_3: bytes 10867..10928 sha256 e25708d898a321ed5f8d0f3abe68bab1b106f640fb1f423b5ccf6163cc962c67"
+   },
+   "lean": "import Mathlib\n\n-- Source (Section 1): binary n x k rectangles avoiding 010 and 101 in three\n-- consecutive cells of any row, column or diagonal of either slope.\ndef hbDirs : List (ℤ × ℤ) := [(0, 1), (1, 0), (1, 1), (1, -1)]\n\ndef hbLegal (n k : ℕ) (f : Fin n → Fin k → Bool) : Prop :=\n  ∀ p q r : Fin n × Fin k,\n    (∃ d ∈ hbDirs, (q.1 : ℤ) = p.1 + d.1 ∧ (q.2 : ℤ) = p.2 + d.2 ∧\n        (r.1 : ℤ) = q.1 + d.1 ∧ (r.2 : ℤ) = q.2 + d.2) →\n      ¬ (f r.1 r.2 = f p.1 p.2 ∧ f q.1 q.2 ≠ f p.1 p.2)\n\n-- T(n,k): number of legal n x k rectangles; c_n = T(n,3)\nnoncomputable def hbT (n k : ℕ) : ℕ := Nat.card {f : Fin n → Fin k → Bool // hbLegal n k f}\n\ndef wishpool_target_prop : Prop :=\n  (∀ n : ℕ, (n = 6 ∨ 8 ≤ n) →\n    (hbT n 3 : ℤ) = 2 * hbT (n - 1) 3 + hbT (n - 2) 3 + 2 * hbT (n - 3) 3\n      - hbT (n - 4) 3 - 2 * hbT (n - 5) 3) ∧\n  ((hbT 7 3 : ℤ) = 2 * hbT 6 3 + hbT 5 3 + 2 * hbT 4 3 - hbT 3 3 - 2 * hbT 2 3 + 16) ∧\n  ((1 - 2 * PowerSeries.X - PowerSeries.X ^ 2 - 2 * PowerSeries.X ^ 3 + PowerSeries.X ^ 4\n        + 2 * PowerSeries.X ^ 5) *\n      (PowerSeries.mk (fun n => if n = 0 then (0 : ℤ) else (hbT n 3 : ℤ)))\n    = 2 * PowerSeries.X * (1 - PowerSeries.X) *\n      (3 + 15 * PowerSeries.X + 5 * PowerSeries.X ^ 2 + 2 * PowerSeries.X ^ 3\n        - 8 * PowerSeries.X ^ 4 - 8 * PowerSeries.X ^ 5))\n",
+   "target_sha256": "420db9bd7e9c544a71d52583914d9a2b4f62b4abbc4befadcd8d393109b62af2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "420db9bd7e9c544a71d52583914d9a2b4f62b4abbc4befadcd8d393109b62af2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:59:20.905060069Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$c_n=T(n,3)$ is the number of binary $n\\times3$ arrays with no 010 or 101 in three consecutive cells of any row, column or diagonal of either slope.",
+     "domains": "$n$ natural numbers; counts as integers.",
+     "quantifiers": "For all $n$ with $n=6$ or $n\\ge8$: $c_n=2c_{n-1}+c_{n-2}+2c_{n-3}-c_{n-4}-2c_{n-5}$. At $n=7$: $c_7=2c_6+c_5+2c_4-c_3-2c_2+16$. The series identity holds in $\\mathbb Z[[x]]$.",
+     "assumptions": "None.",
+     "conclusions": "Hardin's order-five recurrence holds for $n=6$ and $n\\ge8$; at $n=7$ the left side exceeds the right side by exactly 16 (so $n=7$ is the only failure for $n\\ge6$); $(1-2x-x^2-2x^3+x^4+2x^5)\\sum_{n\\ge1}c_nx^n=2x(1-x)(3+15x+5x^2+2x^3-8x^4-8x^5)$.",
+     "boundaries": "$n=6$ included and holds; $n=7$ is the exception; $n\\le5$ not asserted; series starts at $n=1$.",
+     "nonvacuity": "The table gives $c_3=58,c_4=158,c_5=420,c_6=1066,c_7=2754$; $2\\cdot1066+420+2\\cdot158-58-72=2738$ and $2754-2738=16$.",
+     "why_useful": "Explains why Hardin's width-three recurrence starts at height eight and proves Barker's empirical generating function.",
+     "prerequisites": "Row-pair transfer classification with the dead class X of eight pairs with no continuation; direct iteration of the five-state transfer vector."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Width three: Hardin's order-five recurrence fails only at height seven, and Barker's generating function",
+     "statement": "Let $c_n=T(n,3)$ be the number of legal binary $n\\times3$ arrays (no 010 or 101 in three consecutive cells of a row, column or diagonal of either slope). Then $c_n=2c_{n-1}+c_{n-2}+2c_{n-3}-c_{n-4}-2c_{n-5}$ for $n=6$ and for all $n\\ge8$. At $n=7$ the left side exceeds the right side by exactly 16, that is $c_7=2c_6+c_5+2c_4-c_3-2c_2+16$. Hence $n=7$ is the only failure for $n\\ge6$. Moreover, in $\\mathbb Z[[x]]$, $(1-2x-x^2-2x^3+x^4+2x^5)\\sum_{n\\ge1}c_nx^n=2x(1-x)(3+15x+5x^2+2x^3-8x^4-8x^5)$, which is Barker's generating function.",
+     "motivation": "Hardin's empirical recurrence for A206982 only starts at height eight. This explains why, and proves Barker's empirical generating function.",
+     "credit": "Haobo Ma and Wenlin Zhang prove Hardin's empirical recurrence (A206982) and Barker's generating function.",
+     "contribution": "Row pairs are classified by a transfer relation, which yields a five-state transfer vector. A dead class X of eight row pairs has no continuation to a third row. These pairs cause the single exception, a discrepancy of 16 at $n=7$. The recurrence and the generating function then follow by direct iteration of the transfer vector."
+    },
+    "zh": {
+     "title": "宽度三：Hardin 的五阶递推仅在高度七处失效，以及 Barker 生成函数",
+     "statement": "设 $c_n=T(n,3)$ 为合法二元 $n\\times3$ 数组（任一行、列或两种斜率对角线上的连续三格都不为 010 或 101）的个数。则当 $n=6$ 及所有 $n\\ge8$ 时 $c_n=2c_{n-1}+c_{n-2}+2c_{n-3}-c_{n-4}-2c_{n-5}$。在 $n=7$ 处左边恰比右边大 16，即 $c_7=2c_6+c_5+2c_4-c_3-2c_2+16$。因此对 $n\\ge6$，$n=7$ 是唯一的失效点。此外在 $\\mathbb Z[[x]]$ 中 $(1-2x-x^2-2x^3+x^4+2x^5)\\sum_{n\\ge1}c_nx^n=2x(1-x)(3+15x+5x^2+2x^3-8x^4-8x^5)$，即 Barker 生成函数。",
+     "motivation": "Hardin 关于 A206982 的经验递推从高度八才开始成立。本结果解释了原因，并证明了 Barker 的经验生成函数。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 证明了 Hardin 的经验递推（A206982）和 Barker 的生成函数。",
+     "contribution": "通过转移关系对行对分类，得到五状态转移向量。其中有一个由八个行对组成的死类 X，它们无法延伸到第三行。这些行对造成唯一的例外，即 $n=7$ 处差 16。递推与生成函数随后由转移向量的直接迭代得出。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Finite state transfer with an explicit exceptional case, approachable but needing careful case analysis of legal row pairs.",
+     "zh": "这是带明确例外情形的有限状态转移问题，较易上手，但需细致分析合法行对。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "c_n = hbT n 3 with the same legality predicate. The first conjunct gives the recurrence for n=6 and n>=8 (indices n-5>=1, cast to Z). The second conjunct states c_7 = RHS + 16, using hbT 2 3 = 36 as the source does, so that together they say n=7 is the only failure for n>=6, with LHS exceeding RHS by 16. The third conjunct is Barker's generating function with the denominator cleared in Z[[x]] and the series starting at n=1 with zero constant term. This is exactly Theorem 3."
+   },
+   "provenance": {
+    "whole_key": "966eab573d7329e80bbf31fe9b5c8537b7e91657819067f8c4fa10cb623de2e0",
+    "child_key": "ec6fd01eea27b851eb39670e272a3e5ad55b6942ccc9dcb195cb4ae975a4256b",
+    "whole_proposal_sha256": "541730caa6e2a62aec85c0de2de8c6697bf724707aee376789628ee91c36a0cf",
+    "whole_audit_sha256": "2282de2e17e813724b1b841515116fb6af1a5d459f4f0332ee6375486d77dc0e",
+    "proposal_sha256": "21a8d76eb9d926f37694672df45de9cefdd7634953b752c988f0eb9726539b73",
+    "audit_sha256": "9a0c6f7e25d3ae26007b7b5d56cbfe55512778a06d5c32729827b1d561ad75e8"
+   }
+  },
+  {
+   "id": "direct-124acf74d070ca240056a2b1",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v5/manuscript/note.tex",
+    "sha256": "a3155cb40bd3302e38eef3c7b2f4f8794206849f294444e7a3520731bdadf7e8",
+    "bytes": 24013,
+    "locator": "quote_1: bytes 15401..15461 sha256 f19d31165a09e89aa32be5ea7c75e3b40f6c9b14cd78c92bc5427111c5c2c47c; quote_2: bytes 15462..15528 sha256 24770b32247366946853fbbde4d7a0d84729c5e8fbb4eac0cb545b0652ac2113; quote_3: bytes 15529..15592 sha256 889dc3789b95f27857ce5667493934e72c5ff84a35181be3d858bc66b36769cd"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Source (Section 1): binary n x k rectangles avoiding 010 and 101 in three\n-- consecutive cells of any row, column or diagonal of either slope.\ndef hbDirs : List (ℤ × ℤ) := [(0, 1), (1, 0), (1, 1), (1, -1)]\n\ndef hbLegal (n k : ℕ) (f : Fin n → Fin k → Bool) : Prop :=\n  ∀ p q r : Fin n × Fin k,\n    (∃ d ∈ hbDirs, (q.1 : ℤ) = p.1 + d.1 ∧ (q.2 : ℤ) = p.2 + d.2 ∧\n        (r.1 : ℤ) = q.1 + d.1 ∧ (r.2 : ℤ) = q.2 + d.2) →\n      ¬ (f r.1 r.2 = f p.1 p.2 ∧ f q.1 q.2 ≠ f p.1 p.2)\n\n-- T(n,k): number of legal n x k rectangles\nnoncomputable def hbT (n k : ℕ) : ℕ := Nat.card {f : Fin n → Fin k → Bool // hbLegal n k f}\n\n-- R: rows of length k with no alternating triple\ndef hbRowOk {k : ℕ} (u : Fin k → Bool) : Prop :=\n  ∀ i j l : Fin k, (j : ℕ) = i + 1 → (l : ℕ) = i + 2 → ¬ (u l = u i ∧ u j ≠ u i)\n\nabbrev hbRow (k : ℕ) := {u : Fin k → Bool // hbRowOk u}\n\n-- r_n(u,v): number of legal n x k rectangles whose first two rows are (u,v)\nnoncomputable def hbr (k n : ℕ) (u v : hbRow k) : ℤ :=\n  (Nat.card {f : Fin n → Fin k → Bool // hbLegal n k f ∧ (∀ h : 0 < n, f ⟨0, h⟩ = u.1) ∧\n      (∀ h : 1 < n, f ⟨1, h⟩ = v.1)} : ℤ)\n\n-- eventual order: least d such that a homogeneous linear recurrence with\n-- fixed coefficients of order d holds on a tail\nnoncomputable def hbEvOrder {K : Type*} [Field K] (x : ℕ → K) : ℕ :=\n  sInf {d : ℕ | ∃ c : Fin d → K, ∃ N : ℕ, ∀ n ≥ N, x (n + d) = ∑ j : Fin d, c j * x (n + j)}\n\n-- D_n(u,v) = r_n - sum_{j=1}^d q_j r_{n-j}, with q = [q_1,...,q_d]\nnoncomputable def hbD (k : ℕ) (q : List ℤ) (n : ℕ) (u v : hbRow k) : ℤ :=\n  hbr k n u v - ∑ j ∈ Finset.range q.length, q.getD j 0 * hbr k (n - (j + 1)) u v\n\n-- Theorem (wide): at width k with height h and Hardin coefficients q:\n-- D_n = 0 for n > h, least eventual order of T(n,k) over R is d = |q|,\n-- and the recurrence fails at h by exactly Δ = sum_{u,v} D_h(u,v)\ndef hbWide (k h : ℕ) (q : List ℤ) (Δ : ℤ) : Prop :=\n  (∀ n : ℕ, h < n → ∀ u v : hbRow k, hbD k q n u v = 0) ∧\n  hbEvOrder (fun n => (hbT n k : ℝ)) = q.length ∧\n  (∑ u : hbRow k, ∑ v : hbRow k, hbD k q h u v) = Δ\n\ndef wishpool_target_prop : Prop :=\n  hbWide 3 7 [2, 1, 2, -1, -2] 16 ∧\n  hbWide 4 13 [4, -4, 10, -18, 8, -16, -4, -3, 21, 13, -12] 408 ∧\n  hbWide 5 27 [5, -7, 17, -27, 2, 47, -201, -179, 23, 255, -331, -206, 691, 704, -353, -775, 88, -15, 86, -192, 15, 64, 40, 8, -10] 1060 ∧\n  hbWide 6 53 [9, -32, 93, -259, 478, -534, -93, 36, 1556, 294, -3651, 8447, -690, -5674, 6636, 51944, -50911, -34119, -76215, 126430, 211178, 3381, -301486, -330384, 322877, 298439, -95421, -522981, -40984, 78447, 421368, 154765, -197659, -37604, -116015, 191027, 83557, 958, -67177, -70907, -22943, 12080, 7672, 10360, -1803, 294, -875, 109, -48, 4] 48 ∧\n  hbWide 7 92 [12, -57, 204, -712, 1629, -2013, -1350, 8857, -2692, 40341, -184639, 267833, -342433, 259406, 82163, 2551670, -1584198, -11211930, 8263359, -650200, 75417795, -127353208, 98617983, -294853523, 293977586, 84609725, -1982930, -37710696, -995272981, 3231800062, -1273045117, -1553881483, -5866183982, 4867153776, 6843320108, -6774230192, -9332999003, 4369010024, 20963390934, 12206097010, -28409016089, -23333909730, 53550932578, 3481744833, -22681916085, -79404231597, 26112200963, 70779977384, -27744834069, -67989382455, 25768829849, 76157982282, 38333688138, -66879893432, -31806232924, 50580641882, -10727919156, 18055489357, -15764909685, 617435579, 857583968, -17821204296, 16562222210, -34783447, -4660345275, 346004180, -2701874206, 3769811175, 185792729, -1834618236, 1190435781, -362298763, -288436772, 286127591, 67688678, -111910582, -1679570, -3663805, 6738647, 7719712, -1187115, 477243, -606196, -270152, 60080, 1536] (-15360)\n",
+   "target_sha256": "161c4c86f8265da7cebd422f02a36985833efc6e276b7c98bb72f3954b5857ec",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "161c4c86f8265da7cebd422f02a36985833efc6e276b7c98bb72f3954b5857ec",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:59:28.369923938Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$R$ is the set of binary rows of length $k$ with no alternating triple. $r_n(u,v)$ counts legal $n\\times k$ arrays (no 010/101 in any row, column, diagonal of either slope) whose first two rows are $(u,v)\\in R^2$. $q=(q_1,\\dots,q_d)$ are Hardin's signed coefficients from coefficients.txt. $D_n=r_n-\\sum_{j=1}^d q_jr_{n-j}$. $T(n,k)=\\sum_{u,v}r_n(u,v)$. Eventual order: least order of a fixed-coefficient linear recurrence valid on a tail.",
+     "domains": "Listed widths: $(k,d,h,\\Delta)=(3,5,7,16),(4,11,13,408),(5,25,27,1060),(6,50,53,48),(7,86,92,-15360)$; $n$ natural; $u,v\\in R$.",
+     "quantifiers": "For each listed $(k,h,q,\\Delta)$: for all $n>h$ and all $(u,v)\\in R^2$, $D_n(u,v)=0$; the least eventual order of $(T(n,k))_n$ over $\\mathbb R$ equals $d$; and $\\sum_{u,v}D_h(u,v)=\\Delta$.",
+     "assumptions": "None beyond the specific coefficient lists (the signed coefficients of Hardin's first empirical formula for A206982-A206986 in increasing lag order).",
+     "conclusions": "Vanishing of $D_n$ past height $h$, sharpness of the order $d$, and exact failure $\\Delta$ at $h$ (so the recurrence of order $d$ starts exactly at height $h+1$).",
+     "boundaries": "$D_h\\ne0$ in the table (support sizes 8,60,142,38,4); $n=h$ is the failure, $n>h$ the valid range. Here $h\\ge d+2$ so all indices are at least 2.",
+     "nonvacuity": "Width three: $\\Delta=16$ with eight nonzero entries of $D_7$, matching the discrepancy in Theorem 3; a table in the source lists all five widths.",
+     "why_useful": "Gives sharp orders 5, 11, 25, 50, 86 and sharp starting heights 8, 14, 28, 54, 93 and shows the recurrences persist with the first two rows fixed.",
+     "prerequisites": "Transfer relation $r_{n+1}=Mr_n$ and a finite exact computation (check.rs) verifying $D_{h+1}=0$ and a gcd computation modulo 1009."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp recurrence orders and starting heights at widths three to seven, with the first two rows fixed",
+     "statement": "Let $R$ be the set of binary rows of length $k$ with no alternating triple 010 or 101. Let $r_n(u,v)$ be the number of legal $n\\times k$ arrays (no 010 or 101 in any row, column or diagonal of either slope) whose first two rows are $(u,v)\\in R^2$. Let $T(n,k)=\\sum_{u,v}r_n(u,v)$. For Hardin's signed coefficients $q=(q_1,\\dots,q_d)$ (from coefficients.txt), put $D_n=r_n-\\sum_{j=1}^dq_jr_{n-j}$. For each width $k$ in the table $(k,d,h,\\Delta)=(3,5,7,16),(4,11,13,408),(5,25,27,1060),(6,50,53,48),(7,86,92,-15360)$: $D_n(u,v)=0$ for all $n>h$ and all $(u,v)\\in R^2$; the least eventual order of $(T(n,k))_n$ over $\\mathbb R$ equals $d$; and $\\sum_{u,v}D_h(u,v)=\\Delta$. So the order-$d$ recurrence starts exactly at height $h+1$, namely 8, 14, 28, 54, 93, and the orders are 5, 11, 25, 50, 86.",
+     "motivation": "Hardin's empirical recurrences for A206982-A206986 had no proof of their orders or starting heights. The result shows they are sharp, and that they persist when the first two rows are held fixed.",
+     "credit": "Haobo Ma and Wenlin Zhang, by finite exact calculation. The coefficients are Hardin's empirical formulas from OEIS A206982-A206986.",
+     "contribution": "The counts satisfy a transfer relation $r_{n+1}=Mr_n$ on functions on $R\\times R$. The vanishing $D_{h+1}=0$ is checked by exact finite computation (check.rs). Sharpness of the order is established by a gcd computation modulo 1009. The failures $D_h\\ne0$ with total $\\Delta$ show that the starting heights cannot be lowered."
+    },
+    "zh": {
+     "title": "宽度三至七的最优递推阶与起始高度（固定前两行）",
+     "statement": "设 $R$ 为长度 $k$ 且不含交替三元组 010 或 101 的二元行的集合。设 $r_n(u,v)$ 为前两行为 $(u,v)\\in R^2$ 的合法 $n\\times k$ 数组（任一行、列或两种斜率对角线上都没有 010 或 101）的个数，并设 $T(n,k)=\\sum_{u,v}r_n(u,v)$。对 Hardin 的带符号系数 $q=(q_1,\\dots,q_d)$（取自 coefficients.txt），令 $D_n=r_n-\\sum_{j=1}^dq_jr_{n-j}$。对表 $(k,d,h,\\Delta)=(3,5,7,16),(4,11,13,408),(5,25,27,1060),(6,50,53,48),(7,86,92,-15360)$ 中的每个宽度 $k$：对所有 $n>h$ 及所有 $(u,v)\\in R^2$ 有 $D_n(u,v)=0$；$(T(n,k))_n$ 在 $\\mathbb R$ 上的最小最终阶等于 $d$；且 $\\sum_{u,v}D_h(u,v)=\\Delta$。因此 $d$ 阶递推恰从高度 $h+1$ 开始，即 8、14、28、54、93，阶分别为 5、11、25、50、86。",
+     "motivation": "Hardin 关于 A206982-A206986 的经验递推，其阶与起始高度此前没有证明。本结果表明它们是最优的，并且在固定前两行时依然成立。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，通过有限的精确计算得到。系数取自 OEIS A206982-A206986 中 Hardin 的经验公式。",
+     "contribution": "计数满足 $R\\times R$ 上函数的转移关系 $r_{n+1}=Mr_n$。$D_{h+1}=0$ 由精确的有限计算（check.rs）验证。阶的最优性通过模 1009 的最大公因式计算确立。$D_h\\ne0$ 及其总和 $\\Delta$ 表明起始高度无法再降低。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It rests on large exact computations (matrices up to width seven and a gcd computation), so it is the heaviest target to formalize and verify.",
+     "zh": "它依赖大规模的精确计算（至宽度七的矩阵及最大公因式计算），是最难形式化和验证的目标。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c4",
+      "target_identity": "direct-1f77b75ec688dd4ef38c78d6"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "R is encoded as rows with no alternating triple, and hbr is the count of legal arrays with prescribed first two rows. hbD is r_n - sum q_j r_{n-j}, with q read in increasing lag order from the coefficient lists (I compared the Lean lists with coefficients.txt and they agree), and n-(j+1) is never truncated for n>=h>=d+2. Each width states D_n=0 for all n>h, eventual order over R of the cast T(n,k) equal to |q|=d, and sum D_h = Delta, with (k,h,Delta)=(3,7,16),(4,13,408),(5,27,1060),(6,53,48),(7,92,-15360) matching the table. This is Theorem 5 for the five listed widths; sharp starting heights are h+1, as in the abstract."
+   },
+   "provenance": {
+    "whole_key": "966eab573d7329e80bbf31fe9b5c8537b7e91657819067f8c4fa10cb623de2e0",
+    "child_key": "66143502bd7571fa0d822ffdca5f2c200e8476d2920f102d482317b25ab50dab",
+    "whole_proposal_sha256": "541730caa6e2a62aec85c0de2de8c6697bf724707aee376789628ee91c36a0cf",
+    "whole_audit_sha256": "2282de2e17e813724b1b841515116fb6af1a5d459f4f0332ee6375486d77dc0e",
+    "proposal_sha256": "b365ab161b1c1761256b129f4d705d549871edb16cbc9c362fca311ad79e2cbf",
+    "audit_sha256": "4e21d1b7b18a414456f548c354740435ce6b826b0dc332a5d8dd29fedcc4a4ac"
+   }
+  },
+  {
+   "id": "direct-26b90cc0651f6b1cf7a900d3",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v5/manuscript/note.tex",
+    "sha256": "a3155cb40bd3302e38eef3c7b2f4f8794206849f294444e7a3520731bdadf7e8",
+    "bytes": 24013,
+    "locator": "quote_1: bytes 17887..17952 sha256 e87fed981e8c87d5860c55d7be8adeab4aa2412b8d5171e304d874f54e7dad87; quote_2: bytes 17953..18023 sha256 2189c7a7d2870e624d9e648f797446d1913540adb41979bf6763be9564c8ab05"
+   },
+   "lean": "import Mathlib\n\nopen Classical\n\n-- Source (Section 1): binary n x k rectangles avoiding 010 and 101 in three\n-- consecutive cells of any row, column or diagonal of either slope.\ndef hbDirs : List (ℤ × ℤ) := [(0, 1), (1, 0), (1, 1), (1, -1)]\n\ndef hbLegal (n k : ℕ) (f : Fin n → Fin k → Bool) : Prop :=\n  ∀ p q r : Fin n × Fin k,\n    (∃ d ∈ hbDirs, (q.1 : ℤ) = p.1 + d.1 ∧ (q.2 : ℤ) = p.2 + d.2 ∧\n        (r.1 : ℤ) = q.1 + d.1 ∧ (r.2 : ℤ) = q.2 + d.2) →\n      ¬ (f r.1 r.2 = f p.1 p.2 ∧ f q.1 q.2 ≠ f p.1 p.2)\n\n-- R: rows of length k with no alternating triple\ndef hbRowOk {k : ℕ} (u : Fin k → Bool) : Prop :=\n  ∀ i j l : Fin k, (j : ℕ) = i + 1 → (l : ℕ) = i + 2 → ¬ (u l = u i ∧ u j ≠ u i)\n\nabbrev hbRow (k : ℕ) := {u : Fin k → Bool // hbRowOk u}\n\n-- r_n(u,v): number of legal n x k rectangles whose first two rows are (u,v)\nnoncomputable def hbr (k n : ℕ) (u v : hbRow k) : ℤ :=\n  (Nat.card {f : Fin n → Fin k → Bool // hbLegal n k f ∧ (∀ h : 0 < n, f ⟨0, h⟩ = u.1) ∧\n      (∀ h : 1 < n, f ⟨1, h⟩ = v.1)} : ℤ)\n\n-- transfer map M on functions R x R -> R: (M r)(u,v) = sum_w r(v,w), where w in R\n-- must satisfy, for each j and δ in {-1,0,1} with 1 ≤ j, j±δ ≤ k:\n-- u_{j-δ} ≠ v_j → w_{j+δ} = v_j\ndef hbCond {k : ℕ} (u v w : hbRow k) : Prop :=\n  ∀ (j a b : Fin k) (δ : ℤ), (δ = -1 ∨ δ = 0 ∨ δ = 1) → (a : ℤ) = j - δ → (b : ℤ) = j + δ →\n    u.1 a ≠ v.1 j → w.1 b = v.1 j\n\nnoncomputable def hbMmat (k : ℕ) : Matrix (hbRow k × hbRow k) (hbRow k × hbRow k) ℝ :=\n  fun uv vw => if uv.2 = vw.1 ∧ hbCond uv.1 uv.2 vw.2 then 1 else 0\n\nnoncomputable def hbVec (k n : ℕ) : hbRow k × hbRow k → ℝ :=\n  fun uv => (hbr k n uv.1 uv.2 : ℝ)\n\n-- polynomial y^{h-1-d} p(y), where p(y) = y^d Q(1/y) = y^d - sum_{j=1}^d q_j y^{d-j}\nnoncomputable def hbPoly (h : ℕ) (q : List ℤ) : Polynomial ℝ :=\n  Polynomial.X ^ (h - 1 - q.length) *\n    (Polynomial.X ^ q.length -\n      ∑ j ∈ Finset.range q.length,\n        Polynomial.C ((q.getD j 0 : ℤ) : ℝ) * Polynomial.X ^ (q.length - 1 - j))\n\n-- on the span S of r_2, r_3, ...: dim S = h-1 and the minimal polynomial of M is hbPoly\ndef hbDelay (k h : ℕ) (q : List ℤ) : Prop :=\n  let L := Matrix.toLin' (hbMmat k)\n  let S := Submodule.span ℝ (Set.range fun m : ℕ => hbVec k (m + 2))\n  Module.finrank ℝ S = h - 1 ∧\n  (∀ s ∈ S, Polynomial.aeval L (hbPoly h q) s = 0) ∧\n  (∀ g : Polynomial ℝ, (∀ s ∈ S, Polynomial.aeval L g s = 0) → hbPoly h q ∣ g)\n\ndef wishpool_target_prop : Prop :=\n  hbDelay 3 7 [2, 1, 2, -1, -2] ∧\n  hbDelay 4 13 [4, -4, 10, -18, 8, -16, -4, -3, 21, 13, -12] ∧\n  hbDelay 5 27 [5, -7, 17, -27, 2, 47, -201, -179, 23, 255, -331, -206, 691, 704, -353, -775, 88, -15, 86, -192, 15, 64, 40, 8, -10] ∧\n  hbDelay 6 53 [9, -32, 93, -259, 478, -534, -93, 36, 1556, 294, -3651, 8447, -690, -5674, 6636, 51944, -50911, -34119, -76215, 126430, 211178, 3381, -301486, -330384, 322877, 298439, -95421, -522981, -40984, 78447, 421368, 154765, -197659, -37604, -116015, 191027, 83557, 958, -67177, -70907, -22943, 12080, 7672, 10360, -1803, 294, -875, 109, -48, 4] ∧\n  hbDelay 7 92 [12, -57, 204, -712, 1629, -2013, -1350, 8857, -2692, 40341, -184639, 267833, -342433, 259406, 82163, 2551670, -1584198, -11211930, 8263359, -650200, 75417795, -127353208, 98617983, -294853523, 293977586, 84609725, -1982930, -37710696, -995272981, 3231800062, -1273045117, -1553881483, -5866183982, 4867153776, 6843320108, -6774230192, -9332999003, 4369010024, 20963390934, 12206097010, -28409016089, -23333909730, 53550932578, 3481744833, -22681916085, -79404231597, 26112200963, 70779977384, -27744834069, -67989382455, 25768829849, 76157982282, 38333688138, -66879893432, -31806232924, 50580641882, -10727919156, 18055489357, -15764909685, 617435579, 857583968, -17821204296, 16562222210, -34783447, -4660345275, 346004180, -2701874206, 3769811175, 185792729, -1834618236, 1190435781, -362298763, -288436772, 286127591, 67688678, -111910582, -1679570, -3663805, 6738647, 7719712, -1187115, 477243, -606196, -270152, 60080, 1536]\n",
+   "target_sha256": "10dd8da15ba4c9e029f1a8544f2182b7328ce470c16bc25485751d6676b08e67",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "10dd8da15ba4c9e029f1a8544f2182b7328ce470c16bc25485751d6676b08e67",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:59:35.816410771Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$R$, $r_n$, $q$, $Q(x)=1-\\sum_{j=1}^dq_jx^j$ as in Theorem wide. $M$ is the linear map on functions $R\\times R\\to\\mathbb R$ given by $(Mr)(u,v)=\\sum_wr(v,w)$ over $w\\in R$ satisfying for each $j$ and $\\delta\\in\\{-1,0,1\\}$ with $1\\le j,j\\pm\\delta\\le k$: $u_{j-\\delta}\\ne v_j\\Rightarrow w_{j+\\delta}=v_j$. $p(y)=y^dQ(1/y)=y^d-\\sum_jq_jy^{d-j}$.",
+     "domains": "The five listed widths $(k,d,h)$ as in Theorem wide; real vector space of functions on $R\\times R$.",
+     "quantifiers": "For each listed width: the span $S$ of $\\{r_n:n\\ge2\\}$ has dimension $h-1$, the polynomial $y^{h-1-d}p(y)$ annihilates $M$ on $S$, and it divides every polynomial annihilating $M$ on $S$ (so it is the monic minimal polynomial of $M|_S$).",
+     "assumptions": "The listed widths and Hardin coefficients.",
+     "conclusions": "$\\dim S=h-1$ and the minimal polynomial of $M|_S$ is $y^{h-1-d}p(y)$.",
+     "boundaries": "$h-1-d\\ge1$ at all listed widths (equals 1,1,1,2,5), so the factor $y^{h-1-d}$ is nontrivial.",
+     "nonvacuity": "At width three $h=7$, $d=5$: dimension 6 and minimal polynomial $y\\,(y^5-2y^4-y^3-2y^2+y+2)$.",
+     "why_useful": "Identifies the delay $h-1-d$ between the dimension of the orbit and the order of the totals' recurrence.",
+     "prerequisites": "Theorem wide ($D_{h+1}=0$, $D_h\\ne0$, minimality of $Q$) and $r_{n+1}=Mr_n$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimal polynomial of the transfer map on the orbit of the first-two-row counts",
+     "statement": "With $R$, $r_n$, $q$, $d$, $h$ as in the width three to seven theorem, let $Q(x)=1-\\sum_{j=1}^dq_jx^j$ and $p(y)=y^dQ(1/y)=y^d-\\sum_jq_jy^{d-j}$. Let $M$ be the linear map on real functions on $R\\times R$ given by $(Mr)(u,v)=\\sum_w r(v,w)$, summed over those $w\\in R$ such that for each $j$ and $\\delta\\in\\{-1,0,1\\}$ with $1\\le j,j\\pm\\delta\\le k$, $u_{j-\\delta}\\ne v_j$ implies $w_{j+\\delta}=v_j$. For each listed width $(k,d,h)$, the span $S$ of $\\{r_n:n\\ge2\\}$ has dimension $h-1$, and the minimal polynomial of $M$ restricted to $S$ is $y^{h-1-d}p(y)$. That is, this polynomial annihilates $M$ on $S$ and divides every polynomial that does. Here $h-1-d=1,1,1,2,5$ for $k=3,\\dots,7$.",
+     "motivation": "It identifies the delay $h-1-d$ between the dimension of the orbit of the transfer map and the order of the recurrence of the totals $T(n,k)$.",
+     "credit": "Haobo Ma and Wenlin Zhang, as a corollary of their width three to seven computations.",
+     "contribution": "The theorem for widths three to seven gives $D_{h+1}=0$, $D_h\\ne0$ and minimality of $Q$, and $r_{n+1}=Mr_n$ relates the orbit to the recurrence. These facts show that the annihilator of the orbit has the factor $p(y)$ together with a power of $y$ accounting for the initial transient. This power is $y^{h-1-d}$, and the orbit has dimension $h-1$."
+    },
+    "zh": {
+     "title": "前两行计数轨道上转移映射的最小多项式",
+     "statement": "设 $R$、$r_n$、$q$、$d$、$h$ 如宽度三至七的定理所述，令 $Q(x)=1-\\sum_{j=1}^dq_jx^j$，$p(y)=y^dQ(1/y)=y^d-\\sum_jq_jy^{d-j}$。设 $M$ 为 $R\\times R$ 上实值函数空间的线性映射，$(Mr)(u,v)=\\sum_w r(v,w)$，其中求和遍历满足下述条件的 $w\\in R$：对每个 $j$ 及 $\\delta\\in\\{-1,0,1\\}$（$1\\le j,j\\pm\\delta\\le k$），$u_{j-\\delta}\\ne v_j$ 蕴含 $w_{j+\\delta}=v_j$。对所列的每个宽度 $(k,d,h)$，$\\{r_n:n\\ge2\\}$ 的张成空间 $S$ 的维数为 $h-1$，且 $M$ 在 $S$ 上的最小多项式为 $y^{h-1-d}p(y)$。也就是说，该多项式在 $S$ 上零化 $M$，并整除所有在 $S$ 上零化 $M$ 的多项式。当 $k=3,\\dots,7$ 时 $h-1-d=1,1,1,2,5$。",
+     "motivation": "它指出了转移映射轨道的维数与总数 $T(n,k)$ 递推阶之间的延迟 $h-1-d$。",
+     "credit": "Haobo Ma 与 Wenlin Zhang，作为其宽度三至七计算的推论。",
+     "contribution": "宽度三至七的定理给出 $D_{h+1}=0$、$D_h\\ne0$ 以及 $Q$ 的极小性，而 $r_{n+1}=Mr_n$ 把轨道与递推联系起来。这些事实表明轨道的零化多项式含因子 $p(y)$，再乘以反映初始过渡段的 $y$ 的幂，该幂为 $y^{h-1-d}$，轨道维数为 $h-1$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It needs the full width three to seven computation plus linear-algebra facts about a large transfer matrix.",
+     "zh": "它需要完整的宽度三至七计算，以及关于大型转移矩阵的线性代数结论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-124acf74d070ca240056a2b1"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "hbCond encodes the source's tests u_{j-delta} != v_j => w_{j+delta}=v_j for delta in {-1,0,1} with both indices in range (the Fin k indices enforce the ranges). hbMmat with toLin' gives (Mr)(u,v)=sum_w [tests] r(v,w), as in (map). The span S is of r_{m+2}, m>=0. The statement is finrank S = h-1, hbPoly (= y^{h-1-d}(y^d - sum q_j y^{d-j}), correct index shift) annihilates S, and divides every annihilator of S. That is the minimal polynomial claim of Corollary 6 for each listed width, and h-1-d is a natural number at all five widths."
+   },
+   "provenance": {
+    "whole_key": "966eab573d7329e80bbf31fe9b5c8537b7e91657819067f8c4fa10cb623de2e0",
+    "child_key": "b7d2015064f42d5b36368f31d16679fefedaf30e25160377d35dbc0bdc041d46",
+    "whole_proposal_sha256": "541730caa6e2a62aec85c0de2de8c6697bf724707aee376789628ee91c36a0cf",
+    "whole_audit_sha256": "2282de2e17e813724b1b841515116fb6af1a5d459f4f0332ee6375486d77dc0e",
+    "proposal_sha256": "310cf0b2dad25ebc87dc68e9ac90d48f3d02ac7cb5a721fa9830942e674ec43c",
+    "audit_sha256": "1cc315aaa66358685c13b21a4f3ad51abf8f2e5fa2872fb4c298bffac8a97907"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

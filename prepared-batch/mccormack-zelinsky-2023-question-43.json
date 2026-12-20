@@ -1,0 +1,271 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mccormack-zelinsky-2023-question-43",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25442248-zero-density-of-strongly-pseudoperfect-numbers-resolves-mccormack-and",
+  "revision": "61a15c78e92f0ae7564705e44c0337b35b191580",
+  "tree": "7c2c2420ac6e59cdc2c011b5aef0a0d59956bd47"
+ },
+ "archive_sha256": "8ba8d7d03d3c129d0fa3418a9f1838c12570e531b074792c7862bfa3a4e5ce04",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25442248\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25442249\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7961, \"sha256\": \"8ba8d7d03d3c129d0fa3418a9f1838c12570e531b074792c7862bfa3a4e5ce04\", \"url\": \"/api/v1/collected-papers/mccormack-zelinsky-2023-question-43/files/source?version=1\"}, \"work\": \"mccormack-zelinsky-2023-question-43\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-5d5e60aab18b8d0e994f1dc9",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "33ca1b358646c17eb73fb338805e30c2f8cb80f7f273f863e9bd11ce75f36a87",
+    "bytes": 9154,
+    "locator": "quote_1: bytes 2300..2325 sha256 25c2921ca52c14a3101622e56129c5628415678fde285dd3abde9b1292571523; quote_2: bytes 2327..2375 sha256 919ef7b964bb41f716981e032226b40c539cde728325662b026e0e006e5d7dce"
+   },
+   "lean": "import Mathlib\n\n-- Strongly pseudoperfect: exists S ⊆ D(n) with sum 2n and d ∈ S ↔ n/d ∈ S (source Section 1)\ndef mzSP (n : ℕ) : Prop :=\n  0 < n ∧ ∃ S : Finset ℕ, S ⊆ n.divisors ∧ ∑ d ∈ S, d = 2 * n ∧\n    ∀ d ∈ n.divisors, (d ∈ S ↔ n / d ∈ S)\n\n-- R_t: n - t is a sum of distinct divisors of n (empty sum allowed); stated as sum + t = n\ndef mzR (t n : ℕ) : Prop :=\n  0 < n ∧ ∃ S : Finset ℕ, S ⊆ n.divisors ∧ ∑ d ∈ S, d + t = n\n\ndef wishpool_target_prop : Prop :=\n  ∃ C : ℝ, ∃ X₀ : ℝ, ∀ x : ℝ, X₀ ≤ x → ∀ t : ℕ, 1 ≤ t →\n    let z : ℝ := 1 / Real.log 2\n    let δ : ℝ := 1 - z + z * Real.log z\n    ((Set.ncard {n : ℕ | 0 < n ∧ (n : ℝ) ≤ x ∧ mzSP n} : ℕ) : ℝ) +\n      ((Set.ncard {n : ℕ | 0 < n ∧ (n : ℝ) ≤ x ∧ mzR t n} : ℕ) : ℝ)\n      ≤ C * (x / ((Real.log x) ^ δ * Real.sqrt (Real.log (Real.log x))))\n",
+   "target_sha256": "010f3f93a523de61feeaca76069deaf6a8d8856cbe0f0999f082e9750768f67f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "010f3f93a523de61feeaca76069deaf6a8d8856cbe0f0999f082e9750768f67f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:56:57.559263495Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "D(n) = positive divisors of n. SP = set of positive integers n admitting S a subset of D(n) with sum_{d in S} d = 2n and, for every d | n, d in S iff n/d in S. For integer t>=1, R_t = set of positive integers n such that n-t is a sum of distinct elements of D(n) (empty sum allowed). For a set F of positive integers, F(x) = #(F ∩ [1,x]). z = 1/log 2, delta = 1 - z + z log z = 0.08607... (>0). Logarithms natural.",
+     "domains": "x real, tending to infinity; t integer >= 1; n positive integers. The implied constant in ≪ is absolute.",
+     "quantifiers": "There exist an absolute constant C and X0 such that for all real x >= X0, SP(x) + sup_{t>=1} R_t(x) <= C x / ((log x)^delta sqrt(log log x)). Since SP(x) does not depend on t, the sup bound is equivalent to the bound for every t>=1 (formalized this way; R_t(x) <= x so the sup is finite).",
+     "assumptions": "None beyond x sufficiently large (needed so that log log x > 0).",
+     "conclusions": "SP(x) + sup_t R_t(x) = O(x / ((log x)^delta sqrt(log log x))); in particular SP has natural density zero, answering Question 43 of McCormack-Zelinsky negatively.",
+     "boundaries": "t = 0 excluded (R_0 would contain all n); empty sum allowed in R_t; n = 1 in neither SP nor relevant for asymptotics. Only large x matters.",
+     "nonvacuity": "SP is nonempty (e.g. 1, 6 are strongly pseudoperfect; the paper compares the first 12 positive cases with McCormack-Zelinsky), and R_t is nonempty (e.g. n with n-t a sum of divisors), so the bound is a genuine upper bound.",
+     "why_useful": "Resolves a posed question (SP has density zero) with a quantitative logarithmic saving over the trivial count, and gives the uniform-in-shift bound for the Benkoski-Erdos density assertion for R_t.",
+     "prerequisites": "Lemma 2 (prime-extension fibre bound), Lemma 3 (smooth-number moment bound), pi(u) << u/log u and sum_{p<=u} 1/p = log log u + O(1) (Axler)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Zero density of strongly pseudoperfect numbers with a logarithmic saving, uniformly in the shift",
+     "statement": "$D(n)$ denotes the set of positive divisors of $n$. $SP$ is the set of positive integers $n$ for which some subset $S\\subseteq D(n)$ has $\\sum_{d\\in S}d=2n$ and, for every $d\\mid n$, $d\\in S\\iff n/d\\in S$. For an integer $t\\ge1$, $R_t$ is the set of positive integers $n$ such that $n-t$ is a sum of distinct elements of $D(n)$ (the empty sum is allowed; equivalently $n=t+\\sum_{d\\in S}d$ for some $S\\subseteq D(n)$). For a set $F$ of positive integers, $F(x)=\\#(F\\cap[1,x])$. Let $z=1/\\log 2$ and $\\delta=1-z+z\\log z\\approx0.086>0$. Statement: there are an absolute constant $C$ and $X_0$ such that for all real $x\\ge X_0$ and all integers $t\\ge1$, $SP(x)+R_t(x)\\le C\\,x/((\\log x)^{\\delta}\\sqrt{\\log\\log x})$. Hence $SP$ has natural density zero.",
+     "motivation": "McCormack and Zelinsky asked (Question 43) whether the strongly pseudoperfect numbers have positive natural density. Benkoski and Erdős asserted, without proof, that each $R_t$ has density zero; a bound uniform in the shift $t$ is the natural quantitative form.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers Question 43 of McCormack and Zelinsky negatively, and gives a uniform quantitative version of the Benkoski–Erdős density assertion for $R_t$, using Erdős' largest-prime/subset-sum technique.",
+     "contribution": "Write $n=mq$ with $q$ the largest prime factor. The fibre lemma bounds, for each cofactor $m$, the number of admissible $q$ by $4^{\\tau(m)}$. Cofactors with few prime factors are handled trivially; for those with many, a moment estimate for smooth numbers with fixed $\\Omega$ gives the saving $(\\log x)^{-\\delta}(\\log\\log x)^{-1/2}$ over the trivial count $x$."
+    },
+    "zh": {
+     "title": "强伪完全数零密度及其对移位一致的对数节省",
+     "statement": "$D(n)$ 表示 $n$ 的正因子集合。$SP$ 为满足下述条件的正整数 $n$ 的集合：存在子集 $S\\subseteq D(n)$，使 $\\sum_{d\\in S}d=2n$，且对每个 $d\\mid n$ 有 $d\\in S\\iff n/d\\in S$。对整数 $t\\ge1$，$R_t$ 为使得 $n-t$ 是 $D(n)$ 中若干互异元素之和（允许空和；等价地，存在 $S\\subseteq D(n)$ 使 $n=t+\\sum_{d\\in S}d$）的正整数 $n$ 的集合。对正整数集 $F$，$F(x)=\\#(F\\cap[1,x])$。令 $z=1/\\log 2$，$\\delta=1-z+z\\log z\\approx0.086>0$。命题：存在绝对常数 $C$ 与 $X_0$，使得对所有实数 $x\\ge X_0$ 及所有整数 $t\\ge1$，$SP(x)+R_t(x)\\le C\\,x/((\\log x)^{\\delta}\\sqrt{\\log\\log x})$。因此 $SP$ 的自然密度为零。",
+     "motivation": "McCormack 与 Zelinsky 在问题 43 中询问强伪完全数是否具有正的自然密度。Benkoski 与 Erdős 未加证明地断言每个 $R_t$ 密度为零；关于移位 $t$ 一致的界是其自然的定量形式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它否定地回答了 McCormack–Zelinsky 的问题 43，并给出 Benkoski–Erdős 关于 $R_t$ 密度断言的一致定量版本，所用方法为 Erdős 的最大素因子/子集和技术。",
+     "contribution": "将 $n=mq$ 写成 $q$ 为最大素因子。纤维引理对每个余因子 $m$ 把可能的 $q$ 的个数限制为 $4^{\\tau(m)}$。素因子少的余因子直接处理；素因子多的则用固定 $\\Omega$ 的光滑数矩估计，相对平凡计数 $x$ 得到 $(\\log x)^{-\\delta}(\\log\\log x)^{-1/2}$ 的节省。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the main theorem and needs both lemmas plus prime-number estimates.",
+     "zh": "这是主定理，需要两个引理及素数估计。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-32f9f1bb05be3cbd487d0a15"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-9881e3e5c45240181fc6c50e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mzSP matches the source definition: S ⊆ n.divisors, sum 2n, and d∈S ↔ n/d∈S for every divisor d. The natural division n/d is exact because d divides n. mzR uses sum + t = n, which is equivalent to 'n-t is a sum of distinct divisors, empty sum allowed' and avoids truncated subtraction. The conclusion ∃C X0 ∀x≥X0 ∀t≥1, SP(x)+R_t(x) ≤ C·x/((log x)^δ √loglog x) is equivalent to the source bound with the sup over t, because SP(x) does not depend on t. δ and z are defined as in the source. The sets are finite, so ncard is faithful. Taking x ≥ X0 for large x is what ≪ means as x→∞."
+   },
+   "provenance": {
+    "whole_key": "2f2ee89e99af56cddc1f54c9f7440e37a0f86a634cfcbc603cecec0734acb08b",
+    "child_key": "ce11e697e698a2c28fce482093cceb6ef983263cf6c4d93a4b5ae3bfaccb6723",
+    "whole_proposal_sha256": "3eaec032bbaeb280031026fd5d0cd1252c16c4d27954de2af7728ce10255bc3e",
+    "whole_audit_sha256": "e5b617462bbb48038e822d5ef8ede24efc1088f39af762662c267ca415863527",
+    "proposal_sha256": "3dfd908a7f7ab12fd4ced7d3a3ee79279edb6cbabb410da45205988267607b51",
+    "audit_sha256": "1714feb58b459e855258dd2ab3ef5367e03fe9f6bd7157ee422df207ab2da57c"
+   }
+  },
+  {
+   "id": "direct-32f9f1bb05be3cbd487d0a15",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "33ca1b358646c17eb73fb338805e30c2f8cb80f7f273f863e9bd11ce75f36a87",
+    "bytes": 9154,
+    "locator": "quote_1: bytes 3426..3564 sha256 792d2ba43420ab8798f9ed7853649befdc5376deb533feaaf8f85de9b3546323"
+   },
+   "lean": "import Mathlib\n\n-- Strongly pseudoperfect (source Section 1)\ndef mzSP (n : ℕ) : Prop :=\n  0 < n ∧ ∃ S : Finset ℕ, S ⊆ n.divisors ∧ ∑ d ∈ S, d = 2 * n ∧\n    ∀ d ∈ n.divisors, (d ∈ S ↔ n / d ∈ S)\n\n-- R_t (source Section 1): n - t is a sum of distinct divisors of n\ndef mzR (t n : ℕ) : Prop :=\n  0 < n ∧ ∃ S : Finset ℕ, S ⊆ n.divisors ∧ ∑ d ∈ S, d + t = n\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m →\n    ({q : ℕ | q.Prime ∧ ¬ q ∣ m ∧ mzSP (m * q)}.Finite ∧\n      {q : ℕ | q.Prime ∧ ¬ q ∣ m ∧ mzSP (m * q)}.ncard ≤ 2 ^ m.divisors.card) ∧\n    ∀ t : ℕ, 1 ≤ t →\n      ({q : ℕ | q.Prime ∧ ¬ q ∣ m ∧ mzR t (m * q)}.Finite ∧\n        {q : ℕ | q.Prime ∧ ¬ q ∣ m ∧ mzR t (m * q)}.ncard ≤ 4 ^ m.divisors.card)\n",
+   "target_sha256": "f4c4108cfeb90568b5da7c95c10939fb4be996e49040b02deda10b5fdb94abc8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f4c4108cfeb90568b5da7c95c10939fb4be996e49040b02deda10b5fdb94abc8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:57:04.654913269Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "tau(m) = #D(m), number of positive divisors. SP and R_t as in the main theorem (SP: subset S of D(n) with sum 2n closed under d <-> n/d; R_t: n-t is a sum of distinct divisors of n).",
+     "domains": "m positive integer; t integer >= 1; q prime.",
+     "quantifiers": "For all m >= 1: #{q prime, q ∤ m, mq in SP} <= 2^tau(m), and for every t >= 1: #{q prime, q ∤ m, mq in R_t} <= 4^tau(m).",
+     "assumptions": "q prime not dividing m; t >= 1 for R_t.",
+     "conclusions": "The sets of such primes are finite with cardinalities at most 2^tau(m) (for SP) and 4^tau(m) (for R_t, any fixed t).",
+     "boundaries": "m = 1 allowed (tau=1); t = 0 excluded since positivity of t + sum is used; the 4^tau bound is stated for each R_t separately.",
+     "nonvacuity": "E.g. m=2, q=3 gives 6 in SP; the sets of primes can be nonempty, and the hypotheses are satisfiable for every m.",
+     "why_useful": "Bounds the number of possible largest primes of n = mq, which drives the counting proof of the main theorem.",
+     "prerequisites": "Elementary: divisors of mq split into D(m) and qD(m); each subset choice determines q by a linear identity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Few largest primes can extend a given cofactor into the shifted subset-sum set or the strongly pseudoperfect numbers",
+     "statement": "$D(n)$ is the set of positive divisors of $n$, and $\\tau(m)=\\#D(m)$. $SP$ is the set of positive integers $n$ with a subset $S\\subseteq D(n)$ such that $\\sum_{d\\in S}d=2n$ and, for every $d\\mid n$, $d\\in S\\iff n/d\\in S$. For $t\\ge1$, $R_t$ is the set of positive integers $n$ such that $n-t$ is a sum of distinct elements of $D(n)$ (empty sum allowed). Statement: for every integer $m\\ge1$, the set of primes $q\\nmid m$ with $mq\\in SP$ is finite with at most $2^{\\tau(m)}$ elements, and for every $t\\ge1$ the set of primes $q\\nmid m$ with $mq\\in R_t$ is finite with at most $4^{\\tau(m)}$ elements.",
+     "motivation": "Counting $n\\le x$ by factoring $n=mq$ with $q$ the largest prime requires controlling how many $q$ can occur for a given cofactor $m$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the idea of using divisor sums and the largest prime goes back to Erdős (1970) and McCormack–Zelinsky, Prop. 37.",
+     "contribution": "The divisors of $mq$ split into $D(m)$ and $qD(m)$. A choice of subsets of each part gives a linear identity in $q$ that determines $q$, so the number of primes is at most the number of subset choices."
+    },
+    "zh": {
+     "title": "能把给定余因子扩展进移位子集和集合或强伪完全数集合的最大素因子个数很少",
+     "statement": "$D(n)$ 为 $n$ 的正因子集合，$\\tau(m)=\\#D(m)$。$SP$ 为满足下述条件的正整数 $n$ 的集合：存在 $S\\subseteq D(n)$ 使 $\\sum_{d\\in S}d=2n$，且对每个 $d\\mid n$ 有 $d\\in S\\iff n/d\\in S$。对 $t\\ge1$，$R_t$ 为使 $n-t$ 是 $D(n)$ 中若干互异元素之和（允许空和）的正整数 $n$ 的集合。命题：对每个整数 $m\\ge1$，满足 $q\\nmid m$ 且 $mq\\in SP$ 的素数 $q$ 构成有限集，元素个数至多 $2^{\\tau(m)}$；且对每个 $t\\ge1$，满足 $q\\nmid m$ 且 $mq\\in R_t$ 的素数 $q$ 构成有限集，元素个数至多 $4^{\\tau(m)}$。",
+     "motivation": "把 $n\\le x$ 写成 $n=mq$（$q$ 为最大素因子）来计数时，需要控制给定余因子 $m$ 时可能出现的 $q$ 的个数。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；利用因子和与最大素因子的想法可追溯到 Erdős (1970) 及 McCormack–Zelinsky 的命题 37。",
+     "contribution": "$mq$ 的因子分为 $D(m)$ 与 $qD(m)$ 两部分。对两部分各选一个子集会得到关于 $q$ 的线性等式并确定 $q$，所以素数个数不超过子集选择的个数。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Elementary and self-contained; only divisor bookkeeping is needed.",
+     "zh": "初等且自足，只需处理因子的记账。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over m≥1 and primes q with q∤m, as the source does. It bounds the SP primes by 2^τ(m) and, for each t≥1 separately, the R_t primes by 4^τ(m). Finiteness is added explicitly, which is correct because ncard of an infinite set is 0. The source says 'at most', which implies finiteness. The definitions of SP and R_t are the same as in c1, and t≥1 matches the source's t>0 restriction. The statement is not vacuous."
+   },
+   "provenance": {
+    "whole_key": "2f2ee89e99af56cddc1f54c9f7440e37a0f86a634cfcbc603cecec0734acb08b",
+    "child_key": "1eebcc3b77750f1e75d08d62c455a0e712b5b9d3eca3ef750afd14184ef0859e",
+    "whole_proposal_sha256": "3eaec032bbaeb280031026fd5d0cd1252c16c4d27954de2af7728ce10255bc3e",
+    "whole_audit_sha256": "e5b617462bbb48038e822d5ef8ede24efc1088f39af762662c267ca415863527",
+    "proposal_sha256": "633ee92ac0199a75cfd29c3ffd4dc311bc1e09efe1ec63eeee4744b880831ef8",
+    "audit_sha256": "cd6035645ca3f16b80b9778abbfb0eb7db87e861225fa42e683c255583b1a2ce"
+   }
+  },
+  {
+   "id": "direct-9881e3e5c45240181fc6c50e",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "33ca1b358646c17eb73fb338805e30c2f8cb80f7f273f863e9bd11ce75f36a87",
+    "bytes": 9154,
+    "locator": "quote_1: bytes 4405..4582 sha256 0bb18e931a5c127a9048f03d919764f89e55ba19c3c8aa6128f1b5381aa86356"
+   },
+   "lean": "import Mathlib\n\n-- Sum over m with P(m) ≤ e^{2H} and Ω(m) = k of m^{-s}, as a tsum of an indicator\n-- (finitely supported for fixed k, since only finitely many primes are allowed)\ndef wishpool_target_prop : Prop :=\n  ∃ C : ℝ, ∃ H₀ : ℝ, ∀ H : ℝ, H₀ ≤ H → ∀ k : ℕ,\n    let z : ℝ := 1 / Real.log 2\n    let s : ℝ := 1 - 1 / H\n    (∑' m : ℕ, Set.indicator\n          {m : ℕ | 0 < m ∧ m.primeFactorsList.length = k ∧\n            ∀ p : ℕ, p.Prime → p ∣ m → (p : ℝ) ≤ Real.exp (2 * H)}\n          (fun m : ℕ => (m : ℝ) ^ (-s)) m)\n      ≤ C * (z ^ (-(k : ℤ)) * H ^ z / Real.sqrt (Real.log H))\n",
+   "target_sha256": "f9976448c2dfd5a7440d2d2322299ae3663e7801562d6802bec2404f3549b8fa",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f9976448c2dfd5a7440d2d2322299ae3663e7801562d6802bec2404f3549b8fa",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-20T12:57:11.683311849Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Omega(m) = number of prime factors of m with multiplicity, Omega(1)=0; P(m) = largest prime factor of m, P(1)=1; z = 1/log 2.",
+     "domains": "H real sufficiently large; k integer >= 0; m positive integers.",
+     "quantifiers": "There exist an absolute constant C and H0 such that for all real H >= H0 and all integers k >= 0, the sum is <= C z^{-k} H^z / sqrt(log H).",
+     "assumptions": "s = 1 - 1/H; the sum ranges over positive integers m with P(m) <= e^{2H} and Omega(m)=k (finite for fixed k).",
+     "conclusions": "sum_{P(m)<=e^{2H}, Omega(m)=k} m^{-s} << z^{-k} H^z / sqrt(log H), uniformly in k.",
+     "boundaries": "k = 0 includes only m = 1 (sum 1); m = 1 counted for all k=0.",
+     "nonvacuity": "For k=0 the sum equals 1; the sums are positive and finite for every k, so the bound is a real constraint.",
+     "why_useful": "Gives the saving (log H)^{-1/2} H^{-delta} in counting cofactors m with many prime factors in the proof of the main theorem.",
+     "prerequisites": "Generating function product over primes p <= e^{2H}, Cauchy coefficient formula on |w|=z, Chebyshev-type prime bounds, Mertens-type sum (Axler)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Moment bound for smooth numbers with a fixed number of prime factors",
+     "statement": "Let $\\Omega(m)$ be the number of prime factors of $m$ with multiplicity ($\\Omega(1)=0$), $P(m)$ the largest prime factor ($P(1)=1$), and $z=1/\\log2$. Statement: there are an absolute constant $C$ and $H_0$ such that for all real $H\\ge H_0$, with $s=1-1/H$, and all integers $k\\ge0$, $\\sum_{P(m)\\le e^{2H},\\,\\Omega(m)=k}m^{-s}\\le C\\,z^{-k}H^{z}/\\sqrt{\\log H}$, the sum being over positive integers $m$.",
+     "motivation": "This estimate supplies the saving $H^{-\\delta}(\\log H)^{-1/2}$ when counting cofactors with many prime factors in the main theorem.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using Cauchy's coefficient formula and standard prime estimates (Chebyshev-type bounds, Mertens-type sums).",
+     "contribution": "The sum over $\\Omega(m)=k$ is the $w^k$-coefficient of the Euler product $\\prod_{p\\le e^{2H}}(1-wp^{-s})^{-1}$. Cauchy's formula on $|w|=z$ extracts it, and prime estimates bound the product on that circle uniformly in $k$."
+    },
+    "zh": {
+     "title": "固定素因子个数的光滑数的矩估计",
+     "statement": "设 $\\Omega(m)$ 为 $m$ 的带重数素因子个数（$\\Omega(1)=0$），$P(m)$ 为最大素因子（$P(1)=1$），$z=1/\\log2$。命题：存在绝对常数 $C$ 与 $H_0$，使得对所有实数 $H\\ge H_0$（取 $s=1-1/H$）及所有整数 $k\\ge0$，$\\sum_{P(m)\\le e^{2H},\\,\\Omega(m)=k}m^{-s}\\le C\\,z^{-k}H^{z}/\\sqrt{\\log H}$，其中求和遍历正整数 $m$。",
+     "motivation": "该估计在主定理中对素因子多的余因子计数时，提供 $H^{-\\delta}(\\log H)^{-1/2}$ 的节省。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，使用 Cauchy 系数公式及标准素数估计（Chebyshev 型界、Mertens 型和）。",
+     "contribution": "$\\Omega(m)=k$ 的和是欧拉积 $\\prod_{p\\le e^{2H}}(1-wp^{-s})^{-1}$ 中 $w^k$ 的系数。在 $|w|=z$ 上用 Cauchy 公式提取，再用素数估计对 $k$ 一致地界定该圆上的乘积。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Analytic number theory input; harder than c2 but independent of the other targets.",
+     "zh": "解析数论输入；比 c2 难，但不依赖其他目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement has the form ∃C H0 ∀H≥H0 ∀k, with s=1-1/H and the tsum of the indicator of {m>0, Ω(m)=k, all prime divisors ≤ e^{2H}} of m^{-s}. Here Ω(m) is the length of primeFactorsList, so Ω(1)=0. The bound is C·z^{-k}·H^z/√(log H). This is the source's uniform-in-k bound. The summand support is finite for fixed k, so the tsum equals the real finite sum. The condition on prime divisors reproduces P(m) ≤ e^{2H}, and m=1 is included as with P(1)=1. The real rpow and zpow use is appropriate."
+   },
+   "provenance": {
+    "whole_key": "2f2ee89e99af56cddc1f54c9f7440e37a0f86a634cfcbc603cecec0734acb08b",
+    "child_key": "0d83679e6bf70b0ba225808678251ec0f2d9af521fda3d6464e9008941016318",
+    "whole_proposal_sha256": "3eaec032bbaeb280031026fd5d0cd1252c16c4d27954de2af7728ce10255bc3e",
+    "whole_audit_sha256": "e5b617462bbb48038e822d5ef8ede24efc1088f39af762662c267ca415863527",
+    "proposal_sha256": "5b0503e1917427d62b8f10c54dc0c33313e76aa1e33678c63037d07a8ad3ae4f",
+    "audit_sha256": "ba27e9abff8d9a8acf9f2f796682f08eded4b78bbab8855544a510d796a69be6"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
