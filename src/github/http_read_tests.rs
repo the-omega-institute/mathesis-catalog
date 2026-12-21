@@ -87,6 +87,25 @@ fn doi_blob_empty_repository_409_retries_the_same_wire_get_and_verifies_bytes() 
 }
 
 #[test]
+fn doi_blob_empty_500_retries_the_same_wire_get_and_verifies_bytes() {
+    let repo = "10.5281-zenodo.23884884-fixture";
+    let bytes = b"original fixed blob after empty server response\n";
+    let oid = blob_sha(bytes);
+    let receipt = packed(&json!({"encoding":"base64","content":b64(bytes)}));
+    let (url, worker) = server(vec![
+        (500, vec![], 0),
+        (200, receipt.clone(), receipt.len()),
+    ]);
+    let mut api = Github::new("fixture".into(), &url).unwrap();
+    assert_eq!(api.blob(repo, &json!({"sha":oid})).unwrap(), bytes);
+    let requests = worker.join().unwrap();
+    assert_eq!(requests.len(), 2);
+    assert!(requests
+        .iter()
+        .all(|r| r == &format!("GET /repos/{ORG}/{repo}/git/blobs/{oid} HTTP/1.1")));
+}
+
+#[test]
 fn repeated_interrupted_reads_exhaust_the_existing_budget() {
     let (url, worker) = server(vec![(200, b"partial".to_vec(), 64); 3]);
     let error = Http::new()

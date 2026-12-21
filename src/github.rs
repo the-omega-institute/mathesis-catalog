@@ -826,9 +826,39 @@ fn blob_repository_empty(error: &Error, expected_path: &str) -> bool {
             })
 }
 
-/// A DOI paper can report an empty repository while an already named blob is
-/// being read. Bound re-reads to that exact refusal and SHA; accepting bytes
-/// still requires the original Git blob identity check. No writes occur here.
+fn blob_empty_server_response(error: &Error, expected_path: &str) -> bool {
+    let Error::Http {
+        service,
+        method,
+        path,
+        status,
+        code,
+        field,
+        diagnostic,
+    } = error
+    else {
+        return false;
+    };
+    service == "GitHub"
+        && method == "GET"
+        && path == expected_path
+        && *status == 500
+        && code.is_none()
+        && field.is_none()
+        && diagnostic
+            .strip_prefix("; github=")
+            .and_then(|s| serde_json::from_str::<Value>(s).ok())
+            .is_some_and(|v| {
+                v["response_prefix_bytes"].as_u64() == Some(0)
+                    && v["response_prefix_sha256"] == sha(b"")
+                    && v.get("message").is_none()
+                    && v.get("message_sha256").is_none()
+            })
+}
+
+/// A DOI paper can refuse an already named blob with the exact empty-repository
+/// conflict or an empty HTTP 500 response. Both share the same bounded re-reads
+/// of that SHA; accepting bytes still requires its Git identity. No writes occur.
 fn read_blob<A: Api + ?Sized>(
     api: &mut A,
     repo: &str,
@@ -843,7 +873,8 @@ fn read_blob<A: Api + ?Sized>(
             Ok(Some(blob)) => blob,
             Ok(None) => return Err(Error::Invalid("GitHub blob receipt missing".into())),
             Err(error) => {
-                if !blob_repository_empty(&error, &path)
+                if !(blob_repository_empty(&error, &path)
+                    || blob_empty_server_response(&error, &path))
                     || !matches(r"^10\.5281-zenodo\.[0-9]+-[a-z0-9-]+$", repo)
                     || full_sha(oid).is_err()
                 {
