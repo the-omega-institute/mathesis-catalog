@@ -10,6 +10,8 @@ use std::{
 #[cfg(test)]
 mod actions_policy_tests;
 mod app;
+#[cfg(test)]
+mod blob_read_tests;
 mod checkpoint_retry;
 #[cfg(all(test, feature = "pipeline"))]
 mod checkpoint_retry_tests;
@@ -84,6 +86,7 @@ fn github_diagnostic(headers: &HeaderMap, body: &[u8], request: Option<&[u8]>) -
         "Reference cannot be updated",
         COMMIT_TREE_MISSING,
         REF_COMMIT_MISSING,
+        BLOB_REPOSITORY_EMPTY,
         "Not Found",
         "Resource not accessible by integration",
         "Bad credentials",
@@ -712,21 +715,7 @@ pub trait Api {
         })
     }
     fn blob(&mut self, name: &str, entry: &Value) -> Result<Vec<u8>> {
-        let b = self
-            .call(
-                "GET",
-                &format!("/repos/{ORG}/{name}/git/blobs/{}", s(&entry["sha"])),
-                None,
-                false,
-            )?
-            .unwrap();
-        ensure(b["encoding"] == "base64", "unexpected blob encoding")?;
-        let data = unb64(s(&b["content"]))?;
-        ensure(
-            blob_sha(&data) == s(&entry["sha"]),
-            "Git blob receipt differs",
-        )?;
-        Ok(data)
+        read_blob(self, name, entry, std::thread::sleep)
     }
     fn sync(
         &mut self,
@@ -810,6 +799,70 @@ pub trait Api {
 
 const GIT_OBJECT_RETRY_DELAYS: [u64; 3] = [1, 2, 4];
 const PAGES_TREE_BATCH: usize = 128;
+const BLOB_REPOSITORY_EMPTY: &str = "Git Repository is empty.";
+
+fn blob_repository_empty(error: &Error, expected_path: &str) -> bool {
+    let Error::Http {
+        service,
+        method,
+        path,
+        status,
+        diagnostic,
+        ..
+    } = error
+    else {
+        return false;
+    };
+    service == "GitHub"
+        && method == "GET"
+        && path == expected_path
+        && *status == 409
+        && diagnostic
+            .strip_prefix("; github=")
+            .and_then(|s| serde_json::from_str::<Value>(s).ok())
+            .is_some_and(|v| match v["message"].as_str() {
+                Some(message) => message == BLOB_REPOSITORY_EMPTY,
+                None => v["message_sha256"] == sha(BLOB_REPOSITORY_EMPTY.as_bytes()),
+            })
+}
+
+/// A DOI paper can report an empty repository while an already named blob is
+/// being read. Bound re-reads to that exact refusal and SHA; accepting bytes
+/// still requires the original Git blob identity check. No writes occur here.
+fn read_blob<A: Api + ?Sized>(
+    api: &mut A,
+    repo: &str,
+    entry: &Value,
+    wait: impl Fn(Duration),
+) -> Result<Vec<u8>> {
+    let oid = s(&entry["sha"]);
+    let path = format!("/repos/{ORG}/{repo}/git/blobs/{oid}");
+    let mut delays = GIT_OBJECT_RETRY_DELAYS.into_iter();
+    loop {
+        let blob = match api.call("GET", &path, None, false) {
+            Ok(Some(blob)) => blob,
+            Ok(None) => return Err(Error::Invalid("GitHub blob receipt missing".into())),
+            Err(error) => {
+                if !blob_repository_empty(&error, &path)
+                    || !matches(r"^10\.5281-zenodo\.[0-9]+-[a-z0-9-]+$", repo)
+                    || full_sha(oid).is_err()
+                {
+                    return Err(error);
+                }
+                let Some(delay) = delays.next() else {
+                    return Err(error);
+                };
+                eprintln!("Git blob read retry for {repo}: blob {oid} in {delay}s");
+                wait(Duration::from_secs(delay));
+                continue;
+            }
+        };
+        ensure(blob["encoding"] == "base64", "unexpected blob encoding")?;
+        let data = unb64(s(&blob["content"]))?;
+        ensure(blob_sha(&data) == oid, "Git blob receipt differs")?;
+        return Ok(data);
+    }
+}
 
 fn inline_tree_text<'a>(repo: &str, path: &str, mode: &str, bytes: &'a [u8]) -> Option<&'a str> {
     #[cfg(feature = "pipeline")]
