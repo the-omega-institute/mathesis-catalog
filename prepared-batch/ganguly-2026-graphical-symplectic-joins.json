@@ -1,0 +1,197 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "ganguly-2026-graphical-symplectic-joins",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins",
+  "revision": "c65dac1917e8e1cc7f20afb0a438705be8511fec",
+  "tree": "a47416c9884953aa0f27735cf3c803f37e5bec47"
+ },
+ "archive_sha256": "3668d360d144063c49d592833d8da129ccf6056cf652fec7c8bc01a279e0643b",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9859, \"sha256\": \"3668d360d144063c49d592833d8da129ccf6056cf652fec7c8bc01a279e0643b\", \"url\": \"/api/v1/collected-papers/ganguly-2026-graphical-symplectic-joins/files/source?version=2\"}, \"work\": \"ganguly-2026-graphical-symplectic-joins\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-62533c65a6e3aeaff51ad161",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b8718543576fa5208ff66fae0a1f2f180d1f7bacf3c610133c9ebb094d050ceb",
+    "bytes": 13010,
+    "locator": "quote_1: bytes 3399..3582 sha256 0388229631f0338810f73136d8028fcd74cf8129d03362b46bf9f0ffbf120d8a"
+   },
+   "lean": "import Mathlib\n\n-- Ganguly's convention (source, Section 1): a selection assigns to each edge either nothing\n-- (none), the label e (some false) or the starred label e* (some true); this is exactly an\n-- admissible selection (at most one label per edge).\n-- Adjacency of vertices through selected edges, optionally skipping one edge.\ndef gsmAdj {n m : ℕ} (ends : Fin m → Fin n × Fin n) (sel : Fin m → Option Bool)\n    (skip : Option (Fin m)) (u v : Fin n) : Prop :=\n  ∃ e, sel e ≠ none ∧ some e ≠ skip ∧\n    (((ends e).1 = u ∧ (ends e).2 = v) ∨ ((ends e).1 = v ∧ (ends e).2 = u))\n\n-- Chow independence: every component of the selected spanning subgraph is a tree or unicyclic\n-- with an odd number of starred labels on its cycle (cycle edges of a unicyclic component =\n-- its non-bridge edges; a loop is a cycle of length one).\nnoncomputable def gsmChow{n m : ℕ} (ends : Fin m → Fin n × Fin n) (sel : Fin m → Option Bool) : Prop :=\n  ∀ v : Fin n,\n    {e : Fin m | sel e ≠ none ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1}.ncard ≤\n      {w : Fin n | Relation.ReflTransGen (gsmAdj ends sel none) v w}.ncard ∧\n    ({e : Fin m | sel e ≠ none ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1}.ncard =\n      {w : Fin n | Relation.ReflTransGen (gsmAdj ends sel none) v w}.ncard →\n      Odd {e : Fin m | sel e = some true ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1 ∧\n        Relation.ReflTransGen (gsmAdj ends sel (some e)) (ends e).1 (ends e).2}.ncard)\n\nnoncomputable def gsmSize{m : ℕ} (sel : Fin m → Option Bool) : ℕ := {e : Fin m | sel e ≠ none}.ncard\n\n-- k is the rank: the maximum size of a Chow-independent selection.\nnoncomputable def gsmIsRank{n m : ℕ} (ends : Fin m → Fin n × Fin n) (k : ℕ) : Prop :=\n  (∃ sel : Fin m → Option Bool, gsmChow ends sel ∧ gsmSize sel = k) ∧\n  ∀ sel : Fin m → Option Bool, gsmChow ends sel → gsmSize sel ≤ k\n\n-- F-representation: full-row-rank [X | Y] with k rows, X Y^T = Y X^T, and a k-column minor\n-- (columns e or e*, X block for e, Y block for e*) is nonzero exactly for Chow-independent selections.\nnoncomputable def gsmRep(F : Type) [Field F] {n m : ℕ} (ends : Fin m → Fin n × Fin n) : Prop :=\n  ∃ k : ℕ, gsmIsRank ends k ∧ ∃ X Y : Matrix (Fin k) (Fin m) F,\n    (Matrix.fromCols X Y).rank = k ∧ X * Y.transpose = Y * X.transpose ∧\n    ∀ sel : Fin m → Option Bool, gsmSize sel = k →\n      ∀ f : Fin k → Fin m, Function.Injective f → (∀ e, sel e ≠ none ↔ e ∈ Set.range f) →\n        ((Matrix.of fun i j => if sel (f j) = some true then Y i (f j) else X i (f j)).det ≠ 0\n          ↔ gsmChow ends sel)\n\n-- G: triangle e0=01,e1=12,e2=20 and loops l0 (at 0), l1 (at 1)\ndef gsmG : Fin 5 → Fin 3 × Fin 3 := ![(0,1),(1,2),(2,0),(0,0),(1,1)]\n-- H: vertex 3 with loop l3\ndef gsmH : Fin 1 → Fin 1 × Fin 1 := ![(0,0)]\n-- T: 1-sum at vertex 2 (= 3): G plus loop l2 at vertex 2\ndef gsmT : Fin 6 → Fin 3 × Fin 3 := ![(0,1),(1,2),(2,0),(0,0),(1,1),(2,2)]\n-- B: bridge join: G, new edge b = 23 and loop l3 at vertex 3\ndef gsmB : Fin 7 → Fin 4 × Fin 4 := ![(0,1),(1,2),(2,0),(0,0),(1,1),(2,3),(3,3)]\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F], CharP F 2 → (4 : Cardinal) ≤ Cardinal.mk F →\n    gsmRep F gsmG ∧ gsmRep F gsmH ∧ ¬ gsmRep F gsmT ∧ ¬ gsmRep F gsmB\n",
+   "target_sha256": "4ad22dcb23bea0bee6f02d642a42a78111b54f9bcfce893caabf0aae0ca57b94",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4ad22dcb23bea0bee6f02d642a42a78111b54f9bcfce893caabf0aae0ca57b94",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T00:48:45.958898215Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Finite multigraph (loops allowed) with edges e. Each edge has labels e and e*. A selection is admissible if it has at most one label per edge. It is Chow independent if each component of the selected spanning subgraph is a tree (possibly an isolated vertex), or is unicyclic with an odd number of starred labels on its unique cycle (a loop is a cycle of length one). The rank k is the maximum size of a Chow-independent selection. An F-representation of S(G) is a full-row-rank k x 2m matrix [X|Y] (columns paired e, e*) with X Y^T = Y X^T such that an admissible k-column minor is nonzero exactly for Chow-independent selections. Graphs: G has triangle edges e_i = i(i+1), i=0,1,2 mod 3, and loops l_0, l_1 at vertices 0 and 1. H is vertex 3 with loop l_3. T is the 1-sum identifying vertices 2 and 3 (the loop at the identified vertex is l_2). B is the bridge join adding edge b = 23.",
+     "domains": "F is a field of characteristic 2 with |F| >= 4 (finite or infinite). Selections: each edge gets nothing, e, or e*.",
+     "quantifiers": "For all fields F of characteristic two with at least four elements: S(G) and S(H) are F-representable, and S(T) and S(B) are not F-representable (no matrix of any kind satisfying the conditions exists).",
+     "assumptions": "char F = 2 and |F| >= 4. Nothing else.",
+     "conclusions": "S(G) and S(H) are representable over F; S(T) and S(B) are not. Thus neither vertex 1-sums nor bridge joins preserve representability.",
+     "boundaries": "|F| = 2 is excluded by hypothesis (F_2 and F_3-size cases are outside the question); loops are permitted; infinite fields are included. The non-representability of T holds even without the isotropy condition.",
+     "nonvacuity": "The source gives explicit 3x5 matrices X,Y over F with a in F minus {0,1} for G (needs |F| >= 3, present) and [0|1] for H. The negative statements are non-vacuous since T and B have rank 3 and 4 with starred loops forming a basis.",
+     "why_useful": "Answers both parts of Ganguly's Question 9.2 negatively: 1-sum and bridge join do not preserve representability of graphical symplectic matroids in characteristic two.",
+     "prerequisites": "Ganguly's definitions of Chow independence and representation (Definitions 2.9-2.10); a direct determinant calculation for G; the triangle parity argument (scaling columns to u_i + g_i(s)u_{i+1}); a quotient-by-bridge-column reduction for B."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Vertex 1-sums and bridge joins of graphs with loops do not preserve representability of graphical symplectic matroids in characteristic two",
+     "statement": "Let $F$ be a field of characteristic 2 with $|F|\\ge 4$ (finite or infinite). For a finite multigraph (loops allowed) with edges $e$, give each edge two labels $e$ and $e^*$. A selection of labels is admissible if it uses at most one label per edge. An admissible selection is Chow independent if every connected component of the selected spanning subgraph is a tree (possibly an isolated vertex), or is unicyclic with an odd number of starred labels on its unique cycle (a loop is a cycle of length one). The rank $k$ is the maximum size of a Chow-independent selection. An $F$-representation of $\\mathcal S(\\Gamma)$ is a full-row-rank $k\\times 2m$ matrix $[X|Y]$ (columns paired $e,e^*$) with $XY^T=YX^T$, such that an admissible selection of $k$ columns has nonzero minor exactly when it is Chow independent. Graphs: $G$ has triangle edges $e_i=\\{i,i+1\\}$ ($i\\in\\mathbb Z/3$) and loops $\\ell_0,\\ell_1$ at vertices 0 and 1; $H$ is a single vertex 3 with a loop $\\ell_3$; $T$ is the 1-sum of $G$ and $H$ identifying vertices 2 and 3 (the loop at the identified vertex is $\\ell_2$); $B$ is the bridge join adding the edge $b=\\{2,3\\}$. Claim: $\\mathcal S(G)$ and $\\mathcal S(H)$ are representable over $F$, but $\\mathcal S(T)$ and $\\mathcal S(B)$ are not (no matrix of any kind satisfies the conditions; for $T$ this holds even without the isotropy condition $XY^T=YX^T$).",
+     "motivation": "Ganguly's Question 9.2 asks whether vertex 1-sums and bridge joins preserve representability of graphical symplectic matroids over characteristic-two fields with at least four elements. Closure under such joins is a natural expectation, as for ordinary graphic matroids.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering both parts of Question 9.2 of S. Ganguly (arXiv:2611.01241v2); the definitions of Chow independence and representation are Ganguly's.",
+     "contribution": "G is represented by an explicit 3x5 matrix with a parameter a in F minus {0,1}, and H by a one-column-pair matrix. For T, a triangle parity argument (scaling columns to u_i + g_i(s)u_{i+1}) shows no representation exists. For B, a quotient by the bridge column reduces to the same obstruction."
+    },
+    "zh": {
+     "title": "带环图的顶点1-和与桥连接在特征2下不保持图辛拟阵的可表示性",
+     "statement": "设 $F$ 为特征 2、$|F|\\ge 4$ 的域(有限或无限)。对有限多重图(允许环)的每条边 $e$,赋予两个标记 $e$ 与 $e^*$。若一个标记选择对每条边至多用一个标记,则称其可容许。可容许选择称为 Chow 独立的,若所选生成子图的每个连通分支是树(可为孤立点),或是单圈的且其唯一圈上带星标记的个数为奇数(环视为长度为 1 的圈)。秩 $k$ 为 Chow 独立选择的最大大小。$\\mathcal S(\\Gamma)$ 的一个 $F$-表示是满行秩的 $k\\times 2m$ 矩阵 $[X|Y]$(列按 $e,e^*$ 配对),满足 $XY^T=YX^T$,且任意 $k$ 列可容许选择的子式非零当且仅当该选择是 Chow 独立的。图:$G$ 的三角形边为 $e_i=\\{i,i+1\\}$($i\\in\\mathbb Z/3$),并在顶点 0、1 处各有一个环 $\\ell_0,\\ell_1$;$H$ 为单个顶点 3 带一个环 $\\ell_3$;$T$ 是把 $G$ 与 $H$ 的顶点 2 和 3 等同所得的 1-和(等同顶点处的环记为 $\\ell_2$);$B$ 是添加边 $b=\\{2,3\\}$ 所得的桥连接。断言:$\\mathcal S(G)$ 与 $\\mathcal S(H)$ 在 $F$ 上可表示,而 $\\mathcal S(T)$ 与 $\\mathcal S(B)$ 不可表示(不存在任何满足条件的矩阵;对 $T$ 即使不要求 $XY^T=YX^T$ 也成立)。",
+     "motivation": "Ganguly 的问题 9.2 询问在至少有四个元素的特征 2 域上,顶点 1-和与桥连接是否保持图辛拟阵的可表示性。如同普通图拟阵,对这类连接运算封闭是自然的预期。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,否定回答了 S. Ganguly(arXiv:2611.01241v2)问题 9.2 的两部分;Chow 独立与表示的定义来自 Ganguly。",
+     "contribution": "G 由带参数 a∈F∖{0,1} 的显式 3×5 矩阵表示,H 由一对列的矩阵表示。对 T,三角形奇偶性论证(把列缩放为 u_i+g_i(s)u_{i+1})表明不存在表示。对 B,对桥列取商后归结为同一障碍。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained core theorem with small explicit graphs; the other target builds on it.",
+     "zh": "自包含的核心定理,图很小且显式;另一目标依赖于它。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "gsmChow encodes the source's Chow independence per component: edges <= vertices, and in the unicyclic case an odd number of starred non-bridge edges (the cycle edges, with loops as 1-cycles and parallel edges handled by skipping only the one edge). gsmRep encodes full-row-rank [X|Y], X Y^T = Y X^T, and every k-column admissible minor nonzero iff Chow independent, with k the maximum Chow-independent size. The graphs G,H,T,B match the source (T adds the loop l2 at vertex 2; B has bridge (2,3) and loop at 3 only), and the quantifier over characteristic-2 fields with at least 4 elements (Cardinal bound, covering infinite fields) gives G,H representable and T,B not, exactly as Theorem 1."
+   },
+   "provenance": {
+    "whole_key": "fb0f74d3f19509fe23959ec55fdf088a9709706f152279d296ee1e54ea1aea7a",
+    "child_key": "72b8d4e18f281a8ad8633ca1f3119b79e72ac52245702b311c4491aec0287b2f",
+    "whole_proposal_sha256": "0899a41a3ecf10aed20ad6f7166766e35998a42354aab7bf4a30bfee2f426d36",
+    "whole_audit_sha256": "67b72d1191f33e81daa0c84549d573096d60a54373e899be9e87e7b2d05c6673",
+    "proposal_sha256": "8d6eef83557c6774b991040449e2114d3bd54cbae0ef8a838af98796ec016746",
+    "audit_sha256": "4383bd2a0f34e4fd8e76831aa34003061ad2de32a4fc2f44e554fed25d94816c"
+   }
+  },
+  {
+   "id": "direct-e086480935e8e75c2d4f1c9a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b8718543576fa5208ff66fae0a1f2f180d1f7bacf3c610133c9ebb094d050ceb",
+    "bytes": 13010,
+    "locator": "quote_1: bytes 8477..8638 sha256 5a0b330f7fa2562848f1ddc3a4fec947125d8731f1757f42ab4e4e9fa0d907ac"
+   },
+   "lean": "import Mathlib\n\n-- Ganguly's convention (source, Section 1): a selection assigns to each edge either nothing\n-- (none), the label e (some false) or the starred label e* (some true); this is exactly an\n-- admissible selection (at most one label per edge).\n-- Adjacency of vertices through selected edges, optionally skipping one edge.\ndef gsmAdj {n m : ℕ} (ends : Fin m → Fin n × Fin n) (sel : Fin m → Option Bool)\n    (skip : Option (Fin m)) (u v : Fin n) : Prop :=\n  ∃ e, sel e ≠ none ∧ some e ≠ skip ∧\n    (((ends e).1 = u ∧ (ends e).2 = v) ∨ ((ends e).1 = v ∧ (ends e).2 = u))\n\n-- Chow independence: every component of the selected spanning subgraph is a tree or unicyclic\n-- with an odd number of starred labels on its cycle (cycle edges of a unicyclic component =\n-- its non-bridge edges; a loop is a cycle of length one).\nnoncomputable def gsmChow{n m : ℕ} (ends : Fin m → Fin n × Fin n) (sel : Fin m → Option Bool) : Prop :=\n  ∀ v : Fin n,\n    {e : Fin m | sel e ≠ none ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1}.ncard ≤\n      {w : Fin n | Relation.ReflTransGen (gsmAdj ends sel none) v w}.ncard ∧\n    ({e : Fin m | sel e ≠ none ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1}.ncard =\n      {w : Fin n | Relation.ReflTransGen (gsmAdj ends sel none) v w}.ncard →\n      Odd {e : Fin m | sel e = some true ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1 ∧\n        Relation.ReflTransGen (gsmAdj ends sel (some e)) (ends e).1 (ends e).2}.ncard)\n\nnoncomputable def gsmSize{m : ℕ} (sel : Fin m → Option Bool) : ℕ := {e : Fin m | sel e ≠ none}.ncard\n\n-- k is the rank: the maximum size of a Chow-independent selection.\nnoncomputable def gsmIsRank{n m : ℕ} (ends : Fin m → Fin n × Fin n) (k : ℕ) : Prop :=\n  (∃ sel : Fin m → Option Bool, gsmChow ends sel ∧ gsmSize sel = k) ∧\n  ∀ sel : Fin m → Option Bool, gsmChow ends sel → gsmSize sel ≤ k\n\n-- F-representation: full-row-rank [X | Y] with k rows, X Y^T = Y X^T, and a k-column minor\n-- (columns e or e*, X block for e, Y block for e*) is nonzero exactly for Chow-independent selections.\nnoncomputable def gsmRep(F : Type) [Field F] {n m : ℕ} (ends : Fin m → Fin n × Fin n) : Prop :=\n  ∃ k : ℕ, gsmIsRank ends k ∧ ∃ X Y : Matrix (Fin k) (Fin m) F,\n    (Matrix.fromCols X Y).rank = k ∧ X * Y.transpose = Y * X.transpose ∧\n    ∀ sel : Fin m → Option Bool, gsmSize sel = k →\n      ∀ f : Fin k → Fin m, Function.Injective f → (∀ e, sel e ≠ none ↔ e ∈ Set.range f) →\n        ((Matrix.of fun i j => if sel (f j) = some true then Y i (f j) else X i (f j)).det ≠ 0\n          ↔ gsmChow ends sel)\n\n-- C = X5: chain of three triangles 012, 234, 456 (edges in the source's order)\ndef gsmC : Fin 9 → Fin 7 × Fin 7 :=\n  ![(0,1),(1,2),(2,0),(2,3),(3,4),(4,2),(4,5),(5,6),(6,4)]\n-- D: a triangle\ndef gsmD : Fin 3 → Fin 3 × Fin 3 := ![(0,1),(1,2),(2,0)]\n-- U: 1-sum of C (at vertex 3) with triangle D (vertices 3,7,8)\ndef gsmU : Fin 12 → Fin 9 × Fin 9 :=\n  ![(0,1),(1,2),(2,0),(2,3),(3,4),(4,2),(4,5),(5,6),(6,4),(3,7),(7,8),(8,3)]\n-- V: bridge join of C (vertex 3) with triangle D (vertices 7,8,9), bridge 3-7\ndef gsmV : Fin 13 → Fin 10 × Fin 10 :=\n  ![(0,1),(1,2),(2,0),(2,3),(3,4),(4,2),(4,5),(5,6),(6,4),(7,8),(8,9),(9,7),(3,7)]\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F], CharP F 2 → (4 : Cardinal) ≤ Cardinal.mk F →\n    gsmRep F gsmC ∧ gsmRep F gsmD ∧ ¬ gsmRep F gsmU ∧ ¬ gsmRep F gsmV\n",
+   "target_sha256": "ad670fb9582db5e0f6a7da2e04b2bac80ef60478b22d005557f0ae4bdb24950d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ad670fb9582db5e0f6a7da2e04b2bac80ef60478b22d005557f0ae4bdb24950d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T00:48:53.075965129Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1 (Chow independence, rank, F-representation). C = X_5 is the chain of three triangles with edges 01,12,20,23,34,42,45,56,64. D is a disjoint triangle. U is the 1-sum identifying vertex 3 of C with a vertex of D (a central triangle 234 with a separate triangle attached at each vertex). V is the bridge join joining vertex 3 of C to a vertex of D by a new edge.",
+     "domains": "F field of characteristic 2 with |F| >= 4. Graphs are simple.",
+     "quantifiers": "For all fields F of characteristic two with at least four elements: S(C) and S(D) are F-representable, and neither S(U) nor S(V) is.",
+     "assumptions": "char F = 2 and |F| >= 4 only.",
+     "conclusions": "S(C), S(D) representable over F; S(U), S(V) not representable over F.",
+     "boundaries": "F_2 excluded (the chain fails over F_2); infinite fields included. The attachment vertex in D is immaterial since D is a triangle.",
+     "nonvacuity": "The source supplies an explicit 7x18 representation of C with parameter t in F minus {0,1} (exists since |F| >= 4), verified by chain.py over all binom(9,7)2^7 selections, and the triangle D by deleting loop columns from the representation of G.",
+     "why_useful": "Gives loopless (simple graph) counterexamples to both parts of Question 9.2, and by Corollary 3.5(3) forest-contraction of U to T gives the forest-contraction counterexample for Question 9.1.",
+     "prerequisites": "Theorem 1 (nonrepresentability of T), Ganguly's Corollary 3.5(3) (forest contraction preserves representability), Ganguly's Appendix A matrix for X_5, a finite polynomial computation (chain.py), contraction of the bridge of V giving U."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Loopless counterexample: a chain of three triangles joined to a triangle",
+     "statement": "With Chow independence, rank and representation as in the previous target (char $F=2$, $|F|\\ge 4$): let $C$ be the simple graph on vertices $0,\\dots,6$ consisting of a chain of three triangles with edges $01,12,20,23,34,42,45,56,64$; let $D$ be a disjoint triangle. Let $U$ be the 1-sum identifying vertex 3 of $C$ with a vertex of $D$ (a central triangle $234$ with a further triangle attached at vertex 3), and $V$ the bridge join joining vertex 3 of $C$ to a vertex of $D$ by a new edge. Claim: $\\mathcal S(C)$ and $\\mathcal S(D)$ are representable over $F$, while neither $\\mathcal S(U)$ nor $\\mathcal S(V)$ is. The choice of attachment vertex in $D$ is immaterial.",
+     "motivation": "The first counterexample uses loops; a loopless one shows the failure already occurs for simple graphs, and via Ganguly's Corollary 3.5(3) (forest contraction preserves representability) it also answers the forest-contraction part of Question 9.1 negatively.",
+     "credit": "Haobo Ma and Wenlin Zhang; builds on their Theorem 1 and on Ganguly's Corollary 3.5(3) and Example 6.8 / Appendix A matrix for the chain.",
+     "contribution": "C is represented by an explicit 7x18 matrix with parameter t in F minus {0,1}, checked by a finite polynomial computation over all selections; D comes from the representation of G by deleting loop columns. Contracting the bridge turns V into U, and forest contraction of U gives T, so non-representability of T forces that of U and V."
+    },
+    "zh": {
+     "title": "无环反例:三个三角形的链与一个三角形的连接",
+     "statement": "沿用上一目标中的 Chow 独立、秩与表示的定义(char $F=2$,$|F|\\ge 4$):设 $C$ 为顶点 $0,\\dots,6$ 上的简单图,由三个三角形串成的链,边为 $01,12,20,23,34,42,45,56,64$;$D$ 为一个不相交的三角形。$U$ 为把 $C$ 的顶点 3 与 $D$ 的一个顶点等同所得的 1-和(中心三角形 $234$,并在顶点 3 处再接一个三角形);$V$ 为用一条新边把 $C$ 的顶点 3 与 $D$ 的一个顶点相连所得的桥连接。断言:$\\mathcal S(C)$ 与 $\\mathcal S(D)$ 在 $F$ 上可表示,而 $\\mathcal S(U)$ 与 $\\mathcal S(V)$ 均不可表示。$D$ 中连接顶点的选择无关紧要。",
+     "motivation": "第一个反例用到了环;无环反例说明失败在简单图上同样出现,并且借助 Ganguly 的推论 3.5(3)(森林收缩保持可表示性),也否定回答了问题 9.1 中关于森林收缩的部分。",
+     "credit": "Haobo Ma 与 Wenlin Zhang;建立在其定理 1 以及 Ganguly 的推论 3.5(3)、例 6.8/附录 A 中链的矩阵之上。",
+     "contribution": "C 由带参数 t∈F∖{0,1} 的显式 7×18 矩阵表示,并通过对所有选择的有限多项式计算验证;D 由 G 的表示删去环列得到。收缩桥把 V 变为 U,对 U 做森林收缩得到 T,故 T 的不可表示性迫使 U 与 V 不可表示。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Builds on the first target's non-representability result and needs a larger explicit 7x18 matrix.",
+     "zh": "依赖第一个目标的不可表示结果,且需要较大的 7×18 显式矩阵。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-62533c65a6e3aeaff51ad161"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "C is the chain of triangles with the nine source edges in order, D a triangle, U adds a triangle at vertex 3 (1-sum) and V adds a disjoint triangle plus bridge 3-7 (bridge join); the attachment vertex in D is immaterial by symmetry. It uses the same faithful Chow/representation encoding as c1 and the same hypotheses (char 2, |F|>=4), concluding that C and D are representable and U and V are not, as in the source theorem."
+   },
+   "provenance": {
+    "whole_key": "fb0f74d3f19509fe23959ec55fdf088a9709706f152279d296ee1e54ea1aea7a",
+    "child_key": "4b3cffe541c91e4426c4f6ecd10fab73a28273b1a93b233fb2f465adbbd95ece",
+    "whole_proposal_sha256": "0899a41a3ecf10aed20ad6f7166766e35998a42354aab7bf4a30bfee2f426d36",
+    "whole_audit_sha256": "67b72d1191f33e81daa0c84549d573096d60a54373e899be9e87e7b2d05c6673",
+    "proposal_sha256": "4cab50b6f24a09ff9ce57e661bdb12f4366fe8a218c49def3508efa72fe3ec43",
+    "audit_sha256": "c41b3f552098490119937f450e8d5974c51371cefc4f75ef0ac76745f497c699"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Forest contractions of U contain no rigidly linked cycle pair; U answers Question 9.1 negatively",
+   "reason": "not_formalizable_now: the statement depends on Ganguly's Definition 6.5 (rigidly linked pair of cycles) and Question 9.1, which are only paraphrased in the manuscript, not defined (source_incomplete), and forest contractions of multigraphs would need a full graph-contraction formalization. Its representability component (U nonrepresentable) is already covered by c2."
+  }
+ ]
+}
