@@ -716,6 +716,11 @@ fn resolution_source(source: &Source) -> String {
 fn resolution_note_is_automatically_archived_once() {
     let (mut registry, source, mut store) = setup();
     let id = resolution_source(&source);
+    let byline = json!([
+        {"name":"Wenlin Zhang","affiliation":"National University of Singapore and Chrono AI, Singapore"},
+        {"name":"The Omega Institute","affiliation":"Independent research institute within Chrono AI, Singapore"}
+    ]);
+    source.detail.borrow_mut()["authors"] = byline.clone();
     let planned = reconcile(false, &mut registry, &source, &mut store).unwrap();
     assert_eq!(planned["entries"][0]["status"], "planned");
     registry.configured = false;
@@ -743,6 +748,7 @@ fn resolution_note_is_automatically_archived_once() {
         "{retained}"
     );
     let remote = registry.remote.borrow();
+    assert_eq!(remote.deposits[&51]["metadata"]["creators"], byline);
     assert_eq!((remote.creates, remote.publishes), (1, 1));
 }
 
