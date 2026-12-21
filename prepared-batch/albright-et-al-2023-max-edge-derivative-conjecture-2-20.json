@@ -1,0 +1,355 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "albright-et-al-2023-max-edge-derivative-conjecture-2-20",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25471232-the-maximum-edge-derivative-conjecture-of-albright-et-al-and-equality-at",
+  "revision": "7821e7b6720ea6968b6b6c0b36813619977b4f78",
+  "tree": "7139afa90ebdcca239fea1c9c13a49eae568601b"
+ },
+ "archive_sha256": "488cca3a609670fb105aa56a49aa1850d64af11122a4d5a3dc839f7203ca8e5e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25471232\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25471233\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 5660, \"sha256\": \"488cca3a609670fb105aa56a49aa1850d64af11122a4d5a3dc839f7203ca8e5e\", \"url\": \"/api/v1/collected-papers/albright-et-al-2023-max-edge-derivative-conjecture-2-20/files/source?version=1\"}, \"work\": \"albright-et-al-2023-max-edge-derivative-conjecture-2-20\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-26c7fed203623eefebdff873",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "758e75f1229c5acbab846a6e24cbca409f3f071a39aa7f95bd697d09b25eff96",
+    "bytes": 12766,
+    "locator": "quote_1: bytes 4244..4466 sha256 07a4fc103d9bf1cba0a6a52d6a3524e2a0363e77531939c769c7e776df8e2ba7"
+   },
+   "lean": "import Mathlib\n\n-- Weight matrix after increasing the pair (x,y) by c*t in both directions (source: Section 1).\nnoncomputable def pertWeight {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  A + Matrix.of fun i j => if (i = x ∧ j = y) ∨ (i = y ∧ j = x) then c * t else 0\n\n-- B(t) = D(t)^{-1/2} A(t) D(t)^{-1/2}, degrees recomputed from the perturbed weights.\nnoncomputable def symNorm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  Matrix.of fun i j => pertWeight A x y c t i j /\n    (Real.sqrt (∑ k, pertWeight A x y c t i k) * Real.sqrt (∑ k, pertWeight A x y c t j k))\n\n-- normalized Laplacian L(t) = I - B(t)\nnoncomputable def lapT {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  1 - symNorm A x y c t\n\n-- P is the orthogonal projection matrix onto the eigenspace of M at eigenvalue l.\ndef IsEigProj {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (l : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  P.transpose = P ∧ P * P = P ∧ M * P = l • P ∧ ∀ v : Fin n → ℝ, M.mulVec v = l • v → P.mulVec v = v\n\n-- symmetric nonnegative weights, zero diagonal, connected support graph\ndef IsWeightMat {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  A.IsSymm ∧ (∀ i j, 0 ≤ A i j) ∧ (∀ i, A i i = 0) ∧\n    (SimpleGraph.fromRel fun i j => 0 < A i j).Connected\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n), IsWeightMat A → x ≠ y →\n    ∀ (S : Finset ℝ) (P : ℝ → Matrix (Fin n) (Fin n) ℝ),\n      (∀ l ∈ S, IsEigProj (lapT A x y 1 0) l (P l)) →\n      |∑ l ∈ S, deriv (fun t => Matrix.trace (P l * lapT A x y 1 t)) 0|\n          ≤ ((∑ j, A x j) + (∑ j, A y j) - 2 * A x y) / (2 * (∑ j, A x j) * (∑ j, A y j)) ∧\n      ∑ l ∈ S, |deriv (fun t => Matrix.trace (P l * lapT A x y 1 t)) 0|\n          ≤ 2 * (((∑ j, A x j) + (∑ j, A y j) - 2 * A x y) / (2 * (∑ j, A x j) * (∑ j, A y j)))\n",
+   "target_sha256": "b645b62203009d85d3d617762bb28b259aae6d27b7d1e3d48cc38f58e23ad12a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b645b62203009d85d3d617762bb28b259aae6d27b7d1e3d48cc38f58e23ad12a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:49:26.141188486Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Normalized Laplacian L(t)=I-D(t)^{-1/2}A(t)D(t)^{-1/2} where A(t) is A with entries (x,y) and (y,x) increased by t and degrees d_i(t)=sum_j A(t)_{ij} recomputed. For a distinct eigenvalue lambda of L(0) with multiplicity k_lambda and orthogonal eigenprojection P, the edge derivative is partial_xy lambda = (1/k) d/dt tr(P L(t)) at t=0 (the fixed-eigenspace mean Rayleigh quotient). Hence k_lambda * partial_xy lambda = d/dt tr(P L(t))|_0.",
+     "domains": "n a natural number, A a real n x n matrix, x,y distinct indices, S a finite set of eigenvalues (reals).",
+     "quantifiers": "For all finite connected loopless weighted graphs A and distinct x,y, for every subset S of the distinct eigenvalues: |sum_{lambda in S} k_lambda d_xy lambda| <= b_xy, and sum over all distinct eigenvalues of k_lambda|d_xy lambda| <= 2 b_xy.",
+     "assumptions": "A symmetric, nonnegative entries, zero diagonal, support graph connected; x != y.",
+     "conclusions": "|sum_{S} k_lambda partial_xy lambda| <= b_xy = (d_x+d_y-2A_xy)/(2 d_x d_y) and sum_lambda k_lambda |partial_xy lambda| <= 2 b_xy.",
+     "boundaries": "A_xy may be zero (nonedge) or positive; S may be empty or the full spectrum (signed sum then 0). The second bound is stated for any finite set of reals carrying eigenprojections, which includes the full spectrum.",
+     "nonvacuity": "Any connected weighted graph, e.g. the path P_3 with x,y its ends (d_x=d_y=1, A_xy=0, b_xy=1/2), satisfies the hypotheses; the paper's Example gives sharp instances.",
+     "why_useful": "Proves the Albright et al. Conjecture 2.20 (derivative <= 1) in a stronger weighted form, bounding whole groups of eigenvalues including those of high multiplicity.",
+     "prerequisites": "Derivative of the normalized Laplacian L'(0); decomposition of u^T L'(0) u into (g_x-g_y)^2 and (g_x+g_y)^2 terms; spectrum of B in [-1,1]."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Spectral-subset bound on eigenspace-mean edge derivatives",
+     "statement": "Let $A$ be a symmetric nonnegative real $n\\times n$ matrix with zero diagonal whose support graph (edges $\\{i,j\\}$ with $A_{ij}>0$) is connected, and let $x\\ne y$. Let $L(t)=I-D(t)^{-1/2}A(t)D(t)^{-1/2}$, where $A(t)$ is $A$ with the entries $(x,y)$ and $(y,x)$ increased by $t$ and the degrees $d_i(t)=\\sum_j A(t)_{ij}$ are recomputed. For a distinct eigenvalue $\\lambda$ of $L(0)$ with multiplicity $k_\\lambda$ and orthogonal eigenprojection $P_\\lambda$, the edge derivative is $\\partial_{xy}\\lambda=\\frac1{k_\\lambda}\\frac{d}{dt}\\mathrm{tr}(P_\\lambda L(t))|_{t=0}$. Put $b_{xy}=\\frac{d_x+d_y-2A_{xy}}{2d_xd_y}$. Then for every set $S$ of eigenvalues, $\\left|\\sum_{\\lambda\\in S}k_\\lambda\\partial_{xy}\\lambda\\right|\\le b_{xy}$, and $\\sum_\\lambda k_\\lambda|\\partial_{xy}\\lambda|\\le 2b_{xy}$. (In Lean, $S$ is any finite set of reals with projections given; non-eigenvalues give a zero projection and contribute 0.)",
+     "motivation": "Albright et al. conjectured that the derivative of a normalized Laplacian eigenvalue (mean over its eigenspace) with respect to adding weight on a vertex pair never exceeds 1. A bound on whole groups of eigenvalues handles high multiplicity and gives a weighted, sharper form of that conjecture.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note). It resolves Conjecture 2.20 of Albright et al. (arXiv:2211.01495v2) and recovers their Theorem 2.12 for the full spectrum.",
+     "contribution": "The proof differentiates the normalized Laplacian and writes the quadratic form $u^TL'(0)u$ as a combination of two squared projections, $(g_x-g_y)^2$ and $(g_x+g_y)^2$. Summing these over the eigenprojections of any subset, and using that the spectrum of $D^{-1/2}AD^{-1/2}$ lies in $[-1,1]$, bounds the signed sum by $b_{xy}$. The total-variation bound follows by splitting into positive and negative derivatives."
+    },
+    "zh": {
+     "title": "特征空间均值边导数的谱子集上界",
+     "statement": "设 $A$ 为对称、非负、对角线为零的 $n\\times n$ 实矩阵，其支撑图（边 $\\{i,j\\}$ 满足 $A_{ij}>0$）连通，且 $x\\ne y$。令 $L(t)=I-D(t)^{-1/2}A(t)D(t)^{-1/2}$，其中 $A(t)$ 是把 $A$ 的 $(x,y)$ 与 $(y,x)$ 元素各增加 $t$ 所得，度 $d_i(t)=\\sum_j A(t)_{ij}$ 随之重新计算。对 $L(0)$ 的每个互异特征值 $\\lambda$（重数 $k_\\lambda$，正交特征投影 $P_\\lambda$），边导数为 $\\partial_{xy}\\lambda=\\frac1{k_\\lambda}\\frac{d}{dt}\\mathrm{tr}(P_\\lambda L(t))|_{t=0}$。记 $b_{xy}=\\frac{d_x+d_y-2A_{xy}}{2d_xd_y}$。则对任意特征值集合 $S$，$\\left|\\sum_{\\lambda\\in S}k_\\lambda\\partial_{xy}\\lambda\\right|\\le b_{xy}$，并且 $\\sum_\\lambda k_\\lambda|\\partial_{xy}\\lambda|\\le 2b_{xy}$。（在 Lean 中 $S$ 是任意给定投影的有限实数集；非特征值对应零投影，贡献为 0。）",
+     "motivation": "Albright 等人猜想：归一化 Laplacian 特征值（在其特征空间上取平均）关于在顶点对上增加权重的导数不超过 1。对整组特征值的界可以处理高重数情形，并给出该猜想带权的更强形式。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang（本文）证明。它解决了 Albright 等人（arXiv:2211.01495v2）的猜想 2.20，并在取全谱时恢复了他们的定理 2.12。",
+     "contribution": "证明先对归一化 Laplacian 求导，把二次型 $u^TL'(0)u$ 写成两个平方投影 $(g_x-g_y)^2$ 与 $(g_x+g_y)^2$ 的组合。对任意子集的特征投影求和，并利用 $D^{-1/2}AD^{-1/2}$ 的谱落在 $[-1,1]$ 内，得到带符号和不超过 $b_{xy}$。再把正、负导数分开，即得全变差界。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Main theorem; the other targets use or specialize it, and the proof needs the full quadratic-form decomposition.",
+     "zh": "这是主定理，其他目标都用到或特化它，证明需要完整的二次型分解。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean encoding matches the source. L(t)=1-D(t)^{-1/2}A(t)D(t)^{-1/2} with the (x,y) and (y,x) entries raised by t and degrees recomputed. The mean-derivative times multiplicity is k_lambda*partial = d/dt tr(P L(t)), with P the orthogonal eigenprojection. The bound b_xy=(d_x+d_y-2A_xy)/(2 d_x d_y) is transcribed exactly, as are the subset bound and the total-variation bound 2b_xy. The hypotheses (symmetric, nonnegative, zero diagonal, connected) are faithful and satisfiable, for example by P_3."
+   },
+   "provenance": {
+    "whole_key": "521762a7968853f3f7e0b6a8fa02308037e0bab82cc229d57a0ef493800291ee",
+    "child_key": "6498775341e2736568d024da3fcd4dd9239a781228c613b2365bdf5c2970c050",
+    "whole_proposal_sha256": "c74193bd8154590016db83a4c1b777234f8547c78934ac1283a6d82a20f2a884",
+    "whole_audit_sha256": "8bff32b81a4a720005cb3830ed96a6a937e5b63ed715be46df4a4da9f6a00b0c",
+    "proposal_sha256": "e3ffc02e98f7d8e211e4b6d3eb8acbf549f8c21aac485601c429397d77c59d9b",
+    "audit_sha256": "28af54def70f5c2821125ee42ddf0d86b34cf61b743b8fd644dec232378b3bf6"
+   }
+  },
+  {
+   "id": "direct-44a8334d502da6507e5ecc6a",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "758e75f1229c5acbab846a6e24cbca409f3f071a39aa7f95bd697d09b25eff96",
+    "bytes": 12766,
+    "locator": "quote_1: bytes 6214..6491 sha256 d36880b9c39c4418c6675ea1f0a5d85f7aacc0d0d8199dbefb697c77690c88c4"
+   },
+   "lean": "import Mathlib\n\n-- Weight matrix after increasing the pair (x,y) by c*t in both directions (source: Section 1).\nnoncomputable def pertWeight {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  A + Matrix.of fun i j => if (i = x ∧ j = y) ∨ (i = y ∧ j = x) then c * t else 0\n\n-- B(t) = D(t)^{-1/2} A(t) D(t)^{-1/2}, degrees recomputed from the perturbed weights.\nnoncomputable def symNorm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  Matrix.of fun i j => pertWeight A x y c t i j /\n    (Real.sqrt (∑ k, pertWeight A x y c t i k) * Real.sqrt (∑ k, pertWeight A x y c t j k))\n\n-- normalized Laplacian L(t) = I - B(t)\nnoncomputable def lapT {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  1 - symNorm A x y c t\n\n-- P is the orthogonal projection matrix onto the eigenspace of M at eigenvalue l.\ndef IsEigProj {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (l : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  P.transpose = P ∧ P * P = P ∧ M * P = l • P ∧ ∀ v : Fin n → ℝ, M.mulVec v = l • v → P.mulVec v = v\n\n-- symmetric nonnegative weights, zero diagonal, connected support graph\ndef IsWeightMat {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  A.IsSymm ∧ (∀ i j, 0 ≤ A i j) ∧ (∀ i, A i i = 0) ∧\n    (SimpleGraph.fromRel fun i j => 0 < A i j).Connected\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n), IsWeightMat A → x ≠ y →\n    A x y > 0 →\n    ∀ (l : ℝ) (P : Matrix (Fin n) (Fin n) ℝ), IsEigProj (lapT A x y (A x y) 0) l P →\n      0 < Module.finrank ℝ (Module.End.eigenspace (Matrix.toLin' (lapT A x y (A x y) 0)) l) →\n      |deriv (fun t => Matrix.trace (P * lapT A x y (A x y) t)) 0 /\n          (Module.finrank ℝ (Module.End.eigenspace (Matrix.toLin' (lapT A x y (A x y) 0)) l) : ℝ)|\n        ≤ 1 / (2 * (Module.finrank ℝ (Module.End.eigenspace (Matrix.toLin' (lapT A x y (A x y) 0)) l) : ℝ))\n",
+   "target_sha256": "28155307f9e28a9d5b076edbde1bf2bd097236e5cff631a1a4b1260dc9dce102",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "28155307f9e28a9d5b076edbde1bf2bd097236e5cff631a1a4b1260dc9dce102",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:49:32.512090300Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same normalized Laplacian L(t) with A_xy and A_yx replaced by w(1+t), w=A_xy>0, degrees recomputed; mean derivative (1/k) d/dt tr(P L(t)) at 0 as in c1.",
+     "domains": "A real symmetric nonnegative matrix with zero diagonal, x,y distinct, lambda real eigenvalue with multiplicity k>=1.",
+     "quantifiers": "For all connected weighted graphs A, all pairs x != y with A_xy>0, all eigenvalues lambda of multiplicity k: |mean derivative| <= 1/(2k).",
+     "assumptions": "A symmetric nonnegative, zero diagonal, connected; A_xy>0.",
+     "conclusions": "|(1/k) d/dt tr(P L(t))|_0| <= 1/(2k).",
+     "boundaries": "Requires positive weight w (multiplicative perturbation); w=0 would give no change.",
+     "nonvacuity": "Any connected graph with an edge, e.g. P_3 with weights 1.",
+     "why_useful": "Gives the bound for the multiplicative perturbation used in Section 4 of Albright et al.",
+     "prerequisites": "Theorem on subset bound (singleton case) and chain rule: the derivative is w times the unit-increase derivative; 2 w b_xy = p+q-2pq <= 1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Relative-weight derivative bound one over twice the multiplicity",
+     "statement": "Let $A$ be a connected weighted graph (symmetric, nonnegative, zero diagonal) and $x\\ne y$ with $w=A_{xy}>0$. Let $L(t)$ be the normalized Laplacian after $A_{xy}=A_{yx}$ is replaced by $w(1+t)$ and degrees are recomputed. If $\\lambda$ is an eigenvalue of $L(0)$ of multiplicity $k\\ge1$ with orthogonal eigenprojection $P$, then $\\left|\\frac1k\\frac{d}{dt}\\mathrm{tr}(PL(t))|_{t=0}\\right|\\le\\frac1{2k}$.",
+     "motivation": "This is the bound for the multiplicative perturbation of an existing edge weight, the setting used in Section 4 of Albright et al.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note), as a corollary of their subset bound, in the perturbation setting of Section 4 of Albright et al.",
+     "contribution": "The derivative for the multiplicative change is $w$ times the derivative for a unit additive change. Applying the singleton case of the subset bound gives a bound $w\\,b_{xy}$ on the sum over the eigenspace. One then checks $2wb_{xy}=p+q-2pq\\le1$ for $p=w/d_x$, $q=w/d_y$, which gives $1/(2k)$ after dividing by $k$."
+    },
+    "zh": {
+     "title": "相对权重导数界 1/(2k)",
+     "statement": "设 $A$ 为连通带权图（对称、非负、对角线为零），$x\\ne y$ 且 $w=A_{xy}>0$。令 $L(t)$ 为把 $A_{xy}=A_{yx}$ 换成 $w(1+t)$ 并重新计算度后的归一化 Laplacian。若 $\\lambda$ 是 $L(0)$ 的重数为 $k\\ge1$ 的特征值，$P$ 为其正交特征投影，则 $\\left|\\frac1k\\frac{d}{dt}\\mathrm{tr}(PL(t))|_{t=0}\\right|\\le\\frac1{2k}$。",
+     "motivation": "这是对已有边权做乘性扰动时的界，即 Albright 等人第 4 节所用的情形。",
+     "credit": "Haobo Ma 与 Wenlin Zhang（本文），作为其子集界的推论，处于 Albright 等人第 4 节的扰动设定中。",
+     "contribution": "乘性改变的导数等于单位加性改变导数的 $w$ 倍。应用子集界的单个特征值情形，得到特征空间上的和不超过 $w\\,b_{xy}$。再验证 $2wb_{xy}=p+q-2pq\\le1$（$p=w/d_x$，$q=w/d_y$），除以 $k$ 即得 $1/(2k)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the subset bound is available.",
+     "zh": "在子集界已知的前提下，这是一个简短的推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-26c7fed203623eefebdff873"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The perturbation A_xy -> A_xy + A_xy*t = w(1+t) is encoded by lapT with c = A x y, degrees recomputed, and requires A x y > 0 as in the source. The conclusion |(1/k) d/dt tr(P L(t))| <= 1/(2k) is exactly the corollary, with k the eigenspace dimension (required positive). Hypotheses are satisfiable, e.g. P_3 with unit weights."
+   },
+   "provenance": {
+    "whole_key": "521762a7968853f3f7e0b6a8fa02308037e0bab82cc229d57a0ef493800291ee",
+    "child_key": "3405cfeaf065b1978faa3c8816224e176e36d5393004ed0997cdc7928c5a9b83",
+    "whole_proposal_sha256": "c74193bd8154590016db83a4c1b777234f8547c78934ac1283a6d82a20f2a884",
+    "whole_audit_sha256": "8bff32b81a4a720005cb3830ed96a6a937e5b63ed715be46df4a4da9f6a00b0c",
+    "proposal_sha256": "d3f059345b03dfc3bbecde05f20a205dceb156a546644d387a98f64c774f61e9",
+    "audit_sha256": "06c959342033e4614b551a895de776bb8a4de7d4baa895041fe2510a526fdeeb"
+   }
+  },
+  {
+   "id": "direct-2c8614184660a907db64ef5a",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "758e75f1229c5acbab846a6e24cbca409f3f071a39aa7f95bd697d09b25eff96",
+    "bytes": 12766,
+    "locator": "quote_1: bytes 7557..8001 sha256 ca487dafc10003d72e9844837cd800d574d236d1fe2836c3381133fa94c39f38"
+   },
+   "lean": "import Mathlib\n\n-- Weight matrix after increasing the pair (x,y) by c*t in both directions (source: Section 1).\nnoncomputable def pertWeight {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  A + Matrix.of fun i j => if (i = x ∧ j = y) ∨ (i = y ∧ j = x) then c * t else 0\n\n-- B(t) = D(t)^{-1/2} A(t) D(t)^{-1/2}, degrees recomputed from the perturbed weights.\nnoncomputable def symNorm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  Matrix.of fun i j => pertWeight A x y c t i j /\n    (Real.sqrt (∑ k, pertWeight A x y c t i k) * Real.sqrt (∑ k, pertWeight A x y c t j k))\n\n-- normalized Laplacian L(t) = I - B(t)\nnoncomputable def lapT {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  1 - symNorm A x y c t\n\n-- P is the orthogonal projection matrix onto the eigenspace of M at eigenvalue l.\ndef IsEigProj {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (l : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  P.transpose = P ∧ P * P = P ∧ M * P = l • P ∧ ∀ v : Fin n → ℝ, M.mulVec v = l • v → P.mulVec v = v\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj], G.Connected →\n    ∀ x y : Fin n, x ≠ y →\n    ∀ (l : ℝ) (P : Matrix (Fin n) (Fin n) ℝ),\n      IsEigProj (lapT (G.adjMatrix ℝ) x y 1 0) l P →\n      0 < Module.finrank ℝ (Module.End.eigenspace (Matrix.toLin' (lapT (G.adjMatrix ℝ) x y 1 0)) l) →\n      let k : ℝ := (Module.finrank ℝ\n        (Module.End.eigenspace (Matrix.toLin' (lapT (G.adjMatrix ℝ) x y 1 0)) l) : ℝ)\n      let d : ℝ := deriv (fun t => Matrix.trace (P * lapT (G.adjMatrix ℝ) x y 1 t)) 0 / k\n      |d| ≤ 1 / k ∧\n      (d = 1 ↔\n        ((∃ a, (∀ v, G.Adj x v ↔ v = a) ∧ (∀ v, G.Adj y v ↔ v = a)) ∧ l = 1 ∧ k = 1) ∨\n        (l = 1 / 2 ∧ ∃ e : G ≃g SimpleGraph.pathGraph 4,\n          (e x = 0 ∧ e y = 3) ∨ (e x = 3 ∧ e y = 0))) ∧\n      (d = -1 ↔\n        (l = 2 ∧ ∃ e : G ≃g SimpleGraph.pathGraph 3,\n          (e x = 0 ∧ e y = 2) ∨ (e x = 2 ∧ e y = 0)) ∨\n        (l = 3 / 2 ∧ ∃ e : G ≃g SimpleGraph.pathGraph 4,\n          (e x = 0 ∧ e y = 3) ∨ (e x = 3 ∧ e y = 0)))\n",
+   "target_sha256": "ce9758410793fb602d82807f0b886459e23dce42980a87abb559eb8dfdae1020",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ce9758410793fb602d82807f0b886459e23dce42980a87abb559eb8dfdae1020",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:49:39.326466364Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Edge derivative partial_xy lambda=(1/k) d/dt tr(P L(t))|_0 with L(t) the normalized Laplacian after adding t to the weight of pair x,y (as in c1). P_n is the path graph on n vertices.",
+     "domains": "G a simple graph on Fin n, x,y vertices, lambda real eigenvalue of multiplicity k = dim eigenspace.",
+     "quantifiers": "For all connected simple graphs G, distinct x,y, eigenvalues lambda: |d| <= 1/k, and d=1 iff (x,y leaves with a common neighbour, lambda=1 simple) or (G=P_4, x,y ends, lambda=1/2); d=-1 iff (G=P_3, ends, lambda=2) or (G=P_4, ends, lambda=3/2).",
+     "assumptions": "G connected, simple, unweighted (adjacency matrix 0/1); x != y (adjacent or not).",
+     "conclusions": "|partial_xy lambda| <= 1/k and exactly the stated equality cases give derivative 1 or -1.",
+     "boundaries": "x,y may be adjacent (then the weight becomes 2; the proof shows equality forces nonadjacent leaves). In the leaf case P_3 with lambda=1 is included.",
+     "nonvacuity": "P_3 ends with lambda=1 gives derivative 1 and lambda=2 gives -1 (paper's final paragraph of the proof); P_4 ends give both 1/2 -> 1 and 3/2 -> -1.",
+     "why_useful": "Resolves the conjecture of Albright et al. that max derivative is 1 and shows exactly when both extremes are attained.",
+     "prerequisites": "Singleton case of the subset bound (c1) with d_x,d_y>=1, and the split formula 2k d = (1+s)||P h_-||^2-(1-s)||P h_+||^2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unweighted edge derivative bound one over multiplicity, with equality cases at plus and minus one",
+     "statement": "Let $G$ be a finite connected simple graph with adjacency matrix $A$, $x\\ne y$ vertices (adjacent or not), $\\lambda$ an eigenvalue of the normalized Laplacian of multiplicity $k$ with eigenprojection $P$, and $d=\\frac1k\\frac{d}{dt}\\mathrm{tr}(PL(t))|_{t=0}$ where $L(t)$ is obtained by adding $t$ to the weight of the pair $x,y$ (degrees recomputed). Then $|d|\\le 1/k$. Moreover $d=1$ iff either $x,y$ are leaves with a common neighbour, $\\lambda=1$ and $k=1$, or $G\\cong P_4$ with $x,y$ its ends and $\\lambda=1/2$. And $d=-1$ iff either $G\\cong P_3$ with $x,y$ its ends and $\\lambda=2$, or $G\\cong P_4$ with $x,y$ its ends and $\\lambda=3/2$. ($P_n$ is the path on $n$ vertices.)",
+     "motivation": "Albright et al. conjectured that the maximum edge derivative of a normalized Laplacian eigenvalue on connected simple graphs is 1. This result proves that and shows exactly when both extremes $\\pm1$ are attained.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang (this note), answering Conjecture 2.20 of Albright et al. (arXiv:2211.01495v2).",
+     "contribution": "It applies the singleton case of the subset bound with $d_x,d_y\\ge1$, together with a split formula $2kd=(1+s)\\|Ph_-\\|^2-(1-s)\\|Ph_+\\|^2$, to get $|d|\\le1/k$. Tracking when each term can reach equality forces the vertices into the listed leaf and path configurations. The converses are checked directly on $P_3$ and $P_4$."
+    },
+    "zh": {
+     "title": "无权图的边导数界 1/k 及取 1 与 −1 的等号情形",
+     "statement": "设 $G$ 为有限连通简单图，邻接矩阵为 $A$，$x\\ne y$ 为顶点（可相邻也可不相邻），$\\lambda$ 为归一化 Laplacian 的重数为 $k$ 的特征值，$P$ 为其特征投影，$d=\\frac1k\\frac{d}{dt}\\mathrm{tr}(PL(t))|_{t=0}$，其中 $L(t)$ 由对顶点对 $x,y$ 的权重加上 $t$（并重新计算度）得到。则 $|d|\\le 1/k$。并且 $d=1$ 当且仅当：$x,y$ 是有公共邻点的叶子且 $\\lambda=1$、$k=1$；或 $G\\cong P_4$，$x,y$ 为其两端且 $\\lambda=1/2$。$d=-1$ 当且仅当：$G\\cong P_3$，$x,y$ 为其两端且 $\\lambda=2$；或 $G\\cong P_4$，$x,y$ 为其两端且 $\\lambda=3/2$。（$P_n$ 为 $n$ 个顶点的路径。）",
+     "motivation": "Albright 等人猜想连通简单图上归一化 Laplacian 特征值的最大边导数为 1。该结果证明了这一点，并精确给出 $\\pm1$ 两个极值何时取到。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang（本文）证明，回答了 Albright 等人（arXiv:2211.01495v2）的猜想 2.20。",
+     "contribution": "利用子集界的单个特征值情形（$d_x,d_y\\ge1$）以及分裂公式 $2kd=(1+s)\\|Ph_-\\|^2-(1-s)\\|Ph_+\\|^2$，得到 $|d|\\le1/k$。分析各项取等号的条件，迫使顶点落入所列的叶子与路径构型。逆命题直接在 $P_3$ 与 $P_4$ 上验证。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The most concrete target: explicit small graphs and a clean bound, with the unweighted case approachable by hand.",
+     "zh": "该目标最具体：涉及明确的小图和简洁的界，无权情形可手工处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-26c7fed203623eefebdff873"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement gives |d|<=1/k together with iff characterizations of d=1 and d=-1, using the adjacency matrix of a connected simple graph and x != y. The d=1 cases are leaves with a unique common neighbour with l=1 and k=1, or ends of P_4 with l=1/2. The d=-1 cases are ends of P_3 with l=2, or ends of P_4 with l=3/2. This matches the table row by row. Paths are encoded as graph isomorphisms sending {x,y} to the end vertices, which is faithful. The iff direction is what 'exactly the cases' means, and the converses are proved in the source."
+   },
+   "provenance": {
+    "whole_key": "521762a7968853f3f7e0b6a8fa02308037e0bab82cc229d57a0ef493800291ee",
+    "child_key": "597addebab05d55aefb5b5eb9d9cb03493afcb5c73f29193dd2de3ebbedd8ec6",
+    "whole_proposal_sha256": "c74193bd8154590016db83a4c1b777234f8547c78934ac1283a6d82a20f2a884",
+    "whole_audit_sha256": "8bff32b81a4a720005cb3830ed96a6a937e5b63ed715be46df4a4da9f6a00b0c",
+    "proposal_sha256": "139e5ed9c7f7760cab72ac44f9d99c200029d89fc3cdd41274ee665f032a8b53",
+    "audit_sha256": "6d98e4f0d3350be843310b98a803f98c02c4ed223b437ed142c46213bd85fa83"
+   }
+  },
+  {
+   "id": "direct-f082fe68c6f7588e064ecfcb",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "758e75f1229c5acbab846a6e24cbca409f3f071a39aa7f95bd697d09b25eff96",
+    "bytes": 12766,
+    "locator": "quote_1: bytes 10159..10691 sha256 3afd0448e8516e7ce67d5b76b61836f3dd1fb7b0c6a814b7a37e4e38fc3c8f24"
+   },
+   "lean": "import Mathlib\n\n-- Weight matrix after increasing the pair (x,y) by c*t in both directions (source: Section 1).\nnoncomputable def pertWeight {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  A + Matrix.of fun i j => if (i = x ∧ j = y) ∨ (i = y ∧ j = x) then c * t else 0\n\n-- B(t) = D(t)^{-1/2} A(t) D(t)^{-1/2}, degrees recomputed from the perturbed weights.\nnoncomputable def symNorm {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n) (c t : ℝ) :\n    Matrix (Fin n) (Fin n) ℝ :=\n  Matrix.of fun i j => pertWeight A x y c t i j /\n    (Real.sqrt (∑ k, pertWeight A x y c t i k) * Real.sqrt (∑ k, pertWeight A x y c t j k))\n\n-- P is the orthogonal projection matrix onto the eigenspace of M at eigenvalue l.\ndef IsEigProj {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (l : ℝ) (P : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  P.transpose = P ∧ P * P = P ∧ M * P = l • P ∧ ∀ v : Fin n → ℝ, M.mulVec v = l • v → P.mulVec v = v\n\n-- symmetric nonnegative weights, zero diagonal, connected support graph\ndef IsWeightMat {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  A.IsSymm ∧ (∀ i j, 0 ≤ A i j) ∧ (∀ i, A i i = 0) ∧\n    (SimpleGraph.fromRel fun i j => 0 < A i j).Connected\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (x y : Fin n), IsWeightMat A → x ≠ y →\n    ∀ (mu : ℝ) (k : ℕ) (u : Fin k → Fin n → ℝ) (P : Matrix (Fin n) (Fin n) ℝ),\n      IsEigProj (symNorm A x y 1 0) mu P →\n      Module.finrank ℝ (Module.End.eigenspace (Matrix.toLin'\n        (Matrix.diagonal (fun i => (∑ j, A i j)⁻¹) * A)) mu) = k →\n      0 < k →\n      (∀ i, (Matrix.diagonal (fun i => (∑ j, A i j)⁻¹) * A).mulVec (u i) = mu • u i) →\n      (∀ i i', ∑ j, (∑ m, A j m) * u i j * u i' j = if i = i' then 1 else 0) →\n      deriv (fun t => Matrix.trace (P * symNorm A x y 1 t)) 0 / (k : ℝ) =\n        (1 / (k : ℝ)) * ∑ i, (2 * u i x * u i y - mu * ((u i x) ^ 2 + (u i y) ^ 2))\n",
+   "target_sha256": "46ab5b3bf86758c57d9d23629db525fd89fb1a17f2676479a4f5c6bdf76b0e8f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "46ab5b3bf86758c57d9d23629db525fd89fb1a17f2676479a4f5c6bdf76b0e8f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:49:45.949037234Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Mean derivative of mu: (1/k) d/dt tr(P B(t))|_0 where B(t)=D(t)^{-1/2}A(t)D(t)^{-1/2} (the symmetric representative of D^{-1}A) and P the orthogonal projection onto the eigenspace of B(0) at mu.",
+     "domains": "A real n x n weight matrix, mu real, k natural, u_i real vectors.",
+     "quantifiers": "For all connected weighted graphs A, distinct x,y, eigenvalue mu of D^{-1}A with multiplicity k, all D-orthonormal real bases u_1..u_k of its eigenspace: partial mu equals the displayed formula.",
+     "assumptions": "A symmetric nonnegative zero-diagonal connected; u_i eigenvectors of D^{-1}A for mu with sum_j d_j u_{i,j} u_{i',j} = delta; k = dim of the eigenspace.",
+     "conclusions": "(1/k) d/dt tr(P B(t))|_0 = (1/k) sum_i [2 u_{i,x}u_{i,y} - mu (u_{i,x}^2+u_{i,y}^2)].",
+     "boundaries": "k>=1; formula independent of the chosen basis.",
+     "nonvacuity": "P_3 ends with mu=0 (derivative -1 in the paper's example) satisfies all hypotheses.",
+     "why_useful": "Transfers the eigenvalue-derivative formula to random-walk transition matrices (reversible walks).",
+     "prerequisites": "Similarity u -> D^{1/2}u, B(t)=I-L(t), and the quadratic form calculation in the subset-bound proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Mean derivative of a random-walk transition eigenvalue",
+     "statement": "Let $A$ be a connected weighted graph (symmetric, nonnegative, zero diagonal) with degree matrix $D$, $x\\ne y$, and $\\mu$ an eigenvalue of $D^{-1}A$ of multiplicity $k\\ge1$. Let $u_1,\\dots,u_k$ be a real basis of right eigenvectors orthonormal for $u^TDv$. Let $B(t)=D(t)^{-1/2}A(t)D(t)^{-1/2}$ be the symmetric representative after adding $t$ to the pair $x,y$, and $P$ the orthogonal projection onto the $\\mu$-eigenspace of $B(0)$. Then the mean derivative is $\\frac1k\\frac{d}{dt}\\mathrm{tr}(PB(t))|_{t=0}=\\frac1k\\sum_{i=1}^k\\left[2u_{i,x}u_{i,y}-\\mu(u_{i,x}^2+u_{i,y}^2)\\right]$.",
+     "motivation": "It transfers the eigenvalue-derivative formula from the normalized Laplacian to the transition matrix of the reversible random walk.",
+     "credit": "Haobo Ma and Wenlin Zhang (this note), following Section 4 of Albright et al. and the quadratic-form computation in their main theorem.",
+     "contribution": "The transition matrix is similar to $B=I-L$ via $u\\mapsto D^{1/2}u$, so eigenvectors of $D^{-1}A$ correspond to eigenvectors of $B$. The derivative of the quadratic form from the subset-bound proof, with the sign reversed because $B=I-L$, gives the displayed expression term by term."
+    },
+    "zh": {
+     "title": "随机游走转移矩阵特征值的平均导数",
+     "statement": "设 $A$ 为连通带权图（对称、非负、对角线为零），度矩阵为 $D$，$x\\ne y$，$\\mu$ 为 $D^{-1}A$ 的重数为 $k\\ge1$ 的特征值。设 $u_1,\\dots,u_k$ 是关于内积 $u^TDv$ 标准正交的右特征向量实基。令 $B(t)=D(t)^{-1/2}A(t)D(t)^{-1/2}$ 为对顶点对 $x,y$ 加上 $t$ 后的对称代表，$P$ 为 $B(0)$ 的 $\\mu$-特征空间上的正交投影。则平均导数为 $\\frac1k\\frac{d}{dt}\\mathrm{tr}(PB(t))|_{t=0}=\\frac1k\\sum_{i=1}^k\\left[2u_{i,x}u_{i,y}-\\mu(u_{i,x}^2+u_{i,y}^2)\\right]$。",
+     "motivation": "它把特征值导数公式从归一化 Laplacian 推广到可逆随机游走的转移矩阵。",
+     "credit": "Haobo Ma 与 Wenlin Zhang（本文），沿用 Albright 等人第 4 节以及其主定理中的二次型计算。",
+     "contribution": "转移矩阵通过 $u\\mapsto D^{1/2}u$ 与 $B=I-L$ 相似，故 $D^{-1}A$ 的特征向量对应 $B$ 的特征向量。把子集界证明中二次型的导数取反号（因 $B=I-L$），即逐项得到所给表达式。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A direct computation, independent of the inequalities; a good second target.",
+     "zh": "这是与不等式无关的直接计算，适合作为第二个目标。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-26c7fed203623eefebdff873"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement takes the symmetric representative B(t) and its fixed-eigenspace projection P at B(0). It takes k as the dimension of the D^{-1}A eigenspace, and u_i as D-orthonormal eigenvectors of D^{-1}A. It concludes deriv tr(P B(t))/k = (1/k) sum_i [2u_ix u_iy - mu(u_ix^2+u_iy^2)]. The sign and the identification g_i=u_i agree with the source's derivation, since B=I-L reverses the sign relative to L. Hypotheses are satisfiable, e.g. P_3 with mu=0."
+   },
+   "provenance": {
+    "whole_key": "521762a7968853f3f7e0b6a8fa02308037e0bab82cc229d57a0ef493800291ee",
+    "child_key": "ad614d8376ad5fe65b689aef40a6aaec09e58355a61cdccc2745ce717bcccb64",
+    "whole_proposal_sha256": "c74193bd8154590016db83a4c1b777234f8547c78934ac1283a6d82a20f2a884",
+    "whole_audit_sha256": "8bff32b81a4a720005cb3830ed96a6a937e5b63ed715be46df4a4da9f6a00b0c",
+    "proposal_sha256": "a176832426f98997f122577330af731f46a4ba67a0f6cc0af9de7ee497fe3938",
+    "audit_sha256": "cf763e6e5a985466c3a9635539d8f1686791cc900692ae94b768c9bfd86b61e0"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

@@ -1,0 +1,374 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "op-alr2606sparse",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25470563-when-24-arcs-are-sharp-in-the-aceska-lort-ripperger-sparsity-conjecture-an",
+  "revision": "002fbdb3a817d651ede4a46267a52b1c647c6845",
+  "tree": "e9ea30c5d21793391140fc8b87fd50ed62b9d755"
+ },
+ "archive_sha256": "50c771888a1d2aff536be46b134334133d911cdcf4e5a086d6ff96739103de6e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25470563\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25470564\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8763, \"sha256\": \"50c771888a1d2aff536be46b134334133d911cdcf4e5a086d6ff96739103de6e\", \"url\": \"/api/v1/collected-papers/op-alr2606sparse/files/source?version=1\"}, \"work\": \"op-alr2606sparse\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-8c931e24caf1b1a61cfb4a15",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "c942c0685556331569523912fd776001d96f003742e97a6d0a46d719793e6585",
+    "bytes": 14464,
+    "locator": "quote_1: bytes 3462..3698 sha256 080970d757cb58d8b014f35679489b381fa13dca973fe377853bf5d46059d25c"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Number of arcs of an orientation `G` on vertices (= labels) `1..n`. -/\nnoncomputable def arcCount (n : ℕ) (G : ℕ → ℕ → Prop) : ℕ :=\n  ((Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter (fun p => G p.1 p.2)).card\n\nopen Classical in\n/-- Underlying degree of the vertex labelled `v`. -/\nnoncomputable def deg (n : ℕ) (G : ℕ → ℕ → Prop) (v : ℕ) : ℕ :=\n  ((Finset.Icc 1 n).filter (fun u => G u v ∨ G v u)).card\n\nopen Classical in\n/-- Weight `w(v) = ∑_{u→v} f(u) - ∑_{v→u} f(u)`; vertices are identified with their labels. -/\nnoncomputable def wt (n : ℕ) (G : ℕ → ℕ → Prop) (v : ℕ) : ℤ :=\n  (∑ u ∈ (Finset.Icc 1 n).filter (fun u => G u v), (u : ℤ)) -\n    ∑ u ∈ (Finset.Icc 1 n).filter (fun u => G v u), (u : ℤ)\n\n/-- DDMOG on `n` vertices; the labelling bijection onto `{1..n}` is used to name the vertices:\n`G u v` means an arc `u → v`; oriented simple graph; all weights are equal. -/\ndef IsDDM (n : ℕ) (G : ℕ → ℕ → Prop) : Prop :=\n  (∀ u v, G u v → u ∈ Finset.Icc 1 n ∧ v ∈ Finset.Icc 1 n ∧ ¬ G v u) ∧\n  ∃ c : ℤ, ∀ v ∈ Finset.Icc 1 n, wt n G v = c\n\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, n % 4 = 2 → ∀ G : ℕ → ℕ → Prop, IsDDM n G →\n    (∀ v ∈ Finset.Icc 1 n, 0 < deg n G v) →\n    (3 * n + 2 ≤ 2 * arcCount n G ∧\n      (2 * arcCount n G = 3 * n + 2 →\n        ∃ a ∈ Finset.Icc 1 n, ∃ c ∈ Finset.Icc 1 n, a ≠ c ∧ deg n G a = 4 ∧ deg n G c = 4 ∧\n          a % 2 ≠ c % 2 ∧\n          ∀ v ∈ Finset.Icc 1 n, v ≠ a → v ≠ c → deg n G v = 3))\n",
+   "target_sha256": "3f14b96dcf2502c8d873d5a7126553037b0319bc9f2cd8ae03e2c4e8ab3de6e7",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3f14b96dcf2502c8d873d5a7126553037b0319bc9f2cd8ae03e2c4e8ab3de6e7",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:58:41.989378178Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A DDMOG is an orientation of a finite simple graph with a bijection f from the vertices to {1,...,n} such that w(v)=sum_{u->v} f(u) - sum_{v->u} f(u) is the same for all v. Degree is the degree in the underlying graph. In Lean, vertices are identified with their labels 1..n and the orientation is a relation G on labels; IsDDM encodes asymmetry (no loops, no 2-cycles), support in 1..n, and equal weights.",
+     "domains": "n a natural number with n ≡ 2 (mod 4); the DDMOG on n vertices labelled 1..n.",
+     "quantifiers": "For all n ≡ 2 mod 4 and all DDMOGs on n vertices without isolated vertices: (number of arcs m satisfies 2m >= 3n+2) and (if 2m = 3n+2 then there exist two distinct vertices of degree 4 with labels of opposite parity and all other vertices have degree 3).",
+     "assumptions": "The graph is a DDMOG, n ≡ 2 mod 4, no isolated vertices. Connectivity is not assumed.",
+     "conclusions": "m >= 3n/2+1; at equality exactly two vertices have degree four, with labels of opposite parity, and all others have degree three.",
+     "boundaries": "Equality case included and described. Small n such as 2 are covered (possibly vacuous). Disconnected graphs without isolates are included.",
+     "nonvacuity": "The paper exhibits a 22-arc connected DDMOG of order 14 (G_22, Table 1, from Aceska et al.), where 14 ≡ 2 mod 4 and 22 = 3*14/2+1, so the equality case is realised.",
+     "why_useful": "It gives the sharp unrestricted bound on order 14 (22 arcs) and is the base of the sharper bound for weighted sums.",
+     "prerequisites": "Every nonisolated vertex has degree at least 3 (Altman et al., Property 1). A parity argument on neighbourhood label sums, refined from Aceska–Lort–Ripperger–Wilcher."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Arc lower bound for difference distance magic oriented graphs of order congruent to 2 mod 4",
+     "statement": "A difference distance magic oriented graph (DDMOG) of order $n$ is an orientation of a finite simple graph with a bijective labelling $f$ of the vertices by $\\{1,\\dots,n\\}$ such that the weight $w(v)=\\sum_{u\\to v}f(u)-\\sum_{v\\to u}f(u)$ is the same for every vertex $v$. Let $n\\equiv2\\pmod4$ and let $G$ be a DDMOG of order $n$ with no isolated vertices (connectivity is not assumed), with $m$ arcs. Then $m\\ge 3n/2+1$ (i.e. $2m\\ge3n+2$). If equality holds, there are exactly two vertices of degree 4, their labels have opposite parity, and every other vertex has degree 3.",
+     "motivation": "Sparse DDMOGs are the subject of the Aceska–Lort–Ripperger sparsity conjecture. Each non-isolated vertex has degree at least 3, giving $m\\ge3n/2$; a parity refinement shows this is not attainable when $n\\equiv2\\pmod 4$, and the sharp bound gives 22 arcs at order 14.",
+     "credit": "Proved by Ma and Zhang, refining a parity argument of Aceska–Lort–Ripperger–Wilcher; the paper notes that Holter announced the parity bound earlier, and it uses the degree-at-least-3 property (Property 1) of Altman et al.",
+     "contribution": "The proof combines the degree bound with a parity argument on neighbourhood label sums, which excludes all vertices having degree 3 when $n\\equiv2\\pmod4$. At equality it forces exactly two degree-4 vertices of opposite label parity. The bound is attained at order 14 by a 22-arc example."
+    },
+    "zh": {
+     "title": "模 4 余 2 阶差分距离幻方有向图的弧数下界",
+     "statement": "$n$ 阶差分距离幻方有向图（DDMOG）是有限简单图的一个定向，配以顶点到 $\\{1,\\dots,n\\}$ 的双射标号 $f$，使得每个顶点 $v$ 的权 $w(v)=\\sum_{u\\to v}f(u)-\\sum_{v\\to u}f(u)$ 都相同。设 $n\\equiv2\\pmod4$，$G$ 为 $n$ 阶、无孤立点、有 $m$ 条弧的 DDMOG（不假定连通）。则 $m\\ge 3n/2+1$（即 $2m\\ge3n+2$）。若取等号，则恰有两个顶点度为 4，其标号奇偶性相反，其余顶点度均为 3。",
+     "motivation": "稀疏 DDMOG 是 Aceska–Lort–Ripperger 稀疏性猜想的主题。非孤立点度至少为 3，故 $m\\ge3n/2$；奇偶性精细化表明当 $n\\equiv2\\pmod4$ 时该界不可达，由此得到 14 阶时 22 条弧这一尖锐下界。",
+     "credit": "由 Ma 与 Zhang 证明，改进了 Aceska–Lort–Ripperger–Wilcher 的奇偶论证；论文指出 Holter 此前已宣布该奇偶界，并使用了 Altman 等人的度至少为 3 的性质（Property 1）。",
+     "contribution": "证明将度数下界与邻域标号和的奇偶论证结合，排除 $n\\equiv2\\pmod4$ 时所有顶点度均为 3 的情形；取等时迫使恰有两个标号奇偶性相反的 4 度顶点。该界在 14 阶由一个 22 条弧的例子达到。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained parity and degree argument that needs no weighted-sum machinery.",
+     "zh": "这是自包含的奇偶与度数论证，不需要加权和的构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsDDM encodes an oriented simple graph on labels 1..n (support in Icc 1 n, asymmetry) with constant weight, which is exactly the DDMOG definition with vertices named by labels. The hypotheses n%4=2 and no isolated vertices (0<deg) match the Lemma, connectivity is not assumed (as in the source), and 3n+2 ≤ 2m is the exact integer form of m ≥ 3n/2+1. The equality case (two distinct degree-4 vertices of opposite label parity, all others degree 3) matches the source statement; ℕ subtraction is not used and weights are computed in ℤ."
+   },
+   "provenance": {
+    "whole_key": "49bd6b2f994a31872d3446896a48e41de9a7a9022aa7fb14583dc2622237211e",
+    "child_key": "ca5dd0c191ac73b055db5ea3716f5eca31b10af40923df491e11c6adfe2306a0",
+    "whole_proposal_sha256": "54ec4cf5b18c66d1dcdf100f798da77490b0026693adfffc0d0bdf992ac13122",
+    "whole_audit_sha256": "74b701a787d699b8a48bbdba4eeee66a309a9627032ebc9e69eb7796387afe4c",
+    "proposal_sha256": "71472cf2acca9ab38cc5db753b06b51fd4b70d2c1175a86b1acee65b9439271a",
+    "audit_sha256": "55036f7b687e61d0b05f5ba81910157536dda7e0d9e3f29a61cf448510fbc437"
+   }
+  },
+  {
+   "id": "direct-c29187a26c758dded1732720",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "c942c0685556331569523912fd776001d96f003742e97a6d0a46d719793e6585",
+    "bytes": 14464,
+    "locator": "quote_1: bytes 4959..5254 sha256 555da1f157aa20a05e55c8f24e9aeb6e9d89144faffd9f735a20ad003851288f"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Number of arcs of an orientation `G` on vertices (= labels) `1..n`. -/\nnoncomputable def arcCount (n : ℕ) (G : ℕ → ℕ → Prop) : ℕ :=\n  ((Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter (fun p => G p.1 p.2)).card\n\nopen Classical in\n/-- Weight `w(v) = ∑_{u→v} f(u) - ∑_{v→u} f(u)`; vertices are identified with their labels. -/\nnoncomputable def wt (n : ℕ) (G : ℕ → ℕ → Prop) (v : ℕ) : ℤ :=\n  (∑ u ∈ (Finset.Icc 1 n).filter (fun u => G u v), (u : ℤ)) -\n    ∑ u ∈ (Finset.Icc 1 n).filter (fun u => G v u), (u : ℤ)\n\n/-- DDMOG on `n` vertices; the labelling bijection onto `{1..n}` is used to name the vertices. -/\ndef IsDDM (n : ℕ) (G : ℕ → ℕ → Prop) : Prop :=\n  (∀ u v, G u v → u ∈ Finset.Icc 1 n ∧ v ∈ Finset.Icc 1 n ∧ ¬ G v u) ∧\n  ∃ c : ℤ, ∀ v ∈ Finset.Icc 1 n, wt n G v = c\n\n/-- Connectivity of the underlying graph. -/\ndef IsConn (n : ℕ) (G : ℕ → ℕ → Prop) : Prop :=\n  ∀ u ∈ Finset.Icc 1 n, ∀ v ∈ Finset.Icc 1 n,\n    Relation.ReflTransGen (fun a b => G a b ∨ G b a) u v\n\nopen Classical in\n/-- `w_x` = predecessor label minus successor label of the new vertex `x`\n(cycle successor map `σ` on the new labels `b+1..b+k`). -/\nnoncomputable def wj (b k : ℕ) (σ : ℕ → ℕ) (x : ℕ) : ℤ :=\n  (∑ y ∈ (Finset.Icc (b+1) (b+k)).filter (fun y => σ y = x), (y : ℤ)) - (σ x : ℤ)\n\n/-- Label-preserving unshifted weighted sum of the base `B` (order `b`) with a nonempty disjoint\nunion of directed cycles (successor `σ`) on labels `b+1..b+k`, each of length ≥ 3,\nwith `0 < |w_x| ≤ b`, joined to base vertex `|w_x|` (arc out of `x` if `w_x > 0`, into `x` else). -/\ndef WSum (b k : ℕ) (B G : ℕ → ℕ → Prop) (σ : ℕ → ℕ) : Prop :=\n  1 ≤ k ∧\n  Set.BijOn σ (Finset.Icc (b+1) (b+k) : Set ℕ) (Finset.Icc (b+1) (b+k) : Set ℕ) ∧\n  (∀ x ∈ Finset.Icc (b+1) (b+k), σ x ≠ x ∧ σ (σ x) ≠ x) ∧\n  (∀ x ∈ Finset.Icc (b+1) (b+k), 0 < (wj b k σ x).natAbs ∧ (wj b k σ x).natAbs ≤ b) ∧\n  ∀ u v, G u v ↔\n    (B u v ∨\n     (u ∈ Finset.Icc (b+1) (b+k) ∧ v = σ u) ∨\n     (u ∈ Finset.Icc (b+1) (b+k) ∧ 0 < wj b k σ u ∧ v = (wj b k σ u).natAbs) ∨\n     (v ∈ Finset.Icc (b+1) (b+k) ∧ wj b k σ v < 0 ∧ u = (wj b k σ v).natAbs))\n\ndef wishpool_target_prop : Prop :=\n  ∀ b k : ℕ, ∀ B G : ℕ → ℕ → Prop, ∀ σ : ℕ → ℕ,\n    1 ≤ b → IsDDM b B → WSum b k B G σ → IsDDM (b + k) G → IsConn (b + k) G →\n    (b + k) % 4 = 2 →\n    ((∃ u v, B u v) → 3 * (b + k) + 6 ≤ 2 * arcCount (b + k) G) ∧\n    ((¬ ∃ u v, B u v) → (b + k) ∉ ({6, 10, 22, 26, 38, 42, 54} : Finset ℕ) →\n      3 * (b + k) + 6 ≤ 2 * arcCount (b + k) G)\n",
+   "target_sha256": "416463752acbe800abcb416a0c05002512db273b78588d8ec3683ef39e2f6a91",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "416463752acbe800abcb416a0c05002512db273b78588d8ec3683ef39e2f6a91",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:58:48.417442733Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Unshifted label-preserving weighted sum: keep a DDM labelling 1..b of a nonempty base; label a nonempty disjoint union of directed cycles (length ≥3) by b+1..b+k; at each new vertex x, w_x = (predecessor label) - (successor label), a nonzero integer; require |w_x| ≤ b; join x to the base vertex labelled |w_x|, directing the arc out of x if w_x>0 and into x otherwise; require the whole result to be a DDMOG (base vertices remain balanced). Different cycle lengths and isolated base vertices are allowed. In Lean this is WSum with the successor permutation σ on b+1..b+k.",
+     "domains": "b ≥ 1, k ≥ 1 naturals, n=b+k; B the base orientation on labels 1..b; σ the cycle successor map on b+1..b+k; G the resulting orientation on 1..n.",
+     "quantifiers": "For all base orders b, cycle vertex counts k, bases B, cycle structures σ and results G such that G is a connected DDMOG arising as the weighted sum and b+k ≡ 2 mod 4: if B has an arc then 2m >= 3n+6; if B is edgeless and n is not in {6,10,22,26,38,42,54} then 2m >= 3n+6, where m is the arc count of G.",
+     "assumptions": "G connected DDMOG of order n ≡ 2 mod 4, obtained as the weighted sum of a nonempty DDMOG base and directed cycles as above.",
+     "conclusions": "At least 3n/2+3 arcs, for a base with an edge; and also for an edgeless base except for n in the finite exceptional list.",
+     "boundaries": "Edgeless base (all base vertices isolated) is treated separately with exceptions n in {6,10,22,26,38,42,54}; the exception list is only an excluded set of orders, not a claim that bound fails there.",
+     "nonvacuity": "The paper's 24-arc connected 14-vertex example (Figure 6 of Aceska–Lort–Ripperger, base two isolated vertices 1,2 and cycles (3,4,5),(7,6,8),(10,9,11),(12,13,14)) is a weighted sum with n=14≡2 mod 4 (an exception order is not 14), and attains 24 = 3*14/2+3, so hypotheses are satisfiable and the bound is sharp.",
+     "why_useful": "Shows that this construction cannot reach the degree/parity bound, explaining why the Aceska–Lort–Ripperger 14-vertex conjecture (24 arcs) stops short of the true minimum 22.",
+     "prerequisites": "Lemma 1 (c1); the weighted-sum construction (Aceska et al. Def 5.2, Thm 5.3); a triple-counting inequality k >= b+(5t+1)/2; a related observation of Aceska–Lort–Ripperger–Wilcher Cor 2.9."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Arc lower bound for weighted sums of a DDMOG with directed cycles",
+     "statement": "A DDMOG of order $n$ is an orientation of a finite simple graph with a bijective labelling $f$ by $\\{1,\\dots,n\\}$ such that $w(v)=\\sum_{u\\to v}f(u)-\\sum_{v\\to u}f(u)$ is the same for all vertices. In the (unshifted) label-preserving weighted sum, one keeps a DDMOG base labelled $1,\\dots,b$ ($b\\ge1$), labels a nonempty disjoint union of directed cycles of length $\\ge3$ by $b+1,\\dots,b+k$, and at each new vertex $x$ sets $w_x=$ (label of predecessor) $-$ (label of successor), which must be nonzero with $|w_x|\\le b$. Then $x$ is joined to the base vertex labelled $|w_x|$, with the arc directed out of $x$ if $w_x>0$ and into $x$ if $w_x<0$; the result must be a DDMOG. Let $G$ be a connected DDMOG of order $n=b+k\\equiv2\\pmod4$ obtained as such a weighted sum, with $m$ arcs. If the base has an arc, then $m\\ge3n/2+3$ (i.e. $2m\\ge3n+6$). If the base is edgeless, the same bound holds unless $n\\in\\{6,10,22,26,38,42,54\\}$.",
+     "motivation": "It explains why the 24-arc fourteen-vertex example of Aceska–Lort–Ripperger is sharp for this construction although 22 arcs are possible in general: the construction cannot reach the degree-and-parity bound.",
+     "credit": "Proved by Ma and Zhang, building on the weighted-sum construction of Aceska et al., the Aceska–Lort–Ripperger conjecture, and a triple observation also appearing as Corollary 2.9 of Aceska–Lort–Ripperger–Wilcher.",
+     "contribution": "The proof counts disjoint triples of labels to obtain an inequality of the form $k\\ge b+(5t+1)/2$, and combines it with the lower bound for general DDMOGs of order $2$ mod $4$. The edgeless base case is treated separately and leaves the finite list of orders above as exceptions to the stated bound. The 24-arc order-14 example shows sharpness."
+    },
+    "zh": {
+     "title": "DDMOG 与有向圈的加权和的弧数下界",
+     "statement": "$n$ 阶 DDMOG 是有限简单图的一个定向，配以顶点到 $\\{1,\\dots,n\\}$ 的双射标号 $f$，使 $w(v)=\\sum_{u\\to v}f(u)-\\sum_{v\\to u}f(u)$ 对所有顶点相同。（未平移的）保标号加权和：保留以 $1,\\dots,b$ 标号的 DDMOG 基图（$b\\ge1$），将非空的、长度 $\\ge3$ 的有向圈的不交并以 $b+1,\\dots,b+k$ 标号；对每个新顶点 $x$，令 $w_x=$（前驱标号）$-$（后继标号），要求 $w_x\\ne0$ 且 $|w_x|\\le b$。然后将 $x$ 与标号为 $|w_x|$ 的基图顶点相连：$w_x>0$ 时弧由 $x$ 指出，$w_x<0$ 时弧指向 $x$；结果须为 DDMOG。设 $G$ 是由此得到的 $n=b+k\\equiv2\\pmod4$ 阶、有 $m$ 条弧的连通 DDMOG。若基图有弧，则 $m\\ge3n/2+3$（即 $2m\\ge3n+6$）；若基图无边，则除 $n\\in\\{6,10,22,26,38,42,54\\}$ 外同一界成立。",
+     "motivation": "这解释了为何 Aceska–Lort–Ripperger 的 14 阶 24 弧例子对该构造是尖锐的，尽管一般情形可达 22 条弧：该构造无法达到度数与奇偶性给出的界。",
+     "credit": "由 Ma 与 Zhang 证明，建立在 Aceska 等人的加权和构造、Aceska–Lort–Ripperger 猜想，以及 Aceska–Lort–Ripperger–Wilcher 推论 2.9 中也出现的三元组观察之上。",
+     "contribution": "证明通过对标号不交三元组计数得到形如 $k\\ge b+(5t+1)/2$ 的不等式，并与模 4 余 2 阶一般 DDMOG 的弧数下界结合。基图无边的情形单独处理，上述有限的阶数列表为该界的例外。14 阶 24 弧的例子说明界是尖锐的。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Main theorem; needs the weighted-sum setup, triple counting and a case analysis.",
+     "zh": "主定理；需要加权和的设定、三元组计数和分类讨论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-8c931e24caf1b1a61cfb4a15"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "WSum reproduces the source's unshifted label-preserving weighted sum: cycle labels b+1..b+k, w_x = predecessor minus successor (nonzero, |w_x| ≤ b), and a joining arc to base vertex |w_x| out of x when w_x>0 and into x otherwise, with the result required to be a DDMOG. The conclusion 3n+6 ≤ 2m for base with an arc, and for an edgeless base with n outside {6,10,22,26,38,42,54}, matches Theorem 2, with connectivity, n≡2 mod 4 and nonempty base as hypotheses. The hypotheses are satisfiable (the 24-arc order-14 example) and the exception list is only a side condition, as in the source."
+   },
+   "provenance": {
+    "whole_key": "49bd6b2f994a31872d3446896a48e41de9a7a9022aa7fb14583dc2622237211e",
+    "child_key": "2174e6121a98bcb803f5d2aed88137678f165fddaccf92798b0473d841eaebc6",
+    "whole_proposal_sha256": "54ec4cf5b18c66d1dcdf100f798da77490b0026693adfffc0d0bdf992ac13122",
+    "whole_audit_sha256": "74b701a787d699b8a48bbdba4eeee66a309a9627032ebc9e69eb7796387afe4c",
+    "proposal_sha256": "176a1d575f2cca7bdc882d20d1bf6c92e2ff5658d12204aa2166f0717b7ca67f",
+    "audit_sha256": "1745a2f2c70582df226d6bcfc4b401f229f6c5e41539e0b213824d8a1d064157"
+   }
+  },
+  {
+   "id": "direct-2fa52f52f8305f707f7187dd",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "c942c0685556331569523912fd776001d96f003742e97a6d0a46d719793e6585",
+    "bytes": 14464,
+    "locator": "quote_1: bytes 7303..7557 sha256 dcbd4202648b610df4c7df44e181eb1a3cd3b6f02899c3d9cc9bee86804e5ad1"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Number of arcs of an orientation `G` on vertices (= labels) `1..n`. -/\nnoncomputable def arcCount (n : ℕ) (G : ℕ → ℕ → Prop) : ℕ :=\n  ((Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter (fun p => G p.1 p.2)).card\n\nopen Classical in\n/-- Weight `w(v) = ∑_{u→v} f(u) - ∑_{v→u} f(u)`; vertices are identified with their labels. -/\nnoncomputable def wt (n : ℕ) (G : ℕ → ℕ → Prop) (v : ℕ) : ℤ :=\n  (∑ u ∈ (Finset.Icc 1 n).filter (fun u => G u v), (u : ℤ)) -\n    ∑ u ∈ (Finset.Icc 1 n).filter (fun u => G v u), (u : ℤ)\n\n/-- DDMOG on `n` vertices; the labelling bijection onto `{1..n}` is used to name the vertices. -/\ndef IsDDM (n : ℕ) (G : ℕ → ℕ → Prop) : Prop :=\n  (∀ u v, G u v → u ∈ Finset.Icc 1 n ∧ v ∈ Finset.Icc 1 n ∧ ¬ G v u) ∧\n  ∃ c : ℤ, ∀ v ∈ Finset.Icc 1 n, wt n G v = c\n\n/-- Connectivity of the underlying graph. -/\ndef IsConn (n : ℕ) (G : ℕ → ℕ → Prop) : Prop :=\n  ∀ u ∈ Finset.Icc 1 n, ∀ v ∈ Finset.Icc 1 n,\n    Relation.ReflTransGen (fun a b => G a b ∨ G b a) u v\n\nopen Classical in\n/-- `w_x` = predecessor label minus successor label of the new vertex `x`\n(cycle successor map `σ` on the new labels `b+1..b+k`). -/\nnoncomputable def wj (b k : ℕ) (σ : ℕ → ℕ) (x : ℕ) : ℤ :=\n  (∑ y ∈ (Finset.Icc (b+1) (b+k)).filter (fun y => σ y = x), (y : ℤ)) - (σ x : ℤ)\n\n/-- Label-preserving unshifted weighted sum of the base `B` (order `b`) with a nonempty disjoint\nunion of directed cycles (successor `σ`) on labels `b+1..b+k`, each of length ≥ 3,\nwith `0 < |w_x| ≤ b`, joined to base vertex `|w_x|` (arc out of `x` if `w_x > 0`, into `x` else). -/\ndef WSum (b k : ℕ) (B G : ℕ → ℕ → Prop) (σ : ℕ → ℕ) : Prop :=\n  1 ≤ k ∧\n  Set.BijOn σ (Finset.Icc (b+1) (b+k) : Set ℕ) (Finset.Icc (b+1) (b+k) : Set ℕ) ∧\n  (∀ x ∈ Finset.Icc (b+1) (b+k), σ x ≠ x ∧ σ (σ x) ≠ x) ∧\n  (∀ x ∈ Finset.Icc (b+1) (b+k), 0 < (wj b k σ x).natAbs ∧ (wj b k σ x).natAbs ≤ b) ∧\n  ∀ u v, G u v ↔\n    (B u v ∨\n     (u ∈ Finset.Icc (b+1) (b+k) ∧ v = σ u) ∨\n     (u ∈ Finset.Icc (b+1) (b+k) ∧ 0 < wj b k σ u ∧ v = (wj b k σ u).natAbs) ∨\n     (v ∈ Finset.Icc (b+1) (b+k) ∧ wj b k σ v < 0 ∧ u = (wj b k σ v).natAbs))\n\ndef wishpool_target_prop : Prop :=\n  IsLeast {m : ℕ | ∃ G : ℕ → ℕ → Prop, IsDDM 14 G ∧ IsConn 14 G ∧ arcCount 14 G = m} 22 ∧\n  IsLeast {m : ℕ | ∃ b k : ℕ, ∃ B G : ℕ → ℕ → Prop, ∃ σ : ℕ → ℕ,\n      b + k = 14 ∧ 1 ≤ b ∧ IsDDM b B ∧ WSum b k B G σ ∧ IsDDM 14 G ∧ IsConn 14 G ∧\n      arcCount 14 G = m} 24\n",
+   "target_sha256": "3fda032cb01307bf9edabdb2447709c91623a5f5b94a536f1082acead1f9b921",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "3fda032cb01307bf9edabdb2447709c91623a5f5b94a536f1082acead1f9b921",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:58:55.220099745Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "DDMOG and the label-preserving weighted sum as in c1/c2 (IsDDM, WSum, IsConn in Lean).",
+     "domains": "Connected DDMOGs on 14 vertices labelled 1..14; weighted sums with b+k=14, b ≥ 1.",
+     "quantifiers": "(1) The set of arc counts of connected 14-vertex DDMOGs has least element 22. (2) The set of arc counts of connected 14-vertex DDMOGs that arise as a weighted sum of a smaller DDMOG base and directed cycles has least element 24.",
+     "assumptions": "Connected underlying graph; for part 2, the weighted-sum structure with a nonempty base DDMOG.",
+     "conclusions": "Minimum 22 in the general class; minimum 24 in the weighted-sum class; hence no 22- or 23-arc example has such a representation.",
+     "boundaries": "Includes attainment: 22 attained by G_22 (Aceska et al. Fig 18) and 24 by Figure 6 of Aceska–Lort–Ripperger.",
+     "nonvacuity": "Explicit witnesses in the paper: Table 1 gives the 22-arc and 23-arc orientations; the 24-arc sum has base isolated vertices 1,2 and cycles (3,4,5),(7,6,8),(10,9,11),(12,13,14).",
+     "why_useful": "Resolves the order-14 sparsity conjecture question: 24 is sharp for the construction but 22 is the true minimum.",
+     "prerequisites": "c1 (lower bound 22), c2 (lower bound 24 for sums), explicit finite certificates (Table 1 and the 24-arc example)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimum arc counts at order fourteen: 22 in general and 24 for weighted sums",
+     "statement": "Using the definitions of DDMOG and label-preserving weighted sum (a DDMOG base on labels $1,\\dots,b$, $b\\ge1$, with directed cycles of length $\\ge3$ on labels $b+1,\\dots,b+k$, each new vertex $x$ joined to the base vertex $|w_x|$ where $w_x$ is predecessor label minus successor label, $0<|w_x|\\le b$, arc out of $x$ if $w_x>0$ and into $x$ otherwise, result a DDMOG): among connected DDMOGs of order 14 the minimum number of arcs is 22. Among those that arise as such a weighted sum with $b+k=14$, the minimum is 24. Hence no connected example with 22 or 23 arcs has such a representation. Both minima are attained.",
+     "motivation": "It settles the order-14 question of Aceska–Lort–Ripperger: 24 arcs is optimal within the proposed construction, but 22 is the true minimum.",
+     "credit": "Proved by Ma and Zhang. The 22-arc example is due to Wilcher and to Aceska–Lort–Ripperger–Wilcher (Holter announced the minimum earlier); the 24-arc example is the Aceska–Lort–Ripperger Figure 6 graph.",
+     "contribution": "The lower bound 22 follows from the bound for order $2$ mod $4$ at $n=14$, and the lower bound 24 for sums follows from the weighted-sum bound. Attainment is by explicit examples: a 22-arc graph, and the 24-arc sum with base two isolated vertices and cycles $(3,4,5),(7,6,8),(10,9,11),(12,13,14)$."
+    },
+    "zh": {
+     "title": "14 阶的最少弧数：一般为 22，加权和为 24",
+     "statement": "沿用 DDMOG 与保标号加权和的定义（以 $1,\\dots,b$ 标号的 DDMOG 基图，$b\\ge1$；长度 $\\ge3$ 的有向圈以 $b+1,\\dots,b+k$ 标号；每个新顶点 $x$ 与基图顶点 $|w_x|$ 相连，其中 $w_x$ 为前驱标号减后继标号，$0<|w_x|\\le b$，$w_x>0$ 时弧由 $x$ 指出，否则指向 $x$；结果为 DDMOG）：在 14 阶连通 DDMOG 中，最少弧数为 22；在由 $b+k=14$ 的这种加权和得到的那些中，最少弧数为 24。因此没有 22 或 23 条弧的连通例子具有这种表示。两个最小值均可达到。",
+     "motivation": "这解决了 Aceska–Lort–Ripperger 关于 14 阶的问题：24 条弧对所提构造是最优的，但真正的最小值是 22。",
+     "credit": "由 Ma 与 Zhang 证明。22 条弧的例子归功于 Wilcher 以及 Aceska–Lort–Ripperger–Wilcher（Holter 此前宣布了该最小值）；24 条弧的例子是 Aceska–Lort–Ripperger 的图 6。",
+     "contribution": "下界 22 来自 $n=14$ 时模 4 余 2 阶的弧数下界，加权和的下界 24 来自加权和的弧数界。可达性由显式例子给出：一个 22 条弧的图，以及基图为两个孤立点、圈为 $(3,4,5),(7,6,8),(10,9,11),(12,13,14)$ 的 24 条弧的和。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A concrete order-14 statement, a consequence of the two bounds plus explicit examples.",
+     "zh": "具体的 14 阶命题，由两个下界加显式例子得出。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-8c931e24caf1b1a61cfb4a15"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-c29187a26c758dded1732720"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The two IsLeast statements assert both attainment and the lower bound: minimum arc count 22 among connected 14-vertex DDMOGs, and 24 among connected 14-vertex DDMOGs that are weighted sums of a smaller DDMOG (b≥1, b+k=14, k≥1) with directed cycles. This is exactly the Corollary, and the 'no 22 or 23 arcs' consequence follows. Definitions are shared with c1/c2 and are faithful."
+   },
+   "provenance": {
+    "whole_key": "49bd6b2f994a31872d3446896a48e41de9a7a9022aa7fb14583dc2622237211e",
+    "child_key": "c6c1915ad234e77a92a0ba71c4c087895f3ee27ec7358dfe488697d66a1f2f80",
+    "whole_proposal_sha256": "54ec4cf5b18c66d1dcdf100f798da77490b0026693adfffc0d0bdf992ac13122",
+    "whole_audit_sha256": "74b701a787d699b8a48bbdba4eeee66a309a9627032ebc9e69eb7796387afe4c",
+    "proposal_sha256": "0ee5061460bb5c67ab3debd2dad81b49e41a77ea1b9b0da6aee411ed2f7dafc4",
+    "audit_sha256": "91c5ea9b9727034120396af6f1381b59288b42b900c20c7af28171e80ba93ee3"
+   }
+  },
+  {
+   "id": "direct-7d1fa3e45a8e9010c2f6e941",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "c942c0685556331569523912fd776001d96f003742e97a6d0a46d719793e6585",
+    "bytes": 14464,
+    "locator": "quote_1: bytes 10834..11072 sha256 b434170ee6aebf866d9c2af541d0ba2569992a2bbf128b7b03a9217b0e7340fe"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- Weight `w(v) = ∑_{u→v} f(u) - ∑_{v→u} f(u)`; vertices are identified with their labels. -/\nnoncomputable def wt (n : ℕ) (G : ℕ → ℕ → Prop) (v : ℕ) : ℤ :=\n  (∑ u ∈ (Finset.Icc 1 n).filter (fun u => G u v), (u : ℤ)) -\n    ∑ u ∈ (Finset.Icc 1 n).filter (fun u => G v u), (u : ℤ)\n\n/-- DDMOG on `n` vertices; the labelling bijection onto `{1..n}` is used to name the vertices. -/\ndef IsDDM (n : ℕ) (G : ℕ → ℕ → Prop) : Prop :=\n  (∀ u v, G u v → u ∈ Finset.Icc 1 n ∧ v ∈ Finset.Icc 1 n ∧ ¬ G v u) ∧\n  ∃ c : ℤ, ∀ v ∈ Finset.Icc 1 n, wt n G v = c\n\nopen Classical in\n/-- `w_x` = predecessor label minus successor label of the new vertex `x`\n(cycle successor map `σ` on the new labels `b+1..b+k`). -/\nnoncomputable def wj (b k : ℕ) (σ : ℕ → ℕ) (x : ℕ) : ℤ :=\n  (∑ y ∈ (Finset.Icc (b+1) (b+k)).filter (fun y => σ y = x), (y : ℤ)) - (σ x : ℤ)\n\n/-- Label-preserving unshifted weighted sum of the base `B` (order `b`) with a nonempty disjoint\nunion of directed cycles (successor `σ`) on labels `b+1..b+k`, each of length ≥ 3,\nwith `0 < |w_x| ≤ b`, joined to base vertex `|w_x|` (arc out of `x` if `w_x > 0`, into `x` else). -/\ndef WSum (b k : ℕ) (B G : ℕ → ℕ → Prop) (σ : ℕ → ℕ) : Prop :=\n  1 ≤ k ∧\n  Set.BijOn σ (Finset.Icc (b+1) (b+k) : Set ℕ) (Finset.Icc (b+1) (b+k) : Set ℕ) ∧\n  (∀ x ∈ Finset.Icc (b+1) (b+k), σ x ≠ x ∧ σ (σ x) ≠ x) ∧\n  (∀ x ∈ Finset.Icc (b+1) (b+k), 0 < (wj b k σ x).natAbs ∧ (wj b k σ x).natAbs ≤ b) ∧\n  ∀ u v, G u v ↔\n    (B u v ∨\n     (u ∈ Finset.Icc (b+1) (b+k) ∧ v = σ u) ∨\n     (u ∈ Finset.Icc (b+1) (b+k) ∧ 0 < wj b k σ u ∧ v = (wj b k σ u).natAbs) ∨\n     (v ∈ Finset.Icc (b+1) (b+k) ∧ wj b k σ v < 0 ∧ u = (wj b k σ v).natAbs))\n\nopen Classical in\n/-- number of base nodes used for attachment -/\nnoncomputable def nodeCount (b k : ℕ) (σ : ℕ → ℕ) : ℕ :=\n  ((Finset.Icc (b+1) (b+k)).image (fun x => (wj b k σ x).natAbs)).card\n\ndef wishpool_target_prop : Prop :=\n  (∀ b k s : ℕ, ∀ B G : ℕ → ℕ → Prop, ∀ σ : ℕ → ℕ,\n    1 ≤ b → 1 ≤ s → IsDDM b B → WSum b k B G σ → IsDDM (b + k) G →\n    nodeCount b k σ = s → 22 * s + 1 ≤ 7 * k) ∧\n  (∀ k s : ℕ, 1 ≤ s →\n    (∀ N : ℕ, ∃ b : ℕ, N ≤ b ∧ 1 ≤ b ∧ ∃ B G : ℕ → ℕ → Prop, ∃ σ : ℕ → ℕ,\n      IsDDM b B ∧ WSum b k B G σ ∧ IsDDM (b + k) G ∧ nodeCount b k σ = s) →\n    4 * s ≤ k)\n",
+   "target_sha256": "f719255f5c72ff6c5bd75a0506ea698d0988e89719059a2b42888b9c58242639",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f719255f5c72ff6c5bd75a0506ea698d0988e89719059a2b42888b9c58242639",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:59:02.169594980Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Weighted sum as in c2 (WSum). The nodes are the base vertices used for attachment, i.e. the distinct base vertices |w_x| for new vertices x; nodeCount is their number.",
+     "domains": "k ≥ 1 cycle vertices, s ≥ 1 nodes, base order b ≥ 1 (b ≥ s automatically).",
+     "quantifiers": "(1) For all b,k,s, bases B and sums G (a DDMOG) via cycles σ with exactly s nodes: 7k ≥ 22s+1. (2) For fixed k,s ≥ 1, if for every N there is a base of order at least N admitting such an attachment with exactly s nodes, then k ≥ 4s.",
+     "assumptions": "G (the sum) is a DDMOG, base B a DDMOG of order b ≥ 1; connectivity not assumed.",
+     "conclusions": "7k ≥ 22s+1; and in the large-base case k ≥ 4s.",
+     "boundaries": "s = 1 allowed (needs k ≥ 4 by 7k ≥ 23). The statement is for exactly s nodes.",
+     "nonvacuity": "The 24-arc order-14 example (base 2 isolated vertices, k=12, s=2) satisfies 7*12=84 ≥ 45 and 12 ≥ 8; the paper also cites four-equal-cycle attachments.",
+     "why_useful": "Gives quantitative restrictions on ornaments built from directed cycles.",
+     "prerequisites": "The triple-counting inequality (1) in the proof of c2; Aceska–Lort–Ripperger Lemma 2.2."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Cycle attachments to s nodes need 7k at least 22s+1",
+     "statement": "Use the label-preserving weighted sum: a DDMOG base on labels $1,\\dots,b$ ($b\\ge1$), directed cycles of length $\\ge3$ on $k$ new vertices labelled $b+1,\\dots,b+k$, each new vertex $x$ joined to the base vertex $|w_x|$ (with $w_x$ = predecessor label minus successor label, $0<|w_x|\\le b$; arc out of $x$ if $w_x>0$, into $x$ otherwise), the result being a DDMOG. Suppose the cycles attach to exactly $s\\ge1$ base vertices (the nodes, i.e. the distinct values $|w_x|$). Then $7k\\ge22s+1$. Moreover, if for fixed $k,s$ such attachments exist for arbitrarily large base orders, then $k\\ge4s$.",
+     "motivation": "It quantifies how many cycle vertices are needed per attachment node, restricting the ornaments that can be built from directed cycles in this construction.",
+     "credit": "Proved by Ma and Zhang using the paper's triple-counting argument and Lemma 2.2 of Aceska–Lort–Ripperger.",
+     "contribution": "The triple-counting inequality from the proof of the weighted-sum bound is specialised to $s$ nodes and yields $7k\\ge22s+1$. Letting the base order grow removes a lower-order term and gives $k\\ge4s$. The order-14 24-arc example ($k=12$, $s=2$) satisfies both."
+    },
+    "zh": {
+     "title": "有向圈附着于 s 个节点时所需圈顶点数的下界",
+     "statement": "使用保标号加权和：以 $1,\\dots,b$ 标号的 DDMOG 基图（$b\\ge1$），$k$ 个新顶点（标号 $b+1,\\dots,b+k$）上长度 $\\ge3$ 的有向圈，每个新顶点 $x$ 与基图顶点 $|w_x|$ 相连（$w_x$ 为前驱标号减后继标号，$0<|w_x|\\le b$；$w_x>0$ 时弧由 $x$ 指出，否则指向 $x$），结果为 DDMOG。设这些圈恰附着于 $s\\ge1$ 个基图顶点（节点，即不同的 $|w_x|$ 的取值）。则 $7k\\ge22s+1$。此外，若对固定的 $k,s$，存在基图阶数任意大的这类附着，则 $k\\ge4s$。",
+     "motivation": "它量化了每个附着节点所需的圈顶点数，限制了该构造中由有向圈能搭出的装饰。",
+     "credit": "由 Ma 与 Zhang 证明，使用论文的三元组计数论证以及 Aceska–Lort–Ripperger 的引理 2.2。",
+     "contribution": "将加权和界证明中的三元组计数不等式特化为 $s$ 个节点，得到 $7k\\ge22s+1$；令基图阶数增大可消去低阶项，得到 $k\\ge4s$。14 阶 24 弧例子（$k=12$，$s=2$）满足两者。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A quantitative corollary of the triple-counting step, accessible once that inequality is known.",
+     "zh": "三元组计数步骤的定量推论，掌握该不等式后较易入手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-c29187a26c758dded1732720"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part 1 gives 22s+1 ≤ 7k for any weighted sum with exactly s nodes and DDMOG result, and part 2 states that if for every N there is a base of order ≥ N with the same k and s then 4s ≤ k; these are the two claims of the Corollary with the quantifiers faithfully placed. The proof sketch (classes of size ≥3, triple inequality, b ≥ s, and b ≥ k excluding triples) is consistent with this reading, and the statement is non-vacuous (the 24-arc example has k=12, s=2)."
+   },
+   "provenance": {
+    "whole_key": "49bd6b2f994a31872d3446896a48e41de9a7a9022aa7fb14583dc2622237211e",
+    "child_key": "39d6672ca9b16da1b877c84c0f26609f8da626e1f08670e2f31dd38851996150",
+    "whole_proposal_sha256": "54ec4cf5b18c66d1dcdf100f798da77490b0026693adfffc0d0bdf992ac13122",
+    "whole_audit_sha256": "74b701a787d699b8a48bbdba4eeee66a309a9627032ebc9e69eb7796387afe4c",
+    "proposal_sha256": "7afb0318a767995e80968ae40d16908058099bb6a54c46595f7411c5a1f1ce24",
+    "audit_sha256": "000344c9892f3531c40ca282b81718f461f046e74615674165a80994283f579a"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s5"
+   ],
+   "title": "Cycle ornaments have at least k internal arcs",
+   "reason": "supporting_only: a simple degree-count remark about internal arcs of an ornament (each new vertex has at most one joining arc), which is an immediate consequence of the construction; 'ornament' and 'internal arcs' are not given a precise definition in the manuscript (not_formalizable_now without importing definitions from the cited paper)."
+  },
+  {
+   "claims": [
+    "s6"
+   ],
+   "title": "A zero-weight labelled oriented graph need not yield an ornament",
+   "reason": "not_formalizable_now: an informal negative remark answering a question from another paper, depending on an undefined notion of 'taking disjoint copies' and 'relabeling'; its content is a single small example, not a precise statement."
+  }
+ ]
+}

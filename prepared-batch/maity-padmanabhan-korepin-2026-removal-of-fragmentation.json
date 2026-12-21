@@ -1,0 +1,423 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "maity-padmanabhan-korepin-2026-removal-of-fragmentation",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25476187-removing-orthogonal-fragmentation-by-on-site-similarity-an-answer-to-maity",
+  "revision": "38059334c9ab2c7c2a7a7bbd8f7e929af163bfee",
+  "tree": "b1a06aa02df3fd6e1da41940cdbe94eec6751677"
+ },
+ "archive_sha256": "6fbb206dfe3718a66aa5fd903a2c0c73f629fb000fc5d387418ca2d98f4d3699",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8743, \"sha256\": \"6fbb206dfe3718a66aa5fd903a2c0c73f629fb000fc5d387418ca2d98f4d3699\", \"url\": \"/api/v1/collected-papers/maity-padmanabhan-korepin-2026-removal-of-fragmentation/files/source?version=2\"}, \"work\": \"maity-padmanabhan-korepin-2026-removal-of-fragmentation\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-b332fd9499612ec33f0495b1",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b5d12b720570e4c29361440ac647e7ebb5b20fd3fda2b267972c30aac2b704df",
+    "bytes": 17608,
+    "locator": "quote_1: bytes 4720..5087 sha256 047103f5126716e25a952548b8eeffc8b5c40dd6881578097725af6be26344a8"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\n\n-- b_j: bond acting on sites (i, j), identity elsewhere (Section 1).\ndef bondAt (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (i j : Fin L) :\n    Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ :=\n  Matrix.of fun x y =>\n    if (∀ k, k ≠ i → k ≠ j → x k = y k) then b (x i, x j) (y i, y j) else 0\n\n-- open chain edges (j, j+1)\ndef openEdge {L : ℕ} (i j : Fin L) : Prop := j.val = i.val + 1\n\n-- bond algebra alg_ℂ{I, b_j, b_j^†}\ndef bondAlg (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (E : Fin L → Fin L → Prop) : Subalgebra ℂ (Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) :=\n  Algebra.adjoin ℂ {m | ∃ i j, E i j ∧ (m = bondAt d L b i j ∨ m = (bondAt d L b i j)ᴴ)}\n\n-- b^G = (G ⊗ G) b (G ⊗ G)^{-1}\nnoncomputable def bG (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (G : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=\n  Matrix.kroneckerMap (· * ·) G G * b * (Matrix.kroneckerMap (· * ·) G G)⁻¹\n\n-- Sector: minimal nonzero subspace invariant under the algebra B.\ndef IsSector {ι : Type} [Fintype ι] [DecidableEq ι] (B : Subalgebra ℂ (Matrix ι ι ℂ))\n    (S : Submodule ℂ (ι → ℂ)) : Prop :=\n  S ≠ ⊥ ∧ (∀ a ∈ B, ∀ v ∈ S, a.mulVec v ∈ S) ∧\n  ∀ T : Submodule ℂ (ι → ℂ), T ≠ ⊥ → (∀ a ∈ B, ∀ v ∈ T, a.mulVec v ∈ T) → T ≤ S → T = S\n\ndef SecOrth {ι : Type} [Fintype ι] (S T : Submodule ℂ (ι → ℂ)) : Prop :=\n  ∀ v ∈ S, ∀ w ∈ T, star v ⬝ᵥ w = 0\n\n-- Spin-1 bond h of Section 2 (basis |ab> in lexicographic order, index 3a+b):\n-- diag(1,3,7,15,1,31,63,127,255) - |00><11| - |11><00|.\ndef hBond : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=\n  Matrix.of fun p q =>\n    (if p = q then\n      (![(1:ℂ), 3, 7, 15, 1, 31, 63, 127, 255] ⟨3 * p.1.val + p.2.val, by\n        have := p.1.isLt; have := p.2.isLt; omega⟩) else 0)\n    - (if (p = (0,0) ∧ q = (1,1)) ∨ (p = (1,1) ∧ q = (0,0)) then 1 else 0)\n\n-- G e_0 = e_0, G e_1 = e_0 + e_1, G e_2 = e_0 + e_2\ndef Gmap : Matrix (Fin 3) (Fin 3) ℂ := !![1,1,1;0,1,0;0,0,1]\n\ndef wishpool_target_prop : Prop :=\n  ∀ L ≥ 2,\n    (∃ f : Fin (2 ^ L) → Submodule ℂ ((Fin L → Fin 3) → ℂ),\n        (∀ k, IsSector (bondAlg 3 L hBond openEdge) (f k)) ∧\n        ∀ k l, k ≠ l → SecOrth (f k) (f l)) ∧\n    (∀ S, IsSector (bondAlg 3 L hBond openEdge) S → Module.finrank ℂ S ≤ 2 ^ L) ∧\n    IsGreatest {n | ∃ S, IsSector (bondAlg 3 L hBond openEdge) S ∧ Module.finrank ℂ S = n}\n      (if L = 2 then 1 else Nat.choose L (L / 2)) ∧\n    bondAlg 3 L (bG 3 hBond Gmap) openEdge = ⊤\n",
+   "target_sha256": "dba518197314246a692357db1226dd3fadbc9914d3dd6de2779da5c9189f5f5c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dba518197314246a692357db1226dd3fadbc9914d3dd6de2779da5c9189f5f5c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:57:49.564457093Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "W=C^3 with basis |a>, a in {0,1,2}; |ab> in lexicographic order. Bond h = diag(1,3,7,15,1,31,63,127,255) - |00><11| - |11><00| (Hermitian). G = [[1,1,1],[0,1,0],[0,0,1]] (G e_0=e_0, G e_1=e_0+e_1, G e_2=e_0+e_2). b_j is b acting on sites j,j+1, identity elsewhere. Bond algebra B_L(b)=alg_C{I, b_j, b_j^dagger : 1<=j<L} inside End(W^{⊗L}). b^G=(G⊗G) b (G⊗G)^{-1}. A sector is a minimal nonzero subspace invariant under the algebra (for a *-closed algebra, its orthogonal projection is a minimal nonzero projection commuting with all bonds and adjoints).",
+     "domains": "L is a natural number >= 2; chain of L sites, each C^3; sectors are subspaces of (C^3)^{⊗L}; dimensions are natural numbers.",
+     "quantifiers": "For every L>=2: (there exist at least 2^L pairwise orthogonal sectors of B_L(h)) and (every sector of B_L(h) has dimension <= 2^L) and (the maximum sector dimension is 1 if L=2 and C(L, floor(L/2)) if L>=3) and (B_L(h^G) = End((C^3)^{⊗L})).",
+     "assumptions": "None beyond L>=2 and the explicit h and G.",
+     "conclusions": "At least 2^L pairwise orthogonal sectors for h; all sectors have dimension at most 2^L; the largest sector dimension equals 1 (L=2) or binom(L, floor(L/2)) (L>=3); the transformed bond algebra of h^G is the full matrix algebra.",
+     "boundaries": "L=2 is included and is the exceptional case (all nine eigenvalues of h are simple so sectors are lines, max dimension 1; the central-binomial formula would give 2 there). L>=3 uses the binomial formula. Full algebra claim holds for L=2 as the base and all L>=2.",
+     "nonvacuity": "h and G are explicit; the source gives eigenvectors/eigenvalues of h (0,2,3,7,15,31,63,127,255) and the overlaps (v_0^† v_i)=(7,-3,3,2,3,3,2,3,2), and checks sector sizes by integer enumeration for L=3..8 (check.py).",
+     "why_useful": "Answers affirmatively the question of Maity-Padmanabhan-Korepin: an exponentially fragmented bond whose fragmentation is completely removed by a single on-site similarity.",
+     "prerequisites": "Spectral idempotents as polynomials in the bond; central occupation tests for letter 2; matrix-unit/path argument; binary pair-flip connectivity (Caha-Nagaj); fullness at length two implies all lengths; double commutant theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "An explicit spin-1 chain whose strong fragmentation is completely removed by an on-site similarity (open chain)",
+     "statement": "Let $W=\\mathbb C^3$ with basis $|0\\rangle,|1\\rangle,|2\\rangle$, and order $W\\otimes W$ lexicographically. Define the bond $h=\\mathrm{diag}(1,3,7,15,1,31,63,127,255)-|00\\rangle\\langle 11|-|11\\rangle\\langle 00|$ (Hermitian), and the on-site matrix $G=\\begin{pmatrix}1&1&1\\\\0&1&0\\\\0&0&1\\end{pmatrix}$, so $Ge_0=e_0$, $Ge_1=e_0+e_1$, $Ge_2=e_0+e_2$. Let $h_j$ denote $h$ acting on sites $j,j+1$ of an open chain of $L$ sites (identity elsewhere), and let the bond algebra $\\mathcal B_L(b)=\\mathrm{alg}_{\\mathbb C}\\{I,b_j,b_j^\\dagger: 1\\le j<L\\}\\subseteq\\mathrm{End}((\\mathbb C^3)^{\\otimes L})$. Put $h^G=(G\\otimes G)h(G\\otimes G)^{-1}$. A sector is a minimal nonzero subspace invariant under the algebra. Claim: for every $L\\ge2$, (i) $\\mathcal B_L(h)$ has at least $2^L$ pairwise orthogonal sectors; (ii) every sector has dimension at most $2^L$; (iii) the largest sector dimension is $1$ if $L=2$ and $\\binom{L}{\\lfloor L/2\\rfloor}$ if $L\\ge3$; (iv) $\\mathcal B_L(h^G)=\\mathrm{End}((\\mathbb C^3)^{\\otimes L})$, the full matrix algebra.",
+     "motivation": "Hilbert-space fragmentation splits the Hilbert space into many sectors invariant under the bond algebra. Maity, Padmanabhan and Korepin asked whether a uniform on-site similarity can remove fragmentation entirely, so that the transformed bond algebra is the full matrix algebra. This result answers that question affirmatively with a concrete, strongly fragmented example.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It answers the question of Maity, Padmanabhan and Korepin (Sec. V of their paper), and uses the bond-algebra framework of Moudgalya and Motrunich, the pattern decomposition of Padmanabhan and Korepin, and the binary pair-flip model of Caha and Nagaj.",
+     "contribution": "The proof writes spectral idempotents of $h$ as polynomials in the bond and uses central occupation tests for the letter 2 to describe the sectors, with a binary pair-flip connectivity argument giving the sector sizes. For the transformed bond, a matrix-unit/path argument shows the algebra is full at length two. Fullness at length two then propagates to all lengths, and the double commutant theorem identifies the algebra as the full matrix algebra."
+    },
+    "zh": {
+     "title": "一个显式自旋-1链:强希尔伯特空间碎裂可被一个格点上的相似变换完全消除(开链)",
+     "statement": "设 $W=\\mathbb C^3$,基为 $|0\\rangle,|1\\rangle,|2\\rangle$,并按字典序排列 $W\\otimes W$。定义键算符 $h=\\mathrm{diag}(1,3,7,15,1,31,63,127,255)-|00\\rangle\\langle 11|-|11\\rangle\\langle 00|$(厄米),以及格点矩阵 $G=\\begin{pmatrix}1&1&1\\\\0&1&0\\\\0&0&1\\end{pmatrix}$,即 $Ge_0=e_0$,$Ge_1=e_0+e_1$,$Ge_2=e_0+e_2$。令 $h_j$ 表示在 $L$ 个格点的开链上作用于格点 $j,j+1$、其余格点为恒等的 $h$,键代数 $\\mathcal B_L(b)=\\mathrm{alg}_{\\mathbb C}\\{I,b_j,b_j^\\dagger: 1\\le j<L\\}\\subseteq\\mathrm{End}((\\mathbb C^3)^{\\otimes L})$。记 $h^G=(G\\otimes G)h(G\\otimes G)^{-1}$。扇区是在该代数作用下不变的极小非零子空间。命题:对每个 $L\\ge2$,(i) $\\mathcal B_L(h)$ 至少有 $2^L$ 个两两正交的扇区;(ii) 每个扇区维数至多为 $2^L$;(iii) 最大扇区维数在 $L=2$ 时为 $1$,在 $L\\ge3$ 时为 $\\binom{L}{\\lfloor L/2\\rfloor}$;(iv) $\\mathcal B_L(h^G)=\\mathrm{End}((\\mathbb C^3)^{\\otimes L})$,即完整矩阵代数。",
+     "motivation": "希尔伯特空间碎裂把希尔伯特空间分解为许多在键代数作用下不变的扇区。Maity、Padmanabhan 和 Korepin 提出问题:能否用统一的格点相似变换完全消除碎裂,使变换后的键代数成为完整矩阵代数。该结果用一个具体的强碎裂例子给出了肯定回答。",
+     "credit": "由论文作者 Haobo Ma 和 Wenlin Zhang 证明。它回答了 Maity、Padmanabhan 和 Korepin(其论文第 V 节)提出的问题,并使用了 Moudgalya 与 Motrunich 的键代数框架、Padmanabhan 与 Korepin 的模式分解,以及 Caha 与 Nagaj 的二元对翻转模型。",
+     "contribution": "证明把 $h$ 的谱幂等元写成键算符的多项式,并用字母 2 的中心占据检验刻画扇区,再用二元对翻转的连通性论证得到扇区大小。对变换后的键,用矩阵单位/路径论证说明其代数在长度为二时是完整的;长度二的完整性随后推广到所有长度,并由双换位子定理将该代数确定为完整矩阵代数。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is an explicit, self-contained finite example that settles the motivating question, and the paper's other results build on it.",
+     "zh": "这是一个显式、自成一体的有限例子,解决了核心问题,且论文其他结果都以它为基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "hBond uses index 3a+b with diagonal (1,3,7,15,1,31,63,127,255) and -1 at (00,11),(11,00), exactly as in the source. Gmap = !![1,1,1;0,1,0;0,0,1] sends e1 to e0+e1 and e2 to e0+e2. bondAt, bondAlg (Algebra.adjoin, which includes I) and bG match the source definitions. The conclusion conjoins the four source claims for all L>=2: at least 2^L orthogonal sectors, every sector of dimension at most 2^L, IsGreatest with 1 for L=2 and C(L,L/2) otherwise, and full algebra. Nothing is dropped or added, and the statement is nonvacuous."
+   },
+   "provenance": {
+    "whole_key": "0b8c949099f94209505fb318a9ca22e7ac916162c86d15dba3d5afcd1bb652c8",
+    "child_key": "6d81c79975fb2650e59907f07a195bc30fa7dfafd63844173956475b5b21459b",
+    "whole_proposal_sha256": "85ff8f7b786dd33e7ef74b765b38374d945bf35a461204a5e54ac45e3c309ee0",
+    "whole_audit_sha256": "1f3f6da1c5276145b89d952fdfaac158ac3ff4aafca30380df302b9dd888b307",
+    "proposal_sha256": "bf22d9fcffecde062afb86c818ec8096cf8b48187bbff0a3f9ab3c038b924aa4",
+    "audit_sha256": "b4026ed3bdeb89510f5a3c8a8747e98da6866660cbd7ed6927db6dc726fbf015"
+   }
+  },
+  {
+   "id": "direct-6e97cfdf333182590fefd8c1",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b5d12b720570e4c29361440ac647e7ebb5b20fd3fda2b267972c30aac2b704df",
+    "bytes": 17608,
+    "locator": "quote_1: bytes 8729..9064 sha256 51e10a42f086a03d1144758e3109602aedd7e7f097a331c5ace3e7c0a68efe15"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\n\n-- b_j: bond acting on the ordered pair of sites (i, j), identity elsewhere (Section 1).\ndef bondAt (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (i j : Fin L) :\n    Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ :=\n  Matrix.of fun x y =>\n    if (∀ k, k ≠ i → k ≠ j → x k = y k) then b (x i, x j) (y i, y j) else 0\n\n-- ring edges: (j, j+1) for 1 ≤ j < L plus the additional ordered edge (L, 1)\ndef ringEdge {L : ℕ} (i j : Fin L) : Prop :=\n  j.val = i.val + 1 ∨ (i.val + 1 = L ∧ j.val = 0)\n\n-- bond algebra alg_ℂ{I, b_e, b_e^†} over the edge set\ndef bondAlg (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (E : Fin L → Fin L → Prop) : Subalgebra ℂ (Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) :=\n  Algebra.adjoin ℂ {m | ∃ i j, E i j ∧ (m = bondAt d L b i j ∨ m = (bondAt d L b i j)ᴴ)}\n\n-- b^G = (G ⊗ G) b (G ⊗ G)^{-1}\nnoncomputable def bG (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (G : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=\n  Matrix.kroneckerMap (· * ·) G G * b * (Matrix.kroneckerMap (· * ·) G G)⁻¹\n\n-- Sector: minimal nonzero subspace invariant under the algebra B.\ndef IsSector {ι : Type} [Fintype ι] [DecidableEq ι] (B : Subalgebra ℂ (Matrix ι ι ℂ))\n    (S : Submodule ℂ (ι → ℂ)) : Prop :=\n  S ≠ ⊥ ∧ (∀ a ∈ B, ∀ v ∈ S, a.mulVec v ∈ S) ∧\n  ∀ T : Submodule ℂ (ι → ℂ), T ≠ ⊥ → (∀ a ∈ B, ∀ v ∈ T, a.mulVec v ∈ T) → T ≤ S → T = S\n\ndef SecOrth {ι : Type} [Fintype ι] (S T : Submodule ℂ (ι → ℂ)) : Prop :=\n  ∀ v ∈ S, ∀ w ∈ T, star v ⬝ᵥ w = 0\n\n-- Spin-1 bond h of Section 2 (basis |ab> in lexicographic order, index 3a+b).\ndef hBond : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ :=\n  Matrix.of fun p q =>\n    (if p = q then\n      (![(1:ℂ), 3, 7, 15, 1, 31, 63, 127, 255] ⟨3 * p.1.val + p.2.val, by\n        have := p.1.isLt; have := p.2.isLt; omega⟩) else 0)\n    - (if (p = (0,0) ∧ q = (1,1)) ∨ (p = (1,1) ∧ q = (0,0)) then 1 else 0)\n\ndef Gmap : Matrix (Fin 3) (Fin 3) ℂ := !![1,1,1;0,1,0;0,0,1]\n\ndef wishpool_target_prop : Prop :=\n  ∀ L ≥ 3,\n    (∃ f : Fin (2 ^ L) → Submodule ℂ ((Fin L → Fin 3) → ℂ),\n        (∀ k, IsSector (bondAlg 3 L hBond ringEdge) (f k)) ∧\n        ∀ k l, k ≠ l → SecOrth (f k) (f l)) ∧\n    IsGreatest {n | ∃ S, IsSector (bondAlg 3 L hBond ringEdge) S ∧ Module.finrank ℂ S = n}\n      (if Even L then Nat.choose L (L / 2) else 2 ^ (L - 1)) ∧\n    bondAlg 3 L (bG 3 hBond Gmap) ringEdge = ⊤\n",
+   "target_sha256": "bff0260875c7144baf244ce0f04a80c11e712f38716f9ce7ac8b61f64fea0c5d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bff0260875c7144baf244ce0f04a80c11e712f38716f9ce7ac8b61f64fea0c5d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:57:56.614493938Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same h, G, b_e, bond algebra, b^G and sector as in the open-chain theorem; the ring has edges (j,j+1), 1<=j<L, plus the ordered edge (L,1) with the bond acting with its first factor on site L and second on site 1.",
+     "domains": "L natural number >= 3; sectors are subspaces of (C^3)^{⊗L}.",
+     "quantifiers": "For every L>=3: there exist at least 2^L pairwise orthogonal sectors; the largest sector dimension is binom(L,L/2) for even L and 2^{L-1} for odd L; the algebra generated by the translates of h^G and their adjoints is the full matrix algebra.",
+     "assumptions": "L>=3 and the explicit h, G.",
+     "conclusions": "At least 2^L orthogonal sectors; largest dimension binom(L,L/2) (L even), 2^{L-1} (L odd); full algebra for h^G.",
+     "boundaries": "L=3 is the smallest case (odd, largest dimension 4). Even and odd L treated separately.",
+     "nonvacuity": "Explicit h, G; the source's integer enumeration (check.py) verifies the ring sector sizes for L=3..8.",
+     "why_useful": "Shows the removal of fragmentation also works with periodic boundary conditions.",
+     "prerequisites": "The open-chain theorem (word projections and matrix units); central occupation tests; cutting at a 2; parity classes for 2-free words."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Ring version of the spin-1 example: sector count, sector sizes, and full algebra after similarity",
+     "statement": "Use the same $h$, $G$, bond algebra and sector definitions as in the open-chain theorem. On a ring of $L\\ge3$ sites, take the edges $(j,j+1)$ for $1\\le j<L$ together with the ordered edge $(L,1)$, on which the bond acts with its first factor on site $L$ and its second on site $1$. Then: (i) the bond algebra of $h$ has at least $2^L$ pairwise orthogonal sectors; (ii) the largest sector dimension is $\\binom{L}{L/2}$ for even $L$ and $2^{L-1}$ for odd $L$; (iii) the algebra generated by the translates of $h^G$ and their adjoints is the full matrix algebra $\\mathrm{End}((\\mathbb C^3)^{\\otimes L})$.",
+     "motivation": "It shows that the removal of fragmentation by an on-site similarity also works with periodic boundary conditions, not just on open chains.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, building on their open-chain theorem.",
+     "contribution": "The proof reuses the word projections and matrix units from the open-chain case. It cuts the ring at a letter 2, uses central occupation tests, and counts parity classes for words containing no 2. This gives the sector sizes, with the parity constraint explaining the difference between even and odd $L$, and then fullness of the transformed ring algebra."
+    },
+    "zh": {
+     "title": "自旋-1例子的环形版本:扇区个数、扇区大小,以及相似变换后的完整代数",
+     "statement": "沿用开链定理中同样的 $h$、$G$、键代数和扇区定义。在 $L\\ge3$ 个格点的环上,取边 $(j,j+1)$($1\\le j<L$)以及有序边 $(L,1)$,在后者上键算符的第一个因子作用于格点 $L$,第二个因子作用于格点 $1$。则:(i) $h$ 的键代数至少有 $2^L$ 个两两正交的扇区;(ii) 最大扇区维数在 $L$ 为偶数时为 $\\binom{L}{L/2}$,在 $L$ 为奇数时为 $2^{L-1}$;(iii) 由 $h^G$ 的平移及其伴随生成的代数是完整矩阵代数 $\\mathrm{End}((\\mathbb C^3)^{\\otimes L})$。",
+     "motivation": "它表明通过格点相似变换消除碎裂在周期边界条件下同样有效,而不仅限于开链。",
+     "credit": "由论文作者 Haobo Ma 和 Wenlin Zhang 证明,建立在其开链定理之上。",
+     "contribution": "证明沿用开链情形中的字投影和矩阵单位,在字母 2 处把环切开,使用中心占据检验,并对不含 2 的字按奇偶类计数。由此得到扇区大小(奇偶性约束解释了偶数与奇数 $L$ 的差异),并进而得到变换后环代数的完整性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a variant of the open-chain theorem and requires that proof's machinery plus extra boundary bookkeeping.",
+     "zh": "它是开链定理的变体,需要用到该证明的工具,外加额外的边界处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-b332fd9499612ec33f0495b1"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "ringEdge adds the ordered edge (L-1 -> 0) in 0-indexed form to the open edges, which is the source's additional ordered edge (L,1). The conclusions match the source for L>=3: at least 2^L orthogonal sectors, the largest dimension C(L,L/2) for even L and 2^(L-1) for odd L, and bondAlg of h^G over the ring edges equal to top. 'Translates and their adjoints' is exactly the ring bondAlg generators."
+   },
+   "provenance": {
+    "whole_key": "0b8c949099f94209505fb318a9ca22e7ac916162c86d15dba3d5afcd1bb652c8",
+    "child_key": "2406eea3e96ff06f68e87b3aaa7ccc12fc63bf27b2565f59580202c3b44d65b5",
+    "whole_proposal_sha256": "85ff8f7b786dd33e7ef74b765b38374d945bf35a461204a5e54ac45e3c309ee0",
+    "whole_audit_sha256": "1f3f6da1c5276145b89d952fdfaac158ac3ff4aafca30380df302b9dd888b307",
+    "proposal_sha256": "53e0435aa5e5f892d37733a779a127c050d3989fbff3d03080b464de68032962",
+    "audit_sha256": "9590ceac59da80b166f6af32de913535132529d0ee5a256348c7a6ff7136b5bc"
+   }
+  },
+  {
+   "id": "direct-b943ced5d24d0baa3069b42b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b5d12b720570e4c29361440ac647e7ebb5b20fd3fda2b267972c30aac2b704df",
+    "bytes": 17608,
+    "locator": "quote_1: bytes 10284..10881 sha256 c0a3849d1a37c2f5ae3519bea835115873c6403386a2a3b1ff597f6933e5e352"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\n\n-- b_j: bond acting on sites (i, j), identity elsewhere (Section 1).\ndef bondAt (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (i j : Fin L) :\n    Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ :=\n  Matrix.of fun x y =>\n    if (∀ k, k ≠ i → k ≠ j → x k = y k) then b (x i, x j) (y i, y j) else 0\n\ndef openEdge {L : ℕ} (i j : Fin L) : Prop := j.val = i.val + 1\n\n-- bond algebra alg_ℂ{I, b_j, b_j^†}\ndef bondAlg (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (E : Fin L → Fin L → Prop) : Subalgebra ℂ (Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) :=\n  Algebra.adjoin ℂ {m | ∃ i j, E i j ∧ (m = bondAt d L b i j ∨ m = (bondAt d L b i j)ᴴ)}\n\n-- b^G = (G ⊗ G) b (G ⊗ G)^{-1}\nnoncomputable def bG (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (G : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=\n  Matrix.kroneckerMap (· * ·) G G * b * (Matrix.kroneckerMap (· * ·) G G)⁻¹\n\ndef FullAll (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (G : Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  ∀ L ≥ 2, bondAlg d L (bG d b G) openEdge = ⊤\n\n-- Field of rational functions over ℂ in d^2 variables (the real coordinates of A).\nabbrev Kf (d : ℕ) := FractionRing (MvPolynomial (Fin d × Fin d) ℂ)\n\nnoncomputable def cK (d : ℕ) (c : ℂ) : Kf d :=\n  algebraMap (MvPolynomial (Fin d × Fin d) ℂ) (Kf d) (MvPolynomial.C c)\n\nnoncomputable def xK (d : ℕ) (p : Fin d × Fin d) : Kf d :=\n  algebraMap (MvPolynomial (Fin d × Fin d) ℂ) (Kf d) (MvPolynomial.X p)\n\n-- Generic Hermitian matrix A with d^2 independent real coordinates x_{ij}:\n-- A_ii = x_ii, A_ij = x_ij + i x_ji (i<j), A_ij = x_ji - i x_ij (i>j).\nnoncomputable def symA (d : ℕ) : Matrix (Fin d) (Fin d) (Kf d) :=\n  Matrix.of fun i j =>\n    if i = j then xK d (i, i)\n    else if i < j then xK d (i, j) + cK d Complex.I * xK d (j, i)\n    else xK d (j, i) - cK d Complex.I * xK d (i, j)\n\n-- T_A(X,Y) = ([X,b], [Y,b^†], MX - YM), M = A ⊗ A, over the rational function field.\nnoncomputable def Tfun (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (X Y : Matrix (Fin d × Fin d) (Fin d × Fin d) (Kf d)) :\n    Matrix (Fin d × Fin d) (Fin d × Fin d) (Kf d) ×\n    Matrix (Fin d × Fin d) (Fin d × Fin d) (Kf d) ×\n    Matrix (Fin d × Fin d) (Fin d × Fin d) (Kf d) :=\n  let bK := b.map (cK d)\n  let bdK := bᴴ.map (cK d)\n  let M := Matrix.kroneckerMap (· * ·) (symA d) (symA d)\n  (X * bK - bK * X, Y * bdK - bdK * Y, M * X - Y * M)\n\n-- Matrix of T_A in the unit-matrix bases (rows: three target matrices; columns: X- or Y-units).\nnoncomputable def Tmat (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :\n    Matrix (Fin 3 × (Fin d × Fin d) × (Fin d × Fin d))\n      (Bool × (Fin d × Fin d) × (Fin d × Fin d)) (Kf d) :=\n  Matrix.of fun t s =>\n    let U : Matrix (Fin d × Fin d) (Fin d × Fin d) (Kf d) :=\n      Matrix.of fun p q => if (p, q) = s.2 then 1 else 0\n    let img := if s.1 then Tfun d b U 0 else Tfun d b 0 U\n    if t.1 = 0 then img.1 t.2.1 t.2.2\n    else if t.1 = 1 then img.2.1 t.2.1 t.2.2\n    else img.2.2 t.2.1 t.2.2\n\ndef wishpool_target_prop : Prop :=\n  ∀ d ≥ 2, ∀ b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,\n    ((∃ G : Matrix (Fin d) (Fin d) ℂ, IsUnit G.det ∧ FullAll d b G) ↔\n        (Tmat d b).rank + 1 = 2 * d ^ 4) ∧\n    ((Tmat d b).rank + 1 = 2 * d ^ 4 →\n      IsOpen {G : (Matrix (Fin d) (Fin d) ℂ)ˣ | FullAll d b G.val} ∧\n      Dense {G : (Matrix (Fin d) (Fin d) ℂ)ˣ | FullAll d b G.val})\n",
+   "target_sha256": "debdd2c91a6d002656f8c5de6bd3e9a8726c2ba9e036e22aa6775f7f1b849f48",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "debdd2c91a6d002656f8c5de6bd3e9a8726c2ba9e036e22aa6775f7f1b849f48",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:58:03.730745957Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "W=C^d with standard inner product; b_j and bond *-algebra B_L(b)=alg_C{I,b_j,b_j^†} as before; full means equal to End(W^{⊗L}). For Hermitian A, M=A⊗A (d^2 x d^2). T_A(X,Y)=([X,b],[Y,b^†],MX-YM) on pairs of d^2 x d^2 complex matrices, a linear map from a 2d^4-dimensional space; A is treated generically: its d^2 real coordinates (real parametrization of the Hermitian matrices) are indeterminates, and rank is taken over the field C(x_1..x_{d^2}) of rational functions.",
+     "domains": "d>=2 natural; b any complex d^2 x d^2 matrix (not necessarily normal, repeated eigenvalues allowed); G in GL_d(C); L>=2.",
+     "quantifiers": "For all d>=2 and all b: [exists invertible G such that for all L>=2 the open bond *-algebra of b^G is full] iff [rank of T_A over the rational function field = 2d^4-1]. Moreover, when this holds, the set of such G is open and dense in GL_d(C).",
+     "assumptions": "d>=2; b arbitrary.",
+     "conclusions": "Equivalence of existence of a successful G with the generic rank being 2d^4-1; and openness and density of the set of successful G in GL_d(C).",
+     "boundaries": "The kernel of T_A always contains (I,I), so rank <= 2d^4-1; the condition is maximal generic rank. Length L=2 suffices for all lengths. Density statement is conditional on the rank condition.",
+     "nonvacuity": "The spin-1 bond h of Section 2 (d=3) with G satisfies fullness, so the condition is attained; failing cases (e.g. b commuting with the flip) exist, so the equivalence is non-trivial both ways.",
+     "why_useful": "Gives a finite, algorithmic rank test for complete removability of fragmentation for arbitrary bonds.",
+     "prerequisites": "Finite-dimensional double commutant theorem; identification of the commutant with ker T_A for A=G^†G; fullness at length two implies all lengths; Zariski-open-dense argument for a nonzero polynomial minor."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A rank criterion for complete removal of fragmentation by a single on-site similarity",
+     "statement": "Let $W=\\mathbb C^d$ with $d\\ge2$ and let $b$ be any complex matrix on $W\\otimes W$. For a Hermitian $A$ on $W$ put $M=A\\otimes A$ and define, on pairs $(X,Y)$ of complex $d^2\\times d^2$ matrices, the linear map $T_A(X,Y)=([X,b],[Y,b^\\dagger],MX-YM)$, where $[X,b]=Xb-bX$. Treat the $d^2$ real coordinates of $A$ as indeterminates and take ranks over the field of rational functions over $\\mathbb C$ in them. Then there exists an invertible on-site $G$ such that the open-chain bond $*$-algebra of $(G\\otimes G)b(G\\otimes G)^{-1}$ equals the full matrix algebra at every length $L\\ge2$ if and only if $T_A$ has rank $2d^4-1$ over that field. In that case the set of successful $G$ is open and dense in $\\mathrm{GL}_d(\\mathbb C)$.",
+     "motivation": "It turns the question of whether fragmentation can be removed completely by an on-site similarity into a finite, algorithmic rank computation for an arbitrary bond.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, using the double commutant theorem. The setting is the question of Maity, Padmanabhan and Korepin.",
+     "contribution": "The commutant of the transformed bond algebra is identified with the kernel of $T_A$ at $A=G^\\dagger G$. The double commutant theorem shows the algebra is full exactly when this kernel is as small as possible, namely spanned by $(I,I)$, which always lies in the kernel. Fullness at length two implies all lengths. Maximal rank at generic $A$ means a nonzero minor, whose nonvanishing set is Zariski open and dense, giving the density statement."
+    },
+    "zh": {
+     "title": "用单个格点相似变换完全消除碎裂的秩判据",
+     "statement": "设 $W=\\mathbb C^d$,$d\\ge2$,$b$ 为 $W\\otimes W$ 上任意复矩阵。对 $W$ 上的厄米矩阵 $A$,令 $M=A\\otimes A$,并在复 $d^2\\times d^2$ 矩阵对 $(X,Y)$ 上定义线性映射 $T_A(X,Y)=([X,b],[Y,b^\\dagger],MX-YM)$,其中 $[X,b]=Xb-bX$。把 $A$ 的 $d^2$ 个实坐标视为不定元,在 $\\mathbb C$ 上这些不定元的有理函数域上取秩。则存在可逆的格点矩阵 $G$,使 $(G\\otimes G)b(G\\otimes G)^{-1}$ 的开链键 $*$-代数在每个长度 $L\\ge2$ 都等于完整矩阵代数,当且仅当 $T_A$ 在该域上的秩为 $2d^4-1$。此时成功的 $G$ 在 $\\mathrm{GL}_d(\\mathbb C)$ 中构成开稠集。",
+     "motivation": "它把\"能否用格点相似变换完全消除碎裂\"的问题,转化为对任意键算符都可行的有限算法性秩计算。",
+     "credit": "由论文作者 Haobo Ma 和 Wenlin Zhang 利用双换位子定理证明。问题背景来自 Maity、Padmanabhan 和 Korepin 提出的问题。",
+     "contribution": "变换后键代数的换位子被等同于 $A=G^\\dagger G$ 处 $T_A$ 的核。由双换位子定理,代数为完整当且仅当该核尽可能小,即仅由 $(I,I)$ 张成(它总在核中)。长度二的完整性蕴含所有长度。一般 $A$ 处秩最大意味着存在非零子式,其非零集合是 Zariski 开稠的,从而得到稠密性结论。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the most general and technical statement, involving generic rank over a function field and a Zariski-density argument.",
+     "zh": "这是最一般、技术性最强的结果,涉及函数域上的一般秩和 Zariski 稠密性论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement is an iff between the existence of an invertible G with FullAll and the generic rank of T_A being 2d^4-1. FullAll quantifies over all L>=2 of the open chain, as in the source. The second conjunct says that under the rank condition the set of successful G is open and dense in GL_d(C), taken as the units of the matrix ring with its induced topology. T_A uses [X,b], [Y,b^dagger] and MX-YM with M = A⊗A, matching the source, and b is arbitrary with d>=2."
+   },
+   "provenance": {
+    "whole_key": "0b8c949099f94209505fb318a9ca22e7ac916162c86d15dba3d5afcd1bb652c8",
+    "child_key": "97edb779c4610e57b4b378db7065662c4bc933f0752354e558aa821593420c5e",
+    "whole_proposal_sha256": "85ff8f7b786dd33e7ef74b765b38374d945bf35a461204a5e54ac45e3c309ee0",
+    "whole_audit_sha256": "1f3f6da1c5276145b89d952fdfaac158ac3ff4aafca30380df302b9dd888b307",
+    "proposal_sha256": "f95dd00ff4e734d0afda682e5e0e7c8cc316ffa04aeef2a07a1a43a4b584bf71",
+    "audit_sha256": "1b750356a9c0dcf8fb3d4813a0f3d75e6d4a4dc863147abd8c54bd7855dcd7a0"
+   }
+  },
+  {
+   "id": "direct-003e5a22fe22e6401816aa96",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b5d12b720570e4c29361440ac647e7ebb5b20fd3fda2b267972c30aac2b704df",
+    "bytes": 17608,
+    "locator": "quote_1: bytes 11786..12075 sha256 bd4a559ddaa09327147d078532ad64ca44f65196dc80afaaa42b0803ddb926a3"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\n\n-- b_j: bond acting on sites (i, j), identity elsewhere (Section 1).\ndef bondAt (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (i j : Fin L) :\n    Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ :=\n  Matrix.of fun x y =>\n    if (∀ k, k ≠ i → k ≠ j → x k = y k) then b (x i, x j) (y i, y j) else 0\n\ndef openEdge {L : ℕ} (i j : Fin L) : Prop := j.val = i.val + 1\n\n-- bond algebra alg_ℂ{I, b_j, b_j^†}\ndef bondAlg (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (E : Fin L → Fin L → Prop) : Subalgebra ℂ (Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) :=\n  Algebra.adjoin ℂ {m | ∃ i j, E i j ∧ (m = bondAt d L b i j ∨ m = (bondAt d L b i j)ᴴ)}\n\n-- b^G = (G ⊗ G) b (G ⊗ G)^{-1}\nnoncomputable def bG (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (G : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=\n  Matrix.kroneckerMap (· * ·) G G * b * (Matrix.kroneckerMap (· * ·) G G)⁻¹\n\ndef FullAll (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (G : Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  ∀ L ≥ 2, bondAlg d L (bG d b G) openEdge = ⊤\n\n-- swap operator F(x ⊗ y) = y ⊗ x\ndef swapF (d : ℕ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=\n  Matrix.of fun p q => if p.1 = q.2 ∧ p.2 = q.1 then 1 else 0\n\n-- \"one Jordan block per distinct eigenvalue\" ⇔ every eigenspace has dimension ≤ 1.\ndef wishpool_target_prop : Prop :=\n  ∀ d ≥ 2, ∀ b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,\n    (∀ μ : ℂ, Module.finrank ℂ (LinearMap.ker (Matrix.toLin' (b - μ • 1))) ≤ 1) →\n    ((∃ G : Matrix (Fin d) (Fin d) ℂ, IsUnit G.det ∧ FullAll d b G) ↔\n      b * swapF d ≠ swapF d * b)\n",
+   "target_sha256": "d394835bf22b20e55cb1e2ab239c8b936087a0f3442c6b1419ab674e53b92087",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d394835bf22b20e55cb1e2ab239c8b936087a0f3442c6b1419ab674e53b92087",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:58:10.516311827Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "F is the flip (swap) operator on C^d⊗C^d. Bond algebra, b^G and fullness as in the previous candidates. 'One Jordan block per distinct eigenvalue' means each eigenvalue of b has geometric multiplicity 1 (equivalently b is nonderogatory).",
+     "domains": "d>=2; b a complex d^2 x d^2 matrix; G invertible d x d; L>=2.",
+     "quantifiers": "For all d>=2 and all b with one Jordan block per eigenvalue: (exists invertible G, for all L>=2, B_L(b^G) is full) iff bF != Fb.",
+     "assumptions": "b has one Jordan block per distinct eigenvalue.",
+     "conclusions": "Complete removal of fragmentation at all open lengths from 2 is possible exactly when b does not commute with F.",
+     "boundaries": "Commuting case: both parity spaces of F reduce every transform at length two, so fullness fails. The nonderogatory hypothesis is needed (the source notes |00><01| fails to commute with F but has nullity d^2-1, so fullness is impossible).",
+     "nonvacuity": "The bond h of Section 2 has nine distinct eigenvalues (one Jordan block each) and does not commute with F (|01> and |10> have different diagonal entries 3 and 15, so hF != Fh), consistent with the explicit G of the main theorem.",
+     "why_useful": "Gives a simple sharp criterion for complete removability in the generic (nonderogatory) class.",
+     "prerequisites": "Fullness at length two implies all lengths; polarization of A⊗A and nonvanishing of overlaps on the positive cone; generalized eigenspace argument; double commutant theorem."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Complete removal is possible exactly when the bond does not commute with the site flip (one Jordan block per eigenvalue)",
+     "statement": "Let $d\\ge2$ and let $b$ be a complex matrix on $\\mathbb C^d\\otimes\\mathbb C^d$ with one Jordan block per distinct eigenvalue, that is, every eigenspace $\\ker(b-\\mu I)$ has dimension at most 1. Let $F(x\\otimes y)=y\\otimes x$ be the flip. Then there exists an invertible $G$ such that the open-chain bond $*$-algebra of $(G\\otimes G)b(G\\otimes G)^{-1}$ equals the full matrix algebra at every length $L\\ge2$ if and only if $bF\\neq Fb$.",
+     "motivation": "It gives a simple, sharp test for complete removability of fragmentation on the generic class of bonds with one Jordan block per eigenvalue.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, as a corollary-style result using the same commutant method as their rank criterion.",
+     "contribution": "If $b$ commutes with $F$, both parity spaces of $F$ reduce every transformed bond at length two, so fullness fails. Conversely, for a nonderogatory bond that does not commute with $F$, the proof uses polarization of $A\\otimes A$, nonvanishing of overlaps on the positive cone and a generalized eigenspace argument to show the commutant is trivial for suitable $G$. The double commutant theorem then gives fullness, and length two implies all lengths. The one-Jordan-block hypothesis is needed: $|00\\rangle\\langle01|$ does not commute with $F$ but cannot be made full."
+    },
+    "zh": {
+     "title": "当且仅当键算符与格点交换算符不对易时可完全消除碎裂(每个特征值一个若尔当块)",
+     "statement": "设 $d\\ge2$,$b$ 为 $\\mathbb C^d\\otimes\\mathbb C^d$ 上的复矩阵,每个不同特征值只有一个若尔当块,即每个特征子空间 $\\ker(b-\\mu I)$ 的维数至多为 1。令 $F(x\\otimes y)=y\\otimes x$ 为交换算符。则存在可逆的 $G$,使 $(G\\otimes G)b(G\\otimes G)^{-1}$ 的开链键 $*$-代数在每个长度 $L\\ge2$ 都等于完整矩阵代数,当且仅当 $bF\\neq Fb$。",
+     "motivation": "它为每个特征值仅有一个若尔当块这一一般类型的键算符,给出了判断碎裂能否被完全消除的简单而精确的检验。",
+     "credit": "由论文作者 Haobo Ma 和 Wenlin Zhang 证明,作为使用与秩判据相同换位子方法的推论式结果。",
+     "contribution": "若 $b$ 与 $F$ 对易,则 $F$ 的两个宇称空间在长度二时约化每个变换后的键,因而不可能完整。反之,对不与 $F$ 对易的非退降键,证明利用 $A\\otimes A$ 的极化、正锥上重叠不为零以及广义特征空间论证,说明对适当的 $G$ 换位子平凡。再由双换位子定理得到完整性,长度二蕴含所有长度。每个特征值一个若尔当块的假设是必要的:$|00\\rangle\\langle01|$ 不与 $F$ 对易,却无法变为完整。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a clean criterion that is easy to state and test, but its proof needs the commutant machinery.",
+     "zh": "这是一个易于陈述和检验的简洁判据,但其证明需要换位子方法。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "'One Jordan block per distinct eigenvalue' is rendered as: every eigenspace ker(b - mu I) has dimension at most 1, which is the standard equivalent (geometric multiplicity 1, i.e. nonderogatory). swapF has entry 1 iff p.1 = q.2 and p.2 = q.1, which is F(x⊗y) = y⊗x. The conclusion is exists invertible G with FullAll iff b*F != F*b, exactly as in the source."
+   },
+   "provenance": {
+    "whole_key": "0b8c949099f94209505fb318a9ca22e7ac916162c86d15dba3d5afcd1bb652c8",
+    "child_key": "a61d64e1ad76cf27ef29b5b5788d798d8c3cd6054a87795642581ac123160fd5",
+    "whole_proposal_sha256": "85ff8f7b786dd33e7ef74b765b38374d945bf35a461204a5e54ac45e3c309ee0",
+    "whole_audit_sha256": "1f3f6da1c5276145b89d952fdfaac158ac3ff4aafca30380df302b9dd888b307",
+    "proposal_sha256": "7b2041afdd0ee044c7e67fddae7ca4b7903fe70350240228d7304d1615ff3d2c",
+    "audit_sha256": "67d9cc1ce56ef125c5095570985503645095958e48f1e6801e4f5a79befaaadb"
+   }
+  },
+  {
+   "id": "direct-b592023fd429edc4acf7702d",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "b5d12b720570e4c29361440ac647e7ebb5b20fd3fda2b267972c30aac2b704df",
+    "bytes": 17608,
+    "locator": "quote_1: bytes 14177..14372 sha256 11d55df66275f840dfbd0f50d40cb1274105f9f750cbde0babdad75d87bcab78"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\n\ndef bondAt (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (i j : Fin L) :\n    Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ :=\n  Matrix.of fun x y =>\n    if (∀ k, k ≠ i → k ≠ j → x k = y k) then b (x i, x j) (y i, y j) else 0\n\ndef openEdge {L : ℕ} (i j : Fin L) : Prop := j.val = i.val + 1\n\ndef bondAlg (d L : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (E : Fin L → Fin L → Prop) : Subalgebra ℂ (Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) :=\n  Algebra.adjoin ℂ {m | ∃ i j, E i j ∧ (m = bondAt d L b i j ∨ m = (bondAt d L b i j)ᴴ)}\n\nnoncomputable def bG (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (G : Matrix (Fin d) (Fin d) ℂ) :\n    Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=\n  Matrix.kroneckerMap (· * ·) G G * b * (Matrix.kroneckerMap (· * ·) G G)⁻¹\n\ndef FullAll (d : ℕ) (b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)\n    (G : Matrix (Fin d) (Fin d) ℂ) : Prop :=\n  ∀ L ≥ 2, bondAlg d L (bG d b G) openEdge = ⊤\n\ndef wishpool_target_prop : Prop :=\n  ∀ d ≥ 2, ∀ b : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,\n    (∃ μ : ℂ, d ^ 2 < 2 * Module.finrank ℂ (LinearMap.ker (Matrix.toLin' (b - μ • 1)))) →\n    ¬ ∃ G : Matrix (Fin d) (Fin d) ℂ, IsUnit G.det ∧ FullAll d b G\n",
+   "target_sha256": "8a757750c2e98c05a91371c63826512892357f061e16feb48399ca642664d1b3",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "8a757750c2e98c05a91371c63826512892357f061e16feb48399ca642664d1b3",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:58:17.241400550Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Bond algebra, b^G and fullness as before; ker(b-lambda I) is the eigenspace of lambda.",
+     "domains": "d>=2; b any complex d^2 x d^2 matrix; lambda complex; G invertible.",
+     "quantifiers": "For all d>=2, all b: if there exists lambda with dim ker(b - lambda I) > d^2/2, then there is no invertible G such that for all L>=2 the bond algebra of b^G is full.",
+     "assumptions": "dim ker(b-lambda I) > d^2/2 for some lambda (in Lean 2*dim > d^2 to avoid division).",
+     "conclusions": "No uniform on-site similarity gives fullness at all open lengths L>=2.",
+     "boundaries": "Strict inequality required; exactly d^2/2 is not covered. Fails already at L=2.",
+     "nonvacuity": "E.g. b = |00><01| has nullity d^2-1 > d^2/2 for d>=2, so the hypothesis is satisfiable (source remark).",
+     "why_useful": "Gives a simple necessary condition for complete removability that applies to non-normal bonds.",
+     "prerequisites": "After similarity the eigenspace of b^G for lambda and that of its adjoint for conj(lambda) each have dimension > d^2/2, so they intersect in a nonzero common eigenvector, giving a reducing line at length two."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Dimension obstruction: an eigenspace larger than half the space forbids complete removal",
+     "statement": "Let $d\\ge2$ and let $b$ be any complex matrix on $\\mathbb C^d\\otimes\\mathbb C^d$. If $\\dim\\ker(b-\\lambda I)>d^2/2$ for some $\\lambda\\in\\mathbb C$, then there is no invertible on-site $G$ such that the open-chain bond $*$-algebra of $(G\\otimes G)b(G\\otimes G)^{-1}$ equals the full matrix algebra at every length $L\\ge2$. The inequality is strict.",
+     "motivation": "It is a simple necessary condition for complete removability that applies to non-normal bonds as well.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, by a short dimension count.",
+     "contribution": "After a similarity, the $\\lambda$-eigenspace of the transformed bond and the $\\bar\\lambda$-eigenspace of its adjoint each have dimension greater than $d^2/2$, so they intersect in a nonzero common vector. That vector spans a reducing line already at length two, so the bond algebra cannot be full. The example $|00\\rangle\\langle01|$ with nullity $d^2-1$ shows the hypothesis can hold."
+    },
+    "zh": {
+     "title": "维数障碍:大于空间一半维数的特征子空间使完全消除不可能",
+     "statement": "设 $d\\ge2$,$b$ 为 $\\mathbb C^d\\otimes\\mathbb C^d$ 上任意复矩阵。若对某个 $\\lambda\\in\\mathbb C$ 有 $\\dim\\ker(b-\\lambda I)>d^2/2$,则不存在可逆的格点矩阵 $G$,使 $(G\\otimes G)b(G\\otimes G)^{-1}$ 的开链键 $*$-代数在每个长度 $L\\ge2$ 都等于完整矩阵代数。该不等式为严格不等式。",
+     "motivation": "它是完全可消除性的一个简单必要条件,对非正规的键算符同样适用。",
+     "credit": "由论文作者 Haobo Ma 和 Wenlin Zhang 通过简短的维数计数证明。",
+     "contribution": "相似变换之后,变换后键算符的 $\\lambda$-特征子空间与其伴随算符的 $\\bar\\lambda$-特征子空间维数都大于 $d^2/2$,因此二者交于一个非零公共向量。该向量在长度二时就张成一条约化直线,故键代数不可能完整。例子 $|00\\rangle\\langle01|$ 的零化度为 $d^2-1$,说明该假设可以成立。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It has a short, elementary proof, but it is a side obstruction rather than the central construction.",
+     "zh": "其证明简短初等,但它是附带的障碍结果,而非核心构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The hypothesis d^2 < 2*finrank ker(b - mu I) is the exact integer form of dim ker > d^2/2, with strict inequality. The conclusion is the negation of the existence of an invertible G with FullAll, i.e. fullness at all open lengths L>=2, as in the source. d>=2 and b arbitrary are as stated, and the hypothesis is satisfiable (e.g. |00><01|)."
+   },
+   "provenance": {
+    "whole_key": "0b8c949099f94209505fb318a9ca22e7ac916162c86d15dba3d5afcd1bb652c8",
+    "child_key": "ba7f2ba3eb517a4c768723d9521ef69b1c438f396e9aec206557e2178bf85577",
+    "whole_proposal_sha256": "85ff8f7b786dd33e7ef74b765b38374d945bf35a461204a5e54ac45e3c309ee0",
+    "whole_audit_sha256": "1f3f6da1c5276145b89d952fdfaac158ac3ff4aafca30380df302b9dd888b307",
+    "proposal_sha256": "f55a6e37d6dd34a7aac547a8222a635a4c556fd4a3c0e82affa3d749a1b2566b",
+    "audit_sha256": "4972a5d149c6b167f19787f0352aa5c0ed3aa3a9ff13bc745d916067b38870e2"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
