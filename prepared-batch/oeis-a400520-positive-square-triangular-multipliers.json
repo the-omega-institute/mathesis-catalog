@@ -1,0 +1,355 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "oeis-a400520-positive-square-triangular-multipliers",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+  "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+  "tree": "6e36b1510da96b785a6dea8f944506bf2eb03219"
+ },
+ "archive_sha256": "446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8392, \"sha256\": \"446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e\", \"url\": \"/api/v1/collected-papers/oeis-a400520-positive-square-triangular-multipliers/files/source?version=1\"}, \"work\": \"oeis-a400520-positive-square-triangular-multipliers\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-f75224feab1294af93a40682",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "72b395186207e791ec4f5f45ddf5d3afb402985bf69f1f325477c61e1e5e7b07",
+    "bytes": 12430,
+    "locator": "quote_1: bytes 3037..3110 sha256 e02786017526825d73376f3139b9c8edbedd8a6ff1e9b094924d88eb8464f133; quote_2: bytes 3186..3243 sha256 e9043ca57eec6adff362077528f6fc2c991ab368046b9a9d5fe13cd1f2694d48"
+   },
+   "lean": "import Mathlib\n\n-- Pell orbit (source eq. (step)): (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j)\ndef pellStep (p : ℕ × ℕ) : ℕ × ℕ := (3 * p.1 + 8 * p.2, p.1 + 3 * p.2)\ndef pX (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).1\ndef pY (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).2\n\n-- admissible: {u,u+1} contains a square and a triangular number t(t+1)/2 (choices may differ)\ndef adm (u : ℕ) : Prop :=\n  (IsSquare u ∨ IsSquare (u + 1)) ∧ (∃ t : ℕ, u * 2 = t * (t + 1) ∨ (u + 1) * 2 = t * (t + 1))\n\n-- m(n) = prod over p^e || n of p^(ceil(e/2))\ndef mm (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, p ^ ((n.factorization p + 1) / 2)\n\n-- r(d) = first j >= 1 with d ∣ y_j\nnoncomputable def rk (d : ℕ) : ℕ := sInf {j : ℕ | 0 < j ∧ d ∣ pY j}\n\n-- the list (y^2-1, y^2, (x-y)^2-1, 9y^2, (x+y)^2-1) for j = 1,2,..., concatenated; position p (0-indexed)\n-- (natural subtraction is harmless: y_j ≥ 1 and x_j > y_j for j ≥ 1)\ndef entry (p : ℕ) : ℕ :=\n  let j := p / 5 + 1\n  if p % 5 = 0 then pY j ^ 2 - 1\n  else if p % 5 = 1 then pY j ^ 2\n  else if p % 5 = 2 then (pX j - pY j) ^ 2 - 1\n  else if p % 5 = 3 then 9 * pY j ^ 2\n  else (pX j + pY j) ^ 2 - 1\n\ndef wishpool_target_prop : Prop :=\n  (StrictMono entry ∧ Set.range entry = {u : ℕ | adm u}) ∧\n  (∀ n : ℕ, 1 ≤ n → ∃ p : ℕ, 0 < entry p ∧ n ∣ entry p ∧\n      (∀ q < p, ¬ (0 < entry q ∧ n ∣ entry q)) ∧\n      p / 5 + 1 ≤ rk (mm n) ∧ rk (mm n) ≤ mm n ∧ mm n ≤ n ∧\n      IsLeast {k : ℕ | 0 < k ∧ adm (n * k)} (entry p / n)) ∧\n  IsLeast {k : ℕ | 0 < k ∧ adm (0 * k)} 1 ∧ IsLeast {k : ℕ | 0 < k ∧ adm (1 * k)} 1\n",
+   "target_sha256": "4bce87dc4f5b4590a531c6ec1c3a8ce4a03617a187516131faf2d89ba49cefaa",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4bce87dc4f5b4590a531c6ec1c3a8ce4a03617a187516131faf2d89ba49cefaa",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T00:48:42.967184836Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "u>=0 is admissible if {u,u+1} contains a square and a triangular number t(t+1)/2 (t>=0), the two may be chosen differently. (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j). m(n)=prod over exact prime powers p^e || n of p^{ceil(e/2)}. r(d)= first j>=1 with d | y_j. a(n)= least positive k with nk admissible. The list: for j=1,2,... the five entries y^2-1, y^2, (x-y)^2-1, 9y^2, (x+y)^2-1 with (x,y)=(x_j,y_j), concatenated.",
+     "domains": "j, n, k, u natural numbers; x_j,y_j natural numbers.",
+     "quantifiers": "The concatenated list is strictly increasing and its set of values equals the set of admissible integers; for every n>=1 the first positive entry divisible by n is n*a(n) and sits at a step j with j <= r(m(n)) <= m(n) <= n; a(0)=a(1)=1.",
+     "assumptions": "None beyond n>=1 for the step bound; n=0,1 handled separately.",
+     "conclusions": "(1) The list is strictly increasing and lists every admissible nonnegative integer exactly once (0 included, from y_1^2-1). (2) For n>=1 the first positive entry divisible by n equals n a(n) (a(n) is the least positive k with nk admissible) and occurs at step j<=r(m(n))<=m(n)<=n. (3) hence a(n)>0 for all n>=0, a(0)=a(1)=1.",
+     "boundaries": "n=0: a(0)=1 since 0 is admissible; n=1: a(1)=1. Entry 0 (first entry, j=1) is not positive and is skipped for the first-positive-multiple claim.",
+     "nonvacuity": "The source lists first steps 0,1,3,9,15 and 35,36,120,324,528, giving a(5)=3 and a(4)=9; a(3)=1.",
+     "why_useful": "Gives a closed constructive proof of Ratushnyak's conjecture a(n)>0 with an explicit linear search bound, and a complete ordered description of admissible numbers.",
+     "prerequisites": "Pell equation descent (norms 1, 9, -7 of X^2-8s^2), Lemma on ranks of apparition (c2), classical Pell/square-triangular results."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Ordered enumeration of integers adjacent to a square and a triangular number, and the least multiplier",
+     "statement": "Let $(x_0,y_0)=(1,0)$ and $(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$ (the Pell orbit of $x^2-8y^2=1$). For $n\\ge1$ let $m(n)=\\prod_{p^e\\parallel n}p^{\\lceil e/2\\rceil}$, and let $r(d)$ be the least $j\\ge1$ with $d\\mid y_j$. Call $u\\ge0$ admissible if $\\{u,u+1\\}$ contains a square and contains a triangular number $t(t+1)/2$ ($t\\ge0$); the two may be different elements. Let $a(n)$ be the least positive $k$ with $nk$ admissible. Form the list obtained, for $j=1,2,\\dots$, by concatenating the five entries $y_j^2-1,\\ y_j^2,\\ (x_j-y_j)^2-1,\\ 9y_j^2,\\ (x_j+y_j)^2-1$. Then the list is strictly increasing and its values are exactly the admissible integers, each once (0 included). For every $n\\ge1$, the first positive entry divisible by $n$ equals $n\\,a(n)$ and occurs at a step $j$ with $j\\le r(m(n))\\le m(n)\\le n$. Hence $a(n)>0$ for all $n\\ge0$, with $a(0)=a(1)=1$.",
+     "motivation": "OEIS A400520 asks for the least positive multiplier $k$ such that $nk$ is admissible. Ratushnyak conjectured that $a(n)>0$ always (a multiplier exists); Johnson proved it. A complete ordered description of admissible numbers gives a constructive proof with an explicit linear search bound.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, extending Johnson's proof of Ratushnyak's conjecture (OEIS A400520). It uses the rank-of-apparition lemma and classical square-triangular results.",
+     "contribution": "Descent on the Pell equation, with norms 1, 9 and -7 of $X^2-8s^2$, shows that all admissible numbers lie in five interleaved families along one Pell orbit, which gives the ordered list. The rank lemma then shows that $n$ divides an entry by step $r(m(n))\\le n$. So the first positive multiple of $n$ in the list gives the least multiplier."
+    },
+    "zh": {
+     "title": "与平方数和三角形数相邻的整数的有序枚举及最小乘数",
+     "statement": "设 $(x_0,y_0)=(1,0)$，$(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$（Pell 方程 $x^2-8y^2=1$ 的解轨道）。对 $n\\ge1$，令 $m(n)=\\prod_{p^e\\parallel n}p^{\\lceil e/2\\rceil}$，并令 $r(d)$ 为使 $d\\mid y_j$ 的最小 $j\\ge1$。称 $u\\ge0$ 为可容许的，若 $\\{u,u+1\\}$ 中含有一个平方数，且含有一个三角形数 $t(t+1)/2$（$t\\ge0$）；二者可以是不同的元素。令 $a(n)$ 为使 $nk$ 可容许的最小正整数 $k$。对 $j=1,2,\\dots$ 依次连接五项 $y_j^2-1,\\ y_j^2,\\ (x_j-y_j)^2-1,\\ 9y_j^2,\\ (x_j+y_j)^2-1$，得到一个列表。则该列表严格递增，其取值恰为全体可容许整数（含 0），且各出现一次。对每个 $n\\ge1$，列表中第一个可被 $n$ 整除的正项等于 $n\\,a(n)$，且出现在某步 $j$，满足 $j\\le r(m(n))\\le m(n)\\le n$。因此对所有 $n\\ge0$ 有 $a(n)>0$，且 $a(0)=a(1)=1$。",
+     "motivation": "OEIS A400520 要求使 $nk$ 可容许的最小正乘数 $k$。Ratushnyak 猜想 $a(n)>0$ 恒成立（乘数总存在），Johnson 给出了证明。对可容许数的完整有序刻画给出了带显式线性搜索界的构造性证明。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明，推广了 Johnson 对 Ratushnyak 猜想（OEIS A400520）的证明；使用了阶（rank of apparition）引理以及经典的平方三角形数结果。",
+     "contribution": "对 Pell 方程做下降，利用 $X^2-8s^2$ 的范数 1、9、$-7$，证明全体可容许数分布在沿同一条 Pell 轨道交错排列的五个族中，由此得到有序列表。再由阶引理知 $n$ 在第 $r(m(n))\\le n$ 步之前整除某一项。因此列表中第一个正的 $n$ 的倍数给出最小乘数。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Main theorem; it relies on the rank lemma (c2) and the Pell descent, so it is not the easiest entry point.",
+     "zh": "主定理；依赖阶引理（c2）和 Pell 下降，不是最容易的入口。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-0b69dca5f18e81492794073e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "adm encodes 'u or u+1 is a square and u or u+1 is triangular (t(t+1)/2, t>=0)' with independent choices, as in the source. The pell orbit, mm (ceil(e/2) = (e+1)/2 over primeFactors) and rk (sInf of {j>0 | d | y_j}) follow the source definitions. entry p uses j=p/5+1 and the five entries in the source order; the truncated subtractions are harmless because y_j>=1 and x_j>y_j. StrictMono plus range equal to the admissible set is exactly 'every admissible integer exactly once in increasing order'. The first-positive-multiple clause, the step bound p/5+1 <= rk(mm n) <= mm n <= n and the IsLeast clause for entry p / n match the theorem. The clauses a(0)=a(1)=1 are encoded as IsLeast ... 1 and are non-vacuous. If the rk set were empty, sInf would be 0 and the step bound would fail, so the statement is not trivially true."
+   },
+   "provenance": {
+    "whole_key": "5873c6663d35852913e68d9c8335161f813c38b57621daf585499fc591f5c864",
+    "child_key": "a7e96487ba20b9ab211e58295d8cfef13c8fce3f5e17b6b7f46e07d16ef8943c",
+    "whole_proposal_sha256": "ac2d408261ebd4ac7a11a40db536a08fa904e196a07098bf407663a1eec5edcb",
+    "whole_audit_sha256": "432ce20c58ba35a3094aa2f039ca141d4c3cfa1c86f2893e97a3f91eb712f8f6",
+    "proposal_sha256": "aff32bb4cd1bec8159c6f12eeab41d8e01e9b918dc47e458ab211abd2e70e55b",
+    "audit_sha256": "bd1486e56a0e8b586978d94e53ed71225ece06903e1429b14ad2f10891642ef4"
+   }
+  },
+  {
+   "id": "direct-0b69dca5f18e81492794073e",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "72b395186207e791ec4f5f45ddf5d3afb402985bf69f1f325477c61e1e5e7b07",
+    "bytes": 12430,
+    "locator": "quote_1: bytes 5421..5484 sha256 eeb86d44d0a42817c9b4382d2622c067d68eb430387abdbeaec8edd069aee8c2; quote_2: bytes 5485..5548 sha256 db4f912effeb4170270b2d68e25ddcd49154a0a557fbb45a57695a0b50364bd7"
+   },
+   "lean": "import Mathlib\n\n-- Pell orbit (source eq. (step)): (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j)\ndef pellStep (p : ℕ × ℕ) : ℕ × ℕ := (3 * p.1 + 8 * p.2, p.1 + 3 * p.2)\ndef pY (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).2\n\n-- r(d) = first j >= 1 with d ∣ y_j\nnoncomputable def rk (d : ℕ) : ℕ := sInf {j : ℕ | 0 < j ∧ d ∣ pY j}\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 1 ≤ d →\n    (∃ j : ℕ, 0 < j ∧ d ∣ pY j) ∧\n    (∀ j : ℕ, d ∣ pY j ↔ rk d ∣ j) ∧\n    rk d ≤ d ∧ (rk d = d ↔ ∃ k : ℕ, d = 2 ^ k)\n",
+   "target_sha256": "0253831e1bdcb0c6eaff071e8940199abf59266e85bdbd1c6f4b4c582a8ac4fb",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0253831e1bdcb0c6eaff071e8940199abf59266e85bdbd1c6f4b4c582a8ac4fb",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T00:48:49.518877548Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "(x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j), so y_{j+2}=6y_{j+1}-y_j, y_0=0, y_1=1. r(d)= first j>=1 with d | y_j.",
+     "domains": "d, j natural numbers, d>=1.",
+     "quantifiers": "For all d>=1: r(d) exists; for all j>=0, d | y_j iff r(d) | j; r(d)<=d; r(d)=d iff d is a power of 2 (including 1).",
+     "assumptions": "d>=1.",
+     "conclusions": "Existence of r(d), the divisibility criterion d | y_j <-> r(d) | j, the bound r(d)<=d, and equality exactly for d=2^k (k>=0).",
+     "boundaries": "d=1: r(1)=1, equality holds (1=2^0). j=0 included in the criterion (y_0=0, r(d) | 0).",
+     "nonvacuity": "y_1=1,y_2=6,y_3=35: r(2)=2, r(3)=2, r(5)=3, r(7)=3 (<7), consistent with the claim.",
+     "why_useful": "Controls where the search stops: r(m(n))<=m(n)<=n gives the linear bound in the main theorem and the simultaneous square-triangular minimum.",
+     "prerequisites": "Finite-group argument for M^j mod d, Frobenius computation in F_{p^2}, lifting by binomial theorem, y_{2j}=2x_jy_j; cites Hoggatt-Long, Ballot, Salle."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Rank of apparition in the Pell sequence and its linear bound",
+     "statement": "Let $(x_0,y_0)=(1,0)$ and $(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$. Then $y_0=0$, $y_1=1$ and $y_{j+2}=6y_{j+1}-y_j$. For $d\\ge1$ let $r(d)$ be the least $j\\ge1$ with $d\\mid y_j$. Claim: for every $d\\ge1$, $r(d)$ exists; for all $j\\ge0$, $d\\mid y_j$ if and only if $r(d)\\mid j$; $r(d)\\le d$; and $r(d)=d$ exactly when $d$ is a power of 2 (including $d=1$).",
+     "motivation": "This controls where the search for the least multiplier stops. It gives the linear bound $r(m(n))\\le n$ in the main theorem and in the square-triangular minimum.",
+     "credit": "Proved in the paper by its authors, Haobo Ma and Wenlin Zhang, as a specialization of classical rank-of-apparition results (the paper cites Hoggatt-Long, Ballot and Salle).",
+     "contribution": "The proof combines a finite-group argument for the matrix powers mod $d$, a Frobenius computation in $\\mathbb F_{p^2}$ for primes, and lifting to prime powers by the binomial theorem. It uses the identity $y_{2j}=2x_jy_j$ for the powers of 2."
+    },
+    "zh": {
+     "title": "Pell 序列中的阶（rank of apparition）及其线性上界",
+     "statement": "设 $(x_0,y_0)=(1,0)$，$(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$。则 $y_0=0$，$y_1=1$，$y_{j+2}=6y_{j+1}-y_j$。对 $d\\ge1$，令 $r(d)$ 为使 $d\\mid y_j$ 的最小 $j\\ge1$。断言：对每个 $d\\ge1$，$r(d)$ 存在；对所有 $j\\ge0$，$d\\mid y_j$ 当且仅当 $r(d)\\mid j$；$r(d)\\le d$；且 $r(d)=d$ 当且仅当 $d$ 是 2 的幂（含 $d=1$）。",
+     "motivation": "它决定了最小乘数搜索在何处终止，给出主定理及平方三角形最小乘数中的线性界 $r(m(n))\\le n$。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 在文中证明，是经典阶结果的特例（文中引用 Hoggatt-Long、Ballot、Salle）。",
+     "contribution": "证明结合了模 $d$ 矩阵幂的有限群论证、素数情形在 $\\mathbb F_{p^2}$ 中的 Frobenius 计算，以及用二项式定理提升到素数幂；2 的幂的情形使用恒等式 $y_{2j}=2x_jy_j$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained statement about a linear recurrence and divisibility, with concrete checkable small cases.",
+     "zh": "陈述自成一体，涉及线性递推与整除性，且有可验证的小例子。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over d>=1 and states existence of a j>0 with d | y_j, the criterion d | y_j <-> rk d | j for all j (j=0 included, as in the source), rk d <= d, and rk d = d iff d is a power of two (k=0 gives d=1). This is exactly Lemma 2. Existence is stated explicitly, so the junk sInf = 0 default cannot be exploited, and rk and pY are defined from the recursion in the source."
+   },
+   "provenance": {
+    "whole_key": "5873c6663d35852913e68d9c8335161f813c38b57621daf585499fc591f5c864",
+    "child_key": "6667c77cb0541bef139f24f23c65b72d60f5fa3acae61dd533c4d58dcc246bdc",
+    "whole_proposal_sha256": "ac2d408261ebd4ac7a11a40db536a08fa904e196a07098bf407663a1eec5edcb",
+    "whole_audit_sha256": "432ce20c58ba35a3094aa2f039ca141d4c3cfa1c86f2893e97a3f91eb712f8f6",
+    "proposal_sha256": "714f01b28c1144c312ac0be4a83e9813528b70a2178a6204d1bad3a2311ae54b",
+    "audit_sha256": "b694ff5b36034d8a6fa3dcf72a7dab09ab18a025bb2de8aa663505f06cbd3a02"
+   }
+  },
+  {
+   "id": "direct-9703f98a5673cb05c2a309cc",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "72b395186207e791ec4f5f45ddf5d3afb402985bf69f1f325477c61e1e5e7b07",
+    "bytes": 12430,
+    "locator": "quote_1: bytes 7167..7232 sha256 bd84a4d45893ebb6f693c320e55430732b10880e347f4f37f1f719fec61d35f6; quote_2: bytes 7260..7314 sha256 968bc6f62d9cf2618107c3eb52b5428f7ef8b2f2c1c44e66c884f9e4dbd23f85"
+   },
+   "lean": "import Mathlib\n\n-- Pell orbit (source eq. (step)): (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j)\ndef pellStep (p : ℕ × ℕ) : ℕ × ℕ := (3 * p.1 + 8 * p.2, p.1 + 3 * p.2)\ndef pY (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).2\n\n-- m(n) = prod over p^e || n of p^(ceil(e/2))\ndef mm (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, p ^ ((n.factorization p + 1) / 2)\n\n-- r(d) = first j >= 1 with d ∣ y_j\nnoncomputable def rk (d : ℕ) : ℕ := sInf {j : ℕ | 0 < j ∧ d ∣ pY j}\n\n-- k = y_{l r(m(n))}^2 / n is encoded as n * k = y^2 (so n ∣ y^2 is part of the claim)\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    {k : ℕ | 0 < k ∧ IsSquare (n * k) ∧ ∃ t : ℕ, (n * k) * 2 = t * (t + 1)} =\n    {k : ℕ | ∃ l : ℕ, 1 ≤ l ∧ n * k = pY (l * rk (mm n)) ^ 2}\n",
+   "target_sha256": "24daf4a8311b4015ac1e92b29e7599e8c3c4f0b22b271033bac298b6b0f426d4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "24daf4a8311b4015ac1e92b29e7599e8c3c4f0b22b271033bac298b6b0f426d4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T00:48:56.667869254Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1: Pell orbit (x_j,y_j), m(n)=prod p^{ceil(e/2)} over exact prime powers, r(d) first j>=1 with d | y_j. Triangular means t(t+1)/2.",
+     "domains": "n>=1, k positive integers, l>=1, t>=0.",
+     "quantifiers": "For every n>=1: the set of positive k with nk square and triangular equals the set of k = y_{l r(m(n))}^2/n over l>=1 (these are in increasing order since y_j is strictly increasing).",
+     "assumptions": "n>=1.",
+     "conclusions": "The positive k such that nk is both a square and a triangular number are exactly y_{l r(m(n))}^2/n, l=1,2,... (in particular n divides each such y^2). The least is l=1.",
+     "boundaries": "n=1: m=1, r=1, k=y_l^2, the square-triangular numbers. k must be positive.",
+     "nonvacuity": "n=4: m(4)=2, r(2)=2, k=6^2/4=9; n=3: k=6^2/3=12 (source examples).",
+     "why_useful": "Gives the exact minimum multiplier when the product must itself be both square and triangular.",
+     "prerequisites": "Lemma c2 (rank), norm-1 descent showing square-triangular numbers are y_j^2, n | y^2 iff m(n) | y."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Least multipliers making a product both square and triangular",
+     "statement": "Let $(x_0,y_0)=(1,0)$ and $(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$. For $n\\ge1$ let $m(n)=\\prod_{p^e\\parallel n}p^{\\lceil e/2\\rceil}$, and let $r(d)$ be the least $j\\ge1$ with $d\\mid y_j$. For $n\\ge1$, the positive integers $k$ such that $nk$ is both a perfect square and a triangular number $t(t+1)/2$ are exactly $k=y_{\\ell\\,r(m(n))}^2/n$ for $\\ell=1,2,\\dots$ (so $n$ divides each such $y^2$). The least such $k$ is the one with $\\ell=1$.",
+     "motivation": "It gives the exact minimum multiplier when the product must itself be both square and triangular, a stricter version of the admissibility question of A400520.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, from the rank lemma and the classical parametrization of square-triangular numbers.",
+     "contribution": "Square-triangular numbers are exactly $y_j^2$, by norm-1 descent. The condition $n\\mid y^2$ is equivalent to $m(n)\\mid y$. By the rank lemma this holds exactly when $r(m(n))\\mid j$. For example, $n=4$ gives $k=9$ and $n=3$ gives $k=12$."
+    },
+    "zh": {
+     "title": "使乘积既为平方数又为三角形数的最小乘数",
+     "statement": "设 $(x_0,y_0)=(1,0)$，$(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$。对 $n\\ge1$，令 $m(n)=\\prod_{p^e\\parallel n}p^{\\lceil e/2\\rceil}$，并令 $r(d)$ 为使 $d\\mid y_j$ 的最小 $j\\ge1$。对 $n\\ge1$，使 $nk$ 同时为完全平方数和三角形数 $t(t+1)/2$ 的正整数 $k$ 恰为 $k=y_{\\ell\\,r(m(n))}^2/n$，$\\ell=1,2,\\dots$（故 $n$ 整除每个这样的 $y^2$）。最小者对应 $\\ell=1$。",
+     "motivation": "它给出乘积本身须既是平方数又是三角形数时的精确最小乘数，是 A400520 可容许性问题的更严格版本。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 利用阶引理和经典的平方三角形数参数化证明。",
+     "contribution": "由范数 1 的下降，平方三角形数恰为 $y_j^2$。条件 $n\\mid y^2$ 等价于 $m(n)\\mid y$，由阶引理，这恰当 $r(m(n))\\mid j$ 时成立。例如 $n=4$ 得 $k=9$，$n=3$ 得 $k=12$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A clean corollary of the rank lemma and the square-triangular parametrization.",
+     "zh": "阶引理与平方三角形数参数化的简洁推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-0b69dca5f18e81492794073e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The left set is the positive k with n*k square and triangular (n*k*2 = t(t+1)). The right set is {k | exists l>=1, n*k = y_{l*rk(mm n)}^2}. For n>=1 this is equivalent to k = y^2/n with n | y^2, and k is automatically positive because y_j>0 for j>=1. The statement therefore captures the corollary's content, and the ordering omission is minor."
+   },
+   "provenance": {
+    "whole_key": "5873c6663d35852913e68d9c8335161f813c38b57621daf585499fc591f5c864",
+    "child_key": "a8d8e601e9d7e830a0c832d32769555266828ed1e3511f50e34361dbad3594c2",
+    "whole_proposal_sha256": "ac2d408261ebd4ac7a11a40db536a08fa904e196a07098bf407663a1eec5edcb",
+    "whole_audit_sha256": "432ce20c58ba35a3094aa2f039ca141d4c3cfa1c86f2893e97a3f91eb712f8f6",
+    "proposal_sha256": "e1dc3224c6979a8434400c84c24a3d93ab61bb0153329240d556d51960302436",
+    "audit_sha256": "3ca37433e8c2120ebf0cb98f08a8d9e717aec13091ef660e0ae01a98c104bd83"
+   }
+  },
+  {
+   "id": "direct-81e332e80503691d5e2e562f",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "72b395186207e791ec4f5f45ddf5d3afb402985bf69f1f325477c61e1e5e7b07",
+    "bytes": 12430,
+    "locator": "quote_1: bytes 8360..8417 sha256 dc8ec438038293f558780b8d3befcdfab0742733f47db8d9ded8f7ed717df923; quote_2: bytes 8488..8548 sha256 b5ee1e06bbe28da2e125c72b7e9f2b4eede2b85c8c39f8b68ce9219556f4f451"
+   },
+   "lean": "import Mathlib\n\n-- Pell orbit (source eq. (step)): (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j)\ndef pellStep (p : ℕ × ℕ) : ℕ × ℕ := (3 * p.1 + 8 * p.2, p.1 + 3 * p.2)\ndef pX (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).1\ndef pY (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).2\n\n-- A182334: triangular numbers T with T+1 or T-1 a square, increasing from b_1 = 0; b_i = nth S (i-1)\ndef nearSet : Set ℕ :=\n  {T : ℕ | (∃ t : ℕ, T * 2 = t * (t + 1)) ∧\n    ((∃ s : ℕ, T + 1 = s ^ 2) ∨ (∃ s : ℕ, 1 ≤ T ∧ T - 1 = s ^ 2))}\n\nnoncomputable def bb (i : ℕ) : ℤ := (Nat.nth (· ∈ nearSet) (i - 1) : ℕ)\n\ndef wishpool_target_prop : Prop :=\n  bb 1 = 0 ∧ bb 2 = 1 ∧\n  (∀ j : ℕ, 1 ≤ j →\n    bb (3 * j) = ((pX j : ℤ) - pY j) ^ 2 - 1 ∧\n    bb (3 * j + 1) = 9 * (pY j : ℤ) ^ 2 + 1 ∧\n    bb (3 * j + 2) = ((pX j : ℤ) + pY j) ^ 2 - 1) ∧\n  (∀ i : ℕ, 12 ≤ i → bb i = 35 * bb (i - 3) - 35 * bb (i - 6) + bb (i - 9)) ∧\n  35 * bb 7 - 35 * bb 4 + bb 1 = 11025 ∧ 35 * bb 8 - 35 * bb 5 + bb 2 = 17956 ∧\n  bb 10 = 11026 ∧ bb 11 = 17955\n",
+   "target_sha256": "b9b464ab0f1d4c7c7cdd2731614b98ba4dd3fb095734c26619adfdef50a87142",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b9b464ab0f1d4c7c7cdd2731614b98ba4dd3fb095734c26619adfdef50a87142",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T00:49:03.829780507Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "b_i (i>=1) enumerates increasingly, from b_1=0, the triangular numbers T=t(t+1)/2 such that T+1 or T-1 is a square (OEIS A182334). (x_j,y_j) the Pell orbit with (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j).",
+     "domains": "i, j natural numbers; b_i integers.",
+     "quantifiers": "For all j>=1 the triple (b_{3j},b_{3j+1},b_{3j+2}) = ((x_j-y_j)^2-1, 9y_j^2+1, (x_j+y_j)^2-1); for all i>=12 the recurrence holds; at i=10,11 the recurrence's right side is 11025,17956 versus actual b_10=11026,b_11=17955.",
+     "assumptions": "None.",
+     "conclusions": "b_1=0, b_2=1, then consecutive triples as above (j>=1); b_i=35b_{i-3}-35b_{i-6}+b_{i-9} for all i>=12; at i=10,11 the right-hand side gives 11025 and 17956 while b_10=11026, b_11=17955.",
+     "boundaries": "i=10,11 are exactly the failures of the recurrence; i>=12 is the first full-validity index.",
+     "nonvacuity": "First triples (3,10,15),(120,325,528),(4095,11026,17955) from the source.",
+     "why_useful": "Settles the exact range of validity of Greathouse's recurrence in A182334 and gives a closed description.",
+     "prerequisites": "Norm 1, 9, -7 analysis of Section 2 (enumeration of c1), eigenvalue argument for the linear recurrence."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Triangular numbers adjacent to squares: consecutive triples and the range of validity of Greathouse's recurrence",
+     "statement": "Let $(x_0,y_0)=(1,0)$ and $(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$. Let $b_1=0<b_2=1<b_3<\\cdots$ list, in increasing order, the triangular numbers $T=t(t+1)/2$ for which $T+1$ or $T-1$ is a square (OEIS A182334). Then for every $j\\ge1$: $b_{3j}=(x_j-y_j)^2-1$, $b_{3j+1}=9y_j^2+1$, $b_{3j+2}=(x_j+y_j)^2-1$. The recurrence $b_i=35b_{i-3}-35b_{i-6}+b_{i-9}$ holds for all $i\\ge12$. At $i=10,11$ the right-hand side equals $11025$ and $17956$, whereas $b_{10}=11026$ and $b_{11}=17955$.",
+     "motivation": "This gives a closed description of A182334 and settles the exact range of validity of Greathouse's recurrence in the OEIS entry.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, using the Section 2 enumeration. The recurrence is due to Greathouse (OEIS A182334).",
+     "contribution": "The Section 2 analysis of norms 1, 9 and $-7$ identifies the triangular numbers adjacent to squares as consecutive triples after $0,1$. The linear recurrence follows from the eigenvalue structure of the Pell step. Direct computation shows that it fails at $i=10,11$ because the initial terms $0,1$ do not fit the triple pattern."
+    },
+    "zh": {
+     "title": "与平方数相邻的三角形数：连续三元组及 Greathouse 递推式的适用范围",
+     "statement": "设 $(x_0,y_0)=(1,0)$，$(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$。设 $b_1=0<b_2=1<b_3<\\cdots$ 按递增顺序列出满足 $T+1$ 或 $T-1$ 为平方数的三角形数 $T=t(t+1)/2$（OEIS A182334）。则对每个 $j\\ge1$：$b_{3j}=(x_j-y_j)^2-1$，$b_{3j+1}=9y_j^2+1$，$b_{3j+2}=(x_j+y_j)^2-1$。递推式 $b_i=35b_{i-3}-35b_{i-6}+b_{i-9}$ 对所有 $i\\ge12$ 成立。在 $i=10,11$ 时右端分别为 $11025$ 与 $17956$，而 $b_{10}=11026$，$b_{11}=17955$。",
+     "motivation": "它给出 A182334 的封闭描述，并确定了 OEIS 条目中 Greathouse 递推式的确切适用范围。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 利用第 2 节的枚举证明；该递推式归功于 Greathouse（OEIS A182334）。",
+     "contribution": "第 2 节对范数 1、9、$-7$ 的分析表明，除 $0,1$ 外，与平方数相邻的三角形数构成连续三元组。线性递推由 Pell 步的特征值结构得出。直接计算表明它在 $i=10,11$ 处失效，因为初始项 $0,1$ 不符合三元组模式。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Needs the full Section 2 enumeration plus an eigenvalue argument and careful index bookkeeping.",
+     "zh": "需要第 2 节的完整枚举、特征值论证及细致的下标处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-f75224feab1294af93a40682"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "nearSet is the set of triangular T with T+1 a square or T-1 a square (T>=1 guards the natural subtraction). bb i = nth (i-1) gives b_1 = 0, b_2 = 1, b_3 = 3, and so on. The triples at 3j, 3j+1, 3j+2 for j>=1 match the corollary (j=1 gives 3, 10, 15; j=2 gives 120, 325, 528; j=3 gives 4095, 11026, 17955). The recurrence is stated in ℤ for i>=12, and the two failure values at i=10,11 are checked by the right-hand sides 11025 and 17956 and by b_10 = 11026, b_11 = 17955. I recomputed 35*325 - 35*10 + 0 = 11025 and 35*528 - 35*15 + 1 = 17956. This matches the source statement."
+   },
+   "provenance": {
+    "whole_key": "5873c6663d35852913e68d9c8335161f813c38b57621daf585499fc591f5c864",
+    "child_key": "4f72c8b61b70f85368e867c7fea5a7a0bee844bf6536f62ce4768900cc3edcc5",
+    "whole_proposal_sha256": "ac2d408261ebd4ac7a11a40db536a08fa904e196a07098bf407663a1eec5edcb",
+    "whole_audit_sha256": "432ce20c58ba35a3094aa2f039ca141d4c3cfa1c86f2893e97a3f91eb712f8f6",
+    "proposal_sha256": "a948affe0988587e6bee815999c4322984de0048c2eef0343afffbba477fa18e",
+    "audit_sha256": "a66ff9f2b7960af9b80cbac411cbb6c82616a998addd625f5291042b281755c8"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
