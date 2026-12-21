@@ -2,9 +2,20 @@
 
 The Catalog owns the archive producer for Mathesis publication submissions. It
 uses the public accepted-paper archive projection and the existing private
-production-state ledger. Collected papers remain upstream-owned: consume their
-published DOI and original receipt, and report an absent DOI without creating a
-concept or version on the upstream's behalf.
+production-state ledger. Outreach registers its own papers. Catalog consumes
+the existing DOI and original receipt for upstream-owned collected papers.
+
+Catalog also registers Lean4Human resolution notes delivered directly to
+Mathesis. The same scheduled `archive-publications reconcile` reads
+`/api/v1/collected-papers` and selects only the canonical `lean4human-<sha256>`
+first edition with a `lean4human-zenodo-v1` marker. Mathesis issues that public
+marker for a private archive authorization tied to the publication time and both
+file hashes. The producer preserves the ordered public authors and affiliations,
+including a final collective author such as The Omega Institute. It publishes
+the verified version DOI as a `collected` entry in the discovery index for
+Mathesis to verify and display. A note missing its marker is never registered
+by this path. Check the marker before diagnosing a pending DOI as a registry
+failure.
 
 Independent preprints use the separate `archive-preprints` entry and explicit
 `mathesis.preprint-archive-input.v1` consent contract described in
@@ -34,7 +45,10 @@ or URLs. The Zenodo token needs `deposit:write` and `deposit:actions`.
 
 The hourly/manual publisher maps the dedicated repository secret
 `MATHESIS_ZENODO_ACCESS_TOKEN`, falling back to the historical `ZENODO_TOKEN`
-secret, into this one step. Ordinary staging/publication never receives it. The
+secret, into the archive steps. A secret private to the Outreach repository
+is unavailable here. With `apply=true` and `configured=false`, configure the
+secret in Catalog even when the workflow completed successfully. Ordinary
+staging and publication never receive it. The
 repository variable `MATHESIS_ACCEPTED_ARCHIVES=enabled` is an additional
 activation gate. Keep it disabled until Core's additive canonical
 `source.archive` reader is deployed (Core PR #212, compatibility change
