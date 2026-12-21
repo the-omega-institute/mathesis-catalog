@@ -1,0 +1,267 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "barrese-m-level-rook-equivalence-class",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr",
+  "revision": "8f20d210d0bf526207ee20801c9f909fcc2c6c16",
+  "tree": "869ba23ab29a50df4ded45741c72bf062cb03990"
+ },
+ "archive_sha256": "108015fcfbc40d57d6b7c19d8c380e51d60eda164cadd0cd8efb78f067c04679",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9165, \"sha256\": \"108015fcfbc40d57d6b7c19d8c380e51d60eda164cadd0cd8efb78f067c04679\", \"url\": \"/api/v1/collected-papers/barrese-m-level-rook-equivalence-class/files/source?version=2\"}, \"work\": \"barrese-m-level-rook-equivalence-class\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-b5b7d1bda7eab1d973ae8afa",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6e3a5ffb79c8a9932274f807150836e1f047fffbbc477174b7597075ba2f8a92",
+    "bytes": 13118,
+    "locator": "quote_1: bytes 4329..4561 sha256 d5cc17a6b52ecbab9127f9cf3c989c5f604f160b48f8f0da3d16528f6f0cb3b7; quote_2: bytes 4855..4894 sha256 dbf31ef6948dfc2d68fa9da45a4b012f657795b17f4459e7fb1fefc1666d1be2"
+   },
+   "lean": "import Mathlib\n\n-- Ferrers board (source, Section 2): weakly increasing list of positive column heights.\n-- The empty list is the empty board.\ndef isFerrers (A : List ℕ) : Prop := A.Pairwise (· ≤ ·) ∧ ∀ x ∈ A, 0 < x\n\n-- cells of the board: (column index, row index from below, 0-based)\ndef boardCells (A : List ℕ) : Finset (ℕ × ℕ) :=\n  ((Finset.range A.length) ×ˢ (Finset.range A.sum)).filter (fun p => p.2 < A.getD p.1 0)\n\n-- m-level rook numbers (source, Section 2): k cells in distinct columns and distinct levels\n-- (level of row r, counted from below, is r / m).\ndef rookNum (m : ℕ) (A : List ℕ) (k : ℕ) : ℕ :=\n  (((boardCells A).powersetCard k).filter (fun S =>\n    (S.image Prod.fst).card = k ∧ (S.image (fun p => p.2 / m)).card = k)).card\n\n-- L_j(A): number of cells of A in level j from below\ndef levelCount (m : ℕ) (A : List ℕ) (j : ℕ) : ℕ :=\n  ((boardCells A).filter (fun p => p.2 / m = j)).card\n\n-- G(a,w,r): weakly decreasing a-tuples in {0..w} with sum r\nnoncomputable def GG (a w r : ℕ) : ℕ :=\n  Set.ncard {f : Fin a → ℕ | Antitone f ∧ (∀ i, f i ≤ w) ∧ ∑ i, f i = r}\n\n-- the recurrence (transfer) F_m(b;u,h)\nnoncomputable def FF (m : ℕ) : List ℤ → ℕ → ℕ → ℕ\n  | [], _, _ => 1\n  | L :: b', u, h =>\n    if L < 0 ∨ L > ((min m h * u : ℕ) : ℤ) then 0\n    else if m ≤ h then\n      ∑ v ∈ Finset.range (min u (L.toNat / m) + 1),\n        GG (m - 1) (u - v) (L.toNat - m * v) * FF m b' v (h - m)\n    else GG (min m h) u L.toNat * FF m b' 0 0\n\n-- K_m(B;u,h): boards of width <= u, height <= h, same m-level rook numbers as B\nnoncomputable def KK (m : ℕ) (B : List ℕ) (u h : ℕ) : ℕ :=\n  Set.ncard {A : List ℕ | isFerrers A ∧ A.length ≤ u ∧ (∀ x ∈ A, x ≤ h) ∧\n    ∀ k, rookNum m A k = rookNum m B k}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 1 ≤ m → ∀ B : List ℕ, isFerrers B → ∀ N u h : ℕ, B.sum ≤ m * N →\n    KK m B u h =\n      ∑ y ∈ (((List.range N).map (fun j => ((m * j + levelCount m B j : ℕ) : ℤ))).permutations).toFinset,\n        FF m ((List.range N).map (fun j => y.getD j 0 - ((m * j : ℕ) : ℤ))) u h\n",
+   "target_sha256": "24158f2a00e52e09974dfb889b747544ddd2833a64a63d4742639b2143c05d8c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "24158f2a00e52e09974dfb889b747544ddd2833a64a63d4742639b2143c05d8c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T18:51:54.848807890Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Ferrers board: weakly increasing list of positive column heights (bottom edges aligned); the empty board has width, height and area zero. Rows are grouped from below into levels of m (level j = rows jm..jm+m-1, 0-based). An m-level placement of k rooks is a set of k cells in distinct columns and distinct levels; r_{k,m}(A) is the number of such placements, and boards are equivalent when r_{k,m} agree for every k. L_j(A) is the number of cells of A in level j (zero above the board). G(a,w,r) is the number of weakly decreasing a-tuples in {0..w} with sum r (the coefficient of q^r in the Gaussian binomial [a+w choose a]_q). F_m(b;u,h) for an integer list b: F_m(empty)=1; for b=(L,b') let d=min(m,h); F_m=0 if L<0 or L>du; otherwise if d=m it is the sum over v=0..min(u,floor(L/m)) of G(m-1,u-v,L-mv) F_m(b';v,h-m), and if d<m it is G(d,u,L) F_m(b';0,0). K_m(B;u,h) is the number of Ferrers boards of width <= u and height <= h with the same m-level rook numbers as B.",
+     "domains": "m a positive integer; B a Ferrers board of area s (including the empty board); N, u, h natural numbers with N >= ceil(s/m); y ranges over lists of N integers.",
+     "quantifiers": "For all m>=1, all Ferrers boards B of area s, all N>=ceil(s/m) and all u,h>=0: K_m(B;u,h) equals the sum, over each distinct ordering y (a distinct permutation of the multiset {mj+L_j(B): 0<=j<N}, each distinct list counted once), of F_m((y_j-mj)_{0<=j<N};u,h).",
+     "assumptions": "m>=1; B Ferrers board; N>=ceil(s/m) (equivalently s<=mN); u,h>=0. Nothing else.",
+     "conclusions": "K_m(B;u,h) = sum_y F_m((y_j - mj)_{j<N}; u, h), the sum over distinct orderings y of the shifted level totals. With u=h=s this counts the whole equivalence class of B.",
+     "boundaries": "Empty board (s=0) allowed, N=0 allowed then (sum has a single empty ordering, value 1, and K=1 since only the empty board matches). u=0 or h=0 allowed (only empty board fits). Repeated roots: each distinct ordering counted once. Orders with negative y_j-mj give F=0.",
+     "nonvacuity": "Source Example: m=2, B=(3), N=2: shifted totals {2,3}, orders give bottom-up totals (2,1) and (3,0); class is {(3),(1,1,1),(1,2)}, of which only (1,2) fits in a 2x2 square, matching the sum with u=h=2 (F=0 and F=1). The source also reports a finite check against direct placements through area 8 for 1<=m<=4.",
+     "why_useful": "Gives an explicit solution to the open problem of counting all Ferrers boards in an m-level rook equivalence class, and counts class members within any rectangle.",
+     "prerequisites": "Level factorization theorem of Barrese-Loehr-Remmel-Sagan (arXiv:1508.05944, Theorem 26); Gaussian binomial recurrence; row-decomposition into levels."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Number of Ferrers boards in an m-level rook equivalence class, counted inside a rectangle as a sum over orderings of the roots",
+     "statement": "Setup: a Ferrers board is a weakly increasing list of positive column heights (bottom edges aligned); the empty board has width, height and area 0. Rows are grouped from below into levels of $m$ rows (level $j$ = rows $jm,\\dots,jm+m-1$, 0-based). An $m$-level placement of $k$ rooks is a set of $k$ cells in distinct columns and distinct levels; $r_{k,m}(A)$ counts such placements, and boards are equivalent when $r_{k,m}$ agree for all $k$. $L_j(A)$ is the number of cells of $A$ in level $j$. $G(a,w,r)$ is the number of weakly decreasing $a$-tuples in $\\{0,\\dots,w\\}$ with sum $r$ (the coefficient of $q^r$ in the Gaussian binomial $\\binom{a+w}{a}_q$). The recurrence $F_m(b;u,h)$ for an integer list $b$: $F_m(\\emptyset)=1$; for $b=(L,b')$ let $d=\\min(m,h)$; $F_m=0$ if $L<0$ or $L>du$; otherwise if $d=m$ it equals $\\sum_{v=0}^{\\min(u,\\lfloor L/m\\rfloor)} G(m-1,u-v,L-mv)\\,F_m(b';v,h-m)$, and if $d<m$ it equals $G(d,u,L)\\,F_m(b';0,0)$. Let $K_m(B;u,h)$ be the number of Ferrers boards of width at most $u$ and height at most $h$ with the same $m$-level rook numbers as $B$. Theorem: for all $m\\ge1$, every Ferrers board $B$ of area $s$ (possibly empty), all $N\\ge\\lceil s/m\\rceil$ and all $u,h\\ge0$, $K_m(B;u,h)=\\sum_y F_m\\big((y_j-mj)_{0\\le j<N};u,h\\big)$, where $y$ ranges over the distinct orderings (distinct permutations, each distinct list counted once) of the multiset $\\{mj+L_j(B):0\\le j<N\\}$. Taking $u=h=s$ counts the whole equivalence class of $B$.",
+     "motivation": "Barrese, Loehr, Remmel and Sagan asked how many Ferrers boards lie in a given $m$-level rook equivalence class. This gives an explicit count, and also counts the members fitting in any $u\\times h$ rectangle, using only $\\lceil s/m\\rceil$ roots.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It answers the problem posed by Barrese, Loehr, Remmel and Sagan (arXiv:1508.05944, §6.2) and builds on their level factorization theorem.",
+     "contribution": "By the level factorization theorem, two boards are equivalent exactly when the multisets $\\{mj+L_j\\}$ of shifted level totals agree. So the class is a disjoint union over distinct orderings of these roots. Each ordering prescribes the level totals bottom-up, and the boards realizing it are counted by the Gaussian-binomial row-count recurrence $F_m$. Only $\\lceil s/m\\rceil$ levels are needed because higher levels are empty."
+    },
+    "zh": {
+     "title": "m-层车等价类中的 Ferrers 棋盘个数：矩形内按根的排列求和",
+     "statement": "设定：Ferrers 棋盘是由正的列高组成的弱递增列表（底边对齐）；空棋盘的宽、高、面积均为 0。将行自下而上每 $m$ 行分为一层（第 $j$ 层为第 $jm,\\dots,jm+m-1$ 行，从 0 起计）。$k$ 个车的 $m$-层摆放是位于不同列且不同层的 $k$ 个格子；$r_{k,m}(A)$ 为此类摆放的个数，若对所有 $k$ 都有相同的 $r_{k,m}$，则称两棋盘等价。$L_j(A)$ 为 $A$ 在第 $j$ 层的格子数。$G(a,w,r)$ 为取值于 $\\{0,\\dots,w\\}$、和为 $r$ 的弱递减 $a$ 元组的个数（即 Gauss 二项式系数 $\\binom{a+w}{a}_q$ 中 $q^r$ 的系数）。对整数列表 $b$ 的递推 $F_m(b;u,h)$：$F_m(\\emptyset)=1$；对 $b=(L,b')$，令 $d=\\min(m,h)$；若 $L<0$ 或 $L>du$ 则 $F_m=0$；否则当 $d=m$ 时 $F_m=\\sum_{v=0}^{\\min(u,\\lfloor L/m\\rfloor)} G(m-1,u-v,L-mv)\\,F_m(b';v,h-m)$，当 $d<m$ 时 $F_m=G(d,u,L)\\,F_m(b';0,0)$。设 $K_m(B;u,h)$ 为宽至多 $u$、高至多 $h$ 且与 $B$ 有相同 $m$-层车数的 Ferrers 棋盘个数。定理：对所有 $m\\ge1$、面积为 $s$ 的 Ferrers 棋盘 $B$（可为空）、所有 $N\\ge\\lceil s/m\\rceil$ 及 $u,h\\ge0$，有 $K_m(B;u,h)=\\sum_y F_m\\big((y_j-mj)_{0\\le j<N};u,h\\big)$，其中 $y$ 遍历多重集 $\\{mj+L_j(B):0\\le j<N\\}$ 的所有不同排列（每个不同的列表只计一次）。取 $u=h=s$ 即得 $B$ 的整个等价类的大小。",
+     "motivation": "Barrese、Loehr、Remmel 与 Sagan 提出：给定的 $m$-层车等价类中有多少个 Ferrers 棋盘？本结果给出显式计数，并且可以数出落在任意 $u\\times h$ 矩形内的成员，只需 $\\lceil s/m\\rceil$ 个根。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Barrese、Loehr、Remmel 和 Sagan 提出的问题（arXiv:1508.05944，§6.2），并建立在他们的层分解定理之上。",
+     "contribution": "由层分解定理，两个棋盘等价当且仅当平移后的层总数多重集 $\\{mj+L_j\\}$ 相同。因此等价类是按这些根的不同排列所作的不交并。每个排列自下而上规定各层总数，实现它的棋盘由 Gauss 二项式的行计数递推 $F_m$ 计数。更高的层为空，故只需 $\\lceil s/m\\rceil$ 层。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem, and the other results rest on its recurrence and proof.",
+     "zh": "这是主定理，其余结果都依赖其递推与证明。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions follow the source. Boards are weakly increasing positive lists, cells are (column, row below height), and the rook numbers count k-subsets in distinct columns and distinct levels (row/m). FF reproduces the recurrence exactly: d = min m h, zero if L<0 or L>d*u, the d=m branch (m ≤ h) as a sum over v with G(m-1,u-v,L-mv)·F(b';v,h-m), and the d<m branch as G(d,u,L)·F(b';0,0). The ℕ subtractions u-v, h-m, L.toNat-m*v are safe in those branches. The sum runs over the distinct permutations of the list of shifted totals m*j+L_j (j<N), cast to ℤ, with y_j-mj read back, so each distinct ordering is counted once. The hypothesis B.sum ≤ m*N is equivalent to N ≥ ceil(s/m) for m ≥ 1. KK counts Ferrers lists of length ≤ u, entries ≤ h, with equal rook numbers for all k. This is a finite set and matches 'width at most u, height at most h'. The statement is non-vacuous, and the source example (m=2, B=(3), N=2) is an instance."
+   },
+   "provenance": {
+    "whole_key": "2915756e3ee1bd8b73a5df319a01b8a4c6456301eb0010e534e17d99ae07a549",
+    "child_key": "0c2fe8a0f8f88c3bd2ae0cdc08759ba1897725f781e6f2e2cb8765d3303d3c63",
+    "whole_proposal_sha256": "6613f2f8bc69d9f85ee2e20cbbb62e877e16d329d64eba3ad70c69a95e718a8a",
+    "whole_audit_sha256": "60531dfb9b860ef3fa9cb81c68b66720fcb2682f4e39e8f447a92074d846c565",
+    "proposal_sha256": "b4312ff7104432189f86116a65168dfb2e1bbea143cdb9e6e00cfc85add3ebc1",
+    "audit_sha256": "e306ecf7bec023f88ff676c1c55237ba9cd00656f3fa9ef93bb67196d42eda02"
+   }
+  },
+  {
+   "id": "direct-876563ef5d90b0e2362379a9",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6e3a5ffb79c8a9932274f807150836e1f047fffbbc477174b7597075ba2f8a92",
+    "bytes": 13118,
+    "locator": "quote_1: bytes 7386..7610 sha256 42b82770e35e95b00b775ff6e2fb1b5f2e1d0157b9ad05891cba66467d2b48ed; quote_2: bytes 7711..7845 sha256 d376347c89db536ef18c232063f9dc1169ac53a885b93aa7e6c72c3a0f277d99"
+   },
+   "lean": "import Mathlib\n\n-- Ferrers board (source, Section 2): weakly increasing list of positive column heights.\ndef isFerrers (A : List ℕ) : Prop := A.Pairwise (· ≤ ·) ∧ ∀ x ∈ A, 0 < x\n\n-- cells of the board: (column index, row index from below, 0-based)\ndef boardCells (A : List ℕ) : Finset (ℕ × ℕ) :=\n  ((Finset.range A.length) ×ˢ (Finset.range A.sum)).filter (fun p => p.2 < A.getD p.1 0)\n\n-- L_j(A): number of cells of A in level j from below\ndef levelCount (m : ℕ) (A : List ℕ) (j : ℕ) : ℕ :=\n  ((boardCells A).filter (fun p => p.2 / m = j)).card\n\n-- G(a,w,r): weakly decreasing a-tuples in {0..w} with sum r\nnoncomputable def GG (a w r : ℕ) : ℕ :=\n  Set.ncard {f : Fin a → ℕ | Antitone f ∧ (∀ i, f i ≤ w) ∧ ∑ i, f i = r}\n\n-- the recurrence (transfer) F_m(b;u,h)\nnoncomputable def FF (m : ℕ) : List ℤ → ℕ → ℕ → ℕ\n  | [], _, _ => 1\n  | L :: b', u, h =>\n    if L < 0 ∨ L > ((min m h * u : ℕ) : ℤ) then 0\n    else if m ≤ h then\n      ∑ v ∈ Finset.range (min u (L.toNat / m) + 1),\n        GG (m - 1) (u - v) (L.toNat - m * v) * FF m b' v (h - m)\n    else GG (min m h) u L.toNat * FF m b' 0 0\n\n-- top-down list of nonempty m-level totals\ndef topDown (m : ℕ) (A : List ℕ) : List ℕ :=\n  (((List.range (A.sum + 1)).map (levelCount m A)).reverse).dropWhile (· = 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m →\n    (∀ C : List ℕ, (∀ x ∈ C, 0 < x) →\n      Set.ncard {A : List ℕ | isFerrers A ∧ topDown m A = C} =\n        FF m (C.reverse.map (fun x => (x : ℤ))) (C.getLast?.getD 0) (m * C.length)) ∧\n    (∀ (n : ℕ) (D : List ℕ), D.length = n →\n      Set.ncard {A : List ℕ | isFerrers A ∧ A.length ≤ n ∧ (∀ x ∈ A, x ≤ m * n) ∧\n          (List.range n).map (levelCount m A) = D.reverse} =\n        FF m (D.reverse.map (fun x => (x : ℤ))) n (m * n))\n",
+   "target_sha256": "86fbe62c8f536d619b71801d9166fef60511a4261873f2185dabf6ce98bcbc9d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "86fbe62c8f536d619b71801d9166fef60511a4261873f2185dabf6ce98bcbc9d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T18:52:03.775819189Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same Ferrers board, level, L_j, G and F_m as in the main theorem. 'Normalized' Ferrers board is not defined in the source; it is read as a Ferrers board given by positive column heights with no padding zero columns (so the board is determined by its column list). Top-down nonempty m-level totals: the list (L_j) of level totals read from the highest nonempty level down to level 0. C^rev is C reversed (bottom-up); U is the last entry of C (the bottom total, which equals the width), or 0 if C is empty.",
+     "domains": "m>=1 integer; C a list of t positive integers; n a natural number and D a list of n natural numbers (top-down totals, zeros allowed).",
+     "quantifiers": "For all m>=1: (i) for every list C of positive integers, #{normalized Ferrers boards with top-down nonempty totals C} = F_m(C^rev; U, m t); and (ii) for all n and all D of length n, #{Ferrers boards of width <= n and height <= mn whose levels 0..n-1 have bottom-up totals D^rev} = F_m(D^rev; n, mn).",
+     "assumptions": "m>=1; entries of C positive; D has n nonnegative entries; in (ii) the board lies in a rectangle of width n and height mn (read as at most).",
+     "conclusions": "The two counts equal the stated F_m values.",
+     "boundaries": "C empty: t=0, U=0, count is 1 (empty board) and F_m(empty)=1. D may contain zeros. The rectangle is read as width <= n, height <= mn, which matches how the recurrence's u,h bound is used in the main theorem.",
+     "nonvacuity": "E.g. m=2, C=(1,2) top-down: bottom total 2, upper total 1: boards (1,2)... counted by F_2((2,1);2,4); the source Example gives class members with totals (2,1) and (3,0) for B=(3), m=2, so nontrivial instances exist.",
+     "why_useful": "Answers Barrese's question on how many Ferrers boards have specified level numbers, and the BLRS first-step question for prescribed totals.",
+     "prerequisites": "The row decomposition behind recurrence (transfer) in the main theorem's proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Number of Ferrers boards with prescribed level totals",
+     "statement": "Use the Ferrers board, level, $L_j$, $G$ and recurrence $F_m(b;u,h)$ exactly as in the main theorem: $F_m(\\emptyset)=1$; for $b=(L,b')$ and $d=\\min(m,h)$, $F_m=0$ if $L<0$ or $L>du$; otherwise if $d=m$, $F_m=\\sum_{v=0}^{\\min(u,\\lfloor L/m\\rfloor)} G(m-1,u-v,L-mv)F_m(b';v,h-m)$, and if $d<m$, $F_m=G(d,u,L)F_m(b';0,0)$, where $G(a,w,r)$ counts weakly decreasing $a$-tuples in $\\{0,\\dots,w\\}$ with sum $r$. A normalized Ferrers board is read as a Ferrers board with positive column heights and no padding zero columns (the source does not define the term). Theorem, for $m\\ge1$: (i) for a list $C$ of $t$ positive integers (top-down nonempty $m$-level totals, read from the highest nonempty level down to level 0, with $C^{\\rm rev}$ its reverse and $U$ its last entry, or $0$ if $C$ is empty), the number of normalized Ferrers boards with top-down nonempty $m$-level totals $C$ equals $F_m(C^{\\rm rev};U,mt)$. (ii) For $n\\ge0$ and a list $D$ of $n$ nonnegative top-down totals, the number of Ferrers boards of width at most $n$ and height at most $mn$ whose levels $0,\\dots,n-1$ have bottom-up totals $D^{\\rm rev}$ equals $F_m(D^{\\rm rev};n,mn)$.",
+     "motivation": "It answers Barrese's question on how many Ferrers boards have specified level numbers, and the first-step question of Barrese, Loehr, Remmel and Sagan for prescribed totals.",
+     "credit": "Proved by the paper's authors, Ma and Zhang. The paper also notes it follows from Beck–Sanyal (chain case) and Konan's partition identity.",
+     "contribution": "The count is the row decomposition into levels behind the recurrence $F_m$: the bottom total bounds the width, each level contributes a Gaussian-binomial factor, and the next level's width bound is the number of columns reaching it. Part (i) fixes the rectangle by the bottom total and the number of nonempty levels; part (ii) uses a rectangle of width $n$ and height $mn$."
+    },
+    "zh": {
+     "title": "具有给定层总数的 Ferrers 棋盘个数",
+     "statement": "Ferrers 棋盘、层、$L_j$、$G$ 及递推 $F_m(b;u,h)$ 与主定理中完全相同：$F_m(\\emptyset)=1$；对 $b=(L,b')$ 及 $d=\\min(m,h)$，若 $L<0$ 或 $L>du$ 则 $F_m=0$；否则当 $d=m$ 时 $F_m=\\sum_{v=0}^{\\min(u,\\lfloor L/m\\rfloor)} G(m-1,u-v,L-mv)F_m(b';v,h-m)$，当 $d<m$ 时 $F_m=G(d,u,L)F_m(b';0,0)$，其中 $G(a,w,r)$ 为取值于 $\\{0,\\dots,w\\}$、和为 $r$ 的弱递减 $a$ 元组的个数。“规范化 Ferrers 棋盘”理解为列高均为正且无补充零列的 Ferrers 棋盘（原文未定义该词）。定理，设 $m\\ge1$：(i) 对由 $t$ 个正整数组成的列表 $C$（自最高非空层向下读到第 0 层的非空 $m$-层总数，$C^{\\rm rev}$ 为其反转，$U$ 为其末项，$C$ 为空时 $U=0$），具有自上而下非空 $m$-层总数 $C$ 的规范化 Ferrers 棋盘个数等于 $F_m(C^{\\rm rev};U,mt)$。(ii) 对 $n\\ge0$ 及由 $n$ 个非负自上而下总数组成的列表 $D$，宽至多 $n$、高至多 $mn$ 且第 $0,\\dots,n-1$ 层自下而上总数为 $D^{\\rm rev}$ 的 Ferrers 棋盘个数等于 $F_m(D^{\\rm rev};n,mn)$。",
+     "motivation": "它回答了 Barrese 关于具有指定层数的 Ferrers 棋盘有多少个的问题，以及 Barrese、Loehr、Remmel 和 Sagan 关于给定总数的首步问题。",
+     "credit": "由本文作者 Ma 与 Zhang 证明。论文还指出它可由 Beck–Sanyal（链情形）与 Konan 的分拆恒等式推出。",
+     "contribution": "计数基于递推 $F_m$ 背后的逐层行分解：底层总数限定宽度，每一层贡献一个 Gauss 二项式因子，下一层的宽度上界为到达该层的列数。(i) 由底层总数和非空层数确定矩形；(ii) 使用宽 $n$、高 $mn$ 的矩形。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a direct specialization of the recurrence from the main theorem, so it is approachable once the recurrence is understood.",
+     "zh": "它是主定理中递推的直接特例，理解递推后较易着手。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-b5b7d1bda7eab1d973ae8afa"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part (i) is encoded as ncard{A Ferrers | topDown m A = C} = FF m (C.reverse) (C.getLast?.getD 0) (m*C.length). topDown reverses the level totals and drops leading zeros, so it is the list of top-down nonempty totals. This matches the source with U the last entry of C, or 0 for the empty list. Part (ii) counts Ferrers boards of width ≤ n and height ≤ mn with levels 0..n-1 equal to D.reverse, and equates the count to FF (D.reverse) n (mn). Height ≤ mn forces the higher levels to be empty. D may contain zeros and has length n, as in the source. Both parts are universally quantified over m ≥ 1 and are non-vacuous. The conjunction of the two parts faithfully captures the corollary."
+   },
+   "provenance": {
+    "whole_key": "2915756e3ee1bd8b73a5df319a01b8a4c6456301eb0010e534e17d99ae07a549",
+    "child_key": "e68400277917c19c01c076102d6b3970fcbf177222c4e2d80726ccfd692dba39",
+    "whole_proposal_sha256": "6613f2f8bc69d9f85ee2e20cbbb62e877e16d329d64eba3ad70c69a95e718a8a",
+    "whole_audit_sha256": "60531dfb9b860ef3fa9cb81c68b66720fcb2682f4e39e8f447a92074d846c565",
+    "proposal_sha256": "b3d75ceefa8b7e90d296f258f8016e1b7e1e3a0f601eba299dcd927d911da976",
+    "audit_sha256": "b98134b1fc19ee3162fe5ff0738b40be87cd42eb97e69da4cc7f5a33348b931d"
+   }
+  },
+  {
+   "id": "direct-f58a227cb876a0311a296a06",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "6e3a5ffb79c8a9932274f807150836e1f047fffbbc477174b7597075ba2f8a92",
+    "bytes": 13118,
+    "locator": "quote_1: bytes 8647..9072 sha256 7bfb4198fc1cf3878a0870bfe00c759dfc2d8ecea5f2c64af982fb3e5970a5f4"
+   },
+   "lean": "import Mathlib\n\n-- Ferrers board (source, Section 2): weakly increasing list of positive column heights.\ndef isFerrers (A : List ℕ) : Prop := A.Pairwise (· ≤ ·) ∧ ∀ x ∈ A, 0 < x\n\n-- cells of the board: (column index, row index from below, 0-based)\ndef boardCells (A : List ℕ) : Finset (ℕ × ℕ) :=\n  ((Finset.range A.length) ×ˢ (Finset.range A.sum)).filter (fun p => p.2 < A.getD p.1 0)\n\n-- L_j(A): number of cells of A in level j from below\ndef levelCount (m : ℕ) (A : List ℕ) (j : ℕ) : ℕ :=\n  ((boardCells A).filter (fun p => p.2 / m = j)).card\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m → ∀ B : List ℕ, isFerrers B → ∀ M : ℕ, max 1 B.sum ≤ M →\n    -- padded column heights c_i, 0 <= i < M\n    let c : ℕ → ℕ := fun i => (List.replicate (M - B.length) 0 ++ B).getD i 0\n    let f : ℕ → ℕ := fun i => m * (c i / m)\n    -- e_i: sum of c_k - f_k over the run of equal f (f is monotone, so runs are the fibres),\n    -- placed at the last index of the run\n    let e : ℕ → ℕ := fun i =>\n      if i + 1 = M ∨ f (i + 1) ≠ f i then\n        ∑ k ∈ (Finset.range M).filter (fun k => f k = f i), (c k - f k)\n      else 0\n    (Multiset.range M).map (fun i => m * (M - 1 - i) + f i + e i) =\n      (Multiset.range M).map (fun j => m * j + levelCount m B j)\n",
+   "target_sha256": "77674052398e7cf3143a5b503d9f342c8a3f421bdeb00f130e6a06c3f6d8b288",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "77674052398e7cf3143a5b503d9f342c8a3f421bdeb00f130e6a06c3f6d8b288",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T18:52:13.334005197Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Ferrers board, levels and L_j as in the main theorem. Column heights c_i (weakly increasing) padded on the left with zeros to length M; f_i = m*floor(c_i/m); e_i defined at the last index of each maximal run of equal f_i as the sum of c_k - f_k over the run, and 0 elsewhere.",
+     "domains": "m>=1; B a Ferrers board of area s; M a natural number with M >= max(1,s); i,j range over 0..M-1.",
+     "quantifiers": "For all m>=1, Ferrers boards B of area s and M>=max(1,s): multiset {m(M-1-i)+f_i+e_i : 0<=i<M} = multiset {mj+L_j(B) : 0<=j<M}.",
+     "assumptions": "m>=1, M>=max(1,s), left padding with zero columns.",
+     "conclusions": "Equality of the two multisets of size M, so the column data give the root multiset S_M used in the whole-class sum at N=M.",
+     "boundaries": "Empty board (s=0) with M>=1: all c_i=0, f_i=0, one run, e_{M-1}=0; both multisets are {m(M-1-i)} resp. {mj}, equal. Zero columns are padding.",
+     "nonvacuity": "m=2, B=(3), M=3: c=(0,0,3), f=(0,0,2), e=(0,0,1) giving {4,2,3}; levels L=(2,1,0) give {2,3,4}. Equal.",
+     "why_useful": "Lets the whole-class sum be computed directly from column heights without restriction on remainders mod m.",
+     "prerequisites": "Zone factorization theorem (BLRS, Theorem 2.1 of m-level rook placements) and the level factorization."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Column heights give the root multiset of the level factorization",
+     "statement": "Let $m\\ge1$, let $B$ be a Ferrers board of area $s$ with column heights $c_i$ padded on the left with zeros to length $M\\ge\\max(1,s)$, $0\\le i<M$. Put $f_i=m\\lfloor c_i/m\\rfloor$. At the last index of each run of equal $f_i$, let $e_i$ be the sum of $c_k-f_k$ over that run, and put $e_i=0$ elsewhere. Then the multiset $\\{m(M-1-i)+f_i+e_i:0\\le i<M\\}$ equals the multiset $\\{mj+L_j:0\\le j<M\\}$, where $L_j$ is the number of cells of $B$ in level $j$ counted from below (level $j$ = rows $jm,\\dots,jm+m-1$, 0-based).",
+     "motivation": "It lets the whole-class sum of the main theorem be computed directly from column heights, without any restriction on remainders modulo $m$.",
+     "credit": "Proved by the paper's authors, Ma and Zhang, from the zone factorization and level factorization of Barrese, Loehr, Remmel and Sagan.",
+     "contribution": "The zone factorization of the board by column heights yields roots of the form $m(M-1-i)+f_i+e_i$ after merging runs of equal $f_i$. Comparing with the level factorization, whose roots are $mj+L_j$, shows the two root multisets coincide, since both factor the same rook polynomial."
+    },
+    "zh": {
+     "title": "由列高得到层分解根的多重集",
+     "statement": "设 $m\\ge1$，$B$ 为面积 $s$ 的 Ferrers 棋盘，其列高 $c_i$ 在左侧以零补齐到长度 $M\\ge\\max(1,s)$，$0\\le i<M$。令 $f_i=m\\lfloor c_i/m\\rfloor$。在每段相等 $f_i$ 的最后一个下标处，令 $e_i$ 为该段上 $c_k-f_k$ 之和，其他处 $e_i=0$。则多重集 $\\{m(M-1-i)+f_i+e_i:0\\le i<M\\}$ 等于多重集 $\\{mj+L_j:0\\le j<M\\}$，其中 $L_j$ 为 $B$ 自下而上第 $j$ 层的格子数（第 $j$ 层为第 $jm,\\dots,jm+m-1$ 行，从 0 起计）。",
+     "motivation": "它使主定理中的整类求和可直接由列高计算，而无需对模 $m$ 的余数作任何限制。",
+     "credit": "由本文作者 Ma 与 Zhang 借助 Barrese、Loehr、Remmel 和 Sagan 的区域分解与层分解证明。",
+     "contribution": "按列高作区域分解，合并相等 $f_i$ 的段后得到形如 $m(M-1-i)+f_i+e_i$ 的根。与根为 $mj+L_j$ 的层分解比较，两个根多重集一致，因为二者分解的是同一个车多项式。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained finite combinatorial identity on multisets, needing no recurrence.",
+     "zh": "这是关于多重集的自包含有限组合恒等式，不需要递推。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The left padding is c_i = (replicate (M-len) 0 ++ B)[i], with M ≥ max 1 s ≥ len, so the subtraction is safe. f_i = m*(c_i/m), and e_i is placed at the last index of each run of equal f_i. Because f is monotone, runs coincide with fibres, so summing c_k-f_k over the fibre is the run sum. The test i+1=M ∨ f(i+1)≠f i identifies the last index of a run, and e_i=0 elsewhere. The truncated subtractions c_k-f_k and M-1-i are safe because f_k ≤ c_k and i < M. The conclusion is equality of the two multisets over range M: {m(M-1-i)+f_i+e_i} and {m j + L_j}. This is exactly the source's claim, and the quantifiers and assumptions match. The last sentence of the corollary is a remark and is rightly omitted."
+   },
+   "provenance": {
+    "whole_key": "2915756e3ee1bd8b73a5df319a01b8a4c6456301eb0010e534e17d99ae07a549",
+    "child_key": "ac4be1345890bc06219b601ae9fb09685d3cac26f162915b354560f18c1af1aa",
+    "whole_proposal_sha256": "6613f2f8bc69d9f85ee2e20cbbb62e877e16d329d64eba3ad70c69a95e718a8a",
+    "whole_audit_sha256": "60531dfb9b860ef3fa9cb81c68b66720fcb2682f4e39e8f447a92074d846c565",
+    "proposal_sha256": "36a94c81fd10f7cdee55aeb6a4910f5ef7ef6fc3a44c1d33902ae5ecc823039f",
+    "audit_sha256": "b19ed55884a74ebebb040e3a245b7dd001218b88d9ea6ac327fb0cbe01539622"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
