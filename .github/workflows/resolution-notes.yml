@@ -1,0 +1,28 @@
+name: Receive Lean4Human notes
+on:
+  issues:
+    types: [opened]
+permissions: {}
+jobs:
+  receive:
+    if: >-
+      github.repository == 'the-omega-institute/mathesis-catalog' &&
+      github.ref == 'refs/heads/main' &&
+      startsWith(github.event.issue.title, '[lean4human-paper] L4H-') &&
+      startsWith(github.event.issue.body, 'CC-BY-4.0 + Zenodo: ')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Build trusted Catalog intake
+        run: cargo build --locked --bin mathesis-catalog-control
+      - name: Verify and freeze the exact edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MATHESIS_CATALOG_CONTROL_BINARY: ${{ github.workspace }}/target/debug/mathesis-catalog-control
+        run: scripts/catalog-control resolution-notes receive --event "$GITHUB_EVENT_PATH" --apply

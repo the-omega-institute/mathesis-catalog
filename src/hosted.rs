@@ -87,6 +87,7 @@ pub fn candidate_works(root: &Path) -> Result<Vec<Value>> {
     for w in arr(&works["works"]) {
         let id = s(&w["work"]);
         if w["publication"] != "public"
+            || crate::archive::resolution_id(id)
             || mapping[id].is_null()
             || config["manual_reservations"][id] == w["current_version"]
         {

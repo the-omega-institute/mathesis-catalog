@@ -122,6 +122,13 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
     let command = raw.remove(0);
     let args = Args::parse(raw)?;
     match command.as_str() {
+        "resolution-notes" => {
+            ensure(args.action()? == "receive", "use resolution-notes receive")?;
+            print(&crate::resolution_notes::receive(
+                &args.path("event")?,
+                args.flag("apply"),
+            )?)
+        }
         "paper-engineering" => {
             let id = args
                 .get("repository-id")?

@@ -555,6 +555,9 @@ pub fn reconcile(
     let mut created_sources = 0usize;
     let mut fresh = Vec::new();
     for candidate in candidates {
+        if crate::archive::resolution_id(s(&candidate["work"])) {
+            continue;
+        }
         let mut created = false;
         let attempt = (|| -> Result<Value> {
             let identity = source_identity(&candidate)?;
