@@ -83,6 +83,7 @@ fn github_diagnostic(headers: &HeaderMap, body: &[u8], request: Option<&[u8]>) -
         "Update is not a fast forward",
         "Reference cannot be updated",
         COMMIT_TREE_MISSING,
+        REF_COMMIT_MISSING,
         "Not Found",
         "Resource not accessible by integration",
         "Bad credentials",
@@ -802,12 +803,7 @@ pub trait Api {
             &json!({"message":message,"tree":tree["sha"],"parents":[state.parent]}),
             std::thread::sleep,
         )?;
-        self.call(
-            "PATCH",
-            &format!("{prefix}/refs/heads/{}", urlpart(&state.branch)),
-            Some(&json!({"sha":commit["sha"],"force":false})),
-            false,
-        )?;
+        update_ref(self, name, &state, &tree, &commit, std::thread::sleep)?;
         Ok(json!({"before":state.parent,"after":commit["sha"],"changed_paths":changes.len()}))
     }
 }
@@ -1121,6 +1117,100 @@ fn create_commit<A: Api + ?Sized>(
     Err(refusal)
 }
 
+const REF_COMMIT_MISSING: &str = "Object does not exist";
+
+fn ref_commit_missing(error: &Error, expected_path: &str) -> bool {
+    let Error::Http {
+        service,
+        method,
+        path,
+        status,
+        diagnostic,
+        ..
+    } = error
+    else {
+        return false;
+    };
+    service == "GitHub"
+        && method == "PATCH"
+        && path == expected_path
+        && *status == 422
+        && diagnostic
+            .strip_prefix("; github=")
+            .and_then(|s| serde_json::from_str::<Value>(s).ok())
+            .is_some_and(|v| {
+                v["message"] == REF_COMMIT_MISSING
+                    || v["message_sha256"] == sha(REF_COMMIT_MISSING.as_bytes())
+            })
+}
+
+/// An original DOI paper's main ref can refuse a commit just accepted by the
+/// commit endpoint. Only that definite missing-object refusal is eligible.
+/// Read the exact commit, tree and parent before retrying the same non-forced
+/// ref request; never recreate objects or retry conflicts/uncertain writes.
+fn update_ref<A: Api + ?Sized>(
+    api: &mut A,
+    repo: &str,
+    state: &State,
+    tree: &Value,
+    commit: &Value,
+    wait: impl Fn(Duration),
+) -> Result<()> {
+    let path = format!(
+        "/repos/{ORG}/{repo}/git/refs/heads/{}",
+        urlpart(&state.branch)
+    );
+    let request = json!({"sha":commit["sha"],"force":false});
+    let patch = |api: &mut A| api.call("PATCH", &path, Some(&request), false).map(|_| ());
+    let mut refusal = match patch(api) {
+        Ok(()) => return Ok(()),
+        Err(error) => error,
+    };
+    if state.branch != "main"
+        || !matches(r"^10\.5281-zenodo\.[0-9]+-[a-z0-9-]+$", repo)
+        || !ref_commit_missing(&refusal, &path)
+    {
+        return Err(refusal);
+    }
+    let oid = s(&commit["sha"]);
+    full_sha(oid)?;
+    full_sha(s(&tree["sha"]))?;
+    full_sha(&state.parent)?;
+    for (index, delay) in GIT_OBJECT_RETRY_DELAYS.into_iter().enumerate() {
+        if !ref_commit_missing(&refusal, &path) {
+            break;
+        }
+        let attempt = index + 1;
+        eprintln!("Git ref commit observation {attempt} for {repo}: commit {oid}: {refusal}");
+        wait(Duration::from_secs(delay));
+        let seen = api.call(
+            "GET",
+            &format!("/repos/{ORG}/{repo}/git/commits/{oid}"),
+            None,
+            true,
+        )?;
+        let Some(seen) = seen else {
+            eprintln!("Git ref commit observation {attempt} for {repo}: commit {oid}: HTTP 404");
+            continue;
+        };
+        ensure(
+            seen["sha"] == commit["sha"]
+                && seen["tree"]["sha"] == tree["sha"]
+                && arr(&seen["parents"]).len() == 1
+                && seen["parents"][0]["sha"] == state.parent,
+            "GitHub ref recovery commit differs from the created commit, tree or parent",
+        )?;
+        eprintln!("Git ref retry {attempt} for {repo}: exact created commit {oid} verified");
+        match patch(api) {
+            Ok(()) => return Ok(()),
+            Err(error) => refusal = error,
+        }
+    }
+    Err(refusal)
+}
+
+#[cfg(test)]
+mod ref_tests;
 #[cfg(test)]
 mod tree_tests;
 
