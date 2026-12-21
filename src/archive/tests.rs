@@ -236,6 +236,7 @@ impl Fetch for Source {
             self.reads.set(self.reads.get() + 1);
             if self.reads.get() >= self.revoke_at.get() {
                 d["resolution_archive"] = Value::Null;
+                d["outreach_archive"] = Value::Null;
             }
             return Ok(packed(&d));
         }
@@ -710,6 +711,131 @@ fn resolution_source(source: &Source) -> String {
     }
     *d = note;
     id
+}
+
+#[test]
+fn outreach_registration_resumes_and_continues_the_exact_concept() {
+    let (mut registry, source, mut store) = setup();
+    outreach_source(&source);
+    let id = "outreach-example";
+    registry.configured = false;
+    let report = reconcile(true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(report["entries"][0]["status"], "configuration_required");
+    assert_eq!(registry.remote.borrow().calls, 0);
+    registry.configured = true;
+    registry.remote.borrow_mut().lose_publish = true;
+    let run =
+        |reg: &mut FakeRegistry, store: &mut Store| reconcile(true, reg, &source, store).unwrap();
+    assert_eq!(
+        run(&mut registry, &mut store)["entries"][0]["status"],
+        "uncertain"
+    );
+    for _ in 0..2 {
+        let report = run(&mut registry, &mut store);
+        assert_eq!(
+            report["archive_index"]["entries"],
+            json!([{"kind":"collected","id":id,"version":2,"doi":"10.5281/zenodo.51"}]),
+            "{report}"
+        );
+        assert_eq!(summary(&report).unwrap()["records"][0]["work"], id);
+    }
+    assert_eq!(
+        registry.remote.borrow().deposits[&51]["metadata"]["creators"],
+        source.detail.borrow()["authors"]
+    );
+    {
+        let mut d = source.detail.borrow_mut();
+        d["archive"] = json!({"doi":"10.5281/zenodo.51","concept_doi":"10.5281/zenodo.50"});
+        d["versions"][0]["archive"] = d["archive"].clone();
+    }
+    assert_eq!(run(&mut registry, &mut store)["entries"], json!([]));
+    outreach_successor(&source);
+    let blocked = run(&mut registry, &mut Store::default());
+    assert_eq!(blocked["entries"][0]["status"], "needs_attention");
+    assert_eq!(registry.remote.borrow().newversions, 0);
+    for _ in 0..2 {
+        let report = run(&mut registry, &mut store);
+        assert_eq!(
+            report["archive_index"]["entries"],
+            json!([{"kind":"collected","id":id,"version":4,"doi":"10.5281/zenodo.52"}]),
+            "{report}"
+        );
+        assert_eq!(
+            report["entries"][0]["verified"]["concept_doi"],
+            "10.5281/zenodo.50"
+        );
+    }
+    let remote = registry.remote.borrow();
+    assert_eq!(
+        (remote.creates, remote.newversions, remote.publishes),
+        (1, 1, 2)
+    );
+}
+
+fn outreach_source(source: &Source) {
+    resolution_source(source);
+    let mut d = source.detail.borrow_mut();
+    let id = "outreach-example";
+    d["id"] = json!(id);
+    d["revision"] = json!("2");
+    d["previous_version"] = Value::Null;
+    let mut permission = d
+        .as_object_mut()
+        .unwrap()
+        .remove("resolution_archive")
+        .unwrap();
+    permission["marker"] = json!(OUTREACH_CONSENT);
+    permission["version"] = json!(2);
+    permission["previous_version"] = Value::Null;
+    d["outreach_archive"] = permission;
+    for k in ["pdf", "source"] {
+        d[k]["url"] = json!(format!("/api/v1/collected-papers/{id}/files/{k}?version=2"));
+    }
+    d["versions"] = json!([{"revision":"2","pdf":d["pdf"],"source":d["source"]}]);
+}
+
+fn outreach_successor(source: &Source) {
+    let mut d = source.detail.borrow_mut();
+    d["archive"] = Value::Null;
+    d["previous_version"] = json!("2");
+    d["revision"] = json!("4");
+    d["outreach_archive"]["previous_version"] = json!(2);
+    d["outreach_archive"]["version"] = json!(4);
+    source.source.borrow_mut().push(1);
+    d["source"]["sha256"] = json!(sha(&source.source.borrow()));
+    d["source"]["bytes"] = json!(source.source.borrow().len());
+    d["outreach_archive"]["source_sha256"] = d["source"]["sha256"].clone();
+    for k in ["pdf", "source"] {
+        d[k]["url"] = json!(format!(
+            "/api/v1/collected-papers/outreach-example/files/{k}?version=4"
+        ));
+    }
+    let next = json!({"revision":"4","pdf":d["pdf"],"source":d["source"]});
+    d["versions"].as_array_mut().unwrap().push(next);
+}
+
+#[test]
+fn outreach_never_writes_without_live_exact_consent() {
+    for case in 0..8 {
+        let (mut registry, source, mut store) = setup();
+        outreach_source(&source);
+        {
+            let mut d = source.detail.borrow_mut();
+            match case {
+                0 => d["outreach_archive"] = Value::Null,
+                1 => d["outreach_archive"]["marker"] = json!(RESOLUTION_CONSENT),
+                2 => d["outreach_archive"]["pdf_sha256"] = json!("1".repeat(64)),
+                3 => d["outreach_archive"]["previous_version"] = json!(1),
+                4 => d["outreach_archive"]["version"] = json!(1),
+                5 => d["outreach_archive"]["authorized_at"] = json!("2020-01-01T00:00:00Z"),
+                6 => source.revoke_at.set(2),
+                _ => d["archive"] = json!({"doi":"10.5281/zenodo.51"}),
+            }
+        }
+        let report = reconcile(true, &mut registry, &source, &mut store).unwrap();
+        assert_eq!(report["archive_index"]["entries"], json!([]), "{report}");
+        assert_eq!(registry.remote.borrow().creates, 0);
+    }
 }
 
 #[test]

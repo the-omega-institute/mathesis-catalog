@@ -1,4 +1,4 @@
-//! Mathesis-owned accepted records and explicitly authorized resolution notes.
+//! Mathesis-owned accepted records and explicitly authorized collected editions.
 //! All other collected publications remain owned by their upstream.
 use crate::{
     common::*,
@@ -22,6 +22,7 @@ const CAP: usize = 8 * 1024 * 1024;
 const FILE_CAP: usize = 64 * 1024 * 1024;
 const CONSENT: &str = "public-archive-2026-11-12";
 const RESOLUTION_CONSENT: &str = "lean4human-zenodo-v1";
+const OUTREACH_CONSENT: &str = "trureturing-outreach-zenodo-v1";
 
 /// The transport retains bounded response identities, never credentials or
 /// arbitrary server error strings. Only fixed-origin requests are possible.
@@ -96,9 +97,14 @@ fn record_id(id: &str) -> Result<()> {
 fn resolution_id(id: &str) -> bool {
     matches(r"^lean4human-[a-f0-9]{64}$", id)
 }
+fn collection_slug(id: &str) -> bool {
+    matches(r"^[a-z0-9-]{1,160}$", id)
+}
 fn marker(id: &str) -> &'static str {
     if resolution_id(id) {
         RESOLUTION_CONSENT
+    } else if collection_slug(id) {
+        OUTREACH_CONSENT
     } else {
         CONSENT
     }
@@ -106,13 +112,15 @@ fn marker(id: &str) -> &'static str {
 fn authority(id: &str, d: &Value) -> Value {
     let time = if resolution_id(id) {
         &d["resolution_archive"]["authorized_at"]
+    } else if collection_slug(id) {
+        &d["outreach_archive"]["authorized_at"]
     } else {
         &d["archive"]["consent_time"]
     };
     json!({"marker":marker(id),"time":time})
 }
 fn index_entry(row: &Value) -> Value {
-    let kind = if resolution_id(s(&row["work"])) {
+    let kind = if collection_slug(s(&row["work"])) {
         "collected"
     } else {
         "record"
@@ -191,23 +199,32 @@ fn validate_authors(value: &Value) -> Result<()> {
         "invalid accepted authors, affiliations or ORCID",
     )
 }
-fn resolution_note(d: &Value, id: &str) -> Result<Value> {
-    let permission = &d["resolution_archive"];
+fn collected(d: &Value, id: &str) -> Result<Value> {
+    let resolution = resolution_id(id);
+    let permission = &d[if resolution {
+        "resolution_archive"
+    } else {
+        "outreach_archive"
+    }];
+    let version = permission["version"]
+        .as_u64()
+        .filter(|v| (1..=u32::MAX as u64).contains(v))
+        .ok_or_else(|| Error::Invalid("missing authorized collection version".into()))?;
     ensure(
-        resolution_id(id)
+        collection_slug(id)
             && d["id"] == id
-            && d["revision"] == "1"
-            && d["previous_version"].is_null()
-            && d["kind"] == "note"
+            && d["revision"] == version.to_string()
+            && (!resolution
+                || (version == 1 && d["previous_version"].is_null() && d["kind"] == "note"))
+            && matches!(s(&d["kind"]), "note" | "paper" | "methodology")
             && d["license"] == "CC-BY-4.0"
-            && permission["marker"] == RESOLUTION_CONSENT
-            && permission["version"] == 1
+            && permission["marker"] == marker(id)
             && permission["authorized_at"] == d["published_on"]
             && nonempty(&d["title"], 4000)
             && nonempty(&d["abstract"], 100_000)
             && (d["archive"].is_null() || nonempty(&d["archive"]["doi"], 512))
             && d["doi"].is_null(),
-        "not a current authorized resolution note",
+        "not a current authorized collected edition",
     )?;
     chrono::DateTime::parse_from_rfc3339(s(&d["published_on"]))
         .map_err(|_| Error::Invalid("resolution publication time missing".into()))?;
@@ -217,19 +234,61 @@ fn resolution_note(d: &Value, id: &str) -> Result<Value> {
         ensure(
             d[kind]["sha256"] == permission[format!("{kind}_sha256")]
                 && d[kind]["url"]
-                    == format!("/api/v1/collected-papers/{id}/files/{kind}?version=1"),
+                    == format!("/api/v1/collected-papers/{id}/files/{kind}?version={version}"),
             "resolution file differs from authorized edition",
         )?;
     }
-    Ok(
-        json!({"work":id,"record":id,"publication":"public","current_version":1,
+    let mut work = json!({"work":id,"record":id,"publication":"public","current_version":version,
         "title":d["title"],"abstract_text":d["abstract"],"authors":d["authors"],
         "license":d["license"],"published_on":d["published_on"],"doi":d["archive"]["doi"],
-        "concept_doi":d["archive"]["concept_doi"],"pdf":d["pdf"],"source":d["source"]}),
-    )
+        "concept_doi":d["archive"]["concept_doi"],"pdf":d["pdf"],"source":d["source"]});
+    if !resolution {
+        let history = arr(&d["versions"]);
+        let (last, earlier) = history
+            .split_last()
+            .ok_or_else(|| Error::Invalid("missing collection history".into()))?;
+        ensure(
+            ["revision", "pdf", "source", "archive"]
+                .iter()
+                .all(|field| last[*field] == d[*field])
+                && permission.get("previous_version").is_some()
+                && d.get("previous_version").is_some()
+                && !earlier.iter().any(|v| {
+                    ["pdf", "source"]
+                        .iter()
+                        .all(|k| v[*k]["sha256"] == d[*k]["sha256"])
+                }),
+            "collection history differs or repeats an archived edition",
+        )?;
+        if let Some(parent) = earlier.last() {
+            let prev = permission["previous_version"]
+                .as_u64()
+                .filter(|n| *n > 0 && *n < version)
+                .ok_or_else(|| Error::Invalid("missing authorized predecessor".into()))?;
+            let citation = &parent["archive"];
+            ensure(
+                parent["revision"] == prev.to_string()
+                    && d["previous_version"] == parent["revision"]
+                    && numeric_doi(s(&citation["doi"]))?
+                        != numeric_doi(s(&citation["concept_doi"]))?
+                    && (work["doi"].is_null()
+                        || (work["concept_doi"] == citation["concept_doi"]
+                            && work["doi"] != citation["doi"])),
+                "invalid collected predecessor citation",
+            )?;
+            work["predecessor"] = json!({"version":prev,"archive":citation,
+                "pdf_sha256":parent["pdf"]["sha256"],"source_sha256":parent["source"]["sha256"]});
+        } else {
+            ensure(
+                permission["previous_version"].is_null() && d["previous_version"].is_null(),
+                "first edition cannot have a predecessor",
+            )?;
+        }
+    }
+    Ok(work)
 }
 fn read_authority(id: &str, fetch: &dyn Fetch) -> Result<(Value, Value)> {
-    let path = if resolution_id(id) {
+    let path = if collection_slug(id) {
         "collected-papers"
     } else {
         record_id(id)?;
@@ -238,8 +297,8 @@ fn read_authority(id: &str, fetch: &dyn Fetch) -> Result<(Value, Value)> {
     let detail: Value = serde_json::from_slice(
         &fetch.fetch(&format!("{APP}/api/v1/{path}/{}", urlpart(id)), CAP)?,
     )?;
-    let work = if resolution_id(id) {
-        resolution_note(&detail, id)?
+    let work = if collection_slug(id) {
+        collected(&detail, id)?
     } else {
         accepted(&detail, id)?
     };
@@ -1010,7 +1069,8 @@ fn reconcile_publication(
         }),
         "accepted version changed frozen artifacts; reconcile its original archive operation",
     )?;
-    if p.kind() == preprints::KIND && store.get(&p.key)?.is_none() {
+    let outreach = p.kind() == KIND && marker(id) == OUTREACH_CONSENT;
+    if (p.kind() == preprints::KIND || outreach) && store.get(&p.key)?.is_none() {
         ensure(
             !jobs.iter().any(|j| {
                 j["kind"] == p.kind()
@@ -1040,6 +1100,19 @@ fn reconcile_publication(
         let previous = prior
             .into_iter()
             .max_by_key(|job| job["identity"]["version"].as_u64());
+        if outreach {
+            let parent = &p.work["predecessor"];
+            ensure(match previous {
+                None => parent.is_null(),
+                Some(job) => job["ownership"] == "producer"
+                    && job["identity"]["version"] == parent["version"]
+                    && job["identity"]["pdf"]["sha256"] == parent["pdf_sha256"]
+                    && job["identity"]["source"]["sha256"] == parent["source_sha256"]
+                    && job["verified"]["doi"] == parent["archive"]["doi"]
+                    && job["verified"]["concept_doi"] == parent["archive"]["concept_doi"]
+                    && job["deposit_id"] == numeric_doi(s(&parent["archive"]["doi"]))?,
+            }, "missing exact Mathesis-owned predecessor receipt; reconcile the original concept before publication")?;
+        }
         ensure(previous.is_none_or(|job|job["ownership"]!="reference_only"),"existing DOI was reused without a Mathesis-owned mutation receipt; adopt its original concept lineage before creating another version")?;
         ensure(declared_zenodo.is_none_or(|(doi,_)|previous.is_some_and(|job|job["verified"]["doi"]==doi)),
             "declared Zenodo DOI is not this exact source and lacks its original Mathesis-owned receipt; reconcile it without creating another concept")?;
@@ -1099,12 +1172,16 @@ pub fn reconcile(
             for row in rows {
                 if path == "collected-papers" {
                     let id = s(&row["id"]);
-                    if resolution_id(id)
-                        && row["resolution_archive"]["marker"] == RESOLUTION_CONSENT
+                    if (resolution_id(id)
+                        && row["resolution_archive"]["marker"] == RESOLUTION_CONSENT)
+                        || (collection_slug(id)
+                            && !resolution_id(id)
+                            && row["outreach_archive"]["marker"] == OUTREACH_CONSENT
+                            && row["archive"].is_null())
                     {
                         ensure(
                             records.insert(id.to_owned(), row.clone()).is_none(),
-                            "duplicate resolution note",
+                            "duplicate collected archive candidate",
                         )?;
                     }
                 } else if row["archive_consent"] == true && row["kind"] != "conjecture" {
