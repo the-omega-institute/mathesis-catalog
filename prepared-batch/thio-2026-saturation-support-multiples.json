@@ -1,0 +1,189 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "thio-2026-saturation-support-multiples",
+ "version": 3,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending",
+  "revision": "888ea385197acc33645c0311f293ddb6b65d1af4",
+  "tree": "e333d63085519e2ead6c3d0bb8fcf9819b69b1f1"
+ },
+ "archive_sha256": "27ded53ce03a7b093fb151431ac52bebfdfe31b41402c5b711565954c4be608e",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 3, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8982, \"sha256\": \"27ded53ce03a7b093fb151431ac52bebfdfe31b41402c5b711565954c4be608e\", \"url\": \"/api/v1/collected-papers/thio-2026-saturation-support-multiples/files/source?version=3\"}, \"work\": \"thio-2026-saturation-support-multiples\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-deaa2b6ba7c1661c41f80762",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3a3538aa4beaa4a6c1151de2c5e7a1641a461cfdb5764bd064abaa08888765f3",
+    "bytes": 11251,
+    "locator": "quote_1: bytes 5577..5992 sha256 b02b5eb0f191263c18d4ce76dbcb297229c9a3369210e0db9340eff469390860"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\nopen scoped ComplexOrder\n\n-- Phase-point operator A_{q,χ}|x⟩ = χ(2(q-x)) |2q-x⟩ (eq:phase); entry (y,x).\nnoncomputable def gwPhaseOp {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (q : G) (χ : AddChar G ℂ) : Matrix G G ℂ :=\n  Matrix.of fun y x => if y = (2 : ℕ) • q - x then χ ((2 : ℕ) • (q - x)) else 0\n\n-- Gross–Wigner function W_ρ(q,χ) = (1/d) tr(ρ A_{q,χ}) (eq:phase).\nnoncomputable def gwWigner {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (ρ : Matrix G G ℂ) (v : G × AddChar G ℂ) : ℂ :=\n  (1 / (Fintype.card G : ℂ)) * Matrix.trace (ρ * gwPhaseOp v.1 v.2)\n\n-- ρ is a density matrix with nonnegative Wigner law supported exactly on S\n-- and attaining the fixed-purity Shannon bound H(W) = -ln tr(ρ²) + ln d.\nnoncomputable def gwSaturates {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (S : Finset (G × AddChar G ℂ)) (ρ : Matrix G G ℂ) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1 ∧\n  (∀ v, 0 ≤ (gwWigner ρ v).re ∧ (gwWigner ρ v ≠ 0 ↔ v ∈ S)) ∧\n  (-∑ v, (gwWigner ρ v).re * Real.log (gwWigner ρ v).re\n    = -Real.log (Matrix.trace (ρ * ρ)).re + Real.log (Fintype.card G : ℝ))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G],\n    Odd (Fintype.card G) → 1 < Fintype.card G →\n    ∀ D : ℕ, 1 ≤ D → D ≤ Fintype.card G ^ 2 →\n      ((∀ S : Finset (G × AddChar G ℂ), S.card = D → ∃ ρ, gwSaturates S ρ) ↔\n        Fintype.card G ^ 2 - Fintype.card G ≤ D) ∧\n      (Fintype.card G ^ 2 - Fintype.card G ≤ D →\n        ∀ S : Finset (G × AddChar G ℂ), S.card = D →\n          (∃! ρ, gwSaturates S ρ) ∧\n          ∀ ρ, gwSaturates S ρ →\n            (Matrix.trace (ρ * ρ)).re = (Fintype.card G : ℝ) / D)\n",
+   "target_sha256": "c921fe6618dc5cb9be2073f17826b0be62bec09c73d12a3b877146b35c645861",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c921fe6618dc5cb9be2073f17826b0be62bec09c73d12a3b877146b35c645861",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T18:51:11.588842457Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Gross–Wigner frame: for q in G and a character chi of G, the phase-point operator A_{q,chi} on C^G is A_{q,chi}|x> = chi(2(q-x)) |2q-x>, and W_rho(q,chi) = (1/d) tr(rho A_{q,chi}). Phase space is Lambda = G x Ghat. A density matrix rho 'attains the fixed-purity Shannon bound' with nonnegative Wigner law when W_rho >= 0 and H(W_rho) = -sum_{W>0} W ln W equals -ln tr(rho^2) + ln d. The support of W_rho is {v : W_rho(v) > 0}.",
+     "domains": "G a finite abelian group (additively written) of odd order d>1; Ghat its characters (all unitary); D an integer with 1 <= D <= d^2; S a subset of G x Ghat with |S| = D; rho a density matrix on C^G.",
+     "quantifiers": "For all G, d, D: [(for all S with |S|=D there exists a density matrix rho with nonnegative Wigner law supported exactly on S saturating the Shannon bound) iff D >= d^2-d]; and if D >= d^2-d then for every S with |S|=D the saturating rho is unique and has tr(rho^2)=d/D.",
+     "assumptions": "|G| = d odd, d>1; 1 <= D <= d^2. No other hypotheses.",
+     "conclusions": "Universal realizability of the uniform law on all D-subsets holds iff D >= d^2-d; for those D the saturating density matrix on each support S is unique (rho_S = (1/D) sum_{v in S} A_v) with purity d/D.",
+     "boundaries": "D = d^2-d included (feasible for all sets); D = d^2 included (S = whole phase space, rho = I/d); D = d^2-d-1 fails for some set; the iff is about ALL subsets of size D, so small D (e.g. D=1,2,4 for qutrits) fail.",
+     "nonvacuity": "Qutrit G = Z/3: 9 phase points; the paper's enumeration shows 12, 54, 84, 36, 9, 1 feasible sets for D = 3,5,6,7,8,9, and the 8-point state (3I-P)/8 is an explicit instance with D=8 >= 6.",
+     "why_useful": "Gives the complete answer to the Thio et al. question: saturation supports need not be multiples of d; gives an exact sharp threshold by bounding the sum of omitted phase-point operators.",
+     "prerequisites": "Gross's discrete Wigner function and phase-point operator properties (A_v Hermitian involutions, trace-orthogonal basis, sum_v A_v = dI), character orthogonality, Jensen inequality for the entropy bound equivalence."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp size threshold for arbitrary supports of Shannon-saturating nonnegative Wigner functions",
+     "statement": "Let $G$ be a finite abelian group of odd order $d>1$ with character group $\\widehat G$, and let $1\\le D\\le d^2$. In the Gross–Wigner frame, for $q\\in G$ and a character $\\chi$, the phase-point operator on $\\mathbb C^G$ is $A_{q,\\chi}|x\\rangle=\\chi(2(q-x))|2q-x\\rangle$, and the Wigner function of a density matrix $\\rho$ is $W_\\rho(q,\\chi)=\\frac1d\\,\\mathrm{tr}(\\rho A_{q,\\chi})$ on $G\\times\\widehat G$. Say $\\rho$ attains the fixed-purity Shannon bound if $W_\\rho\\ge0$ and $H(W_\\rho)=-\\sum_{W>0}W\\ln W=-\\ln\\mathrm{tr}(\\rho^2)+\\ln d$; its support is $\\{v: W_\\rho(v)>0\\}$. Claim: every $D$-element subset $S$ of $G\\times\\widehat G$ is the support of such a $\\rho$ if and only if $D\\ge d^2-d$. For each such $S$ (when $D\\ge d^2-d$) the saturating density matrix is unique, equal to $\\frac1D\\sum_{v\\in S}A_v$, and has purity $d/D$.",
+     "motivation": "Thio, De Bièvre, Barnes and Arvidsson-Shukur bound the Shannon entropy of a nonnegative Wigner law by the state's purity and asked whether supports achieving equality must have size a multiple of $d$. A sharp description of which supports are possible settles this.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, building on the entropic bound of Thio, De Bièvre, Barnes and Arvidsson-Shukur, Gross's Wigner frame, and the noisy Strange qutrit of Prakash and Gupta.",
+     "contribution": "Saturation is shown equivalent (via Jensen) to a uniform Wigner law on the support, which forces the density matrix to be the normalized sum of the phase-point operators over $S$. Positivity of this operator is checked by bounding the sum of the omitted phase-point operators, which succeeds exactly when at most $d$ points are omitted from the whole phase space. A counterexample set of size $d^2-d-1$ shows sharpness."
+    },
+    "zh": {
+     "title": "取等 Shannon 界的非负 Wigner 函数在任意支撑集上的尖锐大小阈值",
+     "statement": "设 $G$ 为奇数阶 $d>1$ 的有限交换群,$\\widehat G$ 为其特征群,$1\\le D\\le d^2$。在 Gross–Wigner 框架中,对 $q\\in G$ 与特征 $\\chi$,相点算符为 $\\mathbb C^G$ 上的 $A_{q,\\chi}|x\\rangle=\\chi(2(q-x))|2q-x\\rangle$,密度矩阵 $\\rho$ 的 Wigner 函数为 $G\\times\\widehat G$ 上的 $W_\\rho(q,\\chi)=\\frac1d\\,\\mathrm{tr}(\\rho A_{q,\\chi})$。若 $W_\\rho\\ge0$ 且 $H(W_\\rho)=-\\sum_{W>0}W\\ln W=-\\ln\\mathrm{tr}(\\rho^2)+\\ln d$,则称 $\\rho$ 达到固定纯度 Shannon 界;其支撑为 $\\{v: W_\\rho(v)>0\\}$。命题:$G\\times\\widehat G$ 的每个 $D$ 元子集 $S$ 都是某个这样的 $\\rho$ 的支撑,当且仅当 $D\\ge d^2-d$。当 $D\\ge d^2-d$ 时,对每个这样的 $S$,饱和的密度矩阵唯一,等于 $\\frac1D\\sum_{v\\in S}A_v$,其纯度为 $d/D$。",
+     "motivation": "Thio、De Bièvre、Barnes 与 Arvidsson-Shukur 给出了非负 Wigner 分布 Shannon 熵关于纯度的上界,并问取等时支撑大小是否必为 $d$ 的倍数。对可能支撑的尖锐刻画可解决此问题。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,建立在 Thio、De Bièvre、Barnes 与 Arvidsson-Shukur 的熵界、Gross 的 Wigner 框架以及 Prakash 与 Gupta 的带噪 Strange 量子三态之上。",
+     "contribution": "通过 Jensen 不等式,饱和等价于支撑上的均匀 Wigner 分布,从而密度矩阵必为 $S$ 上相点算符之和除以 $D$。其半正定性通过估计被省略相点算符之和来验证,恰在从整个相空间中至多省略 $d$ 个点时成立。大小为 $d^2-d-1$ 的反例集说明阈值尖锐。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "The main theorem; it needs the full phase-point operator machinery and a sharpness argument.",
+     "zh": "主定理;需要完整的相点算符工具与尖锐性论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean definitions match eq:phase: gwPhaseOp has entry (y,x) equal to chi(2(q-x)) when y=2q-x, and gwWigner is (1/d)tr(rho A). gwSaturates encodes a density matrix with nonnegative Wigner law, support exactly S, and H = -ln tr(rho^2)+ln d. The 0*log 0 = 0 convention reproduces the source's sum over W>0. The statement quantifies over all odd-order G with d>1 and 1<=D<=d^2, and it states the iff over all D-subsets with threshold d^2-d. Natural subtraction is safe because d^2>=d. It also states uniqueness (∃!) and purity d/D for D>=d^2-d. This is exactly the theorem, and it is non-vacuous (e.g. d=3, D=6..9)."
+   },
+   "provenance": {
+    "whole_key": "a9454a32e31712e94d17861a290d8bf81c03aec218d8a377332fd9314880d34b",
+    "child_key": "cfd839a92b53d22562c149527aa9fc970ef72e4c50d2eec7e01f75762b192a29",
+    "whole_proposal_sha256": "13f68fbd1402e9a8fde0f32ef0874aa37381e9de9fb93b15cb0e1bae59f78a1c",
+    "whole_audit_sha256": "5afeda3de8eafe95fbe9a032994166b0e0e1a207fa5d1b5fce6e50e75a4df9e5",
+    "proposal_sha256": "a285f2099b9a5064e74f97d2a5745a60f8a9040d93562875e0c95bc2aa5fdbb4",
+    "audit_sha256": "5fbc493a2bfe12407b7813694b1b790050f77c272ec31c4d506ba71646556951"
+   }
+  },
+  {
+   "id": "direct-bcffae3b5ae68bda2df356d5",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v3/manuscript/note.tex",
+    "sha256": "3a3538aa4beaa4a6c1151de2c5e7a1641a461cfdb5764bd064abaa08888765f3",
+    "bytes": 11251,
+    "locator": "quote_1: bytes 7137..7547 sha256 0e1d2ca4c2f4c70ed2b5ca810e626beb80b2c4022213de1ce705b0b9c1f6f726"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\nopen scoped ComplexOrder\n\n-- Phase-point operator A_{q,χ}|x⟩ = χ(2(q-x)) |2q-x⟩ (eq:phase); entry (y,x).\nnoncomputable def gwPhaseOp {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (q : G) (χ : AddChar G ℂ) : Matrix G G ℂ :=\n  Matrix.of fun y x => if y = (2 : ℕ) • q - x then χ ((2 : ℕ) • (q - x)) else 0\n\n-- Gross–Wigner function W_ρ(q,χ) = (1/d) tr(ρ A_{q,χ}) (eq:phase).\nnoncomputable def gwWigner {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (ρ : Matrix G G ℂ) (v : G × AddChar G ℂ) : ℂ :=\n  (1 / (Fintype.card G : ℂ)) * Matrix.trace (ρ * gwPhaseOp v.1 v.2)\n\n-- ρ is a density matrix with nonnegative Wigner law supported exactly on S\n-- and attaining the fixed-purity Shannon bound H(W) = -ln tr(ρ²) + ln d.\nnoncomputable def gwSaturates {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (S : Finset (G × AddChar G ℂ)) (ρ : Matrix G G ℂ) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1 ∧\n  (∀ v, 0 ≤ (gwWigner ρ v).re ∧ (gwWigner ρ v ≠ 0 ↔ v ∈ S)) ∧\n  (-∑ v, (gwWigner ρ v).re * Real.log (gwWigner ρ v).re\n    = -Real.log (Matrix.trace (ρ * ρ)).re + Real.log (Fintype.card G : ℝ))\n\n-- Parity P|x⟩ = |-x⟩ on ℂ^G (entry (y,x) = 1 iff y = -x).\ndef gwParity (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G] : Matrix G G ℂ :=\n  Matrix.of fun y x => if y = -x then 1 else 0\n\ndef wishpool_target_prop : Prop :=\n  -- first part: the qutrit state (3I - P)/8 (origin = (0, trivial character))\n  (let ρ : Matrix (ZMod 3) (ZMod 3) ℂ := (1 / 8 : ℂ) • ((3 : ℂ) • (1 : Matrix (ZMod 3) (ZMod 3) ℂ) - gwParity (ZMod 3))\n   (Matrix.trace (ρ * ρ)).re = 3 / 8 ∧\n   (∀ v : ZMod 3 × AddChar (ZMod 3) ℂ,\n      gwWigner ρ v = if v = ((0 : ZMod 3), (1 : AddChar (ZMod 3) ℂ)) then 0 else 1 / 8) ∧\n   (-∑ v, (gwWigner ρ v).re * Real.log (gwWigner ρ v).re = Real.log 8)) ∧\n  -- second part: support sizes strictly between d²-d and d² for odd d > 1\n  (∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G],\n    Odd (Fintype.card G) → 1 < Fintype.card G →\n    ∀ D : ℕ, Fintype.card G ^ 2 - Fintype.card G < D → D < Fintype.card G ^ 2 →\n      (∃ S : Finset (G × AddChar G ℂ), S.card = D ∧ ∃ ρ, gwSaturates S ρ) ∧\n      ¬ (Fintype.card G ∣ D))\n",
+   "target_sha256": "a07ac890463618ae11f46effb5e9afb4c38e4eaa797de3172b7a6e7fcf183cd8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a07ac890463618ae11f46effb5e9afb4c38e4eaa797de3172b7a6e7fcf183cd8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T18:51:20.468110424Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Same Gross–Wigner frame, Wigner function and saturation notion as in c1. Parity P|x> = |-x>. The origin of phase space is (0, trivial character); note A_{0,1} = P.",
+     "domains": "First part: G = Z/3, state on C^3. Second part: G a finite abelian group of odd order d>1, D an integer.",
+     "quantifiers": "(Part 1) the specific state rho=(3I-P)/8 has tr(rho^2)=3/8, W_rho = 1/8 at each of the 8 nonzero phase points and 0 at the origin, and entropy ln 8. (Part 2) For all G of odd order d>1 and all integers D with d^2-d < D < d^2: there exists a support S of size D and a density matrix saturating the bound on S, and d does not divide D.",
+     "assumptions": "Part 2: |G|=d odd, d>1, d^2-d < D < d^2.",
+     "conclusions": "Explicit 8-point saturating state for qutrits with purity 3/8 and entropy ln 8 = -ln(3/8)+ln 3; every D strictly between d^2-d and d^2 is a saturating support size not divisible by d.",
+     "boundaries": "Endpoints D = d^2-d and D = d^2 are excluded (they are multiples of d); for d=3 the range is just D = 7, 8 (note d^2-d=6, d^2=9).",
+     "nonvacuity": "For d=3 the range gives D=7,8, and the paper's enumeration shows feasible sets exist (36 for D=7, 9 for D=8); the Strange-state example is explicit. For d>=3 the open interval (d^2-d, d^2) is nonempty since d>=3.",
+     "why_useful": "Answers negatively the Thio et al. question whether saturation supports must be multiples of d, with an explicit qutrit counterexample.",
+     "prerequisites": "Theorem (c1) for the dimension statement; formula rho_S = (1/D) sum_{v in S} A_v; Prakash–Gupta's noisy Strange state."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Noisy Strange qutrit and saturating support sizes not divisible by d",
+     "statement": "In the Gross–Wigner frame (as in the previous target) of $G=\\mathbb Z/3$, the state $\\rho=(3I-P)/8$, with $P|x\\rangle=|-x\\rangle$, has purity $\\mathrm{tr}(\\rho^2)=3/8$ and Wigner law equal to $0$ at the origin and $1/8$ at each of the other 8 phase points, hence Shannon entropy $\\ln 8=-\\ln(3/8)+\\ln 3$. Moreover, for every finite abelian group of odd order $d>1$ and every integer $D$ with $d^2-d<D<d^2$, there is a support of size $D$ attaining the fixed-purity Shannon bound, and $d$ does not divide $D$.",
+     "motivation": "It answers negatively the question of Thio et al. whether supports at Shannon equality must have size divisible by $d$, with an explicit qutrit example.",
+     "credit": "Haobo Ma and Wenlin Zhang; the qutrit state is the depolarized (noisy) Strange state of Prakash and Gupta (2019), answering the question of Thio, De Bièvre, Barnes and Arvidsson-Shukur within the Gross–Wigner class.",
+     "contribution": "The qutrit claim is a direct computation: $A_{0,1}=P$, so the state is the normalized sum of the 8 phase-point operators off the origin, giving a uniform law. The general claim follows from the sharp threshold theorem: any $D\\ge d^2-d$ points support a saturating state, and integers strictly between $d^2-d$ and $d^2$ are not multiples of $d$."
+    },
+    "zh": {
+     "title": "带噪 Strange 量子三态与不被 d 整除的饱和支撑大小",
+     "statement": "在 $G=\\mathbb Z/3$ 的 Gross–Wigner 框架(同上一目标)中,态 $\\rho=(3I-P)/8$(其中 $P|x\\rangle=|-x\\rangle$)的纯度为 $\\mathrm{tr}(\\rho^2)=3/8$,其 Wigner 分布在原点为 $0$,在其余 8 个相点各为 $1/8$,故 Shannon 熵为 $\\ln 8=-\\ln(3/8)+\\ln 3$。此外,对任意奇数阶 $d>1$ 的有限交换群及任意满足 $d^2-d<D<d^2$ 的整数 $D$,存在大小为 $D$ 的支撑达到固定纯度 Shannon 界,且 $d\\nmid D$。",
+     "motivation": "它以明确的量子三态例子否定地回答了 Thio 等人的问题:Shannon 等号处的支撑大小是否必为 $d$ 的倍数。",
+     "credit": "Haobo Ma 与 Wenlin Zhang;该量子三态是 Prakash 与 Gupta (2019) 的去极化(带噪)Strange 态,在 Gross–Wigner 类内否定回答了 Thio、De Bièvre、Barnes 与 Arvidsson-Shukur 的问题。",
+     "contribution": "量子三态部分为直接计算:$A_{0,1}=P$,故该态是原点以外 8 个相点算符之和的归一化,得到均匀分布。一般情形由尖锐阈值定理推出:任意 $D\\ge d^2-d$ 个点都支撑饱和态,而严格介于 $d^2-d$ 与 $d^2$ 之间的整数不是 $d$ 的倍数。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "An explicit, checkable qutrit computation plus a short corollary, so a good entry point.",
+     "zh": "明确可验证的量子三态计算加一个简短推论,适合作为入门。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-deaa2b6ba7c1661c41f80762"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Part 1 encodes (3I-P)/8 on ZMod 3, with P the parity matrix. It claims purity 3/8, W=0 at the origin (0, trivial character) and 1/8 elsewhere, and entropy ln 8. This is the source's 'uniform law off the origin with entropy ln 8'. Part 2 states, for all odd d>1 and all D strictly between d^2-d and d^2, that a saturating support of size D exists and d does not divide D. That is the source's corollary. It reuses the faithful gwSaturates definition, and the range is non-empty for d>=3 (D=7,8 for d=3)."
+   },
+   "provenance": {
+    "whole_key": "a9454a32e31712e94d17861a290d8bf81c03aec218d8a377332fd9314880d34b",
+    "child_key": "7e2cbb112027a38500fc3fc07544f875f5544a74a061b25dce2e8473845bf6e4",
+    "whole_proposal_sha256": "13f68fbd1402e9a8fde0f32ef0874aa37381e9de9fb93b15cb0e1bae59f78a1c",
+    "whole_audit_sha256": "5afeda3de8eafe95fbe9a032994166b0e0e1a207fa5d1b5fce6e50e75a4df9e5",
+    "proposal_sha256": "33d74586d18dbe8e6dfbc0a7b4b4778876acb038ddacc5a4a7ebcf815a5a7003",
+    "audit_sha256": "c6ae9ca1436a8e34714b0eb8905b0ec597b3296df0f9a588cdc4d1dc6cbe3f04"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
