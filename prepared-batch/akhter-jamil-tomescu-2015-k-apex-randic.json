@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "akhter-jamil-tomescu-2015-k-apex-randic",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25471212-a-sharp-correction-to-the-randic-index-conjecture-of-akhter-jamil-and",
+  "revision": "b8cf76e40ccb4a0219d4c1a63bf42c98c359a52b",
+  "tree": "ff94e29f5eb700796c71f225bcdd9219f44f1e7b"
+ },
+ "archive_sha256": "db863dc5701e138a7f0eb2bc9fa96e2a7316728ef33ed72a9103b0cd0ba63c05",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25471212\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25471213\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7641, \"sha256\": \"db863dc5701e138a7f0eb2bc9fa96e2a7316728ef33ed72a9103b0cd0ba63c05\", \"url\": \"/api/v1/collected-papers/akhter-jamil-tomescu-2015-k-apex-randic/files/source?version=2\"}, \"work\": \"akhter-jamil-tomescu-2015-k-apex-randic\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-3908a36314cdfbf52e0874c7",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "eba3a1a81ee1818624474c264ab2389c3b53163fc8ef425d9f8a4d582a602916",
+    "bytes": 16984,
+    "locator": "quote_1: bytes 3726..4056 sha256 8a2d85da45904fb4e3138e1ca7c69b18c8b7afefa8d4a88985ddb329bd0a355c"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- degree d_v = number of neighbours of v. -/\nnoncomputable def dg {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℕ :=\n  (Finset.univ.filter (G.Adj v)).card\n\nopen Classical in\n/-- Randić index R(G) = ∑_{uv∈E} 1/√(d_u d_v); each edge is counted twice in the ordered double sum, hence the factor 1/2. -/\nnoncomputable def randicIdx {n : ℕ} (G : SimpleGraph (Fin n)) : ℝ :=\n  (∑ u : Fin n, ∑ v ∈ Finset.univ.filter (G.Adj u), 1 / Real.sqrt ((dg G u : ℝ) * (dg G v : ℝ))) / 2\n\n/-- k-apex tree: connected, some k-set X leaves an induced tree, and no set of fewer than k vertices does. -/\ndef IsKApex {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) : Prop :=\n  G.Connected ∧\n  (∃ X : Finset (Fin n), X.card = k ∧ (G.induce ((Xᶜ : Finset (Fin n)) : Set (Fin n))).IsTree) ∧\n  (∀ Y : Finset (Fin n), Y.card < k → ¬ (G.induce ((Yᶜ : Finset (Fin n)) : Set (Fin n))).IsTree)\n\nopen Classical in\n/-- number of ordered pairs (u,v) with uv an edge and d_u ≠ d_v (twice the number of asymmetric edges). -/\nnoncomputable def asymOrd {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => G.Adj p.1 p.2 ∧ dg G p.1 ≠ dg G p.2)).card\n\n/-- D = (5-2√6)/6 -/\nnoncomputable def constD : ℝ := (5 - 2 * Real.sqrt 6) / 6\n/-- E = (1/√3 - 1/2)^2 -/\nnoncomputable def constE : ℝ := (1 / Real.sqrt 3 - 1 / 2) ^ 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, 2 ≤ k → 4 * k ≤ n + 1 →\n    -- maximum value\n    (let M : ℝ := if n = 4 * k - 1 then (n : ℝ) / 2 - 2 * constE else (n : ℝ) / 2 - constD\n     (∃ G : SimpleGraph (Fin n), IsKApex G k ∧ randicIdx G = M) ∧\n     (∀ G : SimpleGraph (Fin n), IsKApex G k → randicIdx G ≤ M)) ∧\n    -- maximizers at order 4k-1\n    (n = 4 * k - 1 → ∀ G : SimpleGraph (Fin n), IsKApex G k →\n      (randicIdx G = (n : ℝ) / 2 - 2 * constE ↔\n        ∃ v : Fin n, dg G v = 4 ∧ ∀ w, w ≠ v → dg G w = 3)) ∧\n    -- the only graphs exceeding B_n\n    (∀ G : SimpleGraph (Fin n), IsKApex G k →\n      ((n : ℝ) / 2 - constD < randicIdx G ↔\n        (n = 4 * k - 1 ∧ ∃ v : Fin n, dg G v = 4 ∧ ∀ w, w ≠ v → dg G w = 3))) ∧\n    -- equality with B_n\n    (∀ G : SimpleGraph (Fin n), IsKApex G k →\n      (randicIdx G = (n : ℝ) / 2 - constD ↔\n        ((∀ v, dg G v = 2 ∨ dg G v = 3) ∧ asymOrd G = 4)))\n",
+   "target_sha256": "0fc61247e43ee5d31829366b5befe62ded0bacc52a80e58c0ca94bea5d81025b",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0fc61247e43ee5d31829366b5befe62ded0bacc52a80e58c0ca94bea5d81025b",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:48:48.169589526Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "All graphs finite, simple, connected. d_v is the degree. R(G)=sum over edges uv of 1/sqrt(d_u d_v). A k-apex tree is a connected graph whose minimum size of a vertex set X with G-X an (induced) tree equals k. An edge is asymmetric if its endpoint degrees differ. D=(5-2√6)/6, E=(1/√3-1/2)^2, B_n=n/2-D.",
+     "domains": "k and n are integers with k ≥ 2 and n ≥ 4k-1; G ranges over k-apex trees of order n.",
+     "quantifiers": "For all k≥2, n≥4k-1: the maximum of R over k-apex trees of order n exists and equals the stated value; for all k-apex trees G of order n the listed characterizations hold.",
+     "assumptions": "k ≥ 2, n ≥ 4k-1, G a k-apex tree of order n. No other hypotheses.",
+     "conclusions": "Max R = n/2-2E if n=4k-1 and n/2-D if n≥4k. At n=4k-1, G is a maximizer iff one vertex has degree 4 and all others degree 3. R(G)>B_n iff G is such a graph (only possible at n=4k-1). R(G)=B_n iff all degrees lie in {2,3} and exactly two edges are asymmetric.",
+     "boundaries": "n=4k-1 (both patterns exist, the degree-4 one wins since D-2E>0) and n=4k (first order where B_n is the maximum) are treated separately; k=2 is the smallest case.",
+     "nonvacuity": "Section 2 constructs for every k≥2 a k-apex tree of order 4k-1 with one degree-4 vertex (r=1) with R-B_n=D-2E>0, and comparison graphs with L=2D at every order n≥4k-1, so the classes are non-empty.",
+     "why_useful": "Refutes Conjecture 1 of Akhter–Jamil–Tomescu at order 4k-1 and gives the corrected sharp maximum and complete equality classification.",
+     "prerequisites": "Identity n-2R=sum w(d_u,d_v) (Caporossi et al.), the cut-counting bound of Theorem 2 (min degree ≥3), and elementary estimates on D and E."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Maximum Randić index of k-apex trees of order at least 4k−1",
+     "statement": "Graphs are finite, simple, connected; $d_v$ is the degree and $R(G)=\\sum_{uv\\in E}1/\\sqrt{d_ud_v}$. A $k$-apex tree is a connected graph whose minimum size of a vertex set $X$ with $G-X$ an induced tree is exactly $k$. An edge is asymmetric if its endpoints have different degrees. Put $D=(5-2\\sqrt6)/6$, $E=(1/\\sqrt3-1/2)^2$, $B_n=n/2-D$. For $k\\ge2$, $n\\ge4k-1$ and $G$ a $k$-apex tree of order $n$: the maximum of $R$ equals $n/2-2E$ if $n=4k-1$ and $n/2-D$ if $n\\ge4k$. At $n=4k-1$, $G$ is a maximizer iff one vertex has degree four and all others have degree three. Moreover $R(G)>B_n$ iff $G$ is such a graph (so only at $n=4k-1$), and $R(G)=B_n$ iff all degrees lie in $\\{2,3\\}$ and exactly two edges are asymmetric.",
+     "motivation": "Akhter, Jamil and Tomescu conjectured that $B_n$ is the maximum Randić index of $k$-apex trees of order $n\\ge4k-1$. This is a natural extremal problem for a classical degree-based graph invariant; the paper shows the conjecture fails at the first order and pins down exactly where it holds.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It refutes Conjecture 1 of Akhter–Jamil–Tomescu (arXiv:1512.02127v1) at order $4k-1$, and uses the loss identity of Caporossi et al. as cited there and the path construction of Akhter–Jamil–Tomescu.",
+     "contribution": "The counterexample adjoins $k$ independent vertices to a path, giving one degree-four vertex and all others of degree three. The proof writes $n-2R$ as a sum of edge losses and bounds the loss from half the order using edges joining the surviving tree to the deleted set, with Theorem 2 handling minimum degree at least three. This gives the maximum at order $4k-1$ and the conjectured bound with its equality class at every larger order."
+    },
+    "zh": {
+     "title": "阶数至少为 4k−1 的 k-apex 树的最大 Randić 指数",
+     "statement": "图均为有限简单连通图;$d_v$ 为顶点度数,$R(G)=\\sum_{uv\\in E}1/\\sqrt{d_ud_v}$。$k$-apex 树是指连通图,使得 $G-X$ 为(导出)树的顶点集 $X$ 的最小大小恰为 $k$。端点度数不同的边称为非对称边。记 $D=(5-2\\sqrt6)/6$,$E=(1/\\sqrt3-1/2)^2$,$B_n=n/2-D$。对 $k\\ge2$、$n\\ge4k-1$ 及 $n$ 阶 $k$-apex 树 $G$:$R$ 的最大值在 $n=4k-1$ 时为 $n/2-2E$,在 $n\\ge4k$ 时为 $n/2-D$。当 $n=4k-1$ 时,$G$ 是极大图当且仅当恰有一个顶点度数为 4,其余顶点度数均为 3。此外,$R(G)>B_n$ 当且仅当 $G$ 为这类图(故只可能在 $n=4k-1$ 出现);$R(G)=B_n$ 当且仅当所有度数属于 $\\{2,3\\}$ 且恰有两条非对称边。",
+     "motivation": "Akhter、Jamil 与 Tomescu 猜想:$n\\ge4k-1$ 阶 $k$-apex 树的 Randić 指数最大值为 $B_n$。这是经典度数型图不变量的自然极值问题;本文表明该猜想在最小阶数处不成立,并准确刻画其成立范围。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它在 $4k-1$ 阶处否定了 Akhter–Jamil–Tomescu 的猜想 1(arXiv:1512.02127v1),并使用了该文所引 Caporossi 等人的损失恒等式及 Akhter–Jamil–Tomescu 的路径构造。",
+     "contribution": "反例是在一条路上添加 $k$ 个独立顶点,得到一个度数为 4 的顶点而其余顶点度数均为 3。证明把 $n-2R$ 写成边损失之和,并利用幸存树与被删集合之间的边来界定一半顶点的损失,最小度至少为 3 的情形由定理 2 处理。由此得到 $4k-1$ 阶的最大值,以及更大阶数下猜想的界及其取等类。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the main result and is self-contained, with an explicit counterexample a newcomer can check first.",
+     "zh": "这是主结果且自成一体,有可先行验证的显式反例,适合入门。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-0d9b53d7c950cb5a346ea69e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement encodes k-apex trees as connected graphs where some k-set leaves an induced tree and no smaller set does, which is the source definition. R is the ordered double sum divided by 2, which equals the edge sum. The hypotheses 2 ≤ k and 4k ≤ n+1 match n ≥ 4k-1. The conclusion has the maximum value (attained and bounded above), the iff characterization of maximizers at n=4k-1, the iff for R>B_n, and the iff for R=B_n with degrees in {2,3} and exactly two asymmetric edges (asymOrd=4). The ℕ subtraction in 4k-1 is harmless since k≥2."
+   },
+   "provenance": {
+    "whole_key": "877fa49527a306694d555f0d5528b5499f904462a651a3518ceb8aa92e9a24c8",
+    "child_key": "f6d3a92da7cfb609ffcda22fccac1b30ed97ded0ba4cf154db0b55d9a45e9454",
+    "whole_proposal_sha256": "fcb1f84f009f5bb6907289d3aa74ed1003f87a6ab8c8de632251a8fffa4bb8c5",
+    "whole_audit_sha256": "0393d6e2c892abbcd4573b807a009876fbef379c47bae5cda8a138ff10eb28c3",
+    "proposal_sha256": "0b97725f3d155f37cefd6871502984b927397304428a3c882619296591213cc4",
+    "audit_sha256": "244fcd0437798714b99a6ef34b4a493447cab0ef1ecc922ada54a8688aefd675"
+   }
+  },
+  {
+   "id": "direct-0d9b53d7c950cb5a346ea69e",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "eba3a1a81ee1818624474c264ab2389c3b53163fc8ef425d9f8a4d582a602916",
+    "bytes": 16984,
+    "locator": "quote_1: bytes 7037..7554 sha256 36ea3dfd8b7a81dfc21b85518497ea18276b2e9101c696acd4a86dbf00eba3e6"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- degree d_v = number of neighbours of v. -/\nnoncomputable def dg {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℕ :=\n  (Finset.univ.filter (G.Adj v)).card\n\nopen Classical in\n/-- Randić index R(G) = ∑_{uv∈E} 1/√(d_u d_v); each edge is counted twice in the ordered double sum, hence the factor 1/2. -/\nnoncomputable def randicIdx {n : ℕ} (G : SimpleGraph (Fin n)) : ℝ :=\n  (∑ u : Fin n, ∑ v ∈ Finset.univ.filter (G.Adj u), 1 / Real.sqrt ((dg G u : ℝ) * (dg G v : ℝ))) / 2\n\n/-- k-apex tree: connected, some k-set X leaves an induced tree, and no set of fewer than k vertices does. -/\ndef IsKApex {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) : Prop :=\n  G.Connected ∧\n  (∃ X : Finset (Fin n), X.card = k ∧ (G.induce ((Xᶜ : Finset (Fin n)) : Set (Fin n))).IsTree) ∧\n  (∀ Y : Finset (Fin n), Y.card < k → ¬ (G.induce ((Yᶜ : Finset (Fin n)) : Set (Fin n))).IsTree)\n\n/-- E = (1/√3 - 1/2)^2 -/\nnoncomputable def constE : ℝ := (1 / Real.sqrt 3 - 1 / 2) ^ 2\n\ndef wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, 2 ≤ k → 4 * k ≤ n + 2 →\n    (∀ (G : SimpleGraph (Fin n)) (X : Finset (Fin n)),\n      G.Connected → (∀ v, 3 ≤ dg G v) → X.card = k →\n      (G.induce ((Xᶜ : Finset (Fin n)) : Set (Fin n))).IsTree →\n      randicIdx G ≤ (n : ℝ) / 2 - 2 * ((n : ℝ) - 4 * k + 2) * constE ∧\n      (randicIdx G = (n : ℝ) / 2 - 2 * ((n : ℝ) - 4 * k + 2) * constE ↔\n        ((∀ x ∈ X, ∀ y ∈ X, ¬ G.Adj x y) ∧ (∀ v, v ∉ X → dg G v = 3) ∧\n          (∀ x ∈ X, dg G x = 3 ∨ dg G x = 4)))) ∧\n    (n ≤ 5 * k - 2 →\n      ∃ (G : SimpleGraph (Fin n)) (X : Finset (Fin n)),\n        G.Connected ∧ (∀ v, 3 ≤ dg G v) ∧ X.card = k ∧\n        (G.induce ((Xᶜ : Finset (Fin n)) : Set (Fin n))).IsTree ∧ IsKApex G k ∧\n        randicIdx G = (n : ℝ) / 2 - 2 * ((n : ℝ) - 4 * k + 2) * constE) ∧\n    (5 * k - 2 < n →\n      ∀ (G : SimpleGraph (Fin n)) (X : Finset (Fin n)),\n      G.Connected → (∀ v, 3 ≤ dg G v) → X.card = k →\n      (G.induce ((Xᶜ : Finset (Fin n)) : Set (Fin n))).IsTree →\n      randicIdx G < (n : ℝ) / 2 - 2 * ((n : ℝ) - 4 * k + 2) * constE)\n",
+   "target_sha256": "b5aab9d0448ddb956d4e05ce48450eb1b2cc9f2c273787e2b971cba522acf7a8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b5aab9d0448ddb956d4e05ce48450eb1b2cc9f2c273787e2b971cba522acf7a8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:48:54.556640408Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "R(G)=sum over edges uv of 1/sqrt(d_u d_v); E=(1/√3-1/2)^2; k-apex tree: minimum deletion size k to an induced tree.",
+     "domains": "k≥2 integer, n≥4k-2 integer, G a connected simple graph on n vertices, X a set of k vertices.",
+     "quantifiers": "For all k≥2, n≥4k-2, all connected G with min degree ≥3 and all k-sets X with G-X an induced tree: the bound and the equality characterization hold; for each n in [4k-2,5k-2] some such graph (even with minimum deletion size exactly k) attains it; for n>5k-2 the inequality is strict.",
+     "assumptions": "G connected simple, minimum degree ≥3, n≥4k-2, |X|=k and G-X an induced tree.",
+     "conclusions": "R(G) ≤ n/2 - 2(n-4k+2)E. Equality iff X independent, all vertices outside X have degree 3, and degrees in X are 3 or 4. Attained for all 4k-2≤n≤5k-2 (with minimum deletion size k) and strict for n>5k-2.",
+     "boundaries": "n=4k-2 gives bound n/2 (cubic graphs, r=0); n=5k-2 is the largest attaining order (r=k); n>5k-2 strict.",
+     "nonvacuity": "Section 2 builds, for each 0≤r≤k, a graph of order 4k-2+r with all path vertices of degree 3 and r degree-4 deleted vertices with L=4rE, minimum deletion size k.",
+     "why_useful": "Key estimate for the proof of Theorem 1 (excludes graphs of minimum degree ≥3 beyond order 4k-1) and sharp on its own.",
+     "prerequisites": "Loss identity n-2R=sum w(d_u,d_v); edge counting between X and G-X; numeric estimates on D, E."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp Randić bound for minimum degree at least three after deleting k vertices to a tree",
+     "statement": "Let $G$ be connected, simple, of minimum degree at least 3 and order $n\\ge4k-2$, $k\\ge2$, and let $X$ be a set of $k$ vertices with $G-X$ an induced tree. With $E=(1/\\sqrt3-1/2)^2$ and $R(G)=\\sum_{uv\\in E(G)}1/\\sqrt{d_ud_v}$: $R(G)\\le n/2-2(n-4k+2)E$. Equality holds iff $X$ is independent, every vertex outside $X$ has degree 3, and the degrees in $X$ are 3 or 4. For every $4k-2\\le n\\le5k-2$ the bound is attained by a graph whose minimum deletion size (to an induced tree) is exactly $k$, and for $n>5k-2$ the inequality is strict.",
+     "motivation": "It supplies the key estimate that rules out graphs of minimum degree at least three beyond order $4k-1$ in the main theorem, and is a sharp result in its own right.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang.",
+     "contribution": "The proof uses the loss identity $n-2R=\\sum w(d_u,d_v)$ and counts edges between $X$ and the tree $G-X$ to bound the total loss from below. Analysis of equality gives the stated degree pattern, and constructions with $r$ degree-four deleted vertices ($0\\le r\\le k$) show sharpness at orders $4k-2+r$."
+    },
+    "zh": {
+     "title": "最小度至少为 3 且删去 k 个顶点后成树的图的 Randić 指数的精确上界",
+     "statement": "设 $G$ 为连通简单图,最小度至少为 3,阶数 $n\\ge4k-2$,$k\\ge2$,$X$ 为 $k$ 个顶点的集合使 $G-X$ 为导出树。记 $E=(1/\\sqrt3-1/2)^2$,$R(G)=\\sum_{uv\\in E(G)}1/\\sqrt{d_ud_v}$,则 $R(G)\\le n/2-2(n-4k+2)E$。等号成立当且仅当 $X$ 为独立集,$X$ 外每个顶点度数为 3,且 $X$ 中顶点度数为 3 或 4。对每个 $4k-2\\le n\\le5k-2$,该界可被最小删除大小(删成导出树)恰为 $k$ 的图取到;当 $n>5k-2$ 时不等式严格。",
+     "motivation": "它是主定理中排除阶数超过 $4k-1$ 的最小度至少为 3 的图的关键估计,本身也是精确结果。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。",
+     "contribution": "证明使用损失恒等式 $n-2R=\\sum w(d_u,d_v)$,并通过计数 $X$ 与树 $G-X$ 之间的边给出总损失的下界。对取等情形的分析给出所述度数结构,并以含 $r$ 个度数为 4 的被删顶点($0\\le r\\le k$)的构造说明阶数 $4k-2+r$ 处界的精确性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a clean standalone inequality, but its proof needs the loss identity and edge counting.",
+     "zh": "这是独立的不等式,但证明需要损失恒等式与边计数。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement has min degree ≥3 (∀ v, 3 ≤ dg G v), G connected, |X|=k with an induced tree on the complement, and 4k ≤ n+2, which is n ≥ 4k-2. It states the bound, the equality iff (X independent, vertices outside X of degree 3, degrees in X in {3,4}), existence for n ≤ 5k-2 with IsKApex, and strictness for n > 5k-2. This is exactly the theorem. The real-valued (n-4k+2) avoids truncation, and the existence part's hypotheses are satisfiable by the Section 2 constructions."
+   },
+   "provenance": {
+    "whole_key": "877fa49527a306694d555f0d5528b5499f904462a651a3518ceb8aa92e9a24c8",
+    "child_key": "4331a583efeadf1881476bd6454641acb2823a8388b43f8361a81507ad681441",
+    "whole_proposal_sha256": "fcb1f84f009f5bb6907289d3aa74ed1003f87a6ab8c8de632251a8fffa4bb8c5",
+    "whole_audit_sha256": "0393d6e2c892abbcd4573b807a009876fbef379c47bae5cda8a138ff10eb28c3",
+    "proposal_sha256": "cfc7b7696628c954fd0f94a1d8c53c757436b700f1f0d4212eb06fcc4f8d8996",
+    "audit_sha256": "c375ebb8ff054cf9db2dfc6a71d662ec4cdecea2f179f8c471b8ae79711f37bf"
+   }
+  },
+  {
+   "id": "direct-89bf17a79c59bedfe9366b41",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "eba3a1a81ee1818624474c264ab2389c3b53163fc8ef425d9f8a4d582a602916",
+    "bytes": 16984,
+    "locator": "quote_1: bytes 12483..12718 sha256 f14f9d157a4656d7e367c7bbeefa38d8195357af84474345ff9dfe55f98b3dc4"
+   },
+   "lean": "import Mathlib\n\nopen Classical in\n/-- degree d_v = number of neighbours of v. -/\nnoncomputable def dg {n : ℕ} (G : SimpleGraph (Fin n)) (v : Fin n) : ℕ :=\n  (Finset.univ.filter (G.Adj v)).card\n\nopen Classical in\n/-- Randić index R(G) = ∑_{uv∈E} 1/√(d_u d_v); each edge is counted twice in the ordered double sum, hence the factor 1/2. -/\nnoncomputable def randicIdx {n : ℕ} (G : SimpleGraph (Fin n)) : ℝ :=\n  (∑ u : Fin n, ∑ v ∈ Finset.univ.filter (G.Adj u), 1 / Real.sqrt ((dg G u : ℝ) * (dg G v : ℝ))) / 2\n\n/-- k-apex tree: connected, some k-set X leaves an induced tree, and no set of fewer than k vertices does. -/\ndef IsKApex {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) : Prop :=\n  G.Connected ∧\n  (∃ X : Finset (Fin n), X.card = k ∧ (G.induce ((Xᶜ : Finset (Fin n)) : Set (Fin n))).IsTree) ∧\n  (∀ Y : Finset (Fin n), Y.card < k → ¬ (G.induce ((Yᶜ : Finset (Fin n)) : Set (Fin n))).IsTree)\n\nopen Classical in\n/-- number of ordered pairs (u,v) with uv an edge and d_u ≠ d_v (twice the number of asymmetric edges). -/\nnoncomputable def asymOrd {n : ℕ} (G : SimpleGraph (Fin n)) : ℕ :=\n  (Finset.univ.filter (fun p : Fin n × Fin n => G.Adj p.1 p.2 ∧ dg G p.1 ≠ dg G p.2)).card\n\n/-- D = (5-2√6)/6 -/\nnoncomputable def constD : ℝ := (5 - 2 * Real.sqrt 6) / 6\n\ndef wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, 2 ≤ k → 4 * k ≤ n + 1 →\n    ∀ G : SimpleGraph (Fin n), IsKApex G k →\n      (¬ ∃ d : ℕ, ∀ v, dg G v = d) ∧\n      ((∃ u v, G.Adj u v ∧ (dg G u + 2 ≤ dg G v ∨ dg G v + 2 ≤ dg G u)) →\n        randicIdx G < (n : ℝ) / 2 - constD) ∧\n      (12 ≤ asymOrd G → randicIdx G < (n : ℝ) / 2 - constD)\n",
+   "target_sha256": "2350a1f19d66c3150e21d84dfa8e2c9cede64280571f89037a9136ff2a6904de",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2350a1f19d66c3150e21d84dfa8e2c9cede64280571f89037a9136ff2a6904de",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:49:00.586787785Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "R(G), k-apex tree and D=(5-2√6)/6 as in the main theorem; an edge joins unequal degrees if its endpoint degrees differ.",
+     "domains": "k≥2, n≥4k-1 integers, G a k-apex tree of order n.",
+     "quantifiers": "For all k≥2, n≥4k-1 and all k-apex trees G of order n, all three conclusions hold.",
+     "assumptions": "G is a k-apex tree of order n≥4k-1, k≥2; the second and third conclusions assume respectively an edge with degree gap ≥2, and at least six asymmetric edges.",
+     "conclusions": "G is not regular; if some edge has endpoint degrees differing by ≥2 then R(G)<n/2-D; if at least six edges have unequal endpoint degrees then R(G)<n/2-D.",
+     "boundaries": "Exactly four or fewer asymmetric edges (degree gap 1) is where the maximizers/equality cases of Theorem 1 live and is not covered; six is the threshold used.",
+     "nonvacuity": "k-apex trees exist for all k≥2, n≥4k-1 (Section 2 constructions), and graphs with degree gaps ≥2 exist (e.g. dense examples).",
+     "why_useful": "Recovers Theorem 1 and Corollary 1 of Akhter–Jamil–Tomescu in corrected form and shows when strict comparison holds.",
+     "prerequisites": "Theorem 1 (classification of graphs with R ≥ B_n) and the loss identity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Nonregularity and strict bounds for k-apex trees with large asymmetry",
+     "statement": "Let $G$ be a $k$-apex tree of order $n\\ge4k-1$, $k\\ge2$, and $D=(5-2\\sqrt6)/6$. Then $G$ is nonregular. If some edge joins vertices whose degrees differ by at least two, then $R(G)<n/2-D$. The same strict bound holds if at least six edges join vertices of unequal degree.",
+     "motivation": "These recover, in corrected form, the theorem and corollary of Akhter–Jamil–Tomescu on related inequalities and show when strict comparison with $B_n=n/2-D$ holds.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a corollary of their main theorem; it concerns results of Akhter–Jamil–Tomescu.",
+     "contribution": "By the classification of $k$-apex trees with $R(G)\\ge B_n$, such graphs either have all degrees in $\\{2,3\\}$ with exactly two asymmetric edges, or are the degree-four graph at order $4k-1$. A degree gap of two or at least six asymmetric edges excludes these cases, giving strictness; nonregularity follows likewise."
+    },
+    "zh": {
+     "title": "具有较大非对称性的 k-apex 树的非正则性与严格上界",
+     "statement": "设 $G$ 为 $n\\ge4k-1$ 阶 $k$-apex 树,$k\\ge2$,$D=(5-2\\sqrt6)/6$。则 $G$ 非正则。若存在一条边,其两端点度数相差至少为 2,则 $R(G)<n/2-D$。若至少有六条边连接度数不等的顶点,同样的严格不等式成立。",
+     "motivation": "这些结果以修正形式恢复了 Akhter–Jamil–Tomescu 关于相关不等式的定理与推论,并说明何时与 $B_n=n/2-D$ 的比较是严格的。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 作为其主定理的推论证明;所涉及的是 Akhter–Jamil–Tomescu 的结果。",
+     "contribution": "由 $R(G)\\ge B_n$ 的 $k$-apex 树的分类知,这类图要么度数全属于 $\\{2,3\\}$ 且恰有两条非对称边,要么是 $4k-1$ 阶含一个度数 4 顶点的图。度数差至少为 2 或至少六条非对称边排除了这些情形,从而得到严格性;非正则性类似可得。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short corollary once the main classification is known.",
+     "zh": "在掌握主分类之后是一个简短的推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-3908a36314cdfbf52e0874c7"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The corollary assumes a k-apex tree of order n ≥ 4k-1 with k ≥ 2, and the Lean statement uses IsKApex with 4k ≤ n+1. Nonregularity, the strict bound given an edge with degree gap ≥2, and the strict bound given at least six unequal-degree edges (asymOrd ≥ 12, counting each edge twice) are all faithfully encoded."
+   },
+   "provenance": {
+    "whole_key": "877fa49527a306694d555f0d5528b5499f904462a651a3518ceb8aa92e9a24c8",
+    "child_key": "558158daef9a133a293dbdc0ce93537c0ad12c9943038e585a6bb42bf90a75df",
+    "whole_proposal_sha256": "fcb1f84f009f5bb6907289d3aa74ed1003f87a6ab8c8de632251a8fffa4bb8c5",
+    "whole_audit_sha256": "0393d6e2c892abbcd4573b807a009876fbef379c47bae5cda8a138ff10eb28c3",
+    "proposal_sha256": "41c99ce45c8b57e17a32d457740dd5bbdb004de5ec604511f049338ce64ca55b",
+    "audit_sha256": "fe2c046393d9cefa7dadc62189cc758a67b2fb08198fdf477c3f41d0b7ca7c6d"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

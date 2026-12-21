@@ -1,0 +1,515 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "li-zhao-li-2026-finite-circular-constant",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25474475-solution-of-li-zhao-and-li-s-finite-circular-von-neumann-jordan-constant",
+  "revision": "edf26e87efc17bf792e28d2e1026021f6e7f0674",
+  "tree": "5326a66b7be13ec4b61a838d93f6665494eb8088"
+ },
+ "archive_sha256": "b69096899f839d7fa8e9725a9f894591ce475c67b8913d7c22415143f97a737d",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6717, \"sha256\": \"b69096899f839d7fa8e9725a9f894591ce475c67b8913d7c22415143f97a737d\", \"url\": \"/api/v1/collected-papers/li-zhao-li-2026-finite-circular-constant/files/source?version=1\"}, \"work\": \"li-zhao-li-2026-finite-circular-constant\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-e270e5130a9cbf74ea1b2ee0",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "29935503660585bb76fba48732fd40325b9ffd20f3001dc40862263e2834dbb5",
+    "bytes": 14935,
+    "locator": "quote_1: bytes 2945..3145 sha256 a7c362842a808a9f4e99c0fc40e85bf2050f0f1263c70acc5be825ebba399594; quote_2: bytes 3146..3243 sha256 a3a23745980fda7c6114028e3b6f156a3a9379b6b8669447fa019cab6fe927cd"
+   },
+   "lean": "import Mathlib\n\n-- Q_m(x,y) from the source (Section 1, following LZL (3.1)): mean of ‖x+ω^k y‖² over k<m, divided by ‖x‖²+‖y‖².\nnoncomputable def Qm (m n : ℕ) (x y : Fin n → ℂ) : ℝ :=\n  (∑ k ∈ Finset.range m, ‖x + Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (m : ℂ)) • y‖ ^ 2)\n    / ((m : ℝ) * (‖x‖ ^ 2 + ‖y‖ ^ 2))\n\n-- C_NJ^{[m]}(ℓ∞^n): supremum over nonzero pairs.\nnoncomputable def CNJm (m n : ℕ) : ℝ :=\n  sSup {t : ℝ | ∃ x y : Fin n → ℂ, (x, y) ≠ (0, 0) ∧ t = Qm m n x y}\n\n-- a_j = j q + min(j, r), with m = n q + r\ndef blockStart (m n j : ℕ) : ℕ := j * (m / n) + min j (m % n)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m n : ℕ, 2 ≤ m → 1 ≤ n →\n    CNJm m n = 1 + (((n : ℝ) - ((m % n : ℕ) : ℝ)) * Real.sin (((m / n : ℕ) : ℝ) * (Real.pi / m))\n        + ((m % n : ℕ) : ℝ) * Real.sin ((((m / n : ℕ) : ℝ) + 1) * (Real.pi / m)))\n        / ((m : ℝ) * Real.sin (Real.pi / m)) ∧\n    Qm m n (fun _ => 1)\n        (fun j => Complex.exp (-(Complex.I * ((2 * (blockStart m n j : ℝ)\n          + ((blockStart m n (j + 1) : ℝ) - (blockStart m n j : ℝ)) - 1) * (Real.pi / m) : ℝ))))\n      = CNJm m n\n",
+   "target_sha256": "9cc6d0965bd209b9dc251b2e2894e8277fb300e0998bbfeaae05252779db4bba",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "9cc6d0965bd209b9dc251b2e2894e8277fb300e0998bbfeaae05252779db4bba",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:54:05.109185374Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For m≥2, n≥1, ℓ∞^n = ℂ^n with ‖x‖=max_j|x_j|. Q_m(x,y)= (Σ_{k=0}^{m-1}‖x+ω^k y‖²)/(m(‖x‖²+‖y‖²)) with ω=e^{2πi/m}; C_NJ^[m](ℓ∞^n)=sup over (x,y)≠(0,0) of Q_m. α=π/m; m=nq+r, 0≤r<n (q=⌊m/n⌋, r=m mod n). a_j=jq+min(j,r), s_j=a_{j+1}-a_j (a_n=m).",
+     "domains": "m,n natural numbers, m≥2, n≥1; x,y∈ℂ^n; the formula is real-valued.",
+     "quantifiers": "For all integers m≥2 and n≥1: the supremum equals the displayed value, and the explicit pair (x_j=1, y_j=exp(-i(2a_j+s_j-1)α), 0≤j<n) is nonzero and attains the supremum.",
+     "assumptions": "Only m≥2 and n≥1. No relation between n and m is assumed (n<m is the open case; n≥m is included).",
+     "conclusions": "C_NJ^[m](ℓ∞^n)=1+((n-r)sin(qα)+r sin((q+1)α))/(m sin α), and Q_m(x,y) for the stated pair equals this value (so it is a maximizing pair).",
+     "boundaries": "n=1 gives 1 (q=m,r=0, sin(π)=0); n≥m gives 2 (q=0 or 1, blocks of size ≤1; empty blocks allowed); n | m gives r=0. All included.",
+     "nonvacuity": "Source example: n=2,m=4 gives 1+1/√2, with the pair (1,1),(1,-1) rotated by e^{-iπ/4}; the sup is over a nonempty set of nonzero pairs.",
+     "why_useful": "Gives the closed formula asked for in Li–Zhao–Li §11(4), replacing a certified approximation, and an explicit extremal pair.",
+     "prerequisites": "Lemma on sums of root-of-unity subsets (c2); Demaine et al. adjacent-chord optimization / strict concavity of g(t)=sin(tα)/sin α for balancing block sizes; 2AB≤A²+B²."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Closed formula for the finite circular von Neumann–Jordan constant of complex sup-norm n-space, with an explicit extremal pair",
+     "statement": "Let $m\\ge2$, $n\\ge1$, and let $\\ell_\\infty^n=\\mathbb C^n$ with $\\|x\\|=\\max_j|x_j|$. Put $\\omega=e^{2\\pi i/m}$ and, for $(x,y)\\ne(0,0)$, $Q_m(x,y)=\\dfrac{\\sum_{k=0}^{m-1}\\|x+\\omega^k y\\|^2}{m(\\|x\\|^2+\\|y\\|^2)}$. Let $C_{NJ}^{[m]}(\\ell_\\infty^n)=\\sup Q_m$ over all nonzero pairs. Write $\\alpha=\\pi/m$ and $m=nq+r$ with $0\\le r<n$. Then $C_{NJ}^{[m]}(\\ell_\\infty^n)=1+\\dfrac{(n-r)\\sin(q\\alpha)+r\\sin((q+1)\\alpha)}{m\\sin\\alpha}$. Moreover, with $a_j=jq+\\min(j,r)$, $a_n=m$, $s_j=a_{j+1}-a_j$, the pair $x_j=1$, $y_j=\\exp(-i(2a_j+s_j-1)\\alpha)$ ($0\\le j<n$) is nonzero and attains the supremum.",
+     "motivation": "Li, Zhao and Li asked for an exact formula for the finite circular constant of $\\ell_\\infty^n$ when $n<m$, where only a certified approximation was available. The formula interpolates between the trivial values 1 (for $n=1$) and 2 (for $n\\ge m$).",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, using Amiot's projection argument and the chord-sum lemma of Demaine et al. It solves the open problem posed by Li, Zhao and Li (§11(4)).",
+     "contribution": "The $m$ roots of unity are split into $n$ cyclic blocks, one per coordinate, and the quotient is bounded coordinatewise by block sums. The sharp bound on a block sum (c2) turns this into a sum of terms $\\sin(s_j\\alpha)$. Strict concavity of $t\\mapsto\\sin(t\\alpha)/\\sin\\alpha$ forces block sizes to differ by at most one, and $2AB\\le A^2+B^2$ gives the upper bound. The explicit pair attains it."
+    },
+    "zh": {
+     "title": "复 sup 范数 n 维空间有限圆形 von Neumann–Jordan 常数的闭式公式及显式极值对",
+     "statement": "设 $m\\ge2$，$n\\ge1$，$\\ell_\\infty^n=\\mathbb C^n$，范数 $\\|x\\|=\\max_j|x_j|$。令 $\\omega=e^{2\\pi i/m}$，对 $(x,y)\\ne(0,0)$ 定义 $Q_m(x,y)=\\dfrac{\\sum_{k=0}^{m-1}\\|x+\\omega^k y\\|^2}{m(\\|x\\|^2+\\|y\\|^2)}$，并令 $C_{NJ}^{[m]}(\\ell_\\infty^n)=\\sup Q_m$（对所有非零数对取上确界）。记 $\\alpha=\\pi/m$，$m=nq+r$，$0\\le r<n$。则 $C_{NJ}^{[m]}(\\ell_\\infty^n)=1+\\dfrac{(n-r)\\sin(q\\alpha)+r\\sin((q+1)\\alpha)}{m\\sin\\alpha}$。此外，取 $a_j=jq+\\min(j,r)$，$a_n=m$，$s_j=a_{j+1}-a_j$，则数对 $x_j=1$，$y_j=\\exp(-i(2a_j+s_j-1)\\alpha)$（$0\\le j<n$）非零且取到上确界。",
+     "motivation": "Li、Zhao 和 Li 提出：当 $n<m$ 时求 $\\ell_\\infty^n$ 的有限圆形常数的精确公式，此前只有经过认证的近似值。该公式在 $n=1$ 时的平凡值 1 与 $n\\ge m$ 时的值 2 之间作插值。",
+     "credit": "由论文作者 Haobo Ma 与 Wenlin Zhang 证明，使用了 Amiot 的投影论证和 Demaine 等人的弦和引理。该结果解决了 Li、Zhao 和 Li 提出的公开问题（§11(4)）。",
+     "contribution": "将 $m$ 个单位根分成 $n$ 个循环区块，每个坐标对应一块，并按坐标用区块和估计该商。区块和的sharp上界（c2）把问题化为若干 $\\sin(s_j\\alpha)$ 之和。函数 $t\\mapsto\\sin(t\\alpha)/\\sin\\alpha$ 的严格凹性迫使各块大小至多相差 1，再由 $2AB\\le A^2+B^2$ 得到上界。显式数对取到该上界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the paper's headline result and is stated concretely, but its proof needs the subset-sum lemma and a concavity balancing argument.",
+     "zh": "这是论文的主要结果且表述具体，但其证明需要子集和引理和凹性平衡论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-c71a562db2fc23c446550967"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Qm, CNJm (sSup over nonzero pairs on Fin n → ℂ with the Pi sup norm), q = m/n, r = m%n, the closed formula and the pair y_j = exp(-i(2a_j+s_j-1)α) all match Theorem 1; s_j is computed as a real difference with no truncation. The second conjunct (Qm(pair) = CNJm) says the pair attains the supremum, which is what 'a maximizing pair' means. The pair is nonzero (x=1), so the claim is non-vacuous."
+   },
+   "provenance": {
+    "whole_key": "aa7946ef388f53e3bc4168adaee99f835dd5109e7cb92031374be55d914edfaa",
+    "child_key": "96a37e509b62f779ad9b757ce0cb0abdd112e070f41716dd6c19d56cc021915d",
+    "whole_proposal_sha256": "95d2b15295a3e3345cd45cabd2037a709af9b9b7ac26203813c6c2fe6a1e4830",
+    "whole_audit_sha256": "3912df10ecb984a880cec828900a97bb3a2b38e3c2e6bc8075c6f20d47369b99",
+    "proposal_sha256": "62daf5fe0b2f9c0b2e80fc93ec616c4de8bdde0bc1a9306cdb3f8ca38a6fca8f",
+    "audit_sha256": "645f44e0b87b1b62af7ab7d156a2389d537ec8a19026ffae88936b39d0c64dc0"
+   }
+  },
+  {
+   "id": "direct-c71a562db2fc23c446550967",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "29935503660585bb76fba48732fd40325b9ffd20f3001dc40862263e2834dbb5",
+    "bytes": 14935,
+    "locator": "quote_1: bytes 4019..4233 sha256 e9c5438f71aa1cece70e97e5242e1a979379ec2358b848a98670d1457d899c47"
+   },
+   "lean": "import Mathlib\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 2 ≤ m → ∀ A : Finset ℕ, A ⊆ Finset.range m →\n    ‖∑ k ∈ A, Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (m : ℂ))‖\n        ≤ Real.sin (A.card * Real.pi / m) / Real.sin (Real.pi / m) ∧\n    (0 < A.card → A.card < m →\n      (‖∑ k ∈ A, Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (m : ℂ))‖\n          = Real.sin (A.card * Real.pi / m) / Real.sin (Real.pi / m) ↔\n        ∃ a : ℕ, A = (Finset.range A.card).image (fun i => (a + i) % m)))\n",
+   "target_sha256": "f67e8639451fd3c212f62eabc01a4ec70fc81862e0c69082fe9f7d59b370f16a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f67e8639451fd3c212f62eabc01a4ec70fc81862e0c69082fe9f7d59b370f16a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:54:11.362022059Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "ω_m=e^{2πi/m}. A set of indices modulo m is a subset of {0,…,m−1}; 'consecutive' means A={a,a+1,…,a+s−1} mod m for some a.",
+     "domains": "m integer ≥2; A a subset of residues mod m (finset of naturals <m) with s=|A|, 0≤s≤m.",
+     "quantifiers": "For all m≥2 and all A: the inequality holds; and for all A with 0<|A|<m: equality iff there is a start a with A the cyclic block of length |A| from a.",
+     "assumptions": "m≥2; A⊆ℤ/m. For the equality part 0<s<m.",
+     "conclusions": "|Σ_{k∈A} ω^k| ≤ sin(sπ/m)/sin(π/m), with equality (0<s<m) iff A is a set of consecutive residues.",
+     "boundaries": "s=0 and s=m give sum 0 and bound 0, equality trivial but excluded from the 'exactly' clause; s=1 every singleton is consecutive.",
+     "nonvacuity": "Any block A={a,…,a+s−1} attains equality via the geometric sum formula (2) in the source; e.g. m=4,s=2 gives √2.",
+     "why_useful": "Key estimate in the proof of the formula for C_NJ^[m](ℓ∞^n) and for the characterization of maximizers.",
+     "prerequisites": "Amiot's projection argument (Théorème 7, Lemme 1); geometric sum formula."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp bound on sums of roots of unity over an index set, with equality exactly for consecutive blocks",
+     "statement": "Let $m\\ge2$, $\\omega_m=e^{2\\pi i/m}$, and let $A$ be a set of $s$ indices modulo $m$ (a subset of $\\{0,\\dots,m-1\\}$). Then $\\left|\\sum_{k\\in A}\\omega_m^k\\right|\\le\\dfrac{\\sin(s\\pi/m)}{\\sin(\\pi/m)}$. For $0<s<m$, equality holds if and only if $A$ consists of consecutive indices modulo $m$, i.e. $A=\\{a,a+1,\\dots,a+s-1\\}$ mod $m$ for some $a$.",
+     "motivation": "This is the key estimate behind the formula for the finite circular constant of $\\ell_\\infty^n$ and the description of its maximizers. It says the best way to get a large sum from $s$ roots of unity is to take them adjacent.",
+     "credit": "The inequality is attributed to Amiot (Théorème 7, Lemme 1), with a projection argument given in the paper. The equality characterization is argued in the paper itself by its authors, Ma and Zhang.",
+     "contribution": "The upper bound is proved by projecting the sum onto a suitable direction and comparing with the best choice of $s$ projections of the roots. The equality case is derived from the same argument. Consecutive blocks attain the bound via the geometric sum formula."
+    },
+    "zh": {
+     "title": "单位根按指标集求和的sharp上界，及等号恰在连续区块时成立",
+     "statement": "设 $m\\ge2$，$\\omega_m=e^{2\\pi i/m}$，$A$ 为模 $m$ 的 $s$ 个指标构成的集合（$\\{0,\\dots,m-1\\}$ 的子集）。则 $\\left|\\sum_{k\\in A}\\omega_m^k\\right|\\le\\dfrac{\\sin(s\\pi/m)}{\\sin(\\pi/m)}$。当 $0<s<m$ 时，等号成立当且仅当 $A$ 由模 $m$ 的连续指标构成，即存在 $a$ 使 $A=\\{a,a+1,\\dots,a+s-1\\}$（模 $m$）。",
+     "motivation": "这是有限圆形常数公式及其极大化元刻画的关键估计。它表明：要从 $s$ 个单位根得到尽可能大的和，应选取相邻的单位根。",
+     "credit": "该不等式归功于 Amiot（Théorème 7，Lemme 1），论文给出了投影论证。等号情形的刻画由论文作者 Ma 和 Zhang 在文中论证。",
+     "contribution": "上界通过把和投影到适当方向，并与 $s$ 个根投影的最优选取比较而得到。等号情形由同一论证导出。连续区块由等比数列求和公式取到该上界。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained, elementary, and needs only trigonometric sums, so it is the best entry point.",
+     "zh": "它自成一体、初等，仅需三角和，是最好的入手点。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The bound |Σ ω^k| ≤ sin(sπ/m)/sin(π/m) is stated for all subsets A of range m with s=|A|, and the equality iff consecutive-block clause is restricted to 0<s<m as in the source. 'Consecutive modulo m' is encoded as the image of (a+i)%m over i<|A|, which is exactly a cyclic block."
+   },
+   "provenance": {
+    "whole_key": "aa7946ef388f53e3bc4168adaee99f835dd5109e7cb92031374be55d914edfaa",
+    "child_key": "43d52e0d2da54115299ac80e81817b10e6b9c67e2170c84384c2ecc21066a12c",
+    "whole_proposal_sha256": "95d2b15295a3e3345cd45cabd2037a709af9b9b7ac26203813c6c2fe6a1e4830",
+    "whole_audit_sha256": "3912df10ecb984a880cec828900a97bb3a2b38e3c2e6bc8075c6f20d47369b99",
+    "proposal_sha256": "dd39bc2510c1a8f4027ef4079fe833b319b2b3839a6e619882844e1e7fd77cf6",
+    "audit_sha256": "4690fae54b12eac0431b43dcf7cae036777ca8f407b56ec744ad670129e281d0"
+   }
+  },
+  {
+   "id": "direct-b207db986ac5caf00306756b",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "29935503660585bb76fba48732fd40325b9ffd20f3001dc40862263e2834dbb5",
+    "bytes": 14935,
+    "locator": "quote_1: bytes 6894..7458 sha256 09982f3d248a80e78a14dc2ec93da60282635d77455fe5a3e672ff6c78f7ed17"
+   },
+   "lean": "import Mathlib\n\nnoncomputable def Qm (m n : ℕ) (x y : Fin n → ℂ) : ℝ :=\n  (∑ k ∈ Finset.range m, ‖x + Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (m : ℂ)) • y‖ ^ 2)\n    / ((m : ℝ) * (‖x‖ ^ 2 + ‖y‖ ^ 2))\n\nnoncomputable def CNJm (m n : ℕ) : ℝ :=\n  sSup {t : ℝ | ∃ x y : Fin n → ℂ, (x, y) ≠ (0, 0) ∧ t = Qm m n x y}\n\n-- A pair is maximizing if it attains the supremum.\ndef IsMaxPair (m n : ℕ) (x y : Fin n → ℂ) : Prop :=\n  (x, y) ≠ (0, 0) ∧ Qm m n x y = CNJm m n\n\n-- Block structure of Corollary 3 (case 2 ≤ n ≤ m): coordinate j gets the cyclic block of\n-- indices a j, a j + 1, …, a j + s j - 1 (mod m); lengths are q or q+1; blocks partition ℤ/m.\ndef BlockData (m n : ℕ) (a s : Fin n → ℕ) : Prop :=\n  (∀ j, s j = m / n ∨ s j = m / n + 1) ∧\n  (∀ j j', j ≠ j' → Disjoint ((Finset.range (s j)).image (fun i => (a j + i) % m))\n                              ((Finset.range (s j')).image (fun i => (a j' + i) % m))) ∧\n  (∑ j, s j = m)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m n : ℕ, 2 ≤ m → 1 ≤ n → ∀ x y : Fin n → ℂ, (x, y) ≠ (0, 0) →\n    (2 ≤ n → n ≤ m →\n      (IsMaxPair m n x y ↔\n        ∃ (a s : Fin n → ℕ) (c : ℝ), BlockData m n a s ∧ 0 < c ∧ (∀ j, ‖x j‖ = c) ∧\n          ∀ j, y j = x j * Complex.exp (-(Complex.I * ((2 * (a j : ℝ) + (s j : ℝ) - 1) * (Real.pi / m) : ℝ))))) ∧\n    (m < n →\n      (IsMaxPair m n x y ↔\n        ∃ A : ℝ, 0 < A ∧ ‖x‖ = A ∧ ‖y‖ = A ∧\n          ∀ z : ℂ, z ^ m = 1 → ∃ j, x j = z * y j ∧ ‖x j‖ = A)) ∧\n    (n = 1 → IsMaxPair m n x y)\n",
+   "target_sha256": "dcaa0dfeeb48ab09835c665decd17a361495338524f27a7c10ceb7483f5ebef1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dcaa0dfeeb48ab09835c665decd17a361495338524f27a7c10ceb7483f5ebef1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:54:17.939482072Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A pair (x,y)≠(0,0) in ℂ^n×ℂ^n is maximizing if Q_m(x,y)=C_NJ^[m](ℓ∞^n) (Q_m as in c1). A cyclic block of length s starting at a is {a,…,a+s−1} mod m.",
+     "domains": "m≥2, n≥1 integers; x,y∈ℂ^n, sup norm; q=⌊m/n⌋.",
+     "quantifiers": "For all m≥2, n≥1 and all nonzero pairs (x,y): (if 2≤n≤m) (x,y) maximizing iff there exist starts a_j, lengths s_j∈{q,q+1} whose cyclic blocks partition ℤ/m (one per coordinate), and c>0 with |x_j|=c for all j and y_j=x_j e^{-i(2a_j+s_j-1)α}; (if n>m) maximizing iff ‖x‖=‖y‖=A>0 and for each z with z^m=1 some j has x_j=z y_j and |x_j|=A; (if n=1) every nonzero pair is maximizing.",
+     "assumptions": "m≥2, n≥1, (x,y)≠(0,0); case split on n.",
+     "conclusions": "Exactly the iff descriptions above (necessary and sufficient).",
+     "boundaries": "n=m: all blocks have length 1 (q=1), so roots assigned bijectively; n=1 separate case, all pairs maximize since the cross term averages to zero; n>m separate case with empty blocks not used.",
+     "nonvacuity": "Theorem in c1 exhibits such a pair (all x_j=1); e.g. n=2,m=4 blocks {0,1},{2,3}.",
+     "why_useful": "Gives the complete set of extremizers, not only one maximizing pair.",
+     "prerequisites": "c1 (value), c2 (equality case of subset-sum lemma), equality conditions in the proof of c1 (2AB≤A²+B², T>0)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Complete description of all maximizing pairs for the finite circular constant of complex sup-norm n-space",
+     "statement": "With $Q_m$ and $C_{NJ}^{[m]}(\\ell_\\infty^n)$ as in c1, call a nonzero pair $(x,y)$ maximizing if $Q_m(x,y)=C_{NJ}^{[m]}(\\ell_\\infty^n)$. Let $\\alpha=\\pi/m$, $q=\\lfloor m/n\\rfloor$. (i) If $2\\le n\\le m$: $(x,y)$ is maximizing iff there are starts $a_j$ and lengths $s_j\\in\\{q,q+1\\}$ whose cyclic blocks $\\{a_j,\\dots,a_j+s_j-1\\}$ mod $m$ partition $\\mathbb Z/m$ (one block per coordinate $j$), and $c>0$ with $|x_j|=c$ for all $j$ and $y_j=x_je^{-i(2a_j+s_j-1)\\alpha}$. (ii) If $n>m$: $(x,y)$ is maximizing iff $\\|x\\|=\\|y\\|=A>0$ and for every $z$ with $z^m=1$ some coordinate $j$ satisfies $x_j=zy_j$ and $|x_j|=A$. (iii) If $n=1$: every nonzero pair is maximizing.",
+     "motivation": "Beyond the value of the constant, one wants to know exactly which pairs realize it. This is the extremal structure of the problem.",
+     "credit": "Proved by the paper's authors, Ma and Zhang, from the proof of the main theorem and the equality case of the subset-sum lemma. The paper presents this as a written proof.",
+     "contribution": "The equality conditions in the proof of the main formula are tracked: equality in $2AB\\le A^2+B^2$ forces equal moduli across coordinates, and equality in the block-sum bound forces consecutive blocks with the stated phase. The case $n>m$ is handled separately because blocks can be empty, and for $n=1$ the cross term averages to zero."
+    },
+    "zh": {
+     "title": "复 sup 范数 n 维空间有限圆形常数全部极大化数对的完整刻画",
+     "statement": "沿用 c1 中的 $Q_m$ 与 $C_{NJ}^{[m]}(\\ell_\\infty^n)$，称非零数对 $(x,y)$ 为极大化的，若 $Q_m(x,y)=C_{NJ}^{[m]}(\\ell_\\infty^n)$。令 $\\alpha=\\pi/m$，$q=\\lfloor m/n\\rfloor$。(i) 若 $2\\le n\\le m$：$(x,y)$ 极大化当且仅当存在起点 $a_j$ 和长度 $s_j\\in\\{q,q+1\\}$，使循环区块 $\\{a_j,\\dots,a_j+s_j-1\\}$（模 $m$）构成 $\\mathbb Z/m$ 的划分（每个坐标 $j$ 对应一块），并存在 $c>0$ 使所有 $|x_j|=c$，且 $y_j=x_je^{-i(2a_j+s_j-1)\\alpha}$。(ii) 若 $n>m$：$(x,y)$ 极大化当且仅当 $\\|x\\|=\\|y\\|=A>0$，且对每个满足 $z^m=1$ 的 $z$，存在坐标 $j$ 使 $x_j=zy_j$ 且 $|x_j|=A$。(iii) 若 $n=1$：每个非零数对都是极大化的。",
+     "motivation": "除了常数的值之外，人们还想确切知道哪些数对能取到它。这是该问题的极值结构。",
+     "credit": "由论文作者 Ma 和 Zhang 根据主定理的证明及子集和引理的等号情形证明。论文将其作为书面证明给出。",
+     "contribution": "追踪主公式证明中的等号条件：$2AB\\le A^2+B^2$ 取等号迫使各坐标模长相同，区块和估计取等号则迫使区块连续且相位如所述。$n>m$ 的情形单独处理，因为此时区块可以为空；$n=1$ 时交叉项平均为零。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It has a multi-case statement and needs the full equality analysis of the main theorem and the lemma.",
+     "zh": "它是多情形的陈述，需要主定理和引理的完整等号分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e270e5130a9cbf74ea1b2ee0"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-c71a562db2fc23c446550967"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The three cases (2≤n≤m, n>m, n=1) follow the corollary. IsMaxPair is nonzero plus Qm = CNJm. BlockData encodes blocks of length q or q+1 that are pairwise disjoint mod m with total length m, i.e. a cyclic partition assigned bijectively to coordinates. The conditions 'all |x_j| equal to some c>0' and y_j = x_j e^{-i(2a+s-1)α} match the source, and the iff covers both necessity and sufficiency. The n>m clause (‖x‖=‖y‖=A, and for each z with z^m=1 some j has x_j=z y_j and |x_j|=A) matches."
+   },
+   "provenance": {
+    "whole_key": "aa7946ef388f53e3bc4168adaee99f835dd5109e7cb92031374be55d914edfaa",
+    "child_key": "426e7a2949d5c53e8bbac7d292f377efb89b6a579c89c468926726c176633418",
+    "whole_proposal_sha256": "95d2b15295a3e3345cd45cabd2037a709af9b9b7ac26203813c6c2fe6a1e4830",
+    "whole_audit_sha256": "3912df10ecb984a880cec828900a97bb3a2b38e3c2e6bc8075c6f20d47369b99",
+    "proposal_sha256": "b4bd59991655a983c9928d2dc303c0797cb41f423b6607bc45619fecd7d43089",
+    "audit_sha256": "b38c6e1e76b688add5985922d58407b2fccbbd8504196c9a9d34f1c7d9db625f"
+   }
+  },
+  {
+   "id": "direct-5c724036d8dca1d2736fc6a1",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "29935503660585bb76fba48732fd40325b9ffd20f3001dc40862263e2834dbb5",
+    "bytes": 14935,
+    "locator": "quote_1: bytes 9188..9657 sha256 0f635dd153e4fea6eb82259627ccdda65173f63cce3afa721c207cd67de3927d"
+   },
+   "lean": "import Mathlib\n\n-- f(t) = ‖x + e^{it} y‖²\nnoncomputable def fcirc {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] (x y : X) (t : ℝ) : ℝ :=\n  ‖x + Complex.exp ((t : ℂ) * Complex.I) • y‖ ^ 2\n\n-- pairs with ‖x‖²+‖y‖²=1\ndef unitPairs (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] : Set (X × X) :=\n  {p | ‖p.1‖ ^ 2 + ‖p.2‖ ^ 2 = 1}\n\n-- finite mean (1/m) ∑_{k<m} f(2πk/m)\nnoncomputable def finMean {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] (m : ℕ) (p : X × X) : ℝ :=\n  (∑ k ∈ Finset.range m, fcirc p.1 p.2 (2 * Real.pi * k / m)) / m\n\n-- normalized integral (1/2π) ∫_0^{2π} f\nnoncomputable def intMean {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] (p : X × X) : ℝ :=\n  (1 / (2 * Real.pi)) * ∫ t in (0 : ℝ)..(2 * Real.pi), fcirc p.1 p.2 t\n\nnoncomputable def Cm (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] (m : ℕ) : ℝ :=\n  sSup (finMean m '' unitPairs X)\nnoncomputable def cm (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] (m : ℕ) : ℝ :=\n  sInf (finMean m '' unitPairs X)\nnoncomputable def Cint (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] : ℝ :=\n  sSup (intMean '' unitPairs X)\nnoncomputable def cint (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] : ℝ :=\n  sInf (intMean '' unitPairs X)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] [Nontrivial X],\n    ∀ m : ℕ, 2 ≤ m →\n      0 ≤ Cm X m - Cint X ∧\n      Cm X m - Cint X ≤ 1 - Real.sin (Real.pi / m) / (Real.pi / m) ∧\n      1 - Real.sin (Real.pi / m) / (Real.pi / m) ≤ (Real.pi / m) ^ 2 / 6 ∧\n      0 ≤ cint X - cm X m ∧\n      cint X - cm X m ≤ (Real.pi / m) ^ 2 / 3) ∧\n  (∀ m : ℕ, 2 ≤ m →\n    Cm (Fin m → ℂ) m - Cint (Fin m → ℂ) = 1 - Real.sin (Real.pi / m) / (Real.pi / m))\n",
+   "target_sha256": "67c1479c5984f54b30119ed3b21a64021b8e29abc97746953942408ee8e9b73f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "67c1479c5984f54b30119ed3b21a64021b8e29abc97746953942408ee8e9b73f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:54:24.341296424Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For a pair (x,y) in X with ‖x‖²+‖y‖²=1: f(t)=‖x+e^{it}y‖². C_m, c_m: sup/inf over such pairs of (1/m)Σ_{k<m} f(2πk/m). C, c: sup/inf over such pairs of (1/2π)∫_0^{2π} f. α=π/m.",
+     "domains": "X a nonzero complex Banach space; m integer ≥2; real numbers C_m,c_m,C,c.",
+     "quantifiers": "For every nonzero complex Banach space X and every m≥2: the stated inequalities hold. Separately, for X=complex ℓ∞^m (sup norm on ℂ^m) the difference C_m−C equals 1−sin α/α.",
+     "assumptions": "X complex Banach space, X≠0, m≥2.",
+     "conclusions": "0≤C_m−C≤1−sin(α)/α≤α²/6 and 0≤c−c_m≤α²/3; for X=ℓ∞^m, C_m−C=1−sin(α)/α (equals attainment).",
+     "boundaries": "Bounds are sharp (equality) on ℓ∞^m; with m≥2 so α≤π/2.",
+     "nonvacuity": "ℂ is a nonzero complex Banach space; in ℓ∞^m, C_m=2 and C=1+sin α/α, source cites LZL Theorem 7.3.",
+     "why_useful": "Quadratic decay (O(1/m²)) of the sampling error improves Li–Zhao–Li's O(1/m) bound (1+√2)π/(2m), and the upper bound is sharp.",
+     "prerequisites": "Hahn–Banach supporting functional, LZL Theorem 3.2 and Theorem 7.3 (value C=1+sin α/α on ℓ∞^m), the main theorem c1 (C_m(ℓ∞^m)=2)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Sharp sampling error bounds between finite and continuous circular means in complex Banach spaces",
+     "statement": "Let $X$ be a nonzero complex Banach space and $m\\ge2$. For $\\|x\\|^2+\\|y\\|^2=1$ put $f(t)=\\|x+e^{it}y\\|^2$. Let $C_m,c_m$ be the supremum and infimum over such pairs of $\\frac1m\\sum_{k=0}^{m-1}f(2\\pi k/m)$, and $C,c$ those of $\\frac1{2\\pi}\\int_0^{2\\pi}f$. With $\\alpha=\\pi/m$: $0\\le C_m-C\\le1-\\frac{\\sin\\alpha}{\\alpha}\\le\\frac{\\alpha^2}{6}$ and $0\\le c-c_m\\le\\frac{\\alpha^2}{3}$. The bound $1-\\sin\\alpha/\\alpha$ is attained on complex $\\ell_\\infty^m$, i.e. $C_m-C=1-\\sin\\alpha/\\alpha$ there.",
+     "motivation": "It compares the finite circular constants with the continuous one. The quadratic rate $O(1/m^2)$ improves the earlier $O(1/m)$ bound.",
+     "credit": "Proved by the paper's authors, Ma and Zhang, relying on Li–Zhao–Li Theorem 3.2 and Theorem 7.3 and on the main theorem (c1). The earlier bound it improves is $(1+\\sqrt2)\\pi/(2m)$ of Li, Zhao and Li.",
+     "contribution": "A norming functional from Hahn–Banach and a comparison of the finite mean with the integral give a quadratic bound on the sampling error for any space. Taking $X=\\ell_\\infty^m$, where $C_m=2$ by c1 and $C=1+\\sin\\alpha/\\alpha$ by Li–Zhao–Li, shows the upper bound is sharp."
+    },
+    "zh": {
+     "title": "复 Banach 空间中有限圆周平均与连续圆周平均之间的sharp采样误差界",
+     "statement": "设 $X$ 为非零复 Banach 空间，$m\\ge2$。对满足 $\\|x\\|^2+\\|y\\|^2=1$ 的数对令 $f(t)=\\|x+e^{it}y\\|^2$。记 $C_m,c_m$ 为这类数对上 $\\frac1m\\sum_{k=0}^{m-1}f(2\\pi k/m)$ 的上、下确界，$C,c$ 为 $\\frac1{2\\pi}\\int_0^{2\\pi}f$ 的上、下确界。令 $\\alpha=\\pi/m$，则 $0\\le C_m-C\\le1-\\frac{\\sin\\alpha}{\\alpha}\\le\\frac{\\alpha^2}{6}$，且 $0\\le c-c_m\\le\\frac{\\alpha^2}{3}$。界 $1-\\sin\\alpha/\\alpha$ 在复 $\\ell_\\infty^m$ 上取到，即该空间上 $C_m-C=1-\\sin\\alpha/\\alpha$。",
+     "motivation": "它比较有限圆形常数与连续圆形常数。二次收敛速度 $O(1/m^2)$ 改进了此前的 $O(1/m)$ 界。",
+     "credit": "由论文作者 Ma 和 Zhang 证明，依赖 Li–Zhao–Li 的定理 3.2 与定理 7.3 以及主定理（c1）。被改进的此前界为 Li、Zhao 和 Li 的 $(1+\\sqrt2)\\pi/(2m)$。",
+     "contribution": "利用 Hahn–Banach 的支撑泛函，并比较有限平均与积分，得到任意空间上采样误差的二次界。取 $X=\\ell_\\infty^m$，由 c1 得 $C_m=2$，由 Li–Zhao–Li 得 $C=1+\\sin\\alpha/\\alpha$，说明上界是sharp的。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It holds for arbitrary Banach spaces and combines functional-analytic tools with results from the earlier paper.",
+     "zh": "它适用于任意 Banach 空间，结合了泛函分析工具与前一篇论文的结果。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e270e5130a9cbf74ea1b2ee0"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "unitPairs, finMean (average of f(2πk/m)), intMean (normalised integral over [0,2π]), and sSup/sInf definitions match Theorem 4. The conclusions 0≤C_m−C ≤ 1−sinα/α ≤ α²/6 and 0≤c−c_m≤α²/3 are all present with α=π/m, and the sharpness on ℓ∞^m is stated as equality of the difference, which is the meaning of 'attained'."
+   },
+   "provenance": {
+    "whole_key": "aa7946ef388f53e3bc4168adaee99f835dd5109e7cb92031374be55d914edfaa",
+    "child_key": "f11304c74f9359c379317b3529ead61930ed205b9f679beecb685edb1068a6c1",
+    "whole_proposal_sha256": "95d2b15295a3e3345cd45cabd2037a709af9b9b7ac26203813c6c2fe6a1e4830",
+    "whole_audit_sha256": "3912df10ecb984a880cec828900a97bb3a2b38e3c2e6bc8075c6f20d47369b99",
+    "proposal_sha256": "59215d6ca7bce78774e2f0b04ed9ffb8bedffee3d102c48d9ac468439dd72bd8",
+    "audit_sha256": "911bc8c62ff918e691264714d1f9e8cad2f13761159693f6a878b0df2669170c"
+   }
+  },
+  {
+   "id": "direct-191ce73903073754ad70c466",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "29935503660585bb76fba48732fd40325b9ffd20f3001dc40862263e2834dbb5",
+    "bytes": 14935,
+    "locator": "quote_1: bytes 10785..10981 sha256 08636cdfa6fca4144c8cd9eefc285063f60a4f4ffbd059df13ccedb98e4ddf16"
+   },
+   "lean": "import Mathlib\n\nnoncomputable def Qm (m n : ℕ) (x y : Fin n → ℂ) : ℝ :=\n  (∑ k ∈ Finset.range m, ‖x + Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (m : ℂ)) • y‖ ^ 2)\n    / ((m : ℝ) * (‖x‖ ^ 2 + ‖y‖ ^ 2))\n\ndef wishpool_target_prop : Prop :=\n  ∀ m n : ℕ, 2 ≤ m → 2 ≤ n →\n    sInf {t : ℝ | ∃ x y : Fin n → ℂ, (x, y) ≠ (0, 0) ∧ t = Qm m n x y} = 1 / 2\n",
+   "target_sha256": "d33a9e4892184c75f000c9207bbc25ffdb23d9e178fff0331d4ea18cbb5e6948",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d33a9e4892184c75f000c9207bbc25ffdb23d9e178fff0331d4ea18cbb5e6948",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:54:31.002712324Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Q_m(x,y) as in c1: (1/m)Σ_{k<m}‖x+e^{2πik/m}y‖_∞² / (‖x‖_∞²+‖y‖_∞²).",
+     "domains": "m,n integers ≥2; x,y∈ℂ^n with sup norm.",
+     "quantifiers": "For all m≥2 and n≥2: inf over nonzero pairs of Q_m equals 1/2.",
+     "assumptions": "m≥2, n≥2.",
+     "conclusions": "inf_{(x,y)≠0} Q_m(x,y)=1/2 (attained at two distinct coordinate vectors, e.g. x=e_0,y=e_1).",
+     "boundaries": "n=1 excluded (there the quotient is identically 1); m≥2 needed for cancellation of cross terms.",
+     "nonvacuity": "x=e_0, y=e_1 in ℓ∞^2 gives Q_m=1/(1+1)=1/2 since ‖x+ωy‖=1.",
+     "why_useful": "Gives the exact lower finite constant of ℓ∞^n, mirroring the continuous case in LZL Theorem 7.3.",
+     "prerequisites": "Cancellation of the cross terms Σω^k=0 coordinatewise; LZL Theorem 7.3 analogue."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Infimum of the finite circular quotient on complex sup-norm n-space equals one half",
+     "statement": "For integers $m,n\\ge2$, the infimum over nonzero pairs $(x,y)$ in complex $\\ell_\\infty^n$ of $Q_m(x,y)=\\dfrac{\\frac1m\\sum_{k=0}^{m-1}\\|x+e^{2\\pi ik/m}y\\|_\\infty^2}{\\|x\\|_\\infty^2+\\|y\\|_\\infty^2}$ equals $1/2$.",
+     "motivation": "This gives the exact lower finite constant of $\\ell_\\infty^n$, paralleling the continuous case in Li–Zhao–Li Theorem 7.3.",
+     "credit": "Proved by the paper's authors, Ma and Zhang, following the integral case in Li–Zhao–Li Theorem 7.3.",
+     "contribution": "Cross terms cancel coordinatewise because $\\sum_k\\omega^k=0$, which gives the lower bound $1/2$. It is attained at $x=e_0$, $y=e_1$, where every $\\|x+\\omega^ky\\|=1$ and the quotient is $1/2$."
+    },
+    "zh": {
+     "title": "复 sup 范数 n 维空间上有限圆形商的下确界等于二分之一",
+     "statement": "对整数 $m,n\\ge2$，复 $\\ell_\\infty^n$ 中非零数对 $(x,y)$ 上 $Q_m(x,y)=\\dfrac{\\frac1m\\sum_{k=0}^{m-1}\\|x+e^{2\\pi ik/m}y\\|_\\infty^2}{\\|x\\|_\\infty^2+\\|y\\|_\\infty^2}$ 的下确界等于 $1/2$。",
+     "motivation": "这给出 $\\ell_\\infty^n$ 的有限下常数的精确值，与 Li–Zhao–Li 定理 7.3 中的连续情形相对应。",
+     "credit": "由论文作者 Ma 和 Zhang 证明，沿用 Li–Zhao–Li 定理 7.3 中积分情形的思路。",
+     "contribution": "由于 $\\sum_k\\omega^k=0$，交叉项按坐标抵消，由此得下界 $1/2$。在 $x=e_0$，$y=e_1$ 处取到：此时每个 $\\|x+\\omega^ky\\|=1$，商为 $1/2$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is short, self-contained and has an explicit extremal example.",
+     "zh": "它简短、自成一体，并有显式的极值例子。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement is the infimum over nonzero pairs in Fin n → ℂ of Qm equals 1/2 for m,n≥2, exactly as in Corollary 5. Qm is the same quotient as in c1, and the set is nonempty and bounded below, so sInf is the true infimum."
+   },
+   "provenance": {
+    "whole_key": "aa7946ef388f53e3bc4168adaee99f835dd5109e7cb92031374be55d914edfaa",
+    "child_key": "193dd6dd1321ad674b3f893aed45d652430f50dc8339449c7525c968d3f8770a",
+    "whole_proposal_sha256": "95d2b15295a3e3345cd45cabd2037a709af9b9b7ac26203813c6c2fe6a1e4830",
+    "whole_audit_sha256": "3912df10ecb984a880cec828900a97bb3a2b38e3c2e6bc8075c6f20d47369b99",
+    "proposal_sha256": "e15e7858f6843e2962787ad47e47d7574863816e5da03271c7a73a405ded1aaa",
+    "audit_sha256": "b03d4791f56a48e726cc02bec2121a232827bdbaaa4f01869612240a75341d57"
+   }
+  },
+  {
+   "id": "direct-82af57b26d3d46ec464164e4",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "29935503660585bb76fba48732fd40325b9ffd20f3001dc40862263e2834dbb5",
+    "bytes": 14935,
+    "locator": "quote_1: bytes 11573..12000 sha256 918da20c5445c42044abcf9dd40a2849937e90b0caecc09569d7088b34ffb1b6"
+   },
+   "lean": "import Mathlib\n\nnoncomputable def fcirc {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] (x y : X) (t : ℝ) : ℝ :=\n  ‖x + Complex.exp ((t : ℂ) * Complex.I) • y‖ ^ 2\n\ndef unitPairs (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] : Set (X × X) :=\n  {p | ‖p.1‖ ^ 2 + ‖p.2‖ ^ 2 = 1}\n\n-- R_t(x,y) = (‖x+e^{it}y‖² + ‖x-e^{it}y‖²)/2\nnoncomputable def Rt {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] (t : ℝ) (p : X × X) : ℝ :=\n  (‖p.1 + Complex.exp ((t : ℂ) * Complex.I) • p.2‖ ^ 2\n    + ‖p.1 - Complex.exp ((t : ℂ) * Complex.I) • p.2‖ ^ 2) / 2\n\nnoncomputable def circMean {X : Type} [NormedAddCommGroup X] [NormedSpace ℂ X] (p : X × X) : ℝ :=\n  (1 / (2 * Real.pi)) * ∫ t in (0 : ℝ)..(2 * Real.pi), fcirc p.1 p.2 t\n\n-- K = sup of R_0 over unit pairs\nnoncomputable def Kconst (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] : ℝ :=\n  sSup (Rt 0 '' unitPairs X)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] [Nontrivial X],\n    (sSup (circMean '' unitPairs X) = Kconst X ↔\n      ∀ ε : ℝ, 0 < ε → ∃ p ∈ unitPairs X, ∀ t : ℝ, Kconst X - ε ≤ Rt t p)) ∧\n  (∀ (X : Type) [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X] [Nontrivial X]\n      [FiniteDimensional ℂ X],\n    (sSup (circMean '' unitPairs X) = Kconst X ↔\n      ∃ p ∈ unitPairs X, ∀ t : ℝ, Rt t p = Kconst X))\n",
+   "target_sha256": "0d08d66aecdf41ec6f22cb6d72985c9c0d4a25e2cecd88fd27edb52186e03aba",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0d08d66aecdf41ec6f22cb6d72985c9c0d4a25e2cecd88fd27edb52186e03aba",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T12:54:37.817250404Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For pairs (x,y) with ‖x‖²+‖y‖²=1: R_t(x,y)=(‖x+e^{it}y‖²+‖x−e^{it}y‖²)/2; K=sup R_0; circle mean of (x,y) is (1/2π)∫_0^{2π}‖x+e^{it}y‖² dt.",
+     "domains": "X nonzero complex Banach space; t real; ε>0 real.",
+     "quantifiers": "For every nonzero complex Banach space X: (sup of circle means = K) iff (∀ε>0 ∃ unit pair, ∀t∈ℝ: R_t ≥ K−ε). If X is finite-dimensional: (sup of circle means = K) iff (∃ unit pair, ∀t: R_t = K).",
+     "assumptions": "X nonzero complex Banach space; second statement additionally dim X<∞.",
+     "conclusions": "The two equivalences above.",
+     "boundaries": "ε arbitrarily small positive; real t over all ℝ (R_t is 2π-periodic).",
+     "nonvacuity": "Any nonzero complex Banach space, e.g. ℂ with R_t≡1 for the pair (1/√2,1/√2)... giving K=1 and circle mean 1; both sides hold.",
+     "why_useful": "A criterion for C°_NJ(X)=C_NJ(X) (LZL §11(2)) using only two-point quotients.",
+     "prerequisites": "Each R_t≤K by rotation; mean of R_t equals mean of squared norm; uniform 4-Lipschitz in t; compactness in finite dimension."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Two-point criterion for the circular constant to equal K",
+     "statement": "Let $X$ be a nonzero complex Banach space. For pairs with $\\|x\\|^2+\\|y\\|^2=1$ put $R_t(x,y)=\\frac12\\big(\\|x+e^{it}y\\|^2+\\|x-e^{it}y\\|^2\\big)$ and $K=\\sup R_0$. The supremum over such pairs of $\\frac1{2\\pi}\\int_0^{2\\pi}\\|x+e^{it}y\\|^2dt$ equals $K$ if and only if for every $\\varepsilon>0$ some such pair satisfies $R_t\\ge K-\\varepsilon$ for all real $t$. If $X$ is finite-dimensional, this holds iff some such pair satisfies $R_t=K$ for all $t$.",
+     "motivation": "It gives a criterion, using only two-point quotients, for when the continuous circular constant equals $K$ (Li–Zhao–Li §11(2)).",
+     "credit": "Proved by the paper's authors, Ma and Zhang (a written proof in the paper), as a partial answer to a question of Li, Zhao and Li (§11(2)).",
+     "contribution": "Each $R_t\\le K$ by rotation, and the circle mean of $\\|x+e^{it}y\\|^2$ equals the mean of $R_t$. $R_t$ is uniformly Lipschitz in $t$, which gives the approximate criterion. In finite dimension compactness gives an exact pair."
+    },
+    "zh": {
+     "title": "圆形常数等于 K 的两点判据",
+     "statement": "设 $X$ 为非零复 Banach 空间。对满足 $\\|x\\|^2+\\|y\\|^2=1$ 的数对令 $R_t(x,y)=\\frac12\\big(\\|x+e^{it}y\\|^2+\\|x-e^{it}y\\|^2\\big)$，$K=\\sup R_0$。这类数对上 $\\frac1{2\\pi}\\int_0^{2\\pi}\\|x+e^{it}y\\|^2dt$ 的上确界等于 $K$，当且仅当对每个 $\\varepsilon>0$，存在这样的数对使得对所有实数 $t$ 有 $R_t\\ge K-\\varepsilon$。若 $X$ 有限维，则上述条件当且仅当存在这样的数对使得对所有 $t$ 有 $R_t=K$。",
+     "motivation": "它给出仅用两点商判断连续圆形常数何时等于 $K$ 的判据（Li–Zhao–Li §11(2)）。",
+     "credit": "由论文作者 Ma 和 Zhang 证明（论文中的书面证明），作为对 Li、Zhao 和 Li 所提问题（§11(2)）的部分回答。",
+     "contribution": "旋转得每个 $R_t\\le K$，且 $\\|x+e^{it}y\\|^2$ 的圆周平均等于 $R_t$ 的平均。$R_t$ 关于 $t$ 一致 Lipschitz，由此得近似判据。在有限维时由紧性得到精确的数对。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is independent of the ℓ∞ computations and needs only basic analysis, but it covers arbitrary Banach spaces and an approximation argument.",
+     "zh": "它独立于 ℓ∞ 的计算，仅需基本分析，但涉及任意 Banach 空间和逼近论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Rt, K = sSup of R_0 over unit pairs, circMean, and the criterion (sup of circle means = K iff ∀ε ∃ a single unit pair with R_t ≥ K−ε for all real t) match Corollary 6. The finite-dimensional refinement adds FiniteDimensional ℂ X and the exact-equality version."
+   },
+   "provenance": {
+    "whole_key": "aa7946ef388f53e3bc4168adaee99f835dd5109e7cb92031374be55d914edfaa",
+    "child_key": "f550916f6943d5d4252d94abb8020cdb7141270532f26d4e43aad6e906450f61",
+    "whole_proposal_sha256": "95d2b15295a3e3345cd45cabd2037a709af9b9b7ac26203813c6c2fe6a1e4830",
+    "whole_audit_sha256": "3912df10ecb984a880cec828900a97bb3a2b38e3c2e6bc8075c6f20d47369b99",
+    "proposal_sha256": "795c7937ebace4f06dbc7664588ebe1ba7b4cc8673d214febd8836b229f9f3b5",
+    "audit_sha256": "92d343566c1a621ffad9422843d73b71ff322eb8b1bcff01131f49831d6f06ef"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
