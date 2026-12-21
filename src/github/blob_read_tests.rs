@@ -50,6 +50,174 @@ fn receipt(bytes: &[u8]) -> Value {
     json!({"encoding":"base64","content":b64(bytes)})
 }
 
+fn empty_server_response(repo: &str, oid: &str) -> Error {
+    Error::Http {
+        service: "GitHub".into(),
+        method: "GET".into(),
+        path: path(repo, oid),
+        status: 500,
+        code: None,
+        field: None,
+        diagnostic: github_diagnostic(&HeaderMap::new(), b"", None),
+    }
+}
+
+#[test]
+fn empty_server_response_retries_only_the_same_blob_and_verifies_bytes() {
+    let oid = blob_sha(BYTES);
+    let (result, waits, calls) = run(
+        PAPER,
+        &oid,
+        vec![
+            Err(empty_server_response(PAPER, &oid)),
+            Ok(Some(receipt(BYTES))),
+        ],
+    );
+    assert_eq!(result.unwrap(), BYTES);
+    assert_eq!(waits, [Duration::from_secs(1)]);
+    assert_eq!(calls, 2);
+}
+
+#[test]
+fn empty_server_responses_and_repository_conflicts_share_one_budget() {
+    let oid = blob_sha(BYTES);
+    let (result, waits, calls) = run(
+        PAPER,
+        &oid,
+        vec![
+            Err(empty_server_response(PAPER, &oid)),
+            Err(refusal(PAPER, &oid, BLOB_REPOSITORY_EMPTY)),
+            Err(empty_server_response(PAPER, &oid)),
+            Err(empty_server_response(PAPER, &oid)),
+        ],
+    );
+    assert!(blob_empty_server_response(
+        &result.unwrap_err(),
+        &path(PAPER, &oid)
+    ));
+    assert_eq!(waits, GIT_OBJECT_RETRY_DELAYS.map(Duration::from_secs));
+    assert_eq!(calls, 4);
+}
+
+#[test]
+fn empty_server_response_requires_exact_http_scope_and_empty_body_evidence() {
+    let oid = blob_sha(BYTES);
+    for selector in [
+        "status",
+        "service",
+        "method",
+        "path",
+        "code",
+        "field",
+        "missing",
+        "bad_json",
+        "length",
+        "digest",
+        "message",
+        "message_digest",
+        "private_body",
+    ] {
+        let mut error = empty_server_response(PAPER, &oid);
+        if let Error::Http {
+            service,
+            method,
+            path,
+            status,
+            code,
+            field,
+            diagnostic,
+        } = &mut error
+        {
+            match selector {
+                "status" => *status = 503,
+                "service" => *service = PAPER_SOURCE.into(),
+                "method" => *method = "POST".into(),
+                "path" => path.push_str("/other"),
+                "code" => *code = Some("other".into()),
+                "field" => *field = Some("other".into()),
+                "missing" => diagnostic.clear(),
+                "bad_json" => *diagnostic = "; github={".into(),
+                "private_body" => {
+                    *diagnostic =
+                        github_diagnostic(&HeaderMap::new(), b"private-empty-server-error", None)
+                }
+                _ => {
+                    let mut evidence = json!({"response_prefix_bytes":0,
+                        "response_prefix_sha256":sha(b"")});
+                    match selector {
+                        "length" => evidence["response_prefix_bytes"] = json!(1),
+                        "digest" => evidence["response_prefix_sha256"] = json!(sha(b"x")),
+                        "message" => evidence["message"] = json!(BLOB_REPOSITORY_EMPTY),
+                        _ => {
+                            evidence["message_sha256"] =
+                                json!(sha(BLOB_REPOSITORY_EMPTY.as_bytes()))
+                        }
+                    }
+                    *diagnostic = format!("; github={evidence}");
+                }
+            }
+        }
+        assert!(!format!("{error}").contains("private-empty-server-error"));
+        let (result, waits, calls) = run(PAPER, &oid, vec![Err(error)]);
+        assert!(result.is_err(), "{selector}");
+        assert!(waits.is_empty(), "{selector}");
+        assert_eq!(calls, 1, "{selector}");
+    }
+}
+
+#[test]
+fn empty_server_response_is_limited_to_doi_repositories_and_full_ids() {
+    let oid = blob_sha(BYTES);
+    for (repo, oid) in [
+        ("mathesis-catalog", oid.as_str()),
+        ("mathesis-production-state", oid.as_str()),
+        ("ordinary-paper", oid.as_str()),
+        ("10.5281-zenodo.23919065-fixture/other", oid.as_str()),
+        (PAPER, "not-a-git-oid"),
+    ] {
+        let (result, waits, calls) = run(repo, oid, vec![Err(empty_server_response(repo, oid))]);
+        assert!(result.is_err());
+        assert!(waits.is_empty());
+        assert_eq!(calls, 1);
+    }
+}
+
+#[test]
+fn other_error_after_empty_server_response_stops_without_replay() {
+    let oid = blob_sha(BYTES);
+    let (result, waits, calls) = run(
+        PAPER,
+        &oid,
+        vec![
+            Err(empty_server_response(PAPER, &oid)),
+            Err(refusal(PAPER, &oid, "other conflict")),
+        ],
+    );
+    assert!(result.is_err());
+    assert_eq!(waits, [Duration::from_secs(1)]);
+    assert_eq!(calls, 2);
+}
+
+#[test]
+fn malformed_readback_after_empty_server_response_is_never_accepted() {
+    let oid = blob_sha(BYTES);
+    for reply in [
+        None,
+        Some(json!({"encoding":"utf8","content":"original fixed source\n"})),
+        Some(json!({"encoding":"base64","content":"!invalid!"})),
+        Some(receipt(b"different bytes")),
+    ] {
+        let (result, waits, calls) = run(
+            PAPER,
+            &oid,
+            vec![Err(empty_server_response(PAPER, &oid)), Ok(reply)],
+        );
+        assert!(result.is_err());
+        assert_eq!(waits, [Duration::from_secs(1)]);
+        assert_eq!(calls, 2);
+    }
+}
+
 fn run(
     repo: &str,
     oid: &str,
