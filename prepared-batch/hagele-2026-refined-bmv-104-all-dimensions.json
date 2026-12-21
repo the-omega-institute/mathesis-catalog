@@ -1,0 +1,189 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hagele-2026-refined-bmv-104-all-dimensions",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25467579-hagele-s-refined-bmv-lower-bound-at-10-4-with-equality-cases",
+  "revision": "75ef5ce847f71495e672e0e0003a3f2cbbcdbf53",
+  "tree": "edfd9de289b4d44cd239cead1902e790731d65e3"
+ },
+ "archive_sha256": "ec02dc24fc4ec1edc12d698ff3c9f92d0e3af3e0ba78c799bbb6ab71d1238437",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 12196, \"sha256\": \"ec02dc24fc4ec1edc12d698ff3c9f92d0e3af3e0ba78c799bbb6ab71d1238437\", \"url\": \"/api/v1/collected-papers/hagele-2026-refined-bmv-104-all-dimensions/files/source?version=2\"}, \"work\": \"hagele-2026-refined-bmv-104-all-dimensions\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-e05bf812685fc25fafe4507f",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f611cf535988f3d9713c9ec525309d1c3659db1a0cfadb20c27f59f10156e37e",
+    "bytes": 11197,
+    "locator": "quote_1: bytes 2448..2875 sha256 0e8fb3eae3676635bb2809d4064a99e32ca1a9731b57bd38103ca3506f831d9a"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\nopen scoped ComplexOrder\n\n/-- Mean trace (real part) of the words in `n` copies of `A` and `m` copies of `B`\n(source: definition of $\\mathcal A_{n,m}$). A word is a function `Fin (n+m) → Bool`\nwith exactly `n` letters equal to `true` (= `A`); the rest are `B`. -/\nnoncomputable def wpMean (n m d : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ) : ℝ :=\n  ((Nat.choose (n + m) m : ℝ))⁻¹ *\n    (∑ w ∈ (Finset.univ : Finset (Fin (n + m) → Bool)).filter\n        (fun w => (Finset.univ.filter (fun i => w i = true)).card = n),\n      (Matrix.trace ((List.ofFn (fun i => if w i then A else B)).prod)).re)\n\n/-- Squared Hilbert–Schmidt norm $\\|X\\|_{HS}^2 = \\operatorname{Tr}(X^*X)$. -/\nnoncomputable def wpHS (d : ℕ) (X : Matrix (Fin d) (Fin d) ℂ) : ℝ :=\n  (Matrix.trace (Xᴴ * X)).re\n\ndef wishpool_target_prop : Prop :=\n  ∀ (d : ℕ), 1 ≤ d → ∀ (A B : Matrix (Fin d) (Fin d) ℂ) (hA : A.PosSemidef) (_hB : B.PosSemidef),\n    (wpMean 10 4 d A B ≥ (Matrix.trace ((A ^ 3 * B * A ^ 2 * B) ^ 2)).re\n        + 2 / 1001 * wpHS d (A ^ 2 * B ^ 2 * A ^ 3 - A ^ 2 * B * A * B * A ^ 2)) ∧\n    ((Matrix.trace ((A ^ 3 * B * A ^ 2 * B) ^ 2)).re ≥\n        (Matrix.trace ((hA.1.cfc (fun x : ℝ => x ^ (5 / 2 : ℝ)) * B) ^ 4)).re) ∧\n    (wpMean 10 4 d A B = (Matrix.trace ((A ^ 3 * B * A ^ 2 * B) ^ 2)).re ↔ A * B = B * A) ∧\n    (wpMean 10 4 d A B =\n        (Matrix.trace ((hA.1.cfc (fun x : ℝ => x ^ (5 / 2 : ℝ)) * B) ^ 4)).re ↔ A * B = B * A)\n",
+   "target_sha256": "d85698397cb879f45b303c2a1c9937a69c6f904d39c220b83f04f6ac036d87aa",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d85698397cb879f45b303c2a1c9937a69c6f904d39c220b83f04f6ac036d87aa",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:56:42.550029177Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$\\mathcal W_{n,m}$ = words in n copies of A and m copies of B; $\\mathcal A_{n,m}(A,B)=\\binom{n+m}{m}^{-1}\\sum_{w\\in\\mathcal W_{n,m}}\\mathrm{Tr}(w(A,B))$ (the 1001 = C(14,4) words at (10,4); each word is counted as a position pattern, so words are indexed by the 14-letter sequences). $V=(A^3BA^2B)^2$, $D=A^2B^2A^3-A^2BABA^2$, $\\|X\\|_{HS}^2=\\mathrm{Tr}(X^*X)$, real powers $A^{5/2}$ by spectral calculus.",
+     "domains": "$d\\ge1$ natural number; $A,B\\in M_d(\\mathbb C)$ positive semidefinite (hence Hermitian).",
+     "quantifiers": "For all $d\\ge1$ and all PSD $A,B\\in M_d(\\mathbb C)$: (i) mean $\\ge \\mathrm{Tr}V+\\tfrac{2}{1001}\\|D\\|^2_{HS}$; (ii) $\\mathrm{Tr}V\\ge \\mathrm{Tr}((A^{5/2}B)^4)$; (iii) mean $=\\mathrm{Tr}V \\iff AB=BA$; (iv) mean $=\\mathrm{Tr}((A^{5/2}B)^4)\\iff AB=BA$.",
+     "assumptions": "A and B positive semidefinite; no invertibility assumption (zero eigenvalues allowed).",
+     "conclusions": "The chain of inequalities in the theorem, and the equality criterion: the mean equals either Tr V or Tr((A^{5/2}B)^4) exactly when A and B commute. Traces are real (Hermitian-word reversal), formalized as real parts.",
+     "boundaries": "Zero eigenvalues of A allowed (explicitly noted). d=1 included (commuting; all equalities hold). Equality case is an iff, including both directions.",
+     "nonvacuity": "Any PSD pair works, e.g. A=B=I gives equality; noncommuting PSD 2x2 pairs give strict inequality. Hypotheses are satisfiable in every dimension.",
+     "why_useful": "Proves Hägele's stronger statement (E_{10,4}) for all matrix sizes (his Theorem 2 covers only dimension at most two), with a quantitative positive remainder and sharp equality characterization.",
+     "prerequisites": "Cyclic Gram/Hermitian-square certificate (certificate.json, verified by verify.py), Cauchy–Schwarz for the Hilbert–Schmidt inner product, Burgdorf's sums of Hermitian squares approach."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Refined BMV lower bound at bidegree (10,4) with remainder and equality case",
+     "statement": "For $n,m\\ge 0$ let $\\mathcal W_{n,m}$ be the set of words in $n$ copies of $A$ and $m$ copies of $B$, counted as position patterns (so $|\\mathcal W_{n,m}|=\\binom{n+m}{m}$), and let $\\mathcal A_{n,m}(A,B)=\\binom{n+m}{m}^{-1}\\sum_{w\\in\\mathcal W_{n,m}}\\mathrm{Tr}\\,w(A,B)$. At $(10,4)$ there are $1001=\\binom{14}{4}$ words. Let $d\\ge1$ and let $A,B\\in M_d(\\mathbb C)$ be positive semidefinite (zero eigenvalues allowed). Put $V=(A^3BA^2B)^2$, $D=A^2B^2A^3-A^2BABA^2$, $\\|X\\|_{HS}^2=\\mathrm{Tr}(X^*X)$, and define $A^{5/2}$ by spectral calculus. Then (i) $\\mathcal A_{10,4}(A,B)\\ge \\mathrm{Tr}V+\\tfrac{2}{1001}\\|D\\|_{HS}^2$; (ii) $\\mathrm{Tr}V\\ge \\mathrm{Tr}((A^{5/2}B)^4)$; (iii) $\\mathcal A_{10,4}(A,B)=\\mathrm{Tr}V$ if and only if $AB=BA$; (iv) $\\mathcal A_{10,4}(A,B)=\\mathrm{Tr}((A^{5/2}B)^4)$ if and only if $AB=BA$. (Traces are real; in Lean they are taken as real parts.)",
+     "motivation": "Hägele's refined BMV question asks whether the mean trace of all words in $n$ copies of $A$ and $m$ copies of $B$ dominates $\\mathrm{Tr}((A^{n/m}B)^m)$ for PSD $A,B$. The $(10,4)$ case was known only in dimension at most two; a proof in all dimensions with a sharp equality case is a natural strengthening.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It proves the $(10,4)$ case of Hägele's comparison $(E_{n,m})$, using Burgdorf's Hermitian-square method and following the authors' earlier $(8,4)$ note.",
+     "contribution": "The proof extracts an explicit Hermitian-square remainder from a rational cyclic Gram identity (a certificate checked by a verification script), which gives the first inequality with the positive term $\\tfrac{2}{1001}\\|D\\|_{HS}^2$. The second inequality follows from Cauchy–Schwarz for the Hilbert–Schmidt inner product. Equality forces $D=0$, and this yields commutation of $A$ and $B$; the converse is immediate."
+    },
+    "zh": {
+     "title": "(10,4) 双次数下带余项与等号情形的精细 BMV 下界",
+     "statement": "对 $n,m\\ge0$，令 $\\mathcal W_{n,m}$ 为由 $n$ 个 $A$ 和 $m$ 个 $B$ 构成的词的集合（按位置模式计数，故 $|\\mathcal W_{n,m}|=\\binom{n+m}{m}$），并令 $\\mathcal A_{n,m}(A,B)=\\binom{n+m}{m}^{-1}\\sum_{w\\in\\mathcal W_{n,m}}\\mathrm{Tr}\\,w(A,B)$。在 $(10,4)$ 时共有 $1001=\\binom{14}{4}$ 个词。设 $d\\ge1$，$A,B\\in M_d(\\mathbb C)$ 为半正定矩阵（允许零特征值）。令 $V=(A^3BA^2B)^2$，$D=A^2B^2A^3-A^2BABA^2$，$\\|X\\|_{HS}^2=\\mathrm{Tr}(X^*X)$，$A^{5/2}$ 由谱演算定义。则 (i) $\\mathcal A_{10,4}(A,B)\\ge \\mathrm{Tr}V+\\tfrac{2}{1001}\\|D\\|_{HS}^2$；(ii) $\\mathrm{Tr}V\\ge \\mathrm{Tr}((A^{5/2}B)^4)$；(iii) $\\mathcal A_{10,4}(A,B)=\\mathrm{Tr}V$ 当且仅当 $AB=BA$；(iv) $\\mathcal A_{10,4}(A,B)=\\mathrm{Tr}((A^{5/2}B)^4)$ 当且仅当 $AB=BA$。（这些迹均为实数；在 Lean 中取实部。）",
+     "motivation": "Hägele 的精细 BMV 问题询问：对半正定 $A,B$，由 $n$ 个 $A$ 和 $m$ 个 $B$ 构成的所有词的平均迹是否不小于 $\\mathrm{Tr}((A^{n/m}B)^m)$。$(10,4)$ 情形此前只在维数不超过二时已知；在所有维数下给出证明并刻画等号情形是自然的加强。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。该结果证明了 Hägele 比较式 $(E_{n,m})$ 的 $(10,4)$ 情形，使用了 Burgdorf 的 Hermitian 平方方法，并沿用作者此前 $(8,4)$ 笔记的思路。",
+     "contribution": "证明从一个有理的循环 Gram 恒等式（其证书由验证脚本检查）中提取出显式的 Hermitian 平方余项，由此得到带正项 $\\tfrac{2}{1001}\\|D\\|_{HS}^2$ 的第一个不等式。第二个不等式由 Hilbert–Schmidt 内积的 Cauchy–Schwarz 不等式得出。等号迫使 $D=0$，进而推出 $A$ 与 $B$ 可交换；反方向是直接的。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the self-contained core theorem; the proof is an explicit certificate plus Cauchy–Schwarz.",
+     "zh": "这是自成一体的核心定理；证明是显式证书加 Cauchy–Schwarz。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "wpMean sums over all Bool-valued functions on Fin 14 with exactly 10 true entries (the 1001 position patterns, one per word), takes the ordered product and divides by C(14,4); this is exactly A_{10,4}. V=(A^3BA^2B)^2, D=A^2B^2A^3-A^2BABA^2 and the squared HS norm Re Tr(D^H D) match the source, and A^{5/2} is the spectral-calculus cfc of x^(5/2) on the Hermitian PSD A. The four conjuncts (two inequalities and two iff-with-AB=BA) are exactly the theorem's chain and its equality statement for d>=1 and all PSD A,B, with no extra assumptions."
+   },
+   "provenance": {
+    "whole_key": "a1676854163cbf420c0f0da58c816d5d4f3c204cdb1ce329ec1ce1b3ee52ec76",
+    "child_key": "1644002e5e155e51d81f6676e73f526106c9cf7a6f5e8d9baac04c6e4550b1ec",
+    "whole_proposal_sha256": "46f7b598e39699ae73e2cf9611175f0ca96a23beaef065fbf1c512fe517e820f",
+    "whole_audit_sha256": "dea67337056fa1226e05d6031a7a897aa6b54cea0cd71829a94d90ee4437acdc",
+    "proposal_sha256": "1562ac3b33e6c1c0fb59048fb34dd495cc4b521365464f16da4f908ff7920aaa",
+    "audit_sha256": "b8d542a3ab859081befe427c69714ef72250d24f135852d8c095dc61a355f0d5"
+   }
+  },
+  {
+   "id": "direct-c3597625eef681d79b947112",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "f611cf535988f3d9713c9ec525309d1c3659db1a0cfadb20c27f59f10156e37e",
+    "bytes": 11197,
+    "locator": "quote_1: bytes 7197..7537 sha256 84145638c0c6fab08f32c485a5dea78dcd366704dbe40d6d5d9011ce79153240"
+   },
+   "lean": "import Mathlib\n\nopen Matrix\nopen scoped ComplexOrder\n\n/-- Mean trace (real part) of the words in `n` copies of `A` and `m` copies of `B`\n(source: definition of $\\mathcal A_{n,m}$). A word is a function `Fin (n+m) → Bool`\nwith exactly `n` letters equal to `true` (= `A`); the rest are `B`. -/\nnoncomputable def wpMean (n m d : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ) : ℝ :=\n  ((Nat.choose (n + m) m : ℝ))⁻¹ *\n    (∑ w ∈ (Finset.univ : Finset (Fin (n + m) → Bool)).filter\n        (fun w => (Finset.univ.filter (fun i => w i = true)).card = n),\n      (Matrix.trace ((List.ofFn (fun i => if w i then A else B)).prod)).re)\n\ndef wishpool_target_prop : Prop :=\n  (∀ (d : ℕ), 1 ≤ d → ∀ (A B : Matrix (Fin d) (Fin d) ℂ) (hA : A.PosSemidef) (hB : B.PosSemidef),\n    wpMean 4 10 d B A = wpMean 10 4 d A B ∧\n    wpMean 10 4 d A B ≥\n        (Matrix.trace ((hA.1.cfc (fun x : ℝ => x ^ (5 / 2 : ℝ)) * B) ^ 4)).re ∧\n    (Matrix.trace ((hA.1.cfc (fun x : ℝ => x ^ (5 / 2 : ℝ)) * B) ^ 4)).re ≥\n        (Matrix.trace ((hB.1.cfc (fun x : ℝ => x ^ (2 / 5 : ℝ)) * A) ^ 10)).re ∧\n    (wpMean 10 4 d A B =\n        (Matrix.trace ((hB.1.cfc (fun x : ℝ => x ^ (2 / 5 : ℝ)) * A) ^ 10)).re ↔ A * B = B * A)) ∧\n  (∀ (d : ℕ), 1 ≤ d → ∀ (H K : Matrix (Fin d) (Fin d) ℂ), H.IsHermitian → K.IsHermitian →\n    wpMean 4 10 d (NormedSpace.exp K) (NormedSpace.exp H) =\n        wpMean 10 4 d (NormedSpace.exp H) (NormedSpace.exp K) ∧\n    wpMean 10 4 d (NormedSpace.exp H) (NormedSpace.exp K) ≥\n        (Matrix.trace (NormedSpace.exp (10 • H + 4 • K))).re ∧\n    (wpMean 10 4 d (NormedSpace.exp H) (NormedSpace.exp K) =\n        (Matrix.trace (NormedSpace.exp (10 • H + 4 • K))).re ↔ H * K = K * H))\n",
+   "target_sha256": "5a1d2820ce0a5b0c5e46a72175df07d89fb428dd0129a69c7d7467effd4ebd13",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5a1d2820ce0a5b0c5e46a72175df07d89fb428dd0129a69c7d7467effd4ebd13",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:56:49.572072590Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$\\mathcal A_{n,m}(A,B)$ as in the main theorem (mean trace of words in n copies of the first argument and m of the second). $A^{5/2}$, $B^{2/5}$ by spectral calculus; $e^H$ the matrix exponential.",
+     "domains": "$d\\ge1$; $A,B\\in M_d(\\mathbb C)$ PSD; $H,K\\in M_d(\\mathbb C)$ Hermitian.",
+     "quantifiers": "For all d≥1 and PSD A,B: the symmetry identity, the chain mean ≥ Tr((A^{5/2}B)^4) ≥ Tr((B^{2/5}A)^{10}), and (mean = Tr((B^{2/5}A)^{10}) iff AB=BA). For all d≥1 and Hermitian H,K: A_{4,10}(e^K,e^H)=A_{10,4}(e^H,e^K) ≥ Tr(e^{10H+4K}), with equality iff the inputs commute.",
+     "assumptions": "A,B PSD (zero eigenvalues allowed); H,K Hermitian.",
+     "conclusions": "The displayed equalities/inequalities; in each line, equality of the mean with the final trace holds exactly for commuting inputs. In the exponential line 'commuting inputs' is formalized as HK=KH (equivalent to e^H, e^K commuting for Hermitian H,K, as the source argues via simultaneous diagonalization).",
+     "boundaries": "Singular PSD inputs handled by the epsilon-regularization argument in the source. d=1 included.",
+     "nonvacuity": "H=K=0 or any commuting pair gives equality; noncommuting Hermitian 2x2 pairs give strict inequality; all hypotheses satisfiable.",
+     "why_useful": "Gives the reversed product comparison and the exponential lower bound Tr(e^{10H+4K}) (the BMV-type exponential bound) at bidegree (10,4) with a sharp equality criterion.",
+     "prerequisites": "The main theorem; Araki–Lieb–Thirring monotonicity as used in Hägele's Lemma 2; Lie–Trotter formula; continuity in epsilon."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Reversed product comparison and exponential bounds at (10,4) with equality cases",
+     "statement": "Let $\\mathcal A_{n,m}$ be the mean trace of words in $n$ copies of the first argument and $m$ copies of the second, as in the main result. For all $d\\ge1$ and positive semidefinite $A,B\\in M_d(\\mathbb C)$: $\\mathcal A_{4,10}(B,A)=\\mathcal A_{10,4}(A,B)\\ge \\mathrm{Tr}((A^{5/2}B)^4)\\ge \\mathrm{Tr}((B^{2/5}A)^{10})$, with powers by spectral calculus, and $\\mathcal A_{10,4}(A,B)=\\mathrm{Tr}((B^{2/5}A)^{10})$ if and only if $AB=BA$. For all Hermitian $H,K\\in M_d(\\mathbb C)$: $\\mathcal A_{4,10}(e^K,e^H)=\\mathcal A_{10,4}(e^H,e^K)\\ge \\mathrm{Tr}(e^{10H+4K})$, with equality if and only if $HK=KH$ (equivalent to $e^H,e^K$ commuting). Traces are taken as real parts in Lean.",
+     "motivation": "These are the reversed form of the product comparison and the BMV-type exponential lower bound, which compares the mean of words in $e^H,e^K$ with $\\mathrm{Tr}\\,e^{10H+4K}$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang as a consequence of their main $(10,4)$ theorem. The proof uses the Araki–Lieb–Thirring monotonicity argument from Hägele's Lemma 2 and the Lie–Trotter formula.",
+     "contribution": "The symmetry identity follows by reversing words. The chain's second inequality comes from Araki–Lieb–Thirring monotonicity. Singular inputs are handled by an $\\varepsilon$-regularization and continuity. For the exponential bound, the main theorem is applied to $e^{H/k}, e^{K/k}$ and the Lie–Trotter formula is used in the limit. Equality is traced back to the commutation criterion of the main theorem."
+    },
+    "zh": {
+     "title": "(10,4) 下的反向乘积比较与指数界及其等号情形",
+     "statement": "设 $\\mathcal A_{n,m}$ 为由 $n$ 个第一变量和 $m$ 个第二变量构成的词的平均迹，定义同主结果。对所有 $d\\ge1$ 及半正定 $A,B\\in M_d(\\mathbb C)$：$\\mathcal A_{4,10}(B,A)=\\mathcal A_{10,4}(A,B)\\ge \\mathrm{Tr}((A^{5/2}B)^4)\\ge \\mathrm{Tr}((B^{2/5}A)^{10})$（幂由谱演算定义），并且 $\\mathcal A_{10,4}(A,B)=\\mathrm{Tr}((B^{2/5}A)^{10})$ 当且仅当 $AB=BA$。对所有 Hermitian 的 $H,K\\in M_d(\\mathbb C)$：$\\mathcal A_{4,10}(e^K,e^H)=\\mathcal A_{10,4}(e^H,e^K)\\ge \\mathrm{Tr}(e^{10H+4K})$，等号成立当且仅当 $HK=KH$（等价于 $e^H,e^K$ 可交换）。在 Lean 中迹取实部。",
+     "motivation": "这是乘积比较的反向形式，以及 BMV 型指数下界，即将 $e^H,e^K$ 的词的平均与 $\\mathrm{Tr}\\,e^{10H+4K}$ 作比较。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 作为其 $(10,4)$ 主定理的推论证明。证明使用了 Hägele 引理 2 中的 Araki–Lieb–Thirring 单调性论证以及 Lie–Trotter 公式。",
+     "contribution": "对称恒等式由词的反转得到。链中第二个不等式来自 Araki–Lieb–Thirring 单调性。奇异输入通过 $\\varepsilon$-正则化和连续性处理。对指数界，将主定理应用于 $e^{H/k},e^{K/k}$，再在极限中使用 Lie–Trotter 公式。等号情形归结为主定理中的可交换判据。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It derives from the main theorem but needs Araki–Lieb–Thirring and Lie–Trotter.",
+     "zh": "它由主定理推出，但需要 Araki–Lieb–Thirring 和 Lie–Trotter。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-e05bf812685fc25fafe4507f"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The first conjunct states A_{4,10}(B,A)=A_{10,4}(A,B) >= Tr((A^{5/2}B)^4) >= Tr((B^{2/5}A)^10), with equality of the mean and the last trace iff AB=BA, for all PSD A,B and d>=1, as in the corollary. The second conjunct gives the exponential line for Hermitian H,K: the symmetry identity, the bound by Tr exp(10H+4K), and equality iff HK=KH. This is equivalent to the source's commuting-inputs condition. The Lean statement is non-vacuous and not weaker or stronger than the source."
+   },
+   "provenance": {
+    "whole_key": "a1676854163cbf420c0f0da58c816d5d4f3c204cdb1ce329ec1ce1b3ee52ec76",
+    "child_key": "4fbe0c766d1327ce331b0bfb426b445fa0a39d1e55fea6762ec6e08643d9d246",
+    "whole_proposal_sha256": "46f7b598e39699ae73e2cf9611175f0ca96a23beaef065fbf1c512fe517e820f",
+    "whole_audit_sha256": "dea67337056fa1226e05d6031a7a897aa6b54cea0cd71829a94d90ee4437acdc",
+    "proposal_sha256": "d4a95bb23e12ef0d1511a2145ef18d87d3049e91b628c0efe11ebc233f283078",
+    "audit_sha256": "caa358f54744110af33cd0f5a800fbbbafe282c36025efe6d662a462a44312b9"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

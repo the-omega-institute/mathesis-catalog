@@ -1,0 +1,360 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "mao-wang-gu-li-2026-uniform-purity-certification",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25466901-a-counterexample-to-the-purity-conjecture-of-mao-wang-gu-and-li-for-uniform",
+  "revision": "606154d06c1bb5a5022027471ea3265ea4f8f925",
+  "tree": "4432ec54640694159851aa97d323b47470ff918f"
+ },
+ "archive_sha256": "29f5fef8e4f62b51a40e21d12d0fee63ae7ea7c4f9062e7b4c939aa31ca3f551",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9399, \"sha256\": \"29f5fef8e4f62b51a40e21d12d0fee63ae7ea7c4f9062e7b4c939aa31ca3f551\", \"url\": \"/api/v1/collected-papers/mao-wang-gu-li-2026-uniform-purity-certification/files/source?version=1\"}, \"work\": \"mao-wang-gu-li-2026-uniform-purity-certification\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-f64306c9eafeb4b7a52acc61",
+   "candidate": "c1",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd440e5d8aba1db068c7a149e380e648ffed1ec1ec49efff689cd4f4f2966024",
+    "bytes": 17143,
+    "locator": "quote_1: bytes 5973..6038 sha256 61b7c6ef28fc4553333614d097f8bf101b1444e4a8bff0fbac1d0aecdb5fed91; quote_2: bytes 8016..8053 sha256 1c5849e0b2f3011910e5a872c03d32522ebed2d1f80a7c0b115b791d8bbf1145"
+   },
+   "lean": "import Mathlib\n\n/-- Six-qubit basis strings (site i ↦ bit). -/\nabbrev Str6 := Fin 6 → Fin 2\n\n/-- Pairings of the five columns of V (0-indexed sites):\n12|34|56, 12|36|45, 14|23|56, 16|23|45, 16|25|34 (Section 2). -/\ndef pairingsV : Fin 5 → Fin 3 → Fin 6 × Fin 6 :=\n  ![![(0,1),(2,3),(4,5)], ![(0,1),(2,5),(3,4)], ![(0,3),(1,2),(4,5)],\n    ![(0,5),(1,2),(3,4)], ![(0,5),(1,4),(2,3)]]\n\n/-- Matrix V: entry at string s, column k is the product over the three pairs (i,j)\nof (s_j - s_i), the amplitude of the unnormalized singlet |01>-|10> (Section 2). -/\nnoncomputable def Vmat : Matrix Str6 (Fin 5) ℂ :=\n  Matrix.of fun s k => ∏ p : Fin 3,\n    ((((s (pairingsV k p).2 : Fin 2) : ℕ) : ℂ) - (((s (pairingsV k p).1 : Fin 2) : ℕ) : ℂ))\n\n/-- U^{⊗6} as a matrix on Str6. -/\nnoncomputable def tensor6 (U : Matrix (Fin 2) (Fin 2) ℂ) : Matrix Str6 Str6 ℂ :=\n  Matrix.of fun s t => ∏ i : Fin 6, U (s i) (t i)\n\n/-- Projector |v><v|. -/\ndef proj (v : Str6 → ℂ) : Matrix Str6 Str6 ℂ := Matrix.vecMulVec v (star v)\n\n/-- x from Section 2. -/\ndef xvec : Fin 5 → ℂ := ![3, -4, -3, -8, -5]\n\n/-- ψ = V x / √596. -/\nnoncomputable def psi : Str6 → ℂ := fun s => (Vmat.mulVec xvec s) / ((Real.sqrt 596 : ℝ) : ℂ)\n\n/-- Hadamard H = 2^{-1/2} [[1,1],[1,-1]]. -/\nnoncomputable def Had : Matrix (Fin 2) (Fin 2) ℂ :=\n  (1 / ((Real.sqrt 2 : ℝ) : ℂ)) • !![1, 1; 1, -1]\n\ndef wishpool_target_prop : Prop :=\n  ∀ w : Str6 → ℂ, star w ⬝ᵥ w = 1 →\n    (∀ s, Complex.normSq (w s) = Complex.normSq (psi s)) →\n    (∀ s, Complex.normSq ((tensor6 Had).mulVec w s) =\n      Complex.normSq ((tensor6 Had).mulVec psi s)) →\n    proj w = proj psi\n",
+   "target_sha256": "fe30d9c9fe4d871bf90097a8c0ba5f88cc70d0ab39d24457ab8e2a0d674171fe",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "fe30d9c9fe4d871bf90097a8c0ba5f88cc70d0ab39d24457ab8e2a0d674171fe",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:00:47.147165887Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "V is the 64x5 matrix whose rows are indexed by strings s in {0,1}^6 and whose columns are the unnormalized singlet pairings 12|34|56, 12|36|45, 14|23|56, 16|23|45, 16|25|34; the entry is the product over the three pairs (i,j) of (s_j - s_i). x=(3,-4,-3,-8,-5)^t, psi = Vx/sqrt(596). H = 2^{-1/2}[[1,1],[1,-1]]. The 'law at a basis' is the vector of squared moduli of the amplitudes in that basis (I: computational; H: after applying H^{⊗6}).",
+     "domains": "w is a unit vector in (C^2)^{⊗6} = C^{64}; strings s in {0,1}^6.",
+     "quantifiers": "For all unit w: if the laws of w and psi agree at I and at H, then the projectors agree.",
+     "assumptions": "w unit; |w_s|^2 = |psi_s|^2 for all s; |(H^{⊗6}w)_s|^2 = |(H^{⊗6}psi)_s|^2 for all s.",
+     "conclusions": "w w^* = psi psi^* (w equals psi up to a global phase).",
+     "boundaries": "No degenerate cases; w is any unit vector, complex amplitudes allowed.",
+     "nonvacuity": "w = psi satisfies the hypotheses; psi is a unit vector since ||Vx||^2 = 596 (Section 2 table).",
+     "why_useful": "Gives pure-state uniqueness from just two uniform settings, the basis of the constant-copy test under purity in the main theorem.",
+     "prerequisites": "Support constraint via the Lyons-Walck balanced-weight characterization (six-site argument), the dimension count 5 = C(6,3)-C(6,2), and a rigidity argument for nine squared distances in the plane."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Two measurement bases determine the six-qubit singlet-combination state among pure states",
+     "statement": "Let V be the $64\\times 5$ matrix whose rows are indexed by strings $s\\in\\{0,1\\}^6$ and whose columns are the unnormalized singlet pairings $12|34|56$, $12|36|45$, $14|23|56$, $16|23|45$, $16|25|34$; the entry for a pairing is the product over its three pairs $(i,j)$ of $(s_j-s_i)$. Let $x=(3,-4,-3,-8,-5)^t$ and $\\psi=Vx/\\sqrt{596}$, a unit vector in $(\\mathbb C^2)^{\\otimes 6}=\\mathbb C^{64}$. Let $H=2^{-1/2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$. The law of a vector at the computational basis is the vector of squared moduli of its amplitudes; its law at the Hadamard basis is the same after applying $H^{\\otimes 6}$. Claim: for every unit vector $w\\in\\mathbb C^{64}$ (complex amplitudes allowed), if $w$ and $\\psi$ have the same law at the computational basis and the same law at the Hadamard basis, then $ww^*=\\psi\\psi^*$, i.e. $w$ equals $\\psi$ up to a global phase.",
+     "motivation": "Uniform certification measures $U^{\\otimes N}$ for a single $U\\in U(2)$. Knowing that two such settings already pin down a pure state yields a constant-copy test under a purity promise, which is the basis of the paper's main theorem.",
+     "credit": "Proved in the note by Haobo Ma and Wenlin Zhang (Section 3), using the Lyons–Walck balanced-weight characterization and rigidity-type arguments. The note is a counterexample to Conjecture 2 of Mao, Wang, Gu and Li (arXiv:2508.09259v2).",
+     "contribution": "The proof first restricts the support of $w$ using the balanced-weight characterization for six sites, then uses the dimension count $5=\\binom63-\\binom62$ to reduce to the five-dimensional space spanned by the pairings. It then shows that the two prescribed laws give nine squared-distance conditions in the plane, and a rigidity argument forces $ww^*=\\psi\\psi^*$ in every case."
+    },
+    "zh": {
+     "title": "两个测量基在纯态中唯一确定六量子比特的单态组合态",
+     "statement": "设 V 为 $64\\times 5$ 矩阵，行由字符串 $s\\in\\{0,1\\}^6$ 索引，列为未归一化的单态配对 $12|34|56$、$12|36|45$、$14|23|56$、$16|23|45$、$16|25|34$；每个配对对应的元素是其三个对子 $(i,j)$ 上 $(s_j-s_i)$ 的乘积。令 $x=(3,-4,-3,-8,-5)^t$，$\\psi=Vx/\\sqrt{596}$，它是 $(\\mathbb C^2)^{\\otimes 6}=\\mathbb C^{64}$ 中的单位向量。令 $H=2^{-1/2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$。向量在计算基下的分布是其振幅模平方构成的向量；在 Hadamard 基下的分布则是先作用 $H^{\\otimes 6}$ 后的同样量。命题：对每个单位向量 $w\\in\\mathbb C^{64}$（允许复振幅），若 $w$ 与 $\\psi$ 在计算基下分布相同且在 Hadamard 基下分布相同，则 $ww^*=\\psi\\psi^*$，即 $w$ 与 $\\psi$ 至多相差一个整体相位。",
+     "motivation": "一致认证对单个 $U\\in U(2)$ 测量 $U^{\\otimes N}$。若两个这样的设置已能在纯态中确定该态，就能在纯度承诺下得到常数份拷贝的检验，这是论文主定理的基础。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 在该笔记（第 3 节）中证明，使用了 Lyons–Walck 平衡权重刻画及刚性型论证。该笔记是对 Mao、Wang、Gu 与 Li 的猜想 2（arXiv:2508.09259v2）的反例。",
+     "contribution": "证明首先用六个位点的平衡权重刻画限制 $w$ 的支撑，再利用维数计数 $5=\\binom63-\\binom62$ 约化到由各配对张成的五维空间。随后说明两个给定分布在平面上给出九个平方距离条件，并由刚性论证在所有情形下得到 $ww^*=\\psi\\psi^*$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a concrete, self-contained linear-algebra statement about explicit vectors in $\\mathbb C^{64}$, with no mixed-state machinery.",
+     "zh": "这是关于 $\\mathbb C^{64}$ 中显式向量的具体、自足的线性代数命题，不涉及混合态工具。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Vmat is built from the five pairings with entries prod (s_j - s_i) over each pair (i<j), 0-indexed correctly, and psi = Vx/sqrt 596 with x=(3,-4,-3,-8,-5). The hypotheses are unit w, equal squared moduli at I, and equal squared moduli after tensor6 Had, where Had is H=2^{-1/2}[[1,1],[1,-1]]. The conclusion proj w = proj psi is w w^* = psi psi^*, as in the source's 'Thus in every case ww^*=psi psi^*'. Complex w is allowed and the statement is non-vacuous because w=psi satisfies the hypotheses."
+   },
+   "provenance": {
+    "whole_key": "1a3819842b9cc78c00e310db8d66123d91701b124c95c111894f5b83e0fd3e34",
+    "child_key": "fd3aa98683e1e851f7675ec2568c6f17c4b2ed6320a1fdda16de3e4aae1321ee",
+    "whole_proposal_sha256": "dda6ba97bb7051cf4e62d2ea1aad96c4f8d764c5f25b89723ea34de82538be86",
+    "whole_audit_sha256": "8a4a3cea30312465511d18fa15f82832c29f81dd221860b9035c338f988b9ca7",
+    "proposal_sha256": "f7adb9e7e4f31ea88bcdc6c126b5ebbc4c7c108eb8987ca6b3f5a5a071db8898",
+    "audit_sha256": "9a5d33c05a7253648d499a31ffaccb43071911a2313f7637408846aa6e940ac3"
+   }
+  },
+  {
+   "id": "direct-d6967d8b3e70a064dbcffe14",
+   "candidate": "c2",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd440e5d8aba1db068c7a149e380e648ffed1ec1ec49efff689cd4f4f2966024",
+    "bytes": 17143,
+    "locator": "quote_1: bytes 9440..9537 sha256 4a4a05d8e60f789d2525a4ee2d24a118dcc18245cec484444cdc24893f94ced0"
+   },
+   "lean": "import Mathlib\n\n/-- Six-qubit basis strings (site i ↦ bit). -/\nabbrev Str6 := Fin 6 → Fin 2\n\n/-- Pairings of the five columns of V (0-indexed sites):\n12|34|56, 12|36|45, 14|23|56, 16|23|45, 16|25|34 (Section 2). -/\ndef pairingsV : Fin 5 → Fin 3 → Fin 6 × Fin 6 :=\n  ![![(0,1),(2,3),(4,5)], ![(0,1),(2,5),(3,4)], ![(0,3),(1,2),(4,5)],\n    ![(0,5),(1,2),(3,4)], ![(0,5),(1,4),(2,3)]]\n\n/-- Matrix V: entry at string s, column k is the product over the three pairs (i,j)\nof (s_j - s_i), the amplitude of the unnormalized singlet |01>-|10> (Section 2). -/\nnoncomputable def Vmat : Matrix Str6 (Fin 5) ℂ :=\n  Matrix.of fun s k => ∏ p : Fin 3,\n    ((((s (pairingsV k p).2 : Fin 2) : ℕ) : ℂ) - (((s (pairingsV k p).1 : Fin 2) : ℕ) : ℂ))\n\n/-- U^{⊗6} as a matrix on Str6. -/\nnoncomputable def tensor6 (U : Matrix (Fin 2) (Fin 2) ℂ) : Matrix Str6 Str6 ℂ :=\n  Matrix.of fun s t => ∏ i : Fin 6, U (s i) (t i)\n\n-- A density matrix: positive semidefinite with trace one.\nopen ComplexOrder in\ndef IsDensity (ρ : Matrix Str6 Str6 ℂ) : Prop := ρ.PosSemidef ∧ ρ.trace = 1\n\n/-- Same uniform laws: for every U in U(2), the computational-basis distributions of\nU^{⊗6} ρ (U^{⊗6})^* agree (uniform measurements, Section 1). -/\ndef SameLaws (ρ σ : Matrix Str6 Str6 ℂ) : Prop :=\n  ∀ U ∈ Matrix.unitaryGroup (Fin 2) ℂ, ∀ s : Str6,\n    (tensor6 U * ρ * Matrix.conjTranspose (tensor6 U)) s s =\n      (tensor6 U * σ * Matrix.conjTranspose (tensor6 U)) s s\n\n/-- Fidelity F = v^* ρ v (real part; it is real for Hermitian ρ). -/\nnoncomputable def fid (v : Str6 → ℂ) (ρ : Matrix Str6 Str6 ℂ) : ℝ :=\n  (star v ⬝ᵥ (ρ.mulVec v)).re\n\n/-- Projector |v><v|. -/\ndef proj (v : Str6 → ℂ) : Matrix Str6 Str6 ℂ := Matrix.vecMulVec v (star v)\n\n/-- x from Section 2. -/\ndef xvec : Fin 5 → ℂ := ![3, -4, -3, -8, -5]\n\n/-- ψ = V x / √596. -/\nnoncomputable def psi : Str6 → ℂ := fun s => (Vmat.mulVec xvec s) / ((Real.sqrt 596 : ℝ) : ℂ)\n\ndef wishpool_target_prop : Prop :=\n  ∃ ρ : Matrix Str6 Str6 ℂ, IsDensity ρ ∧ ρ.rank ≤ 2 ∧ SameLaws ρ (proj psi) ∧\n    fid psi ρ = 5132119 / 9546430\n",
+   "target_sha256": "ce350d6d27b87a9daedb97c275a4f3789073ff246166e3930b6caf9ca4220f20",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ce350d6d27b87a9daedb97c275a4f3789073ff246166e3930b6caf9ca4220f20",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:00:54.464340900Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "psi = Vx/sqrt(596) with V, x as in Section 2 (singlet pairings; V entries are products of (s_j - s_i) over the three pairs). A state is a density matrix (PSD, trace one). A 'uniform law' of a state rho is, for U in U(2), the distribution s -> (U^{⊗6} rho U^{⊗6*})_{ss} on {0,1}^6. Fidelity is psi^* rho psi.",
+     "domains": "rho is a 64x64 complex density matrix; U ranges over U(2); s over {0,1}^6.",
+     "quantifiers": "There exists rho such that for all U in U(2) and all s the laws agree with those of psi psi^*.",
+     "assumptions": "rho PSD, trace 1, rank at most 2 (the source says rank two; rank one is excluded since pure uniqueness and f_2<1).",
+     "conclusions": "rho has the same uniform laws as psi psi^* and psi^* rho psi = 5132119/9546430.",
+     "boundaries": "Rank exactly two follows from rank<=2 plus fidelity<1 plus pure uniqueness; encoded as rank <= 2 (the fidelity condition excludes rank 1 given pure uniqueness).",
+     "nonvacuity": "Source gives it explicitly: rho from B = tQ-(t-1)xx^t, t=1837/430, paired factorization of V B V^*/596 (Corollary proof); verified in check.py.",
+     "why_useful": "Shows a mixed state far from psi (fidelity about 0.54) agrees with psi in every uniform setting, refuting the purity-removal conjecture.",
+     "prerequisites": "Q^{-1}x computation, positivity of B, rank-pairing argument of Proposition 'rank', pure uniqueness (Section 3)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A rank-two state with the same uniform laws as the singlet-combination state but fidelity 5132119/9546430",
+     "statement": "With $\\psi=Vx/\\sqrt{596}$ as in the previous statement, a state is a $64\\times 64$ positive semidefinite complex matrix of trace one. The uniform law of a state $\\rho$ at $U\\in U(2)$ is the distribution $s\\mapsto (U^{\\otimes 6}\\rho\\, U^{\\otimes 6\\,*})_{ss}$ on $\\{0,1\\}^6$. The fidelity of $\\rho$ to $\\psi$ is $\\psi^*\\rho\\psi$. Claim: there exists a state $\\rho$ of rank at most two such that for every $U\\in U(2)$ and every $s\\in\\{0,1\\}^6$ the uniform law of $\\rho$ equals that of $\\psi\\psi^*$, and $\\psi^*\\rho\\psi=5132119/9546430$. Since this value is below 1, $\\rho$ is not $\\psi\\psi^*$ and has rank exactly two.",
+     "motivation": "Mao, Wang, Gu and Li conjectured that a promise of purity can be removed from uniform certification. A mixed state with identical outcome laws in every uniform setting but low fidelity refutes this.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang (Section 4, corollary). It refutes Conjecture 2 of Mao, Wang, Gu and Li (arXiv:2508.09259v2).",
+     "contribution": "The state is built explicitly from $B=tQ-(t-1)xx^t$ with $t=1837/430$, factored through a pairing of the columns of V, so that $VBV^*/596$ has rank two. Positivity of $B$, the rank-pairing argument and the uniqueness of pure states with the same laws (previous statement) show it agrees with $\\psi$ in all uniform settings while its fidelity is $5132119/9546430<1$."
+    },
+    "zh": {
+     "title": "与单态组合态具有相同一致分布但保真度为 5132119/9546430 的秩二态",
+     "statement": "沿用前述 $\\psi=Vx/\\sqrt{596}$。态是 $64\\times 64$ 的复半正定且迹为一的矩阵。态 $\\rho$ 在 $U\\in U(2)$ 处的一致分布是 $\\{0,1\\}^6$ 上的分布 $s\\mapsto (U^{\\otimes 6}\\rho\\, U^{\\otimes 6\\,*})_{ss}$。$\\rho$ 对 $\\psi$ 的保真度为 $\\psi^*\\rho\\psi$。命题：存在秩至多为二的态 $\\rho$，使得对每个 $U\\in U(2)$ 与每个 $s\\in\\{0,1\\}^6$，$\\rho$ 的一致分布都与 $\\psi\\psi^*$ 的相同，且 $\\psi^*\\rho\\psi=5132119/9546430$。由于该值小于 1，$\\rho$ 不等于 $\\psi\\psi^*$，其秩恰为二。",
+     "motivation": "Mao、Wang、Gu 与 Li 猜想一致认证中的纯度承诺可以去掉。一个在每个一致设置下结果分布都相同、但保真度较低的混合态反驳了这一猜想。",
+     "credit": "由论文作者 Haobo Ma 与 Wenlin Zhang 证明（第 4 节推论）。它反驳了 Mao、Wang、Gu 与 Li 的猜想 2（arXiv:2508.09259v2）。",
+     "contribution": "该态由 $B=tQ-(t-1)xx^t$（$t=1837/430$）显式构造，并通过对 V 的列配对作分解，使 $VBV^*/596$ 的秩为二。$B$ 的正定性、秩配对论证以及具有相同分布的纯态唯一性（前一命题）表明它在所有一致设置下与 $\\psi$ 一致，而保真度为 $5132119/9546430<1$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is the paper's headline counterexample, but its proof needs the explicit matrix construction and positivity checks on top of the pure-state uniqueness.",
+     "zh": "这是论文的核心反例，但其证明在纯态唯一性之外还需要显式矩阵构造与正定性验证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-f64306c9eafeb4b7a52acc61"
+     },
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-a887bfe356194194785daafe"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement gives an existence of a density matrix (PosSemidef and trace one) with rank ≤ 2, the same diagonal as proj psi after U^{⊗6} conjugation for every unitary U and every string s, and fidelity re(psi^* rho psi) = 5132119/9546430. This is exactly Corollary 'explicit'. The SameLaws definition matches the uniform measurement of Section 1, and the fidelity is the source's F = v^* rho v. The statement is non-vacuous, since the source builds rho explicitly."
+   },
+   "provenance": {
+    "whole_key": "1a3819842b9cc78c00e310db8d66123d91701b124c95c111894f5b83e0fd3e34",
+    "child_key": "c2aa1bca32e5386125cb17129529071ea357d86b5e551ee66da89b1709b4cc58",
+    "whole_proposal_sha256": "dda6ba97bb7051cf4e62d2ea1aad96c4f8d764c5f25b89723ea34de82538be86",
+    "whole_audit_sha256": "8a4a3cea30312465511d18fa15f82832c29f81dd221860b9035c338f988b9ca7",
+    "proposal_sha256": "453d00d76bfd71292ff9ed9d4f9524e45fb3654f01a1fd62e9b25997a292e7f8",
+    "audit_sha256": "dcc54ec444d79827ef22e26980fe2161b1caa4e34b8bfb3e0c7c3db5d1e13cf2"
+   }
+  },
+  {
+   "id": "direct-a887bfe356194194785daafe",
+   "candidate": "c3",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd440e5d8aba1db068c7a149e380e648ffed1ec1ec49efff689cd4f4f2966024",
+    "bytes": 17143,
+    "locator": "quote_1: bytes 8541..8676 sha256 051d368854c80525db9d790f9203807deda5f41848625b8adc8af3b273ba9f02"
+   },
+   "lean": "import Mathlib\n\n/-- Six-qubit basis strings (site i ↦ bit). -/\nabbrev Str6 := Fin 6 → Fin 2\n\n/-- Pairings of the five columns of V (0-indexed sites):\n12|34|56, 12|36|45, 14|23|56, 16|23|45, 16|25|34 (Section 2). -/\ndef pairingsV : Fin 5 → Fin 3 → Fin 6 × Fin 6 :=\n  ![![(0,1),(2,3),(4,5)], ![(0,1),(2,5),(3,4)], ![(0,3),(1,2),(4,5)],\n    ![(0,5),(1,2),(3,4)], ![(0,5),(1,4),(2,3)]]\n\n/-- Matrix V: entry at string s, column k is the product over the three pairs (i,j)\nof (s_j - s_i), the amplitude of the unnormalized singlet |01>-|10> (Section 2). -/\nnoncomputable def Vmat : Matrix Str6 (Fin 5) ℂ :=\n  Matrix.of fun s k => ∏ p : Fin 3,\n    ((((s (pairingsV k p).2 : Fin 2) : ℕ) : ℂ) - (((s (pairingsV k p).1 : Fin 2) : ℕ) : ℂ))\n\n/-- U^{⊗6} as a matrix on Str6. -/\nnoncomputable def tensor6 (U : Matrix (Fin 2) (Fin 2) ℂ) : Matrix Str6 Str6 ℂ :=\n  Matrix.of fun s t => ∏ i : Fin 6, U (s i) (t i)\n\n-- A density matrix: positive semidefinite with trace one.\nopen ComplexOrder in\ndef IsDensity (ρ : Matrix Str6 Str6 ℂ) : Prop := ρ.PosSemidef ∧ ρ.trace = 1\n\n/-- Same uniform laws: for every U in U(2), the computational-basis distributions of\nU^{⊗6} ρ (U^{⊗6})^* agree (uniform measurements, Section 1). -/\ndef SameLaws (ρ σ : Matrix Str6 Str6 ℂ) : Prop :=\n  ∀ U ∈ Matrix.unitaryGroup (Fin 2) ℂ, ∀ s : Str6,\n    (tensor6 U * ρ * Matrix.conjTranspose (tensor6 U)) s s =\n      (tensor6 U * σ * Matrix.conjTranspose (tensor6 U)) s s\n\n/-- Fidelity F = v^* ρ v (real part; it is real for Hermitian ρ). -/\nnoncomputable def fid (v : Str6 → ℂ) (ρ : Matrix Str6 Str6 ℂ) : ℝ :=\n  (star v ⬝ᵥ (ρ.mulVec v)).re\n\n/-- Projector |v><v|. -/\ndef proj (v : Str6 → ℂ) : Matrix Str6 Str6 ℂ := Matrix.vecMulVec v (star v)\n\n/-- v lies in W, the column space of V. -/\ndef inW (v : Str6 → ℂ) : Prop := ∃ z : Fin 5 → ℂ, v = Vmat.mulVec z\n\n/-- v is a real (entries in the computational basis) unit vector. -/\ndef IsRealUnit (v : Str6 → ℂ) : Prop := (∀ s, (v s).im = 0) ∧ star v ⬝ᵥ v = 1\n\ndef wishpool_target_prop : Prop :=\n  ∀ v : Str6 → ℂ, inW v → IsRealUnit v →\n    ∃ ρ : Matrix Str6 Str6 ℂ, IsDensity ρ ∧ ρ.rank ≤ 2 ∧ SameLaws ρ (proj v) ∧\n      ∀ σ : Matrix Str6 Str6 ℂ, IsDensity σ → SameLaws σ (proj v) → fid v ρ ≤ fid v σ\n",
+   "target_sha256": "c8630c1bff9806bf9a67320632264c3671f1fe8af8ed6acdf9d453b7215bca26",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c8630c1bff9806bf9a67320632264c3671f1fe8af8ed6acdf9d453b7215bca26",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:01:02.542847207Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "W is the column space of V (the five singlet pairings). Uniform laws of a state rho: for each U in U(2), the diagonal of U^{⊗6} rho U^{⊗6*}. Fidelity of rho to v: v^* rho v.",
+     "domains": "v in C^{64} real (entries real in the computational basis) unit vector in W; rho ranges over 64x64 density matrices.",
+     "quantifiers": "For all real unit v in W there exists a density matrix rho of rank <= 2 with the same uniform laws as v such that every density matrix sigma with the same uniform laws has fidelity at least that of rho.",
+     "assumptions": "v real, unit, in W.",
+     "conclusions": "A fidelity minimizer among compatible states exists with rank at most two.",
+     "boundaries": "v itself is a compatible state with fidelity 1; if v is unique the minimizer is v (rank one), included.",
+     "nonvacuity": "psi = Vx/sqrt(596) is a real unit vector in W (Section 2).",
+     "why_useful": "Reduces the question of uniqueness among all states to rank at most two, and supports the rank-two counterexample.",
+     "prerequisites": "Compactness of the feasible set, support on W (Section 3 argument), averaging with complex conjugate, rank reduction and pairing of real factors."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimum-fidelity compatible state for a real target in the pairing space has rank at most two",
+     "statement": "Let W be the column space of V (the span of the five singlet pairings). For a state $\\rho$ its uniform laws are, for each $U\\in U(2)$, the diagonal of $U^{\\otimes 6}\\rho\\, U^{\\otimes 6\\,*}$; the fidelity of $\\rho$ to $v$ is $v^*\\rho v$. Claim: for every real unit vector $v\\in W$ (entries real in the computational basis) there is a density matrix $\\rho$ of rank at most two with the same uniform laws as $vv^*$ such that every density matrix $\\sigma$ with the same uniform laws as $vv^*$ has fidelity to $v$ at least that of $\\rho$. In other words, the minimum of the fidelity among compatible states is attained at rank at most two.",
+     "motivation": "To understand how far a state compatible with all uniform laws can be from the target, one needs to know where the minimum is attained. Reducing to rank at most two makes the search for counterexamples finite-dimensional and explicit.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang (Section 4).",
+     "contribution": "Compatible states form a compact set, and the support argument of Section 3 places them on W. Averaging a minimizer with its complex conjugate keeps it compatible without raising the fidelity, because the target is real. A rank-reduction step together with a pairing of real factors then lowers the rank to at most two."
+    },
+    "zh": {
+     "title": "配对空间中实目标的最小保真度相容态秩至多为二",
+     "statement": "设 W 为 V 的列空间（五个单态配对的张成）。态 $\\rho$ 的一致分布是：对每个 $U\\in U(2)$，取 $U^{\\otimes 6}\\rho\\, U^{\\otimes 6\\,*}$ 的对角线；$\\rho$ 对 $v$ 的保真度为 $v^*\\rho v$。命题：对每个实单位向量 $v\\in W$（在计算基下各分量为实数），存在秩至多为二的密度矩阵 $\\rho$，其一致分布与 $vv^*$ 相同，并且每个与 $vv^*$ 具有相同一致分布的密度矩阵 $\\sigma$ 对 $v$ 的保真度都不小于 $\\rho$ 的保真度。换言之，相容态中保真度的最小值在秩至多为二时取到。",
+     "motivation": "要了解与所有一致分布相容的态可以离目标多远，需要知道最小值在何处取到。约化到秩至多为二使反例的搜索变为有限维且可显式处理。",
+     "credit": "由论文作者 Haobo Ma 与 Wenlin Zhang 证明（第 4 节）。",
+     "contribution": "相容态构成紧集，第 3 节的支撑论证把它们限制在 W 上。由于目标是实的，把极小元与其复共轭取平均后仍相容且保真度不增加。再通过降秩步骤和实因子的配对，可把秩降到至多为二。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It combines compactness, a support argument on W, conjugation averaging and a rank-reduction step, so it is the most technical target.",
+     "zh": "它综合了紧性、W 上的支撑论证、共轭平均与降秩步骤，是技术性最强的目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement is: for every real unit v in W=col(V), there is a density matrix rho of rank ≤ 2 with the same uniform laws as proj v, and its fidelity is ≤ that of every density matrix with the same laws. This is exactly 'the minimum fidelity ... is attained at rank at most two', and it does not assume support on W. 'Real' is encoded as zero imaginary parts of the computational-basis entries, which is the paper's meaning (it conjugates in the computational basis). The hypotheses are satisfiable, for example by psi."
+   },
+   "provenance": {
+    "whole_key": "1a3819842b9cc78c00e310db8d66123d91701b124c95c111894f5b83e0fd3e34",
+    "child_key": "92699fb7b814631e024e24b09a756fcbda3a3553e77807be80638c2c93079313",
+    "whole_proposal_sha256": "dda6ba97bb7051cf4e62d2ea1aad96c4f8d764c5f25b89723ea34de82538be86",
+    "whole_audit_sha256": "8a4a3cea30312465511d18fa15f82832c29f81dd221860b9035c338f988b9ca7",
+    "proposal_sha256": "907b948d385260d6eaba6799ac921b22e8be38bcb18f9a89f51cfd2ff1731be8",
+    "audit_sha256": "d377bc6e51b881d1809f39d33808451c563a278dec3f4111f10da4f150ecf415"
+   }
+  },
+  {
+   "id": "direct-172d471900c543a036cf86a0",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "fd440e5d8aba1db068c7a149e380e648ffed1ec1ec49efff689cd4f4f2966024",
+    "bytes": 17143,
+    "locator": "quote_1: bytes 12954..13110 sha256 d279c257d67169f10c0fc322458a7be3d039d6377dc725bc7a708dd31b88a204"
+   },
+   "lean": "import Mathlib\n\n/-- Six-qubit basis strings (site i ↦ bit). -/\nabbrev Str6 := Fin 6 → Fin 2\n\n/-- Pairings of the five columns of V (0-indexed sites):\n12|34|56, 12|36|45, 14|23|56, 16|23|45, 16|25|34 (Section 2). -/\ndef pairingsV : Fin 5 → Fin 3 → Fin 6 × Fin 6 :=\n  ![![(0,1),(2,3),(4,5)], ![(0,1),(2,5),(3,4)], ![(0,3),(1,2),(4,5)],\n    ![(0,5),(1,2),(3,4)], ![(0,5),(1,4),(2,3)]]\n\n/-- Matrix V: entry at string s, column k is the product over the three pairs (i,j)\nof (s_j - s_i), the amplitude of the unnormalized singlet |01>-|10> (Section 2). -/\nnoncomputable def Vmat : Matrix Str6 (Fin 5) ℂ :=\n  Matrix.of fun s k => ∏ p : Fin 3,\n    ((((s (pairingsV k p).2 : Fin 2) : ℕ) : ℂ) - (((s (pairingsV k p).1 : Fin 2) : ℕ) : ℂ))\n\n/-- U^{⊗6} as a matrix on Str6. -/\nnoncomputable def tensor6 (U : Matrix (Fin 2) (Fin 2) ℂ) : Matrix Str6 Str6 ℂ :=\n  Matrix.of fun s t => ∏ i : Fin 6, U (s i) (t i)\n\n-- A density matrix: positive semidefinite with trace one.\nopen ComplexOrder in\ndef IsDensity (ρ : Matrix Str6 Str6 ℂ) : Prop := ρ.PosSemidef ∧ ρ.trace = 1\n\n/-- Same uniform laws: for every U in U(2), the computational-basis distributions of\nU^{⊗6} ρ (U^{⊗6})^* agree (uniform measurements, Section 1). -/\ndef SameLaws (ρ σ : Matrix Str6 Str6 ℂ) : Prop :=\n  ∀ U ∈ Matrix.unitaryGroup (Fin 2) ℂ, ∀ s : Str6,\n    (tensor6 U * ρ * Matrix.conjTranspose (tensor6 U)) s s =\n      (tensor6 U * σ * Matrix.conjTranspose (tensor6 U)) s s\n\n/-- Projector |v><v|. -/\ndef proj (v : Str6 → ℂ) : Matrix Str6 Str6 ℂ := Matrix.vecMulVec v (star v)\n\n/-- v lies in W, the column space of V. -/\ndef inW (v : Str6 → ℂ) : Prop := ∃ z : Fin 5 → ℂ, v = Vmat.mulVec z\n\ndef wishpool_target_prop : Prop :=\n  ∀ v : Str6 → ℂ, inW v → star v ⬝ᵥ v = 1 →\n    ((∀ σ : Matrix Str6 Str6 ℂ, IsDensity σ → SameLaws σ (proj v) → σ = proj v) ↔\n     (∀ σ : Matrix Str6 Str6 ℂ, IsDensity σ → σ.rank ≤ 2 → SameLaws σ (proj v) → σ = proj v))\n",
+   "target_sha256": "eb1e8053a4b380f119e5d5405747c7d6608de223fdec1ee6442fc047f0877805",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "eb1e8053a4b380f119e5d5405747c7d6608de223fdec1ee6442fc047f0877805",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:01:10.427467602Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "W is the column space of V. Uniqueness for target v means every density matrix with the same uniform laws as v v^* equals v v^*.",
+     "domains": "v a unit vector in C^{64} lying in W (real or complex); sigma 64x64 density matrices.",
+     "quantifiers": "For all unit v in W: (uniqueness among all density matrices) iff (uniqueness among density matrices of rank <= 2).",
+     "assumptions": "v unit vector in W.",
+     "conclusions": "The two uniqueness statements are equivalent.",
+     "boundaries": "Rank-one states are included in the rank<=2 class; non-real targets (up to phase) fail both uniqueness statements because the conjugate is a distinct pure compatible state.",
+     "nonvacuity": "Targets in W exist, e.g. psi, where both sides hold by Section 3.",
+     "why_useful": "Lets one test uniqueness among all states by looking only at low-rank states.",
+     "prerequisites": "Proposition on rank at most two (c3), conjugation invariance of uniform laws on W."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Uniqueness among all states is equivalent to uniqueness among states of rank at most two",
+     "statement": "Let W be the column space of V. For a unit vector $v\\in W$ (real or complex), say $v$ is unique among a class of density matrices if every density matrix $\\sigma$ in the class with the same uniform laws as $vv^*$ equals $vv^*$. Claim: for every unit $v\\in W$, $v$ is unique among all density matrices if and only if it is unique among density matrices of rank at most two.",
+     "motivation": "Checking whether the uniform laws determine a state among all mixed states is hard. This reduces the question to low-rank states.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang (Section 5, corollary).",
+     "contribution": "One direction is trivial, since rank-at most-two states are among all states. For a real target, a non-unique compatible state implies, by the rank reduction of the preceding proposition, a non-unique compatible state of rank at most two. A non-real target (up to phase) fails both uniqueness statements, because its complex conjugate is a distinct pure compatible state of rank one."
+    },
+    "zh": {
+     "title": "在所有态中的唯一性等价于在秩至多为二的态中的唯一性",
+     "statement": "设 W 为 V 的列空间。对单位向量 $v\\in W$（实或复），若某类密度矩阵中每个与 $vv^*$ 具有相同一致分布的 $\\sigma$ 都等于 $vv^*$，则称 $v$ 在该类中唯一。命题：对每个单位向量 $v\\in W$，$v$ 在所有密度矩阵中唯一，当且仅当它在秩至多为二的密度矩阵中唯一。",
+     "motivation": "判断一致分布能否在所有混合态中确定一个态是困难的。这一结果把问题约化为低秩态。",
+     "credit": "由论文作者 Haobo Ma 与 Wenlin Zhang 证明（第 5 节推论）。",
+     "contribution": "一个方向是平凡的，因为秩至多为二的态属于所有态。对实目标，若存在不唯一的相容态，则由前一命题的降秩可得到秩至多为二的不唯一相容态。非实目标（至多差一相位）两种唯一性都不成立，因为其复共轭是另一个不同的秩一纯相容态。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Its statement is short and elementary, but its proof relies on the rank-reduction result.",
+     "zh": "其陈述简短而初等，但证明依赖于降秩结果。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-a887bfe356194194785daafe"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every unit v in W, uniqueness among all density matrices (sigma = proj v) is equivalent to uniqueness among density matrices of rank ≤ 2. This matches the corollary, which covers both real and non-real targets. Rank one is included in the rank ≤ 2 class, consistent with 'rank at most two'. The definitions are shared with c2 and c3 and are faithful."
+   },
+   "provenance": {
+    "whole_key": "1a3819842b9cc78c00e310db8d66123d91701b124c95c111894f5b83e0fd3e34",
+    "child_key": "f74a6eaa21600c16e672926ace641ef25489401a6d5d58e2510c0caa67fe575a",
+    "whole_proposal_sha256": "dda6ba97bb7051cf4e62d2ea1aad96c4f8d764c5f25b89723ea34de82538be86",
+    "whole_audit_sha256": "8a4a3cea30312465511d18fa15f82832c29f81dd221860b9035c338f988b9ca7",
+    "proposal_sha256": "10421d58762944147a180beea3f048b255a32ee10e475ee59399cba906f51db5",
+    "audit_sha256": "ea319cf009a732578f3436f2d1f056f8b8aca7cca0eaf097e4f946989abd234f"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s1"
+   ],
+   "title": "Main theorem: constant-copy two-setting test under purity, no finite uniform test for rank two",
+   "reason": "not_formalizable_now: the statement quantifies over randomized adaptive uniform-measurement protocols on N-qubit registers with copy counts, acceptance probabilities and Theorem-1 cutoffs; Mathlib has no foundation for such protocols and a faithful encoding (including arbitrary N, adaptive transcripts, classical seeds) is not expressible without an unfaithful simplification. Its mathematical core (pure uniqueness, rank-two state with identical laws) is captured by candidates c1, c2 and c3."
+  }
+ ]
+}

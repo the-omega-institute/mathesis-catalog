@@ -1,0 +1,435 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "chardine-2026-problem-9-2",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25464750-a-sharp-local-bound-for-chardine-s-witness-descent-problem-an-alternative",
+  "revision": "7e9254081fc3c8b1fa2852edef55555c07a2dfe5",
+  "tree": "a88255d737395d9846e7e3147feac1902a8228c8"
+ },
+ "archive_sha256": "1307a5ce732799af69a8d9938f58b438b8f74d859d44b2537f44df18ad1e6dd3",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25464750\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25464751\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 6309, \"sha256\": \"1307a5ce732799af69a8d9938f58b438b8f74d859d44b2537f44df18ad1e6dd3\", \"url\": \"/api/v1/collected-papers/chardine-2026-problem-9-2/files/source?version=2\"}, \"work\": \"chardine-2026-problem-9-2\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-477647d986d58e266a867f37",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e803b9c5078924858ee3361c57bb00afcc9d56994d5f08ca3a0705000aa00bfd",
+    "bytes": 14868,
+    "locator": "quote_1: bytes 3006..3038 sha256 9a7fdd5b1eb052b8d39939cea4c1cc000466fb5a8765ac547c0d5b5773abaa9f"
+   },
+   "lean": "import Mathlib\n\n-- Source Section 1: finite sign walk u_0..u_N with steps +-1\ndef IsWalk (N : ℕ) (u : ℕ → ℤ) : Prop :=\n  ∀ i, i < N → u (i + 1) - u i = 1 ∨ u (i + 1) - u i = -1\n\n-- time s witnesses step t (source Section 1)\ndef Witnesses (u : ℕ → ℤ) (s t : ℕ) : Prop :=\n  s < t ∧ u t = u s + 1 ∧ ∑ i ∈ Finset.Ico s t, (u i - u s) = -1\n\ndef IsUp (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t + 1\ndef IsDown (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t - 1\n\n-- W: number of up-steps with at least one witness\nnoncomputable def Wcnt (N : ℕ) (u : ℕ → ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsUp u t ∧ ∃ s, Witnesses u s t}.ncard\n\n-- D: number of down-steps\nnoncomputable def Dcnt (N : ℕ) (u : ℕ → ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsDown u t}.ncard\n\ndef wishpool_target_prop : Prop :=\n  ∀ (N : ℕ) (u : ℕ → ℤ), IsWalk N u → 2 * Wcnt N u ≤ 3 * Dcnt N u\n",
+   "target_sha256": "cc405a063a376c37018f7d3e7cac5088d91fbbcf5d99b761beab85d6a677530c",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cc405a063a376c37018f7d3e7cac5088d91fbbcf5d99b761beab85d6a677530c",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:52:07.288267548Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A walk is integers u_0,...,u_N with u_{i+1}-u_i in {-1,1} for 0<=i<N. Step t (0<=t<N) starts at u_t; it is an up-step if u_{t+1}=u_t+1 and a down-step if u_{t+1}=u_t-1. A time 0<=s<t witnesses step t if u_t=u_s+1 and sum_{s<=i<t}(u_i-u_s)=-1. W is the number of up-steps with at least one witness (each counted once); D is the number of down-steps.",
+     "domains": "N a natural number; u_0..u_N integers (initial height arbitrary).",
+     "quantifiers": "For all N and all walks u of length N: 2W <= 3D.",
+     "assumptions": "Only that u is a +-1 walk of finite length N (N=0 allowed).",
+     "conclusions": "2W <= 3D, equivalently W <= (3/2) D.",
+     "boundaries": "N=0 or no descents: W=0 (the paper notes W=0 when there are no descents), so the inequality holds with equality 0=0. Equality is allowed in the inequality.",
+     "nonvacuity": "Walks exist for every N; e.g. the block examples of Proposition 'blocks' have W=D>0, so witnessed rises occur.",
+     "why_useful": "Improves Chardine's bound c=2 (and AFTD's 4/3, 9/7 and Kapre's 6/5 are stronger) to an elementary c=3/2, giving growth-rate bounds 1/5 and 1/10 in Chardine's game and Recaman setting.",
+     "prerequisites": "Lemma on two windows (area lemma), the charging scheme of Chardine's Proposition 7.2, and a height-by-height transfer argument."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Witnessed rises are at most three halves of descents",
+     "statement": "A walk is a finite sequence of integers $u_0,\\dots,u_N$ with $u_{i+1}-u_i\\in\\{-1,1\\}$ for $0\\le i<N$ (initial height arbitrary, $N\\ge 0$). Step $t$ ($0\\le t<N$) starts at $u_t$; it is an up-step if $u_{t+1}=u_t+1$ and a down-step (descent) if $u_{t+1}=u_t-1$. A time $0\\le s<t$ witnesses the up-step $t$ if $u_t=u_s+1$ and $\\sum_{s\\le i<t}(u_i-u_s)=-1$. $W$ is the number of up-steps having at least one witness (each counted once) and $D$ is the number of down-steps. Statement: for every $N$ and every walk of length $N$, $2W\\le 3D$, i.e. $W\\le \\tfrac32 D$ (equality allowed; if there are no descents then $W=0$).",
+     "motivation": "Chardine's Problem 9.2 asks whether $W\\le cD$ holds for some constant $c<2$. Such a constant gives growth-rate bounds in Chardine's game and for the Recamán sequence; this note obtains an elementary $c=3/2$ (giving growth bounds $1/5$ and $1/10$ in those settings).",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, keeping the charging assignment of Chardine's Proposition 7.2 (arXiv:2612.03291). The note states that AFTD and Kapre have stronger bounds (4/3, 9/7 and 6/5). The source says a Lean proof exists in the authors' repository.",
+     "contribution": "The proof compares two witness windows via an area lemma, charges each witnessed rise to a descent following Chardine's scheme, and then transfers the count height by height. Heights where the charging is deficient are compensated by the area lemma, which forces three descents for each charged repeated rise. This yields $2W\\le 3D$."
+    },
+    "zh": {
+     "title": "被见证的上升步数至多为下降步数的 3/2 倍",
+     "statement": "行走是有限整数序列 $u_0,\\dots,u_N$，满足对 $0\\le i<N$ 有 $u_{i+1}-u_i\\in\\{-1,1\\}$（初始高度任意，$N\\ge0$）。第 $t$ 步（$0\\le t<N$）从 $u_t$ 出发；若 $u_{t+1}=u_t+1$ 称为上升步，若 $u_{t+1}=u_t-1$ 称为下降步。若 $0\\le s<t$ 满足 $u_t=u_s+1$ 且 $\\sum_{s\\le i<t}(u_i-u_s)=-1$，则称时刻 $s$ 见证上升步 $t$。$W$ 为至少有一个见证者的上升步的个数（每步只计一次），$D$ 为下降步的个数。命题：对任意 $N$ 与任意长度为 $N$ 的行走，$2W\\le 3D$，即 $W\\le\\tfrac32 D$（允许取等；若无下降步则 $W=0$）。",
+     "motivation": "Chardine 的问题 9.2 问是否存在常数 $c<2$ 使 $W\\le cD$。这样的常数可给出 Chardine 博弈及 Recamán 序列的增长率界；本文得到初等的 $c=3/2$（对应增长率界 $1/5$ 与 $1/10$）。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，沿用 Chardine 命题 7.2（arXiv:2612.03291）的记账分配。文中指出 AFTD 与 Kapre 有更强的界（4/3、9/7 与 6/5）。来源称作者的仓库中有 Lean 证明。",
+     "contribution": "证明通过面积引理比较两个见证窗口，按 Chardine 的方案把每个被见证的上升步记到某个下降步上，再逐高度转移计数。记账不足的高度由面积引理补偿：每个被记账的重复上升对应三个下降步。由此得到 $2W\\le 3D$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Main theorem of the note; its proof relies on the area lemma, so it is not the easiest entry point.",
+     "zh": "本文主定理；其证明依赖面积引理，不是最容易的入口。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-e24915592edb17cf7f44fb89"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsWalk, Witnesses (s<t, u t = u s + 1, Ico-sum of (u i - u s) = -1), IsUp/IsDown, and the ncard counts of up-steps with a witness and of down-steps (t<N) match the source definitions exactly. The conclusion 2*W <= 3*D is stated in ℕ without subtraction, for all N and all integer-valued walks with arbitrary start height, as in Theorem 1; N=0 and no-descent cases are covered."
+   },
+   "provenance": {
+    "whole_key": "9c2eb56bba76cb4e79baf22d37f26fa8f01d5e82d1cdc129d62353124112bb00",
+    "child_key": "f5ea546dccb3000599019d951ee0960c6af763a12cfaac39abb346cdb9b7d36b",
+    "whole_proposal_sha256": "f6ec97be9ad3266342fdb571c961ff4147d3026fec21141679c79402874a44e6",
+    "whole_audit_sha256": "6d71ba76eb6d9dbaee57ea598e2958e29b40fe8a150859ba3ee56c0621a5bbc5",
+    "proposal_sha256": "caba74585c50092562cdea77c6c9310fe7a5212432f98776f87a704dd94126ef",
+    "audit_sha256": "6399122bc8acd9259c87af6392ef0941a4078c8b38931bf7075ad0bad796f908"
+   }
+  },
+  {
+   "id": "direct-e24915592edb17cf7f44fb89",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e803b9c5078924858ee3361c57bb00afcc9d56994d5f08ca3a0705000aa00bfd",
+    "bytes": 14868,
+    "locator": "quote_1: bytes 4179..4315 sha256 947d60788028c278709bab6e300cc7fb1a6f09d52e502bf515698de615f5a7c5"
+   },
+   "lean": "import Mathlib\n\n-- Source Section 1: finite sign walk u_0..u_N with steps +-1\ndef IsWalk (N : ℕ) (u : ℕ → ℤ) : Prop :=\n  ∀ i, i < N → u (i + 1) - u i = 1 ∨ u (i + 1) - u i = -1\n\n-- time s witnesses step t (source Section 1)\ndef Witnesses (u : ℕ → ℤ) (s t : ℕ) : Prop :=\n  s < t ∧ u t = u s + 1 ∧ ∑ i ∈ Finset.Ico s t, (u i - u s) = -1\n\ndef IsUp (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t + 1\ndef IsDown (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t - 1\n\n-- n_r: descents from height r\nnoncomputable def nCnt (N : ℕ) (u : ℕ → ℤ) (r : ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsDown u t ∧ u t = r}.ncard\n\n-- a_r: witnessed rises from r-1 having an earlier descent from r (charged to the last such)\nnoncomputable def aCnt (N : ℕ) (u : ℕ → ℤ) (r : ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsUp u t ∧ (∃ s, Witnesses u s t) ∧ u t = r - 1 ∧\n    ∃ j, j < t ∧ IsDown u j ∧ u j = r}.ncard\n\n-- b_r: witnessed rises from r+1 with no earlier descent from r+2 (charged to a descent from r)\nnoncomputable def bCnt (N : ℕ) (u : ℕ → ℤ) (r : ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsUp u t ∧ (∃ s, Witnesses u s t) ∧ u t = r + 1 ∧\n    ¬ ∃ j, j < t ∧ IsDown u j ∧ u j = r + 2}.ncard\n\ndef wishpool_target_prop : Prop :=\n  ∀ (N : ℕ) (u : ℕ → ℤ) (r : ℤ) (e : ℕ), IsWalk N u →\n    e < N → IsDown u e → u e = r → nCnt N u r = 1 → bCnt N u r = 1 →\n    3 * aCnt N u (r + 2) ≤\n      {j : ℕ | j < e ∧ IsDown u j ∧ u j = r + 1}.ncard\n",
+   "target_sha256": "055cd128e0020234c2ae359b2f4e7a0038e229991cdf4bb6abd800eed0d37c6d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "055cd128e0020234c2ae359b2f4e7a0038e229991cdf4bb6abd800eed0d37c6d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:52:14.422677882Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Walk, witness, up/down-steps as in the main theorem. n_r = number of descents (down-steps) from height r. Each witnessed up-step from height q is charged: if there is an earlier descent from q+1, to the last such (counted in a_{q+1}); otherwise to a descent from q-1 in its window (counted in b_{q-1}). So a_r = number of witnessed rises from r-1 having an earlier descent from height r; b_r = number of witnessed rises from r+1 having no earlier descent from height r+2.",
+     "domains": "N natural, u: walk, r integer, e natural time.",
+     "quantifiers": "For all walks u, all heights r, all times e: if the hypotheses hold then the count of descents from r+1 at times j<e is >= 3 a_{r+2}.",
+     "assumptions": "n_r=1, b_r=1, and the unique descent from height r occurs at time e.",
+     "conclusions": "#{j<e : step j is a descent from r+1} >= 3 a_{r+2}.",
+     "boundaries": "a_{r+2}=0 gives a trivial conclusion; strict inequality j<e is used; e<N since a descent step lies in the walk.",
+     "nonvacuity": "Proposition 'sharp' gives explicit walks with n_r=b_r=1 and a_{r+2}=m for every m, e.g. the word (+-)^{3m}[-(-+)^m+]+(+-)^m+ translated.",
+     "why_useful": "Key step that lets the transfer argument bound deficient heights, yielding 2W<=3D.",
+     "prerequisites": "Charging rules and basic inequalities a_r<=n_r, b_r<=min(1,n_r) from the paper."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Area lemma: a single descent forces three descents per charged rise",
+     "statement": "Walks, up-steps, down-steps and witnesses are as in the main theorem (a walk $u_0,\\dots,u_N$ with $\\pm1$ steps; time $s<t$ witnesses up-step $t$ if $u_t=u_s+1$ and $\\sum_{s\\le i<t}(u_i-u_s)=-1$). For a height $r$: $n_r$ is the number of down-steps from height $r$; $a_r$ is the number of witnessed up-steps from height $r-1$ that have an earlier down-step from height $r$; $b_r$ is the number of witnessed up-steps from height $r+1$ that have no earlier down-step from height $r+2$ (the charging scheme of Chardine's Proposition 7.2). Statement: for every walk, height $r$ and time $e$, if $n_r=1$, $b_r=1$ and the sole down-step from height $r$ occurs at time $e$, then the number of times $j<e$ at which step $j$ is a down-step from height $r+1$ is at least $3a_{r+2}$.",
+     "motivation": "It is the key step that bounds the deficient heights in the transfer argument, and so yields $2W\\le3D$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, using the charging scheme and basic inequalities ($a_r\\le n_r$, $b_r\\le\\min(1,n_r)$) from Chardine's work. The source says a Lean lemma ('collision') proves it.",
+     "contribution": "The proof compares the windows of the first and last witnessed rises from height $r+1$ and computes areas under the walk, giving an identity $F(v)-F(s)=F(t)-F(b)$ with a lower bound of $3a_{r+2}$. Each charged repeated rise thus costs three descents from $r+1$ before the unique descent from $r$."
+    },
+    "zh": {
+     "title": "面积引理：单个下降步迫使每个被记账的上升对应三个下降步",
+     "statement": "行走、上升步、下降步与见证的定义同主定理（带 $\\pm1$ 步的行走 $u_0,\\dots,u_N$；若 $u_t=u_s+1$ 且 $\\sum_{s\\le i<t}(u_i-u_s)=-1$，则时刻 $s<t$ 见证上升步 $t$）。对高度 $r$：$n_r$ 为从高度 $r$ 出发的下降步个数；$a_r$ 为从高度 $r-1$ 出发、被见证且之前存在从高度 $r$ 出发的下降步的上升步个数；$b_r$ 为从高度 $r+1$ 出发、被见证且之前不存在从高度 $r+2$ 出发的下降步的上升步个数（Chardine 命题 7.2 的记账方案）。命题：对任意行走、高度 $r$ 与时刻 $e$，若 $n_r=1$、$b_r=1$，且从高度 $r$ 出发的唯一下降步发生在时刻 $e$，则满足 $j<e$ 且第 $j$ 步为从高度 $r+1$ 出发的下降步的 $j$ 的个数至少为 $3a_{r+2}$。",
+     "motivation": "它是转移论证中控制记账不足高度的关键一步，从而推出 $2W\\le3D$。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明，使用 Chardine 工作中的记账方案及基本不等式（$a_r\\le n_r$，$b_r\\le\\min(1,n_r)$）。来源称其由 Lean 引理（'collision'）证明。",
+     "contribution": "证明比较从高度 $r+1$ 出发的第一个与最后一个被见证上升步的窗口，并计算行走下方的面积，得到恒等式 $F(v)-F(s)=F(t)-F(b)$ 及下界 $3a_{r+2}$。因此在从 $r$ 出发的唯一下降步之前，每个被记账的重复上升都要付出三个从 $r+1$ 出发的下降步。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A technical lemma feeding the main theorem; needs the charging scheme first.",
+     "zh": "为主定理服务的技术引理；需先理解记账方案。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "aCnt r counts witnessed rises from r-1 having an earlier descent from r, and bCnt r counts witnessed rises from r+1 with no earlier descent from r+2; these agree with the charging rules (a_{q+1} for rises from q, b_{q-1} for rises from q). Hypotheses n_r=b_r=1 with the sole descent at e, and the conclusion 3*a_{r+2} <= #{j<e : descent from r+1}, match Lemma 2 with strict j<e."
+   },
+   "provenance": {
+    "whole_key": "9c2eb56bba76cb4e79baf22d37f26fa8f01d5e82d1cdc129d62353124112bb00",
+    "child_key": "0bf3895252abf1196658c7591bb06ce7f921f2ec9f7db97f93ff129d46b7eb24",
+    "whole_proposal_sha256": "f6ec97be9ad3266342fdb571c961ff4147d3026fec21141679c79402874a44e6",
+    "whole_audit_sha256": "6d71ba76eb6d9dbaee57ea598e2958e29b40fe8a150859ba3ee56c0621a5bbc5",
+    "proposal_sha256": "13b32b886b7e5674189ffa60bb1f9dd929ab82df35824252588924e44e112390",
+    "audit_sha256": "c5dc567153ae3b88fa5427c25a5a8d732951aa87c397bd550ba9f04835a1c72d"
+   }
+  },
+  {
+   "id": "direct-7168240e70e83358ba2df164",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e803b9c5078924858ee3361c57bb00afcc9d56994d5f08ca3a0705000aa00bfd",
+    "bytes": 14868,
+    "locator": "quote_1: bytes 7084..7382 sha256 f337a652196ab9aad8fa3f7d4cb5076cc5045096fecb03e79f31b56bc0a85918"
+   },
+   "lean": "import Mathlib\n\n-- Source Section 1: finite sign walk u_0..u_N with steps +-1\ndef IsWalk (N : ℕ) (u : ℕ → ℤ) : Prop :=\n  ∀ i, i < N → u (i + 1) - u i = 1 ∨ u (i + 1) - u i = -1\n\n-- time s witnesses step t (source Section 1)\ndef Witnesses (u : ℕ → ℤ) (s t : ℕ) : Prop :=\n  s < t ∧ u t = u s + 1 ∧ ∑ i ∈ Finset.Ico s t, (u i - u s) = -1\n\ndef IsUp (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t + 1\ndef IsDown (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t - 1\n\n-- n_r: descents from height r\nnoncomputable def nCnt (N : ℕ) (u : ℕ → ℤ) (r : ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsDown u t ∧ u t = r}.ncard\n\n-- a_r: witnessed rises from r-1 having an earlier descent from r (charged to the last such)\nnoncomputable def aCnt (N : ℕ) (u : ℕ → ℤ) (r : ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsUp u t ∧ (∃ s, Witnesses u s t) ∧ u t = r - 1 ∧\n    ∃ j, j < t ∧ IsDown u j ∧ u j = r}.ncard\n\n-- b_r: witnessed rises from r+1 with no earlier descent from r+2 (charged to a descent from r)\nnoncomputable def bCnt (N : ℕ) (u : ℕ → ℤ) (r : ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsUp u t ∧ (∃ s, Witnesses u s t) ∧ u t = r + 1 ∧\n    ¬ ∃ j, j < t ∧ IsDown u j ∧ u j = r + 2}.ncard\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ,\n    (∀ (N : ℕ) (u : ℕ → ℤ) (r : ℤ) (e : ℕ), IsWalk N u →\n      e < N → IsDown u e → u e = r → nCnt N u r = 1 → bCnt N u r = 1 →\n      aCnt N u (r + 2) = m →\n      3 * m ≤ {j : ℕ | j < e ∧ IsDown u j ∧ u j = r + 1}.ncard) ∧\n    (∃ (N : ℕ) (u : ℕ → ℤ) (r : ℤ) (e : ℕ), IsWalk N u ∧\n      e < N ∧ IsDown u e ∧ u e = r ∧ nCnt N u r = 1 ∧ bCnt N u r = 1 ∧\n      aCnt N u (r + 2) = m ∧\n      {j : ℕ | j < e ∧ IsDown u j ∧ u j = r + 1}.ncard = 3 * m) ∧\n    (0 < m → ∀ (N : ℕ) (u : ℕ → ℤ) (r : ℤ) (e : ℕ), IsWalk N u →\n      e < N → IsDown u e → u e = r → nCnt N u r = 1 → bCnt N u r = 1 →\n      aCnt N u (r + 2) = m →\n      {j : ℕ | j < e ∧ IsDown u j ∧ u j = r + 1}.ncard = 3 * m →\n      ∀ b t : ℕ,\n        IsLeast {x : ℕ | x < N ∧ IsUp u x ∧ (∃ s, Witnesses u s x) ∧ u x = r + 1} b →\n        IsGreatest {x : ℕ | x < N ∧ IsUp u x ∧ (∃ s, Witnesses u s x) ∧ u x = r + 1} t →\n        t = b + 2 * m ∧\n        ∀ i : ℕ, i < 2 * m → (Even i → IsUp u (b + i)) ∧ (Odd i → IsDown u (b + i)))\n",
+   "target_sha256": "d6ff43a4b030c2c00a196b28b1b87ad792049961e20a258dc932ce687b54fad5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d6ff43a4b030c2c00a196b28b1b87ad792049961e20a258dc932ce687b54fad5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:52:22.743353524Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the area lemma: n_r, a_r, b_r from the charging scheme. The first and last witnessed rise from r+1 are the least and greatest times of witnessed up-steps from height r+1; the segment from the first to the last, excluding the last step, is the steps b,...,t-1.",
+     "domains": "m natural; N natural; walks u; r integer; e natural time.",
+     "quantifiers": "For all m: (every walk with the hypotheses has at least 3m descents from r+1 before e) and (some walk attains exactly 3m) and (if m>0, every attaining walk has the stated shape).",
+     "assumptions": "n_r=b_r=1, a_{r+2}=m, e the sole descent time from r.",
+     "conclusions": "Minimum of #{j<e: descent from r+1} equals 3m; for m>0 at equality, if b and t are the first and last witnessed rises from r+1 then t=b+2m and steps b..t-1 alternate +,-,..., i.e. the word is (+-)^m.",
+     "boundaries": "m=0 included (minimum 0; shape claim only for m>0).",
+     "nonvacuity": "The source gives the explicit attaining word (+-)^{3m}[-(-+)^m+]+(+-)^m+ starting at height 0 with r=0.",
+     "why_useful": "Shows the area lemma is sharp, determining the exact local cost of repeated rises.",
+     "prerequisites": "Area lemma and its tight identity (F(v)-F(s)=F(t)-F(b)>=3m)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exact local cost of repeated rises",
+     "statement": "Walks, witnesses and the counts $n_r$, $a_r$, $b_r$ are as in the area lemma ($n_r$: down-steps from height $r$; $a_r$: witnessed up-steps from $r-1$ with an earlier down-step from $r$; $b_r$: witnessed up-steps from $r+1$ with no earlier down-step from $r+2$). Statement: for every integer $m\\ge0$, among walks with $n_r=b_r=1$ and $a_{r+2}=m$, the number of down-steps from height $r+1$ before the sole down-step from height $r$ is always at least $3m$, and some such walk attains exactly $3m$; so the minimum is $3m$. Moreover, if $m>0$ and the minimum is attained, let $b$ and $t$ be the first and last witnessed up-steps from height $r+1$; then $t=b+2m$ and steps $b,\\dots,t-1$ form the word $(+-)^m$ (alternating up, down).",
+     "motivation": "It shows the area lemma is sharp, determining the exact local cost of repeated rises.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang; the source says this is a written proof (not Lean-verified).",
+     "contribution": "The lower bound is the area lemma. Sharpness comes from the explicit word $(+-)^{3m}[-(-+)^m+]+(+-)^m+$ (translated), which attains $3m$. In the equality case the tight area identity forces the segment between the first and last witnessed rises to alternate, giving $(+-)^m$."
+    },
+    "zh": {
+     "title": "重复上升的精确局部代价",
+     "statement": "行走、见证以及计数 $n_r$、$a_r$、$b_r$ 的定义同面积引理（$n_r$：从高度 $r$ 出发的下降步数；$a_r$：从 $r-1$ 出发、被见证且之前有从 $r$ 出发下降步的上升步数；$b_r$：从 $r+1$ 出发、被见证且之前无从 $r+2$ 出发下降步的上升步数）。命题：对每个整数 $m\\ge0$，在满足 $n_r=b_r=1$ 且 $a_{r+2}=m$ 的行走中，从 $r$ 出发的唯一下降步之前、从高度 $r+1$ 出发的下降步个数总是至少为 $3m$，且存在这样的行走恰好取到 $3m$；故最小值为 $3m$。此外，若 $m>0$ 且取到最小值，设 $b$、$t$ 为从高度 $r+1$ 出发的第一个与最后一个被见证上升步，则 $t=b+2m$，且第 $b,\\dots,t-1$ 步构成字 $(+-)^m$（上、下交替）。",
+     "motivation": "它说明面积引理是尖锐的，并确定了重复上升的精确局部代价。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明；来源称这是书面证明（未经 Lean 验证）。",
+     "contribution": "下界即面积引理。尖锐性由显式字 $(+-)^{3m}[-(-+)^m+]+(+-)^m+$（平移后）给出，它恰取到 $3m$。在取等情形，紧的面积恒等式迫使第一与最后被见证上升之间的片段交替，即 $(+-)^m$。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Sharpness and extremal-shape characterization; builds on the area lemma.",
+     "zh": "尖锐性与极值形状刻画；建立在面积引理之上。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-e24915592edb17cf7f44fb89"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean has three conjuncts per m: the lower bound 3m, attainment of exactly 3m (together giving the minimum), and the shape at equality for m>0. The shape clause uses IsLeast/IsGreatest of witnessed rises from r+1, which coincide with the source's first rise b (no descent from r+2 can precede the first witnessed rise from r+1 by the charging structure) and last rise t; t=b+2m with alternating up/down on steps b..t-1 is the word (+-)^m. m=0 boundary is handled (existence and bound; shape only for m>0)."
+   },
+   "provenance": {
+    "whole_key": "9c2eb56bba76cb4e79baf22d37f26fa8f01d5e82d1cdc129d62353124112bb00",
+    "child_key": "82dc56e164b68309d2306f2b745f29e4ea306347c62781b24f50b210342fbbfe",
+    "whole_proposal_sha256": "f6ec97be9ad3266342fdb571c961ff4147d3026fec21141679c79402874a44e6",
+    "whole_audit_sha256": "6d71ba76eb6d9dbaee57ea598e2958e29b40fe8a150859ba3ee56c0621a5bbc5",
+    "proposal_sha256": "45ffffea9ec7e8bdfa27d9b5887edcde994763465163f5ec156a7e8eb90c794c",
+    "audit_sha256": "c2733ba323a27c07ea0d0ae38c9a02360da48e72ec1588874cc8f09a93949dfd"
+   }
+  },
+  {
+   "id": "direct-b132c443afd03473bf3fb87b",
+   "candidate": "c4",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e803b9c5078924858ee3361c57bb00afcc9d56994d5f08ca3a0705000aa00bfd",
+    "bytes": 14868,
+    "locator": "quote_1: bytes 11052..11155 sha256 3f0c4436bd37980248bda21af084661ced4a867adfa281e146a4b151523fca56"
+   },
+   "lean": "import Mathlib\n\n-- Source Section 1: finite sign walk u_0..u_N with steps +-1\ndef Witnesses (u : ℕ → ℤ) (s t : ℕ) : Prop :=\n  s < t ∧ u t = u s + 1 ∧ ∑ i ∈ Finset.Ico s t, (u i - u s) = -1\n\ndef IsUp (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t + 1\ndef IsDown (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t - 1\n\nnoncomputable def Wcnt (N : ℕ) (u : ℕ → ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsUp u t ∧ ∃ s, Witnesses u s t}.ncard\n\nnoncomputable def Dcnt (N : ℕ) (u : ℕ → ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsDown u t}.ncard\n\n-- blocks C = +, A = -+++, B = --++++-+++ as lists of signs (Section 5)\ndef blkC : List ℤ := [1]\ndef blkA : List ℤ := [-1, 1, 1, 1]\ndef blkB : List ℤ := [-1, -1, 1, 1, 1, 1, -1, 1, 1, 1]\n\n-- height after i steps of a sign word, starting at height 0\ndef wordHeight (w : List ℤ) (i : ℕ) : ℤ := (w.take i).sum\n\ndef wishpool_target_prop : Prop :=\n  ∀ bl : List (List ℤ), (∀ x ∈ bl, x = blkC ∨ x = blkA ∨ x = blkB) →\n    Wcnt bl.flatten.length (wordHeight bl.flatten) =\n      Dcnt bl.flatten.length (wordHeight bl.flatten)\n",
+   "target_sha256": "e9b0ee414681fca1f3792e6cf52e3521ef1c7619f857aaec78e95678400f6c2e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e9b0ee414681fca1f3792e6cf52e3521ef1c7619f857aaec78e95678400f6c2e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:52:30.975574953Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Blocks as sign words: C=+, A=-+++, B=--++++-+++. A concatenation is any finite sequence of these blocks (possibly empty). The walk of a word starts at height 0 and takes the signs in order. W and D as in the main theorem.",
+     "domains": "Finite lists of blocks, each one of C, A, B.",
+     "quantifiers": "For every finite list of blocks, W = D for the concatenated word.",
+     "assumptions": "Only that each block is C, A or B.",
+     "conclusions": "W = D (equality of the witnessed-rise count and the descent count).",
+     "boundaries": "Empty concatenation: W=D=0. Single C block: W=D=0.",
+     "nonvacuity": "Block A alone has one witnessed rise (t=3) and one descent, so W=D=1, per the source tables.",
+     "why_useful": "Shows c=1 would be sharp for Chardine's Conjecture 7.3; extends Chardine's check up to eight blocks to all concatenations.",
+     "prerequisites": "Computation of relative areas for blocks and suffixes, as in the proof."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Equality of witnessed rises and descents for block concatenations",
+     "statement": "Let $C=\\texttt{+}$, $A=\\texttt{-+++}$ and $B=\\texttt{--++++-+++}$ be sign words ($+$ is a step of $+1$, $-$ a step of $-1$). For any finite (possibly empty) concatenation of these blocks, consider the walk starting at height $0$ that takes the signs in order. A time $s<t$ witnesses up-step $t$ if $u_t=u_s+1$ and $\\sum_{s\\le i<t}(u_i-u_s)=-1$; $W$ is the number of up-steps having at least one witness and $D$ is the number of down-steps. Statement: $W=D$ for every such concatenation.",
+     "motivation": "It shows that $c=1$ would be sharp for Chardine's Conjecture 7.3 ($W\\le D$), and extends Chardine's check up to eight blocks to all concatenations.",
+     "credit": "Haobo Ma and Wenlin Zhang give a direct area proof of the extended result of AFTD (blog post, 8 Dec 2026); Chardine had checked up to eight blocks.",
+     "contribution": "The proof computes relative areas for the blocks and their suffixes, determining which up-steps are witnessed in each block context, and counts that the number of witnessed rises equals the number of descents block by block."
+    },
+    "zh": {
+     "title": "块 C、A、B 的任意拼接中被见证上升步数等于下降步数",
+     "statement": "设 $C=\\texttt{+}$，$A=\\texttt{-+++}$，$B=\\texttt{--++++-+++}$ 为符号字（$+$ 表示 $+1$ 步，$-$ 表示 $-1$ 步）。对这些块的任意有限（可为空）拼接，考虑从高度 $0$ 出发按顺序取这些符号的行走。若 $u_t=u_s+1$ 且 $\\sum_{s\\le i<t}(u_i-u_s)=-1$，则时刻 $s<t$ 见证上升步 $t$；$W$ 为至少有一个见证者的上升步个数，$D$ 为下降步个数。命题：对每个这样的拼接都有 $W=D$。",
+     "motivation": "它说明对 Chardine 猜想 7.3（$W\\le D$）而言 $c=1$ 是尖锐的，并把 Chardine 对至多八个块的验证推广到所有拼接。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 对 AFTD（博客文章，2026 年 12 月 8 日）的推广结果给出了直接的面积证明；Chardine 曾验证至多八个块的情形。",
+     "contribution": "证明计算各块及其后缀的相对面积，确定每个块环境中哪些上升步被见证，并逐块计数得到被见证上升步数等于下降步数。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Concrete, self-contained combinatorics on explicit words; easy to experiment with and a good first target.",
+     "zh": "对显式字的具体、自足的组合问题，便于动手实验，适合作为入门目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Blocks C=[1], A=[-1,1,1,1], B=[-1,-1,1,1,1,1,-1,1,1,1] correctly decode the LaTeX (the '-{}-' is two minus signs, consistent with the height list given in the proof). The walk is the prefix sum from 0 over the flattened word of any list of blocks (including empty), and W=D is stated with the same counts as the main theorem."
+   },
+   "provenance": {
+    "whole_key": "9c2eb56bba76cb4e79baf22d37f26fa8f01d5e82d1cdc129d62353124112bb00",
+    "child_key": "34f67d1120ce1433d26e1ab34104fdfb8c128aa6992156e7253ed8ae2204ce3e",
+    "whole_proposal_sha256": "f6ec97be9ad3266342fdb571c961ff4147d3026fec21141679c79402874a44e6",
+    "whole_audit_sha256": "6d71ba76eb6d9dbaee57ea598e2958e29b40fe8a150859ba3ee56c0621a5bbc5",
+    "proposal_sha256": "142807938f3acf24f4ad7e6445d5b99362e23628b319536ea9d6e10f3ac5f210",
+    "audit_sha256": "be233731523175961a3800eb7414fab9283674a9aa4c5bc49c3ac0998d66dcc9"
+   }
+  },
+  {
+   "id": "direct-db97c9779cf05c2db9638e99",
+   "candidate": "c5",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "e803b9c5078924858ee3361c57bb00afcc9d56994d5f08ca3a0705000aa00bfd",
+    "bytes": 14868,
+    "locator": "quote_1: bytes 13181..13275 sha256 a9e169c66de4078d1c758d8038082415402e88e53c658b2d0e7ae34a11b287a1"
+   },
+   "lean": "import Mathlib\n\n-- Source Section 1: finite sign walk u_0..u_N with steps +-1\ndef IsWalk (N : ℕ) (u : ℕ → ℤ) : Prop :=\n  ∀ i, i < N → u (i + 1) - u i = 1 ∨ u (i + 1) - u i = -1\n\n-- time s witnesses step t (source Section 1)\ndef Witnesses (u : ℕ → ℤ) (s t : ℕ) : Prop :=\n  s < t ∧ u t = u s + 1 ∧ ∑ i ∈ Finset.Ico s t, (u i - u s) = -1\n\ndef IsUp (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t + 1\ndef IsDown (u : ℕ → ℤ) (t : ℕ) : Prop := u (t + 1) = u t - 1\n\n-- W: number of up-steps with at least one witness\nnoncomputable def Wcnt (N : ℕ) (u : ℕ → ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsUp u t ∧ ∃ s, Witnesses u s t}.ncard\n\n-- D: number of down-steps\nnoncomputable def Dcnt (N : ℕ) (u : ℕ → ℤ) : ℕ :=\n  {t : ℕ | t < N ∧ IsDown u t}.ncard\n\ndef wishpool_target_prop : Prop :=\n  ∀ (N : ℕ) (u : ℕ → ℤ), IsWalk N u → Wcnt N u ≤ Dcnt N u\n",
+   "target_sha256": "0b484a678f0bbc49116c0505bd0aa5c7ff9c18442353d127a03d549f8dcec03a",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "0b484a678f0bbc49116c0505bd0aa5c7ff9c18442353d127a03d549f8dcec03a",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:52:39.267520094Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "Walk, witness, up/down-steps, W, D exactly as in the main theorem.",
+     "domains": "N natural; u: N->Z with +-1 steps.",
+     "quantifiers": "For all N and all walks u of length N, W <= D.",
+     "assumptions": "Only that u is a +-1 walk.",
+     "conclusions": "W <= D (the case c=1 of the bound W <= cD).",
+     "boundaries": "Equality holds for the block concatenations (Proposition on blocks), so c=1 cannot be improved; empty walk gives 0<=0.",
+     "nonvacuity": "Block words have W=D>0, so the statement is non-trivial and not contradicted by known examples.",
+     "why_useful": "Would give growth results for Chardine's game and Recaman's sequence; the note's 3/2 is the best this method gives, and Kapre has 6/5.",
+     "prerequisites": "None beyond the definitions; the paper proves only W<=(3/2)D."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Chardine's Conjecture 7.3: witnessed rises are at most descents (open)",
+     "statement": "A walk is a finite sequence of integers $u_0,\\dots,u_N$ with $u_{i+1}-u_i\\in\\{-1,1\\}$ for $0\\le i<N$. Step $t<N$ is an up-step if $u_{t+1}=u_t+1$ and a down-step if $u_{t+1}=u_t-1$. A time $0\\le s<t$ witnesses up-step $t$ if $u_t=u_s+1$ and $\\sum_{s\\le i<t}(u_i-u_s)=-1$. $W$ is the number of up-steps with at least one witness and $D$ the number of down-steps. Open question: is $W\\le D$ for every $N$ and every walk of length $N$?",
+     "motivation": "It would give the sharp growth results for Chardine's game and Recamán's sequence; the block words show $c=1$ cannot be improved.",
+     "credit": "Posed as Conjecture 7.3 by Chardine (arXiv:2612.03291); the note states it remains a separate open question.",
+     "contribution": "Known: $W\\le\\tfrac32D$ (this note), stronger bounds by AFTD and Kapre (e.g. $6/5$), and equality $W=D$ for all block concatenations. The case $c=1$ remains open."
+    },
+    "zh": {
+     "title": "Chardine 猜想 7.3：被见证的上升步数不超过下降步数（未解决）",
+     "statement": "行走是有限整数序列 $u_0,\\dots,u_N$，满足对 $0\\le i<N$ 有 $u_{i+1}-u_i\\in\\{-1,1\\}$。第 $t<N$ 步若 $u_{t+1}=u_t+1$ 为上升步，若 $u_{t+1}=u_t-1$ 为下降步。若 $u_t=u_s+1$ 且 $\\sum_{s\\le i<t}(u_i-u_s)=-1$，则时刻 $0\\le s<t$ 见证上升步 $t$。$W$ 为至少有一个见证者的上升步个数，$D$ 为下降步个数。开放问题：对每个 $N$ 及每个长度为 $N$ 的行走，是否都有 $W\\le D$？",
+     "motivation": "它将给出 Chardine 博弈与 Recamán 序列的尖锐增长结果；块字例子表明 $c=1$ 不可改进。",
+     "credit": "由 Chardine 在 arXiv:2612.03291 中作为猜想 7.3 提出；本文指出它仍是一个独立的未解问题。",
+     "contribution": "已知：$W\\le\\tfrac32D$（本文）、AFTD 与 Kapre 的更强界（如 $6/5$），以及块拼接上 $W=D$。$c=1$ 的情形仍未解决。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Open conjecture; no known proof.",
+     "zh": "开放猜想，尚无已知证明。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The note says the general inequality W<=D of Chardine's Conjecture 7.3 'remains a separate question' and proves only the 3/2 bound, so it is correctly an open question with source_form conjecture. The Lean statement (all N, all ±1 walks, Wcnt <= Dcnt) is exactly the c=1 case with the same definitions as c1."
+   },
+   "provenance": {
+    "whole_key": "9c2eb56bba76cb4e79baf22d37f26fa8f01d5e82d1cdc129d62353124112bb00",
+    "child_key": "ae4f2eaaa8c7850ce6d9ee0fc89c955a1d31433ec868d1cc7433611b6ad5331a",
+    "whole_proposal_sha256": "f6ec97be9ad3266342fdb571c961ff4147d3026fec21141679c79402874a44e6",
+    "whole_audit_sha256": "6d71ba76eb6d9dbaee57ea598e2958e29b40fe8a150859ba3ee56c0621a5bbc5",
+    "proposal_sha256": "0c71bfd83bc4fbb99a1ba9bde08e16dc9f83a8033f591c73fe1b077111e0ec05",
+    "audit_sha256": "68102ec82bf032f0cd0c1b0e958c592ac0e5e2874ffd4125f254cbac2645cc4a"
+   },
+   "source_form": "conjecture"
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Equivalence of finite-word, stationary-law and periodic formulations",
+   "reason": "not_formalizable_now: needs two-sided stationary sign processes, witnesses at unbounded distance, and limits of probabilities of witnessed rises, a measure-theoretic setup that cannot be stated faithfully as a short closed Lean proposition from Mathlib without substantial auxiliary development; it is also an equivalence transfer rather than a new bound."
+  }
+ ]
+}

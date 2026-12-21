@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "hagele-2026-refined-bmv-94-all-dimensions",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25466468-hagele-s-refined-bmv-lower-bound-and-equality-at-9-4",
+  "revision": "a913712dda22a3072d3da3563f937462037bd45f",
+  "tree": "820c264b3ad3db7c4f14dc7a329d3d5fe24018d1"
+ },
+ "archive_sha256": "962e436e840c12055bccdfa481e795e41f60b0f72cde89b5c17ea523084464e5",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9276, \"sha256\": \"962e436e840c12055bccdfa481e795e41f60b0f72cde89b5c17ea523084464e5\", \"url\": \"/api/v1/collected-papers/hagele-2026-refined-bmv-94-all-dimensions/files/source?version=2\"}, \"work\": \"hagele-2026-refined-bmv-94-all-dimensions\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-a2d2e5516d416f6fa8a08d24",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8032d170759bb395c4abe97107555c6b5928d165df8f9eeae4df190143f131de",
+    "bytes": 12465,
+    "locator": "quote_1: bytes 3157..3434 sha256 dea88b964d16b7a3da8a8b9b27181985ee2d6c110269f2e24c09581f001ad3f1"
+   },
+   "lean": "import Mathlib\n\n-- Source: word mean A_{n,m}(A,B) = (1/binom(n+m,m)) * sum over words with n letters a and m letters b of Tr w(A,B).\nnoncomputable def meanTrace (n m : ℕ) {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) : ℂ :=\n  (1 / ((n + m).choose m : ℂ)) *\n    ∑ w ∈ (Finset.univ.filter (fun w : Fin (n + m) → Bool =>\n        (Finset.univ.filter (fun i => w i = true)).card = m)),\n      Matrix.trace (List.ofFn (fun i => if w i then B else A)).prod\n\n-- spectral real power of a positive semidefinite matrix (\"defined spectrally, including at zero\")\nnoncomputable def mpow {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) (p : ℝ) : Matrix (Fin d) (Fin d) ℂ :=\n  cfc (fun x : ℝ => x ^ p) A\n\n-- Theorem 1: chain of inequalities, remainder ‖R‖_F^2/50 with R = A^{3/2} B (BA-AB) A^2,\n-- and equality between endpoints iff AB = BA.\nopen scoped ComplexOrder in\ndef wishpool_target_prop : Prop :=\n  ∀ (d : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ), A.PosSemidef → B.IsHermitian →\n    ((meanTrace 9 4 A B).re ≥ (Matrix.trace ((A ^ 3 * B) * (A ^ 2 * B) ^ 3)).re ∧\n     (Matrix.trace ((A ^ 3 * B) * (A ^ 2 * B) ^ 3)).re ≥ (Matrix.trace ((mpow A (9/4) * B) ^ 4)).re) ∧\n    ((meanTrace 9 4 A B).re - (Matrix.trace ((A ^ 3 * B) * (A ^ 2 * B) ^ 3)).re ≥\n      (Matrix.trace (Matrix.conjTranspose (mpow A (3/2) * B * (B * A - A * B) * A ^ 2) *\n        (mpow A (3/2) * B * (B * A - A * B) * A ^ 2))).re / 50) ∧\n    ((meanTrace 9 4 A B).re = (Matrix.trace ((mpow A (9/4) * B) ^ 4)).re ↔ A * B = B * A)\n",
+   "target_sha256": "c22cda03fd4ba66c4a6cdbb456f1c7db31502ccec81969caf422b4071f158177",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c22cda03fd4ba66c4a6cdbb456f1c7db31502ccec81969caf422b4071f158177",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:59:44.785184525Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A_{9,4}(A,B) = (1/715) sum over the 715 length-13 words w with nine a's and four b's of Tr w(A,B). Fractional powers of PSD matrices are spectral (including at 0). ||Z||_F^2 = Tr(Z^*Z) and R = A^{3/2} B (BA-AB) A^2.",
+     "domains": "d >= 1 any dimension; A, B complex d x d matrices; A positive semidefinite, B Hermitian.",
+     "quantifiers": "For all d, all A PSD and B Hermitian: the two inequalities hold, the first difference is at least ||R||_F^2/50, and (A_{9,4} = Tr((A^{9/4}B)^4)) iff AB=BA.",
+     "assumptions": "A is positive semidefinite, B is Hermitian. No further hypotheses.",
+     "conclusions": "A_{9,4}(A,B) >= Tr((A^3B)(A^2B)^3) >= Tr((A^{9/4}B)^4); A_{9,4}(A,B) - Tr((A^3B)(A^2B)^3) >= ||R||_F^2/50; equality between the endpoints A_{9,4} = Tr((A^{9/4}B)^4) iff AB=BA. All quantities are real (the mean is real for Hermitian inputs; Tr((A^{9/4}B)^4) is real).",
+     "boundaries": "Singular A allowed; equality case includes singular A; d=1 and commuting cases give equality (all quantities reduce to Tr(A^9B^4)).",
+     "nonvacuity": "Any commuting PSD/Hermitian pair, e.g. d=1, A=B=1, satisfies the hypotheses; non-commuting 2x2 examples give strict inequality.",
+     "why_useful": "Proves the (9,4) case of Hägele's conjectured refined BMV lower bound (L_{n,m}) in every finite dimension, previously known only in dimension at most two, and characterizes equality.",
+     "prerequisites": "Gram-matrix identity verified by integer computation (appendix, verify.py), trace Cauchy-Schwarz, cyclicity of the trace, strict monotonicity of t^{7/2}."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Refined BMV lower bound for nine A's and four B's, with remainder and equality case",
+     "statement": "For every dimension $d\\ge1$, every positive semidefinite $A$ and Hermitian $B$ ($d\\times d$ complex), let $\\mathcal A_{9,4}(A,B)=\\frac1{715}\\sum_w \\operatorname{Tr}\\,w(A,B)$, the sum over the 715 words $w$ of length 13 with nine $A$'s and four $B$'s. Fractional powers of PSD matrices are spectral. Then $\\mathcal A_{9,4}(A,B)\\ge \\operatorname{Tr}\\big((A^3B)(A^2B)^3\\big)\\ge \\operatorname{Tr}\\big((A^{9/4}B)^4\\big)$; moreover $\\mathcal A_{9,4}(A,B)-\\operatorname{Tr}((A^3B)(A^2B)^3)\\ge \\|R\\|_F^2/50$ where $R=A^{3/2}B(BA-AB)A^2$ and $\\|Z\\|_F^2=\\operatorname{Tr}(Z^*Z)$; and $\\mathcal A_{9,4}(A,B)=\\operatorname{Tr}((A^{9/4}B)^4)$ if and only if $AB=BA$.",
+     "motivation": "The BMV-type question compares the average trace over all words with prescribed numbers of two letters to the trace of a single ordered product; Hägele conjectured a refined lower bound $(L_{n,m})$ for this. The (9,4) case was previously known only in dimension at most two.",
+     "credit": "Proved by the paper's authors (Ma and Zhang). It proves the (9,4) case of Hägele's conjectured lower bound, building on Hägele's conjecture and his Theorem 2 (dimension at most 2) and the authors' earlier (8,4) work.",
+     "contribution": "The proof establishes a Gram-matrix identity for the stronger comparison $(E_{n,m})$, verified by integer computation. A square extracted from the identity yields the remainder $\\|R\\|_F^2/50$. Trace Cauchy–Schwarz, cyclicity of the trace and strict monotonicity of $t^{7/2}$ then give the chain and the equality case, which holds exactly for commuting pairs."
+    },
+    "zh": {
+     "title": "九个A四个B的精细BMV下界:余项与等号情形",
+     "statement": "对任意维数 $d\\ge1$、任意 $d\\times d$ 复半正定矩阵 $A$ 与 Hermite 矩阵 $B$,令 $\\mathcal A_{9,4}(A,B)=\\frac1{715}\\sum_w \\operatorname{Tr}\\,w(A,B)$,其中求和遍历含九个 $A$ 和四个 $B$ 的 715 个长度为 13 的词 $w$(半正定矩阵的分数次幂按谱定义)。则 $\\mathcal A_{9,4}(A,B)\\ge \\operatorname{Tr}\\big((A^3B)(A^2B)^3\\big)\\ge \\operatorname{Tr}\\big((A^{9/4}B)^4\\big)$;并且 $\\mathcal A_{9,4}(A,B)-\\operatorname{Tr}((A^3B)(A^2B)^3)\\ge \\|R\\|_F^2/50$,其中 $R=A^{3/2}B(BA-AB)A^2$,$\\|Z\\|_F^2=\\operatorname{Tr}(Z^*Z)$;且 $\\mathcal A_{9,4}(A,B)=\\operatorname{Tr}((A^{9/4}B)^4)$ 当且仅当 $AB=BA$。",
+     "motivation": "BMV 型问题把含指定个数两种字母的所有词的平均迹与单个有序乘积的迹作比较;Hägele 猜想了一个精细下界 $(L_{n,m})$。(9,4) 情形此前仅在维数不超过 2 时已知。",
+     "credit": "由本文作者 Ma 与 Zhang 证明。这是 Hägele 所猜下界的 (9,4) 情形,建立在 Hägele 的猜想及其定理 2(维数至多为 2)和作者早先的 (8,4) 工作之上。",
+     "contribution": "证明为更强的比较 $(E_{n,m})$ 建立了 Gram 矩阵恒等式(通过整数计算验证),并从中提取一个平方项得到余项 $\\|R\\|_F^2/50$。再利用迹的 Cauchy–Schwarz 不等式、迹的循环性和 $t^{7/2}$ 的严格单调性得到不等式链及等号情形,等号恰在可交换对时成立。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The central theorem; the other two results follow from it, and its statement is self-contained.",
+     "zh": "核心定理,其余两个结果由其推出,且表述自足。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "meanTrace 9 4 sums over Bool-words of length 13 with exactly four trues (B) and nine falses (A), divided by choose 13 4 = 715, and takes the trace of the ordered product. This is the source's A_{9,4}. The Lean statement quantifies over all d, A PSD and B Hermitian. It states the chain A_{9,4} >= Tr((A^3B)(A^2B)^3) >= Tr((A^{9/4}B)^4), the remainder bound with R = A^{3/2}B(BA-AB)A^2 and ||R||_F^2 = Re Tr(R^*R), and the iff for equality of the endpoints with AB=BA. These match Theorem 1 exactly. Spectral real powers via cfc are correct for PSD A, including 0^p = 0 for p > 0. Taking real parts is harmless because the quantities are real. The statement is non-vacuous, since commuting pairs satisfy the hypotheses."
+   },
+   "provenance": {
+    "whole_key": "235c8f708ef8d8e4136a01214753ded52f7bd67c58c8c9493c240663cb412082",
+    "child_key": "b8726f8a8d702ab1729ecbf13b74e4d54501451d8978e7539437cfb6d4ccbcb5",
+    "whole_proposal_sha256": "68c5205a18fd4a875c3a8dd9643a199fe319dad5468b063ba85d5ecdcf0b8e3e",
+    "whole_audit_sha256": "73418bb8e590aa031212330eb298b9ef8cca973d61997c50d43568c00fff4a5b",
+    "proposal_sha256": "e367f7ae3b5f47b5a784336c714dc6b2daeeb6de8f8eef6f59e6d666376a56c5",
+    "audit_sha256": "28ee725bf25929103f5f1e6986d27ec69daf3882594dd10411960e8d1effeb49"
+   }
+  },
+  {
+   "id": "direct-fee894055d6e5be2ed761222",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8032d170759bb395c4abe97107555c6b5928d165df8f9eeae4df190143f131de",
+    "bytes": 12465,
+    "locator": "quote_1: bytes 5876..6021 sha256 97c0c955d7e158dd5049815fdf635a2f8d3452c952e55494df5e27fb3e9f03d2"
+   },
+   "lean": "import Mathlib\n\n-- Source: word mean A_{n,m}(A,B) = (1/binom(n+m,m)) * sum over words with n letters a and m letters b of Tr w(A,B).\nnoncomputable def meanTrace (n m : ℕ) {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) : ℂ :=\n  (1 / ((n + m).choose m : ℂ)) *\n    ∑ w ∈ (Finset.univ.filter (fun w : Fin (n + m) → Bool =>\n        (Finset.univ.filter (fun i => w i = true)).card = m)),\n      Matrix.trace (List.ofFn (fun i => if w i then B else A)).prod\n\n-- matrix exponential of a Hermitian matrix, defined spectrally\nnoncomputable def mexp {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=\n  cfc Real.exp H\n\n-- Corollary 1 and its letter swap: A_{9,4}(e^H,e^K) >= Tr e^{9H+4K}, A_{4,9}(e^H,e^K) >= Tr e^{4H+9K},\n-- each with equality exactly when HK = KH.\ndef wishpool_target_prop : Prop :=\n  ∀ (d : ℕ) (H K : Matrix (Fin d) (Fin d) ℂ), H.IsHermitian → K.IsHermitian →\n    ((meanTrace 9 4 (mexp H) (mexp K)).re ≥ (Matrix.trace (mexp ((9 : ℂ) • H + (4 : ℂ) • K))).re ∧\n      ((meanTrace 9 4 (mexp H) (mexp K)).re = (Matrix.trace (mexp ((9 : ℂ) • H + (4 : ℂ) • K))).re ↔\n        H * K = K * H)) ∧\n    ((meanTrace 4 9 (mexp H) (mexp K)).re ≥ (Matrix.trace (mexp ((4 : ℂ) • H + (9 : ℂ) • K))).re ∧\n      ((meanTrace 4 9 (mexp H) (mexp K)).re = (Matrix.trace (mexp ((4 : ℂ) • H + (9 : ℂ) • K))).re ↔\n        H * K = K * H))\n",
+   "target_sha256": "7feaae52da100d7a15bd15a8e9ce4a03cb44d304b20f159c7d5da8a7c4d47194",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "7feaae52da100d7a15bd15a8e9ce4a03cb44d304b20f159c7d5da8a7c4d47194",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:59:52.536887330Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A_{n,m} the word mean (1/binom(n+m,m)) times the sum of traces over words with n a's and m b's. Matrix exponential of Hermitian matrices (spectral). The letter swap is A_{4,9}(e^H,e^K) >= Tr e^{4H+9K}, equal to A_{9,4}(e^K,e^H) >= Tr e^{9K+4H}.",
+     "domains": "d >= 1; H, K Hermitian d x d complex matrices.",
+     "quantifiers": "For all d and all Hermitian H, K, both bounds hold, each with equality iff HK=KH.",
+     "assumptions": "H, K Hermitian.",
+     "conclusions": "A_{9,4}(e^H,e^K) >= Tr(e^{9H+4K}) and A_{4,9}(e^H,e^K) >= Tr(e^{4H+9K}); equality in either iff HK=KH.",
+     "boundaries": "Commuting H,K give equality; H=K=0 included.",
+     "nonvacuity": "Hermitian pairs exist in every dimension, e.g. H=K=0 (equality) and noncommuting 2x2 pairs.",
+     "why_useful": "Resolves the (9,4) exponential lower bound that Hägele listed as open (Open Quantum Problems no. 40) and its reversed bidegree.",
+     "prerequisites": "Theorem 1 (first claim) applied to A=e^H, B=e^K; Hägele's Lemma 2 (Araki-Lieb-Thirring plus Lie-Trotter); strictness via the equality case of Theorem 1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Exponential form of the (9,4) bound",
+     "statement": "For all $d$ and Hermitian $d\\times d$ matrices $H,K$ (matrix exponentials spectral), $\\mathcal A_{9,4}(e^H,e^K)\\ge \\operatorname{Tr}\\,e^{9H+4K}$ and, for the letter swap, $\\mathcal A_{4,9}(e^H,e^K)\\ge \\operatorname{Tr}\\,e^{4H+9K}$, where $\\mathcal A_{n,m}=\\binom{n+m}{m}^{-1}\\sum_w\\operatorname{Tr}\\,w$ over words with $n$ copies of the first letter and $m$ of the second. Each bound holds with equality if and only if $HK=KH$.",
+     "motivation": "This is the exponential form of the BMV-type bound; Hägele listed the (9,4) exponential lower bound as open (Open Quantum Problems no. 40).",
+     "credit": "Proved by the paper's authors (Ma and Zhang) from their Theorem 1 and Hägele's Lemma 2.",
+     "contribution": "Apply the first inequality of Theorem 1 with $A=e^H$, $B=e^K$ and combine it with Hägele's Lemma 2 (Araki–Lieb–Thirring plus Lie–Trotter) to reach $\\operatorname{Tr}\\,e^{9H+4K}$. Strictness off the commuting case comes from the equality case of Theorem 1."
+    },
+    "zh": {
+     "title": "(9,4)界的指数形式",
+     "statement": "对任意 $d$ 与 Hermite 矩阵 $H,K$(矩阵指数按谱定义),$\\mathcal A_{9,4}(e^H,e^K)\\ge \\operatorname{Tr}\\,e^{9H+4K}$,且交换字母后 $\\mathcal A_{4,9}(e^H,e^K)\\ge \\operatorname{Tr}\\,e^{4H+9K}$,其中 $\\mathcal A_{n,m}=\\binom{n+m}{m}^{-1}\\sum_w\\operatorname{Tr}\\,w$,求和遍历含 $n$ 个第一字母和 $m$ 个第二字母的词。两个不等式取等号当且仅当 $HK=KH$。",
+     "motivation": "这是 BMV 型界的指数形式;Hägele 曾将 (9,4) 指数下界列为未解决问题(Open Quantum Problems 第 40 题)。",
+     "credit": "由本文作者 Ma 与 Zhang 借助其定理 1 和 Hägele 的引理 2 证明。",
+     "contribution": "取 $A=e^H$、$B=e^K$ 应用定理 1 的第一个不等式,再结合 Hägele 的引理 2(Araki–Lieb–Thirring 与 Lie–Trotter)得到 $\\operatorname{Tr}\\,e^{9H+4K}$。非交换时的严格不等式来自定理 1 的等号情形。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Short deduction from c1 but needs the matrix-exponential machinery.",
+     "zh": "由 c1 简短推出,但需要矩阵指数相关工具。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-a2d2e5516d416f6fa8a08d24"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "mexp is the spectral exponential of Hermitian matrices. The statement gives A_{9,4}(e^H,e^K) >= Tr e^{9H+4K} with equality iff HK=KH, and the letter swap A_{4,9}(e^H,e^K) >= Tr e^{4H+9K} with the same equality criterion. This is the source's swap, since A_{9,4}(e^K,e^H) = A_{4,9}(e^H,e^K) by symmetry of the word set under exchanging letters, and the weights 4H+9K follow. The hypotheses are Hermitian H,K for all d, as in the corollary. Taking real parts is harmless."
+   },
+   "provenance": {
+    "whole_key": "235c8f708ef8d8e4136a01214753ded52f7bd67c58c8c9493c240663cb412082",
+    "child_key": "9f5240663e04f237c53091658b20c4a2a878574ad0c7f297ff9c11daa65693ca",
+    "whole_proposal_sha256": "68c5205a18fd4a875c3a8dd9643a199fe319dad5468b063ba85d5ecdcf0b8e3e",
+    "whole_audit_sha256": "73418bb8e590aa031212330eb298b9ef8cca973d61997c50d43568c00fff4a5b",
+    "proposal_sha256": "0b11a1a91fd6ce4b3357b03976ccfd9ee28b4ce35cf75074776de19f94ee1415",
+    "audit_sha256": "ab65367a6b43cbd772cc81482454380ea21f384eca405415d3189fcdecaad0a7"
+   }
+  },
+  {
+   "id": "direct-963f2dd2d39ec686e7572feb",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "8032d170759bb395c4abe97107555c6b5928d165df8f9eeae4df190143f131de",
+    "bytes": 12465,
+    "locator": "quote_1: bytes 6483..6663 sha256 8a1c250ce9f4096e63ef60206be83d0b1dd589449d6faff5ef1b1eaf1a9556e2"
+   },
+   "lean": "import Mathlib\n\n-- Source: word mean A_{n,m}(A,B) = (1/binom(n+m,m)) * sum over words with n letters a and m letters b of Tr w(A,B).\nnoncomputable def meanTrace (n m : ℕ) {d : ℕ} (A B : Matrix (Fin d) (Fin d) ℂ) : ℂ :=\n  (1 / ((n + m).choose m : ℂ)) *\n    ∑ w ∈ (Finset.univ.filter (fun w : Fin (n + m) → Bool =>\n        (Finset.univ.filter (fun i => w i = true)).card = m)),\n      Matrix.trace (List.ofFn (fun i => if w i then B else A)).prod\n\n-- spectral real power of a positive semidefinite matrix\nnoncomputable def mpow {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) (p : ℝ) : Matrix (Fin d) (Fin d) ℂ :=\n  cfc (fun x : ℝ => x ^ p) A\n\n-- Corollary 2: A_{4,9}(A,B) (four A's, nine B's) >= Tr((A^{4/9} B)^9), equality iff AB = BA.\nopen scoped ComplexOrder in\ndef wishpool_target_prop : Prop :=\n  ∀ (d : ℕ) (A B : Matrix (Fin d) (Fin d) ℂ), A.PosSemidef → B.PosSemidef →\n    (meanTrace 4 9 A B).re ≥ (Matrix.trace ((mpow A (4/9) * B) ^ 9)).re ∧\n    ((meanTrace 4 9 A B).re = (Matrix.trace ((mpow A (4/9) * B) ^ 9)).re ↔ A * B = B * A)\n",
+   "target_sha256": "c5d1a427309043cf2c25d3db00943f4827418e9f37040b0e71b3e8066c63f0a9",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "c5d1a427309043cf2c25d3db00943f4827418e9f37040b0e71b3e8066c63f0a9",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:59:59.827195333Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A_{4,9}(A,B) = (1/715) sum over length-13 words with four A's and nine B's of Tr w(A,B). Fractional powers spectral.",
+     "domains": "d >= 1; A, B positive semidefinite complex d x d matrices.",
+     "quantifiers": "For all d and all PSD A, B: inequality holds, and equality iff AB=BA.",
+     "assumptions": "A, B positive semidefinite.",
+     "conclusions": "A_{4,9}(A,B) >= Tr((A^{4/9}B)^9), with equality iff AB=BA.",
+     "boundaries": "Singular A or B allowed; commuting pairs give equality.",
+     "nonvacuity": "A=B=I (or any commuting PSD pair) satisfies hypotheses with equality; noncommuting PSD pairs exist in d>=2.",
+     "why_useful": "Gives the (4,9) case of Hägele's refined BMV lower bound in every dimension.",
+     "prerequisites": "Theorem 1 with letters swapped, Araki-Lieb-Thirring inequality, simultaneous diagonalization for commuting converse."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Reversed bidegree (4,9) refined BMV bound",
+     "statement": "For all $d$ and positive semidefinite $d\\times d$ matrices $A,B$, let $\\mathcal A_{4,9}(A,B)=\\frac1{715}\\sum_w\\operatorname{Tr}\\,w(A,B)$ over the 715 words of length 13 with four $A$'s and nine $B$'s. Then $\\mathcal A_{4,9}(A,B)\\ge\\operatorname{Tr}\\big((A^{4/9}B)^9\\big)$, with equality if and only if $AB=BA$.",
+     "motivation": "It gives the (4,9) case of Hägele's refined lower bound in every dimension, complementing the (9,4) case.",
+     "credit": "Proved by the paper's authors (Ma and Zhang), from Theorem 1 and the Araki–Lieb–Thirring inequality as in Hägele's Lemma 2.",
+     "contribution": "Theorem 1 is applied with the letters swapped, and the Araki–Lieb–Thirring inequality converts the resulting product trace into the stated form. The converse of the equality case uses simultaneous diagonalization of commuting pairs."
+    },
+    "zh": {
+     "title": "反向次数 (4,9) 的精细 BMV 下界",
+     "statement": "对任意 $d$ 与 $d\\times d$ 半正定矩阵 $A,B$,令 $\\mathcal A_{4,9}(A,B)=\\frac1{715}\\sum_w\\operatorname{Tr}\\,w(A,B)$,求和遍历含四个 $A$ 和九个 $B$ 的 715 个长度为 13 的词。则 $\\mathcal A_{4,9}(A,B)\\ge\\operatorname{Tr}\\big((A^{4/9}B)^9\\big)$,等号当且仅当 $AB=BA$。",
+     "motivation": "它在任意维数下给出 Hägele 精细下界的 (4,9) 情形,补充 (9,4) 情形。",
+     "credit": "由本文作者 Ma 与 Zhang 借助定理 1 及 Hägele 引理 2 中的 Araki–Lieb–Thirring 不等式证明。",
+     "contribution": "将字母交换后应用定理 1,再用 Araki–Lieb–Thirring 不等式把所得乘积的迹转化为所述形式。等号情形的逆命题用可交换对的同时对角化。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Depends on c1 plus a further Araki–Lieb–Thirring step and equality analysis.",
+     "zh": "依赖 c1,并需额外的 Araki–Lieb–Thirring 步骤与等号分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-a2d2e5516d416f6fa8a08d24"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "meanTrace 4 9 A B counts words with four A's and nine B's, normalized by choose 13 9 = 715, which is the source's A_{4,9}. The conclusion is A_{4,9}(A,B) >= Tr((A^{4/9}B)^9), with equality iff AB=BA, for all PSD A,B in every dimension d. The fractional power is spectral, and 4/9 is elaborated as a real exponent. This matches the corollary's statement, including the singular cases the source allows."
+   },
+   "provenance": {
+    "whole_key": "235c8f708ef8d8e4136a01214753ded52f7bd67c58c8c9493c240663cb412082",
+    "child_key": "90a509195abc7c1fb65240e7766ae39b44131d97fe145857850b604f1d421f2d",
+    "whole_proposal_sha256": "68c5205a18fd4a875c3a8dd9643a199fe319dad5468b063ba85d5ecdcf0b8e3e",
+    "whole_audit_sha256": "73418bb8e590aa031212330eb298b9ef8cca973d61997c50d43568c00fff4a5b",
+    "proposal_sha256": "8043d5701cd1759d0ab59f20c014036b2389fae5cbd7ccccd6acd038883c5380",
+    "audit_sha256": "75a87014baedc84535a0c5e40417ce932d7f87c7d78122d6be1b14592780d8a6"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
