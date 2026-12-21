@@ -1,0 +1,520 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "akhmet-tilessov-alpha-unpredictable-average",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25464463-joint-cesaro-limit-sets-extend-the-examples-of-markov-and-levitan-answering",
+  "revision": "612277fd6503865f0ddbd58d4ece16b2d6427a72",
+  "tree": "0272e199e394c95914d87d9f56dd698ac7381548"
+ },
+ "archive_sha256": "009e00186c3f5859fa08f58c73ee91414f221bcb9605acc6d5b3eea1b4e6fd8d",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25464463\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25464464\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 10968, \"sha256\": \"009e00186c3f5859fa08f58c73ee91414f221bcb9605acc6d5b3eea1b4e6fd8d\", \"url\": \"/api/v1/collected-papers/akhmet-tilessov-alpha-unpredictable-average/files/source?version=1\"}, \"work\": \"akhmet-tilessov-alpha-unpredictable-average\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-ca67f8514e7e4c5138cb63cb",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "55feb67d6ec7f7ed738c4ee9a0be1af6ef3312e221fd4ad85a5c1a1b8ad6d973",
+    "bytes": 23924,
+    "locator": "quote_1: bytes 3583..4027 sha256 2517ac1dac1afd99dce26d2ac200001eb1ee9dd2bbe3ba4176e2eaee1a4db73d"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology MeasureTheory\n\n/-- Source: alpha unpredictable (AT Defs 1,2 as recalled in the note): bounded, uniformly\ncontinuous, strictly increasing return shifts `t n → ∞` with uniform convergence of\n`f(· + t n)` to `f` on bounded intervals, and separation (sep) along the same shifts. -/\ndef AUWith (f : ℝ → ℝ) (t : ℕ → ℝ) : Prop :=\n  (∃ C : ℝ, ∀ x, |f x| ≤ C) ∧ UniformContinuous f ∧ StrictMono t ∧\n  Tendsto t atTop atTop ∧\n  (∀ R : ℝ, 0 < R →\n    TendstoUniformlyOn (fun n x => f (x + t n)) f atTop (Set.Icc (-R) R)) ∧\n  ∃ s : ℕ → ℝ, StrictMono s ∧ Tendsto s atTop atTop ∧\n    ∃ ε : ℝ, 0 < ε ∧ ∃ δ : ℝ, 0 < δ ∧\n      ∀ n : ℕ, ∀ x ∈ Set.Icc (s n) (s n + δ), ε < |f (x + t n) - f x|\n\ndef AU (f : ℝ → ℝ) : Prop := ∃ t : ℕ → ℝ, AUWith f t\n\n/-- `A_f(T) = (1/T) ∫_0^T f`. -/\nnoncomputable def Aavg (f : ℝ → ℝ) (T : ℝ) : ℝ := (1 / T) * ∫ x in (0:ℝ)..T, f x\n/-- `B_f(T) = (1/T) ∫_{-T}^0 f`. -/\nnoncomputable def Bavg (f : ℝ → ℝ) (T : ℝ) : ℝ := (1 / T) * ∫ x in (-T)..0, f x\n\n/-- Set of subsequential limits as `T → ∞` of `T ↦ (g₁ T, g₂ T)`. -/\ndef limSet (g : ℝ → ℝ × ℝ) : Set (ℝ × ℝ) :=\n  {z | ∃ T : ℕ → ℝ, Tendsto T atTop atTop ∧ Tendsto (fun n => g (T n)) atTop (𝓝 z)}\n\n/-- `K_f`: subsequential limits of `(A_f(T), B_f(T))`. -/\ndef Kf (f : ℝ → ℝ) : Set (ℝ × ℝ) := limSet (fun T => (Aavg f T, Bavg f T))\n\ndef unitSq : Set (ℝ × ℝ) := Set.Icc (0:ℝ) 1 ×ˢ Set.Icc (0:ℝ) 1\n\n/-- translation hull: closure of translates for uniform convergence on compacta. -/\ndef hull (f : ℝ → ℝ) : Set (ℝ → ℝ) :=\n  {g | ∀ T : ℝ, 0 < T → ∀ ε : ℝ, 0 < ε → ∃ r : ℝ, ∀ t : ℝ, |t| ≤ T → |g t - f (t + r)| < ε}\n\n/-- Properties of the functions of the Theorem, apart from the limit set, hull and parity. -/\ndef ThmClass (f : ℝ → ℝ) : Prop :=\n  ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f ∧ (∀ x, f x ∈ Set.Icc (0:ℝ) 1) ∧\n  (∀ j : ℕ, ∃ C : ℝ, ∀ x, |iteratedDeriv j f x| ≤ C) ∧ AU f ∧\n  (∀ L : ℝ, ∃ a : ℝ, 0 < a ∧ (∀ x ∈ Set.Icc a (a + L), f x = 0)) ∧\n  (∀ L : ℝ, ∃ a : ℝ, 0 < a ∧ (∀ x ∈ Set.Icc a (a + L), f x = 1))\n\ndef wishpool_target_prop : Prop :=\n  (∀ f : ℝ → ℝ, Continuous f → (∀ x, f x ∈ Set.Icc (0:ℝ) 1) →\n      IsCompact (Kf f) ∧ IsConnected (Kf f) ∧ Kf f ⊆ unitSq) ∧\n  ∃ H : Set (ℝ → ℝ), ∀ K : Set (ℝ × ℝ), IsCompact K → IsConnected K → K ⊆ unitSq →\n    ∃ f : ℝ → ℝ, ThmClass f ∧ Kf f = K ∧ hull f = H ∧\n      (K ⊆ {z : ℝ × ℝ | z.1 = z.2} → ∀ x, f (-x) = f x)\n",
+   "target_sha256": "4d4a9c0cb5e54c12ef4900d50b27760b0b5f0243d265db3f9ed6bad5ace911dc",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4d4a9c0cb5e54c12ef4900d50b27760b0b5f0243d265db3f9ed6bad5ace911dc",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:55:36.067686175Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A_f(T)=(1/T)\\int_0^T f, B_f(T)=(1/T)\\int_{-T}^0 f. K_f is the set of subsequential limits of (A_f(T),B_f(T)) as T->infinity. f is alpha unpredictable if bounded, uniformly continuous, and there exist strictly increasing real sequences t_n,s_n -> +infinity and eps_0,delta>0 with f(.+t_n)->f uniformly on every bounded interval and |f(t+t_n)-f(t)|>eps_0 for s_n<=t<=s_n+delta, every n (same shifts t_n in both). The translation hull of f is the closure of {f(.+r)} for uniform convergence on compact intervals.",
+     "domains": "f: R->[0,1] continuous (first part) or C^infinity (existence part); K subset of [0,1]^2; T real, T->infinity.",
+     "quantifiers": "(i) For all continuous f:R->[0,1], K_f is a nonempty compact connected subset of [0,1]^2. (ii) There is one translation hull H such that for every nonempty compact connected K subset of [0,1]^2 there is f in C^infinity(R,[0,1]), alpha unpredictable, all derivatives bounded, with plateaux at 0 and at 1 of every positive length at positive times, K_f=K, and hull(f)=H; if K lies on the diagonal f can be even.",
+     "assumptions": "None beyond continuity/range of f in (i); K nonempty compact connected in [0,1]^2 in (ii).",
+     "conclusions": "The possible K_f are exactly the nonempty compact connected subsets of the unit square, each realized by smooth alpha-unpredictable functions with bounded derivatives and long plateaux at both 0 and 1, all generating a common translation hull; evenness for diagonal K.",
+     "boundaries": "Singleton K (convergence of both averages) and non-path-connected K are included; the diagonal case gives even f; plateaux are required at positive times with arbitrarily long length.",
+     "nonvacuity": "The proof constructs f explicitly from binary sequences with prescribed prefix frequencies smoothed by a compactly supported kernel; e.g. K=[0,1]^2 or the diagonal give genuine examples.",
+     "why_useful": "Shows that alpha-unpredictable functions need not have forward or symmetric means, negatively answering the open question of Akhmet and Tilessov, in the strongest form.",
+     "prerequisites": "Continuity/boundedness argument for K_f; construction of two binary words with prescribed prefix frequency paths along a chain of targets in K; smoothing by an even C^infinity kernel supported in [-1/4,1/4]; returns by finite-word recurrence; separation from occurrences of 0^{t_n}1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Joint limit sets of forward and backward averages: every continuum in the unit square occurs",
+     "statement": "For continuous $f:\\mathbb R\\to[0,1]$ let $A_f(T)=\\frac1T\\int_0^T f$, $B_f(T)=\\frac1T\\int_{-T}^0 f$, and let $K_f$ be the set of subsequential limits of $(A_f(T),B_f(T))$ as $T\\to\\infty$. A function $f$ is alpha unpredictable if it is bounded, uniformly continuous, and there are strictly increasing real sequences $t_n,s_n\\to+\\infty$ and $\\varepsilon_0,\\delta>0$ with $f(\\cdot+t_n)\\to f$ uniformly on every bounded interval and $|f(t+t_n)-f(t)|>\\varepsilon_0$ for $s_n\\le t\\le s_n+\\delta$, for every $n$ (the same shifts $t_n$ serve for return and separation). The translation hull of $f$ is the closure of $\\{f(\\cdot+r)\\}$ for uniform convergence on compact intervals. (i) For every continuous $f:\\mathbb R\\to[0,1]$, $K_f$ is a nonempty compact connected subset of $[0,1]^2$. (ii) There is one translation hull $H$ such that for every nonempty compact connected $K\\subseteq[0,1]^2$ there is a $C^\\infty$ alpha-unpredictable $f:\\mathbb R\\to[0,1]$ with all derivatives bounded, with plateaux where $f=0$ and where $f=1$ of every positive length at positive times, with $K_f=K$ and hull$(f)=H$. If $K$ lies on the diagonal, $f$ can be chosen even.",
+     "motivation": "Akhmet and Tilessov asked whether every alpha-unpredictable function has an average. The theorem shows the answer is negative in the strongest possible form, for both forward and backward averages.",
+     "credit": "Haobo Ma and Wenlin Zhang prove this. It answers the open question of Akhmet and Tilessov (Mathematics 14, 3391, §3, Remark 1) on whether alpha-unpredictable functions have averages, and relates to earlier counterexamples of Markov, Levitan and Keller.",
+     "contribution": "The proof builds $f$ from two binary words with prescribed prefix-frequency paths running along a chain of targets in $K$, smoothed by an even $C^\\infty$ kernel supported in $[-1/4,1/4]$. Finite-word recurrence gives the returns, and occurrences of $0^{t_n}1$ give the separation. Part (i) is a continuity and boundedness argument."
+    },
+    "zh": {
+     "title": "前向与后向平均的联合极限集:单位正方形中的每个连续统都能出现",
+     "statement": "对连续函数 $f:\\mathbb R\\to[0,1]$,记 $A_f(T)=\\frac1T\\int_0^T f$,$B_f(T)=\\frac1T\\int_{-T}^0 f$,并令 $K_f$ 为 $(A_f(T),B_f(T))$ 当 $T\\to\\infty$ 时的子列极限集。函数 $f$ 称为 alpha 不可预测的,若它有界、一致连续,且存在严格递增的实数列 $t_n,s_n\\to+\\infty$ 及 $\\varepsilon_0,\\delta>0$,使 $f(\\cdot+t_n)$ 在每个有界区间上一致收敛于 $f$,并且对每个 $n$,当 $s_n\\le t\\le s_n+\\delta$ 时 $|f(t+t_n)-f(t)|>\\varepsilon_0$(回归与分离使用相同的平移 $t_n$)。$f$ 的平移包是 $\\{f(\\cdot+r)\\}$ 在紧区间上一致收敛拓扑下的闭包。(i) 对每个连续 $f:\\mathbb R\\to[0,1]$,$K_f$ 是 $[0,1]^2$ 的非空紧连通子集。(ii) 存在同一个平移包 $H$,使得对 $[0,1]^2$ 的每个非空紧连通子集 $K$,都有 $C^\\infty$ 的 alpha 不可预测函数 $f:\\mathbb R\\to[0,1]$,其所有导数有界,在正时间处有任意正长度的 $f=0$ 平台与 $f=1$ 平台,且 $K_f=K$、hull$(f)=H$。若 $K$ 在对角线上,则 $f$ 可取为偶函数。",
+     "motivation": "Akhmet 与 Tilessov 问是否每个 alpha 不可预测函数都有平均值。该定理以最强形式给出否定回答,对前向与后向平均同时成立。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Akhmet 与 Tilessov(Mathematics 14, 3391, §3, 注记 1)关于 alpha 不可预测函数是否存在平均值的公开问题,并与 Markov、Levitan 和 Keller 的早期反例相关。",
+     "contribution": "证明由两个二进制序列构造 $f$:其前缀频率沿 $K$ 中的一串目标点变化,再用支撑在 $[-1/4,1/4]$ 的偶 $C^\\infty$ 核光滑化。有限词的回归给出返回性,词 $0^{t_n}1$ 的出现给出分离。第 (i) 部分是连续性与有界性论证。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem, with a long symbolic construction.",
+     "zh": "这是主定理,含较长的符号动力学构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The previous blocking issue is resolved: smoothness is now `ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f`, i.e. C^∞ (not analytic), so ThmClass with plateaux at 0 and 1 is satisfiable. Part (i) (compact, connected (hence nonempty), inside the unit square for every continuous [0,1]-valued f), the AUWith encoding (same shifts t_n for return and separation, strictly increasing, uniform convergence on [-R,R]), the hull as closure of translates in the compact-uniform topology, the common H chosen before K, hull f = H, bounded derivatives, plateaux of every length at positive times, and evenness for diagonal K all match the theorem. Nonvacuous and not trivially true."
+   },
+   "provenance": {
+    "whole_key": "ddd464a5964a471a0cd5347371be5841e678d9743ed25205eab1fe075ab79c1e",
+    "child_key": "abfa2e98ebffe9801a5582990e5fadf308a3b7517ec25ef3a85bc29f332a0e22",
+    "whole_proposal_sha256": "511f99c720dd9dbe1edaef99dca162b25e3b61998e6531161ddb2861e62acadf",
+    "whole_audit_sha256": "34cbc923728df10cc81340a5acfff2e03809a55b11130457e26d8447b6d3c879",
+    "proposal_sha256": "52f2b6c0779efebdb627961384530a8942f2725b30e145ffed53e53196f7a0f5",
+    "audit_sha256": "e3673ac3732280e3e5c2cd07081b9bf241127b04a9247e5c1ea4f9d3b1c585c6"
+   }
+  },
+  {
+   "id": "direct-3b64b90eb188b36641beb211",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "55feb67d6ec7f7ed738c4ee9a0be1af6ef3312e221fd4ad85a5c1a1b8ad6d973",
+    "bytes": 23924,
+    "locator": "quote_1: bytes 13866..14197 sha256 5ede0f08baee6ccf26ad7e10135b67e44bc12ae9f9f0ba8405d98ad57ef5f83d"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology MeasureTheory\n\n/-- Source: alpha unpredictable (AT Defs 1,2 as recalled in the note): bounded, uniformly\ncontinuous, strictly increasing return shifts `t n → ∞` with uniform convergence of\n`f(· + t n)` to `f` on bounded intervals, and separation (sep) along the same shifts. -/\ndef AUWith (f : ℝ → ℝ) (t : ℕ → ℝ) : Prop :=\n  (∃ C : ℝ, ∀ x, |f x| ≤ C) ∧ UniformContinuous f ∧ StrictMono t ∧\n  Tendsto t atTop atTop ∧\n  (∀ R : ℝ, 0 < R →\n    TendstoUniformlyOn (fun n x => f (x + t n)) f atTop (Set.Icc (-R) R)) ∧\n  ∃ s : ℕ → ℝ, StrictMono s ∧ Tendsto s atTop atTop ∧\n    ∃ ε : ℝ, 0 < ε ∧ ∃ δ : ℝ, 0 < δ ∧\n      ∀ n : ℕ, ∀ x ∈ Set.Icc (s n) (s n + δ), ε < |f (x + t n) - f x|\n\ndef AU (f : ℝ → ℝ) : Prop := ∃ t : ℕ → ℝ, AUWith f t\n\n/-- `A_f(T) = (1/T) ∫_0^T f`. -/\nnoncomputable def Aavg (f : ℝ → ℝ) (T : ℝ) : ℝ := (1 / T) * ∫ x in (0:ℝ)..T, f x\n/-- `B_f(T) = (1/T) ∫_{-T}^0 f`. -/\nnoncomputable def Bavg (f : ℝ → ℝ) (T : ℝ) : ℝ := (1 / T) * ∫ x in (-T)..0, f x\n/-- `S_f(T) = (A_f(T)+B_f(T))/2`. -/\nnoncomputable def Savg (f : ℝ → ℝ) (T : ℝ) : ℝ := (Aavg f T + Bavg f T) / 2\n\n/-- Set of subsequential limits as `T → ∞` of `T ↦ (g₁ T, g₂ T)`. -/\ndef limSet (g : ℝ → ℝ × ℝ) : Set (ℝ × ℝ) :=\n  {z | ∃ T : ℕ → ℝ, Tendsto T atTop atTop ∧ Tendsto (fun n => g (T n)) atTop (𝓝 z)}\n\n/-- joint limit set of `(A_f, S_f)`. -/\ndef KAS (f : ℝ → ℝ) : Set (ℝ × ℝ) := limSet (fun T => (Aavg f T, Savg f T))\n\n/-- The parallelogram `P` of the Corollary. -/\ndef parP : Set (ℝ × ℝ) :=\n  {z : ℝ × ℝ | 0 ≤ z.1 ∧ z.1 ≤ 1 ∧ z.1 / 2 ≤ z.2 ∧ z.2 ≤ (z.1 + 1) / 2}\n\n/-- Properties of the functions of the Theorem, apart from the limit set, hull and parity. -/\ndef ThmClass (f : ℝ → ℝ) : Prop :=\n  ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f ∧ (∀ x, f x ∈ Set.Icc (0:ℝ) 1) ∧\n  (∀ j : ℕ, ∃ C : ℝ, ∀ x, |iteratedDeriv j f x| ≤ C) ∧ AU f ∧\n  (∀ L : ℝ, ∃ a : ℝ, 0 < a ∧ (∀ x ∈ Set.Icc a (a + L), f x = 0)) ∧\n  (∀ L : ℝ, ∃ a : ℝ, 0 < a ∧ (∀ x ∈ Set.Icc a (a + L), f x = 1))\n\ndef wishpool_target_prop : Prop :=\n  (∀ f : ℝ → ℝ, Continuous f → (∀ x, f x ∈ Set.Icc (0:ℝ) 1) →\n      IsCompact (KAS f) ∧ IsConnected (KAS f) ∧ KAS f ⊆ parP) ∧\n  (∀ K : Set (ℝ × ℝ), IsCompact K → IsConnected K → K ⊆ parP →\n      ∃ f : ℝ → ℝ, ThmClass f ∧ KAS f = K) ∧\n  (∃ f : ℝ → ℝ, ThmClass f ∧ Tendsto (Savg f) atTop (𝓝 (1/2)) ∧\n      ¬ ∃ l : ℝ, Tendsto (Aavg f) atTop (𝓝 l)) ∧\n  (∃ f : ℝ → ℝ, ThmClass f ∧ Tendsto (Aavg f) atTop (𝓝 0) ∧\n      ¬ ∃ l : ℝ, Tendsto (Savg f) atTop (𝓝 l)) ∧\n  (∀ a b : ℝ, 0 ≤ a → a ≤ b → b ≤ 1 →\n      ∃ f : ℝ → ℝ, ThmClass f ∧ (∀ x, f (-x) = f x) ∧ (∀ T, Aavg f T = Savg f T) ∧\n        {u : ℝ | ∃ T : ℕ → ℝ, Tendsto T atTop atTop ∧\n            Tendsto (fun n => Aavg f (T n)) atTop (𝓝 u)} = Set.Icc a b)\n",
+   "target_sha256": "efb3c82bf4338ebf1f4ecaecb63276c00f33212f16fea384b62fbb47e5027a24",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "efb3c82bf4338ebf1f4ecaecb63276c00f33212f16fea384b62fbb47e5027a24",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:55:43.168092452Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "A_f, B_f, S_f=(A_f+B_f)/2 as in the note; alpha unpredictable as in c1. ThmClass in Lean: C^infinity, values in [0,1], all derivatives bounded, alpha unpredictable, plateaux at 0 and 1 of arbitrary length at positive times. P={(u,w): 0<=u<=1, u/2<=w<=(u+1)/2}.",
+     "domains": "f:R->[0,1]; a,b real with 0<=a<=b<=1; K subset of R^2.",
+     "quantifiers": "For all continuous f:R->[0,1], the joint limit set of (A_f,S_f) is nonempty compact connected inside P. For every nonempty compact connected K subset of P there is f of the Theorem class with limit set K. There exist examples with S_f->1/2 and A_f divergent, and with A_f->0 and S_f divergent. For all 0<=a<=b<=1 there is an even f of the class with A_f=S_f for all T and limit set [a,b].",
+     "assumptions": "Only those stated.",
+     "conclusions": "The map (u,v)->(u,(u+v)/2) is a homeomorphism of the square onto P, so the possible limit sets of (A_f,S_f) are exactly the continua in P; either average can converge with the other diverging; intervals [a,b] occur as common limit set.",
+     "boundaries": "a=b gives convergent mean; a=0,b=1 gives the negative answer for both conventions; singletons included.",
+     "nonvacuity": "Explicit examples from c1: K_f={(u,1-u)} gives S_f->1/2, A_f limit set [0,1]; K_f={0}x[0,1] gives A_f->0, S_f limit set [0,1/2].",
+     "why_useful": "Transfers the main theorem to the ordinary one-sided and symmetric means used by Akhmet and Tilessov.",
+     "prerequisites": "Theorem of c1; homeomorphism of the square onto P."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Joint limit sets of forward and symmetric averages fill the parallelogram P",
+     "statement": "With $A_f(T)=\\frac1T\\int_0^T f$, $B_f(T)=\\frac1T\\int_{-T}^0 f$, $S_f=(A_f+B_f)/2$ and $P=\\{(u,w):0\\le u\\le1,\\ u/2\\le w\\le(u+1)/2\\}$: for every continuous $f:\\mathbb R\\to[0,1]$ the joint limit set of $(A_f,S_f)$ is a nonempty compact connected subset of $P$. For every nonempty compact connected $K\\subseteq P$ there is $f$ in the class of the main theorem ($C^\\infty$, values in $[0,1]$, bounded derivatives, alpha unpredictable, plateaux at 0 and 1 of every length at positive times) with limit set $K$. There are such examples with $S_f\\to1/2$ while $A_f$ has no limit, and with $A_f\\to0$ while $S_f$ has no limit. For all $0\\le a\\le b\\le1$ there is an even such $f$ with $A_f(T)=S_f(T)$ for all $T$ and limit set $[a,b]$.",
+     "motivation": "It transfers the main theorem to the ordinary one-sided and symmetric means used by Akhmet and Tilessov.",
+     "credit": "Haobo Ma and Wenlin Zhang, as a corollary of their main theorem, answering Akhmet and Tilessov's averaging question.",
+     "contribution": "The map $(u,v)\\mapsto(u,(u+v)/2)$ is a homeomorphism of the square onto $P$, so the continua of the main theorem transport to continua in $P$. Explicit choices of $K_f$ give the divergence examples and the even examples."
+    },
+    "zh": {
+     "title": "前向与对称平均的联合极限集充满平行四边形 P",
+     "statement": "记 $A_f(T)=\\frac1T\\int_0^T f$,$B_f(T)=\\frac1T\\int_{-T}^0 f$,$S_f=(A_f+B_f)/2$,$P=\\{(u,w):0\\le u\\le1,\\ u/2\\le w\\le(u+1)/2\\}$。对每个连续 $f:\\mathbb R\\to[0,1]$,$(A_f,S_f)$ 的联合极限集是 $P$ 的非空紧连通子集。对 $P$ 的每个非空紧连通子集 $K$,存在主定理类中的 $f$($C^\\infty$、取值于 $[0,1]$、导数有界、alpha 不可预测、在正时间处有任意长度的 0 与 1 平台),其极限集为 $K$。存在这样的例子使 $S_f\\to1/2$ 而 $A_f$ 无极限,也存在使 $A_f\\to0$ 而 $S_f$ 无极限的例子。对任意 $0\\le a\\le b\\le1$,存在这样的偶函数 $f$,使对所有 $T$ 有 $A_f(T)=S_f(T)$,且极限集为 $[a,b]$。",
+     "motivation": "它把主定理转移到 Akhmet 与 Tilessov 所用的通常单侧平均与对称平均上。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,作为其主定理的推论,回答了 Akhmet 与 Tilessov 的平均问题。",
+     "contribution": "映射 $(u,v)\\mapsto(u,(u+v)/2)$ 是正方形到 $P$ 的同胚,故主定理中的连续统可搬运为 $P$ 中的连续统。适当选取 $K_f$ 即得发散例子与偶函数例子。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short consequence of the main theorem via a homeomorphism.",
+     "zh": "通过同胚由主定理得到的简短推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ca67f8514e7e4c5138cb63cb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The ThmClass smoothness encoding is now C^∞, so the existence clauses are satisfiable. P, the joint limit set of (A_f,S_f), the two divergence examples (S→1/2 with A having no limit; A→0 with S having no limit), and the even example with A_f(T)=S_f(T) for all T and limit set exactly Icc a b for 0≤a≤b≤1 are faithful. The 'for all continuous f' direction is a (true) strengthening of 'for the examples', matching the homeomorphism proof."
+   },
+   "provenance": {
+    "whole_key": "ddd464a5964a471a0cd5347371be5841e678d9743ed25205eab1fe075ab79c1e",
+    "child_key": "f335a534ddc90fbad0dfb996da3367c670c2a96e153c8e30e30018ad91b1e91c",
+    "whole_proposal_sha256": "511f99c720dd9dbe1edaef99dca162b25e3b61998e6531161ddb2861e62acadf",
+    "whole_audit_sha256": "34cbc923728df10cc81340a5acfff2e03809a55b11130457e26d8447b6d3c879",
+    "proposal_sha256": "a9ccf45520fa90a6cb5dab2d47b8ec4945c304fc6dfbcc2d97726bb10ad3705f",
+    "audit_sha256": "1bfd532c43458225caa9ae856a6d7d636efef521ddfcf4cdae964d1f5bb51de3"
+   }
+  },
+  {
+   "id": "direct-5d62d985a34932728ef09918",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "55feb67d6ec7f7ed738c4ee9a0be1af6ef3312e221fd4ad85a5c1a1b8ad6d973",
+    "bytes": 23924,
+    "locator": "quote_1: bytes 15461..15730 sha256 ab1a9b17ba49d9170594e6457c391b1eabbc5d79041497fa0a72c9de3f651bc3"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology MeasureTheory\n\n/-- Source: alpha unpredictable (AT Defs 1,2 as recalled in the note): bounded, uniformly\ncontinuous, strictly increasing return shifts `t n → ∞` with uniform convergence of\n`f(· + t n)` to `f` on bounded intervals, and separation (sep) along the same shifts. -/\ndef AUWith (f : ℝ → ℝ) (t : ℕ → ℝ) : Prop :=\n  (∃ C : ℝ, ∀ x, |f x| ≤ C) ∧ UniformContinuous f ∧ StrictMono t ∧\n  Tendsto t atTop atTop ∧\n  (∀ R : ℝ, 0 < R →\n    TendstoUniformlyOn (fun n x => f (x + t n)) f atTop (Set.Icc (-R) R)) ∧\n  ∃ s : ℕ → ℝ, StrictMono s ∧ Tendsto s atTop atTop ∧\n    ∃ ε : ℝ, 0 < ε ∧ ∃ δ : ℝ, 0 < δ ∧\n      ∀ n : ℕ, ∀ x ∈ Set.Icc (s n) (s n + δ), ε < |f (x + t n) - f x|\n\ndef AU (f : ℝ → ℝ) : Prop := ∃ t : ℕ → ℝ, AUWith f t\n\n/-- `A_f(T) = (1/T) ∫_0^T f`. -/\nnoncomputable def Aavg (f : ℝ → ℝ) (T : ℝ) : ℝ := (1 / T) * ∫ x in (0:ℝ)..T, f x\n/-- `B_f(T) = (1/T) ∫_{-T}^0 f`. -/\nnoncomputable def Bavg (f : ℝ → ℝ) (T : ℝ) : ℝ := (1 / T) * ∫ x in (-T)..0, f x\n/-- `S_f(T) = (A_f(T)+B_f(T))/2`. -/\nnoncomputable def Savg (f : ℝ → ℝ) (T : ℝ) : ℝ := (Aavg f T + Bavg f T) / 2\n\n/-- Properties of the functions of the Theorem, apart from the limit set, hull and parity. -/\ndef ThmClass (f : ℝ → ℝ) : Prop :=\n  ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f ∧ (∀ x, f x ∈ Set.Icc (0:ℝ) 1) ∧\n  (∀ j : ℕ, ∃ C : ℝ, ∀ x, |iteratedDeriv j f x| ≤ C) ∧ AU f ∧\n  (∀ L : ℝ, ∃ a : ℝ, 0 < a ∧ (∀ x ∈ Set.Icc a (a + L), f x = 0)) ∧\n  (∀ L : ℝ, ∃ a : ℝ, 0 < a ∧ (∀ x ∈ Set.Icc a (a + L), f x = 1))\n\ndef wishpool_target_prop : Prop :=\n  (∀ (f : ℝ → ℝ) (t₀ c : ℝ), Continuous f →\n      (∃ g : ℝ → ℝ, (∃ C : ℝ, ∀ t, |g t| ≤ C) ∧ ∀ t, (∫ u in t₀..t, f u) = c * t + g t) →\n      Tendsto (Aavg f) atTop (𝓝 c) ∧ Tendsto (Savg f) atTop (𝓝 c)) ∧\n  (∀ c : ℝ, c ∈ Set.Icc (0:ℝ) 1 →\n      ∃ f : ℝ → ℝ, ThmClass f ∧ (∀ x, f (-x) = f x) ∧\n        Tendsto (Aavg f) atTop (𝓝 c) ∧ Tendsto (Savg f) atTop (𝓝 c) ∧\n        ¬ ∃ t₀ : ℝ, ∃ g : ℝ → ℝ, (∃ C : ℝ, ∀ t, |g t| ≤ C) ∧\n            ∀ t, (∫ u in t₀..t, f u) = c * t + g t)\n",
+   "target_sha256": "d89bb06e25886de64d627b4be602518dfbeddcf0b5733fbd4b4e00f54742e891",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d89bb06e25886de64d627b4be602518dfbeddcf0b5733fbd4b4e00f54742e891",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:55:50.058371992Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "One-sided mean: lim A_f(T); symmetric mean: lim S_f(T); A_f,S_f as in the note. Alpha unpredictable as in c1.",
+     "domains": "f continuous R->R; t_0,c real; g:R->R bounded.",
+     "quantifiers": "For all continuous f, t_0, c: if there is a bounded g with int_{t_0}^t f = ct+g(t) for all t then A_f->c and S_f->c. For every c in [0,1] there is a smooth even alpha-unpredictable f:R->[0,1] (of the Theorem class) with A_f->c and S_f->c such that no t_0 and bounded g give int_{t_0}^t f = ct+g(t).",
+     "assumptions": "Continuity of f; boundedness of g in the first part.",
+     "conclusions": "Both means equal c under bounded remainder; the converse (means equal c implies bounded remainder) fails for every c in [0,1].",
+     "boundaries": "c=0 and c=1 included; t_0 arbitrary, failure holds for every t_0.",
+     "nonvacuity": "Even example of Corollary for a=b=c from the Theorem; plateaux of value d in {0,1} with |d-c|>=1/2 and unbounded length make the remainder unbounded.",
+     "why_useful": "Shows existence of the mean is strictly weaker than the bounded-remainder condition in Akhmet and Tilessov's Remark 1.",
+     "prerequisites": "Theorem and Corollary on projections (c1, c2); plateau lengths."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Bounded remainder implies both means equal c, but the converse fails for smooth even alpha-unpredictable functions",
+     "statement": "Let $A_f(T)=\\frac1T\\int_0^T f$ and $S_f(T)=\\frac1{2T}\\int_{-T}^T f$. Let $f:\\mathbb R\\to\\mathbb R$ be continuous and $t_0,c\\in\\mathbb R$. If $\\int_{t_0}^t f(u)\\,du=ct+g(t)$ for all $t\\in\\mathbb R$ with $g$ bounded, then $A_f(T)\\to c$ and $S_f(T)\\to c$ as $T\\to\\infty$. Conversely, for every $c\\in[0,1]$ there is a smooth even alpha-unpredictable $f:\\mathbb R\\to[0,1]$ of the main-theorem class with $A_f\\to c$ and $S_f\\to c$, such that for no $t_0$ and bounded $g$ does $\\int_{t_0}^t f=ct+g(t)$ hold for all $t$.",
+     "motivation": "Akhmet and Tilessov's Remark 1 relates the mean to a bounded remainder of the primitive. This shows that existence of the mean is strictly weaker.",
+     "credit": "Haobo Ma and Wenlin Zhang, addressing Remark 1 of Akhmet and Tilessov.",
+     "contribution": "The first part is elementary. For the converse, take the even example with $a=b=c$ from the corollary on $(A_f,S_f)$. Long plateaux at a value $d\\in\\{0,1\\}$ with $|d-c|\\ge1/2$ make the remainder unbounded."
+    },
+    "zh": {
+     "title": "有界余项蕴含两种平均都等于 c,但对光滑偶 alpha 不可预测函数其逆不成立",
+     "statement": "记 $A_f(T)=\\frac1T\\int_0^T f$,$S_f(T)=\\frac1{2T}\\int_{-T}^T f$。设 $f:\\mathbb R\\to\\mathbb R$ 连续,$t_0,c\\in\\mathbb R$。若对所有 $t\\in\\mathbb R$ 有 $\\int_{t_0}^t f(u)\\,du=ct+g(t)$ 且 $g$ 有界,则 $T\\to\\infty$ 时 $A_f(T)\\to c$ 且 $S_f(T)\\to c$。反之,对每个 $c\\in[0,1]$,存在主定理类中的光滑偶 alpha 不可预测函数 $f:\\mathbb R\\to[0,1]$,使 $A_f\\to c$、$S_f\\to c$,但不存在 $t_0$ 与有界 $g$ 使 $\\int_{t_0}^t f=ct+g(t)$ 对所有 $t$ 成立。",
+     "motivation": "Akhmet 与 Tilessov 的注记 1 把平均值与原函数的有界余项联系起来。本结果表明平均值存在严格弱于有界余项条件。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,回应 Akhmet 与 Tilessov 的注记 1。",
+     "contribution": "第一部分是初等的。对逆命题,取关于 $(A_f,S_f)$ 的推论中 $a=b=c$ 的偶例子;取值 $d\\in\\{0,1\\}$($|d-c|\\ge1/2$)的长平台使余项无界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Elementary first half; the second half uses the main construction.",
+     "zh": "前半部分是初等的;后半部分用到主构造。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ca67f8514e7e4c5138cb63cb"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-3b64b90eb188b36641beb211"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "First conjunct: continuous f, any t0,c, bounded g with ∫_{t0}^t f = ct+g(t) for all t gives both Aavg and Savg tending to c; matches. Second conjunct: for each c∈[0,1], an even ThmClass function (now genuinely C^∞) with both means c and no t0 and bounded g satisfying the identity; this is exactly 'converse fails even for smooth even alpha-unpredictable [0,1]-valued functions'."
+   },
+   "provenance": {
+    "whole_key": "ddd464a5964a471a0cd5347371be5841e678d9743ed25205eab1fe075ab79c1e",
+    "child_key": "07f94971dc7b1e196cbc5c41967cace78d77299bca9853899127b1e22b85d1cb",
+    "whole_proposal_sha256": "511f99c720dd9dbe1edaef99dca162b25e3b61998e6531161ddb2861e62acadf",
+    "whole_audit_sha256": "34cbc923728df10cc81340a5acfff2e03809a55b11130457e26d8447b6d3c879",
+    "proposal_sha256": "d0e63fe9a2c3d605d1d35b012a0d44833739ff897d272f5d8383dddb73d58164",
+    "audit_sha256": "f56810501adce374436e47293a7825238908383b809d95f6a2725ae0475c64a5"
+   }
+  },
+  {
+   "id": "direct-95f05689b93c68e1e17ebc18",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "55feb67d6ec7f7ed738c4ee9a0be1af6ef3312e221fd4ad85a5c1a1b8ad6d973",
+    "bytes": 23924,
+    "locator": "quote_1: bytes 16858..17186 sha256 8b1d9cd923c5b419d8c253fb5a581a89dada957420dfff88466fe6380113b4a2"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology MeasureTheory\n\n/-- Source: `Ω(t) = ψ_i` for `i ≤ t < i+1`, i.e. `Ω t = ψ ⌊t⌋`;\n`Θ(t) = ∫_{-∞}^t e^{-2(t-u)} Ω(u) du`. -/\nnoncomputable def ThetaFun (ψ : ℤ → ℝ) (t : ℝ) : ℝ :=\n  ∫ u in Set.Iic t, Real.exp (-2 * (t - u)) * ψ ⌊u⌋\n\ndef wishpool_target_prop : Prop :=\n  ∀ ψ : ℤ → ℝ, (∀ i, ψ i ∈ Set.Icc (0:ℝ) 1) → (∃ i, ψ i ≠ 0) →\n    (∃ ζ : ℕ → ℤ, Tendsto ζ atTop atTop ∧\n      ∀ i : ℤ, Tendsto (fun n => ψ (i + ζ n)) atTop (𝓝 (ψ i))) →\n    Tendsto (fun T : ℝ => ∫ t in (0:ℝ)..T, ThetaFun ψ t) atTop atTop\n",
+   "target_sha256": "2964b4505bc5796eac20bf3b3bc5e5b1394190f7b9ba28d01fc9ce9b62ce6b04",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2964b4505bc5796eac20bf3b3bc5e5b1394190f7b9ba28d01fc9ce9b62ce6b04",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:53:33.551392397Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Omega(t)=psi_i for i<=t<i+1 (i.e. psi_{floor t}); Theta(t)=int_{-infty}^t e^{-2(t-u)} Omega(u) du.",
+     "domains": "psi: Z->[0,1]; zeta_n integers tending to +infinity; T real.",
+     "quantifiers": "For every sequence psi in [0,1], not identically zero, such that there exist integers zeta_n->+infinity with psi_{i+zeta_n}->psi_i for every integer i: int_0^T Theta -> +infinity as T->infinity.",
+     "assumptions": "psi nonzero, values in [0,1], recurrent along some integer sequence zeta_n->+infinity.",
+     "conclusions": "The primitive of Theta over [0,T] tends to +infinity.",
+     "boundaries": "Constant positive sequences are included (e.g. psi=1).",
+     "nonvacuity": "Constant sequence psi_i=1 satisfies the hypotheses; the logistic sequence of Akhmet and Tilessov is cited as an instance.",
+     "why_useful": "Shows the bounded integral hoped for in Akhmet-Tilessov's open problem after (3) cannot exist for nonnegative recurrent input.",
+     "prerequisites": "Elementary lower bound of Theta on [k+1/2,k+1] and Theta>=0."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Unbounded primitive of the exponentially filtered recurrent nonnegative step input",
+     "statement": "Let $(\\psi_i)_{i\\in\\mathbb Z}$ be a sequence in $[0,1]$, not identically zero, with integers $\\zeta_n\\to+\\infty$ such that $\\psi_{i+\\zeta_n}\\to\\psi_i$ for each $i$. Put $\\Omega(t)=\\psi_i$ for $i\\le t<i+1$ and $\\Theta(t)=\\int_{-\\infty}^t e^{-2(t-u)}\\Omega(u)\\,du$. Then $\\int_0^T\\Theta(t)\\,dt\\to+\\infty$ as $T\\to\\infty$.",
+     "motivation": "It shows that the bounded integral hoped for in Akhmet and Tilessov's open problem cannot exist for nonnegative recurrent input.",
+     "credit": "Haobo Ma and Wenlin Zhang. The setting comes from Akhmet and Tilessov, with a logistic sequence as an instance.",
+     "contribution": "Some $\\psi_i>0$ recurs at arbitrarily large indices. Since $\\Theta\\ge0$, an elementary lower bound for $\\Theta$ on $[k+1/2,k+1]$ at these indices makes the integral grow without bound."
+    },
+    "zh": {
+     "title": "指数滤波后的递归非负阶梯输入的原函数无界",
+     "statement": "设 $(\\psi_i)_{i\\in\\mathbb Z}$ 为取值于 $[0,1]$ 且不恒为零的序列,并存在整数 $\\zeta_n\\to+\\infty$ 使对每个 $i$ 有 $\\psi_{i+\\zeta_n}\\to\\psi_i$。令 $\\Omega(t)=\\psi_i$($i\\le t<i+1$),$\\Theta(t)=\\int_{-\\infty}^t e^{-2(t-u)}\\Omega(u)\\,du$。则 $T\\to\\infty$ 时 $\\int_0^T\\Theta(t)\\,dt\\to+\\infty$。",
+     "motivation": "它表明 Akhmet 与 Tilessov 公开问题中所期望的有界积分对非负递归输入不可能存在。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。该设定来自 Akhmet 与 Tilessov,其中一个 logistic 序列是实例。",
+     "contribution": "某个 $\\psi_i>0$ 在任意大的下标处回归。由于 $\\Theta\\ge0$,在这些下标处对 $[k+1/2,k+1]$ 上 $\\Theta$ 的初等下界使积分无界增长。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "Self-contained and elementary; no need for the main construction.",
+     "zh": "自成一体且初等,不依赖主构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Omega(t)=psi_{floor t}, Theta as the integral over Iic t of exp(-2(t-u))psi(floor u) (integrable, no junk value), hypotheses psi in [0,1], nonzero, integer zeta_n→+∞ with psi_{i+zeta_n}→psi_i for every i, and conclusion Tendsto (∫_0^T Theta) atTop atTop match the corollary exactly. Hypotheses satisfiable (psi≡1)."
+   },
+   "provenance": {
+    "whole_key": "ddd464a5964a471a0cd5347371be5841e678d9743ed25205eab1fe075ab79c1e",
+    "child_key": "f967d1cd018b57a875becc9c9fbe885f300aec95e9394377fabcb9058481a2ed",
+    "whole_proposal_sha256": "511f99c720dd9dbe1edaef99dca162b25e3b61998e6531161ddb2861e62acadf",
+    "whole_audit_sha256": "34cbc923728df10cc81340a5acfff2e03809a55b11130457e26d8447b6d3c879",
+    "proposal_sha256": "6b1a286ec45a4f6ccbed239b97fc9f2e0e670102eeacbf4ff2d3abe5c5f60719",
+    "audit_sha256": "6e1c0265c5e584c3423297a773cc96ef3a159da14e089bb74ebe3f569fc7e45b"
+   }
+  },
+  {
+   "id": "direct-38f6ae8079206740941db1e5",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "55feb67d6ec7f7ed738c4ee9a0be1af6ef3312e221fd4ad85a5c1a1b8ad6d973",
+    "bytes": 23924,
+    "locator": "quote_1: bytes 17839..18024 sha256 4d346112418527a15d2cbdee1f725fb879798be236da3a7568c8c46fd5d51e98"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology MeasureTheory\n\n/-- Source: alpha unpredictable (AT Defs 1,2 as recalled in the note): bounded, uniformly\ncontinuous, strictly increasing return shifts `t n → ∞` with uniform convergence of\n`f(· + t n)` to `f` on bounded intervals, and separation (sep) along the same shifts. -/\ndef AUWith (f : ℝ → ℝ) (t : ℕ → ℝ) : Prop :=\n  (∃ C : ℝ, ∀ x, |f x| ≤ C) ∧ UniformContinuous f ∧ StrictMono t ∧\n  Tendsto t atTop atTop ∧\n  (∀ R : ℝ, 0 < R →\n    TendstoUniformlyOn (fun n x => f (x + t n)) f atTop (Set.Icc (-R) R)) ∧\n  ∃ s : ℕ → ℝ, StrictMono s ∧ Tendsto s atTop atTop ∧\n    ∃ ε : ℝ, 0 < ε ∧ ∃ δ : ℝ, 0 < δ ∧\n      ∀ n : ℕ, ∀ x ∈ Set.Icc (s n) (s n + δ), ε < |f (x + t n) - f x|\n\ndef AU (f : ℝ → ℝ) : Prop := ∃ t : ℕ → ℝ, AUWith f t\n\n/-- `A_f(T) = (1/T) ∫_0^T f`. -/\nnoncomputable def Aavg (f : ℝ → ℝ) (T : ℝ) : ℝ := (1 / T) * ∫ x in (0:ℝ)..T, f x\n/-- `B_f(T) = (1/T) ∫_{-T}^0 f`. -/\nnoncomputable def Bavg (f : ℝ → ℝ) (T : ℝ) : ℝ := (1 / T) * ∫ x in (-T)..0, f x\n\n/-- Set of subsequential limits as `T → ∞` of `T ↦ (g₁ T, g₂ T)`. -/\ndef limSet (g : ℝ → ℝ × ℝ) : Set (ℝ × ℝ) :=\n  {z | ∃ T : ℕ → ℝ, Tendsto T atTop atTop ∧ Tendsto (fun n => g (T n)) atTop (𝓝 z)}\n\n/-- `K_f`: subsequential limits of `(A_f(T), B_f(T))`. -/\ndef Kf (f : ℝ → ℝ) : Set (ℝ × ℝ) := limSet (fun T => (Aavg f T, Bavg f T))\n\ndef unitSq : Set (ℝ × ℝ) := Set.Icc (0:ℝ) 1 ×ˢ Set.Icc (0:ℝ) 1\n\n/-- Properties of the functions of the Theorem, apart from the limit set, hull and parity. -/\ndef ThmClass (f : ℝ → ℝ) : Prop :=\n  ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) f ∧ (∀ x, f x ∈ Set.Icc (0:ℝ) 1) ∧\n  (∀ j : ℕ, ∃ C : ℝ, ∀ x, |iteratedDeriv j f x| ≤ C) ∧ AU f ∧\n  (∀ L : ℝ, ∃ a : ℝ, 0 < a ∧ (∀ x ∈ Set.Icc a (a + L), f x = 0)) ∧\n  (∀ L : ℝ, ∃ a : ℝ, 0 < a ∧ (∀ x ∈ Set.Icc a (a + L), f x = 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ K : Set (ℝ × ℝ), IsCompact K → IsConnected K → K ⊆ unitSq →\n    ∃ f : ℝ → ℝ, ThmClass f ∧ Kf f = K ∧\n      ∃ t : ℕ → ℝ, AUWith f t ∧ ∀ r : ℕ, 1 ≤ r →\n        AUWith (iteratedDeriv r f) t ∧ (∃ C : ℝ, ∀ x, |iteratedDeriv (r - 1) f x| ≤ C)\n",
+   "target_sha256": "f8d28193cabb909e0c8b8aa1275d6bf1a57999e646499a65b0a8cc04419eec92",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f8d28193cabb909e0c8b8aa1275d6bf1a57999e646499a65b0a8cc04419eec92",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:55:57.689392223Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Alpha unpredictable with return shifts t_n as in c1 (AUWith). Functions of Theorem: the class of c1.",
+     "domains": "K nonempty compact connected subset of [0,1]^2; f smooth R->[0,1]; r positive integer.",
+     "quantifiers": "For every K there is f of the Theorem class with K_f=K and return shifts t_n such that for all integers r>=1, f^{(r)} is alpha unpredictable with the same shifts t_n and f^{(r-1)} is bounded.",
+     "assumptions": "f is one of the constructed functions (smooth, with bounded derivatives).",
+     "conclusions": "All derivatives are alpha unpredictable with the same return shifts, and the primitives f^{(r-1)} are bounded.",
+     "boundaries": "r=1 gives f' alpha unpredictable with bounded primitive f (bounded since values in [0,1]).",
+     "nonvacuity": "Constructed functions of the Theorem exist for every K, e.g. the square.",
+     "why_useful": "Gives smooth alpha-unpredictable examples with bounded integrals and addresses Akhmet-Tilessov's question on derivatives.",
+     "prerequisites": "Theorem of c1 and its construction (kernel rho, word 0^{t_n+1}1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Derivatives of the constructed functions remain alpha unpredictable with the same return shifts",
+     "statement": "For every nonempty compact connected $K\\subseteq[0,1]^2$ there is $f$ in the main-theorem class ($C^\\infty$, $[0,1]$-valued, bounded derivatives, alpha unpredictable, plateaux at 0 and 1) with $K_f=K$ and return shifts $t_n$, such that for every integer $r\\ge1$ the derivative $f^{(r)}$ is alpha unpredictable with the same shifts $t_n$, and the primitive $f^{(r-1)}$ is bounded.",
+     "motivation": "It gives smooth alpha-unpredictable examples with bounded integrals and addresses Akhmet and Tilessov's question about derivatives.",
+     "credit": "Haobo Ma and Wenlin Zhang, answering a question of Akhmet and Tilessov.",
+     "contribution": "The construction uses a smooth kernel and the word $0^{t_n+1}1$. Differentiating keeps the return shifts and the separation, while $f^{(r-1)}$ is bounded because all derivatives of $f$ are bounded."
+    },
+    "zh": {
+     "title": "所构造函数的导数仍是 alpha 不可预测的,且回归平移相同",
+     "statement": "对 $[0,1]^2$ 的每个非空紧连通子集 $K$,存在主定理类中的 $f$($C^\\infty$、取值于 $[0,1]$、导数有界、alpha 不可预测、有 0 与 1 平台),满足 $K_f=K$,并有回归平移 $t_n$,使得对每个整数 $r\\ge1$,导数 $f^{(r)}$ 是以同一组平移 $t_n$ 的 alpha 不可预测函数,且原函数 $f^{(r-1)}$ 有界。",
+     "motivation": "它给出了具有有界积分的光滑 alpha 不可预测例子,并回应了 Akhmet 与 Tilessov 关于导数的问题。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,回答 Akhmet 与 Tilessov 的一个问题。",
+     "contribution": "构造使用光滑核与词 $0^{t_n+1}1$。求导保持回归平移与分离,而 $f^{(r-1)}$ 有界是因为 $f$ 的所有导数有界。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It requires the detailed construction behind the main theorem.",
+     "zh": "需要主定理背后的详细构造。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-ca67f8514e7e4c5138cb63cb"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The conclusion (same return shifts t for f^{(r)}, and boundedness of the primitive f^{(r-1)}, for every r≥1) is faithfully stated, and the smoothness encoding is now C^∞ so the existence is satisfiable. The existential reading of 'every constructed function' is weaker than the source but is the only expressible form, and is a reasonable formal target."
+   },
+   "provenance": {
+    "whole_key": "ddd464a5964a471a0cd5347371be5841e678d9743ed25205eab1fe075ab79c1e",
+    "child_key": "d59e4d0b7d40886597697d121e05902b24c57e065ea4e71dc395654772de0d93",
+    "whole_proposal_sha256": "511f99c720dd9dbe1edaef99dca162b25e3b61998e6531161ddb2861e62acadf",
+    "whole_audit_sha256": "34cbc923728df10cc81340a5acfff2e03809a55b11130457e26d8447b6d3c879",
+    "proposal_sha256": "f9728db8577af0adb6430b3cbee338c93348ada7a11b834d945d0a201bb2c569",
+    "audit_sha256": "d84d146060e4f1951865e7234613ca3a64f3a61805b62227c77cfcad6ffa3f40"
+   }
+  },
+  {
+   "id": "direct-7728565aba3b840c783b7eb3",
+   "candidate": "c6",
+   "claims": [
+    "s6"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "55feb67d6ec7f7ed738c4ee9a0be1af6ef3312e221fd4ad85a5c1a1b8ad6d973",
+    "bytes": 23924,
+    "locator": "quote_1: bytes 19388..19562 sha256 80b112cf06071d9a67eccc41d67a93672caa9316e7568c07ef01a4723ef2803f"
+   },
+   "lean": "import Mathlib\n\nopen Filter Topology MeasureTheory\n\n/-- Source: alpha unpredictable (AT Defs 1,2 as recalled in the note): bounded, uniformly\ncontinuous, strictly increasing return shifts `t n → ∞` with uniform convergence of\n`f(· + t n)` to `f` on bounded intervals, and separation (sep) along the same shifts. -/\ndef AUWith (f : ℝ → ℝ) (t : ℕ → ℝ) : Prop :=\n  (∃ C : ℝ, ∀ x, |f x| ≤ C) ∧ UniformContinuous f ∧ StrictMono t ∧\n  Tendsto t atTop atTop ∧\n  (∀ R : ℝ, 0 < R →\n    TendstoUniformlyOn (fun n x => f (x + t n)) f atTop (Set.Icc (-R) R)) ∧\n  ∃ s : ℕ → ℝ, StrictMono s ∧ Tendsto s atTop atTop ∧\n    ∃ ε : ℝ, 0 < ε ∧ ∃ δ : ℝ, 0 < δ ∧\n      ∀ n : ℕ, ∀ x ∈ Set.Icc (s n) (s n + δ), ε < |f (x + t n) - f x|\n\ndef AU (f : ℝ → ℝ) : Prop := ∃ t : ℕ → ℝ, AUWith f t\n\n/-- `C_λ(h,T) = (1/(2T)) ∫_{-T}^T h(t) e^{-2π i λ t} dt`. -/\nnoncomputable def Clam (h : ℝ → ℝ) (lam T : ℝ) : ℂ :=\n  (1 / (2 * (T : ℂ))) *\n    ∫ t in (-T)..T, (h t : ℂ) * Complex.exp (-(2 * Real.pi * Complex.I * lam * t))\n\ndef wishpool_target_prop : Prop :=\n  ∀ lam : ℝ, lam ≠ 0 → ∃ h : ℝ → ℝ,\n    ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) h ∧ (∀ x, h (-x) = h x) ∧ AU h ∧ (∀ x, h x ∈ Set.Icc (-1:ℝ) 1) ∧\n    (∃ H : ℝ → ℝ, (∀ x, HasDerivAt H (h x) x) ∧ ∃ C : ℝ, ∀ x, |H x| ≤ C) ∧\n    {z : ℂ | ∃ T : ℕ → ℝ, Tendsto T atTop atTop ∧\n        Tendsto (fun n => Clam h lam (T n)) atTop (𝓝 z)} =\n      Complex.ofReal '' Set.Icc (0:ℝ) (1/2)\n",
+   "target_sha256": "d36a0604751dd163f63dd04bd24f186085a0e8cd565cd97183641ad0b5680338",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d36a0604751dd163f63dd04bd24f186085a0e8cd565cd97183641ad0b5680338",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:56:04.939768217Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "C_lambda(h,T)=(1/(2T))\\int_{-T}^T h(t) e^{-2 pi i lambda t} dt for bounded continuous real h. Limit set = set of subsequential limits as T->infinity. Alpha unpredictable as in c1.",
+     "domains": "lambda real nonzero; h:R->[-1,1] smooth; C_lambda complex valued, limit set in C.",
+     "quantifiers": "For every real lambda != 0 there exists h smooth, even, alpha unpredictable, with values in [-1,1] and a bounded primitive, such that the set of subsequential limits of C_lambda(h,T) equals [0,1/2] (as a subset of the real axis in C).",
+     "assumptions": "lambda != 0.",
+     "conclusions": "The limit set of the normalized Fourier coefficient is exactly [0,1/2], so no limiting coefficient exists.",
+     "boundaries": "Frequency zero excluded (treated by c2/c3); negative lambda handled by conjugation.",
+     "nonvacuity": "Source construction h(t)=f(|lambda|t)cos(2 pi |lambda| t) with f the even example with limit set [0,1].",
+     "why_useful": "Shows an obstruction to the Fourier-series question suggested by Akhmet-Tilessov.",
+     "prerequisites": "Even example with A_f=S_f and limit set [0,1] (c2); oscillatory integral bound for f times exp(-2 pi i m t)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Fourier coefficients at nonzero frequency need not converge for smooth even alpha-unpredictable functions",
+     "statement": "For bounded continuous $h$ let $C_\\lambda(h,T)=\\frac1{2T}\\int_{-T}^T h(t)e^{-2\\pi i\\lambda t}\\,dt$. For each real $\\lambda\\ne0$ there is a smooth even alpha-unpredictable $h:\\mathbb R\\to[-1,1]$ with a bounded primitive such that the set of subsequential limits of $C_\\lambda(h,T)$ as $T\\to\\infty$ equals $[0,1/2]\\subset\\mathbb R\\subset\\mathbb C$.",
+     "motivation": "It shows an obstruction to the Fourier-series question suggested by Akhmet and Tilessov.",
+     "credit": "Haobo Ma and Wenlin Zhang, addressing a Fourier-coefficient question suggested by Akhmet and Tilessov.",
+     "contribution": "Take $h(t)=f(|\\lambda|t)\\cos(2\\pi|\\lambda|t)$ where $f$ is the even example with $A_f=S_f$ and limit set $[0,1]$. An oscillatory integral bound for $f$ times $e^{-2\\pi i m t}$ gives the limit set $[0,1/2]$. Negative $\\lambda$ follows by conjugation."
+    },
+    "zh": {
+     "title": "对光滑偶 alpha 不可预测函数,非零频率的傅里叶系数可以不收敛",
+     "statement": "对有界连续函数 $h$,令 $C_\\lambda(h,T)=\\frac1{2T}\\int_{-T}^T h(t)e^{-2\\pi i\\lambda t}\\,dt$。对每个实数 $\\lambda\\ne0$,存在光滑偶 alpha 不可预测函数 $h:\\mathbb R\\to[-1,1]$,具有有界原函数,且 $C_\\lambda(h,T)$ 当 $T\\to\\infty$ 时的子列极限集等于 $[0,1/2]\\subset\\mathbb R\\subset\\mathbb C$。",
+     "motivation": "它揭示了 Akhmet 与 Tilessov 所提傅里叶级数问题的一个障碍。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,回应 Akhmet 与 Tilessov 所启发的傅里叶系数问题。",
+     "contribution": "取 $h(t)=f(|\\lambda|t)\\cos(2\\pi|\\lambda|t)$,其中 $f$ 为满足 $A_f=S_f$ 且极限集为 $[0,1]$ 的偶例子。对 $f$ 乘 $e^{-2\\pi i m t}$ 的振荡积分估计给出极限集 $[0,1/2]$。负的 $\\lambda$ 通过共轭得到。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Builds on the even example of the corollary with a short oscillatory estimate.",
+     "zh": "基于推论中的偶例子,加一个简短的振荡积分估计。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-3b64b90eb188b36641beb211"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Smoothness is now C^∞ (not analytic), so it agrees with the source's h(t)=f(|λ|t)cos(2π|λ|t). The statement for every real λ≠0 gives h smooth, even, alpha unpredictable, [-1,1]-valued, with a bounded primitive H (HasDerivAt H (h x) x, |H|≤C), and the subsequential-limit set of C_λ(h,T)=(1/2T)∫_{-T}^T h e^{-2πiλt}dt equal to ofReal '' [0,1/2], exactly the corollary."
+   },
+   "provenance": {
+    "whole_key": "ddd464a5964a471a0cd5347371be5841e678d9743ed25205eab1fe075ab79c1e",
+    "child_key": "f47d59c11618a2dc4c2683e690bfd85bca396e1d1f58e0a06d863ae6c64d5245",
+    "whole_proposal_sha256": "511f99c720dd9dbe1edaef99dca162b25e3b61998e6531161ddb2861e62acadf",
+    "whole_audit_sha256": "34cbc923728df10cc81340a5acfff2e03809a55b11130457e26d8447b6d3c879",
+    "proposal_sha256": "faf4f2de49e6debbbd50c92c67ce380edf88f2ef02aa406754449b249f2337d2",
+    "audit_sha256": "849ac20cea03a0da4733d094da8cb5d6e16915daf256debb54877dbbd23227e4"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

@@ -1,0 +1,204 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "marin-conjecture-8-1",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25463731-a-rank-two-criterion-and-counterexamples-to-marin-s-single-orbit-conjecture",
+  "revision": "e6b926cc78731233bf0508dfdcd7b1296aa8fc1a",
+  "tree": "e515a03dac68c60420ed20c5bccaf590daa2b14d"
+ },
+ "archive_sha256": "2de4301bbb9574565ff5f409f647ea95d7bcab95e9c578d599a141a9f60cc613",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25463731\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25463732\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11211, \"sha256\": \"2de4301bbb9574565ff5f409f647ea95d7bcab95e9c578d599a141a9f60cc613\", \"url\": \"/api/v1/collected-papers/marin-conjecture-8-1/files/source?version=1\"}, \"work\": \"marin-conjecture-8-1\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-4ddde4819d738c5390fecead",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "ed8a0d9490dba835d2cbb4f78beb8b7d472a65b688af7d134469a1eb8d89055b",
+    "bytes": 15025,
+    "locator": "quote_1: bytes 4334..4502 sha256 4be2272b003f938325171a7cb48fcf7598e3344514efddbb0e3628f1345ca094; quote_2: bytes 4596..4713 sha256 36cc51807bb602d2d9a5279e2571a9464d3b3617c4b4630f9cf1b79fc5b43d4f"
+   },
+   "lean": "import Mathlib\n\n-- zeta = exp(2 pi i / t), source Section 1\nnoncomputable def zetaT (t : ℕ) : ℂ := Complex.exp (2 * Real.pi * Complex.I / t)\n\n-- alphabet X = (1, zeta, ..., zeta^(t-1), z1, z1^-1, z2, z2^-1), r = 2, n = t+4\nnoncomputable def alphT (t : ℕ) (z1 z2 : ℂ) : Fin (t + 4) → ℂ := fun i =>\n  if i.val < t then zetaT t ^ i.val\n  else if i.val = t then z1\n  else if i.val = t + 1 then z1⁻¹\n  else if i.val = t + 2 then z2\n  else z2⁻¹\n\n-- N_beta = det (X_i ^ beta_j)\nnoncomputable def altT (t : ℕ) (β : Fin (t + 4) → ℕ) (z1 z2 : ℂ) : ℂ :=\n  Matrix.det (Matrix.of fun i j => alphT t z1 z2 i ^ (β j : ℤ))\n\n-- evaluation of a Laurent polynomial in z1, z2\nnoncomputable def lEval (F : (Fin 2 → ℤ) →₀ ℂ) (z1 z2 : ℂ) : ℂ :=\n  F.sum fun a c => c * z1 ^ (a 0) * z2 ^ (a 1)\n\n-- F is the twisted Schur polynomial Phi_{t,2}(beta) = N_beta / N_delta (as Laurent polynomial identity)\nnoncomputable def IsPhi (t : ℕ) (β : Fin (t + 4) → ℕ) (F : (Fin 2 → ℤ) →₀ ℂ) : Prop :=\n  ∀ z1 z2 : ℂ, z1 ≠ 0 → z2 ≠ 0 →\n    lEval F z1 z2 * altT t (fun j => t + 3 - j.val) z1 z2 = altT t β z1 z2\n\n-- adjacent pairs (c_j, c_{j+1}) of entries of beta within a residue class mod t\ndef adjPairs (t : ℕ) (β : Fin (t + 4) → ℕ) : Set (ℤ × ℤ) :=\n  {p | ∃ j k : Fin (t + 4), j < k ∧ (β j : ℤ) = p.1 ∧ (β k : ℤ) = p.2 ∧\n    β j % t = β k % t ∧ ∀ l, j < l → l < k → β l % t ≠ β j % t}\n\n-- x_P, y_P\nnoncomputable def xP (H L : Fin 4 → ℤ) (P : Finset (Fin 4)) : ℤ :=\n  sSup (H '' (P : Set (Fin 4))) - sInf (L '' ((Pᶜ : Finset (Fin 4)) : Set (Fin 4)))\nnoncomputable def yP (H L : Fin 4 → ℤ) (P : Finset (Fin 4)) : ℤ :=\n  sInf (H '' (P : Set (Fin 4))) - sSup (L '' ((Pᶜ : Finset (Fin 4)) : Set (Fin 4)))\n\n-- orbit of mu under signed coordinate permutations W(C_2)\ndef orbitC2 (μ : ℝ × ℝ) : Set (ℝ × ℝ) :=\n  {p | (|p.1| = |μ.1| ∧ |p.2| = |μ.2|) ∨ (|p.1| = |μ.2| ∧ |p.2| = |μ.1|)}\n\ndef newtPoly (F : (Fin 2 → ℤ) →₀ ℂ) : Set (ℝ × ℝ) :=\n  convexHull ℝ ((fun a : Fin 2 → ℤ => ((a 0 : ℝ), (a 1 : ℝ))) '' (F.support : Set (Fin 2 → ℤ)))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (t : ℕ), 1 ≤ t → ∀ (β : Fin (t + 4) → ℕ),\n    StrictAnti β → β ⟨t + 3, by omega⟩ = 0 →\n    (∀ a : ℕ, a < t → ∃ j, β j % t = a) →\n    ∀ H L : Fin 4 → ℤ,\n      Function.Injective (fun i => (H i, L i)) →\n      Set.range (fun i => (H i, L i)) = adjPairs t β →\n      Function.Injective (fun i => H i + L i) →\n      ∀ Pstar : Finset (Fin 4), Pstar.card = 2 →\n        (∀ i ∈ Pstar, ∀ j ∉ Pstar, H j + L j < H i + L i) →\n        (∃ F, IsPhi t β F) ∧\n        ∀ F, IsPhi t β F →\n          F ≠ 0 ∧\n          (∀ u v : ℝ, v ≤ u → 0 ≤ v →\n            IsGreatest {w : ℝ | ∃ a ∈ F.support, w = u * (a 0 : ℝ) + v * (a 1 : ℝ)}\n              (((Finset.univ.filter (fun P : Finset (Fin 4) => P.card = 2)).sup'\n                  ⟨{0, 1}, by decide⟩\n                  (fun P => u * (xP H L P : ℝ) + v * (yP H L P : ℝ)))\n                - ((t : ℝ) + 3) * u - ((t : ℝ) + 1) * v)) ∧\n          (∀ p ∈ (newtPoly F).extremePoints ℝ,\n            ∃ a ∈ F.support, p = ((a 0 : ℝ), (a 1 : ℝ)) ∧ (F a = 1 ∨ F a = -1)) ∧\n          ((∃ μ : ℝ × ℝ, newtPoly F = convexHull ℝ (orbitC2 μ)) ↔\n            ∀ P : Finset (Fin 4), P.card = 2 → xP H L P ≤ xP H L Pstar)\n",
+   "target_sha256": "2e90c8a4875571d5cfdfbce76b1e54297435286d5ae640d87f1db421c98ac125",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2e90c8a4875571d5cfdfbce76b1e54297435286d5ae640d87f1db421c98ac125",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:00:43.746912712Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "n=t+4, zeta=exp(2 pi i/t), alphabet X=(1,zeta,...,zeta^{t-1},z_1,z_1^{-1},z_2,z_2^{-1}). For strictly decreasing integer beta ending in 0, N_beta=det(X_i^{beta_j}), delta=(n-1,...,0), Phi_{t,2}(beta)=N_beta/N_delta (a Laurent polynomial in z_1,z_2). In each residue class mod t, with entries c_1>...>c_m, the adjacent pairs (c_j,c_{j+1}) are indexed as (H_i,L_i), 1<=i<=4 (since r=2), C_i=H_i+L_i. For a 2-subset P of {1,2,3,4}: x_P=max_{i in P}H_i - min_{j not in P}L_j, y_P=min_{i in P}H_i - max_{j not in P}L_j. h_F(w)=max over the Newton polygon (convex hull of exponents with nonzero coefficient) of w.alpha. A polygon is a single orbit hull if it equals conv(W(C_2) mu) for one point mu, W(C_2) the signed coordinate permutations.",
+     "domains": "t>=1 integer; beta a strictly decreasing 4+t tuple of nonnegative integers with last entry 0; u,v real; exponents of Phi in Z^2 (exponents of z_1,z_2); P ranges over 2-element subsets of {1,2,3,4}.",
+     "quantifiers": "For all t, beta satisfying the hypotheses (and any labelling of the adjacent pairs, which does not affect the statement): Phi is nonzero; for all real u>=v>=0 the support function equals max_P(u x_P+v y_P)-(t+3)u-(t+1)v; every vertex of the polygon has coefficient ±1; and (polygon is a single orbit hull) iff x_{P_*}=max_P x_P.",
+     "assumptions": "r=2; every residue class modulo t occurs among the entries of beta; the four sums C_i are pairwise distinct (automatic for odd t); P_* is the 2-set of indices carrying the two largest C_i.",
+     "conclusions": "(1) Phi_{t,2}(beta) != 0. (2) h_Phi(u,v)=max_P(u x_P+v y_P)-(t+3)u-(t+1)v for u>=v>=0. (3) every vertex coefficient is +1 or -1. (4) Newt(Phi) is the convex hull of one W(C_2)-orbit iff x_{P_*}=max_P x_P.",
+     "boundaries": "u=v and v=0 included (by continuity per the proof); t=1 allowed formally (odd, all classes occur trivially); P ranges over exactly the six 2-subsets.",
+     "nonvacuity": "Instance in the paper: t=3, beta=(10,9,5,4,2,1,0): all residues occur, adjacent pairs (9,0),(10,4),(4,1),(5,2) with sums 9,14,5,7 distinct. The exact polygon is computed in Corollary 2 and numerically verified in verify.py.",
+     "why_useful": "Gives a complete decision criterion and the full Newton polygon for rank two from six choices, and yields counterexamples to Marín's single-orbit Conjecture 8.1.",
+     "prerequisites": "Marín's companion increments (eq. (34), Theorem 8.17, Lemma 8.13), nonvanishing of the Fourier determinant V, Marín Prop. 7.1 for the denominator's top exponent, rearrangement inequality, the alternant formula for Schur polynomials."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Newton polygon, unit vertex coefficients and single-orbit test for twisted Schur polynomials with two reciprocal pairs",
+     "statement": "Let $t\\ge1$, $\\zeta=e^{2\\pi i/t}$, $n=t+4$, and take the alphabet $X=(1,\\zeta,\\dots,\\zeta^{t-1},z_1,z_1^{-1},z_2,z_2^{-1})$. For a strictly decreasing tuple $\\beta$ of $n$ nonnegative integers ending in $0$, let $N_\\beta=\\det(X_i^{\\beta_j})$, $\\delta=(n-1,\\dots,0)$, and $\\Phi=\\Phi_{t,2}(\\beta)=N_\\beta/N_\\delta$, a Laurent polynomial in $z_1,z_2$. Within each residue class mod $t$ list the entries of $\\beta$ as $c_1>\\dots>c_m$; the adjacent pairs $(c_j,c_{j+1})$ are labelled $(H_i,L_i)$, $1\\le i\\le4$, and $C_i=H_i+L_i$. Assume every residue class mod $t$ occurs among the entries of $\\beta$ and the four sums $C_i$ are pairwise distinct (automatic for odd $t$). For a 2-subset $P\\subset\\{1,2,3,4\\}$ put $x_P=\\max_{i\\in P}H_i-\\min_{j\\notin P}L_j$ and $y_P=\\min_{i\\in P}H_i-\\max_{j\\notin P}L_j$. Let $P_*$ be the 2-set carrying the two largest $C_i$. Let $h_\\Phi(u,v)$ be the maximum of $u a_1+v a_2$ over the Newton polygon of $\\Phi$ (convex hull of exponents $(a_1,a_2)$ with nonzero coefficient).\nThen: (1) $\\Phi\\neq0$; (2) for real $u\\ge v\\ge0$, $h_\\Phi(u,v)=\\max_P(u x_P+v y_P)-(t+3)u-(t+1)v$, the max over the six 2-subsets; (3) every vertex of the Newton polygon has coefficient $+1$ or $-1$; (4) the polygon is the convex hull of a single orbit of the signed coordinate permutations $W(C_2)$ if and only if $x_{P_*}=\\max_P x_P$.",
+     "motivation": "Marín conjectured that the Newton polytope of a nonzero twisted Schur polynomial (symmetric under the Weyl group, built from roots of unity and reciprocal pairs) is the hull of a single Weyl orbit. For two reciprocal pairs the paper gives a complete, checkable description: six explicit choices determine the whole polygon, and a one-line inequality decides the single-orbit property.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It builds on Marín's increment rule and Fourier-determinant lemma from the companion paper and on Marín's Proposition 7.1 (top exponent of the denominator), and it addresses Marín's single-orbit Conjecture 8.1.",
+     "contribution": "Using Marín's companion increments, the nonvanishing of the Fourier determinant and the rearrangement inequality, the proof computes the leading behaviour of the alternant in each direction. This yields the support function as a maximum over six choices, shows that each vertex coefficient is a sign, and reduces the single-orbit property to comparing $x_{P_*}$ with the other $x_P$."
+    },
+    "zh": {
+     "title": "含两对互反变量的扭曲 Schur 多项式的 Newton 多边形、顶点系数为 ±1 及单轨道判别准则",
+     "statement": "设 $t\\ge1$,$\\zeta=e^{2\\pi i/t}$,$n=t+4$,字母表 $X=(1,\\zeta,\\dots,\\zeta^{t-1},z_1,z_1^{-1},z_2,z_2^{-1})$。对由 $n$ 个非负整数构成、严格递减且末项为 $0$ 的 $\\beta$,令 $N_\\beta=\\det(X_i^{\\beta_j})$,$\\delta=(n-1,\\dots,0)$,$\\Phi=\\Phi_{t,2}(\\beta)=N_\\beta/N_\\delta$(关于 $z_1,z_2$ 的 Laurent 多项式)。在模 $t$ 的每个剩余类中,把 $\\beta$ 的分量列为 $c_1>\\dots>c_m$;相邻对 $(c_j,c_{j+1})$ 记为 $(H_i,L_i)$,$1\\le i\\le4$,并令 $C_i=H_i+L_i$。假设每个模 $t$ 剩余类都在 $\\beta$ 的分量中出现,且四个和 $C_i$ 两两不同($t$ 为奇数时自动成立)。对 $\\{1,2,3,4\\}$ 的二元子集 $P$,令 $x_P=\\max_{i\\in P}H_i-\\min_{j\\notin P}L_j$,$y_P=\\min_{i\\in P}H_i-\\max_{j\\notin P}L_j$。设 $P_*$ 为带有两个最大 $C_i$ 的二元子集。令 $h_\\Phi(u,v)$ 为 $u a_1+v a_2$ 在 $\\Phi$ 的 Newton 多边形(系数非零的指数 $(a_1,a_2)$ 的凸包)上的最大值。\n则:(1) $\\Phi\\neq0$;(2) 对实数 $u\\ge v\\ge0$,$h_\\Phi(u,v)=\\max_P(u x_P+v y_P)-(t+3)u-(t+1)v$,其中最大值取遍六个二元子集;(3) Newton 多边形的每个顶点的系数为 $+1$ 或 $-1$;(4) 该多边形是符号坐标置换群 $W(C_2)$ 的单个轨道的凸包,当且仅当 $x_{P_*}=\\max_P x_P$。",
+     "motivation": "Marín 猜想:非零扭曲 Schur 多项式(由单位根与互反对构成、具有 Weyl 群对称性)的 Newton 多面体是单个 Weyl 轨道的凸包。对于两对互反变量,本文给出完整且可检验的刻画:六个显式选择决定整个多边形,并且一个简单不等式即可判定是否为单轨道。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。证明建立在 Marín 伴随论文中的增量规则与 Fourier 行列式引理,以及 Marín 的命题 7.1(分母的最高指数)之上,并针对 Marín 的单轨道猜想 8.1。",
+     "contribution": "利用 Marín 伴随论文的增量、Fourier 行列式的非零性与重排不等式,证明在每个方向上计算交错式的主导行为,从而得到取自六个选择的支撑函数最大值式,证明每个顶点系数为符号 ±1,并把单轨道性质化归为 $x_{P_*}$ 与其余 $x_P$ 的比较。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the general rank-two theorem with a six-way support function formula and a sign claim for all vertices; its proof needs Marín's companion machinery.",
+     "zh": "这是一般的秩二定理,含六选一的支撑函数公式及全部顶点系数为符号的结论,证明需要 Marín 伴随论文的工具。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean encoding follows the source definitions. The alphabet is (1,ζ,…,ζ^{t-1},z1,z1⁻¹,z2,z2⁻¹), N_β is det(X_i^{β_j}), and δ_j=t+3-j has no truncation problem. Φ is the Laurent polynomial F with F·N_δ=N_β on the torus. This determines F uniquely, so existence plus 'for all F' is faithful. The adjacent pairs are the same-residue pairs (β_j,β_k) with no same-residue entry between them. The hypotheses are the source's: all classes occur, the four C_i are distinct, and P_* carries the two largest sums. The conclusions are those of Theorem 1: Φ≠0, the support function equals max_P(u x_P+v y_P)-(t+3)u-(t+1)v for u≥v≥0 (including the boundaries), every extreme point of Newt(Φ) has coefficient ±1, and single orbit hull ⇔ x_{P*}=max x_P. The hypotheses are satisfiable, e.g. t=3, β=(10,9,5,4,2,1,0)."
+   },
+   "provenance": {
+    "whole_key": "de9b4f35cc8ff8d89c7ddf02d79f48b07b80e72f79730d93ce127ea8542cad46",
+    "child_key": "e1bbcaaaed881ba1cb3c1d8e3515e6ac167723799a7a578dc2530e668663a089",
+    "whole_proposal_sha256": "a3bde69d97d64db952b72b08ccdc57514433b20847ec18bc5642586fed0920c9",
+    "whole_audit_sha256": "96f4d12a933b2c0ca7f26fd89575a361b7026bdb0983beefcad7b408de025e5f",
+    "proposal_sha256": "a88db8a2ebddeb2a891cb066cd69e3330cac2fd69cd893091e959ba6c5fbb4b3",
+    "audit_sha256": "0da5ea93b374aee3add1a5b855b959e1b1dff2d34563ab53986c274b515f04c8"
+   }
+  },
+  {
+   "id": "direct-cb9465c41d4f2263afded066",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "ed8a0d9490dba835d2cbb4f78beb8b7d472a65b688af7d134469a1eb8d89055b",
+    "bytes": 15025,
+    "locator": "quote_1: bytes 9187..9409 sha256 4c9a7036786d37b8ec2a5496973f41cb70cd422e6c2800760d78c30dd260f088"
+   },
+   "lean": "import Mathlib\n\n-- zeta = exp(2 pi i / 3), source Section 1 with t = 3\nnoncomputable def zeta3 : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)\n\n-- alphabet X = (1, zeta, zeta^2, z1, z1^-1, z2, z2^-1), t = 3, r = 2\nnoncomputable def alph3 (z1 z2 : ℂ) : Fin 7 → ℂ := ![1, zeta3, zeta3 ^ 2, z1, z1⁻¹, z2, z2⁻¹]\n\n-- N_beta = det (X_i ^ beta_j)\nnoncomputable def alt3 (β : Fin 7 → ℕ) (z1 z2 : ℂ) : ℂ :=\n  Matrix.det (Matrix.of fun i j => alph3 z1 z2 i ^ (β j : ℤ))\n\nnoncomputable def lEval (F : (Fin 2 → ℤ) →₀ ℂ) (z1 z2 : ℂ) : ℂ :=\n  F.sum fun a c => c * z1 ^ (a 0) * z2 ^ (a 1)\n\n-- F is Phi_{3,2}(beta) = N_beta / N_delta, delta = (6,5,4,3,2,1,0)\nnoncomputable def IsPhi3 (β : Fin 7 → ℕ) (F : (Fin 2 → ℤ) →₀ ℂ) : Prop :=\n  ∀ z1 z2 : ℂ, z1 ≠ 0 → z2 ≠ 0 →\n    lEval F z1 z2 * alt3 ![6, 5, 4, 3, 2, 1, 0] z1 z2 = alt3 β z1 z2\n\ndef newtPoly (F : (Fin 2 → ℤ) →₀ ℂ) : Set (ℝ × ℝ) :=\n  convexHull ℝ ((fun a : Fin 2 → ℤ => ((a 0 : ℝ), (a 1 : ℝ))) '' (F.support : Set (Fin 2 → ℤ)))\n\ndef wishpool_target_prop : Prop :=\n  ∀ s : ℕ, 0 < s →\n    (∃ F, IsPhi3 (fun j => s * ![10, 9, 5, 4, 2, 1, 0] j) F) ∧\n    ∀ F, IsPhi3 (fun j => s * ![10, 9, 5, 4, 2, 1, 0] j) F →\n      (F = 0 ↔ 3 ∣ s) ∧\n      (¬ 3 ∣ s →\n        {p ∈ (newtPoly F).extremePoints ℝ | p.2 ≤ p.1 ∧ 0 ≤ p.2} =\n          {((10 * s - 6 : ℝ), (4 * s - 4 : ℝ)), ((9 * s - 6 : ℝ), (7 * s - 4 : ℝ))})\n",
+   "target_sha256": "06847cfb7b2336586fb26f4bbf01856994ad994096317f1e2afa06511142722f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "06847cfb7b2336586fb26f4bbf01856994ad994096317f1e2afa06511142722f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:00:51.488588871Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Phi_{3,2}(beta)=N_beta/N_delta with alphabet X=(1,zeta,zeta^2,z_1,z_1^{-1},z_2,z_2^{-1}), zeta=exp(2 pi i/3), N_beta=det(X_i^{beta_j}), delta=(6,5,4,3,2,1,0). Newton polygon = convex hull of exponent pairs (of z_1,z_2) with nonzero coefficient. A vertex (extreme point) is dominant if its coordinates satisfy x>=y>=0.",
+     "domains": "s positive integer; exponents of Phi in Z^2; beta=s*(10,9,5,4,2,1,0).",
+     "quantifiers": "For all positive integers s: Phi_{3,2}(sb)=0 iff 3 | s; and if 3 does not divide s, the set of dominant extreme points of Newt(Phi_{3,2}(sb)) is exactly {(10s-6,4s-4),(9s-6,7s-4)}.",
+     "assumptions": "s>=1 integer; nothing else.",
+     "conclusions": "Vanishing exactly when 3|s; otherwise exactly two dominant vertices, so the polygon is not a single W(C_2)-orbit hull (the two vertices are incomparable, e.g. (4,0),(3,3) after subtracting the denominator at s=1), refuting Marín's Conjecture 8.1.",
+     "boundaries": "s=1 is the basic counterexample; s divisible by 3 gives the zero polynomial (excluded from Conjecture 8.1 by its hypothesis Phi != 0).",
+     "nonvacuity": "s=1: Phi_{3,2}(b) has 33 nonzero coefficients per verify.py; the quotient polygon is orbit((4,0)) union orbit((3,3)) hull with dominant vertices (4,0),(3,3).",
+     "why_useful": "Refutes Marín's single-orbit conjecture (Conjecture 8.1) and gives an infinite family of counterexamples.",
+     "prerequisites": "Theorem 1 (c1) with the six vectors (x_P,y_P); Marín's companion Corollary 8.22 for vanishing when 3|s."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Counterexamples to Marín's single-orbit conjecture: the family s·(10,9,5,4,2,1,0) with three roots of unity",
+     "statement": "Let $t=3$, $\\zeta=e^{2\\pi i/3}$, alphabet $X=(1,\\zeta,\\zeta^2,z_1,z_1^{-1},z_2,z_2^{-1})$, $\\delta=(6,5,4,3,2,1,0)$, $b=(10,9,5,4,2,1,0)$, and for a positive integer $s$ let $\\Phi_{3,2}(sb)=\\det(X_i^{(sb)_j})/\\det(X_i^{\\delta_j})$, a Laurent polynomial in $z_1,z_2$. Then $\\Phi_{3,2}(sb)=0$ if and only if $3\\mid s$. If $3\\nmid s$, the Newton polygon of $\\Phi_{3,2}(sb)$ (convex hull of exponents $(a_1,a_2)$ with nonzero coefficient) has exactly two dominant vertices, i.e. vertices with $a_1\\ge a_2\\ge0$, namely $(10s-6,\\,4s-4)$ and $(9s-6,\\,7s-4)$. Hence the polygon is not the hull of a single $W(C_2)$-orbit, refuting Marín's Conjecture 8.1.",
+     "motivation": "Marín's Conjecture 8.1 asserts that a nonzero twisted Schur polynomial has a Newton polytope that is a single Weyl orbit hull. A concrete counterexample, and a whole dilation family of them, settles the conjecture negatively in the smallest nontrivial case.",
+     "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, from their rank-two criterion, using Marín's companion Corollary 8.22 for the vanishing when $3\\mid s$. It refutes Marín's Conjecture 8.1. The paper also cites an integer determinant expansion and a Lean refutation as checks.",
+     "contribution": "Applying the rank-two support function formula to $t=3$, $\\beta=s(10,9,5,4,2,1,0)$ gives the six vectors $(x_P,y_P)$ and shows that the polygon has two incomparable dominant vertices, so $x_{P_*}$ is not the maximum. Vanishing for $3\\mid s$ follows from Marín's companion result. For $s=1$ the vertices, after removing the denominator, are $(4,0)$ and $(3,3)$."
+    },
+    "zh": {
+     "title": "Marín 单轨道猜想的反例:三个单位根下的族 s·(10,9,5,4,2,1,0)",
+     "statement": "设 $t=3$,$\\zeta=e^{2\\pi i/3}$,字母表 $X=(1,\\zeta,\\zeta^2,z_1,z_1^{-1},z_2,z_2^{-1})$,$\\delta=(6,5,4,3,2,1,0)$,$b=(10,9,5,4,2,1,0)$。对正整数 $s$,令 $\\Phi_{3,2}(sb)=\\det(X_i^{(sb)_j})/\\det(X_i^{\\delta_j})$,它是关于 $z_1,z_2$ 的 Laurent 多项式。则 $\\Phi_{3,2}(sb)=0$ 当且仅当 $3\\mid s$。若 $3\\nmid s$,则 $\\Phi_{3,2}(sb)$ 的 Newton 多边形(系数非零的指数 $(a_1,a_2)$ 的凸包)恰有两个优势顶点(即满足 $a_1\\ge a_2\\ge0$ 的顶点),为 $(10s-6,\\,4s-4)$ 与 $(9s-6,\\,7s-4)$。因此该多边形不是单个 $W(C_2)$ 轨道的凸包,从而推翻 Marín 猜想 8.1。",
+     "motivation": "Marín 猜想 8.1 断言非零扭曲 Schur 多项式的 Newton 多面体是单个 Weyl 轨道的凸包。一个具体反例以及整个伸缩族反例在最小的非平凡情形下否定了该猜想。",
+     "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 借助其秩二判别准则证明;$3\\mid s$ 时的消失性使用 Marín 伴随论文的推论 8.22。该结果推翻 Marín 猜想 8.1。文中还引用整数行列式展开与 Lean 反驳作为检验。",
+     "contribution": "把秩二支撑函数公式应用于 $t=3$,$\\beta=s(10,9,5,4,2,1,0)$,得到六个向量 $(x_P,y_P)$,并说明多边形有两个不可比较的优势顶点,故 $x_{P_*}$ 不是最大值。$3\\mid s$ 时的消失性来自 Marín 的伴随结果。当 $s=1$ 时,约去分母后的顶点为 $(4,0)$ 与 $(3,3)$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a concrete, self-contained statement about one explicit family, and a newcomer can check small cases directly.",
+     "zh": "这是关于一个显式族的具体且自洽的命题,新手可直接验证小的情形。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-4ddde4819d738c5390fecead"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement specialises the same Φ encoding to t=3, r=2 with the explicit 7-letter alphabet, δ=(6,…,0) and β=s·(10,9,5,4,2,1,0), for every positive integer s. It states F=0 ⇔ 3∣s. For 3∤s it states that the extreme points of the real hull of the support with 0≤p.2≤p.1 (the paper's 'dominant') are exactly (10s-6,4s-4) and (9s-6,7s-4). The ℕ-to-ℝ casts are placed correctly. This is exactly the corollary, and it implies the polygon is not a single orbit hull. The statement is nonvacuous, since it holds with these two points at s=1: (4,0) and (3,3)."
+   },
+   "provenance": {
+    "whole_key": "de9b4f35cc8ff8d89c7ddf02d79f48b07b80e72f79730d93ce127ea8542cad46",
+    "child_key": "42b74bb4a9c0da75601a4df40b6b55e0dcc0aaf9259b0c4044a453f4cb75437f",
+    "whole_proposal_sha256": "a3bde69d97d64db952b72b08ccdc57514433b20847ec18bc5642586fed0920c9",
+    "whole_audit_sha256": "96f4d12a933b2c0ca7f26fd89575a361b7026bdb0983beefcad7b408de025e5f",
+    "proposal_sha256": "69ec8586525684dc711e4155dea21aa71f8c6b8811a25ab6735a15743fa3cb52",
+    "audit_sha256": "e486f054eba27b9d141e07ec0725004b82d18708724afe5b1959546566d60f6f"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [
+    "s3"
+   ],
+   "title": "Unit folded coefficient of the greatest weight in any rank",
+   "reason": "not_formalizable_now: the statement is about coefficients A_mu in Marín's folded character expansion (type C_r / D_r characters with mates, Marín's Conjecture 8.2 and Theorem 6.1), and Mathlib has no Weyl characters of types C and D or this folded expansion, so a faithful closed statement cannot be written."
+  },
+  {
+   "claims": [
+    "s4"
+   ],
+   "title": "Restriction multiplicity one for the unique greatest top (odd t)",
+   "reason": "not_formalizable_now: it concerns the restriction multiplicities a^B_Lambda of Marín's Conjecture 5.15 setup (branching of characters, eq. (16),(20)), whose definitions are in external work and require Lie-type characters and branching not available in Mathlib."
+  }
+ ]
+}

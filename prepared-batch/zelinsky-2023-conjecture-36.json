@@ -1,0 +1,352 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "zelinsky-2023-conjecture-36",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25464241-zelinsky-s-conjecture-on-the-prime-divisors-of-factorial-powers-plus-one",
+  "revision": "304566af820f119ee82c3abf6658cf77ef2e5719",
+  "tree": "d31ae9049b7aa65a6fe454378c4f649bc27c633b"
+ },
+ "archive_sha256": "b2609da3af26e0a5063f5c03e598a9775a63f9eff94c195ac506ef7bd02497f7",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25464241\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25464242\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7086, \"sha256\": \"b2609da3af26e0a5063f5c03e598a9775a63f9eff94c195ac506ef7bd02497f7\", \"url\": \"/api/v1/collected-papers/zelinsky-2023-conjecture-36/files/source?version=2\"}, \"work\": \"zelinsky-2023-conjecture-36\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-80f61b7f360be64a5264e230",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "4a23d3a1d0184f53e3fd73f9b8808e5c82e108f26267b8f871e23c5d9937298d",
+    "bytes": 9019,
+    "locator": "quote_1: bytes 2439..2774 sha256 ce409bc1dace29536a4c81ce35b14bdf889a0c9dbbe5ff8a061cc129088fea03"
+   },
+   "lean": "import Mathlib\n\n-- H(u) = prod_{p | u} p/(p-1), empty product 1 (source Section 1)\nnoncomputable def zH (u : ℕ) : ℝ := ∏ p ∈ u.primeFactors, ((p : ℝ) / ((p : ℝ) - 1))\n\n-- rad(u) = prod of distinct primes dividing u (source Section 1)\ndef zrad (u : ℕ) : ℕ := ∏ p ∈ u.primeFactors, p\n\n-- L = log max{log n, log rad(2m)} (Theorem statement)\nnoncomputable def zL (n m : ℕ) : ℝ := Real.log (max (Real.log n) (Real.log (zrad (2 * m))))\n\ndef wishpool_target_prop : Prop :=\n  ∀ C : ℝ, 0 < C → ∃ K : ℝ, 0 < K ∧ ∃ N0 : ℕ, ∀ n : ℕ, N0 ≤ n →\n    ∀ a : ℕ, 2 ≤ a → (∀ p : ℕ, p.Prime → p ≤ n → p ∣ a) →\n      Real.log a ≤ C * n * Real.log n →\n      ∀ m : ℕ, 1 ≤ m → zL n m ≤ Real.log n →\n        ∀ N : ℕ, (N = a ^ m + 1 ∨ N + 1 = a ^ m) →\n          0 ≤ Real.log (zH N) ∧\n          Real.log (zH N) ≤ K * zL n m * Real.log (Real.log n) / Real.log n\n",
+   "target_sha256": "dfcd1b2300bf74afa67737c48e65d70533aa5ad5b67057dae5a74d1ad1622f0f",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "dfcd1b2300bf74afa67737c48e65d70533aa5ad5b67057dae5a74d1ad1622f0f",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:04:07.244403584Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "H(u)=prod_{p | u} p/(p-1) over distinct primes p, empty product 1. rad(u)=prod of distinct primes dividing u. L=log max{log n, log rad(2m)}. The notation <<_C means: there is a constant K depending only on C bounding the left side by K times the right side.",
+     "domains": "C real >0; n, a, m positive integers, a>=2; sign is + or -; N=a^m±1 natural number.",
+     "quantifiers": "For all C>0 there exist K>0 and N0 such that for all n>=N0, all integers a>=2 divisible by every prime <=n with log a <= C n log n, all m>=1 with L<=log n, and both signs: 0 <= log H(a^m±1) <= K L loglog n / log n. K, N0 depend only on C.",
+     "assumptions": "a divisible by every prime <= n; log a <= C n log n; L <= log n; n sufficiently large (depending on C).",
+     "conclusions": "0 <= log H(a^m±1) and log H(a^m±1) <= K * L * loglog n / log n.",
+     "boundaries": "m=1 included; a^m-1>=1 so H is of a positive integer (a^m-1 may be 1, giving H=1 only if a^m=2, impossible here since a>=n#>2 for large n). L>0 because log n>1 for n>=3.",
+     "nonvacuity": "a=n! satisfies the hypotheses with C=1 (Corollary in the paper); e.g. m=n gives the Zelinsky case.",
+     "why_useful": "Yields Zelinsky's Conjecture 36 and the uniform extension to 1<=m<=n^A with error O((loglog n)^2/log n).",
+     "prerequisites": "Order-splitting of primes (Erdos), Mertens' theorem, Chebyshev-type bound via binomial(2x,x)<=4^x, elementary divisor-sum bound."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Uniform bound on the prime-divisor product for powers of a number divisible by all small primes, plus or minus one",
+     "statement": "For a positive integer $u$, $H(u)=\\prod_{p\\mid u}\\frac{p}{p-1}$ over the distinct primes $p$ dividing $u$ (empty product $1$). Let $\\operatorname{rad}(u)$ be the product of the distinct primes dividing $u$, and for a positive integer $m$ put $L=\\log\\max\\{\\log n,\\log\\operatorname{rad}(2m)\\}$. Fix $C>0$. Then there are $K>0$ and $N_0$, depending only on $C$, such that for all $n\\ge N_0$, all integers $a\\ge2$ divisible by every prime $\\le n$ with $\\log a\\le Cn\\log n$, all $m\\ge1$ with $L\\le\\log n$, and both signs, $0\\le\\log H(a^m\\pm1)\\le K\\,\\frac{L\\log\\log n}{\\log n}$.",
+     "motivation": "Zelinsky conjectured that the product of $p/(p-1)$ over the prime divisors of $(n!)^n+1$ tends to one. A uniform bound for general bases and exponents is the natural route to this.",
+     "credit": "Haobo Ma and Wenlin Zhang; builds on Zelinsky's Theorem 31 and on order-splitting techniques of Erdős and Cilleruelo–Luca.",
+     "contribution": "The proof groups the prime divisors of $a^m\\pm1$ by the multiplicative order of $a$ modulo them. Small primes are excluded because $a$ is divisible by them, and primes of a given order are controlled via a Chebyshev-type bound, Mertens' theorem and an elementary divisor-sum estimate. Summing over orders gives a bound depending only on the distinct primes of $2m$."
+    },
+    "zh": {
+     "title": "被所有小素数整除的数的幂加减一的素因子乘积的一致上界",
+     "statement": "对正整数 $u$,$H(u)=\\prod_{p\\mid u}\\frac{p}{p-1}$,乘积取遍 $u$ 的不同素因子(空积为 $1$)。$\\operatorname{rad}(u)$ 为 $u$ 的不同素因子之积,对正整数 $m$ 令 $L=\\log\\max\\{\\log n,\\log\\operatorname{rad}(2m)\\}$。固定 $C>0$。则存在仅依赖于 $C$ 的 $K>0$ 与 $N_0$,使得对所有 $n\\ge N_0$、所有被每个不超过 $n$ 的素数整除且满足 $\\log a\\le Cn\\log n$ 的整数 $a\\ge2$、所有满足 $L\\le\\log n$ 的 $m\\ge1$ 以及两种符号,有 $0\\le\\log H(a^m\\pm1)\\le K\\,\\frac{L\\log\\log n}{\\log n}$。",
+     "motivation": "Zelinsky 猜想 $(n!)^n+1$ 的素因子上 $p/(p-1)$ 的乘积趋于 1。对一般底数与指数的一致上界是证明它的自然途径。",
+     "credit": "Haobo Ma 与 Wenlin Zhang;建立在 Zelinsky 的定理 31 以及 Erdős、Cilleruelo–Luca 的按阶分组技术之上。",
+     "contribution": "证明按 $a$ 模各素因子的乘法阶对 $a^m\\pm1$ 的素因子分组。小素数因 $a$ 被其整除而被排除,给定阶的素数借助 Chebyshev 型估计、Mertens 定理及初等除数和估计控制。对各阶求和即得仅依赖 $2m$ 的不同素因子的界。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the paper's technical core, requiring order-splitting and prime-number estimates.",
+     "zh": "这是论文的技术核心,需要按阶分组和素数估计。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement encodes <<_C as an explicit K>0 and threshold N0 chosen after C and before n,a,m, which is the standard reading. H, rad and L follow the source definitions, and the hypotheses (a>=2, a divisible by every prime <= n, log a <= C n log n, L <= log n) are all kept. The minus sign is encoded as N+1=a^m, which avoids truncated subtraction. The conclusion 0 <= log H(N) <= K L loglog n / log n is exactly the source bound."
+   },
+   "provenance": {
+    "whole_key": "13542d0bc1cf29c2c437196c21cdaa4221e819155ca2d4c0a9e9aaa0af3b258f",
+    "child_key": "41f4799e5c18a896d5628c2b6a25904a8ee3e8c49f500afc90fa1e17a8cf4e73",
+    "whole_proposal_sha256": "8e525ffff4747220b505e0396676c1626e49250a25d8a0714208d588f30abd43",
+    "whole_audit_sha256": "c42990422a9d9843089811f07147796825d47b42195f4959db646723bf88d072",
+    "proposal_sha256": "8d13f681febc7c1e2e0c0780e85614c3197e2080a6fa7eb0fa8d0d3020751425",
+    "audit_sha256": "df34094053359004df57b2c9c556c5866f98a69ffa2bede6e862f53babbeb657"
+   }
+  },
+  {
+   "id": "direct-8073935623fb04e3c876338e",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "4a23d3a1d0184f53e3fd73f9b8808e5c82e108f26267b8f871e23c5d9937298d",
+    "bytes": 9019,
+    "locator": "quote_1: bytes 2821..3021 sha256 a707f868d32f9e74bc2ec33d155be3adaf2f473a4082023d1aa8433b5f9e6542"
+   },
+   "lean": "import Mathlib\n\n-- H(u) = prod_{p | u} p/(p-1), empty product 1 (source Section 1)\nnoncomputable def zH (u : ℕ) : ℝ := ∏ p ∈ u.primeFactors, ((p : ℝ) / ((p : ℝ) - 1))\n\n-- h(u) = sigma(u)/u (source Section 1)\nnoncomputable def zh (u : ℕ) : ℝ := ((∑ v ∈ u.divisors, v : ℕ) : ℝ) / (u : ℝ)\n\n-- rad(u) = prod of distinct primes dividing u (source Section 1)\ndef zrad (u : ℕ) : ℕ := ∏ p ∈ u.primeFactors, p\n\n-- L = log max{log n, log rad(2m)} (Theorem statement)\nnoncomputable def zL (n m : ℕ) : ℝ := Real.log (max (Real.log n) (Real.log (zrad (2 * m))))\n\ndef wishpool_target_prop : Prop :=\n  (∀ m : ℕ → ℕ, (∀ n, 1 ≤ m n) →\n    Filter.Tendsto (fun n : ℕ => zL n (m n) * Real.log (Real.log n) / Real.log n)\n      Filter.atTop (nhds 0) →\n    ∀ N : ℕ → ℕ, (∀ n, N n = (n.factorial) ^ (m n) + 1 ∨ N n + 1 = (n.factorial) ^ (m n)) →\n      Filter.Tendsto (fun n => zH (N n)) Filter.atTop (nhds 1) ∧\n      Filter.Tendsto (fun n => zh (N n)) Filter.atTop (nhds 1)) ∧\n  (∀ A : ℝ, 0 < A → ∃ K : ℝ, ∃ N0 : ℕ, ∀ n : ℕ, N0 ≤ n → ∀ m : ℕ, 1 ≤ m → (m : ℝ) ≤ (n : ℝ) ^ A →\n    ∀ N : ℕ, (N = (n.factorial) ^ m + 1 ∨ N + 1 = (n.factorial) ^ m) →\n      |zH N - 1| ≤ K * (Real.log (Real.log n)) ^ 2 / Real.log n ∧\n      |zh N - 1| ≤ K * (Real.log (Real.log n)) ^ 2 / Real.log n) ∧\n  Filter.Tendsto (fun n : ℕ => zH ((n.factorial) ^ n + 1)) Filter.atTop (nhds 1)\n",
+   "target_sha256": "eba1ad10e6263f548f4a17dd6ab9fbab5846fdfb5ccbc5050c443db8110f75b5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "eba1ad10e6263f548f4a17dd6ab9fbab5846fdfb5ccbc5050c443db8110f75b5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:04:15.179129900Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "H(u)=prod_{p|u} p/(p-1); h(u)=sigma(u)/u; rad, L as in c1 (with m=m(n) possibly depending on n).",
+     "domains": "n natural numbers tending to infinity; m=m(n)>=1 integer sequence; A real >0; sign ±.",
+     "quantifiers": "(i) for every sequence m(n)>=1 with L_n loglog n / log n -> 0, H((n!)^{m(n)}±1) -> 1 and h(...) -> 1. (ii) for every A>0 there exist K, N0 such that for all n>=N0 and all 1<=m<=n^A, |H((n!)^m±1)-1| and |h((n!)^m±1)-1| are <= K (loglog n)^2/log n. (iii) H((n!)^n+1)->1.",
+     "assumptions": "In (i) the o(log n) growth condition on L loglog n; in (ii) m<=n^A.",
+     "conclusions": "Limits equal 1; explicit rate O_A((loglog n)^2/log n); the special case m=n, plus sign.",
+     "boundaries": "m=1 included. For m=n, L=log max{log n, log rad(2n)} <= log(log 2 + log n)+... is O(loglog n)... covered by (i).",
+     "nonvacuity": "m(n)=n satisfies the hypothesis of (i) since log rad(2n)<=log 2n, so L~loglog n; (ii) is nonempty (m=1..n^A).",
+     "why_useful": "Resolves Zelinsky's Conjecture 36 (lim H((n!)^n+1)=1).",
+     "prerequisites": "Theorem (c1) with a=n!, e^t-1=O(t), and 1<=h<=H."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Zelinsky's Conjecture 36: limits of H and sigma(u)/u at powers of n! plus or minus one",
+     "statement": "With $H$ and $L$ as above and $h(u)=\\sigma(u)/u$: (i) if $m(n)\\ge1$ satisfies $L_n\\log\\log n/\\log n\\to0$, then $H((n!)^{m(n)}\\pm1)\\to1$ and $h((n!)^{m(n)}\\pm1)\\to1$; (ii) for each $A>0$ there are $K,N_0$ such that for $n\\ge N_0$ and $1\\le m\\le n^A$, both $|H((n!)^m\\pm1)-1|$ and $|h((n!)^m\\pm1)-1|$ are at most $K(\\log\\log n)^2/\\log n$; (iii) in particular $H((n!)^n+1)\\to1$.",
+     "motivation": "This resolves Zelinsky's Conjecture 36 on the prime divisors of $(n!)^n+1$.",
+     "credit": "Haobo Ma and Wenlin Zhang, deducing it from their uniform theorem; it confirms Conjecture 36 of Zelinsky (Integers 23, 2023).",
+     "contribution": "Apply the uniform bound with $a=n!$ (so $C=1$ works), then use $e^t-1=O(t)$ to pass from $\\log H$ to $H-1$, and $1\\le h\\le H$ for $h$. For $m=n$, $L$ is of order $\\log\\log n$, so the hypothesis of (i) holds."
+    },
+    "zh": {
+     "title": "Zelinsky 猜想 36:n! 的幂 ± 1 处 H 与 σ(u)/u 的极限",
+     "statement": "设 $H$、$L$ 如上,$h(u)=\\sigma(u)/u$:(i) 若 $m(n)\\ge1$ 满足 $L_n\\log\\log n/\\log n\\to0$,则 $H((n!)^{m(n)}\\pm1)\\to1$ 且 $h((n!)^{m(n)}\\pm1)\\to1$;(ii) 对每个 $A>0$,存在 $K,N_0$,使得 $n\\ge N_0$、$1\\le m\\le n^A$ 时 $|H((n!)^m\\pm1)-1|$ 与 $|h((n!)^m\\pm1)-1|$ 均不超过 $K(\\log\\log n)^2/\\log n$;(iii) 特别地 $H((n!)^n+1)\\to1$。",
+     "motivation": "这解决了 Zelinsky 关于 $(n!)^n+1$ 素因子的猜想 36。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,由其一致性定理推出;证实了 Zelinsky(Integers 23,2023)的猜想 36。",
+     "contribution": "取 $a=n!$(此时 $C=1$ 适用)应用一致上界,再用 $e^t-1=O(t)$ 由 $\\log H$ 得到 $H-1$,并用 $1\\le h\\le H$ 处理 $h$。当 $m=n$ 时 $L$ 为 $\\log\\log n$ 量级,故满足 (i) 的条件。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the headline, easily stated conjecture and a direct corollary of c1.",
+     "zh": "这是论文的主要结论,表述简洁,是 c1 的直接推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-80f61b7f360be64a5264e230"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The three conjuncts match the three assertions of the corollary: limits of H and h under the o(log n) hypothesis on L loglog n, the rate O_A((loglog n)^2/log n) for m<=n^A, and H((n!)^n+1)->1. h is sigma(u)/u with sigma the divisor sum cast to the reals, as in the source. Using real rpow for n^A and a threshold N0 depending only on A is faithful. The statement is not vacuous: m(n)=n satisfies the hypothesis of (i)."
+   },
+   "provenance": {
+    "whole_key": "13542d0bc1cf29c2c437196c21cdaa4221e819155ca2d4c0a9e9aaa0af3b258f",
+    "child_key": "d73781a237d5f8635a6a736248ac1850a432b9878f18916b72b4698829e43fc3",
+    "whole_proposal_sha256": "8e525ffff4747220b505e0396676c1626e49250a25d8a0714208d588f30abd43",
+    "whole_audit_sha256": "c42990422a9d9843089811f07147796825d47b42195f4959db646723bf88d072",
+    "proposal_sha256": "d647bafa8f4881e0c8b9bb0b004bf33b1c0b9a5f67a6d9ac2382c7441b863a93",
+    "audit_sha256": "adea18bac496854cfdcae6afa24e23ba5494bbe007cd8259e5cb9c51038354b4"
+   }
+  },
+  {
+   "id": "direct-66f4185acb9d70627c072879",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "4a23d3a1d0184f53e3fd73f9b8808e5c82e108f26267b8f871e23c5d9937298d",
+    "bytes": 9019,
+    "locator": "quote_1: bytes 6159..6292 sha256 e9e4b352971f2cc2503a738d41ad379fda5c9a190139712845a353319f48df60"
+   },
+   "lean": "import Mathlib\n\n-- H(u) = prod_{p | u} p/(p-1), empty product 1 (source Section 1)\nnoncomputable def zH (u : ℕ) : ℝ := ∏ p ∈ u.primeFactors, ((p : ℝ) / ((p : ℝ) - 1))\n\n-- h(u) = sigma(u)/u (source Section 1)\nnoncomputable def zh (u : ℕ) : ℝ := ((∑ v ∈ u.divisors, v : ℕ) : ℝ) / (u : ℝ)\n\n-- rad(u) = prod of distinct primes dividing u (source Section 1)\ndef zrad (u : ℕ) : ℕ := ∏ p ∈ u.primeFactors, p\n\n-- L = log max{log n, log rad(2m)} (Theorem statement)\nnoncomputable def zL (n m : ℕ) : ℝ := Real.log (max (Real.log n) (Real.log (zrad (2 * m))))\n\ndef wishpool_target_prop : Prop :=\n  ∀ b c r : ℕ, 0 < b → 0 < c → 0 < r →\n  ∀ m : ℕ → ℕ, (∀ n, 1 ≤ m n) →\n    Filter.Tendsto (fun n : ℕ => zL n (m n) * Real.log (Real.log n) / Real.log n)\n      Filter.atTop (nhds 0) →\n    ∀ u : ℕ → ℕ, (∀ n, u n = c * (((r * n.factorial) / (b * c)) ^ (m n) + 1) ∨\n                        u n + c = c * (((r * n.factorial) / (b * c)) ^ (m n))) →\n      Filter.Tendsto (fun n => zH (u n)) Filter.atTop (nhds (zH c)) ∧\n      Filter.Tendsto (fun n => zh (u n)) Filter.atTop (nhds (zh c))\n",
+   "target_sha256": "53f08c7e2dccc5ddb92c61d13065ebe30c87b87e591259e406dd85f99d0fccf4",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "53f08c7e2dccc5ddb92c61d13065ebe30c87b87e591259e406dd85f99d0fccf4",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:04:23.579917896Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "H, h, rad, L as in c1/c2. r n!/(bc) is an integer for large n (since (bc)^2 | n!), so division is exact eventually.",
+     "domains": "b,c,r positive integers; m=m(n)>=1 integer sequence; sign ±.",
+     "quantifiers": "For all b,c,r>0 and all sequences m(n)>=1 with L_n loglog n/log n -> 0, with u_n = c((r n!/(bc))^{m(n)} ± 1): H(u_n)->H(c) and h(u_n)->h(c).",
+     "assumptions": "L loglog n = o(log n).",
+     "conclusions": "H(u_n)->H(c) and h(u_n)->h(c) as n->infinity.",
+     "boundaries": "c=1 allowed (limits 1). Natural division used for r n!/(bc), exact once (bc)^2 | n!, so only finitely many n differ.",
+     "nonvacuity": "m(n)=1 (or n) satisfies the growth condition; e.g. b=c=r=1 recovers c2.",
+     "why_useful": "Recovers Zelinsky's Theorems 29 and 30 (m=1).",
+     "prerequisites": "Theorem of c1 applied to a=r n!/(bc); multiplicativity of H, h on coprime arguments."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Limits of the prime-divisor products for a fixed multiple of a power of a scaled factorial, plus or minus one",
+     "statement": "Fix positive integers $b,c,r$ and $m(n)\\ge1$ with $L_n\\log\\log n/\\log n\\to0$. For $u_n=c\\big((r\\,n!/(bc))^{m(n)}\\pm1\\big)$ (the quotient is an integer for large $n$), $H(u_n)\\to H(c)$ and $h(u_n)\\to h(c)$.",
+     "motivation": "It shows the phenomenon is robust under modifying the base by fixed factors, recovering Zelinsky's Theorems 29 and 30.",
+     "credit": "Haobo Ma and Wenlin Zhang; recovers Zelinsky's Theorems 29–30 (the case $m=1$).",
+     "contribution": "Apply the uniform bound to the base $a=r\\,n!/(bc)$, which is still divisible by all small primes up to a bounded loss. Then use multiplicativity of $H$ and $h$ on coprime arguments to split off the factor $c$."
+    },
+    "zh": {
+     "title": "固定倍数乘以缩放阶乘的幂加减一时素因子乘积的极限",
+     "statement": "固定正整数 $b,c,r$ 及满足 $L_n\\log\\log n/\\log n\\to0$ 的 $m(n)\\ge1$。令 $u_n=c\\big((r\\,n!/(bc))^{m(n)}\\pm1\\big)$($n$ 大时商为整数),则 $H(u_n)\\to H(c)$,$h(u_n)\\to h(c)$。",
+     "motivation": "说明该现象在对底数作固定因子修改后仍然稳健,并恢复 Zelinsky 的定理 29、30。",
+     "credit": "Haobo Ma 与 Wenlin Zhang;恢复 Zelinsky 的定理 29–30($m=1$ 情形)。",
+     "contribution": "对底数 $a=r\\,n!/(bc)$ 应用一致上界,它在有界损失内仍被所有小素数整除。再利用 $H$ 与 $h$ 对互素数的乘性分离因子 $c$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A variant of c2 needing one more multiplicativity step.",
+     "zh": "是 c2 的变体,多一步乘性论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-80f61b7f360be64a5264e230"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-8073935623fb04e3c876338e"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For fixed positive b,c,r and any m(n)>=1 with L loglog n/log n -> 0, the limits of H(u_n) and h(u_n) are H(c) and h(c). This is what the Lean statement says, with u_n = c(x^m+1) or u_n + c = c x^m for the minus sign. Both sign encodings avoid truncated subtraction. The finitely many small n at which the division is inexact do not affect the limits."
+   },
+   "provenance": {
+    "whole_key": "13542d0bc1cf29c2c437196c21cdaa4221e819155ca2d4c0a9e9aaa0af3b258f",
+    "child_key": "5bb76b4ff80e11b35807c82eee7377277b404e0bc6be0eef28d5c40955020027",
+    "whole_proposal_sha256": "8e525ffff4747220b505e0396676c1626e49250a25d8a0714208d588f30abd43",
+    "whole_audit_sha256": "c42990422a9d9843089811f07147796825d47b42195f4959db646723bf88d072",
+    "proposal_sha256": "f60737abab37c3eb0d1155ebb0588f0351f43f3f32b861b0a71c965142b22e18",
+    "audit_sha256": "27e3dc02291832b9f165ca58b8e3c9d5830a069b604df229a18d15f630a96308"
+   }
+  },
+  {
+   "id": "direct-365beb3fd07c750896413d55",
+   "candidate": "c4",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "4a23d3a1d0184f53e3fd73f9b8808e5c82e108f26267b8f871e23c5d9937298d",
+    "bytes": 9019,
+    "locator": "quote_1: bytes 6775..6951 sha256 6651e954ec512e70607ac1a17fc643a1d2430d0883eb2450f8ccb4f1de10e24e"
+   },
+   "lean": "import Mathlib\n\n-- H(u) = prod_{p | u} p/(p-1), empty product 1 (source Section 1)\nnoncomputable def zH (u : ℕ) : ℝ := ∏ p ∈ u.primeFactors, ((p : ℝ) / ((p : ℝ) - 1))\n\ndef wishpool_target_prop : Prop :=\n  ∀ ε : ℝ, 0 < ε → ∃ N0 : ℕ, ∀ n : ℕ, N0 ≤ n →\n    Real.log 2 - ε ≤ Real.log (zH ((n.factorial) ^ ((n ^ 2).factorial) - 1))\n",
+   "target_sha256": "42e8e2fc7bf953a6b6f586535da14fcd1ab119f5dc534ffb0e677a4bf6f04ba5",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "42e8e2fc7bf953a6b6f586535da14fcd1ab119f5dc534ffb0e677a4bf6f04ba5",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T07:04:31.571131060Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "H(u)=prod_{p|u} p/(p-1) over distinct primes dividing u.",
+     "domains": "n natural number, m=(n^2)! natural number, epsilon real.",
+     "quantifiers": "For every epsilon>0 there is N0 such that for all n>=N0: log H((n!)^{(n^2)!}-1) >= log 2 - epsilon.",
+     "assumptions": "None beyond n large.",
+     "conclusions": "liminf log H((n!)^{(n^2)!}-1) >= log 2, so H does not tend to 1 for the minus sign with unrestricted m.",
+     "boundaries": "Natural subtraction is safe since (n!)^m>=1 (n>=1).",
+     "nonvacuity": "Concrete sequence; the right side log2-epsilon is positive for small epsilon; the sum over n<p<=n^2 of 1/p tends to log 2 (Mertens).",
+     "why_useful": "Shows the m-growth restriction in the uniform theorem cannot be dropped for the minus sign.",
+     "prerequisites": "Fermat's little theorem, Mertens' theorem sum 1/p = loglog x + M + o(1)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Failure of the limit for the factorial raised to the factorial of n squared, minus one",
+     "statement": "For every $\\varepsilon>0$ there is $N_0$ such that for all $n\\ge N_0$, $\\log H\\big((n!)^{(n^2)!}-1\\big)\\ge\\log2-\\varepsilon$. Hence $H$ does not tend to $1$ for $m=(n^2)!$.",
+     "motivation": "It shows the growth restriction on the exponent in the uniform theorem cannot be dropped for the minus sign.",
+     "credit": "Haobo Ma and Wenlin Zhang, using Fermat's little theorem and Mertens' theorem.",
+     "contribution": "For $m=(n^2)!$, every prime $n<p\\le n^2$ has $p-1\\mid m$, so $p\\mid(n!)^m-1$ by Fermat. Hence $\\log H\\ge\\sum_{n<p\\le n^2}1/p=\\log2+o(1)$ by Mertens."
+    },
+    "zh": {
+     "title": "阶乘的 n 平方的阶乘次幂减一时极限不成立",
+     "statement": "对每个 $\\varepsilon>0$,存在 $N_0$,使得对所有 $n\\ge N_0$,$\\log H\\big((n!)^{(n^2)!}-1\\big)\\ge\\log2-\\varepsilon$。因此 $m=(n^2)!$ 时 $H$ 不趋于 $1$。",
+     "motivation": "说明一致定理中对指数增长的限制在减号情形不能去掉。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,使用 Fermat 小定理与 Mertens 定理。",
+     "contribution": "对 $m=(n^2)!$,每个素数 $n<p\\le n^2$ 满足 $p-1\\mid m$,由 Fermat 定理 $p\\mid(n!)^m-1$。再由 Mertens 定理,$\\log H\\ge\\sum_{n<p\\le n^2}1/p=\\log2+o(1)$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A short, self-contained counterexample using only Fermat and Mertens.",
+     "zh": "简短自足的反例,只用到 Fermat 与 Mertens 定理。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The source shows log H((n!)^m - 1) >= sum_{n<p<=n^2} 1/p = log 2 + o(1) for m=(n^2)!. The Lean statement says that for every eps>0, eventually log H((n!)^((n^2)!) - 1) >= log 2 - eps. This is exactly the liminf form of that chain. Natural subtraction is safe because (n!)^m >= 1. The statement is true and non-vacuous, and it captures the failure of the limit 1."
+   },
+   "provenance": {
+    "whole_key": "13542d0bc1cf29c2c437196c21cdaa4221e819155ca2d4c0a9e9aaa0af3b258f",
+    "child_key": "54bddefd5a4db263b35bad14aef081b51077fcfef39606e89f0191132441f8a2",
+    "whole_proposal_sha256": "8e525ffff4747220b505e0396676c1626e49250a25d8a0714208d588f30abd43",
+    "whole_audit_sha256": "c42990422a9d9843089811f07147796825d47b42195f4959db646723bf88d072",
+    "proposal_sha256": "dede4eb5c01f6fef23e8c86798116cabd7961aeaa14a26bafae261d77d8ef60e",
+    "audit_sha256": "4358fe5d4313c41db014d65d0fd1258de23400b732b0411e8d48446390279e47"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

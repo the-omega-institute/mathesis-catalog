@@ -1,0 +1,431 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "anholcer-2026-problem-7-4-c5-universality",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25460994-no-universal-thirteen-turn-draft-on-the-five-cycle-a-negative-answer-to-the",
+  "revision": "28c0e2ac4e2800ad233f2052f2a53c780b858285",
+  "tree": "77ece0febb1c731a2f00a62cbc1b9bc55fffdbf4"
+ },
+ "archive_sha256": "73e7a1b75e80c4cddfdaf6e1aaf11a39c54940f5e5c483792a1dbbd86e154ef0",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25460994\", \"current_version\": 1, \"doi\": \"10.5281/zenodo.25460995\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7248, \"sha256\": \"73e7a1b75e80c4cddfdaf6e1aaf11a39c54940f5e5c483792a1dbbd86e154ef0\", \"url\": \"/api/v1/collected-papers/anholcer-2026-problem-7-4-c5-universality/files/source?version=1\"}, \"work\": \"anholcer-2026-problem-7-4-c5-universality\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-9d6984803a71de98c6eb255b",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "801c2117273c41a04ede6c5059994e52d30dfcd3d67782ea6d69801afe9f3e17",
+    "bytes": 10719,
+    "locator": "quote_1: bytes 3016..3094 sha256 ea5d3fd73c5459ffdf76b64aaf0f2e0aeb652bbb7b2bb04b1195c98ff3466709"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- Profile: pos i g = position (0 = best) of good g in agent i's ranking; score is 13 - pos (Borda scores 13,...,1).\ndef validProf (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∀ i, (∀ g, pos i g < 13) ∧ Function.Injective (pos i)\n\n-- Draft outcome: τ g is the turn at which good g is taken (a bijection onto the 13 turns);\n-- the agent w (τ g) takes g, preferring it to every good taken later (those were still available).\ndef isDraft (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ g h, τ g < τ h → pos (w (τ g)) g < pos (w (τ g)) h\n\ndef val (pos : Fin 5 → Fin 13 → ℕ) (i : Fin 5) (g : Fin 13) : ℤ := 13 - (pos i g : ℤ)\n\ndef bundle (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) (j : Fin 5) : Finset (Fin 13) :=\n  univ.filter (fun g => w (τ g) = j)\n\n-- v_i(X_j \\ {g}) - v_i(X_i)\ndef diff (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13)\n    (i j : Fin 5) (g : Fin 13) : ℤ :=\n  ∑ h ∈ (bundle w τ j).erase g, val pos i h - ∑ h ∈ bundle w τ i, val pos i h\n\n-- EFX along the edges of the 5-cycle (neighbours i±1)\ndef efxOk (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ i j, (j = i + 1 ∨ j = i - 1) → ∀ g ∈ bundle w τ j, diff pos w τ i j g ≤ 0\n\n-- observer moves the set B to the front, preserving order inside B and inside its complement\ndef movedPos (c : Fin 13 → ℕ) (B : Finset (Fin 13)) (g : Fin 13) : ℕ :=\n  if g ∈ B then (B.filter (fun h => c h < c g)).card\n  else B.card + ((univ \\ B).filter (fun h => c h < c g)).card\n\n-- P_k: four agents share the ranking c, the observer moves at most k goods to the front\ndef inPk (k : ℕ) (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∃ c : Fin 13 → ℕ, (∀ g, c g < 13) ∧ Function.Injective c ∧ ∃ (obs : Fin 5) (B : Finset (Fin 13)),\n    B.card ≤ k ∧ pos = fun i => if i = obs then movedPos c B else c\n\ndef wishpool_target_prop : Prop :=\n  ∀ w : Fin 13 → Fin 5, ∃ pos, inPk 5 pos ∧ validProf pos ∧\n    ∃ τ, isDraft pos w τ ∧ ¬ efxOk pos w τ\n",
+   "target_sha256": "4d045f1025c680a3e2d67940aa1e759671abe6d03e3fdd865524ab40766fdae1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "4d045f1025c680a3e2d67940aa1e759671abe6d03e3fdd865524ab40766fdae1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:52:40.082057973Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Five agents on the cycle C_5 (neighbours i±1 mod 5). Each agent ranks the 13 goods and gives scores 13,12,...,1 (Borda); values are additive. A word w=w_1...w_13 in {1..5}: at turn t agent w_t takes her favourite remaining good. X_i is agent i's bundle. EFX: v_i(X_i) >= v_i(X_j \\ {g}) for neighbours i,j and all g in X_j. P_k: profiles in which four agents share a ranking and the fifth (observer) moves a set of at most k goods to the front, preserving the order within the set and within its complement.",
+     "domains": "Words w: {1..13} -> {1..5}; profiles: each agent's ranking is a permutation of 13 goods; observer in {1..5}; moved set B a subset of the goods with |B| <= 5.",
+     "quantifiers": "For every word w there exist a profile in P_5 such that the draft of w on it violates EFX for some neighbouring ordered pair (i,j) and some g in X_j.",
+     "assumptions": "None beyond the setup: 13 goods, 5 agents on a cycle, positive Borda scores, sincere picking.",
+     "conclusions": "Every thirteen-turn word fails EFX on some profile of P_5; in particular 13 is not in the spectrum sigma(C_5), a negative answer to Problem 7.4 of Anholcer et al.",
+     "boundaries": "Words may assign any bundle sizes, including agents with zero picks (then the statement still holds). |B| <= 5 includes smaller B. B may be empty (then all share one ranking).",
+     "nonvacuity": "The class P_5 is non-empty and the draft is always defined; the existential witness profile is built in the proof. Verified by the accompanying finite calculation (verify.py: 0 universal words).",
+     "why_useful": "Resolves the second question of Problem 7.4 negatively and even localises failure to profiles with a single deviating agent moving at most five goods.",
+     "prerequisites": "Corollary 6.2(a)/Lemma 6.1 of arXiv:2611.41596 (top block, size-gap) and the four-cycle argument of Prop. 6.6 of arXiv:2612.02800; elementary Borda-score estimates."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "No universal thirteen-turn picking order on the five-cycle, already for observer profiles moving at most five goods",
+     "statement": "Setup: five agents sit on the cycle $C_5$ (neighbours are $i\\pm1 \\bmod 5$) and share 13 goods. Each agent ranks the goods and scores them $13,12,\\dots,1$ (Borda); values are additive. A word $w=w_1\\dots w_{13}$ over $\\{1,\\dots,5\\}$ is a picking order: at turn $t$ agent $w_t$ takes her favourite remaining good; $X_i$ is agent $i$'s bundle. EFX between neighbours: $v_i(X_i)\\ge v_i(X_j\\setminus\\{g\\})$ for neighbours $i,j$ and every $g\\in X_j$. $\\mathcal P_k$ is the class of profiles in which four agents share one ranking and the fifth (the observer) moves a set of at most $k$ goods to the front, keeping the order inside the set and inside its complement. Statement: for every word $w\\in\\{1,\\dots,5\\}^{13}$ (bundles of any size, including empty) there is a profile in $\\mathcal P_5$ (the moved set may be smaller, even empty) on which the draft of $w$ violates EFX for some neighbouring ordered pair $(i,j)$ and some $g\\in X_j$.",
+     "motivation": "Anholcer, Bartkowiak, Bosek and Grytczuk asked (Problem 7.4) whether one fixed picking order for 13 goods always yields EFX between neighbours on the five-cycle under positive Borda scores.",
+     "credit": "Haobo Ma and Wenlin Zhang. It answers in the negative the question of Anholcer, Bartkowiak, Bosek and Grytczuk (Problem 7.4), building on their Lemma 6.1 (arXiv:2611.41596) and Proposition 6.6 (arXiv:2612.02800).",
+     "contribution": "For each word the proof builds a witness profile in which four agents share a ranking and one agent moves at most five goods to the front. It uses the top-block size-gap estimate and the four-cycle argument of the earlier papers together with elementary Borda-score bounds. A finite computation confirms that no word survives."
+    },
+    "zh": {
+     "title": "五圈上不存在通用的十三轮挑选顺序(观察者至多移动五件物品的档案中已经失败)",
+     "statement": "设定:五个主体位于圈 $C_5$ 上(邻居为 $i\\pm1 \\bmod 5$),共有13件物品。每个主体对物品排序并按 Borda 记分 $13,12,\\dots,1$,估值可加。词 $w=w_1\\dots w_{13}$($w_t\\in\\{1,\\dots,5\\}$)是挑选顺序:第 $t$ 轮主体 $w_t$ 取走其最喜欢的剩余物品;$X_i$ 为主体 $i$ 的物品包。邻居间的 EFX:对邻居 $i,j$ 及任意 $g\\in X_j$,有 $v_i(X_i)\\ge v_i(X_j\\setminus\\{g\\})$。$\\mathcal P_k$ 为如下档案类:四个主体共享同一排序,第五个主体(观察者)把至多 $k$ 件物品的集合移到最前,集合内部与其补集内部的顺序保持不变。命题:对每个词 $w\\in\\{1,\\dots,5\\}^{13}$(各包大小任意,可为空),存在 $\\mathcal P_5$ 中的档案(移动集合可更小,甚至为空),使 $w$ 的挑选结果对某个邻居有序对 $(i,j)$ 及某个 $g\\in X_j$ 违反 EFX。",
+     "motivation": "Anholcer、Bartkowiak、Bosek 与 Grytczuk 在问题 7.4 中提问:在正 Borda 记分下,对13件物品是否存在一个固定的挑选顺序,使五圈上邻居之间总满足 EFX。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。该结果否定地回答了 Anholcer、Bartkowiak、Bosek 与 Grytczuk 的问题 7.4,并建立在他们的引理 6.1(arXiv:2611.41596)与命题 6.6(arXiv:2612.02800)之上。",
+     "contribution": "对每个词,证明构造一个见证档案:四个主体排序相同,一个主体把至多五件物品移到最前。证明使用先前论文中的顶部块大小差估计与四圈论证,并配合初等的 Borda 得分估计;有限计算也确认没有词能幸免。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The main theorem; its statement is self-contained and needs no other target.",
+     "zh": "主定理,陈述自成一体,不依赖其他目标。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean draft characterisation (a turn bijection tau such that the agent at turn tau g prefers g to all later-taken goods) determines the sincere draft uniquely, bundles, Borda value 13-pos, and EFX over neighbours i±1 with g in X_j match the source. inPk 5 (common injective ranking, one observer, B with card <= 5, B moved to front preserving order in B and its complement) is the source's P_5, and the statement 'for every word there is a P_5 profile with a draft violating EFX' is exactly the first sentence of Theorem 1. The 13 not in sigma(C_5) remark in the fields is extra framing but is not part of the Lean claim."
+   },
+   "provenance": {
+    "whole_key": "255344b04d692fa0a84546ae1f9a42ddcfa1b74352b8d9278df059e4f60dda73",
+    "child_key": "f494591bbd5916805c680c1816360f5b54365075f30349a1229cc6a3eb86d7b7",
+    "whole_proposal_sha256": "dc12b78c3540003dc6fd7a09d4b80ce8af8a0e0ee525615beb1052d0cddbcf25",
+    "whole_audit_sha256": "1d773bf46281d64033962054996883527a65510f5a794d06fd23f1c22a22b194",
+    "proposal_sha256": "4f61feadbcdadfd1aabe9186f56d57dc070aef755292c6191865d5b23c40c433",
+    "audit_sha256": "7c4c9a8af50bfa6abc799b20c7aa1616673fbbf7241f0c2282d0dfae4ecd626c"
+   }
+  },
+  {
+   "id": "direct-f168564d524ba46ac9fad2c1",
+   "candidate": "c2",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "801c2117273c41a04ede6c5059994e52d30dfcd3d67782ea6d69801afe9f3e17",
+    "bytes": 10719,
+    "locator": "quote_1: bytes 3095..3156 sha256 c080edbb385cc56e9346ecbd9b73c805b056e0c53bb2c9f24b8792f35b1e0103"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- Profile: pos i g = position (0 = best) of good g in agent i's ranking; score is 13 - pos (Borda scores 13,...,1).\ndef validProf (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∀ i, (∀ g, pos i g < 13) ∧ Function.Injective (pos i)\n\n-- Draft outcome: τ g is the turn at which good g is taken (a bijection onto the 13 turns);\n-- the agent w (τ g) takes g, preferring it to every good taken later (those were still available).\ndef isDraft (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ g h, τ g < τ h → pos (w (τ g)) g < pos (w (τ g)) h\n\ndef val (pos : Fin 5 → Fin 13 → ℕ) (i : Fin 5) (g : Fin 13) : ℤ := 13 - (pos i g : ℤ)\n\ndef bundle (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) (j : Fin 5) : Finset (Fin 13) :=\n  univ.filter (fun g => w (τ g) = j)\n\n-- v_i(X_j \\ {g}) - v_i(X_i)\ndef diff (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13)\n    (i j : Fin 5) (g : Fin 13) : ℤ :=\n  ∑ h ∈ (bundle w τ j).erase g, val pos i h - ∑ h ∈ bundle w τ i, val pos i h\n\n-- EFX along the edges of the 5-cycle (neighbours i±1)\ndef efxOk (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ i j, (j = i + 1 ∨ j = i - 1) → ∀ g ∈ bundle w τ j, diff pos w τ i j g ≤ 0\n\n-- observer moves the set B to the front, preserving order inside B and inside its complement\ndef movedPos (c : Fin 13 → ℕ) (B : Finset (Fin 13)) (g : Fin 13) : ℕ :=\n  if g ∈ B then (B.filter (fun h => c h < c g)).card\n  else B.card + ((univ \\ B).filter (fun h => c h < c g)).card\n\n-- P_k: four agents share the ranking c, the observer moves at most k goods to the front\ndef inPk (k : ℕ) (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∃ c : Fin 13 → ℕ, (∀ g, c g < 13) ∧ Function.Injective c ∧ ∃ (obs : Fin 5) (B : Finset (Fin 13)),\n    B.card ≤ k ∧ pos = fun i => if i = obs then movedPos c B else c\n\n-- word 1124234355535 with agents relabelled 0..4\ndef wishpool_target_prop : Prop :=\n  ∀ pos, inPk 4 pos → validProf pos →\n    ∀ τ, isDraft pos (![0,0,1,3,1,2,3,2,4,4,4,2,4] : Fin 13 → Fin 5) τ →\n      efxOk pos (![0,0,1,3,1,2,3,2,4,4,4,2,4] : Fin 13 → Fin 5) τ\n",
+   "target_sha256": "f514e377ec9ab6571f7c2cdc4523e7576baeb8b0f11d784fa8798cac12992ac1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "f514e377ec9ab6571f7c2cdc4523e7576baeb8b0f11d784fa8798cac12992ac1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:52:47.885082091Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c1: draft by a word, positive Borda scores, EFX along cycle edges, P_k profiles (four agents share a ranking, observer moves at most k goods to the front preserving orders).",
+     "domains": "Profiles in P_4 (rankings of 13 goods, one observer among 5 agents, |B| <= 4); the word is 1,1,2,4,2,3,4,3,5,5,5,3,5.",
+     "quantifiers": "For every profile in P_4, the draft of the word 1124234355535 satisfies EFX for all neighbouring ordered pairs and all g in the neighbour's bundle.",
+     "assumptions": "Profile lies in P_4 (at most four goods moved).",
+     "conclusions": "EFX holds on the whole of P_4 for this word, so the bound five in c1 is best possible.",
+     "boundaries": "Includes k = 0..4 (k=0 is the common-ranking profile); k = 5 fails by c1.",
+     "nonvacuity": "P_4 contains the common-ranking profile; verify.py checks 5465 profile cases for k<=4 with maximal violation 0.",
+     "why_useful": "Shows sharpness: five promotions are necessary in c1.",
+     "prerequisites": "Elementary score bounds (pick at turn t earns at least 14-t), case analysis on observer."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "A specific picking order gives envy-freeness up to any good for neighbours whenever the observer moves at most four goods (sharpness)",
+     "statement": "Setup as in the main theorem: five agents on the cycle $C_5$, 13 goods, Borda scores $13,\\dots,1$, additive values; a word is a picking order in which at turn $t$ agent $w_t$ takes her favourite remaining good; EFX between neighbours means $v_i(X_i)\\ge v_i(X_j\\setminus\\{g\\})$ for neighbours $i,j$ and all $g\\in X_j$. $\\mathcal P_k$ is the class of profiles in which four agents share one ranking and the fifth moves a set of at most $k$ goods to the front, preserving the order inside the set and inside its complement. Statement: for the word $1124234355535$ and every profile in $\\mathcal P_4$ (at most four goods moved, including none), the draft satisfies EFX for all neighbouring ordered pairs and all $g$ in the neighbour's bundle.",
+     "motivation": "It shows that the bound five in the main theorem cannot be lowered.",
+     "credit": "Haobo Ma and Wenlin Zhang.",
+     "contribution": "The proof is a case analysis on the observer using the elementary bound that the pick at turn $t$ earns at least $14-t$. A finite check of 5465 profile cases with $k\\le4$ found maximal violation 0."
+    },
+    "zh": {
+     "title": "某个特定挑选顺序在观察者至多移动四件物品时对邻居给出 EFX(尖锐性)",
+     "statement": "设定同主定理:五个主体位于圈 $C_5$ 上,13件物品,Borda 记分 $13,\\dots,1$,估值可加;词是挑选顺序,第 $t$ 轮主体 $w_t$ 取走其最喜欢的剩余物品;邻居间 EFX 指对邻居 $i,j$ 及所有 $g\\in X_j$ 有 $v_i(X_i)\\ge v_i(X_j\\setminus\\{g\\})$。$\\mathcal P_k$ 为如下档案类:四个主体共享同一排序,第五个主体把至多 $k$ 件物品的集合移到最前,集合内部与其补集内部的顺序保持不变。命题:对词 $1124234355535$ 及 $\\mathcal P_4$ 中每个档案(至多移动四件物品,含不移动),挑选结果对所有邻居有序对及邻居包中所有 $g$ 都满足 EFX。",
+     "motivation": "它说明主定理中的数字五不能再降低。",
+     "credit": "Haobo Ma 与 Wenlin Zhang。",
+     "contribution": "证明基于对观察者的分情形讨论,使用第 $t$ 轮所取物品至少得 $14-t$ 分的初等界;对 $k\\le4$ 的5465个档案情形的有限检验显示最大违反量为0。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A finite, case-based verification that complements the main theorem.",
+     "zh": "一个有限的分情形验证,补充主定理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9d6984803a71de98c6eb255b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The word 1124234355535 is correctly relabelled to ![0,0,1,3,1,2,3,2,4,4,4,2,4], the hypotheses are P_4 (card B <= 4) and validity, and the conclusion is EFX for every draft outcome, matching 'gives EFX throughout P_4'. Quantifying over all common rankings c rather than fixing 0..12 is equivalent by relabelling goods, as the word is label-independent; the statement is non-vacuous (common ranking is in P_4)."
+   },
+   "provenance": {
+    "whole_key": "255344b04d692fa0a84546ae1f9a42ddcfa1b74352b8d9278df059e4f60dda73",
+    "child_key": "ca6532e710a9e65669584696fd567484fd4d3da447899a814ab6f5fc36449b37",
+    "whole_proposal_sha256": "dc12b78c3540003dc6fd7a09d4b80ce8af8a0e0ee525615beb1052d0cddbcf25",
+    "whole_audit_sha256": "1d773bf46281d64033962054996883527a65510f5a794d06fd23f1c22a22b194",
+    "proposal_sha256": "c64f8823237a538dbe05b38015c60d3973d00c10da0a9edf80743f1b9a673e9b",
+    "audit_sha256": "2e19c3a0cd02eeaad3943565e004a2937232a909051f442bc37c3d4c16fdb54f"
+   }
+  },
+  {
+   "id": "direct-039eab3674b890020b36322e",
+   "candidate": "c3",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "801c2117273c41a04ede6c5059994e52d30dfcd3d67782ea6d69801afe9f3e17",
+    "bytes": 10719,
+    "locator": "quote_1: bytes 7938..7999 sha256 7767261255470b7ff81fd00e17bcc95fcbe55e6c94f46827fb1af98c45ddab47"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- Profile: pos i g = position (0 = best) of good g in agent i's ranking; score is 13 - pos (Borda scores 13,...,1).\ndef validProf (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∀ i, (∀ g, pos i g < 13) ∧ Function.Injective (pos i)\n\n-- Draft outcome: τ g is the turn at which good g is taken (a bijection onto the 13 turns);\n-- the agent w (τ g) takes g, preferring it to every good taken later (those were still available).\ndef isDraft (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ g h, τ g < τ h → pos (w (τ g)) g < pos (w (τ g)) h\n\ndef val (pos : Fin 5 → Fin 13 → ℕ) (i : Fin 5) (g : Fin 13) : ℤ := 13 - (pos i g : ℤ)\n\ndef bundle (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) (j : Fin 5) : Finset (Fin 13) :=\n  univ.filter (fun g => w (τ g) = j)\n\n-- v_i(X_j \\ {g}) - v_i(X_i)\ndef diff (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13)\n    (i j : Fin 5) (g : Fin 13) : ℤ :=\n  ∑ h ∈ (bundle w τ j).erase g, val pos i h - ∑ h ∈ bundle w τ i, val pos i h\n\n-- EFX along the edges of the 5-cycle (neighbours i±1)\ndef efxOk (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ i j, (j = i + 1 ∨ j = i - 1) → ∀ g ∈ bundle w τ j, diff pos w τ i j g ≤ 0\n\n-- a menu covers the profiles satisfying P if some member word gives EFX on each of them\ndef covers (M : Finset (Fin 13 → Fin 5)) (P : (Fin 5 → Fin 13 → ℕ) → Prop) : Prop :=\n  ∀ pos, validProf pos → P pos → ∃ w ∈ M, ∀ τ, isDraft pos w τ → efxOk pos w τ\n\ndef wishpool_target_prop : Prop :=\n  ((∃ w : Fin 13 → Fin 5, ∀ pos, validProf pos → ∀ τ, isDraft pos w τ →\n      ∀ i j, (j = i + 1 ∨ j = i - 1) → ∀ g ∈ bundle w τ j, diff pos w τ i j g ≤ 1) ∧\n   (∀ w : Fin 13 → Fin 5, ∃ pos, validProf pos ∧ ∃ τ, isDraft pos w τ ∧\n      ∃ i j, (j = i + 1 ∨ j = i - 1) ∧ ∃ g ∈ bundle w τ j, 1 ≤ diff pos w τ i j g)) ∧\n  ((∀ M : Finset (Fin 13 → Fin 5), covers M (fun _ => True) → 2 ≤ M.card) ∧\n   ∃ M : Finset (Fin 13 → Fin 5), M.card ≤ 5 ∧ covers M (fun _ => True))\n",
+   "target_sha256": "e1f836a3ac2ad765aa763bf44c61dfc28857401567d4046177cddfce09c2c310",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "e1f836a3ac2ad765aa763bf44c61dfc28857401567d4046177cddfce09c2c310",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:52:56.490892369Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Defect of a word: maximum over all (valid positive Borda) profiles, ordered neighbours (i,j) and g in X_j of v_i(X_j \\ {g}) - v_i(X_i). A menu is a finite set of words; it covers all profiles if for each profile some member gives EFX. mu_{C_5}(13) is the minimum size of a menu covering all profiles.",
+     "domains": "Words Fin 13 -> Fin 5; arbitrary profiles of 5 rankings of 13 goods; menus finite sets of words.",
+     "quantifiers": "min over words of defect equals 1: some word has defect <= 1 on all profiles, and every word has defect >= 1 (some profile, edge and g with difference >= 1). Menu: every covering menu has size >= 2, and some covering menu has size <= 5.",
+     "assumptions": "None beyond setup.",
+     "conclusions": "min defect = 1, and 2 <= mu <= 5.",
+     "boundaries": "Defect = max difference so a word with EFX has defect <= 0; Theorem 1 gives every word defect >= 1 by integrality; menu of size 1 is excluded.",
+     "nonvacuity": "W = 3541235211244 has defect one (verify.py pairs (1,0),...), and its five rotations cover all profiles per Theorem 6.8 of Anholcer et al.",
+     "why_useful": "Quantifies how badly a single order fails and bounds the menu size needed.",
+     "prerequisites": "Theorem 1 of the note; Theorem 6.8 and proof of arXiv:2612.02800 (five rotations of W cover all profiles, W has defect one on one edge)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Minimum defect is one and the menu size lies between 2 and 5",
+     "statement": "Setup as in the main theorem (five agents on $C_5$, 13 goods, Borda scores, words as picking orders, EFX between neighbours). The defect of a word is the maximum, over all profiles, ordered neighbour pairs $(i,j)$ and $g\\in X_j$, of $v_i(X_j\\setminus\\{g\\})-v_i(X_i)$. A menu is a finite set of words; it covers all profiles if for each profile some member gives EFX; $\\mu_{C_5}(13)$ is the least size of a covering menu. Statement: the minimum defect over words equals 1 (some word has defect at most 1, and every word has defect at least 1), and $2\\le\\mu_{C_5}(13)\\le5$.",
+     "motivation": "It quantifies how badly a single order fails and how many orders are needed to cover all profiles.",
+     "credit": "Haobo Ma and Wenlin Zhang; the upper bounds rest on Theorem 6.8 of Anholcer, Bartkowiak, Bosek and Grytczuk.",
+     "contribution": "The lower bounds follow from the main theorem: no word is EFX everywhere, so by integrality the defect is at least one, and a single word cannot cover. The upper bounds use the word 3541235211244 of defect one and its five rotations, which cover all profiles by the earlier Theorem 6.8."
+    },
+    "zh": {
+     "title": "最小缺陷为一,菜单大小介于 2 与 5 之间",
+     "statement": "设定同主定理(五圈上五个主体,13件物品,Borda 记分,词为挑选顺序,邻居间 EFX)。词的缺陷是在所有档案、有序邻居对 $(i,j)$ 与 $g\\in X_j$ 上 $v_i(X_j\\setminus\\{g\\})-v_i(X_i)$ 的最大值。菜单是词的有限集合;若对每个档案菜单中某个词给出 EFX,则称其覆盖所有档案;$\\mu_{C_5}(13)$ 为覆盖菜单的最小大小。命题:各词缺陷的最小值等于1(存在缺陷至多为1的词,且每个词缺陷至少为1),并且 $2\\le\\mu_{C_5}(13)\\le5$。",
+     "motivation": "它量化了单一顺序失败的程度,以及覆盖所有档案所需顺序的数量。",
+     "credit": "Haobo Ma 与 Wenlin Zhang;上界依赖 Anholcer、Bartkowiak、Bosek 与 Grytczuk 的定理 6.8。",
+     "contribution": "下界来自主定理:没有词处处满足 EFX,由整数性缺陷至少为1,且单个词无法覆盖。上界使用缺陷为1的词 3541235211244 及其五个轮换,由先前的定理 6.8 它们覆盖所有档案。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A corollary of the main theorem that also uses the cited external upper-bound result.",
+     "zh": "主定理的推论,同时用到所引外部上界结果。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9d6984803a71de98c6eb255b"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Defect is max of v_i(X_j\\{g}) - v_i(X_i) over profiles, neighbour pairs and g, and the Lean encodes 'min over words of defect = 1' faithfully using integer differences. The menu part (every covering menu has card >= 2, and a covering menu of card <= 5 exists) gives 2 <= mu <= 5 exactly, with the empty menu correctly non-covering. Both conjuncts match the single Corollary sentence."
+   },
+   "provenance": {
+    "whole_key": "255344b04d692fa0a84546ae1f9a42ddcfa1b74352b8d9278df059e4f60dda73",
+    "child_key": "a68e772d23662332f6f8295b67210fbcd4eed728ff2b42d6d4977b6573603415",
+    "whole_proposal_sha256": "dc12b78c3540003dc6fd7a09d4b80ce8af8a0e0ee525615beb1052d0cddbcf25",
+    "whole_audit_sha256": "1d773bf46281d64033962054996883527a65510f5a794d06fd23f1c22a22b194",
+    "proposal_sha256": "20df774797d14a5282d0a875116b41fa8a1c840136ba9ff7a78925c9a2c1dcc4",
+    "audit_sha256": "510bd26baf5fca55a0f30083aef984ff29870b73f6f2def1c1b7877da76ebbbc"
+   }
+  },
+  {
+   "id": "direct-f0b55f94af5c82e30352cd57",
+   "candidate": "c4",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "801c2117273c41a04ede6c5059994e52d30dfcd3d67782ea6d69801afe9f3e17",
+    "bytes": 10719,
+    "locator": "quote_1: bytes 8000..8112 sha256 6b0de35fc2d0baf9ad9035339c3194ced5115240d5b5f556b72b11b3b35b5b74"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- Profile: pos i g = position (0 = best) of good g in agent i's ranking; score is 13 - pos (Borda scores 13,...,1).\ndef validProf (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∀ i, (∀ g, pos i g < 13) ∧ Function.Injective (pos i)\n\n-- Draft outcome: τ g is the turn at which good g is taken (a bijection onto the 13 turns);\n-- the agent w (τ g) takes g, preferring it to every good taken later (those were still available).\ndef isDraft (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ g h, τ g < τ h → pos (w (τ g)) g < pos (w (τ g)) h\n\ndef val (pos : Fin 5 → Fin 13 → ℕ) (i : Fin 5) (g : Fin 13) : ℤ := 13 - (pos i g : ℤ)\n\ndef bundle (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) (j : Fin 5) : Finset (Fin 13) :=\n  univ.filter (fun g => w (τ g) = j)\n\n-- v_i(X_j \\ {g}) - v_i(X_i)\ndef diff (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13)\n    (i j : Fin 5) (g : Fin 13) : ℤ :=\n  ∑ h ∈ (bundle w τ j).erase g, val pos i h - ∑ h ∈ bundle w τ i, val pos i h\n\n-- EFX along the edges of the 5-cycle (neighbours i±1)\ndef efxOk (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ i j, (j = i + 1 ∨ j = i - 1) → ∀ g ∈ bundle w τ j, diff pos w τ i j g ≤ 0\n\n-- set of three favourite goods\ndef top3 (pos : Fin 5 → Fin 13 → ℕ) (i : Fin 5) : Finset (Fin 13) :=\n  univ.filter (fun g => pos i g < 3)\n\n-- a menu covers the profiles satisfying P if some member word gives EFX on each of them\ndef covers (M : Finset (Fin 13 → Fin 5)) (P : (Fin 5 → Fin 13 → ℕ) → Prop) : Prop :=\n  ∀ pos, validProf pos → P pos → ∃ w ∈ M, ∀ τ, isDraft pos w τ → efxOk pos w τ\n\n-- at least s agents have the same set of three favourite goods\ndef sameFav (s : ℕ) (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∃ S : Finset (Fin 13), s ≤ (univ.filter (fun i => top3 pos i = S)).card\n\ndef wishpool_target_prop : Prop :=\n  (∀ M : Finset (Fin 13 → Fin 5), covers M (sameFav 4) → 2 ≤ M.card) ∧\n  ∃ M : Finset (Fin 13 → Fin 5), M.card = 2 ∧ covers M (sameFav 4)\n",
+   "target_sha256": "da06544ec4fe5a9ac1a2924c1ee426a3d9d24b1af95d06dc5752b3d22571e789",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "da06544ec4fe5a9ac1a2924c1ee426a3d9d24b1af95d06dc5752b3d22571e789",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:53:04.531011802Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c3. 'Set of three favourite goods' of an agent is the set of her top three goods. A menu covers the class of profiles in which at least four agents have the same such set.",
+     "domains": "Profiles: arbitrary rankings, restricted to those in which some set S of three goods is the top-three set of at least four agents; menus: finite sets of words in {1..5}^13.",
+     "quantifiers": "Every menu covering all such profiles has at least two words, and there is a menu of exactly two words covering them.",
+     "assumptions": "At least four of the five agents have the same top-three set.",
+     "conclusions": "The minimum menu size over this profile class is two.",
+     "boundaries": "Includes the case where all five agents share the set (s=5), and the common-ranking profiles. Menu of size one is excluded by Theorem 1 since P_5 witnesses have four agents with identical rankings.",
+     "nonvacuity": "Common ranking profiles belong to the class; Theorem 1's witness profiles lie in the class.",
+     "why_useful": "Shows the menu lower bound 2 of c3 is attained in a natural restricted regime.",
+     "prerequisites": "Theorem 1; Theorem 6.8 of Anholcer et al. (rotations of 3541235211244 and the fact that failure forces the goods at turns 4,5,8 to be the first agent's three favourites)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Menu size is exactly two when four agents share the same three favourites",
+     "statement": "Setup, menus and covering as in the minimum-defect target. The three favourites of an agent are her top three goods. Statement: on the class of profiles in which at least four agents have the same set of three favourite goods, every covering menu has at least two words, and some covering menu has exactly two words.",
+     "motivation": "It shows that the lower bound 2 on menu size is attained in a natural restricted regime.",
+     "credit": "Haobo Ma and Wenlin Zhang, building on Theorem 6.8 of Anholcer, Bartkowiak, Bosek and Grytczuk.",
+     "contribution": "The lower bound comes from the main theorem, whose witness profiles have four identical rankings. The upper bound is the case $s=4$ of the rotation statement, using the fact that failure of a rotation of 3541235211244 forces the goods at turns 4, 5, 8 to be one agent's three favourites."
+    },
+    "zh": {
+     "title": "四个主体拥有相同三个最爱物品时菜单大小恰为二",
+     "statement": "设定、菜单与覆盖的定义同最小缺陷目标。主体的三个最爱物品指其排名前三的物品。命题:在至少四个主体拥有相同三个最爱物品集合的档案类上,每个覆盖菜单至少含两个词,且存在恰含两个词的覆盖菜单。",
+     "motivation": "它表明菜单大小的下界2在一个自然的受限情形中可以达到。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,建立在 Anholcer、Bartkowiak、Bosek 与 Grytczuk 的定理 6.8 之上。",
+     "contribution": "下界来自主定理,其见证档案含四个相同排序。上界是轮换命题中 $s=4$ 的情形,利用:3541235211244 的某个轮换失败会迫使第4、5、8轮所取物品恰为某主体的三个最爱。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "Specialises the menu results to a natural class; follows from the main theorem and the rotation statement.",
+     "zh": "把菜单结果限定到自然的档案类;由主定理与轮换命题得出。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-9d6984803a71de98c6eb255b"
+     },
+     {
+      "entry_id": "c5",
+      "target_identity": "direct-f035414e100efeb883da8821"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "sameFav 4 (some set S equals the top-3 set of at least four agents) is the source's hypothesis, and 'minimum menu size is two' is correctly encoded as lower bound 2 for every covering menu plus a covering menu of card exactly 2. The lower bound is non-vacuous since Theorem 1's witness profiles (four identical rankings) lie in the class, and the upper bound is the s=4 case of the rotation claim."
+   },
+   "provenance": {
+    "whole_key": "255344b04d692fa0a84546ae1f9a42ddcfa1b74352b8d9278df059e4f60dda73",
+    "child_key": "935b19314ee3ee160ce5ab7a8c68a2f558188774f07a1f728c19a5364a6a5286",
+    "whole_proposal_sha256": "dc12b78c3540003dc6fd7a09d4b80ce8af8a0e0ee525615beb1052d0cddbcf25",
+    "whole_audit_sha256": "1d773bf46281d64033962054996883527a65510f5a794d06fd23f1c22a22b194",
+    "proposal_sha256": "c2e92d9fef425899f5d886bfdc96def654bedd2147715b0f2c2f33f534467c35",
+    "audit_sha256": "da9502592d33f6c282e9d4b27c30b454ac99942deb9124767f1a7e8f1eab2727"
+   }
+  },
+  {
+   "id": "direct-f035414e100efeb883da8821",
+   "candidate": "c5",
+   "claims": [],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "801c2117273c41a04ede6c5059994e52d30dfcd3d67782ea6d69801afe9f3e17",
+    "bytes": 10719,
+    "locator": "quote_1: bytes 8113..8250 sha256 eeee3ec0cf98a813189da9438e3e7a2d51aa25cb67e1e4676af7d25d123dd314"
+   },
+   "lean": "import Mathlib\n\nopen Finset\n\n-- Profile: pos i g = position (0 = best) of good g in agent i's ranking; score is 13 - pos (Borda scores 13,...,1).\ndef validProf (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∀ i, (∀ g, pos i g < 13) ∧ Function.Injective (pos i)\n\n-- Draft outcome: τ g is the turn at which good g is taken (a bijection onto the 13 turns);\n-- the agent w (τ g) takes g, preferring it to every good taken later (those were still available).\ndef isDraft (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ g h, τ g < τ h → pos (w (τ g)) g < pos (w (τ g)) h\n\ndef val (pos : Fin 5 → Fin 13 → ℕ) (i : Fin 5) (g : Fin 13) : ℤ := 13 - (pos i g : ℤ)\n\ndef bundle (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) (j : Fin 5) : Finset (Fin 13) :=\n  univ.filter (fun g => w (τ g) = j)\n\n-- v_i(X_j \\ {g}) - v_i(X_i)\ndef diff (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13)\n    (i j : Fin 5) (g : Fin 13) : ℤ :=\n  ∑ h ∈ (bundle w τ j).erase g, val pos i h - ∑ h ∈ bundle w τ i, val pos i h\n\n-- EFX along the edges of the 5-cycle (neighbours i±1)\ndef efxOk (pos : Fin 5 → Fin 13 → ℕ) (w : Fin 13 → Fin 5) (τ : Fin 13 ≃ Fin 13) : Prop :=\n  ∀ i j, (j = i + 1 ∨ j = i - 1) → ∀ g ∈ bundle w τ j, diff pos w τ i j g ≤ 0\n\n-- set of three favourite goods\ndef top3 (pos : Fin 5 → Fin 13 → ℕ) (i : Fin 5) : Finset (Fin 13) :=\n  univ.filter (fun g => pos i g < 3)\n\n-- a menu covers the profiles satisfying P if some member word gives EFX on each of them\ndef covers (M : Finset (Fin 13 → Fin 5)) (P : (Fin 5 → Fin 13 → ℕ) → Prop) : Prop :=\n  ∀ pos, validProf pos → P pos → ∃ w ∈ M, ∀ τ, isDraft pos w τ → efxOk pos w τ\n\n-- at least s agents have the same set of three favourite goods\ndef sameFav (s : ℕ) (pos : Fin 5 → Fin 13 → ℕ) : Prop :=\n  ∃ S : Finset (Fin 13), s ≤ (univ.filter (fun i => top3 pos i = S)).card\n\n-- W = 3541235211244 with agents relabelled 0..4; rotation r adds r modulo 5 to every label\ndef rotW (r : Fin 5) : Fin 13 → Fin 5 :=\n  fun t => (![2,4,3,0,1,2,4,1,0,0,1,3,3] : Fin 13 → Fin 5) t + r\n\ndef wishpool_target_prop : Prop :=\n  ∀ s : ℕ, 3 ≤ s → s ≤ 5 → ∀ R : Finset (Fin 5), R.card = 6 - s →\n    covers (R.image rotW) (sameFav s)\n",
+   "target_sha256": "be61ce40d9c6f0f0df79649d54306ca6381409c10a38ba57506c1720778cf9e8",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "be61ce40d9c6f0f0df79649d54306ca6381409c10a38ba57506c1720778cf9e8",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:53:12.305036518Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in c3 and c4. A cyclic relabelling (rotation) of a word adds a constant modulo five to every agent label.",
+     "domains": "s in {3,4,5}; sets R of 6-s distinct rotation constants in Z/5; profiles with arbitrary rankings in which at least s agents have the same top-three set.",
+     "quantifiers": "For each s with 3 <= s <= 5 and every set of 6-s distinct rotations of W = 3541235211244, every profile in which at least s agents have the same three favourites admits some rotation in the set giving EFX.",
+     "assumptions": "At least s agents share the same set of three favourite goods; the 6-s rotations are pairwise distinct.",
+     "conclusions": "The menu of those 6-s rotated words covers all such profiles.",
+     "boundaries": "s=5 gives one arbitrary rotation, s=3 gives three; the bound s>=3 is the hypothesis.",
+     "nonvacuity": "Common-ranking profiles satisfy the hypothesis for s=5; five rotations of W cover all profiles by Theorem 6.8 of Anholcer et al.",
+     "why_useful": "Gives explicit small menus as the number of agents with agreeing favourites grows.",
+     "prerequisites": "Theorem 6.8 and its proof in arXiv:2612.02800 (W has defect one only on 1->2; failure forces the goods at turns 4,5,8 to be agent 1's three favourites); pigeonhole on rotations."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Six minus s rotations of 3541235211244 suffice when s agents share three favourites",
+     "statement": "Setup, menus and covering as in the minimum-defect target. A rotation of a word adds a constant modulo 5 to every agent label. Let $W=3541235211244$. Statement: for each $s$ with $3\\le s\\le5$ and any $6-s$ distinct rotations of $W$, every profile in which at least $s$ agents have the same set of three favourite goods has EFX under at least one of those rotations.",
+     "motivation": "It gives explicit small menus that shrink as more agents agree on their favourites.",
+     "credit": "Haobo Ma and Wenlin Zhang, using Theorem 6.8 of Anholcer, Bartkowiak, Bosek and Grytczuk.",
+     "contribution": "The word $W$ has defect one only on the edge $1\\to2$, and failure forces the goods at turns 4, 5, 8 to be agent 1's three favourites. A pigeonhole argument over rotations then shows that among $6-s$ distinct rotations one succeeds when $s$ agents share their favourites."
+    },
+    "zh": {
+     "title": "当 s 个主体共享三个最爱时,3541235211244 的 6−s 个轮换足够",
+     "statement": "设定、菜单与覆盖的定义同最小缺陷目标。词的轮换是把每个主体标号同时加上模5的常数。令 $W=3541235211244$。命题:对每个 $3\\le s\\le5$ 及 $W$ 的任意 $6-s$ 个互不相同的轮换,每个至少有 $s$ 个主体拥有相同三个最爱物品集合的档案,在其中至少一个轮换下满足 EFX。",
+     "motivation": "它给出显式的小菜单,且随着意见一致的主体增多而变小。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,使用 Anholcer、Bartkowiak、Bosek 与 Grytczuk 的定理 6.8。",
+     "contribution": "词 $W$ 仅在边 $1\\to2$ 上缺陷为1,且失败迫使第4、5、8轮所取物品为主体1的三个最爱。随后对轮换作鸽巢论证:当 $s$ 个主体共享最爱时,$6-s$ 个互异轮换中必有一个成功。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "Relies on the detailed structure of the cited Theorem 6.8 and a rotation pigeonhole argument.",
+     "zh": "依赖所引定理 6.8 的细致结构与轮换鸽巢论证。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "W=3541235211244 digits minus one give ![2,4,3,0,1,2,4,1,0,0,1,3,3], and rotation adds a constant in Fin 5 to every label; distinct rotation constants give distinct words. For 3<=s<=5 and any R with card 6-s, the menu R.image rotW is required to cover all valid profiles with at least s agents sharing a top-3 set, matching 'any 6-s distinct cyclic relabellings suffice'. 6-s is safe in ℕ for s<=5."
+   },
+   "provenance": {
+    "whole_key": "255344b04d692fa0a84546ae1f9a42ddcfa1b74352b8d9278df059e4f60dda73",
+    "child_key": "69e6f4253ff0dcb48b60a55022e8d8f1c1d6109f34f6637c273eb09b99def8d5",
+    "whole_proposal_sha256": "dc12b78c3540003dc6fd7a09d4b80ce8af8a0e0ee525615beb1052d0cddbcf25",
+    "whole_audit_sha256": "1d773bf46281d64033962054996883527a65510f5a794d06fd23f1c22a22b194",
+    "proposal_sha256": "c554a81976151e6fd9848967064ef38e55d7c34f66f4e08104aa530ae916d935",
+    "audit_sha256": "48b792baa687d6c9dae39055e1c505b750229fae23afa2582fffbf04d1045307"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

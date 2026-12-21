@@ -1,0 +1,272 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "cloitre-2026-v-toothpick-prefix",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25460997-vanishing-prefix-corrections-and-sharp-periods-for-cloitre-s-v-toothpick",
+  "revision": "72a66a36f470c4eeaad7e3050151a6074f74d8aa",
+  "tree": "a49b4e33feaaed034d3f695b13c0a8cfae5d9e7a"
+ },
+ "archive_sha256": "e88e11f5cac2c445d0490f3e2ba45a4217028c4874529b0d9d080eeb701d6f97",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.25460997\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.25460998\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8300, \"sha256\": \"e88e11f5cac2c445d0490f3e2ba45a4217028c4874529b0d9d080eeb701d6f97\", \"url\": \"/api/v1/collected-papers/cloitre-2026-v-toothpick-prefix/files/source?version=2\"}, \"work\": \"cloitre-2026-v-toothpick-prefix\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-55f76e8db05753a14e177c0c",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "dae934aab0f61198d4f9d9a1705deb46d4c8da1f5b9b496826ed272ffa76fc3d",
+    "bytes": 11247,
+    "locator": "quote_1: bytes 3039..3267 sha256 4923acbc64890c982ed8fbd2f5cd3e1bcd5aa2f0c86f5d74f195dc0f21541328"
+   },
+   "lean": "import Mathlib\n\n-- Vertices v=(p,x,y) of the honeycomb graph, p ∈ {0,1}, x y ∈ ℤ (source §1).\nabbrev Vtx := ℕ × ℤ × ℤ\n\n-- Neighbours: (0,x,y) ~ (1,x,y),(1,x-1,y),(1,x,y-1); edges undirected (source §1).\ndef nbrs (v : Vtx) : Finset Vtx :=\n  if v.1 = 0 then {(1, v.2.1, v.2.2), (1, v.2.1 - 1, v.2.2), (1, v.2.1, v.2.2 - 1)}\n  else {(0, v.2.1, v.2.2), (0, v.2.1 + 1, v.2.2), (0, v.2.1, v.2.2 + 1)}\n\n-- D(a,K) = {v : x,y ≥ 0, x+y < a, g(v) = 2x+y+p < K} (source §1).\ndef dom (a : ℕ) (K : ℤ) : Finset Vtx :=\n  ((Finset.range 2) ×ˢ (Finset.Icc (0:ℤ) a ×ˢ Finset.Icc (0:ℤ) a)).filter\n    (fun v => v.2.1 + v.2.2 < a ∧ 2 * v.2.1 + v.2.2 + (v.1:ℤ) < K)\n\n-- One step of the proposal process: state = (touched, newly born). Each untouched domain\n-- vertex receiving exactly one proposal from the last-born vertices is born; one receiving\n-- several is permanently blocked (touched but never born).\ndef step (D : Finset Vtx) (s : Finset Vtx × Finset Vtx) : Finset Vtx × Finset Vtx :=\n  (s.1 ∪ D.filter (fun u => u ∉ s.1 ∧ 1 ≤ (s.2.filter (fun w => u ∈ nbrs w)).card),\n   D.filter (fun u => u ∉ s.1 ∧ (s.2.filter (fun w => u ∈ nbrs w)).card = 1))\n\n-- Vertices born at time t in Ω with domain D(a,K); the seed (0,0,0) is born at time 0.\ndef births (a : ℕ) (K : ℤ) (t : ℕ) : Finset Vtx :=\n  ((step (dom a K))^[t] ({(0,0,0)}, {(0,0,0)})).2\n\n-- [z^t] of L_{a,d}, d the cut: K = 2a - d.\ndef bcount (a : ℕ) (K : ℤ) (t : ℕ) : ℤ := ((births a K t).card : ℤ)\n\n-- [z^{2a-d-1+j}] Δ_{a,d}, Δ_{a,d} = L_{a,d} - L_{a,d+1}.\ndef eRaw (a d j : ℕ) : ℤ :=\n  bcount a ((2 * a : ℤ) - d) (2 * a - d - 1 + j) - bcount a ((2 * a : ℤ) - (d + 1)) (2 * a - d - 1 + j)\n\n-- e_j(c) = [z^j] E_c, read at the least dyadic a = 2^(⌊log₂ c⌋+1) > c\n-- (independent of the dyadic a > c by Cloitre Lemma 17).\ndef eCoef (c j : ℕ) : ℤ := eRaw (2 ^ (Nat.log 2 c + 1)) c j\n\ndef wishpool_target_prop : Prop :=\n  (∀ P : ℕ, (∃ k : ℕ, P = 2 ^ k) → ∀ j c : ℕ, j < P → eCoef (c + 2 * P) j = eCoef c j) ∧\n  (∀ N : ℕ, 2 ≤ N → ∀ q : ℕ, (∃ k : ℕ, q = 2 ^ k) → q < N → N ≤ 2 * q →\n    (∀ c j : ℕ, j < N → eCoef (c + 4 * q) j = eCoef c j) ∧\n    (∀ T : ℕ, 0 < T → (∀ c j : ℕ, j < N → eCoef (c + T) j = eCoef c j) → 4 * q ≤ T))\n",
+   "target_sha256": "b3ae657d7022a171b52446119fccc66c075df1e84c1dc29cb4cb11e103f21b47",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "b3ae657d7022a171b52446119fccc66c075df1e84c1dc29cb4cb11e103f21b47",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:56:53.978413250Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Vertices v=(p,x,y), p in {0,1}, x,y integers; (0,x,y) is adjacent to (1,x,y),(1,x-1,y),(1,x,y-1) (undirected). g(v)=2x+y+p. D(a,K)={v: x,y>=0, x+y<a, g(v)<K}, Omega_{a,d}=D(a,2a-d). Growth: the seed (0,0,0) is born at time 0; at each step the vertices born at the preceding step send proposals to untouched neighbours in the domain; a vertex first touched by exactly one proposal is born, one first touched by more than one is permanently blocked. L_{a,d}(z) has [z^t]L_{a,d} = number of births at time t in Omega_{a,d}. Delta_{a,d}=L_{a,d}-L_{a,d+1}. For dyadic (power of two) a>d, Delta_{a,d}=z^{2a-d-1}E_d (Cloitre (17), Lemma 17), E_d independent of a; e_j(d)=[z^j]E_d, i.e. the birth-count difference at time 2a-d-1+j.",
+     "domains": "P, N, q, c, j naturals; P and q powers of two (2^k, k>=0); N>=2; q<N<=2q (q the largest power of two strictly below N).",
+     "quantifiers": "Part 1: for all dyadic P, all 0<=j<P, all c>=0: e_j(c+2P)=e_j(c). Part 2: for all N>=2 with q the largest power of two below N: 4q is a period of the sequence c -> (e_j(c))_{j<N}, and every positive period T of that sequence satisfies T>=4q (so 4q is the least period).",
+     "assumptions": "Only that P is dyadic and j<P (part 1); N>=2 (part 2). No further hypotheses.",
+     "conclusions": "e_j(c+2P)=e_j(c) for all c>=0, j<P; and the sequence (E_c mod z^N)_{c>=0} has least period exactly 4q.",
+     "boundaries": "c=0 included (periodicity from index zero, no prefix exception); j=0 included; P=1 allowed by 'dyadic' (only j=0). N=2 gives q=1, period 4; N a power of two plus one up to 2q+... covered by q<N<=2q.",
+     "nonvacuity": "Source gives explicit finite checks (verify.py, verify-output.txt) for P=4,8,16,32 and witnesses e_q(3q-1)-e_q(q-1)=1 for q up to 128; the process is nontrivial, e.g. Proposition 43 lists with nonzero values.",
+     "why_useful": "Removes the polynomial prefix correction in Cloitre's binomial window formula and determines the exact least period of every truncation, answering Cloitre's open question.",
+     "prerequisites": "Cloitre's Proposition 37, Theorem 39, Lemmas 7, 17, 36, 38, Theorem 12 (10); the note's wall Lemma (boundary-move lemma) and the witness identity e_q(3q-1)-e_q(q-1)=1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Periodicity of Cloitre's V-toothpick kernel from index zero, and the exact period of its truncations",
+     "statement": "Vertices are $v=(p,x,y)$ with $p\\in\\{0,1\\}$ and $x,y\\in\\mathbb Z$; $(0,x,y)$ is adjacent to $(1,x,y)$, $(1,x-1,y)$, $(1,x,y-1)$ (undirected). Put $g(v)=2x+y+p$, $D(a,K)=\\{v: x,y\\ge0,\\ x+y<a,\\ g(v)<K\\}$ and $\\Omega_{a,d}=D(a,2a-d)$. Growth: the seed $(0,0,0)$ is born at time 0; at each step the vertices born at the preceding step send proposals to untouched neighbours in the domain; a vertex first touched by exactly one proposal is born, and one first touched by several proposals is permanently blocked. Let $[z^t]L_{a,d}$ be the number of births at time $t$ in $\\Omega_{a,d}$ and $\\Delta_{a,d}=L_{a,d}-L_{a,d+1}$. For dyadic (power of two) $a>d$, $\\Delta_{a,d}=z^{2a-d-1}E_d$ with $E_d$ independent of $a$ (Cloitre); write $e_j(d)=[z^j]E_d$. Claim: (1) for every dyadic $P$, every integer $0\\le j<P$ and every $c\\ge0$, $e_j(c+2P)=e_j(c)$ (no prefix exception; $c=0$ included). (2) For $N\\ge2$ let $q$ be the largest power of two strictly below $N$ (so $q<N\\le2q$). Then $4q$ is a period of the sequence $c\\mapsto(e_j(c))_{j<N}$, i.e. of $(E_c \\bmod z^N)_{c\\ge0}$, and every positive period of it is at least $4q$; hence its least period is exactly $4q$.",
+     "motivation": "Cloitre showed each coefficient sequence of the kernel is eventually periodic but left a polynomial prefix correction in his binomial-window formulas, asking whether it can be removed. Periodicity from index zero together with the exact period settles this and simplifies the recurrences.",
+     "credit": "Haobo Ma and Wenlin Zhang prove it, answering the open question of Cloitre, 'On the V-toothpick sequence' (arXiv:2611.23172v1, §9). The proof builds on Cloitre's Prop. 37, Thm. 39 and Lemmas 7, 17, 36, 38. Per the authors' §5, the argument is partly Lean-verified; the all-index shift and sharpness are written proofs.",
+     "contribution": "A boundary-move lemma shows that changing the triangular boundary does not alter births below a wall height, which gives $e_j(c+2P)=e_j(c)$ from index zero with no prefix correction. Sharpness comes from an explicit boundary birth, $e_q(3q-1)-e_q(q-1)=1$, which excludes any smaller period. The authors also check this by computer for small $P$ and for $q$ up to 128."
+    },
+    "zh": {
+     "title": "Cloitre V-牙签核从零下标起的周期性及其截断的精确周期",
+     "statement": "顶点为 $v=(p,x,y)$,其中 $p\\in\\{0,1\\}$,$x,y\\in\\mathbb Z$;$(0,x,y)$ 与 $(1,x,y)$、$(1,x-1,y)$、$(1,x,y-1)$ 相邻(无向)。记 $g(v)=2x+y+p$,$D(a,K)=\\{v: x,y\\ge0,\\ x+y<a,\\ g(v)<K\\}$,$\\Omega_{a,d}=D(a,2a-d)$。生长过程:种子 $(0,0,0)$ 在时刻 0 出生;每一步中,上一步出生的顶点向区域内尚未被触及的邻点发出提议;首次被恰好一个提议触及的顶点出生,首次被多个提议同时触及的顶点被永久阻塞。设 $[z^t]L_{a,d}$ 为 $\\Omega_{a,d}$ 中时刻 $t$ 的出生数,$\\Delta_{a,d}=L_{a,d}-L_{a,d+1}$。对二的幂 $a>d$,$\\Delta_{a,d}=z^{2a-d-1}E_d$,其中 $E_d$ 与 $a$ 无关(Cloitre);记 $e_j(d)=[z^j]E_d$。结论:(1) 对任意二的幂 $P$、任意整数 $0\\le j<P$ 及 $c\\ge0$,$e_j(c+2P)=e_j(c)$(无前缀例外,包含 $c=0$)。(2) 对 $N\\ge2$,设 $q$ 为严格小于 $N$ 的最大二的幂(即 $q<N\\le2q$)。则 $4q$ 是序列 $c\\mapsto(e_j(c))_{j<N}$(即 $(E_c \\bmod z^N)_{c\\ge0}$)的周期,且其任一正周期都不小于 $4q$;故最小周期恰为 $4q$。",
+     "motivation": "Cloitre 证明了核的每个系数序列最终周期,但在其二项窗口公式中留下了多项式前缀修正项,并询问能否去除。从零下标起的周期性及精确周期解决了该问题,并简化了递推。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 证明,回答了 Cloitre《On the V-toothpick sequence》(arXiv:2611.23172v1,§9)中的公开问题。证明建立在 Cloitre 的命题 37、定理 39 及引理 7、17、36、38 之上。按作者 §5 所述,论证部分经 Lean 验证;全下标平移与尖锐性为书面证明。",
+     "contribution": "边界移动引理表明,改变三角形边界不会改变墙高度以下的出生情况,由此得到从零下标起的 $e_j(c+2P)=e_j(c)$,无需前缀修正。尖锐性来自一个明确的边界出生 $e_q(3q-1)-e_q(q-1)=1$,它排除了更小的周期。作者还对小的 $P$ 及至 $q\\le128$ 做了计算机检验。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "This is the main theorem and relies on the boundary-move lemma and Cloitre's earlier results.",
+     "zh": "这是主定理,依赖边界移动引理及 Cloitre 的既有结果。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-063162019c7fce05c5b68edf"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean model reproduces the source's honeycomb graph. The neighbours of (0,x,y) are (1,x,y), (1,x-1,y) and (1,x,y-1), with the reverse adjacencies for p=1. The domain is D(a,K) with x,y>=0, x+y<a and 2x+y+p<K. The first-touch process starts from the seed born at time 0. A vertex touched by exactly one proposal is born, and one touched by several is blocked, which matches the source. e_j(c) is read as the coefficient of Delta_{a,c} at time 2a-c-1+j with a=2^(log c+1)>c; the natural subtraction is safe since a>c. The statement has two parts. Part 1 is e_j(c+2P)=e_j(c) for dyadic P, j<P and all c>=0. Part 2 takes q a power of two with q<N<=2q (q the largest power of two strictly below N, N>=2). It says 4q is a period of c -> (e_j(c))_{j<N}, and every positive period is >=4q. That is exactly 'least period 4q'. No hypotheses are added or dropped."
+   },
+   "provenance": {
+    "whole_key": "c9b4a29ca6ab750a171f55172a8780cb99d200e64c9a06a10476a148be54f498",
+    "child_key": "8473f464c10594c07b3d5279a7dcd237593a3aa23839bdc29103af52dc57efce",
+    "whole_proposal_sha256": "a2db14baf5f12792e7ff27092e571b4631cafc177f20a5fd900be63d607975c5",
+    "whole_audit_sha256": "52ba9511d753ceaea93cc6ef791562cc9875922984221e5689530534b9261a3b",
+    "proposal_sha256": "685881b9e81d7be2a961d5ac98831a9cff072c696f5d59f18bbdf0d77eb8c729",
+    "audit_sha256": "450b265bc8ca3c4daf54d6eca488ab61b763ffa43fde9553140c9f29094b7374"
+   }
+  },
+  {
+   "id": "direct-063162019c7fce05c5b68edf",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "dae934aab0f61198d4f9d9a1705deb46d4c8da1f5b9b496826ed272ffa76fc3d",
+    "bytes": 11247,
+    "locator": "quote_1: bytes 3711..3914 sha256 9e4db58d366a9768107f514947c4d6cde7168099cb7816d829facafb744ae2e7"
+   },
+   "lean": "import Mathlib\n\n-- Vertices v=(p,x,y) of the honeycomb graph, p ∈ {0,1}, x y ∈ ℤ (source §1).\nabbrev Vtx := ℕ × ℤ × ℤ\n\n-- Neighbours: (0,x,y) ~ (1,x,y),(1,x-1,y),(1,x,y-1); edges undirected (source §1).\ndef nbrs (v : Vtx) : Finset Vtx :=\n  if v.1 = 0 then {(1, v.2.1, v.2.2), (1, v.2.1 - 1, v.2.2), (1, v.2.1, v.2.2 - 1)}\n  else {(0, v.2.1, v.2.2), (0, v.2.1 + 1, v.2.2), (0, v.2.1, v.2.2 + 1)}\n\n-- D(a,K) = {v : x,y ≥ 0, x+y < a, g(v) = 2x+y+p < K} (source §1).\ndef dom (a : ℕ) (K : ℤ) : Finset Vtx :=\n  ((Finset.range 2) ×ˢ (Finset.Icc (0:ℤ) a ×ˢ Finset.Icc (0:ℤ) a)).filter\n    (fun v => v.2.1 + v.2.2 < a ∧ 2 * v.2.1 + v.2.2 + (v.1:ℤ) < K)\n\n-- One step of the proposal process: state = (touched, newly born). Each untouched domain\n-- vertex receiving exactly one proposal from the last-born vertices is born; one receiving\n-- several is permanently blocked (touched but never born).\ndef step (D : Finset Vtx) (s : Finset Vtx × Finset Vtx) : Finset Vtx × Finset Vtx :=\n  (s.1 ∪ D.filter (fun u => u ∉ s.1 ∧ 1 ≤ (s.2.filter (fun w => u ∈ nbrs w)).card),\n   D.filter (fun u => u ∉ s.1 ∧ (s.2.filter (fun w => u ∈ nbrs w)).card = 1))\n\n-- Vertices born at time t in Ω with domain D(a,K); the seed (0,0,0) is born at time 0.\n-- Membership v ∈ births a K t is the birth indicator b(v,t) = 1 (0 for absent vertices).\ndef births (a : ℕ) (K : ℤ) (t : ℕ) : Finset Vtx :=\n  ((step (dom a K))^[t] ({(0,0,0)}, {(0,0,0)})).2\n\n-- Lemma (source Lemma \"wall\"): h(v) = 2x+p+2P.\ndef wishpool_target_prop : Prop :=\n  ∀ m M : ℕ, 0 < m → m < M → ∀ P : ℕ, (∃ k : ℕ, P = 2 ^ k) → P ∣ m →\n    ∀ K : ℤ, 1 ≤ K → K ≤ 2 * (m : ℤ) →\n    ∀ p : ℕ, p < 2 → ∀ x y : ℤ, ∀ t : ℕ,\n      (t : ℤ) < 2 * x + p + 2 * (P : ℤ) →\n      ((p, x, y) ∈ births m K t ↔ (p, x, y) ∈ births M K t)\n",
+   "target_sha256": "a15c23b19f51ac4e45d5fa95e23cdd5326092e7ffd4bd9306432688ad93614dd",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "a15c23b19f51ac4e45d5fa95e23cdd5326092e7ffd4bd9306432688ad93614dd",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:57:00.448296628Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "As in the source: vertices (p,x,y), neighbours, D(a,K), the first-touch growth (seed (0,0,0) born at time 0; vertices touched by exactly one proposal are born, by several are blocked). Birth indicator b(v,t)=1 iff v is born at time t in the growth on D(a,K), 0 for vertices outside the domain. h(v)=2x+p+2P for v=(p,x,y).",
+     "domains": "m, M positive integers with m<M; P a power of two dividing m; K integer with 1<=K<=2m; vertices v=(p,x,y) with p in {0,1}, x,y integers; t natural.",
+     "quantifiers": "For all m<M, P, K, for all vertices v and all times t<h(v): b_m(v,t)=b_M(v,t).",
+     "assumptions": "0<m<M; P dyadic divisor of m; 1<=K<=2m.",
+     "conclusions": "For every vertex v and t<h(v)=2x+p+2P, v is born at time t in D(m,K) iff it is born at time t in D(M,K).",
+     "boundaries": "Vertices absent from a domain have indicator zero; times t>=h(v) not claimed; for h(v)<=0 the statement is vacuous at that vertex.",
+     "nonvacuity": "E.g. m=3P, M=4P, K=2m-c with P dyadic is used in the proof of the main theorem; such instances exist for every dyadic P.",
+     "why_useful": "Shows that moving the triangular boundary does not alter the relevant births, the key step in proving the prefix corrections vanish.",
+     "prerequisites": "Cloitre's Lemma 7 (earliest birth exactly when x&y=0)."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Moving the triangular boundary does not change early births",
+     "statement": "Vertices are $v=(p,x,y)$ with $p\\in\\{0,1\\}$ and $x,y\\in\\mathbb Z$; $(0,x,y)$ is adjacent to $(1,x,y)$, $(1,x-1,y)$, $(1,x,y-1)$ (undirected). Put $g(v)=2x+y+p$ and $D(a,K)=\\{v: x,y\\ge0,\\ x+y<a,\\ g(v)<K\\}$. Growth on a domain: the seed $(0,0,0)$ is born at time 0; at each step the vertices born at the preceding step send proposals to untouched neighbours in the domain; a vertex first touched by exactly one proposal is born, and one first touched by several proposals is permanently blocked. Let $0<m<M$ be integers, $P$ a dyadic divisor of $m$ (a power of two dividing $m$), and $K$ an integer with $1\\le K\\le2m$. For a vertex $v=(p,x,y)$ put $h(v)=2x+p+2P$. Claim: for every vertex $v$ and every time $t<h(v)$, $v$ is born at time $t$ in the growth on $D(m,K)$ if and only if it is born at time $t$ in the growth on $D(M,K)$ (a vertex absent from a domain counts as not born). Times $t\\ge h(v)$ are not claimed.",
+     "motivation": "It is the key step for showing that the prefix corrections vanish: enlarging the triangle at a fixed cut does not disturb births before a wall-dependent time.",
+     "credit": "Haobo Ma and Wenlin Zhang prove it. It uses Cloitre's Lemma 7 (earliest birth exactly when $x\\&y=0$) from arXiv:2611.23172v1.",
+     "contribution": "The proof compares the two growth processes and shows they agree before the effect of the differing boundary can reach $v$, using the structure of earliest births from Cloitre's Lemma 7. It is applied in the main theorem with instances such as $m=3P$, $M=4P$, $K=2m-c$."
+    },
+    "zh": {
+     "title": "移动三角形边界不改变早期出生",
+     "statement": "顶点为 $v=(p,x,y)$,其中 $p\\in\\{0,1\\}$,$x,y\\in\\mathbb Z$;$(0,x,y)$ 与 $(1,x,y)$、$(1,x-1,y)$、$(1,x,y-1)$ 相邻(无向)。记 $g(v)=2x+y+p$,$D(a,K)=\\{v: x,y\\ge0,\\ x+y<a,\\ g(v)<K\\}$。区域上的生长:种子 $(0,0,0)$ 在时刻 0 出生;每一步中,上一步出生的顶点向区域内尚未被触及的邻点发出提议;首次被恰好一个提议触及的顶点出生,首次被多个提议同时触及的顶点被永久阻塞。设 $0<m<M$ 为整数,$P$ 为 $m$ 的二的幂因子,$K$ 为整数且 $1\\le K\\le2m$。对顶点 $v=(p,x,y)$ 记 $h(v)=2x+p+2P$。结论:对每个顶点 $v$ 及每个时刻 $t<h(v)$,$v$ 在 $D(m,K)$ 的生长中于时刻 $t$ 出生,当且仅当它在 $D(M,K)$ 的生长中于时刻 $t$ 出生(区域外的顶点视为未出生)。对 $t\\ge h(v)$ 不作断言。",
+     "motivation": "这是证明前缀修正项消失的关键一步:在固定截断下扩大三角形,不会扰动依赖于墙高度的时刻之前的出生。",
+     "credit": "Haobo Ma 与 Wenlin Zhang 证明。其使用了 arXiv:2611.23172v1 中 Cloitre 的引理 7(最早出生恰当 $x\\&y=0$ 时)。",
+     "contribution": "证明比较两个生长过程,利用 Cloitre 引理 7 中最早出生的结构,说明在边界差异的影响到达 $v$ 之前两者一致。主定理中用到如 $m=3P$、$M=4P$、$K=2m-c$ 的实例。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "A self-contained, concrete statement about a finite growth process; the other results build on it.",
+     "zh": "这是关于有限生长过程的自足、具体的陈述,其余结果都建立在它之上。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement quantifies over 0<m<M, a dyadic P dividing m (P=2^k, so P=1 is allowed), and 1<=K<=2m with K an integer. It covers every vertex (p<2, x,y integers) and every t with t<2x+p+2P, and states (p,x,y) in births m K t <-> (p,x,y) in births M K t. This is the source's equality of birth indicators for t<h(v), and membership is automatically false outside the domain, matching 'zero for absent vertices'. The process and domain definitions are the same as in c1 and are faithful. The lemma is a genuine, non-vacuous statement used in the proof of the main theorem."
+   },
+   "provenance": {
+    "whole_key": "c9b4a29ca6ab750a171f55172a8780cb99d200e64c9a06a10476a148be54f498",
+    "child_key": "9fa3b79a57861e61e3d754ba24da48eb1899009309fbd590c64b1816d02f3138",
+    "whole_proposal_sha256": "a2db14baf5f12792e7ff27092e571b4631cafc177f20a5fd900be63d607975c5",
+    "whole_audit_sha256": "52ba9511d753ceaea93cc6ef791562cc9875922984221e5689530534b9261a3b",
+    "proposal_sha256": "9e81656b8370d0a9fdc1a67f2795ba8742ea330efb42bf451b69486e4e0d961e",
+    "audit_sha256": "4368d7e327eda33b2aadbbbcd6a720298abd8e98ebed7a536ccbc3a1c26bd7f5"
+   }
+  },
+  {
+   "id": "direct-16369bb116223428acc38eaf",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "dae934aab0f61198d4f9d9a1705deb46d4c8da1f5b9b496826ed272ffa76fc3d",
+    "bytes": 11247,
+    "locator": "quote_1: bytes 8417..8502 sha256 1dfae43afc3c2e7c427b4b29b062f29f134b8442ba5e7cf233a79777c3538720"
+   },
+   "lean": "import Mathlib\n\n-- Vertices v=(p,x,y) of the honeycomb graph, p ∈ {0,1}, x y ∈ ℤ (source §1).\nabbrev Vtx := ℕ × ℤ × ℤ\n\n-- Neighbours: (0,x,y) ~ (1,x,y),(1,x-1,y),(1,x,y-1); edges undirected (source §1).\ndef nbrs (v : Vtx) : Finset Vtx :=\n  if v.1 = 0 then {(1, v.2.1, v.2.2), (1, v.2.1 - 1, v.2.2), (1, v.2.1, v.2.2 - 1)}\n  else {(0, v.2.1, v.2.2), (0, v.2.1 + 1, v.2.2), (0, v.2.1, v.2.2 + 1)}\n\n-- D(a,K) = {v : x,y ≥ 0, x+y < a, g(v) = 2x+y+p < K} (source §1).\ndef dom (a : ℕ) (K : ℤ) : Finset Vtx :=\n  ((Finset.range 2) ×ˢ (Finset.Icc (0:ℤ) a ×ˢ Finset.Icc (0:ℤ) a)).filter\n    (fun v => v.2.1 + v.2.2 < a ∧ 2 * v.2.1 + v.2.2 + (v.1:ℤ) < K)\n\n-- One step of the proposal process: state = (touched, newly born). Each untouched domain\n-- vertex receiving exactly one proposal from the last-born vertices is born; one receiving\n-- several is permanently blocked (touched but never born).\ndef step (D : Finset Vtx) (s : Finset Vtx × Finset Vtx) : Finset Vtx × Finset Vtx :=\n  (s.1 ∪ D.filter (fun u => u ∉ s.1 ∧ 1 ≤ (s.2.filter (fun w => u ∈ nbrs w)).card),\n   D.filter (fun u => u ∉ s.1 ∧ (s.2.filter (fun w => u ∈ nbrs w)).card = 1))\n\n-- Vertices born at time t in Ω with domain D(a,K); the seed (0,0,0) is born at time 0.\ndef births (a : ℕ) (K : ℤ) (t : ℕ) : Finset Vtx :=\n  ((step (dom a K))^[t] ({(0,0,0)}, {(0,0,0)})).2\n\n-- [z^t] of L_{a,d}, d the cut: K = 2a - d.\ndef bcount (a : ℕ) (K : ℤ) (t : ℕ) : ℤ := ((births a K t).card : ℤ)\n\n-- [z^{2a-d-1+j}] Δ_{a,d}, Δ_{a,d} = L_{a,d} - L_{a,d+1}.\ndef eRaw (a d j : ℕ) : ℤ :=\n  bcount a ((2 * a : ℤ) - d) (2 * a - d - 1 + j) - bcount a ((2 * a : ℤ) - (d + 1)) (2 * a - d - 1 + j)\n\n-- e_j(c) = [z^j] E_c, read at the least dyadic a = 2^(⌊log₂ c⌋+1) > c\n-- (independent of the dyadic a > c by Cloitre Lemma 17).\ndef eCoef (c j : ℕ) : ℤ := eRaw (2 ^ (Nat.log 2 c + 1)) c j\n\n-- p_j = 2^(⌊log₂ j⌋+2) (source §4).\ndef pj (j : ℕ) : ℕ := 2 ^ (Nat.log 2 j + 2)\n\n-- π_j(r) = e_j(j-1+((r-j+1) mod p_j)), nonnegative remainder (source §4).\ndef piJ (j r : ℕ) : ℤ :=\n  eCoef (j - 1 + ((((r : ℤ) - j + 1) % (pj j : ℤ)).toNat)) j\n\n-- v_j(n) = Σ_{c=0}^n C(n,c) e_j(c).\ndef vJ (j n : ℕ) : ℤ := ∑ c ∈ Finset.range (n + 1), (Nat.choose n c : ℤ) * eCoef c j\n\n-- forward difference (∇f)(n) = f(n+1) - f(n).\ndef nabla (f : ℕ → ℤ) : ℕ → ℤ := fun n => f (n + 1) - f n\n\ndef wishpool_target_prop : Prop :=\n  ∀ j : ℕ, 1 ≤ j →\n    (∀ c : ℕ, eCoef c j = piJ j (c % pj j)) ∧\n    (∀ n : ℕ, (nabla^[pj j] (vJ j)) n = vJ j n)\n",
+   "target_sha256": "bb12fabad6a816034f20e344927b021dc320920bfd6c0aa0bde1b0350d86487e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "bb12fabad6a816034f20e344927b021dc320920bfd6c0aa0bde1b0350d86487e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-21T06:57:07.435912180Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "For j>=1: p_j=2^(floor(log2 j)+2); pi_j(r)=e_j(j-1+((r-j+1) mod p_j)) for 0<=r<p_j with nonnegative remainder; v_j(n)=sum_{c=0}^n C(n,c) e_j(c) (=[z^j] of the n-th binomial window V_n); (nabla f)(n)=f(n+1)-f(n). e_j as in the main theorem. The corrections eta_j, theta_j of Cloitre (43)-(44) are the differences between e_j and pi_j-periodization and their binomial sum; their vanishing is exactly the two displayed identities.",
+     "domains": "j>=1 natural; c,n naturals; r integer in [0,p_j); e_j(c), v_j(n) integers.",
+     "quantifiers": "For every j>=1: for all c>=0 e_j(c)=pi_j(c mod p_j), and for all n>=0 (nabla^{p_j} v_j)(n)=v_j(n).",
+     "assumptions": "j>=1 (as in the definition of p_j and pi_j).",
+     "conclusions": "e_j(c)=pi_j(c mod p_j) for all c>=0 and nabla^{p_j}v_j=v_j pointwise, hence both prefix corrections eta_j and theta_j vanish identically.",
+     "boundaries": "c<=j-2 (previous prefix range) is included; n=0 included. j=0 excluded since p_j undefined.",
+     "nonvacuity": "Source verifies the forward-difference identity numerically for 1<=j<=15, 0<=n<=16 and lists for j=1,2,3 (verify.py).",
+     "why_useful": "Gives purely periodic binomial-window recurrences, removing the factor nabla^{j-1} in Cloitre's Corollary 41.",
+     "prerequisites": "The main theorem with P=p_j/2, Cloitre (38), (43)-(44), and Pascal's identity."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Binomial windows of the kernel: purely periodic lists and a forward-difference identity",
+     "statement": "With $e_j(c)$ as in the periodicity theorem (the $z^j$-coefficient of the kernel polynomial $E_c$), for $j\\ge1$ let $p_j=2^{\\lfloor\\log_2 j\\rfloor+2}$, $\\pi_j(r)=e_j\\big(j-1+((r-j+1)\\bmod p_j)\\big)$ for $0\\le r<p_j$ (nonnegative remainder), $v_j(n)=\\sum_{c=0}^n\\binom nc e_j(c)$ (the coefficient of $z^j$ in the $n$-th binomial window), and $(\\nabla f)(n)=f(n+1)-f(n)$. Claim: for every $j\\ge1$ and all $c,n\\ge0$, $e_j(c)=\\pi_j(c\\bmod p_j)$ and $\\nabla^{p_j}v_j(n)=v_j(n)$. Equivalently, Cloitre's prefix corrections $\\eta_j,\\theta_j$ vanish identically.",
+     "motivation": "Cloitre's binomial-window recurrences carried prefix corrections and an extra factor $\\nabla^{j-1}$; periodicity from index zero turns them into pure recurrences.",
+     "credit": "Haobo Ma and Wenlin Zhang, as a corollary of their periodicity theorem, building on Cloitre's formulas (43)-(44) and Corollary 41 (arXiv:2611.23172v1).",
+     "contribution": "Apply the main theorem with $P=p_j/2$ to get exact periodicity of $e_j$ from index zero, hence $e_j=\\pi_j(\\cdot\\bmod p_j)$. Pascal's identity then converts periodicity of $e_j$ into the forward-difference identity for $v_j$. The authors check it numerically for $1\\le j\\le15$ and $0\\le n\\le16$."
+    },
+    "zh": {
+     "title": "核的二项窗口:纯周期列表与前向差分恒等式",
+     "statement": "沿用周期性定理中的 $e_j(c)$(核多项式 $E_c$ 的 $z^j$ 系数),对 $j\\ge1$ 令 $p_j=2^{\\lfloor\\log_2 j\\rfloor+2}$,$\\pi_j(r)=e_j\\big(j-1+((r-j+1)\\bmod p_j)\\big)$($0\\le r<p_j$,余数取非负),$v_j(n)=\\sum_{c=0}^n\\binom nc e_j(c)$(第 $n$ 个二项窗口中 $z^j$ 的系数),$(\\nabla f)(n)=f(n+1)-f(n)$。结论:对每个 $j\\ge1$ 及所有 $c,n\\ge0$,$e_j(c)=\\pi_j(c\\bmod p_j)$ 且 $\\nabla^{p_j}v_j(n)=v_j(n)$。等价地,Cloitre 的前缀修正项 $\\eta_j,\\theta_j$ 恒为零。",
+     "motivation": "Cloitre 的二项窗口递推带有前缀修正项和额外的 $\\nabla^{j-1}$ 因子;从零下标起的周期性使其成为纯递推。",
+     "credit": "Haobo Ma 与 Wenlin Zhang,作为其周期性定理的推论,建立在 Cloitre 的公式 (43)-(44) 及推论 41(arXiv:2611.23172v1)之上。",
+     "contribution": "取 $P=p_j/2$ 应用主定理,得 $e_j$ 从零下标起严格周期,故 $e_j=\\pi_j(\\cdot\\bmod p_j)$。再由 Pascal 恒等式把 $e_j$ 的周期性转化为 $v_j$ 的前向差分恒等式。作者对 $1\\le j\\le15$、$0\\le n\\le16$ 做了数值检验。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "A corollary of the main theorem; approachable once periodicity is available.",
+     "zh": "主定理的推论;一旦有了周期性即可处理。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-55f76e8db05753a14e177c0c"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "p_j=2^(log2 j+2) and pi_j(r)=e_j(j-1+((r-j+1) mod p_j)) are encoded faithfully, using the integer Euclidean remainder, which is nonnegative since p_j>0. j>=1 makes j-1 a safe natural subtraction. v_j(n)=sum_{c=0}^n C(n,c) e_j(c) and the forward difference nabla f(n)=f(n+1)-f(n), iterated p_j times, match the source. The quantifiers are for all j>=1, c>=0 and n>=0, as in the corollary. e_j reuses the c1 encoding, so the c1 definition caveats apply. Together the two identities are exactly the source's displayed conclusions."
+   },
+   "provenance": {
+    "whole_key": "c9b4a29ca6ab750a171f55172a8780cb99d200e64c9a06a10476a148be54f498",
+    "child_key": "f9bfa631c7d7ef9ce45a0ddf132ddbdf7f65898f00a9385262096f1e3d8426e1",
+    "whole_proposal_sha256": "a2db14baf5f12792e7ff27092e571b4631cafc177f20a5fd900be63d607975c5",
+    "whole_audit_sha256": "52ba9511d753ceaea93cc6ef791562cc9875922984221e5689530534b9261a3b",
+    "proposal_sha256": "a205c4bbb39eb7c46cc8b53a3b31513937b2f4d92494cfbf20e5cba1def9df3c",
+    "audit_sha256": "1f37928a1ee2d26a398a197ac875165141a1bad824605ae7e4165c6765b233e6"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
