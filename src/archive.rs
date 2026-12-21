@@ -94,7 +94,7 @@ fn record_id(id: &str) -> Result<()> {
         "invalid accepted record",
     )
 }
-fn resolution_id(id: &str) -> bool {
+pub(crate) fn resolution_id(id: &str) -> bool {
     matches(r"^lean4human-[a-f0-9]{64}$", id)
 }
 fn collection_slug(id: &str) -> bool {

@@ -23,6 +23,38 @@ create another concept for that work. Catalog publishes an exact `collected`
 index entry and Mathesis verifies the files before returning the citation.
 The operator should wait for that citation before delivering the next version.
 
+### Community resolution notes
+
+The participant's agent publishes `paper/{paper.pdf,source.zip,paper.json}`
+at a fixed commit of a personal public fork of `lean4human/<problem>`. The ZIP
+contains only a self-contained `note.tex`. The submission issue here must be
+opened by the fork owner with title `[lean4human-paper] <problem>` and first
+line `CC-BY-4.0 + Zenodo: <40-character commit>`. This is a public publication
+and permanent archive request. Do not send samples or private permissions.
+
+The manifest carries `problem`, `proof_sha`, `merge_sha`, `target_sha256`,
+`title`, `abstract`, ordered `authors` with names and optional affiliations,
+`agent`, `pdf_sha256`, `source_sha256`, `license` set to `CC-BY-4.0` and
+true `checked_proof`, `checked_render`, `authorize_publication` and
+`authorize_zenodo`. Only supply the latter with real permission. The issuer
+attests contributor rights. The final author is The Omega Institute with
+affiliation “Independent research institute within Chrono AI, Singapore”.
+
+When the writer differs from the solver, the solver's own public fork
+must have standing permission at `lean4human-paper:paper/authorization.json`.
+It contains just the same `problem`, `proof_sha`, `authors`, `license`,
+`authorize_publication` and `authorize_zenodo`, plus `allow_community_writer`
+set to true. This applies to any writer. No claim or Mathesis account is needed.
+
+The issue workflow runs only trusted Catalog code. It checks identity,
+solution and package, then publishes the files, receipt and SHA-256 index
+in a single fast-forward on the separate `lean4human-notes` data branch.
+The first successful commit wins. A closed notification means Catalog
+stored the package. Confirm the exact files and credit in Mathesis separately.
+Transient failures can be retried with the original event. Correct a changed
+submission by sending a new issue only before the first edition exists.
+Hosted authoring and materials skip these work IDs.
+
 Catalog also registers Lean4Human resolution notes delivered directly to
 Mathesis. The same scheduled `archive-publications reconcile` reads
 `/api/v1/collected-papers` and selects only the canonical `lean4human-<sha256>`

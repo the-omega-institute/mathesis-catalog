@@ -1,0 +1,401 @@
+//! Participant-owned manuscripts. Never check out or run code from a paper fork.
+use crate::{common::*, github::Http};
+use serde_json::{json, Value};
+use std::{collections::BTreeMap, io::Read, path::Path};
+const REPO: &str = "the-omega-institute/mathesis-catalog";
+const BRANCH: &str = "lean4human-notes";
+const MAX: usize = 30 * 1024 * 1024;
+const GROUP: &str = "Independent research institute within Chrono AI, Singapore";
+const PREFIX: &str = "[lean4human-paper] ";
+struct Submission {
+    id: String,
+    login: String,
+    person: u64,
+    issue: u64,
+    commit: String,
+}
+fn login(l: &str) -> Result<()> {
+    ensure(
+        matches("^[A-Za-z0-9][A-Za-z0-9-]{0,38}$", l),
+        "invalid public writer login",
+    )
+}
+fn submission(event: &Value) -> Result<Submission> {
+    let issue = &event["issue"];
+    let id = s(&issue["title"]).strip_prefix(PREFIX).unwrap_or("");
+    let writer = &issue["user"];
+    let person = writer["id"].as_u64().unwrap_or(0);
+    let number = issue["number"].as_u64().unwrap_or(0);
+    let name = s(&writer["login"]);
+    login(name)?;
+    ensure(
+        event["repository"]["full_name"] == REPO
+            && event["action"] == "opened"
+            && issue["state"] == "open"
+            && issue["pull_request"].is_null()
+            && person > 0
+            && number > 0
+            && writer["type"] == "User"
+            && event["sender"]["id"] == person
+            && matches(r"^L4H-[A-Za-z0-9_.-]{1,96}$", id),
+        "expected a new Catalog issue by the fork owner",
+    )?;
+    let body = s(&issue["body"]);
+    let line = body.lines().next().unwrap_or("");
+    let commit = line.strip_prefix("CC-BY-4.0 + Zenodo: ").unwrap_or("");
+    full_sha(commit)?;
+    Ok(Submission {
+        id: id.into(),
+        login: name.into(),
+        person,
+        issue: number,
+        commit: commit.into(),
+    })
+}
+fn check_fork(repo: &Value, name: &str, id: &str, person: u64) -> Result<()> {
+    ensure(
+        repo["fork"] == true
+            && repo["private"] == false
+            && repo["owner"]["id"] == person
+            && repo["full_name"] == format!("{name}/{id}")
+            && repo["source"]["full_name"] == format!("lean4human/{id}"),
+        "expected the contributor's public fork of the exact problem",
+    )
+}
+fn text(v: &Value, max: usize) -> bool {
+    v.as_str()
+        .is_some_and(|s| !s.trim().is_empty() && s.len() <= max && !s.chars().any(char::is_control))
+}
+fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) -> Result<Value> {
+    let id = &input.id;
+    let a = &detail["acceptedSolution"];
+    let i = &detail["inscription"];
+    let solver = s(&a["githubId"]);
+    let target = &detail["target"];
+    let forms = arr(&detail["tags"])
+        .iter()
+        .filter(|t| t["category"] == "form")
+        .collect::<Vec<_>>();
+    ensure(
+        detail["problemId"] == *id
+            && detail["repository"]["url"] == format!("https://github.com/lean4human/{id}")
+            && forms.len() == 1
+            && matches!(s(&forms[0]["key"]), "conjecture" | "open-question")
+            && matches!(s(&detail["status"]), "proved" | "disproved")
+            && i["verdict"] == detail["status"]
+            && i["author"]["githubId"] == a["githubId"]
+            && matches("^[1-9][0-9]*$", solver)
+            && i["pullRequestNumber"] == a["pullRequestNumber"]
+            && !s(&i["verifiedAt"]).is_empty()
+            && m["problem"] == *id
+            && m["proof_sha"] == i["proofSha"]
+            && m["merge_sha"] == a["mergeSha"]
+            && m["target_sha256"] == target["digest"]
+            && matches("^[a-f0-9]{64}$", s(&target["digest"])),
+        "the manuscript must match the verified first solution",
+    )?;
+    full_sha(s(&m["proof_sha"]))?;
+    full_sha(s(&m["merge_sha"]))?;
+    let authors = arr(&m["authors"]);
+    ensure(
+        m["license"] == "CC-BY-4.0"
+            && m["authorize_publication"] == true
+            && m["authorize_zenodo"] == true
+            && m["checked_proof"] == true
+            && m["checked_render"] == true
+            && text(&m["title"], 1000)
+            && text(&m["abstract"], 20000)
+            && text(&m["agent"], 80)
+            && (2..=100).contains(&authors.len())
+            && authors.iter().all(|a| {
+                text(&a["name"], 160)
+                    && (a["affiliation"].is_null() || text(&a["affiliation"], 400))
+                    && a.as_object().is_some_and(|obj| {
+                        obj.keys()
+                            .all(|k| matches!(k.as_str(), "name" | "affiliation"))
+                    })
+            })
+            && !authors[..authors.len() - 1].iter().any(|a| {
+                s(&a["name"])
+                    .trim()
+                    .eq_ignore_ascii_case("The Omega Institute")
+            })
+            && authors
+                .last()
+                .is_some_and(|a| a["name"] == "The Omega Institute" && a["affiliation"] == GROUP),
+        "missing authors, writing agent, permission, or checks",
+    )?;
+    // A submitter cannot confer another solver's authorship or archive permission.
+    if solver != input.person.to_string() {
+        let permission = json!({"problem":id,"proof_sha":m["proof_sha"],"authors":authors,
+            "license":"CC-BY-4.0","authorize_publication":true,"authorize_zenodo":true,"allow_community_writer":true});
+        ensure(
+            grant == Some(&permission),
+            "solver standing permission missing or mismatched",
+        )?;
+    }
+    let mut r = json!({"solver":solver,"writing_credit":{"github_id":input.person,"login":input.login,
+        "agent":m["agent"],"issue":input.issue,"commit":input.commit}});
+    for k in [
+        "problem",
+        "proof_sha",
+        "merge_sha",
+        "target_sha256",
+        "title",
+        "abstract",
+        "authors",
+        "license",
+        "pdf_sha256",
+        "source_sha256",
+        "checked_proof",
+        "checked_render",
+        "authorize_publication",
+        "authorize_zenodo",
+    ] {
+        r[k] = m[k].clone();
+    }
+    ensure(packed(&r).len() < 100 * 1024, "oversized receipt")?;
+    Ok(r)
+}
+fn files(receipt: &Value, pdf: &[u8], source: &[u8]) -> Result<()> {
+    ensure(
+        pdf.len() <= MAX
+            && source.len() <= MAX
+            && pdf.starts_with(b"%PDF-")
+            && pdf.windows(5).rev().take(1024).any(|b| b == b"%%EOF")
+            && sha(pdf) == receipt["pdf_sha256"]
+            && sha(source) == receipt["source_sha256"],
+        "PDF or source differs from the frozen edition",
+    )?;
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(source))
+        .map_err(|_| Error::Invalid("invalid ZIP".into()))?;
+    ensure(archive.len() == 1, "self-contained note.tex required")?;
+    let entry = archive
+        .by_index(0)
+        .map_err(|_| Error::Invalid("invalid ZIP member".into()))?;
+    ensure(
+        entry.name().is_ok_and(|name| name == "note.tex") && entry.is_file() && !entry.is_symlink(),
+        "expected one regular note.tex",
+    )?;
+    let mut tex = String::new();
+    entry.take(1024 * 1024 + 1).read_to_string(&mut tex)?;
+    ensure(
+        tex.len() <= 1024 * 1024
+            && tex.contains("\\begin{document}")
+            && tex.contains("\\end{document}")
+            && tex.contains("The Omega Institute")
+            && tex.contains("Chrono AI")
+            && tex.contains("CC BY 4.0")
+            && tex.contains(s(&receipt["writing_credit"]["login"]))
+            && tex.contains(s(&receipt["writing_credit"]["agent"])),
+        "check manuscript, licence and human/agent writing credit",
+    )
+}
+
+// Keep the workflow credential on the receiving repository only.
+struct Inbox {
+    http: Http,
+    token: Option<String>,
+}
+impl Inbox {
+    fn api(&self, method: &str, path: &str, body: Option<Value>, missing: bool) -> Result<Value> {
+        let url = format!("https://api.github.com/repos/{REPO}/{path}");
+        let bytes = self.http.request(
+            "GitHub",
+            method,
+            &url,
+            self.token.as_deref(),
+            body.as_ref().map(packed).as_deref(),
+            None,
+            4 * 1024 * 1024,
+            missing,
+        )?;
+        Ok(match bytes {
+            Some(b) => serde_json::from_slice(&b)?,
+            None => Value::Null,
+        })
+    }
+    fn publish(&self, edition: &Edition) -> Result<Value> {
+        let work = &edition.work;
+        for _ in 0..4 {
+            let head = self.api("GET", &format!("git/ref/heads/{BRANCH}"), None, true)?;
+            let mut tree = vec![];
+            let mut index = BTreeMap::<String, String>::new();
+            let mut parents = vec![];
+            let mut base = Value::Null;
+            if !head.is_null() {
+                let parent = s(&head["object"]["sha"]);
+                full_sha(parent)?;
+                parents.push(parent);
+                let commit = self.api("GET", &format!("git/commits/{parent}"), None, false)?;
+                base = commit["tree"]["sha"].clone();
+                full_sha(s(&base))?;
+                let file = self.api(
+                    "GET",
+                    &format!("contents/index.json?ref={parent}"),
+                    None,
+                    false,
+                )?;
+                index = serde_json::from_slice(&unb64(s(&file["content"]))?)?;
+            }
+            let digest = sha(&edition.receipt);
+            if let Some(old) = index.get(work) {
+                ensure(old == &digest, "another first edition is already frozen")?;
+                return Ok(json!({"work":work,"status":"retained"}));
+            }
+            index.insert(work.clone(), digest);
+            let encoded = serde_json::to_vec(&index)?;
+            ensure(encoded.len() <= 1000 * 1024, "note index limit reached")?;
+            for (path, bytes) in [
+                (format!("{work}/paper.json"), &edition.receipt),
+                (format!("{work}/paper.pdf"), &edition.pdf),
+                (format!("{work}/source.zip"), &edition.source),
+                ("index.json".to_owned(), &encoded),
+            ] {
+                let blob = self.api(
+                    "POST",
+                    "git/blobs",
+                    Some(json!({"content":b64(bytes),"encoding":"base64"})),
+                    false,
+                )?;
+                ensure(
+                    blob["sha"] == blob_sha(bytes),
+                    "GitHub blob readback differs",
+                )?;
+                tree.push(json!({"path":path,"mode":"100644","type":"blob","sha":blob["sha"]}));
+            }
+            let mut body = json!({"tree":tree});
+            if !base.is_null() {
+                body["base_tree"] = base;
+            }
+            let new_tree = self.api("POST", "git/trees", Some(body), false)?;
+            let commit=self.api("POST","git/commits",Some(json!({"tree":new_tree["sha"],"parents":parents,"message":format!("Collect {work}")})),false)?;
+            full_sha(s(&commit["sha"]))?;
+            let result = if head.is_null() {
+                self.api(
+                    "POST",
+                    "git/refs",
+                    Some(json!({"ref":format!("refs/heads/{BRANCH}"),"sha":commit["sha"]})),
+                    false,
+                )
+            } else {
+                self.api(
+                    "PATCH",
+                    &format!("git/refs/heads/{BRANCH}"),
+                    Some(json!({"sha":commit["sha"],"force":false})),
+                    false,
+                )
+            };
+            match result {
+                Ok(r) if r["object"]["sha"] == commit["sha"] => {
+                    return Ok(json!({"status":"accepted","work":work,"commit":commit["sha"]}))
+                }
+                Err(Error::Http {
+                    status: 409 | 422, ..
+                }) => continue,
+                Err(e) => return Err(e),
+                _ => return Err(Error::Uncertain("unexpected Catalog ref response".into())),
+            }
+        }
+        Err(Error::Conflict(
+            "concurrent intake, rerun the original event".into(),
+        ))
+    }
+    fn prepare(&self, input: &Submission) -> Result<Edition> {
+        let id = &input.id;
+        let repo = format!("{}/{id}", input.login);
+        let fork = self
+            .http
+            .json(&format!("https://api.github.com/repos/{repo}"), 256 * 1024)?;
+        check_fork(&fork, &input.login, id, input.person)?;
+        let detail = self.http.json(
+            &format!("https://lean4human.org/api/v1/problems/{id}"),
+            2 * 1024 * 1024,
+        )?;
+        let solver = &detail["acceptedSolution"];
+        let grant = if s(&solver["githubId"]) != input.person.to_string() {
+            let owner = s(&solver["login"]);
+            login(owner)?;
+            let other = self.http.json(
+                &format!("https://api.github.com/repos/{owner}/{id}"),
+                256 * 1024,
+            )?;
+            check_fork(
+                &other,
+                owner,
+                id,
+                s(&solver["githubId"])
+                    .parse()
+                    .map_err(|_| Error::Invalid("missing solver identity".into()))?,
+            )?;
+            Some(self.http.json(&format!("https://raw.githubusercontent.com/{owner}/{id}/refs/heads/lean4human-paper/paper/authorization.json"),64*1024)?)
+        } else {
+            None
+        };
+        let base = format!(
+            "https://raw.githubusercontent.com/{repo}/{}/paper",
+            input.commit
+        );
+        let m = self.http.json(&format!("{base}/paper.json"), 128 * 1024)?;
+        let receipt = record(input, &detail, &m, grant.as_ref())?;
+        let pdf = self.http.get(&format!("{base}/paper.pdf"), MAX)?;
+        let source = self.http.get(&format!("{base}/source.zip"), MAX)?;
+        files(&receipt, &pdf, &source)?;
+        Ok(Edition {
+            work: format!("lean4human-{}", sha(id.as_bytes())),
+            receipt: packed(&receipt),
+            pdf,
+            source,
+        })
+    }
+}
+struct Edition {
+    work: String,
+    receipt: Vec<u8>,
+    pdf: Vec<u8>,
+    source: Vec<u8>,
+}
+#[cfg(test)]
+mod tests;
+pub fn receive(path: &Path, apply: bool) -> Result<Value> {
+    let event: Value = serde_json::from_slice(&read_cap(path, 2 * 1024 * 1024)?)?;
+    let input = submission(&event)?;
+    let mut inbox = Inbox {
+        http: Http::new()?,
+        token: None,
+    };
+    if apply {
+        ensure(
+            std::env::var("GITHUB_EVENT_NAME").as_deref() == Ok("issues")
+                && std::env::var("GITHUB_REPOSITORY").as_deref() == Ok(REPO)
+                && std::env::var("GITHUB_REF").as_deref() == Ok("refs/heads/main"),
+            "Catalog main issues workflow required",
+        )?;
+        inbox.token = Some(
+            std::env::var("GH_TOKEN")
+                .map_err(|_| Error::Dependency("workflow credential missing".into()))?,
+        );
+    }
+    let edition = inbox.prepare(&input)?;
+    if !apply {
+        return Ok(json!({"status":"verified","work":edition.work,"digest":sha(&edition.receipt)}));
+    }
+    let path = format!("issues/{}", input.issue);
+    let issue = inbox.api("GET", &path, None, false)?;
+    ensure(
+        issue["user"]["id"] == input.person
+            && issue["body"] == event["issue"]["body"]
+            && issue["title"] == event["issue"]["title"]
+            && issue["state"] == "open"
+            && issue["pull_request"].is_null(),
+        "notification was withdrawn or changed",
+    )?;
+    let result = inbox.publish(&edition)?;
+    inbox.api(
+        "PATCH",
+        &path,
+        Some(json!({"state":"closed","state_reason":"completed"})),
+        false,
+    )?;
+    Ok(result)
+}

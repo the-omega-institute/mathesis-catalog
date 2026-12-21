@@ -50,6 +50,8 @@ pub mod registration;
 #[cfg(feature = "pipeline")]
 pub mod repository_names;
 #[cfg(feature = "pipeline")]
+pub mod resolution_notes;
+#[cfg(feature = "pipeline")]
 pub mod source_members;
 #[cfg(feature = "pipeline")]
 pub mod source_reading;
