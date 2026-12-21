@@ -2,8 +2,26 @@
 
 The Catalog owns the archive producer for Mathesis publication submissions. It
 uses the public accepted-paper archive projection and the existing private
-production-state ledger. Outreach registers its own papers. Catalog consumes
-the existing DOI and original receipt for upstream-owned collected papers.
+production-state ledger. Catalog consumes the existing DOI and original receipt
+for upstream-owned collected papers.
+
+For new Outreach deliveries, the trusted operator can delegate registration
+by providing a private `review.record.zenodo_consent` reference instead of
+`paper.archive_doi`. Finish pending upstream deposits there and keep their
+DOIs. Do not run a second deposit for an edition delegated to Catalog.
+Only a live `outreach_archive` marker of `trureturing-outreach-zenodo-v1`
+bound to the exact edition, authorization time and both file digests enables
+registration. The configured Mathesis Zenodo account holds the deposit.
+Creators follow the confirmed ordered delivery authors and affiliations.
+There is no automatic community submission.
+
+The initial published revision may have any positive version number. Each
+successor needs fresh authorization and the exact previous published version,
+its filed citation and the matching Mathesis-owned archive receipt. A foreign
+or unverified lineage needs reconciliation before the next deposit. Never
+create another concept for that work. Catalog publishes an exact `collected`
+index entry and Mathesis verifies the files before returning the citation.
+The operator should wait for that citation before delivering the next version.
 
 Catalog also registers Lean4Human resolution notes delivered directly to
 Mathesis. The same scheduled `archive-publications reconcile` reads
