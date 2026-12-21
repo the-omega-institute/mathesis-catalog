@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T00:23:53.504943Z",
+  "generated_at": "2026-12-21T03:15:19.246299Z",
   "schema": "mathesis.prepared-paper-targets-index.v1",
   "targets": [
     {
@@ -257676,6 +257676,1076 @@
       },
       "version": 2,
       "work": "svinin-2026-forward-gcd"
+    },
+    {
+      "archive_sha256": "446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e",
+      "identity": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/direct-0b69dca5f18e81492794073e",
+      "package": {
+        "path": "prepared-paper-targets/ba89ef29f937350bc398b0d053bf2571dc609a3348e9f8269653daf860fce6f1.json",
+        "sha256": "eaedd77f3995958c1723d48d4079b5070a7b2b611af938ebadea03bc8f05e618"
+      },
+      "provenance": {
+        "audit_sha256": "b694ff5b36034d8a6fa3dcf72a7dab09ab18a025bb2de8aa663505f06cbd3a02",
+        "child_key": "6667c77cb0541bef139f24f23c65b72d60f5fa3acae61dd533c4d58dcc246bdc",
+        "proposal_sha256": "714f01b28c1144c312ac0be4a83e9813528b70a2178a6204d1bad3a2311ae54b",
+        "whole_audit_sha256": "432ce20c58ba35a3094aa2f039ca141d4c3cfa1c86f2893e97a3f91eb712f8f6",
+        "whole_key": "5873c6663d35852913e68d9c8335161f813c38b57621daf585499fc591f5c864",
+        "whole_proposal_sha256": "ac2d408261ebd4ac7a11a40db536a08fa904e196a07098bf407663a1eec5edcb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+        "id": 1504815242,
+        "origin": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+        "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+        "tree": "6e36b1510da96b785a6dea8f944506bf2eb03219"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "Self-contained statement about a linear recurrence and divisibility, with concrete checkable small cases.",
+          "zh": "陈述自成一体，涉及线性递推与整除性，且有可验证的小例子。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 12430,
+        "kind": "collected",
+        "locator": "quote_1: bytes 5421..5484 sha256 eeb86d44d0a42817c9b4382d2622c067d68eb430387abdbeaec8edd069aee8c2; quote_2: bytes 5485..5548 sha256 db4f912effeb4170270b2d68e25ddcd49154a0a557fbb45a57695a0b50364bd7",
+        "path": "versions/v1/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8392, \"sha256\": \"446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e\", \"url\": \"/api/v1/collected-papers/oeis-a400520-positive-square-triangular-multipliers/files/source?version=1\"}, \"work\": \"oeis-a400520-positive-square-triangular-multipliers\"}",
+        "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+        "sha256": "72b395186207e791ec4f5f45ddf5d3afb402985bf69f1f325477c61e1e5e7b07",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/blob/a025b701e432ad69aef802b2c71aa9a81d0d225c/versions/v1/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-0b69dca5f18e81492794073e",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Pell orbit (source eq. (step)): (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j)\ndef pellStep (p : ℕ × ℕ) : ℕ × ℕ := (3 * p.1 + 8 * p.2, p.1 + 3 * p.2)\ndef pY (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).2\n\n-- r(d) = first j >= 1 with d ∣ y_j\nnoncomputable def rk (d : ℕ) : ℕ := sInf {j : ℕ | 0 < j ∧ d ∣ pY j}\n\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 1 ≤ d →\n    (∃ j : ℕ, 0 < j ∧ d ∣ pY j) ∧\n    (∀ j : ℕ, d ∣ pY j ↔ rk d ∣ j) ∧\n    rk d ≤ d ∧ (rk d = d ↔ ∃ k : ℕ, d = 2 ^ k)\n",
+        "reading": {
+          "en": {
+            "contribution": "The proof combines a finite-group argument for the matrix powers mod $d$, a Frobenius computation in $\\mathbb F_{p^2}$ for primes, and lifting to prime powers by the binomial theorem. It uses the identity $y_{2j}=2x_jy_j$ for the powers of 2.",
+            "credit": "Proved in the paper by its authors, Haobo Ma and Wenlin Zhang, as a specialization of classical rank-of-apparition results (the paper cites Hoggatt-Long, Ballot and Salle).",
+            "motivation": "This controls where the search for the least multiplier stops. It gives the linear bound $r(m(n))\\le n$ in the main theorem and in the square-triangular minimum.",
+            "statement": "Let $(x_0,y_0)=(1,0)$ and $(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$. Then $y_0=0$, $y_1=1$ and $y_{j+2}=6y_{j+1}-y_j$. For $d\\ge1$ let $r(d)$ be the least $j\\ge1$ with $d\\mid y_j$. Claim: for every $d\\ge1$, $r(d)$ exists; for all $j\\ge0$, $d\\mid y_j$ if and only if $r(d)\\mid j$; $r(d)\\le d$; and $r(d)=d$ exactly when $d$ is a power of 2 (including $d=1$).",
+            "title": "Rank of apparition in the Pell sequence and its linear bound"
+          },
+          "zh": {
+            "contribution": "证明结合了模 $d$ 矩阵幂的有限群论证、素数情形在 $\\mathbb F_{p^2}$ 中的 Frobenius 计算，以及用二项式定理提升到素数幂；2 的幂的情形使用恒等式 $y_{2j}=2x_jy_j$。",
+            "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 在文中证明，是经典阶结果的特例（文中引用 Hoggatt-Long、Ballot、Salle）。",
+            "motivation": "它决定了最小乘数搜索在何处终止，给出主定理及平方三角形最小乘数中的线性界 $r(m(n))\\le n$。",
+            "statement": "设 $(x_0,y_0)=(1,0)$，$(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$。则 $y_0=0$，$y_1=1$，$y_{j+2}=6y_{j+1}-y_j$。对 $d\\ge1$，令 $r(d)$ 为使 $d\\mid y_j$ 的最小 $j\\ge1$。断言：对每个 $d\\ge1$，$r(d)$ 存在；对所有 $j\\ge0$，$d\\mid y_j$ 当且仅当 $r(d)\\mid j$；$r(d)\\le d$；且 $r(d)=d$ 当且仅当 $d$ 是 2 的幂（含 $d=1$）。",
+            "title": "Pell 序列中的阶（rank of apparition）及其线性上界"
+          }
+        },
+        "sha256": "0253831e1bdcb0c6eaff071e8940199abf59266e85bdbd1c6f4b4c582a8ac4fb"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "d>=1.",
+          "boundaries": "d=1: r(1)=1, equality holds (1=2^0). j=0 included in the criterion (y_0=0, r(d) | 0).",
+          "conclusions": "Existence of r(d), the divisibility criterion d | y_j <-> r(d) | j, the bound r(d)<=d, and equality exactly for d=2^k (k>=0).",
+          "definitions": "(x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j), so y_{j+2}=6y_{j+1}-y_j, y_0=0, y_1=1. r(d)= first j>=1 with d | y_j.",
+          "domains": "d, j natural numbers, d>=1.",
+          "nonvacuity": "y_1=1,y_2=6,y_3=35: r(2)=2, r(3)=2, r(5)=3, r(7)=3 (<7), consistent with the claim.",
+          "prerequisites": "Finite-group argument for M^j mod d, Frobenius computation in F_{p^2}, lifting by binomial theorem, y_{2j}=2x_jy_j; cites Hoggatt-Long, Ballot, Salle.",
+          "quantifiers": "For all d>=1: r(d) exists; for all j>=0, d | y_j iff r(d) | j; r(d)<=d; r(d)=d iff d is a power of 2 (including 1).",
+          "why_useful": "Controls where the search stops: r(m(n))<=m(n)<=n gives the linear bound in the main theorem and the simultaneous square-triangular minimum."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:35:36.518924710Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "0253831e1bdcb0c6eaff071e8940199abf59266e85bdbd1c6f4b4c582a8ac4fb"
+        },
+        "role": "key_lemma",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 1,
+      "work": "oeis-a400520-positive-square-triangular-multipliers"
+    },
+    {
+      "archive_sha256": "446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e",
+      "identity": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/direct-81e332e80503691d5e2e562f",
+      "package": {
+        "path": "prepared-paper-targets/885705e672a6446acc175821540b715ead1f2aa23733b350eb498840c0d3990e.json",
+        "sha256": "72e202f9332011e733041321405bb99b9a55ffabf68822e35d1c96c60df67401"
+      },
+      "provenance": {
+        "audit_sha256": "a66ff9f2b7960af9b80cbac411cbb6c82616a998addd625f5291042b281755c8",
+        "child_key": "4f72c8b61b70f85368e867c7fea5a7a0bee844bf6536f62ce4768900cc3edcc5",
+        "proposal_sha256": "a948affe0988587e6bee815999c4322984de0048c2eef0343afffbba477fa18e",
+        "whole_audit_sha256": "432ce20c58ba35a3094aa2f039ca141d4c3cfa1c86f2893e97a3f91eb712f8f6",
+        "whole_key": "5873c6663d35852913e68d9c8335161f813c38b57621daf585499fc591f5c864",
+        "whole_proposal_sha256": "ac2d408261ebd4ac7a11a40db536a08fa904e196a07098bf407663a1eec5edcb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+        "id": 1504815242,
+        "origin": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+        "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+        "tree": "6e36b1510da96b785a6dea8f944506bf2eb03219"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/direct-f75224feab1294af93a40682"
+          }
+        ],
+        "priority": "deep",
+        "reason": {
+          "en": "Needs the full Section 2 enumeration plus an eigenvalue argument and careful index bookkeeping.",
+          "zh": "需要第 2 节的完整枚举、特征值论证及细致的下标处理。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 12430,
+        "kind": "collected",
+        "locator": "quote_1: bytes 8360..8417 sha256 dc8ec438038293f558780b8d3befcdfab0742733f47db8d9ded8f7ed717df923; quote_2: bytes 8488..8548 sha256 b5ee1e06bbe28da2e125c72b7e9f2b4eede2b85c8c39f8b68ce9219556f4f451",
+        "path": "versions/v1/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8392, \"sha256\": \"446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e\", \"url\": \"/api/v1/collected-papers/oeis-a400520-positive-square-triangular-multipliers/files/source?version=1\"}, \"work\": \"oeis-a400520-positive-square-triangular-multipliers\"}",
+        "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+        "sha256": "72b395186207e791ec4f5f45ddf5d3afb402985bf69f1f325477c61e1e5e7b07",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/blob/a025b701e432ad69aef802b2c71aa9a81d0d225c/versions/v1/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-81e332e80503691d5e2e562f",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Pell orbit (source eq. (step)): (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j)\ndef pellStep (p : ℕ × ℕ) : ℕ × ℕ := (3 * p.1 + 8 * p.2, p.1 + 3 * p.2)\ndef pX (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).1\ndef pY (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).2\n\n-- A182334: triangular numbers T with T+1 or T-1 a square, increasing from b_1 = 0; b_i = nth S (i-1)\ndef nearSet : Set ℕ :=\n  {T : ℕ | (∃ t : ℕ, T * 2 = t * (t + 1)) ∧\n    ((∃ s : ℕ, T + 1 = s ^ 2) ∨ (∃ s : ℕ, 1 ≤ T ∧ T - 1 = s ^ 2))}\n\nnoncomputable def bb (i : ℕ) : ℤ := (Nat.nth (· ∈ nearSet) (i - 1) : ℕ)\n\ndef wishpool_target_prop : Prop :=\n  bb 1 = 0 ∧ bb 2 = 1 ∧\n  (∀ j : ℕ, 1 ≤ j →\n    bb (3 * j) = ((pX j : ℤ) - pY j) ^ 2 - 1 ∧\n    bb (3 * j + 1) = 9 * (pY j : ℤ) ^ 2 + 1 ∧\n    bb (3 * j + 2) = ((pX j : ℤ) + pY j) ^ 2 - 1) ∧\n  (∀ i : ℕ, 12 ≤ i → bb i = 35 * bb (i - 3) - 35 * bb (i - 6) + bb (i - 9)) ∧\n  35 * bb 7 - 35 * bb 4 + bb 1 = 11025 ∧ 35 * bb 8 - 35 * bb 5 + bb 2 = 17956 ∧\n  bb 10 = 11026 ∧ bb 11 = 17955\n",
+        "reading": {
+          "en": {
+            "contribution": "The Section 2 analysis of norms 1, 9 and $-7$ identifies the triangular numbers adjacent to squares as consecutive triples after $0,1$. The linear recurrence follows from the eigenvalue structure of the Pell step. Direct computation shows that it fails at $i=10,11$ because the initial terms $0,1$ do not fit the triple pattern.",
+            "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, using the Section 2 enumeration. The recurrence is due to Greathouse (OEIS A182334).",
+            "motivation": "This gives a closed description of A182334 and settles the exact range of validity of Greathouse's recurrence in the OEIS entry.",
+            "statement": "Let $(x_0,y_0)=(1,0)$ and $(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$. Let $b_1=0<b_2=1<b_3<\\cdots$ list, in increasing order, the triangular numbers $T=t(t+1)/2$ for which $T+1$ or $T-1$ is a square (OEIS A182334). Then for every $j\\ge1$: $b_{3j}=(x_j-y_j)^2-1$, $b_{3j+1}=9y_j^2+1$, $b_{3j+2}=(x_j+y_j)^2-1$. The recurrence $b_i=35b_{i-3}-35b_{i-6}+b_{i-9}$ holds for all $i\\ge12$. At $i=10,11$ the right-hand side equals $11025$ and $17956$, whereas $b_{10}=11026$ and $b_{11}=17955$.",
+            "title": "Triangular numbers adjacent to squares: consecutive triples and the range of validity of Greathouse's recurrence"
+          },
+          "zh": {
+            "contribution": "第 2 节对范数 1、9、$-7$ 的分析表明，除 $0,1$ 外，与平方数相邻的三角形数构成连续三元组。线性递推由 Pell 步的特征值结构得出。直接计算表明它在 $i=10,11$ 处失效，因为初始项 $0,1$ 不符合三元组模式。",
+            "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 利用第 2 节的枚举证明；该递推式归功于 Greathouse（OEIS A182334）。",
+            "motivation": "它给出 A182334 的封闭描述，并确定了 OEIS 条目中 Greathouse 递推式的确切适用范围。",
+            "statement": "设 $(x_0,y_0)=(1,0)$，$(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$。设 $b_1=0<b_2=1<b_3<\\cdots$ 按递增顺序列出满足 $T+1$ 或 $T-1$ 为平方数的三角形数 $T=t(t+1)/2$（OEIS A182334）。则对每个 $j\\ge1$：$b_{3j}=(x_j-y_j)^2-1$，$b_{3j+1}=9y_j^2+1$，$b_{3j+2}=(x_j+y_j)^2-1$。递推式 $b_i=35b_{i-3}-35b_{i-6}+b_{i-9}$ 对所有 $i\\ge12$ 成立。在 $i=10,11$ 时右端分别为 $11025$ 与 $17956$，而 $b_{10}=11026$，$b_{11}=17955$。",
+            "title": "与平方数相邻的三角形数：连续三元组及 Greathouse 递推式的适用范围"
+          }
+        },
+        "sha256": "b9b464ab0f1d4c7c7cdd2731614b98ba4dd3fb095734c26619adfdef50a87142"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None.",
+          "boundaries": "i=10,11 are exactly the failures of the recurrence; i>=12 is the first full-validity index.",
+          "conclusions": "b_1=0, b_2=1, then consecutive triples as above (j>=1); b_i=35b_{i-3}-35b_{i-6}+b_{i-9} for all i>=12; at i=10,11 the right-hand side gives 11025 and 17956 while b_10=11026, b_11=17955.",
+          "definitions": "b_i (i>=1) enumerates increasingly, from b_1=0, the triangular numbers T=t(t+1)/2 such that T+1 or T-1 is a square (OEIS A182334). (x_j,y_j) the Pell orbit with (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j).",
+          "domains": "i, j natural numbers; b_i integers.",
+          "nonvacuity": "First triples (3,10,15),(120,325,528),(4095,11026,17955) from the source.",
+          "prerequisites": "Norm 1, 9, -7 analysis of Section 2 (enumeration of c1), eigenvalue argument for the linear recurrence.",
+          "quantifiers": "For all j>=1 the triple (b_{3j},b_{3j+1},b_{3j+2}) = ((x_j-y_j)^2-1, 9y_j^2+1, (x_j+y_j)^2-1); for all i>=12 the recurrence holds; at i=10,11 the recurrence's right side is 11025,17956 versus actual b_10=11026,b_11=17955.",
+          "why_useful": "Settles the exact range of validity of Greathouse's recurrence in A182334 and gives a closed description."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:34:37.144792473Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "b9b464ab0f1d4c7c7cdd2731614b98ba4dd3fb095734c26619adfdef50a87142"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 1,
+      "work": "oeis-a400520-positive-square-triangular-multipliers"
+    },
+    {
+      "archive_sha256": "446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e",
+      "identity": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/direct-9703f98a5673cb05c2a309cc",
+      "package": {
+        "path": "prepared-paper-targets/af8032128095c45c702427807fcaea60d56a3390758bf1f40268bfb00fd6ddbc.json",
+        "sha256": "55cb317e79078f45eb3cc0c6cb97399dd0fd1f843737f466fd91cd69341763e2"
+      },
+      "provenance": {
+        "audit_sha256": "3ca37433e8c2120ebf0cb98f08a8d9e717aec13091ef660e0ae01a98c104bd83",
+        "child_key": "a8d8e601e9d7e830a0c832d32769555266828ed1e3511f50e34361dbad3594c2",
+        "proposal_sha256": "e1dc3224c6979a8434400c84c24a3d93ab61bb0153329240d556d51960302436",
+        "whole_audit_sha256": "432ce20c58ba35a3094aa2f039ca141d4c3cfa1c86f2893e97a3f91eb712f8f6",
+        "whole_key": "5873c6663d35852913e68d9c8335161f813c38b57621daf585499fc591f5c864",
+        "whole_proposal_sha256": "ac2d408261ebd4ac7a11a40db536a08fa904e196a07098bf407663a1eec5edcb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+        "id": 1504815242,
+        "origin": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+        "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+        "tree": "6e36b1510da96b785a6dea8f944506bf2eb03219"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c2",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/direct-0b69dca5f18e81492794073e"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "A clean corollary of the rank lemma and the square-triangular parametrization.",
+          "zh": "阶引理与平方三角形数参数化的简洁推论。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 12430,
+        "kind": "collected",
+        "locator": "quote_1: bytes 7167..7232 sha256 bd84a4d45893ebb6f693c320e55430732b10880e347f4f37f1f719fec61d35f6; quote_2: bytes 7260..7314 sha256 968bc6f62d9cf2618107c3eb52b5428f7ef8b2f2c1c44e66c884f9e4dbd23f85",
+        "path": "versions/v1/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8392, \"sha256\": \"446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e\", \"url\": \"/api/v1/collected-papers/oeis-a400520-positive-square-triangular-multipliers/files/source?version=1\"}, \"work\": \"oeis-a400520-positive-square-triangular-multipliers\"}",
+        "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+        "sha256": "72b395186207e791ec4f5f45ddf5d3afb402985bf69f1f325477c61e1e5e7b07",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/blob/a025b701e432ad69aef802b2c71aa9a81d0d225c/versions/v1/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-9703f98a5673cb05c2a309cc",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Pell orbit (source eq. (step)): (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j)\ndef pellStep (p : ℕ × ℕ) : ℕ × ℕ := (3 * p.1 + 8 * p.2, p.1 + 3 * p.2)\ndef pY (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).2\n\n-- m(n) = prod over p^e || n of p^(ceil(e/2))\ndef mm (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, p ^ ((n.factorization p + 1) / 2)\n\n-- r(d) = first j >= 1 with d ∣ y_j\nnoncomputable def rk (d : ℕ) : ℕ := sInf {j : ℕ | 0 < j ∧ d ∣ pY j}\n\n-- k = y_{l r(m(n))}^2 / n is encoded as n * k = y^2 (so n ∣ y^2 is part of the claim)\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    {k : ℕ | 0 < k ∧ IsSquare (n * k) ∧ ∃ t : ℕ, (n * k) * 2 = t * (t + 1)} =\n    {k : ℕ | ∃ l : ℕ, 1 ≤ l ∧ n * k = pY (l * rk (mm n)) ^ 2}\n",
+        "reading": {
+          "en": {
+            "contribution": "Square-triangular numbers are exactly $y_j^2$, by norm-1 descent. The condition $n\\mid y^2$ is equivalent to $m(n)\\mid y$. By the rank lemma this holds exactly when $r(m(n))\\mid j$. For example, $n=4$ gives $k=9$ and $n=3$ gives $k=12$.",
+            "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, from the rank lemma and the classical parametrization of square-triangular numbers.",
+            "motivation": "It gives the exact minimum multiplier when the product must itself be both square and triangular, a stricter version of the admissibility question of A400520.",
+            "statement": "Let $(x_0,y_0)=(1,0)$ and $(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$. For $n\\ge1$ let $m(n)=\\prod_{p^e\\parallel n}p^{\\lceil e/2\\rceil}$, and let $r(d)$ be the least $j\\ge1$ with $d\\mid y_j$. For $n\\ge1$, the positive integers $k$ such that $nk$ is both a perfect square and a triangular number $t(t+1)/2$ are exactly $k=y_{\\ell\\,r(m(n))}^2/n$ for $\\ell=1,2,\\dots$ (so $n$ divides each such $y^2$). The least such $k$ is the one with $\\ell=1$.",
+            "title": "Least multipliers making a product both square and triangular"
+          },
+          "zh": {
+            "contribution": "由范数 1 的下降，平方三角形数恰为 $y_j^2$。条件 $n\\mid y^2$ 等价于 $m(n)\\mid y$，由阶引理，这恰当 $r(m(n))\\mid j$ 时成立。例如 $n=4$ 得 $k=9$，$n=3$ 得 $k=12$。",
+            "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 利用阶引理和经典的平方三角形数参数化证明。",
+            "motivation": "它给出乘积本身须既是平方数又是三角形数时的精确最小乘数，是 A400520 可容许性问题的更严格版本。",
+            "statement": "设 $(x_0,y_0)=(1,0)$，$(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$。对 $n\\ge1$，令 $m(n)=\\prod_{p^e\\parallel n}p^{\\lceil e/2\\rceil}$，并令 $r(d)$ 为使 $d\\mid y_j$ 的最小 $j\\ge1$。对 $n\\ge1$，使 $nk$ 同时为完全平方数和三角形数 $t(t+1)/2$ 的正整数 $k$ 恰为 $k=y_{\\ell\\,r(m(n))}^2/n$，$\\ell=1,2,\\dots$（故 $n$ 整除每个这样的 $y^2$）。最小者对应 $\\ell=1$。",
+            "title": "使乘积既为平方数又为三角形数的最小乘数"
+          }
+        },
+        "sha256": "24daf4a8311b4015ac1e92b29e7599e8c3c4f0b22b271033bac298b6b0f426d4"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "n>=1.",
+          "boundaries": "n=1: m=1, r=1, k=y_l^2, the square-triangular numbers. k must be positive.",
+          "conclusions": "The positive k such that nk is both a square and a triangular number are exactly y_{l r(m(n))}^2/n, l=1,2,... (in particular n divides each such y^2). The least is l=1.",
+          "definitions": "As in c1: Pell orbit (x_j,y_j), m(n)=prod p^{ceil(e/2)} over exact prime powers, r(d) first j>=1 with d | y_j. Triangular means t(t+1)/2.",
+          "domains": "n>=1, k positive integers, l>=1, t>=0.",
+          "nonvacuity": "n=4: m(4)=2, r(2)=2, k=6^2/4=9; n=3: k=6^2/3=12 (source examples).",
+          "prerequisites": "Lemma c2 (rank), norm-1 descent showing square-triangular numbers are y_j^2, n | y^2 iff m(n) | y.",
+          "quantifiers": "For every n>=1: the set of positive k with nk square and triangular equals the set of k = y_{l r(m(n))}^2/n over l>=1 (these are in increasing order since y_j is strictly increasing).",
+          "why_useful": "Gives the exact minimum multiplier when the product must itself be both square and triangular."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:35:05.541326891Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "24daf4a8311b4015ac1e92b29e7599e8c3c4f0b22b271033bac298b6b0f426d4"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 1,
+      "work": "oeis-a400520-positive-square-triangular-multipliers"
+    },
+    {
+      "archive_sha256": "446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e",
+      "identity": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/direct-f75224feab1294af93a40682",
+      "package": {
+        "path": "prepared-paper-targets/5b1f14f720cdf257a56b32f9d90d50ac5e2e5c7cc417eb8dde7014753875f7b3.json",
+        "sha256": "2aeefa942c7ded2d192ea430eb36af6581c1ba7c223f4040591d13942b77a739"
+      },
+      "provenance": {
+        "audit_sha256": "bd1486e56a0e8b586978d94e53ed71225ece06903e1429b14ad2f10891642ef4",
+        "child_key": "a7e96487ba20b9ab211e58295d8cfef13c8fce3f5e17b6b7f46e07d16ef8943c",
+        "proposal_sha256": "aff32bb4cd1bec8159c6f12eeab41d8e01e9b918dc47e458ab211abd2e70e55b",
+        "whole_audit_sha256": "432ce20c58ba35a3094aa2f039ca141d4c3cfa1c86f2893e97a3f91eb712f8f6",
+        "whole_key": "5873c6663d35852913e68d9c8335161f813c38b57621daf585499fc591f5c864",
+        "whole_proposal_sha256": "ac2d408261ebd4ac7a11a40db536a08fa904e196a07098bf407663a1eec5edcb"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+        "id": 1504815242,
+        "origin": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of",
+        "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+        "tree": "6e36b1510da96b785a6dea8f944506bf2eb03219"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c2",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/direct-0b69dca5f18e81492794073e"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "Main theorem; it relies on the rank lemma (c2) and the Pell descent, so it is not the easiest entry point.",
+          "zh": "主定理；依赖阶引理（c2）和 Pell 下降，不是最容易的入口。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 12430,
+        "kind": "collected",
+        "locator": "quote_1: bytes 3037..3110 sha256 e02786017526825d73376f3139b9c8edbedd8a6ff1e9b094924d88eb8464f133; quote_2: bytes 3186..3243 sha256 e9043ca57eec6adff362077528f6fc2c991ab368046b9a9d5fe13cd1f2694d48",
+        "path": "versions/v1/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8392, \"sha256\": \"446628470c39bd1dc613d58ee4f5ecd190167e18e55a5d3c8bcf5083aa2ea72e\", \"url\": \"/api/v1/collected-papers/oeis-a400520-positive-square-triangular-multipliers/files/source?version=1\"}, \"work\": \"oeis-a400520-positive-square-triangular-multipliers\"}",
+        "revision": "a025b701e432ad69aef802b2c71aa9a81d0d225c",
+        "sha256": "72b395186207e791ec4f5f45ddf5d3afb402985bf69f1f325477c61e1e5e7b07",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457044-least-square-and-triangular-multipliers-extending-johnson-s-proof-of/blob/a025b701e432ad69aef802b2c71aa9a81d0d225c/versions/v1/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-f75224feab1294af93a40682",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Pell orbit (source eq. (step)): (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j)\ndef pellStep (p : ℕ × ℕ) : ℕ × ℕ := (3 * p.1 + 8 * p.2, p.1 + 3 * p.2)\ndef pX (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).1\ndef pY (j : ℕ) : ℕ := (pellStep^[j] (1, 0)).2\n\n-- admissible: {u,u+1} contains a square and a triangular number t(t+1)/2 (choices may differ)\ndef adm (u : ℕ) : Prop :=\n  (IsSquare u ∨ IsSquare (u + 1)) ∧ (∃ t : ℕ, u * 2 = t * (t + 1) ∨ (u + 1) * 2 = t * (t + 1))\n\n-- m(n) = prod over p^e || n of p^(ceil(e/2))\ndef mm (n : ℕ) : ℕ := ∏ p ∈ n.primeFactors, p ^ ((n.factorization p + 1) / 2)\n\n-- r(d) = first j >= 1 with d ∣ y_j\nnoncomputable def rk (d : ℕ) : ℕ := sInf {j : ℕ | 0 < j ∧ d ∣ pY j}\n\n-- the list (y^2-1, y^2, (x-y)^2-1, 9y^2, (x+y)^2-1) for j = 1,2,..., concatenated; position p (0-indexed)\n-- (natural subtraction is harmless: y_j ≥ 1 and x_j > y_j for j ≥ 1)\ndef entry (p : ℕ) : ℕ :=\n  let j := p / 5 + 1\n  if p % 5 = 0 then pY j ^ 2 - 1\n  else if p % 5 = 1 then pY j ^ 2\n  else if p % 5 = 2 then (pX j - pY j) ^ 2 - 1\n  else if p % 5 = 3 then 9 * pY j ^ 2\n  else (pX j + pY j) ^ 2 - 1\n\ndef wishpool_target_prop : Prop :=\n  (StrictMono entry ∧ Set.range entry = {u : ℕ | adm u}) ∧\n  (∀ n : ℕ, 1 ≤ n → ∃ p : ℕ, 0 < entry p ∧ n ∣ entry p ∧\n      (∀ q < p, ¬ (0 < entry q ∧ n ∣ entry q)) ∧\n      p / 5 + 1 ≤ rk (mm n) ∧ rk (mm n) ≤ mm n ∧ mm n ≤ n ∧\n      IsLeast {k : ℕ | 0 < k ∧ adm (n * k)} (entry p / n)) ∧\n  IsLeast {k : ℕ | 0 < k ∧ adm (0 * k)} 1 ∧ IsLeast {k : ℕ | 0 < k ∧ adm (1 * k)} 1\n",
+        "reading": {
+          "en": {
+            "contribution": "Descent on the Pell equation, with norms 1, 9 and -7 of $X^2-8s^2$, shows that all admissible numbers lie in five interleaved families along one Pell orbit, which gives the ordered list. The rank lemma then shows that $n$ divides an entry by step $r(m(n))\\le n$. So the first positive multiple of $n$ in the list gives the least multiplier.",
+            "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang, extending Johnson's proof of Ratushnyak's conjecture (OEIS A400520). It uses the rank-of-apparition lemma and classical square-triangular results.",
+            "motivation": "OEIS A400520 asks for the least positive multiplier $k$ such that $nk$ is admissible. Ratushnyak conjectured that $a(n)>0$ always (a multiplier exists); Johnson proved it. A complete ordered description of admissible numbers gives a constructive proof with an explicit linear search bound.",
+            "statement": "Let $(x_0,y_0)=(1,0)$ and $(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$ (the Pell orbit of $x^2-8y^2=1$). For $n\\ge1$ let $m(n)=\\prod_{p^e\\parallel n}p^{\\lceil e/2\\rceil}$, and let $r(d)$ be the least $j\\ge1$ with $d\\mid y_j$. Call $u\\ge0$ admissible if $\\{u,u+1\\}$ contains a square and contains a triangular number $t(t+1)/2$ ($t\\ge0$); the two may be different elements. Let $a(n)$ be the least positive $k$ with $nk$ admissible. Form the list obtained, for $j=1,2,\\dots$, by concatenating the five entries $y_j^2-1,\\ y_j^2,\\ (x_j-y_j)^2-1,\\ 9y_j^2,\\ (x_j+y_j)^2-1$. Then the list is strictly increasing and its values are exactly the admissible integers, each once (0 included). For every $n\\ge1$, the first positive entry divisible by $n$ equals $n\\,a(n)$ and occurs at a step $j$ with $j\\le r(m(n))\\le m(n)\\le n$. Hence $a(n)>0$ for all $n\\ge0$, with $a(0)=a(1)=1$.",
+            "title": "Ordered enumeration of integers adjacent to a square and a triangular number, and the least multiplier"
+          },
+          "zh": {
+            "contribution": "对 Pell 方程做下降，利用 $X^2-8s^2$ 的范数 1、9、$-7$，证明全体可容许数分布在沿同一条 Pell 轨道交错排列的五个族中，由此得到有序列表。再由阶引理知 $n$ 在第 $r(m(n))\\le n$ 步之前整除某一项。因此列表中第一个正的 $n$ 的倍数给出最小乘数。",
+            "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明，推广了 Johnson 对 Ratushnyak 猜想（OEIS A400520）的证明；使用了阶（rank of apparition）引理以及经典的平方三角形数结果。",
+            "motivation": "OEIS A400520 要求使 $nk$ 可容许的最小正乘数 $k$。Ratushnyak 猜想 $a(n)>0$ 恒成立（乘数总存在），Johnson 给出了证明。对可容许数的完整有序刻画给出了带显式线性搜索界的构造性证明。",
+            "statement": "设 $(x_0,y_0)=(1,0)$，$(x_{j+1},y_{j+1})=(3x_j+8y_j,\\ x_j+3y_j)$（Pell 方程 $x^2-8y^2=1$ 的解轨道）。对 $n\\ge1$，令 $m(n)=\\prod_{p^e\\parallel n}p^{\\lceil e/2\\rceil}$，并令 $r(d)$ 为使 $d\\mid y_j$ 的最小 $j\\ge1$。称 $u\\ge0$ 为可容许的，若 $\\{u,u+1\\}$ 中含有一个平方数，且含有一个三角形数 $t(t+1)/2$（$t\\ge0$）；二者可以是不同的元素。令 $a(n)$ 为使 $nk$ 可容许的最小正整数 $k$。对 $j=1,2,\\dots$ 依次连接五项 $y_j^2-1,\\ y_j^2,\\ (x_j-y_j)^2-1,\\ 9y_j^2,\\ (x_j+y_j)^2-1$，得到一个列表。则该列表严格递增，其取值恰为全体可容许整数（含 0），且各出现一次。对每个 $n\\ge1$，列表中第一个可被 $n$ 整除的正项等于 $n\\,a(n)$，且出现在某步 $j$，满足 $j\\le r(m(n))\\le m(n)\\le n$。因此对所有 $n\\ge0$ 有 $a(n)>0$，且 $a(0)=a(1)=1$。",
+            "title": "与平方数和三角形数相邻的整数的有序枚举及最小乘数"
+          }
+        },
+        "sha256": "4bce87dc4f5b4590a531c6ec1c3a8ce4a03617a187516131faf2d89ba49cefaa"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None beyond n>=1 for the step bound; n=0,1 handled separately.",
+          "boundaries": "n=0: a(0)=1 since 0 is admissible; n=1: a(1)=1. Entry 0 (first entry, j=1) is not positive and is skipped for the first-positive-multiple claim.",
+          "conclusions": "(1) The list is strictly increasing and lists every admissible nonnegative integer exactly once (0 included, from y_1^2-1). (2) For n>=1 the first positive entry divisible by n equals n a(n) (a(n) is the least positive k with nk admissible) and occurs at step j<=r(m(n))<=m(n)<=n. (3) hence a(n)>0 for all n>=0, a(0)=a(1)=1.",
+          "definitions": "u>=0 is admissible if {u,u+1} contains a square and a triangular number t(t+1)/2 (t>=0), the two may be chosen differently. (x_0,y_0)=(1,0), (x_{j+1},y_{j+1})=(3x_j+8y_j, x_j+3y_j). m(n)=prod over exact prime powers p^e || n of p^{ceil(e/2)}. r(d)= first j>=1 with d | y_j. a(n)= least positive k with nk admissible. The list: for j=1,2,... the five entries y^2-1, y^2, (x-y)^2-1, 9y^2, (x+y)^2-1 with (x,y)=(x_j,y_j), concatenated.",
+          "domains": "j, n, k, u natural numbers; x_j,y_j natural numbers.",
+          "nonvacuity": "The source lists first steps 0,1,3,9,15 and 35,36,120,324,528, giving a(5)=3 and a(4)=9; a(3)=1.",
+          "prerequisites": "Pell equation descent (norms 1, 9, -7 of X^2-8s^2), Lemma on ranks of apparition (c2), classical Pell/square-triangular results.",
+          "quantifiers": "The concatenated list is strictly increasing and its set of values equals the set of admissible integers; for every n>=1 the first positive entry divisible by n is n*a(n) and sits at a step j with j <= r(m(n)) <= m(n) <= n; a(0)=a(1)=1.",
+          "why_useful": "Gives a closed constructive proof of Ratushnyak's conjecture a(n)>0 with an explicit linear search bound, and a complete ordered description of admissible numbers."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:35:19.992832741Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "4bce87dc4f5b4590a531c6ec1c3a8ce4a03617a187516131faf2d89ba49cefaa"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 1,
+      "work": "oeis-a400520-positive-square-triangular-multipliers"
+    },
+    {
+      "archive_sha256": "84c7aaa2f8c5253d38f2f8ec9032f8eac3e162550d0966a66651299a8094476c",
+      "identity": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/direct-052e79afb9dde64555ebcce9",
+      "package": {
+        "path": "prepared-paper-targets/b6c339d5f1c6e7ceaa47127e32c593d8904799d4c3b59fc9bd95da8189e05efe.json",
+        "sha256": "6b88df44582711194b1c703279644ba7b9a03f52f1d64ef7ea8809de1d0dfa0f"
+      },
+      "provenance": {
+        "audit_sha256": "444f03787b3c72161e9b20cf2dd48355c30265d9c385666931053babd379b3c0",
+        "child_key": "a167c568668c95938eedb9fc730769ac1c25d69c5e72a1ed67b86700a258f55b",
+        "proposal_sha256": "530dc82b80928d336b0d42a275aca5ccb0c94c96befc5340d4e79998a4a40ad1",
+        "whole_audit_sha256": "69f519fed2db265eba0b3f2c761605c6862184c3926557022f69505646e35a3d",
+        "whole_key": "9dca8b84e830158b180190a535fe58c0dbe7f62c9de6aa639495bd79be7121e0",
+        "whole_proposal_sha256": "d3ba503e0e5fa25eb1c87ff50bf3d9c8f82356b4d4431f3cbe03be19e1d583be"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures",
+        "id": 1504766217,
+        "origin": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures",
+        "revision": "232ea177a2ac6d6f070681821e3229f2103b11aa",
+        "tree": "2848309201cdc8fc46ca0081d18486fa7813e652"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c2",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/direct-43008f5b0fea8dccc56d37b7"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "These are direct consequences of c2 and mostly algebraic verification, so they are approachable once c2 is available.",
+          "zh": "它们是 c2 的直接推论，主要是代数验证，在有了 c2 之后较容易上手。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 18625,
+        "kind": "collected",
+        "locator": "quote_1: bytes 6641..7001 sha256 9156b5ca2921fc26bf9b24d575d0f6f0d0accc7f9efa35186129b6ec170c695c",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11325, \"sha256\": \"84c7aaa2f8c5253d38f2f8ec9032f8eac3e162550d0966a66651299a8094476c\", \"url\": \"/api/v1/collected-papers/bala-a119370-exponential/files/source?version=2\"}, \"work\": \"bala-a119370-exponential\"}",
+        "revision": "232ea177a2ac6d6f070681821e3229f2103b11aa",
+        "sha256": "1770012f08b33c4fc92cc712ebf912644df2035464a61a0a5e91da315c33997b",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/blob/232ea177a2ac6d6f070681821e3229f2103b11aa/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-052e79afb9dde64555ebcce9",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen PowerSeries\n\n-- B(f,h): a series with value 1 at 0 solving B = (1 + f B)(1 + h f B)  (source: fixed equation).\ndef isB (f h B : PowerSeries ℚ) : Prop :=\n  constantCoeff B = 1 ∧ B = (1 + f * B) * (1 + h * f * B)\n\n-- The four identifications of the source corollary, for the explicit algebraic formulas of the\n-- OEIS entries given in the source (quadratic and radical forms).  Square roots are the\n-- normalized ones (value 1 at 0); the quotient by 2x(1+x) is stated multiplicatively.\ndef wishpool_target_prop : Prop :=\n  -- A119370 = 1 + x B(x, 1+x): defining quadratic and radical\n  (∀ B : PowerSeries ℚ, isB X (1 + X) B →\n    (constantCoeff (1 + X * B) = 1 ∧\n      1 + X * B = 1 + X * (1 + X * B) ^ 2 + X ^ 2 * ((1 + X * B) ^ 2 - (1 + X * B)) ∧\n      (∀ A' : PowerSeries ℚ, constantCoeff A' = 1 →\n        A' = 1 + X * A' ^ 2 + X ^ 2 * (A' ^ 2 - A') → A' = 1 + X * B) ∧\n      ∃ S : PowerSeries ℚ, constantCoeff S = 1 ∧\n        S ^ 2 = (1 + X ^ 2) ^ 2 - 4 * X * (1 + X) ∧\n        1 + X ^ 2 - 2 * X * (1 + X) * (1 + X * B) = S)) ∧\n  -- A167638 = 1 + x^3 B(x^2, 1+x)\n  (∀ B : PowerSeries ℚ, isB (X ^ 2) (1 + X) B →\n    ∃ S : PowerSeries ℚ, constantCoeff S = 1 ∧\n      S ^ 2 = 1 - 4 * X ^ 2 - 2 * X ^ 3 + X ^ 6 ∧\n      2 * X * (1 + X) * (1 + X ^ 3 * B) = 1 + 2 * X - X ^ 3 - S) ∧\n  -- A129509 = x^3 B(-x, x)\n  (∀ B : PowerSeries ℚ, isB (-X) X B →\n    ∃ S : PowerSeries ℚ, constantCoeff S = 1 ∧\n      S ^ 2 = 1 + 2 * X + 3 * X ^ 2 - 2 * X ^ 3 + X ^ 4 ∧\n      2 * (X ^ 3 * B) = 1 + X + X ^ 2 - S) ∧\n  -- A105633 = B(x, 1-x): Hanna's quadratic, and Barry's Catalan form\n  (∀ B : PowerSeries ℚ, isB X (1 - X) B →\n    B = (1 + X * B) * (1 + (1 - X) * X * B) ∧\n    ∀ c : PowerSeries ℚ, c = 1 + X * c ^ 2 →\n      B * (1 - X) ^ 2 = c.subst (X ^ 2 * ((1 - X)⁻¹) ^ 3 : PowerSeries ℚ)) ∧\n  -- existence of each B (so the hypotheses are never vacuous)\n  (∀ f h : PowerSeries ℚ, constantCoeff f = 0 → ∃ B, isB f h B)\n",
+        "reading": {
+          "en": {
+            "contribution": "Each series is obtained by substituting the appropriate $(f,h)$ into the main theorem for $B$. The radical forms follow from the closed form of $B$ together with the identity $(a-s)/2=yt^2B$, where $a=1-(1+y)t$ and $s=\\sqrt D$. Divisions by $2x(1+x)$ are handled multiplicatively.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang. The conjectures are Peter Bala's and the linked identity is Hanna's. Prizmic, Volkopat and Squee451 proved special cases. The Catalan form of A105633 is Barry's, as listed in the OEIS.",
+            "motivation": "These identities prove Bala's three conjectured exponential/radical forms for A119370, A167638, A129509, and Hanna's linked identity for A105633. They show all four follow from the one bivariate theorem.",
+            "statement": "Let $B(f,h)\\in\\mathbb{Q}[[x]]$ be the series with constant term $1$ and $B=(1+fB)(1+hfB)$, for the pairs $(f,h)=(x,1+x),(x^2,1+x),(-x,x),(x,1-x)$. Then $A_{119370}=1+xB(x,1+x)$, $A_{167638}=1+x^3B(x^2,1+x)$, $A_{129509}=x^3B(-x,x)$ and $A_{105633}=B(x,1-x)$. Concretely, with square roots normalized to constant term $1$: (i) $A=1+xB(x,1+x)$ is the unique solution with constant term 1 of $A=1+xA^2+x^2(A^2-A)$, and satisfies $(1+x^2-2x(1+x)A)^2=(1+x^2)^2-4x(1+x)$ with the normalized root. (ii) $2x(1+x)\\,(1+x^3B(x^2,1+x))=1+2x-x^3-\\sqrt{1-4x^2-2x^3+x^6}$. (iii) $2x^3B(-x,x)=1+x+x^2-\\sqrt{1+2x+3x^2-2x^3+x^4}$. (iv) $B(x,1-x)$ satisfies Hanna's quadratic $B=(1+xB)(1+(1-x)xB)$, and Barry's form $(1-x)^2B(x,1-x)=C\\big(x^2/(1-x)^3\\big)$, where $C=1+zC^2$ is the Catalan series. The OEIS entries are identified with the algebraic formulas as displayed in the proof.",
+            "title": "Closed forms for four OEIS generating functions as specializations of B"
+          },
+          "zh": {
+            "contribution": "把相应的 $(f,h)$ 代入关于 $B$ 的主定理即得各级数；根式形式由 $B$ 的闭式及恒等式 $(a-s)/2=yt^2B$（其中 $a=1-(1+y)t$，$s=\\sqrt D$）推出。除以 $2x(1+x)$ 的步骤以乘法形式处理。",
+            "credit": "由 Ma Haobo 与 Zhang Wenlin（Haobo Ma, Wenlin Zhang）证明。猜想由 Peter Bala 提出，相关恒等式属于 Hanna；Prizmic、Volkopat 与 Squee451 证明了特例；A105633 的 Catalan 形式来自 OEIS 中 Barry 的结果。",
+            "motivation": "这些恒等式证明了 Bala 关于 A119370、A167638、A129509 的三个指数/根式形式猜想，以及 Hanna 关于 A105633 的相关恒等式，表明四者都由同一个二元定理推出。",
+            "statement": "对 $(f,h)=(x,1+x),(x^2,1+x),(-x,x),(x,1-x)$，设 $B(f,h)\\in\\mathbb{Q}[[x]]$ 为常数项为 $1$ 且满足 $B=(1+fB)(1+hfB)$ 的级数。则 $A_{119370}=1+xB(x,1+x)$，$A_{167638}=1+x^3B(x^2,1+x)$，$A_{129509}=x^3B(-x,x)$，$A_{105633}=B(x,1-x)$。具体地，平方根均取常数项为 $1$：(i) $A=1+xB(x,1+x)$ 是 $A=1+xA^2+x^2(A^2-A)$ 的唯一常数项为 1 的解，并满足 $(1+x^2-2x(1+x)A)^2=(1+x^2)^2-4x(1+x)$（取规范化根）。(ii) $2x(1+x)\\,(1+x^3B(x^2,1+x))=1+2x-x^3-\\sqrt{1-4x^2-2x^3+x^6}$。(iii) $2x^3B(-x,x)=1+x+x^2-\\sqrt{1+2x+3x^2-2x^3+x^4}$。(iv) $B(x,1-x)$ 满足 Hanna 的二次方程 $B=(1+xB)(1+(1-x)xB)$，以及 Barry 的形式 $(1-x)^2B(x,1-x)=C\\big(x^2/(1-x)^3\\big)$，其中 $C=1+zC^2$ 为 Catalan 级数。这里 OEIS 条目与证明中给出的代数公式等同。",
+            "title": "四个 OEIS 生成函数作为 B 的特殊化的闭式"
+          }
+        },
+        "sha256": "a62f677259094fa6457cb3e02f94908e03a61fd906f0a81d94aaac7a73505b82"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None beyond B's definition; the OEIS sequence is identified with its algebraic formula as displayed in the source.",
+          "boundaries": "Denominators 2x(1+x) are handled by stating the identity multiplicatively (the numerator is divisible by x).",
+          "conclusions": "The displayed identities for A119370, A167638, A129509, A105633; the former three in explicit radical form with sqrt of normalized root, A119370 also as the unique normalized solution of its quadratic; A105633 also in Barry's Catalan form.",
+          "definitions": "B(f,h) denotes the series in Q[[x]] with B(0)=1 and B=(1+fB)(1+hfB) (specialization of the bivariate B). The OEIS entries' algebraic formulas are taken as written in the proof: A119370: A = 1+xA^2+x^2(A^2-A) and (1+x^2-2x(1+x)A)^2=(1+x^2)^2-4x(1+x) with normalized root; A167638: A=(1+2x-x^3-sqrt(1-4x^2-2x^3+x^6))/(2x(1+x)); A129509: A=(1+x+x^2-sqrt(1+2x+3x^2-2x^3+x^4))/2 (the series x^3 B(-x,x)); A105633: Hanna's quadratic B=(1+xB)(1+(1-x)xB) and Barry's form B=(1-x)^{-2} C(x^2/(1-x)^3), C(z)=2/(1+sqrt(1-4z)).",
+          "domains": "All series in Q[[x]]; square roots normalized to constant term one.",
+          "nonvacuity": "Each B exists by the fixed-equation recursion since f(0)=0; the source checked these through degree 100.",
+          "prerequisites": "The main theorem for B (c2) and the identity (a-s)/2 = y t^2 B.",
+          "quantifiers": "For each specialization (f,h) in {(x,1+x),(x^2,1+x),(-x,x),(x,1-x)} and B the normalized solution of the fixed equation, the stated identity holds.",
+          "why_useful": "Proves Bala's three exponential conjectures (the exponential form follows from the main theorem) and the linked identity of Hanna."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:35:22.803648409Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "a62f677259094fa6457cb3e02f94908e03a61fd906f0a81d94aaac7a73505b82"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "bala-a119370-exponential"
+    },
+    {
+      "archive_sha256": "84c7aaa2f8c5253d38f2f8ec9032f8eac3e162550d0966a66651299a8094476c",
+      "identity": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/direct-43008f5b0fea8dccc56d37b7",
+      "package": {
+        "path": "prepared-paper-targets/9084d988f90f8267d8e00b171cf742dc1352218fb23c3ecddf0f62ad766d7f97.json",
+        "sha256": "b3c97ee5ba63c26d9842a95c64b4b1d131281d45a6d9be2aa209a74c7765a686"
+      },
+      "provenance": {
+        "audit_sha256": "147fcac0aca44df5b7162e7a9bdd6f9b864d44f026199b399e716c811476f478",
+        "child_key": "1e17106a34aa1fdbf4a7bacb3b6088d09a682ba96840ba93640b3927b4520114",
+        "proposal_sha256": "fdec102b54fd9fbf6d1f5fa14dfe615e140caeb0967289245e9dabc21452f0a5",
+        "whole_audit_sha256": "69f519fed2db265eba0b3f2c761605c6862184c3926557022f69505646e35a3d",
+        "whole_key": "9dca8b84e830158b180190a535fe58c0dbe7f62c9de6aa639495bd79be7121e0",
+        "whole_proposal_sha256": "d3ba503e0e5fa25eb1c87ff50bf3d9c8f82356b4d4431f3cbe03be19e1d583be"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures",
+        "id": 1504766217,
+        "origin": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures",
+        "revision": "232ea177a2ac6d6f070681821e3229f2103b11aa",
+        "tree": "2848309201cdc8fc46ca0081d18486fa7813e652"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "next",
+        "reason": {
+          "en": "It is the central bivariate theorem, but it needs formal exp/log calculus and Lagrange inversion on top of the basic idea in c1.",
+          "zh": "这是核心的二元定理，但在 c1 的基本思路之上还需要形式指数/对数运算与 Lagrange 反演。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 18625,
+        "kind": "collected",
+        "locator": "quote_1: bytes 4676..5169 sha256 08a11b72603cb7ea9ff4f54a1f1faa8c2e0e862e94bde22ae3282caffacac78f",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11325, \"sha256\": \"84c7aaa2f8c5253d38f2f8ec9032f8eac3e162550d0966a66651299a8094476c\", \"url\": \"/api/v1/collected-papers/bala-a119370-exponential/files/source?version=2\"}, \"work\": \"bala-a119370-exponential\"}",
+        "revision": "232ea177a2ac6d6f070681821e3229f2103b11aa",
+        "sha256": "1770012f08b33c4fc92cc712ebf912644df2035464a61a0a5e91da315c33997b",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/blob/232ea177a2ac6d6f070681821e3229f2103b11aa/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-43008f5b0fea8dccc56d37b7",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen PowerSeries\n\n-- g_n(h) = ∑_{k=0}^n C(n,k)^2 h^k, as a power series in K[[x]] (source: g_n(y)).\nnoncomputable def gSer {K : Type} [CommRing K] (n : ℕ) (h : PowerSeries K) : PowerSeries K :=\n  ∑ k ∈ Finset.range (n + 1), (((n.choose k) ^ 2 : ℕ) : PowerSeries K) * h ^ k\n\n-- L(f,h) = ∑_{n≥1} f^n g_n(h) / n, i.e. L(t,y) with t = f, y = h.  When f vanishes at 0, f^n has order ≥ n, so the coefficient of x^m only involves n ≤ m (finite sum).\nnoncomputable def lSer {K : Type} [CommRing K] [Algebra ℚ K] (f h : PowerSeries K) :\n    PowerSeries K :=\n  PowerSeries.mk fun m =>\n    ∑ n ∈ Finset.Icc 1 m, algebraMap ℚ K (1 / (n : ℚ)) * coeff m (f ^ n * gSer n h)\n\n-- The statement of Theorem 2 for a substitution t = f, y = h in a commutative ℚ-domain K.\ndef bProp (K : Type) [CommRing K] [IsDomain K] [Algebra ℚ K] (f h : PowerSeries K) : Prop :=\n  constantCoeff f = 0 →\n    ∃ B : PowerSeries K,\n      (constantCoeff B = 1 ∧ B = (1 + f * B) * (1 + h * f * B)) ∧\n      (∀ B' : PowerSeries K, constantCoeff B' = 1 → B' = (1 + f * B') * (1 + h * f * B') →\n        B' = B) ∧\n      B = (PowerSeries.exp K).subst (lSer f h) ∧\n      ∃! S : PowerSeries K, constantCoeff S = 1 ∧\n        S ^ 2 = (1 - (1 + h) * f) ^ 2 - 4 * h * f ^ 2 ∧\n        B * (1 - (1 + h) * f + S) = 2\n\ndef wishpool_target_prop : Prop :=\n  -- generic case: K = ℚ[y], t = X, y = C Y, with the explicit Narayana coefficients\n  (bProp (Polynomial ℚ) PowerSeries.X (PowerSeries.C (Polynomial.X : Polynomial ℚ)) ∧\n    ∀ B : PowerSeries (Polynomial ℚ), constantCoeff B = 1 →\n      B = (1 + PowerSeries.X * B) *\n        (1 + PowerSeries.C (Polynomial.X : Polynomial ℚ) * PowerSeries.X * B) →\n      ∀ m : ℕ, coeff m B =\n        Polynomial.C (1 / ((m : ℚ) + 1)) *\n          ∑ k ∈ Finset.range (m + 1),\n            Polynomial.C (((m + 1).choose (k + 1) : ℚ) * ((m + 1).choose k : ℚ)) *\n              Polynomial.X ^ k) ∧\n  -- every substitution t = f(x), y = h(x), f ∈ xℚ[[x]], h ∈ ℚ[[x]]\n  ∀ f h : PowerSeries ℚ, bProp ℚ f h\n",
+        "reading": {
+          "en": {
+            "contribution": "Lagrange inversion applied to $u=tB$ with $\\Phi(v)=(1+v)(1+yv)$ gives the coefficients of $B$ and of its logarithm. Formal log/exp calculus then yields $B=\\exp L$. Uniqueness of the normalized square root gives the radical form. Since all steps are coefficientwise identities, they survive substitution of $t=f(x)$, $y=h(x)$.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang. Hanna's bivariate exponential formula (2010) and Bala's reversion formula are the earlier forms the note cites. Prizmic and Volkopat, and Squee451, proved special cases.",
+            "motivation": "A single bivariate identity unifies Bala's three exponential conjectures (OEIS A119370, A167638, A129509) and Hanna's identity as specializations. It also gives the Narayana-polynomial coefficients explicitly.",
+            "statement": "There is a unique $B\\in 1+t\\,\\mathbb{Q}[y][[t]]$ with $B=(1+tB)(1+ytB)$. Let $g_n(y)=\\sum_{k=0}^n\\binom nk^2y^k$ for $n\\ge1$, let $L(t,y)=\\sum_{n\\ge1}\\frac{t^n}{n}g_n(y)$, and let $D(t,y)=(1-(1+y)t)^2-4yt^2$. Then $B=\\exp L(t,y)=\\dfrac{2}{1-(1+y)t+\\sqrt{D(t,y)}}$, where the square root is the one with constant term $1$. For every $m\\ge0$, $[t^m]B=\\frac1{m+1}\\sum_{k=0}^m\\binom{m+1}{k+1}\\binom{m+1}{k}y^k$. These identities remain true after any substitution $t=f(x)$, $y=h(x)$ with $f\\in x\\mathbb{Q}[[x]]$ and $h\\in\\mathbb{Q}[[x]]$. The radical identity is stated multiplicatively: $B\\,(1-(1+y)t+\\sqrt D)=2$.",
+            "title": "The bivariate series B equals an exponential, a radical expression, and has Narayana coefficients"
+          },
+          "zh": {
+            "contribution": "对 $u=tB$ 及 $\\Phi(v)=(1+v)(1+yv)$ 应用 Lagrange 反演，得到 $B$ 及其对数的系数，再由形式对数/指数运算得到 $B=\\exp L$；利用规范化平方根的唯一性得到根式形式。由于各步都是逐系数的恒等式，代换 $t=f(x)$、$y=h(x)$ 后仍成立。",
+            "credit": "由 Ma Haobo 与 Zhang Wenlin（Haobo Ma, Wenlin Zhang）证明。原文引用的先前形式包括 Hanna 的二元指数公式（2010）和 Bala 的反演公式；Prizmic 与 Volkopat、Squee451 证明了特例。",
+            "motivation": "这一个二元恒等式通过特殊化统一了 Bala 关于 OEIS A119370、A167638、A129509 的三个指数猜想以及 Hanna 的恒等式，并显式给出 Narayana 多项式型系数。",
+            "statement": "存在唯一的 $B\\in 1+t\\,\\mathbb{Q}[y][[t]]$ 满足 $B=(1+tB)(1+ytB)$。记 $g_n(y)=\\sum_{k=0}^n\\binom nk^2y^k$（$n\\ge1$），$L(t,y)=\\sum_{n\\ge1}\\frac{t^n}{n}g_n(y)$，$D(t,y)=(1-(1+y)t)^2-4yt^2$。则 $B=\\exp L(t,y)=\\dfrac{2}{1-(1+y)t+\\sqrt{D(t,y)}}$，其中平方根取常数项为 $1$ 的那个。对每个 $m\\ge0$，$[t^m]B=\\frac1{m+1}\\sum_{k=0}^m\\binom{m+1}{k+1}\\binom{m+1}{k}y^k$。对任意 $f\\in x\\mathbb{Q}[[x]]$、$h\\in\\mathbb{Q}[[x]]$，代换 $t=f(x)$、$y=h(x)$ 后这些恒等式仍成立。根式恒等式以乘法形式表述：$B\\,(1-(1+y)t+\\sqrt D)=2$。",
+            "title": "二元级数 B 等于指数形式、根式形式，且系数为 Narayana 多项式"
+          }
+        },
+        "sha256": "e3e70b838fe4243facc1cffb3124c8ac153d7e6bad705ab40e740b9cf549f24f"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "For substitution: f has zero constant term (f in xQ[[x]]); h arbitrary power series.",
+          "boundaries": "m = 0 gives [t^0]B = 1. The substitution may have h = 0 or f = x^j etc.; no division by y or t occurs.",
+          "conclusions": "Existence/uniqueness of B; B = exp L; B = 2/(1-(1+y)t+sqrt D) (equivalently B*(1-(1+y)t+sqrt D)=2); [t^m]B = (1/(m+1)) sum_k C(m+1,k+1) C(m+1,k) y^k; the same identities after substituting t=f(x), y=h(x).",
+          "definitions": "g_n(y) = sum_{k=0}^n C(n,k)^2 y^k for n>=1. L(t,y) = sum_{n>=1} t^n g_n(y)/n in Q[y][[t]]. D(t,y) = (1-(1+y)t)^2 - 4 y t^2. exp is the formal exponential of a series with zero constant term; sqrt D is the unique square root with constant term one. Substitution t=f(x), y=h(x) is coefficientwise evaluation (f in xQ[[x]], h in Q[[x]]).",
+          "domains": "B in 1 + t Q[y][[t]]; m a natural number; for substitution f in xQ[[x]], h in Q[[x]].",
+          "nonvacuity": "Source: B = 1 + (1+y)t + ...; the four OEIS specializations in the note and an exact check through degree 100 of the four exponentials.",
+          "prerequisites": "Lagrange inversion (Gessel Thm 2.1.1) for u = tB, Phi(v)=(1+v)(1+yv); log/exp formal calculus; uniqueness of normalized square root.",
+          "quantifiers": "There is a unique B in 1+tQ[y][[t]] solving the fixed equation; for it, B = exp L = 2/(1-(1+y)t+sqrt D) and, for all m>=0, the coefficient formula; and for every f, h as above the substituted statements hold.",
+          "why_useful": "Unifies Bala's three exponential conjectures and Hanna's identity via specializations of one bivariate identity, and gives Narayana-polynomial coefficients."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:34:51.801121553Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "e3e70b838fe4243facc1cffb3124c8ac153d7e6bad705ab40e740b9cf549f24f"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "bala-a119370-exponential"
+    },
+    {
+      "archive_sha256": "84c7aaa2f8c5253d38f2f8ec9032f8eac3e162550d0966a66651299a8094476c",
+      "identity": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/direct-9742506ecc39eb7f30223c91",
+      "package": {
+        "path": "prepared-paper-targets/2c6207fa7a45b033fd0ed5bc8baffdbbe6dcc0332bb0586939b9da6e0bb98f4f.json",
+        "sha256": "3ca579bc078dbd104c90ac894260af488a3f3b244d884865a69fd36bc00a2708"
+      },
+      "provenance": {
+        "audit_sha256": "346e82f21b3cd5d076f1028e497c7b5685170b57320daa6debb793410e3b05e6",
+        "child_key": "c0c16fc0d58e79c4678d5efba6e3e14751b0d9e23e59cbd82cc69a07125f2ba4",
+        "proposal_sha256": "1f451e672150bc2b669eda3e4f2e812ce524f76a3b31f49702bd9a159851b409",
+        "whole_audit_sha256": "69f519fed2db265eba0b3f2c761605c6862184c3926557022f69505646e35a3d",
+        "whole_key": "9dca8b84e830158b180190a535fe58c0dbe7f62c9de6aa639495bd79be7121e0",
+        "whole_proposal_sha256": "d3ba503e0e5fa25eb1c87ff50bf3d9c8f82356b4d4431f3cbe03be19e1d583be"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures",
+        "id": 1504766217,
+        "origin": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures",
+        "revision": "232ea177a2ac6d6f070681821e3229f2103b11aa",
+        "tree": "2848309201cdc8fc46ca0081d18486fa7813e652"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c3",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/direct-052e79afb9dde64555ebcce9"
+          }
+        ],
+        "priority": "deep",
+        "reason": {
+          "en": "It needs complex-analytic singularity analysis (Rouché, binomial expansion, Stirling) on top of the closed form.",
+          "zh": "它在闭式之上还需要复分析的奇点分析（Rouché、二项展开、Stirling）。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 18625,
+        "kind": "collected",
+        "locator": "quote_1: bytes 12951..13165 sha256 5045864c2a1006eb6c1d5916afb041dd2b0e6aaf00c432916c9697b028d67285",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11325, \"sha256\": \"84c7aaa2f8c5253d38f2f8ec9032f8eac3e162550d0966a66651299a8094476c\", \"url\": \"/api/v1/collected-papers/bala-a119370-exponential/files/source?version=2\"}, \"work\": \"bala-a119370-exponential\"}",
+        "revision": "232ea177a2ac6d6f070681821e3229f2103b11aa",
+        "sha256": "1770012f08b33c4fc92cc712ebf912644df2035464a61a0a5e91da315c33997b",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/blob/232ea177a2ac6d6f070681821e3229f2103b11aa/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-9742506ecc39eb7f30223c91",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Filter Topology\n\n-- ρ is a zero of D = 1 - 4x - 2x^2 + x^4 in (0, 1/4); A_1 is the series with value 1 at 0\n-- solving A = 1 + x A^2 + x^2 (A^2 - A).\ndef wishpool_target_prop : Prop :=\n  ∀ (A : PowerSeries ℚ) (ρ : ℝ),\n    PowerSeries.constantCoeff A = 1 →\n    A = 1 + PowerSeries.X * A ^ 2 + PowerSeries.X ^ 2 * (A ^ 2 - A) →\n    0 < ρ → ρ < 1 / 4 → 1 - 4 * ρ - 2 * ρ ^ 2 + ρ ^ 4 = 0 →\n    Tendsto\n      (fun n : ℕ => ((PowerSeries.coeff n A : ℚ) : ℝ) /\n        (Real.sqrt (1 - 3 * ρ - ρ ^ 2) / (2 * ρ * (1 + ρ) * Real.sqrt Real.pi)\n          * ρ ^ (-(n : ℤ)) * (n : ℝ) ^ (-(3 / 2 : ℝ))))\n      atTop (𝓝 1)\n",
+        "reading": {
+          "en": {
+            "contribution": "The radical closed form of $A_1$ shows its dominant singularity is the simple zero $\\rho$ of $D$ in $(0,1/4)$. Uniqueness and simplicity are shown via Rouché's theorem on $|x|=1/3$. The square-root singularity is then expanded with the binomial series, and Stirling's formula gives the $n^{-3/2}$ asymptotic with the stated constant.",
+            "credit": "Haobo Ma and Wenlin Zhang prove the explicit form of Kotesovec's estimate (OEIS A119370, line 13).",
+            "motivation": "It gives a proof, with an explicit constant, of the growth rate that Kotesovec recorded for OEIS A119370.",
+            "statement": "Let $A_1$ be the power series with constant term $1$ solving $A=1+xA^2+x^2(A^2-A)$. Let $\\rho$ be a real zero of $D(x)=1-4x-2x^2+x^4$ in the interval $(0,1/4)$. Then, as $n\\to\\infty$,\n$$[x^n]A_1\\sim\\frac{\\sqrt{1-3\\rho-\\rho^2}}{2\\rho(1+\\rho)\\sqrt\\pi}\\,\\rho^{-n}n^{-3/2},$$\nmeaning the ratio of the two sides tends to $1$.",
+            "title": "Asymptotics of the coefficients of the A119370 generating function (Kotesovec's estimate)"
+          },
+          "zh": {
+            "contribution": "由 $A_1$ 的根式闭式知其主奇点是 $D$ 在 $(0,1/4)$ 内的单零点 $\\rho$，其唯一性与单根性由 $|x|=1/3$ 上的 Rouché 定理得到。随后用二项级数展开平方根奇点，再用 Stirling 公式得到带所述常数的 $n^{-3/2}$ 渐近式。",
+            "credit": "Ma Haobo 与 Zhang Wenlin（Haobo Ma, Wenlin Zhang）证明了 Kotesovec 估计（OEIS A119370 第 13 行）的显式形式。",
+            "motivation": "这给出了 Kotesovec 在 OEIS A119370 中记录的增长率的证明，并带有显式常数。",
+            "statement": "设 $A_1$ 为常数项为 $1$ 且满足 $A=1+xA^2+x^2(A^2-A)$ 的幂级数。设 $\\rho$ 为 $D(x)=1-4x-2x^2+x^4$ 在区间 $(0,1/4)$ 内的实零点。则当 $n\\to\\infty$ 时，\n$$[x^n]A_1\\sim\\frac{\\sqrt{1-3\\rho-\\rho^2}}{2\\rho(1+\\rho)\\sqrt\\pi}\\,\\rho^{-n}n^{-3/2},$$\n即两边之比趋于 $1$。",
+            "title": "A119370 生成函数系数的渐近估计（Kotesovec 估计）"
+          }
+        },
+        "sha256": "b6f9ffdf80d4d4ed840454b1702d8ead6d3a1fd9052df008546347bf28eb541b"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "ρ is a zero of 1-4x-2x^2+x^4 in the open interval (0,1/4).",
+          "boundaries": "Asymptotic only as n->infinity; n=0 term is irrelevant (the expression involves n^{-3/2}).",
+          "conclusions": "[x^n]A_1 ~ sqrt(1-3ρ-ρ^2) / (2ρ(1+ρ)sqrt(pi)) * ρ^{-n} n^{-3/2}.",
+          "definitions": "A_1 is the series with constant term 1 solving A = 1 + xA^2 + x^2(A^2 - A) (q=1 in Theorem 1). f ~ g means f/g -> 1.",
+          "domains": "ρ real in (0,1/4); n natural number tending to infinity; coefficients rational, viewed as reals.",
+          "nonvacuity": "D(0)=1>0 and D(1/4)=1-1-1/8+1/256<0, so a zero exists in (0,1/4); the source shows it is simple and unique via Rouché on |x|=1/3.",
+          "prerequisites": "Closed radical form of A_1 (c3), Rouché's theorem, singularity analysis via binomial series and Stirling's formula.",
+          "quantifiers": "For the zero ρ of D in (0,1/4), the ratio of [x^n]A_1 to the stated expression tends to 1 as n -> infinity.",
+          "why_useful": "Gives an explicit proof and closed constant for the growth rate of A119370."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:34:37.352401260Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "b6f9ffdf80d4d4ed840454b1702d8ead6d3a1fd9052df008546347bf28eb541b"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "bala-a119370-exponential"
+    },
+    {
+      "archive_sha256": "84c7aaa2f8c5253d38f2f8ec9032f8eac3e162550d0966a66651299a8094476c",
+      "identity": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/direct-ad82c348802db9f1b423dce4",
+      "package": {
+        "path": "prepared-paper-targets/7e157d24879caf19e419d4553ddb79aa92be7959c6b34c483ac23718aca2cdd6.json",
+        "sha256": "533b1083387bb6a07631ee0de5d8c5a69b388325917d9f81452e065a08d66f63"
+      },
+      "provenance": {
+        "audit_sha256": "503cd4be4b725f797fb0905c860c45c33848b58f23d4869500426d090788f0c5",
+        "child_key": "3375e78786e9e66dadbc9d9c491aa8ee41e9dca02c7c02cfa7b500c73466b89a",
+        "proposal_sha256": "68493bbb539ac53881790ccfbb13e15157930e5e2a98962654863fe4431e9941",
+        "whole_audit_sha256": "69f519fed2db265eba0b3f2c761605c6862184c3926557022f69505646e35a3d",
+        "whole_key": "9dca8b84e830158b180190a535fe58c0dbe7f62c9de6aa639495bd79be7121e0",
+        "whole_proposal_sha256": "d3ba503e0e5fa25eb1c87ff50bf3d9c8f82356b4d4431f3cbe03be19e1d583be"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures",
+        "id": 1504766217,
+        "origin": "mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures",
+        "revision": "232ea177a2ac6d6f070681821e3229f2103b11aa",
+        "tree": "2848309201cdc8fc46ca0081d18486fa7813e652"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "It is self-contained and elementary: a single coefficient identity proved by Lagrange inversion. The other targets build on this circle of ideas.",
+          "zh": "该结果自成一体且较为初等：是一个由 Lagrange 反演证明的单一系数恒等式，其余目标都建立在这一思路之上。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 18625,
+        "kind": "collected",
+        "locator": "quote_1: bytes 2150..2448 sha256 6f065d1a31881fe52fadd6e91e45ef356759ee9290a4e84d0a17b8a39d9b34e6",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 11325, \"sha256\": \"84c7aaa2f8c5253d38f2f8ec9032f8eac3e162550d0966a66651299a8094476c\", \"url\": \"/api/v1/collected-papers/bala-a119370-exponential/files/source?version=2\"}, \"work\": \"bala-a119370-exponential\"}",
+        "revision": "232ea177a2ac6d6f070681821e3229f2103b11aa",
+        "sha256": "1770012f08b33c4fc92cc712ebf912644df2035464a61a0a5e91da315c33997b",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457698-weighted-powers-and-a-unified-proof-of-peter-bala-s-exponential-conjectures/blob/232ea177a2ac6d6f070681821e3229f2103b11aa/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-ad82c348802db9f1b423dce4",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Theorem (weighted powers): A_q = 1 + x A_q^2 + q x^2 (A_q^2 - A_q) in Q[q][[x]];\n-- q is encoded by the polynomial variable `Polynomial.X`, x by `PowerSeries.X`.\n-- Natural subtraction in `n - k - 1` and `n - 2 * k` and `2 * n - 3 * k + r` is safe:\n-- for k ≤ (n-1)/2 we have 2k+1 ≤ n and 3k ≤ 2n.\ndef wishpool_target_prop : Prop :=\n  ∃ A : PowerSeries (Polynomial ℚ),\n    (A = 1 + PowerSeries.X * A ^ 2\n        + PowerSeries.C (Polynomial.X : Polynomial ℚ) * PowerSeries.X ^ 2 * (A ^ 2 - A)) ∧\n    (∀ A' : PowerSeries (Polynomial ℚ),\n        A' = 1 + PowerSeries.X * A' ^ 2\n          + PowerSeries.C (Polynomial.X : Polynomial ℚ) * PowerSeries.X ^ 2 * (A' ^ 2 - A') →\n        A' = A) ∧\n    PowerSeries.constantCoeff A = 1 ∧\n    ∀ r n : ℕ, 1 ≤ r → 1 ≤ n →\n      PowerSeries.coeff n (A ^ r) =\n        ∑ k ∈ Finset.range ((n - 1) / 2 + 1),\n          Polynomial.C ((r : ℚ) / ((2 * (n : ℤ) - 3 * (k : ℤ) + (r : ℤ) : ℤ) : ℚ)\n              * ((n - k - 1).choose k : ℚ) * ((2 * n - 3 * k + r).choose (n - 2 * k) : ℚ))\n            * Polynomial.X ^ k\n",
+        "reading": {
+          "en": {
+            "contribution": "The proof applies Lagrange inversion (Gessel, Theorem 2.1.1) to $u=t(1+u)(1+(1+z)u)$ with the substitution $t=x$, $z=qx$. This turns the powers of the solution into explicit binomial sums weighted by $q^k$. The source also checked the formula by exact rational computation through degree 36 for $1\\le r\\le 6$ and several values of $q$.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang using Lagrange inversion. Manyama's sum and Deleham's formula are recovered as the case $q=r=1$.",
+            "motivation": "Setting $q=1$ gives the series behind OEIS A119370, and $q=r=1$ recovers Manyama's sum and Deleham's diagonal sums. A finite closed formula for every positive power of the series is useful for explaining the pendular triangle diagonal sums and A119370.",
+            "statement": "Let $q$ be an indeterminate. The equation $A=1+xA^2+qx^2(A^2-A)$ has a unique solution $A_q$ in $\\mathbb{Q}[q][[x]]$, and its constant term is $1$. For all integers $r,n\\ge 1$, the coefficient of $x^n$ in $A_q^r$ is, as a polynomial in $q$,\n$$[x^n]A_q^r=\\sum_{k=0}^{\\lfloor (n-1)/2\\rfloor}\\frac{r\\,q^k}{2n-3k+r}\\binom{n-k-1}{k}\\binom{2n-3k+r}{n-2k}.$$\nHere $[x^n]$ denotes coefficient extraction. Every term in the sum has $n-2k\\ge 1$ and a positive denominator.",
+            "title": "Weighted power formula for the solution of a weighted quadratic equation"
+          },
+          "zh": {
+            "contribution": "证明对 $u=t(1+u)(1+(1+z)u)$ 应用 Lagrange 反演（Gessel，定理 2.1.1），并代入 $t=x$、$z=qx$，把该解的各次幂化为带 $q^k$ 权重的显式二项式和。原文还对 $1\\le r\\le 6$ 及若干 $q$ 值，用精确有理数计算验证了公式至 36 次。",
+            "credit": "由 Ma Haobo 与 Zhang Wenlin（Haobo Ma, Wenlin Zhang）利用 Lagrange 反演证明。Manyama 的求和公式与 Deleham 的公式是 $q=r=1$ 的特例。",
+            "motivation": "取 $q=1$ 得到 OEIS A119370 背后的级数，取 $q=r=1$ 则恢复 Manyama 的求和公式和 Deleham 的对角线求和公式。该级数的每个正整数次幂都有有限的闭式公式，这有助于解释 pendular 三角形的对角线和以及 A119370。",
+            "statement": "设 $q$ 为不定元。方程 $A=1+xA^2+qx^2(A^2-A)$ 在 $\\mathbb{Q}[q][[x]]$ 中有唯一解 $A_q$，且其常数项为 $1$。对所有整数 $r,n\\ge 1$，$A_q^r$ 中 $x^n$ 的系数（作为 $q$ 的多项式）为\n$$[x^n]A_q^r=\\sum_{k=0}^{\\lfloor (n-1)/2\\rfloor}\\frac{r\\,q^k}{2n-3k+r}\\binom{n-k-1}{k}\\binom{2n-3k+r}{n-2k}.$$\n其中 $[x^n]$ 表示取 $x^n$ 的系数。和式中每一项都满足 $n-2k\\ge 1$，且分母为正。",
+            "title": "加权二次方程解的幂的加权系数公式"
+          }
+        },
+        "sha256": "3a7726a4dbf298ed87b6eef25ae039dea7e1907895a57e8d38b598d2111538d6"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None beyond r, n >= 1.",
+          "boundaries": "n >= 1 and r >= 1 only (n = 0 excluded). All terms in the sum have k <= (n-1)/2 so n-2k >= 1 and the denominator is positive. q = 0 leaves only the k = 0 term (Catalan-type ballot numbers); q = 1 gives the unweighted A119370 case.",
+          "conclusions": "Unique solvability of the quadratic functional equation, constant term 1, and [x^n] A_q^r = sum_{k=0}^{floor((n-1)/2)} r q^k /(2n-3k+r) * C(n-k-1,k) * C(2n-3k+r, n-2k) as an identity of polynomials in q.",
+          "definitions": "A_q is the power series in x over the polynomial ring Q[q] solving A = 1 + x A^2 + q x^2 (A^2 - A). [x^n] is coefficient extraction. Binomial coefficients with nonnegative upper index vanish outside their usual range.",
+          "domains": "q is an indeterminate (the polynomial variable of Q[q]); A_q in Q[q][[x]]; r, n are integers with r >= 1, n >= 1; summation index k is an integer from 0 to floor((n-1)/2).",
+          "nonvacuity": "The quadratic recursion determines coefficients uniquely from x-degree (source: 'the unique solution'); e.g. q=r=1 recovers Manyama's sum for A119370, and the source verified the formula by exact rational comparison through degree 36 for 1<=r<=6 and q in {-2,0,1,3}.",
+          "prerequisites": "Lagrange inversion (Gessel, Theorem 2.1.1) applied to u = t(1+u)(1+(1+z)u) with substitution t = x, z = qx.",
+          "quantifiers": "There exists a unique A_q in Q[q][[x]] satisfying the equation; it has constant term 1; then for all integers r, n >= 1 the coefficient identity holds in Q[q].",
+          "why_useful": "Gives a finite closed formula for every positive integer power of the series, used to explain the pendular triangle diagonal sums and A119370, and q=r=1 recovers Manyama's sum and Deleham's diagonal sums."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:35:05.660119502Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "3a7726a4dbf298ed87b6eef25ae039dea7e1907895a57e8d38b598d2111538d6"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "bala-a119370-exponential"
+    },
+    {
+      "archive_sha256": "3668d360d144063c49d592833d8da129ccf6056cf652fec7c8bc01a279e0643b",
+      "identity": "mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins/direct-62533c65a6e3aeaff51ad161",
+      "package": {
+        "path": "prepared-paper-targets/387ec6c6ca6b80f2fe6f86c6e889409ff988595fa4a3e28e06fd6934ef33d85f.json",
+        "sha256": "fdbea26c8df415ff726d98aafec8be33e93677d2c1092078b6e90aa3ca58aac7"
+      },
+      "provenance": {
+        "audit_sha256": "4383bd2a0f34e4fd8e76831aa34003061ad2de32a4fc2f44e554fed25d94816c",
+        "child_key": "72b8d4e18f281a8ad8633ca1f3119b79e72ac52245702b311c4491aec0287b2f",
+        "proposal_sha256": "8d6eef83557c6774b991040449e2114d3bd54cbae0ef8a838af98796ec016746",
+        "whole_audit_sha256": "67b72d1191f33e81daa0c84549d573096d60a54373e899be9e87e7b2d05c6673",
+        "whole_key": "fb0f74d3f19509fe23959ec55fdf088a9709706f152279d296ee1e54ea1aea7a",
+        "whole_proposal_sha256": "0899a41a3ecf10aed20ad6f7166766e35998a42354aab7bf4a30bfee2f426d36"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins",
+        "id": 1504783124,
+        "origin": "mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins",
+        "revision": "c65dac1917e8e1cc7f20afb0a438705be8511fec",
+        "tree": "a47416c9884953aa0f27735cf3c803f37e5bec47"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "Self-contained core theorem with small explicit graphs; the other target builds on it.",
+          "zh": "自包含的核心定理,图很小且显式;另一目标依赖于它。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 13010,
+        "kind": "collected",
+        "locator": "quote_1: bytes 3399..3582 sha256 0388229631f0338810f73136d8028fcd74cf8129d03362b46bf9f0ffbf120d8a",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9859, \"sha256\": \"3668d360d144063c49d592833d8da129ccf6056cf652fec7c8bc01a279e0643b\", \"url\": \"/api/v1/collected-papers/ganguly-2026-graphical-symplectic-joins/files/source?version=2\"}, \"work\": \"ganguly-2026-graphical-symplectic-joins\"}",
+        "revision": "c65dac1917e8e1cc7f20afb0a438705be8511fec",
+        "sha256": "b8718543576fa5208ff66fae0a1f2f180d1f7bacf3c610133c9ebb094d050ceb",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins/blob/c65dac1917e8e1cc7f20afb0a438705be8511fec/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-62533c65a6e3aeaff51ad161",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Ganguly's convention (source, Section 1): a selection assigns to each edge either nothing\n-- (none), the label e (some false) or the starred label e* (some true); this is exactly an\n-- admissible selection (at most one label per edge).\n-- Adjacency of vertices through selected edges, optionally skipping one edge.\ndef gsmAdj {n m : ℕ} (ends : Fin m → Fin n × Fin n) (sel : Fin m → Option Bool)\n    (skip : Option (Fin m)) (u v : Fin n) : Prop :=\n  ∃ e, sel e ≠ none ∧ some e ≠ skip ∧\n    (((ends e).1 = u ∧ (ends e).2 = v) ∨ ((ends e).1 = v ∧ (ends e).2 = u))\n\n-- Chow independence: every component of the selected spanning subgraph is a tree or unicyclic\n-- with an odd number of starred labels on its cycle (cycle edges of a unicyclic component =\n-- its non-bridge edges; a loop is a cycle of length one).\nnoncomputable def gsmChow{n m : ℕ} (ends : Fin m → Fin n × Fin n) (sel : Fin m → Option Bool) : Prop :=\n  ∀ v : Fin n,\n    {e : Fin m | sel e ≠ none ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1}.ncard ≤\n      {w : Fin n | Relation.ReflTransGen (gsmAdj ends sel none) v w}.ncard ∧\n    ({e : Fin m | sel e ≠ none ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1}.ncard =\n      {w : Fin n | Relation.ReflTransGen (gsmAdj ends sel none) v w}.ncard →\n      Odd {e : Fin m | sel e = some true ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1 ∧\n        Relation.ReflTransGen (gsmAdj ends sel (some e)) (ends e).1 (ends e).2}.ncard)\n\nnoncomputable def gsmSize{m : ℕ} (sel : Fin m → Option Bool) : ℕ := {e : Fin m | sel e ≠ none}.ncard\n\n-- k is the rank: the maximum size of a Chow-independent selection.\nnoncomputable def gsmIsRank{n m : ℕ} (ends : Fin m → Fin n × Fin n) (k : ℕ) : Prop :=\n  (∃ sel : Fin m → Option Bool, gsmChow ends sel ∧ gsmSize sel = k) ∧\n  ∀ sel : Fin m → Option Bool, gsmChow ends sel → gsmSize sel ≤ k\n\n-- F-representation: full-row-rank [X | Y] with k rows, X Y^T = Y X^T, and a k-column minor\n-- (columns e or e*, X block for e, Y block for e*) is nonzero exactly for Chow-independent selections.\nnoncomputable def gsmRep(F : Type) [Field F] {n m : ℕ} (ends : Fin m → Fin n × Fin n) : Prop :=\n  ∃ k : ℕ, gsmIsRank ends k ∧ ∃ X Y : Matrix (Fin k) (Fin m) F,\n    (Matrix.fromCols X Y).rank = k ∧ X * Y.transpose = Y * X.transpose ∧\n    ∀ sel : Fin m → Option Bool, gsmSize sel = k →\n      ∀ f : Fin k → Fin m, Function.Injective f → (∀ e, sel e ≠ none ↔ e ∈ Set.range f) →\n        ((Matrix.of fun i j => if sel (f j) = some true then Y i (f j) else X i (f j)).det ≠ 0\n          ↔ gsmChow ends sel)\n\n-- G: triangle e0=01,e1=12,e2=20 and loops l0 (at 0), l1 (at 1)\ndef gsmG : Fin 5 → Fin 3 × Fin 3 := ![(0,1),(1,2),(2,0),(0,0),(1,1)]\n-- H: vertex 3 with loop l3\ndef gsmH : Fin 1 → Fin 1 × Fin 1 := ![(0,0)]\n-- T: 1-sum at vertex 2 (= 3): G plus loop l2 at vertex 2\ndef gsmT : Fin 6 → Fin 3 × Fin 3 := ![(0,1),(1,2),(2,0),(0,0),(1,1),(2,2)]\n-- B: bridge join: G, new edge b = 23 and loop l3 at vertex 3\ndef gsmB : Fin 7 → Fin 4 × Fin 4 := ![(0,1),(1,2),(2,0),(0,0),(1,1),(2,3),(3,3)]\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F], CharP F 2 → (4 : Cardinal) ≤ Cardinal.mk F →\n    gsmRep F gsmG ∧ gsmRep F gsmH ∧ ¬ gsmRep F gsmT ∧ ¬ gsmRep F gsmB\n",
+        "reading": {
+          "en": {
+            "contribution": "G is represented by an explicit 3x5 matrix with a parameter a in F minus {0,1}, and H by a one-column-pair matrix. For T, a triangle parity argument (scaling columns to u_i + g_i(s)u_{i+1}) shows no representation exists. For B, a quotient by the bridge column reduces to the same obstruction.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang, answering both parts of Question 9.2 of S. Ganguly (arXiv:2611.01241v2); the definitions of Chow independence and representation are Ganguly's.",
+            "motivation": "Ganguly's Question 9.2 asks whether vertex 1-sums and bridge joins preserve representability of graphical symplectic matroids over characteristic-two fields with at least four elements. Closure under such joins is a natural expectation, as for ordinary graphic matroids.",
+            "statement": "Let $F$ be a field of characteristic 2 with $|F|\\ge 4$ (finite or infinite). For a finite multigraph (loops allowed) with edges $e$, give each edge two labels $e$ and $e^*$. A selection of labels is admissible if it uses at most one label per edge. An admissible selection is Chow independent if every connected component of the selected spanning subgraph is a tree (possibly an isolated vertex), or is unicyclic with an odd number of starred labels on its unique cycle (a loop is a cycle of length one). The rank $k$ is the maximum size of a Chow-independent selection. An $F$-representation of $\\mathcal S(\\Gamma)$ is a full-row-rank $k\\times 2m$ matrix $[X|Y]$ (columns paired $e,e^*$) with $XY^T=YX^T$, such that an admissible selection of $k$ columns has nonzero minor exactly when it is Chow independent. Graphs: $G$ has triangle edges $e_i=\\{i,i+1\\}$ ($i\\in\\mathbb Z/3$) and loops $\\ell_0,\\ell_1$ at vertices 0 and 1; $H$ is a single vertex 3 with a loop $\\ell_3$; $T$ is the 1-sum of $G$ and $H$ identifying vertices 2 and 3 (the loop at the identified vertex is $\\ell_2$); $B$ is the bridge join adding the edge $b=\\{2,3\\}$. Claim: $\\mathcal S(G)$ and $\\mathcal S(H)$ are representable over $F$, but $\\mathcal S(T)$ and $\\mathcal S(B)$ are not (no matrix of any kind satisfies the conditions; for $T$ this holds even without the isotropy condition $XY^T=YX^T$).",
+            "title": "Vertex 1-sums and bridge joins of graphs with loops do not preserve representability of graphical symplectic matroids in characteristic two"
+          },
+          "zh": {
+            "contribution": "G 由带参数 a∈F∖{0,1} 的显式 3×5 矩阵表示,H 由一对列的矩阵表示。对 T,三角形奇偶性论证(把列缩放为 u_i+g_i(s)u_{i+1})表明不存在表示。对 B,对桥列取商后归结为同一障碍。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,否定回答了 S. Ganguly(arXiv:2611.01241v2)问题 9.2 的两部分;Chow 独立与表示的定义来自 Ganguly。",
+            "motivation": "Ganguly 的问题 9.2 询问在至少有四个元素的特征 2 域上,顶点 1-和与桥连接是否保持图辛拟阵的可表示性。如同普通图拟阵,对这类连接运算封闭是自然的预期。",
+            "statement": "设 $F$ 为特征 2、$|F|\\ge 4$ 的域(有限或无限)。对有限多重图(允许环)的每条边 $e$,赋予两个标记 $e$ 与 $e^*$。若一个标记选择对每条边至多用一个标记,则称其可容许。可容许选择称为 Chow 独立的,若所选生成子图的每个连通分支是树(可为孤立点),或是单圈的且其唯一圈上带星标记的个数为奇数(环视为长度为 1 的圈)。秩 $k$ 为 Chow 独立选择的最大大小。$\\mathcal S(\\Gamma)$ 的一个 $F$-表示是满行秩的 $k\\times 2m$ 矩阵 $[X|Y]$(列按 $e,e^*$ 配对),满足 $XY^T=YX^T$,且任意 $k$ 列可容许选择的子式非零当且仅当该选择是 Chow 独立的。图:$G$ 的三角形边为 $e_i=\\{i,i+1\\}$($i\\in\\mathbb Z/3$),并在顶点 0、1 处各有一个环 $\\ell_0,\\ell_1$;$H$ 为单个顶点 3 带一个环 $\\ell_3$;$T$ 是把 $G$ 与 $H$ 的顶点 2 和 3 等同所得的 1-和(等同顶点处的环记为 $\\ell_2$);$B$ 是添加边 $b=\\{2,3\\}$ 所得的桥连接。断言:$\\mathcal S(G)$ 与 $\\mathcal S(H)$ 在 $F$ 上可表示,而 $\\mathcal S(T)$ 与 $\\mathcal S(B)$ 不可表示(不存在任何满足条件的矩阵;对 $T$ 即使不要求 $XY^T=YX^T$ 也成立)。",
+            "title": "带环图的顶点1-和与桥连接在特征2下不保持图辛拟阵的可表示性"
+          }
+        },
+        "sha256": "4ad22dcb23bea0bee6f02d642a42a78111b54f9bcfce893caabf0aae0ca57b94"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "char F = 2 and |F| >= 4. Nothing else.",
+          "boundaries": "|F| = 2 is excluded by hypothesis (F_2 and F_3-size cases are outside the question); loops are permitted; infinite fields are included. The non-representability of T holds even without the isotropy condition.",
+          "conclusions": "S(G) and S(H) are representable over F; S(T) and S(B) are not. Thus neither vertex 1-sums nor bridge joins preserve representability.",
+          "definitions": "Finite multigraph (loops allowed) with edges e. Each edge has labels e and e*. A selection is admissible if it has at most one label per edge. It is Chow independent if each component of the selected spanning subgraph is a tree (possibly an isolated vertex), or is unicyclic with an odd number of starred labels on its unique cycle (a loop is a cycle of length one). The rank k is the maximum size of a Chow-independent selection. An F-representation of S(G) is a full-row-rank k x 2m matrix [X|Y] (columns paired e, e*) with X Y^T = Y X^T such that an admissible k-column minor is nonzero exactly for Chow-independent selections. Graphs: G has triangle edges e_i = i(i+1), i=0,1,2 mod 3, and loops l_0, l_1 at vertices 0 and 1. H is vertex 3 with loop l_3. T is the 1-sum identifying vertices 2 and 3 (the loop at the identified vertex is l_2). B is the bridge join adding edge b = 23.",
+          "domains": "F is a field of characteristic 2 with |F| >= 4 (finite or infinite). Selections: each edge gets nothing, e, or e*.",
+          "nonvacuity": "The source gives explicit 3x5 matrices X,Y over F with a in F minus {0,1} for G (needs |F| >= 3, present) and [0|1] for H. The negative statements are non-vacuous since T and B have rank 3 and 4 with starred loops forming a basis.",
+          "prerequisites": "Ganguly's definitions of Chow independence and representation (Definitions 2.9-2.10); a direct determinant calculation for G; the triangle parity argument (scaling columns to u_i + g_i(s)u_{i+1}); a quotient-by-bridge-column reduction for B.",
+          "quantifiers": "For all fields F of characteristic two with at least four elements: S(G) and S(H) are F-representable, and S(T) and S(B) are not F-representable (no matrix of any kind satisfying the conditions exists).",
+          "why_useful": "Answers both parts of Ganguly's Question 9.2 negatively: 1-sum and bridge join do not preserve representability of graphical symplectic matroids in characteristic two."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:35:36.630118594Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "4ad22dcb23bea0bee6f02d642a42a78111b54f9bcfce893caabf0aae0ca57b94"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "ganguly-2026-graphical-symplectic-joins"
+    },
+    {
+      "archive_sha256": "3668d360d144063c49d592833d8da129ccf6056cf652fec7c8bc01a279e0643b",
+      "identity": "mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins/direct-e086480935e8e75c2d4f1c9a",
+      "package": {
+        "path": "prepared-paper-targets/7f0e3899208c5f6f5e73f81b5a89b3a089523601cdd40933235261b9251c853c.json",
+        "sha256": "0980bb8b264f832dcc6bf7b8313310092d15de9a6e98fe774694d5dd9c83d3b6"
+      },
+      "provenance": {
+        "audit_sha256": "c41b3f552098490119937f450e8d5974c51371cefc4f75ef0ac76745f497c699",
+        "child_key": "4b3cffe541c91e4426c4f6ecd10fab73a28273b1a93b233fb2f465adbbd95ece",
+        "proposal_sha256": "4cab50b6f24a09ff9ce57e661bdb12f4366fe8a218c49def3508efa72fe3ec43",
+        "whole_audit_sha256": "67b72d1191f33e81daa0c84549d573096d60a54373e899be9e87e7b2d05c6673",
+        "whole_key": "fb0f74d3f19509fe23959ec55fdf088a9709706f152279d296ee1e54ea1aea7a",
+        "whole_proposal_sha256": "0899a41a3ecf10aed20ad6f7166766e35998a42354aab7bf4a30bfee2f426d36"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins",
+        "id": 1504783124,
+        "origin": "mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins",
+        "revision": "c65dac1917e8e1cc7f20afb0a438705be8511fec",
+        "tree": "a47416c9884953aa0f27735cf3c803f37e5bec47"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins/direct-62533c65a6e3aeaff51ad161"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "Builds on the first target's non-representability result and needs a larger explicit 7x18 matrix.",
+          "zh": "依赖第一个目标的不可表示结果,且需要较大的 7×18 显式矩阵。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 13010,
+        "kind": "collected",
+        "locator": "quote_1: bytes 8477..8638 sha256 5a0b330f7fa2562848f1ddc3a4fec947125d8731f1757f42ab4e4e9fa0d907ac",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9859, \"sha256\": \"3668d360d144063c49d592833d8da129ccf6056cf652fec7c8bc01a279e0643b\", \"url\": \"/api/v1/collected-papers/ganguly-2026-graphical-symplectic-joins/files/source?version=2\"}, \"work\": \"ganguly-2026-graphical-symplectic-joins\"}",
+        "revision": "c65dac1917e8e1cc7f20afb0a438705be8511fec",
+        "sha256": "b8718543576fa5208ff66fae0a1f2f180d1f7bacf3c610133c9ebb094d050ceb",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25457704-negative-answers-to-ganguly-s-question-9-2-on-graphical-symplectic-joins/blob/c65dac1917e8e1cc7f20afb0a438705be8511fec/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-e086480935e8e75c2d4f1c9a",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Ganguly's convention (source, Section 1): a selection assigns to each edge either nothing\n-- (none), the label e (some false) or the starred label e* (some true); this is exactly an\n-- admissible selection (at most one label per edge).\n-- Adjacency of vertices through selected edges, optionally skipping one edge.\ndef gsmAdj {n m : ℕ} (ends : Fin m → Fin n × Fin n) (sel : Fin m → Option Bool)\n    (skip : Option (Fin m)) (u v : Fin n) : Prop :=\n  ∃ e, sel e ≠ none ∧ some e ≠ skip ∧\n    (((ends e).1 = u ∧ (ends e).2 = v) ∨ ((ends e).1 = v ∧ (ends e).2 = u))\n\n-- Chow independence: every component of the selected spanning subgraph is a tree or unicyclic\n-- with an odd number of starred labels on its cycle (cycle edges of a unicyclic component =\n-- its non-bridge edges; a loop is a cycle of length one).\nnoncomputable def gsmChow{n m : ℕ} (ends : Fin m → Fin n × Fin n) (sel : Fin m → Option Bool) : Prop :=\n  ∀ v : Fin n,\n    {e : Fin m | sel e ≠ none ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1}.ncard ≤\n      {w : Fin n | Relation.ReflTransGen (gsmAdj ends sel none) v w}.ncard ∧\n    ({e : Fin m | sel e ≠ none ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1}.ncard =\n      {w : Fin n | Relation.ReflTransGen (gsmAdj ends sel none) v w}.ncard →\n      Odd {e : Fin m | sel e = some true ∧\n        Relation.ReflTransGen (gsmAdj ends sel none) v (ends e).1 ∧\n        Relation.ReflTransGen (gsmAdj ends sel (some e)) (ends e).1 (ends e).2}.ncard)\n\nnoncomputable def gsmSize{m : ℕ} (sel : Fin m → Option Bool) : ℕ := {e : Fin m | sel e ≠ none}.ncard\n\n-- k is the rank: the maximum size of a Chow-independent selection.\nnoncomputable def gsmIsRank{n m : ℕ} (ends : Fin m → Fin n × Fin n) (k : ℕ) : Prop :=\n  (∃ sel : Fin m → Option Bool, gsmChow ends sel ∧ gsmSize sel = k) ∧\n  ∀ sel : Fin m → Option Bool, gsmChow ends sel → gsmSize sel ≤ k\n\n-- F-representation: full-row-rank [X | Y] with k rows, X Y^T = Y X^T, and a k-column minor\n-- (columns e or e*, X block for e, Y block for e*) is nonzero exactly for Chow-independent selections.\nnoncomputable def gsmRep(F : Type) [Field F] {n m : ℕ} (ends : Fin m → Fin n × Fin n) : Prop :=\n  ∃ k : ℕ, gsmIsRank ends k ∧ ∃ X Y : Matrix (Fin k) (Fin m) F,\n    (Matrix.fromCols X Y).rank = k ∧ X * Y.transpose = Y * X.transpose ∧\n    ∀ sel : Fin m → Option Bool, gsmSize sel = k →\n      ∀ f : Fin k → Fin m, Function.Injective f → (∀ e, sel e ≠ none ↔ e ∈ Set.range f) →\n        ((Matrix.of fun i j => if sel (f j) = some true then Y i (f j) else X i (f j)).det ≠ 0\n          ↔ gsmChow ends sel)\n\n-- C = X5: chain of three triangles 012, 234, 456 (edges in the source's order)\ndef gsmC : Fin 9 → Fin 7 × Fin 7 :=\n  ![(0,1),(1,2),(2,0),(2,3),(3,4),(4,2),(4,5),(5,6),(6,4)]\n-- D: a triangle\ndef gsmD : Fin 3 → Fin 3 × Fin 3 := ![(0,1),(1,2),(2,0)]\n-- U: 1-sum of C (at vertex 3) with triangle D (vertices 3,7,8)\ndef gsmU : Fin 12 → Fin 9 × Fin 9 :=\n  ![(0,1),(1,2),(2,0),(2,3),(3,4),(4,2),(4,5),(5,6),(6,4),(3,7),(7,8),(8,3)]\n-- V: bridge join of C (vertex 3) with triangle D (vertices 7,8,9), bridge 3-7\ndef gsmV : Fin 13 → Fin 10 × Fin 10 :=\n  ![(0,1),(1,2),(2,0),(2,3),(3,4),(4,2),(4,5),(5,6),(6,4),(7,8),(8,9),(9,7),(3,7)]\n\ndef wishpool_target_prop : Prop :=\n  ∀ (F : Type) [Field F], CharP F 2 → (4 : Cardinal) ≤ Cardinal.mk F →\n    gsmRep F gsmC ∧ gsmRep F gsmD ∧ ¬ gsmRep F gsmU ∧ ¬ gsmRep F gsmV\n",
+        "reading": {
+          "en": {
+            "contribution": "C is represented by an explicit 7x18 matrix with parameter t in F minus {0,1}, checked by a finite polynomial computation over all selections; D comes from the representation of G by deleting loop columns. Contracting the bridge turns V into U, and forest contraction of U gives T, so non-representability of T forces that of U and V.",
+            "credit": "Haobo Ma and Wenlin Zhang; builds on their Theorem 1 and on Ganguly's Corollary 3.5(3) and Example 6.8 / Appendix A matrix for the chain.",
+            "motivation": "The first counterexample uses loops; a loopless one shows the failure already occurs for simple graphs, and via Ganguly's Corollary 3.5(3) (forest contraction preserves representability) it also answers the forest-contraction part of Question 9.1 negatively.",
+            "statement": "With Chow independence, rank and representation as in the previous target (char $F=2$, $|F|\\ge 4$): let $C$ be the simple graph on vertices $0,\\dots,6$ consisting of a chain of three triangles with edges $01,12,20,23,34,42,45,56,64$; let $D$ be a disjoint triangle. Let $U$ be the 1-sum identifying vertex 3 of $C$ with a vertex of $D$ (a central triangle $234$ with a further triangle attached at vertex 3), and $V$ the bridge join joining vertex 3 of $C$ to a vertex of $D$ by a new edge. Claim: $\\mathcal S(C)$ and $\\mathcal S(D)$ are representable over $F$, while neither $\\mathcal S(U)$ nor $\\mathcal S(V)$ is. The choice of attachment vertex in $D$ is immaterial.",
+            "title": "Loopless counterexample: a chain of three triangles joined to a triangle"
+          },
+          "zh": {
+            "contribution": "C 由带参数 t∈F∖{0,1} 的显式 7×18 矩阵表示,并通过对所有选择的有限多项式计算验证;D 由 G 的表示删去环列得到。收缩桥把 V 变为 U,对 U 做森林收缩得到 T,故 T 的不可表示性迫使 U 与 V 不可表示。",
+            "credit": "Haobo Ma 与 Wenlin Zhang;建立在其定理 1 以及 Ganguly 的推论 3.5(3)、例 6.8/附录 A 中链的矩阵之上。",
+            "motivation": "第一个反例用到了环;无环反例说明失败在简单图上同样出现,并且借助 Ganguly 的推论 3.5(3)(森林收缩保持可表示性),也否定回答了问题 9.1 中关于森林收缩的部分。",
+            "statement": "沿用上一目标中的 Chow 独立、秩与表示的定义(char $F=2$,$|F|\\ge 4$):设 $C$ 为顶点 $0,\\dots,6$ 上的简单图,由三个三角形串成的链,边为 $01,12,20,23,34,42,45,56,64$;$D$ 为一个不相交的三角形。$U$ 为把 $C$ 的顶点 3 与 $D$ 的一个顶点等同所得的 1-和(中心三角形 $234$,并在顶点 3 处再接一个三角形);$V$ 为用一条新边把 $C$ 的顶点 3 与 $D$ 的一个顶点相连所得的桥连接。断言:$\\mathcal S(C)$ 与 $\\mathcal S(D)$ 在 $F$ 上可表示,而 $\\mathcal S(U)$ 与 $\\mathcal S(V)$ 均不可表示。$D$ 中连接顶点的选择无关紧要。",
+            "title": "无环反例:三个三角形的链与一个三角形的连接"
+          }
+        },
+        "sha256": "ad670fb9582db5e0f6a7da2e04b2bac80ef60478b22d005557f0ae4bdb24950d"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "char F = 2 and |F| >= 4 only.",
+          "boundaries": "F_2 excluded (the chain fails over F_2); infinite fields included. The attachment vertex in D is immaterial since D is a triangle.",
+          "conclusions": "S(C), S(D) representable over F; S(U), S(V) not representable over F.",
+          "definitions": "As in c1 (Chow independence, rank, F-representation). C = X_5 is the chain of three triangles with edges 01,12,20,23,34,42,45,56,64. D is a disjoint triangle. U is the 1-sum identifying vertex 3 of C with a vertex of D (a central triangle 234 with a separate triangle attached at each vertex). V is the bridge join joining vertex 3 of C to a vertex of D by a new edge.",
+          "domains": "F field of characteristic 2 with |F| >= 4. Graphs are simple.",
+          "nonvacuity": "The source supplies an explicit 7x18 representation of C with parameter t in F minus {0,1} (exists since |F| >= 4), verified by chain.py over all binom(9,7)2^7 selections, and the triangle D by deleting loop columns from the representation of G.",
+          "prerequisites": "Theorem 1 (nonrepresentability of T), Ganguly's Corollary 3.5(3) (forest contraction preserves representability), Ganguly's Appendix A matrix for X_5, a finite polynomial computation (chain.py), contraction of the bridge of V giving U.",
+          "quantifiers": "For all fields F of characteristic two with at least four elements: S(C) and S(D) are F-representable, and neither S(U) nor S(V) is.",
+          "why_useful": "Gives loopless (simple graph) counterexamples to both parts of Question 9.2, and by Corollary 3.5(3) forest-contraction of U to T gives the forest-contraction counterexample for Question 9.1."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T02:34:51.569029921Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "ad670fb9582db5e0f6a7da2e04b2bac80ef60478b22d005557f0ae4bdb24950d"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "ganguly-2026-graphical-symplectic-joins"
     }
   ]
 }
