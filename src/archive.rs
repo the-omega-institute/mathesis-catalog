@@ -938,11 +938,24 @@ fn advance(
             let _ = intent(job, &step, &request, store)?;
             current(p, fetch)?;
             let result = registry.upload(&bucket, name, bytes);
+            let url = format!("{bucket}/{}", urlpart(name));
             if mutation_result(job, &step, result, store)?.is_none() {
-                return Ok(None);
+                // A gateway timeout can arrive after Zenodo stored the file.
+                // Keep the original failure receipt. Never retry a write here.
+                if !resolution_id(s(&p.work["work"]))
+                    || job["steps"][&step]["status"] != "uncertain"
+                    || !registry
+                        .file(&url, FILE_CAP)
+                        .is_ok_and(|stored| stored == *bytes)
+                {
+                    return Ok(None);
+                }
+                job["steps"][&step]["status"] = json!("recovered");
+                store.save(job)?;
+                continue;
             }
             ensure(
-                registry.file(&format!("{bucket}/{}", urlpart(name)), FILE_CAP)? == *bytes,
+                registry.file(&url, FILE_CAP)? == *bytes,
                 "uploaded archive bytes differ",
             )?;
         }
