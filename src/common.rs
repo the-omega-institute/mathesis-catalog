@@ -562,9 +562,41 @@ pub fn admission_scoped(jobs: &[Value], capacity: u64, scope: &AdmissionScope) -
         .ok_or_else(|| Error::Invalid("SDK admission response lacks scoped slots".into()))
 }
 
+fn capacity_jobs(jobs: &[Value]) -> impl Iterator<Item = &Value> {
+    let jobs = jobs.iter();
+    // Both archive producers share this ledger but never allocate an authoring
+    // agent. Their phases belong to the DOI protocol, not the material SDK.
+    #[cfg(feature = "pipeline")]
+    let jobs = jobs.filter(|job| {
+        !matches!(
+            s(&job["kind"]),
+            crate::archive::KIND | crate::archive::preprints::KIND
+        )
+    });
+    jobs
+}
+
+#[cfg(all(test, feature = "pipeline"))]
+#[test]
+fn archive_receipts_never_enter_material_capacity() {
+    let jobs = [
+        json!({"kind":crate::archive::KIND, "phase":"verified"}),
+        json!({"kind":crate::archive::KIND, "phase":"uncertain"}),
+        json!({"kind":crate::archive::preprints::KIND, "phase":"ready"}),
+        json!({"kind":crate::archive::KIND, "phase":"intent"}),
+        json!({"schema":"mathesis.cma-content.v1", "phase":"authoring"}),
+        json!({"kind":"unclassified", "phase":"intent"}),
+        json!({"kind":"unclassified", "phase":"verified"}),
+    ];
+    // Preserve unknown operations, including phases that the SDK must reject.
+    assert_eq!(
+        capacity_jobs(&jobs).map(capacity_phase).collect::<Vec<_>>(),
+        ["authoring", "intent", "verified"]
+    );
+}
+
 pub fn admission_status(jobs: &[Value], capacity: u64, scope: &AdmissionScope) -> Result<Value> {
-    let selected: Vec<Value> = jobs
-        .iter()
+    let selected: Vec<Value> = capacity_jobs(jobs)
         .filter(|job| in_admission_scope(job, scope))
         .map(|job| json!({"phase":capacity_phase(job)}))
         .collect();
@@ -572,8 +604,7 @@ pub fn admission_status(jobs: &[Value], capacity: u64, scope: &AdmissionScope) -
     result["workspace"] = json!(scope.workspace);
     result["provider_origin"] = json!(scope.origin);
     result["capacity"] = json!(capacity);
-    result["unscoped_reservations"] = json!(jobs
-        .iter()
+    result["unscoped_reservations"] = json!(capacity_jobs(jobs)
         .filter(|job| admission_scope(job).is_none()
             && matches!(
                 capacity_phase(job),
@@ -586,7 +617,7 @@ pub fn admission_status(jobs: &[Value], capacity: u64, scope: &AdmissionScope) -
 pub fn admission(jobs: &[Value], capacity: u64) -> Result<u64> {
     let result = material(
         "admission",
-        json!({"jobs":jobs.iter().map(|j|json!({"phase":capacity_phase(j)})).collect::<Vec<_>>(),"capacity":capacity}),
+        json!({"jobs":capacity_jobs(jobs).map(|j|json!({"phase":capacity_phase(j)})).collect::<Vec<_>>(),"capacity":capacity}),
     )?;
     result["slots"]
         .as_u64()
