@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-22T06:47:48.660025908Z`.
+Snapshot: `2026-12-22T10:23:00.933554691Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -259,6 +259,8 @@ Snapshot: `2026-12-22T06:47:48.660025908Z`.
 | [The Lagarias–Sun size and perimeter conjectures for reciprocal supernorms](https://github.com/mathesis-papers/10.5281-zenodo.24578336-the-lagarias-sun-size-and-perimeter-conjectures-for-reciprocal-supernorms) | 2 | [DOI](https://doi.org/10.5281/zenodo.24578337) | en, zh | 0 / 0 / 0 | 4 no target yet |
 | [Trace-coupled counterexamples to Larotonda's principal-log distance conjecture: beyond the Antezana-Larotonda-Varela theorem](https://github.com/mathesis-papers/10.5281-zenodo.24414710-trace-coupled-counterexamples-to-larotonda-s-principal-log-distance) | 2 | [DOI](https://doi.org/10.5281/zenodo.24414711) | en, zh | 0 / 0 / 0 | 3 no target yet |
 | [A negative answer to Larotonda and Rey's norming-commutation question](https://github.com/mathesis-papers/10.5281-zenodo.24765688-a-negative-answer-to-larotonda-and-rey-s-norming-commutation-question) | 2 | [DOI](https://doi.org/10.5281/zenodo.24765689) | en, zh | 0 / 0 / 0 | 3 no target yet |
+| [Counting layered degeneracy graphs up to relabeling](https://github.com/mathesis-papers/10.5281-zenodo.25522154-counting-layered-degeneracy-graphs-up-to-relabeling) | 1 | Awaiting DOI | en, zh | 0 / 0 / 0 | No indexed statements |
+| [A sharp 97-vertex bound for independence polynomials of degree four](https://github.com/mathesis-papers/10.5281-zenodo.25522283-a-sharp-97-vertex-bound-for-independence-polynomials-of-degree-four) | 1 | Awaiting DOI | en, zh | 0 / 0 / 0 | No indexed statements |
 | [The sharp degree sum for star decompositions of complete multipartite graphs. An answer to Juho Lee’s question](https://github.com/mathesis-papers/10.5281-zenodo.25496299-the-sharp-degree-sum-for-star-decompositions-of-complete-multipartite) | 1 | [DOI](https://doi.org/10.5281/zenodo.25496300) | en, zh | 0 / 0 / 0 | 4 no target yet |
 | [Diagonalizing Lee’s four Onsager families and separating their eigenlines](https://github.com/mathesis-papers/10.5281-zenodo.25429284-diagonalizing-lee-s-four-onsager-families-and-separating-their-eigenlines) | 2 | [DOI](https://doi.org/10.5281/zenodo.25429285) | en, zh | 0 / 0 / 0 | 3 no target yet |
 | [A negative answer to Jon Lee's Latin-square-type question for symmetric rank-threshold graphs](https://github.com/mathesis-papers/10.5281-zenodo.24744035-a-negative-answer-to-jon-lee-s-latin-square-type-question-for-symmetric) | 2 | [DOI](https://doi.org/10.5281/zenodo.24744036) | en, zh | 0 / 0 / 0 | 3 no target yet |
