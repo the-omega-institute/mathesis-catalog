@@ -920,20 +920,39 @@ fn advance(
             .all(|file| p.files.contains_key(s(&file["filename"]))),
         "draft has unrelated archive files",
     )?;
+    // A gateway timeout reading an existing file can otherwise delay a note
+    // by a whole publisher cycle. Share one extra GET across this draft.
+    let resolution = resolution_id(s(&p.work["work"]));
+    let mut can_reread = resolution;
+    let mut read_file = |registry: &mut dyn Registry, url: &str| match registry.file(url, FILE_CAP)
+    {
+        Err(Error::Http { status: 504, .. }) if can_reread => {
+            can_reread = false;
+            eprintln!("Zenodo draft file GET returned 504 for {deposit_id}, rereading once");
+            registry.file(url, FILE_CAP)
+        }
+        result => result,
+    };
     for (name, bytes) in &p.files {
+        let step = format!("upload-{name}");
         let existing: Vec<_> = arr(&deposit["files"])
             .iter()
             .filter(|f| f["filename"] == *name)
             .collect();
         ensure(existing.len() <= 1, "duplicate draft archive file")?;
         let same = if let Some(file) = existing.first() {
-            let data = registry.file(&format!("{bucket}/{}", urlpart(name)), FILE_CAP)?;
-            data == *bytes && file["filesize"] == bytes.len()
+            let data = read_file(registry, &format!("{bucket}/{}", urlpart(name)))?;
+            let matches = data == *bytes && file["filesize"] == bytes.len();
+            if resolution && job["steps"][&step]["status"] == "uncertain" {
+                ensure(matches, "uncertain draft upload differs from frozen file")?;
+                job["steps"][&step]["status"] = json!("recovered");
+                store.save(job)?;
+            }
+            matches
         } else {
             false
         };
         if !same {
-            let step = format!("upload-{name}");
             let request = json!({"deposit_id":deposit_id,"name":name,"sha256":sha(bytes),"bytes":bytes.len()});
             let _ = intent(job, &step, &request, store)?;
             current(p, fetch)?;
@@ -942,11 +961,9 @@ fn advance(
             if mutation_result(job, &step, result, store)?.is_none() {
                 // A gateway timeout can arrive after Zenodo stored the file.
                 // Keep the original failure receipt. Never retry a write here.
-                if !resolution_id(s(&p.work["work"]))
+                if !resolution
                     || job["steps"][&step]["status"] != "uncertain"
-                    || !registry
-                        .file(&url, FILE_CAP)
-                        .is_ok_and(|stored| stored == *bytes)
+                    || !read_file(registry, &url).is_ok_and(|stored| stored == *bytes)
                 {
                     return Ok(None);
                 }
@@ -955,7 +972,7 @@ fn advance(
                 continue;
             }
             ensure(
-                registry.file(&url, FILE_CAP)? == *bytes,
+                read_file(registry, &url)? == *bytes,
                 "uploaded archive bytes differ",
             )?;
         }
@@ -970,7 +987,7 @@ fn advance(
     )?;
     for (name, bytes) in &p.files {
         ensure(
-            registry.file(&format!("{bucket}/{}", urlpart(name)), FILE_CAP)? == *bytes,
+            read_file(registry, &format!("{bucket}/{}", urlpart(name)))? == *bytes,
             "final frozen archive file differs",
         )?;
     }
