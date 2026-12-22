@@ -1,0 +1,447 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "ding-2026-original-indicator-mahler-order-modulus-five",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25503758-the-minimal-2-mahler-equation-for-ding-s-modulus-five-indicator-stern",
+  "revision": "f9e869f29fc75564380b35a4868ccf740f28b6bc",
+  "tree": "128192db16a8772d74acd022c41f0af9235b027e"
+ },
+ "archive_sha256": "68d4161bb5fa201a7e02a820d5e7af7c9eb620000545238e41e6593cdbd46306",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7425, \"sha256\": \"68d4161bb5fa201a7e02a820d5e7af7c9eb620000545238e41e6593cdbd46306\", \"url\": \"/api/v1/collected-papers/ding-2026-original-indicator-mahler-order-modulus-five/files/source?version=1\"}, \"work\": \"ding-2026-original-indicator-mahler-order-modulus-five\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-92db15e4db3e7f52979d8374",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "78710b18fb07b323ed1be2515e7f04108dbd411a6ccb65a8fded94130c77da09",
+    "bytes": 12027,
+    "locator": "quote_1: bytes 2617..3017 sha256 5ed1424d3e7b7169d7bed95a9500438d2fbf877bf4579c332ea707e9122f3a20; quote_2: bytes 7002..7136 sha256 a362fc5061ab2ee2856d8cafa5d53ade4fea90b9ff2903889b79201570e18188"
+   },
+   "lean": "import Mathlib\n\n-- Ding (10.1), as in the manuscript, Section \"The two orders\": a(0)=0, a(1)=1,\n-- a(2n)=a(n); a(2n+1)=a(n)+a(n+1) if 5 ∤ a(n), and 2a(n) if 5 ∣ a(n).\ndef a5 : ℕ → ℕ\n  | 0 => 0\n  | 1 => 1\n  | (k + 2) =>\n    if (k + 2) % 2 = 0 then a5 ((k + 2) / 2)\n    else if 5 ∣ a5 ((k + 2) / 2) then 2 * a5 ((k + 2) / 2)\n    else a5 ((k + 2) / 2) + a5 ((k + 2) / 2 + 1)\n  decreasing_by all_goals omega\n\n-- A(x^h) = ∑ₙ a(n) x^(h n) (used with h ≥ 1).\nnoncomputable def dil (h : ℕ) : PowerSeries ℚ :=\n  PowerSeries.mk fun m => if h ∣ m then (a5 (m / h) : ℚ) else 0\n\n-- Digit matrices M₀, M₁ of the table in \"The digit system\".\n-- Index 0: seed E; indices 1+2r, 2+2r: block B_r; index 11: final slot F.\ndef M0 : Matrix (Fin 12) (Fin 12) ℤ :=\n  !![1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0;\n     0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0;\n     0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;\n     0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0;\n     0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0;\n     0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0;\n     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]\n\ndef M1 : Matrix (Fin 12) (Fin 12) ℤ :=\n  !![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;\n     0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0;\n     0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0;\n     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;\n     1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0;\n     0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0;\n     0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0;\n     0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2]\n\n-- c sums the first entries of the five blocks and the last slot.\ndef cRow : Fin 12 → ℤ := ![0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1]\n\n-- M(x^(2^k)) = M₀ + x^(2^k) M₁\nnoncomputable def Mx (k : ℕ) : Matrix (Fin 12) (Fin 12) (Polynomial ℤ) :=\n  M0.map Polynomial.C + (Polynomial.X : Polynomial ℤ) ^ (2 ^ k) • M1.map Polynomial.C\n\n-- O_s: row i (0 ≤ i ≤ s) is c M(x^(2^i)) M(x^(2^(i+1))) ⋯ M(x^(2^(s-1))); row s is c.\nnoncomputable def Obs (s : ℕ) : Matrix (Fin (s + 1)) (Fin 12) (Polynomial ℤ) :=\n  Matrix.of fun i =>\n    Matrix.vecMul (fun j => Polynomial.C (cRow j))\n      (((List.range' i.val (s - i.val)).map Mx).prod)\n\n-- Equation (minors): p_i = (-1)^i det (O₁₂ with row i deleted).\nnoncomputable def minor (i : Fin 13) : Polynomial ℤ :=\n  (-1) ^ (i : ℕ) * ((Obs 12).submatrix i.succAbove id).det\n\n-- Theorem 1: independence of A₀..A₁₁ over ℚ(x) (stated with cleared denominators), the\n-- signed-minor relation with p_0 and p_12 nonzero, and least order 12 over ℚ[x] and ℚ(x).\ndef wishpool_target_prop : Prop :=\n  (∀ p : Fin 12 → Polynomial ℚ,\n      (∑ i, (p i : PowerSeries ℚ) * dil (2 ^ (i : ℕ))) = 0 → p = 0) ∧\n  ((∑ i : Fin 13,\n      (((minor i).map (Int.castRingHom ℚ) : Polynomial ℚ) : PowerSeries ℚ) *\n        dil (2 ^ (i : ℕ))) = 0 ∧\n    minor 0 ≠ 0 ∧ minor (Fin.last 12) ≠ 0) ∧\n  IsLeast {d : ℕ | ∃ p : Fin (d + 1) → Polynomial ℚ, p (Fin.last d) ≠ 0 ∧\n      (∑ i, (p i : PowerSeries ℚ) * dil (2 ^ (i : ℕ))) = 0} 12 ∧\n  IsLeast {d : ℕ | ∃ q : Fin (d + 1) → RatFunc ℚ, q (Fin.last d) ≠ 0 ∧\n      (∑ i, (q i : LaurentSeries ℚ) *\n        HahnSeries.ofPowerSeries ℤ ℚ (dil (2 ^ (i : ℕ)))) = 0} 12\n",
+   "target_sha256": "ee7c63673f4eb76adb876371e1c1e05f229fc6e4aaccb9a5a721e7a263248d1d",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ee7c63673f4eb76adb876371e1c1e05f229fc6e4aaccb9a5a721e7a263248d1d",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:55:02.375666170Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a=a_5$: $a(0)=0$, $a(1)=1$ and for $n\\ge1$, $a(2n)=a(n)$, $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$ and $2a(n)$ if $5\\mid a(n)$. $A(x)=\\sum a(n)x^n$, $A_i=A(x^{2^i})$. $M(x)=M_0+xM_1$ is the $12\\times12$ digit matrix pencil (slots: seed, blocks $B_0,\\dots,B_4$, final slot), $c$ sums the block first entries and the final slot. $O_s$ is the $(s+1)\\times12$ matrix with rows $cM(x^{2^i})\\cdots M(x^{2^{s-1}})$ for $i<s$ and last row $c$. $p_i=(-1)^i\\det(O_{12}$ with row $i$ deleted$)$.",
+     "domains": "$n,i\\in\\mathbb N$; series in $\\mathbb Q((x))$; coefficients in $\\mathbb Q[x]$ or $\\mathbb Q(x)$; the minors $p_i$ lie in $\\mathbb Z[x]$.",
+     "quantifiers": "For all polynomial rows $(p_0,\\dots,p_{11})$ annihilating $A_0,\\dots,A_{11}$, the row is zero. The specific minors satisfy the thirteen-term relation. There is a relation of order 12, and none of smaller order, over $\\mathbb Q[x]$ and over $\\mathbb Q(x)$.",
+     "assumptions": "None beyond the definition of $a_5$.",
+     "conclusions": "$A_0,\\dots,A_{11}$ are linearly independent over $\\mathbb Q(x)$; $\\sum_{i=0}^{12}p_iA_i=0$ with $p_0\\ne0$ and $p_{12}\\ne0$; the least $d$ admitting $\\sum_{i\\le d}p_iA_i=0$ with $p_d\\ne0$ is 12, over $\\mathbb Q[x]$ and over $\\mathbb Q(x)$.",
+     "boundaries": "Order $d$ means the top coefficient $p_d$ is nonzero; $d=0$ is allowed in the set over which the minimum is taken. Lower coefficients may vanish in the minimality clause.",
+     "nonvacuity": "No hypotheses. The sequence is explicit, e.g. $a(11)=5$ and $a(23)=10$, and the manuscript checks $p_{12}(2)\\equiv65 \\pmod{101}$.",
+     "why_useful": "Answers the minimal-equation part of Ding's Question 5 for $a_5$: no 2-Mahler relation of order below 12 exists, even with coefficients of arbitrarily high degree.",
+     "prerequisites": "Ding's freezing rule (Lemma 8 and (10.4)); the digit system; Lemma 2 (independence of digit coordinates, after the degree reduction of Adamczewski–Faverjon Lemma 7.5); two determinant evaluations modulo 101."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The least order of a homogeneous two-Mahler equation for Ding's modulus-five sequence is twelve",
+     "statement": "Let $a=a_5$ be defined by $a(0)=0$, $a(1)=1$ and, for $n\\ge1$, $a(2n)=a(n)$, while $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$ and $a(2n+1)=2a(n)$ if $5\\mid a(n)$. Let $A(x)=\\sum_{n\\ge0}a(n)x^n$ and $A_i=A(x^{2^i})$. Use column vectors with 12 coordinates, in this order: a seed slot, five two-entry blocks labelled $r=0,1,2,3,4$, and a final slot. Write $E$ for the seed unit vector, $B_r(u,v)$ for the column with entries $(u,v)$ in block $r$, and $F(u)$ for the column with last entry $u$ (all other entries zero). The integer matrices $M_0,M_1$ are the linear maps given by $M_0E=E$, $M_1E=B_1(1,1)$; for $r\\ne4$, $M_0B_r(u,v)=B_{r+1}(u,u+v)$ and $M_1B_r(u,v)=B_{r/(1+r)}(u+v,v)$ (label computed modulo 5); $M_0B_4(u,v)=B_0(u,u+v)$, $M_1B_4(u,v)=F(u+v)$; $M_0F(u)=F(u)$, $M_1F(u)=F(2u)$. Let $M(x)=M_0+xM_1$, and let $c$ be the row vector that sums the first entries of the five blocks and the last slot. For $s\\ge0$, let $O_s(x)$ be the $(s+1)\\times12$ matrix whose row $i<s$ (rows numbered from 0) is $cM(x^{2^i})M(x^{2^{i+1}})\\cdots M(x^{2^{s-1}})$ and whose row $s$ is $c$. Let $p_i(x)=(-1)^i\\det O_{12}^{\\widehat i}(x)\\in\\mathbb Z[x]$, where $O_{12}^{\\widehat i}$ is $O_{12}$ with row $i$ deleted. Then: (1) $A_0,\\dots,A_{11}$ are linearly independent over $\\mathbb Q(x)$; (2) $\\sum_{i=0}^{12}p_i(x)A_i=0$, with $p_0\\ne0$ and $p_{12}\\ne0$; (3) the least $d\\ge0$ for which there is a relation $\\sum_{i=0}^{d}q_iA_i=0$ with $q_d\\ne0$ is $12$, both when the $q_i$ are taken in $\\mathbb Q[x]$ and when they are taken in $\\mathbb Q(x)$.",
+     "motivation": "Ding's indicator sequence changes the Stern recurrence as soon as a term is divisible by the modulus, and Ding's Question 5 asks for the minimal 2-Mahler equations of the resulting generating functions. A scalar equation may use coefficients of arbitrarily high degree in $x$, so the rank of the sequence's 2-kernel does not by itself settle the least order.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers the minimal-equation part, for $a_5$, of Question 5 of Yubo Ding (arXiv:2612.17056v2, §13), which Ding lists among the problems that remain open. The sequence and its freezing rule are Ding's.",
+     "contribution": "The proof encodes the sequence by a 12-dimensional digit system and shows that its coordinates satisfy no polynomial relation, using a degree reduction (the binary case of Adamczewski and Faverjon) and an exact determinant. A determinant evaluated modulo 101 shows that the first twelve dilations recover all twelve coordinates, and signed maximal minors of $O_{12}$ give the thirteen-term equation."
+    },
+    "zh": {
+     "title": "Ding 模五序列的齐次 2-Mahler 方程的最小阶为十二",
+     "statement": "设 $a=a_5$ 由 $a(0)=0$、$a(1)=1$ 定义，且对 $n\\ge1$ 有 $a(2n)=a(n)$；当 $5\\nmid a(n)$ 时 $a(2n+1)=a(n)+a(n+1)$，当 $5\\mid a(n)$ 时 $a(2n+1)=2a(n)$。令 $A(x)=\\sum_{n\\ge0}a(n)x^n$，$A_i=A(x^{2^i})$。考虑 12 维列向量，坐标依次为：一个种子位、标号为 $r=0,1,2,3,4$ 的五个二元分块、以及一个末位。记 $E$ 为种子单位向量，$B_r(u,v)$ 为在第 $r$ 块中取 $(u,v)$ 的列向量，$F(u)$ 为末位取 $u$ 的列向量（其余分量均为零）。整数矩阵 $M_0,M_1$ 是由下列规则给出的线性映射：$M_0E=E$，$M_1E=B_1(1,1)$；当 $r\\ne4$ 时，$M_0B_r(u,v)=B_{r+1}(u,u+v)$，$M_1B_r(u,v)=B_{r/(1+r)}(u+v,v)$（标号按模 5 计算）；$M_0B_4(u,v)=B_0(u,u+v)$，$M_1B_4(u,v)=F(u+v)$；$M_0F(u)=F(u)$，$M_1F(u)=F(2u)$。令 $M(x)=M_0+xM_1$，令行向量 $c$ 表示对五个分块的第一分量与末位求和。对 $s\\ge0$，令 $O_s(x)$ 为 $(s+1)\\times12$ 矩阵：第 $i<s$ 行（行号从 0 起）为 $cM(x^{2^i})M(x^{2^{i+1}})\\cdots M(x^{2^{s-1}})$，第 $s$ 行为 $c$。令 $p_i(x)=(-1)^i\\det O_{12}^{\\widehat i}(x)\\in\\mathbb Z[x]$，其中 $O_{12}^{\\widehat i}$ 是从 $O_{12}$ 删去第 $i$ 行所得的矩阵。则：(1) $A_0,\\dots,A_{11}$ 在 $\\mathbb Q(x)$ 上线性无关；(2) $\\sum_{i=0}^{12}p_i(x)A_i=0$，且 $p_0\\ne0$、$p_{12}\\ne0$；(3) 使得存在满足 $q_d\\ne0$ 的关系 $\\sum_{i=0}^{d}q_iA_i=0$ 的最小 $d\\ge0$ 等于 $12$，无论系数 $q_i$ 取自 $\\mathbb Q[x]$ 还是 $\\mathbb Q(x)$ 均如此。",
+     "motivation": "Ding 的指示序列在某项被模数整除时即改变 Stern 递推，Ding 的问题 5 询问所得生成函数的极小 2-Mahler 方程。标量方程允许系数关于 $x$ 的次数任意高，因此仅凭该序列 2-核的秩并不能确定最小阶。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该结果就 $a_5$ 回答了 Yubo Ding 问题 5（arXiv:2612.17056v2，§13）中关于极小方程的部分；Ding 将该问题列为尚未解决的问题之一。该序列及其冻结规则出自 Ding。",
+     "contribution": "证明用一个 12 维数字系统刻画该序列，并利用降次方法（Adamczewski 与 Faverjon 的二进制情形）和一个精确行列式，证明其坐标之间不存在任何多项式关系。模 101 计算的行列式表明前十二个伸缩即可恢复全部十二个坐标，而 $O_{12}$ 的带号极大子式给出十三项方程。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "This is the main theorem; it rests on the independence lemma and requires determinant computations with polynomial matrices.",
+     "zh": "这是主定理；它依赖无关性引理，并需要对多项式矩阵做行列式计算。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-13f657321f192a60ad625382"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "a5 is the source recursion, and M0, M1 and cRow agree entry by entry with the digit-system table, including the block maps r -> r/(1+r) mod 5, B4 -> F and F(u) -> F(2u). Obs s and minor reproduce O_s and the signed minors of eq. (minors), and the four conjuncts state independence of A0..A11 (with cleared denominators), the thirteen-term relation with p_0 and p_12 nonzero, and least order 12 over both Q[x] and Q(x), which is exactly Theorem 1."
+   },
+   "provenance": {
+    "whole_key": "27d77ec6406876d2eaa11c93295d33d39ff34091560f889540f1d11ce1c37ceb",
+    "child_key": "8d07649bec4ed1ea9ad5ae787fe9076903ac842179012091d6000f3a1a680d09",
+    "whole_proposal_sha256": "d58a0ad234b8cb831040282b48bfe6904f45cddc783f41bebc20380aeddc35c3",
+    "whole_audit_sha256": "dcc8a29b0a444b05caf82e8477d100eec711828c78ed78a16e4bd621f477bed9",
+    "proposal_sha256": "f0b5f0322f801d140d38644fe53fcf8e407f369930d832c8806fd6d112e67427",
+    "audit_sha256": "ed5e9c9e518b1de9a577577507f9b06fa52650384b3911ba0b47208500fb786c"
+   }
+  },
+  {
+   "id": "direct-13f657321f192a60ad625382",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "78710b18fb07b323ed1be2515e7f04108dbd411a6ccb65a8fded94130c77da09",
+    "bytes": 12027,
+    "locator": "quote_1: bytes 5158..5374 sha256 87a04581113623100f9a4eed3b321d8242f0a11f8602a043ad67f9cadf9e160f; quote_2: bytes 3586..3766 sha256 72c4a33b8fc06e6da3a188605d64e5c8907693f174ec3fbd079e7c66a0f5cb04"
+   },
+   "lean": "import Mathlib\n\n-- Ding (10.1): a(0)=0, a(1)=1, a(2n)=a(n);\n-- a(2n+1)=a(n)+a(n+1) if 5 ∤ a(n), and 2a(n) if 5 ∣ a(n).\ndef a5 : ℕ → ℕ\n  | 0 => 0\n  | 1 => 1\n  | (k + 2) =>\n    if (k + 2) % 2 = 0 then a5 ((k + 2) / 2)\n    else if 5 ∣ a5 ((k + 2) / 2) then 2 * a5 ((k + 2) / 2)\n    else a5 ((k + 2) / 2) + a5 ((k + 2) / 2 + 1)\n  decreasing_by all_goals omega\n\n-- The seed, pair or divisible column v_n of \"The digit system\". For n > 0 and\n-- (u,v) = (a(n), a(n+1)): if 5 ∤ u, (u,v) sits in block r = v/u ∈ 𝔽₅ (indices 1+2r, 2+2r);\n-- if 5 ∣ u, u sits in the final slot (index 11). v_0 is the seed unit vector (index 0).\ndef vcol (n : ℕ) (k : Fin 12) : ℕ :=\n  if n = 0 then (if k.val = 0 then 1 else 0)\n  else if 5 ∣ a5 n then (if k.val = 11 then a5 n else 0)\n  else\n    let r : ℕ := ((a5 (n + 1) : ZMod 5) * (a5 n : ZMod 5)⁻¹).val\n    if k.val = 1 + 2 * r then a5 n\n    else if k.val = 2 + 2 * r then a5 (n + 1)\n    else 0\n\n-- Lemma 2: the twelve entries of ∑ₙ vₙ x^(h n) are independent over ℚ(x).\ndef wishpool_target_prop : Prop :=\n  ∀ h : ℕ, 1 ≤ h → ∀ p : Fin 12 → Polynomial ℚ,\n    (∑ k, (p k : PowerSeries ℚ) *\n      PowerSeries.mk (fun m => if h ∣ m then (vcol (m / h) k : ℚ) else 0)) = 0 →\n    p = 0\n",
+   "target_sha256": "cf8f1695088e1102e731234bbad1749eac3e0fcbd16f25d3e0b8b15fe611565e",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cf8f1695088e1102e731234bbad1749eac3e0fcbd16f25d3e0b8b15fe611565e",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:55:12.804154794Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a=a_5$: $a(0)=0$, $a(1)=1$, $a(2n)=a(n)$, $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$, else $2a(n)$. $v_n\\in\\mathbb Z^{12}$: $v_0$ is the seed unit vector; for $n>0$ with $(u,v)=(a(n),a(n+1))$, if $5\\nmid u$ the pair sits in block $r=v/u\\in\\mathbb F_5$, if $5\\mid u$ then $u$ sits in the final slot; other entries are zero.",
+     "domains": "$n\\in\\mathbb N$, $h$ a positive integer, twelve coefficients in $\\mathbb Q(x)$.",
+     "quantifiers": "For every $h\\ge1$, for every row of twelve rational functions annihilating $\\sum_n v_nx^{hn}$, the row is zero.",
+     "assumptions": "$h\\ge1$.",
+     "conclusions": "The twelve entries of $\\sum_{n\\ge0}v_nx^{hn}$ are linearly independent over $\\mathbb Q(x)$.",
+     "boundaries": "$h=1$ included; $h=0$ excluded. Only the block labels are computed modulo 5; entries are integers.",
+     "nonvacuity": "$h=1$ is an instance; the manuscript proves it with a $24\\times24$ matrix of determinant $976562500$.",
+     "why_useful": "Excludes every polynomial relation among the digit coordinates, which gives the order lower bound in the main theorem.",
+     "prerequisites": "The digit system $V(x)=M(x)V(x^2)$, invertibility of $M(x)$, the degree reduction of Adamczewski–Faverjon Lemma 7.5, and an exact determinant."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The twelve digit coordinate series are linearly independent under every dilation",
+     "statement": "Let $a=a_5$ be defined by $a(0)=0$, $a(1)=1$ and, for $n\\ge1$, $a(2n)=a(n)$, while $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$ and $a(2n+1)=2a(n)$ if $5\\mid a(n)$. Define columns $v_n\\in\\mathbb Z^{12}$ with coordinates: a seed slot, five two-entry blocks labelled $r\\in\\mathbb F_5=\\{0,1,2,3,4\\}$, and a final slot. Let $v_0$ be the seed unit vector. For $n>0$ put $(u,w)=(a(n),a(n+1))$: if $5\\nmid u$, place $(u,w)$ in the block labelled $r=w/u\\in\\mathbb F_5$; if $5\\mid u$, put $u$ in the final slot; all other entries are zero. (Only the labels are computed modulo 5.) Then for every integer $h\\ge1$, the twelve entries of $\\sum_{n\\ge0}v_nx^{hn}$ are linearly independent over $\\mathbb Q(x)$.",
+     "motivation": "The columns encode Ding's freezing rule through the slope of consecutive terms modulo five. Excluding every polynomial relation among these coordinates is the step that yields the lower bound on the order of the Mahler equation.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The degree reduction is the binary case of Lemma 7.5 of Adamczewski and Faverjon (2017); the freezing rule is Ding's.",
+     "contribution": "The series $V(x)=\\sum v_nx^n$ satisfies $V(x)=M(x)V(x^2)$ with $M(x)$ invertible, so a polynomial relation of minimal degree can be reduced to degree at most one. A $24\\times24$ matrix with determinant $976562500$ excludes such a relation, and separating exponents modulo $h$ handles general $h$."
+    },
+    "zh": {
+     "title": "十二个数字坐标级数在任意伸缩下线性无关",
+     "statement": "设 $a=a_5$ 由 $a(0)=0$、$a(1)=1$ 定义，且对 $n\\ge1$ 有 $a(2n)=a(n)$；当 $5\\nmid a(n)$ 时 $a(2n+1)=a(n)+a(n+1)$，当 $5\\mid a(n)$ 时 $a(2n+1)=2a(n)$。定义列向量 $v_n\\in\\mathbb Z^{12}$，其坐标为：一个种子位、标号 $r\\in\\mathbb F_5=\\{0,1,2,3,4\\}$ 的五个二元分块、以及一个末位。令 $v_0$ 为种子单位向量。对 $n>0$，记 $(u,w)=(a(n),a(n+1))$：若 $5\\nmid u$，将 $(u,w)$ 放入标号为 $r=w/u\\in\\mathbb F_5$ 的分块；若 $5\\mid u$，将 $u$ 放入末位；其余分量均为零。（仅标号按模 5 计算。）则对每个整数 $h\\ge1$，$\\sum_{n\\ge0}v_nx^{hn}$ 的十二个分量在 $\\mathbb Q(x)$ 上线性无关。",
+     "motivation": "这些列向量通过相邻两项模五的斜率刻画 Ding 的冻结规则。排除这些坐标之间的一切多项式关系，正是得到 Mahler 方程阶数下界的关键步骤。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。降次方法是 Adamczewski 与 Faverjon（2017）引理 7.5 的二进制情形；冻结规则出自 Ding。",
+     "contribution": "级数 $V(x)=\\sum v_nx^n$ 满足 $V(x)=M(x)V(x^2)$ 且 $M(x)$ 可逆，故次数最小的多项式关系可降到至多一次。一个行列式为 $976562500$ 的 $24\\times24$ 矩阵排除了这种关系，再按指数模 $h$ 分离即可处理一般的 $h$。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is a self-contained statement about an explicit sequence, and the other results rest on it.",
+     "zh": "它是关于一个显式序列的自足命题，且其他结果以它为基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "vcol follows the seed, pair and divisible-column definition: the seed for n=0, a(n) in slot 11 when 5 divides a(n), and otherwise (a(n), a(n+1)) in the block indexed by a(n+1)/a(n) computed in ZMod 5. The statement quantifies over every h >= 1 and all twelve polynomial coefficients, which is equivalent to Lemma 2's independence over Q(x) after clearing denominators."
+   },
+   "provenance": {
+    "whole_key": "27d77ec6406876d2eaa11c93295d33d39ff34091560f889540f1d11ce1c37ceb",
+    "child_key": "46d68978ea87212970ba8f4c29d57f150a0ac868c2207d226e0853fee3c42b66",
+    "whole_proposal_sha256": "d58a0ad234b8cb831040282b48bfe6904f45cddc783f41bebc20380aeddc35c3",
+    "whole_audit_sha256": "dcc8a29b0a444b05caf82e8477d100eec711828c78ed78a16e4bd621f477bed9",
+    "proposal_sha256": "0748452c7646a3bd5e7163ddb10bfd05106254b372592f3aa6f24c4c4faff684",
+    "audit_sha256": "b2d1fa151fcb3fa2659951526e1007cb4268885bb24664c37dbe6af7b6f99c81"
+   }
+  },
+  {
+   "id": "direct-63b21752e92b6fb370e09bab",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "78710b18fb07b323ed1be2515e7f04108dbd411a6ccb65a8fded94130c77da09",
+    "bytes": 12027,
+    "locator": "quote_1: bytes 7980..8265 sha256 5ad5675f0e447d6fb2babf5b66b1d7b7b1719274c06e53dac2ccfd2a653bb985"
+   },
+   "lean": "import Mathlib\n\n-- Ding (10.1): a(0)=0, a(1)=1, a(2n)=a(n);\n-- a(2n+1)=a(n)+a(n+1) if 5 ∤ a(n), and 2a(n) if 5 ∣ a(n).\ndef a5 : ℕ → ℕ\n  | 0 => 0\n  | 1 => 1\n  | (k + 2) =>\n    if (k + 2) % 2 = 0 then a5 ((k + 2) / 2)\n    else if 5 ∣ a5 ((k + 2) / 2) then 2 * a5 ((k + 2) / 2)\n    else a5 ((k + 2) / 2) + a5 ((k + 2) / 2 + 1)\n  decreasing_by all_goals omega\n\n-- A(x^h) = ∑ₙ a(n) x^(h n) (used with h ≥ 1).\nnoncomputable def dil (h : ℕ) : PowerSeries ℚ :=\n  PowerSeries.mk fun m => if h ∣ m then (a5 (m / h) : ℚ) else 0\n\n-- Corollary 3: B_i = A(x^(h 2^i)), 0 ≤ i ≤ 12. Any twelve are independent over ℚ(x), and the\n-- relations over ℚ(x) on all thirteen form a line.\ndef wishpool_target_prop : Prop :=\n  ∀ h : ℕ, 1 ≤ h →\n    let B : Fin 13 → LaurentSeries ℚ := fun i =>\n      HahnSeries.ofPowerSeries ℤ ℚ (dil (h * 2 ^ (i : ℕ)))\n    (∀ j : Fin 13, ∀ q : Fin 13 → RatFunc ℚ, q j = 0 →\n      (∑ i, (q i : LaurentSeries ℚ) * B i) = 0 → q = 0) ∧\n    (∃ p : Fin 13 → RatFunc ℚ, p ≠ 0 ∧ (∑ i, (p i : LaurentSeries ℚ) * B i) = 0 ∧\n      ∀ q : Fin 13 → RatFunc ℚ, (∑ i, (q i : LaurentSeries ℚ) * B i) = 0 →\n        ∃ t : RatFunc ℚ, q = t • p)\n",
+   "target_sha256": "14c7b45a4247479eb46f023b48ce0e66a6bd44aff62cf4fec1dad832cb1d94db",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "14c7b45a4247479eb46f023b48ce0e66a6bd44aff62cf4fec1dad832cb1d94db",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:55:22.435976242Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a_5$: $a(0)=0$, $a(1)=1$, $a(2n)=a(n)$, $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$, else $2a(n)$. $B_i=\\sum_n a_5(n)x^{h2^in}$.",
+     "domains": "$h\\ge1$ integer, $0\\le i\\le12$, coefficients in $\\mathbb Q(x)$, series in $\\mathbb Q((x))$.",
+     "quantifiers": "For every $h\\ge1$: for every index $j$, any relation with zero coefficient at $j$ is trivial; there is a nonzero relation $p$ such that every relation is a $\\mathbb Q(x)$-multiple of $p$.",
+     "assumptions": "$h\\ge1$.",
+     "conclusions": "Any twelve of $B_0,\\dots,B_{12}$ are independent over $\\mathbb Q(x)$, and the space of relations on all thirteen is one-dimensional.",
+     "boundaries": "$h=1$ included. The zero relation is the multiple $t=0$.",
+     "nonvacuity": "$h=1$ is an instance; the thirteen signed minors at 2 modulo 101 are listed in the proof and are all nonzero.",
+     "why_useful": "Shows that every coefficient of the minimal equation is nonzero and that the equation is unique up to scaling, also after any substitution $x\\mapsto x^h$.",
+     "prerequisites": "The signed-minor relation of the main theorem, Lemma 2 (independence of digit coordinates) and thirteen determinant residues."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Every term of the thirteen-term relation is necessary, and the relation is unique up to scaling",
+     "statement": "Let $a=a_5$ be defined by $a(0)=0$, $a(1)=1$ and, for $n\\ge1$, $a(2n)=a(n)$, while $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$ and $a(2n+1)=2a(n)$ if $5\\mid a(n)$. Let $h\\ge1$ be an integer and $B_i=\\sum_{n\\ge0}a(n)x^{h2^in}$ for $0\\le i\\le12$. Then any twelve of $B_0,\\dots,B_{12}$ are linearly independent over $\\mathbb Q(x)$, and the relations over $\\mathbb Q(x)$ among all thirteen form a one-dimensional space: there is a nonzero relation of which every relation is a $\\mathbb Q(x)$-multiple.",
+     "motivation": "It shows that no coefficient of the minimal equation can vanish and that the equation is essentially unique, also after any substitution $x\\mapsto x^h$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The result concerns the sequence defined by Yubo Ding.",
+     "contribution": "The thirteen signed minors, evaluated at $x=2$ modulo 101, are all nonzero, so each maximal minor remains a nonzero polynomial after $x\\mapsto x^h$. Deleting any row then leaves an invertible matrix, and the independence of the digit coordinates gives the claim; the thirteen-term relation shows the relation space has dimension one."
+    },
+    "zh": {
+     "title": "十三项关系中每一项都不可缺少，且该关系在数乘意义下唯一",
+     "statement": "设 $a=a_5$ 由 $a(0)=0$、$a(1)=1$ 定义，且对 $n\\ge1$ 有 $a(2n)=a(n)$；当 $5\\nmid a(n)$ 时 $a(2n+1)=a(n)+a(n+1)$，当 $5\\mid a(n)$ 时 $a(2n+1)=2a(n)$。设整数 $h\\ge1$，对 $0\\le i\\le12$ 令 $B_i=\\sum_{n\\ge0}a(n)x^{h2^in}$。则 $B_0,\\dots,B_{12}$ 中任意十二个在 $\\mathbb Q(x)$ 上线性无关，且全部十三个之间在 $\\mathbb Q(x)$ 上的关系构成一维空间：存在一个非零关系，使得每个关系都是它的 $\\mathbb Q(x)$ 倍数。",
+     "motivation": "它表明极小方程的任何系数都不为零，且该方程本质上唯一，在任意代换 $x\\mapsto x^h$ 之后亦然。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该结果所涉序列由 Yubo Ding 定义。",
+     "contribution": "十三个带号子式在 $x=2$ 处模 101 的值均非零，因此每个极大子式在代换 $x\\mapsto x^h$ 后仍是非零多项式。删去任一行后得到可逆矩阵，再由数字坐标的无关性即得结论；十三项关系则说明关系空间是一维的。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It follows from the main relation and the independence lemma once thirteen determinant residues are checked.",
+     "zh": "在核验十三个行列式余数后，它可由主关系与无关性引理推出。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-92db15e4db3e7f52979d8374"
+     },
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-13f657321f192a60ad625382"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "B_i is A(x^(h 2^i)) for h >= 1 and 0 <= i <= 12, and the clause 'q j = 0 and relation implies q = 0' for every j is exactly independence of any twelve of the thirteen series. The existence of a nonzero relation p with every relation a RatFunc multiple of p is exactly uniqueness up to scaling in Corollary 3."
+   },
+   "provenance": {
+    "whole_key": "27d77ec6406876d2eaa11c93295d33d39ff34091560f889540f1d11ce1c37ceb",
+    "child_key": "6b6505f1d5efb5d98e37f02ea9334797eaa1dd3b0e93695ca68520f76ad68641",
+    "whole_proposal_sha256": "d58a0ad234b8cb831040282b48bfe6904f45cddc783f41bebc20380aeddc35c3",
+    "whole_audit_sha256": "dcc8a29b0a444b05caf82e8477d100eec711828c78ed78a16e4bd621f477bed9",
+    "proposal_sha256": "964181614970670c14295bb260b6cc2c1f81fde6587deae85607cb6b476b897b",
+    "audit_sha256": "20f0a3c568ccd4d7f4f541ac8ca07f25b1eaa204ef28723d96688ee0b19165fd"
+   }
+  },
+  {
+   "id": "direct-dfdd7b5e7366cdae66b87757",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "78710b18fb07b323ed1be2515e7f04108dbd411a6ccb65a8fded94130c77da09",
+    "bytes": 12027,
+    "locator": "quote_1: bytes 9198..9484 sha256 9ecaa011a4e5b831832d5e835703b31c29cc005fa98d087a6c6386f7ef1bf260"
+   },
+   "lean": "import Mathlib\n\n-- Ding (10.1): a(0)=0, a(1)=1, a(2n)=a(n);\n-- a(2n+1)=a(n)+a(n+1) if 5 ∤ a(n), and 2a(n) if 5 ∣ a(n).\ndef a5 : ℕ → ℕ\n  | 0 => 0\n  | 1 => 1\n  | (k + 2) =>\n    if (k + 2) % 2 = 0 then a5 ((k + 2) / 2)\n    else if 5 ∣ a5 ((k + 2) / 2) then 2 * a5 ((k + 2) / 2)\n    else a5 ((k + 2) / 2) + a5 ((k + 2) / 2 + 1)\n  decreasing_by all_goals omega\n\n-- A(x^h) = ∑ₙ a(n) x^(h n) (used with h ≥ 1).\nnoncomputable def dil (h : ℕ) : PowerSeries ℚ :=\n  PowerSeries.mk fun m => if h ∣ m then (a5 (m / h) : ℚ) else 0\n\n-- Corollary 4: for every nonzero right-hand side b ∈ ℚ(x) (in particular b = 1), the least\n-- order d of an equation ∑_{i ≤ d} q_i A(x^(2^i)) = b with q_d ≠ 0 is 11.\ndef wishpool_target_prop : Prop :=\n  ∀ b : RatFunc ℚ, b ≠ 0 →\n    IsLeast {d : ℕ | ∃ q : Fin (d + 1) → RatFunc ℚ, q (Fin.last d) ≠ 0 ∧\n      (∑ i, (q i : LaurentSeries ℚ) *\n        HahnSeries.ofPowerSeries ℤ ℚ (dil (2 ^ (i : ℕ)))) = (b : LaurentSeries ℚ)} 11\n",
+   "target_sha256": "ce2b5f23506e5197bf3e89f67cc0fdeca65b7462526ac25b7df81df907b89b57",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "ce2b5f23506e5197bf3e89f67cc0fdeca65b7462526ac25b7df81df907b89b57",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:55:30.970350387Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$a_5$: $a(0)=0$, $a(1)=1$, $a(2n)=a(n)$, $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$, else $2a(n)$. $A(x)=\\sum_n a_5(n)x^n$.",
+     "domains": "$d\\in\\mathbb N$, $q_i,b\\in\\mathbb Q(x)$, identities in $\\mathbb Q((x))$.",
+     "quantifiers": "For every nonzero $b\\in\\mathbb Q(x)$, 11 is the least $d$ for which there exist $q_0,\\dots,q_d$ with $q_d\\ne0$ and $\\sum q_iA(x^{2^i})=b$.",
+     "assumptions": "$b\\ne0$.",
+     "conclusions": "The least order with right-hand side $b$ is 11 (in particular for $b=1$).",
+     "boundaries": "$d=0$ is allowed among candidates; $b=0$ is excluded (the homogeneous order is 12).",
+     "nonvacuity": "$b=1$ is nonzero; the proof constructs an order-11 equation from the constant seed coordinate.",
+     "why_useful": "Determines the minimal inhomogeneous equation order, one less than the homogeneous order.",
+     "prerequisites": "Invertibility of $O_{11}$, the constancy of the seed coordinate, and the homogeneous lower bound 12."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "The least order of an inhomogeneous two-Mahler equation for Ding's modulus-five sequence is eleven",
+     "statement": "Let $a=a_5$ be defined by $a(0)=0$, $a(1)=1$ and, for $n\\ge1$, $a(2n)=a(n)$, while $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$ and $a(2n+1)=2a(n)$ if $5\\mid a(n)$. Let $A(x)=\\sum_{n\\ge0}a(n)x^n$, and let $b\\in\\mathbb Q(x)$ be nonzero. Then the least integer $d\\ge0$ for which there exist $q_0,\\dots,q_d\\in\\mathbb Q(x)$ with $q_d\\ne0$ and $\\sum_{i=0}^{d}q_i(x)A(x^{2^i})=b$ is $11$. In particular this holds for $b=1$.",
+     "motivation": "Allowing a nonzero rational right-hand side is the inhomogeneous version of the minimal-equation problem; here it lowers the minimal order by one compared with the homogeneous case.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. Adamczewski and Faverjon (2018) treat minimal inhomogeneous equations in general; the sequence is Ding's.",
+     "contribution": "The seed coordinate of the digit system is identically $1$, so inverting $O_{11}$, the matrix expressing $A(x),\\dots,A(x^{2^{11}})$ through the digit coordinates, writes $1$ in terms of these series. Conversely, subtracting an order-$d$ equation with right-hand side $1$ from its image under $x\\mapsto x^2$ gives a homogeneous equation of order $d+1$, so $d\\ge11$."
+    },
+    "zh": {
+     "title": "Ding 模五序列的非齐次 2-Mahler 方程的最小阶为十一",
+     "statement": "设 $a=a_5$ 由 $a(0)=0$、$a(1)=1$ 定义，且对 $n\\ge1$ 有 $a(2n)=a(n)$；当 $5\\nmid a(n)$ 时 $a(2n+1)=a(n)+a(n+1)$，当 $5\\mid a(n)$ 时 $a(2n+1)=2a(n)$。令 $A(x)=\\sum_{n\\ge0}a(n)x^n$，并设 $b\\in\\mathbb Q(x)$ 非零。则使得存在 $q_0,\\dots,q_d\\in\\mathbb Q(x)$ 满足 $q_d\\ne0$ 且 $\\sum_{i=0}^{d}q_i(x)A(x^{2^i})=b$ 的最小整数 $d\\ge0$ 等于 $11$。特别地，$b=1$ 时成立。",
+     "motivation": "允许非零有理函数作为右端，是极小方程问题的非齐次版本；在此情形下，最小阶比齐次情形低一阶。",
+     "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。Adamczewski 与 Faverjon（2018）研究了一般的极小非齐次方程；该序列出自 Ding。",
+     "contribution": "数字系统的种子坐标恒等于 $1$；矩阵 $O_{11}$ 将 $A(x),\\dots,A(x^{2^{11}})$ 用数字坐标表出，对其求逆即可用这些级数表出 $1$。反之，将右端为 $1$ 的 $d$ 阶方程与其在 $x\\mapsto x^2$ 下的像相减，得到 $d+1$ 阶齐次方程，故 $d\\ge11$。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It is a short deduction once the homogeneous order and the invertibility of the coordinate matrix are known.",
+     "zh": "在齐次阶与坐标矩阵的可逆性已知后，它是一个简短的推论。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-92db15e4db3e7f52979d8374"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "For every nonzero b in Q(x), IsLeast asserts that 11 is the minimum of the orders d >= 0 admitting coefficients with q_d nonzero and sum q_i A(x^(2^i)) = b. This covers both the b = 1 statement and the 'any prescribed nonzero right-hand side' sentence of Corollary 4, with no added or dropped hypothesis."
+   },
+   "provenance": {
+    "whole_key": "27d77ec6406876d2eaa11c93295d33d39ff34091560f889540f1d11ce1c37ceb",
+    "child_key": "12ded79ae09b5f9d2cac389d58cec14585b9c9c0e13923a85530bae727ce19ae",
+    "whole_proposal_sha256": "d58a0ad234b8cb831040282b48bfe6904f45cddc783f41bebc20380aeddc35c3",
+    "whole_audit_sha256": "dcc8a29b0a444b05caf82e8477d100eec711828c78ed78a16e4bd621f477bed9",
+    "proposal_sha256": "bb94b3c5ac3c0c24a49bd3f84167367381f46d729c6d0d02de6adfeccbf227fc",
+    "audit_sha256": "d744b53b410d66b079b5e7aae8cbf5fbe2433c72ae31648621633750a429dab2"
+   }
+  },
+  {
+   "id": "direct-7893280da208423446d32112",
+   "candidate": "c5",
+   "claims": [],
+   "kind": "open-question",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "78710b18fb07b323ed1be2515e7f04108dbd411a6ccb65a8fded94130c77da09",
+    "bytes": 12027,
+    "locator": "quote_1: bytes 1584..1852 sha256 754314953fce91ff0293445f45d9bff37d4ea1e2b7cb91ee2017d17dfe5b394d; quote_2: bytes 10973..11086 sha256 b0ef70579da78f2b161a4590c33cd26bb8b64027511b9e5177555eeb54525f7b"
+   },
+   "lean": "import Mathlib\n\n-- Ding (10.1): a(0)=0, a(1)=1, a(2n)=a(n);\n-- a(2n+1)=a(n)+a(n+1) if 5 ∤ a(n), and 2a(n) if 5 ∣ a(n).\ndef a5 : ℕ → ℕ\n  | 0 => 0\n  | 1 => 1\n  | (k + 2) =>\n    if (k + 2) % 2 = 0 then a5 ((k + 2) / 2)\n    else if 5 ∣ a5 ((k + 2) / 2) then 2 * a5 ((k + 2) / 2)\n    else a5 ((k + 2) / 2) + a5 ((k + 2) / 2 + 1)\n  decreasing_by all_goals omega\n\n-- Stern's diatomic sequence: the recurrence above without the modulus-five modification.\ndef stern : ℕ → ℕ\n  | 0 => 0\n  | 1 => 1\n  | (k + 2) =>\n    if (k + 2) % 2 = 0 then stern ((k + 2) / 2)\n    else stern ((k + 2) / 2) + stern ((k + 2) / 2 + 1)\n  decreasing_by all_goals omega\n\n-- Open part of Ding's Question 5 for a₅: the generating functions of a₅ and of the Stern\n-- sequence are algebraically independent over ℚ(x) (equivalently over ℚ[x]).\ndef wishpool_target_prop : Prop :=\n  AlgebraicIndependent (Polynomial ℚ)\n    ![PowerSeries.mk (fun n => (a5 n : ℚ)), PowerSeries.mk (fun n => (stern n : ℚ))]\n",
+   "target_sha256": "28db7505426199e365a45df274595949540a25431691036fb87dee4ec8b0a772",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "28db7505426199e365a45df274595949540a25431691036fb87dee4ec8b0a772",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:55:42.779983447Z"
+   },
+   "template": {
+    "role": "open_question",
+    "status": "open",
+    "fields": {
+     "definitions": "$a_5$: $a(0)=0$, $a(1)=1$, $a(2n)=a(n)$, $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$, else $2a(n)$. Stern sequence $s$: $s(0)=0$, $s(1)=1$, $s(2n)=s(n)$, $s(2n+1)=s(n)+s(n+1)$ (the standard diatomic sequence; the manuscript refers to it as the Stern recurrence that $a_5$ modifies).",
+     "domains": "Generating series in $\\mathbb Q[[x]]$; polynomial relations in two variables over $\\mathbb Q(x)$.",
+     "quantifiers": "For every polynomial $P(x,Y,Z)$: if $P(x,A(x),S(x))=0$ then $P=0$.",
+     "assumptions": "None.",
+     "conclusions": "Question: are $A(x)=\\sum a_5(n)x^n$ and $S(x)=\\sum s(n)x^n$ algebraically independent over $\\mathbb Q(x)$?",
+     "boundaries": "Independence over $\\mathbb Q(x)$ is the same as over $\\mathbb Q[x]$. It implies transcendence of each of $A$ and $S$. Only the case $m=5$ of Ding's question is covered.",
+     "nonvacuity": "No hypotheses; both series are explicit and nonzero since $a(1)=s(1)=1$.",
+     "why_useful": "This is the algebraic independence part of Ding's Question 5 for $a_5$, which the paper states lies outside its result.",
+     "prerequisites": "The paper's minimal equation for $A$; Mahler-method independence criteria from the literature."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Open question: are the generating functions of Ding's modulus-five sequence and of the Stern sequence algebraically independent?",
+     "statement": "Let $a=a_5$ be defined by $a(0)=0$, $a(1)=1$ and, for $n\\ge1$, $a(2n)=a(n)$, while $a(2n+1)=a(n)+a(n+1)$ if $5\\nmid a(n)$ and $a(2n+1)=2a(n)$ if $5\\mid a(n)$. Let $s$ be the Stern sequence: $s(0)=0$, $s(1)=1$, $s(2n)=s(n)$, $s(2n+1)=s(n)+s(n+1)$. Put $A(x)=\\sum_{n\\ge0}a(n)x^n$ and $S(x)=\\sum_{n\\ge0}s(n)x^n$. Question: are $A$ and $S$ algebraically independent over $\\mathbb Q(x)$, that is, does $P(x,A(x),S(x))=0$ for a polynomial $P(x,Y,Z)$ with rational coefficients force $P=0$?",
+     "motivation": "Ding's sequence is a modification of the Stern recurrence, so it is natural to ask whether its generating function is algebraically related to that of the Stern sequence. This is the algebraic independence part of Ding's Question 5, restricted to $a_5$.",
+     "credit": "Posed by Yubo Ding (arXiv:2612.17056v2, §13, item 5) as part of a question about several sequences; quoted by Haobo Ma and Wenlin Zhang, who do not settle this part.",
+     "contribution": "The paper determines the minimal 2-Mahler equation of $A$: homogeneous order 12, and order 11 with a nonzero rational right-hand side. It states that the algebraic independence part of Ding's question lies outside its result."
+    },
+    "zh": {
+     "title": "开放问题：Ding 模五序列与 Stern 序列的生成函数是否代数无关？",
+     "statement": "设 $a=a_5$ 由 $a(0)=0$、$a(1)=1$ 定义，且对 $n\\ge1$ 有 $a(2n)=a(n)$；当 $5\\nmid a(n)$ 时 $a(2n+1)=a(n)+a(n+1)$，当 $5\\mid a(n)$ 时 $a(2n+1)=2a(n)$。设 $s$ 为 Stern 序列：$s(0)=0$，$s(1)=1$，$s(2n)=s(n)$，$s(2n+1)=s(n)+s(n+1)$。令 $A(x)=\\sum_{n\\ge0}a(n)x^n$，$S(x)=\\sum_{n\\ge0}s(n)x^n$。问题：$A$ 与 $S$ 是否在 $\\mathbb Q(x)$ 上代数无关，即对有理系数多项式 $P(x,Y,Z)$，由 $P(x,A(x),S(x))=0$ 是否必有 $P=0$？",
+     "motivation": "Ding 的序列是对 Stern 递推的修改，因此自然要问其生成函数与 Stern 序列的生成函数之间是否存在代数关系。这是 Ding 问题 5 中代数无关性部分限制到 $a_5$ 的情形。",
+     "credit": "由 Yubo Ding 提出（arXiv:2612.17056v2，§13，第 5 项），是一个涉及多个序列的问题的一部分；Haobo Ma 与 Wenlin Zhang 引述了该问题，但未解决这一部分。",
+     "contribution": "该论文确定了 $A$ 的极小 2-Mahler 方程：齐次阶为 12，右端为非零有理函数时阶为 11。论文指出，Ding 问题中的代数无关性部分不在其结果范围内。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is not settled by the paper and needs independence methods beyond the order computation.",
+     "zh": "论文未解决该问题，且需要超出阶数计算的无关性方法。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The paper lists Ding's item among problems that remain open and says the transcendence and algebraic independence parts lie outside its result, so the status open_question is correct. AlgebraicIndependent over Polynomial Q of the generating series of a5 and of Stern's sequence is the natural positive form of the independence question for a_5, and it is not settled or made trivial by the encoding."
+   },
+   "provenance": {
+    "whole_key": "27d77ec6406876d2eaa11c93295d33d39ff34091560f889540f1d11ce1c37ceb",
+    "child_key": "69af55fde113f40d93d5491bbceefc31d651a527d4c5d185f3bf910bb8053915",
+    "whole_proposal_sha256": "d58a0ad234b8cb831040282b48bfe6904f45cddc783f41bebc20380aeddc35c3",
+    "whole_audit_sha256": "dcc8a29b0a444b05caf82e8477d100eec711828c78ed78a16e4bd621f477bed9",
+    "proposal_sha256": "819142b0c564b29f6384a613c305b3087d55bf72f2892a006b89b4585bc42fed",
+    "audit_sha256": "726ae1a654a709ec602d4d466b1cbf1388caaeccc976323cd0ed020441ffc2cd"
+   },
+   "source_form": "open-question"
+  }
+ ],
+ "withheld": [],
+ "excluded": [
+  {
+   "claims": [],
+   "title": "Transcendence of the a_5 generating function (Question 5)",
+   "reason": "trivial_specialization_of:c5"
+  },
+  {
+   "claims": [],
+   "title": "Question 5 for a_m with other m, b_2 and s_TM",
+   "reason": "source_incomplete: the manuscript does not define b_2, s_TM or the general a_m, so no faithful statement can be formed."
+  }
+ ]
+}

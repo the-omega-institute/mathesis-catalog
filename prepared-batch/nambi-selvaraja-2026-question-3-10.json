@@ -1,0 +1,189 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "nambi-selvaraja-2026-question-3-10",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25502939-delayed-failure-of-equality-of-symbolic-and-ordinary-powers-in-nambi-and",
+  "revision": "d7e24bb297a605f2ad6f9fbed212081b8b9139a4",
+  "tree": "e13ca681f2de84a86034eb517c2a75bc7fb22f4f"
+ },
+ "archive_sha256": "4d10f774bc30e53aeb2322bdc6e0cc492790136f9144df0094d8d5fc7edc1ca3",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 5774, \"sha256\": \"4d10f774bc30e53aeb2322bdc6e0cc492790136f9144df0094d8d5fc7edc1ca3\", \"url\": \"/api/v1/collected-papers/nambi-selvaraja-2026-question-3-10/files/source?version=1\"}, \"work\": \"nambi-selvaraja-2026-question-3-10\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-c82c32a29cd92125ab62a9ee",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "60be29a408e86bbc14c0aedad65ec76b1f31f444f957248b4f428723779ff00d",
+    "bytes": 12947,
+    "locator": "quote_1: bytes 3594..4326 sha256 a0c03731b6852572e02dfdec1536d35a2dbf2e2776601a9d1a7e98caa336bdc3"
+   },
+   "lean": "import Mathlib\n\nopen MvPolynomial\n\n-- B = ⊕_{k ≥ 0} S_{kr}, the r-th Veronese subring of S = K[u,v] (u = X 0, v = X 1),\n-- generated as a K-algebra by the forms of degree r.\nnoncomputable def veronese (K : Type) [Field K] (r : ℕ) :\n    Subalgebra K (MvPolynomial (Fin 2) K) :=\n  Algebra.adjoin K (homogeneousSubmodule (Fin 2) K r : Set (MvPolynomial (Fin 2) K))\n\n-- 𝔟 = ⊕_{k > 0} S_{kr}: the elements of B vanishing at the origin.\nnoncomputable def irrel (K : Type) [Field K] (r : ℕ) : Ideal (veronese K r) :=\n  RingHom.ker ((eval (0 : Fin 2 → K)).comp (veronese K r).val.toRingHom)\n\ninstance irrel_isPrime (K : Type) [Field K] (r : ℕ) : (irrel K r).IsPrime :=\n  RingHom.ker_isPrime _\n\n-- I^{(n)}: intersection of the contractions of I^n R_p over the minimal primes p of I\n-- (source, Section 1).\nnoncomputable def symbPow {A : Type} [CommRing A] (I : Ideal A) (n : ℕ) : Ideal A :=\n  ⨅ p : I.minimalPrimes,\n    haveI : (p : Ideal A).IsPrime := p.2.1.1\n    (Ideal.map (algebraMap A (Localization.AtPrime (p : Ideal A))) (I ^ n)).comap\n      (algebraMap A (Localization.AtPrime (p : Ideal A)))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (K : Type) [Field K] (r : ℕ), 3 ≤ r →\n  ∀ F L M : MvPolynomial (Fin 2) K,\n    F.IsHomogeneous (r - 1) → Squarefree F →\n    L.IsHomogeneous 1 → M.IsHomogeneous 1 → LinearIndependent K ![L, M] →\n    ¬ L ∣ F →\n  ∀ x a : veronese K r,\n    (x : MvPolynomial (Fin 2) K) = F * L → (a : MvPolynomial (Fin 2) K) = F * M →\n  -- R = B_𝔟 (any localization of B at 𝔟)\n  ∀ (R : Type) [CommRing R] [Algebra (veronese K r) R] [IsLocalization.AtPrime R (irrel K r)],\n  ∀ xR aR : R,\n    xR = algebraMap (veronese K r) R x →\n    aR = algebraMap (veronese K r) R a →\n  ∀ I : Ideal R, I = Ideal.span {xR, aR} →\n    -- R is a two-dimensional Cohen-Macaulay local domain\n    (IsDomain R ∧ IsLocalRing R ∧ IsNoetherianRing R ∧ ringKrullDim R = 2 ∧\n      (∃ y z : R, Ideal.span {y, z} ≠ ⊤ ∧ RingTheory.Sequence.IsRegular R [y, z])) ∧\n    -- I is radical of height one, prime if F is irreducible\n    I.IsRadical ∧ I.height = 1 ∧ (Irreducible F → I.IsPrime) ∧\n    -- (xR, aR) is a d-sequence (minimal generators and colon identities) with regular first term\n    (Submodule.spanFinrank I = 2 ∧\n      (∀ z : R, z * (xR * xR) = 0 ↔ z * xR = 0) ∧\n      (∀ z : R, z * (xR * aR) = 0 ↔ z * aR = 0) ∧\n      (∀ z : R, z * (aR * aR) ∈ Ideal.span {xR} ↔ z * aR ∈ Ideal.span {xR}) ∧\n      xR ∈ nonZeroDivisors R) ∧\n    -- symbolic powers, lengths and sharp containment\n    (∀ n q s : ℕ, 1 ≤ n → n = q * r + s → s < r →\n      (∀ G : veronese K r, (G : MvPolynomial (Fin 2) K) = F ^ (r * q) →\n        symbPow I n = Ideal.span {algebraMap (veronese K r) R G} * I ^ s) ∧\n      Module.length R\n          (↥(symbPow I n) ⧸ Submodule.comap (Submodule.subtype (symbPow I n)) (I ^ n))\n        = ((∑ j ∈ Finset.Icc 1 q, (n - r * j + 1) : ℕ) : ℕ∞) ∧\n      (∀ t : ℕ, 1 ≤ t → (symbPow I n ≤ I ^ t ↔ t ≤ n - q)))\n",
+   "target_sha256": "2340001f5809a395324194d4c8596a71c9cb07c4556929f1aa49eccdccb21ad1",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "2340001f5809a395324194d4c8596a71c9cb07c4556929f1aa49eccdccb21ad1",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T01:00:55.244627103Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$B=\\bigoplus_{k\\ge0}S_{kr}$ is the $r$th Veronese subring of $S=K[u,v]$, $\\mathfrak b=\\bigoplus_{k>0}S_{kr}$, $R=B_{\\mathfrak b}$. For a radical ideal $I$, $I^{(n)}$ is the intersection of the contractions of $I^nR_{\\mathfrak p}$ over the minimal primes $\\mathfrak p$ of $I$. A $d$-sequence $a_1,\\dots,a_m$ minimally generates its ideal and, with $\\mathfrak q_i=(a_1,\\dots,a_{i-1})$, satisfies $(\\mathfrak q_i:a_ia_j)=(\\mathfrak q_i:a_j)$ for $1\\le i\\le j\\le m$.",
+     "domains": "$K$ any field; $r$ an integer $\\ge3$; $F,L,M\\in K[u,v]$ forms; $n\\ge1$, $q\\ge0$, $0\\le s<r$ integers; $t\\ge1$ integer.",
+     "quantifiers": "For all $K$, all $r\\ge3$, all squarefree forms $F$ of degree $r-1$ and all bases $L,M$ of $S_1$ with $L\\nmid F$: the ring and ideal properties hold, and for all $n=qr+s\\ge1$ the formulas hold, and for all $t\\ge1$ the containment equivalence holds.",
+     "assumptions": "$r\\ge3$; $F$ a squarefree form of degree $r-1$; $L,M$ a basis of $S_1$; $L\\nmid F$. Irreducibility of $F$ is assumed only for the primality assertion.",
+     "conclusions": "$R$ is a two-dimensional Cohen-Macaulay local domain; $I=(FL,FM)R$ is radical of height one, prime if $F$ is irreducible; $FL,FM$ is a $d$-sequence with regular first term; $I^{(n)}=F^{rq}I^s$; $\\operatorname{length}_R(I^{(n)}/I^n)=\\sum_{j=1}^q(n-rj+1)$; $I^{(n)}\\subseteq I^t$ iff $t\\le n-q$.",
+     "boundaries": "$n\\ge1$ ($n=0$ not asserted). $s=0$ uses $I^0=R$. For $n<r$, $q=0$, the sum is empty and $I^{(n)}=I^n$. Containment includes the equality case $t=n-q$; $t\\ge1$ only.",
+     "nonvacuity": "The source's corollary gives an instance: $K=\\mathbb Q$, $F=u^{r-1}-2v^{r-1}$, $L=u$, $M=v$. The paragraph on the formalized case gives $r=3$, $F=uv$, $L=2u-v$, $M=v-u$.",
+     "why_useful": "Shows that equality of symbolic and ordinary powers can hold at exponents $1,\\dots,r-1$ and then fail, measures the discrepancy by its length, and gives the largest ordinary power containing $I^{(n)}$, namely $n-\\lfloor n/r\\rfloor$.",
+     "prerequisites": "Freeness of $B$ over $K[u^r,v^r]$; the description $(J^n)_{kr}$ of ordinary powers and $J^{(n)}=(F^n)S\\cap B$ (both proved in the paper); the radical-colon argument of Nambi-Selvaraja (before Lemma 3.7) for the $d$-sequence property."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Symbolic powers of a two-generated ideal in a Veronese ring: explicit formula, length of the discrepancy, and sharp containment",
+     "statement": "Let $K$ be a field, $r\\ge3$ an integer, $S=K[u,v]$, and $S_i$ the space of forms of degree $i$. Let $B=\\bigoplus_{k\\ge0}S_{kr}$ be the $r$th Veronese subring of $S$, $\\mathfrak b=\\bigoplus_{k>0}S_{kr}$, and $R=B_{\\mathfrak b}$. Let $F$ be a squarefree form of degree $r-1$ and $L,M$ a basis of $S_1$ with $L\\nmid F$. Let $I=(FL,FM)R$.\n\nFor a radical ideal $I$, the symbolic power $I^{(n)}$ is the intersection of the contractions of $I^nR_{\\mathfrak p}$ over the minimal primes $\\mathfrak p$ of $I$. A sequence $a_1,\\dots,a_m$ is a $d$-sequence if it minimally generates its ideal and, with $\\mathfrak q_i=(a_1,\\dots,a_{i-1})$, satisfies $(\\mathfrak q_i:a_ia_j)=(\\mathfrak q_i:a_j)$ for all $1\\le i\\le j\\le m$.\n\nThen:\n1. $R$ is a two-dimensional Cohen–Macaulay local domain.\n2. $I$ is a radical ideal of height one, and it is prime if $F$ is irreducible.\n3. $FL,FM$ is a $d$-sequence whose first term is regular (a non-zero-divisor).\n4. For every $n\\ge1$, written $n=qr+s$ with $q\\ge0$ and $0\\le s<r$ (and with $I^0=R$), $$I^{(n)}=F^{rq}I^s,\\qquad \\operatorname{length}_R\\big(I^{(n)}/I^n\\big)=\\sum_{j=1}^{q}(n-rj+1).$$\n5. For every such $n$ and every integer $t\\ge1$, $I^{(n)}\\subseteq I^t$ if and only if $t\\le n-q$.",
+     "motivation": "Nambi and Selvaraja's Question 3.10 asks whether, for a radical ideal in a Cohen–Macaulay ring generated by a $d$-sequence whose terms before the last form a regular sequence, one equality $I^{(n)}=I^n$ with $n\\ge2$ forces equality for all $n$. This family meets those hypotheses, and its symbolic powers can be computed completely: equality holds for $n<r$ and fails for $n\\ge r$. The length formula and the containment criterion measure the gap between symbolic and ordinary powers.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. The result extends the cubic example of Katzman, Schwede, Singh and Zhang (2013, Example 4.5). Related computations in Veronese rings are due to Singh (Example 4.2) and to Dao and Watanabe (proof of Proposition 4.5). The question it addresses is Question 3.10 of Nambi and Selvaraja.",
+     "contribution": "The proof describes the ordinary powers of $(FL,FM)B$ degree by degree and shows that the $n$th symbolic power consists of the elements of $B$ divisible by $F^n$. The two differ because ordinary products also impose a restriction on the degree. Comparing graded components gives the formula $I^{(n)}=F^{rq}I^s$ and the length count, and the form $F^nL^s$ shows that the containment bound $n-q$ is sharp. The $d$-sequence property follows from a radical-colon argument used by Nambi and Selvaraja."
+    },
+    "zh": {
+     "title": "Veronese 环中一个二元生成理想的符号幂：显式公式、差异的长度与最优包含关系",
+     "statement": "设 $K$ 为域，$r\\ge3$ 为整数，$S=K[u,v]$，$S_i$ 为 $i$ 次型构成的空间。令 $B=\\bigoplus_{k\\ge0}S_{kr}$ 为 $S$ 的第 $r$ 个 Veronese 子环，$\\mathfrak b=\\bigoplus_{k>0}S_{kr}$，$R=B_{\\mathfrak b}$。设 $F$ 是 $r-1$ 次无平方因子型，$L,M$ 是 $S_1$ 的一组基且 $L\\nmid F$。令 $I=(FL,FM)R$。\n\n对根理想 $I$，符号幂 $I^{(n)}$ 是对 $I$ 的所有极小素理想 $\\mathfrak p$ 取 $I^nR_{\\mathfrak p}$ 的收缩之交。序列 $a_1,\\dots,a_m$ 称为 $d$-序列，是指它极小生成其所生成的理想，且记 $\\mathfrak q_i=(a_1,\\dots,a_{i-1})$ 时，对所有 $1\\le i\\le j\\le m$ 有 $(\\mathfrak q_i:a_ia_j)=(\\mathfrak q_i:a_j)$。\n\n则：\n1. $R$ 是二维 Cohen–Macaulay 局部整环。\n2. $I$ 是高度为一的根理想；若 $F$ 不可约，则 $I$ 是素理想。\n3. $FL,FM$ 是 $d$-序列，且首项是正则元（非零因子）。\n4. 对每个 $n\\ge1$，记 $n=qr+s$，其中 $q\\ge0$，$0\\le s<r$（并约定 $I^0=R$），有 $$I^{(n)}=F^{rq}I^s,\\qquad \\operatorname{length}_R\\big(I^{(n)}/I^n\\big)=\\sum_{j=1}^{q}(n-rj+1).$$\n5. 对每个这样的 $n$ 和每个整数 $t\\ge1$，$I^{(n)}\\subseteq I^t$ 当且仅当 $t\\le n-q$。",
+     "motivation": "Nambi 与 Selvaraja 的问题 3.10 问：在 Cohen–Macaulay 环中，设根理想由一个 $d$-序列生成，且该序列除末项外构成正则序列，那么某个 $n\\ge2$ 处的等式 $I^{(n)}=I^n$ 是否迫使所有 $n$ 处都相等。本族例子满足这些假设，且其符号幂可以完全算出：当 $n<r$ 时相等，当 $n\\ge r$ 时不相等。长度公式与包含判别准则度量了符号幂与普通幂之间的差距。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。该结果推广了 Katzman、Schwede、Singh 和 Zhang 的三次例子（2013，例 4.5）。Veronese 环中的相关计算见 Singh（例 4.2）以及 Dao 和 Watanabe（命题 4.5 的证明）。所处理的问题是 Nambi 与 Selvaraja 的问题 3.10。",
+     "contribution": "证明逐次数描述 $(FL,FM)B$ 的普通幂，并证明第 $n$ 个符号幂由 $B$ 中被 $F^n$ 整除的元素组成。两者的差别在于普通乘积还对次数施加了限制。比较分次分量即得公式 $I^{(n)}=F^{rq}I^s$ 与长度计数，而型 $F^nL^s$ 表明包含关系中的界 $n-q$ 是最优的。$d$-序列性质由 Nambi 与 Selvaraja 使用过的根理想冒号论证得出。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is self-contained, rests on explicit degree-by-degree computations in two variables, and is the input to the other target.",
+     "zh": "它自成体系，依靠二元多项式中逐次数的显式计算，并且是另一目标的基础。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The Lean statement follows Theorem 1 faithfully. The algebra generated by the degree-r forms is the Veronese ring, R is any localization at the origin ideal, F, L and M carry exactly the source hypotheses, and `symbPow` is the Section 1 definition. The d-sequence conditions are the three colon identities for (1,1), (1,2), (2,2) together with minimal generation and regularity of x. Cohen-Macaulayness is dimension 2 plus a length-2 regular sequence, and F^{rq}I^s, the length sum and the containment t ≤ n-q are stated exactly; the natural-number subtractions are exact because rj ≤ qr ≤ n."
+   },
+   "provenance": {
+    "whole_key": "c67799944b947e49cefc82911b4b74ea1b9137870c7d728f5c445db8a552811d",
+    "child_key": "f3cf4b1eae183cd7945794aad238eebb5760af6db78941997c02ba020b6f319d",
+    "whole_proposal_sha256": "0e66dfa1791a834ce236c345c9a8670089d710ab28e1f033583dbe2f0e94584c",
+    "whole_audit_sha256": "76ea235e019d4c7610e9c4c7fd469c214884924a8227466fe8165f7093688073",
+    "proposal_sha256": "b8af973f7aa98d48ec8d5550f6670ae3623d0d55d736bb980ebd8524464c7abe",
+    "audit_sha256": "244902191dd1fd71987592ad0cfebcd24b900065a6d3f371d7c0596c42d42e5b"
+   }
+  },
+  {
+   "id": "direct-d70e104e95868dcd4a89ee87",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "60be29a408e86bbc14c0aedad65ec76b1f31f444f957248b4f428723779ff00d",
+    "bytes": 12947,
+    "locator": "quote_1: bytes 7134..7709 sha256 51592bc2501ff8cb3b55bddc2a65a28d93a6869d08e31268e15c34968b02ba46"
+   },
+   "lean": "import Mathlib\n\nopen MvPolynomial\n\n-- The r-th Veronese subring of ℚ[u,v] (u = X 0, v = X 1), generated by the forms of degree r.\nnoncomputable def veronese (r : ℕ) : Subalgebra ℚ (MvPolynomial (Fin 2) ℚ) :=\n  Algebra.adjoin ℚ (homogeneousSubmodule (Fin 2) ℚ r : Set (MvPolynomial (Fin 2) ℚ))\n\n-- The homogeneous maximal ideal: elements vanishing at the origin.\nnoncomputable def irrel (r : ℕ) : Ideal (veronese r) :=\n  RingHom.ker ((eval (0 : Fin 2 → ℚ)).comp (veronese r).val.toRingHom)\n\ninstance irrel_isPrime (r : ℕ) : (irrel r).IsPrime :=\n  RingHom.ker_isPrime _\n\n-- I^{(n)}: intersection of the contractions of I^n R_p over the minimal primes p of I\n-- (source, Section 1).\nnoncomputable def symbPow {A : Type} [CommRing A] (I : Ideal A) (n : ℕ) : Ideal A :=\n  ⨅ p : I.minimalPrimes,\n    haveI : (p : Ideal A).IsPrime := p.2.1.1\n    (Ideal.map (algebraMap A (Localization.AtPrime (p : Ideal A))) (I ^ n)).comap\n      (algebraMap A (Localization.AtPrime (p : Ideal A)))\n\n-- A(I) for an m-generated ideal, here m = 2 (source, Section 1): nonminimal primes over I of\n-- height 2 at which I still needs 2 generators.\ndef ASet {A : Type} [CommRing A] (I : Ideal A) : Set (Ideal A) :=\n  {p | ∃ hp : p.IsPrime, I ≤ p ∧ p ∉ I.minimalPrimes ∧ p.height = 2 ∧\n    haveI := hp\n    Submodule.spanFinrank (Ideal.map (algebraMap A (Localization.AtPrime p)) I) = 2}\n\ndef wishpool_target_prop : Prop :=\n  ∀ r : ℕ, 3 ≤ r →\n  ∀ F : MvPolynomial (Fin 2) ℚ, F = X 0 ^ (r - 1) - 2 * X 1 ^ (r - 1) →\n  ∀ x a : veronese r,\n    (x : MvPolynomial (Fin 2) ℚ) = F * X 0 → (a : MvPolynomial (Fin 2) ℚ) = F * X 1 →\n  -- R is the localization of the Veronese ring at its homogeneous maximal ideal\n  ∀ (R : Type) [CommRing R] [IsLocalRing R] [Algebra (veronese r) R]\n    [IsLocalization.AtPrime R (irrel r)],\n  ∀ xR aR : R,\n    xR = algebraMap (veronese r) R x →\n    aR = algebraMap (veronese r) R a →\n  ∀ I : Ideal R, I = Ideal.span {xR, aR} →\n    -- I is a height-one prime\n    I.IsPrime ∧ I.height = 1 ∧\n    -- generated by a d-sequence with regular first term\n    (Submodule.spanFinrank I = 2 ∧\n      (∀ z : R, z * (xR * xR) = 0 ↔ z * xR = 0) ∧\n      (∀ z : R, z * (xR * aR) = 0 ↔ z * aR = 0) ∧\n      (∀ z : R, z * (aR * aR) ∈ Ideal.span {xR} ↔ z * aR ∈ Ideal.span {xR}) ∧\n      xR ∈ nonZeroDivisors R) ∧\n    -- A(I) = {m}\n    ASet I = {IsLocalRing.maximalIdeal R} ∧\n    -- equality of powers exactly below r, and m associated exactly from r on\n    (∀ n : ℕ, 1 ≤ n →\n      (symbPow I n = I ^ n ↔ n < r) ∧\n      (IsLocalRing.maximalIdeal R ∈ associatedPrimes R (R ⧸ I ^ n) ↔ r ≤ n)) ∧\n    -- I / I^2 is torsion-free over the domain R / I\n    (∀ c z : R, c ∉ I → z ∈ I → c * z ∈ I ^ 2 → z ∈ I ^ 2)\n",
+   "target_sha256": "5fec96e50bdde02f6d33bca11808a6d6a2dc2680e88cebc12bbe5953479b5ce2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5fec96e50bdde02f6d33bca11808a6d6a2dc2680e88cebc12bbe5953479b5ce2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T01:01:04.238958936Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "$R$ is the $r$th Veronese subring of $\\mathbb Q[u,v]$ localized at its homogeneous maximal ideal $\\mathfrak m$. $I^{(n)}$ is the intersection of the contractions of $I^nR_{\\mathfrak p}$ over the minimal primes of $I$. $d$-sequence: minimal generators with $(\\mathfrak q_i:a_ia_j)=(\\mathfrak q_i:a_j)$ for $i\\le j$, $\\mathfrak q_i=(a_1,\\dots,a_{i-1})$. $A(I)$: primes $\\mathfrak p\\supseteq I$, not minimal over $I$, of height 2 with $\\mu(IR_{\\mathfrak p})=2$.",
+     "domains": "$r$ an integer $\\ge3$; $n$ an integer $\\ge1$; $F=u^{r-1}-2v^{r-1}\\in\\mathbb Q[u,v]$.",
+     "quantifiers": "For every $r\\ge3$: the properties of $I$ and $A(I)$ hold, and for every $n\\ge1$ both equivalences hold.",
+     "assumptions": "Only $r\\ge3$; the ring, $F$ and $I$ are explicit.",
+     "conclusions": "$I=(Fu,Fv)R$ is a height-one prime generated by a $d$-sequence with regular first term; $A(I)=\\{\\mathfrak m\\}$; for every $n\\ge1$, $I^{(n)}=I^n$ iff $n<r$, and $\\mathfrak m\\in\\operatorname{Ass}_R(R/I^n)$ iff $n\\ge r$; $I/I^2$ is torsion-free over $R/I$.",
+     "boundaries": "$n\\ge1$. The transition is exactly at $n=r$: equality for $n\\le r-1$, failure for all $n\\ge r$. $r\\ge3$ ensures at least equality at $n=2$.",
+     "nonvacuity": "The objects are explicit for every $r\\ge3$, for instance $r=3$, $F=u^2-2v^2$. The source proves $F$ irreducible by Eisenstein at 2.",
+     "why_useful": "Answers both parts of Nambi-Selvaraja Question 3.10 in the negative: even an arbitrarily long initial interval of equality does not suffice, and equality at some $n\\ge2$ does not force $A(I)$ to be empty (Remark 3.9(a)).",
+     "prerequisites": "The paper's main theorem with $L=u$, $M=v$; irreducibility of $F$ by Eisenstein; the finite-length argument relating $\\mathfrak m\\in\\operatorname{Ass}(R/I^n)$ to $I^{(n)}\\ne I^n$."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Negative answer to Question 3.10: a height-one prime whose symbolic and ordinary powers agree exactly below a chosen exponent",
+     "statement": "Let $r\\ge3$ be an integer, let $R$ be the $r$th Veronese subring of $\\mathbb Q[u,v]$ (generated by the forms of degree $r$) localized at its homogeneous maximal ideal $\\mathfrak m$, and put $F=u^{r-1}-2v^{r-1}$ and $I=(Fu,Fv)R$.\n\nHere $I^{(n)}$ is the intersection of the contractions of $I^nR_{\\mathfrak p}$ over the minimal primes $\\mathfrak p$ of $I$. A sequence $a_1,\\dots,a_m$ is a $d$-sequence if it minimally generates its ideal and $(\\mathfrak q_i:a_ia_j)=(\\mathfrak q_i:a_j)$ for $i\\le j$, where $\\mathfrak q_i=(a_1,\\dots,a_{i-1})$. $A(I)$ is the set of primes $\\mathfrak p\\supseteq I$, not minimal over $I$, of height $2$ such that $IR_{\\mathfrak p}$ needs exactly $2$ generators.\n\nThen:\n1. $I$ is a prime ideal of height one.\n2. $Fu,Fv$ is a $d$-sequence generating $I$, with regular first term.\n3. $A(I)=\\{\\mathfrak m\\}$.\n4. For every $n\\ge1$: $I^{(n)}=I^n$ if and only if $n<r$, and $\\mathfrak m\\in\\operatorname{Ass}_R(R/I^n)$ if and only if $n\\ge r$.\n5. The conormal module $I/I^2$ is torsion-free over $R/I$.",
+     "motivation": "Nambi and Selvaraja ask (Question 3.10): if $R$ is Cohen–Macaulay and $I$ is a radical ideal generated by a $d$-sequence $a_1,\\dots,a_m$ with $a_1,\\dots,a_{m-1}$ regular, does $I^{(n)}=I^n$ for some $n\\ge2$ imply equality for all $n$? Equivalently, does $A(I)\\subseteq\\operatorname{Ass}(R/I^2)$ hold without the Gorenstein hypothesis of their Theorem 3.8(3)? These examples show that even an arbitrarily long initial interval of equality is not enough.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, answering both parts of Nambi and Selvaraja's Question 3.10 in the negative. The paper notes that the cubic example of Katzman, Schwede, Singh and Zhang (2013, Example 4.5) already yields a negative answer implicitly.",
+     "contribution": "The polynomial $F$ is irreducible by Eisenstein's criterion at $2$, so the general Veronese theorem with $L=u$, $M=v$ applies. Its length formula is positive exactly when $n\\ge r$, which locates the first failure of equality and the first appearance of $\\mathfrak m$ as an associated prime. The general theorem also gives that $R$ is Cohen–Macaulay, so the hypotheses of the question are met. The examples also show that equality at some $n\\ge2$ does not force $A(I)$ to be empty."
+    },
+    "zh": {
+     "title": "问题 3.10 的否定回答：一个高度为一的素理想，其符号幂与普通幂恰在指定指数以下相等",
+     "statement": "设 $r\\ge3$ 为整数，$R$ 为 $\\mathbb Q[u,v]$ 的第 $r$ 个 Veronese 子环（由 $r$ 次型生成）在其齐次极大理想 $\\mathfrak m$ 处的局部化，令 $F=u^{r-1}-2v^{r-1}$，$I=(Fu,Fv)R$。\n\n这里 $I^{(n)}$ 是对 $I$ 的所有极小素理想 $\\mathfrak p$ 取 $I^nR_{\\mathfrak p}$ 的收缩之交。序列 $a_1,\\dots,a_m$ 称为 $d$-序列，是指它极小生成其所生成的理想，且对 $i\\le j$ 有 $(\\mathfrak q_i:a_ia_j)=(\\mathfrak q_i:a_j)$，其中 $\\mathfrak q_i=(a_1,\\dots,a_{i-1})$。$A(I)$ 是满足下列条件的素理想 $\\mathfrak p\\supseteq I$ 的集合：$\\mathfrak p$ 不是 $I$ 的极小素理想，高度为 $2$，且 $IR_{\\mathfrak p}$ 恰需 $2$ 个生成元。\n\n则：\n1. $I$ 是高度为一的素理想。\n2. $Fu,Fv$ 是生成 $I$ 的 $d$-序列，且首项是正则元。\n3. $A(I)=\\{\\mathfrak m\\}$。\n4. 对每个 $n\\ge1$：$I^{(n)}=I^n$ 当且仅当 $n<r$；$\\mathfrak m\\in\\operatorname{Ass}_R(R/I^n)$ 当且仅当 $n\\ge r$。\n5. 余法模 $I/I^2$ 在 $R/I$ 上无挠。",
+     "motivation": "Nambi 与 Selvaraja 提问（问题 3.10）：设 $R$ 是 Cohen–Macaulay 环，$I$ 是由 $d$-序列 $a_1,\\dots,a_m$ 生成的根理想，且 $a_1,\\dots,a_{m-1}$ 是正则序列；若某个 $n\\ge2$ 满足 $I^{(n)}=I^n$，是否对所有 $n$ 都相等？等价地，去掉其定理 3.8(3) 中的 Gorenstein 假设后，$A(I)\\subseteq\\operatorname{Ass}(R/I^2)$ 是否仍成立？这些例子表明，即使开头有任意长的一段指数都相等，也仍然不够。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，对 Nambi 与 Selvaraja 的问题 3.10 的两个部分均给出否定回答。论文指出，Katzman、Schwede、Singh 和 Zhang 的三次例子（2013，例 4.5）已经隐含地给出了否定回答。",
+     "contribution": "多项式 $F$ 由 $2$ 处的 Eisenstein 判别法知不可约，因此可取 $L=u$、$M=v$ 应用一般的 Veronese 定理。其中的长度公式恰在 $n\\ge r$ 时为正，从而确定了等式首次失效以及 $\\mathfrak m$ 首次成为伴随素理想的位置。一般定理还给出 $R$ 是 Cohen–Macaulay 环，故问题的假设得到满足。这些例子还表明，某个 $n\\ge2$ 处的相等并不迫使 $A(I)$ 为空集。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It answers the question by specializing the general theorem, with additional work on irreducibility, associated primes and torsion-freeness, so it is best attempted after that theorem.",
+     "zh": "它通过特化一般定理回答该问题，另需处理不可约性、伴随素理想与无挠性，因此宜在该定理之后进行。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-c82c32a29cd92125ab62a9ee"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Every clause of the Corollary appears: I is a height-one prime, the d-sequence with regular first term, `ASet I = {maximalIdeal R}`, both equivalences for all n ≥ 1, and torsion-freeness of I/I^2 written as `c ∉ I → z ∈ I → c * z ∈ I ^ 2 → z ∈ I ^ 2`. The objects F = u^{r-1} - 2v^{r-1}, x = Fu, a = Fv have degree r and so lie in the Veronese ring, which makes the hypotheses satisfiable. `ASet` matches the source's A(I) with m = 2, and Mathlib's associated primes agree with the usual ones over this Noetherian ring."
+   },
+   "provenance": {
+    "whole_key": "c67799944b947e49cefc82911b4b74ea1b9137870c7d728f5c445db8a552811d",
+    "child_key": "1425c67a417ad5eb8a6df2dc23091dcd333265eee9a7a74b66ca247c8e5926e8",
+    "whole_proposal_sha256": "0e66dfa1791a834ce236c345c9a8670089d710ab28e1f033583dbe2f0e94584c",
+    "whole_audit_sha256": "76ea235e019d4c7610e9c4c7fd469c214884924a8227466fe8165f7093688073",
+    "proposal_sha256": "255bc1460aaa1529fde42136cac4c4e98994726eea0a1713d1a549c219b2d8f7",
+    "audit_sha256": "fea648236f57c21986c2a87faa69acd6f586b61e36b4d92c752092a97a611706"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
