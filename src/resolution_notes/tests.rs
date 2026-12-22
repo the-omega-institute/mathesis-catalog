@@ -1,6 +1,36 @@
 use super::*;
 use std::io::{Cursor, Write};
 
+#[test]
+fn verified_orcid_is_preserved_and_bound_to_the_approved_byline() {
+    let input = submission(&event()).unwrap();
+    let (detail, mut m, mut grant) = example();
+    m["authors"][0]["orcid"] = json!("0000-0002-1825-0097");
+    assert!(record(&input, &detail, &m, Some(&grant)).is_err());
+    grant["authors"] = m["authors"].clone();
+    let receipt = record(&input, &detail, &m, Some(&grant)).unwrap();
+    assert_eq!(receipt["authors"], m["authors"]);
+    assert!(valid_orcid("0000-0002-1694-233X"));
+    let mut repeated = m.clone();
+    repeated["authors"]
+        .as_array_mut()
+        .unwrap()
+        .insert(1, m["authors"][0].clone());
+    grant["authors"] = repeated["authors"].clone();
+    assert!(record(&input, &detail, &repeated, Some(&grant)).is_err());
+    for bad in ["0000-0002-1825-0098", "not-an-id", "0000-0002-1825-009X"] {
+        m["authors"][0]["orcid"] = json!(bad);
+        grant["authors"] = m["authors"].clone();
+        assert!(record(&input, &detail, &m, Some(&grant)).is_err());
+    }
+    m["authors"][0] = json!({"name":"@contributor"});
+    grant["authors"] = m["authors"].clone();
+    record(&input, &detail, &m, Some(&grant)).unwrap();
+    m["authors"][1]["orcid"] = json!("0000-0002-1825-0097");
+    grant["authors"] = m["authors"].clone();
+    assert!(record(&input, &detail, &m, Some(&grant)).is_err());
+}
+
 fn event() -> Value {
     json!({"repository":{"full_name":REPO},"action":"opened","sender":{"id":22},
         "issue":{"number":42,"state":"open","title":"[lean4human-paper] L4H-Example",

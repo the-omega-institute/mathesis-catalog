@@ -66,6 +66,19 @@ fn text(v: &Value, max: usize) -> bool {
     v.as_str()
         .is_some_and(|s| !s.trim().is_empty() && s.len() <= max && !s.chars().any(char::is_control))
 }
+// ORCID uses ISO 7064 MOD 11-2. Identity and attribution are checked by
+// the submitting agent against public records and the approved author list.
+fn valid_orcid(id: &str) -> bool {
+    if !matches("^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$", id) {
+        return false;
+    }
+    let sum = id
+        .bytes()
+        .filter(u8::is_ascii_digit)
+        .take(15)
+        .fold(0, |acc, digit| (acc + digit - b'0') * 2 % 11);
+    id.as_bytes()[18] == b"0123456789X"[((12 - sum) % 11) as usize]
+}
 fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) -> Result<Value> {
     let id = &input.id;
     let a = &detail["acceptedSolution"];
@@ -107,12 +120,18 @@ fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) 
             && text(&m["abstract"], 20000)
             && text(&m["agent"], 80)
             && (2..=100).contains(&authors.len())
-            && authors.iter().all(|a| {
+            && authors.iter().enumerate().all(|(index, a)| {
                 text(&a["name"], 160)
                     && (a["affiliation"].is_null() || text(&a["affiliation"], 400))
+                    && (a["orcid"].is_null()
+                        || (index + 1 < authors.len()
+                            && valid_orcid(s(&a["orcid"]))
+                            && !authors[..index]
+                                .iter()
+                                .any(|prior| prior["orcid"] == a["orcid"])))
                     && a.as_object().is_some_and(|obj| {
                         obj.keys()
-                            .all(|k| matches!(k.as_str(), "name" | "affiliation"))
+                            .all(|k| matches!(k.as_str(), "name" | "affiliation" | "orcid"))
                     })
             })
             && !authors[..authors.len() - 1].iter().any(|a| {
