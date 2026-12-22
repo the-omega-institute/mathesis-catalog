@@ -48,6 +48,7 @@ struct Remote {
     fail_upload: bool,
     source_timeout: bool,
     source_readback: Option<Vec<u8>>,
+    draft_timeouts: Vec<&'static str>,
 }
 struct FakeRegistry {
     remote: Rc<RefCell<Remote>>,
@@ -200,7 +201,23 @@ impl Registry for FakeRegistry {
         Ok(response(json!({})))
     }
     fn file(&mut self, url: &str, _: usize) -> Result<Vec<u8>> {
-        let remote = self.remote.borrow();
+        let mut remote = self.remote.borrow_mut();
+        if remote
+            .draft_timeouts
+            .last()
+            .is_some_and(|name| url == format!("{BUCKET}/{name}"))
+        {
+            remote.draft_timeouts.pop();
+            return Err(Error::Http {
+                service: "Zenodo".into(),
+                method: "GET".into(),
+                path: url.into(),
+                status: 504,
+                code: None,
+                field: None,
+                diagnostic: String::new(),
+            });
+        }
         let id = *remote.deposits.keys().max().unwrap();
         remote
             .files
@@ -776,6 +793,39 @@ fn resolution_timeout_without_a_readable_file_resumes_the_original_draft() {
 }
 
 #[test]
+fn resolution_restart_rereads_only_one_timed_out_draft_file() {
+    let (mut registry, source, mut store) = setup();
+    let id = resolution_source(&source);
+    // Zenodo already stored the source but both the PUT and its readback time out.
+    registry.remote.borrow_mut().source_timeout = true;
+    registry.remote.borrow_mut().draft_timeouts = vec!["source.archive"; 2];
+    let pending = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(pending["status"], "uncertain");
+    assert_eq!(registry.remote.borrow().publishes, 0);
+
+    // On restart, first the PDF and then the source time out. Only one extra
+    // GET is allowed across the whole draft, regardless of file count.
+    registry.remote.borrow_mut().draft_timeouts = vec!["source.archive", "paper.pdf"];
+    let error = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap_err();
+    assert!(
+        matches!(error, Error::Http { status: 504, path, .. } if path.ends_with("/source.archive"))
+    );
+    assert_eq!(registry.remote.borrow().publishes, 0);
+
+    registry.remote.borrow_mut().draft_timeouts = vec!["paper.pdf"];
+    let report = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(report["status"], "verified");
+    let remote = registry.remote.borrow();
+    assert_eq!(
+        (remote.creates, remote.uploads, remote.publishes),
+        (1, 3, 1)
+    );
+    let original = &store.jobs.values().next().unwrap()["steps"]["upload-source.archive"];
+    assert_eq!(original["receipt"]["status"], 504);
+    assert_eq!(original["status"], "recovered");
+}
+
+#[test]
 fn resolution_source_timeout_with_wrong_bytes_stays_pending() {
     let (mut registry, source, mut store) = setup();
     let id = resolution_source(&source);
@@ -783,8 +833,11 @@ fn resolution_source_timeout_with_wrong_bytes_stays_pending() {
     different[0] ^= 1;
     registry.remote.borrow_mut().source_timeout = true;
     registry.remote.borrow_mut().source_readback = Some(different);
+    registry.remote.borrow_mut().draft_timeouts = vec!["source.archive"];
     let report = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
     assert_eq!(report["status"], "uncertain");
+    let error = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap_err();
+    assert!(error.to_string().contains("uncertain draft upload differs"));
     let remote = registry.remote.borrow();
     assert_eq!(
         (remote.creates, remote.uploads, remote.publishes),
