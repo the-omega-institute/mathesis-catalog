@@ -1,4 +1,4 @@
-//! Retain a paper's immutable Pages client when only catalog outputs changed.
+//! Retain a paper's immutable Pages client across catalog data changes.
 //! GitHub's complete Git objects authenticate equality; a paper cannot assert it.
 use crate::{
     common::*,
@@ -70,6 +70,20 @@ fn tree_hash(children: &[(String, String, String, String)]) -> Result<String> {
     hash.update(format!("tree {}\0", bytes.len()).as_bytes());
     hash.update(&bytes);
     Ok(format!("{:x}", hash.finalize()))
+}
+
+// The minimal deploy-pages build omits the pipeline feature. These reviewed
+// inputs belong to the pipeline, never to the publisher's writable outputs.
+fn pipeline_data(path: &str, kind: &str, mode: &str) -> bool {
+    kind == "blob"
+        && mode == "100644"
+        && (matches!(
+            path,
+            "lean4human-editorial-titles.json" | "lean4human-editorial-text.json"
+        ) || path.split_once('/').is_some_and(|(dir, file)| {
+            dir == crate::paper_pipeline::whole::publication::bank::DIR
+                && matches(r"^[a-z0-9]+(-[a-z0-9]+)*\.json$", file)
+        }))
 }
 
 fn identity(value: &Value, expected: &str) -> Result<Identity> {
@@ -164,7 +178,11 @@ fn identity(value: &Value, expected: &str) -> Result<Identity> {
     }
     Ok(nodes
         .into_iter()
-        .filter(|(path, node)| node.0 != "tree" && !crate::publisher::catalog_managed(path))
+        .filter(|(path, (kind, mode, _))| {
+            kind != "tree"
+                && !crate::publisher::catalog_managed(path)
+                && !pipeline_data(path, kind, mode)
+        })
         .collect())
 }
 

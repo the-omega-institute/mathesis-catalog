@@ -162,12 +162,18 @@ fn two_data_only_catalog_cycles_preserve_original_paper_bytes_without_a_second_r
             "works.json",
             "repositories.json",
             "materials/work/materials.json",
+            "lean4human-editorial-titles.json",
+            "lean4human-editorial-text.json",
         ] {
             source.insert(
                 path.into(),
                 format!("generated catalog cycle {generation}\n").into_bytes(),
             );
         }
+        source.insert(
+            format!("prepared-batch/other-paper-{generation}.json"),
+            b"reviewed statement data".to_vec(),
+        );
         api.add(revision, &source);
     }
     let original = format!(" \n{}\n", String::from_utf8(lock(&first)).unwrap()).into_bytes();
@@ -218,6 +224,21 @@ fn two_data_only_catalog_cycles_preserve_original_paper_bytes_without_a_second_r
 }
 
 #[test]
+fn reviewed_inputs_are_not_publisher_outputs_or_executable_exceptions() {
+    for path in [
+        "lean4human-editorial-text.json",
+        "lean4human-editorial-titles.json",
+        "prepared-batch/another-paper-1.json",
+    ] {
+        assert!(!crate::publisher::catalog_managed(path));
+        assert!(pipeline_data(path, "blob", "100644"));
+        assert!(!pipeline_data(path, "blob", "100755"));
+        assert!(!pipeline_data(path, "blob", "120000"));
+        assert!(!pipeline_data(path, "commit", "160000"));
+    }
+}
+
+#[test]
 fn real_source_control_contract_and_mode_changes_cannot_retain_an_old_pin() {
     let old = "a".repeat(40);
     let compiled = env!("MATHESIS_CATALOG_CONTROL_REVISION");
@@ -228,6 +249,11 @@ fn real_source_control_contract_and_mode_changes_cannot_retain_an_old_pin() {
         "resources/policy.txt",
         "scripts/entry",
         "tests/check.rs",
+        "prepared-batch/nested/work.json",
+        "prepared-batch/run.rs",
+        "prepared-batch/.cargo.json",
+        "lean4human-editorial-settings.json",
+        "resources/lean4human-editorial-text.json",
         "executable-mode",
     ] {
         let mut api = Catalog::default();
@@ -523,11 +549,16 @@ fn actual_historical_catalog_git_objects_retain_the_same_client_across_two_data_
             Ok(self.lock.clone())
         }
     }
-    let original = lock("61414ca5339ebed9203a6737ba6693d2e640368c");
-    for compiled in [
-        "b6a69eeee82b83e0703f1cbdc7ddc35c5cb1d097",
-        "9c71eb8f78a92537ab1ac7f9a5cd6310fef2e65a",
+    let first = "61414ca5339ebed9203a6737ba6693d2e640368c";
+    let nadler = "b87308b042d8bcba0912aa02c528afa4d9efe7d8";
+    for (previous, compiled) in [
+        (first, "b6a69eeee82b83e0703f1cbdc7ddc35c5cb1d097"),
+        (first, "9c71eb8f78a92537ab1ac7f9a5cd6310fef2e65a"),
+        // Original Nadler lock and the two publisher checkouts in #366.
+        (nadler, "4d73b6e5fd36cba37b6df8536b206c3989be1c42"),
+        (nadler, "c916966533948b5db96253cee4b1f914cbb8bd2e"),
     ] {
+        let original = lock(previous);
         let mut api = ReadOnly {
             lock: original.clone(),
         };
