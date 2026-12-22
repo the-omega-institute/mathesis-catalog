@@ -1,0 +1,438 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "aceska-lort-ripperger-wilcher-two-node-ornaments",
+ "version": 1,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25502226-minimum-lengths-for-two-node-ornaments-answering-a-question-of-aceska-lort",
+  "revision": "99a55abd2872900da409231408296f3aab96f003",
+  "tree": "623f0568e392da679cbc461934f0917b0a57912d"
+ },
+ "archive_sha256": "17c60c8450171da5bdd0928406918a57a2d4ce6ce27aaec6238679cf94f0bf39",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7428, \"sha256\": \"17c60c8450171da5bdd0928406918a57a2d4ce6ce27aaec6238679cf94f0bf39\", \"url\": \"/api/v1/collected-papers/aceska-lort-ripperger-wilcher-two-node-ornaments/files/source?version=1\"}, \"work\": \"aceska-lort-ripperger-wilcher-two-node-ornaments\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-dca0c26b091143cda6832294",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "ec0fbcea0cf003bc115564f22a112ccb42ee48fc240105549a0f736438cb5f48",
+    "bytes": 12807,
+    "locator": "quote_1: bytes 3356..3551 sha256 508cbcf72ee59c623fe169e410dabb3c36cc162bcc5989065b53fd7479435ffc"
+   },
+   "lean": "import Mathlib\n\n-- DDMOG of order n (source: Section 1): finite simple oriented graph on vertices\n-- labelled 1..n (vertex = its label), arcs E (edgeless allowed), and at each vertex\n-- the sum of in-neighbour labels equals the sum of out-neighbour labels.\ndef ddmog (n : ℕ) (E : Finset (ℕ × ℕ)) : Prop :=\n  (∀ e ∈ E, e.1 ∈ Finset.Icc 1 n ∧ e.2 ∈ Finset.Icc 1 n ∧ e.1 ≠ e.2) ∧\n  (∀ e ∈ E, (e.2, e.1) ∉ E) ∧\n  ∀ v ∈ Finset.Icc 1 n,\n    ∑ e ∈ E.filter (fun e => e.2 = v), e.1 = ∑ e ∈ E.filter (fun e => e.1 = v), e.2\n\n-- cycle vertices (i, j): cycle i < q, position j < len i\ndef cycV (q : ℕ) (len : ℕ → ℕ) : Finset (ℕ × ℕ) :=\n  (Finset.range q).biUnion fun i => (Finset.range (len i)).image fun j => (i, j)\n\n-- internal weight: predecessor label minus successor label\ndef wt (len : ℕ → ℕ) (h : ℕ → ℕ → ℕ) (v : ℕ × ℕ) : ℤ :=\n  (h v.1 ((v.2 + len v.1 - 1) % len v.1) : ℤ) - (h v.1 ((v.2 + 1) % len v.1) : ℤ)\n\n-- two-node ornament with attachment magnitudes a < b: cycle vertices labelled\n-- bijectively by n+1..n+m, magnitudes of weights are exactly {a,b} ⊆ [1,n],\n-- and balance equation (eq:balance) holds for each magnitude.\ndef ornamentAB (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) (a b : ℕ) : Prop :=\n  (∀ i < q, 3 ≤ len i) ∧\n  Set.InjOn (fun v : ℕ × ℕ => h v.1 v.2) (cycV q len : Set (ℕ × ℕ)) ∧\n  (cycV q len).image (fun v => h v.1 v.2) = Finset.Icc (n + 1) (n + ∑ i ∈ Finset.range q, len i) ∧\n  1 ≤ a ∧ a < b ∧ b ≤ n ∧\n  (cycV q len).image (fun v => (wt len h v).natAbs) = {a, b} ∧\n  ∀ k ∈ ({a, b} : Finset ℕ),\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = (k : ℤ)), h v.1 v.2 =\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = -(k : ℤ)), h v.1 v.2\n\ndef ornament (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) : Prop :=\n  ∃ a b : ℕ, ornamentAB q len n h a b\n\ndef wishpool_target_prop : Prop :=\n  ∀ p : ℕ, 1 ≤ p →\n    IsLeast {L : ℕ | 3 ≤ L ∧ ∃ n E h, ddmog n E ∧ ornament p (fun _ => L) n h}\n      (if p = 1 then 8 else if (4 ∣ p ∨ (p % 2 = 1 ∧ 5 ≤ p)) then 3 else 4)\n",
+   "target_sha256": "35a3107c61f9b999f3f7a3c8e99e79c73926ab1510f7542618737382b4ee1449",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "35a3107c61f9b999f3f7a3c8e99e79c73926ab1510f7542618737382b4ee1449",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:53:10.828569410Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "DDMOG of order n: a finite simple oriented graph (no loops, no 2-cycles; edgeless allowed) whose vertices are labelled bijectively by 1,...,n such that at each vertex the sum of in-neighbour labels equals the sum of out-neighbour labels. p disjoint directed L-cycles are labelled bijectively by n+1,...,n+pL; the weight w(v) of a cycle vertex is its predecessor's label minus its successor's label; for w=k>0 an arc is drawn from v to base label k, for w=-k<0 the reverse arc. The result is a two-node ornament (unshifted weighted sum) precisely when the set of magnitudes |w(v)| consists of exactly two distinct integers in [1,n] and, for each magnitude k, the sum of labels h(v) over w(v)=k equals the sum over w(v)=-k. L_min(p) is the least L≥3 for which such a labelling exists on some finite DDMOG (any order n).",
+     "domains": "p ≥ 1 integer; L ≥ 3 integer; base order n a natural number chosen freely; labelling h a bijection from cycle vertices onto {n+1,...,n+pL}.",
+     "quantifiers": "For every integer p≥1: L_min(p) (a minimum over L≥3 of an existence over n, base graph and labelling) equals 8 if p=1, 3 if 4|p or (p odd and p≥5), and 4 if p=3 or p≡2 (mod 4).",
+     "assumptions": "None beyond p≥1 integer. Base graphs may be edgeless; connectivity is not required (source: 'We allow edgeless bases').",
+     "conclusions": "L_min(p)=8 for p=1; =3 for 4|p or p odd ≥5; =4 for p=3 or p≡2 mod 4. This includes that the least L exists in each case, i.e. the stated L admits a construction and no smaller L≥3 does.",
+     "boundaries": "p=1 gives 8 (no 3..7). p=3 gives 4 (triangles impossible). p=2 gives 4, p=4 gives 3. The cases cover all p≥1 exactly once.",
+     "nonvacuity": "Explicit instances in the paper: for 4|p take n=2 with consecutive triples and signs +,-,-,+; for p=1 an octagon at n=4 with offsets (1,2,3,6,7,8,5,4); for p≥2 squares at n=2; odd p≥5 from the midpoint balance (e.g. five triangles at n=10: 12+15+18=21+24).",
+     "why_useful": "Answers Question 1.10 of Aceska–Lort–Ripperger–Wilcher for s=2 completely.",
+     "prerequisites": "Cited constructions (Theorem 2.4/Figure 5 of the posing paper, Corollary 5.4 of the weighted-sum paper), parity argument on the cycle-label sum, midpoint balance Proposition (c2) for odd p."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Least common cycle length for a given number of cycles to form a two-node ornament",
+     "statement": "A difference distance magic oriented graph (DDMOG) of order $n$ is a finite simple oriented graph (no loops, no pair of opposite arcs; it may have no edges) whose vertices are labelled bijectively by $1,\\dots,n$ so that at every vertex the sum of the in-neighbour labels equals the sum of the out-neighbour labels. Take disjoint directed cycles, each of length at least 3, with $m$ vertices in total, and label their vertices bijectively by $n+1,\\dots,n+m$ with a labelling $h$. The weight $w(v)$ of a cycle vertex $v$ is the label of its predecessor minus the label of its successor. The cycles form a two-node ornament (by the unshifted weighted sum) when the magnitudes $|w(v)|$ take exactly two distinct values, both in $[1,n]$, and for each such value $k$ the sum of $h(v)$ over $w(v)=k$ equals the sum of $h(v)$ over $w(v)=-k$. The two values are the attachment labels (nodes). For an integer $p\\ge1$, let $L_{\\min}(p)$ be the least integer $L\\ge3$ for which $p$ disjoint directed $L$-cycles form a two-node ornament on some DDMOG of some order $n$. Then $L_{\\min}(p)$ exists and equals $8$ if $p=1$; equals $3$ if $4\\mid p$, or if $p$ is odd and $p\\ge5$; and equals $4$ if $p=3$ or $p\\equiv2\\pmod 4$.",
+     "motivation": "The paper studies minimality questions of Aceska, Lort, Ripperger and Wilcher on how disjoint directed cycles can be attached to a DDMOG as ornaments. Question 1.10 of their paper asks: given positive integers $p$ and $s$, what is the minimal $L$ such that $p$ disjoint directed $L$-cycles form an $s$-node ornament? This result treats $s=2$, where the crux is deciding which cycle counts admit triangles.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers, for two attachment nodes, Question 1.10 of Aceska, Lort, Ripperger and Wilcher (arXiv:2611.10196v1), and uses cycle constructions from that paper and from related work on difference distance magic labelings.",
+     "contribution": "For triangles the two magnitudes must be $a$ and $2a$, and balance reduces to a signed sum of triangle midpoint labels being zero. Explicit sign patterns and the odd-count analysis give triangles when $4\\mid p$ or $p\\ge5$ is odd, while a parity argument and the three-triangle obstruction rule them out in the other cases. Squares settle the remaining $p\\ge2$; for $p=1$ it is shown that at least eight vertices are needed, and an octagon attains this."
+    },
+    "zh": {
+     "title": "给定圈数构成两节点装饰所需的最小公共圈长",
+     "statement": "阶为 $n$ 的差距离幻定向图（DDMOG）是一个有限简单定向图（无自环、无方向相反的弧对，允许没有边），其顶点与标号 $1,\\dots,n$ 一一对应，且在每个顶点处，入邻点标号之和等于出邻点标号之和。取若干不交的有向圈，每个长度至少为 3，顶点总数为 $m$，并用标号 $h$ 将圈上顶点一一标为 $n+1,\\dots,n+m$。圈顶点 $v$ 的权 $w(v)$ 定义为其前驱的标号减去其后继的标号。若权的绝对值 $|w(v)|$ 恰好取两个不同的值，且都在 $[1,n]$ 中，并且对其中每个值 $k$，满足 $w(v)=k$ 的顶点的 $h(v)$ 之和等于满足 $w(v)=-k$ 的顶点的 $h(v)$ 之和，则称这些圈（按不平移加权和）构成一个两节点装饰（two-node ornament）。这两个值称为附着标号（节点）。对整数 $p\\ge1$，令 $L_{\\min}(p)$ 为使得 $p$ 个不交的有向 $L$ 圈在某个阶为 $n$ 的 DDMOG 上构成两节点装饰的最小整数 $L\\ge3$。则 $L_{\\min}(p)$ 存在，且：当 $p=1$ 时等于 $8$；当 $4\\mid p$，或 $p$ 为奇数且 $p\\ge5$ 时等于 $3$；当 $p=3$ 或 $p\\equiv2\\pmod 4$ 时等于 $4$。",
+     "motivation": "本文研究 Aceska、Lort、Ripperger 和 Wilcher 提出的极小性问题：不交的有向圈如何作为装饰附着到 DDMOG 上。该文的问题 1.10 问：给定正整数 $p$ 和 $s$，使 $p$ 个不交的有向 $L$ 圈构成 $s$ 节点装饰的最小 $L$ 是多少？本结果处理 $s=2$ 的情形，关键在于判定哪些圈数允许使用三角形。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。它就两个附着节点的情形回答了 Aceska、Lort、Ripperger 和 Wilcher（arXiv:2611.10196v1）的问题 1.10，并使用了该文及差距离幻标号相关工作中的圈构造。",
+     "contribution": "对三角形而言，两个权的绝对值必为 $a$ 与 $2a$，平衡条件归结为三角形中点标号的带符号和为零。显式的符号模式与奇数情形的分析表明，当 $4\\mid p$ 或 $p\\ge5$ 为奇数时可用三角形；奇偶性论证和三个三角形的障碍则排除了其余情形。其余 $p\\ge2$ 的情形由四边形解决；对 $p=1$，证明至少需要八个顶点，而八边形达到此界。"
+    }
+   },
+   "selection": {
+    "priority": "deep",
+    "reason": {
+     "en": "It is the main classification and combines constructions for every residue case with impossibility arguments, including the analysis of odd numbers of triangles.",
+     "zh": "它是主要的分类定理，结合了各种情形的构造与不可能性论证，包括对奇数个三角形的分析。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-0a2c6ed87fdebe2d96af0d58"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "ddmog, the predecessor-minus-successor weight, the labels n+1..n+pL, exactly two magnitudes in [1,n] and the balance equation agree with Section 1 and eq:balance, and edgeless bases are allowed as in the source. IsLeast over L>=3, with existence over n, E and h, is exactly L_min(p), and the nested if gives 8, 3 and 4 on the source's three disjoint cases, including p=1, 2, 3 and 4."
+   },
+   "provenance": {
+    "whole_key": "4d13e11fda6e3dcf35507168eefce50424a8e8c10c8ecb8ce0cd85d39d09cf21",
+    "child_key": "53d7940d39a03d6f31e1c40103d8330e1c24f032cc2038872ef05b1f4e4a8adf",
+    "whole_proposal_sha256": "e99483464dbf11a2df59d8eef37d24cf6e75b54507717d6cf836ec20d1dc7e4b",
+    "whole_audit_sha256": "a338bf85f5608421181ee9ee422643f1ffb17ab4067105dc237315623f9bfcb0",
+    "proposal_sha256": "60e6ec3365c70254ac84f42eba8f527418543e8ab7fc4c9269d438dbc08050ff",
+    "audit_sha256": "902c33b8ca76bc37bbe05e7b68bbf61fb517cdaed205313eb5e323be965d5429"
+   }
+  },
+  {
+   "id": "direct-0a2c6ed87fdebe2d96af0d58",
+   "candidate": "c2",
+   "claims": [
+    "s2"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "ec0fbcea0cf003bc115564f22a112ccb42ee48fc240105549a0f736438cb5f48",
+    "bytes": 12807,
+    "locator": "quote_1: bytes 4938..5378 sha256 bf37afd5e6e5bdf8c3c33df20e414d76f1e46217fdd993c25db9c246e471648e"
+   },
+   "lean": "import Mathlib\n\n-- DDMOG of order n (source: Section 1): finite simple oriented graph on vertices\n-- labelled 1..n (vertex = its label), arcs E (edgeless allowed), and at each vertex\n-- the sum of in-neighbour labels equals the sum of out-neighbour labels.\ndef ddmog (n : ℕ) (E : Finset (ℕ × ℕ)) : Prop :=\n  (∀ e ∈ E, e.1 ∈ Finset.Icc 1 n ∧ e.2 ∈ Finset.Icc 1 n ∧ e.1 ≠ e.2) ∧\n  (∀ e ∈ E, (e.2, e.1) ∉ E) ∧\n  ∀ v ∈ Finset.Icc 1 n,\n    ∑ e ∈ E.filter (fun e => e.2 = v), e.1 = ∑ e ∈ E.filter (fun e => e.1 = v), e.2\n\n-- cycle vertices (i, j): cycle i < q, position j < len i\ndef cycV (q : ℕ) (len : ℕ → ℕ) : Finset (ℕ × ℕ) :=\n  (Finset.range q).biUnion fun i => (Finset.range (len i)).image fun j => (i, j)\n\n-- internal weight: predecessor label minus successor label\ndef wt (len : ℕ → ℕ) (h : ℕ → ℕ → ℕ) (v : ℕ × ℕ) : ℤ :=\n  (h v.1 ((v.2 + len v.1 - 1) % len v.1) : ℤ) - (h v.1 ((v.2 + 1) % len v.1) : ℤ)\n\n-- two-node ornament with attachment magnitudes a < b: cycle vertices labelled\n-- bijectively by n+1..n+m, magnitudes of weights are exactly {a,b} ⊆ [1,n],\n-- and balance equation (eq:balance) holds for each magnitude.\ndef ornamentAB (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) (a b : ℕ) : Prop :=\n  (∀ i < q, 3 ≤ len i) ∧\n  Set.InjOn (fun v : ℕ × ℕ => h v.1 v.2) (cycV q len : Set (ℕ × ℕ)) ∧\n  (cycV q len).image (fun v => h v.1 v.2) = Finset.Icc (n + 1) (n + ∑ i ∈ Finset.range q, len i) ∧\n  1 ≤ a ∧ a < b ∧ b ≤ n ∧\n  (cycV q len).image (fun v => (wt len h v).natAbs) = {a, b} ∧\n  ∀ k ∈ ({a, b} : Finset ℕ),\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = (k : ℤ)), h v.1 v.2 =\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = -(k : ℤ)), h v.1 v.2\n\ndef ornament (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) : Prop :=\n  ∃ a b : ℕ, ornamentAB q len n h a b\n\ndef wishpool_target_prop : Prop :=\n  ∀ r a : ℕ, 1 ≤ r → 1 ≤ a →\n    (∀ (n : ℕ) E h, ddmog n E → ornamentAB (2 * r + 1) (fun _ => 3) n h a (2 * a) →\n        a ∣ (2 * r + 1) ∧ 2 * a ≤ n ∧\n        (n : ℚ) ≤ 3 * (r : ℚ) ^ 2 - 2 - ((a : ℚ) ^ 2 - 1) / 2) ∧\n    (a ∣ (2 * r + 1) → (2 * a : ℚ) ≤ 3 * (r : ℚ) ^ 2 - 2 - ((a : ℚ) ^ 2 - 1) / 2 →\n      (∃ n : ℕ, (n : ℚ) = 3 * (r : ℚ) ^ 2 - 2 - ((a : ℚ) ^ 2 - 1) / 2 ∧\n          ∃ E h, ddmog n E ∧ ornamentAB (2 * r + 1) (fun _ => 3) n h a (2 * a)) ∧\n      (∀ n : ℕ, (n : ℚ) = 3 * (r : ℚ) ^ 2 - 2 - ((a : ℚ) ^ 2 - 1) / 2 →\n        ∀ h h' : ℕ → ℕ → ℕ,\n          ornamentAB (2 * r + 1) (fun _ => 3) n h a (2 * a) →\n          ornamentAB (2 * r + 1) (fun _ => 3) n h' a (2 * a) →\n          ((∀ i < 2 * r + 1, ∀ j < 3, ∀ i' < 2 * r + 1, ∀ j' < 3, h' i' j' = h i j →\n              h' i' ((j' + 1) % 3) = h i ((j + 1) % 3)) ∨\n           (∀ i < 2 * r + 1, ∀ j < 3, ∀ i' < 2 * r + 1, ∀ j' < 3, h' i' j' = h i j →\n              h' i' ((j' + 2) % 3) = h i ((j + 1) % 3)))))\n",
+   "target_sha256": "87a53b10cd8eeb560d54fc4830b3d20e543e830f77a95c0ce243ba6934673b39",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "87a53b10cd8eeb560d54fc4830b3d20e543e830f77a95c0ce243ba6934673b39",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:53:20.194125242Z"
+   },
+   "template": {
+    "role": "key_lemma",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Two-node ornament, DDMOG and weights as in c1. Attachment labels a,2a means the magnitude set of weights is exactly {a,2a}. N_a := 3r^2-2-(a^2-1)/2 (a rational number; an integer when a is odd, which holds whenever a|p with p odd).",
+     "domains": "r ≥ 1 and a ≥ 1 integers; n natural number (base order); p=2r+1; labelling h of the 3p triangle vertices bijectively by n+1,...,n+3p.",
+     "quantifiers": "For all integers r≥1, a≥1: (i) for all n, base graphs and labellings forming a two-node ornament of p=2r+1 triangles with attachment labels a,2a on order n: a|p and 2a ≤ n ≤ N_a. (ii) If a|p and N_a ≥ 2a: there is a valid ornament at n=N_a, and for n=N_a any two valid labellings agree on triples and cyclic orders up to permuting triangles and a global reversal.",
+     "assumptions": "p=2r+1 odd with r≥1; a positive integer. Part (ii) assumes a|p and N_a≥2a.",
+     "conclusions": "Necessity: a|p and 2a≤n≤N_a. Sharpness: N_a is attained when a|p and N_a≥2a. Uniqueness at n=N_a: the oriented triples (successor map on labels) coincide for any two valid labellings, or one is the reversal of the other.",
+     "boundaries": "n=2a (lower bound) allowed; n=N_a attained; N_a<2a (e.g. r=1, a=1: N_1=1) means no ornament exists and (ii) is not asserted.",
+     "nonvacuity": "For p=5 (r=2), a=1: N_1=10 and the ornament at n=10 has midpoints 12..., e.g. 12+15+18=21+24 (Corollary on translation); a=5 | 5 gives N_5=10-12<0 so no claim there.",
+     "why_useful": "Gives the exact maximal base order for triangle ornaments with prescribed labels, and with a=1 the 3r²−2 bound.",
+     "prerequisites": "Triangle structure (magnitudes a,2a with progression x-a,x,x+a), midpoint balance sum eps_i x_i=0, partition into blocks of 3a labels, extremal choice of the largest r midpoints."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Odd numbers of triangles with prescribed attachment labels: conditions, largest base order and uniqueness",
+     "statement": "A difference distance magic oriented graph (DDMOG) of order $n$ is a finite simple oriented graph (no loops, no pair of opposite arcs; it may have no edges) whose vertices are labelled bijectively by $1,\\dots,n$ so that at every vertex the sum of the in-neighbour labels equals the sum of the out-neighbour labels. Take disjoint directed cycles, each of length at least 3, with $m$ vertices in total, and label their vertices bijectively by $n+1,\\dots,n+m$ with a labelling $h$. The weight $w(v)$ of a cycle vertex $v$ is the label of its predecessor minus the label of its successor. The cycles form a two-node ornament (by the unshifted weighted sum) when the magnitudes $|w(v)|$ take exactly two distinct values, both in $[1,n]$, and for each such value $k$ the sum of $h(v)$ over $w(v)=k$ equals the sum of $h(v)$ over $w(v)=-k$. The two values are the attachment labels (nodes). Let $p=2r+1$ with $r\\ge1$, let $a$ be a positive integer, and set $N_a=3r^2-2-\\frac{a^2-1}{2}$. (i) If $p$ disjoint directed triangles form a two-node ornament with attachment labels exactly $a,2a$ on a DDMOG of order $n$, then $a\\mid p$ and $2a\\le n\\le N_a$. (ii) If $a\\mid p$ and $N_a\\ge 2a$, then such an ornament exists at order $N_a$, and at that order the triples of labels and their cyclic orders are unique up to permuting the triangles and reversing all of them simultaneously.",
+     "motivation": "The paper studies minimality questions of Aceska, Lort, Ripperger and Wilcher on how disjoint directed cycles can be attached to a DDMOG as ornaments. In a triangle ornament the two attachment labels are forced to be of the form $a,2a$. For odd numbers of triangles one must keep track of the base order $n$, and this statement determines how large it can be for each $a$.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, as a step in their answer to Question 1.10 of Aceska, Lort, Ripperger and Wilcher.",
+     "contribution": "The labels of each triangle form a progression with step $a$, which forces $a\\mid p$ and determines the partition into triples. Balance becomes a signed sum of midpoints equal to zero, so the smaller sign class, with at most $r$ triangles, must carry half of the total label sum. Comparing this with the largest possible sum of $r$ triples gives the bound, and the equality case gives existence and uniqueness."
+    },
+    "zh": {
+     "title": "给定附着标号的奇数个三角形：必要条件、最大底图阶数与唯一性",
+     "statement": "阶为 $n$ 的差距离幻定向图（DDMOG）是一个有限简单定向图（无自环、无方向相反的弧对，允许没有边），其顶点与标号 $1,\\dots,n$ 一一对应，且在每个顶点处，入邻点标号之和等于出邻点标号之和。取若干不交的有向圈，每个长度至少为 3，顶点总数为 $m$，并用标号 $h$ 将圈上顶点一一标为 $n+1,\\dots,n+m$。圈顶点 $v$ 的权 $w(v)$ 定义为其前驱的标号减去其后继的标号。若权的绝对值 $|w(v)|$ 恰好取两个不同的值，且都在 $[1,n]$ 中，并且对其中每个值 $k$，满足 $w(v)=k$ 的顶点的 $h(v)$ 之和等于满足 $w(v)=-k$ 的顶点的 $h(v)$ 之和，则称这些圈（按不平移加权和）构成一个两节点装饰（two-node ornament）。这两个值称为附着标号（节点）。设 $p=2r+1$，其中 $r\\ge1$，$a$ 为正整数，记 $N_a=3r^2-2-\\frac{a^2-1}{2}$。(i) 若 $p$ 个不交的有向三角形在阶为 $n$ 的 DDMOG 上构成附着标号恰为 $a,2a$ 的两节点装饰，则 $a\\mid p$ 且 $2a\\le n\\le N_a$。(ii) 若 $a\\mid p$ 且 $N_a\\ge 2a$，则在阶 $N_a$ 处存在这样的装饰，并且在该阶数下，各标号三元组及其循环次序在置换三角形以及同时反转全部三角形的意义下唯一。",
+     "motivation": "本文研究 Aceska、Lort、Ripperger 和 Wilcher 提出的极小性问题：不交的有向圈如何作为装饰附着到 DDMOG 上。在三角形装饰中，两个附着标号必然形如 $a,2a$。对奇数个三角形，必须考察底图阶数 $n$，本命题确定了对每个 $a$ 它最大能有多大。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，是他们回答 Aceska、Lort、Ripperger 和 Wilcher 问题 1.10 的一个步骤。",
+     "contribution": "每个三角形的标号构成公差为 $a$ 的等差数列，由此得 $a\\mid p$ 并确定了三元组划分。平衡条件化为中点的带符号和为零，因此至多含 $r$ 个三角形的较小符号类必须占全部标号和的一半。将其与 $r$ 个三元组之和的最大可能值比较即得上界，等号情形给出存在性与唯一性。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It has no dependencies on the other targets and drives the odd-count results, but the extremal computation and uniqueness need care.",
+     "zh": "它不依赖其他目标，且支撑奇数情形的各项结果，但极值计算与唯一性需要细致处理。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "Necessity (a | p, 2a <= n <= N_a, with N_a computed in ℚ), attainment under a | p and N_a >= 2a, and uniqueness at n=N_a carry exactly the source's hypotheses. The two successor-map disjuncts say that the oriented triples agree up to permuting triangles, or agree after reversing all of them, since both labellings use the same label set and index (j'+2)%3 is the predecessor."
+   },
+   "provenance": {
+    "whole_key": "4d13e11fda6e3dcf35507168eefce50424a8e8c10c8ecb8ce0cd85d39d09cf21",
+    "child_key": "7fbe2e67be4ac54f6aa07936dfa1fc726e87dc83cf7334c8f4f7d3638439ea3f",
+    "whole_proposal_sha256": "e99483464dbf11a2df59d8eef37d24cf6e75b54507717d6cf836ec20d1dc7e4b",
+    "whole_audit_sha256": "a338bf85f5608421181ee9ee422643f1ffb17ab4067105dc237315623f9bfcb0",
+    "proposal_sha256": "7abd2cf2b7b8567884b3e7e068600654722e4af5e3f530b254bfbc664551eb06",
+    "audit_sha256": "cc0cc2f1d7387d3fd41d07dfbaea7ee9a328027f964a63367a31cfcb0a977e70"
+   }
+  },
+  {
+   "id": "direct-aa2c55d5078f1f66745c32e8",
+   "candidate": "c3",
+   "claims": [
+    "s3"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "ec0fbcea0cf003bc115564f22a112ccb42ee48fc240105549a0f736438cb5f48",
+    "bytes": 12807,
+    "locator": "quote_1: bytes 6960..7156 sha256 0e81f09d04182ff6bf6fc9489081dec874babaf777d32fd8214b4e85e01520da"
+   },
+   "lean": "import Mathlib\n\n-- DDMOG of order n (source: Section 1): finite simple oriented graph on vertices\n-- labelled 1..n (vertex = its label), arcs E (edgeless allowed), and at each vertex\n-- the sum of in-neighbour labels equals the sum of out-neighbour labels.\ndef ddmog (n : ℕ) (E : Finset (ℕ × ℕ)) : Prop :=\n  (∀ e ∈ E, e.1 ∈ Finset.Icc 1 n ∧ e.2 ∈ Finset.Icc 1 n ∧ e.1 ≠ e.2) ∧\n  (∀ e ∈ E, (e.2, e.1) ∉ E) ∧\n  ∀ v ∈ Finset.Icc 1 n,\n    ∑ e ∈ E.filter (fun e => e.2 = v), e.1 = ∑ e ∈ E.filter (fun e => e.1 = v), e.2\n\n-- cycle vertices (i, j): cycle i < q, position j < len i\ndef cycV (q : ℕ) (len : ℕ → ℕ) : Finset (ℕ × ℕ) :=\n  (Finset.range q).biUnion fun i => (Finset.range (len i)).image fun j => (i, j)\n\n-- internal weight: predecessor label minus successor label\ndef wt (len : ℕ → ℕ) (h : ℕ → ℕ → ℕ) (v : ℕ × ℕ) : ℤ :=\n  (h v.1 ((v.2 + len v.1 - 1) % len v.1) : ℤ) - (h v.1 ((v.2 + 1) % len v.1) : ℤ)\n\n-- two-node ornament with attachment magnitudes a < b: cycle vertices labelled\n-- bijectively by n+1..n+m, magnitudes of weights are exactly {a,b} ⊆ [1,n],\n-- and balance equation (eq:balance) holds for each magnitude.\ndef ornamentAB (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) (a b : ℕ) : Prop :=\n  (∀ i < q, 3 ≤ len i) ∧\n  Set.InjOn (fun v : ℕ × ℕ => h v.1 v.2) (cycV q len : Set (ℕ × ℕ)) ∧\n  (cycV q len).image (fun v => h v.1 v.2) = Finset.Icc (n + 1) (n + ∑ i ∈ Finset.range q, len i) ∧\n  1 ≤ a ∧ a < b ∧ b ≤ n ∧\n  (cycV q len).image (fun v => (wt len h v).natAbs) = {a, b} ∧\n  ∀ k ∈ ({a, b} : Finset ℕ),\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = (k : ℤ)), h v.1 v.2 =\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = -(k : ℤ)), h v.1 v.2\n\ndef ornament (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) : Prop :=\n  ∃ a b : ℕ, ornamentAB q len n h a b\n\ndef wishpool_target_prop : Prop :=\n  (∀ r : ℕ, 2 ≤ r →\n    IsGreatest {n : ℕ | ∃ E h, ddmog n E ∧ ornament (2 * r + 1) (fun _ => 3) n h}\n        (3 * r ^ 2 - 2) ∧\n    (∀ (a b : ℕ) (E : Finset (ℕ × ℕ)) (h : ℕ → ℕ → ℕ), ddmog (3 * r ^ 2 - 2) E →\n        ornamentAB (2 * r + 1) (fun _ => 3) (3 * r ^ 2 - 2) h a b → a = 1 ∧ b = 2)) ∧\n  ¬ ∃ (n : ℕ) (E : Finset (ℕ × ℕ)) (h : ℕ → ℕ → ℕ), ddmog n E ∧ ornament 3 (fun _ => 3) n h\n",
+   "target_sha256": "63f28d774bc8f4af5560a0b9e5b6d57fa86ba9fae91f89ba2e5a2562c8e31980",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "63f28d774bc8f4af5560a0b9e5b6d57fa86ba9fae91f89ba2e5a2562c8e31980",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:53:29.445891710Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Two-node ornament and DDMOG as in c1; 'nodes' are the two attachment labels (magnitudes) a<b.",
+     "domains": "r ≥ 2 integer; base order n natural; a,b the attachment labels.",
+     "quantifiers": "For every r≥2: the set of n for which 2r+1 disjoint directed triangles form a two-node ornament on some DDMOG of order n has greatest element 3r²−2; and for every ornament at n=3r²−2 the attachment labels are 1 and 2. Additionally no n, DDMOG and labelling make 3 triangles a two-node ornament.",
+     "assumptions": "r≥2 for the first two assertions; none for the three-triangle statement.",
+     "conclusions": "max n = 3r²−2; attachment nodes at that order are exactly 1,2; p=3 triangles never form a two-node ornament (at any order).",
+     "boundaries": "r=1 (p=3) excluded from the maximum statement because N_1=1<2: impossible. r=2 gives 10.",
+     "nonvacuity": "Five triangles at order 10 with midpoint equality 12+15+18=21+24 (source, Corollary on translation).",
+     "why_useful": "Shows the base order for odd triangle counts is bounded and determines the extremal order.",
+     "prerequisites": "Proposition on a,2a (c2): the bound is largest at a=1."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Largest base order for an odd number of triangles, and impossibility with three triangles",
+     "statement": "A difference distance magic oriented graph (DDMOG) of order $n$ is a finite simple oriented graph (no loops, no pair of opposite arcs; it may have no edges) whose vertices are labelled bijectively by $1,\\dots,n$ so that at every vertex the sum of the in-neighbour labels equals the sum of the out-neighbour labels. Take disjoint directed cycles, each of length at least 3, with $m$ vertices in total, and label their vertices bijectively by $n+1,\\dots,n+m$ with a labelling $h$. The weight $w(v)$ of a cycle vertex $v$ is the label of its predecessor minus the label of its successor. The cycles form a two-node ornament (by the unshifted weighted sum) when the magnitudes $|w(v)|$ take exactly two distinct values, both in $[1,n]$, and for each such value $k$ the sum of $h(v)$ over $w(v)=k$ equals the sum of $h(v)$ over $w(v)=-k$. The two values are the attachment labels (nodes). (i) For every $r\\ge2$, the largest order $n$ of a DDMOG on which $2r+1$ disjoint directed triangles form a two-node ornament is $3r^2-2$. (ii) At order $3r^2-2$, every such ornament has attachment labels $1$ and $2$. (iii) Three disjoint directed triangles never form a two-node ornament, on a DDMOG of any order.",
+     "motivation": "The paper studies minimality questions of Aceska, Lort, Ripperger and Wilcher on how disjoint directed cycles can be attached to a DDMOG as ornaments. Since the posing paper allows a larger base to be substituted in its weighted-sum construction, it is natural to ask how large the base can be when the cycle labels follow consecutively after the base labels. For an odd number of at least five triangles, this result gives the exact maximum.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang, as a corollary of their proposition on triangles with attachment labels $a,2a$.",
+     "contribution": "The bound $N_a=3r^2-2-\\frac{a^2-1}{2}$ for attachment labels $a,2a$ is largest at $a=1$, which gives $3r^2-2$ and shows that only nodes $1,2$ reach it. The bound is attained for $r\\ge2$. For $r=1$ it equals $1$, too small to accommodate the node $2$, so three triangles are impossible."
+    },
+    "zh": {
+     "title": "奇数个三角形的最大底图阶数，以及三个三角形的不可能性",
+     "statement": "阶为 $n$ 的差距离幻定向图（DDMOG）是一个有限简单定向图（无自环、无方向相反的弧对，允许没有边），其顶点与标号 $1,\\dots,n$ 一一对应，且在每个顶点处，入邻点标号之和等于出邻点标号之和。取若干不交的有向圈，每个长度至少为 3，顶点总数为 $m$，并用标号 $h$ 将圈上顶点一一标为 $n+1,\\dots,n+m$。圈顶点 $v$ 的权 $w(v)$ 定义为其前驱的标号减去其后继的标号。若权的绝对值 $|w(v)|$ 恰好取两个不同的值，且都在 $[1,n]$ 中，并且对其中每个值 $k$，满足 $w(v)=k$ 的顶点的 $h(v)$ 之和等于满足 $w(v)=-k$ 的顶点的 $h(v)$ 之和，则称这些圈（按不平移加权和）构成一个两节点装饰（two-node ornament）。这两个值称为附着标号（节点）。(i) 对每个 $r\\ge2$，使 $2r+1$ 个不交的有向三角形构成两节点装饰的 DDMOG 的最大阶数 $n$ 为 $3r^2-2$。(ii) 在阶数 $3r^2-2$ 处，每个这样的装饰的附着标号都是 $1$ 和 $2$。(iii) 在任意阶数的 DDMOG 上，三个不交的有向三角形都不能构成两节点装饰。",
+     "motivation": "本文研究 Aceska、Lort、Ripperger 和 Wilcher 提出的极小性问题：不交的有向圈如何作为装饰附着到 DDMOG 上。由于原问题论文允许在其加权和构造中换用更大的底图，自然要问：当圈标号紧接在底图标号之后时，底图最大能有多大。对不少于五的奇数个三角形，本结果给出了精确的最大值。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明，是他们关于附着标号为 $a,2a$ 的三角形的命题的推论。",
+     "contribution": "附着标号 $a,2a$ 对应的上界 $N_a=3r^2-2-\\frac{a^2-1}{2}$ 在 $a=1$ 时最大，给出 $3r^2-2$，并说明只有节点 $1,2$ 能达到它。当 $r\\ge2$ 时该界可以达到。当 $r=1$ 时它等于 $1$，容不下节点 $2$，因此三个三角形不可能。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "It follows quickly once the proposition with attachment labels $a,2a$ is available.",
+     "zh": "一旦有了附着标号为 $a,2a$ 的命题，它很快即可推出。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c2",
+      "target_identity": "direct-0a2c6ed87fdebe2d96af0d58"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "IsGreatest over the orders admitting 2r+1 triangles with r>=2 gives the maximum 3r^2-2, where the natural subtraction does not truncate, and every ornament at that order is forced to have nodes (1,2). The impossibility for three triangles is stated over all orders, bases and labellings, as in the source."
+   },
+   "provenance": {
+    "whole_key": "4d13e11fda6e3dcf35507168eefce50424a8e8c10c8ecb8ce0cd85d39d09cf21",
+    "child_key": "9c6752c30ade9ee0a65d865f130048355baddd4b40a41957612549737e4e806a",
+    "whole_proposal_sha256": "e99483464dbf11a2df59d8eef37d24cf6e75b54507717d6cf836ec20d1dc7e4b",
+    "whole_audit_sha256": "a338bf85f5608421181ee9ee422643f1ffb17ab4067105dc237315623f9bfcb0",
+    "proposal_sha256": "308c3757108143a96f8255874de9db94d7cec80e57dac877131e48f9e88ad5ca",
+    "audit_sha256": "4d6bc111da5cbfcc785807088098aa1deea3b87577ef371c3717220c03e7beb0"
+   }
+  },
+  {
+   "id": "direct-818c6a18f34e04fe3105c4c2",
+   "candidate": "c4",
+   "claims": [
+    "s4"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "ec0fbcea0cf003bc115564f22a112ccb42ee48fc240105549a0f736438cb5f48",
+    "bytes": 12807,
+    "locator": "quote_1: bytes 9280..9547 sha256 484a13a175e564cc9ef0f468e128ebd08cdd01bf97e6cfd5d4e1ce5b08283067"
+   },
+   "lean": "import Mathlib\n\n-- DDMOG of order n (source: Section 1): finite simple oriented graph on vertices\n-- labelled 1..n (vertex = its label), arcs E (edgeless allowed), and at each vertex\n-- the sum of in-neighbour labels equals the sum of out-neighbour labels.\ndef ddmog (n : ℕ) (E : Finset (ℕ × ℕ)) : Prop :=\n  (∀ e ∈ E, e.1 ∈ Finset.Icc 1 n ∧ e.2 ∈ Finset.Icc 1 n ∧ e.1 ≠ e.2) ∧\n  (∀ e ∈ E, (e.2, e.1) ∉ E) ∧\n  ∀ v ∈ Finset.Icc 1 n,\n    ∑ e ∈ E.filter (fun e => e.2 = v), e.1 = ∑ e ∈ E.filter (fun e => e.1 = v), e.2\n\n-- cycle vertices (i, j): cycle i < q, position j < len i\ndef cycV (q : ℕ) (len : ℕ → ℕ) : Finset (ℕ × ℕ) :=\n  (Finset.range q).biUnion fun i => (Finset.range (len i)).image fun j => (i, j)\n\n-- internal weight: predecessor label minus successor label\ndef wt (len : ℕ → ℕ) (h : ℕ → ℕ → ℕ) (v : ℕ × ℕ) : ℤ :=\n  (h v.1 ((v.2 + len v.1 - 1) % len v.1) : ℤ) - (h v.1 ((v.2 + 1) % len v.1) : ℤ)\n\n-- two-node ornament with attachment magnitudes a < b: cycle vertices labelled\n-- bijectively by n+1..n+m, magnitudes of weights are exactly {a,b} ⊆ [1,n],\n-- and balance equation (eq:balance) holds for each magnitude.\ndef ornamentAB (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) (a b : ℕ) : Prop :=\n  (∀ i < q, 3 ≤ len i) ∧\n  Set.InjOn (fun v : ℕ × ℕ => h v.1 v.2) (cycV q len : Set (ℕ × ℕ)) ∧\n  (cycV q len).image (fun v => h v.1 v.2) = Finset.Icc (n + 1) (n + ∑ i ∈ Finset.range q, len i) ∧\n  1 ≤ a ∧ a < b ∧ b ≤ n ∧\n  (cycV q len).image (fun v => (wt len h v).natAbs) = {a, b} ∧\n  ∀ k ∈ ({a, b} : Finset ℕ),\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = (k : ℤ)), h v.1 v.2 =\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = -(k : ℤ)), h v.1 v.2\n\ndef ornament (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) : Prop :=\n  ∃ a b : ℕ, ornamentAB q len n h a b\n\ndef wishpool_target_prop : Prop :=\n  IsLeast {p : ℕ | 1 ≤ p ∧ ∃ n E h, ddmog n E ∧ ornament p (fun _ => 3) n h} 4 ∧\n  IsLeast {p : ℕ | 1 ≤ p ∧ ∃ n E h, ddmog n E ∧ ornament p (fun _ => 4) n h} 2 ∧\n  (∀ L : ℕ, 4 ∣ L → 8 ≤ L →\n    IsLeast {p : ℕ | 1 ≤ p ∧ ∃ n E h, ddmog n E ∧ ornament p (fun _ => L) n h} 1) ∧\n  (∀ (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (E : Finset (ℕ × ℕ)) (h : ℕ → ℕ → ℕ), ddmog n E → ornament q len n h →\n      8 ≤ ∑ i ∈ Finset.range q, len i) ∧\n  (∃ (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (E : Finset (ℕ × ℕ)) (h : ℕ → ℕ → ℕ), ddmog n E ∧ ornament q len n h ∧\n      ∑ i ∈ Finset.range q, len i = 8)\n",
+   "target_sha256": "cbaddb249f6c81028024cfb397403b2cb99d8bf35e907a7d38990e5299a030bd",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "cbaddb249f6c81028024cfb397403b2cb99d8bf35e907a7d38990e5299a030bd",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:53:37.616650875Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "Two-node ornament and DDMOG as in c1, generalised to disjoint directed cycles of possibly unequal lengths (each ≥3), labelled bijectively by n+1,...,n+m with m the total number of cycle vertices.",
+     "domains": "L ≥ 3; p ≥ 1 number of cycles; n natural; cycle lengths len i ≥ 3 for i<q.",
+     "quantifiers": "With base order free (∃ n, E, labelling): minimal p is 4 for L=3, 2 for L=4, 1 for every L with 4|L and L≥8. For all q, lengths and ornaments, total vertex count ≥ 8; and there is an ornament with total exactly 8.",
+     "assumptions": "4|L and L≥8 for the third case.",
+     "conclusions": "min p (L=3)=4; min p (L=4)=2; min p (4|L, L≥8)=1; every two-node ornament of disjoint directed cycles has ≥8 vertices; 8 is attained.",
+     "boundaries": "L=8 is the smallest multiple of 4 with one cycle; L=4 needs two cycles because one square has only 4<8 vertices.",
+     "nonvacuity": "Octagon at n=4 (offsets 1,2,3,6,7,8,5,4); squares at n=2 for p=2; triangles p=4 with n=2 (source).",
+     "why_useful": "Answers Question 1.9 of the posing paper for s=2 and the question on the least order of an ornament in this class.",
+     "prerequisites": "Main theorem (c1) for the first two counts; Theorem 2.4 of the posing paper for 4|L; the m≥8 argument via parity and balance equations."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Fewest cycles of a given length in a two-node ornament, and the minimum total number of vertices",
+     "statement": "A difference distance magic oriented graph (DDMOG) of order $n$ is a finite simple oriented graph (no loops, no pair of opposite arcs; it may have no edges) whose vertices are labelled bijectively by $1,\\dots,n$ so that at every vertex the sum of the in-neighbour labels equals the sum of the out-neighbour labels. Take disjoint directed cycles, each of length at least 3, with $m$ vertices in total, and label their vertices bijectively by $n+1,\\dots,n+m$ with a labelling $h$. The weight $w(v)$ of a cycle vertex $v$ is the label of its predecessor minus the label of its successor. The cycles form a two-node ornament (by the unshifted weighted sum) when the magnitudes $|w(v)|$ take exactly two distinct values, both in $[1,n]$, and for each such value $k$ the sum of $h(v)$ over $w(v)=k$ equals the sum of $h(v)$ over $w(v)=-k$. The two values are the attachment labels (nodes). The order $n$ of the base may be chosen freely. (i) The least number $p\\ge1$ of disjoint directed $L$-cycles forming a two-node ornament is $4$ for $L=3$, $2$ for $L=4$, and $1$ for every $L\\ge8$ divisible by $4$. (ii) Every two-node ornament made of disjoint directed cycles, possibly of unequal lengths, has at least $8$ vertices in total, and there is one with exactly $8$.",
+     "motivation": "The paper studies minimality questions of Aceska, Lort, Ripperger and Wilcher on how disjoint directed cycles can be attached to a DDMOG as ornaments. Question 1.9 of the posing paper asks: given $L\\ge3$ and $s\\ge1$, what is the minimal $p$ such that $p$ disjoint directed $L$-cycles form an $s$-node ornament? This is the reverse of the minimum-length question.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It addresses, for two nodes and the stated lengths, Question 1.9 of Aceska, Lort, Ripperger and Wilcher and uses their Theorem 2.4. The authors note that the octagon also answers, within this class, an order question from work of Aceska, Lort and Ripperger.",
+     "contribution": "The minimum-length classification gives the fewest triangles and squares, and Theorem 2.4 of the posing paper gives a single cycle for lengths divisible by 4 and at least 8. The lower bound of eight vertices uses only the balance equations, parity of the label sum and cancellation of weights around the cycles; the octagon attains it."
+    },
+    "zh": {
+     "title": "两节点装饰中给定长度的最少圈数，以及顶点总数的最小值",
+     "statement": "阶为 $n$ 的差距离幻定向图（DDMOG）是一个有限简单定向图（无自环、无方向相反的弧对，允许没有边），其顶点与标号 $1,\\dots,n$ 一一对应，且在每个顶点处，入邻点标号之和等于出邻点标号之和。取若干不交的有向圈，每个长度至少为 3，顶点总数为 $m$，并用标号 $h$ 将圈上顶点一一标为 $n+1,\\dots,n+m$。圈顶点 $v$ 的权 $w(v)$ 定义为其前驱的标号减去其后继的标号。若权的绝对值 $|w(v)|$ 恰好取两个不同的值，且都在 $[1,n]$ 中，并且对其中每个值 $k$，满足 $w(v)=k$ 的顶点的 $h(v)$ 之和等于满足 $w(v)=-k$ 的顶点的 $h(v)$ 之和，则称这些圈（按不平移加权和）构成一个两节点装饰（two-node ornament）。这两个值称为附着标号（节点）。底图阶数 $n$ 可任意选取。(i) 构成两节点装饰的不交有向 $L$ 圈的最少个数 $p\\ge1$：当 $L=3$ 时为 $4$，当 $L=4$ 时为 $2$，当 $L\\ge8$ 且被 $4$ 整除时为 $1$。(ii) 由不交有向圈（长度可以不同）组成的每个两节点装饰总共至少有 $8$ 个顶点，并且存在恰有 $8$ 个顶点的装饰。",
+     "motivation": "本文研究 Aceska、Lort、Ripperger 和 Wilcher 提出的极小性问题：不交的有向圈如何作为装饰附着到 DDMOG 上。原问题论文的问题 1.9 问：给定 $L\\ge3$ 和 $s\\ge1$，使 $p$ 个不交的有向 $L$ 圈构成 $s$ 节点装饰的最小 $p$ 是多少？这是最小圈长问题的反向问题。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。它就两个节点及所述长度处理了 Aceska、Lort、Ripperger 和 Wilcher 的问题 1.9，并使用了他们的定理 2.4。作者指出，该八边形还在这一类对象内回答了 Aceska、Lort 和 Ripperger 工作中的一个阶数问题。",
+     "contribution": "最小圈长的分类给出三角形和四边形的最少个数，原问题论文的定理 2.4 则对被 4 整除且不小于 8 的长度给出单个圈。八个顶点的下界只用到平衡方程、标号和的奇偶性以及沿圈的权相消；八边形达到该下界。"
+    }
+   },
+   "selection": {
+    "priority": "next",
+    "reason": {
+     "en": "The counts follow from the length classification and a cited construction, and the eight-vertex bound is a short separate argument.",
+     "zh": "圈数结论由圈长分类和引用的构造得出，八顶点下界则是一个简短的独立论证。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c1",
+      "target_identity": "direct-dca0c26b091143cda6832294"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The three minimal cycle counts are IsLeast statements over p>=1 for L=3, L=4, and every L with 4 | L and L>=8, with the base order free. The eight-vertex bound allows unequal lengths of at least 3, a separate existential gives attainment at exactly eight, and q=0 cannot satisfy the two-node predicate."
+   },
+   "provenance": {
+    "whole_key": "4d13e11fda6e3dcf35507168eefce50424a8e8c10c8ecb8ce0cd85d39d09cf21",
+    "child_key": "8a1ef76302118ba16041ac729dc546cebd71be482aaa3001e1775e0aeeffa0dd",
+    "whole_proposal_sha256": "e99483464dbf11a2df59d8eef37d24cf6e75b54507717d6cf836ec20d1dc7e4b",
+    "whole_audit_sha256": "a338bf85f5608421181ee9ee422643f1ffb17ab4067105dc237315623f9bfcb0",
+    "proposal_sha256": "8e35a7aea8662f39f6a7bea5fa106d772b666f5f63f7f3c5c3964db20eaba4de",
+    "audit_sha256": "2b61263b54c09d08b98d3b1b64dfc469ef79e2c0be2445d65f622aff01e18e3a"
+   }
+  },
+  {
+   "id": "direct-4bfc14b3423c5e04c982601e",
+   "candidate": "c5",
+   "claims": [
+    "s5"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v1/manuscript/note.tex",
+    "sha256": "ec0fbcea0cf003bc115564f22a112ccb42ee48fc240105549a0f736438cb5f48",
+    "bytes": 12807,
+    "locator": "quote_1: bytes 10208..10601 sha256 6c54692e2a20bdd3b649699cabac9efc83e09294752b262df869223abf9ead03"
+   },
+   "lean": "import Mathlib\n\n-- DDMOG of order n (source: Section 1): finite simple oriented graph on vertices\n-- labelled 1..n (vertex = its label), arcs E (edgeless allowed), and at each vertex\n-- the sum of in-neighbour labels equals the sum of out-neighbour labels.\ndef ddmog (n : ℕ) (E : Finset (ℕ × ℕ)) : Prop :=\n  (∀ e ∈ E, e.1 ∈ Finset.Icc 1 n ∧ e.2 ∈ Finset.Icc 1 n ∧ e.1 ≠ e.2) ∧\n  (∀ e ∈ E, (e.2, e.1) ∉ E) ∧\n  ∀ v ∈ Finset.Icc 1 n,\n    ∑ e ∈ E.filter (fun e => e.2 = v), e.1 = ∑ e ∈ E.filter (fun e => e.1 = v), e.2\n\n-- cycle vertices (i, j): cycle i < q, position j < len i\ndef cycV (q : ℕ) (len : ℕ → ℕ) : Finset (ℕ × ℕ) :=\n  (Finset.range q).biUnion fun i => (Finset.range (len i)).image fun j => (i, j)\n\n-- internal weight: predecessor label minus successor label\ndef wt (len : ℕ → ℕ) (h : ℕ → ℕ → ℕ) (v : ℕ × ℕ) : ℤ :=\n  (h v.1 ((v.2 + len v.1 - 1) % len v.1) : ℤ) - (h v.1 ((v.2 + 1) % len v.1) : ℤ)\n\n-- two-node ornament with attachment magnitudes a < b: cycle vertices labelled\n-- bijectively by n+1..n+m, magnitudes of weights are exactly {a,b} ⊆ [1,n],\n-- and balance equation (eq:balance) holds for each magnitude.\ndef ornamentAB (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) (a b : ℕ) : Prop :=\n  (∀ i < q, 3 ≤ len i) ∧\n  Set.InjOn (fun v : ℕ × ℕ => h v.1 v.2) (cycV q len : Set (ℕ × ℕ)) ∧\n  (cycV q len).image (fun v => h v.1 v.2) = Finset.Icc (n + 1) (n + ∑ i ∈ Finset.range q, len i) ∧\n  1 ≤ a ∧ a < b ∧ b ≤ n ∧\n  (cycV q len).image (fun v => (wt len h v).natAbs) = {a, b} ∧\n  ∀ k ∈ ({a, b} : Finset ℕ),\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = (k : ℤ)), h v.1 v.2 =\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = -(k : ℤ)), h v.1 v.2\n\ndef ornament (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) : Prop :=\n  ∃ a b : ℕ, ornamentAB q len n h a b\n\n-- ornament with any number of attachment nodes (source: Section 1 and the proof of\n-- Corollary \"translate\"): cycle vertices labelled bijectively by n+1..n+m, every\n-- weight magnitude lies in [1,n], and balance (eq:balance) holds at every magnitude.\ndef generalOrnament (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ) : Prop :=\n  (∀ i < q, 3 ≤ len i) ∧\n  Set.InjOn (fun v : ℕ × ℕ => h v.1 v.2) (cycV q len : Set (ℕ × ℕ)) ∧\n  (cycV q len).image (fun v => h v.1 v.2) = Finset.Icc (n + 1) (n + ∑ i ∈ Finset.range q, len i) ∧\n  (∀ v ∈ cycV q len, (wt len h v).natAbs ∈ Finset.Icc 1 n) ∧\n  ∀ k : ℕ, 1 ≤ k →\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = (k : ℤ)), h v.1 v.2 =\n    ∑ v ∈ (cycV q len).filter (fun v => wt len h v = -(k : ℤ)), h v.1 v.2\n\ndef wishpool_target_prop : Prop :=\n  (∀ (q : ℕ) (len : ℕ → ℕ) (n : ℕ) (h : ℕ → ℕ → ℕ),\n    (∃ E, ddmog n E) → generalOrnament q len n h →\n    ∀ t : ℕ, 0 < t → ∀ E', ddmog (n + t) E' →\n      (generalOrnament q len (n + t) (fun i j => h i j + t) ↔\n        ∀ k : ℕ, 1 ≤ k →\n          ((cycV q len).filter (fun v => wt len h v = (k : ℤ))).card =\n          ((cycV q len).filter (fun v => wt len h v = -(k : ℤ))).card)) ∧\n  (∃ E h, ddmog 10 E ∧ ornament 5 (fun _ => 3) 10 h) ∧\n  (∀ n : ℕ, 10 < n → ¬ ∃ E h, ddmog n E ∧ ornament 5 (fun _ => 3) n h)\n",
+   "target_sha256": "d425e85bcde98fbb24477302c0fe925e84085bde700f9e653341fcb28db5dc47",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "d425e85bcde98fbb24477302c0fe925e84085bde700f9e653341fcb28db5dc47",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:55:28.741975867Z"
+   },
+   "template": {
+    "role": "other_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "DDMOG of order n and weights w (predecessor label minus successor label) as in c1. Unshifted ornament with any number of attachment nodes, for a disjoint union of directed cycles with m vertices in total: cycle vertices labelled bijectively by n+1,...,n+m, every magnitude |w(v)| in [1,n], and for every magnitude k the sum of labels over w(v)=k equals the sum over w(v)=-k. A node k receives from the cycles #{v: w(v)=k} arcs and sends #{v: w(v)=-k} arcs to them. Two-node ornament (used for the five-triangle assertion): an ornament whose set of magnitudes is exactly two distinct integers.",
+     "domains": "q cycles with lengths ≥3; n,t natural, t>0; h labelling.",
+     "quantifiers": "For every disjoint union of directed cycles (any number q, lengths ≥3) forming an ornament, with any number of nodes, on some DDMOG of order n, every t>0 and every DDMOG of order n+t: the translated labelling h+t is an ornament iff at every node k the two arc counts agree. Separately: five triangles form a two-node ornament at n=10 and at no n>10.",
+     "assumptions": "The original is an unshifted ornament on a DDMOG of order n; t>0 integer.",
+     "conclusions": "Iff criterion on arc counts; existence at order ten and nonexistence for all n>10 (over all labellings).",
+     "boundaries": "t=0 excluded; node counts both zero for non-attachment k, so the criterion over all k≥1 is the same as over attachment nodes.",
+     "nonvacuity": "Five triangles at order ten with midpoint equality 12+15+18=21+24 (source).",
+     "why_useful": "Shows when an ornament transfers to a larger base, and that for odd counts the base order cannot be enlarged freely.",
+     "prerequisites": "Translation leaves weights unchanged; balance changes by t times count difference; Corollary on maximum base order (c3) and parity at order eleven."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "When shifting all cycle labels preserves an ornament, and the largest base order for five triangles",
+     "statement": "A difference distance magic oriented graph (DDMOG) of order $n$ is a finite simple oriented graph (no loops, no pair of opposite arcs; it may have no edges) whose vertices are labelled bijectively by $1,\\dots,n$ so that at every vertex the sum of the in-neighbour labels equals the sum of the out-neighbour labels. Take disjoint directed cycles, each of length at least 3, with $m$ vertices in total, and label their vertices bijectively by $n+1,\\dots,n+m$ with a labelling $h$. The weight $w(v)$ of a cycle vertex $v$ is the label of its predecessor minus the label of its successor. Here an ornament with any number of nodes means: every $|w(v)|$ lies in $[1,n]$, and for every $k\\ge1$ the sum of $h(v)$ over $w(v)=k$ equals the sum over $w(v)=-k$. A two-node ornament is one in which $|w(v)|$ takes exactly two distinct values. (i) Suppose the cycles form an ornament on a DDMOG of order $n$, and let $t>0$ be an integer. Then the labelling $h+t$ forms an ornament on any DDMOG of order $n+t$ if and only if for every $k\\ge1$ the number of cycle vertices with $w(v)=k$ equals the number with $w(v)=-k$ (each attachment node receives as many arcs from the cycles as it sends to them). (ii) Five disjoint directed triangles form a two-node ornament on some DDMOG of order $10$, and on no DDMOG of order larger than $10$, whatever the labelling.",
+     "motivation": "The paper studies minimality questions of Aceska, Lort, Ripperger and Wilcher on how disjoint directed cycles can be attached to a DDMOG as ornaments. The posing paper remarks, after Definition 1.5, that any DDMOG $\\overrightarrow{G}_1$ with $n_1\\ge n_0$ vertices can be used in place of $\\overrightarrow{G}_0$. With consecutive labels the cycle labels then shift, so the two sign classes at each node matter.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It makes precise, for consecutive labelling, the remark on changing the base that follows Definition 1.5 of Aceska, Lort, Ripperger and Wilcher.",
+     "contribution": "Shifting the labels leaves every weight unchanged, and alters the balance difference at node $k$ by $t$ times the difference of the two vertex counts, which gives the criterion. For five triangles, consecutive triples at order ten balance through $12+15+18=21+24$. The maximum-order result for odd numbers of triangles excludes every larger order."
+    },
+    "zh": {
+     "title": "整体平移圈标号何时保持装饰，以及五个三角形的最大底图阶数",
+     "statement": "阶为 $n$ 的差距离幻定向图（DDMOG）是一个有限简单定向图（无自环、无方向相反的弧对，允许没有边），其顶点与标号 $1,\\dots,n$ 一一对应，且在每个顶点处，入邻点标号之和等于出邻点标号之和。取若干不交的有向圈，每个长度至少为 3，顶点总数为 $m$，并用标号 $h$ 将圈上顶点一一标为 $n+1,\\dots,n+m$。圈顶点 $v$ 的权 $w(v)$ 定义为其前驱的标号减去其后继的标号。这里“节点数任意的装饰”是指：每个 $|w(v)|$ 都在 $[1,n]$ 中，且对每个 $k\\ge1$，满足 $w(v)=k$ 的顶点的 $h(v)$ 之和等于满足 $w(v)=-k$ 的顶点的 $h(v)$ 之和。两节点装饰是指 $|w(v)|$ 恰好取两个不同值的装饰。(i) 设这些圈在某个阶为 $n$ 的 DDMOG 上构成装饰，$t>0$ 为整数。则标号 $h+t$ 在任一阶为 $n+t$ 的 DDMOG 上构成装饰，当且仅当对每个 $k\\ge1$，满足 $w(v)=k$ 的圈顶点数等于满足 $w(v)=-k$ 的圈顶点数（每个附着节点从圈接收的弧数等于发向圈的弧数）。(ii) 五个不交的有向三角形在某个阶为 $10$ 的 DDMOG 上构成两节点装饰，而无论如何标号，在任何阶大于 $10$ 的 DDMOG 上都不能构成两节点装饰。",
+     "motivation": "本文研究 Aceska、Lort、Ripperger 和 Wilcher 提出的极小性问题：不交的有向圈如何作为装饰附着到 DDMOG 上。原问题论文在定义 1.5 之后指出，任何顶点数 $n_1\\ge n_0$ 的 DDMOG $\\overrightarrow{G}_1$ 都可用来代替 $\\overrightarrow{G}_0$。采用连续标号时，圈标号随之平移，因此每个节点处两个符号类的情况至关重要。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。它针对连续标号，使 Aceska、Lort、Ripperger 和 Wilcher 定义 1.5 之后关于更换底图的注记精确化。",
+     "contribution": "平移标号不改变任何权，而节点 $k$ 处的平衡差改变量为 $t$ 乘以两类顶点数之差，由此得到判别准则。对五个三角形，阶为十时的连续三元组通过 $12+15+18=21+24$ 达到平衡。奇数个三角形的最大阶数结果排除了所有更大的阶数。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "The translation criterion is a direct computation and the order-ten example is explicit; only the upper bound for five triangles relies on the maximum-order result.",
+     "zh": "平移准则可直接计算验证，阶为十的例子是显式的；只有五个三角形的上界依赖最大阶数结果。"
+    },
+    "dependencies": [
+     {
+      "entry_id": "c3",
+      "target_identity": "direct-aa2c55d5078f1f66745c32e8"
+     }
+    ]
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The translation criterion now uses generalOrnament (bijective labels, every magnitude in [1,n], balance at every k>=1), so it covers any number of attachment nodes as the source does, and the arc-count equality over all k>=1 is equivalent to equality at the attachment nodes. The five-triangle part uses the two-node predicate, asserting existence at order ten and nonexistence over all labellings for every n>10, which matches the source; this resolves the blocking issue of the first audit."
+   },
+   "provenance": {
+    "whole_key": "4d13e11fda6e3dcf35507168eefce50424a8e8c10c8ecb8ce0cd85d39d09cf21",
+    "child_key": "d3cb9becfe359e4cb5c570d85197220fc52d434fede2bc1207c1d72743f51761",
+    "whole_proposal_sha256": "e99483464dbf11a2df59d8eef37d24cf6e75b54507717d6cf836ec20d1dc7e4b",
+    "whole_audit_sha256": "a338bf85f5608421181ee9ee422643f1ffb17ab4067105dc237315623f9bfcb0",
+    "proposal_sha256": "4e270cebe7fb99837aee708fbd622321a1c009ead289e37d828608c049e2a477",
+    "audit_sha256": "fef1e2f77dc29383d731442a56683ad7d25e548ece0d59b9c4565a997646ea55"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}

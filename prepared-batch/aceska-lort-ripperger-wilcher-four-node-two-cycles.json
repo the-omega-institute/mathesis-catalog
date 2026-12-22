@@ -1,0 +1,106 @@
+{
+ "schema": "mathesis.direct-prepared-batch.v1",
+ "work": "aceska-lort-ripperger-wilcher-four-node-two-cycles",
+ "version": 2,
+ "repository": {
+  "name": "mathesis-papers/10.5281-zenodo.25503261-feasible-lengths-for-the-two-cycle-four-node-ornament-problem-of-aceska",
+  "revision": "9d888e4fba8e56284e7170dad3433bb05f30319c",
+  "tree": "ecef53781fd7a4a1ac8b2ea7666a1549c0fa6ab0"
+ },
+ "archive_sha256": "fc199bbc1c495552d86c64404add5c104566caf67fefaf06db7478d1ecff4134",
+ "authors": [
+  "Haobo Ma",
+  "Wenlin Zhang"
+ ],
+ "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 3656, \"sha256\": \"fc199bbc1c495552d86c64404add5c104566caf67fefaf06db7478d1ecff4134\", \"url\": \"/api/v1/collected-papers/aceska-lort-ripperger-wilcher-four-node-two-cycles/files/source?version=2\"}, \"work\": \"aceska-lort-ripperger-wilcher-four-node-two-cycles\"}",
+ "producer": {
+  "method": "direct batch: producer with in-loop pinned Lean check, independent auditor, one repair round on blocking issues, separate bilingual reading",
+  "statement_check": "mathesis.target-elaboration.v1"
+ },
+ "completion": {
+  "state": "complete",
+  "gaps": []
+ },
+ "entries": [
+  {
+   "id": "direct-8a0473fe9e561556d1c65d03",
+   "candidate": "c1",
+   "claims": [
+    "s1"
+   ],
+   "kind": "written-result",
+   "source": {
+    "path": "versions/v2/manuscript/note.tex",
+    "sha256": "fa77b320d4c33f88baa517e186e87c962364eaadbf8a58a95377288bceef0567",
+    "bytes": 7783,
+    "locator": "quote_1: bytes 3436..3766 sha256 b65b0d7f35ff38d62af6abefa0f8dc2176b5a6dbcb13dba757880bb4eb111c33"
+   },
+   "lean": "import Mathlib\n\n-- Internal weight of a cycle vertex (cycle a, position i) of two directed L-cycles:\n-- label of predecessor minus label of successor (source, Section 1).\ndef cycW (L : ℕ) (h : Fin 2 → ℕ → ℕ) (a : Fin 2) (i : ℕ) : ℤ :=\n  (h a ((i + L - 1) % L) : ℤ) - (h a ((i + 1) % L) : ℤ)\n\n-- Four-node (s-node) ornament labeling on a base of order n with attachment\n-- magnitude set S, unshifted weighted sum: bijective labeling of the cycle\n-- vertices by n+1..n+2L, |w| ≤ n, set of magnitudes S with |S| = 4, and\n-- balance condition (bal) for 1 ≤ k ≤ n.\ndef cycFeasible (n L : ℕ) (S : Finset ℕ) : Prop :=\n  ∃ h : Fin 2 → ℕ → ℕ,\n    (∀ a : Fin 2, ∀ i, i < L → n + 1 ≤ h a i ∧ h a i ≤ n + 2 * L) ∧\n    (∀ a b : Fin 2, ∀ i j, i < L → j < L → h a i = h b j → a = b ∧ i = j) ∧\n    (∀ x, n + 1 ≤ x → x ≤ n + 2 * L → ∃ a : Fin 2, ∃ i, i < L ∧ h a i = x) ∧\n    (∀ a : Fin 2, ∀ i, i < L → (cycW L h a i).natAbs ≤ n) ∧\n    S.card = 4 ∧\n    (∀ m, m ∈ S ↔ ∃ a : Fin 2, ∃ i, i < L ∧ (cycW L h a i).natAbs = m) ∧\n    (∀ k : ℕ, 1 ≤ k → k ≤ n →\n      ∑ p ∈ ((Finset.univ : Finset (Fin 2)) ×ˢ Finset.range L).filter\n          (fun p => cycW L h p.1 p.2 = (k : ℤ)), h p.1 p.2\n      = ∑ p ∈ ((Finset.univ : Finset (Fin 2)) ×ˢ Finset.range L).filter\n          (fun p => cycW L h p.1 p.2 = -(k : ℤ)), h p.1 p.2)\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (adj : ℕ → ℕ → Bool),\n    -- oriented graph on vertices (= labels) 1..n\n    (∀ a b, adj a b = true → a ≠ b ∧ adj b a = false) →\n    -- DDM labeling: in-neighbour label sum = out-neighbour label sum at each vertex\n    (∀ v, 1 ≤ v → v ≤ n →\n      ∑ u ∈ (Finset.Icc 1 n).filter (fun u => adj u v = true), u\n      = ∑ u ∈ (Finset.Icc 1 n).filter (fun u => adj v u = true), u) →\n    ∀ L : ℕ, 3 ≤ L →\n      ((∃ S : Finset ℕ, cycFeasible n L S) ↔ (4 ≤ n ∧ Even L ∧ 8 ≤ L)) ∧\n      ((4 ≤ n ∧ Even L ∧ 8 ≤ L) → cycFeasible n L {1, 2, 3, 4})\n",
+   "target_sha256": "5887973cf5d45bcadf6def83e688276022374c27bb0ba49d382e8c35abb48bc2",
+   "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+   },
+   "lean_check": {
+    "state": "passed",
+    "checker": "mathesis.target-elaboration.v1",
+    "target_sha256": "5887973cf5d45bcadf6def83e688276022374c27bb0ba49d382e8c35abb48bc2",
+    "closed_prop_guard": true,
+    "checked_at": "2026-12-22T00:50:38.447749186Z"
+   },
+   "template": {
+    "role": "main_result",
+    "status": "awaiting_formalization",
+    "fields": {
+     "definitions": "DDM labeling of an oriented graph G of order n: bijective labeling by 1..n such that at every vertex the sum of in-neighbour labels equals the sum of out-neighbour labels (isolated vertices allowed). Ornament labeling of H = two disjoint directed L-cycles: bijective labeling by n+1..n+2L; internal weight w(v) = label of predecessor minus label of successor (nonzero); under the unshifted weighted sum |w(v)| <= n, an arc between v and the base vertex labeled |w(v)| is added (direction by sign) to cancel w(v). H is a four-node ornament iff exactly four distinct magnitudes |w| occur and the balance condition (bal) holds: for each 1<=k<=n, the sum of h(v) over w(v)=k equals the sum over w(v)=-k.",
+     "domains": "n, L natural numbers with L>=3; G an oriented graph on vertices labeled 1..n; cycle labels h are integers in [n+1, n+2L], used bijectively on the 2L cycle vertices.",
+     "quantifiers": "For all n, all oriented graphs G of order n with DDM labeling, all integers L>=3: (exists a four-node ornament labeling of 2 disjoint directed L-cycles on G) iff (n>=4 and L even and L>=8); and, whenever this holds, a labeling exists whose attachment (magnitude) labels are exactly {1,2,3,4}.",
+     "assumptions": "G finite oriented DDM-labeled graph of order n; L>=3 integer; unshifted weighted sum. No other hypotheses.",
+     "conclusions": "Feasibility of a four-node ornament labeling is equivalent to n>=4, L even, L>=8; in every feasible case the four attachment labels can be taken to be 1,2,3,4.",
+     "boundaries": "n=4 included (feasible for even L>=8); L=8 is the minimum feasible length; L=6 and all odd L excluded; n<=3 infeasible for every L.",
+     "nonvacuity": "Any n>=4 with the edgeless graph (isolated vertices allowed) is a DDM base; the source's explicit construction for L=2r, r>=4 (rows r=4,5,6 and insertion induction) gives feasible instances.",
+     "why_useful": "Answers Question 1.10 of Aceska et al. for p=2, s=4: the minimal common length is eight, with complete characterization of feasible lengths.",
+     "prerequisites": "Balance criterion (bal) (Aceska et al., Theorem 5.3 of the weighted-sum paper), Bermond-Brouwer-Germa triple-difference bound, parity of total label sum, complementary-pair construction."
+    }
+   },
+   "reading": {
+    "en": {
+     "title": "Which lengths allow two directed cycles to form an ornament with four attachment nodes",
+     "statement": "Let $G$ be a finite oriented graph (no loops, and no pair of opposite arcs; isolated vertices are allowed) of order $n$, whose vertices are named by the labels $1,\\dots,n$ of a fixed difference distance magic (DDM) labeling: at every vertex, the sum of the labels of its in-neighbours equals the sum of the labels of its out-neighbours. Let $L\\ge 3$ be an integer and let $H$ consist of two disjoint directed $L$-cycles. Label the $2L$ vertices of $H$ by a map $h$ that is a bijection onto $\\{n+1,\\dots,n+2L\\}$. The internal weight $w(v)$ of a cycle vertex $v$ is the label of its predecessor minus the label of its successor. Call $h$ an ornament labeling with attachment set $S$ if:\n\n1. $|w(v)|\\le n$ for every cycle vertex $v$;\n2. $S=\\{\\,|w(v)| : v\\in H\\,\\}$ and $|S|=4$ (four attachment nodes);\n3. for every $k$ with $1\\le k\\le n$, the balance condition $\\sum_{w(v)=k}h(v)=\\sum_{w(v)=-k}h(v)$ holds.\n\n(Under the unshifted weighted sum, this corresponds to joining each cycle vertex $v$ by an arc to the vertex of $G$ labeled $|w(v)|$, oriented according to the sign of $w(v)$, so that the internal weights are cancelled and the added weights cancel at each used vertex of $G$.)\n\nThen for every such $G$ and every $L\\ge 3$: there exists an ornament labeling with some four-element attachment set $S$ if and only if $n\\ge 4$, $L$ is even and $L\\ge 8$. Moreover, whenever $n\\ge4$, $L$ is even and $L\\ge8$, there is such a labeling with $S=\\{1,2,3,4\\}$.",
+     "motivation": "Aceska, Lort, Ripperger and Wilcher ask (Question 1.10): given positive integers $p$ and $s$, what is the minimal $L$ such that $p$ copies of the directed $L$-cycle form an $s$-node ornament? The paper treats the case of two cycles ($p=2$) and four attachment nodes ($s=4$). The same authors had constructed two cycles for three nodes and four cycles for four nodes.",
+     "credit": "Proved by Haobo Ma and Wenlin Zhang. It answers Question 1.10 of R. Aceska, M. Lort, A. Ripperger and Z. Wilcher (arXiv:2611.10196v1) in the case $p=2$, $s=4$, and adapts the triple argument behind their four-cycle, four-node construction to a fixed base. For the balance criterion the paper cites Theorem 5.3 of work on weighted sums by Aceska, Arcila-Maya, Carlson, Marr, Parnes, Ryan, Schuerger and Vasquez, together with Definitions 1.4–1.5 of the question paper. The bound used to exclude length six is that of Bermond, Brouwer and Germa, who trace it to work of Bermond, Kotzig and Turgeon.",
+     "contribution": "The minimal common length is eight, and on every DDM base with $n\\ge4$ the feasible lengths are exactly the even integers $L\\ge8$. Parity of the total cycle label sum forces $L$ to be even, a count of vertices per magnitude gives $L\\ge6$, and a bound on sums of triples $a+b=c$ rules out $L=6$. For $L=2r\\ge8$, one cycle alternates between chosen representatives of complementary pairs and their complements, with the absolute successive differences of the representatives forming the set $\\{1,2,3,4\\}$; the second cycle carries the same offsets shifted by $2r$ in reverse order, which yields the balance condition."
+    },
+    "zh": {
+     "title": "哪些长度能使两个有向圈构成具有四个连接节点的装饰图",
+     "statement": "设 $G$ 是 $n$ 阶有限定向图（无环，且不含一对方向相反的弧；允许孤立顶点），其顶点以一个固定的差距离幻（DDM）标号中的标号 $1,\\dots,n$ 命名：在每个顶点处，入邻点标号之和等于出邻点标号之和。设整数 $L\\ge 3$，$H$ 由两个不交的有向 $L$-圈组成。用映射 $h$ 给 $H$ 的 $2L$ 个顶点标号，$h$ 是到 $\\{n+1,\\dots,n+2L\\}$ 的双射。圈上顶点 $v$ 的内部权 $w(v)$ 定义为其前驱的标号减去其后继的标号。若满足以下条件，则称 $h$ 为以 $S$ 为连接集的装饰图标号：\n\n1. 对每个圈上顶点 $v$，有 $|w(v)|\\le n$；\n2. $S=\\{\\,|w(v)| : v\\in H\\,\\}$ 且 $|S|=4$（四个连接节点）；\n3. 对每个满足 $1\\le k\\le n$ 的 $k$，平衡条件 $\\sum_{w(v)=k}h(v)=\\sum_{w(v)=-k}h(v)$ 成立。\n\n（在不平移的加权和下，这相当于将每个圈上顶点 $v$ 与 $G$ 中标号为 $|w(v)|$ 的顶点用一条弧相连，弧的方向由 $w(v)$ 的符号决定，使内部权被抵消，且所添加的权在 $G$ 的每个被使用的顶点处相互抵消。）\n\n则对任意这样的 $G$ 和任意 $L\\ge 3$：存在以某个四元集 $S$ 为连接集的装饰图标号，当且仅当 $n\\ge 4$、$L$ 为偶数且 $L\\ge 8$。此外，只要 $n\\ge4$、$L$ 为偶数且 $L\\ge8$，就存在满足 $S=\\{1,2,3,4\\}$ 的这种标号。",
+     "motivation": "Aceska、Lort、Ripperger 和 Wilcher 提出问题（问题 1.10）：给定正整数 $p$ 和 $s$，使 $p$ 个有向 $L$-圈构成 $s$ 节点装饰图的最小 $L$ 是多少？本文处理两个圈（$p=2$）、四个连接节点（$s=4$）的情形。这几位作者此前已对三节点构造出两个圈的情形，并对四节点构造出四个圈的情形。",
+     "credit": "由 Haobo Ma 和 Wenlin Zhang 证明。该结果回答了 R. Aceska、M. Lort、A. Ripperger 和 Z. Wilcher（arXiv:2611.10196v1）的问题 1.10 中 $p=2$、$s=4$ 的情形，并将他们四圈四节点构造背后的三元组论证改用于固定的基图。对于平衡判据，本文引用了 Aceska、Arcila-Maya、Carlson、Marr、Parnes、Ryan、Schuerger 和 Vasquez 关于加权和的工作中的定理 5.3，以及提出该问题的论文中的定义 1.4–1.5。用于排除长度六的界是 Bermond、Brouwer 和 Germa 的界，他们将其追溯至 Bermond、Kotzig 和 Turgeon 的工作。",
+     "contribution": "最小公共长度为八，且在每个 $n\\ge4$ 的 DDM 基图上，可行长度恰为偶数 $L\\ge8$。圈上标号总和的奇偶性迫使 $L$ 为偶数，对每个绝对值所需顶点数的计数给出 $L\\ge6$，而关于三元组 $a+b=c$ 之和的界排除了 $L=6$。当 $L=2r\\ge8$ 时，一个圈交替取各互补对中选定的代表元及其补元，使代表元的相继差的绝对值构成集合 $\\{1,2,3,4\\}$；第二个圈按相反顺序放置平移 $2r$ 后的相同偏移量，从而得到平衡条件。"
+    }
+   },
+   "selection": {
+    "priority": "start_here",
+    "reason": {
+     "en": "It is the only target from this paper and is self-contained: the argument needs only parity, a counting bound and an explicit construction.",
+     "zh": "这是本文唯一的目标，且内容自足：论证只需奇偶性、一个计数界和一个显式构造。"
+    },
+    "dependencies": []
+   },
+   "audit": {
+    "verdict": "matches",
+    "argument": "The statement matches Theorem 1. It quantifies over every n, every oriented graph on vertices named by their DDM labels 1..n (no loops or 2-cycles, in-sum equal to out-sum), and every L >= 3. It encodes the two cycles as a bijective labelling by n+1..n+2L, with weight predecessor minus successor, |w| <= n, exactly four distinct magnitudes and the balance condition (bal) for 1 <= k <= n, which is the source's own 'exactly when' characterisation of an s-node ornament. The conclusion is the iff with 4 <= n, Even L and 8 <= L, together with feasibility using S = {1,2,3,4} in every feasible case. The natural-number index (i+L-1)%L is safe because L >= 3, weights are computed in the integers, hypotheses are satisfiable for every n (edgeless graph), and the parity, n >= 4 and construction arguments agree with the encoded boundaries."
+   },
+   "provenance": {
+    "whole_key": "03d08b03c54f8f93e23da3c25d41f579daab2d059190e1798c0e3cbe5dd7a336",
+    "child_key": "082d56f616b383d27807a6fa7f83b7b070eb2196c6f5da4e74d3819699a57102",
+    "whole_proposal_sha256": "2ad623d91c03bcb05e8607c3f5a89f068499dc9af88a91f26acedcf82bf80308",
+    "whole_audit_sha256": "0719150660d4e4fcffadaee720c60215b8f7719a431ffe2403720c469d10e865",
+    "proposal_sha256": "7128c5e1b09f553028709bd9d95939aaf1e7eb263d912e40e8b0b779e4a15d27",
+    "audit_sha256": "70590f505078e1a9f615e638aa91567c9653da563556bb7f8b5518e89b66d008"
+   }
+  }
+ ],
+ "withheld": [],
+ "excluded": []
+}
