@@ -948,6 +948,59 @@ fn inline_prepared_json<'a>(repo: &str, path: &str, bytes: &'a [u8]) -> Option<&
     std::str::from_utf8(bytes).ok()
 }
 
+// The DOI paper in #392 returned this diagnostic when reading a tree that
+// had just been created and was later independently verified. The HTTP
+// diagnostic omits query parameters, so keep the original GET intact.
+fn created_tree_refused(error: &Error, path: &str) -> bool {
+    let Error::Http {
+        service,
+        method,
+        path: endpoint,
+        status: 422,
+        diagnostic,
+        ..
+    } = error
+    else {
+        return false;
+    };
+    service == "GitHub"
+        && method == "GET"
+        && endpoint == path
+        && diagnostic
+            .strip_prefix("; github=")
+            .and_then(|raw| serde_json::from_str::<Value>(raw).ok())
+            .is_some_and(|v| {
+                v["message_sha256"]
+                    == "802e89694388ef1e5c966d8ce4055c456e2a5e0fcf2af059e41dd88dd9e6e067"
+            })
+}
+
+fn read_created_tree<A: Api + ?Sized>(
+    api: &mut A,
+    repo: &str,
+    oid: &str,
+    wait: impl Fn(Duration),
+) -> Result<Value> {
+    full_sha(oid)?;
+    let path = format!("/repos/{ORG}/{repo}/git/trees/{oid}");
+    let recursive = format!("{path}?recursive=1");
+    let mut delays = GIT_OBJECT_RETRY_DELAYS.into_iter();
+    loop {
+        match api.call("GET", &recursive, None, false) {
+            Ok(Some(tree)) => return Ok(tree),
+            Ok(None) => return Err(Error::Invalid("missing Pages Git tree readback".into())),
+            Err(error) if created_tree_refused(&error, &path) && doi_paper(repo) => {
+                let Some(delay) = delays.next() else {
+                    return Err(error);
+                };
+                eprintln!("Git tree read retry for {repo}: tree {oid} in {delay}s");
+                wait(Duration::from_secs(delay));
+            }
+            Err(error) => return Err(error),
+        }
+    }
+}
+
 fn create_pages_tree<A: Api + ?Sized>(
     api: &mut A,
     repo: &str,
@@ -999,7 +1052,6 @@ fn create_pages_tree<A: Api + ?Sized>(
             std::thread::sleep,
         )?;
         let oid = s(&tree["sha"]);
-        full_sha(oid)?;
         for change in batch {
             let path = s(&change["path"]);
             if change["sha"].is_null() {
@@ -1008,14 +1060,7 @@ fn create_pages_tree<A: Api + ?Sized>(
                 expected.insert(path, *change);
             }
         }
-        let readback = api
-            .call(
-                "GET",
-                &format!("/repos/{ORG}/{repo}/git/trees/{oid}?recursive=1"),
-                None,
-                false,
-            )?
-            .ok_or_else(|| Error::Invalid("missing Pages Git tree readback".into()))?;
+        let readback = read_created_tree(api, repo, oid, std::thread::sleep)?;
         ensure(
             readback["sha"] == oid && readback["truncated"] == false,
             "Pages Git tree readback is incomplete or has a different object id",

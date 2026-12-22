@@ -292,6 +292,82 @@ fn unavailable(sha: String) -> Error {
     }
 }
 
+fn tree_observation_refusal(path: &str) -> Error {
+    let mut error = http_at(422, "GET", path.split('?').next().unwrap());
+    if let Error::Http { diagnostic, .. } = &mut error {
+        *diagnostic = format!(
+            "; github={}",
+            json!({
+                "message_sha256":"802e89694388ef1e5c966d8ce4055c456e2a5e0fcf2af059e41dd88dd9e6e067",
+                "response_prefix_bytes":164,
+                "response_prefix_sha256":"9aa3b16b4ac72e8416868eea03fb74481e7c94aed7a4fd383044e5ab58c79d77"
+            })
+        );
+    }
+    error
+}
+
+#[test]
+fn tree_readback_is_bounded_and_excludes_unrelated_refusals() {
+    struct Refused<'a> {
+        path: &'a str,
+        observed: bool,
+        calls: usize,
+    }
+    impl Api for Refused<'_> {
+        fn call(
+            &mut self,
+            method: &str,
+            path: &str,
+            body: Option<&Value>,
+            missing: bool,
+        ) -> Result<Option<Value>> {
+            assert_eq!(
+                (method, path, body, missing),
+                ("GET", self.path, None, false)
+            );
+            self.calls += 1;
+            if self.observed {
+                Err(tree_observation_refusal(path))
+            } else {
+                Err(http_at(422, "GET", path.split('?').next().unwrap()))
+            }
+        }
+    }
+    const PAPER: &str = "10.5281-zenodo.25246849-fixture";
+    let oid = "c".repeat(40);
+    let endpoint = format!("/repos/{ORG}/{PAPER}/git/trees/{oid}");
+    assert!(!created_tree_refused(
+        &tree_observation_refusal(&endpoint),
+        PATH
+    ));
+    for (repo, observed, calls) in [
+        (PAPER, true, 4),
+        (PAPER, false, 1),
+        (PAGES, true, 1),
+        ("production-state", true, 1),
+    ] {
+        let path = format!("/repos/{ORG}/{repo}/git/trees/{oid}?recursive=1");
+        let mut api = Refused {
+            path: &path,
+            observed,
+            calls: 0,
+        };
+        let waits = RefCell::new(vec![]);
+        assert!(read_created_tree(&mut api, repo, "main", |_| unreachable!()).is_err());
+        assert_eq!(api.calls, 0);
+        assert!(matches!(
+            read_created_tree(&mut api, repo, &oid, |d| waits.borrow_mut().push(d)),
+            Err(Error::Http { status: 422, .. })
+        ));
+        assert_eq!(api.calls, calls);
+        assert_eq!(
+            waits.into_inner(),
+            GIT_OBJECT_RETRY_DELAYS.map(Duration::from_secs)[..calls - 1]
+        );
+    }
+}
+
 #[cfg(feature = "pipeline")]
 #[test]
 fn paper_control_pin_uses_original_inline_bytes_and_requires_exact_tree_readback() {
@@ -303,6 +379,7 @@ fn paper_control_pin_uses_original_inline_bytes_and_requires_exact_tree_readback
         entries: BTreeMap<String, Value>,
         corrupt: bool,
         reads: usize,
+        delayed: bool,
         commits: usize,
         refs: usize,
     }
@@ -336,6 +413,9 @@ fn paper_control_pin_uses_original_inline_bytes_and_requires_exact_tree_readback
                 }
                 ("GET", suffix) if suffix == format!("trees/{}?recursive=1", "c".repeat(40)) => {
                     self.reads += 1;
+                    if self.delayed && self.reads == 1 {
+                        return Err(tree_observation_refusal(path));
+                    }
                     let mut rows: Vec<_> = self.entries.values().cloned().collect();
                     if self.corrupt {
                         rows.iter_mut().find(|row| row["path"] == LOCK).unwrap()["sha"] =
@@ -344,7 +424,7 @@ fn paper_control_pin_uses_original_inline_bytes_and_requires_exact_tree_readback
                     json!({"sha":"c".repeat(40),"truncated":false,"tree":rows})
                 }
                 ("POST", "commits") => {
-                    assert_eq!(self.reads, 1);
+                    assert_eq!(self.reads, 1 + usize::from(self.delayed));
                     let body = data.unwrap();
                     assert_eq!(body["tree"], "c".repeat(40));
                     assert_eq!(body["parents"], json!(["a".repeat(40)]));
@@ -368,7 +448,7 @@ fn paper_control_pin_uses_original_inline_bytes_and_requires_exact_tree_readback
     ).into_bytes();
     let untouched = json!({"path":"Target.lean","mode":"100644","type":"blob",
         "sha":blob_sha(b"original target bytes")});
-    for corrupt in [false, true] {
+    for (corrupt, delayed) in [(false, true), (true, true), (false, false), (true, false)] {
         let entries = BTreeMap::from([("Target.lean".into(), untouched.clone())]);
         let baseline = State {
             branch: "main".into(),
@@ -380,6 +460,7 @@ fn paper_control_pin_uses_original_inline_bytes_and_requires_exact_tree_readback
             bytes: bytes.clone(),
             entries,
             corrupt,
+            delayed,
             reads: 0,
             commits: 0,
             refs: 0,
@@ -392,7 +473,7 @@ fn paper_control_pin_uses_original_inline_bytes_and_requires_exact_tree_readback
             Some(baseline),
             &BTreeMap::new(),
         );
-        assert_eq!(api.reads, 1);
+        assert_eq!(api.reads, 1 + usize::from(delayed));
         assert_eq!(api.entries["Target.lean"], untouched);
         if corrupt {
             assert!(result.is_err());
