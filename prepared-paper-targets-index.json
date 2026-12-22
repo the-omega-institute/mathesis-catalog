@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T14:08:29.518552Z",
+  "generated_at": "2026-12-21T22:54:20.498866Z",
   "schema": "mathesis.prepared-paper-targets-index.v1",
   "targets": [
     {
@@ -267545,6 +267545,962 @@
       },
       "version": 2,
       "work": "beaton-britt-semi-baxter-wilf-equivalence"
+    },
+    {
+      "archive_sha256": "27ded53ce03a7b093fb151431ac52bebfdfe31b41402c5b711565954c4be608e",
+      "identity": "mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending/direct-bcffae3b5ae68bda2df356d5",
+      "package": {
+        "path": "prepared-paper-targets/879400d3f6e6b12ac036dae2b1d007c6162652807ea04725c7cf02ce2e57a1a1.json",
+        "sha256": "8ff8d6cc5596e5e66fc4fb52de3bfa91d554a8772c1d78fbd57b1458b7c96a56"
+      },
+      "provenance": {
+        "audit_sha256": "c6ae9ca1436a8e34714b0eb8905b0ec597b3296df0f9a588cdc4d1dc6cbe3f04",
+        "child_key": "7e2cbb112027a38500fc3fc07544f875f5544a74a061b25dce2e8473845bf6e4",
+        "proposal_sha256": "33d74586d18dbe8e6dfbc0a7b4b4778876acb038ddacc5a4a7ebcf815a5a7003",
+        "whole_audit_sha256": "5afeda3de8eafe95fbe9a032994166b0e0e1a207fa5d1b5fce6e50e75a4df9e5",
+        "whole_key": "a9454a32e31712e94d17861a290d8bf81c03aec218d8a377332fd9314880d34b",
+        "whole_proposal_sha256": "13f68fbd1402e9a8fde0f32ef0874aa37381e9de9fb93b15cb0e1bae59f78a1c"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending",
+        "id": 1505843169,
+        "origin": "mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending",
+        "revision": "888ea385197acc33645c0311f293ddb6b65d1af4",
+        "tree": "e333d63085519e2ead6c3d0bb8fcf9819b69b1f1"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending/direct-deaa2b6ba7c1661c41f80762"
+          }
+        ],
+        "priority": "start_here",
+        "reason": {
+          "en": "An explicit, checkable qutrit computation plus a short corollary, so a good entry point.",
+          "zh": "明确可验证的量子三态计算加一个简短推论,适合作为入门。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 11251,
+        "kind": "collected",
+        "locator": "quote_1: bytes 7137..7547 sha256 0e1d2ca4c2f4c70ed2b5ca810e626beb80b2c4022213de1ce705b0b9c1f6f726",
+        "path": "versions/v3/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 3, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8982, \"sha256\": \"27ded53ce03a7b093fb151431ac52bebfdfe31b41402c5b711565954c4be608e\", \"url\": \"/api/v1/collected-papers/thio-2026-saturation-support-multiples/files/source?version=3\"}, \"work\": \"thio-2026-saturation-support-multiples\"}",
+        "revision": "888ea385197acc33645c0311f293ddb6b65d1af4",
+        "sha256": "3a3538aa4beaa4a6c1151de2c5e7a1641a461cfdb5764bd064abaa08888765f3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending/blob/888ea385197acc33645c0311f293ddb6b65d1af4/versions/v3/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-bcffae3b5ae68bda2df356d5",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Matrix\nopen scoped ComplexOrder\n\n-- Phase-point operator A_{q,χ}|x⟩ = χ(2(q-x)) |2q-x⟩ (eq:phase); entry (y,x).\nnoncomputable def gwPhaseOp {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (q : G) (χ : AddChar G ℂ) : Matrix G G ℂ :=\n  Matrix.of fun y x => if y = (2 : ℕ) • q - x then χ ((2 : ℕ) • (q - x)) else 0\n\n-- Gross–Wigner function W_ρ(q,χ) = (1/d) tr(ρ A_{q,χ}) (eq:phase).\nnoncomputable def gwWigner {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (ρ : Matrix G G ℂ) (v : G × AddChar G ℂ) : ℂ :=\n  (1 / (Fintype.card G : ℂ)) * Matrix.trace (ρ * gwPhaseOp v.1 v.2)\n\n-- ρ is a density matrix with nonnegative Wigner law supported exactly on S\n-- and attaining the fixed-purity Shannon bound H(W) = -ln tr(ρ²) + ln d.\nnoncomputable def gwSaturates {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (S : Finset (G × AddChar G ℂ)) (ρ : Matrix G G ℂ) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1 ∧\n  (∀ v, 0 ≤ (gwWigner ρ v).re ∧ (gwWigner ρ v ≠ 0 ↔ v ∈ S)) ∧\n  (-∑ v, (gwWigner ρ v).re * Real.log (gwWigner ρ v).re\n    = -Real.log (Matrix.trace (ρ * ρ)).re + Real.log (Fintype.card G : ℝ))\n\n-- Parity P|x⟩ = |-x⟩ on ℂ^G (entry (y,x) = 1 iff y = -x).\ndef gwParity (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G] : Matrix G G ℂ :=\n  Matrix.of fun y x => if y = -x then 1 else 0\n\ndef wishpool_target_prop : Prop :=\n  -- first part: the qutrit state (3I - P)/8 (origin = (0, trivial character))\n  (let ρ : Matrix (ZMod 3) (ZMod 3) ℂ := (1 / 8 : ℂ) • ((3 : ℂ) • (1 : Matrix (ZMod 3) (ZMod 3) ℂ) - gwParity (ZMod 3))\n   (Matrix.trace (ρ * ρ)).re = 3 / 8 ∧\n   (∀ v : ZMod 3 × AddChar (ZMod 3) ℂ,\n      gwWigner ρ v = if v = ((0 : ZMod 3), (1 : AddChar (ZMod 3) ℂ)) then 0 else 1 / 8) ∧\n   (-∑ v, (gwWigner ρ v).re * Real.log (gwWigner ρ v).re = Real.log 8)) ∧\n  -- second part: support sizes strictly between d²-d and d² for odd d > 1\n  (∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G],\n    Odd (Fintype.card G) → 1 < Fintype.card G →\n    ∀ D : ℕ, Fintype.card G ^ 2 - Fintype.card G < D → D < Fintype.card G ^ 2 →\n      (∃ S : Finset (G × AddChar G ℂ), S.card = D ∧ ∃ ρ, gwSaturates S ρ) ∧\n      ¬ (Fintype.card G ∣ D))\n",
+        "reading": {
+          "en": {
+            "contribution": "The qutrit claim is a direct computation: $A_{0,1}=P$, so the state is the normalized sum of the 8 phase-point operators off the origin, giving a uniform law. The general claim follows from the sharp threshold theorem: any $D\\ge d^2-d$ points support a saturating state, and integers strictly between $d^2-d$ and $d^2$ are not multiples of $d$.",
+            "credit": "Haobo Ma and Wenlin Zhang; the qutrit state is the depolarized (noisy) Strange state of Prakash and Gupta (2019), answering the question of Thio, De Bièvre, Barnes and Arvidsson-Shukur within the Gross–Wigner class.",
+            "motivation": "It answers negatively the question of Thio et al. whether supports at Shannon equality must have size divisible by $d$, with an explicit qutrit example.",
+            "statement": "In the Gross–Wigner frame (as in the previous target) of $G=\\mathbb Z/3$, the state $\\rho=(3I-P)/8$, with $P|x\\rangle=|-x\\rangle$, has purity $\\mathrm{tr}(\\rho^2)=3/8$ and Wigner law equal to $0$ at the origin and $1/8$ at each of the other 8 phase points, hence Shannon entropy $\\ln 8=-\\ln(3/8)+\\ln 3$. Moreover, for every finite abelian group of odd order $d>1$ and every integer $D$ with $d^2-d<D<d^2$, there is a support of size $D$ attaining the fixed-purity Shannon bound, and $d$ does not divide $D$.",
+            "title": "Noisy Strange qutrit and saturating support sizes not divisible by d"
+          },
+          "zh": {
+            "contribution": "量子三态部分为直接计算:$A_{0,1}=P$,故该态是原点以外 8 个相点算符之和的归一化,得到均匀分布。一般情形由尖锐阈值定理推出:任意 $D\\ge d^2-d$ 个点都支撑饱和态,而严格介于 $d^2-d$ 与 $d^2$ 之间的整数不是 $d$ 的倍数。",
+            "credit": "Haobo Ma 与 Wenlin Zhang;该量子三态是 Prakash 与 Gupta (2019) 的去极化(带噪)Strange 态,在 Gross–Wigner 类内否定回答了 Thio、De Bièvre、Barnes 与 Arvidsson-Shukur 的问题。",
+            "motivation": "它以明确的量子三态例子否定地回答了 Thio 等人的问题:Shannon 等号处的支撑大小是否必为 $d$ 的倍数。",
+            "statement": "在 $G=\\mathbb Z/3$ 的 Gross–Wigner 框架(同上一目标)中,态 $\\rho=(3I-P)/8$(其中 $P|x\\rangle=|-x\\rangle$)的纯度为 $\\mathrm{tr}(\\rho^2)=3/8$,其 Wigner 分布在原点为 $0$,在其余 8 个相点各为 $1/8$,故 Shannon 熵为 $\\ln 8=-\\ln(3/8)+\\ln 3$。此外,对任意奇数阶 $d>1$ 的有限交换群及任意满足 $d^2-d<D<d^2$ 的整数 $D$,存在大小为 $D$ 的支撑达到固定纯度 Shannon 界,且 $d\\nmid D$。",
+            "title": "带噪 Strange 量子三态与不被 d 整除的饱和支撑大小"
+          }
+        },
+        "sha256": "a07ac890463618ae11f46effb5e9afb4c38e4eaa797de3172b7a6e7fcf183cd8"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "Part 2: |G|=d odd, d>1, d^2-d < D < d^2.",
+          "boundaries": "Endpoints D = d^2-d and D = d^2 are excluded (they are multiples of d); for d=3 the range is just D = 7, 8 (note d^2-d=6, d^2=9).",
+          "conclusions": "Explicit 8-point saturating state for qutrits with purity 3/8 and entropy ln 8 = -ln(3/8)+ln 3; every D strictly between d^2-d and d^2 is a saturating support size not divisible by d.",
+          "definitions": "Same Gross–Wigner frame, Wigner function and saturation notion as in c1. Parity P|x> = |-x>. The origin of phase space is (0, trivial character); note A_{0,1} = P.",
+          "domains": "First part: G = Z/3, state on C^3. Second part: G a finite abelian group of odd order d>1, D an integer.",
+          "nonvacuity": "For d=3 the range gives D=7,8, and the paper's enumeration shows feasible sets exist (36 for D=7, 9 for D=8); the Strange-state example is explicit. For d>=3 the open interval (d^2-d, d^2) is nonempty since d>=3.",
+          "prerequisites": "Theorem (c1) for the dimension statement; formula rho_S = (1/D) sum_{v in S} A_v; Prakash–Gupta's noisy Strange state.",
+          "quantifiers": "(Part 1) the specific state rho=(3I-P)/8 has tr(rho^2)=3/8, W_rho = 1/8 at each of the 8 nonzero phase points and 0 at the origin, and entropy ln 8. (Part 2) For all G of odd order d>1 and all integers D with d^2-d < D < d^2: there exists a support S of size D and a density matrix saturating the bound on S, and d does not divide D.",
+          "why_useful": "Answers negatively the Thio et al. question whether saturation supports must be multiples of d, with an explicit qutrit counterexample."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:14:30.451154812Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "a07ac890463618ae11f46effb5e9afb4c38e4eaa797de3172b7a6e7fcf183cd8"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 3,
+      "work": "thio-2026-saturation-support-multiples"
+    },
+    {
+      "archive_sha256": "27ded53ce03a7b093fb151431ac52bebfdfe31b41402c5b711565954c4be608e",
+      "identity": "mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending/direct-deaa2b6ba7c1661c41f80762",
+      "package": {
+        "path": "prepared-paper-targets/a233350a49e35130753d670dfc67514bc7296a0043bdceaef5913440b1d68d4a.json",
+        "sha256": "83748e0ab58f805601b22b55718db75c157aa91dcd05741775250467a1b62a7e"
+      },
+      "provenance": {
+        "audit_sha256": "5fbc493a2bfe12407b7813694b1b790050f77c272ec31c4d506ba71646556951",
+        "child_key": "cfd839a92b53d22562c149527aa9fc970ef72e4c50d2eec7e01f75762b192a29",
+        "proposal_sha256": "a285f2099b9a5064e74f97d2a5745a60f8a9040d93562875e0c95bc2aa5fdbb4",
+        "whole_audit_sha256": "5afeda3de8eafe95fbe9a032994166b0e0e1a207fa5d1b5fce6e50e75a4df9e5",
+        "whole_key": "a9454a32e31712e94d17861a290d8bf81c03aec218d8a377332fd9314880d34b",
+        "whole_proposal_sha256": "13f68fbd1402e9a8fde0f32ef0874aa37381e9de9fb93b15cb0e1bae59f78a1c"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending",
+        "id": 1505843169,
+        "origin": "mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending",
+        "revision": "888ea385197acc33645c0311f293ddb6b65d1af4",
+        "tree": "e333d63085519e2ead6c3d0bb8fcf9819b69b1f1"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "deep",
+        "reason": {
+          "en": "The main theorem; it needs the full phase-point operator machinery and a sharpness argument.",
+          "zh": "主定理;需要完整的相点算符工具与尖锐性论证。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 11251,
+        "kind": "collected",
+        "locator": "quote_1: bytes 5577..5992 sha256 b02b5eb0f191263c18d4ce76dbcb297229c9a3369210e0db9340eff469390860",
+        "path": "versions/v3/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 3, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 8982, \"sha256\": \"27ded53ce03a7b093fb151431ac52bebfdfe31b41402c5b711565954c4be608e\", \"url\": \"/api/v1/collected-papers/thio-2026-saturation-support-multiples/files/source?version=3\"}, \"work\": \"thio-2026-saturation-support-multiples\"}",
+        "revision": "888ea385197acc33645c0311f293ddb6b65d1af4",
+        "sha256": "3a3538aa4beaa4a6c1151de2c5e7a1641a461cfdb5764bd064abaa08888765f3",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25484019-a-sharp-gross-wigner-support-threshold-for-thio-et-al-s-question-extending/blob/888ea385197acc33645c0311f293ddb6b65d1af4/versions/v3/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-deaa2b6ba7c1661c41f80762",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Matrix\nopen scoped ComplexOrder\n\n-- Phase-point operator A_{q,χ}|x⟩ = χ(2(q-x)) |2q-x⟩ (eq:phase); entry (y,x).\nnoncomputable def gwPhaseOp {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (q : G) (χ : AddChar G ℂ) : Matrix G G ℂ :=\n  Matrix.of fun y x => if y = (2 : ℕ) • q - x then χ ((2 : ℕ) • (q - x)) else 0\n\n-- Gross–Wigner function W_ρ(q,χ) = (1/d) tr(ρ A_{q,χ}) (eq:phase).\nnoncomputable def gwWigner {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (ρ : Matrix G G ℂ) (v : G × AddChar G ℂ) : ℂ :=\n  (1 / (Fintype.card G : ℂ)) * Matrix.trace (ρ * gwPhaseOp v.1 v.2)\n\n-- ρ is a density matrix with nonnegative Wigner law supported exactly on S\n-- and attaining the fixed-purity Shannon bound H(W) = -ln tr(ρ²) + ln d.\nnoncomputable def gwSaturates {G : Type} [AddCommGroup G] [Fintype G] [DecidableEq G]\n    (S : Finset (G × AddChar G ℂ)) (ρ : Matrix G G ℂ) : Prop :=\n  ρ.PosSemidef ∧ Matrix.trace ρ = 1 ∧\n  (∀ v, 0 ≤ (gwWigner ρ v).re ∧ (gwWigner ρ v ≠ 0 ↔ v ∈ S)) ∧\n  (-∑ v, (gwWigner ρ v).re * Real.log (gwWigner ρ v).re\n    = -Real.log (Matrix.trace (ρ * ρ)).re + Real.log (Fintype.card G : ℝ))\n\ndef wishpool_target_prop : Prop :=\n  ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G],\n    Odd (Fintype.card G) → 1 < Fintype.card G →\n    ∀ D : ℕ, 1 ≤ D → D ≤ Fintype.card G ^ 2 →\n      ((∀ S : Finset (G × AddChar G ℂ), S.card = D → ∃ ρ, gwSaturates S ρ) ↔\n        Fintype.card G ^ 2 - Fintype.card G ≤ D) ∧\n      (Fintype.card G ^ 2 - Fintype.card G ≤ D →\n        ∀ S : Finset (G × AddChar G ℂ), S.card = D →\n          (∃! ρ, gwSaturates S ρ) ∧\n          ∀ ρ, gwSaturates S ρ →\n            (Matrix.trace (ρ * ρ)).re = (Fintype.card G : ℝ) / D)\n",
+        "reading": {
+          "en": {
+            "contribution": "Saturation is shown equivalent (via Jensen) to a uniform Wigner law on the support, which forces the density matrix to be the normalized sum of the phase-point operators over $S$. Positivity of this operator is checked by bounding the sum of the omitted phase-point operators, which succeeds exactly when at most $d$ points are omitted from the whole phase space. A counterexample set of size $d^2-d-1$ shows sharpness.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang, building on the entropic bound of Thio, De Bièvre, Barnes and Arvidsson-Shukur, Gross's Wigner frame, and the noisy Strange qutrit of Prakash and Gupta.",
+            "motivation": "Thio, De Bièvre, Barnes and Arvidsson-Shukur bound the Shannon entropy of a nonnegative Wigner law by the state's purity and asked whether supports achieving equality must have size a multiple of $d$. A sharp description of which supports are possible settles this.",
+            "statement": "Let $G$ be a finite abelian group of odd order $d>1$ with character group $\\widehat G$, and let $1\\le D\\le d^2$. In the Gross–Wigner frame, for $q\\in G$ and a character $\\chi$, the phase-point operator on $\\mathbb C^G$ is $A_{q,\\chi}|x\\rangle=\\chi(2(q-x))|2q-x\\rangle$, and the Wigner function of a density matrix $\\rho$ is $W_\\rho(q,\\chi)=\\frac1d\\,\\mathrm{tr}(\\rho A_{q,\\chi})$ on $G\\times\\widehat G$. Say $\\rho$ attains the fixed-purity Shannon bound if $W_\\rho\\ge0$ and $H(W_\\rho)=-\\sum_{W>0}W\\ln W=-\\ln\\mathrm{tr}(\\rho^2)+\\ln d$; its support is $\\{v: W_\\rho(v)>0\\}$. Claim: every $D$-element subset $S$ of $G\\times\\widehat G$ is the support of such a $\\rho$ if and only if $D\\ge d^2-d$. For each such $S$ (when $D\\ge d^2-d$) the saturating density matrix is unique, equal to $\\frac1D\\sum_{v\\in S}A_v$, and has purity $d/D$.",
+            "title": "Sharp size threshold for arbitrary supports of Shannon-saturating nonnegative Wigner functions"
+          },
+          "zh": {
+            "contribution": "通过 Jensen 不等式,饱和等价于支撑上的均匀 Wigner 分布,从而密度矩阵必为 $S$ 上相点算符之和除以 $D$。其半正定性通过估计被省略相点算符之和来验证,恰在从整个相空间中至多省略 $d$ 个点时成立。大小为 $d^2-d-1$ 的反例集说明阈值尖锐。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,建立在 Thio、De Bièvre、Barnes 与 Arvidsson-Shukur 的熵界、Gross 的 Wigner 框架以及 Prakash 与 Gupta 的带噪 Strange 量子三态之上。",
+            "motivation": "Thio、De Bièvre、Barnes 与 Arvidsson-Shukur 给出了非负 Wigner 分布 Shannon 熵关于纯度的上界,并问取等时支撑大小是否必为 $d$ 的倍数。对可能支撑的尖锐刻画可解决此问题。",
+            "statement": "设 $G$ 为奇数阶 $d>1$ 的有限交换群,$\\widehat G$ 为其特征群,$1\\le D\\le d^2$。在 Gross–Wigner 框架中,对 $q\\in G$ 与特征 $\\chi$,相点算符为 $\\mathbb C^G$ 上的 $A_{q,\\chi}|x\\rangle=\\chi(2(q-x))|2q-x\\rangle$,密度矩阵 $\\rho$ 的 Wigner 函数为 $G\\times\\widehat G$ 上的 $W_\\rho(q,\\chi)=\\frac1d\\,\\mathrm{tr}(\\rho A_{q,\\chi})$。若 $W_\\rho\\ge0$ 且 $H(W_\\rho)=-\\sum_{W>0}W\\ln W=-\\ln\\mathrm{tr}(\\rho^2)+\\ln d$,则称 $\\rho$ 达到固定纯度 Shannon 界;其支撑为 $\\{v: W_\\rho(v)>0\\}$。命题:$G\\times\\widehat G$ 的每个 $D$ 元子集 $S$ 都是某个这样的 $\\rho$ 的支撑,当且仅当 $D\\ge d^2-d$。当 $D\\ge d^2-d$ 时,对每个这样的 $S$,饱和的密度矩阵唯一,等于 $\\frac1D\\sum_{v\\in S}A_v$,其纯度为 $d/D$。",
+            "title": "取等 Shannon 界的非负 Wigner 函数在任意支撑集上的尖锐大小阈值"
+          }
+        },
+        "sha256": "c921fe6618dc5cb9be2073f17826b0be62bec09c73d12a3b877146b35c645861"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "|G| = d odd, d>1; 1 <= D <= d^2. No other hypotheses.",
+          "boundaries": "D = d^2-d included (feasible for all sets); D = d^2 included (S = whole phase space, rho = I/d); D = d^2-d-1 fails for some set; the iff is about ALL subsets of size D, so small D (e.g. D=1,2,4 for qutrits) fail.",
+          "conclusions": "Universal realizability of the uniform law on all D-subsets holds iff D >= d^2-d; for those D the saturating density matrix on each support S is unique (rho_S = (1/D) sum_{v in S} A_v) with purity d/D.",
+          "definitions": "Gross–Wigner frame: for q in G and a character chi of G, the phase-point operator A_{q,chi} on C^G is A_{q,chi}|x> = chi(2(q-x)) |2q-x>, and W_rho(q,chi) = (1/d) tr(rho A_{q,chi}). Phase space is Lambda = G x Ghat. A density matrix rho 'attains the fixed-purity Shannon bound' with nonnegative Wigner law when W_rho >= 0 and H(W_rho) = -sum_{W>0} W ln W equals -ln tr(rho^2) + ln d. The support of W_rho is {v : W_rho(v) > 0}.",
+          "domains": "G a finite abelian group (additively written) of odd order d>1; Ghat its characters (all unitary); D an integer with 1 <= D <= d^2; S a subset of G x Ghat with |S| = D; rho a density matrix on C^G.",
+          "nonvacuity": "Qutrit G = Z/3: 9 phase points; the paper's enumeration shows 12, 54, 84, 36, 9, 1 feasible sets for D = 3,5,6,7,8,9, and the 8-point state (3I-P)/8 is an explicit instance with D=8 >= 6.",
+          "prerequisites": "Gross's discrete Wigner function and phase-point operator properties (A_v Hermitian involutions, trace-orthogonal basis, sum_v A_v = dI), character orthogonality, Jensen inequality for the entropy bound equivalence.",
+          "quantifiers": "For all G, d, D: [(for all S with |S|=D there exists a density matrix rho with nonnegative Wigner law supported exactly on S saturating the Shannon bound) iff D >= d^2-d]; and if D >= d^2-d then for every S with |S|=D the saturating rho is unique and has tr(rho^2)=d/D.",
+          "why_useful": "Gives the complete answer to the Thio et al. question: saturation supports need not be multiples of d; gives an exact sharp threshold by bounding the sum of omitted phase-point operators."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:14:45.673486744Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "c921fe6618dc5cb9be2073f17826b0be62bec09c73d12a3b877146b35c645861"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 3,
+      "work": "thio-2026-saturation-support-multiples"
+    },
+    {
+      "archive_sha256": "d1be4970f23e53a1788260d66a3a5144177a3f16aab8ee8b218a893f69c0bbcb",
+      "identity": "mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi/direct-72596df11a5e4be73245e6e1",
+      "package": {
+        "path": "prepared-paper-targets/3437514cb9a547fc4cd7bf8980601fda5aafcd43c1b8d957de78938c05e80035.json",
+        "sha256": "e9e3807044d99bffe5f2d1f77dcbb6b0e74a66eff5e4c3dee4874517b5729899"
+      },
+      "provenance": {
+        "audit_sha256": "df7aed68125d537dcc668cbb735137cd6da7a487e14dda245440764d4d24bfa8",
+        "child_key": "ce3199cb65b856e4345a298ae4688aa206213f1ba3bba00b962059dfa8eaf121",
+        "proposal_sha256": "d42774aea72a5442213f0a6511250df9d4b9aa79a66ce3a25993aceed2fa64ca",
+        "whole_audit_sha256": "14a3835e06f80602aaaa7add3e698d27965c697a241df2010c7fc2d6fef41255",
+        "whole_key": "3540e126a9a3fdeca5dd7808359c5e9ad3ae12f9710c14826e589a35ed1e15e3",
+        "whole_proposal_sha256": "dae0b20f19a04c80649ddcb69166fc25d2a22cc039e6b985e1299aa9899b8728"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi",
+        "id": 1505850886,
+        "origin": "mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi",
+        "revision": "1c675002229edf858d37a2191534622d71558d80",
+        "tree": "37749926c7a0a094e166a9f7314d5082762a6029"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi/direct-9e96ac72dea2750ca01b5488"
+          }
+        ],
+        "priority": "deep",
+        "reason": {
+          "en": "The full conjectures need the combinatorial generating functions and several external modular inputs.",
+          "zh": "完整猜想需要组合生成函数及若干外部模形式输入。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 12833,
+        "kind": "collected",
+        "locator": "quote_1: bytes 7761..7894 sha256 b197a692e9bd71fca9121dd5af79b40498cd4b28d19bc3e065631a8f1bd56114",
+        "path": "versions/v1/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7659, \"sha256\": \"d1be4970f23e53a1788260d66a3a5144177a3f16aab8ee8b218a893f69c0bbcb\", \"url\": \"/api/v1/collected-papers/yaqubi-mirzavaziri-2026-designated-summands-conjecture-6-1/files/source?version=1\"}, \"work\": \"yaqubi-mirzavaziri-2026-designated-summands-conjecture-6-1\"}",
+        "revision": "1c675002229edf858d37a2191534622d71558d80",
+        "sha256": "900a35cb1fa522dfe0143b9d356fe9a586f21db1ea9a8269da4e006b954b8423",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi/blob/1c675002229edf858d37a2191534622d71558d80/versions/v1/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-72596df11a5e4be73245e6e1",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Weight of a partition with designated summands: one occurrence of each part\n-- size present is marked, so a size of multiplicity j gives j choices.\ndef desWeight {m : ℕ} (p : Nat.Partition m) : ℕ :=\n  ∏ d ∈ p.parts.toFinset, p.parts.count d\n\n-- A_1(m): designated-summand partitions of m.\ndef A1 (m : ℕ) : ℕ := ∑ p : Nat.Partition m, desWeight p\n\n-- B_1(m): same with all parts odd.\ndef B1 (m : ℕ) : ℕ :=\n  ∑ p ∈ (Finset.univ : Finset (Nat.Partition m)).filter (fun p => ∀ d ∈ p.parts, Odd d),\n    desWeight p\n\n-- A_k(m), B_k(m): ordered k-tuples (empty components allowed) of total size m.\ndef Ak (k m : ℕ) : ℕ := ∑ t ∈ Finset.Nat.antidiagonalTuple k m, ∏ i, A1 (t i)\ndef Bk (k m : ℕ) : ℕ := ∑ t ∈ Finset.Nat.antidiagonalTuple k m, ∏ i, B1 (t i)\n\n-- min over n of v_2 equals e: 2^e divides all, 2^(e+1) fails for some n.\ndef minVal (f : ℕ → ℕ) (e : ℕ) : Prop :=\n  (∀ n : ℕ, 2 ^ e ∣ f (4 * n + 3)) ∧ (∃ n : ℕ, ¬ 2 ^ (e + 1) ∣ f (4 * n + 3))\n\ndef wishpool_target_prop : Prop :=\n  (∀ k : ℕ, 1 ≤ k → minVal (Ak k)\n      (if k % 16 = 2 then 3 else padicValNat 2 (Ak k 3))) ∧\n  (∀ k : ℕ, 1 ≤ k → minVal (Bk k)\n      (if k % 8 = 1 then 2 else if k % 8 = 6 then 3 else padicValNat 2 (Bk k 3)))\n",
+        "reading": {
+          "en": {
+            "contribution": "The generating series of $A_k$ and $B_k$ have the prescribed first eight coefficients, and the modular conditions needed follow from Yaqubi–Mirzavaziri Theorems 3.12(c) and 4.5(a,b), Hirschhorn's 2-dissection of $F^{-1}$, Kassel–Reutenauer and the Andrews–Lewis–Lovejoy generating function. The criteria theorem then yields both laws.",
+            "credit": "Conjectured by Yaqubi and Mirzavaziri (Conjectures 6.1 and 6.2); proved by Levinstein (odd parts) and Kumar (both); this paper gives a reduced derivation via its criteria theorem.",
+            "motivation": "These are the conjectured exact 2-adic divisibility laws of Yaqubi and Mirzavaziri along $m=4n+3$ for unrestricted and odd parts.",
+            "statement": "A partition with designated summands has one occurrence of each present part size marked; a partition with part-size multiplicities $j_d$ has $\\prod_d j_d$ markings. $A_k(m)$ is the number of ordered $k$-tuples of such partitions (empty components allowed) of total size $m$; $B_k(m)$ is the same with all parts odd. For every $k\\ge1$: $\\min_{n\\ge0}v_2(A_k(4n+3))=3$ if $k\\equiv2\\pmod{16}$ and $=v_2(A_k(3))$ otherwise; and $\\min_{n\\ge0}v_2(B_k(4n+3))=2$ if $k\\equiv1\\pmod8$, $=3$ if $k\\equiv6\\pmod8$, and $=v_2(B_k(3))$ otherwise. Equivalently, the largest power of 2 dividing all $A_k(4n+3)$ (resp. $B_k(4n+3)$) is as stated.",
+            "title": "Yaqubi–Mirzavaziri conjectures 6.1 and 6.2: exact powers of two dividing tuple counts of partitions with designated summands"
+          },
+          "zh": {
+            "contribution": "$A_k$ 与 $B_k$ 的生成级数具有所要求的前八个系数，所需的模条件来自 Yaqubi–Mirzavaziri 定理 3.12(c)、4.5(a,b)、Hirschhorn 对 $F^{-1}$ 的 2-dissection、Kassel–Reutenauer 以及 Andrews–Lewis–Lovejoy 生成函数。随后由判别准则定理得到两条整除律。",
+            "credit": "由 Yaqubi 与 Mirzavaziri 提出（猜想 6.1、6.2）；Levinstein（奇数部分）与 Kumar（两者）已证明；本文通过其判别准则定理给出简化推导。",
+            "motivation": "这是 Yaqubi 与 Mirzavaziri 就无限制部分与奇数部分沿 $m=4n+3$ 所猜想的精确 2-adic 整除律。",
+            "statement": "带指定加数的分拆：对每个出现的部分大小标记其一次出现；若部分大小的重数为 $j_d$，则有 $\\prod_d j_d$ 种标记。$A_k(m)$ 为总大小为 $m$ 的此类分拆的有序 $k$ 元组个数（允许空分量）；$B_k(m)$ 为所有部分均为奇数的同类计数。对每个 $k\\ge1$：$\\min_{n\\ge0}v_2(A_k(4n+3))$ 当 $k\\equiv2\\pmod{16}$ 时为 $3$，否则为 $v_2(A_k(3))$；$\\min_{n\\ge0}v_2(B_k(4n+3))$ 当 $k\\equiv1\\pmod8$ 时为 $2$，$k\\equiv6\\pmod8$ 时为 $3$，否则为 $v_2(B_k(3))$。等价地，整除所有 $A_k(4n+3)$（或 $B_k(4n+3)$）的最大 2 的幂如上所述。",
+            "title": "Yaqubi–Mirzavaziri 猜想 6.1 与 6.2：带指定加数分拆元组计数的精确 2 的幂整除"
+          }
+        },
+        "sha256": "c8e6b5145f4f5b429534d839c8b299ab0c59ef82962f7dd81607d91d6e799883"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "None beyond k>=1.",
+          "boundaries": "k>=1; empty components allowed; A_k(3)>0 and B_k(3)>0 so v_2 is finite. Minimum encoded as divisibility by 2^e for all n plus non-divisibility by 2^(e+1) for some n.",
+          "conclusions": "The two exact minimum-valuation statements above (the largest power of 2 dividing all A_k(4n+3), resp. B_k(4n+3)).",
+          "definitions": "A_k(m): number of ordered k-tuples of partitions (empty components allowed) of total size m, each partition having one occurrence of each present part size marked; a partition with part-size multiplicities j_d has prod_d j_d markings. B_k(m): same with all parts odd. Lean: desWeight, A1, B1 sums over Nat.Partition; Ak, Bk sum over Finset.Nat.antidiagonalTuple.",
+          "domains": "k>=1 integer; m,n natural numbers.",
+          "nonvacuity": "A_1(3): partitions of 3 weights 1 (3), 1 (2+1), 3 (1+1+1) giving 5 = coefficient of q^3 in row A; the quantities are concrete positive integers.",
+          "prerequisites": "Theorem (c1) with the three modular conditions from Yaqubi-Mirzavaziri Theorems 3.12(c), 4.5(a,b); Hirschhorn's 2-dissection of F^{-1}; Kassel-Reutenauer; Andrews-Lewis-Lovejoy generating function.",
+          "quantifiers": "For all k>=1: min_{n>=0} v_2(A_k(4n+3)) = (3 if k≡2 mod 16 else v_2(A_k(3))); and min_n v_2(B_k(4n+3)) = (2 if k≡1 mod 8, 3 if k≡6 mod 8, else v_2(B_k(3))).",
+          "why_useful": "Settles Yaqubi and Mirzavaziri's Conjectures 6.1 and 6.2."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:14:30.314422950Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "c8e6b5145f4f5b429534d839c8b299ab0c59ef82962f7dd81607d91d6e799883"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 1,
+      "work": "yaqubi-mirzavaziri-2026-designated-summands-conjecture-6-1"
+    },
+    {
+      "archive_sha256": "d1be4970f23e53a1788260d66a3a5144177a3f16aab8ee8b218a893f69c0bbcb",
+      "identity": "mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi/direct-9e96ac72dea2750ca01b5488",
+      "package": {
+        "path": "prepared-paper-targets/6bdde0a45c280c4d41cd310f74dd269e9f42e681d55512bf00977bcda9cb9ed4.json",
+        "sha256": "6e08c61e6bd355682d7706dc17ffc843c49c3b6986201ef700c77b5ff7e08227"
+      },
+      "provenance": {
+        "audit_sha256": "63997ef787a12e42121a46fd1eda5275f68c082ef7ea160bd9eeddcab4621c66",
+        "child_key": "a98439aabe360ead129acbc2eafeafc9b18cda04493b5da836fb3042fe78ed69",
+        "proposal_sha256": "fd8228a65362bb5a243e70a3a613bdfa9f14c0624c76e45dbc7a89a615cb48b0",
+        "whole_audit_sha256": "14a3835e06f80602aaaa7add3e698d27965c697a241df2010c7fc2d6fef41255",
+        "whole_key": "3540e126a9a3fdeca5dd7808359c5e9ad3ae12f9710c14826e589a35ed1e15e3",
+        "whole_proposal_sha256": "dae0b20f19a04c80649ddcb69166fc25d2a22cc039e6b985e1299aa9899b8728"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi",
+        "id": 1505850886,
+        "origin": "mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi",
+        "revision": "1c675002229edf858d37a2191534622d71558d80",
+        "tree": "37749926c7a0a094e166a9f7314d5082762a6029"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "A finite, self-contained criterion about integral power series; no combinatorial setup needed.",
+          "zh": "一个关于整系数幂级数的有限、自包含的判别准则，无需组合背景。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 12833,
+        "kind": "collected",
+        "locator": "quote_1: bytes 3520..3581 sha256 73833ba247c08d37e1c5d565b0bc2bbf4a9f2037e2c4a6a8982287c1bfe99b71; quote_2: bytes 3740..3807 sha256 fe2fb6ac591f34773243c92539ec16dd94a838ab991dbb7ffff81638c9e8f636",
+        "path": "versions/v1/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 7659, \"sha256\": \"d1be4970f23e53a1788260d66a3a5144177a3f16aab8ee8b218a893f69c0bbcb\", \"url\": \"/api/v1/collected-papers/yaqubi-mirzavaziri-2026-designated-summands-conjecture-6-1/files/source?version=1\"}, \"work\": \"yaqubi-mirzavaziri-2026-designated-summands-conjecture-6-1\"}",
+        "revision": "1c675002229edf858d37a2191534622d71558d80",
+        "sha256": "900a35cb1fa522dfe0143b9d356fe9a586f21db1ea9a8269da4e006b954b8423",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25484047-power-series-criteria-extending-kumar-s-and-levinstein-s-results-on-yaqubi/blob/1c675002229edf858d37a2191534622d71558d80/versions/v1/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-9e96ac72dea2750ca01b5488",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Source: e_S(k) = min_n v_2([q^{4n+3}] S^k), expressed as: 2^e divides every\n-- coefficient and 2^(e+1) fails to divide some coefficient (min is exactly e).\ndef minVal4n3 (S : PowerSeries ℤ) (k e : ℕ) : Prop :=\n  (∀ n : ℕ, (2 : ℤ) ^ e ∣ PowerSeries.coeff (4 * n + 3) (S ^ k)) ∧\n  (∃ n : ℕ, ¬ (2 : ℤ) ^ (e + 1) ∣ PowerSeries.coeff (4 * n + 3) (S ^ k))\n\ndef wishpool_target_prop : Prop :=\n  (∀ S : PowerSeries ℤ,\n    PowerSeries.coeff 0 S = 1 ∧ PowerSeries.coeff 1 S = 1 ∧ PowerSeries.coeff 2 S = 3 ∧\n    PowerSeries.coeff 3 S = 5 ∧ PowerSeries.coeff 4 S = 10 ∧ PowerSeries.coeff 5 S = 15 ∧\n    PowerSeries.coeff 6 S = 28 ∧ PowerSeries.coeff 7 S = 41 →\n    ((∀ k : ℕ, 1 ≤ k → minVal4n3 S k\n        (if k % 16 = 2 then 3 else padicValNat 2 (k * (k + 1) * (k + 14) / 6))) ↔\n      ((∀ T : PowerSeries ℤ, S * T = 1 → ∀ n : ℕ, PowerSeries.coeff (4 * n + 3) T = 0) ∧\n       (∀ n : ℕ, (8 : ℤ) ∣ PowerSeries.coeff (4 * n + 3) (S ^ 2))))) ∧\n  (∀ S : PowerSeries ℤ,\n    PowerSeries.coeff 0 S = 1 ∧ PowerSeries.coeff 1 S = 1 ∧ PowerSeries.coeff 2 S = 2 ∧\n    PowerSeries.coeff 3 S = 4 ∧ PowerSeries.coeff 4 S = 5 ∧ PowerSeries.coeff 5 S = 8 ∧\n    PowerSeries.coeff 6 S = 12 ∧ PowerSeries.coeff 7 S = 16 →\n    ((∀ k : ℕ, 1 ≤ k → minVal4n3 S k\n        (if k % 8 = 1 then 2 else if k % 8 = 6 then 3\n          else padicValNat 2 (k * (k + 2) * (k + 7) / 6))) ↔\n      ((∀ n : ℕ, (4 : ℤ) ∣ PowerSeries.coeff (4 * n + 3) S) ∧\n       (∀ n : ℕ, (8 : ℤ) ∣ PowerSeries.coeff (4 * n + 3) (S ^ 6)))))\n",
+        "reading": {
+          "en": {
+            "contribution": "Using the congruence $T(q)^{2^s}\\equiv T(q^{2^r})^{2^{s-r}}\\pmod{2^{s-r+1}}$ and a finite computation of $[q^7]S^k$ modulo 16, the proof expresses $e_S(k)$ for all $k$ through the stated conditions on $R$, giving equivalence in both directions.",
+            "credit": "Haobo Ma and Wenlin Zhang, extending Kumar's Theorems 1 and 2 and Levinstein's Theorem 1; uses Yaqubi–Mirzavaziri Lemma 2.2.",
+            "motivation": "Yaqubi and Mirzavaziri conjectured exact 2-adic divisibility laws along $m=4n+3$ for tuples of partitions with designated summands. This theorem reduces such laws to finitely many conditions on the reciprocal, square, series and sixth power, shows they are necessary, and extends to perturbed series.",
+            "statement": "For an integral power series $T$ put $R(T)=\\sum_{n\\ge0}([q^{4n+3}]T)\\,q^n$, and for $S$ with $S(0)=1$ and $k\\ge1$ let $e_S(k)=\\min_{n\\ge0}v_2([q^{4n+3}]S^k)$ (with $v_2(0)=\\infty$); i.e. $2^e$ divides every $[q^{4n+3}]S^k$ and $2^{e+1}$ fails to divide some. (A) Let $S\\in\\mathbb Z[[q]]$ have coefficients $1,1,3,5,10,15,28,41$ in degrees $0..7$. Then for all $k\\ge1$, $e_S(k)=3$ if $k\\equiv2\\pmod{16}$ and $e_S(k)=v_2(k(k+1)(k+14)/6)$ otherwise, if and only if $R(S^{-1})=0$ and $R(S^2)\\equiv0\\pmod 8$. (B) Let $S$ have coefficients $1,1,2,4,5,8,12,16$. Then for all $k\\ge1$, $e_S(k)=2$ if $k\\equiv1\\pmod 8$, $3$ if $k\\equiv6\\pmod 8$, and $v_2(k(k+2)(k+7)/6)$ otherwise, if and only if $R(S)\\equiv0\\pmod4$ and $R(S^6)\\equiv0\\pmod8$. (The paper's additional remark on which degree attains the minimum is not part of this statement.)",
+            "title": "Criteria for the 2-adic divisibility law along exponents 4n+3 for integral power series with prescribed first coefficients"
+          },
+          "zh": {
+            "contribution": "利用同余 $T(q)^{2^s}\\equiv T(q^{2^r})^{2^{s-r}}\\pmod{2^{s-r+1}}$ 以及对 $[q^7]S^k$ 模 16 的有限计算，证明通过 $R$ 上的所述条件即可确定所有 $k$ 的 $e_S(k)$，从而得到两个方向的等价。",
+            "credit": "Haobo Ma 与 Wenlin Zhang，推广了 Kumar 的定理 1、2 与 Levinstein 的定理 1；使用了 Yaqubi–Mirzavaziri 的引理 2.2。",
+            "motivation": "Yaqubi 与 Mirzavaziri 猜想带指定加数的分拆元组沿 $m=4n+3$ 满足精确的 2-adic 整除律。本定理将这类整除律归结为关于倒数、平方、级数本身及六次幂的有限个条件，证明这些条件是必要的，并可推广到扰动级数。",
+            "statement": "对整系数幂级数 $T$，令 $R(T)=\\sum_{n\\ge0}([q^{4n+3}]T)\\,q^n$；对 $S(0)=1$ 且 $k\\ge1$，令 $e_S(k)=\\min_{n\\ge0}v_2([q^{4n+3}]S^k)$（$v_2(0)=\\infty$），即 $2^e$ 整除所有 $[q^{4n+3}]S^k$，且 $2^{e+1}$ 不整除其中某一个。(A) 设 $S\\in\\mathbb Z[[q]]$ 在 $0..7$ 次的系数为 $1,1,3,5,10,15,28,41$。则对所有 $k\\ge1$，当 $k\\equiv2\\pmod{16}$ 时 $e_S(k)=3$，否则 $e_S(k)=v_2(k(k+1)(k+14)/6)$，当且仅当 $R(S^{-1})=0$ 且 $R(S^2)\\equiv0\\pmod 8$。(B) 设 $S$ 的系数为 $1,1,2,4,5,8,12,16$。则对所有 $k\\ge1$，当 $k\\equiv1\\pmod 8$ 时 $e_S(k)=2$，$k\\equiv6\\pmod 8$ 时为 $3$，否则为 $v_2(k(k+2)(k+7)/6)$，当且仅当 $R(S)\\equiv0\\pmod4$ 且 $R(S^6)\\equiv0\\pmod8$。（论文中关于哪一次数取到最小值的补充说明不在此陈述内。）",
+            "title": "具有给定初始系数的整系数幂级数沿指数 4n+3 的 2-adic 整除律判别准则"
+          }
+        },
+        "sha256": "99c837c8447f2fcbe80c032494edff2b788e16a56e5dd6fa19d422429ee8b88e"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "Row A: [q^0..q^7]S = 1,1,3,5,10,15,28,41. Row B: 1,1,2,4,5,8,12,16. S(0)=1 so S is invertible in the integral series ring.",
+          "boundaries": "k>=1 only. The expressions k(k+1)(k+14)/6 and k(k+2)(k+7)/6 are exact integers. The final sentence of the theorem (degree three suffices except degree seven attains the minimum for A with k≡2 mod 16 and B with k≡9,14 mod 16) is not encoded; this candidate covers the two equivalences.",
+          "conclusions": "Row A: (for all k>=1, e_S(k)=3 if k≡2 mod 16, else v_2(k(k+1)(k+14)/6)) iff (R(S^{-1})=0 and R(S^2)≡0 mod 8). Row B: (for all k>=1, e_S(k)=2 if k≡1 mod 8, 3 if k≡6 mod 8, else v_2(k(k+2)(k+7)/6)) iff (R(S)≡0 mod 4 and R(S^6)≡0 mod 8).",
+          "definitions": "For an integral power series T, R(T)=sum_{n>=0}([q^{4n+3}]T) q^n, so R(T)=0 means all coefficients at q^{4n+3} vanish and R(T)≡0 mod 2^a means they are divisible by 2^a. e_S(k)=min_{n>=0} v_2([q^{4n+3}]S^k), with v_2(0)=infinity. Lean encodes 'e_S(k)=e' as: 2^e divides every [q^{4n+3}]S^k and 2^(e+1) fails to divide some [q^{4n+3}]S^k (equivalent, also when coefficients vanish).",
+          "domains": "S is a power series with integer coefficients (PowerSeries ℤ); k is a positive integer; n a natural number.",
+          "nonvacuity": "Rows A and B are the first eight coefficients of the generating series F, G of designated-summand partitions (all / odd parts), for which the conditions hold (Corollary), so both sides are satisfiable.",
+          "prerequisites": "Congruence T(q)^{2^s}≡T(q^{2^r})^{2^{s-r}} mod 2^{s-r+1}; Kumar's and Levinstein's results; a finite computation of [q^7]S^k mod 16.",
+          "quantifiers": "For each row (A, B) and every integral series S with the stated coefficients in degrees 0..7: [for all k>=1, e_S(k) equals the stated formula] iff [the two stated conditions on R].",
+          "why_useful": "Reduces the Yaqubi-Mirzavaziri conjectures 6.1 and 6.2 to finitely many conditions, shows they are necessary, and gives extension to perturbed series."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:15:01.259355055Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "99c837c8447f2fcbe80c032494edff2b788e16a56e5dd6fa19d422429ee8b88e"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 1,
+      "work": "yaqubi-mirzavaziri-2026-designated-summands-conjecture-6-1"
+    },
+    {
+      "archive_sha256": "47c80313f31c410bfb9e796d8253c5ef8b6ce11e4d398be4e2ebe38e902df4cb",
+      "identity": "mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of/direct-146aafa929aa163b84b1cb7f",
+      "package": {
+        "path": "prepared-paper-targets/550e118437661ae22185a8f5d208cb83cba9316689cfa5391364520a531bae17.json",
+        "sha256": "58dffa4ca940b93111666218227987ab4572c9dfac14824f95f0cf08643a7bb5"
+      },
+      "provenance": {
+        "audit_sha256": "94a60b458e98cdc98d6e91e3da9df9ed73276cb037e56ef84ff535dee1095dbf",
+        "child_key": "0848515b1e06c6dfe0eb5495b42a3486ee8c438ad5a7c8e184369989c57e25c3",
+        "proposal_sha256": "ad547f7e28af4bfa1113727e05bda4d5c6bbee33ab7f75f67cce0912ee7c382e",
+        "whole_audit_sha256": "7b3c6b920cf6af2ad10446ce7048b6cb97194e558c3592696f33bca0ac801c0b",
+        "whole_key": "be10084d96735167f25acfe3d6e2910fcb5358b9bed03f80e958daf6feb98b88",
+        "whole_proposal_sha256": "325bfc1be04cc11999946a3b6479bbf8f13b80afd498e324d00f903b5c3f2606"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of",
+        "id": 1505743411,
+        "origin": "mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of",
+        "revision": "6688b48777b44f3777648cccf48bbdbb5ed671ab",
+        "tree": "87b12a83ba2b6e729d0c151138f62bf1b381757b"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "Self-contained, with an explicit small counterexample that a newcomer can check by hand at k=4.",
+          "zh": "自成一体,在 k=4 时有可手工验证的显式小反例。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 15167,
+        "kind": "collected",
+        "locator": "quote_1: bytes 7994..8346 sha256 b1602feb3b6df04cb0b53f9011e5577e99ed500545ed93717fd18b3390c12c65",
+        "path": "versions/v1/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9983, \"sha256\": \"47c80313f31c410bfb9e796d8253c5ef8b6ce11e4d398be4e2ebe38e902df4cb\", \"url\": \"/api/v1/collected-papers/amendola-riffo-schmitz-2026-membrane-chen-chow/files/source?version=1\"}, \"work\": \"amendola-riffo-schmitz-2026-membrane-chen-chow\"}",
+        "revision": "6688b48777b44f3777648cccf48bbdbb5ed671ab",
+        "sha256": "b30caad2becaedc6bc27580d59f24b2bddf15238ab7bcc35a3ecd479f5413798",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of/blob/6688b48777b44f3777648cccf48bbdbb5ed671ab/versions/v1/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-146aafa929aa163b84b1cb7f",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Classical\n\n/-- Index of a coordinate: length r, word of length r on d letters, permutation of the r slots. -/\nabbrev WIdx (d : ℕ) : Type := Σ r : ℕ, (Fin r → Fin d) × Equiv.Perm (Fin r)\n\n/-- Block sum alpha ⊕ beta (source Section 1). -/\ndef wBlk {m n : ℕ} (α : Equiv.Perm (Fin m)) (β : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (m + n)) :=\n  finSumFinEquiv.symm.trans ((Equiv.sumCongr α β).trans finSumFinEquiv)\n\n/-- Sh(m,n): permutations increasing within each of the two blocks. -/\nnoncomputable def wSh (m n : ℕ) : Finset (Equiv.Perm (Fin (m + n))) :=\n  Finset.univ.filter (fun π => StrictMono (fun i : Fin m => π (Fin.castAdd n i)) ∧\n    StrictMono (fun j : Fin n => π (Fin.natAdd m j)))\n\n/-- The index (uv)∘π⁻¹, λ B⁻¹ π⁻¹ occurring in the printed equation. -/\ndef wTerm {d m n : ℕ} (u : Fin m → Fin d) (v : Fin n → Fin d) (α : Equiv.Perm (Fin m))\n    (β : Equiv.Perm (Fin n)) (π l : Equiv.Perm (Fin (m + n))) : WIdx d :=\n  ⟨m + n, (fun i => Fin.append u v (π⁻¹ i), l * (wBlk α β)⁻¹ * π⁻¹)⟩\n\n/-- Printed shuffle equations (Def. 2.6, Thm. 2.10) through degree k, for positive inputs. -/\ndef wPrinted {R : Type} [CommRing R] (d k : ℕ) (A : WIdx d → R) : Prop :=\n  ∀ (m n : ℕ), 0 < m → 0 < n → m + n ≤ k →\n    ∀ (u : Fin m → Fin d) (v : Fin n → Fin d) (α : Equiv.Perm (Fin m)) (β : Equiv.Perm (Fin n)),\n      A ⟨m, (u, α)⟩ * A ⟨n, (v, β)⟩ =\n        ∑ π ∈ wSh m n, ∑ l ∈ wSh m n, A (wTerm u v α β π l)\n\n/-- Piecewise bilinear membrane on an N×N uniform grid: mixed partial f_i is the step function\nwith value c i p q on cell (p,q). -/\nnoncomputable def wStep {d : ℕ} (N : ℕ) (c : Fin d → ℕ → ℕ → ℝ) (i : Fin d) (s t : ℝ) : ℝ :=\n  c i (min ⌊s * N⌋₊ (N - 1)) (min ⌊t * N⌋₊ (N - 1))\n\n/-- Δ_r = {0 ≤ s_1 ≤ ... ≤ s_r ≤ 1}. -/\ndef wDelta (r : ℕ) : Set (Fin r → ℝ) := {s | Monotone s ∧ ∀ j, 0 ≤ s j ∧ s j ≤ 1}\n\n/-- Signature coordinate S_X(w,τ) (Def. 1.1). -/\nnoncomputable def wSig {d : ℕ} (N : ℕ) (c : Fin d → ℕ → ℕ → ℝ) (x : WIdx d) : ℝ :=\n  ∫ p in wDelta x.1 ×ˢ wDelta x.1,\n    ∏ j : Fin x.1, wStep N c (x.2.1 j) (p.1 j) (p.2 (x.2.2 j))\n\ndef wishpool_target_prop : Prop :=\n  ∀ d k : ℕ, 2 ≤ d → 4 ≤ k →\n    ∃ A : WIdx d → ℚ,\n      A ⟨0, (finZeroElim, 1)⟩ = 1 ∧ wPrinted d k A ∧\n      ¬ ∃ (N : ℕ) (c : Fin d → ℕ → ℕ → ℝ), 1 ≤ N ∧\n          ∀ x : WIdx d, x.1 ≤ k → (A x : ℝ) = wSig N c x\n",
+        "reading": {
+          "en": {
+            "contribution": "The printed product uses the block inverse B^{-1} where the true shuffle needs a different one. Below degree 4, B=B^{-1}, so the printed equations agree with the true shuffle. From degree 4 they differ. The authors build an explicit rational array, A_j=a^j/j! except in the top two degrees, which are perturbed by a primitive element P_{k-1}. It satisfies the printed equations but violates the integral shuffle identity S_X(x)S_X(y)=S_X(x*y), which every membrane signature satisfies. For k=4 the array is a membrane signature in degrees ≤3 and a transpose signature in degree 4, with A(a)A(b)=19/4 but A(a*b)=7/4. So it is not a membrane signature.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang. It refutes Conjecture 6.10 of Améndola, Riffo and Schmitz (arXiv:2610.16724). The proof builds on Diehl–Ebrahimi-Fard–Harang–Tindel, Diehl–Schmitz, Schmitz–Tapia and the permuton construction of Féray–Méliot–Nikeghbali.",
+            "motivation": "Améndola, Riffo and Schmitz conjectured (Conjecture 6.10) that every array satisfying their two-parameter shuffle equations is the truncated signature of a piecewise bilinear membrane, a two-parameter analogue of the Chen–Chow theorem for paths. This result tests that conjecture and checks whether the printed shuffle identity is really the one signatures satisfy.",
+            "statement": "Index set: triples (r, w, τ) with r ≤ k, w a word in {1..d}^r and τ a permutation of the r slots. A piecewise bilinear membrane X:[0,1]^2→R^d is biaffine on each closed cell of a finite uniform rectangular grid, so f_i=∂_s∂_t X_i is constant on open cells. Its signature is S_X(w,τ)=∫_{Δ_r×Δ_r} ∏_j f_{w_j}(s_j,t_{τ(j)}) ds dt, where Δ_r={0≤s_1≤…≤s_r≤1}, and the empty coordinate is 1. For permutations α of m slots and β of n slots, the block sum B=α+β acts as α on the first m slots and as β shifted by m on the last n slots. Sh(m,n) is the set of permutations of m+n slots that are increasing on the first m and on the last n slots. The printed equation, for m,n>0, is A(u,α)A(v,β)=Σ_{π,λ∈Sh(m,n)} A((uv)∘π^{-1}, λB^{-1}π^{-1}). Here permutations compose right to left, uv is concatenation, and repeated terms are counted. Claim: for every d≥2 and k≥4 there is a rational array A on indices of length ≤k with A(empty)=1 that satisfies all printed equations with m+n≤k, such that no piecewise bilinear membrane X (any grid size, any real step values of the mixed partials) has A=S_X on all indices of length ≤k.",
+            "title": "Printed shuffle equations fail to characterize truncated membrane signatures at every truncation level of at least four"
+          },
+          "zh": {
+            "contribution": "印刷版乘积使用了块逆 B^{-1},而真正的洗牌需要另一种逆。在 4 次以下 B=B^{-1},印刷版方程与真实洗牌一致,从 4 次起两者不同。作者构造了显式有理数组:除最高两个次数外 A_j=a^j/j!,最高两个次数由本原元 P_{k-1} 扰动。它满足印刷版方程,却违反所有膜签名都满足的积分洗牌恒等式 S_X(x)S_X(y)=S_X(x*y)。当 k=4 时,该数组在 ≤3 次为膜签名、在 4 次为转置签名,且 A(a)A(b)=19/4 而 A(a*b)=7/4,因此它不是膜签名。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该结果否定了 Améndola、Riffo 与 Schmitz 的猜想 6.10(arXiv:2610.16724)。证明建立在 Diehl–Ebrahimi-Fard–Harang–Tindel、Diehl–Schmitz、Schmitz–Tapia 以及 Féray–Méliot–Nikeghbali 的 permuton 构造之上。",
+            "motivation": "Améndola、Riffo 与 Schmitz 猜想(猜想 6.10):满足其双参数洗牌方程的每个数组都是某个分片双线性膜的截断签名,即路径情形 Chen–Chow 定理的双参数类比。本结果检验该猜想,并检验印刷版洗牌恒等式是否确为签名所满足的恒等式。",
+            "statement": "指标集:三元组 (r,w,τ),其中 r≤k,w 为 {1..d}^r 中的词,τ 为 r 个位置上的置换。分片双线性膜 X:[0,1]^2→R^d 在有限均匀矩形网格的每个闭胞腔上为双仿射,故 f_i=∂_s∂_t X_i 在开胞腔上为常数。其签名为 S_X(w,τ)=∫_{Δ_r×Δ_r} ∏_j f_{w_j}(s_j,t_{τ(j)}) ds dt,其中 Δ_r={0≤s_1≤…≤s_r≤1},空指标处取值 1。对 m 个位置上的置换 α 与 n 个位置上的置换 β,块和 B=α+β 在前 m 个位置上作用为 α,在后 n 个位置上作用为平移 m 后的 β。Sh(m,n) 为 m+n 个位置上在前 m 个位置及后 n 个位置上分别递增的置换之集。印刷版方程(m,n>0)为 A(u,α)A(v,β)=Σ_{π,λ∈Sh(m,n)} A((uv)∘π^{-1}, λB^{-1}π^{-1}),其中置换自右向左复合,uv 为词的连接,重复项按重数计。命题:对任意 d≥2 与 k≥4,存在长度 ≤k 的指标上的有理数组 A,满足 A(空)=1 及所有 m+n≤k 的印刷版方程,但不存在任何分片双线性膜 X(任意网格大小、任意实的混合偏导阶梯取值)使得 A 在所有长度 ≤k 的指标上等于 S_X。",
+            "title": "印刷版洗牌方程在每个不小于四的截断阶数上都不能刻画截断膜签名"
+          }
+        },
+        "sha256": "8434403954c06e08ac6a00b4dffd748ecdfca80d5144bddc7da200ed69aed592"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "d>=2, k>=4 only; array normalized with empty coordinate one and satisfying the printed shuffle equations through degree k.",
+          "boundaries": "k=4 is the minimal case (below degree 4, B=B^{-1} and the printed equations agree with the true shuffle). Empty-input equations are trivial given A(e)=1. Words use all d letters, but the example is concentrated on one letter.",
+          "conclusions": "Such an array exists and is not the k-truncated signature of any piecewise bilinear membrane (so Conjecture 6.10 of Amendola-Riffo-Schmitz fails at every cutoff k>=4).",
+          "definitions": "Index: (length r, word w in {1..d}^r, permutation tau of r slots). Piecewise bilinear membrane X:[0,1]^2->R^d: components biaffine on closed cells of a finite uniform rectangular grid; f_i = d_s d_t X_i is constant on open cells. Signature coordinate S_X(w,tau)=int_{Delta_r x Delta_r} prod_j f_{w_j}(s_j,t_{tau(j)}) ds dt with Delta_r={0<=s_1<=...<=s_r<=1}; degree-zero coordinate is 1. Block sum B=alpha+beta acts as alpha on the first m indices and as beta shifted by m on the last n. Sh(m,n)= permutations of m+n slots increasing within each of the first m and last n slots. Printed equation (for m,n>0): A(u,alpha)A(v,beta)=sum_{pi,lambda in Sh(m,n)} A((uv)∘pi^{-1}, lambda B^{-1} pi^{-1}), composition right to left, uv concatenation, repeated terms counted. If an input is empty the equation just says A(e)=1 times the other coordinate.",
+          "domains": "d, k natural numbers with d>=2, k>=4. Array A is rational valued on indices of length <= k. Membranes are real valued with an arbitrary grid size N>=1 and arbitrary real step values of the mixed partials.",
+          "nonvacuity": "Explicit construction in the proof: A_j=a^j/j! except A_{k-1}=E_{k-1}+P_{k-1}, A_k=E_k - aP_{k-1}; for k=4 the array is the signature of a membrane in degrees <=3 and the transpose signature in degree four, with A(a)A(b)=19/4 but A(a*b)=7/4.",
+          "prerequisites": "The integral shuffle identity S_X(x)S_X(y)=S_X(x*y) (Fubini plus chamber decomposition, Diehl et al.), the signature table S(a)=3,S(b)=19/12,S(c)=7/12 of the 3-cell membrane, the coproduct D dual to the graphical shuffle and primitivity of P_r.",
+          "quantifiers": "For all d>=2, all k>=4, there exists a rational array A (indexed through length k) with A(empty)=1 satisfying all printed equations with m+n<=k, such that there do not exist a membrane X (grid size and coefficients) with A(x)=S_X(x) for all indices x of length <=k.",
+          "why_useful": "Refutes the printed Chen-Chow-type conjecture for membranes and exposes that the printed two-parameter shuffle identity (with B^{-1}) is not the identity satisfied by signatures."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:15:16.693064689Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "8434403954c06e08ac6a00b4dffd748ecdfca80d5144bddc7da200ed69aed592"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 1,
+      "work": "amendola-riffo-schmitz-2026-membrane-chen-chow"
+    },
+    {
+      "archive_sha256": "47c80313f31c410bfb9e796d8253c5ef8b6ce11e4d398be4e2ebe38e902df4cb",
+      "identity": "mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of/direct-59f1056c2201cac1a0f8786b",
+      "package": {
+        "path": "prepared-paper-targets/18e564dbb2163367f7695fcbfd41bcc0650883bf392a5e1119647fbbf1e2f989.json",
+        "sha256": "7d2686dbbf6f63e065c4431babe13d09c5067f52ce3e971d861c46f65de17e5e"
+      },
+      "provenance": {
+        "audit_sha256": "0bde347d06f12c4021d1cf284e17d1637c202401036067fb3c76d23ecc646c49",
+        "child_key": "a11d1fe83753fe5019acf74ffc4dfac0748f2f5dd09efaf40771db2471f1dc73",
+        "proposal_sha256": "d2afd4b1df7915a38ea94880900e3548b29086321917004d930150c6b6eb6cc4",
+        "whole_audit_sha256": "7b3c6b920cf6af2ad10446ce7048b6cb97194e558c3592696f33bca0ac801c0b",
+        "whole_key": "be10084d96735167f25acfe3d6e2910fcb5358b9bed03f80e958daf6feb98b88",
+        "whole_proposal_sha256": "325bfc1be04cc11999946a3b6479bbf8f13b80afd498e324d00f903b5c3f2606"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of",
+        "id": 1505743411,
+        "origin": "mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of",
+        "revision": "6688b48777b44f3777648cccf48bbdbb5ed671ab",
+        "tree": "87b12a83ba2b6e729d0c151138f62bf1b381757b"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of/direct-146aafa929aa163b84b1cb7f"
+          }
+        ],
+        "priority": "deep",
+        "reason": {
+          "en": "It needs the correct shuffle algebra, the explicit 3×3 membrane signature and a degree-k elimination argument.",
+          "zh": "需要正确的洗牌代数、显式 3×3 膜签名以及 k 次消元论证。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 15167,
+        "kind": "collected",
+        "locator": "quote_1: bytes 10664..10933 sha256 520c9e70292e54b9dab6d1a74ea65946ed793b89b4058312972323b3afb1e78d",
+        "path": "versions/v1/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 1, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9983, \"sha256\": \"47c80313f31c410bfb9e796d8253c5ef8b6ce11e4d398be4e2ebe38e902df4cb\", \"url\": \"/api/v1/collected-papers/amendola-riffo-schmitz-2026-membrane-chen-chow/files/source?version=1\"}, \"work\": \"amendola-riffo-schmitz-2026-membrane-chen-chow\"}",
+        "revision": "6688b48777b44f3777648cccf48bbdbb5ed671ab",
+        "sha256": "b30caad2becaedc6bc27580d59f24b2bddf15238ab7bcc35a3ecd479f5413798",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25486896-counterexamples-to-the-membrane-chen-chow-and-stabilization-conjectures-of/blob/6688b48777b44f3777648cccf48bbdbb5ed671ab/versions/v1/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-59f1056c2201cac1a0f8786b",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\nopen Classical\n\n/-- Index of a coordinate: length r, word of length r on d letters, permutation of the r slots. -/\nabbrev WIdx (d : ℕ) : Type := Σ r : ℕ, (Fin r → Fin d) × Equiv.Perm (Fin r)\n\n/-- Block sum alpha ⊕ beta (source Section 1). -/\ndef wBlk {m n : ℕ} (α : Equiv.Perm (Fin m)) (β : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (m + n)) :=\n  finSumFinEquiv.symm.trans ((Equiv.sumCongr α β).trans finSumFinEquiv)\n\n/-- Sh(m,n): permutations increasing within each of the two blocks. -/\nnoncomputable def wSh (m n : ℕ) : Finset (Equiv.Perm (Fin (m + n))) :=\n  Finset.univ.filter (fun π => StrictMono (fun i : Fin m => π (Fin.castAdd n i)) ∧\n    StrictMono (fun j : Fin n => π (Fin.natAdd m j)))\n\n/-- The index (uv)∘π⁻¹, λ B⁻¹ π⁻¹ occurring in the printed equation. -/\ndef wTerm {d m n : ℕ} (u : Fin m → Fin d) (v : Fin n → Fin d) (α : Equiv.Perm (Fin m))\n    (β : Equiv.Perm (Fin n)) (π l : Equiv.Perm (Fin (m + n))) : WIdx d :=\n  ⟨m + n, (fun i => Fin.append u v (π⁻¹ i), l * (wBlk α β)⁻¹ * π⁻¹)⟩\n\n/-- Printed shuffle equations (Def. 2.6, Thm. 2.10) through degree k, for positive inputs. -/\ndef wPrinted {R : Type} [CommRing R] (d k : ℕ) (A : WIdx d → R) : Prop :=\n  ∀ (m n : ℕ), 0 < m → 0 < n → m + n ≤ k →\n    ∀ (u : Fin m → Fin d) (v : Fin n → Fin d) (α : Equiv.Perm (Fin m)) (β : Equiv.Perm (Fin n)),\n      A ⟨m, (u, α)⟩ * A ⟨n, (v, β)⟩ =\n        ∑ π ∈ wSh m n, ∑ l ∈ wSh m n, A (wTerm u v α β π l)\n\n/-- Piecewise bilinear membrane on an N×N uniform grid: mixed partial f_i is the step function\nwith value c i p q on cell (p,q). -/\nnoncomputable def wStep {d : ℕ} (N : ℕ) (c : Fin d → ℕ → ℕ → ℝ) (i : Fin d) (s t : ℝ) : ℝ :=\n  c i (min ⌊s * N⌋₊ (N - 1)) (min ⌊t * N⌋₊ (N - 1))\n\n/-- Δ_r = {0 ≤ s_1 ≤ ... ≤ s_r ≤ 1}. -/\ndef wDelta (r : ℕ) : Set (Fin r → ℝ) := {s | Monotone s ∧ ∀ j, 0 ≤ s j ∧ s j ≤ 1}\n\n/-- Signature coordinate S_X(w,τ) (Def. 1.1). -/\nnoncomputable def wSig {d : ℕ} (N : ℕ) (c : Fin d → ℕ → ℕ → ℝ) (x : WIdx d) : ℝ :=\n  ∫ p in wDelta x.1 ×ˢ wDelta x.1,\n    ∏ j : Fin x.1, wStep N c (x.2.1 j) (p.1 j) (p.2 (x.2.2 j))\n\n/-- Product ⊛ of two indices as a formal ℤ-combination (unit: the empty index). -/\nnoncomputable def wCirc1 {d : ℕ} (x y : WIdx d) : WIdx d →₀ ℤ :=\n  if x.1 = 0 then Finsupp.single y 1\n  else if y.1 = 0 then Finsupp.single x 1\n  else ∑ π ∈ wSh x.1 y.1, ∑ l ∈ wSh x.1 y.1,\n    Finsupp.single (wTerm x.2.1 y.2.1 x.2.2 y.2.2 π l) 1\n\n/-- Bilinear extension of ⊛. -/\nnoncomputable def wCirc {d : ℕ} (X Y : WIdx d →₀ ℤ) : WIdx d →₀ ℤ :=\n  X.sum fun x a => Y.sum fun y b => (a * b) • wCirc1 x y\n\ndef wishpool_target_prop : Prop :=\n  ∀ d k : ℕ, 2 ≤ d → 5 ≤ k →\n    (∃ ℓ : (Fin k → Fin d) × Equiv.Perm (Fin k) → ℂ,\n      (∀ A : WIdx d → ℂ, wPrinted d k A → ∑ x, ℓ x * A ⟨k, x⟩ = 0) ∧\n      ∃ c : Fin d → ℕ → ℕ → ℝ, ∑ x, ℓ x * ((wSig 3 c ⟨k, x⟩ : ℝ) : ℂ) ≠ 0) ∧\n    (∃ x y z : WIdx d,\n      wCirc (wCirc (Finsupp.single x 1) (Finsupp.single y 1)) (Finsupp.single z 1)\n        ≠ wCirc (Finsupp.single x 1) (wCirc (Finsupp.single y 1) (Finsupp.single z 1)))\n",
+        "reading": {
+          "en": {
+            "contribution": "For k=5 the witness is H=(a⊛a)⊛b−a⊛(a⊛b), which is nonzero because ⊛ is nonassociative. The linear form is A(H) with H=a*a*(c−b), where * is the true shuffle product. It vanishes on the printed variety, but on the explicit 3×3 membrane it equals 9(S(c)−S(b))=−9, using S(b)=19/12 and S(c)=7/12. Higher k follows by iterating a⊛H, which multiplies the signature value by −3 each time. The nonassociativity is exhibited by the triple a,a,b.",
+            "credit": "Proved by Haobo Ma and Wenlin Zhang. It refutes Conjecture 6.8 and the printed associativity claims of Améndola, Riffo and Schmitz (arXiv:2610.16724). The proof builds on Diehl et al., Schmitz–Tapia and Féray–Méliot–Nikeghbali.",
+            "motivation": "Conjecture 6.8 of Améndola, Riffo and Schmitz says the universal variety of membrane signatures stabilizes at the 3×3 grid, and their algebraic claims (Thm 2.8, Cor 2.9) assert that the printed product is associative. This result shows the printed algebraic description cannot capture the signatures of even a fixed small grid.",
+            "statement": "Use the same indices, Sh(m,n), block sum B, printed equation and membrane signature as in the previous target. The printed product x⊛y of indices x=(u,α), y=(v,β) is the formal sum, with repetition, of the indices ((uv)∘π^{-1}, λB^{-1}π^{-1}) over π,λ∈Sh(m,n). Its unit is the empty index, and it is extended bilinearly to formal integer combinations. Claim: for all d≥2 and k≥5, (i) there are a linear form ℓ on the degree-k coordinates and a 3×3 piecewise bilinear membrane (real step values of the mixed partials) such that ℓ vanishes on the degree-k part of every complex array satisfying the printed equations through degree k, but ℓ does not vanish on the degree-k signature of the membrane; and (ii) there are indices x,y,z with (x⊛y)⊛z ≠ x⊛(y⊛z). By (i), the degree-k signature of a 3×3 membrane lies outside the complex zero set of the printed ideal eliminated to degree k.",
+            "title": "Printed shuffle ideal excludes the signature of a three-by-three grid membrane at every degree of at least five, and the printed product is nonassociative"
+          },
+          "zh": {
+            "contribution": "k=5 时的见证为 H=(a⊛a)⊛b−a⊛(a⊛b),它非零是因为 ⊛ 不满足结合律。线性型为 A(H),其中 H=a*a*(c−b),* 为真正的洗牌积。它在印刷版簇上为零,而在显式 3×3 膜上等于 9(S(c)−S(b))=−9,这里用到 S(b)=19/12、S(c)=7/12。更高的 k 通过迭代 a⊛H 得到,每次迭代使签名值乘以 −3。非结合性由三元组 a,a,b 给出。",
+            "credit": "由 Haobo Ma 与 Wenlin Zhang 证明。该结果否定了 Améndola、Riffo 与 Schmitz 的猜想 6.8 及其印刷版结合律断言(arXiv:2610.16724)。证明建立在 Diehl 等人、Schmitz–Tapia 与 Féray–Méliot–Nikeghbali 的工作之上。",
+            "motivation": "Améndola、Riffo 与 Schmitz 的猜想 6.8 称膜签名的万有簇在 3×3 网格处稳定,其代数结论(定理 2.8、推论 2.9)断言印刷版乘积满足结合律。本结果表明印刷版代数描述甚至不能刻画固定小网格的签名。",
+            "statement": "沿用上一目标中的指标、Sh(m,n)、块和 B、印刷版方程与膜签名。指标 x=(u,α)、y=(v,β) 的印刷版乘积 x⊛y 是对 π,λ∈Sh(m,n) 求和(计重复)的形式和 Σ((uv)∘π^{-1}, λB^{-1}π^{-1}),单位元为空指标,并双线性扩张到整系数形式组合。命题:对所有 d≥2 与 k≥5,(i) 存在 k 次坐标上的线性型 ℓ 与某个 3×3 分片双线性膜(混合偏导取实的阶梯值),使得 ℓ 在每个满足 k 次以内印刷版方程的复数组的 k 次部分上取零,但在该膜的 k 次签名上不为零;(ii) 存在指标 x,y,z 使 (x⊛y)⊛z ≠ x⊛(y⊛z)。由 (i),3×3 膜的 k 次签名位于印刷版理想消元至 k 次后的复零点集之外。",
+            "title": "印刷版洗牌理想在每个不小于五的次数上都排除某个三乘三网格膜的签名,且印刷版乘积不满足结合律"
+          }
+        },
+        "sha256": "3dc2442f6851f7f6486c1b0c6dfed92251f885d0875ee34e787bde5a8c5679b6"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "d>=2, k>=5 only.",
+          "boundaries": "k=5 is the first case (H lives in degree 5); higher k by iterating a ⊛ H, multiplying the signature value by -3 each step. Degree four and below: ⊛ coincides with * and no such separation. Linear form on level-k coordinates only (stronger than needing lower levels).",
+          "conclusions": "The degree-k signature of the 3x3 membrane lies outside the complex zero set of the printed ideal eliminated to degree k (witnessed by a linear form in the ideal), and the printed product ⊛ is not associative, so the printed algebra claims and the stabilization Conjecture 6.8 fail.",
+          "definitions": "Same indices, Sh(m,n), block sum, printed equation and membrane signature as in c1. The printed product x ⊛ y of indices x=(u,alpha), y=(v,beta) is the formal sum of indices (uv∘pi^{-1}, lambda B^{-1} pi^{-1}) over pi,lambda in Sh(m,n) (with repetition), with unit the empty index, extended bilinearly to formal integer combinations. Formalization: the exclusion from the (eliminated) zero set is stated by a linear form on the degree-k coordinates vanishing on all complex arrays satisfying the printed equations through k (hence lying in the printed ideal at degree k) but not vanishing on the degree-k signature of a 3x3 membrane (the paper's witness: A(a ⊛ ... ⊛ H) with H=(a⊛a)⊛b-a⊛(a⊛b)).",
+          "domains": "d>=2, k>=5 naturals; complex arrays on indices of length <= k; 3x3 membranes with real step coefficients for the mixed partials; formal combinations of indices over Z.",
+          "nonvacuity": "At k=5 the form is A(H) with H=a*a*(c-b), S(H)=9(S(c)-S(b))=-9 on the explicit membrane of Section 2 (f_1=9 on cells (i,b(i)) of the 3x3 grid).",
+          "prerequisites": "Integral shuffle identity with the correct product *, associativity of *, I(x*y)=Ix*Iy, the signature values S(b)=19/12, S(c)=7/12, and the printed equations applied to formal sums.",
+          "quantifiers": "For all d>=2 and k>=5: (there exist a linear form l on degree-k coordinates and a 3x3 membrane such that l vanishes at the degree-k part of every complex array satisfying the printed equations through degree k, while l is nonzero at the membrane's degree-k signature) and (there exist indices x,y,z with (x⊛y)⊛z != x⊛(y⊛z)).",
+          "why_useful": "Shows the printed universal variety at degree k does not contain signatures of 3x3 membranes, refuting stabilization at the stated grid size, and refutes the associativity claims (Thm 2.8, Cor 2.9) of the source."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:15:16.819522698Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "3dc2442f6851f7f6486c1b0c6dfed92251f885d0875ee34e787bde5a8c5679b6"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 1,
+      "work": "amendola-riffo-schmitz-2026-membrane-chen-chow"
+    },
+    {
+      "archive_sha256": "108015fcfbc40d57d6b7c19d8c380e51d60eda164cadd0cd8efb78f067c04679",
+      "identity": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr/direct-876563ef5d90b0e2362379a9",
+      "package": {
+        "path": "prepared-paper-targets/db58ef369bc279ea66da9f7a583a742fa4d03207a494a625bcb62dcb0d80457c.json",
+        "sha256": "9d354ebc530a546835b361adb0d666695bf95b4ba18538239ba2e17b75f25b99"
+      },
+      "provenance": {
+        "audit_sha256": "b98134b1fc19ee3162fe5ff0738b40be87cd42eb97e69da4cc7f5a33348b931d",
+        "child_key": "e68400277917c19c01c076102d6b3970fcbf177222c4e2d80726ccfd692dba39",
+        "proposal_sha256": "b3d75ceefa8b7e90d296f258f8016e1b7e1e3a0f601eba299dcd927d911da976",
+        "whole_audit_sha256": "60531dfb9b860ef3fa9cb81c68b66720fcb2682f4e39e8f447a92074d846c565",
+        "whole_key": "2915756e3ee1bd8b73a5df319a01b8a4c6456301eb0010e534e17d99ae07a549",
+        "whole_proposal_sha256": "6613f2f8bc69d9f85ee2e20cbbb62e877e16d329d64eba3ad70c69a95e718a8a"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr",
+        "id": 1505751451,
+        "origin": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr",
+        "revision": "8f20d210d0bf526207ee20801c9f909fcc2c6c16",
+        "tree": "869ba23ab29a50df4ded45741c72bf062cb03990"
+      },
+      "selection": {
+        "dependencies": [
+          {
+            "entry_id": "c1",
+            "target_identity": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr/direct-b5b7d1bda7eab1d973ae8afa"
+          }
+        ],
+        "priority": "next",
+        "reason": {
+          "en": "It is a direct specialization of the recurrence from the main theorem, so it is approachable once the recurrence is understood.",
+          "zh": "它是主定理中递推的直接特例，理解递推后较易着手。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 13118,
+        "kind": "collected",
+        "locator": "quote_1: bytes 7386..7610 sha256 42b82770e35e95b00b775ff6e2fb1b5f2e1d0157b9ad05891cba66467d2b48ed; quote_2: bytes 7711..7845 sha256 d376347c89db536ef18c232063f9dc1169ac53a885b93aa7e6c72c3a0f277d99",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9165, \"sha256\": \"108015fcfbc40d57d6b7c19d8c380e51d60eda164cadd0cd8efb78f067c04679\", \"url\": \"/api/v1/collected-papers/barrese-m-level-rook-equivalence-class/files/source?version=2\"}, \"work\": \"barrese-m-level-rook-equivalence-class\"}",
+        "revision": "8f20d210d0bf526207ee20801c9f909fcc2c6c16",
+        "sha256": "6e3a5ffb79c8a9932274f807150836e1f047fffbbc477174b7597075ba2f8a92",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr/blob/8f20d210d0bf526207ee20801c9f909fcc2c6c16/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-876563ef5d90b0e2362379a9",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Ferrers board (source, Section 2): weakly increasing list of positive column heights.\ndef isFerrers (A : List ℕ) : Prop := A.Pairwise (· ≤ ·) ∧ ∀ x ∈ A, 0 < x\n\n-- cells of the board: (column index, row index from below, 0-based)\ndef boardCells (A : List ℕ) : Finset (ℕ × ℕ) :=\n  ((Finset.range A.length) ×ˢ (Finset.range A.sum)).filter (fun p => p.2 < A.getD p.1 0)\n\n-- L_j(A): number of cells of A in level j from below\ndef levelCount (m : ℕ) (A : List ℕ) (j : ℕ) : ℕ :=\n  ((boardCells A).filter (fun p => p.2 / m = j)).card\n\n-- G(a,w,r): weakly decreasing a-tuples in {0..w} with sum r\nnoncomputable def GG (a w r : ℕ) : ℕ :=\n  Set.ncard {f : Fin a → ℕ | Antitone f ∧ (∀ i, f i ≤ w) ∧ ∑ i, f i = r}\n\n-- the recurrence (transfer) F_m(b;u,h)\nnoncomputable def FF (m : ℕ) : List ℤ → ℕ → ℕ → ℕ\n  | [], _, _ => 1\n  | L :: b', u, h =>\n    if L < 0 ∨ L > ((min m h * u : ℕ) : ℤ) then 0\n    else if m ≤ h then\n      ∑ v ∈ Finset.range (min u (L.toNat / m) + 1),\n        GG (m - 1) (u - v) (L.toNat - m * v) * FF m b' v (h - m)\n    else GG (min m h) u L.toNat * FF m b' 0 0\n\n-- top-down list of nonempty m-level totals\ndef topDown (m : ℕ) (A : List ℕ) : List ℕ :=\n  (((List.range (A.sum + 1)).map (levelCount m A)).reverse).dropWhile (· = 0)\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m →\n    (∀ C : List ℕ, (∀ x ∈ C, 0 < x) →\n      Set.ncard {A : List ℕ | isFerrers A ∧ topDown m A = C} =\n        FF m (C.reverse.map (fun x => (x : ℤ))) (C.getLast?.getD 0) (m * C.length)) ∧\n    (∀ (n : ℕ) (D : List ℕ), D.length = n →\n      Set.ncard {A : List ℕ | isFerrers A ∧ A.length ≤ n ∧ (∀ x ∈ A, x ≤ m * n) ∧\n          (List.range n).map (levelCount m A) = D.reverse} =\n        FF m (D.reverse.map (fun x => (x : ℤ))) n (m * n))\n",
+        "reading": {
+          "en": {
+            "contribution": "The count is the row decomposition into levels behind the recurrence $F_m$: the bottom total bounds the width, each level contributes a Gaussian-binomial factor, and the next level's width bound is the number of columns reaching it. Part (i) fixes the rectangle by the bottom total and the number of nonempty levels; part (ii) uses a rectangle of width $n$ and height $mn$.",
+            "credit": "Proved by the paper's authors, Ma and Zhang. The paper also notes it follows from Beck–Sanyal (chain case) and Konan's partition identity.",
+            "motivation": "It answers Barrese's question on how many Ferrers boards have specified level numbers, and the first-step question of Barrese, Loehr, Remmel and Sagan for prescribed totals.",
+            "statement": "Use the Ferrers board, level, $L_j$, $G$ and recurrence $F_m(b;u,h)$ exactly as in the main theorem: $F_m(\\emptyset)=1$; for $b=(L,b')$ and $d=\\min(m,h)$, $F_m=0$ if $L<0$ or $L>du$; otherwise if $d=m$, $F_m=\\sum_{v=0}^{\\min(u,\\lfloor L/m\\rfloor)} G(m-1,u-v,L-mv)F_m(b';v,h-m)$, and if $d<m$, $F_m=G(d,u,L)F_m(b';0,0)$, where $G(a,w,r)$ counts weakly decreasing $a$-tuples in $\\{0,\\dots,w\\}$ with sum $r$. A normalized Ferrers board is read as a Ferrers board with positive column heights and no padding zero columns (the source does not define the term). Theorem, for $m\\ge1$: (i) for a list $C$ of $t$ positive integers (top-down nonempty $m$-level totals, read from the highest nonempty level down to level 0, with $C^{\\rm rev}$ its reverse and $U$ its last entry, or $0$ if $C$ is empty), the number of normalized Ferrers boards with top-down nonempty $m$-level totals $C$ equals $F_m(C^{\\rm rev};U,mt)$. (ii) For $n\\ge0$ and a list $D$ of $n$ nonnegative top-down totals, the number of Ferrers boards of width at most $n$ and height at most $mn$ whose levels $0,\\dots,n-1$ have bottom-up totals $D^{\\rm rev}$ equals $F_m(D^{\\rm rev};n,mn)$.",
+            "title": "Number of Ferrers boards with prescribed level totals"
+          },
+          "zh": {
+            "contribution": "计数基于递推 $F_m$ 背后的逐层行分解：底层总数限定宽度，每一层贡献一个 Gauss 二项式因子，下一层的宽度上界为到达该层的列数。(i) 由底层总数和非空层数确定矩形；(ii) 使用宽 $n$、高 $mn$ 的矩形。",
+            "credit": "由本文作者 Ma 与 Zhang 证明。论文还指出它可由 Beck–Sanyal（链情形）与 Konan 的分拆恒等式推出。",
+            "motivation": "它回答了 Barrese 关于具有指定层数的 Ferrers 棋盘有多少个的问题，以及 Barrese、Loehr、Remmel 和 Sagan 关于给定总数的首步问题。",
+            "statement": "Ferrers 棋盘、层、$L_j$、$G$ 及递推 $F_m(b;u,h)$ 与主定理中完全相同：$F_m(\\emptyset)=1$；对 $b=(L,b')$ 及 $d=\\min(m,h)$，若 $L<0$ 或 $L>du$ 则 $F_m=0$；否则当 $d=m$ 时 $F_m=\\sum_{v=0}^{\\min(u,\\lfloor L/m\\rfloor)} G(m-1,u-v,L-mv)F_m(b';v,h-m)$，当 $d<m$ 时 $F_m=G(d,u,L)F_m(b';0,0)$，其中 $G(a,w,r)$ 为取值于 $\\{0,\\dots,w\\}$、和为 $r$ 的弱递减 $a$ 元组的个数。“规范化 Ferrers 棋盘”理解为列高均为正且无补充零列的 Ferrers 棋盘（原文未定义该词）。定理，设 $m\\ge1$：(i) 对由 $t$ 个正整数组成的列表 $C$（自最高非空层向下读到第 0 层的非空 $m$-层总数，$C^{\\rm rev}$ 为其反转，$U$ 为其末项，$C$ 为空时 $U=0$），具有自上而下非空 $m$-层总数 $C$ 的规范化 Ferrers 棋盘个数等于 $F_m(C^{\\rm rev};U,mt)$。(ii) 对 $n\\ge0$ 及由 $n$ 个非负自上而下总数组成的列表 $D$，宽至多 $n$、高至多 $mn$ 且第 $0,\\dots,n-1$ 层自下而上总数为 $D^{\\rm rev}$ 的 Ferrers 棋盘个数等于 $F_m(D^{\\rm rev};n,mn)$。",
+            "title": "具有给定层总数的 Ferrers 棋盘个数"
+          }
+        },
+        "sha256": "86fbe62c8f536d619b71801d9166fef60511a4261873f2185dabf6ce98bcbc9d"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "m>=1; entries of C positive; D has n nonnegative entries; in (ii) the board lies in a rectangle of width n and height mn (read as at most).",
+          "boundaries": "C empty: t=0, U=0, count is 1 (empty board) and F_m(empty)=1. D may contain zeros. The rectangle is read as width <= n, height <= mn, which matches how the recurrence's u,h bound is used in the main theorem.",
+          "conclusions": "The two counts equal the stated F_m values.",
+          "definitions": "Same Ferrers board, level, L_j, G and F_m as in the main theorem. 'Normalized' Ferrers board is not defined in the source; it is read as a Ferrers board given by positive column heights with no padding zero columns (so the board is determined by its column list). Top-down nonempty m-level totals: the list (L_j) of level totals read from the highest nonempty level down to level 0. C^rev is C reversed (bottom-up); U is the last entry of C (the bottom total, which equals the width), or 0 if C is empty.",
+          "domains": "m>=1 integer; C a list of t positive integers; n a natural number and D a list of n natural numbers (top-down totals, zeros allowed).",
+          "nonvacuity": "E.g. m=2, C=(1,2) top-down: bottom total 2, upper total 1: boards (1,2)... counted by F_2((2,1);2,4); the source Example gives class members with totals (2,1) and (3,0) for B=(3), m=2, so nontrivial instances exist.",
+          "prerequisites": "The row decomposition behind recurrence (transfer) in the main theorem's proof.",
+          "quantifiers": "For all m>=1: (i) for every list C of positive integers, #{normalized Ferrers boards with top-down nonempty totals C} = F_m(C^rev; U, m t); and (ii) for all n and all D of length n, #{Ferrers boards of width <= n and height <= mn whose levels 0..n-1 have bottom-up totals D^rev} = F_m(D^rev; n, mn).",
+          "why_useful": "Answers Barrese's question on how many Ferrers boards have specified level numbers, and the BLRS first-step question for prescribed totals."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:15:01.152978669Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "86fbe62c8f536d619b71801d9166fef60511a4261873f2185dabf6ce98bcbc9d"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "barrese-m-level-rook-equivalence-class"
+    },
+    {
+      "archive_sha256": "108015fcfbc40d57d6b7c19d8c380e51d60eda164cadd0cd8efb78f067c04679",
+      "identity": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr/direct-b5b7d1bda7eab1d973ae8afa",
+      "package": {
+        "path": "prepared-paper-targets/a55cbb0e92f16ab4c8876f72930a2528e825382e482afedf0b6ed6567f7b5b21.json",
+        "sha256": "94a5b4bbb33e60408f0b28354b58bc7d779d8447b01e99a6bd988f4e4ce3e392"
+      },
+      "provenance": {
+        "audit_sha256": "e306ecf7bec023f88ff676c1c55237ba9cd00656f3fa9ef93bb67196d42eda02",
+        "child_key": "0c2fe8a0f8f88c3bd2ae0cdc08759ba1897725f781e6f2e2cb8765d3303d3c63",
+        "proposal_sha256": "b4312ff7104432189f86116a65168dfb2e1bbea143cdb9e6e00cfc85add3ebc1",
+        "whole_audit_sha256": "60531dfb9b860ef3fa9cb81c68b66720fcb2682f4e39e8f447a92074d846c565",
+        "whole_key": "2915756e3ee1bd8b73a5df319a01b8a4c6456301eb0010e534e17d99ae07a549",
+        "whole_proposal_sha256": "6613f2f8bc69d9f85ee2e20cbbb62e877e16d329d64eba3ad70c69a95e718a8a"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr",
+        "id": 1505751451,
+        "origin": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr",
+        "revision": "8f20d210d0bf526207ee20801c9f909fcc2c6c16",
+        "tree": "869ba23ab29a50df4ded45741c72bf062cb03990"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "deep",
+        "reason": {
+          "en": "This is the main theorem, and the other results rest on its recurrence and proof.",
+          "zh": "这是主定理，其余结果都依赖其递推与证明。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 13118,
+        "kind": "collected",
+        "locator": "quote_1: bytes 4329..4561 sha256 d5cc17a6b52ecbab9127f9cf3c989c5f604f160b48f8f0da3d16528f6f0cb3b7; quote_2: bytes 4855..4894 sha256 dbf31ef6948dfc2d68fa9da45a4b012f657795b17f4459e7fb1fefc1666d1be2",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9165, \"sha256\": \"108015fcfbc40d57d6b7c19d8c380e51d60eda164cadd0cd8efb78f067c04679\", \"url\": \"/api/v1/collected-papers/barrese-m-level-rook-equivalence-class/files/source?version=2\"}, \"work\": \"barrese-m-level-rook-equivalence-class\"}",
+        "revision": "8f20d210d0bf526207ee20801c9f909fcc2c6c16",
+        "sha256": "6e3a5ffb79c8a9932274f807150836e1f047fffbbc477174b7597075ba2f8a92",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr/blob/8f20d210d0bf526207ee20801c9f909fcc2c6c16/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-b5b7d1bda7eab1d973ae8afa",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Ferrers board (source, Section 2): weakly increasing list of positive column heights.\n-- The empty list is the empty board.\ndef isFerrers (A : List ℕ) : Prop := A.Pairwise (· ≤ ·) ∧ ∀ x ∈ A, 0 < x\n\n-- cells of the board: (column index, row index from below, 0-based)\ndef boardCells (A : List ℕ) : Finset (ℕ × ℕ) :=\n  ((Finset.range A.length) ×ˢ (Finset.range A.sum)).filter (fun p => p.2 < A.getD p.1 0)\n\n-- m-level rook numbers (source, Section 2): k cells in distinct columns and distinct levels\n-- (level of row r, counted from below, is r / m).\ndef rookNum (m : ℕ) (A : List ℕ) (k : ℕ) : ℕ :=\n  (((boardCells A).powersetCard k).filter (fun S =>\n    (S.image Prod.fst).card = k ∧ (S.image (fun p => p.2 / m)).card = k)).card\n\n-- L_j(A): number of cells of A in level j from below\ndef levelCount (m : ℕ) (A : List ℕ) (j : ℕ) : ℕ :=\n  ((boardCells A).filter (fun p => p.2 / m = j)).card\n\n-- G(a,w,r): weakly decreasing a-tuples in {0..w} with sum r\nnoncomputable def GG (a w r : ℕ) : ℕ :=\n  Set.ncard {f : Fin a → ℕ | Antitone f ∧ (∀ i, f i ≤ w) ∧ ∑ i, f i = r}\n\n-- the recurrence (transfer) F_m(b;u,h)\nnoncomputable def FF (m : ℕ) : List ℤ → ℕ → ℕ → ℕ\n  | [], _, _ => 1\n  | L :: b', u, h =>\n    if L < 0 ∨ L > ((min m h * u : ℕ) : ℤ) then 0\n    else if m ≤ h then\n      ∑ v ∈ Finset.range (min u (L.toNat / m) + 1),\n        GG (m - 1) (u - v) (L.toNat - m * v) * FF m b' v (h - m)\n    else GG (min m h) u L.toNat * FF m b' 0 0\n\n-- K_m(B;u,h): boards of width <= u, height <= h, same m-level rook numbers as B\nnoncomputable def KK (m : ℕ) (B : List ℕ) (u h : ℕ) : ℕ :=\n  Set.ncard {A : List ℕ | isFerrers A ∧ A.length ≤ u ∧ (∀ x ∈ A, x ≤ h) ∧\n    ∀ k, rookNum m A k = rookNum m B k}\n\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ), 1 ≤ m → ∀ B : List ℕ, isFerrers B → ∀ N u h : ℕ, B.sum ≤ m * N →\n    KK m B u h =\n      ∑ y ∈ (((List.range N).map (fun j => ((m * j + levelCount m B j : ℕ) : ℤ))).permutations).toFinset,\n        FF m ((List.range N).map (fun j => y.getD j 0 - ((m * j : ℕ) : ℤ))) u h\n",
+        "reading": {
+          "en": {
+            "contribution": "By the level factorization theorem, two boards are equivalent exactly when the multisets $\\{mj+L_j\\}$ of shifted level totals agree. So the class is a disjoint union over distinct orderings of these roots. Each ordering prescribes the level totals bottom-up, and the boards realizing it are counted by the Gaussian-binomial row-count recurrence $F_m$. Only $\\lceil s/m\\rceil$ levels are needed because higher levels are empty.",
+            "credit": "Proved by the paper's authors, Haobo Ma and Wenlin Zhang. It answers the problem posed by Barrese, Loehr, Remmel and Sagan (arXiv:1508.05944, §6.2) and builds on their level factorization theorem.",
+            "motivation": "Barrese, Loehr, Remmel and Sagan asked how many Ferrers boards lie in a given $m$-level rook equivalence class. This gives an explicit count, and also counts the members fitting in any $u\\times h$ rectangle, using only $\\lceil s/m\\rceil$ roots.",
+            "statement": "Setup: a Ferrers board is a weakly increasing list of positive column heights (bottom edges aligned); the empty board has width, height and area 0. Rows are grouped from below into levels of $m$ rows (level $j$ = rows $jm,\\dots,jm+m-1$, 0-based). An $m$-level placement of $k$ rooks is a set of $k$ cells in distinct columns and distinct levels; $r_{k,m}(A)$ counts such placements, and boards are equivalent when $r_{k,m}$ agree for all $k$. $L_j(A)$ is the number of cells of $A$ in level $j$. $G(a,w,r)$ is the number of weakly decreasing $a$-tuples in $\\{0,\\dots,w\\}$ with sum $r$ (the coefficient of $q^r$ in the Gaussian binomial $\\binom{a+w}{a}_q$). The recurrence $F_m(b;u,h)$ for an integer list $b$: $F_m(\\emptyset)=1$; for $b=(L,b')$ let $d=\\min(m,h)$; $F_m=0$ if $L<0$ or $L>du$; otherwise if $d=m$ it equals $\\sum_{v=0}^{\\min(u,\\lfloor L/m\\rfloor)} G(m-1,u-v,L-mv)\\,F_m(b';v,h-m)$, and if $d<m$ it equals $G(d,u,L)\\,F_m(b';0,0)$. Let $K_m(B;u,h)$ be the number of Ferrers boards of width at most $u$ and height at most $h$ with the same $m$-level rook numbers as $B$. Theorem: for all $m\\ge1$, every Ferrers board $B$ of area $s$ (possibly empty), all $N\\ge\\lceil s/m\\rceil$ and all $u,h\\ge0$, $K_m(B;u,h)=\\sum_y F_m\\big((y_j-mj)_{0\\le j<N};u,h\\big)$, where $y$ ranges over the distinct orderings (distinct permutations, each distinct list counted once) of the multiset $\\{mj+L_j(B):0\\le j<N\\}$. Taking $u=h=s$ counts the whole equivalence class of $B$.",
+            "title": "Number of Ferrers boards in an m-level rook equivalence class, counted inside a rectangle as a sum over orderings of the roots"
+          },
+          "zh": {
+            "contribution": "由层分解定理，两个棋盘等价当且仅当平移后的层总数多重集 $\\{mj+L_j\\}$ 相同。因此等价类是按这些根的不同排列所作的不交并。每个排列自下而上规定各层总数，实现它的棋盘由 Gauss 二项式的行计数递推 $F_m$ 计数。更高的层为空，故只需 $\\lceil s/m\\rceil$ 层。",
+            "credit": "由本文作者 Haobo Ma 与 Wenlin Zhang 证明。它回答了 Barrese、Loehr、Remmel 和 Sagan 提出的问题（arXiv:1508.05944，§6.2），并建立在他们的层分解定理之上。",
+            "motivation": "Barrese、Loehr、Remmel 与 Sagan 提出：给定的 $m$-层车等价类中有多少个 Ferrers 棋盘？本结果给出显式计数，并且可以数出落在任意 $u\\times h$ 矩形内的成员，只需 $\\lceil s/m\\rceil$ 个根。",
+            "statement": "设定：Ferrers 棋盘是由正的列高组成的弱递增列表（底边对齐）；空棋盘的宽、高、面积均为 0。将行自下而上每 $m$ 行分为一层（第 $j$ 层为第 $jm,\\dots,jm+m-1$ 行，从 0 起计）。$k$ 个车的 $m$-层摆放是位于不同列且不同层的 $k$ 个格子；$r_{k,m}(A)$ 为此类摆放的个数，若对所有 $k$ 都有相同的 $r_{k,m}$，则称两棋盘等价。$L_j(A)$ 为 $A$ 在第 $j$ 层的格子数。$G(a,w,r)$ 为取值于 $\\{0,\\dots,w\\}$、和为 $r$ 的弱递减 $a$ 元组的个数（即 Gauss 二项式系数 $\\binom{a+w}{a}_q$ 中 $q^r$ 的系数）。对整数列表 $b$ 的递推 $F_m(b;u,h)$：$F_m(\\emptyset)=1$；对 $b=(L,b')$，令 $d=\\min(m,h)$；若 $L<0$ 或 $L>du$ 则 $F_m=0$；否则当 $d=m$ 时 $F_m=\\sum_{v=0}^{\\min(u,\\lfloor L/m\\rfloor)} G(m-1,u-v,L-mv)\\,F_m(b';v,h-m)$，当 $d<m$ 时 $F_m=G(d,u,L)\\,F_m(b';0,0)$。设 $K_m(B;u,h)$ 为宽至多 $u$、高至多 $h$ 且与 $B$ 有相同 $m$-层车数的 Ferrers 棋盘个数。定理：对所有 $m\\ge1$、面积为 $s$ 的 Ferrers 棋盘 $B$（可为空）、所有 $N\\ge\\lceil s/m\\rceil$ 及 $u,h\\ge0$，有 $K_m(B;u,h)=\\sum_y F_m\\big((y_j-mj)_{0\\le j<N};u,h\\big)$，其中 $y$ 遍历多重集 $\\{mj+L_j(B):0\\le j<N\\}$ 的所有不同排列（每个不同的列表只计一次）。取 $u=h=s$ 即得 $B$ 的整个等价类的大小。",
+            "title": "m-层车等价类中的 Ferrers 棋盘个数：矩形内按根的排列求和"
+          }
+        },
+        "sha256": "24158f2a00e52e09974dfb889b747544ddd2833a64a63d4742639b2143c05d8c"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "m>=1; B Ferrers board; N>=ceil(s/m) (equivalently s<=mN); u,h>=0. Nothing else.",
+          "boundaries": "Empty board (s=0) allowed, N=0 allowed then (sum has a single empty ordering, value 1, and K=1 since only the empty board matches). u=0 or h=0 allowed (only empty board fits). Repeated roots: each distinct ordering counted once. Orders with negative y_j-mj give F=0.",
+          "conclusions": "K_m(B;u,h) = sum_y F_m((y_j - mj)_{j<N}; u, h), the sum over distinct orderings y of the shifted level totals. With u=h=s this counts the whole equivalence class of B.",
+          "definitions": "Ferrers board: weakly increasing list of positive column heights (bottom edges aligned); the empty board has width, height and area zero. Rows are grouped from below into levels of m (level j = rows jm..jm+m-1, 0-based). An m-level placement of k rooks is a set of k cells in distinct columns and distinct levels; r_{k,m}(A) is the number of such placements, and boards are equivalent when r_{k,m} agree for every k. L_j(A) is the number of cells of A in level j (zero above the board). G(a,w,r) is the number of weakly decreasing a-tuples in {0..w} with sum r (the coefficient of q^r in the Gaussian binomial [a+w choose a]_q). F_m(b;u,h) for an integer list b: F_m(empty)=1; for b=(L,b') let d=min(m,h); F_m=0 if L<0 or L>du; otherwise if d=m it is the sum over v=0..min(u,floor(L/m)) of G(m-1,u-v,L-mv) F_m(b';v,h-m), and if d<m it is G(d,u,L) F_m(b';0,0). K_m(B;u,h) is the number of Ferrers boards of width <= u and height <= h with the same m-level rook numbers as B.",
+          "domains": "m a positive integer; B a Ferrers board of area s (including the empty board); N, u, h natural numbers with N >= ceil(s/m); y ranges over lists of N integers.",
+          "nonvacuity": "Source Example: m=2, B=(3), N=2: shifted totals {2,3}, orders give bottom-up totals (2,1) and (3,0); class is {(3),(1,1,1),(1,2)}, of which only (1,2) fits in a 2x2 square, matching the sum with u=h=2 (F=0 and F=1). The source also reports a finite check against direct placements through area 8 for 1<=m<=4.",
+          "prerequisites": "Level factorization theorem of Barrese-Loehr-Remmel-Sagan (arXiv:1508.05944, Theorem 26); Gaussian binomial recurrence; row-decomposition into levels.",
+          "quantifiers": "For all m>=1, all Ferrers boards B of area s, all N>=ceil(s/m) and all u,h>=0: K_m(B;u,h) equals the sum, over each distinct ordering y (a distinct permutation of the multiset {mj+L_j(B): 0<=j<N}, each distinct list counted once), of F_m((y_j-mj)_{0<=j<N};u,h).",
+          "why_useful": "Gives an explicit solution to the open problem of counting all Ferrers boards in an m-level rook equivalence class, and counts class members within any rectangle."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:14:45.658959622Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "24158f2a00e52e09974dfb889b747544ddd2833a64a63d4742639b2143c05d8c"
+        },
+        "role": "main_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "barrese-m-level-rook-equivalence-class"
+    },
+    {
+      "archive_sha256": "108015fcfbc40d57d6b7c19d8c380e51d60eda164cadd0cd8efb78f067c04679",
+      "identity": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr/direct-f58a227cb876a0311a296a06",
+      "package": {
+        "path": "prepared-paper-targets/92a14f04b8817e92fd9632ea802e15366a3bc6839d5c4eb343a4ad6fa6a6c086.json",
+        "sha256": "bfb16f8f106144701200420c5d2a051f2994308c0d305752a17161b33fc0da17"
+      },
+      "provenance": {
+        "audit_sha256": "b19ed55884a74ebebb040e3a245b7dd001218b88d9ea6ac327fb0cbe01539622",
+        "child_key": "ac4be1345890bc06219b601ae9fb09685d3cac26f162915b354560f18c1af1aa",
+        "proposal_sha256": "36a94c81fd10f7cdee55aeb6a4910f5ef7ef6fc3a44c1d33902ae5ecc823039f",
+        "whole_audit_sha256": "60531dfb9b860ef3fa9cb81c68b66720fcb2682f4e39e8f447a92074d846c565",
+        "whole_key": "2915756e3ee1bd8b73a5df319a01b8a4c6456301eb0010e534e17d99ae07a549",
+        "whole_proposal_sha256": "6613f2f8bc69d9f85ee2e20cbbb62e877e16d329d64eba3ad70c69a95e718a8a"
+      },
+      "repository": {
+        "current": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr",
+        "id": 1505751451,
+        "origin": "mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr",
+        "revision": "8f20d210d0bf526207ee20801c9f909fcc2c6c16",
+        "tree": "869ba23ab29a50df4ded45741c72bf062cb03990"
+      },
+      "selection": {
+        "dependencies": [],
+        "priority": "start_here",
+        "reason": {
+          "en": "It is a self-contained finite combinatorial identity on multisets, needing no recurrence.",
+          "zh": "这是关于多重集的自包含有限组合恒等式，不需要递推。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Haobo Ma",
+          "Wenlin Zhang"
+        ],
+        "bytes": 13118,
+        "kind": "collected",
+        "locator": "quote_1: bytes 8647..9072 sha256 7bfb4198fc1cf3878a0870bfe00c759dfc2d8ecea5f2c64af982fb3e5970a5f4",
+        "path": "versions/v2/manuscript/note.tex",
+        "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": null, \"current_version\": 2, \"doi\": null, \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 9165, \"sha256\": \"108015fcfbc40d57d6b7c19d8c380e51d60eda164cadd0cd8efb78f067c04679\", \"url\": \"/api/v1/collected-papers/barrese-m-level-rook-equivalence-class/files/source?version=2\"}, \"work\": \"barrese-m-level-rook-equivalence-class\"}",
+        "revision": "8f20d210d0bf526207ee20801c9f909fcc2c6c16",
+        "sha256": "6e3a5ffb79c8a9932274f807150836e1f047fffbbc477174b7597075ba2f8a92",
+        "url": "https://github.com/mathesis-papers/10.5281-zenodo.25486907-counting-all-boards-in-an-m-level-rook-class-an-answer-to-barrese-loehr/blob/8f20d210d0bf526207ee20801c9f909fcc2c6c16/versions/v2/manuscript/note.tex"
+      },
+      "status": "prepared",
+      "target": {
+        "environment": {
+          "lean_toolchain": "leanprover/lean4:v4.35.0",
+          "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+        },
+        "id": "direct-f58a227cb876a0311a296a06",
+        "kind": "written-result",
+        "lean": "import Mathlib\n\n-- Ferrers board (source, Section 2): weakly increasing list of positive column heights.\ndef isFerrers (A : List ℕ) : Prop := A.Pairwise (· ≤ ·) ∧ ∀ x ∈ A, 0 < x\n\n-- cells of the board: (column index, row index from below, 0-based)\ndef boardCells (A : List ℕ) : Finset (ℕ × ℕ) :=\n  ((Finset.range A.length) ×ˢ (Finset.range A.sum)).filter (fun p => p.2 < A.getD p.1 0)\n\n-- L_j(A): number of cells of A in level j from below\ndef levelCount (m : ℕ) (A : List ℕ) (j : ℕ) : ℕ :=\n  ((boardCells A).filter (fun p => p.2 / m = j)).card\n\ndef wishpool_target_prop : Prop :=\n  ∀ m : ℕ, 1 ≤ m → ∀ B : List ℕ, isFerrers B → ∀ M : ℕ, max 1 B.sum ≤ M →\n    -- padded column heights c_i, 0 <= i < M\n    let c : ℕ → ℕ := fun i => (List.replicate (M - B.length) 0 ++ B).getD i 0\n    let f : ℕ → ℕ := fun i => m * (c i / m)\n    -- e_i: sum of c_k - f_k over the run of equal f (f is monotone, so runs are the fibres),\n    -- placed at the last index of the run\n    let e : ℕ → ℕ := fun i =>\n      if i + 1 = M ∨ f (i + 1) ≠ f i then\n        ∑ k ∈ (Finset.range M).filter (fun k => f k = f i), (c k - f k)\n      else 0\n    (Multiset.range M).map (fun i => m * (M - 1 - i) + f i + e i) =\n      (Multiset.range M).map (fun j => m * j + levelCount m B j)\n",
+        "reading": {
+          "en": {
+            "contribution": "The zone factorization of the board by column heights yields roots of the form $m(M-1-i)+f_i+e_i$ after merging runs of equal $f_i$. Comparing with the level factorization, whose roots are $mj+L_j$, shows the two root multisets coincide, since both factor the same rook polynomial.",
+            "credit": "Proved by the paper's authors, Ma and Zhang, from the zone factorization and level factorization of Barrese, Loehr, Remmel and Sagan.",
+            "motivation": "It lets the whole-class sum of the main theorem be computed directly from column heights, without any restriction on remainders modulo $m$.",
+            "statement": "Let $m\\ge1$, let $B$ be a Ferrers board of area $s$ with column heights $c_i$ padded on the left with zeros to length $M\\ge\\max(1,s)$, $0\\le i<M$. Put $f_i=m\\lfloor c_i/m\\rfloor$. At the last index of each run of equal $f_i$, let $e_i$ be the sum of $c_k-f_k$ over that run, and put $e_i=0$ elsewhere. Then the multiset $\\{m(M-1-i)+f_i+e_i:0\\le i<M\\}$ equals the multiset $\\{mj+L_j:0\\le j<M\\}$, where $L_j$ is the number of cells of $B$ in level $j$ counted from below (level $j$ = rows $jm,\\dots,jm+m-1$, 0-based).",
+            "title": "Column heights give the root multiset of the level factorization"
+          },
+          "zh": {
+            "contribution": "按列高作区域分解，合并相等 $f_i$ 的段后得到形如 $m(M-1-i)+f_i+e_i$ 的根。与根为 $mj+L_j$ 的层分解比较，两个根多重集一致，因为二者分解的是同一个车多项式。",
+            "credit": "由本文作者 Ma 与 Zhang 借助 Barrese、Loehr、Remmel 和 Sagan 的区域分解与层分解证明。",
+            "motivation": "它使主定理中的整类求和可直接由列高计算，而无需对模 $m$ 的余数作任何限制。",
+            "statement": "设 $m\\ge1$，$B$ 为面积 $s$ 的 Ferrers 棋盘，其列高 $c_i$ 在左侧以零补齐到长度 $M\\ge\\max(1,s)$，$0\\le i<M$。令 $f_i=m\\lfloor c_i/m\\rfloor$。在每段相等 $f_i$ 的最后一个下标处，令 $e_i$ 为该段上 $c_k-f_k$ 之和，其他处 $e_i=0$。则多重集 $\\{m(M-1-i)+f_i+e_i:0\\le i<M\\}$ 等于多重集 $\\{mj+L_j:0\\le j<M\\}$，其中 $L_j$ 为 $B$ 自下而上第 $j$ 层的格子数（第 $j$ 层为第 $jm,\\dots,jm+m-1$ 行，从 0 起计）。",
+            "title": "由列高得到层分解根的多重集"
+          }
+        },
+        "sha256": "77674052398e7cf3143a5b503d9f342c8a3f421bdeb00f130e6a06c3f6d8b288"
+      },
+      "template": {
+        "coverage": {
+          "checked": [
+            "paper_repository_targets"
+          ],
+          "external": "not_checked",
+          "state": "new"
+        },
+        "fields": {
+          "assumptions": "m>=1, M>=max(1,s), left padding with zero columns.",
+          "boundaries": "Empty board (s=0) with M>=1: all c_i=0, f_i=0, one run, e_{M-1}=0; both multisets are {m(M-1-i)} resp. {mj}, equal. Zero columns are padding.",
+          "conclusions": "Equality of the two multisets of size M, so the column data give the root multiset S_M used in the whole-class sum at N=M.",
+          "definitions": "Ferrers board, levels and L_j as in the main theorem. Column heights c_i (weakly increasing) padded on the left with zeros to length M; f_i = m*floor(c_i/m); e_i defined at the last index of each maximal run of equal f_i as the sum of c_k - f_k over the run, and 0 elsewhere.",
+          "domains": "m>=1; B a Ferrers board of area s; M a natural number with M >= max(1,s); i,j range over 0..M-1.",
+          "nonvacuity": "m=2, B=(3), M=3: c=(0,0,3), f=(0,0,2), e=(0,0,1) giving {4,2,3}; levels L=(2,1,0) give {2,3,4}. Equal.",
+          "prerequisites": "Zone factorization theorem (BLRS, Theorem 2.1 of m-level rook placements) and the level factorization.",
+          "quantifiers": "For all m>=1, Ferrers boards B of area s and M>=max(1,s): multiset {m(M-1-i)+f_i+e_i : 0<=i<M} = multiset {mj+L_j(B) : 0<=j<M}.",
+          "why_useful": "Lets the whole-class sum be computed directly from column heights without restriction on remainders mod m."
+        },
+        "lean_check": {
+          "checked_at": "2026-12-21T20:15:32.890482360Z",
+          "checker": "mathesis.target-elaboration.v1",
+          "closed_prop_guard": true,
+          "state": "passed",
+          "target_sha256": "77674052398e7cf3143a5b503d9f342c8a3f421bdeb00f130e6a06c3f6d8b288"
+        },
+        "role": "other_result",
+        "schema": "mathesis.formalization-target-template.v1",
+        "status": "awaiting_formalization"
+      },
+      "version": 2,
+      "work": "barrese-m-level-rook-equivalence-class"
     }
   ]
 }
