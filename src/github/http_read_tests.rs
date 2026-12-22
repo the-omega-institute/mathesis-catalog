@@ -12,13 +12,11 @@ fn server(replies: Vec<(u16, Vec<u8>, usize)>) -> (String, thread::JoinHandle<Ve
             let mut stream = loop {
                 assert!(Instant::now() < deadline, "bounded HTTP fixture timed out");
                 if let Ok((mut stream, _)) = listener.accept() {
-                    stream
-                        .set_read_timeout(Some(Duration::from_secs(5)))
-                        .unwrap();
+                    crate::test_loopback::blocking_reader(&stream, Duration::from_secs(5)).unwrap();
                     let mut request = Vec::new();
                     let mut byte = [0];
                     while !request.ends_with(b"\r\n\r\n") && request.len() < 8192 {
-                        if stream.read(&mut byte).unwrap_or(0) == 0 {
+                        if stream.read(&mut byte).unwrap() == 0 {
                             break;
                         }
                         request.push(byte[0]);
@@ -103,7 +101,10 @@ fn doi_repository_metadata_can_recover_after_three_503s_without_inferring_absenc
         if status == 200 {
             assert_eq!(result.unwrap(), Some(metadata.clone()));
         } else {
-            assert!(matches!(result, Err(Error::Http {status: actual, ..}) if actual == status));
+            assert!(
+                matches!(result, Err(Error::Http {status: actual, ..}) if actual == status),
+                "expected terminal HTTP {status}, got {result:?}"
+            );
         }
         assert_eq!(
             worker.join().unwrap(),
