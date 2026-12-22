@@ -73,6 +73,13 @@ Mathesis to verify and display. A note missing its marker is never registered
 by this path. Check the marker before diagnosing a pending DOI as a registry
 failure.
 
+After an uncertain file upload for a Lean4Human note, Catalog reads that file
+once from the original draft bucket. Only exact bytes allow this run to
+continue to the full pre-publication checks. The upload step retains its
+original response status. Missing or different bytes leave the operation
+pending for ordinary reconciliation. No extra upload, create or publish
+request is made to resolve the timeout.
+
 Independent preprints use the separate `archive-preprints` entry and explicit
 `mathesis.preprint-archive-input.v1` consent contract described in
 [research-preprints.md](research-preprints.md). They share this producer's Zenodo

@@ -46,6 +46,8 @@ struct Remote {
     async_publish: bool,
     reject_create: bool,
     fail_upload: bool,
+    source_timeout: bool,
+    source_readback: Option<Vec<u8>>,
 }
 struct FakeRegistry {
     remote: Rc<RefCell<Remote>>,
@@ -177,12 +179,35 @@ impl Registry for FakeRegistry {
             .map(|(n, b)| json!({"filename":n,"filesize":b.len()}))
             .collect();
         remote.deposits.get_mut(&id).unwrap()["files"] = json!(files);
+        if name == "source.archive" && std::mem::take(&mut remote.source_timeout) {
+            if let Some(replacement) = remote.source_readback.take() {
+                remote
+                    .files
+                    .get_mut(&id)
+                    .unwrap()
+                    .insert(name.into(), replacement);
+            }
+            return Err(Error::Http {
+                service: "Zenodo".into(),
+                method: "PUT".into(),
+                path: name.into(),
+                status: 504,
+                code: None,
+                field: None,
+                diagnostic: String::new(),
+            });
+        }
         Ok(response(json!({})))
     }
     fn file(&mut self, url: &str, _: usize) -> Result<Vec<u8>> {
         let remote = self.remote.borrow();
         let id = *remote.deposits.keys().max().unwrap();
-        Ok(remote.files[&id][url.rsplit('/').next().unwrap()].clone())
+        remote
+            .files
+            .get(&id)
+            .and_then(|files| files.get(url.rsplit('/').next().unwrap()))
+            .cloned()
+            .ok_or_else(|| Error::Dependency("draft file unavailable".into()))
     }
 }
 struct Source {
@@ -711,6 +736,60 @@ fn resolution_source(source: &Source) -> String {
     }
     *d = note;
     id
+}
+
+#[test]
+fn resolution_source_timeout_verifies_stored_bytes_without_another_upload() {
+    let (mut registry, source, mut store) = setup();
+    let id = resolution_source(&source);
+    registry.remote.borrow_mut().source_timeout = true;
+    for _ in 0..2 {
+        let report = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
+        assert_eq!(report["status"], "verified");
+    }
+    let job = store.jobs.values().next().unwrap();
+    let step = &job["steps"]["upload-source.archive"];
+    assert_eq!(step["receipt"]["status"], 504);
+    assert_eq!(step["status"], "recovered");
+    let remote = registry.remote.borrow();
+    assert_eq!(
+        (remote.creates, remote.uploads, remote.publishes),
+        (1, 3, 1)
+    );
+}
+
+#[test]
+fn resolution_timeout_without_a_readable_file_resumes_the_original_draft() {
+    let (mut registry, source, mut store) = setup();
+    let id = resolution_source(&source);
+    registry.remote.borrow_mut().fail_upload = true;
+    let pending = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(pending["status"], "uncertain");
+    assert_eq!(registry.remote.borrow().publishes, 0);
+    let resumed = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(resumed["status"], "verified");
+    let remote = registry.remote.borrow();
+    assert_eq!(
+        (remote.creates, remote.uploads, remote.publishes),
+        (1, 4, 1)
+    );
+}
+
+#[test]
+fn resolution_source_timeout_with_wrong_bytes_stays_pending() {
+    let (mut registry, source, mut store) = setup();
+    let id = resolution_source(&source);
+    let mut different = source.source.borrow().clone();
+    different[0] ^= 1;
+    registry.remote.borrow_mut().source_timeout = true;
+    registry.remote.borrow_mut().source_readback = Some(different);
+    let report = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(report["status"], "uncertain");
+    let remote = registry.remote.borrow();
+    assert_eq!(
+        (remote.creates, remote.uploads, remote.publishes),
+        (1, 3, 0)
+    );
 }
 
 #[test]
