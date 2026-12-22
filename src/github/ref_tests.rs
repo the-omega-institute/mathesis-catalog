@@ -124,31 +124,94 @@ fn retries_same_non_forced_ref_only_after_exact_commit_readback() {
     assert_eq!(waits, [1, 2, 4].map(Duration::from_secs));
 }
 
-#[test]
-fn missing_commit_has_a_fixed_budget_and_no_patch_after_404() {
-    for visible in [false, true] {
-        let mut expected = vec![patch(
+fn rejected_reads(visible: [bool; 3]) -> VecDeque<Expected> {
+    let rejected = || {
+        patch(
             PAPER,
             "main",
             Err(refusal(PAPER, "main", REF_COMMIT_MISSING)),
-        )];
-        for _ in GIT_OBJECT_RETRY_DELAYS {
-            expected.push(read_commit(Ok(visible.then(exact_commit))));
-            if visible {
-                expected.push(patch(
-                    PAPER,
-                    "main",
-                    Err(refusal(PAPER, "main", REF_COMMIT_MISSING)),
-                ));
-            }
+        )
+    };
+    let mut expected = VecDeque::from([rejected()]);
+    for found in visible {
+        expected.push_back(read_commit(Ok(found.then(exact_commit))));
+        if found {
+            expected.push_back(rejected());
         }
-        let mut script = Script(expected.into());
+    }
+    expected
+}
+
+fn read_head(response: Result<Option<Value>>) -> Expected {
+    Expected {
+        method: "GET",
+        path: format!("/repos/{ORG}/{PAPER}/git/ref/heads/main"),
+        body: None,
+        missing: false,
+        response,
+    }
+}
+
+fn original_head() -> Value {
+    json!({"ref":"refs/heads/main","object":{"type":"commit","sha":"a".repeat(40)}})
+}
+
+#[test]
+fn missing_commit_has_a_fixed_budget_and_no_patch_after_404() {
+    for visible in [[false; 3], [false, true, true], [true, true, false]] {
+        let mut script = Script(rejected_reads(visible));
         let (result, waits) = run(&mut script, PAPER, "main");
         assert!(ref_commit_missing(
             &result.unwrap_err(),
             &ref_path(PAPER, "main")
         ));
         assert_eq!(waits, GIT_OBJECT_RETRY_DELAYS.map(Duration::from_secs));
+    }
+}
+
+#[test]
+fn repeated_verified_refusals_allow_one_last_guarded_patch() {
+    for response in [
+        Ok(Some(json!({}))),
+        Err(refusal(PAPER, "main", REF_COMMIT_MISSING)),
+        Err(Error::Uncertain("transport failure".into())),
+    ] {
+        let success = response.is_ok();
+        let mut script = Script(rejected_reads([true; 3]));
+        script.0.extend([
+            read_commit(Ok(Some(exact_commit()))),
+            read_head(Ok(Some(original_head()))),
+            patch(PAPER, "main", response),
+        ]);
+        let (result, waits) = run(&mut script, PAPER, "main");
+        assert_eq!(result.is_ok(), success);
+        assert_eq!(waits, [1, 2, 4, 8].map(Duration::from_secs));
+    }
+}
+
+#[test]
+fn last_ref_retry_requires_fresh_commit_and_unchanged_branch() {
+    let mut changed = exact_commit();
+    changed["tree"]["sha"] = json!("e".repeat(40));
+    for commit in [None, Some(changed)] {
+        let mut script = Script(rejected_reads([true; 3]));
+        script.0.push_back(read_commit(Ok(commit)));
+        assert!(run(&mut script, PAPER, "main").0.is_err());
+    }
+    for (field, value) in [
+        ("/ref", "refs/heads/other".into()),
+        ("/object/type", "tag".into()),
+        ("/object/sha", "e".repeat(40)),
+        ("/object/sha", "d".repeat(40)),
+    ] {
+        let mut head = original_head();
+        *head.pointer_mut(field).unwrap() = Value::String(value);
+        let mut script = Script(rejected_reads([true; 3]));
+        script.0.extend([
+            read_commit(Ok(Some(exact_commit()))),
+            read_head(Ok(Some(head))),
+        ]);
+        assert!(run(&mut script, PAPER, "main").0.is_err());
     }
 }
 

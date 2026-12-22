@@ -26,6 +26,24 @@ pub const SITE: &str = "https://papers.trureturing.org";
 pub const APP: &str = "https://mathesis-omega-research.apps.chrono-ai.fun";
 pub(crate) const PAPER_SOURCE: &str = "GitHub paper source";
 pub const PAPER_SOURCE_TOKEN: &str = "MATHESIS_PAPER_SOURCE_TOKEN";
+
+fn doi_paper(repo: &str) -> bool {
+    matches(r"^10\.5281-zenodo\.[0-9]+-[a-z0-9-]+$", repo)
+}
+
+fn doi_metadata_read(service: &str, method: &str, url: &str) -> bool {
+    service == "GitHub"
+        && method == "GET"
+        && url::Url::parse(url).is_ok_and(|url| {
+            url.query().is_none()
+                && url.fragment().is_none()
+                && url
+                    .path()
+                    .strip_prefix("/repos/mathesis-papers/")
+                    .is_some_and(doi_paper)
+        })
+}
+
 fn optional_token(name: &str) -> Result<Option<String>> {
     match std::env::var(name) {
         Ok(value) if value.is_empty() => Ok(None),
@@ -456,7 +474,9 @@ impl Http {
             token
         };
         let attempts = if method == "GET" { 3 } else { 1 };
-        for attempt in 0..attempts {
+        let mut metadata_unavailable = false;
+        // Only a 503 on an original DOI repository lookup can use the last slot.
+        for attempt in 0..=attempts {
             let mut req = self
                 .client
                 .request(
@@ -509,7 +529,9 @@ impl Http {
             match response {
                 Ok(response) => {
                     let status = response.status().as_u16();
-                    if missing && status == 404 {
+                    // An absence here can authorize repository creation. Never
+                    // infer that from a 404 following a service outage.
+                    if missing && status == 404 && !metadata_unavailable {
                         return Ok(None);
                     }
                     if (200..300).contains(&status) {
@@ -536,6 +558,13 @@ impl Http {
                         }
                         ensure(bytes.len() <= cap, "HTTP response exceeds limit")?;
                         return Ok(Some(bytes));
+                    }
+                    if status == 503 && doi_metadata_read(service, method, url) {
+                        metadata_unavailable = true;
+                        if attempt + 1 == attempts {
+                            std::thread::sleep(Duration::from_secs(4));
+                            continue;
+                        }
                     }
                     if method == "GET"
                         && (matches!(status, 502 | 503 | 504)
@@ -875,7 +904,7 @@ fn read_blob<A: Api + ?Sized>(
             Err(error) => {
                 if !(blob_repository_empty(&error, &path)
                     || blob_empty_server_response(&error, &path))
-                    || !matches(r"^10\.5281-zenodo\.[0-9]+-[a-z0-9-]+$", repo)
+                    || !doi_paper(repo)
                     || full_sha(oid).is_err()
                 {
                     return Err(error);
@@ -1202,6 +1231,7 @@ fn create_commit<A: Api + ?Sized>(
 }
 
 const REF_COMMIT_MISSING: &str = "Object does not exist";
+const REF_FINAL_RETRY_DELAY: u64 = 8;
 
 fn ref_commit_missing(error: &Error, expected_path: &str) -> bool {
     let Error::Http {
@@ -1232,6 +1262,9 @@ fn ref_commit_missing(error: &Error, expected_path: &str) -> bool {
 /// commit endpoint. Only that definite missing-object refusal is eligible.
 /// Read the exact commit, tree and parent before retrying the same non-forced
 /// ref request; never recreate objects or retry conflicts/uncertain writes.
+///
+/// A visible commit can still get the same refusal on all three retries.
+/// Only that sequence gets a final observation with a fresh branch check.
 fn update_ref<A: Api + ?Sized>(
     api: &mut A,
     repo: &str,
@@ -1250,18 +1283,20 @@ fn update_ref<A: Api + ?Sized>(
         Ok(()) => return Ok(()),
         Err(error) => error,
     };
-    if state.branch != "main"
-        || !matches(r"^10\.5281-zenodo\.[0-9]+-[a-z0-9-]+$", repo)
-        || !ref_commit_missing(&refusal, &path)
-    {
+    if state.branch != "main" || !doi_paper(repo) || !ref_commit_missing(&refusal, &path) {
         return Err(refusal);
     }
     let oid = s(&commit["sha"]);
     full_sha(oid)?;
     full_sha(s(&tree["sha"]))?;
     full_sha(&state.parent)?;
-    for (index, delay) in GIT_OBJECT_RETRY_DELAYS.into_iter().enumerate() {
-        if !ref_commit_missing(&refusal, &path) {
+    let mut all_visible = true;
+    let delays = GIT_OBJECT_RETRY_DELAYS
+        .into_iter()
+        .chain([REF_FINAL_RETRY_DELAY]);
+    for (index, delay) in delays.enumerate() {
+        let final_attempt = index == GIT_OBJECT_RETRY_DELAYS.len();
+        if !ref_commit_missing(&refusal, &path) || (final_attempt && !all_visible) {
             break;
         }
         let attempt = index + 1;
@@ -1274,6 +1309,7 @@ fn update_ref<A: Api + ?Sized>(
             true,
         )?;
         let Some(seen) = seen else {
+            all_visible = false;
             eprintln!("Git ref commit observation {attempt} for {repo}: commit {oid}: HTTP 404");
             continue;
         };
@@ -1284,6 +1320,27 @@ fn update_ref<A: Api + ?Sized>(
                 && seen["parents"][0]["sha"] == state.parent,
             "GitHub ref recovery commit differs from the created commit, tree or parent",
         )?;
+        if final_attempt {
+            let head = api
+                .call(
+                    "GET",
+                    &format!(
+                        "/repos/{ORG}/{repo}/git/ref/heads/{}",
+                        urlpart(&state.branch)
+                    ),
+                    None,
+                    false,
+                )?
+                .ok_or_else(|| {
+                    Error::Retryable("GitHub final branch observation missing".into())
+                })?;
+            ensure(
+                head["ref"] == format!("refs/heads/{}", state.branch)
+                    && head["object"]["type"] == "commit"
+                    && head["object"]["sha"] == state.parent,
+                "GitHub did not confirm the original branch and parent during ref recovery",
+            )?;
+        }
         eprintln!("Git ref retry {attempt} for {repo}: exact created commit {oid} verified");
         match patch(api) {
             Ok(()) => return Ok(()),

@@ -12,13 +12,11 @@ fn server(replies: Vec<(u16, Vec<u8>, usize)>) -> (String, thread::JoinHandle<Ve
             let mut stream = loop {
                 assert!(Instant::now() < deadline, "bounded HTTP fixture timed out");
                 if let Ok((mut stream, _)) = listener.accept() {
-                    stream
-                        .set_read_timeout(Some(Duration::from_secs(5)))
-                        .unwrap();
+                    crate::test_loopback::blocking_reader(&stream, Duration::from_secs(5)).unwrap();
                     let mut request = Vec::new();
                     let mut byte = [0];
                     while !request.ends_with(b"\r\n\r\n") && request.len() < 8192 {
-                        if stream.read(&mut byte).unwrap_or(0) == 0 {
+                        if stream.read(&mut byte).unwrap() == 0 {
                             break;
                         }
                         request.push(byte[0]);
@@ -64,6 +62,55 @@ fn interrupted_get_body_retries_without_accepting_its_prefix() {
         .unwrap();
     assert_eq!(got, body);
     assert_eq!(worker.join().unwrap().len(), 2);
+}
+
+#[test]
+fn only_original_paper_repository_gets_qualify_for_metadata_recovery() {
+    let root = "https://api.github.com/repos/mathesis-papers";
+    let url = format!("{root}/10.5281-zenodo.24497439-fixture");
+    assert!(doi_metadata_read("GitHub", "GET", &url));
+    for other in [
+        format!("{root}/catalog"),
+        format!("{root}/production-state"),
+        format!("{url}/git/ref/heads/main"),
+        format!("{url}?other"),
+        url.replace("mathesis-papers", "external"),
+    ] {
+        assert!(!doi_metadata_read("GitHub", "GET", &other));
+    }
+    assert!(!doi_metadata_read(PAPER_SOURCE, "GET", &url));
+    assert!(!doi_metadata_read("GitHub", "PATCH", &url));
+}
+
+#[test]
+fn doi_repository_metadata_can_recover_after_three_503s_without_inferring_absence() {
+    let repo = "10.5281-zenodo.24497439-fixture";
+    let name = format!("{ORG}/{repo}");
+    let metadata = json!({"full_name":name,"default_branch":"main","private":false});
+    for status in [200, 404, 503] {
+        let mut replies = vec![(503, Vec::new(), 0); 3];
+        let bytes = if status == 200 {
+            packed(&metadata)
+        } else {
+            Vec::new()
+        };
+        replies.push((status, bytes.clone(), bytes.len()));
+        let (url, worker) = server(replies);
+        let mut api = Github::new("fixture".into(), &url).unwrap();
+        let result = api.repo(repo, true);
+        if status == 200 {
+            assert_eq!(result.unwrap(), Some(metadata.clone()));
+        } else {
+            assert!(
+                matches!(result, Err(Error::Http {status: actual, ..}) if actual == status),
+                "expected terminal HTTP {status}, got {result:?}"
+            );
+        }
+        assert_eq!(
+            worker.join().unwrap(),
+            vec![format!("GET /repos/{name} HTTP/1.1"); 4]
+        );
+    }
 }
 
 #[test]
