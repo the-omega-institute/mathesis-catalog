@@ -33,7 +33,13 @@ line `CC-BY-4.0 + Zenodo: <40-character commit>`. This is a public publication
 and permanent archive request. Do not send samples or private permissions.
 
 The manifest carries `problem`, `proof_sha`, `merge_sha`, `target_sha256`,
-`title`, `abstract`, ordered `authors` with names and optional affiliations,
+`title`, `abstract`, ordered `authors` with names and optional `affiliation` and
+`orcid` fields. Prefer each author's confirmed name or use their authorized
+GitHub handle if no name is available. Include a personal ORCID only after
+checking the account binding and contributor approval. Use the hyphenated
+identifier without a URL. The receiver checks the check digit, uniqueness
+and exact grant where required. A valid number alone proves no identity.
+The manifest also carries
 `agent`, `pdf_sha256`, `source_sha256`, `license` set to `CC-BY-4.0` and
 true `checked_proof`, `checked_render`, `authorize_publication` and
 `authorize_zenodo`. Only supply the latter with real permission. The issuer
