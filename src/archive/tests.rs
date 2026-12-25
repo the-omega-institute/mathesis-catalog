@@ -1245,3 +1245,32 @@ fn readback_requires_a_matching_organizational_version_without_rewriting_histori
     assert_eq!(registry.remote.borrow().calls, 0);
     assert_eq!(store.writes, 0);
 }
+
+#[test]
+fn staging_work_never_accepts_the_existing_production_marker() {
+    let (_, source, _) = setup();
+    let old = joint_note(&source);
+    let work = "lean4human-448bbb5351456686b6ae65f1a7f9e12ee70bc0554e34630aaace7623806c8bb8";
+    let note: Value =
+        serde_json::from_str(&source.detail.borrow().to_string().replace(&old, work)).unwrap();
+    assert!(collected(&note, work).is_err());
+}
+
+#[test]
+fn staging_is_never_dispatched_by_the_batch_publisher() {
+    let (mut registry, source, mut store) = setup();
+    let old = joint_note(&source);
+    let mut note: Value = serde_json::from_str(&source.detail.borrow().to_string().replace(
+        &old,
+        "lean4human-448bbb5351456686b6ae65f1a7f9e12ee70bc0554e34630aaace7623806c8bb8",
+    ))
+    .unwrap();
+    for marker in ["lean4human-staging-zenodo-v1", "lean4human-zenodo-v1"] {
+        note["resolution_archive"]["marker"] = json!(marker);
+        *source.detail.borrow_mut() = note.clone();
+        let report = reconcile(true, &mut registry, &source, &mut store).unwrap();
+        assert_eq!(report["entries"], json!([]));
+        assert_eq!(registry.remote.borrow().calls, 0);
+        assert_eq!(store.writes, 0);
+    }
+}

@@ -182,6 +182,60 @@ alone never starts or resumes a deposit. Preserve old metadata and uncertain
 receipts. Only previously admitted publish intents can be settled by public
 readback. No historical paper gains new authorship or permission.
 
+#### One staging edition, disabled by default
+
+[Lean4Human #2007](https://github.com/the-omega-institute/lean4human/issues/2007#issuecomment-8067615377)
+reserves only `L4H-20261225-132545-3D3F-MinimumWeightedDegreeProfileIsSubadditive`.
+The writer and any granting solver must own public forks rooted at
+`lean4human-staging/<problem>`, GitHub repository ID `1511405431`.
+Catalog reads the problem and its `/solution-paper` metadata only from
+`https://just-for-staging.lean4human.org/api/v1/problems/<problem>`.
+It checks the fixed target
+`144ff25d2286e13d6e96ef58d553db5511f3171b251d626a888f1c2d49f06739`,
+verified first solution and proof path, release tag, paths and all three
+hashes against the original PDF, source ZIP and extracted TeX. A supplement
+can have a different paper merge. Keep the first proof and first merge in
+the original manifest. Other production problems keep their existing route.
+
+The trusted main file `controls/lean4human-staging.json` contains `[]`.
+Only a separately authorized edition may have one entry. The array must
+then contain exactly one object with these fields and no others.
+
+| Field | Required value |
+| --- | --- |
+| `problem` | The reserved problem above |
+| `github_id`, `login` | The writer's numeric GitHub ID and login |
+| `commit` | The writer's full fork snapshot SHA |
+| `manifest_sha256` | SHA-256 of the unmodified `paper/paper.json` bytes |
+| `staging` | Exactly three strings, `repository_id` equal to `1511405431`, `paper_commit` equal to the release merge SHA, and `tex_sha256` equal to the raw TeX digest |
+
+Only Catalog adds `staging` to the receipt. Both tracks still require
+their own publication and archive decisions. The solver's grant and a
+joint edition's independently signed company approval remain separate.
+Catalog checks both controls at the same main commit. Keep private
+permissions out of public files. Test fixtures confer no permission.
+
+The work ID is `lean4human-` followed by the lowercase SHA-256 of the
+full UTF-8 staging repository slug without a newline. The batch publisher
+skips this ID. Once collected, the only pilot archive command is
+`scripts/catalog-control resolution-notes staging-readback`. It takes
+no arguments and uses public GET requests only. It rechecks the indexed
+receipt, frozen writer snapshot, current controls, site and Mathesis
+version 1 before returning a result. A mismatch or unavailable evidence
+exits with an error. Never use a live intake notification as a test.
+
+- Individual editions require the same published personal DOI and no
+  `resolution_archive`. They can only return verified archive evidence.
+- Joint editions require `lean4human-staging-zenodo-v1` bound to the exact
+  version, timestamp and file hashes. The production marker is refused.
+  An existing citation is verified against the public records. Otherwise
+  `manual_upload_required` provides the Organization handoff above.
+  Recheck prior and pending deposits, uploader authority and the exact
+  edition before any separately authorized manual upload.
+
+This command cannot publish, create a draft, change a ledger or attach a
+DOI. The output alone never grants permission to upload.
+
 Independent preprints use the separate `archive-preprints` entry and explicit
 `mathesis.preprint-archive-input.v1` consent contract described in
 [research-preprints.md](research-preprints.md). They share this producer's Zenodo

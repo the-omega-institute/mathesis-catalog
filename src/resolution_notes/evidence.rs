@@ -1,7 +1,7 @@
 //! Public evidence only. These paths never accept a submitter-supplied URL.
 use super::*;
 
-fn controlled(
+pub(super) fn controlled(
     path: &str,
     revision: &str,
     read: &impl Fn(&str) -> Result<Value>,
@@ -26,14 +26,19 @@ fn independent(signer: u64, author: u64, writer: u64, registered: bool, verified
     registered && verified && signer > 0 && author == signer && writer > 0 && writer != signer
 }
 
-pub(super) fn company(
-    r: &Value,
-    manifest: &str,
-    read: impl Fn(&str) -> Result<Value>,
-) -> Result<String> {
+pub(super) fn main_revision(read: &impl Fn(&str) -> Result<Value>) -> Result<String> {
     let head = read("git/ref/heads/main")?;
     let main = s(&head["object"]["sha"]);
     full_sha(main)?;
+    Ok(main.into())
+}
+
+pub(super) fn company(
+    r: &Value,
+    manifest: &str,
+    main: &str,
+    read: impl Fn(&str) -> Result<Value>,
+) -> Result<String> {
     let representatives: Vec<u64> =
         serde_json::from_slice(&controlled("lean4human-representatives.json", main, &read)?)?;
     ensure(

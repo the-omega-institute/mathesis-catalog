@@ -123,6 +123,13 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
     let args = Args::parse(raw)?;
     match command.as_str() {
         "resolution-notes" => {
+            if args.action()? == "staging-readback" {
+                ensure(
+                    args.positionals.len() == 1 && args.values.is_empty(),
+                    "staging-readback has no arguments or write mode",
+                )?;
+                return print(&crate::resolution_notes::staging_readback()?);
+            }
             ensure(args.action()? == "receive", "use resolution-notes receive")?;
             print(&crate::resolution_notes::receive(
                 &args.path("event")?,
