@@ -6,6 +6,7 @@ use crate::{
     github::Http,
 };
 pub(crate) mod evidence;
+pub(crate) mod staging;
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Read, path::Path};
 const REPO: &str = "the-omega-institute/mathesis-catalog";
@@ -60,15 +61,39 @@ fn submission(event: &Value) -> Result<Submission> {
         commit: commit.into(),
     })
 }
-fn check_fork(repo: &Value, name: &str, id: &str, person: u64) -> Result<()> {
+#[derive(Clone, Copy, PartialEq)]
+enum Origin {
+    Production,
+    Staging,
+}
+impl Origin {
+    fn repository(self, id: &str) -> String {
+        match self {
+            Self::Production => format!("lean4human/{id}"),
+            Self::Staging => staging::repository(),
+        }
+    }
+}
+fn check_fork(repo: &Value, name: &str, id: &str, person: u64) -> Result<Origin> {
+    let root = &repo["source"];
+    let origin = if id == staging::PROBLEM {
+        ensure(
+            root["id"] == staging::REPOSITORY_ID,
+            "wrong staging root repository",
+        )?;
+        Origin::Staging
+    } else {
+        Origin::Production
+    };
     ensure(
         repo["fork"] == true
             && repo["private"] == false
             && repo["owner"]["id"] == person
             && repo["full_name"] == format!("{name}/{id}")
-            && repo["source"]["full_name"] == format!("lean4human/{id}"),
+            && root["full_name"] == origin.repository(id),
         "expected the contributor's public fork of the exact problem",
-    )
+    )?;
+    Ok(origin)
 }
 fn text(v: &Value, max: usize) -> bool {
     v.as_str()
@@ -158,6 +183,7 @@ pub(crate) fn byline(authors: &[Value], a: &Value, stage: Stage) -> Result<bool>
 }
 fn review(
     input: &Submission,
+    origin: Origin,
     detail: &Value,
     m: &Value,
     grant: Option<&Value>,
@@ -174,7 +200,8 @@ fn review(
         .collect::<Vec<_>>();
     ensure(
         detail["problemId"] == *id
-            && detail["repository"]["url"] == format!("https://github.com/lean4human/{id}")
+            && detail["repository"]["url"]
+                == format!("https://github.com/{}", origin.repository(id))
             && forms.len() == 1
             && matches!(s(&forms[0]["key"]), "conjecture" | "open-question")
             && matches!(s(&detail["status"]), "proved" | "disproved")
@@ -266,6 +293,12 @@ fn files(receipt: &Value, pdf: &[u8], source: &[u8]) -> Result<()> {
     )?;
     let mut tex = String::new();
     entry.take(1024 * 1024 + 1).read_to_string(&mut tex)?;
+    if let Some(staging) = receipt.get("staging") {
+        ensure(
+            tex.len() <= 256 * 1024 && sha(tex.as_bytes()) == staging["tex_sha256"],
+            "staging source differs from the published TeX",
+        )?;
+    }
     ensure(tex.len() <= 1024 * 1024, "oversized TeX source")?;
     // Check literal disclosures only. This never expands TeX macros or
     // substitutes for the author's review of the rendered PDF.
@@ -425,6 +458,12 @@ impl Inbox {
             let new_tree = self.api("POST", "git/trees", Some(body), false)?;
             let commit=self.api("POST","git/commits",Some(json!({"tree":new_tree["sha"],"parents":parents,"message":format!("Collect {work}")})),false)?;
             full_sha(s(&commit["sha"]))?;
+            if let Some(main) = &edition.staging_main {
+                ensure(
+                    evidence::main_revision(&|path| self.api("GET", path, None, false))? == *main,
+                    "staging control revision changed before publication",
+                )?;
+            }
             let result = if head.is_null() {
                 self.api(
                     "POST",
@@ -455,79 +494,116 @@ impl Inbox {
             "concurrent intake, rerun the original event".into(),
         ))
     }
-    fn prepare(&self, input: &Submission, apply: bool) -> Result<Prepared> {
-        let id = &input.id;
-        let repo = format!("{}/{id}", input.login);
-        let fork = self
-            .http
-            .json(&format!("https://api.github.com/repos/{repo}"), 256 * 1024)?;
-        check_fork(&fork, &input.login, id, input.person)?;
-        let detail = self.http.json(
-            &format!("https://lean4human.org/api/v1/problems/{id}"),
-            2 * 1024 * 1024,
+}
+fn prepare(
+    input: &Submission,
+    mode: Intake,
+    fetch: &dyn Fetch,
+    read: &impl Fn(&str) -> Result<Value>,
+) -> Result<Prepared> {
+    let get_json =
+        |url: &str, cap| -> Result<Value> { Ok(serde_json::from_slice(&fetch.fetch(url, cap)?)?) };
+    let id = &input.id;
+    let repo = format!("{}/{id}", input.login);
+    let fork = get_json(&format!("https://api.github.com/repos/{repo}"), 256 * 1024)?;
+    let origin = check_fork(&fork, &input.login, id, input.person)?;
+    let url = match origin {
+        Origin::Production => format!("https://lean4human.org/api/v1/problems/{id}"),
+        Origin::Staging => staging::problem_url(),
+    };
+    let detail = get_json(&url, 2 * 1024 * 1024)?;
+    let solver = &detail["acceptedSolution"];
+    let grant = if s(&solver["githubId"]) != input.person.to_string() {
+        let owner = s(&solver["login"]);
+        login(owner)?;
+        let other = get_json(
+            &format!("https://api.github.com/repos/{owner}/{id}"),
+            256 * 1024,
         )?;
-        let solver = &detail["acceptedSolution"];
-        let grant = if s(&solver["githubId"]) != input.person.to_string() {
-            let owner = s(&solver["login"]);
-            login(owner)?;
-            let other = self.http.json(
-                &format!("https://api.github.com/repos/{owner}/{id}"),
-                256 * 1024,
-            )?;
-            check_fork(
-                &other,
-                owner,
-                id,
-                s(&solver["githubId"])
-                    .parse()
-                    .map_err(|_| Error::Invalid("missing solver identity".into()))?,
-            )?;
-            Some(self.http.json(&format!("https://raw.githubusercontent.com/{owner}/{id}/refs/heads/lean4human-paper/paper/authorization.json"),64*1024)?)
-        } else {
-            None
-        };
-        let base = format!(
-            "https://raw.githubusercontent.com/{repo}/{}/paper",
-            input.commit
-        );
-        let manifest = self.http.get(&format!("{base}/paper.json"), 128 * 1024)?;
-        let m: Value = serde_json::from_slice(&manifest)?;
-        let mut receipt = review(
-            input,
-            &detail,
-            &m,
-            grant.as_ref(),
-            if apply { Stage::Intake } else { Stage::Preview },
+        check_fork(
+            &other,
+            owner,
+            id,
+            s(&solver["githubId"])
+                .parse()
+                .map_err(|_| Error::Invalid("missing solver identity".into()))?,
         )?;
-        let pdf = self.http.get(&format!("{base}/paper.pdf"), MAX)?;
-        let source = self.http.get(&format!("{base}/source.zip"), MAX)?;
-        files(&receipt, &pdf, &source)?;
-        let work = format!("lean4human-{}", sha(id.as_bytes()));
-        if receipt["authorize_zenodo"] == true {
-            let approval = evidence::company(&receipt, &sha(&manifest), |path| {
-                self.api("GET", path, None, false)
-            })?;
-            receipt["authorship"]["company_approval"] = json!(approval);
+        Some(get_json(&format!("https://raw.githubusercontent.com/{owner}/{id}/refs/heads/lean4human-paper/paper/authorization.json"),64*1024)?)
+    } else {
+        None
+    };
+    let base = format!(
+        "https://raw.githubusercontent.com/{repo}/{}/paper",
+        input.commit
+    );
+    let manifest = fetch.fetch(&format!("{base}/paper.json"), 128 * 1024)?;
+    let m: Value = serde_json::from_slice(&manifest)?;
+    let mut receipt = review(
+        input,
+        origin,
+        &detail,
+        &m,
+        grant.as_ref(),
+        if matches!(mode, Intake::Preview) {
+            Stage::Preview
         } else {
-            let expected = json!({"pdf":{"sha256":receipt["pdf_sha256"],"bytes":pdf.len()},
-                "source":{"sha256":receipt["source_sha256"],"bytes":source.len()}});
-            let mut paper = json!({"work":work,"title":receipt["title"],"authors":receipt["authors"],
-                "license":receipt["license"],"current_version":1,"authorship":receipt["authorship"]});
-            if !apply && paper["authorship"].get("archive_doi").is_none() {
-                paper["pdf"] = expected["pdf"].clone();
-                paper["source"] = expected["source"].clone();
-                return Ok(Prepared::PersonalUpload(handoff(&paper, false)));
+            Stage::Intake
+        },
+    )?;
+    let digest = sha(&manifest);
+    let joint = receipt["authorize_zenodo"] == true;
+    let main = if joint || origin == Origin::Staging {
+        evidence::main_revision(read)?
+    } else {
+        String::new()
+    };
+    let work = match origin {
+        Origin::Production => format!("lean4human-{}", sha(id.as_bytes())),
+        Origin::Staging => {
+            let paper = get_json(&format!("{url}/solution-paper"), 128 * 1024)?;
+            if let Some(doi) = paper.get("doi") {
+                let expected = match mode {
+                    Intake::Readback(work) => &work["archive"]["doi"],
+                    _ => &receipt["authorship"]["archive_doi"],
+                };
+                ensure(doi.is_string() && doi == expected, "conflicting site DOI")?;
             }
-            evidence::published(&paper, &expected, &self.http)?;
+            receipt["staging"] =
+                staging::authorize(&receipt, &detail, &paper, &digest, &main, read)?;
+            staging::WORK.to_owned()
         }
-        ensure(packed(&receipt).len() < 100 * 1024, "oversized receipt")?;
-        Ok(Prepared::Edition(Edition {
-            work,
-            receipt: packed(&receipt),
-            pdf,
-            source,
-        }))
+    };
+    let pdf = fetch.fetch(&format!("{base}/paper.pdf"), MAX)?;
+    let source = fetch.fetch(&format!("{base}/source.zip"), MAX)?;
+    files(&receipt, &pdf, &source)?;
+    if joint {
+        let approval = evidence::company(&receipt, &digest, &main, read)?;
+        receipt["authorship"]["company_approval"] = json!(approval);
+    } else if !matches!(mode, Intake::Readback(_)) {
+        let expected = json!({"pdf":{"sha256":receipt["pdf_sha256"],"bytes":pdf.len()},
+                "source":{"sha256":receipt["source_sha256"],"bytes":source.len()}});
+        let mut paper = json!({"work":work,"title":receipt["title"],"authors":receipt["authors"],
+                "license":receipt["license"],"current_version":1,"authorship":receipt["authorship"]});
+        if matches!(mode, Intake::Preview) && paper["authorship"].get("archive_doi").is_none() {
+            paper["pdf"] = expected["pdf"].clone();
+            paper["source"] = expected["source"].clone();
+            return Ok(Prepared::PersonalUpload(handoff(&paper, false)));
+        }
+        evidence::published(&paper, &expected, fetch)?;
     }
+    ensure(packed(&receipt).len() < 100 * 1024, "oversized receipt")?;
+    Ok(Prepared::Edition(Edition {
+        work,
+        staging_main: (origin == Origin::Staging).then_some(main),
+        receipt: packed(&receipt),
+        pdf,
+        source,
+    }))
+}
+enum Intake<'a> {
+    Preview,
+    Receive,
+    Readback(&'a Value),
 }
 enum Prepared {
     Edition(Edition),
@@ -535,9 +611,17 @@ enum Prepared {
 }
 struct Edition {
     work: String,
+    staging_main: Option<String>,
     receipt: Vec<u8>,
     pdf: Vec<u8>,
     source: Vec<u8>,
+}
+pub(crate) fn staging_readback() -> Result<Value> {
+    let inbox = Inbox {
+        http: Http::new()?,
+        token: None,
+    };
+    staging::readback(&inbox.http, &|path| inbox.api("GET", path, None, false))
 }
 #[cfg(test)]
 mod tests;
@@ -560,7 +644,14 @@ pub fn receive(path: &Path, apply: bool) -> Result<Value> {
                 .map_err(|_| Error::Dependency("workflow credential missing".into()))?,
         );
     }
-    let edition = match inbox.prepare(&input, apply)? {
+    let mode = if apply {
+        Intake::Receive
+    } else {
+        Intake::Preview
+    };
+    let edition = match prepare(&input, mode, &inbox.http, &|path| {
+        inbox.api("GET", path, None, false)
+    })? {
         Prepared::Edition(edition) => edition,
         Prepared::PersonalUpload(handoff) => {
             return Ok(

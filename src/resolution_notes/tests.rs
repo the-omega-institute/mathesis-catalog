@@ -1,7 +1,7 @@
 use super::*;
 use std::io::{Cursor, Write};
 fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) -> Result<Value> {
-    review(input, detail, m, grant, Stage::Intake)
+    review(input, Origin::Production, detail, m, grant, Stage::Intake)
 }
 
 #[test]
@@ -285,11 +285,12 @@ fn independent_approval_binds_the_frozen_submission_and_current_main() {
     let hash = sha(&packed(&m));
     let fixture = approval_fixture(&r, &hash);
     let confirm = |row: &Value, digest: &str, api: &BTreeMap<String, Value>| {
-        evidence::company(row, digest, |path| {
+        let read = |path: &str| {
             api.get(path)
                 .cloned()
                 .ok_or_else(|| Error::Invalid("not found".into()))
-        })
+        };
+        evidence::company(row, digest, &evidence::main_revision(&read)?, read)
     };
     assert_eq!(confirm(&r, &hash, &fixture).unwrap(), "e".repeat(40));
     assert!(confirm(&r, &"0".repeat(64), &fixture).is_err());
@@ -431,7 +432,7 @@ fn missing_personal_version_only_permits_an_upload_outline() {
         .unwrap()
         .remove("archive_doi");
     assert!(record(&input, &d, &m, Some(&g)).is_err());
-    let reviewed = review(&input, &d, &m, Some(&g), Stage::Preview).unwrap();
+    let reviewed = review(&input, Origin::Production, &d, &m, Some(&g), Stage::Preview).unwrap();
     let outline = handoff(&reviewed, false);
     assert_eq!(outline["creators"][0]["person_or_org"]["type"], "personal");
     assert_eq!(
@@ -440,7 +441,7 @@ fn missing_personal_version_only_permits_an_upload_outline() {
     );
     assert!(outline.get("company_approval").is_none());
     m["authorship"]["archive_doi"] = Value::Null;
-    assert!(review(&input, &d, &m, Some(&g), Stage::Preview).is_err());
+    assert!(review(&input, Origin::Production, &d, &m, Some(&g), Stage::Preview).is_err());
 }
 
 #[test]
@@ -499,3 +500,21 @@ fn individual_tex_credit_cannot_hide_in_comments_or_in_the_byline() {
         check(&good.replace("Alex Example", r"{Alex Example} \and The Omega Institute")).is_err()
     );
 }
+
+#[test]
+fn staging_root_requires_the_one_registered_numeric_repository() {
+    let id = "L4H-20261225-132545-3D3F-MinimumWeightedDegreeProfileIsSubadditive";
+    let mut fork = json!({"fork":true,"private":false,"owner":{"id":22},"full_name":format!("writer/{id}"),
+        "source":{"full_name":format!("lean4human-staging/{id}"),"id":1511405431}});
+    check_fork(&fork, "writer", id, 22).unwrap();
+    fork["source"]["id"] = json!(1511405432);
+    assert!(check_fork(&fork, "writer", id, 22).is_err());
+    fork["source"]["full_name"] = json!(format!("lean4human/{id}"));
+    assert!(check_fork(&fork, "writer", id, 22).is_err());
+    fork["source"]["full_name"] = json!("lean4human-staging/L4H-Other");
+    fork["full_name"] = json!("writer/L4H-Other");
+    fork["source"]["id"] = json!(1511405431);
+    assert!(check_fork(&fork, "writer", "L4H-Other", 22).is_err());
+}
+
+mod staging_case;

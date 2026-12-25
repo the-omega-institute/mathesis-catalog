@@ -3,7 +3,7 @@
 use super::*;
 use crate::resolution_notes::evidence;
 
-fn citation(work: &Value, fetch: &dyn Fetch) -> Result<Value> {
+pub(crate) fn citation(work: &Value, fetch: &dyn Fetch) -> Result<Value> {
     if !work["doi"].is_null() {
         return Ok(work["doi"].clone());
     }

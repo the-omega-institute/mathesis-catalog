@@ -10,7 +10,7 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 mod client;
 pub mod preprints;
-mod resolution;
+pub(crate) mod resolution;
 mod summary;
 pub use client::Zenodo;
 pub use summary::summary;
@@ -201,6 +201,10 @@ fn validate_authors(value: &Value) -> Result<()> {
     )
 }
 fn collected(d: &Value, id: &str) -> Result<Value> {
+    ensure(
+        id != crate::resolution_notes::staging::WORK && d.get("staging").is_none(),
+        "staging requires isolated readback",
+    )?;
     let resolution = resolution_id(id);
     let permission = &d[if resolution {
         "resolution_archive"
@@ -1199,6 +1203,10 @@ pub fn reconcile(
             for row in rows {
                 if path == "collected-papers" {
                     let id = s(&row["id"]);
+                    if id == crate::resolution_notes::staging::WORK || row.get("staging").is_some()
+                    {
+                        continue;
+                    }
                     if (resolution_id(id)
                         && row["resolution_archive"]["marker"] == RESOLUTION_CONSENT)
                         || (collection_slug(id)
