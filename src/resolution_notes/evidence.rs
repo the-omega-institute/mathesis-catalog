@@ -27,10 +27,21 @@ fn independent(signer: u64, author: u64, writer: u64, registered: bool, verified
 }
 
 pub(super) fn main_revision(read: &impl Fn(&str) -> Result<Value>) -> Result<String> {
-    let head = read("git/ref/heads/main")?;
-    let main = s(&head["object"]["sha"]);
-    full_sha(main)?;
-    Ok(main.into())
+    branch_revision("main", read)
+}
+
+pub(super) fn branch_revision(
+    branch: &str,
+    read: &impl Fn(&str) -> Result<Value>,
+) -> Result<String> {
+    let head = read(&format!("git/ref/heads/{branch}"))?;
+    ensure(
+        head["ref"] == format!("refs/heads/{branch}") && head["object"]["type"] == "commit",
+        "expected the exact Catalog branch and commit",
+    )?;
+    let revision = s(&head["object"]["sha"]);
+    full_sha(revision)?;
+    Ok(revision.into())
 }
 
 pub(super) fn company(

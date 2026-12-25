@@ -87,11 +87,16 @@ fn authorized_track(
 // from current authorities. No registry writer, ledger, or arbitrary work ID.
 pub(super) fn readback(fetch: &dyn Fetch, read: &impl Fn(&str) -> Result<Value>) -> Result<Value> {
     use crate::github::APP;
-    let raw = format!("https://raw.githubusercontent.com/{REPO}/refs/heads/{BRANCH}");
+    let notes = evidence::branch_revision(BRANCH, read)?;
+    let raw = format!("https://raw.githubusercontent.com/{REPO}/{notes}");
     let index: Value =
         serde_json::from_slice(&fetch.fetch(&format!("{raw}/index.json"), 1000 * 1024)?)?;
+    ensure(
+        matches("^[0-9a-f]{64}$", s(&index[WORK])),
+        "missing or invalid staging index entry",
+    )?;
     let bytes = fetch.fetch(&format!("{raw}/{WORK}/paper.json"), 128 * 1024)?;
-    ensure(index[WORK] == sha(&bytes), "staging receipt is not indexed")?;
+    ensure(index[WORK] == sha(&bytes), "staging receipt digest differs")?;
     let r: Value = serde_json::from_slice(&bytes)?;
     let c = &r["writing_credit"];
     let input = Submission {
@@ -123,15 +128,35 @@ pub(super) fn readback(fetch: &dyn Fetch, read: &impl Fn(&str) -> Result<Value>)
         e.work == WORK && e.receipt == bytes,
         "live authorities differ from Catalog receipt",
     )?;
-    let report = match_edition(&r, &d, &e, fetch)?;
+    let main = e
+        .staging_main
+        .as_deref()
+        .ok_or_else(|| Error::Invalid("missing staging controls revision".into()))?;
+    // prepare verified both digests and the extracted TeX. Compare one
+    // Catalog file at a time against those exact bytes, before any handoff.
+    for (name, artifact) in [("paper.pdf", &e.pdf), ("source.zip", &e.source)] {
+        ensure(
+            fetch.fetch(&format!("{raw}/{WORK}/{name}"), artifact.len())? == *artifact,
+            "Catalog staging artifact differs",
+        )?;
+    }
+    let mut report = match_edition(&r, &d, &e, fetch, main)?;
     ensure(
-        detail()? == d && Some(evidence::main_revision(read)?) == e.staging_main,
+        detail()? == d && evidence::main_revision(read)? == main,
         "staging authorization changed during readback",
     )?;
+    report["notes_commit"] = json!(notes);
+    report["controls_commit"] = json!(main);
     Ok(report)
 }
 
-fn match_edition(r: &Value, d: &Value, e: &Edition, fetch: &dyn Fetch) -> Result<Value> {
+fn match_edition(
+    r: &Value,
+    d: &Value,
+    e: &Edition,
+    fetch: &dyn Fetch,
+    main: &str,
+) -> Result<Value> {
     use crate::github::APP;
     let proof = s(&r["proof_sha"]);
     ensure(
@@ -170,7 +195,7 @@ fn match_edition(r: &Value, d: &Value, e: &Edition, fetch: &dyn Fetch) -> Result
             d[kind]["url"] == path
                 && d[kind]["bytes"] == artifact.len()
                 && d[kind]["sha256"] == r[format!("{kind}_sha256")]
-                && fetch.fetch(&format!("{APP}{path}"), MAX)? == *artifact,
+                && fetch.fetch(&format!("{APP}{path}"), artifact.len())? == *artifact,
             "Mathesis staging artifact differs",
         )?;
         work[kind] = d[kind].clone();
@@ -190,7 +215,7 @@ fn match_edition(r: &Value, d: &Value, e: &Edition, fetch: &dyn Fetch) -> Result
     let mut report = json!({"work":WORK,"version":1,"problem":PROBLEM,"staging":r["staging"],
         "proof_sha":proof,"merge_sha":r["merge_sha"],"target_sha256":TARGET,"publication":"not_performed"});
     if joint {
-        work["doi"] = archive::resolution::citation(&work, fetch)?;
+        work["doi"] = archive::resolution::citation_at(&work, fetch, main)?;
         report["company_approval"] = r["authorship"]["company_approval"].clone();
     }
     if work["doi"].is_null() {
