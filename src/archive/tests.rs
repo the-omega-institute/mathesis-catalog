@@ -965,9 +965,9 @@ fn joint_note(source: &Source) -> String {
         {"name":"The Omega Institute","affiliation":"A project of ChronoAI Pte. Ltd., Singapore"}]);
     d["authorship"] = json!({"track":"joint","platform":"Lean4Human","project":"The Omega Institute",
         "company":"ChronoAI Pte. Ltd.","company_approval":"e".repeat(40),
-        "contributions":["Alex Example corrected the argument and approved the final text.",
-            "Researcher Example developed the proof and takes responsibility for corrections."],
-        "ai_use":"Example Agent selected the problem, solved it and drafted the note.",
+        "contributions":["Alex Example chose the problem, solved it by substitution, reviewed the argument, approved the final text and accepts responsibility for corrections.",
+            "Researcher Example proved a generalization and takes responsibility for corrections."],
+        "ai_use":"Example Agent assisted with Lean verification and typesetting using Lean4Human methods and infrastructure.",
         "corresponding_author":0,"authors_approved":true});
     d["writing_credit"] = json!({"login":"writer","commit":"d".repeat(40),"github_id":22,"agent":"Example Agent","issue":42});
     id

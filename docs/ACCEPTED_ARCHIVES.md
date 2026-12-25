@@ -27,10 +27,11 @@ The operator should wait for that citation before delivering the next version.
 
 These rules apply to **new** Lean4Human first editions. Keep uncertain
 authorship or consent in a private draft. Proof submission is independent.
-The user delegates selection, solving, verification and drafting to their
-Agent. Record what actually happened. Attribute a research direction to the
-user only with evidence. A request, login or ORCID alone cannot qualify an
-author. The user is the proposed first author. Joint authorship is the initial
+The user chose the specific Lean4Human problem and solved it. Credit the
+user first after confirming their contribution and approval of the edition.
+Disclose only the assistance actually used. Record automated selection
+separately only when a tool actually chose the problem. A request, login
+or ORCID alone cannot qualify an author. Joint authorship is the initial
 proposal and requires substantive team work and independent approval for this
 edition. An individual submission requires an explicit choice. Never switch
 tracks when an approval or a citation is missing.
@@ -58,7 +59,7 @@ These are operating instructions, not legal terms.
 
 #### Frozen submission
 
-The participant's agent prepares `paper/{paper.pdf,source.zip,paper.json}`
+The participant prepares `paper/{paper.pdf,source.zip,paper.json}`
 at a fixed commit on the writer's public fork of `lean4human/<problem>`.
 The ZIP contains only a regular UTF-8 `note.tex`. Both files are limited to
 30 MiB each. Include Lean4Human, The Omega Institute, ChronoAI Pte. Ltd.,
@@ -89,12 +90,18 @@ The manifest has exactly these fields.
   `platform` (`Lean4Human`), `project` (`The Omega Institute`), `company`
   (`ChronoAI Pte. Ltd.`), `contributions`, `ai_use`, `corresponding_author`
   and `authors_approved` (true). Provide a nonblank contribution per author
-  in order (1–500 UTF-8 bytes each). Entry zero explains the first author's
-  research decisions, substantive review, final approval and responsibility.
+  in order (1–500 UTF-8 bytes each). Entry zero explains how the first author
+  chose and solved the problem, reviewed the result, approved the final text
+  and accepted responsibility for corrections.
   The separate nonblank `ai_use` (1–1000 UTF-8 bytes) names the actual models,
-  Skills, delegated steps and project software, methods and infrastructure.
+  Skills, assisted steps and project software, methods and infrastructure.
   The contact index starts at zero and must select a person. Track-specific
   fields follow below.
+
+For example, Alex Example chose a problem about addition, solved it by
+substitution, reviewed the scope of the claim and approved the final proof.
+The separate tool disclosure records help with Lean verification and
+typesetting. Use that description only if it matches the actual work.
 
 For another writer, the first solver's own verified public fork must provide
 `lean4human-paper:paper/authorization.json` with exactly `problem`, `proof_sha`,

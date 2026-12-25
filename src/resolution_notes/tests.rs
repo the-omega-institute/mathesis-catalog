@@ -52,9 +52,9 @@ fn example() -> (Value, Value, Value) {
     let m = json!({"problem":"L4H-Example","proof_sha":"b".repeat(40),"merge_sha":"c".repeat(40),"target_sha256":"a".repeat(64),
         "authors":[{"name":"Alex Example"},{"name":"The Omega Institute","affiliation":"A project of ChronoAI Pte. Ltd., Singapore"}],
         "authorship":{"track":"joint","platform":"Lean4Human","project":"The Omega Institute","company":"ChronoAI Pte. Ltd.",
-        "contributions":["Alex Example checked substitution, corrected its scope, reviewed and approved the final text and accepts responsibility for corrections.",
-        "Researcher Example, the team contact, derived the substitution argument and reviewed its scope. The authors share academic responsibility."],
-        "ai_use":"The delegated Example Agent selected the problem, derived the solution, ran Lean and drafted the text using Lean4Human methods and infrastructure.",
+        "contributions":["Alex Example chose this Lean4Human problem and solved it by substitution, reviewed and approved the final manuscript and accepts responsibility for corrections.",
+        "Researcher Example, the team contact, proved the extension to adding any fixed natural number by the same substitution and reviewed its scope. The authors share academic responsibility."],
+        "ai_use":"Example Agent (Example Model, Example Writing Skill) helped with Lean verification and typesetting using Lean4Human software, methods and infrastructure.",
         "corresponding_author":0,"authors_approved":true},
         "pdf_sha256":"1".repeat(64),"source_sha256":"2".repeat(64),
         "license":"CC-BY-4.0","authorize_publication":true,"authorize_zenodo":true,"checked_proof":true,"checked_render":true,
@@ -77,6 +77,37 @@ fn personal() -> (Value, Value, Value) {
     grant["authors"] = m["authors"].clone();
     grant["authorize_zenodo"] = json!(false);
     (d, m, grant)
+}
+
+#[test]
+fn an_actual_automated_selection_is_disclosed_separately() {
+    let input = submission(&event()).unwrap();
+    for (d, mut m, grant) in [personal(), example()] {
+        let selected_by_user = record(&input, &d, &m, Some(&grant)).unwrap();
+        m["authorship"]["contributions"][0] = json!("Alex Example checked substitution, corrected its scope, reviewed and approved the final text and accepts responsibility for corrections.");
+        if m["authorship"]["track"] == "joint" {
+            m["authorship"]["contributions"][1] = json!("Researcher Example, the team contact, derived the substitution argument and reviewed its scope. The authors share academic responsibility.");
+        }
+        m["authorship"]["ai_use"] = json!("The delegated Example Agent selected the problem, derived the solution, ran Lean and drafted the text using Lean4Human methods and infrastructure.");
+        let automated = record(&input, &d, &m, Some(&grant)).unwrap();
+        assert_eq!(automated["authorship"], m["authorship"]);
+        assert_ne!(
+            automated["authorship"]["contributions"][0],
+            selected_by_user["authorship"]["contributions"][0]
+        );
+        assert_ne!(
+            automated["authorship"]["ai_use"],
+            selected_by_user["authorship"]["ai_use"]
+        );
+        assert_eq!(
+            automated["authorize_zenodo"],
+            selected_by_user["authorize_zenodo"]
+        );
+        assert_eq!(
+            automated["writing_credit"],
+            selected_by_user["writing_credit"]
+        );
+    }
 }
 
 #[test]
