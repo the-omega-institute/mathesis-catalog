@@ -179,7 +179,7 @@ fn authorization_and_credit_are_closed_and_track_specific() {
 #[test]
 fn separates_credit_from_authorship_and_validates_the_fork() {
     let input = submission(&event()).unwrap();
-    let fork = json!({"fork":true,"private":false,"owner":{"id":22},"full_name":"writer/L4H-Example","source":{"full_name":"lean4human/L4H-Example"}});
+    let fork = json!({"fork":true,"private":false,"owner":{"id":22},"full_name":"writer/L4H-Example","source":{"full_name":"lean4human/L4H-Example","id":12}});
     check_fork(&fork, "writer", &input.id, 22).unwrap();
     assert!(check_fork(&fork, "writer", &input.id, 10).is_err());
     let (d, m, g) = example();
@@ -505,19 +505,43 @@ fn individual_tex_credit_cannot_hide_in_comments_or_in_the_byline() {
 }
 
 #[test]
-fn staging_root_requires_the_one_registered_numeric_repository() {
-    let id = "L4H-20261225-132545-3D3F-MinimumWeightedDegreeProfileIsSubadditive";
-    let mut fork = json!({"fork":true,"private":false,"owner":{"id":22},"full_name":format!("writer/{id}"),
-        "source":{"full_name":format!("lean4human-staging/{id}"),"id":1511405431}});
-    check_fork(&fork, "writer", id, 22).unwrap();
-    fork["source"]["id"] = json!(1511405432);
-    assert!(check_fork(&fork, "writer", id, 22).is_err());
-    fork["source"]["full_name"] = json!(format!("lean4human/{id}"));
-    assert!(check_fork(&fork, "writer", id, 22).is_err());
-    fork["source"]["full_name"] = json!("lean4human-staging/L4H-Other");
-    fork["full_name"] = json!("writer/L4H-Other");
-    fork["source"]["id"] = json!(1511405431);
-    assert!(check_fork(&fork, "writer", "L4H-Other", 22).is_err());
+fn staging_accepts_only_canonical_ids_and_verified_numeric_roots() {
+    let id = "L4H-20960229-235959-1234ABCD-Test-2";
+    let fork = |id: &str, root: Value| {
+        json!({"fork":true,"private":false,"owner":{"id":22},
+        "full_name":format!("writer/{id}"),"source":{"full_name":format!("lean4human-staging/{id}"),"id":root}})
+    };
+    check_fork(&fork(id, json!(42)), "writer", id, 22).unwrap();
+    for root in [json!(0), json!("42"), json!(-1), Value::Null] {
+        assert!(check_fork(&fork(id, root), "writer", id, 22).is_err());
+    }
+    let longest = format!("L4H-20960229-235959-ABCD-{}", "A".repeat(75));
+    assert!(staging::valid_problem(&longest));
+    assert!(!staging::valid_problem(&format!("{longest}X")));
+    for invalid in [
+        "L4H-00000101-000000-ABCD-Test",
+        "L4H-Example",
+        "L4H-20990229-000000-1234-Test",
+        "L4H-20960101-240000-1234-Test",
+        "L4H-20960101-235960-1234-Test",
+        "L4H-20960101-010101-12345-Test",
+        "L4H-20960101-010101-123a-Test",
+        "L4H-20960101-010101-1234-Test--2",
+        "L4H-20960101-010101-1234-123",
+    ] {
+        assert!(
+            check_fork(&fork(invalid, json!(42)), "writer", invalid, 22).is_err(),
+            "{invalid}"
+        );
+    }
+    let mut other = fork(id, json!(42));
+    other["source"]["full_name"] = json!(format!("untrusted/{id}"));
+    assert!(check_fork(&other, "writer", id, 22).is_err());
+    other["source"]["full_name"] = json!(format!("lean4human/{id}"));
+    assert!(matches!(
+        check_fork(&other, "writer", id, 22),
+        Ok(Origin::Production)
+    ));
 }
 
 mod staging_case;

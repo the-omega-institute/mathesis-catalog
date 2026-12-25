@@ -200,11 +200,14 @@ fn validate_authors(value: &Value) -> Result<()> {
         "invalid accepted authors, affiliations or ORCID",
     )
 }
+fn ordinary_source(d: &Value, id: &str) -> bool {
+    d.get("staging").is_none()
+        && d["resolution_archive"]["marker"] != crate::resolution_notes::staging::MARKER
+        && (!resolution_id(id) || crate::resolution_notes::production_note(d, id))
+}
+
 fn collected(d: &Value, id: &str) -> Result<Value> {
-    ensure(
-        id != crate::resolution_notes::staging::WORK && d.get("staging").is_none(),
-        "staging requires isolated readback",
-    )?;
+    ensure(ordinary_source(d, id), "staging requires isolated readback")?;
     let resolution = resolution_id(id);
     let permission = &d[if resolution {
         "resolution_archive"
@@ -1203,8 +1206,7 @@ pub fn reconcile(
             for row in rows {
                 if path == "collected-papers" {
                     let id = s(&row["id"]);
-                    if id == crate::resolution_notes::staging::WORK || row.get("staging").is_some()
-                    {
+                    if !ordinary_source(row, id) {
                         continue;
                     }
                     if (resolution_id(id)
