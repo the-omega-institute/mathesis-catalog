@@ -3,14 +3,18 @@
 use super::*;
 use crate::resolution_notes::evidence;
 
-pub(crate) fn citation(work: &Value, fetch: &dyn Fetch) -> Result<Value> {
+fn citation(work: &Value, fetch: &dyn Fetch) -> Result<Value> {
+    citation_at(work, fetch, "refs/heads/main")
+}
+
+pub(crate) fn citation_at(work: &Value, fetch: &dyn Fetch, revision: &str) -> Result<Value> {
     if !work["doi"].is_null() {
         return Ok(work["doi"].clone());
     }
     // Manual uploads can complete before Mathesis has a citation. This
     // controlled hint never substitutes for either registry or file checks.
-    let entries: Value=serde_json::from_slice(&fetch.fetch(
-        "https://raw.githubusercontent.com/the-omega-institute/mathesis-catalog/refs/heads/main/controls/lean4human-archives.json", 1024*1024)?)?;
+    let url = format!("https://raw.githubusercontent.com/the-omega-institute/mathesis-catalog/{revision}/controls/lean4human-archives.json");
+    let entries: Value = serde_json::from_slice(&fetch.fetch(&url, 1024 * 1024)?)?;
     let Some(entry) = object(&entries)?.get(s(&work["work"])) else {
         return Ok(Value::Null);
     };

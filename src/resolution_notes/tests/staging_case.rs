@@ -271,8 +271,14 @@ fn staging_rechecks_the_exact_site_proof_release_and_artifact_bytes() {
     );
 }
 
+const NOTES_REF: &str = "git/ref/heads/lean4human-notes";
+const NOTES: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+const MAIN: &str = "ffffffffffffffffffffffffffffffffffffffff";
+
 struct Readback {
     fixture: Fixture,
+    originals: BTreeMap<&'static str, Vec<u8>>,
+    catalog_reads: std::cell::RefCell<Vec<(String, usize)>>,
     receipt: Vec<u8>,
     index: Value,
     detail: Value,
@@ -311,31 +317,51 @@ impl Readback {
         }
         Self {
             fixture,
+            originals: BTreeMap::from([("paper.pdf", e.pdf), ("source.zip", e.source)]),
+            catalog_reads: Default::default(),
             detail,
             index: json!({(WORK):sha(&e.receipt)}),
             receipt: e.receipt,
             hint: json!({}),
         }
     }
+    fn control(&self, path: &str) -> Result<Value> {
+        if path == NOTES_REF {
+            return Ok(
+                json!({"ref":"refs/heads/lean4human-notes","object":{"type":"commit","sha":NOTES}}),
+            );
+        }
+        self.fixture.control(path)
+    }
     fn verify(&self) -> Result<Value> {
-        staging::readback(self, &|path| self.fixture.control(path))
+        staging::readback(self, &|path| self.control(path))
     }
 }
 impl Fetch for Readback {
     fn fetch(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
-        let raw =
-            "https://raw.githubusercontent.com/the-omega-institute/mathesis-catalog/refs/heads";
+        let raw = "https://raw.githubusercontent.com/the-omega-institute/mathesis-catalog/";
         let public = format!(
             "https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/{WORK}"
         );
-        if url == format!("{raw}/lean4human-notes/index.json") {
-            return Ok(packed(&self.index));
-        }
-        if url == format!("{raw}/lean4human-notes/{WORK}/paper.json") {
-            return Ok(self.receipt.clone());
-        }
-        if url == format!("{raw}/main/controls/lean4human-archives.json") {
-            return Ok(packed(&self.hint));
+        if let Some(path) = url.strip_prefix(raw) {
+            self.catalog_reads.borrow_mut().push((path.into(), cap));
+            if path == format!("{NOTES}/index.json") {
+                return Ok(packed(&self.index));
+            }
+            if path == format!("{NOTES}/{WORK}/paper.json") {
+                return Ok(self.receipt.clone());
+            }
+            if path == format!("{MAIN}/controls/lean4human-archives.json") {
+                return Ok(packed(&self.hint));
+            }
+            if let Some(bytes) = path
+                .strip_prefix(&format!("{NOTES}/{WORK}/"))
+                .and_then(|name| self.originals.get(name))
+            {
+                ensure(bytes.len() <= cap, "oversized Catalog original")?;
+                return Ok(bytes.clone());
+            }
+            return Err(Error::Invalid(format!("missing Catalog object {path}")));
         }
         if url == format!("{public}?version=1") {
             return Ok(packed(&self.detail));
@@ -436,4 +462,105 @@ fn staging_joint_citation_checks_the_organization_and_exact_concept() {
     assert_eq!(f.verify().unwrap()["publication"], "retained");
     f.detail["archive"]["concept_doi"] = json!(doi);
     assert!(f.verify().is_err());
+}
+
+#[test]
+fn staging_readback_rejects_missing_or_different_catalog_originals() {
+    for joint in [true, false] {
+        for name in ["paper.pdf", "source.zip"] {
+            let mut f = Readback::new(joint);
+            let mut bytes = f.originals.remove(name).unwrap();
+            assert!(f.verify().is_err(), "missing {name}, joint={joint}");
+            bytes[0] ^= 1;
+            f.originals.insert(name, bytes);
+            assert!(f.verify().is_err(), "changed {name}, joint={joint}");
+            f.originals.get_mut(name).unwrap().pop();
+            assert!(f.verify().is_err(), "truncated {name}, joint={joint}");
+        }
+    }
+}
+
+#[test]
+fn staging_readback_pins_the_index_receipt_originals_and_citation_to_their_revisions() {
+    for joint in [true, false] {
+        let f = Readback::new(joint);
+        let refs = std::cell::RefCell::new(Vec::new());
+        let report = staging::readback(&f, &|path| {
+            if path.starts_with("git/ref/") {
+                refs.borrow_mut().push(path.to_owned());
+            }
+            f.control(path)
+        })
+        .unwrap();
+        assert_eq!(
+            refs.into_inner(),
+            [NOTES_REF, "git/ref/heads/main", "git/ref/heads/main"]
+        );
+        assert_eq!(report["notes_commit"], NOTES);
+        assert_eq!(report["controls_commit"], MAIN);
+        let mut expected = vec![
+            (format!("{NOTES}/index.json"), 1000 * 1024),
+            (format!("{NOTES}/{WORK}/paper.json"), 128 * 1024),
+            (
+                format!("{NOTES}/{WORK}/paper.pdf"),
+                f.fixture.public.pdf.len(),
+            ),
+            (
+                format!("{NOTES}/{WORK}/source.zip"),
+                f.fixture.public.source.len(),
+            ),
+        ];
+        if joint {
+            expected.push((
+                format!("{MAIN}/controls/lean4human-archives.json"),
+                1024 * 1024,
+            ));
+        }
+        assert_eq!(f.catalog_reads.into_inner(), expected);
+    }
+}
+
+#[test]
+fn staging_readback_stops_at_an_absent_index_entry() {
+    let mut f = Readback::new(true);
+    f.index = json!({});
+    assert!(f.verify().is_err());
+    assert_eq!(
+        f.catalog_reads.into_inner(),
+        [(format!("{NOTES}/index.json"), 1000 * 1024)]
+    );
+}
+
+#[test]
+fn staging_readback_rejects_invalid_refs_or_a_change_of_control_revision() {
+    let f = Readback::new(true);
+    for invalid in [NOTES_REF, "git/ref/heads/main"] {
+        for (pointer, value) in [
+            ("/ref", "refs/heads/elsewhere"),
+            ("/object/type", "tree"),
+            ("/object/sha", "main"),
+            ("/object/sha", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaA"),
+        ] {
+            let result = staging::readback(&f, &|path| {
+                let mut data = f.control(path)?;
+                if path == invalid {
+                    *data.pointer_mut(pointer).unwrap() = json!(value);
+                }
+                Ok(data)
+            });
+            assert!(
+                result.is_err(),
+                "accepted {invalid} with {pointer} = {value}"
+            );
+        }
+    }
+    let seen = std::cell::Cell::new(false);
+    let result = staging::readback(&f, &|path| {
+        let mut data = f.control(path)?;
+        if path == "git/ref/heads/main" && seen.replace(true) {
+            data["object"]["sha"] = json!("9".repeat(40));
+        }
+        Ok(data)
+    });
+    assert!(result.is_err());
 }

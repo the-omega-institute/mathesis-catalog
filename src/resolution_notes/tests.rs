@@ -261,7 +261,10 @@ fn approval_fixture(r: &Value, manifest: &str) -> BTreeMap<String, Value> {
         "problem":r["problem"],"commit":writer["commit"],"github_id":writer["github_id"],"login":writer["login"],
         "manifest_sha256":manifest,"authors":r["authors"],"participants":["Researcher Example"],"contact":"Researcher Example"});
     let mut fixture = BTreeMap::from([
-        ("git/ref/heads/main".into(), json!({"object":{"sha":main}})),
+        (
+            "git/ref/heads/main".into(),
+            json!({"ref":"refs/heads/main","object":{"type":"commit","sha":main}}),
+        ),
         (
             format!("commits?sha={main}&path=controls/{path}&per_page=1"),
             json!([{"sha":revision,"author":{"id":77},"committer":{"id":77,"type":"User"},"commit":{"verification":{"verified":true}}}]),

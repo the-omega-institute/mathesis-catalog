@@ -27,11 +27,13 @@ The operator should wait for that citation before delivering the next version.
 
 These rules apply to **new** Lean4Human first editions. Keep uncertain
 authorship or consent in a private draft. Proof submission is independent.
-The user chose the specific Lean4Human problem and solved it. Credit the
-user first after confirming their contribution and approval of the edition.
-Disclose only the assistance actually used. Record automated selection
-separately only when a tool actually chose the problem. A request, login
-or ORCID alone cannot qualify an author. Joint authorship is the initial
+Confirm the user's substantive research contribution, approval of this edition
+and responsibility before listing them first. Identify who chose the problem,
+developed the argument and verified the result from the actual work. Disclose
+tool assistance separately, including automated selection if it occurred.
+The first accepted Lean proof on this site does not establish priority.
+Cite known earlier results and state precisely what this edition adds.
+A request, login or ORCID alone cannot qualify an author. Joint authorship is the initial
 proposal and requires substantive team work and independent approval for this
 edition. An individual submission requires an explicit choice. Never switch
 tracks when an approval or a citation is missing.
@@ -90,18 +92,19 @@ The manifest has exactly these fields.
   `platform` (`Lean4Human`), `project` (`The Omega Institute`), `company`
   (`ChronoAI Pte. Ltd.`), `contributions`, `ai_use`, `corresponding_author`
   and `authors_approved` (true). Provide a nonblank contribution per author
-  in order (1–500 UTF-8 bytes each). Entry zero explains how the first author
-  chose and solved the problem, reviewed the result, approved the final text
-  and accepted responsibility for corrections.
+  in order (1–500 UTF-8 bytes each). Entry zero records the first author's
+  actual research decisions and contributions, substantive review, approval
+  of the final text and responsibility for corrections.
   The separate nonblank `ai_use` (1–1000 UTF-8 bytes) names the actual models,
   Skills, assisted steps and project software, methods and infrastructure.
   The contact index starts at zero and must select a person. Track-specific
   fields follow below.
 
-For example, Alex Example chose a problem about addition, solved it by
-substitution, reviewed the scope of the claim and approved the final proof.
-The separate tool disclosure records help with Lean verification and
-typesetting. Use that description only if it matches the actual work.
+For example, if documented, Alex Example identified a missing boundary case,
+revised the induction argument, checked the scope of the result, approved
+the final text and accepted responsibility for corrections. In `ai_use`,
+describe the tool's actual part in selection, reasoning, Lean verification
+and writing. Only attribute a step to a person or tool that performed it.
 
 For another writer, the first solver's own verified public fork must provide
 `lean4human-paper:paper/authorization.json` with exactly `problem`, `proof_sha`,
@@ -219,10 +222,21 @@ The work ID is `lean4human-` followed by the lowercase SHA-256 of the
 full UTF-8 staging repository slug without a newline. The batch publisher
 skips this ID. Once collected, the only pilot archive command is
 `scripts/catalog-control resolution-notes staging-readback`. It takes
-no arguments and uses public GET requests only. It rechecks the indexed
-receipt, frozen writer snapshot, current controls, site and Mathesis
-version 1 before returning a result. A mismatch or unavailable evidence
-exits with an error. Never use a live intake notification as a test.
+no arguments and uses public GET requests only. The readback report records
+two Catalog commits. These fields do not change the receipt.
+
+- `notes_commit` is the single `lean4human-notes` snapshot for `index.json`,
+  the indexed `paper.json`, `paper.pdf` and `source.zip`. An absent entry
+  stops the check at the index. The two additional Catalog file reads run
+  sequentially, each capped at the verified writer file length (up to 30 MiB).
+  The reader compares the exact bytes across Catalog, the frozen writer
+  submission and Mathesis version 1 and verifies the site's release digests.
+- `controls_commit` is the `main` snapshot for the permit, any required
+  company approval checks and the manual citation lookup when needed. The
+  reader checks `main` and the Mathesis detail again before returning.
+
+Missing evidence, changed controls or a mismatch stops readback. Never use
+a live intake notification as a test.
 
 - Individual editions require the same published personal DOI and no
   `resolution_archive`. They can only return verified archive evidence.
