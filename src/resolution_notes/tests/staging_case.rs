@@ -1,10 +1,35 @@
 use super::*;
 
-const ID: &str = "L4H-20261225-132545-3D3F-MinimumWeightedDegreeProfileIsSubadditive";
-const TARGET: &str = "144ff25d2286e13d6e96ef58d553db5511f3171b251d626a888f1c2d49f06739";
-const WORK: &str = "lean4human-448bbb5351456686b6ae65f1a7f9e12ee70bc0554e34630aaace7623806c8bb8";
+const ID: &str = "L4H-20990101-000001-ABCD-SyntheticAlpha";
+const WORK: &str = "lean4human-1ce49c2e1e9888ccbde878dd3d33f1fc36c8a4045dc1961fe72f00f57dca3d07";
+
+#[derive(Clone, Copy)]
+struct Topic {
+    id: &'static str,
+    work: &'static str,
+    root: u64,
+    digit: &'static str,
+    form: &'static str,
+}
+const ALPHA: Topic = Topic {
+    id: ID,
+    work: WORK,
+    root: 900001,
+    digit: "1",
+    form: "open-question",
+};
+const BETA: Topic = Topic {
+    id: "L4H-20990102-000002-BCDE-SyntheticBeta",
+    work: "lean4human-27f5f9b35723948580aa023f2972feb0a2ea25515b5b7957850a1ae5d383a455",
+    root: 900002,
+    digit: "2",
+    form: "conjecture",
+};
 
 struct Fixture {
+    topic: Topic,
+    writer_root: String,
+    solver_id: u64,
     input: Submission,
     detail: Value,
     paper: Value,
@@ -15,44 +40,51 @@ struct Fixture {
     public: PublicEdition,
     solver_root: String,
 }
-fn site() -> String {
-    format!("https://just-for-staging.lean4human.org/api/v1/problems/{ID}")
+fn site(id: &str) -> String {
+    format!("https://just-for-staging.lean4human.org/api/v1/problems/{id}")
 }
 impl Fixture {
     fn new(joint: bool) -> Self {
-        let mut input = submission(&event()).unwrap();
-        input.id = ID.into();
+        Self::for_topic(joint, ALPHA)
+    }
+    fn for_topic(joint: bool, topic: Topic) -> Self {
+        let id = topic.id;
+        let target = topic.digit.repeat(64);
+        let mut notice = event();
+        notice["issue"]["title"] = json!(format!("{PREFIX}{id}"));
+        let input = submission(&notice).unwrap();
         let (mut detail, mut manifest, mut grant) = if joint { example() } else { personal() };
-        let repo = format!("lean4human-staging/{ID}");
+        let repo = format!("lean4human-staging/{id}");
         let url = format!("https://github.com/{repo}");
         let proof = "b".repeat(40);
-        detail["problemId"] = json!(ID);
-        detail["repository"] = json!({"id":"1511405431","url":url});
+        detail["problemId"] = json!(id);
+        detail["tags"][0]["key"] = json!(topic.form);
+        detail["repository"] = json!({"id":topic.root.to_string(),"url":url});
         detail["target"] =
-            json!({"digest":TARGET,"proofPath":"lean/proofs/proposition/Solution.lean"});
+            json!({"digest":target,"proofPath":"lean/proofs/proposition/Solution.lean"});
         detail["acceptedSolution"]["login"] = json!("solver");
         detail["status"] = json!("proved");
         detail["inscription"]["verdict"] = json!("proved");
         detail["inscription"]["runId"] = json!("123");
         detail["inscription"]["runAttempt"] = json!(1);
         detail["inscription"]["commitUrl"] = json!(format!("{url}/commit/{proof}"));
-        manifest["problem"] = json!(ID);
-        manifest["target_sha256"] = json!(TARGET);
-        manifest["title"] = json!("Offline fixture for a weighted degree profile");
+        manifest["problem"] = json!(id);
+        manifest["target_sha256"] = json!(target);
+        manifest["title"] = json!(format!("Offline integration fixture for {id}"));
         manifest["abstract"] =
             json!("Synthetic integration data only. No real approval or publication.");
-        manifest["authorship"]["contributions"][0] = json!("The example solver chose the problem, solved it, checked the result and approved the text in this offline example.");
+        manifest["authorship"]["contributions"][0] = json!("Alex Example identified a boundary case, checked the example argument, approved this simulated text and takes responsibility for corrections.");
         if joint {
             manifest["authorship"]["contributions"][1] = json!("Researcher Example independently checked the argument and is responsible for the example team contribution.");
         }
-        grant["problem"] = json!(ID);
+        grant["problem"] = json!(id);
         let author = if joint {
             r"Alex Example \and The Omega Institute"
         } else {
             "Alex Example"
         };
         let tex = format!(
-            r"\documentclass{{article}}\author{{{author}}}\title{{Offline fixture}}\begin{{document}}\maketitle Synthetic example only. Lean4Human The Omega Institute ChronoAI Pte. Ltd. CC BY 4.0 writer Example Agent \end{{document}}"
+            r"\documentclass{{article}}\author{{{author}}}\title{{Offline fixture}}\begin{{document}}\maketitle Synthetic example only. {id}. Lean4Human The Omega Institute ChronoAI Pte. Ltd. CC BY 4.0 writer Example Agent \end{{document}}"
         );
         let mut zip = zip::ZipWriter::new(Cursor::new(vec![]));
         zip.start_file("note.tex", zip::write::SimpleFileOptions::default())
@@ -63,20 +95,23 @@ impl Fixture {
         manifest["source_sha256"] = json!(sha(&source));
         manifest["pdf_sha256"] = json!(sha(pdf));
         let commit = "f".repeat(40);
-        let base = format!("/api/v1/problems/{ID}/solution-paper/{commit}");
+        let base = format!("/api/v1/problems/{id}/solution-paper/{commit}");
         let paper = json!({"repository":repo,"commit":commit,"tag":format!("solution-paper-{commit}"),
-            "targetDigest":TARGET,"texSha256":sha(tex.as_bytes()),"pdfSha256":sha(pdf),"sourceSha256":sha(&source),
+            "targetDigest":target,"texSha256":sha(tex.as_bytes()),"pdfSha256":sha(pdf),"sourceSha256":sha(&source),
             "pdfUrl":format!("{base}/paper.pdf"),"sourceUrl":format!("{base}/source.zip")});
         let digest = sha(&packed(&manifest));
-        let permit = json!([{"problem":ID,"github_id":22,"login":"writer","commit":input.commit,
-            "manifest_sha256":digest,"staging":{"repository_id":"1511405431","paper_commit":commit,"tex_sha256":paper["texSha256"]}}]);
+        let permit = json!([{"problem":id,"github_id":22,"login":"writer","commit":input.commit,
+            "manifest_sha256":digest,"staging":{"repository_id":topic.root.to_string(),"paper_commit":commit,"tex_sha256":paper["texSha256"]}}]);
         let controls = approval_fixture(
-            &json!({"problem":ID,"authors":manifest["authors"],
+            &json!({"problem":id,"authors":manifest["authors"],
             "writing_credit":{"commit":input.commit,"login":"writer","github_id":22}}),
             &digest,
         );
         let public = PublicEdition::new(&manifest, pdf, &source);
         Self {
+            topic,
+            writer_root: repo.clone(),
+            solver_id: topic.root,
             input,
             detail,
             paper,
@@ -117,20 +152,21 @@ impl Fixture {
 }
 impl Fetch for Fixture {
     fn fetch(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
+        let id = self.topic.id;
         let raw = format!(
-            "https://raw.githubusercontent.com/writer/{ID}/{}/paper",
+            "https://raw.githubusercontent.com/writer/{id}/{}/paper",
             "d".repeat(40)
         );
-        let bytes = if url == format!("https://api.github.com/repos/writer/{ID}") {
-            packed(&json!({"fork":true,"private":false,"owner":{"id":22},"full_name":format!("writer/{ID}"),
-                "source":{"id":1511405431,"full_name":format!("lean4human-staging/{ID}")}}))
-        } else if url == format!("https://api.github.com/repos/solver/{ID}") {
-            packed(&json!({"fork":true,"private":false,"owner":{"id":10},"full_name":format!("solver/{ID}"),
-                "source":{"id":1511405431,"full_name":self.solver_root}}))
-        } else if url == format!("https://raw.githubusercontent.com/solver/{ID}/refs/heads/lean4human-paper/paper/authorization.json") {
+        let bytes = if url == format!("https://api.github.com/repos/writer/{id}") {
+            packed(&json!({"fork":true,"private":false,"owner":{"id":22},"full_name":format!("writer/{id}"),
+                "source":{"id":self.topic.root,"full_name":self.writer_root}}))
+        } else if url == format!("https://api.github.com/repos/solver/{id}") {
+            packed(&json!({"fork":true,"private":false,"owner":{"id":10},"full_name":format!("solver/{id}"),
+                "source":{"id":self.solver_id,"full_name":self.solver_root}}))
+        } else if url == format!("https://raw.githubusercontent.com/solver/{id}/refs/heads/lean4human-paper/paper/authorization.json") {
             packed(&self.grant)
-        } else if url == site() { packed(&self.detail)
-        } else if url == format!("{}/solution-paper",site()) { packed(&self.paper)
+        } else if url == site(id) || url == format!("https://lean4human.org/api/v1/problems/{id}") { packed(&self.detail)
+        } else if url == format!("{}/solution-paper",site(id)) { packed(&self.paper)
         } else if url == format!("{raw}/paper.json") { packed(&self.manifest)
         } else if url == format!("{raw}/paper.pdf") { self.public.pdf.clone()
         } else if url == format!("{raw}/source.zip") { self.public.source.clone()
@@ -286,13 +322,18 @@ struct Readback {
 }
 impl Readback {
     fn new(joint: bool) -> Self {
-        let fixture = Fixture::new(joint);
+        Self::for_topic(joint, ALPHA)
+    }
+    fn for_topic(joint: bool, topic: Topic) -> Self {
+        let fixture = Fixture::for_topic(joint, topic);
+        let id = topic.id;
+        let work = topic.work;
         let e = fixture.edition().unwrap();
         let r: Value = serde_json::from_slice(&e.receipt).unwrap();
-        let mut detail = json!({"id":WORK,"revision":"1","kind":"note","previous_version":null,
+        let mut detail = json!({"id":work,"revision":"1","kind":"note","previous_version":null,
             "published_on":"2026-12-25T13:43:33Z",
-            "lean":{"revision":r["proof_sha"],"url":format!("https://github.com/lean4human-staging/{ID}/blob/{}/lean/proofs/proposition/Solution.lean","b".repeat(40))},
-            "problems":[{"name":ID,"source":{"kind":"url","locator":site()}}]});
+            "lean":{"revision":r["proof_sha"],"url":format!("https://github.com/lean4human-staging/{id}/blob/{}/lean/proofs/proposition/Solution.lean","b".repeat(40))},
+            "problems":[{"name":id,"source":{"kind":"url","locator":site(id)}}]});
         for name in [
             "staging",
             "authorship",
@@ -305,7 +346,7 @@ impl Readback {
             detail[name] = r[name].clone();
         }
         for (kind, bytes) in [("pdf", e.pdf.len()), ("source", e.source.len())] {
-            detail[kind] = json!({"url":format!("/api/v1/collected-papers/{WORK}/files/{kind}?version=1"),
+            detail[kind] = json!({"url":format!("/api/v1/collected-papers/{work}/files/{kind}?version=1"),
                 "bytes":bytes,"sha256":r[format!("{kind}_sha256")]});
         }
         if joint {
@@ -320,7 +361,7 @@ impl Readback {
             originals: BTreeMap::from([("paper.pdf", e.pdf), ("source.zip", e.source)]),
             catalog_reads: Default::default(),
             detail,
-            index: json!({(WORK):sha(&e.receipt)}),
+            index: json!({(work):sha(&e.receipt)}),
             receipt: e.receipt,
             hint: json!({}),
         }
@@ -339,23 +380,24 @@ impl Readback {
 }
 impl Fetch for Readback {
     fn fetch(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
+        let work = self.fixture.topic.work;
         let raw = "https://raw.githubusercontent.com/the-omega-institute/mathesis-catalog/";
         let public = format!(
-            "https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/{WORK}"
+            "https://mathesis-omega-research.apps.chrono-ai.fun/api/v1/collected-papers/{work}"
         );
         if let Some(path) = url.strip_prefix(raw) {
             self.catalog_reads.borrow_mut().push((path.into(), cap));
             if path == format!("{NOTES}/index.json") {
                 return Ok(packed(&self.index));
             }
-            if path == format!("{NOTES}/{WORK}/paper.json") {
+            if path == format!("{NOTES}/{work}/paper.json") {
                 return Ok(self.receipt.clone());
             }
             if path == format!("{MAIN}/controls/lean4human-archives.json") {
                 return Ok(packed(&self.hint));
             }
             if let Some(bytes) = path
-                .strip_prefix(&format!("{NOTES}/{WORK}/"))
+                .strip_prefix(&format!("{NOTES}/{work}/"))
                 .and_then(|name| self.originals.get(name))
             {
                 ensure(bytes.len() <= cap, "oversized Catalog original")?;
@@ -494,7 +536,12 @@ fn staging_readback_pins_the_index_receipt_originals_and_citation_to_their_revis
         .unwrap();
         assert_eq!(
             refs.into_inner(),
-            [NOTES_REF, "git/ref/heads/main", "git/ref/heads/main"]
+            [
+                "git/ref/heads/main",
+                NOTES_REF,
+                NOTES_REF,
+                "git/ref/heads/main"
+            ]
         );
         assert_eq!(report["notes_commit"], NOTES);
         assert_eq!(report["controls_commit"], MAIN);
@@ -554,13 +601,133 @@ fn staging_readback_rejects_invalid_refs_or_a_change_of_control_revision() {
             );
         }
     }
-    let seen = std::cell::Cell::new(false);
-    let result = staging::readback(&f, &|path| {
-        let mut data = f.control(path)?;
-        if path == "git/ref/heads/main" && seen.replace(true) {
-            data["object"]["sha"] = json!("9".repeat(40));
+    for changed in [NOTES_REF, "git/ref/heads/main"] {
+        let seen = std::cell::Cell::new(false);
+        let result = staging::readback(&f, &|path| {
+            let mut data = f.control(path)?;
+            if path == changed && seen.replace(true) {
+                data["object"]["sha"] = json!("9".repeat(40));
+            }
+            Ok(data)
+        });
+        assert!(result.is_err());
+    }
+}
+#[test]
+fn staging_switches_edition_by_permit_without_reusing_the_other_approval() {
+    for topic in [ALPHA, BETA] {
+        for joint in [true, false] {
+            let mut r = Readback::for_topic(joint, topic);
+            r.index["other-unrelated-entry"] = json!("0".repeat(64));
+            let report = r.verify().unwrap();
+            assert_eq!(report["work"], topic.work);
+            assert_eq!(report["problem"], topic.id);
+            assert_eq!(report["target_sha256"], topic.digit.repeat(64));
+            assert_eq!(
+                report["status"],
+                if joint {
+                    "manual_upload_required"
+                } else {
+                    "verified"
+                }
+            );
+            let other = Fixture::for_topic(joint, if topic.id == ID { BETA } else { ALPHA });
+            if joint {
+                r.fixture.controls = other.controls;
+                assert!(r.verify().is_err());
+            }
+            r.fixture.permit = other.permit;
+            assert!(r.verify().is_err());
         }
-        Ok(data)
-    });
-    assert!(result.is_err());
+    }
+}
+
+#[test]
+fn staging_verifies_root_ids_and_rejects_cross_site_readback() {
+    let mut f = Readback::new(false);
+    f.fixture.solver_id = BETA.root;
+    assert!(f.verify().is_err());
+    f.fixture.solver_id = ALPHA.root;
+    f.fixture.detail["repository"]["id"] = json!(BETA.root.to_string());
+    f.fixture.permit[0]["staging"]["repository_id"] = json!(BETA.root.to_string());
+    assert!(f.fixture.edition().is_err());
+    let mut f = Readback::new(false);
+    f.fixture.writer_root = format!("lean4human/{ID}");
+    f.fixture.solver_root = f.fixture.writer_root.clone();
+    f.fixture.detail["repository"]["url"] = json!(format!("https://github.com/lean4human/{ID}"));
+    assert!(
+        matches!(f.verify(), Err(Error::Invalid(reason)) if reason.contains("staging permit differs"))
+    );
+    // A same-named, independently verified production fork needs no staging permit.
+    f.fixture.permit = json!([]);
+    f.fixture.controls.clear();
+    let edition = f.fixture.edition().unwrap();
+    assert_eq!(
+        edition.work,
+        "lean4human-4e8d84702de11b7daef7f61a9eb0d0950d44e5e9c8fa6e8eacd6a4aeba2c8f09"
+    );
+    let receipt: Value = serde_json::from_slice(&edition.receipt).unwrap();
+    assert!(receipt.get("staging").is_none());
+    assert!(edition.staging_main.is_none());
+}
+
+#[test]
+fn staging_bad_permit_stops_before_reading_notes() {
+    let mut f = Readback::new(false);
+    let entry = f.fixture.permit[0].clone();
+    let mut positional = entry.clone();
+    positional["staging"] = json!([
+        entry["staging"]["repository_id"],
+        entry["staging"]["paper_commit"],
+        entry["staging"]["tex_sha256"]
+    ]);
+    for invalid in [
+        json!([]),
+        json!([entry, entry]),
+        json!([{"problem":ID}]),
+        json!([[
+            entry["problem"],
+            entry["github_id"],
+            entry["login"],
+            entry["commit"],
+            entry["manifest_sha256"],
+            entry["staging"]
+        ]]),
+        json!([positional]),
+    ] {
+        f.fixture.permit = invalid;
+        assert!(f.verify().is_err());
+    }
+    for (path, value) in [
+        ("/problem", json!("L4H-../other")),
+        ("/login", json!("invalid/owner")),
+        ("/commit", json!("main")),
+        ("/github_id", json!(0)),
+        ("/staging/repository_id", json!("0")),
+        ("/staging/repository_id", json!("0900001")),
+        ("/staging/repository_id", json!(900001)),
+        ("/staging/tex_sha256", json!("A".repeat(64))),
+        ("/staging/paper_commit", json!("HEAD")),
+        ("/manifest_sha256", json!("bad")),
+    ] {
+        f.fixture.permit = json!([entry]);
+        *f.fixture.permit[0].pointer_mut(path).unwrap() = value;
+        assert!(f.verify().is_err(), "{path}");
+    }
+    assert!(f.catalog_reads.into_inner().is_empty());
+}
+
+#[test]
+fn staging_target_is_bound_by_the_exact_manifest_and_release() {
+    let mut f = Fixture::new(false);
+    let other = json!(BETA.digit.repeat(64));
+    f.paper["targetDigest"] = other.clone();
+    assert!(f.edition().is_err());
+    f.detail["target"]["digest"] = other.clone();
+    assert!(f.edition().is_err());
+    f.manifest["target_sha256"] = other;
+    assert!(
+        f.edition().is_err(),
+        "the original permit must not cover a changed manifest"
+    );
 }

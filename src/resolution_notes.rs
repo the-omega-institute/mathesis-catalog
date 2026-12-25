@@ -29,6 +29,41 @@ fn login(l: &str) -> Result<()> {
         "invalid public writer login",
     )
 }
+fn problem_key(id: &str) -> bool {
+    matches(r"^L4H-[A-Za-z0-9_.-]{1,96}$", id)
+}
+fn production_work(id: &str) -> String {
+    format!("lean4human-{}", sha(id.as_bytes()))
+}
+fn production_url(id: &str) -> String {
+    format!("https://lean4human.org/api/v1/problems/{id}")
+}
+
+// Both Mathesis surfaces expose these coordinates, including historic notes.
+// Reconstruct the production work even if a staging field was stripped.
+pub(crate) fn production_note(d: &Value, id: &str) -> bool {
+    let [p] = arr(&d["problems"]) else {
+        return false;
+    };
+    let name = s(&p["name"]);
+    let proof = s(&d["lean"]["revision"]);
+    problem_key(name)
+        && id == production_work(name)
+        && p["source"]["kind"] == "url"
+        && p["source"]["locator"] == production_url(name)
+        && full_sha(proof).is_ok()
+        && s(&d["lean"]["url"])
+            .strip_prefix(&format!(
+                "https://github.com/{}/blob/{proof}/",
+                Origin::Production.repository(name)
+            ))
+            .is_some_and(|path| {
+                path.ends_with(".lean")
+                    && !path.contains(['?', '#', '%'])
+                    && safe_path(path).is_ok()
+            })
+}
+
 fn submission(event: &Value) -> Result<Submission> {
     let issue = &event["issue"];
     let id = s(&issue["title"]).strip_prefix(PREFIX).unwrap_or("");
@@ -46,7 +81,7 @@ fn submission(event: &Value) -> Result<Submission> {
             && number > 0
             && writer["type"] == "User"
             && event["sender"]["id"] == person
-            && matches(r"^L4H-[A-Za-z0-9_.-]{1,96}$", id),
+            && problem_key(id),
         "expected a new Catalog issue by the fork owner",
     )?;
     let body = s(&issue["body"]);
@@ -64,24 +99,28 @@ fn submission(event: &Value) -> Result<Submission> {
 #[derive(Clone, Copy, PartialEq)]
 enum Origin {
     Production,
-    Staging,
+    Staging(u64),
 }
 impl Origin {
     fn repository(self, id: &str) -> String {
         match self {
             Self::Production => format!("lean4human/{id}"),
-            Self::Staging => staging::repository(),
+            Self::Staging(_) => staging::repository(id),
         }
     }
 }
 fn check_fork(repo: &Value, name: &str, id: &str, person: u64) -> Result<Origin> {
     let root = &repo["source"];
-    let origin = if id == staging::PROBLEM {
+    let number = root["id"]
+        .as_u64()
+        .filter(|n| *n > 0)
+        .ok_or_else(|| Error::Invalid("missing numeric GitHub source repository".into()))?;
+    let origin = if root["full_name"] == staging::repository(id) {
         ensure(
-            root["id"] == staging::REPOSITORY_ID,
-            "wrong staging root repository",
+            staging::valid_problem(id),
+            "invalid staging problem identifier",
         )?;
-        Origin::Staging
+        Origin::Staging(number)
     } else {
         Origin::Production
     };
@@ -507,9 +546,22 @@ fn prepare(
     let repo = format!("{}/{id}", input.login);
     let fork = get_json(&format!("https://api.github.com/repos/{repo}"), 256 * 1024)?;
     let origin = check_fork(&fork, &input.login, id, input.person)?;
-    let url = match origin {
-        Origin::Production => format!("https://lean4human.org/api/v1/problems/{id}"),
-        Origin::Staging => staging::problem_url(),
+    let loaded;
+    let staging = match mode {
+        Intake::Readback { main, permit, .. } => Some((main, permit)),
+        _ if matches!(origin, Origin::Staging(_)) => {
+            let main = evidence::main_revision(read)?;
+            let permit = staging::Permit::load(&main, read)?;
+            loaded = (main, permit);
+            Some((loaded.0.as_str(), &loaded.1))
+        }
+        _ => None,
+    };
+    let url = if let Some((_, permit)) = staging {
+        permit.check(input, origin)?;
+        staging::problem_url(id)
+    } else {
+        production_url(id)
     };
     let detail = get_json(&url, 2 * 1024 * 1024)?;
     let solver = &detail["acceptedSolution"];
@@ -520,13 +572,17 @@ fn prepare(
             &format!("https://api.github.com/repos/{owner}/{id}"),
             256 * 1024,
         )?;
-        check_fork(
+        let solver_origin = check_fork(
             &other,
             owner,
             id,
             s(&solver["githubId"])
                 .parse()
                 .map_err(|_| Error::Invalid("missing solver identity".into()))?,
+        )?;
+        ensure(
+            solver_origin == origin && other["source"]["id"] == fork["source"]["id"],
+            "solver and writer forks must share the same source repository",
         )?;
         Some(get_json(&format!("https://raw.githubusercontent.com/{owner}/{id}/refs/heads/lean4human-paper/paper/authorization.json"),64*1024)?)
     } else {
@@ -552,34 +608,31 @@ fn prepare(
     )?;
     let digest = sha(&manifest);
     let joint = receipt["authorize_zenodo"] == true;
-    let main = if joint || origin == Origin::Staging {
-        evidence::main_revision(read)?
-    } else {
-        String::new()
-    };
-    let work = match origin {
-        Origin::Production => format!("lean4human-{}", sha(id.as_bytes())),
-        Origin::Staging => {
-            let paper = get_json(&format!("{url}/solution-paper"), 128 * 1024)?;
-            if let Some(doi) = paper.get("doi") {
-                let expected = match mode {
-                    Intake::Readback(work) => &work["archive"]["doi"],
-                    _ => &receipt["authorship"]["archive_doi"],
-                };
-                ensure(doi.is_string() && doi == expected, "conflicting site DOI")?;
-            }
-            receipt["staging"] =
-                staging::authorize(&receipt, &detail, &paper, &digest, &main, read)?;
-            staging::WORK.to_owned()
+    let work = if let Some((_, permit)) = staging {
+        let paper = get_json(&format!("{url}/solution-paper"), 128 * 1024)?;
+        if let Some(doi) = paper.get("doi") {
+            let expected = match mode {
+                Intake::Readback { detail, .. } => &detail["archive"]["doi"],
+                _ => &receipt["authorship"]["archive_doi"],
+            };
+            ensure(doi.is_string() && doi == expected, "conflicting site DOI")?;
         }
+        receipt["staging"] = staging::authorize(permit, &receipt, &detail, &paper, &digest)?;
+        staging::work(id)
+    } else {
+        production_work(id)
     };
     let pdf = fetch.fetch(&format!("{base}/paper.pdf"), MAX)?;
     let source = fetch.fetch(&format!("{base}/source.zip"), MAX)?;
     files(&receipt, &pdf, &source)?;
     if joint {
+        let main = match staging {
+            Some((main, _)) => main.to_owned(),
+            None => evidence::main_revision(read)?,
+        };
         let approval = evidence::company(&receipt, &digest, &main, read)?;
         receipt["authorship"]["company_approval"] = json!(approval);
-    } else if !matches!(mode, Intake::Readback(_)) {
+    } else if !matches!(mode, Intake::Readback { .. }) {
         let expected = json!({"pdf":{"sha256":receipt["pdf_sha256"],"bytes":pdf.len()},
                 "source":{"sha256":receipt["source_sha256"],"bytes":source.len()}});
         let mut paper = json!({"work":work,"title":receipt["title"],"authors":receipt["authors"],
@@ -594,7 +647,7 @@ fn prepare(
     ensure(packed(&receipt).len() < 100 * 1024, "oversized receipt")?;
     Ok(Prepared::Edition(Edition {
         work,
-        staging_main: (origin == Origin::Staging).then_some(main),
+        staging_main: staging.map(|(main, _)| main.to_owned()),
         receipt: packed(&receipt),
         pdf,
         source,
@@ -603,7 +656,11 @@ fn prepare(
 enum Intake<'a> {
     Preview,
     Receive,
-    Readback(&'a Value),
+    Readback {
+        detail: &'a Value,
+        main: &'a str,
+        permit: &'a staging::Permit,
+    },
 }
 enum Prepared {
     Edition(Edition),

@@ -62,7 +62,8 @@ These are operating instructions, not legal terms.
 #### Frozen submission
 
 The participant prepares `paper/{paper.pdf,source.zip,paper.json}`
-at a fixed commit on the writer's public fork of `lean4human/<problem>`.
+at a fixed commit on the writer's public fork. The production root is
+`lean4human/<problem>`. The separately controlled staging route is below.
 The ZIP contains only a regular UTF-8 `note.tex`. Both files are limited to
 30 MiB each. Include Lean4Human, The Omega Institute, ChronoAI Pte. Ltd.,
 CC BY 4.0, the actual writing Agent label and the writer's GitHub login in
@@ -185,32 +186,46 @@ alone never starts or resumes a deposit. Preserve old metadata and uncertain
 receipts. Only previously admitted publish intents can be settled by public
 readback. No historical paper gains new authorship or permission.
 
-#### One staging edition, disabled by default
+#### One staging edition at a time, disabled by default
 
-[Lean4Human #2007](https://github.com/the-omega-institute/lean4human/issues/2007#issuecomment-8067615377)
-reserves only `L4H-20261225-132545-3D3F-MinimumWeightedDegreeProfileIsSubadditive`.
-The writer and any granting solver must own public forks rooted at
-`lean4human-staging/<problem>`, GitHub repository ID `1511405431`.
-Catalog reads the problem and its `/solution-paper` metadata only from
-`https://just-for-staging.lean4human.org/api/v1/problems/<problem>`.
-It checks the fixed target
-`144ff25d2286e13d6e96ef58d553db5511f3171b251d626a888f1c2d49f06739`,
-verified first solution and proof path, release tag, paths and all three
-hashes against the original PDF, source ZIP and extracted TeX. A supplement
-can have a different paper merge. Keep the first proof and first merge in
-the original manifest. Other production problems keep their existing route.
+Catalog uses GitHub's actual fork `source.full_name` and positive numeric
+`source.id` to identify the root. A writer and any granting solver must
+have public forks of the same repository. A title, URL or manifest cannot
+select a site. The two roots may have the same problem name.
 
-The trusted main file `controls/lean4human-staging.json` contains `[]`.
-Only a separately authorized edition may have one entry. The array must
-then contain exactly one object with these fields and no others.
+| Root | Trusted problem API | SHA-256 input for the work ID |
+| --- | --- | --- |
+| `lean4human/<problem>` | `https://lean4human.org/api/v1/problems/<problem>` | The problem name only |
+| `lean4human-staging/<problem>` | `https://just-for-staging.lean4human.org/api/v1/problems/<problem>` | The full staging root including the organization and slash |
+
+Use `lean4human-` followed by the lowercase SHA-256 of the exact UTF-8
+input without a newline. Production retains its existing name rules.
+Staging accepts existing repository names up to 100 bytes in the form
+`L4H-YYYYMMDD-HHMMSS-HEX-Phrase`. The date and time must be valid.
+The suffix uses 4 to 16 uppercase hexadecimal digits in pairs. The phrase
+uses nonempty ASCII alphanumeric segments joined by hyphens and includes
+at least one letter.
+
+The trusted `main` file `controls/lean4human-staging.json` defaults to `[]`.
+For a separately authorized edition, use exactly one object in the array.
+Changing the edition requires its own exact permit. Never append a second
+entry or carry over a prior approval. No code change selects the next work.
 
 | Field | Required value |
 | --- | --- |
-| `problem` | The reserved problem above |
+| `problem` | The verified staging root's problem name |
 | `github_id`, `login` | The writer's numeric GitHub ID and login |
 | `commit` | The writer's full fork snapshot SHA |
 | `manifest_sha256` | SHA-256 of the unmodified `paper/paper.json` bytes |
-| `staging` | Exactly three strings, `repository_id` equal to `1511405431`, `paper_commit` equal to the release merge SHA, and `tex_sha256` equal to the raw TeX digest |
+| `staging` | Exactly three strings. `repository_id` is the canonical positive decimal root ID, `paper_commit` the release merge SHA and `tex_sha256` the raw TeX digest |
+
+The permitted manifest binds `target_sha256`. Catalog compares it with
+the registered target and the same site's `/solution-paper` release.
+It checks the verified first solution for a conjecture or open question,
+proof path, repository ID and URL, release tag, file paths and the three
+digests against the original PDF, source ZIP and extracted TeX. A supplement
+can have a different paper merge. Keep the first proof and first merge in
+the original manifest.
 
 Only Catalog adds `staging` to the receipt. Both tracks still require
 their own publication and archive decisions. The solver's grant and a
@@ -218,9 +233,12 @@ joint edition's independently signed company approval remain separate.
 Catalog checks both controls at the same main commit. Keep private
 permissions out of public files. Test fixtures confer no permission.
 
-The work ID is `lean4human-` followed by the lowercase SHA-256 of the
-full UTF-8 staging repository slug without a newline. The batch publisher
-skips this ID. Once collected, the only pilot archive command is
+The ordinary archive path checks both the listing and detail. It excludes
+staging metadata and the staging marker, and independently matches a
+resolution note's production problem URL, proof repository, revision and
+recomputed work ID. Keep existing historical citations and approvals intact.
+
+Once collected, check the one permitted work with
 `scripts/catalog-control resolution-notes staging-readback`. It takes
 no arguments and uses public GET requests only. The readback report records
 two Catalog commits. These fields do not change the receipt.
@@ -233,7 +251,8 @@ two Catalog commits. These fields do not change the receipt.
   submission and Mathesis version 1 and verifies the site's release digests.
 - `controls_commit` is the `main` snapshot for the permit, any required
   company approval checks and the manual citation lookup when needed. The
-  reader checks `main` and the Mathesis detail again before returning.
+  reader checks both branch heads and the Mathesis detail again before
+  returning. An empty or invalid permit stops the reader before the index.
 
 Missing evidence, changed controls or a mismatch stops readback. Never use
 a live intake notification as a test.

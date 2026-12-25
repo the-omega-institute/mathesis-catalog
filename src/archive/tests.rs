@@ -749,9 +749,11 @@ fn existing_doi_is_preserved_and_ordinary_collections_remain_upstream_owned() {
 }
 
 fn resolution_source(source: &Source) -> String {
-    let id = format!("lean4human-{}", "a".repeat(64));
+    let id = format!("lean4human-{}", sha(b"L4H-Example"));
     let mut d = source.detail.borrow_mut();
     let mut note = json!({"id":id,"kind":"note","revision":"1","license":"CC-BY-4.0",
+        "problems":[{"name":"L4H-Example","source":{"kind":"url","locator":"https://lean4human.org/api/v1/problems/L4H-Example"}}],
+        "lean":{"revision":"b".repeat(40),"url":format!("https://github.com/lean4human/L4H-Example/blob/{}/lean/proofs/Other.lean","b".repeat(40))},
         "title":d["summary"]["title"],"authors":d["summary"]["authors"],"abstract":d["summary"]["abstract_text"],
         "published_on":d["summary"]["accepted_at"],
         "resolution_archive":{"marker":"lean4human-zenodo-v1","version":1,"authorized_at":d["summary"]["accepted_at"]}});
@@ -1250,7 +1252,7 @@ fn readback_requires_a_matching_organizational_version_without_rewriting_histori
 fn staging_work_never_accepts_the_existing_production_marker() {
     let (_, source, _) = setup();
     let old = joint_note(&source);
-    let work = "lean4human-448bbb5351456686b6ae65f1a7f9e12ee70bc0554e34630aaace7623806c8bb8";
+    let work = "lean4human-68f744ac04b7f7fd41f6515ae425c48814b43f002766f72b27dedca272d653e5";
     let note: Value =
         serde_json::from_str(&source.detail.borrow().to_string().replace(&old, work)).unwrap();
     assert!(collected(&note, work).is_err());
@@ -1262,7 +1264,7 @@ fn staging_is_never_dispatched_by_the_batch_publisher() {
     let old = joint_note(&source);
     let mut note: Value = serde_json::from_str(&source.detail.borrow().to_string().replace(
         &old,
-        "lean4human-448bbb5351456686b6ae65f1a7f9e12ee70bc0554e34630aaace7623806c8bb8",
+        "lean4human-68f744ac04b7f7fd41f6515ae425c48814b43f002766f72b27dedca272d653e5",
     ))
     .unwrap();
     for marker in ["lean4human-staging-zenodo-v1", "lean4human-zenodo-v1"] {
@@ -1273,4 +1275,47 @@ fn staging_is_never_dispatched_by_the_batch_publisher() {
         assert_eq!(registry.remote.borrow().calls, 0);
         assert_eq!(store.writes, 0);
     }
+}
+
+#[test]
+fn staging_source_cannot_be_relabelled_as_a_production_note() {
+    let (mut registry, source, mut store) = setup();
+    let id = joint_note(&source);
+    let original = source.detail.borrow().clone();
+    for (path, value) in [
+        (
+            "/problems/0/source/locator",
+            json!("https://just-for-staging.lean4human.org/api/v1/problems/L4H-Example"),
+        ),
+        ("/problems/0/name", json!("L4H-Other")),
+        ("/problems/0/source/kind", json!("other")),
+        (
+            "/lean/url",
+            json!(format!(
+                "https://github.com/lean4human-staging/L4H-Example/blob/{}/lean/proofs/Other.lean",
+                "b".repeat(40)
+            )),
+        ),
+        ("/lean/revision", json!("c".repeat(40))),
+        ("/problems", json!([])),
+        (
+            "/resolution_archive/marker",
+            json!("lean4human-staging-zenodo-v1"),
+        ),
+        ("/staging", Value::Null),
+    ] {
+        let mut note = original.clone();
+        if path == "/staging" {
+            note["staging"] = value;
+        } else {
+            *note.pointer_mut(path).unwrap() = value;
+        }
+        assert!(collected(&note, &id).is_err(), "{path}");
+        *source.detail.borrow_mut() = note;
+        let report = reconcile(true, &mut registry, &source, &mut store).unwrap();
+        assert_eq!(report["entries"], json!([]), "{path}");
+        assert_eq!(source.reads.get(), 0);
+    }
+    assert_eq!(registry.remote.borrow().calls, 0);
+    assert_eq!(store.writes, 0);
 }
