@@ -10,6 +10,7 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 mod client;
 pub mod preprints;
+mod resolution;
 mod summary;
 pub use client::Zenodo;
 pub use summary::summary;
@@ -242,7 +243,24 @@ fn collected(d: &Value, id: &str) -> Result<Value> {
         "title":d["title"],"abstract_text":d["abstract"],"authors":d["authors"],
         "license":d["license"],"published_on":d["published_on"],"doi":d["archive"]["doi"],
         "concept_doi":d["archive"]["concept_doi"],"pdf":d["pdf"],"source":d["source"]});
-    if !resolution {
+    if resolution {
+        if let Some(profile) = d.get("authorship") {
+            ensure(
+                crate::resolution_notes::byline(
+                    arr(&d["authors"]),
+                    profile,
+                    crate::resolution_notes::Stage::Receipt,
+                )?,
+                "a personal edition cannot authorize a company upload",
+            )?;
+            work["authorship"] = profile.clone();
+        } else {
+            ensure(
+                work["doi"].is_string(),
+                "a historical marker grants no new upload",
+            )?;
+        }
+    } else {
         let history = arr(&d["versions"]);
         let (last, earlier) = history
             .split_last()
@@ -294,9 +312,11 @@ fn read_authority(id: &str, fetch: &dyn Fetch) -> Result<(Value, Value)> {
         record_id(id)?;
         "papers"
     };
-    let detail: Value = serde_json::from_slice(
-        &fetch.fetch(&format!("{APP}/api/v1/{path}/{}", urlpart(id)), CAP)?,
-    )?;
+    let edition = if resolution_id(id) { "?version=1" } else { "" };
+    let detail: Value = serde_json::from_slice(&fetch.fetch(
+        &format!("{APP}/api/v1/{path}/{}{edition}", urlpart(id)),
+        CAP,
+    )?)?;
     let work = if collection_slug(id) {
         collected(&detail, id)?
     } else {
@@ -375,7 +395,7 @@ fn id(value: &Value) -> Result<u64> {
 fn deposit_path(id: u64) -> String {
     format!("/api/deposit/depositions/{id}")
 }
-fn numeric_doi(doi: &str) -> Result<u64> {
+pub(crate) fn numeric_doi(doi: &str) -> Result<u64> {
     doi.strip_prefix("10.5281/zenodo.")
         .filter(|s| matches(r"^[1-9][0-9]*$", s))
         .and_then(|s| s.parse().ok())
@@ -530,7 +550,7 @@ fn verify_public(deposit_id: u64, publication: &Publication, fetch: &dyn Fetch) 
     )?;
     verify_registry_record(&record, &publication.work, &expected, fetch)
 }
-fn verify_registry_record(
+pub(crate) fn verify_registry_record(
     record: &Value,
     work: &Value,
     expected: &Value,
@@ -577,6 +597,9 @@ fn verify_registry_record(
     // hashes never allow one paper.pdf to stand in for both roles.
     let record_id = record["id"].as_u64().unwrap();
     for (kind, key) in selected {
+        if verified["files"][kind]["key"] == key {
+            continue;
+        }
         let url = format!(
             "https://zenodo.org/api/records/{record_id}/files/{}/content",
             urlpart(&key)
@@ -920,19 +943,6 @@ fn advance(
             .all(|file| p.files.contains_key(s(&file["filename"]))),
         "draft has unrelated archive files",
     )?;
-    // A gateway timeout reading an existing file can otherwise delay a note
-    // by a whole publisher cycle. Share one extra GET across this draft.
-    let resolution = resolution_id(s(&p.work["work"]));
-    let mut can_reread = resolution;
-    let mut read_file = |registry: &mut dyn Registry, url: &str| match registry.file(url, FILE_CAP)
-    {
-        Err(Error::Http { status: 504, .. }) if can_reread => {
-            can_reread = false;
-            eprintln!("Zenodo draft file GET returned 504 for {deposit_id}, rereading once");
-            registry.file(url, FILE_CAP)
-        }
-        result => result,
-    };
     for (name, bytes) in &p.files {
         let step = format!("upload-{name}");
         let existing: Vec<_> = arr(&deposit["files"])
@@ -941,14 +951,8 @@ fn advance(
             .collect();
         ensure(existing.len() <= 1, "duplicate draft archive file")?;
         let same = if let Some(file) = existing.first() {
-            let data = read_file(registry, &format!("{bucket}/{}", urlpart(name)))?;
-            let matches = data == *bytes && file["filesize"] == bytes.len();
-            if resolution && job["steps"][&step]["status"] == "uncertain" {
-                ensure(matches, "uncertain draft upload differs from frozen file")?;
-                job["steps"][&step]["status"] = json!("recovered");
-                store.save(job)?;
-            }
-            matches
+            let data = registry.file(&format!("{bucket}/{}", urlpart(name)), FILE_CAP)?;
+            data == *bytes && file["filesize"] == bytes.len()
         } else {
             false
         };
@@ -959,20 +963,10 @@ fn advance(
             let result = registry.upload(&bucket, name, bytes);
             let url = format!("{bucket}/{}", urlpart(name));
             if mutation_result(job, &step, result, store)?.is_none() {
-                // A gateway timeout can arrive after Zenodo stored the file.
-                // Keep the original failure receipt. Never retry a write here.
-                if !resolution
-                    || job["steps"][&step]["status"] != "uncertain"
-                    || !read_file(registry, &url).is_ok_and(|stored| stored == *bytes)
-                {
-                    return Ok(None);
-                }
-                job["steps"][&step]["status"] = json!("recovered");
-                store.save(job)?;
-                continue;
+                return Ok(None);
             }
             ensure(
-                read_file(registry, &url)? == *bytes,
+                registry.file(&url, FILE_CAP)? == *bytes,
                 "uploaded archive bytes differ",
             )?;
         }
@@ -987,7 +981,7 @@ fn advance(
     )?;
     for (name, bytes) in &p.files {
         ensure(
-            read_file(registry, &format!("{bucket}/{}", urlpart(name)))? == *bytes,
+            registry.file(&format!("{bucket}/{}", urlpart(name)), FILE_CAP)? == *bytes,
             "final frozen archive file differs",
         )?;
     }
@@ -1031,6 +1025,9 @@ pub fn reconcile_record(
     fetch: &dyn Fetch,
     store: &mut dyn Checkpoints,
 ) -> Result<Value> {
+    if resolution_id(id) {
+        return resolution::readback(id, fetch);
+    }
     reconcile_publication(load(id, fetch)?, apply, registry, fetch, store)
 }
 fn reconcile_publication(
@@ -1473,15 +1470,23 @@ pub fn naming_evidence(
         )?;
         expected[kind] = json!({"sha256":sha(&bytes),"bytes":bytes.len()});
     }
-    let deposit_id = numeric_doi(s(&row["verified"]["doi"]))?;
-    let record: Value = serde_json::from_slice(
-        &fetch.fetch(&format!("https://zenodo.org/api/records/{deposit_id}"), CAP)?,
-    )?;
-    ensure(
-        record["id"] == deposit_id,
-        "archive naming record ID differs from its candidate DOI",
-    )?;
-    let verified = verify_registry_record(&record, work, &expected, fetch)?;
+    let verified = if live.get("authorship").is_some() {
+        ensure(
+            row["company_approval"] == live["authorship"]["company_approval"],
+            "different approval at publication",
+        )?;
+        resolution::verify(&live, &expected, fetch)?
+    } else {
+        let deposit_id = numeric_doi(s(&row["verified"]["doi"]))?;
+        let record: Value = serde_json::from_slice(
+            &fetch.fetch(&format!("https://zenodo.org/api/records/{deposit_id}"), CAP)?,
+        )?;
+        ensure(
+            record["id"] == deposit_id,
+            "archive naming record ID differs from its candidate DOI",
+        )?;
+        verify_registry_record(&record, work, &expected, fetch)?
+    };
     let (latest, current) = read_authority(id, fetch)?;
     ensure(
         [
@@ -1499,6 +1504,8 @@ pub fn naming_evidence(
         .iter()
         .all(|field| current[*field] == work[*field])
             && row["consent"] == authority(id, &latest)
+            && live["authorship"] == current["authorship"]
+            && verified["doi"] == row["verified"]["doi"]
             && (current["doi"].is_null() || current["doi"] == verified["doi"])
             && (current["concept_doi"].is_null()
                 || current["concept_doi"] == verified["concept_doi"]),

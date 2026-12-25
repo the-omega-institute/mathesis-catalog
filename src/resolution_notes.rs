@@ -1,11 +1,19 @@
 //! Participant-owned manuscripts. Never check out or run code from a paper fork.
-use crate::{common::*, github::Http};
+use crate::{
+    archive,
+    common::*,
+    doi::{self, Fetch},
+    github::Http,
+};
+pub(crate) mod evidence;
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Read, path::Path};
 const REPO: &str = "the-omega-institute/mathesis-catalog";
 const BRANCH: &str = "lean4human-notes";
 const MAX: usize = 30 * 1024 * 1024;
-const GROUP: &str = "Independent research institute within Chrono AI, Singapore";
+const GROUP: &str = "A project of ChronoAI Pte. Ltd., Singapore";
+const TEAM: &str = "The Omega Institute";
+const COMPANY: &str = "ChronoAI Pte. Ltd.";
 const PREFIX: &str = "[lean4human-paper] ";
 struct Submission {
     id: String,
@@ -79,7 +87,82 @@ fn valid_orcid(id: &str) -> bool {
         .fold(0, |acc, digit| (acc + digit - b'0') * 2 % 11);
     id.as_bytes()[18] == b"0123456789X"[((12 - sum) % 11) as usize]
 }
-fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) -> Result<Value> {
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Stage {
+    Preview,
+    Intake,
+    Receipt,
+}
+// Only ingested receipts can carry the independent company decision.
+pub(crate) fn byline(authors: &[Value], a: &Value, stage: Stage) -> Result<bool> {
+    let joint = match s(&a["track"]) {
+        "joint" => true,
+        "individual" => false,
+        _ => {
+            return Err(Error::Invalid(
+                "explicit individual or joint authorship required".into(),
+            ))
+        }
+    };
+    let people = authors.len().saturating_sub(usize::from(joint));
+    let contributions = arr(&a["contributions"]);
+    ensure(
+        (1..=100).contains(&authors.len())
+            && people > 0
+            && a["platform"] == "Lean4Human"
+            && a["project"] == TEAM
+            && a["company"] == COMPANY
+            && a["authors_approved"] == true
+            && contributions.len() == authors.len()
+            && contributions.iter().all(|v| text(v, 500))
+            && text(&a["ai_use"], 1000)
+            && a["corresponding_author"]
+                .as_u64()
+                .is_some_and(|i| i < people as u64),
+        "approved contributions, automation and a personal contact are required",
+    )?;
+    for (i, author) in authors[..people].iter().enumerate() {
+        let name = doi::person(s(&author["name"])).replace([' ', '.'], "");
+        ensure(
+            text(&author["name"], 160)
+                && !["lean4human", "theomegainstitute", "chronoaipteltd"].contains(&name.as_str())
+                && author.get("affiliation").is_none_or(|v| text(v, 400))
+                && author.get("orcid").is_none_or(|v| {
+                    valid_orcid(s(v)) && !authors[..i].iter().any(|prior| prior["orcid"] == *v)
+                })
+                && object(author)?
+                    .keys()
+                    .all(|k| matches!(k.as_str(), "name" | "affiliation" | "orcid")),
+            "invalid individual author or repeated ORCID",
+        )?;
+    }
+    let preview = stage == Stage::Preview && !joint && a.get("archive_doi").is_none();
+    let receipt = stage == Stage::Receipt;
+    if joint {
+        ensure(
+            authors[people] == json!({"name":TEAM,"affiliation":GROUP}),
+            "joint edition requires the exact final project author",
+        )?;
+        if receipt {
+            full_sha(s(&a["company_approval"]))?;
+        }
+    } else if !preview {
+        archive::numeric_doi(s(&a["archive_doi"]))?;
+    }
+    // Every required field was checked above. No extra member (even null) is valid.
+    ensure(
+        object(a)?.len() == 8 + usize::from(!preview && (!joint || receipt)),
+        "unexpected authorship fields",
+    )?;
+    Ok(joint)
+}
+fn review(
+    input: &Submission,
+    detail: &Value,
+    m: &Value,
+    grant: Option<&Value>,
+    stage: Stage,
+) -> Result<Value> {
     let id = &input.id;
     let a = &detail["acceptedSolution"];
     let i = &detail["inscription"];
@@ -110,44 +193,24 @@ fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) 
     full_sha(s(&m["proof_sha"]))?;
     full_sha(s(&m["merge_sha"]))?;
     let authors = arr(&m["authors"]);
+    let joint = byline(authors, &m["authorship"], stage)?;
     ensure(
         m["license"] == "CC-BY-4.0"
             && m["authorize_publication"] == true
-            && m["authorize_zenodo"] == true
+            && m["authorize_zenodo"] == joint
+            && matches("^[a-f0-9]{64}$", s(&m["pdf_sha256"]))
+            && matches("^[a-f0-9]{64}$", s(&m["source_sha256"]))
             && m["checked_proof"] == true
             && m["checked_render"] == true
             && text(&m["title"], 1000)
             && text(&m["abstract"], 20000)
-            && text(&m["agent"], 80)
-            && (2..=100).contains(&authors.len())
-            && authors.iter().enumerate().all(|(index, a)| {
-                text(&a["name"], 160)
-                    && (a["affiliation"].is_null() || text(&a["affiliation"], 400))
-                    && (a["orcid"].is_null()
-                        || (index + 1 < authors.len()
-                            && valid_orcid(s(&a["orcid"]))
-                            && !authors[..index]
-                                .iter()
-                                .any(|prior| prior["orcid"] == a["orcid"])))
-                    && a.as_object().is_some_and(|obj| {
-                        obj.keys()
-                            .all(|k| matches!(k.as_str(), "name" | "affiliation" | "orcid"))
-                    })
-            })
-            && !authors[..authors.len() - 1].iter().any(|a| {
-                s(&a["name"])
-                    .trim()
-                    .eq_ignore_ascii_case("The Omega Institute")
-            })
-            && authors
-                .last()
-                .is_some_and(|a| a["name"] == "The Omega Institute" && a["affiliation"] == GROUP),
-        "missing authors, writing agent, permission, or checks",
+            && text(&m["agent"], 80),
+        "missing writing agent, track permission, or checks",
     )?;
     // A submitter cannot confer another solver's authorship or archive permission.
     if solver != input.person.to_string() {
         let permission = json!({"problem":id,"proof_sha":m["proof_sha"],"authors":authors,
-            "license":"CC-BY-4.0","authorize_publication":true,"authorize_zenodo":true,"allow_community_writer":true});
+            "license":"CC-BY-4.0","authorize_publication":true,"authorize_zenodo":joint,"allow_community_writer":true});
         ensure(
             grant == Some(&permission),
             "solver standing permission missing or mismatched",
@@ -155,7 +218,7 @@ fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) 
     }
     let mut r = json!({"solver":solver,"writing_credit":{"github_id":input.person,"login":input.login,
         "agent":m["agent"],"issue":input.issue,"commit":input.commit}});
-    for k in [
+    let fields = [
         "problem",
         "proof_sha",
         "merge_sha",
@@ -163,6 +226,7 @@ fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) 
         "title",
         "abstract",
         "authors",
+        "authorship",
         "license",
         "pdf_sha256",
         "source_sha256",
@@ -170,10 +234,14 @@ fn record(input: &Submission, detail: &Value, m: &Value, grant: Option<&Value>) 
         "checked_render",
         "authorize_publication",
         "authorize_zenodo",
-    ] {
+    ];
+    ensure(
+        object(m)?.len() == fields.len() + 1,
+        "unexpected manuscript fields",
+    )?;
+    for k in fields {
         r[k] = m[k].clone();
     }
-    ensure(packed(&r).len() < 100 * 1024, "oversized receipt")?;
     Ok(r)
 }
 fn files(receipt: &Value, pdf: &[u8], source: &[u8]) -> Result<()> {
@@ -198,17 +266,84 @@ fn files(receipt: &Value, pdf: &[u8], source: &[u8]) -> Result<()> {
     )?;
     let mut tex = String::new();
     entry.take(1024 * 1024 + 1).read_to_string(&mut tex)?;
+    ensure(tex.len() <= 1024 * 1024, "oversized TeX source")?;
+    // Check literal disclosures only. This never expands TeX macros or
+    // substitutes for the author's review of the rendered PDF.
+    let visible = regex::Regex::new(r"(?m)(^|[^\\])%.*$")
+        .unwrap()
+        .replace_all(&tex, "$1");
+    let literal_author = regex::Regex::new(r"\\author\s*(?:\[[^\]]*\]\s*)?\{").unwrap();
+    if receipt["authorship"]["track"] == "individual" {
+        let mut remaining = visible.as_ref();
+        while let Some(start) = literal_author.find(remaining) {
+            let rest = &remaining[start.end()..];
+            let mut depth = 1;
+            let end = rest
+                .char_indices()
+                .find(|(_, ch)| {
+                    match ch {
+                        '{' => depth += 1,
+                        '}' => depth -= 1,
+                        _ => {}
+                    }
+                    depth == 0
+                })
+                .ok_or_else(|| Error::Invalid("unterminated author declaration".into()))?
+                .0;
+            ensure(
+                !doi::normalized(&rest[..end]).contains("the omega institute"),
+                "individual author declaration contains the project team",
+            )?;
+            remaining = &rest[end + 1..];
+        }
+    }
+    let tex = visible.as_ref();
     ensure(
-        tex.len() <= 1024 * 1024
-            && tex.contains("\\begin{document}")
+        tex.contains("\\begin{document}")
             && tex.contains("\\end{document}")
-            && tex.contains("The Omega Institute")
-            && tex.contains("Chrono AI")
+            && tex.contains("Lean4Human")
+            && tex.contains(TEAM)
+            && tex.contains(COMPANY)
             && tex.contains("CC BY 4.0")
-            && tex.contains(s(&receipt["writing_credit"]["login"]))
+            && matches(
+                &format!(
+                    r"(?i)(?:^|[^a-z0-9-]){}(?:$|[^a-z0-9-])",
+                    regex::escape(s(&receipt["writing_credit"]["login"]))
+                ),
+                tex,
+            )
             && tex.contains(s(&receipt["writing_credit"]["agent"])),
         "check manuscript, licence and human/agent writing credit",
     )
+}
+
+// For a human to review on Zenodo. Never send this outline as a deposit.
+pub(crate) fn handoff(work: &Value, joint: bool) -> Value {
+    let authors = arr(&work["authors"]);
+    let mut creators = Vec::new();
+    for (i, a) in authors.iter().enumerate() {
+        let kind = if joint && i + 1 == authors.len() {
+            "organizational"
+        } else {
+            "personal"
+        };
+        let mut creator = json!({"person_or_org":{"type":kind,"name":a["name"]}});
+        if let Some(affiliation) = a.get("affiliation") {
+            creator["affiliations"] = json!([{"name":affiliation}]);
+        }
+        if let Some(orcid) = a.get("orcid") {
+            creator["person_or_org"]["identifiers"] =
+                json!([{"scheme":"orcid","identifier":orcid}]);
+        }
+        creators.push(creator);
+    }
+    let mut summary = json!({"title":work["title"],"version":1,"license":"CC-BY-4.0","creators":creators,
+        "contributors":[{"name":"Lean4Human","type":"Other"}],
+        "pdf":work["pdf"],"source":work["source"]});
+    if joint {
+        summary["company_approval"] = work["authorship"]["company_approval"].clone();
+    }
+    summary
 }
 
 // Keep the workflow credential on the receiving repository only.
@@ -320,7 +455,7 @@ impl Inbox {
             "concurrent intake, rerun the original event".into(),
         ))
     }
-    fn prepare(&self, input: &Submission) -> Result<Edition> {
+    fn prepare(&self, input: &Submission, apply: bool) -> Result<Prepared> {
         let id = &input.id;
         let repo = format!("{}/{id}", input.login);
         let fork = self
@@ -355,18 +490,48 @@ impl Inbox {
             "https://raw.githubusercontent.com/{repo}/{}/paper",
             input.commit
         );
-        let m = self.http.json(&format!("{base}/paper.json"), 128 * 1024)?;
-        let receipt = record(input, &detail, &m, grant.as_ref())?;
+        let manifest = self.http.get(&format!("{base}/paper.json"), 128 * 1024)?;
+        let m: Value = serde_json::from_slice(&manifest)?;
+        let mut receipt = review(
+            input,
+            &detail,
+            &m,
+            grant.as_ref(),
+            if apply { Stage::Intake } else { Stage::Preview },
+        )?;
         let pdf = self.http.get(&format!("{base}/paper.pdf"), MAX)?;
         let source = self.http.get(&format!("{base}/source.zip"), MAX)?;
         files(&receipt, &pdf, &source)?;
-        Ok(Edition {
-            work: format!("lean4human-{}", sha(id.as_bytes())),
+        let work = format!("lean4human-{}", sha(id.as_bytes()));
+        if receipt["authorize_zenodo"] == true {
+            let approval = evidence::company(&receipt, &sha(&manifest), |path| {
+                self.api("GET", path, None, false)
+            })?;
+            receipt["authorship"]["company_approval"] = json!(approval);
+        } else {
+            let expected = json!({"pdf":{"sha256":receipt["pdf_sha256"],"bytes":pdf.len()},
+                "source":{"sha256":receipt["source_sha256"],"bytes":source.len()}});
+            let mut paper = json!({"work":work,"title":receipt["title"],"authors":receipt["authors"],
+                "license":receipt["license"],"current_version":1,"authorship":receipt["authorship"]});
+            if !apply && paper["authorship"].get("archive_doi").is_none() {
+                paper["pdf"] = expected["pdf"].clone();
+                paper["source"] = expected["source"].clone();
+                return Ok(Prepared::PersonalUpload(handoff(&paper, false)));
+            }
+            evidence::published(&paper, &expected, &self.http)?;
+        }
+        ensure(packed(&receipt).len() < 100 * 1024, "oversized receipt")?;
+        Ok(Prepared::Edition(Edition {
+            work,
             receipt: packed(&receipt),
             pdf,
             source,
-        })
+        }))
     }
+}
+enum Prepared {
+    Edition(Edition),
+    PersonalUpload(Value),
 }
 struct Edition {
     work: String,
@@ -395,7 +560,14 @@ pub fn receive(path: &Path, apply: bool) -> Result<Value> {
                 .map_err(|_| Error::Dependency("workflow credential missing".into()))?,
         );
     }
-    let edition = inbox.prepare(&input)?;
+    let edition = match inbox.prepare(&input, apply)? {
+        Prepared::Edition(edition) => edition,
+        Prepared::PersonalUpload(handoff) => {
+            return Ok(
+                json!({"status":"personal_upload_required","publication":"not_performed","handoff":handoff}),
+            )
+        }
+    };
     if !apply {
         return Ok(json!({"status":"verified","work":edition.work,"digest":sha(&edition.receipt)}));
     }

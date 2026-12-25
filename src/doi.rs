@@ -11,7 +11,7 @@ impl Fetch for Http {
         self.get(url, cap)
     }
 }
-fn normalized(t: &str) -> String {
+pub(crate) fn normalized(t: &str) -> String {
     t.nfkc()
         .case_fold()
         .collect::<String>()
@@ -32,7 +32,7 @@ fn title_search(title: &str) -> String {
         .finish();
     format!("https://api.datacite.org/dois?{query}")
 }
-fn person(t: &str) -> String {
+pub(crate) fn person(t: &str) -> String {
     let parts: Vec<_> = t.splitn(2, ',').collect();
     normalized(&if parts.len() == 2 {
         format!("{} {}", parts[1], parts[0])

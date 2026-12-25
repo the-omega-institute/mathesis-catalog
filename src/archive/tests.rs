@@ -254,6 +254,9 @@ fn source(remote: Rc<RefCell<Remote>>) -> Source {
 }
 impl Fetch for Source {
     fn fetch(&self, url: &str, _: usize) -> Result<Vec<u8>> {
+        if url=="https://raw.githubusercontent.com/the-omega-institute/mathesis-catalog/refs/heads/main/controls/lean4human-archives.json" {
+            return Ok(packed(&json!({})));
+        }
         if url.starts_with(&format!("{APP}/api/v1/collected-papers?")) {
             let d = self.detail.borrow();
             let items = if d["id"].is_string() {
@@ -273,7 +276,15 @@ impl Fetch for Source {
             }
             assert_eq!(
                 url,
-                format!("{APP}/api/v1/collected-papers/{}", s(&d["id"]))
+                format!(
+                    "{APP}/api/v1/collected-papers/{}{}",
+                    s(&d["id"]),
+                    if resolution_id(s(&d["id"])) {
+                        "?version=1"
+                    } else {
+                        ""
+                    }
+                )
             );
             self.reads.set(self.reads.get() + 1);
             if self.reads.get() >= self.revoke_at.get() {
@@ -756,18 +767,38 @@ fn resolution_source(source: &Source) -> String {
 }
 
 #[test]
-fn resolution_source_timeout_verifies_stored_bytes_without_another_upload() {
+fn historical_note_drafts_never_resume_writes_after_an_uncertain_upload() {
     let (mut registry, source, mut store) = setup();
     let id = resolution_source(&source);
-    registry.remote.borrow_mut().source_timeout = true;
+    let key = "original";
+    let job = json!({"key":key,"kind":KIND,"identity":{"work":id,"version":1},
+        "phase":"uncertain","deposit_id":51,"steps":{"upload-source.archive":{"status":"uncertain","receipt":{"status":504}}}});
+    store.jobs.insert(key.into(), job.clone());
     for _ in 0..2 {
-        let report = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
-        assert_eq!(report["status"], "verified");
+        let result = reconcile(true, &mut registry, &source, &mut store).unwrap();
+        assert_eq!(result["entries"][0]["status"], "needs_attention");
     }
-    let job = store.jobs.values().next().unwrap();
-    let step = &job["steps"]["upload-source.archive"];
+    assert_eq!(registry.remote.borrow().calls, 0);
+    assert_eq!(store.writes, 0);
+    assert_eq!(store.jobs[key], job);
+}
+
+#[test]
+fn source_timeout_preserves_the_original_receipt_and_recovers_only_matching_bytes() {
+    let (mut registry, source, mut store) = setup();
+    registry.remote.borrow_mut().source_timeout = true;
+    let first = reconcile_record(RECORD, true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(first["status"], "uncertain");
+    registry.remote.borrow_mut().draft_timeouts = vec!["source.archive"];
+    assert!(matches!(
+        reconcile_record(RECORD, true, &mut registry, &source, &mut store),
+        Err(Error::Http { status: 504, .. })
+    ));
+    assert_eq!(registry.remote.borrow().publishes, 0);
+    let retained = reconcile_record(RECORD, true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(retained["status"], "verified");
+    let step = &store.jobs.values().next().unwrap()["steps"]["upload-source.archive"];
     assert_eq!(step["receipt"]["status"], 504);
-    assert_eq!(step["status"], "recovered");
     let remote = registry.remote.borrow();
     assert_eq!(
         (remote.creates, remote.uploads, remote.publishes),
@@ -776,72 +807,20 @@ fn resolution_source_timeout_verifies_stored_bytes_without_another_upload() {
 }
 
 #[test]
-fn resolution_timeout_without_a_readable_file_resumes_the_original_draft() {
+fn wrong_source_after_timeout_never_publishes_unverified_bytes() {
     let (mut registry, source, mut store) = setup();
-    let id = resolution_source(&source);
-    registry.remote.borrow_mut().fail_upload = true;
-    let pending = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
-    assert_eq!(pending["status"], "uncertain");
+    registry.remote.borrow_mut().source_timeout = true;
+    registry.remote.borrow_mut().source_readback = Some(b"different".to_vec());
+    let first = reconcile_record(RECORD, true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(first["status"], "uncertain");
     assert_eq!(registry.remote.borrow().publishes, 0);
-    let resumed = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
+    let resumed = reconcile_record(RECORD, true, &mut registry, &source, &mut store).unwrap();
     assert_eq!(resumed["status"], "verified");
     let remote = registry.remote.borrow();
+    assert_eq!(remote.files[&51]["source.archive"], *source.source.borrow());
     assert_eq!(
         (remote.creates, remote.uploads, remote.publishes),
         (1, 4, 1)
-    );
-}
-
-#[test]
-fn resolution_restart_rereads_only_one_timed_out_draft_file() {
-    let (mut registry, source, mut store) = setup();
-    let id = resolution_source(&source);
-    // Zenodo already stored the source but both the PUT and its readback time out.
-    registry.remote.borrow_mut().source_timeout = true;
-    registry.remote.borrow_mut().draft_timeouts = vec!["source.archive"; 2];
-    let pending = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
-    assert_eq!(pending["status"], "uncertain");
-    assert_eq!(registry.remote.borrow().publishes, 0);
-
-    // On restart, first the PDF and then the source time out. Only one extra
-    // GET is allowed across the whole draft, regardless of file count.
-    registry.remote.borrow_mut().draft_timeouts = vec!["source.archive", "paper.pdf"];
-    let error = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap_err();
-    assert!(
-        matches!(error, Error::Http { status: 504, path, .. } if path.ends_with("/source.archive"))
-    );
-    assert_eq!(registry.remote.borrow().publishes, 0);
-
-    registry.remote.borrow_mut().draft_timeouts = vec!["paper.pdf"];
-    let report = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
-    assert_eq!(report["status"], "verified");
-    let remote = registry.remote.borrow();
-    assert_eq!(
-        (remote.creates, remote.uploads, remote.publishes),
-        (1, 3, 1)
-    );
-    let original = &store.jobs.values().next().unwrap()["steps"]["upload-source.archive"];
-    assert_eq!(original["receipt"]["status"], 504);
-    assert_eq!(original["status"], "recovered");
-}
-
-#[test]
-fn resolution_source_timeout_with_wrong_bytes_stays_pending() {
-    let (mut registry, source, mut store) = setup();
-    let id = resolution_source(&source);
-    let mut different = source.source.borrow().clone();
-    different[0] ^= 1;
-    registry.remote.borrow_mut().source_timeout = true;
-    registry.remote.borrow_mut().source_readback = Some(different);
-    registry.remote.borrow_mut().draft_timeouts = vec!["source.archive"];
-    let report = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap();
-    assert_eq!(report["status"], "uncertain");
-    let error = reconcile_record(&id, true, &mut registry, &source, &mut store).unwrap_err();
-    assert!(error.to_string().contains("uncertain draft upload differs"));
-    let remote = registry.remote.borrow();
-    assert_eq!(
-        (remote.creates, remote.uploads, remote.publishes),
-        (1, 3, 0)
     );
 }
 
@@ -971,50 +950,102 @@ fn outreach_never_writes_without_live_exact_consent() {
 }
 
 #[test]
-fn resolution_note_is_automatically_archived_once() {
+fn old_resolution_marker_alone_cannot_create_a_deposit() {
     let (mut registry, source, mut store) = setup();
-    let id = resolution_source(&source);
-    let byline = json!([
-        {"name":"Wenlin Zhang","affiliation":"National University of Singapore and Chrono AI, Singapore"},
-        {"name":"The Omega Institute","affiliation":"Independent research institute within Chrono AI, Singapore"}
-    ]);
-    source.detail.borrow_mut()["authors"] = byline.clone();
-    let planned = reconcile(false, &mut registry, &source, &mut store).unwrap();
-    assert_eq!(planned["entries"][0]["status"], "planned");
-    registry.configured = false;
-    let missing = reconcile(true, &mut registry, &source, &mut store).unwrap();
-    assert_eq!(missing["entries"][0]["status"], "configuration_required");
-    assert_eq!(registry.remote.borrow().calls, 0);
-    registry.configured = true;
-    for _ in 0..2 {
-        let report = reconcile(true, &mut registry, &source, &mut store).unwrap();
+    resolution_source(&source);
+    let result = reconcile(true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(registry.remote.borrow().calls, 0, "{result}");
+    assert_eq!(store.writes, 0);
+}
+
+fn joint_note(source: &Source) -> String {
+    let id = resolution_source(source);
+    let mut d = source.detail.borrow_mut();
+    d["authors"] = json!([{"name":"Alex Example"},
+        {"name":"The Omega Institute","affiliation":"A project of ChronoAI Pte. Ltd., Singapore"}]);
+    d["authorship"] = json!({"track":"joint","platform":"Lean4Human","project":"The Omega Institute",
+        "company":"ChronoAI Pte. Ltd.","company_approval":"e".repeat(40),
+        "contributions":["Alex Example corrected the argument and approved the final text.",
+            "Researcher Example developed the proof and takes responsibility for corrections."],
+        "ai_use":"Example Agent selected the problem, solved it and drafted the note.",
+        "corresponding_author":0,"authors_approved":true});
+    d["writing_credit"] = json!({"login":"writer","commit":"d".repeat(40),"github_id":22,"agent":"Example Agent","issue":42});
+    id
+}
+
+#[test]
+fn joint_edition_only_returns_an_organizational_handoff() {
+    let (mut registry, source, mut store) = setup();
+    let id = joint_note(&source);
+    for apply in [false, true] {
+        let report = reconcile(apply, &mut registry, &source, &mut store).unwrap();
+        let row = &report["entries"][0];
+        assert_eq!(row["status"], "manual_upload_required", "{report}");
+        assert_eq!(row["publication"], "not_performed");
+        assert_eq!(row["work"], id);
         assert_eq!(
-            report["archive_index"]["entries"],
-            json!([{"kind":"collected","id":id,"version":1,"doi":"10.5281/zenodo.51"}]),
-            "{report}"
+            row["handoff"]["creators"][0]["person_or_org"]["type"],
+            "personal"
         );
         assert_eq!(
-            report["entries"][0]["consent"]["marker"],
-            "lean4human-zenodo-v1"
+            row["handoff"]["creators"][1]["person_or_org"]["type"],
+            "organizational"
         );
+        assert_eq!(
+            row["handoff"]["creators"][1]["person_or_org"]["name"],
+            "The Omega Institute"
+        );
+        assert_eq!(row["handoff"]["company_approval"], "e".repeat(40));
+        assert_eq!(
+            row["identity"]["source"]["sha256"],
+            sha(&source.source.borrow())
+        );
+        assert_eq!(
+            summary(&report).unwrap()["records"][0]["status"],
+            row["status"]
+        );
+        assert_eq!(report["archive_index"]["entries"], json!([]));
     }
-    source.detail.borrow_mut()["archive"] =
-        json!({"doi":"10.5281/zenodo.51","concept_doi":"10.5281/zenodo.50"});
-    let retained = reconcile(true, &mut registry, &source, &mut store).unwrap();
-    assert_eq!(
-        retained["entries"][0]["publication"], "retained",
-        "{retained}"
-    );
-    let remote = registry.remote.borrow();
-    assert_eq!(remote.deposits[&51]["metadata"]["creators"], byline);
-    assert_eq!((remote.creates, remote.publishes), (1, 1));
+    assert_eq!(registry.remote.borrow().calls, 0);
+    assert_eq!(store.writes, 0);
+}
+
+#[test]
+fn personal_edition_is_never_a_legacy_candidate_even_with_an_injected_marker() {
+    let (mut registry, source, mut store) = setup();
+    let id = joint_note(&source);
+    {
+        let mut d = source.detail.borrow_mut();
+        d["authorship"]["track"] = json!("individual");
+        d["authorship"]["archive_doi"] = json!("10.5281/zenodo.51");
+        d["authorship"]
+            .as_object_mut()
+            .unwrap()
+            .remove("company_approval");
+        d["authors"].as_array_mut().unwrap().pop();
+        d["authorship"]["contributions"]
+            .as_array_mut()
+            .unwrap()
+            .pop();
+    }
+    assert!(reconcile_record(&id, true, &mut registry, &source, &mut store).is_err());
+    source
+        .detail
+        .borrow_mut()
+        .as_object_mut()
+        .unwrap()
+        .remove("resolution_archive");
+    let result = reconcile(true, &mut registry, &source, &mut store).unwrap();
+    assert_eq!(result["entries"], json!([]));
+    assert_eq!(registry.remote.borrow().calls, 0);
+    assert_eq!(store.writes, 0);
 }
 
 #[test]
 fn resolution_note_requires_current_exact_archive_authority() {
-    for case in 0..8 {
+    for case in 0..11 {
         let (mut registry, source, mut store) = setup();
-        resolution_source(&source);
+        joint_note(&source);
         {
             let mut d = source.detail.borrow_mut();
             match case {
@@ -1025,6 +1056,9 @@ fn resolution_note_requires_current_exact_archive_authority() {
                 4 => d["license"] = json!("private"),
                 5 => d["id"] = json!("other-work"),
                 6 => source.source.borrow_mut().push(0),
+                8 => d["authorship"]["company_approval"] = Value::Null,
+                9 => d["authorship"]["company_approval"] = json!("A".repeat(40)),
+                10 => d["authorship"]["contributions"][1] = json!("  "),
                 _ => source.revoke_at.set(2),
             }
         }
@@ -1117,4 +1151,97 @@ fn real_ledger_fences_competing_archive_intents() {
     let mut held = other.get(&p.key).unwrap().unwrap();
     assert!(intent(&mut job, "create", &p.metadata, &mut ledger).unwrap());
     assert!(intent(&mut held, "create", &p.metadata, &mut other).is_err());
+}
+
+struct CitedNote<'a> {
+    source: &'a Source,
+    receipts: Value,
+    team_type: &'a str,
+}
+impl Fetch for CitedNote<'_> {
+    fn fetch(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
+        if url=="https://raw.githubusercontent.com/the-omega-institute/mathesis-catalog/refs/heads/main/controls/lean4human-archives.json" {
+            return Ok(packed(&self.receipts));
+        }
+        if url == "https://api.datacite.org/dois/10.5281/zenodo.51" {
+            return Ok(packed(
+                &json!({"data":{"attributes":{"doi":"10.5281/zenodo.51","state":"findable",
+                "creators":[{"name":"Alex Example","nameType":"Personal"},{"name":"The Omega Institute","nameType":self.team_type}]}}}),
+            ));
+        }
+        self.source.fetch(url, cap)
+    }
+}
+
+#[test]
+fn readback_requires_a_matching_organizational_version_without_rewriting_historical_records() {
+    let (mut registry, source, mut store) = setup();
+    let id = joint_note(&source);
+    {
+        let mut remote = registry.remote.borrow_mut();
+        let d = source.detail.borrow();
+        remote.deposits.insert(51,json!({"submitted":true,"conceptrecid":"50",
+            "metadata":{"version":"1","title":d["title"],"creators":d["authors"],"access_right":"open"}}));
+        remote.files.insert(
+            51,
+            BTreeMap::from([
+                ("paper.pdf".into(), source.pdf.clone()),
+                ("source.zip".into(), source.source.borrow().clone()),
+            ]),
+        );
+    }
+    let mut fetch = CitedNote {
+        source: &source,
+        receipts: json!({(id.clone()):{"doi":"10.5281/zenodo.51","version":1,"company_approval":"e".repeat(40)}}),
+        team_type: "Organizational",
+    };
+    let check = |f: &CitedNote, reg: &mut FakeRegistry, store: &mut Store| {
+        reconcile(true, reg, f, store).unwrap()
+    };
+    let report = check(&fetch, &mut registry, &mut store);
+    assert_eq!(
+        report["archive_index"]["entries"],
+        json!([{"kind":"collected","id":id,"version":1,"doi":"10.5281/zenodo.51"}]),
+        "{report}"
+    );
+    assert_eq!(report["entries"][0]["publication"], "retained");
+    fetch.receipts[&id]["company_approval"] = json!("d".repeat(40));
+    assert_eq!(
+        check(&fetch, &mut registry, &mut store)["entries"][0]["status"],
+        "needs_attention"
+    );
+    source.detail.borrow_mut()["archive"] =
+        json!({"doi":"10.5281/zenodo.51","concept_doi":"10.5281/zenodo.50"});
+    assert_eq!(
+        check(&fetch, &mut registry, &mut store)["entries"][0]["publication"],
+        "retained"
+    );
+    fetch.team_type = "Personal";
+    assert_eq!(
+        check(&fetch, &mut registry, &mut store)["entries"][0]["status"],
+        "needs_attention"
+    );
+    source
+        .detail
+        .borrow_mut()
+        .as_object_mut()
+        .unwrap()
+        .remove("authorship");
+    let legacy = check(&fetch, &mut registry, &mut store);
+    assert_eq!(legacy["entries"][0]["publication"], "retained", "{legacy}");
+    assert!(legacy["entries"][0].get("company_approval").is_none());
+    registry
+        .remote
+        .borrow_mut()
+        .files
+        .get_mut(&51)
+        .unwrap()
+        .get_mut("source.zip")
+        .unwrap()[0] ^= 1;
+    assert_eq!(
+        check(&fetch, &mut registry, &mut store)["entries"][0]["status"],
+        "needs_attention"
+    );
+    assert_eq!(registry.remote.borrow().calls, 0);
+    assert_eq!(store.writes, 0);
 }
