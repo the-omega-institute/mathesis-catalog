@@ -5,6 +5,7 @@ use super::*;
 fn outcome(row: &Value) -> &str {
     match s(&row["status"]) {
         status @ ("planned"
+        | "manual_upload_required"
         | "verified"
         | "configuration_required"
         | "retry_required"
