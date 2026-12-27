@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-27T01:58:51.154936074Z`.
+Snapshot: `2026-12-27T04:54:00.611891502Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -481,7 +481,7 @@ Snapshot: `2026-12-27T01:58:51.154936074Z`.
 | [Refuting Peled et al.'s Section IV conjectures after Theorems 1 and 3, Eqs. (10) and (12): sharp fourth-order bounds without filter normal form](https://github.com/mathesis-papers/10.5281-zenodo.23920609-refuting-peled-et-al-s-section-iv-conjectures-after-theorems-1-and-3-eqs-10) | [2](https://github.com/mathesis-papers/10.5281-zenodo.23920609-refuting-peled-et-al-s-section-iv-conjectures-after-theorems-1-and-3-eqs-10/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.23920610) | en, zh | 0 / 0 / 0 | 7 no target yet |
 | [Strongly connected counterexamples to the even-radius q-kernel question of Penev, Stein and Trujillo-Negrete](https://github.com/mathesis-papers/10.5281-zenodo.25432020-strongly-connected-counterexamples-to-the-even-radius-q-kernel-question-of) | 2 | [DOI](https://doi.org/10.5281/zenodo.25432021) | en, zh | 0 / 0 / 0 | 4 no target yet |
 | [An invertible counterexample to Peng's zero-dimensional shadowing-extension question](https://github.com/mathesis-papers/10.5281-zenodo.24576185-an-invertible-counterexample-to-peng-s-zero-dimensional-shadowing-extension) | 2 | [DOI](https://doi.org/10.5281/zenodo.24576186) | en, zh | 0 / 0 / 0 | 8 no target yet |
-| [Exponential bit growth in fractal excitations: A proof of Perković and Placke’s observation](https://github.com/mathesis-papers/10.5281-zenodo.25670267-exponential-bit-growth-in-fractal-excitations-a-proof-of-perkovic-and) | 1 | Awaiting DOI | en, zh | 0 / 0 / 0 | 3 no target yet |
+| [Exponential bit growth in fractal excitations: A proof of Perković and Placke’s observation](https://github.com/mathesis-papers/10.5281-zenodo.25670267-exponential-bit-growth-in-fractal-excitations-a-proof-of-perkovic-and) | 1 | [DOI](https://doi.org/10.5281/zenodo.25670268) | en, zh | 0 / 0 / 0 | 3 no target yet |
 | [A three-arm answer to Pineda Montoya et al.'s weighted spinal-tree question from the Berman–Förster example](https://github.com/mathesis-papers/10.5281-zenodo.25416884-a-three-arm-answer-to-pineda-montoya-et-al-s-weighted-spinal-tree-question) | 3 | [DOI](https://doi.org/10.5281/zenodo.25416885) | en, zh | 0 / 0 / 0 | 3 no target yet |
 | [Join counts for trees formed by one-joining paths. Extending the Matthew-Eucaristo solution to the question of Pinzon, Pragel, Roberts, Marshall and Strain](https://github.com/mathesis-papers/10.5281-zenodo.25430330-join-counts-for-trees-formed-by-one-joining-paths-extending-the-matthew) | 2 | [DOI](https://doi.org/10.5281/zenodo.25430331) | en, zh | 0 / 0 / 0 | 5 no target yet |
 | [A sharp asymptotic for Polishchuk and Ryan's characteristic-two problem extending Ryan's quadratic bound](https://github.com/mathesis-papers/10.5281-zenodo.25441366-a-sharp-asymptotic-for-polishchuk-and-ryan-s-characteristic-two-problem) | 2 | [DOI](https://doi.org/10.5281/zenodo.25441367) | en, zh | 0 / 0 / 0 | 6 no target yet |
