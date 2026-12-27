@@ -87,6 +87,19 @@ fn texts(root: &Path) -> Result<BTreeMap<String, Value>> {
                 )?;
             }
         }
+        if let Some(citation) = entry.get("citation") {
+            fields += 1;
+            ensure(
+                object(citation)?.len() == 2,
+                "citation reading accepts only original_sha256 and replacement",
+            )?;
+            hash(&citation["original_sha256"])?;
+            let replacement = checked_text(&citation["replacement"], 2048)?;
+            ensure(
+                !super::plain_text::contains_formula(replacement),
+                "editorial citation still contains a formula",
+            )?;
+        }
         if let Some(review) = entry.get("review") {
             fields += 1;
             hash(&review["original_sha256"])?;
@@ -359,6 +372,31 @@ pub(super) fn reference(
     Ok(reference)
 }
 
+/// A reviewed rendering of the complete citation, bound to the exact source,
+/// Target and generated bibliography. The work record and reference location
+/// remain authoritative; a later pass selects saved original request bytes.
+fn display_citation(
+    row: &Value,
+    reference: &mut Value,
+    overrides: &BTreeMap<String, Value>,
+) -> Result<()> {
+    let Some(entry) = overrides
+        .get(s(&row["identity"]))
+        .map(|entry| &entry["text"])
+        .filter(|entry| entry.get("citation").is_some())
+    else {
+        return Ok(());
+    };
+    ensure(
+        entry["source_sha256"] == row["source"]["sha256"]
+            && entry["target_sha256"] == row["target"]["sha256"]
+            && entry["citation"]["original_sha256"] == text_pin(&[s(&reference["citation"])]),
+        "editorial citation no longer matches the original source, target or bibliography",
+    )?;
+    reference["citation"] = entry["citation"]["replacement"].clone();
+    Ok(())
+}
+
 pub(super) fn publication(
     row: &Value,
     source: &str,
@@ -379,7 +417,8 @@ pub(super) fn publication(
         }
     }
     let (value, credit) = display_text(row, value, overrides)?;
-    let reference = reference(row, source, source_url, authors, works)?;
+    let mut reference = reference(row, source, source_url, authors, works)?;
+    display_citation(row, &mut reference, overrides)?;
     let locator = &reference["locator"];
     let version = &row["version"];
     let content = json!({

@@ -231,7 +231,17 @@ receiver reads as plain text. An entry names the original `identity`, its
   `motivation`, a blank line, `contribution`) joined by one NUL byte;
 - `credit`: `en` plain-language text for `targetRegistration.priorCredit` and
   its `zh` counterpart for the source review, with `original_sha256` over the
-  curated `reading.en.credit` and `reading.zh.credit` joined by one NUL byte.
+  curated `reading.en.credit` and `reading.zh.credit` joined by one NUL byte;
+- `citation`: a `replacement` of at most 2048 UTF-8 bytes, with
+  `original_sha256` over the complete generated citation string (authors,
+  original paper title and version, with no trailing NUL). This is an explicit
+  reviewed rendering of formulas in the title as words, not a change to the
+  formal bibliographic title in `works.json` or the pinned preprint release.
+  Rust still verifies the work edition, archive and authors before applying it.
+  Only `references[0].citation` changes: the original source URL, quote line
+  links, localized locators, role and evidenced year remain exact. Stale
+  source, Target or citation pins hold the candidate. Previously saved
+  publication requests and their idempotency keys remain authoritative.
 
 Rust rejects a duplicate identity, an entry without a field and a replacement
 the receiver's scan reads as a formula. A replacement whose digests differ from
