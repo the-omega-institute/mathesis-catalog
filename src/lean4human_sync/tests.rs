@@ -1,6 +1,9 @@
 use super::*;
 use std::collections::{BTreeSet, VecDeque};
 
+#[path = "citation_tests.rs"]
+mod citation_tests;
+
 const SUBJECT: &str = "mathesis-machine-fixture";
 
 #[test]
