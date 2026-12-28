@@ -684,12 +684,7 @@ pub fn prepare_with_archive_reports(
         )?;
         let path = output.join("catalog/archive-discovery-index.json");
         let current_index = read(&path)?;
-        let previous = match http.json(
-            &format!(
-                "https://raw.githubusercontent.com/{ORG}/catalog/main/archive-discovery-index.json"
-            ),
-            8 * 1024 * 1024,
-        ) {
+        let previous = match crate::github::staging::index(&http, "archive-discovery-index.json") {
             Ok(previous) => previous,
             Err(Error::Http { status: 404, .. }) => {
                 json!({"schema":"mathesis.archive-index.v1","entries":[]})
@@ -727,12 +722,7 @@ pub fn prepare_with_archive_reports(
         let report = read(path)?;
         let index = crate::archive::preprints::verified_index(&report, &http)?;
         crate::archive::preprints::join_stage(stage, &index)?;
-        let previous = match http.json(
-            &format!(
-                "https://raw.githubusercontent.com/{ORG}/catalog/main/preprint-archive-index.json"
-            ),
-            8 * 1024 * 1024,
-        ) {
+        let previous = match crate::github::staging::index(&http, "preprint-archive-index.json") {
             Ok(v) => v,
             Err(Error::Http { status: 404, .. }) => {
                 json!({"schema":"mathesis.preprint-archive-index.v1","entries":[]})

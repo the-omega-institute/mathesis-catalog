@@ -28,6 +28,15 @@ Each source token covers only its own installation. Core source renewal uses
 `MATHESIS_CORE_SOURCE_APP_*`, never the paper App identity. Dry-run skips both
 mints and receives empty source App inputs, with no renewal or publication authority.
 
+After the raw host exhausts its GET retries with HTTP 503, staging can read
+the two existing archive indexes on Catalog's `main` and immutable historical
+alias PDFs through GitHub Contents at the same repository, path and ref.
+This uses the existing Core source reader for Catalog and public access for PDFs.
+The reader checks the file path, type, encoding, size and Git blob before the
+usual index reconciliation or historical PDF checks. An unavailable or invalid
+alternate response stops staging. Only a direct raw 404 retains the original
+missing-index behavior.
+
 The publication write token is minted **after** staging succeeds. By default it
 requests administration, contents, pull-requests, pages and workflows write;
 metadata read is implicit and issue creation is disabled. Only installations

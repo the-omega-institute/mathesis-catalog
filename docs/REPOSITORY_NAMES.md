@@ -116,7 +116,10 @@ be silently replaced. Each observed rename also retains `original_alias_pdf`,
 bound to the original receipt and immutable Git revision. Ordinary publisher
 staging fetches these PDFs through the admitted current repository name, checks
 their byte lengths, SHA-256 hashes and Git blob identities, and restores the
-historical aliases before sealing. Ordinary public readback checks each original
+historical aliases before sealing. If the raw endpoint still returns HTTP 503
+after retries, staging requests the same repository's `paper.pdf` at that
+exact commit through GitHub Contents. The same three checks apply before
+writing the alias. Ordinary public readback checks each original
 alias PDF as well as the current edition. Archive files are not redownloaded for
 alias staging; DOI verification remains an independent migration admission gate.
 Enrolled proof identities retain their separate owning

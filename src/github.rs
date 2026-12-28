@@ -21,6 +21,8 @@ mod http_read_tests;
 pub(crate) mod ledger_tests;
 mod publication_reads;
 pub mod routing;
+#[cfg(feature = "pipeline")]
+pub(crate) mod staging;
 pub const ORG: &str = "mathesis-papers";
 pub const SITE: &str = "https://papers.trureturing.org";
 pub const APP: &str = "https://mathesis-omega-research.apps.chrono-ai.fun";
@@ -1597,6 +1599,18 @@ impl Github {
             .transpose()
     }
 }
+fn checked_contents(value: &Value, path: &str) -> Result<Vec<u8>> {
+    ensure(
+        value["type"] == "file" && value["encoding"] == "base64" && value["path"] == path,
+        "GitHub path response differs from requested file",
+    )?;
+    let bytes = unb64(s(&value["content"]))?;
+    ensure(
+        value["sha"] == blob_sha(&bytes) && value["size"].as_u64() == Some(bytes.len() as u64),
+        "GitHub path blob identity differs",
+    )?;
+    Ok(bytes)
+}
 impl Api for Github {
     fn file_blob(&mut self, name: &str, path: &str) -> Result<Option<(String, Vec<u8>)>> {
         safe_path(path)?;
@@ -1610,15 +1624,7 @@ impl Api for Github {
         else {
             return Ok(None);
         };
-        ensure(
-            value["type"] == "file" && value["encoding"] == "base64" && value["path"] == path,
-            "GitHub path response differs from requested file",
-        )?;
-        let bytes = unb64(s(&value["content"]))?;
-        ensure(
-            value["sha"] == blob_sha(&bytes) && value["size"].as_u64() == Some(bytes.len() as u64),
-            "GitHub path blob identity differs",
-        )?;
+        let bytes = checked_contents(&value, path)?;
         Ok(Some((s(&value["sha"]).to_owned(), bytes)))
     }
     fn publisher_app_actor(&mut self) -> Result<u64> {
