@@ -162,6 +162,15 @@ fn two_data_only_catalog_cycles_preserve_original_paper_bytes_without_a_second_r
             "works.json",
             "repositories.json",
             "materials/work/materials.json",
+            "src/archive.rs",
+            "src/paper_pipeline/onprem.rs",
+            "src/lean4human_sync/results/tests.rs",
+            "docs/PAPER_PIPELINE.md",
+            "docs/PUBLISHER.md",
+            "docs/RUST_CONTROLS.md",
+            ".github/display-monitor.json",
+            ".github/workflows/display-monitor.yml",
+            "resources/paper-pipeline.md",
             "lean4human-editorial-titles.json",
             "lean4human-editorial-text.json",
         ] {
@@ -229,6 +238,11 @@ fn reviewed_inputs_are_not_publisher_outputs_or_executable_exceptions() {
         "lean4human-editorial-text.json",
         "lean4human-editorial-titles.json",
         "prepared-batch/another-paper-1.json",
+        "src/cli/publisher_health.rs",
+        ".github/workflows/display-monitor.yml",
+        "resources/paper-pipeline.md",
+        "src/whole_paper.rs",
+        "src/paper_pipeline/whole/publication.rs",
     ] {
         assert!(!crate::publisher::catalog_managed(path));
         assert!(pipeline_data(path, "blob", "100644"));
@@ -244,6 +258,18 @@ fn real_source_control_contract_and_mode_changes_cannot_retain_an_old_pin() {
     let compiled = env!("MATHESIS_CATALOG_CONTROL_REVISION");
     for path in [
         "src/pages.rs",
+        "src/lib.rs",
+        "src/common.rs",
+        "src/github/app.rs",
+        "src/new_pipeline.rs",
+        ".github/workflows/publish.yml",
+        ".github/new-config.json",
+        "resources/whole-paper-v2.md",
+        "src/cli/unknown.toml",
+        "src/publisher/unknown.sh",
+        "src/publisher.rs.bak",
+        "src/publisher_extra.rs",
+        "controls/collection-pages.yml",
         "publisher.json",
         "contracts/input.json",
         "resources/policy.txt",
@@ -429,6 +455,13 @@ fn one_apply_caches_actual_compiled_source_and_only_three_prior_revisions() {
     assert_eq!(
         api.reads
             .iter()
+            .filter(|path| path.contains("/git/blobs/"))
+            .count(),
+        4
+    );
+    assert_eq!(
+        api.reads
+            .iter()
             .filter(|path| path.ends_with(&format!("/commits/{compiled}")))
             .count(),
         1
@@ -557,6 +590,11 @@ fn actual_historical_catalog_git_objects_retain_the_same_client_across_two_data_
         // Original Nadler lock and the two publisher checkouts in #366.
         (nadler, "4d73b6e5fd36cba37b6df8536b206c3989be1c42"),
         (nadler, "c916966533948b5db96253cee4b1f914cbb8bd2e"),
+        // #536 and #537 only touch archive / result handling and generated outputs.
+        (
+            "b8f05dbd8a976a7cf2319e067010b4c5ecf73113",
+            "1e997c9eb75e7a2d3064106d459bc6ee6bfbdd5d",
+        ),
     ] {
         let original = lock(previous);
         let mut api = ReadOnly {

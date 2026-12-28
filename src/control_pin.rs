@@ -72,18 +72,53 @@ fn tree_hash(children: &[(String, String, String, String)]) -> Result<String> {
     Ok(format!("{:x}", hash.finalize()))
 }
 
+// Keep this allowlist narrow. In particular, neither shared GitHub code nor
+// newly added top-level modules are implied to be pipeline-only.
+fn pipeline_module(path: &str) -> bool {
+    let Some(stem) = path
+        .strip_prefix("src/")
+        .and_then(|p| p.strip_suffix(".rs"))
+    else {
+        return false;
+    };
+    let module = stem.split('/').next().unwrap_or_default();
+    matches!(
+        module,
+        "archive"
+            | "cli"
+            | "control_pin"
+            | "lean4human_delivery"
+            | "lean4human_sync"
+            | "paper_pipeline"
+            | "paper_targets"
+            | "publisher"
+            | "whole_paper"
+    ) && stem.split('/').all(|part| {
+        !part.is_empty() && part.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+    })
+}
+
 // The minimal deploy-pages build omits the pipeline feature. These reviewed
 // inputs belong to the pipeline, never to the publisher's writable outputs.
 fn pipeline_data(path: &str, kind: &str, mode: &str) -> bool {
     kind == "blob"
         && mode == "100644"
-        && (matches!(
-            path,
-            "lean4human-editorial-titles.json" | "lean4human-editorial-text.json"
-        ) || path.split_once('/').is_some_and(|(dir, file)| {
-            dir == crate::paper_pipeline::whole::publication::bank::DIR
-                && matches(r"^[a-z0-9]+(-[a-z0-9]+)*\.json$", file)
-        }))
+        && (pipeline_module(path)
+            || matches!(
+                path,
+                "lean4human-editorial-titles.json"
+                    | "lean4human-editorial-text.json"
+                    | ".github/display-monitor.json"
+                    | ".github/workflows/display-monitor.yml"
+                    | "resources/paper-pipeline.md"
+                    | "docs/PAPER_PIPELINE.md"
+                    | "docs/PUBLISHER.md"
+                    | "docs/RUST_CONTROLS.md"
+            )
+            || path.split_once('/').is_some_and(|(dir, file)| {
+                dir == crate::paper_pipeline::whole::publication::bank::DIR
+                    && matches(r"^[a-z0-9]+(-[a-z0-9]+)*\.json$", file)
+            }))
 }
 
 fn identity(value: &Value, expected: &str) -> Result<Identity> {
@@ -211,6 +246,7 @@ fn read_identity(api: &mut dyn Api, revision: &str) -> Result<Identity> {
 
 #[derive(Default)]
 pub struct Retention {
+    locks: BTreeMap<String, Vec<u8>>,
     compiled: Option<Arc<Identity>>,
     old: BTreeMap<String, Arc<Identity>>,
     order: VecDeque<String>,
@@ -259,10 +295,24 @@ impl Retention {
         if entry["type"] != "blob" || entry["mode"] != "100644" {
             return Ok(false);
         }
-        let bytes = api.blob(repo, entry)?;
+        // The live tree of each paper must independently name these exact
+        // bytes. Never cache by repository name or presume an unchanged ref.
+        let oid = s(&entry["sha"]);
+        let bytes = if let Some(bytes) = self.locks.get(oid) {
+            bytes.clone()
+        } else {
+            let bytes = api.blob(repo, entry)?;
+            ensure(blob_sha(&bytes) == oid, "Pages lock differs from Git tree")?;
+            bytes
+        };
         let Ok(previous) = pin(&bytes) else {
             return Ok(false);
         };
+        if self.locks.len() < CACHE_OLD + 1 {
+            self.locks
+                .entry(oid.into())
+                .or_insert_with(|| bytes.clone());
+        }
         let same = if previous == compiled {
             true
         } else {
