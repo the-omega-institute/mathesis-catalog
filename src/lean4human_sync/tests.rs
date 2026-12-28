@@ -1725,7 +1725,7 @@ fn bibliography_uses_the_checked_quote_lines_and_holds_a_different_edition() {
     let excerpt = "αβ\nTheorem\n";
     let start = "Title\n".len();
     row["source"]["locator"] = json!(format!(
-        "quote_1: bytes {start}..{} sha256 {}",
+        "same-side: bytes {start}..{} sha256 {}",
         start + excerpt.len(),
         sha(excerpt.as_bytes())
     ));
