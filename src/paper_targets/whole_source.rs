@@ -32,7 +32,7 @@ impl PublishedSources {
         staged: Option<(&Value, &Path)>,
         direct_root: Option<&Path>,
         requested: &str,
-    ) -> Result<Value> {
+    ) -> Result<(Value, Vec<u8>)> {
         let info = location::source_repository(&self.http, requested)?;
         let current = s(&info["full_name"]);
         let branch = s(&info["default_branch"]);
@@ -426,10 +426,18 @@ impl PublishedSources {
             &crate::paper_pipeline::resources(),
         )?)?;
         run["published_source"] = crate::paper_pipeline::reconcile::source_identity(candidate)?;
-        Ok(run)
+        Ok((run, archive_bytes))
     }
 
     pub(crate) fn direct_plan(root: &Path, config: Value, requested: &str) -> Result<Value> {
+        Ok(Self::direct_edition(root, config, requested)?.0)
+    }
+
+    pub(crate) fn direct_edition(
+        root: &Path,
+        config: Value,
+        requested: &str,
+    ) -> Result<(Value, Vec<u8>)> {
         Self::new(Path::new(""), config, Http::new()?)?.plan_source_first(
             None,
             Some(root),
@@ -951,7 +959,9 @@ impl Sources for PublishedSources {
         )
         .ok_or_else(|| Error::Dependency("published repository association missing".into()))?;
         if self.source_first {
-            return self.plan_source_first(Some((candidate, &archive)), None, &requested);
+            return Ok(self
+                .plan_source_first(Some((candidate, &archive)), None, &requested)?
+                .0);
         }
         let (origin, registry, head) = self.installed(&requested, true)?;
         let checkout = self.checkout(origin.current(), &head)?;

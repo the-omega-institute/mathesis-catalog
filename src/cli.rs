@@ -122,6 +122,18 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
     let command = raw.remove(0);
     let args = Args::parse(raw)?;
     match command.as_str() {
+        "onprem" => {
+            let options = paper_pipeline::onprem::Options {
+                root: &args.root()?,
+                runtime: &args.path("runtime")?,
+                worker: &args.path("worker")?,
+            };
+            match args.action()? {
+                "prepare" if !args.flag("apply") => print(&options.check(args.get("work")?)?),
+                "next" => print(&options.next(&args.path("workspace")?, args.flag("apply"))?),
+                _ => Err(Error::Invalid("expected onprem prepare or next".into())),
+            }
+        }
         "resolution-notes" => {
             ensure(args.action()? == "receive", "use resolution-notes receive")?;
             print(&crate::resolution_notes::receive(
