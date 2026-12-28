@@ -197,11 +197,67 @@ fn ours(row: &Value) -> bool {
 }
 
 fn active(row: &Value) -> bool {
-    ours(row)
-        && matches!(
-            s(&row["phase"]),
-            "awaiting_preparation" | "awaiting_audit" | "awaiting_candidate_intake"
-        )
+    ours(row) && pending(row)
+}
+
+fn pending(row: &Value) -> bool {
+    matches!(
+        s(&row["phase"]),
+        "awaiting_preparation" | "awaiting_audit" | "awaiting_candidate_intake"
+    )
+}
+
+/// Only select a correction *through* its verified public source. The
+/// original operation, its rejection and any audit stay on the private host.
+/// Selection is read-only. The owning revision gate replays the exact evidence
+/// before activation and again before admission.
+fn correction<'a>(root: &'a Value, jobs: &'a [Value]) -> Result<Option<&'a Value>> {
+    if !ours(root) || !root["plan"]["revision"].is_null() {
+        return Ok(None);
+    }
+    let mut row = root;
+    for depth in 0..=2 {
+        if depth > 0 && pending(row) {
+            return Ok(Some(row));
+        }
+        if depth == 2
+            || !row["active_child"].is_null()
+            || !row["children"].as_array().is_some_and(Vec::is_empty)
+        {
+            return Ok(None);
+        }
+        let mechanical = depth == 0
+            && row["phase"] == "needs_repair"
+            && row["last_error"]["uncertain"] == false
+            && row["proposal_sha256"].is_null()
+            && matches!(arr(&row["operations"]),[op] if op["stage"]=="whole-paper-proposal"
+                && op["phase"]=="awaiting_review" && op["cleanup_complete"]==true && op["local_receipt"].is_object());
+        let audit = row["phase"] == "requires_source_revision"
+            && (depth == 0 || row["plan"]["revision"]["mechanical_rejection"].is_object());
+        if !mechanical && !audit {
+            return Ok(None);
+        }
+        if row["preparation_revision"].is_null() {
+            return Ok(Some(row));
+        }
+        let key = &row["preparation_revision"]["key"];
+        let child = jobs
+            .iter()
+            .find(|candidate| candidate["key"] == *key && key.is_string())
+            .ok_or_else(|| {
+                Error::Dependency("selected correction missing; preserve original source".into())
+            })?;
+        ensure(
+            child["kind"] == whole::KIND
+                && child["execution_backend"] == "local-codex"
+                && child["execution_workspace"] == "local"
+                && child["published_source"] == root["published_source"]
+                && child["plan"]["revision"]["parent"]["key"] == row["key"],
+            "selected correction is not the original local source",
+        )?;
+        row = child;
+    }
+    Ok(None)
 }
 
 fn covered(row: &Value, source: &Value) -> bool {
@@ -278,7 +334,15 @@ impl Options<'_> {
             cleanup(workdir, &originals, &mut ledger)?;
         }
         let keys = candidates(self.root, &originals)?;
-        let open = originals.iter().find(|r| active(r));
+        let mut open = originals.iter().find(|r| active(r)).map(|r| (r, r));
+        if open.is_none() {
+            for root in &originals {
+                if let Some(row) = correction(root, &originals)? {
+                    open = Some((root, row));
+                    break;
+                }
+            }
+        }
         let slots = local_slots(&originals)?;
         if !apply || (open.is_none() && (keys.is_empty() || slots == 0)) {
             return Ok(
@@ -286,15 +350,16 @@ impl Options<'_> {
                 "pending":keys.len(),"next":keys.first(),"resume":open.is_some(),"slots":slots,"provider_calls":0}),
             );
         }
-        let mut run = if let Some(saved) = open {
+        let mut run = if let Some((_, saved)) = open {
             let row = ledger
                 .get(s(&saved["key"]))?
                 .ok_or_else(|| Error::Conflict("missing original preparation".into()))?;
-            ensure(
-                &row == saved && active(&row),
-                "original preparation advanced",
-            )?;
-            row
+            ensure(&row == saved, "original preparation advanced")?;
+            if pending(&row) {
+                row
+            } else {
+                whole::revise(&row, &mut ledger)?
+            }
         } else {
             let mut fresh = None;
             for key in keys.iter().take(3) {
@@ -324,7 +389,20 @@ impl Options<'_> {
                 .as_ref()
                 .ok_or_else(|| Error::Invalid("not source-first".into()))?,
         )?;
-        ensure(ours(&run) && plan.revision.is_none(), "foreign preparation")?;
+        let receipt =
+            open.map_or_else(|| run["onprem"].clone(), |(root, _)| root["onprem"].clone());
+        if plan.revision.is_some() {
+            ensure(
+                open.is_some()
+                    && run["execution_backend"] == "local-codex"
+                    && run["execution_workspace"] == "local"
+                    && receipt["source"] == run["published_source"],
+                "foreign preparation revision",
+            )?;
+            whole::activate_revision(&mut run, &mut ledger)?;
+        } else {
+            ensure(ours(&run), "foreign preparation")?;
+        }
         let http = Http::new()?;
         let mut gated = reconcile::Admissions {
             store: &mut ledger,
@@ -347,7 +425,7 @@ impl Options<'_> {
         cleanup(workdir, &refreshed, &mut ledger)?;
         Ok(
             json!({"status":outcome.state,"key":outcome.key,"source":run["published_source"],
-            "job":run["onprem"]["job"],"children":arr(&run["children"]).len(),"proof_credit":false}),
+            "job":receipt["job"],"children":arr(&run["children"]).len(),"proof_credit":false}),
         )
     }
 }
@@ -414,6 +492,51 @@ fn cleanup(root: &Path, jobs: &[Value], ledger: &mut Ledger<'_>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_completed_original_rejections_and_their_fenced_corrections_are_selected() {
+        let mut parent = json!({"kind":whole::KIND,"execution_backend":"local-codex","execution_workspace":"local",
+            "phase":"needs_repair","key":"p","published_source":{"work":"w"},"children":[],
+            "onprem":{"schema":"mathesis.onprem-verified.v1","plan":"p","source":{"work":"w"}},
+            "last_error":{"uncertain":false},"operations":[{"stage":"whole-paper-proposal","phase":"awaiting_review",
+            "cleanup_complete":true,"local_receipt":{"thread_id":"original"}}]});
+        assert_eq!(correction(&parent, &[]).unwrap(), Some(&parent));
+        for key in ["local_receipt", "cleanup_complete"] {
+            let mut invalid = parent.clone();
+            invalid["operations"][0][key] = Value::Null;
+            assert!(correction(&invalid, &[]).unwrap().is_none());
+        }
+        let mut uncertain = parent.clone();
+        uncertain["last_error"]["uncertain"] = json!(true);
+        assert!(correction(&uncertain, &[]).unwrap().is_none());
+        parent["preparation_revision"] = json!({"key":"c"});
+        assert!(correction(&parent, &[]).is_err());
+        let mut child = parent.clone();
+        child["key"] = json!("c");
+        child["plan"] = json!({"revision":{"parent":{"key":"p"},"mechanical_rejection":{}}});
+        child["onprem"] = Value::Null;
+        child["preparation_revision"] = Value::Null;
+        assert!(correction(&parent, std::slice::from_ref(&child))
+            .unwrap()
+            .is_none());
+        for phase in [
+            "awaiting_preparation",
+            "awaiting_audit",
+            "requires_source_revision",
+        ] {
+            child["phase"] = json!(phase);
+            assert_eq!(
+                correction(&parent, std::slice::from_ref(&child)).unwrap(),
+                Some(&child)
+            );
+        }
+        child["phase"] = json!("prepared");
+        assert!(correction(&parent, std::slice::from_ref(&child))
+            .unwrap()
+            .is_none());
+        child["execution_backend"] = json!("cma");
+        assert!(correction(&parent, &[child]).is_err());
+    }
 
     #[test]
     fn local_capacity_counts_uncertain_and_local_operations_but_not_known_remote_work() {
