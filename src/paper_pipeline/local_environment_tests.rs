@@ -83,6 +83,40 @@ impl Checkpoints for LoseTerminal<'_> {
 
 fn exercise(root: &Path) {
     let expected_runtime = runtime(root);
+    for partial in [false, true] {
+        let case = root.join(if partial {
+            "deadline-partial"
+        } else {
+            "deadline-empty"
+        });
+        let mut store = Rehearsal::open(&case).unwrap();
+        let mut op = intent_tests::original_intent(true, false);
+        op.as_object_mut().unwrap().remove("local_receipt");
+        store.create(&op).unwrap();
+        let key = s(&op["key"]).to_owned();
+        let dir = case.join(&key);
+        assert!(matches!(
+            local_codex(&mut op, &mut store, &case, 2),
+            Err(Error::Uncertain(_))
+        ));
+        let saved = store.get(&key).unwrap().unwrap();
+        assert_eq!(
+            saved["phase"],
+            if partial {
+                "authoring"
+            } else {
+                "needs_attention"
+            }
+        );
+        assert_eq!(saved["local_timeout"].is_object(), !partial);
+        assert!(saved["local_receipt"].is_null() && saved["output_saved"].is_null());
+        assert_eq!(dir.join("response.json").exists(), partial);
+        assert!(matches!(
+            intent_tests::ordinary_stage(true, false, &mut store, &case, None),
+            Err(Error::Uncertain(_))
+        ));
+        assert_eq!(fs::read(dir.join("launches")).unwrap(), b"launch\n");
+    }
     for whole in [false, true] {
         for audit in [false, true] {
             let case = root.join(format!("work-{whole}-{audit}"));
@@ -296,6 +330,15 @@ while [ "$1" != '--output-last-message' ]; do shift; done
 shift
 output=$1
 cat > prompt.txt
+case "$output" in
+  */deadline-*/*/response.json)
+    printf 'launch\n' >> launches
+    printf '%s\n' '{"type":"thread.started","thread_id":"fixture"}' '{"type":"turn.started"}'
+    : > "$output"
+    case "$output" in */deadline-partial/*) printf 'partial' > "$output" ;; esac
+    exec sleep 20
+    ;;
+esac
 printf 'Original opaque output bytes.\n' > "$output"
 printf '%s\n' '{"type":"thread.started","thread_id":"original-thread","opaque":{"z":2,"a":1}}' '{"type":"turn.completed"}'
 printf 'Original opaque stderr.\n' >&2

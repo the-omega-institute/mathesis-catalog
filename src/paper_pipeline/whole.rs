@@ -14,6 +14,10 @@ mod revision;
 pub use export::export;
 pub use revision::{activate_revision, revise};
 
+pub(super) fn check_revision(run: &Value, store: &mut dyn Checkpoints) -> Result<()> {
+    revision::gate(run, store)
+}
+
 pub fn resources() -> Result<Value> {
     source::resources(&super::resources())
 }
