@@ -204,6 +204,85 @@ fn pending(row: &Value) -> bool {
     matches!(
         s(&row["phase"]),
         "awaiting_preparation" | "awaiting_audit" | "awaiting_candidate_intake"
+    ) || refused_launch(row).is_some()
+}
+
+// A definite ref refusal can occur between reserving capacity and saving
+// local_started. The parent summary is a selector only, never launch authority.
+fn refused_launch(row: &Value) -> Option<Stage> {
+    if row["phase"] != "needs_repair"
+        || row["last_error"]["uncertain"] != false
+        || row["last_error"]["message"] != crate::github::CHECKPOINT_CONFLICT
+        || !row["preparation_revision"].is_null()
+        || !row["active_child"].is_null()
+        || !row["children"].as_array().is_some_and(Vec::is_empty)
+    {
+        return None;
+    }
+    match arr(&row["operations"]) {
+        [p] if p["stage"] == "whole-paper-proposal" && p["phase"] == "intent" => {
+            Some(Stage::Proposal)
+        }
+        [p, a]
+            if p["stage"] == "whole-paper-proposal"
+                && p["phase"] == "awaiting_review"
+                && p["cleanup_complete"] == true
+                && p["local_receipt"].is_object()
+                && a["stage"] == "whole-paper-audit"
+                && a["phase"] == "intent" =>
+        {
+            Some(Stage::Audit)
+        }
+        _ => None,
+    }
+}
+
+fn verify_unstarted(
+    run: &Value,
+    plan: &Plan,
+    stage: Stage,
+    store: &mut dyn Checkpoints,
+    work: &Path,
+) -> Result<()> {
+    let proposal = if stage == Stage::Audit {
+        let key = whole_paper::operation_key(plan, Stage::Proposal);
+        let bytes = store
+            .bytes(&format!("paper-sources/{key}/whole-paper-proposal.json"))?
+            .ok_or_else(|| Error::Dependency("missing original proposal".into()))?;
+        ensure(
+            run["proposal_sha256"] == sha(&bytes),
+            "original proposal changed",
+        )?;
+        Some(bytes)
+    } else {
+        None
+    };
+    let expected = whole_paper::operation(
+        plan,
+        stage,
+        proposal.as_deref(),
+        "local-codex",
+        "local",
+        provider::ORIGIN,
+    )?;
+    let key = s(&expected["key"]);
+    let dir = work.join(key);
+    let stage_name = s(&expected["identity"]["stage"]);
+    ensure(
+        arr(&run["operations"])
+            .last()
+            .is_some_and(|op| op["key"] == key)
+            && store.get(key)?.as_ref() == Some(&expected)
+            && store.bytes(&output_path(&expected, stage_name))?.is_none()
+            && store
+                .bytes(&format!("paper-sources/{key}/events.jsonl"))?
+                .is_none()
+            && store
+                .bytes(&format!("paper-sources/{key}/stderr.log"))?
+                .is_none()
+            && !dir.is_symlink()
+            && (!dir.try_exists()? || fs::read_dir(dir)?.next().is_none()),
+        "local intent changed or has launch evidence; preserve the original operation",
     )
 }
 
@@ -384,11 +463,11 @@ impl Options<'_> {
             created
         };
         let plan = whole::saved_plan(&run)?;
-        public(
-            plan.source_preparation
-                .as_ref()
-                .ok_or_else(|| Error::Invalid("not source-first".into()))?,
-        )?;
+        let edition = plan
+            .source_preparation
+            .as_ref()
+            .ok_or_else(|| Error::Invalid("not source-first".into()))?;
+        public(edition)?;
         let receipt =
             open.map_or_else(|| run["onprem"].clone(), |(root, _)| root["onprem"].clone());
         if plan.revision.is_some() {
@@ -404,10 +483,22 @@ impl Options<'_> {
             ensure(ours(&run), "foreign preparation")?;
         }
         let http = Http::new()?;
+        let recovery = refused_launch(&run);
+        if let Some(stage) = recovery {
+            verify_unstarted(&run, &plan, stage, &mut ledger, workdir)?;
+            ensure(
+                reconcile::source_identity(&edition.work)? == run["published_source"]
+                    && whole::publication::current_source(&edition.work, &http)?.is_some()
+                    && ledger.get(s(&run["key"]))?.as_ref() == Some(&run),
+                "original edition or local preparation moved during recovery",
+            )?;
+        }
         let mut gated = reconcile::Admissions {
             store: &mut ledger,
             public: &http,
-            enabled: true,
+            // No new admission during recovery, even if the held intent
+            // disappears. A later tick can admit the next independent stage.
+            enabled: recovery.is_none(),
         };
         let execution = Execution {
             backend: "local-codex",
@@ -494,6 +585,80 @@ mod tests {
     use super::*;
 
     #[test]
+    fn rejected_launch_requires_exact_untouched_reservation() {
+        let root = tempfile::tempdir().unwrap();
+        let work = root.path();
+        let mut store = Rehearsal::open(&work.join("checkpoints")).unwrap();
+        let plan = whole_paper::tests::source_first_fixture_in("mathesis-papers/example");
+        let op = whole_paper::operation(
+            &plan,
+            Stage::Proposal,
+            None,
+            "local-codex",
+            "local",
+            provider::ORIGIN,
+        )
+        .unwrap();
+        let key = s(&op["key"]);
+        let row = json!({"phase":"needs_repair","children":[],
+            "last_error":{"uncertain":false,"message":crate::github::CHECKPOINT_CONFLICT},
+            "operations":[{"stage":"whole-paper-proposal","phase":"intent","key":key}]});
+        assert!(pending(&row));
+        let mut audit = row.clone();
+        audit["operations"] = json!([
+            {"stage":"whole-paper-proposal","phase":"awaiting_review","cleanup_complete":true,"local_receipt":{}},
+            {"stage":"whole-paper-audit","phase":"intent"}]);
+        assert_eq!(refused_launch(&audit), Some(Stage::Audit));
+        assert!(verify_unstarted(&audit, &plan, Stage::Audit, &mut store, work).is_err());
+        audit["operations"][0]["cleanup_complete"] = json!(false);
+        assert!(refused_launch(&audit).is_none());
+        for value in [
+            json!("authoring"),
+            json!("awaiting_review"),
+            json!("provider_uncertain"),
+        ] {
+            let mut changed = row.clone();
+            changed["operations"][0]["phase"] = value;
+            assert!(!pending(&changed));
+        }
+        for error in [
+            json!({"uncertain":true,"message":crate::github::CHECKPOINT_CONFLICT}),
+            json!({"uncertain":false,"message":"other rejection"}),
+        ] {
+            let mut changed = row.clone();
+            changed["last_error"] = error;
+            assert!(!pending(&changed));
+        }
+        let verify =
+            |store: &mut Rehearsal| verify_unstarted(&row, &plan, Stage::Proposal, store, work);
+        assert!(verify(&mut store).is_err());
+        store.create(&op).unwrap();
+        verify(&mut store).unwrap();
+        for (field, value) in [
+            ("local_started", json!(true)),
+            ("local_pid", json!(1)),
+            ("execution_backend", json!("cma")),
+            ("output_saved", json!(true)),
+        ] {
+            let mut changed = op.clone();
+            changed[field] = value;
+            store.save(&changed).unwrap();
+            assert!(verify(&mut store).is_err());
+        }
+        store.save(&op).unwrap();
+        fs::create_dir(work.join(key)).unwrap();
+        verify(&mut store).unwrap();
+        let label = format!("paper-sources/{key}/events.jsonl");
+        store.preserve(&op, &label, b"observed").unwrap();
+        assert!(verify(&mut store).is_err());
+        fs::remove_file(work.join("checkpoints").join(label)).unwrap();
+        verify(&mut store).unwrap();
+        fs::write(work.join(key).join("events.jsonl"), b"").unwrap();
+        assert!(verify(&mut store).is_err());
+        assert_eq!(store.jobs().unwrap(), vec![op]);
+    }
+
+    #[test]
     fn only_completed_original_rejections_and_their_fenced_corrections_are_selected() {
         let mut parent = json!({"kind":whole::KIND,"execution_backend":"local-codex","execution_workspace":"local",
             "phase":"needs_repair","key":"p","published_source":{"work":"w"},"children":[],
@@ -516,6 +681,13 @@ mod tests {
         child["plan"] = json!({"revision":{"parent":{"key":"p"},"mechanical_rejection":{}}});
         child["onprem"] = Value::Null;
         child["preparation_revision"] = Value::Null;
+        let mut refused = child.clone();
+        refused["last_error"]["message"] = json!(crate::github::CHECKPOINT_CONFLICT);
+        refused["operations"] = json!([{"stage":"whole-paper-proposal","phase":"intent"}]);
+        assert_eq!(
+            correction(&parent, std::slice::from_ref(&refused)).unwrap(),
+            Some(&refused)
+        );
         assert!(correction(&parent, std::slice::from_ref(&child))
             .unwrap()
             .is_none());
