@@ -1266,3 +1266,10 @@ and supply exact quotes, and every candidate still needs a conclusion stated
 explicitly in the source. The host keeps the rejected bytes, reuses a prior
 child even after an interrupted link, and checks the same packet size limit
 before creating the single correction.
+
+A definite Git ref refusal can race with the transition from a reserved
+local intent to a started process. A later tick can resume the same intent
+only after rebuilding the exact request, checking the current public source,
+re-reading the parent and confirming absence of local and remote launch
+evidence. The original conditional start write still has to win. This tick
+cannot admit a new operation. Uncertain launches remain held for investigation.

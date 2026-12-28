@@ -154,7 +154,7 @@ fn refresh(
                         Scope::StatementChecks => independent_check(path) || lean4human_path(path),
                         Scope::Lean4HumanObservation => !lean4human_path(path),
                     },
-                "production checkpoint advanced under another operator; reconcile original intent",
+                CHECKPOINT_CONFLICT,
             )?;
         }
     }

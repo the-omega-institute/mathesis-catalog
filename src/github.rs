@@ -13,6 +13,8 @@ mod app;
 #[cfg(test)]
 mod blob_read_tests;
 mod checkpoint_retry;
+pub(crate) const CHECKPOINT_CONFLICT: &str =
+    "production checkpoint advanced under another operator; reconcile original intent";
 #[cfg(all(test, feature = "pipeline"))]
 mod checkpoint_retry_tests;
 #[cfg(test)]
