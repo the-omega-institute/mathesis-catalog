@@ -2,6 +2,39 @@ use super::*;
 use std::io::Read;
 
 #[test]
+fn staged_json_only_replaces_an_exact_regular_git_blob_read() {
+    struct Remote(usize);
+    impl Api for Remote {
+        fn call(&mut self, _: &str, _: &str, _: Option<&Value>, _: bool) -> Result<Option<Value>> {
+            panic!("unexpected mutation")
+        }
+        fn blob(&mut self, _: &str, _: &Value) -> Result<Vec<u8>> {
+            self.0 += 1;
+            Ok(packed(&json!({"work":"previous"})))
+        }
+    }
+    let temp = tempfile::tempdir().unwrap();
+    let mut api = Remote(0);
+    for path in ["paper.json", collection::MARKER] {
+        let bytes = packed(&json!({"work":"staged"}));
+        atomic(&temp.path().join(path), &bytes).unwrap();
+        let mut row = json!({"type":"blob","mode":"100644","sha":blob_sha(&bytes)});
+        let count = api.0;
+        assert_eq!(
+            previous_json(&mut api, "paper", &row, temp.path(), path).unwrap()["work"],
+            "staged"
+        );
+        assert_eq!(api.0, count);
+        row["sha"] = json!(blob_sha(&packed(&json!({"work":"previous"}))));
+        assert_eq!(
+            previous_json(&mut api, "paper", &row, temp.path(), path).unwrap()["work"],
+            "previous"
+        );
+        assert_eq!(api.0, count + 1);
+    }
+}
+
+#[test]
 fn ordinary_book_plan_combines_navigation_guidance_and_the_native_readme_suffix() {
     let mut capture = Vec::new();
     flate2::read::GzDecoder::new(

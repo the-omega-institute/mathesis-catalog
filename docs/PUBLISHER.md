@@ -430,12 +430,29 @@ content fails. A producer configuration allowing a larger index cannot be
 validated by the old 8-MiB package limit.
 
 The Catalog display monitor probes the public home, materials and browser
-reader directly, plus the latest successful scheduled publication with the
-existing three-hour freshness limit. Superseded queued schedule runs can be
-cancelled by GitHub without interrupting the active serialized publisher; they
-are not evidence of a broken public page. Failed publication runs retain their
-ordinary failure/check receipts. Missing or stale successful publication still
-fails the freshness probe, even when the pages remain reachable.
+reader directly. Its separate read-only Rust job runs `publisher-health`
+using the Actions token. Operators can run the same command with an existing
+authenticated GitHub CLI. Only scheduled main-branch publications count.
+An actual terminal failure takes precedence over a recent success or retry.
+Superseded pending slots neither reset freshness nor start another publisher
+diagnosis. Site checks still run independently.
+
+For a repeat hourly observation, Rust also verifies a failed display job
+with a successful receipt step naming the exact publisher run and attempt.
+Only a newer publisher with a live step inside both time limits can then
+be shown as `recovering`. Its summary retains the unresolved failure link.
+Completion events, local checks and manual runs still fail until recovery.
+Missing evidence, a different attempt, queued work or expired limits cannot
+suppress a failure. This requires no write permission or extra schedule.
+
+After three hours since successful completion, only the same run and attempt's
+live step in a running publish or prepared Lean job can explain the delay.
+Use the job's actual start time, since run timestamps can include queue time.
+The job limits are four and two hours respectively, with an absolute eight-hour
+limit since success. Stalls, failed attempts and unavailable evidence remain
+errors. The job summary links the exact attempt and shows the age of the last
+success. A running step is evidence of activity in Actions, not a guarantee of
+forward progress inside that step.
 
 The pinned native monitor can reconcile repeated reservation-history read
 errors from saved observations and complete GitHub job inventories. It reuses
@@ -446,12 +463,9 @@ digests. Missing or expired evidence keeps model admission closed. Public
 inspection continues independently, and the existing daily and incident limits
 still apply after recovery.
 
-On a stale publication receipt, diagnostics retain its timestamps and bounded
-recent scheduled runs, including the current publisher's active steps and the
-latest actual failure's failed steps. Queue cancellations stay labelled as such.
-Missing context and truncation remain explicit; these additional observations
-do not change health, incident identity or the spent reservation ledger. Only
-public run metadata is projected, without job environments or raw logs.
+Publication diagnosis does not request a model repair or alter the shared
+monitor's incident or reservation ledger. No job environments or raw logs
+are included. The publisher retains the original failure and step receipts.
 
 An authored or pending book keeps its root `paper.json`, book mapping, original
 PDF/source and all existing products. The ordinary publisher also publishes the

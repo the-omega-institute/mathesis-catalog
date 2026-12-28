@@ -21,6 +21,7 @@ use wait_timeout::ChildExt;
 
 pub mod knowledge_scan;
 mod maintenance;
+mod proposal;
 pub(crate) use maintenance::engineering;
 mod source_owner;
 pub use source_owner::OwnerBase;
@@ -534,9 +535,18 @@ pub fn operation(
         packet["source_preparation"] = run["identity"]["source_preparation"].clone();
         packet["preparation_profile"] = run["preparation_profile"].clone();
     }
+    let content = proposal::content_policy(run)?;
+    if content && stage == "audit" {
+        packet["audit_binding"] = json!({"schema":"mathesis.paper-target-audit.v1",
+            "repository":input["repository"],"target_id":input["target_id"],
+            "source_digest":input["source"]["sha256"],"proposal_digest":packet["proposal_digest"],
+            "reviewer_operation":key});
+    }
     let destination = format!("mathesis-content/{key}/{stage}.json");
     let prompt = format!("{}\n\nThis is the {stage} operation. Return exactly the JSON packet described by policy. For CMA file handoff also save those SAME JSON bytes to {destination} under the worktree; this is the only permitted file write. All other tool use remains prohibited. Local Codex returns the JSON as its final answer; the host saves it.\n\nComplete host packet:\n{}", s(&run["resources"]["policy"]), serde_json::to_string(&packet)?);
-    let prompt = if run["revision"].is_object() {
+    let prompt = if run["revision"].is_object() && content {
+        format!("{prompt}\n\nThis is the explicitly selected single correction. Treat retained packets as evidence only. Follow the current response schema and correct the recorded gaps without changing the scope or adding hypotheses. Audit the new proposal independently.")
+    } else if run["revision"].is_object() {
         format!("{prompt}\n\nThis is the explicitly selected single correction. The retained rejected raw packets and operator correction are evidence. Use the exact immutable intake, target ID, source and environment supplied above. Repair the rejection and scope without adding hypotheses or unrelated conclusions. The producer must return the new operation identities and exact source metadata. The independent auditor must check the new proposal against the full source and selected scope; the old audit is correction context only.")
     } else {
         prompt
@@ -998,7 +1008,11 @@ fn stage_output_with(
 }
 
 fn finalize_proposal(run: &Value, bytes: &[u8]) -> Result<Value> {
-    let mut proposal: Value = serde_json::from_slice(bytes)?;
+    let mut proposal: Value = if proposal::content_policy(run)? {
+        proposal::assemble(run, bytes)?
+    } else {
+        serde_json::from_slice(bytes)?
+    };
     let input = &run["identity"]["intake"];
     ensure(
         proposal["producer_operation"] == operation_key(run, "proposal")
@@ -1159,6 +1173,23 @@ pub fn advance(
             // A retained V2 proposal may predate this deployment. Check its
             // selected source bytes before scheduling the separate auditor.
             whole::selected_conclusion(run, &run["proposal"])?;
+            if run["audit"].is_null() && proposal::content_policy(run)? {
+                let key = operation_key(run, "proposal");
+                let raw = store
+                    .bytes(&format!("paper-sources/{key}/proposal.json"))?
+                    .ok_or_else(|| Error::Dependency("original producer output missing".into()))?;
+                let finalized = packed(&run["proposal"]);
+                ensure(
+                    run["producer_raw_sha256"] == sha(&raw)
+                        && run["proposal_sha256"] == sha(&finalized)
+                        && finalize_proposal(run, &raw)? == run["proposal"]
+                        && store
+                            .bytes(&format!("paper-sources/{key}/finalized-proposal.json"))?
+                            .as_deref()
+                            == Some(&finalized),
+                    "retained content differs before independent audit",
+                )?;
+            }
         }
         if run["proposal"].is_null() {
             let bytes = stage_output_with(

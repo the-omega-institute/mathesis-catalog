@@ -17,6 +17,36 @@ permissions:
   checks: read
   actions: read
 jobs:
+  publisher-health:
+    # Superseded pending slots have no publication result. The schedule still
+    # detects a stopped queue even if no new publisher reaches a terminal state.
+    if: >-
+      github.repository == 'the-omega-institute/mathesis-catalog' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.event == 'schedule' &&
+        github.event.workflow_run.conclusion != 'cancelled'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Build Catalog diagnostics
+        run: cargo build --locked --bin mathesis-catalog-control
+      - name: Check production publication
+        id: publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: target/debug/mathesis-catalog-control publisher-health
+      - name: Recorded publisher failure ${{ steps.publication.outputs.incident }}
+        if: failure() && steps.publication.outcome == 'failure' && steps.publication.outputs.incident != ''
+        run: echo 'The publication summary links the failed attempt.'
   monitor:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     uses: the-omega-institute/.github/.github/workflows/display-monitor.yml@637dcd9dae383e14e97825fab7628ab678c32a10

@@ -164,7 +164,7 @@ fn public_text(value: &str, limit: usize) -> bool {
             .any(|c| c.is_control() && c != '\n' && c != '\t')
 }
 
-fn reading(proposal: &Value) -> Result<Value> {
+pub(in crate::paper_pipeline) fn reading(proposal: &Value) -> Result<Value> {
     let mut reading = json!({});
     for locale in ["en", "zh"] {
         for (field, limit) in [

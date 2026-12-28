@@ -1151,6 +1151,25 @@ fn checked_stage_plan(source: &Path, stage: &Path) -> Result<Value> {
     Ok(plan)
 }
 
+// Reuse staged bytes only for the very same Git object in the current tree.
+// On drift, read the real previous object for the normal ownership checks.
+fn previous_json(
+    api: &mut dyn Api,
+    repo: &str,
+    row: &Value,
+    root: &Path,
+    path: &str,
+) -> Result<Value> {
+    let staged = confined(root, path)?;
+    if row["type"] == "blob" && row["mode"] == "100644" && staged.is_file() {
+        let bytes = read_cap(&staged, 64 * 1024 * 1024)?;
+        if row["sha"] == blob_sha(&bytes) {
+            return Ok(serde_json::from_slice(&bytes)?);
+        }
+    }
+    Ok(serde_json::from_slice(&api.blob(repo, row)?)?)
+}
+
 pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Value) -> Result<()> {
     use crate::paper_pipeline::whole::publication as prepared;
     let mut native_runtime = crate::book_runtime::Runtime::default();
@@ -1383,7 +1402,8 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
         receipts[repo] = json!({"before":remote.parent,"after":remote.parent,"changed_paths":0});
         let mut previous = Value::Null;
         if let Some(p) = entries.get("paper.json") {
-            let w: Value = serde_json::from_slice(&api.blob(repo, p)?)?;
+            let staged = stage.join("papers").join(repo);
+            let w = previous_json(api, repo, p, &staged, "paper.json")?;
             ensure(
                 w["work"]["work"] == work.as_str()
                     && (w["work"]["repository_name"] == repo
@@ -1398,7 +1418,7 @@ pub fn apply(api: &mut dyn Api, source: &Path, stage: &Path, receipts: &mut Valu
                 let m = entries.get(collection::MARKER).ok_or_else(|| {
                     Error::Conflict("existing book cannot be replaced by collection".into())
                 })?;
-                previous = serde_json::from_slice(&api.blob(repo, m)?)?;
+                previous = previous_json(api, repo, m, &staged, collection::MARKER)?;
                 ensure(
                     previous["schema"] == collection::SCHEMA && previous["work"] == work.as_str(),
                     "collection ownership differs",

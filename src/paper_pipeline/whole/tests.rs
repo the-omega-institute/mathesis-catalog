@@ -153,6 +153,11 @@ fn v2_child_keeps_selected_conclusion_even_when_another_theorem_shares_its_sourc
     let candidate = &handoff.candidates[0];
     let intake: Intake = serde_json::from_value(candidate.intake.clone()).unwrap();
     let mut run = child_plan(&plan, &intake).unwrap();
+    // Exercise the saved full-packet producer contract for this historical case.
+    let policy = "Mathesis paper source preparation policy v1\n";
+    run["resources"]["policy"] = json!(policy);
+    run["resources"]["policy_sha256"] = json!(sha(policy.as_bytes()));
+    run["resources_sha256"] = json!(sha(&packed(&run["resources"])));
     run["whole_paper"] = child_context(
         &plan,
         &handoff,
