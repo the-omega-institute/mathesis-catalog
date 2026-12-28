@@ -1252,8 +1252,20 @@ workspaces have separate capacity. Unknown allocations keep their holds.
 The existing local Codex adapter uses the pinned model for production and
 independent audit. Neither the model nor its private responses run on the
 shared cluster. Local model quota and an authenticated, awake Mac are required.
-Unconfirmed model launches retain their original identities and files. Scratch
-responses and logs are removed only after byte-for-byte private ledger readback.
+Unconfirmed model launches retain their original identities. A local deadline
+can release the sole slot only after the original process and its entire group
+have exited, with a started turn, no substantive activity or completion, an
+empty response and no remote output. The controller checkpoints the original
+diagnostics and `needs_attention` together in the private ledger. The source
+remains reserved and the parent remains uncertain. There is no retry or credit.
+Scratch responses and logs are removed only after byte-for-byte private ledger
+readback. Partial responses and ambiguous process state keep their holds.
+
+For an earlier whole-paper proposal whose parent recorded the exact deadline,
+`onprem retire-timeout --workspace PRIVATE_SCRATCH --key OPERATION_KEY`
+validates that original request, revision chain and evidence without writing.
+Only `--apply` checkpoints the timeout. Neither mode calls a model or cluster.
+
 No new publication, proof credit, archive consent or owner permission follows
 from preparation. Existing independent Lean checks and publication still apply.
 This command does not run material authoring, curation or external review.

@@ -128,6 +128,13 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
     let args = Args::parse(raw)?;
     match command.as_str() {
         "onprem" => {
+            if args.action()? == "retire-timeout" {
+                return print(&paper_pipeline::retire_timeout(
+                    &args.path("workspace")?,
+                    args.get("key")?,
+                    args.flag("apply"),
+                )?);
+            }
             let options = paper_pipeline::onprem::Options {
                 root: &args.root()?,
                 runtime: &args.path("runtime")?,

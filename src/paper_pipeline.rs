@@ -22,7 +22,9 @@ use wait_timeout::ChildExt;
 pub mod knowledge_scan;
 mod maintenance;
 mod proposal;
+mod timeout;
 pub(crate) use maintenance::engineering;
+pub use timeout::retire_timeout;
 mod source_owner;
 pub use source_owner::OwnerBase;
 pub mod direct;
@@ -671,15 +673,15 @@ fn local_codex(
         command.process_group(0);
     }
     let mut child = command.spawn()?;
+    let mut deadline_reached = false;
     let completed = (|| -> Result<()> {
         state["local_pid"] = json!(child.id());
         store.save(state)?;
         child.stdin.take().unwrap().write_all(prompt.as_bytes())?;
         let status = child.wait_timeout(Duration::from_secs(deadline))?;
         let Some(status) = status else {
-            return Err(Error::Uncertain(
-                "bounded Codex deadline; retain original operation and logs".into(),
-            ));
+            deadline_reached = true;
+            return Err(timeout::deadline());
         };
         state["local_exit_code"] = json!(status.code());
         if !status.success() {
@@ -697,6 +699,17 @@ fn local_codex(
         }
         let _ = child.kill();
         child.wait()?;
+    }
+    // No inference from elapsed wall time or a missing PID alone. Only this
+    // process's bounded wait and confirmed child exit can enter this path.
+    if deadline_reached && state["request"]["workspace_id"] == "local" {
+        // An inconclusive evidence check or a lost ledger response must
+        // never turn this uncertain launch into a mechanical rejection.
+        timeout::park(state, store, work, true).map_err(|_| timeout::deadline())?;
+        return Err(Error::Uncertain(
+            "bounded Codex deadline, diagnostics preserved and local slot released, do not replay"
+                .into(),
+        ));
     }
     completed?;
     state["local_exit_success"] = json!(true);
