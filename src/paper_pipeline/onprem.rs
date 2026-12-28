@@ -187,7 +187,7 @@ impl Options<'_> {
     }
 }
 
-fn ours(row: &Value) -> bool {
+pub(super) fn ours(row: &Value) -> bool {
     row["kind"] == whole::KIND
         && row["execution_backend"] == "local-codex"
         && row["execution_workspace"] == "local"

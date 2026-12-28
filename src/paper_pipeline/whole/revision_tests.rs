@@ -581,10 +581,13 @@ fn source_anchor_batch_and_legacy_rejections_replay_without_rewriting_original_e
         let temp = tempfile::tempdir().unwrap();
         let plan = source_first_fixture();
         let mut inventory = source_first_proposal(&plan);
-        inventory.entries[1].clauses[0]
-            .source
-            .quote
-            .make_ascii_uppercase();
+        let original = plan.sources[0]
+            .text
+            .lines()
+            .find(|line| line.starts_with("For every family of fixed sets"))
+            .unwrap();
+        inventory.entries[1].clauses[0].source.quote =
+            original.replace("intersection is fixed", "intersection is not fixed");
         inventory.entries[2].clauses[0].source.occurrence = usize::MAX;
         let proposal = packed(&serde_json::to_value(inventory).unwrap());
         let mut provider = Replay::new(&plan, proposal.clone(), b"{}".to_vec());
@@ -617,6 +620,43 @@ fn source_anchor_batch_and_legacy_rejections_replay_without_rewriting_original_e
         let child = revise(&parent, &mut store).unwrap();
         let child_plan = saved_plan(&child).unwrap();
         let retained = child_plan.revision.as_ref().unwrap();
+        // Hosted and already selected plans keep their exact identities.
+        assert!(!retained.instructions.contains("common_prefix_bytes"));
+        assert_eq!(
+            revise(&store.get(&plan.key).unwrap().unwrap(), &mut store).unwrap(),
+            child
+        );
+        if legacy {
+            assert!(child_plan.with_anchor_locations().is_none());
+        } else {
+            let local = child_plan.with_anchor_locations().unwrap();
+            let hint = local.revision.as_ref().unwrap();
+            assert_ne!(local.key, child_plan.key);
+            assert_eq!(hint.parent, retained.parent);
+            assert_eq!(hint.proposal_original_utf8.as_bytes(), proposal);
+            assert_eq!(hint.mechanical_rejection, retained.mechanical_rejection);
+            assert!(!hint.instructions.contains("intersection is not fixed"));
+            let rows: Value =
+                serde_json::from_str(hint.instructions.lines().last().unwrap()).unwrap();
+            assert_eq!(rows.as_array().unwrap().len(), 1);
+            assert_eq!(rows[0]["nearby"]["whitespace_only"], false);
+            let start = plan.sources[0].text.find(original).unwrap();
+            assert_eq!(
+                rows[0]["nearby"]["source_bytes"],
+                json!([start, start + original.len()])
+            );
+            let packet = source::operation(
+                &local,
+                Stage::Proposal,
+                None,
+                "local-codex",
+                "local",
+                provider::ORIGIN,
+            )
+            .unwrap();
+            assert!(s(&packet["request"]["initial_message"]).contains("common_prefix_bytes"));
+            assert!(source::validate_proposal(&plan, &proposal).is_err());
+        }
         assert_eq!(retained.proposal_original_utf8.as_bytes(), proposal);
         assert_eq!(
             retained.mechanical_rejection.as_ref().unwrap()["error"],

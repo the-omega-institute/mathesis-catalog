@@ -174,7 +174,7 @@ pub fn revise(parent: &Value, store: &mut dyn Checkpoints) -> Result<Value> {
         parent["preparation_revision"].is_null(),
         "invalid preparation revision link",
     )?;
-    let revised_plan = match (audit, rejection) {
+    let mut revised_plan = match (audit, rejection) {
         (Some(audit), Some(evidence)) => {
             source::revise_after_mechanical(&original, &proposal, &audit, evidence)?
         }
@@ -184,16 +184,28 @@ pub fn revise(parent: &Value, store: &mut dyn Checkpoints) -> Result<Value> {
         }
         (None, None) => return Err(Error::Invalid("missing revision evidence".into())),
     };
+    // A crash can leave an unlinked child from the previous version. Prefer
+    // its exact identity. Optional navigation must fit the normal packet cap.
+    let check = |plan: &Plan| {
+        source::operation(
+            plan,
+            Stage::Proposal,
+            None,
+            s(&parent["execution_backend"]),
+            s(&parent["execution_workspace"]),
+            provider::ORIGIN,
+        )
+    };
+    if super::super::onprem::ours(parent) {
+        if let Some(located) = revised_plan.with_anchor_locations() {
+            if store.get(&revised_plan.key)?.is_none() && check(&located).is_ok() {
+                revised_plan = located;
+            }
+        }
+    }
     // Check the unchanged native invocation bound before reserving the only
     // revision. Never create an unusable link by truncating original evidence.
-    source::operation(
-        &revised_plan,
-        Stage::Proposal,
-        None,
-        s(&parent["execution_backend"]),
-        s(&parent["execution_workspace"]),
-        provider::ORIGIN,
-    )?;
+    check(&revised_plan)?;
     let mut planned = start(revised_plan)?;
     for field in [
         "execution_backend",
