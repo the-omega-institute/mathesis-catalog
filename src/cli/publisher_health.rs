@@ -7,6 +7,7 @@ use chrono::{DateTime, Utc};
 const REPOSITORY: &str = "the-omega-institute/mathesis-catalog";
 const HOUR: i64 = 3600;
 const RUNS: &str = "workflows/publish.yml/runs?branch=main&event=schedule&per_page=32";
+const FAILURES: &str = "workflows/display-monitor.yml/runs?branch=main&status=failure&per_page=8";
 
 fn get(path: &str) -> Result<Value> {
     let path = format!("/repos/{REPOSITORY}/actions/{path}");
@@ -59,6 +60,7 @@ struct Report {
     attempt: u64,
     success_age: Option<i64>,
     job: Option<(&'static str, i64)>,
+    unresolved: Option<(u64, u64)>,
 }
 
 impl Report {
@@ -79,7 +81,9 @@ impl Report {
         let job = self.job.map_or(String::new(), |(name, secs)| {
             format!(" · {name} running for {} min", secs / 60)
         });
-        format!("**Publisher {status}** · [run {run}, attempt {attempt}](https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}) · last success {age}{job}\n")
+        let incident = self.unresolved.map_or(String::new(), |(id,n)|
+            format!(" · **unresolved** [failure {id}, attempt {n}](https://github.com/{REPOSITORY}/actions/runs/{id}/attempts/{n})"));
+        format!("**Publisher {status}** · [run {run}, attempt {attempt}](https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}) · last success {age}{job}{incident}\n")
     }
 }
 
@@ -126,7 +130,7 @@ fn inspect(now: i64, mut read: impl FnMut(&str) -> Result<Value>) -> Result<Repo
             _ => return Err(Error::Invalid("inconsistent publisher status".into())),
         }
     }
-    let (_, run, attempt, ok) = latest
+    let (finished, run, attempt, ok) = latest
         .ok_or_else(|| Error::Invalid("no terminal publication in schedule history".into()))?;
     let mut report = Report {
         status: "failed",
@@ -134,11 +138,15 @@ fn inspect(now: i64, mut read: impl FnMut(&str) -> Result<Value>) -> Result<Repo
         attempt,
         success_age: success.map(|t| (now - t).max(0)),
         job: None,
+        unresolved: None,
     };
-    if !ok {
+    let Some(age) = report.success_age else {
+        return Ok(report);
+    };
+    if !ok && (age >= 8 * HOUR || !running.is_some_and(|(id, _)| id > run)) {
         return Ok(report);
     }
-    let age = report.success_age.unwrap();
+    let failure = (!ok).then(|| Report { ..report });
     report.status = if age <= 3 * HOUR {
         "current"
     } else {
@@ -205,7 +213,55 @@ fn inspect(now: i64, mut read: impl FnMut(&str) -> Result<Value>) -> Result<Repo
             "stalled"
         };
     }
+    if let Some(failed) = failure {
+        if report.status != "in_progress" || !recorded(&mut read, now, finished, run, attempt)? {
+            return Ok(failed);
+        }
+        report.status = "recovering";
+        report.unresolved = Some((run, attempt));
+    }
     Ok(report)
+}
+
+// An unrelated red monitor, a failed build or a different attempt is not
+// evidence that this incident was surfaced. Never use a bare run timestamp.
+fn recorded(
+    read: &mut impl FnMut(&str) -> Result<Value>,
+    now: i64,
+    finished: i64,
+    run: u64,
+    attempt: u64,
+) -> Result<bool> {
+    let history = read(FAILURES)?;
+    let marker = format!("Recorded publisher failure {run}-{attempt}");
+    for row in arr(&history["workflow_runs"]).iter().take(8) {
+        if row["repository"]["full_name"] != REPOSITORY
+            || row["head_repository"]["full_name"] != REPOSITORY
+            || row["path"] != ".github/workflows/display-monitor.yml"
+            || row["head_branch"] != "main"
+            || !matches!(s(&row["event"]), "schedule" | "workflow_run")
+            || row["status"] != "completed"
+            || row["conclusion"] != "failure"
+            || timestamp(&row["updated_at"], now)? < finished
+        {
+            continue;
+        }
+        let id = number(&row["id"])?;
+        let n = number(&row["run_attempt"])?;
+        let data = read(&format!("runs/{id}/attempts/{n}/jobs?per_page=100"))?;
+        if arr(&data["jobs"]).iter().any(|job| {
+            job["run_id"] == id
+                && job["run_attempt"] == n
+                && job["name"] == "publisher-health"
+                && job["conclusion"] == "failure"
+                && arr(&job["steps"])
+                    .iter()
+                    .any(|step| step["name"] == marker && step["conclusion"] == "success")
+        }) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 pub(super) fn check() -> Result<()> {
@@ -222,6 +278,20 @@ pub(super) fn check() -> Result<()> {
     let summary = report.summary();
     append_env("GITHUB_STEP_SUMMARY", &summary)?;
     print!("{summary}");
+    if report.status == "failed" {
+        append_env(
+            "GITHUB_OUTPUT",
+            &format!("incident={}-{}\n", report.run, report.attempt),
+        )?;
+    }
+    if report.status == "recovering"
+        && std::env::var("GITHUB_EVENT_NAME").as_deref() == Ok("schedule")
+    {
+        println!(
+            "::notice::Same unresolved failure already reported. Successor has an active step."
+        );
+        return Ok(());
+    }
     ensure(
         report.healthy(),
         format!(

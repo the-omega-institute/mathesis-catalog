@@ -21,6 +21,7 @@ fn history(age: i64) -> Value {
 fn observe(history: Value, jobs: Value) -> Result<Report> {
     inspect(NOW, |path| match path {
         RUNS => Ok(history.clone()),
+        FAILURES => Ok(json!({"workflow_runs":[]})),
         "runs/4/attempts/2/jobs?per_page=100" => Ok(jobs.clone()),
         _ => panic!("unexpected path {path}"),
     })
@@ -72,7 +73,7 @@ fn failed_attempt_is_immediate_and_only_a_new_success_clears_it() {
         let mut h = history(120);
         let rows = h["workflow_runs"].as_array_mut().unwrap();
         rows.push(run(1, 90, "completed", Some(reason)));
-        let report = observe(h.clone(), Value::Null).unwrap();
+        let report = observe(h.clone(), jobs("publish", 45)).unwrap();
         assert_eq!(report.status, "failed");
         assert!(!report.healthy());
         assert!(report.summary().contains("/runs/1/attempts/2"));
@@ -106,6 +107,52 @@ fn unknown_or_mismatched_evidence_does_not_infer_progress() {
         data["workflow_runs"][3][field] = json!(value);
         assert!(observe(data, jobs("publish", 300)).is_err());
     }
+}
+
+#[test]
+fn only_a_receipted_failure_and_a_live_successor_can_share_a_notice() {
+    let mut h = history(4 * HOUR);
+    h["workflow_runs"]
+        .as_array_mut()
+        .unwrap()
+        .push(run(3, 600, "completed", Some("failure")));
+    h["workflow_runs"][3]["id"] = json!(2);
+    let mut previous = run(17, 400, "completed", Some("failure"));
+    previous["path"] = json!(".github/workflows/display-monitor.yml");
+    let marker = json!({"run_id":17,"run_attempt":2,"name":"publisher-health","conclusion":"failure",
+        "steps":[{"name":"Recorded publisher failure 3-2","conclusion":"success"}]});
+    let check = |h: &Value, job: Value, receipt: &Value| {
+        inspect(NOW, |path| match path {
+            RUNS => Ok(h.clone()),
+            "runs/4/attempts/2/jobs?per_page=100" => Ok(job.clone()),
+            FAILURES => Ok(json!({"workflow_runs":[previous]})),
+            "runs/17/attempts/2/jobs?per_page=100" => Ok(json!({"jobs":[receipt]})),
+            _ => panic!("unexpected path {path}"),
+        })
+        .unwrap()
+    };
+    let result = check(&h, jobs("publish", 300), &marker);
+    assert_eq!(result.status, "recovering");
+    assert!(!result.healthy());
+    assert!(
+        result.summary().contains("unresolved") && result.summary().contains("/runs/3/attempts/2")
+    );
+    for (pointer, wrong) in [
+        ("/run_attempt", json!(3)),
+        ("/steps/0/name", json!("Recorded publisher failure 3-1")),
+        ("/steps/0/conclusion", json!("skipped")),
+        ("/name", json!("monitor / inspect")),
+    ] {
+        let mut bad = marker.clone();
+        *bad.pointer_mut(pointer).unwrap() = wrong;
+        assert_eq!(check(&h, jobs("publish", 300), &bad).status, "failed");
+    }
+    assert_eq!(
+        check(&h, jobs("publish", 4 * HOUR), &marker).status,
+        "failed"
+    );
+    h["workflow_runs"][2]["status"] = json!("pending");
+    assert_eq!(check(&h, Value::Null, &marker).status, "failed");
 }
 
 #[test]

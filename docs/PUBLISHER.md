@@ -437,6 +437,14 @@ An actual terminal failure takes precedence over a recent success or retry.
 Superseded pending slots neither reset freshness nor start another publisher
 diagnosis. Site checks still run independently.
 
+For a repeat hourly observation, Rust also verifies a failed display job
+with a successful receipt step naming the exact publisher run and attempt.
+Only a newer publisher with a live step inside both time limits can then
+be shown as `recovering`. Its summary retains the unresolved failure link.
+Completion events, local checks and manual runs still fail until recovery.
+Missing evidence, a different attempt, queued work or expired limits cannot
+suppress a failure. This requires no write permission or extra schedule.
+
 After three hours since successful completion, only the same run and attempt's
 live step in a running publish or prepared Lean job can explain the delay.
 Use the job's actual start time, since run timestamps can include queue time.
