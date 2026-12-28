@@ -1249,3 +1249,11 @@ responses and logs are removed only after byte-for-byte private ledger readback.
 No new publication, proof credit, archive consent or owner permission follows
 from preparation. Existing independent Lean checks and publication still apply.
 This command does not run material authoring, curation or external review.
+
+Before taking another source, an applying tick follows that local parent's
+existing correction link or selects the bounded source-first correction
+described above. The original operation must have completed and its exact
+rejection must replay. A second mechanical rejection stops. Only an independent
+revise audit can justify the separate audit correction. The native ledger
+checks every parent link and activates the selected revision before execution.
+No correction packet, private receipt or model output is sent to Kubernetes.
