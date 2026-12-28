@@ -1524,7 +1524,7 @@ fn guard_failure(row: &Value, error: &Error) -> Value {
         "version":row["version"].as_u64()
     });
     let work = s(&row["work"]);
-    if record_id(work).is_ok() || collection_slug(work) {
+    if work.len() <= 160 && (record_id(work).is_ok() || collection_slug(work)) {
         failure["work"] = json!(work);
     } else {
         failure["work_sha256"] = json!(sha(work.as_bytes()));

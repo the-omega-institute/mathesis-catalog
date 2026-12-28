@@ -1114,6 +1114,24 @@ fn saved_publication_stage_rechecks_live_archive_authority() {
 }
 
 #[test]
+fn archive_guard_redacts_unbounded_work_and_unknown_validation_text() {
+    let work = format!("WP-2026-{}", "9".repeat(10_000));
+    let reason = "unknown private provider text".repeat(10_000);
+    let failure = guard_failure(
+        &json!({"work":work,"version":"private-version"}),
+        &Error::Invalid(reason.clone()),
+    );
+    assert!(failure["work"].is_null());
+    assert_eq!(failure["work_sha256"], sha(work.as_bytes()));
+    assert!(failure["version"].is_null());
+    assert!(failure["reason"].is_null());
+    assert_eq!(failure["reason_sha256"], sha(reason.as_bytes()));
+    let published = failure.to_string();
+    assert!(published.len() < 1024);
+    assert!(!published.contains("private"));
+}
+
+#[test]
 fn archive_guard_preserves_bounded_http_causes_without_provider_secrets() {
     struct Unavailable;
     impl Fetch for Unavailable {
