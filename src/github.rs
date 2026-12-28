@@ -1671,6 +1671,7 @@ pub struct Ledger<'a> {
     expected: BTreeMap<String, Option<String>>,
     prepared_read_snapshot: Option<State>,
     publication_blobs: BTreeMap<String, Vec<u8>>,
+    local_source: bool,
 }
 impl<'a> Ledger<'a> {
     pub fn new(api: &'a mut dyn Api, repository: &str) -> Result<Self> {
@@ -1687,7 +1688,14 @@ impl<'a> Ledger<'a> {
             expected: BTreeMap::new(),
             prepared_read_snapshot: None,
             publication_blobs: BTreeMap::new(),
+            local_source: false,
         })
+    }
+    #[cfg(feature = "pipeline")]
+    pub(crate) fn local_sources(api: &'a mut dyn Api, repository: &str) -> Result<Self> {
+        let mut ledger = Self::new(api, repository)?;
+        ledger.local_source = true;
+        Ok(ledger)
     }
     /// One immutable compilation-evidence view for a read-only publication.
     /// New checks are observed by the next publication; ordinary job and
@@ -2146,7 +2154,19 @@ impl<'a> Ledger<'a> {
             "production checkpoint advanced under another operator",
         )?;
         let jobs = self.jobs_at(&current)?;
-        if admission_for(&jobs, capacity, state)? == 0 {
+        let slots = if self.local_source {
+            ensure(
+                state["kind"] == "mathesis.paper-preparation.v1"
+                    && state["execution_backend"] == "local-codex"
+                    && state["request"]["workspace_id"] == "local"
+                    && capacity == 1,
+                "on-prem admission requires one local producer",
+            )?;
+            local_slots(&jobs)?
+        } else {
+            admission_for(&jobs, capacity, state)?
+        };
+        if slots == 0 {
             return Ok(false);
         }
         self.expected.insert(path, None);

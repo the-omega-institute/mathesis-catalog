@@ -12,13 +12,16 @@ impl Ledger<'_> {
 
     pub(super) fn publication_blob(&mut self, row: &Value) -> Result<Vec<u8>> {
         let sha = s(&row["sha"]);
-        if self.prepared_read_snapshot.is_some() {
+        if self.prepared_read_snapshot.is_some() || self.local_source {
             if let Some(bytes) = self.publication_blobs.get(sha) {
                 return Ok(bytes.clone());
             }
         }
         let bytes = self.api.blob("production-state", row)?;
-        if self.prepared_read_snapshot.is_some() {
+        if self.prepared_read_snapshot.is_some() || self.local_source {
+            if self.local_source {
+                ensure(blob_sha(&bytes) == sha, "ledger blob differs from Git tree")?;
+            }
             self.publication_blobs.insert(sha.into(), bytes.clone());
         }
         Ok(bytes)

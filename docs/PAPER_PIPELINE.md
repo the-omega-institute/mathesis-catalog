@@ -1211,3 +1211,41 @@ the operation. Producer repair may edit candidates but cannot rewrite source or
 host-check evidence. Unexpected changes or a nonzero client exit refuse the result
 and retain the original run for inspection. Exact-edition manuscript directories
 are preferred over a repository's mutable current manuscript.
+
+### On-prem public source preparation
+
+The Mac's existing hourly collection task can call `onprem next` once after
+guide sync. It reads a pinned snapshot of Catalog main and the production
+ledger. With no `--apply` this lists counts only. `onprem prepare --work WORK`
+submits a bounded computation for that public edition with no model or ledger
+write. The two commands share `--root CATALOG --worker LINUX_BINARY --runtime
+MEMBER_CLI`. The former also takes `--workspace PRIVATE_SCRATCH`. Build the
+Linux x86-64 worker from the same revision with
+`cargo build --locked --target x86_64-unknown-linux-musl --features onprem-worker --bin mathesis-source-worker`.
+The normal publisher and CI runners have no cluster dependency.
+
+Keep the hosted whole-paper and material authoring switches disabled during
+this cutover. A private local supervisor supplies the ordinary source-reader
+and Core state credentials, pinned SDK and proof harness to the Mac process
+only. The cluster receives the public collection archive, its source bindings,
+existing public targets and profile. It opens the entire archive, binds members,
+partitions the text and constructs the producer input. The returned plan and
+prompt digest must reproduce the authenticated local edition exactly. The
+member CLI uses server-side dry run, a fresh non-root Job without credentials,
+a four-minute deadline, zero retries and cleanup two minutes after completion.
+Only the job that the current invocation created is connected to its inputs.
+
+With `--apply` the host selects at most one source per tick, newest first.
+Existing prepared rows, bank entries and reservations for that edition take
+precedence, including uncertain hosted runs. Only a local parent with its own
+verified Job receipt resumes. The normal compare-and-set ledger and SDK
+admission run at each model boundary, with one local slot. Known hosted
+workspaces have separate capacity. Unknown allocations keep their holds.
+The existing local Codex adapter uses the pinned model for production and
+independent audit. Neither the model nor its private responses run on the
+shared cluster. Local model quota and an authenticated, awake Mac are required.
+Unconfirmed model launches retain their original identities and files. Scratch
+responses and logs are removed only after byte-for-byte private ledger readback.
+No new publication, proof credit, archive consent or owner permission follows
+from preparation. Existing independent Lean checks and publication still apply.
+This command does not run material authoring, curation or external review.

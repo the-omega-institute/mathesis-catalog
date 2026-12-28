@@ -615,9 +615,21 @@ pub fn admission_status(jobs: &[Value], capacity: u64, scope: &AdmissionScope) -
 }
 
 pub fn admission(jobs: &[Value], capacity: u64) -> Result<u64> {
+    slots(capacity_jobs(jobs), capacity)
+}
+
+/// A local model process cannot occupy a remote workspace. Keep every local
+/// and unclassified reservation. Only a known hosted allocation is separate.
+pub(crate) fn local_slots(jobs: &[Value]) -> Result<u64> {
+    slots(
+        capacity_jobs(jobs).filter(|j| admission_scope(j).is_none()),
+        1,
+    )
+}
+fn slots<'a>(jobs: impl Iterator<Item = &'a Value>, capacity: u64) -> Result<u64> {
     let result = material(
         "admission",
-        json!({"jobs":capacity_jobs(jobs).map(|j|json!({"phase":capacity_phase(j)})).collect::<Vec<_>>(),"capacity":capacity}),
+        json!({"jobs":jobs.map(|j|json!({"phase":capacity_phase(j)})).collect::<Vec<_>>(),"capacity":capacity}),
     )?;
     result["slots"]
         .as_u64()
