@@ -1,0 +1,235 @@
+//! A successful publish can be older than the schedule during serialized
+//! publication. A pending slot, a cancelled run or a run timestamp alone
+//! never extends freshness. Site and browser checks are independent.
+use super::*;
+use chrono::{DateTime, Utc};
+
+const REPOSITORY: &str = "the-omega-institute/mathesis-catalog";
+const HOUR: i64 = 3600;
+const RUNS: &str = "workflows/publish.yml/runs?branch=main&event=schedule&per_page=32";
+
+fn get(path: &str) -> Result<Value> {
+    let path = format!("/repos/{REPOSITORY}/actions/{path}");
+    if let Ok(token) = std::env::var("GH_TOKEN") {
+        ensure(!token.trim().is_empty(), "empty monitor credential")?;
+        let bytes = Http::new()?
+            .request(
+                "GitHub",
+                "GET",
+                &format!("https://api.github.com{path}"),
+                Some(&token),
+                None,
+                None,
+                4 * 1024 * 1024,
+                false,
+            )?
+            .ok_or_else(|| Error::Invalid("missing workflow facts".into()))?;
+        return Ok(serde_json::from_slice(&bytes)?);
+    }
+    ensure(
+        std::env::var_os("GITHUB_ACTIONS").is_none(),
+        "missing monitor credential",
+    )?;
+    // Local operator readback uses the existing CLI identity.
+    Ok(serde_json::from_str(&cmd(
+        &["gh", "api", "--hostname", "github.com", &path],
+        None,
+    )?)?)
+}
+
+fn timestamp(value: &Value, now: i64) -> Result<i64> {
+    let time = DateTime::parse_from_rfc3339(s(value))
+        .map_err(|_| Error::Invalid("missing or invalid publisher timestamp".into()))?
+        .timestamp();
+    ensure(time > 0 && time <= now + 60, "publisher clock differs")?;
+    Ok(time)
+}
+
+fn number(value: &Value) -> Result<u64> {
+    value
+        .as_u64()
+        .filter(|id| *id > 0)
+        .ok_or_else(|| Error::Invalid("missing publisher run or attempt".into()))
+}
+
+#[derive(Debug, PartialEq)]
+struct Report {
+    status: &'static str,
+    run: u64,
+    attempt: u64,
+    success_age: Option<i64>,
+    job: Option<(&'static str, i64)>,
+}
+
+impl Report {
+    fn healthy(&self) -> bool {
+        matches!(self.status, "current" | "in_progress")
+    }
+
+    fn summary(&self) -> String {
+        let Self {
+            status,
+            run,
+            attempt,
+            ..
+        } = self;
+        let age = self
+            .success_age
+            .map_or("unavailable".into(), |s| format!("{} min ago", s / 60));
+        let job = self.job.map_or(String::new(), |(name, secs)| {
+            format!(" · {name} running for {} min", secs / 60)
+        });
+        format!("**Publisher {status}** · [run {run}, attempt {attempt}](https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}) · last success {age}{job}\n")
+    }
+}
+
+fn inspect(now: i64, mut read: impl FnMut(&str) -> Result<Value>) -> Result<Report> {
+    let response = read(RUNS)?;
+    let rows = arr(&response["workflow_runs"]);
+    ensure(
+        !rows.is_empty() && rows.len() <= 32,
+        "no bounded schedule history",
+    )?;
+    let mut latest = None;
+    let mut success = None;
+    let mut running = None;
+    for row in rows {
+        ensure(
+            row["repository"]["full_name"] == REPOSITORY
+                && row["head_repository"]["full_name"] == REPOSITORY
+                && row["head_branch"] == "main"
+                && row["event"] == "schedule"
+                && row["path"] == ".github/workflows/publish.yml",
+            "unexpected publisher run origin",
+        )?;
+        let run = number(&row["id"])?;
+        let attempt = number(&row["run_attempt"])?;
+        let updated = timestamp(&row["updated_at"], now)?;
+        let conclusion = s(&row["conclusion"]);
+        match s(&row["status"]) {
+            "completed" if conclusion == "cancelled" => (),
+            "completed" if !conclusion.is_empty() => {
+                let ok = conclusion == "success";
+                let key = (updated, run, attempt, ok);
+                latest = Some(latest.map_or(key, |old| std::cmp::max(key, old)));
+                if ok {
+                    success = Some(success.map_or(updated, |old| updated.max(old)));
+                }
+            }
+            "in_progress" if row["conclusion"].is_null() => {
+                ensure(
+                    running.replace((run, attempt)).is_none(),
+                    "multiple active serialized publishers",
+                )?;
+            }
+            "pending" | "queued" | "requested" | "waiting" if row["conclusion"].is_null() => (),
+            _ => return Err(Error::Invalid("inconsistent publisher status".into())),
+        }
+    }
+    let (_, run, attempt, ok) = latest
+        .ok_or_else(|| Error::Invalid("no terminal publication in schedule history".into()))?;
+    let mut report = Report {
+        status: "failed",
+        run,
+        attempt,
+        success_age: success.map(|t| (now - t).max(0)),
+        job: None,
+    };
+    if !ok {
+        return Ok(report);
+    }
+    let age = report.success_age.unwrap();
+    report.status = if age <= 3 * HOUR {
+        "current"
+    } else {
+        "stalled"
+    };
+    let Some((active, sequence)) = running else {
+        return Ok(report);
+    };
+    let response = read(&format!(
+        "runs/{active}/attempts/{sequence}/jobs?per_page=100"
+    ))?;
+    let jobs = arr(&response["jobs"]);
+    ensure(
+        !jobs.is_empty()
+            && response["total_count"].as_u64() == Some(jobs.len() as u64)
+            && jobs
+                .iter()
+                .all(|j| j["run_id"] == active && j["run_attempt"] == sequence),
+        "incomplete or mismatched publisher jobs",
+    )?;
+    // The independent check can run after a failed projection. Do not let
+    // that second job hide an already failed publication.
+    if jobs.iter().any(|job| {
+        job["name"] == "publish" && job["status"] == "completed" && job["conclusion"] != "success"
+    }) {
+        report.run = active;
+        report.attempt = sequence;
+        report.status = "failed";
+        return Ok(report);
+    }
+    for job in jobs {
+        if job["status"] != "in_progress" {
+            continue;
+        }
+        ensure(report.job.is_none(), "multiple active publication jobs")?;
+        let (name, limit) = match s(&job["name"]) {
+            "publish" => ("publish", 4 * HOUR),
+            "prepared-lean-check" => ("prepared-lean-check", 2 * HOUR),
+            _ => return Err(Error::Invalid("unknown publisher job".into())),
+        };
+        let started = timestamp(&job["started_at"], now)?;
+        let elapsed = (now - started).max(0);
+        report.run = active;
+        report.attempt = sequence;
+        report.job = Some((name, elapsed));
+        let mut progress = false;
+        for step in arr(&job["steps"])
+            .iter()
+            .filter(|s| s["status"] == "in_progress")
+        {
+            ensure(
+                !progress && timestamp(&step["started_at"], now)? >= started,
+                "inconsistent running step",
+            )?;
+            progress = true;
+        }
+        report.status = if age >= 8 * HOUR || elapsed >= limit {
+            "stalled"
+        } else if progress {
+            "in_progress"
+        } else if age <= 3 * HOUR {
+            "current"
+        } else {
+            "stalled"
+        };
+    }
+    Ok(report)
+}
+
+pub(super) fn check() -> Result<()> {
+    let observe = || {
+        inspect(Utc::now().timestamp(), get)
+            .map_err(|err| Error::Dependency(format!("publisher observation unavailable: {err}")))
+    };
+    let mut report = observe()?;
+    if report.status == "stalled" {
+        // A job or step can finish between the run and job reads.
+        std::thread::sleep(std::time::Duration::from_secs(5));
+        report = observe()?;
+    }
+    let summary = report.summary();
+    append_env("GITHUB_STEP_SUMMARY", &summary)?;
+    print!("{summary}");
+    ensure(
+        report.healthy(),
+        format!(
+            "publisher {} - run {} attempt {}",
+            report.status, report.run, report.attempt
+        ),
+    )
+}
+
+#[cfg(test)]
+mod tests;
