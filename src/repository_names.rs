@@ -983,7 +983,7 @@ pub fn stage_alias_pdfs(
     }
     for work in object(&config["repository_material_locations"])?.keys() {
         if let Some((old, pdf, url)) = alias_pdf(config, mapping, work)? {
-            let bytes = fetch.fetch(&url, CAP)?;
+            let bytes = crate::github::staging::read(fetch, &url, CAP)?;
             check_alias_pdf(&bytes, &pdf)?;
             atomic(&site.join(old).join("paper.pdf"), &bytes)?;
         }

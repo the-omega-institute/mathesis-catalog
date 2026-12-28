@@ -647,6 +647,9 @@ fn exact_later_publication_can_name_a_repo_while_preserving_its_older_root() {
         .0
         .insert(original_pdf_url(NEW, &git.revision), original_pdf.clone());
     stage_alias_pdfs(&site, &config, &mapping, &fetch).unwrap();
+    // A valid Contents receipt for another edition cannot replace the original.
+    let other = crate::github::staging::tests::alternate_pdf(&git.revision, CAP, &current_pdf);
+    assert!(stage_alias_pdfs(&site, &config, &mapping, &other).is_err());
     assert_eq!(
         std::fs::read(site.join(OLD).join("paper.pdf")).unwrap(),
         original_pdf
