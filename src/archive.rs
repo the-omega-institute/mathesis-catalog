@@ -1512,6 +1512,74 @@ pub fn naming_evidence(
 /// Rejoin every produced entry with the final frozen projection and live public
 /// authority before index publication. A stale entry is deferred independently.
 pub fn current_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Result<Value> {
+    Ok(checked_report(output, report, fetch)?.0)
+}
+
+// Apply receipts publish their error text. Keep original work identities and
+// typed causes, but never echo arbitrary provider text, paths or credentials.
+fn guard_failure(row: &Value, error: &Error) -> Value {
+    let reason = error.to_string();
+    let mut failure = json!({
+        "reason_sha256":sha(reason.as_bytes()),"reason_bytes":reason.len(),
+        "version":row["version"].as_u64()
+    });
+    let work = s(&row["work"]);
+    if work.len() <= 160 && (record_id(work).is_ok() || collection_slug(work)) {
+        failure["work"] = json!(work);
+    } else {
+        failure["work_sha256"] = json!(sha(work.as_bytes()));
+    }
+    let kind = match error {
+        Error::Http {
+            status,
+            method,
+            path,
+            ..
+        } => {
+            failure["http_status"] = json!(status);
+            failure["request_path_sha256"] = json!(sha(path.as_bytes()));
+            if ["GET", "HEAD"].contains(&method.as_str()) {
+                failure["method"] = json!(method);
+            }
+            "http"
+        }
+        Error::Json(error) => {
+            failure["line"] = json!(error.line());
+            failure["column"] = json!(error.column());
+            "json"
+        }
+        Error::Io(error) => {
+            failure["io_kind"] = json!(format!("{:?}", error.kind()));
+            "io"
+        }
+        Error::Invalid(_) => "validation",
+        Error::Retryable(_) => "retryable_read",
+        _ => "other",
+    };
+    failure["kind"] = json!(kind);
+    if [
+        "archived accepted record is absent from the current publication snapshot",
+        "archive receipt has no current publication evidence",
+        "accepted archive receipt is no longer the current public consented source",
+        "archive receipt differs from frozen projection",
+        "accepted authority changed source, consent or archive DOI during receipt verification",
+        "not a current authorized collected edition",
+        "record is not a current consented public accepted paper",
+        "title differs",
+        "authors or affiliations differ",
+        "licence differs",
+        "both frozen PDF and source hashes must match",
+        "Core-selected archive file differs from reviewed bytes",
+        "archive producer manifest belongs to another work or source version",
+    ]
+    .contains(&reason.as_str())
+    {
+        failure["reason"] = json!(reason);
+    }
+    failure
+}
+
+fn checked_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Result<(Value, Value)> {
     ensure(
         report["schema"] == "mathesis.accepted-archive-report.v1",
         "invalid accepted archive report schema",
@@ -1519,6 +1587,8 @@ pub fn current_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Resul
     let works = read(&output.join("catalog/works.json"))?;
     let mut current = report.clone();
     let mut entries = Vec::new();
+    let mut failures = Vec::new();
+    let mut failed = 0usize;
     for row in arr(&report["entries"]) {
         if row["status"] != "verified" {
             entries.push(row.clone());
@@ -1545,6 +1615,10 @@ pub fn current_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Resul
         })();
         let mut verified = row.clone();
         if let Err(error) = check {
+            failed += 1;
+            if failures.len() < 4 {
+                failures.push(guard_failure(row, &error));
+            }
             verified["status"] = json!("source_not_current");
             verified["reason"] = json!(error.to_string());
         }
@@ -1557,7 +1631,10 @@ pub fn current_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Resul
         .collect();
     current["entries"] = json!(entries);
     current["archive_index"] = json!({"schema":"mathesis.archive-index.v1","generated_at":report["generated_at"],"entries":index});
-    Ok(current)
+    Ok((
+        current,
+        json!({"failed":failed,"omitted":failed.saturating_sub(failures.len()),"entries":failures}),
+    ))
 }
 
 /// Recheck produced current rows at public write boundaries, even when a sealed
@@ -1574,6 +1651,11 @@ pub fn guard_report(
         .filter(|row| row["status"] == "verified" && work.is_none_or(|work| row["work"] == work))
         .cloned()
         .collect();
-    let checked = current_report(output, &selected, fetch)?;
-    ensure(arr(&checked["entries"]).iter().all(|row|row["status"]=="verified"),"accepted archive source or consent changed after staging; prepare a fresh publication stage")
+    let (checked, failures) = checked_report(output, &selected, fetch)?;
+    ensure(
+        arr(&checked["entries"])
+            .iter()
+            .all(|row| row["status"] == "verified"),
+        format!("accepted archive verification failed after staging; prepare a fresh publication stage; archive_guard={failures}"),
+    )
 }
