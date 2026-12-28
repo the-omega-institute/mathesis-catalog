@@ -1257,3 +1257,12 @@ rejection must replay. A second mechanical rejection stops. Only an independent
 revise audit can justify the separate audit correction. The native ledger
 checks every parent link and activates the selected revision before execution.
 No correction packet, private receipt or model output is sent to Kubernetes.
+
+For a new local correction of an exact quotation failure, the host can add
+line and byte positions to the saved instructions. It searches only the cited
+member for unique prefix and suffix matches. Ambiguous matches receive no
+hint. Positions are navigation aids. The producer must re-read the context
+and supply exact quotes, and every candidate still needs a conclusion stated
+explicitly in the source. The host keeps the rejected bytes, reuses a prior
+child even after an interrupted link, and checks the same packet size limit
+before creating the single correction.
