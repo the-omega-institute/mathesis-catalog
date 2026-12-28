@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-27T21:08:45.110745607Z`.
+Snapshot: `2026-12-28T00:31:24.957128136Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -41,6 +41,7 @@ Snapshot: `2026-12-27T21:08:45.110745607Z`.
 | [Normal-extension monotonicity: Problem 5.2 of Aivazidis, Loukaki and Müller (arXiv:2209.00986v2, p. 37)](https://github.com/mathesis-papers/10.5281-zenodo.24410084-normal-extension-monotonicity-problem-5-2-of-aivazidis-loukaki-and-muller) | 2 | [DOI](https://doi.org/10.5281/zenodo.24410085) | en, zh | 0 / 0 / 0 | 8 no target yet |
 | [Alsinai and Ahmed's problem on the lower detour different-distance number of lollipops](https://github.com/mathesis-papers/10.5281-zenodo.25419788-alsinai-and-ahmed-s-problem-on-the-lower-detour-different-distance-number) | 2 | [DOI](https://doi.org/10.5281/zenodo.25419789) | en, zh | 0 / 0 / 0 | 6 no target yet |
 | [Detour different-distance sets on cycles with leaves: Alsinai and Ahmed's sunlet problem](https://github.com/mathesis-papers/10.5281-zenodo.25421013-detour-different-distance-sets-on-cycles-with-leaves-alsinai-and-ahmed-s) | 2 | [DOI](https://doi.org/10.5281/zenodo.25421014) | en, zh | 0 / 0 / 0 | 4 no target yet |
+| [Proof of the geometric sum conjecture in Altizio's Remark 3(2)](https://github.com/mathesis-papers/10.5281-zenodo.25699714-proof-of-the-geometric-sum-conjecture-in-altizio-s-remark-3-2) | 2 | Awaiting DOI | en, zh | 0 / 0 / 0 | 4 no target yet |
 | [Proof of the cyclic snap rate conjecture of Alvarez et al.](https://github.com/mathesis-papers/10.5281-zenodo.25616064-proof-of-the-cyclic-snap-rate-conjecture-of-alvarez-et-al) | 1 | [DOI](https://doi.org/10.5281/zenodo.25616065) | en, zh | 0 / 0 / 0 | 2 no target yet |
 | [Equal-order counterexamples to Alvir's Conjecture 11 on zero-divisor graphs, and degree reconstruction of finite reduced rings extending Anderson, Frazier, Lauve and Livingston's Theorem 4.1](https://github.com/mathesis-papers/10.5281-zenodo.25637234-equal-order-counterexamples-to-alvir-s-conjecture-11-on-zero-divisor-graphs) | 1 | [DOI](https://doi.org/10.5281/zenodo.25637235) | en, zh | 0 / 0 / 0 | 3 no target yet |
 | [A signed-weight extension of Frid's recurrence for the Thue–Morse prefix problems of Ambrož, Kadlec, Masáková and Pelantová](https://github.com/mathesis-papers/10.5281-zenodo.24488905-a-signed-weight-extension-of-frid-s-recurrence-for-the-thue-morse-prefix) | 2 | [DOI](https://doi.org/10.5281/zenodo.24488906) | en, zh | 0 / 0 / 0 | 8 no target yet |
