@@ -56,10 +56,13 @@ struct Reads<'a> {
     fetch: &'a dyn Fetch,
     responses: Vec<Value>,
     total: usize,
+    last_request: Option<(String, bool)>,
 }
 impl Reads<'_> {
     fn get(&mut self, url: &str) -> Result<Vec<u8>> {
+        self.last_request = Some((url.into(), false));
         let bytes = self.fetch.fetch(url, MAX_RESPONSE)?;
+        self.last_request.as_mut().unwrap().1 = true;
         self.total += bytes.len();
         ensure(
             self.total <= MAX_TOTAL,
@@ -71,6 +74,91 @@ impl Reads<'_> {
     fn json(&mut self, url: &str) -> Result<Value> {
         Ok(serde_json::from_slice(&self.get(url)?)?)
     }
+}
+
+/// Private attempt evidence must not copy arbitrary transport, provider or
+/// source text into the journal. The last request is context, not an assertion
+/// that the fetch itself failed: validation may fail after a successful GET.
+fn incomplete_failure(error: &Error, reads: &Reads<'_>) -> Value {
+    let mut failure = json!({"kind":"other"});
+    match error {
+        Error::Http { status, .. } => {
+            failure["kind"] = json!("http");
+            failure["http_status"] = json!(status);
+        }
+        Error::Invalid(reason) => {
+            failure["kind"] = json!("validation");
+            const REASONS: &[&str] = &[
+                "HTTP response exceeds limit",
+                "result readback exceeds total bound",
+                "original source identity index differs",
+                "invalid original result artifact path",
+                "original result artifact bytes differ",
+                "original publication request changed",
+                "original publication/source/subject binding differs",
+                "original publication receipt differs",
+                "retained ready publication receipt differs",
+                "publication receipt is not ready",
+                "invalid saved receiver problem",
+                "invalid receiver Git SHA",
+                "public receiver target identity differs",
+                "receiver changed original target/baseline binding",
+                "original ready readback differs",
+                "receiver environment or admitted target differs",
+                "original receiver Target.lean changed",
+                "invalid receiver proof citation",
+                "invalid receiver run ID",
+                "invalid receiver run attempt",
+                "wrong receiver run citation",
+                "wrong legacy receiver run citation",
+                "wrong receiver PR citation",
+                "unbound receiver PR URL",
+                "invalid receiver author",
+                "receiver status changed while paging",
+                "invalid native proof page",
+                "duplicate or unordered native proof history",
+                "nonadvancing native proof cursor",
+                "native proof history exceeds page bound; observation incomplete",
+                "inconsistent receiver status/history",
+                "receiver changed during readback",
+            ];
+            if REASONS.contains(&reason.as_str()) {
+                failure["reason"] = json!(reason);
+            }
+        }
+        Error::Json(error) => {
+            failure["kind"] = json!("json");
+            failure["line"] = json!(error.line());
+            failure["column"] = json!(error.column());
+        }
+        Error::Retryable(_) => failure["kind"] = json!("retryable_read"),
+        Error::Dependency(_) => failure["kind"] = json!("dependency"),
+        Error::Conflict(_) => failure["kind"] = json!("conflict"),
+        Error::Uncertain(_) => failure["kind"] = json!("uncertain"),
+        Error::Command(_) => failure["kind"] = json!("command"),
+        Error::Io(_) => failure["kind"] = json!("io"),
+        Error::GitTreeBlobUnavailable { .. } => failure["kind"] = json!("git_tree_blob"),
+    }
+    if let Some((request, received)) = &reads.last_request {
+        // These reads use only the two native public origins. Reject userinfo,
+        // and drop query/fragment even if a future caller supplies them.
+        if let Ok(mut url) = url::Url::parse(request) {
+            if request.len() <= 2048
+                && url.scheme() == "https"
+                && [Some("lean4human.org"), Some("raw.githubusercontent.com")]
+                    .contains(&url.host_str())
+                && url.username().is_empty()
+                && url.password().is_none()
+                && url.port().is_none()
+            {
+                url.set_query(None);
+                url.set_fragment(None);
+                failure["last_attempted_url"] = json!(url.as_str());
+                failure["fetch_succeeded"] = json!(received);
+            }
+        }
+    }
+    failure
 }
 fn original(
     record: &Value,
@@ -376,6 +464,7 @@ fn read_with(
             fetch,
             responses: vec![],
             total: 0,
+            last_request: None,
         };
         let attempt = (|| -> Result<Value> {
             let (package, request, receipt, saved_path) =
@@ -430,11 +519,12 @@ fn read_with(
                 r["result_path"] = json!(path);
                 r["result_read_state"] = json!("complete");
             }
-            Err(_) => {
+            Err(error) => {
                 // Incomplete, malformed, unavailable and mismatched observations
                 // leave the last complete observation and its original source intact.
                 let bytes = serde_json::to_vec(
-                    &json!({"schema":"mathesis.lean4human-result-incomplete.v1","identity":record["identity"],"evidence":reads.responses}),
+                    &json!({"schema":"mathesis.lean4human-result-incomplete.v1","identity":record["identity"],"evidence":reads.responses,
+                        "failure":incomplete_failure(&error, &reads)}),
                 )?;
                 let path = receipt_path(&sha(&bytes));
                 files.insert(path.clone(), bytes);
@@ -660,6 +750,7 @@ pub fn validate_projection(document: &Value) -> Result<()> {
             fetch: &tape,
             responses: vec![],
             total: 0,
+            last_request: None,
         };
         let record = json!({"remote":{"problemId":receipt["problemId"]},"targetSha256":origin["target"]["sha256"],"environment":origin["target"]["environment"]});
         let checked = observe_result(

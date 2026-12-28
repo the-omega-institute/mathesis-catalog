@@ -363,6 +363,163 @@ fn incomplete_unavailable_changed_baseline_and_nonadvancing_pages_preserve_previ
         assert!(memory.state["records"][&key]["result_attempt_path"].is_string());
     }
 }
+
+#[test]
+fn failed_get_keeps_safe_status_and_original_result_then_recovers_without_replacing_evidence() {
+    struct FailedTarget<'a>(&'a Public, String);
+    impl Fetch for FailedTarget<'_> {
+        fn fetch(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
+            if url == self.1 {
+                return Err(Error::Http {
+                    service: "private service sentinel".into(),
+                    method: "GET".into(),
+                    path: "/private-path?token=secret-sentinel".into(),
+                    status: 503,
+                    code: Some("secret-sentinel".into()),
+                    field: Some("private field sentinel".into()),
+                    diagnostic: "Authorization: Bearer secret-sentinel".into(),
+                });
+            }
+            self.0.fetch(url, cap)
+        }
+    }
+    let (mut memory, public, key) = fixture();
+    let first = read(&mut memory, &public, 1000);
+    let original = memory.state["records"][&key].clone();
+    let target = public
+        .bytes
+        .keys()
+        .find(|url| url.ends_with("Target.lean"))
+        .unwrap()
+        .clone();
+    let failed = read_with(
+        SUBJECT,
+        10,
+        2000,
+        &mut memory,
+        &FailedTarget(&public, target.clone()),
+    )
+    .unwrap();
+    assert_eq!(
+        failed["entries"][0]["observation"],
+        first["entries"][0]["observation"]
+    );
+    assert_eq!(
+        memory.state["records"][&key]["result_path"],
+        original["result_path"]
+    );
+    assert_eq!(
+        memory.state["records"][&key]["requestSha256"],
+        original["requestSha256"]
+    );
+    let path = s(&memory.state["records"][&key]["result_attempt_path"]).to_owned();
+    let bytes = memory.files[&path].clone();
+    let attempt: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(arr(&attempt["evidence"]).len(), 2);
+    assert_eq!(attempt["failure"]["kind"], "http");
+    assert_eq!(attempt["failure"]["http_status"], 503);
+    assert_eq!(attempt["failure"]["last_attempted_url"], target);
+    assert_eq!(attempt["failure"]["fetch_succeeded"], false);
+    for private in [
+        "secret-sentinel",
+        "private-path",
+        "private service",
+        "private field",
+    ] {
+        assert!(!String::from_utf8_lossy(&bytes).contains(private));
+    }
+    assert!(failed["entries"][0]["observation"].get("failure").is_none());
+    let recovered = read(&mut memory, &public, 3000);
+    assert_eq!(recovered["entries"][0]["last_read_state"], "complete");
+    assert_eq!(
+        recovered["entries"][0]["observation"],
+        first["entries"][0]["observation"]
+    );
+    assert_eq!(memory.state["records"][&key]["result_attempt_path"], path);
+    assert_eq!(memory.files[&path], bytes);
+}
+
+#[test]
+fn post_response_validation_and_json_failures_are_distinct_from_fetch_failure() {
+    for malformed_json in [false, true] {
+        let (mut memory, mut public, key) = fixture();
+        let first = read(&mut memory, &public, 1000);
+        let registry = public
+            .bytes
+            .keys()
+            .find(|url| url.ends_with("targets.json"))
+            .unwrap()
+            .clone();
+        public.bytes.insert(
+            registry.clone(),
+            if malformed_json {
+                b"{\n private-parser-sentinel".to_vec()
+            } else {
+                serde_json::to_vec(&json!({"environment":{"private":"secret-sentinel"}})).unwrap()
+            },
+        );
+        let failed = read(&mut memory, &public, 2000);
+        let path = s(&memory.state["records"][&key]["result_attempt_path"]);
+        let attempt: Value = serde_json::from_slice(&memory.files[path]).unwrap();
+        let failure = &attempt["failure"];
+        assert_eq!(failure["last_attempted_url"], registry);
+        assert_eq!(failure["fetch_succeeded"], true);
+        assert_eq!(arr(&attempt["evidence"]).len(), 2);
+        if malformed_json {
+            assert_eq!(failure["kind"], "json");
+            assert_eq!(failure["line"], 2);
+            assert!(failure["column"].as_u64().is_some());
+        } else {
+            assert_eq!(failure["kind"], "validation");
+            assert_eq!(
+                failure["reason"],
+                "receiver environment or admitted target differs"
+            );
+        }
+        assert!(!failure.to_string().contains("sentinel"));
+        assert_eq!(
+            failed["entries"][0]["observation"],
+            first["entries"][0]["observation"]
+        );
+    }
+}
+
+#[test]
+fn private_failure_context_drops_untrusted_error_text_and_url_credentials() {
+    let (_, public, _) = fixture();
+    let mut reads = Reads {
+        fetch: &public,
+        responses: vec![],
+        total: 0,
+        last_request: None,
+    };
+    let error = Error::Invalid("private-error-sentinel".into());
+    assert_eq!(
+        incomplete_failure(&error, &reads),
+        json!({"kind":"validation"})
+    );
+    reads.last_request = Some((
+        "https://lean4human.org/api/v1/problems/example?token=secret-sentinel#private-fragment"
+            .into(),
+        false,
+    ));
+    let context = incomplete_failure(&error, &reads);
+    assert_eq!(
+        context["last_attempted_url"],
+        "https://lean4human.org/api/v1/problems/example"
+    );
+    assert!(!context.to_string().contains("sentinel"));
+    for url in [
+        "https://user:secret-sentinel@lean4human.org/api/v1/problems/example",
+        "https://private.example/api/secret-sentinel",
+    ] {
+        reads.last_request = Some((url.into(), false));
+        assert_eq!(
+            incomplete_failure(&error, &reads),
+            json!({"kind":"validation"})
+        );
+    }
+}
 #[test]
 fn missing_attribution_can_arrive_late_and_cas_failure_retries_original_observation() {
     let (mut memory, mut public, key) = fixture();
