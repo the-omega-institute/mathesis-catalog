@@ -337,9 +337,17 @@ The provider receives real embedded policy/schema bytes and exact source, not
 instructions referring to another machine's local Markdown path. Run
 `paper-pipeline resources` to inspect that contract. Each run preserves its exact
 contract, source, registry, serialized requests, producer response and auditor
-response. Only the explicit `HOST_SHA256` placeholders in the producer's target
-and review target digests can be filled mechanically; the raw response is retained,
-and the finalized proposal is separately immutable **before** independent audit.
+response. Saved v1 policy runs retain the original full-packet and explicit
+`HOST_SHA256` substitution rules. With policy v2 the producer supplies only
+`mathesis.paper-target-content.v1` with its operation key, definitions, closed
+proposition, bilingual reading, source correspondences and scope. Rust resolves
+selected clause keys against original Git member bytes, checks exact excerpts
+and Lean fragments, constructs the Mathlib file and rejects forbidden root
+tokens before audit. It supplies the intake, source, profile, digests and
+operation identities without altering mathematical text. Extra identity fields
+are rejected. The raw response and finalized proposal are independently
+immutable **before** audit. The reviewer returns its own complete binding
+and findings. SDK validation and pinned elaboration remain mandatory.
 The auditor receives that finalized proposal and its canonical digest. A changed
 statement/source cannot reuse the old audit. A `revise` result retains its clause
 arguments and omitted source clauses and opens no maintenance/proof intake.

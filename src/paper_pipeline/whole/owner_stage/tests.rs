@@ -44,6 +44,87 @@ fn fixture(id: &str) -> Value {
 }
 
 #[test]
+fn content_is_replayable_through_the_pinned_sdk_and_cannot_override_source_or_audit() {
+    use crate::paper_pipeline::{
+        finalize_proposal, operation, operation_key, resources, validate_preparation,
+    };
+    let mut run = fixture("add-zero");
+    run["key"] = json!("9".repeat(64));
+    run["resources"] = resources();
+    run["resources_sha256"] = json!(sha(&packed(&run["resources"])));
+    run["identity"]["intake"]["kind"] = run["proposal"]["kind"].clone();
+    run["identity"]["intake"]["source"] = run["proposal"]["source"].clone();
+    let source = run["identity"]["intake"]["source"].clone();
+    let statement = s(&run["source_bytes"]).to_owned();
+    run["whole_paper"]["candidate"]["clauses"]["claim"] = json!({
+        "source":{"path":source["path"],"revision":source["revision"],"sha256":source["sha256"]},
+        "quote":statement,"quote_sha256":source["sha256"],"start":0,"end":statement.len()
+    });
+    let mut scope = run["proposal"]["review_scope"].take();
+    for field in ["source_sha256", "target_digest", "preparer", "reviewer"] {
+        scope.as_object_mut().unwrap().remove(field);
+    }
+    scope["correspondence"]
+        .as_object_mut()
+        .unwrap()
+        .remove("reviewer");
+    let reply = json!({"schema":"mathesis.paper-target-content.v1","producer_operation":operation_key(&run,"proposal"),
+        "definitions":"","proposition":"∀ n : Nat, n + 0 = n","reading":run["proposal"]["reading"],
+        "review_scope":scope,"clauses":[{"id":"written","anchor":"claim","lean_fragment":"n + 0 = n"}]});
+    let raw = packed(&reply);
+    let original_target = run["proposal"]["target"].clone();
+    run["proposal"] = finalize_proposal(&run, &raw).unwrap();
+    assert_eq!(run["proposal"]["source"], source);
+    assert_eq!(run["proposal"]["target"], original_target);
+    assert_eq!(run["proposal"]["clauses"][0]["excerpt"], statement);
+    assert_eq!(finalize_proposal(&run, &raw).unwrap(), run["proposal"]);
+    assert_eq!(raw, packed(&reply));
+    let audit_request = operation(&run, "audit", "local-codex", "local", provider::ORIGIN).unwrap();
+    assert!(s(&audit_request["request"]["initial_message"]).contains("audit_binding"));
+    assert!(validate_preparation(&run).is_err());
+    run["audit"]["reviewer_operation"] = json!(operation_key(&run, "audit"));
+    run["audit"]["proposal_digest"] = json!(sha(&packed(&run["proposal"])));
+    let result = validate_preparation(&run).unwrap();
+    assert_eq!(result["state"], "prepared");
+    assert_eq!(result["admitted"], false);
+    assert_eq!(result["proof_credit"], false);
+    for (path, value) in [
+        ("producer_operation", json!("another request")),
+        ("source", json!({"locator":"rewritten source"})),
+        ("environment", json!({})),
+        ("definitions", json!("noncomputable section")),
+        ("definitions", json!("namespace Unsupported")),
+        ("proposition", json!("n + 0 = n\nend")),
+        ("proposition", json!("by sorry")),
+        ("proposition", json!("True")),
+        (
+            "clauses",
+            json!([{"id":"wrong","anchor":"unknown","lean_fragment":"Nat"}]),
+        ),
+    ] {
+        let mut corrupted = reply.clone();
+        corrupted[path] = value;
+        assert!(
+            finalize_proposal(&run, &packed(&corrupted)).is_err(),
+            "{path}"
+        );
+    }
+    let mut altered = reply.clone();
+    altered["review_scope"]["reviewer"] = json!("self");
+    assert!(finalize_proposal(&run, &packed(&altered)).is_err());
+    run["whole_paper"]["candidate"]["clauses"]["claim"]["end"] = json!(1);
+    assert!(finalize_proposal(&run, &raw).is_err());
+    let mut direct = reply.clone();
+    direct["clauses"][0] = json!({"id":"written","excerpt":statement,"lean_fragment":"n + 0 = n"});
+    assert_eq!(
+        finalize_proposal(&run, &packed(&direct)).unwrap(),
+        run["proposal"]
+    );
+    run["source_bytes"] = json!("changed");
+    assert!(finalize_proposal(&run, &raw).is_err());
+}
+
+#[test]
 fn supported_originals_become_only_a_preparing_or_explicit_owner_pr_candidate() {
     let child = fixture("add-zero");
     let before = child.clone();

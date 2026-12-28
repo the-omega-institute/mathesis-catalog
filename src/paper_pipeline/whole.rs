@@ -105,16 +105,7 @@ pub(super) fn selected_conclusion(run: &Value, proposal: &Value) -> Result<()> {
             .clauses
             .get(id)
             .ok_or_else(|| Error::Invalid("V2 child lost a selected conclusion anchor".into()))?;
-        ensure(
-            bound.source.revision == s(&input["source"]["revision"])
-                && bound.source.path == s(&input["source"]["path"])
-                && bound.source.sha256 == s(&input["source"]["sha256"])
-                && !bound.quote.is_empty()
-                && bound.quote.len() <= 60000
-                && manuscript.get(bound.start..bound.end) == Some(bound.quote.as_str())
-                && sha(bound.quote.as_bytes()) == bound.quote_sha256,
-            "V2 child's selected conclusion differs from its pinned source",
-        )?;
+        check_anchor(&input["source"], manuscript, bound)?;
         // Bound memory by the selected source clause, rather than collecting
         // every occurrence of possibly tiny excerpts in a long manuscript.
         let mut covered = vec![false; bound.end - bound.start];
@@ -133,6 +124,23 @@ pub(super) fn selected_conclusion(run: &Value, proposal: &Value) -> Result<()> {
         )?;
     }
     Ok(())
+}
+
+pub(super) fn check_anchor(
+    source: &Value,
+    manuscript: &str,
+    bound: &source::BoundClause,
+) -> Result<()> {
+    ensure(
+        bound.source.revision == s(&source["revision"])
+            && bound.source.path == s(&source["path"])
+            && bound.source.sha256 == s(&source["sha256"])
+            && !bound.quote.is_empty()
+            && bound.quote.len() <= 60000
+            && manuscript.get(bound.start..bound.end) == Some(bound.quote.as_str())
+            && sha(bound.quote.as_bytes()) == bound.quote_sha256,
+        "V2 child's selected conclusion differs from its pinned source",
+    )
 }
 
 pub fn outcome(run: &Value) -> Result<Outcome> {
