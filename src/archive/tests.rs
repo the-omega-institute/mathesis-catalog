@@ -1096,10 +1096,103 @@ fn saved_publication_stage_rechecks_live_archive_authority() {
     .unwrap();
     guard_report(output.path(), &report, None, &source).unwrap();
     source.detail.borrow_mut()["archive"]["doi"] = json!("10.5281/zenodo.999");
-    assert!(guard_report(output.path(), &report, None, &source).is_err());
+    let error = guard_report(output.path(), &report, None, &source)
+        .unwrap_err()
+        .to_string();
+    let diagnostic: Value =
+        serde_json::from_str(error.split_once("; archive_guard=").unwrap().1).unwrap();
+    assert_eq!(diagnostic["failed"], 1);
+    assert_eq!(diagnostic["entries"][0]["work"], RECORD);
+    assert_eq!(diagnostic["entries"][0]["kind"], "validation");
+    assert_eq!(
+        diagnostic["entries"][0]["reason"],
+        "accepted authority changed source, consent or archive DOI during receipt verification"
+    );
     source.detail.borrow_mut()["archive"]["doi"] = Value::Null;
     source.detail.borrow_mut()["summary"]["archive_consent"] = json!(false);
     assert!(guard_report(output.path(), &report, Some(RECORD), &source).is_err());
+}
+
+#[test]
+fn archive_guard_preserves_bounded_http_causes_without_provider_secrets() {
+    struct Unavailable;
+    impl Fetch for Unavailable {
+        fn fetch(&self, _: &str, _: usize) -> Result<Vec<u8>> {
+            Err(Error::Http {
+                service: "private-service".into(),
+                method: "GET".into(),
+                path: "/private-path?token=secret".into(),
+                status: 503,
+                code: Some("private-code".into()),
+                field: None,
+                diagnostic: "private-body".repeat(10_000),
+            })
+        }
+    }
+    let output = tempfile::tempdir().unwrap();
+    let works: Vec<_> = (0..6)
+        .map(|n| {
+            let id = format!("WP-2026-{n:04}");
+            let projection = output.path().join("papers").join(&id);
+            fs::create_dir_all(&projection).unwrap();
+            write(
+                &projection.join("paper.json"),
+                &json!({"work":{"work":id,"current_version":1}}),
+            )
+            .unwrap();
+            json!({"work":id,"current_version":1,"publication":"public","repository_name":id})
+        })
+        .collect();
+    write(
+        &output.path().join("catalog/works.json"),
+        &json!({"works":works}),
+    )
+    .unwrap();
+    let entries: Vec<_> = works
+        .iter()
+        .map(|work| json!({"work":work["work"],"version":1,"status":"verified"}))
+        .collect();
+    let report = json!({"schema":"mathesis.accepted-archive-report.v1","entries":entries});
+    let error = guard_report(output.path(), &report, None, &Unavailable)
+        .unwrap_err()
+        .to_string();
+    let diagnostic: Value =
+        serde_json::from_str(error.split_once("; archive_guard=").unwrap().1).unwrap();
+    assert!(error.starts_with("accepted archive verification failed after staging;"));
+    assert!(error.len() < 4096);
+    assert_eq!(diagnostic["failed"], 6);
+    assert_eq!(diagnostic["omitted"], 2);
+    assert_eq!(arr(&diagnostic["entries"]).len(), 4);
+    for (n, entry) in arr(&diagnostic["entries"]).iter().enumerate() {
+        assert_eq!(entry["work"], format!("WP-2026-{n:04}"));
+        assert_eq!(entry["kind"], "http");
+        assert_eq!(entry["http_status"], 503);
+        assert_eq!(entry["method"], "GET");
+        assert_eq!(
+            entry["request_path_sha256"],
+            sha(b"/private-path?token=secret")
+        );
+        assert!(entry["reason_bytes"].as_u64().unwrap() > 100_000);
+        assert_eq!(s(&entry["reason_sha256"]).len(), 64);
+        assert!(entry["reason"].is_null());
+    }
+    for secret in [
+        "private-service",
+        "private-path",
+        "secret",
+        "private-code",
+        "private-body",
+    ] {
+        assert!(!error.contains(secret));
+    }
+    let selected = guard_report(output.path(), &report, Some("WP-2026-0005"), &Unavailable)
+        .unwrap_err()
+        .to_string();
+    let selected: Value =
+        serde_json::from_str(selected.split_once("; archive_guard=").unwrap().1).unwrap();
+    assert_eq!(selected["failed"], 1);
+    assert_eq!(selected["omitted"], 0);
+    assert_eq!(selected["entries"][0]["work"], "WP-2026-0005");
 }
 
 #[test]
