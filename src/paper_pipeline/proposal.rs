@@ -20,6 +20,8 @@ struct Content {
     schema: String,
     producer_operation: String,
     definitions: String,
+    #[serde(default)]
+    noncomputable: bool,
     proposition: String,
     clauses: Vec<Clause>,
     reading: Value,
@@ -49,7 +51,7 @@ fn fields(row: &Value, keys: &[&str], minimum: usize) -> Result<()> {
 // Cheap rejection before paying for an audit. Match the pinned verifier's
 // root token boundaries even inside comments. The SDK still checks the full
 // target, imports, review, audit and profile after the independent operation.
-fn target(definitions: &str, proposition: &str) -> Result<String> {
+fn target(definitions: &str, proposition: &str, noncomputable: bool) -> Result<String> {
     ensure(!proposition.trim().is_empty(), "empty target proposition")?;
     for part in [definitions, proposition] {
         for token in part.split(|c: char| !c.is_alphanumeric() && c != '_') {
@@ -102,12 +104,26 @@ fn target(definitions: &str, proposition: &str) -> Result<String> {
     }
     let mut lean = String::from("import Mathlib\n");
     if !definitions.is_empty() {
+        ensure(
+            definitions.split_whitespace().next_back() != Some("noncomputable"),
+            "use the target modifier field",
+        )?;
         lean.push_str(definitions);
+        if !definitions.ends_with('\n') {
+            lean.push('\n');
+        }
+    }
+    if noncomputable {
+        lean.push_str("noncomputable ");
+    }
+    lean.push_str("def wishpool_target_prop : Prop :=");
+    if !proposition.starts_with(char::is_whitespace) {
+        lean.push(' ');
+    }
+    lean.push_str(proposition);
+    if !proposition.ends_with('\n') {
         lean.push('\n');
     }
-    lean.push_str("def wishpool_target_prop : Prop := ");
-    lean.push_str(proposition);
-    lean.push('\n');
     Ok(lean)
 }
 
@@ -125,7 +141,11 @@ pub(super) fn assemble(run: &Value, bytes: &[u8]) -> Result<Value> {
             && source["sha256"] == sha(manuscript.as_bytes()),
         "paper content operation or manuscript differs",
     )?;
-    let lean = target(&content.definitions, &content.proposition)?;
+    let lean = target(
+        &content.definitions,
+        &content.proposition,
+        content.noncomputable,
+    )?;
     let digest = sha(lean.as_bytes());
     ensure(
         (1..=128).contains(&content.clauses.len()),
@@ -209,6 +229,7 @@ pub(super) fn assemble(run: &Value, bytes: &[u8]) -> Result<Value> {
         "source":source,"source_digest":source["sha256"],"sources":{"source.md":{"sha256":source["sha256"]}},
         "environment":environment(run),"target":{"state":"preparing","lean":lean,"target_digest":digest},
         "clauses":clauses,"review_scope":scope,"reading":content.reading});
+    whole::publication::reading(&proposal)?;
     ensure(
         packed(&proposal).len() <= CAP,
         "finalized paper proposal exceeds bound",

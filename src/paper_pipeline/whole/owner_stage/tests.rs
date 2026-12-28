@@ -88,6 +88,26 @@ fn content_is_replayable_through_the_pinned_sdk_and_cannot_override_source_or_au
     assert_eq!(result["state"], "prepared");
     assert_eq!(result["admitted"], false);
     assert_eq!(result["proof_credit"], false);
+    // The operator may need the modifier on just the final declaration.
+    // Preserve multiline proposition layout and exact declaration fragments.
+    let mut multiline = reply.clone();
+    multiline["definitions"] = json!("open Nat\n\n");
+    multiline["proposition"] = json!("\n  ∀ n : Nat, n + 0 = n\n");
+    multiline["noncomputable"] = json!(true);
+    multiline["clauses"][0]["lean_fragment"] =
+        json!("noncomputable def wishpool_target_prop : Prop :=\n  ∀ n");
+    let assembled = finalize_proposal(&run, &packed(&multiline)).unwrap();
+    let expected = "import Mathlib\nopen Nat\n\nnoncomputable def wishpool_target_prop : Prop :=\n  ∀ n : Nat, n + 0 = n\n";
+    assert_eq!(assembled["target"]["lean"], expected);
+    assert_eq!(
+        assembled["target"]["target_digest"],
+        sha(expected.as_bytes())
+    );
+    let mut changed = run.clone();
+    changed["proposal"] = assembled;
+    assert!(validate_preparation(&changed).is_err());
+    changed["audit"]["proposal_digest"] = json!(sha(&packed(&changed["proposal"])));
+    assert_eq!(validate_preparation(&changed).unwrap()["state"], "prepared");
     for (path, value) in [
         ("producer_operation", json!("another request")),
         ("source", json!({"locator":"rewritten source"})),

@@ -9,13 +9,15 @@ the owner-installed registry/environment, operation IDs and this complete policy
 Return ONLY one JSON object as the final answer. No Markdown fences.
 
 The producer returns exactly these fields:
-{"schema":"mathesis.paper-target-content.v1","producer_operation":"<supplied producer_operation>","definitions":"","proposition":"<closed Lean Prop expression>","clauses":[],"reading":{},"review_scope":{}}
+{"schema":"mathesis.paper-target-content.v1","producer_operation":"<supplied producer_operation>","definitions":"","noncomputable":false,"proposition":"<closed Lean Prop expression>","clauses":[],"reading":{},"review_scope":{}}
 The host constructs the complete mathesis.paper-target-proposal.v1 from this
 content and the original intake. Never echo source metadata, repository, target,
 environment, digests or reviewer IDs. The host writes import Mathlib, the Lean
 definitions string if nonempty, then def wishpool_target_prop : Prop := followed
-by proposition. Supply only the expression in proposition. Use individual
-noncomputable def declarations when necessary. Never include imports, namespace,
+by proposition. Supply only the expression in proposition. Leading whitespace
+is preserved. For multiline expressions begin with a newline and indentation.
+Set noncomputable to true for a noncomputable target declaration. Use individual
+noncomputable def declarations for helpers when necessary. Never include imports, namespace,
 section, end, axioms, holes, commands or comments in either Lean field.
 Bind every variable inside the proposition. Give
 every definition, domain, quantifier, hypothesis and conclusion; do not reduce a
