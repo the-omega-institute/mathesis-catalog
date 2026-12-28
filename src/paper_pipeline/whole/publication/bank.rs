@@ -149,12 +149,15 @@ impl Member for Http {
 pub(crate) fn quote_spans(source: &[u8], locator: &str) -> Result<Vec<std::ops::Range<usize>>> {
     let mut spans = Vec::new();
     ensure(public_text(locator, 4000), "prepared bank locator bounds")?;
+    // Whole-paper clause IDs use the same labels, including hyphens and capitals.
+    // Labels carry no source authority: every offset and quote digest is checked below.
     for part in locator.split("; ") {
-        let caps =
-            regex::Regex::new(r"^[a-z0-9_]{1,40}: bytes (\d+)\.\.(\d+) sha256 ([a-f0-9]{64})$")
-                .unwrap()
-                .captures(part)
-                .ok_or_else(|| Error::Invalid("prepared bank locator format".into()))?;
+        let caps = regex::Regex::new(
+            r"^[A-Za-z0-9_-]{1,100}: bytes (\d+)\.\.(\d+) sha256 ([a-f0-9]{64})$",
+        )
+        .unwrap()
+        .captures(part)
+        .ok_or_else(|| Error::Invalid("prepared bank locator format".into()))?;
         let start: usize = caps[1].parse().map_err(|_| Error::Invalid("span".into()))?;
         let end: usize = caps[2].parse().map_err(|_| Error::Invalid("span".into()))?;
         ensure(
@@ -429,6 +432,43 @@ mod tests {
         );
         for invalid in ["", "a,", "a,a", "missing", "a,missing"] {
             assert!(select(banks.clone(), invalid).is_err(), "{invalid}");
+        }
+    }
+
+    #[test]
+    fn quote_spans_accepts_producer_clause_ids_and_preserves_byte_guards() {
+        let source = "αβ\nTheorem\nProof\n".as_bytes();
+        let start = "αβ\n".len();
+        let end = start + "Theorem\n".len();
+        let digest = sha(&source[start..end]);
+        let locator = |label: &str, start, end, digest: &str| {
+            format!("{label}: bytes {start}..{end} sha256 {digest}")
+        };
+        for label in ["quote_1", "cyclic-graph", "Mixed_CASE-2", &"A".repeat(100)] {
+            let text = locator(label, start, end, &digest);
+            assert_eq!(quote_spans(source, &text).unwrap(), vec![start..end]);
+        }
+        let two = format!(
+            "{}; {}",
+            locator("same-side", start, end, &digest),
+            locator("Proof", end, source.len(), &sha(&source[end..]))
+        );
+        assert_eq!(
+            quote_spans(source, &two).unwrap(),
+            vec![start..end, end..source.len()]
+        );
+        for label in ["", "a.b", "a/b", "a b", "é", &"a".repeat(101)] {
+            assert!(quote_spans(source, &locator(label, start, end, &digest)).is_err());
+        }
+        for text in [
+            locator("same-side", start, start, &digest),
+            locator("same-side", end, start, &digest),
+            locator("same-side", start, source.len() + 1, &digest),
+            locator("same-side", 0, end, &digest),
+            locator("same-side", start, end, &"0".repeat(64)),
+            format!("{}; ", locator("same-side", start, end, &digest)),
+        ] {
+            assert!(quote_spans(source, &text).is_err(), "{text}");
         }
     }
 
