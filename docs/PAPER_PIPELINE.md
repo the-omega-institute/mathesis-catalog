@@ -1243,10 +1243,22 @@ member CLI uses server-side dry run, a fresh non-root Job without credentials,
 a four-minute deadline, zero retries and cleanup two minutes after completion.
 Only the job that the current invocation created is connected to its inputs.
 Rust sends the compressed worker in chunks of at most 1 MiB to that pod.
-It checks each SHA-256 receipt and the reassembled executable before sending
-the public packet. A lost upload response permits a checksum read of that
-part in the same pod. Missing or mismatched bytes stop the handoff. Neither
-the Job nor its input is resubmitted.
+For size-sensitive local builds, strip symbols and use Cargo's size
+optimization for the Linux worker. The Mac controller and worker must
+still come from the same revision and embed the same preparation policy.
+After a transport error the host reads the staged length and SHA-256.
+A nonempty verified prefix allows one transfer of the missing worker
+suffix into a separate file. The joined part and installed executable
+must each match their full digest. A lost install reply permits only an
+executable and digest check. Missing or inconsistent evidence stops the
+handoff.
+
+The pod checks the complete public packet digest before signaling ready.
+On a broken result stream the host can read the original result once more.
+Only an exact byte match against the authenticated local edition allows
+the host to acknowledge receipt. Even if that acknowledgement loses its
+response, the original Job UID and successful completion must be read back
+before any admission. Neither the Job nor its input is resubmitted.
 
 With `--apply` the host selects at most one source per tick, newest first.
 Existing prepared rows, bank entries and reservations for that edition take
