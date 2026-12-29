@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2026-12-29T08:10:27.875064276Z`.
+Snapshot: `2026-12-29T14:54:44.380307152Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -293,7 +293,7 @@ Snapshot: `2026-12-29T08:10:27.875064276Z`.
 | [Weighted and rank-two extensions of Patel's proof: Hemmer–Straub–Westrem's Ev character-average conjecture](https://github.com/mathesis-papers/10.5281-zenodo.24415598-weighted-and-rank-two-extensions-of-patel-s-proof-hemmer-straub-westrem-s) | 2 | [DOI](https://doi.org/10.5281/zenodo.24415599) | en, zh | 0 / 0 / 0 | 9 no target yet |
 | [Reflection-symmetric diagonal synthesis: resolving a conjecture of Huang, Kosugi, Nishi and Matsushita](https://github.com/mathesis-papers/10.5281-zenodo.23885960-reflection-symmetric-diagonal-synthesis-resolving-a-conjecture-of-huang) | [4](https://github.com/mathesis-papers/10.5281-zenodo.23885960-reflection-symmetric-diagonal-synthesis-resolving-a-conjecture-of-huang/tree/main/versions/v4/publication/) | [DOI](https://doi.org/10.5281/zenodo.23885961) | en, zh | 2 / 1 / 0 | 3 no target yet |
 | [Counterexamples to Conjectures 3 and 4 of Huang, Stoica, Xia and Zhong (arXiv:2006.06716v1, Section 5.2, printed page 32)](https://github.com/mathesis-papers/10.5281-zenodo.23935003-counterexamples-to-conjectures-3-and-4-of-huang-stoica-xia-and-zhong-arxiv) | [2](https://github.com/mathesis-papers/10.5281-zenodo.23935003-counterexamples-to-conjectures-3-and-4-of-huang-stoica-xia-and-zhong-arxiv/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.23935004) | en, zh | 2 / 1 / 0 | 6 no target yet |
-| [Human-in-the-Loop Automated Research: Verification-Centered Scientific Discovery](https://github.com/mathesis-papers/10.5281-zenodo.24626945-human-in-the-loop-automated-research-verification-centered-scientific) | 1 | [DOI](https://doi.org/10.5281/zenodo.24626946) | en, zh | 0 / 0 / 0 | No indexed statements |
+| [Human-in-the-Loop Automated Research: Verification-Centered Scientific Discovery](https://github.com/mathesis-papers/10.5281-zenodo.24626945-human-in-the-loop-automated-research-verification-centered-scientific) | 2 | Awaiting DOI | en, zh | 0 / 0 / 0 | No indexed statements |
 | [Counterexamples beyond Bhatia–Jain–Lim (2018): Hwang–Kim's near-order question and its entrywise companion (arXiv:2407.07438v1, §6, p. 17, final display)](https://github.com/mathesis-papers/10.5281-zenodo.24689146-counterexamples-beyond-bhatia-jain-lim-2018-hwang-kim-s-near-order-question) | 2 | [DOI](https://doi.org/10.5281/zenodo.24689147) | en, zh | 0 / 0 / 0 | 5 no target yet |
 | [Coincidence of hypercube walk limits: a criterion for the open problem of Ide, Konno and Mano](https://github.com/mathesis-papers/10.5281-zenodo.25427318-coincidence-of-hypercube-walk-limits-a-criterion-for-the-open-problem-of) | 2 | [DOI](https://doi.org/10.5281/zenodo.25427319) | en, zh | 0 / 0 / 0 | 7 no target yet |
 | [Sharp seed bounds for He’s counterexample to the ceiling conjecture of Isgur, Kuznetsov and Tanny](https://github.com/mathesis-papers/10.5281-zenodo.25618541-sharp-seed-bounds-for-he-s-counterexample-to-the-ceiling-conjecture-of) | 1 | [DOI](https://doi.org/10.5281/zenodo.25618542) | en, zh | 0 / 0 / 0 | 4 no target yet |
