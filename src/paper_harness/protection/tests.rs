@@ -15,6 +15,7 @@ struct Git {
     uncertain_intent: bool,
     uncertain_post: Option<bool>,
     advance_after_intent: bool,
+    lose_registration: bool,
     switch_after_intent: bool,
     stale_reads: usize,
     prior: Option<State>,
@@ -125,16 +126,26 @@ impl Api for Git {
         state: Option<State>,
         modes: &BTreeMap<String, String>,
     ) -> Result<Value> {
-        assert_eq!(state.unwrap().parent, self.head());
+        let state = state.unwrap();
+        assert_eq!(state.parent, self.head());
+        let expected = if generated_host(&state) {
+            vec![REGISTRATION, MARKER]
+        } else {
+            vec![MARKER]
+        };
         assert_eq!(
             files.keys().map(String::as_str).collect::<Vec<_>>(),
-            [MARKER]
+            expected
         );
+        assert_eq!(managed(REGISTRATION), files.contains_key(REGISTRATION));
         assert!(managed(MARKER) && !managed("owner.txt") && modes.is_empty());
         self.intent_messages.push(message.into());
         self.prior = Some(self.current());
         let before = self.head();
         self.files.extend(files.clone());
+        if self.lose_registration {
+            self.files.remove(REGISTRATION);
+        }
         self.sequence += 1;
         let after = self.head();
         if self.advance_after_intent {
@@ -145,7 +156,7 @@ impl Api for Git {
         if self.uncertain_intent {
             return Err(Error::Uncertain("intent response lost".into()));
         }
-        Ok(json!({"before":before,"after":after,"changed_paths":1}))
+        Ok(json!({"before":before,"after":after,"changed_paths":files.len()}))
     }
 }
 
@@ -310,6 +321,57 @@ fn single_use_rule_is_exact_and_capability_requires_real_protected_workflows() {
         other.intent_messages, api.intent_messages,
         "competing Git intents have sibling identities"
     );
+}
+
+#[test]
+fn generated_host_registers_only_the_initial_pair_in_the_original_intent_commit() {
+    let f = Fixture::new();
+    let bootstrap = f.install();
+    let mut git = Git::default();
+    for path in [
+        "template.d/mathesis.toml",
+        ".chrono-harness/FILEMAP.json",
+        ".github/workflows/file-checks.yml",
+        ".github/workflows/layer-mathesis-check.yml",
+    ] {
+        git.files.insert(path.into(), b"template owned".to_vec());
+    }
+    let initial = git.files.clone();
+    let mut incomplete = Git {
+        files: initial.clone(),
+        lose_registration: true,
+        ..Git::default()
+    };
+    assert!(incomplete.protect(&bootstrap).is_err());
+    assert!(incomplete.protect(&bootstrap).is_err());
+    assert_eq!(incomplete.intent_messages.len(), 1);
+    assert_eq!(incomplete.posts, 0);
+    git.files
+        .insert(REGISTRATION.into(), b"owner data".to_vec());
+    assert!(git.protect(&bootstrap).is_err());
+    assert!(git.intent_messages.is_empty());
+    assert_eq!(git.posts, 0);
+    git.files.remove(REGISTRATION);
+    git.protect(&bootstrap).unwrap();
+    for (path, data) in &initial {
+        assert_eq!(&git.files[path], data);
+    }
+    assert_eq!(git.files.len(), initial.len() + 2);
+    let fragment: Value = serde_json::from_slice(&git.files[REGISTRATION]).unwrap();
+    let rows = arr(&fragment["files"]);
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0]["path"], REGISTRATION);
+    assert_eq!(rows[1]["path"], MARKER);
+    assert!(rows.iter().all(|row| row["verification"]["role"] == "data"
+        && row["cost"] == "unmeasured"
+        && arr(&row["edges"])
+            .iter()
+            .any(|e| e["kind"] == "test-execution")));
+    git.protect(&bootstrap).unwrap();
+    git.files.insert(REGISTRATION.into(), b"changed".to_vec());
+    assert!(git.protect(&bootstrap).is_err());
+    assert_eq!(git.intent_messages.len(), 1);
+    assert_eq!(git.posts, 1);
 }
 
 #[test]

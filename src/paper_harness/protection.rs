@@ -6,6 +6,39 @@ pub const MARKER: &str = ".mathesis/paper-harness-protection.json";
 const SCHEMA: &str = "mathesis.paper-harness-protection.v1";
 const NAME: &str = "Mathesis paper proof";
 const ACTIONS: u64 = 15368;
+const REGISTRATION: &str = ".chrono-harness/filemap.mathesis-protection.json";
+
+// The generated host still runs Books file checks before the first paper
+// commit. Its root FILEMAP belongs to Books. The publisher can supply a
+// sibling fragment for its own two paths during this single transition.
+fn registration() -> Vec<u8> {
+    packed(&json!({"files":[
+        {"path":REGISTRATION,"owner":"maintenance","surface":"judge-policy","cost":"unmeasured",
+         "edges":[{"kind":"test-execution","to":"test:harness-projections"}],
+         "verification":{"role":"data","roots":[]}},
+        {"path":MARKER,"owner":"publication","surface":"product","cost":"unmeasured",
+         "edges":[{"kind":"runtime-input","to":"file:.github/workflows/layer-mathesis-check.yml"},
+                  {"kind":"test-execution","to":"test:tbook"}],
+         "verification":{"role":"data","roots":[]}}
+    ]}))
+}
+
+fn generated_host(remote: &State) -> bool {
+    !remote.entries.contains_key("paper.json")
+        && [
+            "template.d/mathesis.toml",
+            ".chrono-harness/FILEMAP.json",
+            ".github/workflows/file-checks.yml",
+            ".github/workflows/layer-mathesis-check.yml",
+        ]
+        .iter()
+        .all(|path| {
+            remote
+                .entries
+                .get(*path)
+                .is_some_and(|e| e["type"] == "blob" && e["mode"] == "100644")
+        })
+}
 
 pub struct Protection {
     pub remote: State,
@@ -295,6 +328,16 @@ impl Bootstrap {
             "bootstrap_sha256":digest(&bootstrap.record),"app_actor":actor,"ruleset":payload}));
         let rule = existing(api, repo, &payload)?;
         let prior = remote.entries.get(MARKER);
+        if let Some(entry) = remote.entries.get(REGISTRATION) {
+            ensure(
+                prior.is_some()
+                    && generated_host(&remote)
+                    && entry["type"] == "blob"
+                    && entry["mode"] == "100644"
+                    && api.blob(repo, entry)? == registration(),
+                "initial protection registration differs; retain owner files",
+            )?;
+        }
         if let Some(entry) = prior {
             ensure(
                 entry["type"] == "blob"
@@ -339,10 +382,14 @@ impl Bootstrap {
             |_| Error::Dependency("paper protection transition entropy unavailable".into()),
         )?;
         let before = remote.parent.clone();
+        let mut files = BTreeMap::from([(MARKER.into(), intent.clone())]);
+        if generated_host(&remote) {
+            files.insert(REGISTRATION.into(), registration());
+        }
         let receipt = api.sync(
             repo,
-            &BTreeMap::from([(MARKER.into(), intent.clone())]),
-            &|path| path == MARKER,
+            &files,
+            &|path| files.contains_key(path),
             &format!(
                 "Record initial paper protection intent\n\nTransition: {}",
                 sha(&nonce)
@@ -351,6 +398,14 @@ impl Bootstrap {
             &BTreeMap::new(),
         )?;
         remote = confirm_settings_intent(api, repo, &before, &receipt, MARKER, &intent)?;
+        if let Some(bytes) = files.get(REGISTRATION) {
+            ensure(
+                remote.entries.get(REGISTRATION).is_some_and(|e| {
+                    e["type"] == "blob" && e["mode"] == "100644" && e["sha"] == blob_sha(bytes)
+                }),
+                "initial protection file registration was not confirmed",
+            )?;
+        }
         self.preserve_remote(api, repo, &remote, info, created)?;
         self.protection_source(api, repo, &remote)?;
         self.empty_for_protection(api, repo, &remote)?;
