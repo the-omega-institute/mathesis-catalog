@@ -8,6 +8,7 @@ const CONTENT: &[u8] = b"staged immutable bytes";
 const PAGES: &str = "mathesis-papers.github.io";
 
 struct PagesGit {
+    repo: &'static str,
     baseline: State,
     entries: BTreeMap<String, Value>,
     objects: usize,
@@ -32,6 +33,7 @@ impl PagesGit {
             );
         }
         Self {
+            repo: PAGES,
             baseline: State {
                 branch: "main".into(),
                 parent: "a".repeat(40),
@@ -64,7 +66,7 @@ impl Api for PagesGit {
         data: Option<&Value>,
         _: bool,
     ) -> Result<Option<Value>> {
-        let prefix = format!("/repos/{ORG}/{PAGES}/git/");
+        let prefix = format!("/repos/{ORG}/{}/git/", self.repo);
         let response = match (method, path.strip_prefix(&prefix).unwrap()) {
             ("POST", "blobs") => {
                 assert_eq!(self.objects, 0);
@@ -164,6 +166,55 @@ fn pages_sync_verifies_each_subtree_before_one_commit_and_ref() {
             assert_eq!(
                 (github.objects, github.reads, github.commits, github.refs),
                 (3, 3, 1, 1)
+            );
+            assert_eq!(github.entries.len(), files.len() + 2);
+            for path in ["unmanaged", "CNAME"] {
+                assert_eq!(github.entries[path], baseline.entries[path]);
+            }
+        }
+    }
+}
+
+#[test]
+fn doi_paper_sync_batches_414_sha_only_changes_before_one_commit_and_ref() {
+    const PAPER: &str = "10.5281-zenodo.24626945-human-in-the-loop-automated-research-verification-centered-scientific";
+    // Exercise the failed request's 414-change size with file/directory transitions.
+    let mut files: BTreeMap<_, _> = (0..410)
+        .map(|index| {
+            (
+                format!("works/{index}/index.html"),
+                format!("page {index}").into_bytes(),
+            )
+        })
+        .collect();
+    files.insert("swap/child".into(), b"new child".to_vec());
+    files.insert("collapse".into(), b"new leaf".to_vec());
+    for corrupt in [false, true] {
+        let mut github = PagesGit::new(corrupt);
+        github.repo = PAPER;
+        let baseline = github.baseline.clone();
+        let result = github.sync(
+            PAPER,
+            &files,
+            &|path| path != "unmanaged" && path != "CNAME",
+            "publish original paper projection",
+            Some(baseline.clone()),
+            &BTreeMap::new(),
+        );
+        if corrupt {
+            assert!(result
+                .unwrap_err()
+                .to_string()
+                .contains("unexpected or duplicate leaves"));
+            assert_eq!(
+                (github.objects, github.reads, github.commits, github.refs),
+                (2, 2, 0, 0)
+            );
+        } else {
+            assert_eq!(result.unwrap()["changed_paths"], 414);
+            assert_eq!(
+                (github.objects, github.reads, github.commits, github.refs),
+                (5, 5, 1, 1)
             );
             assert_eq!(github.entries.len(), files.len() + 2);
             for path in ["unmanaged", "CNAME"] {

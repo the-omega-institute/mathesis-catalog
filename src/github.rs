@@ -806,7 +806,8 @@ pub trait Api {
         if changes.is_empty() {
             return Ok(json!({"before":state.parent,"after":state.parent,"changed_paths":0}));
         }
-        let tree = if (name == "mathesis-papers.github.io" && changes.len() > PAGES_TREE_BATCH)
+        let tree = if ((name == "mathesis-papers.github.io" || doi_paper(name))
+            && changes.len() > PAGES_TREE_BATCH)
             || changes.iter().any(|row| row.get("content").is_some())
         {
             create_pages_tree(self, name, &state, &changes, &uploaded)?
