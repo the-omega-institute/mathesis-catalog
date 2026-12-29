@@ -13,6 +13,8 @@ mod app;
 #[cfg(test)]
 mod blob_read_tests;
 mod checkpoint_retry;
+#[cfg(feature = "pipeline")]
+pub(crate) use checkpoint_retry::saved_state_refusal;
 pub(crate) const CHECKPOINT_CONFLICT: &str =
     "production checkpoint advanced under another operator; reconcile original intent";
 #[cfg(all(test, feature = "pipeline"))]
@@ -2075,6 +2077,19 @@ impl<'a> Ledger<'a> {
                 }
             }
         }
+        self.commit_checkpoint(&files, message, current, observation)?;
+        self.expected
+            .insert(path.to_owned(), Some(blob_sha(&files[path])));
+        Ok(())
+    }
+
+    fn commit_checkpoint(
+        &mut self,
+        files: &BTreeMap<String, Vec<u8>>,
+        message: &str,
+        current: State,
+        observation: bool,
+    ) -> Result<()> {
         // Non-force ref updates accept the current commit itself. EVERY
         // competing data-changing transition must therefore produce sibling
         // commits, even with identical bytes, parent and GitHub timestamps.
@@ -2089,12 +2104,72 @@ impl<'a> Ledger<'a> {
             .map_err(|_| Error::Dependency("ledger transition entropy unavailable".into()))?;
         let message = format!("{message}\n\nState transition: {}", sha(&attempt));
         if observation {
-            checkpoint_retry::sync_lean4human_observation(self.api, &files, &message, current)?;
+            checkpoint_retry::sync_lean4human_observation(self.api, files, &message, current)
         } else {
-            checkpoint_retry::sync(self.api, &files, &message, current)?;
+            checkpoint_retry::sync(self.api, files, &message, current)
         }
-        self.expected
-            .insert(path.to_owned(), Some(blob_sha(&files[path])));
+    }
+
+    // The parent may resume only in the same commit as the completed operation
+    // and its three original artifacts. Fence every dependency read during replay.
+    #[cfg(feature = "pipeline")]
+    pub(crate) fn restore_local_proposal(
+        &mut self,
+        parent: &Value,
+        op: &Value,
+        response: Vec<u8>,
+        events: Vec<u8>,
+        stderr: Vec<u8>,
+    ) -> Result<()> {
+        ensure(
+            self.local_source && self.prepared_read_snapshot.is_none(),
+            "expected writable local source ledger",
+        )?;
+        let current = self.api.state("production-state")?;
+        for (path, expected) in &self.expected {
+            ensure(
+                current.entries.get(path).map(|row| s(&row["sha"])) == expected.as_deref(),
+                "local recovery dependency changed",
+            )?;
+        }
+        let key = s(&op["key"]);
+        let mut files = BTreeMap::new();
+        for job in [parent, op] {
+            let id = s(&job["key"]);
+            let path = format!("jobs/{id}.json");
+            ensure(
+                matches(r"^[a-f0-9]{64}$", id) && matches!(self.expected.get(&path), Some(Some(_))),
+                "missing held local checkpoint",
+            )?;
+            files.insert(path, packed(job));
+        }
+        ensure(
+            files.len() == 2
+                && op["identity"]["run"] == parent["key"]
+                && op["identity"]["stage"] == "whole-paper-proposal",
+            "local recovery job identity differs",
+        )?;
+        for (name, bytes) in [
+            ("whole-paper-proposal.json", response),
+            ("events.jsonl", events),
+            ("stderr.log", stderr),
+        ] {
+            let path = format!("paper-sources/{key}/{name}");
+            ensure(
+                !current.entries.contains_key(&path),
+                "original private artifact already exists",
+            )?;
+            files.insert(path, bytes);
+        }
+        self.commit_checkpoint(
+            &files,
+            "Preserve completed local proposal and resume its original validation",
+            current,
+            false,
+        )?;
+        for (path, bytes) in files {
+            self.expected.insert(path, Some(blob_sha(&bytes)));
+        }
         Ok(())
     }
     pub fn save(&mut self, state: &Value) -> Result<()> {

@@ -28,6 +28,25 @@ const REJECTED_REF_MESSAGES: [&str; 2] = [
     "Reference cannot be updated",
 ];
 
+// Recognize only the definite non-force refusal recorded by the original
+// production-state writer. Never infer this from an arbitrary HTTP 422.
+#[cfg(feature = "pipeline")]
+pub(crate) fn saved_state_refusal(message: &str) -> bool {
+    let Some(core) = routing::CORES
+        .iter()
+        .find(|c| c.old == "mathesis-papers/production-state")
+    else {
+        return false;
+    };
+    message
+        .strip_prefix(&format!(
+            "GitHub PATCH /repositories/{}/git/refs/heads/main: HTTP 422None; github=",
+            core.id
+        ))
+        .and_then(|raw| serde_json::from_str::<Value>(raw).ok())
+        .is_some_and(|d| REJECTED_REF_MESSAGES.contains(&s(&d["message"])))
+}
+
 pub(super) fn rejected_ref(error: &Error) -> bool {
     let Error::Http {
         service,
