@@ -318,6 +318,14 @@ requires owner maintenance. A completed intent can recover a lost final mapping
 checkpoint by readback while retaining owner-added targets, proofs and notes;
 its record is excluded from recurring collection ownership.
 
+On a newly generated Mathesis host with Books file checks the same initial
+commit registers the intent and its own temporary registration file in
+`.chrono-harness/filemap.mathesis-protection.json`. The publisher verifies
+the committed fragment before the settings request. The first paper commit
+replaces the empty host, retaining the intent and dropping the temporary
+registration. Existing template files, previously recorded intents and
+populated papers receive no additional registration write.
+
 The publisher also authenticates the original native bootstrap and its effective
 protected `main` before reconciling a repository-local Actions event policy. This
 applies only to newly bootstrapped papers and already mapped papers carrying the
