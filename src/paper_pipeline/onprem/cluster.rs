@@ -6,6 +6,46 @@ use std::io::{Seek, SeekFrom};
 
 const IMAGE:&str="docker.m.daocloud.io/busybox@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028";
 const LABEL: &str = "mathesis-source";
+// Bound each interactive upload independently of the size of a Linux build.
+// This protocol has no access to Job creation, source packets or model calls.
+const CHUNK: usize = 1024 * 1024;
+
+fn upload_worker(
+    binary: &[u8],
+    mut transfer: impl FnMut(&str, &[u8]) -> Result<Vec<u8>>,
+) -> Result<()> {
+    let mut gzip = GzEncoder::new(Vec::new(), Compression::fast());
+    gzip.write_all(binary)?;
+    let upload = gzip.finish()?;
+    let mut parts = Vec::new();
+    for (index, part) in upload.chunks(CHUNK).enumerate() {
+        let name = format!("part-{index}");
+        let receipt = format!("{}  {name}\n", sha(part));
+        let write = format!("cat > {name} && sha256sum {name}");
+        let observed = match transfer(&write, part) {
+            Ok(bytes) => bytes,
+            // The connection can close after the last byte. Only query the
+            // staged part in this pod. Never append, re-upload or issue ready.
+            Err(Error::Dependency(_) | Error::Retryable(_)) => {
+                transfer(&format!("sha256sum {name}"), &[])?
+            }
+            Err(err) => return Err(err),
+        };
+        ensure(observed == receipt.as_bytes(), "incomplete worker upload")?;
+        parts.push(name);
+    }
+    // Explicit numeric order, no glob. Verify the executable before sending
+    // the source. The Job independently verifies it again before executing.
+    let files = parts.join(" ");
+    let install = format!(
+        "cat {files} | gzip -dc > worker && chmod 500 worker && rm {files} && sha256sum worker"
+    );
+    let response = transfer(&install, &[])?;
+    ensure(
+        response == format!("{}  worker\n", sha(binary)).as_bytes(),
+        "installed worker digest differs",
+    )
+}
 
 fn manifest(digest: &str) -> Value {
     let labels = json!({"app.kubernetes.io/name":LABEL});
@@ -88,9 +128,6 @@ impl Runtime<'_> {
             "expected Linux amd64 worker",
         )?;
         let spec = serde_json::to_vec(&manifest(&sha(&binary)))?;
-        let mut gzip = GzEncoder::new(Vec::new(), Compression::fast());
-        gzip.write_all(&binary)?;
-        let upload = gzip.finish()?;
         self.kubectl(
             &["create", "--dry-run=server", "-f", "-", "-o", "name"],
             &spec,
@@ -133,20 +170,14 @@ impl Runtime<'_> {
             std::thread::sleep(Duration::from_secs(1));
         }
         ensure(!pod.is_empty(), "cluster Job has no unique ready pod")?;
-        self.kubectl(
-            &[
-                "exec",
-                "-i",
-                &pod,
-                "-c",
-                "prepare",
-                "--",
-                "sh",
-                "-ec",
-                "gzip -dc > worker && chmod 500 worker",
-            ],
-            &upload,
-        )?;
+        upload_worker(&binary, |script, bytes| {
+            self.kubectl(
+                &[
+                    "exec", "-i", &pod, "-c", "prepare", "--", "sh", "-ec", script,
+                ],
+                bytes,
+            )
+        })?;
         let response=self.kubectl(&["exec","-i",&pod,"-c","prepare","--","sh","-ec",
             "cat > packet; touch ready; until test -f result; do sleep 1; done; cat result; touch received"],packet)?;
         for _ in 0..8 {
@@ -173,4 +204,86 @@ fn credential_free_bounded_job() {
     assert!(pod["containers"][0]["env"].is_null());
     assert!(pod["volumes"][0]["emptyDir"].is_object());
     assert_eq!(pod["securityContext"]["runAsNonRoot"], true);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Run only the transfer commands, in an empty local directory. No
+    // Kubernetes access and no execution of the uploaded bytes.
+    fn shell(root: &Path, script: &str, bytes: &[u8]) -> Result<Vec<u8>> {
+        let mut input = tempfile::tempfile()?;
+        input.write_all(bytes)?;
+        input.rewind()?;
+        let output = Command::new("sh")
+            .args(["-ec", script])
+            .current_dir(root)
+            .stdin(input)
+            .output()?;
+        ensure(output.status.success(), "fixture transfer failed")?;
+        Ok(output.stdout)
+    }
+
+    #[test]
+    fn one_worker_is_reassembled_after_a_lost_part_receipt() {
+        let root = tempfile::tempdir().unwrap();
+        let mut bytes = vec![0; 2 * CHUNK + 31];
+        use ring::rand::{SecureRandom, SystemRandom};
+        SystemRandom::new().fill(&mut bytes).unwrap();
+        let mut writes = 0;
+        let mut reads = 0;
+        let mut installs = 0;
+        upload_worker(&bytes, |script, data| {
+            assert!(data.len() <= CHUNK);
+            let reply = shell(root.path(), script, data)?;
+            if !data.is_empty() {
+                writes += 1;
+                if writes == 2 {
+                    return Err(Error::Dependency("lost upload response".into()));
+                }
+            } else if script == "sha256sum part-1" {
+                reads += 1;
+            } else {
+                assert!(script.contains("gzip -dc"));
+                installs += 1;
+            }
+            Ok(reply)
+        })
+        .unwrap();
+        assert_eq!((writes, reads, installs), (3, 1, 1));
+        assert_eq!(fs::read(root.path().join("worker")).unwrap(), bytes);
+        assert_eq!(root.path().read_dir().unwrap().count(), 1);
+    }
+
+    #[test]
+    fn incomplete_or_changed_upload_never_authorizes_source_transfer() {
+        for case in ["truncated", "missing", "bad-part", "bad-worker"] {
+            let root = tempfile::tempdir().unwrap();
+            let mut calls = 0;
+            let result = upload_worker(b"fixture binary", |script, data| {
+                calls += 1;
+                assert!(calls <= 2 && !script.contains("ready"));
+                if !data.is_empty() {
+                    match case {
+                        "truncated" => {
+                            shell(root.path(), script, &data[..4])?;
+                            return Err(Error::Retryable("lost connection".into()));
+                        }
+                        "missing" => return Err(Error::Dependency("missing".into())),
+                        "bad-part" => return Ok(b"invalid".to_vec()),
+                        _ => (),
+                    }
+                } else if case == "bad-worker" {
+                    return Ok(b"wrong worker".to_vec());
+                } else {
+                    assert_eq!(script, "sha256sum part-0");
+                }
+                shell(root.path(), script, data)
+            });
+            assert!(result.is_err(), "{case}");
+            assert_eq!(calls, if case == "bad-part" { 1 } else { 2 });
+            assert!(!root.path().join("worker").exists());
+        }
+    }
 }

@@ -1242,6 +1242,11 @@ prompt digest must reproduce the authenticated local edition exactly. The
 member CLI uses server-side dry run, a fresh non-root Job without credentials,
 a four-minute deadline, zero retries and cleanup two minutes after completion.
 Only the job that the current invocation created is connected to its inputs.
+Rust sends the compressed worker in chunks of at most 1 MiB to that pod.
+It checks each SHA-256 receipt and the reassembled executable before sending
+the public packet. A lost upload response permits a checksum read of that
+part in the same pod. Missing or mismatched bytes stop the handoff. Neither
+the Job nor its input is resubmitted.
 
 With `--apply` the host selects at most one source per tick, newest first.
 Existing prepared rows, bank entries and reservations for that edition take
