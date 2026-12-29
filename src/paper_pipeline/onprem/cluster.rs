@@ -10,11 +10,40 @@ const LABEL: &str = "mathesis-source";
 // This protocol has no access to Job creation, source packets or model calls.
 const CHUNK: usize = 1024 * 1024;
 
+// Resume only a known, nonempty worker prefix. Never append to a file that
+// could still have an open writer. The complete joined part must verify.
+fn recover_part(
+    name: &str,
+    part: &[u8],
+    mut transfer: impl FnMut(&str, &[u8]) -> Result<Vec<u8>>,
+) -> Result<Vec<u8>> {
+    let read = format!("wc -c < {name} && sha256sum {name}");
+    let response = transfer(&read, &[])?;
+    let invalid = || Error::Invalid("unverified worker prefix".into());
+    let (length, digest) = std::str::from_utf8(&response)
+        .ok()
+        .and_then(|s| s.split_once('\n'))
+        .ok_or_else(invalid)?;
+    let n: usize = length.trim().parse().map_err(|_| invalid())?;
+    ensure(n > 0 && n <= part.len(), "invalid staged part length")?;
+    ensure(
+        digest == format!("{}  {name}\n", sha(&part[..n])),
+        "worker prefix digest differs",
+    )?;
+    if n == part.len() {
+        return Ok(digest.as_bytes().to_vec());
+    }
+    let join = format!(
+        "cat > tail.tmp; cat {name} tail.tmp > joined.tmp; mv joined.tmp {name}; rm tail.tmp; sha256sum {name}"
+    );
+    transfer(&join, &part[n..])
+}
+
 fn upload_worker(
     binary: &[u8],
     mut transfer: impl FnMut(&str, &[u8]) -> Result<Vec<u8>>,
 ) -> Result<()> {
-    let mut gzip = GzEncoder::new(Vec::new(), Compression::fast());
+    let mut gzip = GzEncoder::new(Vec::new(), Compression::default());
     gzip.write_all(binary)?;
     let upload = gzip.finish()?;
     let mut parts = Vec::new();
@@ -24,10 +53,9 @@ fn upload_worker(
         let write = format!("cat > {name} && sha256sum {name}");
         let observed = match transfer(&write, part) {
             Ok(bytes) => bytes,
-            // The connection can close after the last byte. Only query the
-            // staged part in this pod. Never append, re-upload or issue ready.
+            // Recover in the original pod only. No Job or source submission.
             Err(Error::Dependency(_) | Error::Retryable(_)) => {
-                transfer(&format!("sha256sum {name}"), &[])?
+                recover_part(&name, part, &mut transfer)?
             }
             Err(err) => return Err(err),
         };
@@ -40,11 +68,48 @@ fn upload_worker(
     let install = format!(
         "cat {files} | gzip -dc > worker && chmod 500 worker && rm {files} && sha256sum worker"
     );
-    let response = transfer(&install, &[])?;
+    let response = match transfer(&install, &[]) {
+        // A dropped reply need not mean gzip failed. Never run the installer
+        // twice, and do not accept an unsealed (non-executable) file.
+        Err(Error::Dependency(_) | Error::Retryable(_)) => {
+            transfer("test -x worker && sha256sum worker", &[])?
+        }
+        result => result?,
+    };
     ensure(
         response == format!("{}  worker\n", sha(binary)).as_bytes(),
         "installed worker digest differs",
     )
+}
+
+// Only one command can release the source to the worker. Keep the completed
+// result in the pod until the host has received the exact expected bytes.
+fn exchange(
+    packet: &[u8],
+    expected: &[u8],
+    mut transfer: impl FnMut(&str, &[u8]) -> Result<Vec<u8>>,
+) -> Result<()> {
+    const READ: &str = "test -f ready; until test -f result; do sleep 1; done; cat result";
+    let send = format!(
+        "cat > packet.tmp; echo '{}  packet.tmp' | sha256sum -c - >/dev/null; mv packet.tmp packet; touch ready; {READ}",
+        sha(packet)
+    );
+    let response = match transfer(&send, packet) {
+        // A severed stream can also report successful EOF with a short body.
+        // The second call may only read the original pod, never signal ready.
+        Err(Error::Dependency(_) | Error::Retryable(_)) => transfer(READ, &[])?,
+        Ok(bytes) if bytes.len() < expected.len() && expected.starts_with(&bytes) => {
+            transfer(READ, &[])?
+        }
+        result => result?,
+    };
+    verify(expected, &response)?;
+    // If the acknowledgement response was lost, only a successful Job with
+    // the original UID can prove receipt. The caller checks that next.
+    match transfer("touch received", &[]) {
+        Ok(_) | Err(Error::Dependency(_) | Error::Retryable(_)) => Ok(()),
+        Err(err) => Err(err),
+    }
 }
 
 fn manifest(digest: &str) -> Value {
@@ -117,10 +182,10 @@ impl Runtime<'_> {
         Ok(result)
     }
 
-    pub(super) fn submit(&self, packet: &[u8]) -> Result<(String, Value)> {
+    pub(super) fn submit(&self, packet: &[u8], expected: &[u8]) -> Result<String> {
         ensure(
-            packet.len() as u64 <= LIMIT,
-            "public task packet exceeds limit",
+            packet.len() as u64 <= LIMIT && expected.len() as u64 <= LIMIT,
+            "public task packet or result exceeds limit",
         )?;
         let binary = read_cap(self.worker, 48 << 20)?;
         ensure(
@@ -170,22 +235,29 @@ impl Runtime<'_> {
             std::thread::sleep(Duration::from_secs(1));
         }
         ensure(!pod.is_empty(), "cluster Job has no unique ready pod")?;
-        upload_worker(&binary, |script, bytes| {
+        let exec = |script: &str, bytes: &[u8]| {
             self.kubectl(
                 &[
                     "exec", "-i", &pod, "-c", "prepare", "--", "sh", "-ec", script,
                 ],
                 bytes,
             )
-        })?;
-        let response=self.kubectl(&["exec","-i",&pod,"-c","prepare","--","sh","-ec",
-            "cat > packet; touch ready; until test -f result; do sleep 1; done; cat result; touch received"],packet)?;
+        };
+        upload_worker(&binary, exec)?;
+        exchange(packet, expected, exec)?;
+        let mut retried_read = false;
         for _ in 0..8 {
-            let observed: Value =
-                serde_json::from_slice(&self.kubectl(&["get", "job", id, "-o", "json"], &[])?)?;
+            let observed: Value = match self.kubectl(&["get", "job", id, "-o", "json"], &[]) {
+                Err(Error::Dependency(_) | Error::Retryable(_)) if !retried_read => {
+                    retried_read = true;
+                    std::thread::sleep(Duration::from_secs(1));
+                    continue;
+                }
+                result => serde_json::from_slice(&result?)?,
+            };
             ensure(observed["metadata"]["uid"] == uid, "job identity changed")?;
             if observed["status"]["succeeded"] == 1 {
-                return Ok((id.to_owned(), serde_json::from_slice(&response)?));
+                return Ok(id.to_owned());
             }
             std::thread::sleep(Duration::from_secs(1));
         }
@@ -242,7 +314,7 @@ mod tests {
                 if writes == 2 {
                     return Err(Error::Dependency("lost upload response".into()));
                 }
-            } else if script == "sha256sum part-1" {
+            } else if script == "wc -c < part-1 && sha256sum part-1" {
                 reads += 1;
             } else {
                 assert!(script.contains("gzip -dc"));
@@ -257,6 +329,141 @@ mod tests {
     }
 
     #[test]
+    fn lost_install_reply_checks_the_same_executable_without_reinstalling() {
+        for installed in [true, false] {
+            let root = tempfile::tempdir().unwrap();
+            let mut installs = 0;
+            let mut checks = 0;
+            let result = upload_worker(b"fixture binary", |script, data| {
+                if script.contains("gzip -dc") {
+                    installs += 1;
+                    if installed {
+                        shell(root.path(), script, data)?;
+                    } else {
+                        // Bytes alone do not establish a completed install.
+                        fs::write(root.path().join("worker"), b"fixture binary")?;
+                    }
+                    return Err(Error::Retryable("lost install response".into()));
+                }
+                if data.is_empty() {
+                    checks += 1;
+                    assert_eq!(script, "test -x worker && sha256sum worker");
+                }
+                shell(root.path(), script, data)
+            });
+            assert_eq!(result.is_ok(), installed);
+            assert_eq!((installs, checks), (1, 1));
+        }
+    }
+
+    #[test]
+    fn exchange_recovers_only_from_the_original_result_and_never_resends() {
+        for case in [
+            "success",
+            "disconnect",
+            "short",
+            "lost-ack",
+            "missing",
+            "changed",
+            "cut-input",
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let dir = root.path();
+            let expected = b"verified result";
+            fs::write(dir.join("result"), expected).unwrap();
+            let mut sends = 0;
+            let mut reads = 0;
+            let mut acks = 0;
+            let outcome = exchange(b"one packet", expected, |script, data| {
+                if !data.is_empty() {
+                    sends += 1;
+                    assert!(script.contains("touch ready"));
+                    assert!(!script.contains("touch received"));
+                    assert_eq!(data, b"one packet");
+                    if case == "cut-input" {
+                        return shell(dir, script, &data[..2]);
+                    }
+                    let reply = shell(dir, script, data)?;
+                    return match case {
+                        "disconnect" | "missing" => Err(Error::Dependency("lost reply".into())),
+                        "short" => Ok(reply[..3].to_vec()),
+                        "changed" => Ok(b"invalid result".to_vec()),
+                        _ => Ok(reply),
+                    };
+                }
+                if script == "touch received" {
+                    acks += 1;
+                    let reply = shell(dir, script, data)?;
+                    if case == "lost-ack" {
+                        return Err(Error::Retryable("lost ack".into()));
+                    }
+                    return Ok(reply);
+                }
+                reads += 1;
+                assert!(script.contains("cat result") && !script.contains("touch"));
+                assert!(!dir.join("received").exists());
+                if case == "missing" {
+                    return Err(Error::Retryable("not available".into()));
+                }
+                shell(dir, script, data)
+            });
+            let accepted = matches!(case, "success" | "disconnect" | "short" | "lost-ack");
+            assert_eq!(outcome.is_ok(), accepted, "{case}");
+            assert_eq!(sends, 1);
+            assert_eq!(
+                reads,
+                usize::from(matches!(case, "disconnect" | "short" | "missing"))
+            );
+            assert_eq!(acks, usize::from(accepted));
+            assert_eq!(dir.join("ready").exists(), case != "cut-input");
+            assert_eq!(dir.join("received").exists(), accepted);
+        }
+    }
+
+    #[test]
+    fn interrupted_worker_sends_only_the_verified_missing_suffix_once() {
+        for case in ["complete", "cut-again", "corrupt", "empty"] {
+            let root = tempfile::tempdir().unwrap();
+            let mut first = Vec::new();
+            let mut suffixes = 0;
+            let binary = b"fixture binary";
+            let outcome = upload_worker(binary, |script, data| {
+                assert!(!script.contains("ready"));
+                if script.starts_with("cat > part-") {
+                    assert!(first.is_empty());
+                    first.extend_from_slice(data);
+                    let prefix = match case {
+                        "corrupt" => &b"oops"[..],
+                        "empty" => &data[..0],
+                        _ => &data[..4],
+                    };
+                    shell(root.path(), script, prefix)?;
+                    return Err(Error::Retryable("lost connection".into()));
+                }
+                if !data.is_empty() {
+                    suffixes += 1;
+                    assert_eq!(data, &first[4..]);
+                    if case == "cut-again" {
+                        return shell(root.path(), script, &data[..1]);
+                    }
+                }
+                shell(root.path(), script, data)
+            });
+            assert_eq!(
+                suffixes,
+                usize::from(matches!(case, "complete" | "cut-again"))
+            );
+            assert_eq!(outcome.is_ok(), case == "complete");
+            let worker = root.path().join("worker");
+            if outcome.is_ok() {
+                assert_eq!(fs::read(worker).unwrap(), binary);
+            } else {
+                assert!(!worker.exists());
+            }
+        }
+    }
+
+    #[test]
     fn incomplete_or_changed_upload_never_authorizes_source_transfer() {
         for case in ["truncated", "missing", "bad-part", "bad-worker"] {
             let root = tempfile::tempdir().unwrap();
@@ -267,8 +474,7 @@ mod tests {
                 if !data.is_empty() {
                     match case {
                         "truncated" => {
-                            shell(root.path(), script, &data[..4])?;
-                            return Err(Error::Retryable("lost connection".into()));
+                            return shell(root.path(), script, &data[..4]);
                         }
                         "missing" => return Err(Error::Dependency("missing".into())),
                         "bad-part" => return Ok(b"invalid".to_vec()),
@@ -277,12 +483,19 @@ mod tests {
                 } else if case == "bad-worker" {
                     return Ok(b"wrong worker".to_vec());
                 } else {
-                    assert_eq!(script, "sha256sum part-0");
+                    assert_eq!(script, "wc -c < part-0 && sha256sum part-0");
                 }
                 shell(root.path(), script, data)
             });
             assert!(result.is_err(), "{case}");
-            assert_eq!(calls, if case == "bad-part" { 1 } else { 2 });
+            assert_eq!(
+                calls,
+                if matches!(case, "bad-part" | "truncated") {
+                    1
+                } else {
+                    2
+                }
+            );
             assert!(!root.path().join("worker").exists());
         }
     }

@@ -130,10 +130,10 @@ fn packet(plan: &Plan, archive: &[u8]) -> Result<Vec<u8>> {
     })?)
 }
 
-fn verify(expected: &Value, reply: &Value) -> Result<()> {
-    // Compare exact serialized bytes too. Object order affects prompt bytes.
+fn verify(expected: &[u8], reply: &[u8]) -> Result<()> {
+    // Compare the actual worker output. Object order affects prompt bytes.
     ensure(
-        serde_json::to_vec(reply)? == serde_json::to_vec(expected)?,
+        reply == expected,
         "untrusted cluster result differs from the authenticated local edition",
     )
 }
@@ -166,18 +166,16 @@ impl Options<'_> {
             "publication mapping moved",
         )?;
         let expected = result(&plan)?;
-        let (id, reply) = cluster::Runtime {
+        let id = cluster::Runtime {
             cli: self.runtime,
             worker: self.worker,
         }
-        .submit(&packet(&plan, &archive)?)?;
-        verify(&expected, &reply)?;
-        let computed: Plan = serde_json::from_value(reply["plan"].clone())?;
-        let mut run = whole::start(computed)?;
+        .submit(&packet(&plan, &archive)?, &serde_json::to_vec(&expected)?)?;
+        let mut run = whole::start(plan.clone())?;
         run["published_source"] = reconcile::source_identity(&context.work)?;
         let receipt = json!({"schema":"mathesis.onprem-verified.v1","job":id,"source":run["published_source"],
             "source_revision":plan.input.base_revision,"members":plan.sources.len(),"blocks":plan.blocks.len(),
-            "plan":run["key"],"prompt_sha256":reply["prompt_sha256"],"worker_sha256":sha(&read_cap(self.worker,48<<20)?),
+            "plan":run["key"],"prompt_sha256":expected["prompt_sha256"],"worker_sha256":sha(&read_cap(self.worker,48<<20)?),
             "provider_calls":0,"proof_credit":false});
         Ok((run, receipt))
     }
@@ -753,14 +751,15 @@ mod tests {
 
     #[test]
     fn unknown_edition_or_changed_response_cannot_launch() {
-        let expected = json!({"plan":{"a":1,"b":2},"prompt_sha256":"original"});
+        let expected =
+            serde_json::to_vec(&json!({"plan":{"a":1,"b":2},"prompt_sha256":"original"})).unwrap();
         verify(&expected, &expected).unwrap();
         for other in [
             json!({"plan":{"b":2,"a":1},"prompt_sha256":"original"}),
             json!({"plan":{"a":1,"b":2},"prompt_sha256":"wrong"}),
             Value::Null,
         ] {
-            assert!(verify(&expected, &other).is_err());
+            assert!(verify(&expected, &serde_json::to_vec(&other).unwrap()).is_err());
         }
         assert!(compute(br#"{"jobs":[]}"#).is_err());
     }
