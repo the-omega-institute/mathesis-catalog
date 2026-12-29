@@ -35,6 +35,48 @@ fn doi_paper(repo: &str) -> bool {
     matches(r"^10\.5281-zenodo\.[0-9]+-[a-z0-9-]+$", repo)
 }
 
+fn pinned_manuscript(url: &str) -> bool {
+    let Some(path) = url.strip_prefix("https://raw.githubusercontent.com/mathesis-papers/") else {
+        return false;
+    };
+    let Some((repo, rest)) = path.split_once('/') else {
+        return false;
+    };
+    let Some((revision, member)) = rest.split_once('/') else {
+        return false;
+    };
+    doi_paper(repo)
+        && full_sha(revision).is_ok()
+        && safe_path(member).is_ok()
+        && !member.contains(['?', '#', '%'])
+        && matches(r"^versions/v[1-9][0-9]*/manuscript/.+$", member)
+}
+
+// GitHub asks callers to wait a minute when a throttle has no retry hint.
+// Never shorten a provider deadline to fit the local wait budget.
+fn manuscript_wait(headers: &HeaderMap, now: i64) -> Option<Duration> {
+    let seconds = match headers.get("retry-after") {
+        Some(value) => value.to_str().ok()?.parse::<u64>().ok()?.max(1),
+        None => 60,
+    };
+    let reset = if headers
+        .get("x-ratelimit-remaining")
+        .is_some_and(|v| v == "0")
+    {
+        let at = headers
+            .get("x-ratelimit-reset")?
+            .to_str()
+            .ok()?
+            .parse::<i64>()
+            .ok()?;
+        u64::try_from(at.checked_sub(now)?.max(0)).ok()?
+    } else {
+        0
+    };
+    let wait = seconds.max(reset);
+    (wait <= 60).then_some(Duration::from_secs(wait))
+}
+
 fn doi_metadata_read(service: &str, method: &str, url: &str) -> bool {
     service == "GitHub"
         && method == "GET"
@@ -479,6 +521,7 @@ impl Http {
         };
         let attempts = if method == "GET" { 3 } else { 1 };
         let mut metadata_unavailable = false;
+        let mut waited_for_manuscript = false;
         // Only a 503 on an original DOI repository lookup can use the last slot.
         for attempt in 0..=attempts {
             let mut req = self
@@ -513,7 +556,7 @@ impl Http {
             // Test interception happens after the production URL/method/header
             // policy, without adding an origin override to the shipped reader.
             #[cfg(test)]
-            if service == PAPER_SOURCE {
+            if service == PAPER_SOURCE || (service == "public" && pinned_manuscript(url)) {
                 if let Some(base) = &self.paper_source_fixture {
                     let mut request = req
                         .build()
@@ -562,6 +605,27 @@ impl Http {
                         }
                         ensure(bytes.len() <= cap, "HTTP response exceeds limit")?;
                         return Ok(Some(bytes));
+                    }
+                    // Keep the original request budget. A second refusal must
+                    // still abort the projection before a partial feed is sent.
+                    if status == 429
+                        && service == "public"
+                        && method == "GET"
+                        && token.is_none()
+                        && body.is_none()
+                        && key.is_none()
+                        && !waited_for_manuscript
+                        && attempt + 1 < attempts
+                        && pinned_manuscript(url)
+                    {
+                        if let Some(wait) =
+                            manuscript_wait(response.headers(), chrono::Utc::now().timestamp())
+                        {
+                            drop(response);
+                            waited_for_manuscript = true;
+                            std::thread::sleep(wait);
+                            continue;
+                        }
                     }
                     if status == 503 && doi_metadata_read(service, method, url) {
                         metadata_unavailable = true;

@@ -2,6 +2,13 @@ use super::*;
 use std::{io::Write, net::TcpListener, thread, time::Instant};
 
 fn server(replies: Vec<(u16, Vec<u8>, usize)>) -> (String, thread::JoinHandle<Vec<String>>) {
+    server_with_headers(replies, "")
+}
+
+fn server_with_headers(
+    replies: Vec<(u16, Vec<u8>, usize)>,
+    headers: &'static str,
+) -> (String, thread::JoinHandle<Vec<String>>) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let address = format!("http://{}", listener.local_addr().unwrap());
@@ -39,13 +46,93 @@ fn server(replies: Vec<(u16, Vec<u8>, usize)>) -> (String, thread::JoinHandle<Ve
                 }
                 thread::sleep(Duration::from_millis(5));
             };
-            write!(stream,"HTTP/1.1 {status} Fixture\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n").unwrap();
+            write!(stream,"HTTP/1.1 {status} Fixture\r\n{headers}Content-Length: {length}\r\nConnection: close\r\n\r\n").unwrap();
             stream.write_all(&bytes).unwrap();
             stream.flush().unwrap();
         }
         requests
     });
     (address, worker)
+}
+
+#[test]
+fn only_exact_public_doi_manuscript_paths_qualify_for_the_throttle_wait() {
+    let rev = "a".repeat(40);
+    let url = format!("https://raw.githubusercontent.com/mathesis-papers/10.5281-zenodo.42-example/{rev}/versions/v2/manuscript/note.tex");
+    assert!(pinned_manuscript(&url));
+    for other in [
+        url.replace(&rev, "main"),
+        url.replace("mathesis-papers/", "elsewhere/"),
+        url.replace("10.5281-zenodo.42-example", "catalog"),
+        url.replace("manuscript", "publication"),
+        url.replace("note.tex", "../note.tex"),
+        url.replace("note.tex", "%2e%2e/note.tex"),
+        format!("{url}?other"),
+        url.replace("raw.githubusercontent.com", "api.github.com"),
+    ] {
+        assert!(!pinned_manuscript(&other));
+    }
+}
+
+#[test]
+fn manuscript_wait_never_shortens_the_server_delay() {
+    let mut headers = HeaderMap::new();
+    assert_eq!(
+        manuscript_wait(&headers, 100),
+        Some(Duration::from_secs(60))
+    );
+    for invalid in ["malformed", "61", "18446744073709551616"] {
+        headers.insert("retry-after", invalid.parse().unwrap());
+        assert_eq!(manuscript_wait(&headers, 100), None);
+    }
+    headers.insert("retry-after", "3".parse().unwrap());
+    headers.insert("x-ratelimit-remaining", "0".parse().unwrap());
+    assert_eq!(manuscript_wait(&headers, 100), None);
+    headers.insert("x-ratelimit-reset", "110".parse().unwrap());
+    assert_eq!(
+        manuscript_wait(&headers, 100),
+        Some(Duration::from_secs(10))
+    );
+    headers.insert("x-ratelimit-reset", "161".parse().unwrap());
+    assert_eq!(manuscript_wait(&headers, 100), None);
+}
+
+#[test]
+fn pinned_manuscript_retries_the_original_get_once_after_throttling() {
+    let path = "/mathesis-papers/10.5281-zenodo.24489053-fixture/a4b8f8e3f039fdb2317a316fba08a7fe97b7164b/versions/v2/manuscript/note.tex";
+    let url = format!("https://raw.githubusercontent.com{path}");
+    for (statuses, expected) in [
+        (vec![429, 200], 200),
+        (vec![429, 429], 429),
+        (vec![429, 403], 403),
+        (vec![503, 429, 429], 429),
+    ] {
+        let replies = statuses
+            .iter()
+            .map(|&code| {
+                let bytes = if code == 200 {
+                    b"original".to_vec()
+                } else {
+                    b"refusal".to_vec()
+                };
+                let n = bytes.len();
+                (code, bytes, n)
+            })
+            .collect();
+        let (base, worker) = server_with_headers(replies, "Retry-After: 1\r\n");
+        let mut http = Http::new().unwrap();
+        http.paper_source_fixture = Some(base);
+        let result = http.request("public", "GET", &url, None, None, None, 64, true);
+        if expected == 200 {
+            assert_eq!(result.unwrap().unwrap(), b"original");
+        } else {
+            assert!(matches!(result, Err(Error::Http {status, ..}) if status == expected));
+        }
+        assert_eq!(
+            worker.join().unwrap(),
+            vec![format!("GET {path} HTTP/1.1"); statuses.len()]
+        );
+    }
 }
 
 #[test]

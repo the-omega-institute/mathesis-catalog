@@ -37,6 +37,15 @@ usual index reconciliation or historical PDF checks. An unavailable or invalid
 alternate response stops staging. Only a direct raw 404 retains the original
 missing-index behavior.
 
+For an anonymous raw GET of a versioned manuscript file at a full Git
+commit in a Mathesis DOI repository, a 429 permits one wait within the
+existing three-attempt budget. The reader honors numeric Retry-After
+seconds and an exhausted quota's reset time. Without a retry hint it
+waits one minute. Malformed hints, waits over a minute or a second 429
+stop the read. The same URL, file limits and archive checks still apply.
+The publisher preserves the unavailable outcome on failure and never
+publishes a partial prepared inventory.
+
 The publication write token is minted **after** staging succeeds. By default it
 requests administration, contents, pull-requests, pages and workflows write;
 metadata read is implicit and issue creation is disabled. Only installations
