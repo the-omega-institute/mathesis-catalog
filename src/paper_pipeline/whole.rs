@@ -254,6 +254,12 @@ fn candidate_order(handoff: &Handoff) -> Vec<String> {
     order
 }
 
+pub(super) fn operation_summary(name: &str, op: &Value) -> Value {
+    json!({"stage":name,"key":op["key"],"phase":op["phase"],
+        "output_sha256":op["output_sha256"],"local_receipt":op["local_receipt"],
+        "lifecycle_id":op["lifecycle_id"],"agent_id":op["agent_id"],
+        "cleanup_complete":op["cleanup_complete"],"cleanup_error":op["cleanup_error"]})
+}
 fn operations(plan: &Plan, store: &mut dyn Checkpoints) -> Result<Value> {
     let mut rows = Vec::new();
     for (stage, name) in [
@@ -261,10 +267,7 @@ fn operations(plan: &Plan, store: &mut dyn Checkpoints) -> Result<Value> {
         (Stage::Audit, "whole-paper-audit"),
     ] {
         if let Some(op) = store.get(&source::operation_key(plan, stage))? {
-            rows.push(json!({"stage":name,"key":op["key"],"phase":op["phase"],
-                "output_sha256":op["output_sha256"],"local_receipt":op["local_receipt"],
-                "lifecycle_id":op["lifecycle_id"],"agent_id":op["agent_id"],
-                "cleanup_complete":op["cleanup_complete"],"cleanup_error":op["cleanup_error"]}));
+            rows.push(operation_summary(name, &op));
         }
     }
     Ok(json!(rows))

@@ -100,10 +100,12 @@ fn result(plan: &Plan) -> Result<Value> {
 }
 
 mod cluster;
+mod restore;
 use crate::{
     github::{Github, Http, ORG},
     paper_targets::whole_source::PublishedSources,
 };
+pub use restore::recover_proposal;
 
 fn packet(plan: &Plan, archive: &[u8]) -> Result<Vec<u8>> {
     let edition = plan
@@ -203,6 +205,7 @@ fn pending(row: &Value) -> bool {
         s(&row["phase"]),
         "awaiting_preparation" | "awaiting_audit" | "awaiting_candidate_intake"
     ) || refused_launch(row).is_some()
+        || restore::refused(row)
 }
 
 // A definite ref refusal can occur between reserving capacity and saving
@@ -460,6 +463,9 @@ impl Options<'_> {
             };
             created
         };
+        if restore::refused(&run) {
+            return restore::restore(&mut ledger, workdir, s(&run["key"]), true, &Http::new()?);
+        }
         let plan = whole::saved_plan(&run)?;
         let edition = plan
             .source_preparation

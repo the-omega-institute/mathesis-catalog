@@ -1310,3 +1310,14 @@ only after rebuilding the exact request, checking the current public source,
 re-reading the parent and confirming absence of local and remote launch
 evidence. The original conditional start write still has to win. This tick
 cannot admit a new operation. Uncertain launches remain held for investigation.
+
+A refused production-state ref update can also happen after the local proposal
+exits successfully and before its output reaches the private ledger. The next
+local tick can recover that original proposal. For a selected parent, use
+`onprem recover-proposal --workspace PRIVATE_SCRATCH --key RUN_KEY` to check
+the original request, activated revision, current public edition, successful
+exit and one completed turn with a byte-identical answer. Existing audit or
+remote output evidence stops recovery. With `--apply`, one non-force update
+stores the original response, events, stderr and both checkpoints. Readback
+precedes local cleanup. Recovery makes no model or cluster request. The
+original proposal still requires ordinary validation and independent audit.

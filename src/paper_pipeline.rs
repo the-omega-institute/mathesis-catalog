@@ -720,6 +720,16 @@ fn local_codex(
 fn output_path(op: &Value, stage: &str) -> String {
     format!("paper-sources/{}/{stage}.json", s(&op["key"]))
 }
+
+fn record_output(op: &mut Value, bytes: &[u8], local: bool) {
+    op["output_sha256"] = json!(sha(bytes));
+    op["output_digest"] = op["output_sha256"].clone();
+    op["output_saved"] = json!(true);
+    op["phase"] = json!("awaiting_review");
+    if local {
+        op["cleanup_complete"] = json!(true);
+    }
+}
 fn local_receipt(op: &mut Value, store: &mut dyn Checkpoints, work: &Path) -> Result<()> {
     if !op["local_receipt"].is_null() {
         return Ok(());
@@ -736,6 +746,13 @@ fn local_receipt(op: &mut Value, store: &mut dyn Checkpoints, work: &Path) -> Re
         Some(bytes) => bytes,
         None => read_cap(&directory.join("stderr.log"), 256 * 1024)?,
     };
+    let receipt = completion_receipt(op, &events, &errors)?;
+    store.preserve(op, &events_path, &events)?;
+    store.preserve(op, &errors_path, &errors)?;
+    op["local_receipt"] = receipt;
+    store.save(op)
+}
+fn completion_receipt(op: &Value, events: &[u8], errors: &[u8]) -> Result<Value> {
     let mut thread = None;
     let mut completed = false;
     for line in events
@@ -754,13 +771,11 @@ fn local_receipt(op: &mut Value, store: &mut dyn Checkpoints, work: &Path) -> Re
         completed && thread.is_some(),
         "local producer lacks an original completed thread receipt",
     )?;
-    let receipt = json!({"thread_id":thread,"events_sha256":sha(&events),"stderr_sha256":sha(&errors),
+    Ok(
+        json!({"thread_id":thread,"events_sha256":sha(events),"stderr_sha256":sha(errors),
         "model_requested":op["request"]["profile"]["model"],"reasoning_effort_requested":op["request"]["profile"]["reasoning_effort"],
-        "scope":"original provider output; not Lean validation, owner admission or credit"});
-    store.preserve(op, &events_path, &events)?;
-    store.preserve(op, &errors_path, &errors)?;
-    op["local_receipt"] = receipt;
-    store.save(op)
+        "scope":"original provider output; not Lean validation, owner admission or credit"}),
+    )
 }
 fn terminal_receipt(op: &Value, store: &mut dyn Checkpoints) -> Result<()> {
     if op["execution_backend"] == "cma" {
@@ -1003,13 +1018,7 @@ fn stage_output_with(
         "provider paper output exceeds bound",
     )?;
     // Save original bytes BEFORE parsing/validation, including malformed output.
-    op["output_sha256"] = json!(sha(&bytes));
-    op["output_digest"] = op["output_sha256"].clone();
-    op["output_saved"] = json!(true);
-    op["phase"] = json!("awaiting_review");
-    if backend == "local-codex" {
-        op["cleanup_complete"] = json!(true);
-    }
+    record_output(&mut op, &bytes, backend == "local-codex");
     store.preserve(&op, &path, &bytes)?;
     if backend == "local-codex" {
         local_receipt(&mut op, store, work)?;
