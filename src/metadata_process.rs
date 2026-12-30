@@ -1,4 +1,4 @@
-//! Bounded capture for the publisher's local, metadata-only template commands.
+//! Bounded capture for the publisher's metadata-only commands.
 //! Rendering, runtime compilation, models and Lean do not use this boundary.
 use crate::common::{Error, Result};
 use std::{
@@ -216,7 +216,7 @@ pub(crate) fn output(command: &mut Command, context: &str) -> Result<Output> {
     capture(command, context, DEADLINE, STDOUT_LIMIT, STDERR_LIMIT)
 }
 
-fn capture(
+pub(crate) fn capture(
     command: &mut Command,
     context: &str,
     deadline: Duration,
