@@ -446,6 +446,13 @@ Every read still requires the exact published SHA-256; excessive or changed
 content fails. A producer configuration allowing a larger index cannot be
 validated by the old 8-MiB package limit.
 
+When apply records an explicit JSON `null` in `applied-prepared-targets.json`,
+the stage has no prepared digests to compare with the public files. If prepared
+publication is required, `verify-factory` saves the live report and fails as soon
+as the ordinary papers and paper target feed pass. Inspect the apply receipt's
+`prepared_source_projection` for the cause. Missing or unreadable receipts,
+pending ordinary papers and public digest mismatches keep the usual retry budget.
+
 The Catalog display monitor probes the public home, materials and browser
 reader directly. Its separate read-only Rust job runs `publisher-health`
 using the Actions token. Operators can run the same command with an existing
