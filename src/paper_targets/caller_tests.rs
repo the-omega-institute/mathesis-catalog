@@ -450,14 +450,14 @@ fn isolated_caller_fixture() {
     write(&root.join("environment.json"), &registry["environment"]).unwrap();
     write(&root.join("environment-files.json"), &files).unwrap();
     let lookup = [associated.as_str(), current.as_str(), old.as_str()]
-        .map(|repo| quote(&format!("api repos/{repo}")))
+        .map(|repo| quote(&format!("api --method GET --include repos/{repo}")))
         .join("|");
-    let destination_lookup = format!("api repos/{destination}");
+    let destination_lookup = format!("api --method GET --include repos/{destination}");
     let gh_body = if scenario == "missing-metadata" {
         "exit 71".to_owned()
     } else {
         format!(
-            "/bin/cat {}",
+            "printf 'HTTP/2.0 200 OK\\nContent-Type: application/json\\r\\n\\r\\n'; /bin/cat {}",
             quote(local_path(&root.join("metadata.json")).unwrap())
         )
     };
