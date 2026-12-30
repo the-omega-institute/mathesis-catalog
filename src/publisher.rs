@@ -2244,6 +2244,55 @@ pub fn verification_complete(report: &Value, prepared_required: bool) -> bool {
         && (!prepared_required || report["prepared_targets_feed_ok"] == true)
 }
 
+/// Apply records an explicit JSON null when it could not build this stage's
+/// projection. Waiting for Pages cannot produce the missing expected digests.
+/// A null in the live report alone can also mean a temporary receipt read error.
+pub(crate) fn prepared_projection_failed(
+    stage: &Path,
+    report: &Value,
+    prepared_required: bool,
+) -> bool {
+    let receipt = stage.join("applied-prepared-targets.json");
+    prepared_required
+        && verification_complete(report, false)
+        && report.get("prepared_targets_feed_ok") == Some(&Value::Null)
+        && receipt.is_file()
+        && matches!(read(&receipt), Ok(Value::Null))
+}
+
+#[cfg(test)]
+#[test]
+fn only_explicit_projection_failure_stops_rechecking_healthy_papers() {
+    let temp = tempfile::tempdir().unwrap();
+    let stage = temp.path();
+    let path = stage.join("applied-prepared-targets.json");
+    let report = json!({"papers":586,"passed":586,"paper_targets_feed_ok":true,
+        "prepared_targets_feed_ok":null});
+    assert!(!prepared_projection_failed(stage, &report, true));
+    fs::write(&path, b"nul").unwrap();
+    assert!(!prepared_projection_failed(stage, &report, true));
+    write(&path, &Value::Null).unwrap();
+    assert!(prepared_projection_failed(stage, &report, true));
+    assert!(!verification_complete(&report, true));
+    assert!(!prepared_projection_failed(stage, &report, false));
+    for (key, value) in [
+        ("passed", json!(585)),
+        ("paper_targets_feed_ok", json!(false)),
+        ("prepared_targets_feed_ok", json!(false)),
+        ("prepared_targets_feed_ok", json!(true)),
+    ] {
+        let mut other = report.clone();
+        other[key] = value;
+        assert!(!prepared_projection_failed(stage, &other, true));
+    }
+    write(
+        &path,
+        &json!({"prepared-paper-targets-index.json":sha(b"feed")}),
+    )
+    .unwrap();
+    assert!(!prepared_projection_failed(stage, &report, true));
+}
+
 #[cfg(test)]
 #[test]
 fn prepared_readback_is_required_when_publication_is_enabled() {

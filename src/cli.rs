@@ -577,6 +577,12 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
                 if publisher::verification_complete(&r, prepared_required) {
                     return print(&r);
                 }
+                if publisher::prepared_projection_failed(&stage, &r, prepared_required) {
+                    return Err(Error::Invalid(
+                        "prepared projection unavailable for this stage; inspect the apply receipt"
+                            .into(),
+                    ));
+                }
                 if n + 1 < attempts {
                     std::thread::sleep(std::time::Duration::from_secs(20))
                 }
@@ -700,6 +706,44 @@ pub fn execute(mut raw: Vec<String>) -> Result<()> {
         _ => Err(Error::Invalid(format!("unknown control {command}"))),
     }
 }
+
+#[cfg(test)]
+#[test]
+fn verify_factory_preserves_the_live_report_when_apply_could_not_project() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let stage = root.join("stage");
+    let report = root.join("live.json");
+    write(
+        &root.join("production.json"),
+        &json!({"whole_paper":{"prepared_publication":true}}),
+    )
+    .unwrap();
+    write(&stage.join("plan.json"), &json!({})).unwrap();
+    write(&stage.join("factory/factory.json"), &json!({"entries":[]})).unwrap();
+    write(&stage.join("applied-prepared-targets.json"), &Value::Null).unwrap();
+    let error = execute(vec![
+        "verify-factory".into(),
+        "--root".into(),
+        root.display().to_string(),
+        "--stage".into(),
+        stage.display().to_string(),
+        "--report".into(),
+        report.display().to_string(),
+        "--attempts".into(),
+        "2".into(),
+    ])
+    .unwrap_err();
+    assert!(
+        matches!(error, Error::Invalid(message) if message.contains("prepared projection unavailable"))
+    );
+    let saved = read(&report).unwrap();
+    assert_eq!(saved["passed"], 0);
+    assert_eq!(saved["paper_targets_feed_ok"], true);
+    assert_eq!(saved.get("prepared_targets_feed_ok"), Some(&Value::Null));
+    assert!(!publisher::verification_complete(&saved, true));
+}
+
 fn paper_pipeline_cli(a: &Args) -> Result<()> {
     paper_pipeline_cli_with_readback(a, None)
 }
