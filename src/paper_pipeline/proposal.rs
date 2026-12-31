@@ -11,7 +11,11 @@ pub(super) fn content_policy(run: &Value) -> Result<bool> {
             && resources["policy_sha256"] == sha(policy.as_bytes()),
         "changed paper content policy",
     )?;
-    Ok(policy.lines().next() == Some("Mathesis paper source preparation policy v2"))
+    Ok(uses_content_policy(resources))
+}
+
+pub(super) fn uses_content_policy(resources: &Value) -> bool {
+    s(&resources["policy"]).lines().next() == Some("Mathesis paper source preparation policy v2")
 }
 
 #[derive(Deserialize)]

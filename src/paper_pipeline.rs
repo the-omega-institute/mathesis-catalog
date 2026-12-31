@@ -19,6 +19,7 @@ use std::{
 };
 use wait_timeout::ChildExt;
 
+mod audit;
 pub mod knowledge_scan;
 mod maintenance;
 mod proposal;
@@ -539,10 +540,7 @@ pub fn operation(
     }
     let content = proposal::content_policy(run)?;
     if content && stage == "audit" {
-        packet["audit_binding"] = json!({"schema":"mathesis.paper-target-audit.v1",
-            "repository":input["repository"],"target_id":input["target_id"],
-            "source_digest":input["source"]["sha256"],"proposal_digest":packet["proposal_digest"],
-            "reviewer_operation":key});
+        packet["audit_binding"] = audit::binding(input, &packet["proposal_digest"], &key);
     }
     let destination = format!("mathesis-content/{key}/{stage}.json");
     let prompt = format!("{}\n\nThis is the {stage} operation. Return exactly the JSON packet described by policy. For CMA file handoff also save those SAME JSON bytes to {destination} under the worktree; this is the only permitted file write. All other tool use remains prohibited. Local Codex returns the JSON as its final answer; the host saves it.\n\nComplete host packet:\n{}", s(&run["resources"]["policy"]), serde_json::to_string(&packet)?);
@@ -603,7 +601,7 @@ fn local_codex(
     state: &mut Value,
     store: &mut dyn Checkpoints,
     work: &Path,
-    deadline: u64,
+    resources: &Value,
 ) -> Result<()> {
     let directory = work.join(s(&state["key"]));
     fs::create_dir_all(&directory)?;
@@ -634,6 +632,8 @@ fn local_codex(
         state["phase"] == "intent",
         "local operation is not a fresh intent",
     )?;
+    let deadline = resources["deadline_seconds"].as_u64().unwrap_or(900);
+    let schema = audit::local_schema(state, resources)?;
     let request = &state["request"];
     let prompt = s(&request["initial_message"]).to_owned();
     let model = s(&request["profile"]["model"]).to_owned();
@@ -646,21 +646,24 @@ fn local_codex(
     let errors = fs::File::create(directory.join("stderr.log"))?;
     let mut command = Command::new("codex");
     local_codex_environment(&mut command);
+    command.args([
+        "exec",
+        "--ignore-rules",
+        "--ephemeral",
+        "--skip-git-repo-check",
+        "--sandbox",
+        "read-only",
+        "--model",
+        &model,
+        "-c",
+        &format!("model_reasoning_effort=\"{effort}\""),
+        "--json",
+    ]);
+    if let Some(schema) = &schema {
+        command.arg("--output-schema").arg(schema.path());
+    }
     command
-        .args([
-            "exec",
-            "--ignore-rules",
-            "--ephemeral",
-            "--skip-git-repo-check",
-            "--sandbox",
-            "read-only",
-            "--model",
-            &model,
-            "-c",
-            &format!("model_reasoning_effort=\"{effort}\""),
-            "--json",
-            "--output-last-message",
-        ])
+        .arg("--output-last-message")
         .arg(&output)
         .arg("-")
         .current_dir(&directory)
@@ -969,12 +972,7 @@ fn stage_output_with(
     }
     if matches!(s(&op["phase"]), "intent" | "provisioning" | "authoring") {
         if backend == "local-codex" {
-            local_codex(
-                &mut op,
-                store,
-                work,
-                resources["deadline_seconds"].as_u64().unwrap_or(900),
-            )?;
+            local_codex(&mut op, store, work, resources)?;
         } else {
             let provider = &mut **provider
                 .as_mut()

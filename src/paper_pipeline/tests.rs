@@ -263,12 +263,56 @@ fn local_crash_without_completed_output_never_spawns_a_replacement() {
     op["unknown_saved_field"] = json!({"preserve":true});
     store.save(&op).unwrap();
     assert!(matches!(
-        local_codex(&mut op, &mut store, temp.path(), 1),
+        local_codex(&mut op, &mut store, temp.path(), &run["resources"]),
         Err(Error::Uncertain(_))
     ));
     assert_eq!(op["phase"], "authoring");
     assert!(op["local_pid"].is_null());
     assert_eq!(op["unknown_saved_field"]["preserve"], true);
+}
+
+#[test]
+fn legacy_audit_keeps_its_contract_and_a_single_wrong_digit_blocks_recovery() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut store = Rehearsal::open(temp.path()).unwrap();
+    let mut run = run();
+    let policy = "Mathesis paper source preparation policy v1";
+    run["resources"]["policy"] = json!(policy);
+    run["resources"]["policy_sha256"] = json!(sha(policy.as_bytes()));
+    run["resources_sha256"] = json!(sha(&packed(&run["resources"])));
+    run["proposal"] = json!({"statement":"Synthetic proposal"});
+    run["phase"] = json!("awaiting_audit");
+    let mut op = operation(&run, "audit", "local-codex", "local", provider::ORIGIN).unwrap();
+    assert!(audit::local_schema(&op, &run["resources"])
+        .unwrap()
+        .is_none());
+    let key = s(&op["key"]).to_owned();
+    let mut wrong = key.clone();
+    wrong.replace_range(13..14, if &key[13..14] == "a" { "b" } else { "a" });
+    let raw = packed(&json!({"reviewer_operation":wrong, "disposition":"supported"}));
+    record_output(&mut op, &raw, true);
+    let path = output_path(&op, "audit");
+    store.preserve(&op, &path, &raw).unwrap();
+    let execution = Execution {
+        backend: "local-codex",
+        workspace: "local",
+        work: temp.path(),
+        capacity: None,
+        lanes: None,
+    };
+    for _ in 0..2 {
+        let outcome = advance(&mut run, &mut store, None, &execution).unwrap();
+        assert_eq!(outcome.state, Phase::NeedsRepair);
+        assert!(!outcome.proof_credit);
+        assert_eq!(
+            run["last_error"]["message"],
+            "audit operation identity differs"
+        );
+        assert!(run["audit"].is_null() && run["validation"].is_null());
+        assert_eq!(store.get(&key).unwrap().unwrap(), op);
+        assert_eq!(store.bytes(&path).unwrap().unwrap(), raw);
+        assert!(!temp.path().join(&key).exists());
+    }
 }
 
 #[test]
