@@ -1242,6 +1242,11 @@ prompt digest must reproduce the authenticated local edition exactly. The
 member CLI uses server-side dry run, a fresh non-root Job without credentials,
 a four-minute deadline, zero retries and cleanup two minutes after completion.
 Only the job that the current invocation created is connected to its inputs.
+On macOS the controller opens the member CLI's foreground connection before
+the server dry run. It waits for the SSH listener in its own process group
+to avoid racing the CLI's temporary connection. All cluster calls still go
+through the member CLI and its identity checks. The controller closes only
+its own connection on return, including failures, before reserving model work.
 Rust sends the compressed worker in chunks of at most 1 MiB to that pod.
 For size-sensitive local builds, strip symbols and use Cargo's size
 optimization for the Linux worker. The Mac controller and worker must

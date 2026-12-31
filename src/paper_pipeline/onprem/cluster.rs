@@ -10,6 +10,11 @@ const LABEL: &str = "mathesis-source";
 // This protocol has no access to Job creation, source packets or model calls.
 const CHUNK: usize = 1024 * 1024;
 
+// Only the Mac member CLI provides a foreground connection that its own
+// kubectl commands can reuse. It stays local to one public preparation.
+#[cfg(any(target_os = "macos", test))]
+mod connection;
+
 // Resume only a known, nonempty worker prefix. Never append to a file that
 // could still have an open writer. The complete joined part must verify.
 fn recover_part(
@@ -143,12 +148,7 @@ pub(super) struct Runtime<'a> {
 }
 
 impl Runtime<'_> {
-    fn kubectl(&self, args: &[&str], bytes: &[u8]) -> Result<Vec<u8>> {
-        // File descriptors avoid blocking on a large stdin or the result pipe.
-        let mut input = tempfile::tempfile()?;
-        input.write_all(bytes)?;
-        input.rewind()?;
-        let mut output = tempfile::tempfile()?;
+    fn member(&self) -> Command {
         let mut command = Command::new(self.cli);
         command.env_clear();
         for key in ["HOME", "USER", "PATH", "TMPDIR", "LANG"] {
@@ -156,7 +156,17 @@ impl Runtime<'_> {
                 command.env(key, v);
             }
         }
-        let mut child = command
+        command
+    }
+
+    fn kubectl(&self, args: &[&str], bytes: &[u8]) -> Result<Vec<u8>> {
+        // File descriptors avoid blocking on a large stdin or the result pipe.
+        let mut input = tempfile::tempfile()?;
+        input.write_all(bytes)?;
+        input.rewind()?;
+        let mut output = tempfile::tempfile()?;
+        let mut child = self
+            .member()
             .args(["kubectl", "-n", "default", "--request-timeout=80s"])
             .args(args)
             .stdin(input)
@@ -193,6 +203,8 @@ impl Runtime<'_> {
             "expected Linux amd64 worker",
         )?;
         let spec = serde_json::to_vec(&manifest(&sha(&binary)))?;
+        #[cfg(target_os = "macos")]
+        let _connection = connection::open(self.member())?;
         self.kubectl(
             &["create", "--dry-run=server", "-f", "-", "-o", "name"],
             &spec,
