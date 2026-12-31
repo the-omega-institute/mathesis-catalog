@@ -1287,6 +1287,15 @@ workspaces have separate capacity. Unknown allocations keep their holds.
 The existing local Codex adapter uses the pinned model for production and
 independent audit. Neither the model nor its private responses run on the
 shared cluster. Local model quota and an authenticated, awake Mac are required.
+
+For a fresh local target audit under preparation policy v2, the controller
+passes a temporary output schema to Codex. It fixes the six host-supplied
+fields of `audit_binding`, including the exact reviewer operation. The auditor
+can still report gaps, omissions and a disposition of `revise`. The controller
+checks the original response and the pinned SDK validates the audit as before.
+Recovery keeps the saved request and response intact. A mismatched operation
+stays blocked without a replacement launch.
+
 Unconfirmed model launches retain their original identities. A local deadline
 can release the sole slot only after the original process and its entire group
 have exited, with a started turn, no substantive activity or completion, an

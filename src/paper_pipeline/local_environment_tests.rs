@@ -81,6 +81,64 @@ impl Checkpoints for LoseTerminal<'_> {
     }
 }
 
+fn check_audit_schema(original: &Value, directory: &Path, path: &str) {
+    assert!(!Path::new(path).exists(), "temporary schema retained");
+    let schema = read(&directory.join("schema-copy.json")).unwrap();
+    let properties = &schema["properties"];
+    let clause = &properties["clauses"]["items"];
+    for object_schema in [&schema, clause] {
+        assert_eq!(object_schema["type"], "object");
+        assert_eq!(object_schema["additionalProperties"], false);
+        assert_eq!(
+            object_schema["required"],
+            json!(object(&object_schema["properties"])
+                .unwrap()
+                .keys()
+                .collect::<Vec<_>>())
+        );
+    }
+    let (_, packet) = s(&original["request"]["initial_message"])
+        .rsplit_once("\n\nComplete host packet:\n")
+        .unwrap();
+    let packet: Value = serde_json::from_str(packet).unwrap();
+    let binding = &packet["audit_binding"];
+    assert_eq!(object(binding).unwrap().len(), 6);
+    assert_eq!(binding["reviewer_operation"], original["key"]);
+    for (field, value) in object(binding).unwrap() {
+        assert_eq!(properties[field], json!({"type":"string","enum":[value]}));
+    }
+    assert_eq!(
+        properties["disposition"]["enum"],
+        json!(["supported", "revise"])
+    );
+    assert_eq!(
+        properties["omitted_source_clauses"],
+        json!({"type":"array","items":{"type":"string"}})
+    );
+    assert_eq!(
+        properties["source_completeness_argument"],
+        json!({"type":"string"})
+    );
+    assert_eq!(properties["clauses"]["type"], "array");
+    assert_eq!(
+        clause["properties"]["verdict"]["enum"],
+        json!(["matches", "gap"])
+    );
+    for field in [
+        "clause",
+        "quantifiers",
+        "definitions",
+        "hypotheses",
+        "conclusion",
+        "boundary_cases",
+        "nonvacuity",
+        "dependencies",
+        "scope_and_credit",
+    ] {
+        assert_eq!(clause["properties"][field], json!({"type":"string"}));
+    }
+}
+
 fn exercise(root: &Path) {
     let expected_runtime = runtime(root);
     for partial in [false, true] {
@@ -96,7 +154,7 @@ fn exercise(root: &Path) {
         let key = s(&op["key"]).to_owned();
         let dir = case.join(&key);
         assert!(matches!(
-            local_codex(&mut op, &mut store, &case, 2),
+            local_codex(&mut op, &mut store, &case, &json!({"deadline_seconds":2})),
             Err(Error::Uncertain(_))
         ));
         let saved = store.get(&key).unwrap().unwrap();
@@ -151,25 +209,28 @@ fn exercise(root: &Path) {
             );
             let argv = fs::read_to_string(directory.join("argv.txt")).unwrap();
             let output = directory.join("response.json");
-            assert_eq!(
-                argv.lines().collect::<Vec<_>>(),
-                vec![
-                    "exec",
-                    "--ignore-rules",
-                    "--ephemeral",
-                    "--skip-git-repo-check",
-                    "--sandbox",
-                    "read-only",
-                    "--model",
-                    s(&original["request"]["profile"]["model"]),
-                    "-c",
-                    "model_reasoning_effort=\"high\"",
-                    "--json",
-                    "--output-last-message",
-                    output.to_str().unwrap(),
-                    "-"
-                ]
-            );
+            let mut expected = vec![
+                "exec",
+                "--ignore-rules",
+                "--ephemeral",
+                "--skip-git-repo-check",
+                "--sandbox",
+                "read-only",
+                "--model",
+                s(&original["request"]["profile"]["model"]),
+                "-c",
+                "model_reasoning_effort=\"high\"",
+                "--json",
+            ];
+            if audit && !whole {
+                let mut args = argv.lines().skip(expected.len());
+                assert_eq!(args.next(), Some("--output-schema"));
+                let path = args.next().unwrap();
+                check_audit_schema(&original, &directory, path);
+                expected.extend(["--output-schema", path]);
+            }
+            expected.extend(["--output-last-message", output.to_str().unwrap(), "-"]);
+            assert_eq!(argv.lines().collect::<Vec<_>>(), expected);
             let keys: BTreeSet<_> = fs::read_to_string(directory.join("environment.keys"))
                 .unwrap()
                 .lines()
@@ -239,7 +300,7 @@ fn exercise(root: &Path) {
                     &mut completed,
                     &mut LoseTerminal(&mut completed_store),
                     &completed_case,
-                    10
+                    &resources()
                 ),
                 Err(Error::Uncertain(_))
             ));
@@ -326,7 +387,10 @@ fn local_codex_runtime_and_model_auth_are_kept_without_host_authority() {
     }
     script.push_str(r#"/usr/bin/env | /usr/bin/sed 's/=.*//' > environment.keys
 printf '%s\n' "$@" > argv.txt
-while [ "$1" != '--output-last-message' ]; do shift; done
+while [ "$1" != '--output-last-message' ]; do
+    if [ "$1" = '--output-schema' ]; then cat "$2" > schema-copy.json; fi
+    shift
+done
 shift
 output=$1
 cat > prompt.txt
