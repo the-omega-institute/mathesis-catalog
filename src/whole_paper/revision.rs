@@ -141,6 +141,28 @@ impl PreparationRevision {
     }
 }
 
+impl Plan {
+    /// Only for new local corrections after exact rejection replay. Keep the
+    /// original proposal, rejection and any existing child byte-for-byte.
+    pub(crate) fn with_correction_guidance(&self) -> Option<Plan> {
+        let revision = self.revision.as_ref()?;
+        let message = revision.mechanical_rejection.as_ref()?["error"]["message"].as_str()?;
+        let hint = match message {
+            LEGACY_SPANNING_ENTRY | LEGACY_SPANNING_DEPENDENCY | MEMBER_GUIDANCE => {
+                MEMBER_GUIDANCE.to_owned()
+            }
+            _ => self.anchor_guidance(message)?,
+        };
+        let mut plan = self.clone();
+        let r = plan.revision.as_mut()?;
+        r.instructions.push('\n');
+        r.instructions.push_str(&hint);
+        r.instructions_sha256 = sha(r.instructions.as_bytes());
+        plan.key = plan_key(&plan);
+        Some(plan)
+    }
+}
+
 pub(crate) fn revise_plan(parent: &Plan, proposal: &[u8], audit: &[u8]) -> Result<Plan> {
     let revision = PreparationRevision {
         schema: "mathesis.whole-paper-preparation-revision.v1".into(),

@@ -127,11 +127,8 @@ fn location(text: &str, quote: &str) -> Option<Value> {
 }
 
 impl Plan {
-    /// Called only for a new, evidence-checked local correction. The original
-    /// rejection and proposal retain their exact bytes, including every error.
-    pub(crate) fn with_anchor_locations(&self) -> Option<Plan> {
+    pub(super) fn anchor_guidance(&self, message: &str) -> Option<String> {
         let revision = self.revision.as_ref()?;
-        let message = revision.mechanical_rejection.as_ref()?["error"]["message"].as_str()?;
         let diagnostics: Value =
             serde_json::from_str(message.strip_prefix("exact source anchor validation failed: ")?)
                 .ok()?;
@@ -159,14 +156,9 @@ impl Plan {
         if locations.is_empty() {
             return None;
         }
-        let mut plan = self.clone();
-        let r = plan.revision.as_mut()?;
-        r.instructions.push_str("\nCheck these possible locations in the same original member. Entry and clause indices are zero-based, source byte ranges are zero-based and end-exclusive, and lines start at one. Only the two ends matched uniquely. Re-read the complete statement and its context before choosing quotes. Preserve the exact LaTeX, spaces and newlines. Split long quotes into shorter exact clauses when useful and update every citation. Never infer support from a location. Check every candidate's brief.conclusions.support independently. Only an explicitly stated conclusion qualifies. If it is merely derived, preserve the derivation and mark the entry source_incomplete with a concrete gap instead of relabeling it explicit.\n");
-        r.instructions
-            .push_str(&serde_json::to_string(&locations).ok()?);
-        r.instructions_sha256 = sha(r.instructions.as_bytes());
-        plan.key = plan_key(&plan);
-        Some(plan)
+        let mut hint = String::from("Check these possible locations in the same original member. Entry and clause indices are zero-based, source byte ranges are zero-based and end-exclusive, and lines start at one. Only the two ends matched uniquely. Re-read the complete statement and its context before choosing quotes. Preserve the exact LaTeX, spaces and newlines. Split long quotes into shorter exact clauses when useful and update every citation. Never infer support from a location. Check every candidate's brief.conclusions.support independently. Only an explicitly stated conclusion qualifies. If it is merely derived, preserve the derivation and mark the entry source_incomplete with a concrete gap instead of relabeling it explicit.\n");
+        hint.push_str(&serde_json::to_string(&locations).ok()?);
+        Some(hint)
     }
 }
 

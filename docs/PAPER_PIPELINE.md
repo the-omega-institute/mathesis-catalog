@@ -1302,6 +1302,13 @@ revise audit can justify the separate audit correction. The native ledger
 checks every parent link and activates the selected revision before execution.
 No correction packet, private receipt or model output is sent to Kubernetes.
 
+For a complete source-first result whose clauses or transitive prerequisites
+span multiple members, the native diagnostic directs the producer to retain
+the full brief and document the single-member interface gap as `interface_limit`.
+Missing mathematical content remains `source_incomplete`. Neither can enter
+the candidate lane. A new local correction can clarify an older diagnostic
+after exact replay, preserving the original rejection and any existing child.
+
 For a new local correction of an exact quotation failure, the host can add
 line and byte positions to the saved instructions. It searches only the cited
 member for unique prefix and suffix matches. Ambiguous matches receive no
