@@ -6,6 +6,7 @@ use std::io::{Seek, SeekFrom};
 
 const IMAGE:&str="docker.m.daocloud.io/busybox@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028";
 const LABEL: &str = "mathesis-source";
+const CLI_TIMEOUT: Duration = Duration::from_secs(100);
 // Bound each interactive upload independently of the size of a Linux build.
 // This protocol has no access to Job creation, source packets or model calls.
 const CHUNK: usize = 1024 * 1024;
@@ -172,7 +173,7 @@ impl Runtime<'_> {
             .stdin(input)
             .stdout(output.try_clone()?)
             .spawn()?;
-        let Some(status) = child.wait_timeout(Duration::from_secs(100))? else {
+        let Some(status) = child.wait_timeout(CLI_TIMEOUT)? else {
             let _ = child.kill();
             let _ = child.wait();
             return Err(Error::Retryable(

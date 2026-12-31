@@ -1245,7 +1245,9 @@ Only the job that the current invocation created is connected to its inputs.
 On macOS the controller opens the member CLI's foreground connection before
 the server dry run. It waits for the SSH listener in its own process group
 to avoid racing the CLI's temporary connection. All cluster calls still go
-through the member CLI and its identity checks. The controller closes only
+through the member CLI and its identity checks. If the foreground process
+exits early, the CLI retains its usual connection handling. Startup uses the
+existing 100-second CLI limit outside the Job. The controller closes only
 its own connection on return, including failures, before reserving model work.
 Rust sends the compressed worker in chunks of at most 1 MiB to that pod.
 For size-sensitive local builds, strip symbols and use Cargo's size

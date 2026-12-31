@@ -27,7 +27,7 @@ pub(super) fn open(command: Command) -> Result<Option<Connection>> {
     if Path::new(command.get_program()).file_name() != Some("agent-runtime-k8s".as_ref()) {
         return Ok(None);
     }
-    start(command, Duration::from_secs(30), |group| {
+    start(command, CLI_TIMEOUT, |group| {
         // The CLI's initial message precedes SSH authentication. Observe the
         // listener only to sequence startup. The member CLI still authenticates
         // every kubectl invocation and selects its own endpoint and context.
@@ -75,8 +75,8 @@ fn start(
             return Ok(Some(owner));
         }
     }
-    Err(Error::Dependency(
-        "cluster connection did not become ready".into(),
+    Err(Error::Retryable(
+        "runtime CLI deadline while connecting before Job creation".into(),
     ))
 }
 
