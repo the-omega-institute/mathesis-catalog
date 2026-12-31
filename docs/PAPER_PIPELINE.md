@@ -1329,6 +1329,13 @@ explicitly in the source. The host keeps the rejected bytes, reuses a prior
 child even after an interrupted link, and checks the same packet size limit
 before creating the single correction.
 
+After a definite Git ref refusal, the Mac controller verifies the intervening
+history before retrying a checkpoint. If the branch advanced during those
+reads, it checks the entire range once more from the refused parent before
+spending a write attempt. The extra read grants no launch authority. The
+three-write limit, job and capacity checks, and the limit of 60 consecutive
+Lean4Human-only commits still apply. An uncertain write stops recovery.
+
 A definite Git ref refusal can race with the transition from a reserved
 local intent to a started process. A later tick can resume the same intent
 only after rebuilding the exact request, checking the current public source,

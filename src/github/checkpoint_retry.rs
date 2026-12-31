@@ -16,7 +16,7 @@ const COMMIT_FILE_LIMIT: usize = 300;
 
 #[derive(Clone, Copy)]
 enum Scope {
-    StatementChecks,
+    StatementChecks { local_source: bool },
     Lean4HumanObservation,
 }
 
@@ -162,7 +162,7 @@ fn refresh(
     for path in paths {
         if original.entries.get(path) != fresh.entries.get(path) {
             independent_run &= match scope {
-                Scope::StatementChecks => lean4human_path(path),
+                Scope::StatementChecks { .. } => lean4human_path(path),
                 Scope::Lean4HumanObservation => {
                     independent_check(path) && !original.entries.contains_key(path)
                 }
@@ -170,7 +170,9 @@ fn refresh(
             compatible(
                 !files.contains_key(path)
                     && match scope {
-                        Scope::StatementChecks => independent_check(path) || lean4human_path(path),
+                        Scope::StatementChecks { .. } => {
+                            independent_check(path) || lean4human_path(path)
+                        }
                         Scope::Lean4HumanObservation => !lean4human_path(path),
                     },
                 CHECKPOINT_CONFLICT,
@@ -200,7 +202,7 @@ fn refresh(
     // Reuse the exact held bytes without invoking the receiver again.
     let single = comparison["ahead_by"] == 1;
     let allowed = match scope {
-        Scope::StatementChecks => lean4human_change,
+        Scope::StatementChecks { .. } => lean4human_change,
         Scope::Lean4HumanObservation => added_check,
     };
     compatible(
@@ -215,8 +217,15 @@ pub(super) fn sync(
     files: &BTreeMap<String, Vec<u8>>,
     message: &str,
     current: State,
+    local_source: bool,
 ) -> Result<()> {
-    sync_with_scope(api, files, message, current, Scope::StatementChecks)
+    sync_with_scope(
+        api,
+        files,
+        message,
+        current,
+        Scope::StatementChecks { local_source },
+    )
 }
 
 pub(super) fn sync_lean4human_observation(
@@ -256,10 +265,36 @@ fn sync_with_scope(
         ) {
             Ok(_) => return Ok(()),
             Err(error) if attempt < 2 && rejected_ref(&error) => {
-                current = refresh(api, &current, files, scope)?;
+                let fresh = refresh(api, &current, files, scope)?;
+                // Reading every intervening commit can outlast the next intake
+                // update. A tip read is only a hint to repeat validation once,
+                // never authority to rebase a reservation or a launch intent.
+                current = if matches!(scope, Scope::StatementChecks { local_source: true })
+                    && fresh.parent != current.parent
+                    && tip_moved(api, &fresh)?
+                {
+                    // Check the entire range from the refused parent. Splitting
+                    // it here could admit a mixed history or exceed the limit.
+                    refresh(api, &current, files, scope)?
+                } else {
+                    fresh
+                };
             }
             Err(error) => return Err(error),
         }
     }
     unreachable!()
+}
+
+fn tip_moved(api: &mut dyn Api, checked: &State) -> Result<bool> {
+    let path = format!(
+        "/repos/{ORG}/production-state/git/ref/heads/{}",
+        urlpart(&checked.branch)
+    );
+    let tip = api
+        .call("GET", &path, None, false)?
+        .ok_or_else(|| Error::Conflict("checkpoint ref unavailable".into()))?;
+    let sha = s(&tip["object"]["sha"]);
+    full_sha(sha)?;
+    Ok(sha != checked.parent)
 }
