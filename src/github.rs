@@ -830,6 +830,27 @@ pub trait Api {
         } else {
             self.state(name)?
         };
+        GitChanges::stage(self, name, files, managed, &state, modes)?.commit(self, &state, message)
+    }
+}
+
+/// Immutable file changes for one repository. The base tree, commit and
+/// non-force ref update always belong to the current, checked parent.
+struct GitChanges<'a> {
+    name: &'a str,
+    changes: Vec<Value>,
+    uploaded: BTreeMap<String, (usize, String)>,
+}
+
+impl<'a> GitChanges<'a> {
+    fn stage<A: Api + ?Sized>(
+        api: &mut A,
+        name: &'a str,
+        files: &BTreeMap<String, Vec<u8>>,
+        managed: &dyn Fn(&str) -> bool,
+        state: &State,
+        modes: &BTreeMap<String, String>,
+    ) -> Result<Self> {
         let prefix = format!("/repos/{ORG}/{name}/git");
         let mut changes = Vec::new();
         let mut uploaded = BTreeMap::new();
@@ -850,7 +871,7 @@ pub trait Api {
                 continue;
             }
             let blob = post_git_object(
-                self,
+                api,
                 &format!("{prefix}/blobs"),
                 &json!({"content":b64(data),"encoding":"base64"}),
                 &mut GIT_OBJECT_RETRY_DELAYS.into_iter(),
@@ -869,6 +890,16 @@ pub trait Api {
                 changes.push(json!({"path":path,"mode":row["mode"],"type":row["type"],"sha":null}));
             }
         }
+        Ok(Self {
+            name,
+            changes,
+            uploaded,
+        })
+    }
+
+    fn commit<A: Api + ?Sized>(&self, api: &mut A, state: &State, message: &str) -> Result<Value> {
+        let name = self.name;
+        let changes = &self.changes;
         if changes.is_empty() {
             return Ok(json!({"before":state.parent,"after":state.parent,"changed_paths":0}));
         }
@@ -876,23 +907,23 @@ pub trait Api {
             && changes.len() > PAGES_TREE_BATCH)
             || changes.iter().any(|row| row.get("content").is_some())
         {
-            create_pages_tree(self, name, &state, &changes, &uploaded)?
+            create_pages_tree(api, name, state, changes, &self.uploaded)?
         } else {
             create_tree(
-                self,
+                api,
                 name,
                 &json!({"base_tree":state.tree,"tree":changes}),
-                &uploaded,
+                &self.uploaded,
                 std::thread::sleep,
             )?
         };
         let commit = create_commit(
-            self,
+            api,
             name,
             &json!({"message":message,"tree":tree["sha"],"parents":[state.parent]}),
             std::thread::sleep,
         )?;
-        update_ref(self, name, &state, &tree, &commit, std::thread::sleep)?;
+        update_ref(api, name, state, &tree, &commit, std::thread::sleep)?;
         Ok(json!({"before":state.parent,"after":commit["sha"],"changed_paths":changes.len()}))
     }
 }

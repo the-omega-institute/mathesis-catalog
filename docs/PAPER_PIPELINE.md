@@ -1343,7 +1343,11 @@ history before retrying a checkpoint. If the branch advanced during those
 reads, it checks the entire range once more from the refused parent before
 spending a write attempt. The extra read grants no launch authority. The
 three-write limit, job and capacity checks, and the limit of 60 consecutive
-Lean4Human-only commits still apply. An uncertain write stops recovery.
+Lean4Human-only commits still apply. Within that single local transition the
+controller keeps the confirmed Git blob IDs and file changes in memory. A
+retry builds a new tree and commit on the verified parent without uploading
+the same plan or job again. Changes to any held path and uncertain writes
+stop recovery. No upload receipts carry over to another transition.
 
 A definite Git ref refusal can race with the transition from a reserved
 local intent to a started process. A later tick can resume the same intent

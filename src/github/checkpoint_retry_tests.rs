@@ -902,3 +902,86 @@ fn moving_tip_cannot_expand_the_local_write_budget_or_the_hosted_read_budget() {
         assert_eq!(api.comparisons, if local { 4 } else { 2 });
     }
 }
+
+// A large plan can take an entire intake interval to upload. A second upload
+// of the same plan would lose the race again even after a fresh tip check.
+struct DuringUpload {
+    git: Git,
+    uploads: usize,
+    parents: Vec<String>,
+    patches: usize,
+}
+
+impl Api for DuringUpload {
+    fn call(
+        &mut self,
+        method: &str,
+        path: &str,
+        body: Option<&Value>,
+        missing: bool,
+    ) -> Result<Option<Value>> {
+        if method == "POST" && path.ends_with("/git/blobs") {
+            self.uploads += 1;
+            intake_commit(&mut self.git.peer(), self.uploads as u64);
+        }
+        if method == "POST" && path.ends_with("/git/commits") {
+            self.parents
+                .push(s(&body.unwrap()["parents"][0]).to_owned());
+        }
+        if method == "PATCH" {
+            self.patches += 1;
+        }
+        self.git.call(method, path, body, missing)
+    }
+}
+
+#[test]
+fn local_checkpoint_reuses_verified_blobs_but_rebuilds_the_commit_after_refusal() {
+    let mut api = DuringUpload {
+        git: intake_git(),
+        uploads: 0,
+        parents: Vec::new(),
+        patches: 0,
+    };
+    let key = "a".repeat(64);
+    let path = format!("whole-paper/{key}/plan.json");
+    let plan = packed(&json!({"fixture":"p".repeat(560_000)}));
+    let job = json!({"key":key, "phase":"awaiting_preparation", "plan_sha256":sha(&plan)});
+    let mut ledger = Ledger::local_sources(&mut api, "production-state").unwrap();
+    assert!(ledger.get(&key).unwrap().is_none());
+    ledger
+        .put(&job, BTreeMap::from([(path.clone(), plan.clone())]))
+        .unwrap();
+    assert_eq!(ledger.get(&key).unwrap(), Some(job.clone()));
+    assert_eq!(ledger.get_bytes(&path).unwrap(), Some(plan.clone()));
+    let index = ledger.get_bytes(INTAKE_INDEX).unwrap().unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(&index).unwrap()["observed"],
+        2
+    );
+    ledger.put(&job, BTreeMap::from([(path, plan)])).unwrap();
+    drop(ledger);
+    assert_eq!(api.uploads, 2);
+    assert_eq!(api.patches, 2);
+    assert_eq!(api.parents.len(), 2);
+    assert_ne!(api.parents[0], api.parents[1]);
+}
+
+#[test]
+fn lost_reply_after_a_local_blob_retry_never_authorizes_another_write() {
+    let mut git = intake_git();
+    git.lose_ref_response = true;
+    let mut api = DuringUpload {
+        git,
+        uploads: 0,
+        parents: Vec::new(),
+        patches: 0,
+    };
+    let job = json!({"key":"a".repeat(64), "phase":"authoring", "local_started":true});
+    let mut ledger = Ledger::local_sources(&mut api, "production-state").unwrap();
+    assert!(matches!(ledger.create(&job), Err(Error::Uncertain(_))));
+    assert_eq!(ledger.get(s(&job["key"])).unwrap(), Some(job));
+    drop(ledger);
+    assert_eq!(api.uploads, 1);
+    assert_eq!(api.patches, 2);
+}
