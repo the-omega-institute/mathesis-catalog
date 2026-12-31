@@ -2106,7 +2106,7 @@ impl<'a> Ledger<'a> {
         if observation {
             checkpoint_retry::sync_lean4human_observation(self.api, files, &message, current)
         } else {
-            checkpoint_retry::sync(self.api, files, &message, current)
+            checkpoint_retry::sync(self.api, files, &message, current, self.local_source)
         }
     }
 

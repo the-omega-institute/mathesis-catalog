@@ -804,3 +804,101 @@ fn only_the_two_definite_ref_refusals_are_retried() {
         "PATCH"
     )));
 }
+
+// The branch advances while the reader checks the previous range. An attempt
+// based on that stale range cannot make progress, even if all writes are disjoint.
+struct MovingTip {
+    git: Git,
+    updates: usize,
+    patches: usize,
+    comparisons: usize,
+    change_job: bool,
+}
+
+impl Api for MovingTip {
+    fn call(
+        &mut self,
+        method: &str,
+        path: &str,
+        body: Option<&Value>,
+        missing: bool,
+    ) -> Result<Option<Value>> {
+        if method == "PATCH" {
+            self.patches += 1;
+        }
+        if method == "GET" && path.contains("/compare/") {
+            self.comparisons += 1;
+            if self.comparisons <= self.updates {
+                let mut peer = self.git.peer();
+                if self.change_job {
+                    Ledger::new(&mut peer, "production-state")?
+                        .create(&json!({"key":"b".repeat(64),"phase":"authoring"}))?;
+                } else {
+                    intake_commit(&mut peer, self.comparisons as u64 + 1);
+                }
+            }
+        }
+        self.git.call(method, path, body, missing)
+    }
+}
+
+fn moving_tip(updates: usize, change_job: bool) -> MovingTip {
+    let mut git = intake_git();
+    let mut peer = git.peer();
+    git.at("POST", "/commits", move || intake_commit(&mut peer, 1));
+    MovingTip {
+        git,
+        updates,
+        patches: 0,
+        comparisons: 0,
+        change_job,
+    }
+}
+
+#[test]
+fn local_checkpoint_avoids_spending_retries_on_already_stale_snapshots() {
+    let mut api = moving_tip(2, false);
+    let job = json!({"key":"a".repeat(64),"phase":"awaiting_candidate_intake"});
+    let mut ledger = Ledger::local_sources(&mut api, "production-state").unwrap();
+    ledger.create(&job).unwrap();
+    assert_eq!(ledger.get(s(&job["key"])).unwrap(), Some(job));
+    let index = ledger.get_bytes(INTAKE_INDEX).unwrap().unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(&index).unwrap()["observed"],
+        3
+    );
+    assert!(api.patches <= 3);
+}
+
+#[test]
+fn local_checkpoint_rechecks_the_original_fence_if_a_job_advances_during_validation() {
+    let mut api = moving_tip(1, true);
+    let mut ledger = Ledger::local_sources(&mut api, "production-state").unwrap();
+    let key = "a".repeat(64);
+    let error = ledger
+        .create(&json!({"key":key,"phase":"awaiting_preparation"}))
+        .unwrap_err();
+    assert!(error.to_string().contains("checkpoint advanced"));
+    assert!(ledger.get(&key).unwrap().is_none());
+    assert_eq!(api.patches, 1);
+}
+
+#[test]
+fn moving_tip_cannot_expand_the_local_write_budget_or_the_hosted_read_budget() {
+    for local in [true, false] {
+        let mut api = moving_tip(usize::MAX, false);
+        let mut ledger = if local {
+            Ledger::local_sources(&mut api, "production-state")
+        } else {
+            Ledger::new(&mut api, "production-state")
+        }
+        .unwrap();
+        let key = "a".repeat(64);
+        assert!(ledger
+            .create(&json!({"key":key,"phase":"awaiting_preparation"}))
+            .is_err());
+        assert!(ledger.get(&key).unwrap().is_none());
+        assert_eq!(api.patches, 3);
+        assert_eq!(api.comparisons, if local { 4 } else { 2 });
+    }
+}
