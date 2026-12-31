@@ -576,6 +576,107 @@ fn source_first_mechanical_rejection_has_one_explicit_revision_without_fake_audi
 }
 
 #[test]
+fn cross_member_limits_keep_the_exact_rejection_and_never_admit_the_candidate() {
+    let base = source_first_fixture();
+    let mut input = base.input.clone();
+    let mut context = base.source_preparation.clone().unwrap();
+    let name = "definitions.txt";
+    let definition = source_first_proposal(&base).entries[0].clauses[0]
+        .source
+        .quote
+        .clone();
+    let member = source::Member {
+        revision: input.base_revision.clone(),
+        path: name.into(),
+        sha256: sha(definition.as_bytes()),
+    };
+    context
+        .member_kinds
+        .insert(name.into(), source::member_kind(name).into());
+    context.archive_members.insert(name.into(), member.clone());
+    input.members.push(member);
+    let files = BTreeMap::from([
+        ("paper.txt".into(), base.sources[0].text.as_bytes().to_vec()),
+        (name.into(), definition.into_bytes()),
+    ]);
+    let plan = source::source_first_plan(
+        &input,
+        &files,
+        &BTreeMap::new(),
+        context,
+        &base.resources["execution_policy"],
+    )
+    .unwrap();
+    let legacy_entry = "current per-target contract accepts one complete source member; retain cross-member target as source_incomplete";
+    let legacy_dependency = "current per-target source contract cannot carry cross-member prerequisites; retain dependent entry as source_incomplete";
+    for (index, old_error, wrong_error) in [
+        (0, legacy_dependency, legacy_entry),
+        (2, legacy_entry, legacy_dependency),
+    ] {
+        let mut output = source_first_proposal(&base);
+        output.plan_key = plan.key.clone();
+        output.producer_operation = source::operation_key(&plan, Stage::Proposal);
+        output.entries[index].clauses[1].source.member = name.into();
+        let appendix = plan
+            .blocks
+            .iter()
+            .find(|block| block.member == name)
+            .unwrap();
+        output.coverage.push(source::Coverage {
+            block_id: appendix.id.clone(),
+            kind: source::CoverageKind::Mathematical,
+            entries: vec![output.entries[index].id.clone()],
+            argument: "The appendix supplies the exact definition of the closure operator used in this entry.".into(),
+        });
+        let bytes = serde_json::to_vec(&output).unwrap();
+        let current = source::validate_proposal(&plan, &bytes)
+            .unwrap_err()
+            .to_string();
+        assert!(current.contains("interface_limit"), "{current}");
+        assert!(source::proposal_rejection_matches(&plan, &bytes, &json!(current)).unwrap());
+        assert!(!source::proposal_rejection_matches(&plan, &bytes, &json!(wrong_error)).unwrap());
+        assert!(!source::proposal_rejection_matches(
+            &plan,
+            &bytes,
+            &json!(format!("{old_error} changed"))
+        )
+        .unwrap());
+        for message in [old_error, current.as_str()] {
+            let receipt = json!({
+                "error":{"uncertain":false,"message":message},
+                "operation_sha256":"c".repeat(64),"output_sha256":sha(&bytes)
+            });
+            let original =
+                source::revise_rejected_proposal(&plan, &bytes, receipt.clone()).unwrap();
+            let local = original.with_correction_guidance().unwrap();
+            assert_ne!(local.key, original.key);
+            let revision = local.revision.as_ref().unwrap();
+            assert_eq!(revision.mechanical_rejection.as_ref(), Some(&receipt));
+            assert_eq!(revision.proposal_original_utf8.as_bytes(), bytes);
+            assert!(revision.instructions.contains("interface_limit"));
+            let op = source::operation(
+                &local,
+                Stage::Proposal,
+                None,
+                "local-codex",
+                "local",
+                provider::ORIGIN,
+            )
+            .unwrap();
+            assert!(s(&op["request"]["initial_message"]).contains("all transitive prerequisites"));
+        }
+        let candidate = &mut output.entries[2];
+        candidate.disposition = source::Disposition::InterfaceLimit;
+        output.selection.as_mut().unwrap().clear();
+        assert!(source::validate_proposal(&plan, &serde_json::to_vec(&output).unwrap()).is_err());
+        output.entries[2]
+            .gaps
+            .push("The definition and conclusion span two members of the archive.".into());
+        source::validate_proposal(&plan, &serde_json::to_vec(&output).unwrap()).unwrap();
+    }
+}
+
+#[test]
 fn source_anchor_batch_and_legacy_rejections_replay_without_rewriting_original_evidence() {
     for legacy in [false, true] {
         let temp = tempfile::tempdir().unwrap();
@@ -627,9 +728,9 @@ fn source_anchor_batch_and_legacy_rejections_replay_without_rewriting_original_e
             child
         );
         if legacy {
-            assert!(child_plan.with_anchor_locations().is_none());
+            assert!(child_plan.with_correction_guidance().is_none());
         } else {
-            let local = child_plan.with_anchor_locations().unwrap();
+            let local = child_plan.with_correction_guidance().unwrap();
             let hint = local.revision.as_ref().unwrap();
             assert_ne!(local.key, child_plan.key);
             assert_eq!(hint.parent, retained.parent);

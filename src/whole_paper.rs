@@ -1127,8 +1127,12 @@ pub fn validate_proposal(plan: &Plan, bytes: &[u8]) -> Result<Decomposition> {
     validate_proposal_with_diagnostics(plan, bytes, true)
 }
 
-// Saved mechanical rejections predate batch diagnostics. Recompute their exact
-// former first-error path instead of rewriting or loosely matching the receipt.
+const LEGACY_SPANNING_ENTRY: &str = "current per-target contract accepts one complete source member; retain cross-member target as source_incomplete";
+const LEGACY_SPANNING_DEPENDENCY: &str = "current per-target source contract cannot carry cross-member prerequisites; retain dependent entry as source_incomplete";
+const MEMBER_GUIDANCE: &str = "Check each entry's clauses and all transitive prerequisites. A candidate must fit one source member. For a complete result spanning members, use interface_limit with the full brief, explicit conclusion and concrete interface gap. Use source_incomplete for missing mathematical content. Preserve the dependencies and limit selection to candidates.";
+
+// Replay the exact former first error for saved rejections, including those
+// predating batch anchor checks or the source-first member diagnostics.
 pub(crate) fn proposal_rejection_matches(
     plan: &Plan,
     bytes: &[u8],
@@ -1151,7 +1155,7 @@ pub(crate) fn proposal_rejection_matches(
 fn validate_proposal_with_diagnostics(
     plan: &Plan,
     bytes: &[u8],
-    batch_diagnostics: bool,
+    current_diagnostics: bool,
 ) -> Result<Decomposition> {
     validate_plan(plan)?;
     let version = version(plan)?;
@@ -1168,7 +1172,8 @@ fn validate_proposal_with_diagnostics(
         output.selection.is_some() == plan.source_preparation.is_some(),
         "source-first selection contract differs from saved plan",
     )?;
-    let mut bound_entries = if batch_diagnostics {
+    let source_first_diagnostic = current_diagnostics && plan.source_preparation.is_some();
+    let mut bound_entries = if current_diagnostics {
         Some(anchors::bind_entries(plan, &output.entries)?.into_iter())
     } else {
         None
@@ -1292,7 +1297,14 @@ fn validate_proposal_with_diagnostics(
                 "target conclusion/question must be explicit in exact source",
             )?;
             let members: BTreeSet<_> = entry.clauses.iter().map(|c| &c.source.member).collect();
-            ensure(members.len() == 1, "current per-target contract accepts one complete source member; retain cross-member target as source_incomplete")?;
+            ensure(
+                members.len() == 1,
+                if source_first_diagnostic {
+                    MEMBER_GUIDANCE
+                } else {
+                    LEGACY_SPANNING_ENTRY
+                },
+            )?;
             let mut anchors: Vec<_> = brief
                 .conclusions
                 .clauses
@@ -1478,10 +1490,15 @@ fn validate_proposal_with_diagnostics(
                     "candidate transitively depends on incomplete source preparation",
                 )?;
                 ensure(
-                    prerequisite.clauses.iter().all(|clause| {
-                        clause.source.member == entry.clauses[0].source.member
-                    }),
-                    "current per-target source contract cannot carry cross-member prerequisites; retain dependent entry as source_incomplete",
+                    prerequisite
+                        .clauses
+                        .iter()
+                        .all(|clause| clause.source.member == entry.clauses[0].source.member),
+                    if source_first_diagnostic {
+                        MEMBER_GUIDANCE
+                    } else {
+                        LEGACY_SPANNING_DEPENDENCY
+                    },
                 )?;
                 pending.extend(prerequisite.dependencies.iter().map(String::as_str));
             }

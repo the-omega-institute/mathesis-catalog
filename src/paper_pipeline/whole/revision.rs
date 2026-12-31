@@ -185,7 +185,7 @@ pub fn revise(parent: &Value, store: &mut dyn Checkpoints) -> Result<Value> {
         (None, None) => return Err(Error::Invalid("missing revision evidence".into())),
     };
     // A crash can leave an unlinked child from the previous version. Prefer
-    // its exact identity. Optional navigation must fit the normal packet cap.
+    // its exact identity. Optional guidance must fit the normal packet cap.
     let check = |plan: &Plan| {
         source::operation(
             plan,
@@ -197,9 +197,9 @@ pub fn revise(parent: &Value, store: &mut dyn Checkpoints) -> Result<Value> {
         )
     };
     if super::super::onprem::ours(parent) {
-        if let Some(located) = revised_plan.with_anchor_locations() {
-            if store.get(&revised_plan.key)?.is_none() && check(&located).is_ok() {
-                revised_plan = located;
+        if let Some(guided) = revised_plan.with_correction_guidance() {
+            if store.get(&revised_plan.key)?.is_none() && check(&guided).is_ok() {
+                revised_plan = guided;
             }
         }
     }
