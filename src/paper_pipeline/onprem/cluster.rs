@@ -194,6 +194,7 @@ impl Runtime<'_> {
     }
 
     pub(super) fn submit(&self, packet: &[u8], expected: &[u8]) -> Result<String> {
+        eprintln!("Mathesis public source stage=worker");
         ensure(
             packet.len() as u64 <= LIMIT && expected.len() as u64 <= LIMIT,
             "public task packet or result exceeds limit",
@@ -205,11 +206,16 @@ impl Runtime<'_> {
         )?;
         let spec = serde_json::to_vec(&manifest(&sha(&binary)))?;
         #[cfg(target_os = "macos")]
-        let _connection = connection::open(self.member())?;
+        let _connection = {
+            eprintln!("Mathesis public source stage=connection");
+            connection::open(self.member())?
+        };
+        eprintln!("Mathesis public source stage=preflight");
         self.kubectl(
             &["create", "--dry-run=server", "-f", "-", "-o", "name"],
             &spec,
         )?;
+        eprintln!("Mathesis public source stage=create");
         let job: Value =
             serde_json::from_slice(&self.kubectl(&["create", "-f", "-", "-o", "json"], &spec)?)?;
         let id = s(&job["metadata"]["name"]);
