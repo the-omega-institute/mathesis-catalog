@@ -254,25 +254,43 @@ fn sync_with_scope(
     mut current: State,
     scope: Scope,
 ) -> Result<()> {
-    for attempt in 0..3 {
-        match api.sync(
+    let local = matches!(scope, Scope::StatementChecks { local_source: true });
+    let managed = |path: &str| files.contains_key(path);
+    // A large upload can outlast an intake interval. Hold only the confirmed
+    // blobs for this transition. refresh() rejects any change to a managed
+    // path, so the same file delta applies to each verified parent.
+    let staged = if local {
+        Some(GitChanges::stage(
+            api,
             "production-state",
             files,
-            &|p| files.contains_key(p),
-            message,
-            Some(current.clone()),
+            &managed,
+            &current,
             &BTreeMap::new(),
-        ) {
+        )?)
+    } else {
+        None
+    };
+    for attempt in 0..3 {
+        let result = match &staged {
+            Some(changes) => changes.commit(api, &current, message),
+            None => api.sync(
+                "production-state",
+                files,
+                &managed,
+                message,
+                Some(current.clone()),
+                &BTreeMap::new(),
+            ),
+        };
+        match result {
             Ok(_) => return Ok(()),
             Err(error) if attempt < 2 && rejected_ref(&error) => {
                 let fresh = refresh(api, &current, files, scope)?;
                 // Reading every intervening commit can outlast the next intake
                 // update. A tip read is only a hint to repeat validation once,
                 // never authority to rebase a reservation or a launch intent.
-                current = if matches!(scope, Scope::StatementChecks { local_source: true })
-                    && fresh.parent != current.parent
-                    && tip_moved(api, &fresh)?
-                {
+                current = if local && fresh.parent != current.parent && tip_moved(api, &fresh)? {
                     // Check the entire range from the refused parent. Splitting
                     // it here could admit a mixed history or exceed the limit.
                     refresh(api, &current, files, scope)?
