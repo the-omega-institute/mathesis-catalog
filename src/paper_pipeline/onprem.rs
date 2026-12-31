@@ -148,6 +148,9 @@ pub struct Options<'a> {
 
 impl Options<'_> {
     fn prepare(&self, work: &str) -> Result<(Value, Value)> {
+        // Fixed progress labels let the local supervisor classify a failure
+        // even if it cannot safely retain a provider's error text.
+        eprintln!("Mathesis public source stage=edition");
         let mapping = read(&self.root.join("repositories.json"))?;
         let name = s(&mapping[work]);
         ensure(
@@ -157,6 +160,7 @@ impl Options<'_> {
         let repo = format!("{ORG}/{name}");
         let config = read(&self.root.join("publisher.json"))?;
         let (reference, archive) = PublishedSources::direct_edition(self.root, config, &repo)?;
+        eprintln!("Mathesis public source stage=packet");
         let plan: Plan = serde_json::from_value(reference["plan"].clone())?;
         let context = plan
             .source_preparation
@@ -173,12 +177,14 @@ impl Options<'_> {
             worker: self.worker,
         }
         .submit(&packet(&plan, &archive)?, &serde_json::to_vec(&expected)?)?;
+        eprintln!("Mathesis public source stage=receipt");
         let mut run = whole::start(plan.clone())?;
         run["published_source"] = reconcile::source_identity(&context.work)?;
         let receipt = json!({"schema":"mathesis.onprem-verified.v1","job":id,"source":run["published_source"],
             "source_revision":plan.input.base_revision,"members":plan.sources.len(),"blocks":plan.blocks.len(),
             "plan":run["key"],"prompt_sha256":expected["prompt_sha256"],"worker_sha256":sha(&read_cap(self.worker,48<<20)?),
             "provider_calls":0,"proof_credit":false});
+        eprintln!("Mathesis public source stage=verified");
         Ok((run, receipt))
     }
 

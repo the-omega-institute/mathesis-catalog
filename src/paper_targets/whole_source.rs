@@ -11,6 +11,73 @@ pub(crate) struct PublishedSources {
     source_first: bool,
 }
 
+// Core joins the shared queue to one public edition via material links,
+// repository associations and target aliases. The global queue has none of
+// the per-work keys and includes unrelated comments and proof payloads.
+fn paper_requests(
+    work: &str,
+    version: u64,
+    read: impl FnOnce(&str, usize) -> Result<Value>,
+) -> Result<Vec<Value>> {
+    ensure(
+        !matches!(work, "" | "." | "..") && version > 0,
+        "missing research edition",
+    )?;
+    let view = read(
+        &format!(
+            "{}/api/v1/papers/{}/research?version={version}",
+            crate::github::APP,
+            urlpart(work)
+        ),
+        feed::MAX_BYTES,
+    )?;
+    ensure(
+        view["work"] == work
+            && view["version"] == version
+            && chrono::DateTime::parse_from_rfc3339(s(&view["requests_observed_at"])).is_ok(),
+        "unobserved or mismatched paper request snapshot",
+    )?;
+    let rows = view["requests"]
+        .as_array()
+        .ok_or_else(|| Error::Invalid("missing paper requests".into()))?;
+    let mut index = Vec::new();
+    let mut seen = BTreeSet::new();
+    let mut budget = 128 * 1024usize - 1; // opening bracket, then one separator or closing bracket per item
+    for row in rows {
+        let request = &row["request"];
+        let number = request["number"].as_u64().unwrap_or_default();
+        let title = s(&request["title"]);
+        ensure(
+            matches!(
+                s(&row["association"]),
+                "repository" | "paper_link" | "paper_alias"
+            ) && number > 0
+                && seen.insert(number)
+                && request["url"]
+                    == format!(
+                        "https://github.com/{}/issues/{number}",
+                        crate::curation::QUEUE
+                    )
+                && matches!(
+                    s(&request["state"]),
+                    "open" | "claimed" | "merged" | "closed"
+                )
+                && !title.trim().is_empty()
+                && title.len() <= 1024,
+            "invalid paper request reference",
+        )?;
+        // Treat links as reported context only. Keep free-form discussions,
+        // completion records and target bodies out of the producer packet.
+        let item = json!({"association":row["association"],"number":number,
+            "title":title,"url":request["url"],"state":request["state"]});
+        budget = budget
+            .checked_sub(serde_json::to_vec(&item)?.len() + 1)
+            .ok_or_else(|| Error::Invalid("paper request references exceed budget".into()))?;
+        index.push(item);
+    }
+    Ok(index)
+}
+
 impl PublishedSources {
     pub(crate) fn new(stage: &Path, config: Value, http: Http) -> Result<Self> {
         Ok(Self {
@@ -108,11 +175,15 @@ impl PublishedSources {
         };
         let direct_record;
         let direct_archive;
+        let research_id;
         let (candidate, archive_bytes) = match staged {
-            Some((candidate, archive)) => (
-                candidate,
-                read_cap(archive, crate::source_members::ARCHIVE_LIMIT)?,
-            ),
+            Some((candidate, archive)) => {
+                research_id = None;
+                (
+                    candidate,
+                    read_cap(archive, crate::source_members::ARCHIVE_LIMIT)?,
+                )
+            }
             None => {
                 let paper: Value = serde_json::from_slice(&whole_paper::blob(
                     &checkout,
@@ -158,6 +229,7 @@ impl PublishedSources {
                     &self.http,
                 )?;
                 if lane == "collection" {
+                    research_id = Some(s(&candidate["work"]));
                     ensure(
                         detail["authors"] == candidate["authors"]
                             && detail["source"] == candidate["source"]
@@ -166,6 +238,7 @@ impl PublishedSources {
                         "live Mathesis collection authors or source differs from catalog",
                     )?;
                 } else {
+                    research_id = Some(s(&candidate["record"]));
                     ensure(
                         detail["summary"]["record"] == candidate["record"]
                             && detail["summary"]["authors"] == candidate["authors"]
@@ -316,28 +389,10 @@ impl PublishedSources {
         let mut prior_index = Vec::new();
         let mut prior_targets = Vec::new();
         let mut prior_gaps = Vec::new();
-        let feed_document = if staged.is_some() {
-            for path in glob::glob(&format!(
-                "{}/output/formalization/index/papers/*.json",
-                self.stage.display()
-            ))
-            .map_err(|e| Error::Invalid(e.to_string()))?
-            {
-                let row = read(&path.map_err(|e| Error::Invalid(e.to_string()))?)?;
-                if row["work"] == candidate["work"] {
-                    prior_index.push(row);
-                }
-            }
-            Some(feed::read(&self.stage.join("output/site").join(FEED))?)
-        } else {
-            let public_snapshot = self.http.json(
-                &format!("{}/api/v1/formalization-requests", crate::github::APP),
-                feed::MAX_BYTES,
-            );
-            match public_snapshot {
-                Ok(snapshot) if snapshot["requests"].is_array() => prior_index.extend(arr(&snapshot["requests"]).iter().filter(|row|row["work"] == candidate["work"] || row["source_work"] == candidate["work"]).cloned()),
-                Ok(_) => prior_gaps.push("Current public formalization request snapshot has no request inventory"),
-                Err(_) => prior_gaps.push("Current public formalization request snapshot unavailable within the read bound"),
+        let feed_document = if let Some(id) = research_id {
+            match paper_requests(id, version, |url, cap| self.http.json(url, cap)) {
+                Ok(rows) => prior_index = rows,
+                Err(_) => prior_gaps.push("Exact public paper request index unavailable or incomplete within the read bound"),
             }
             match self.http.json(
                 &format!("{}/{}", crate::github::SITE, FEED),
@@ -350,6 +405,19 @@ impl PublishedSources {
                     None
                 }
             }
+        } else {
+            for path in glob::glob(&format!(
+                "{}/output/formalization/index/papers/*.json",
+                self.stage.display()
+            ))
+            .map_err(|e| Error::Invalid(e.to_string()))?
+            {
+                let row = read(&path.map_err(|e| Error::Invalid(e.to_string()))?)?;
+                if row["work"] == candidate["work"] {
+                    prior_index.push(row);
+                }
+            }
+            Some(feed::read(&self.stage.join("output/site").join(FEED))?)
         };
         if let Some(document) = &feed_document {
             let published_feed = feed::Feed::new(document)?;
@@ -1061,6 +1129,91 @@ pub(crate) mod published_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn research_view() -> Value {
+        json!({"work":"one-work","version":2,"requests_observed_at":"2026-12-31T00:00:00Z",
+            "requests":[{"association":"paper_link","request":{"number":7,
+                "title":"Check the boundary case","state":"open",
+                "url":format!("https://github.com/{}/issues/7",crate::curation::QUEUE),
+                "body":"unrelated details","comments":[{}]}}]})
+    }
+
+    #[test]
+    fn paper_requests_are_edition_scoped_bounded_and_keep_association() {
+        for association in ["paper_link", "paper_alias", "repository"] {
+            let mut view = research_view();
+            view["requests"][0]["association"] = json!(association);
+            let rows = paper_requests("one-work", 2, |url, cap| {
+                assert_eq!(
+                    url,
+                    format!(
+                        "{}/api/v1/papers/one-work/research?version=2",
+                        crate::github::APP
+                    )
+                );
+                assert_eq!(cap, feed::MAX_BYTES);
+                Ok(view)
+            })
+            .unwrap();
+            assert_eq!(
+                rows,
+                vec![json!({"association":association,"number":7,"state":"open",
+                "title":"Check the boundary case","url":format!("https://github.com/{}/issues/7",crate::curation::QUEUE)})]
+            );
+        }
+        let mut empty = research_view();
+        empty["requests"] = json!([]);
+        assert!(paper_requests("one-work", 2, |_, _| Ok(empty))
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
+    fn paper_requests_reject_stale_unobserved_malformed_or_partial_snapshots() {
+        for (pointer, bad) in [
+            ("/version", json!(1)),
+            ("/work", json!("another")),
+            ("/requests_observed_at", Value::Null),
+            ("/requests", Value::Null),
+            ("/requests/0/association", json!("title")),
+            ("/requests/0/request/url", json!("https://example.org/")),
+            ("/requests/0/request/number", json!(8)),
+            ("/requests/0/request/state", json!("verified")),
+        ] {
+            let mut view = research_view();
+            *view.pointer_mut(pointer).unwrap() = bad;
+            assert!(
+                paper_requests("one-work", 2, |_, _| Ok(view)).is_err(),
+                "{pointer}"
+            );
+        }
+        let mut view = research_view();
+        let row = view["requests"][0].clone();
+        view["requests"].as_array_mut().unwrap().push(row.clone());
+        assert!(paper_requests("one-work", 2, |_, _| Ok(view.clone())).is_err());
+        view["requests"] = Value::Array(
+            (1..=140)
+                .map(|number| {
+                    let mut item = row.clone();
+                    item["request"]["number"] = json!(number);
+                    item["request"]["url"] = json!(format!(
+                        "https://github.com/{}/issues/{number}",
+                        crate::curation::QUEUE
+                    ));
+                    item["request"]["title"] = json!("x".repeat(1024));
+                    item
+                })
+                .collect(),
+        );
+        assert!(paper_requests("one-work", 2, |_, _| Ok(view))
+            .unwrap_err()
+            .to_string()
+            .contains("budget"));
+        assert!(paper_requests("one-work", 2, |_, _| Err(Error::Dependency(
+            "fixture unavailable".into()
+        )))
+        .is_err());
+    }
 
     #[test]
     fn empty_registry_still_requires_protected_checker_and_both_exact_installed_workflows() {

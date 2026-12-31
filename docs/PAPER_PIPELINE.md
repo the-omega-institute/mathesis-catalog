@@ -655,6 +655,14 @@ as source evidence. A missing registry is recorded at the pinned tree and
 formalization coverage remains unknown. Auxiliary code and data enter the packet
 as source text, with no execution or certificate verification receipt.
 
+For a direct plan, Catalog reads the existing Mathesis research view for the
+exact public work and version. It keeps only the association, issue number,
+canonical URL, title and state of related shared requests. A repository link
+locates related work and confers no verification. An unavailable, unobserved,
+mismatched or malformed inventory, or one exceeding the 8 MiB response or
+128 KiB reference budget, leaves an explicit coverage gap. The independent
+paper-target feed and staged publication inputs retain their own checks.
+
 The native proof harness exposes its exact Mathlib or Trureturing preparation
 profile, including file bytes and digests, without installing it. The existing
 durable producer and independent source audit read the whole manuscript. The new
@@ -1249,6 +1257,9 @@ through the member CLI and its identity checks. If the foreground process
 exits early, the CLI retains its usual connection handling. Startup uses the
 existing 100-second CLI limit outside the Job. The controller closes only
 its own connection on return, including failures, before reserving model work.
+Fixed progress labels distinguish the public edition, packet, worker,
+connection, server preflight, creation and receipt phases. They contain no
+source data or credentials and never serve as evidence of Job completion.
 Rust sends the compressed worker in chunks of at most 1 MiB to that pod.
 For size-sensitive local builds, strip symbols and use Cargo's size
 optimization for the Linux worker. The Mac controller and worker must
