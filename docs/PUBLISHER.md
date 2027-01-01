@@ -783,13 +783,23 @@ no supported words requires an admitted readable Latin title; no hash or
 invented translated title substitutes for it.
 
 `publish prepare` obtains the identifier through the existing read-only
-`doi::discover`/`verify_record` adapter against the first SDK projection. It
+`doi::discover_for_allocation`/`verify_record` adapter against the first SDK projection. It
 checks exact manuscript version, title, authors/affiliations, licence, concept
 relation and both frozen artifact hashes. It saves the fresh report in the
 sealed stage's `repository-naming-evidence.json`. `plan_repositories` requires
 that report's work/title/version/catalog DOI and both artifact hashes/sizes to
 match the selected work. Catalog metadata alone does not establish a verified
 identifier. The planner uses the concept ID, never the version record ID.
+
+For a new public mapping with neither DOI declared, an empty result from
+every DataCite title query permits one bounded Zenodo title search across all
+versions. A failed or malformed DataCite response does not qualify. The search
+must return exactly one published record with a matching title. Its version
+and concept identifiers are hints. The publisher fetches the record again,
+checks publication and both identities, and verifies the metadata and both
+frozen files as above. Any ambiguity or mismatch keeps the work deferred.
+This read-only fallback does not change mapped repositories or submit deposits.
+
 The DOI adapter also accepts an exact declared `version_label`, such as `v1.0`
 for numeric edition 1, when the unique matching source-history edition declares
 the same label and both its artifact descriptors and the current work's match

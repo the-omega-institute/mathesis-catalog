@@ -513,7 +513,7 @@ pub fn prepare_with_archive_reports(
                     .transpose()
                 {
                     Ok(Some(Some(report))) => report,
-                    Ok(_) => doi::discover(&projection, &http)?,
+                    Ok(_) => doi::discover_for_allocation(&projection, &http)?,
                     Err(error) => {
                         json!({"schema":"mathesis.paper-doi-discovery.v1","work":work,"version":row["current_version"],"status":"unconfirmed","limitation":error.to_string()})
                     }
