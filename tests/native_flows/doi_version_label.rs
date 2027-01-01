@@ -147,6 +147,109 @@ fn concept_inventory(fetch: &mut PublicationFetch, ids: &[u64]) {
     );
 }
 
+fn empty_title_index() -> (tempfile::TempDir, PublicationFetch, String, String) {
+    let (root, mut paper, record, mut fetch) = replay();
+    paper["work"]["publication"] = json!("public");
+    paper["work"]["doi"] = Value::Null;
+    paper["work"]["concept_doi"] = Value::Null;
+    write(&root.path().join("paper.json"), &paper).unwrap();
+    let title = urlpart(s(&paper["work"]["title"])).replace("%20", "+");
+    let search = format!(
+        "https://api.datacite.org/dois?query=titles.title%3A%22{title}%22&page%5Bsize%5D=10"
+    );
+    let registry =
+        format!("https://zenodo.org/api/records?q=title%3A%22{title}%22&all_versions=true&size=10");
+    let record = published_candidate(record, 24626946);
+    fetch.0.insert(search.clone(), packed(&json!({"data":[]})));
+    fetch.0.insert(
+        registry.clone(),
+        packed(&json!({"hits":{"total":1,"hits":[record]}})),
+    );
+    fetch.0.insert(REGISTRY.into(), packed(&record));
+    (root, fetch, search, registry)
+}
+
+#[test]
+fn allocation_recovers_empty_title_index_only_after_exact_zenodo_verification() {
+    let (root, mut fetch, _, registry) = empty_title_index();
+    let before = files(root.path(), &[]).unwrap();
+    assert_eq!(
+        doi::discover(root.path(), &fetch).unwrap()["status"],
+        "unconfirmed"
+    );
+    let result = doi::discover_for_allocation(root.path(), &fetch).unwrap();
+    assert_eq!(result["status"], "verified", "{result}");
+    assert_eq!(result["version_doi"], "10.5281/zenodo.24626946");
+    assert_eq!(result["concept_doi"], "10.5281/zenodo.24626945");
+    assert_eq!(result["zenodo_title_search_url"], registry);
+    assert_eq!(result["publication"], "not_performed");
+    assert_eq!(before, files(root.path(), &[]).unwrap());
+    fetch
+        .0
+        .get_mut(&format!("{REGISTRY}/files/source-v1.zip/content"))
+        .unwrap()[0] ^= 1;
+    assert_eq!(
+        doi::discover_for_allocation(root.path(), &fetch).unwrap()["status"],
+        "unconfirmed"
+    );
+}
+
+#[test]
+fn allocation_title_hint_does_not_replace_failed_search_or_declared_identity() {
+    let (root, mut fetch, search, _) = empty_title_index();
+    let check = |fetch: &PublicationFetch| {
+        let report = doi::discover_for_allocation(root.path(), fetch).unwrap();
+        assert_eq!(report["status"], "unconfirmed");
+        assert!(report.get("zenodo_title_search_url").is_none());
+    };
+    let empty = fetch.0.remove(&search).unwrap();
+    check(&fetch);
+    for result in [json!({}), json!({"data":[{"attributes":{"titles":[]}}]})] {
+        fetch.0.insert(search.clone(), packed(&result));
+        check(&fetch);
+    }
+    fetch.0.insert(search, empty);
+    let original = read(&root.path().join("paper.json")).unwrap();
+    for (key, value) in [
+        ("publication", "private"),
+        ("doi", "10.5281/zenodo.900001"),
+        ("concept_doi", "10.5281/zenodo.900002"),
+    ] {
+        let mut paper = original.clone();
+        paper["work"][key] = json!(value);
+        write(&root.path().join("paper.json"), &paper).unwrap();
+        check(&fetch);
+    }
+}
+
+#[test]
+fn allocation_title_hint_refuses_ambiguous_incomplete_or_drifted_records() {
+    let (root, mut fetch, _, registry) = empty_title_index();
+    let initial = fetch.0.clone();
+    for (url, field, value) in [
+        (registry.as_str(), "/hits/total", json!(2)),
+        (registry.as_str(), "/hits/hits", json!([])),
+        (registry.as_str(), "/hits/hits/0/submitted", json!(false)),
+        (
+            registry.as_str(),
+            "/hits/hits/0/metadata/title",
+            json!("another paper"),
+        ),
+        (REGISTRY, "/state", json!("unsubmitted")),
+        (REGISTRY, "/conceptrecid", json!("24626947")),
+        (REGISTRY, "/metadata/version", json!("2")),
+        (REGISTRY, "/metadata/creators", json!([])),
+    ] {
+        fetch.0.clone_from(&initial);
+        let mut data: Value = serde_json::from_slice(&initial[url]).unwrap();
+        *data.pointer_mut(field).unwrap() = value;
+        fetch.0.insert(url.into(), packed(&data));
+        let report = doi::discover_for_allocation(root.path(), &fetch).unwrap();
+        assert_eq!(report["status"], "unconfirmed", "{field}");
+        assert!(report.get("version_doi").is_none());
+    }
+}
+
 #[test]
 fn mapped_concept_discovers_the_older_exact_frozen_version_without_datacite() {
     let (root, mut paper, record, mut fetch) = replay();

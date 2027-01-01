@@ -24,8 +24,11 @@ fn normalized(t: &str) -> String {
 fn title_key(title: &str) -> String {
     normalized(&title.replace('’', "'"))
 }
+fn escape_title(title: &str) -> String {
+    title.replace('\\', "\\\\").replace('"', "\\\"")
+}
 fn title_search(title: &str) -> String {
-    let escaped = title.replace('\\', "\\\\").replace('"', "\\\"");
+    let escaped = escape_title(title);
     let query = url::form_urlencoded::Serializer::new(String::new())
         .append_pair("query", &format!("titles.title:\"{escaped}\""))
         .append_pair("page[size]", "10")
@@ -121,10 +124,23 @@ pub fn discover_with_mapping(
     repository: Option<&str>,
     fetch: &dyn Fetch,
 ) -> Result<Value> {
+    discover_in(repo, Lookup::Standard(repository), fetch)
+}
+
+pub fn discover_for_allocation(repo: &Path, fetch: &dyn Fetch) -> Result<Value> {
+    discover_in(repo, Lookup::Allocation, fetch)
+}
+
+enum Lookup<'a> {
+    Standard(Option<&'a str>),
+    Allocation,
+}
+
+fn discover_in(repo: &Path, lookup: Lookup<'_>, fetch: &dyn Fetch) -> Result<Value> {
     let p = read(&repo.join("paper.json"))?;
     let w = &p["work"];
     let mut report = json!({"schema":"mathesis.paper-doi-discovery.v1","work":w["work"],"title":w["title"],"version":w["current_version"],"catalog_doi":w["doi"],"status":"unconfirmed","candidates":[],"publication":"not_performed"});
-    if let Err(e) = resolve(repo, &p, repository, &mut report, fetch) {
+    if let Err(e) = resolve(repo, &p, lookup, &mut report, fetch) {
         report["limitation"] = json!(e.to_string());
     }
     Ok(report)
@@ -191,10 +207,47 @@ fn concept_candidates(concept: &str, fetch: &dyn Fetch) -> Result<BTreeSet<Strin
     Ok(candidates)
 }
 
+// A title hit supplies only the two identifiers for a fresh record read.
+// Never pick one result from an ambiguous or truncated inventory.
+fn zenodo_title_hint(
+    title: &str,
+    report: &mut Value,
+    fetch: &dyn Fetch,
+) -> Result<(String, String)> {
+    let query = url::form_urlencoded::Serializer::new(String::new())
+        .append_pair("q", &format!("title:\"{}\"", escape_title(title)))
+        .append_pair("all_versions", "true")
+        .append_pair("size", "10")
+        .finish();
+    let url = format!("https://zenodo.org/api/records?{query}");
+    report["zenodo_title_search_url"] = json!(url);
+    let result: Value = serde_json::from_slice(&fetch.fetch(&url, 2 * 1024 * 1024)?)?;
+    let [hit] = arr(&result["hits"]["hits"]) else {
+        return Err(Error::Invalid(
+            "Zenodo title search requires a unique result".into(),
+        ));
+    };
+    let id = hit["id"].as_u64().unwrap_or_default();
+    let concept = s(&hit["conceptrecid"]);
+    let doi = format!("10.5281/zenodo.{id}");
+    ensure(
+        result["hits"]["total"] == 1
+            && id > 0
+            && matches(r"^[1-9][0-9]{0,19}$", concept)
+            && hit["submitted"] == true
+            && hit["state"] == "done"
+            && hit["doi"] == doi
+            && hit["conceptdoi"] == format!("10.5281/zenodo.{concept}")
+            && title_key(s(&hit["metadata"]["title"])) == title_key(title),
+        "Zenodo title search did not identify a unique published record",
+    )?;
+    Ok((doi, concept.to_owned()))
+}
+
 fn resolve(
     repo: &Path,
     p: &Value,
-    repository: Option<&str>,
+    lookup: Lookup<'_>,
     report: &mut Value,
     fetch: &dyn Fetch,
 ) -> Result<()> {
@@ -221,7 +274,13 @@ fn resolve(
     if let Some(d) = w["doi"].as_str() {
         candidates.push(d.into());
     }
-    let hint = concept_hint(w, repository);
+    let hint = concept_hint(
+        w,
+        match lookup {
+            Lookup::Standard(repository) => repository,
+            Lookup::Allocation => None,
+        },
+    );
     let hinted = match hint.map(|concept| concept_candidates(concept, fetch)) {
         Some(Ok(found)) => found,
         Some(Err(error)) => {
@@ -241,12 +300,14 @@ fn resolve(
         report["search_fallback_url"] = json!(fallback);
         searches.push(fallback);
     }
+    let mut empty_index = true;
     for search in searches {
         match fetch
             .fetch(&search, 2 * 1024 * 1024)
             .and_then(|d| Ok(serde_json::from_slice::<Value>(&d)?))
         {
             Ok(hits) => {
+                empty_index &= hits["data"].as_array().is_some_and(Vec::is_empty);
                 for hit in arr(&hits["data"]) {
                     let a = &hit["attributes"];
                     if arr(&a["titles"])
@@ -260,8 +321,23 @@ fn resolve(
                     }
                 }
             }
-            Err(e) => report["search_limitation"] = json!(e.to_string()),
+            Err(e) => {
+                empty_index = false;
+                report["search_limitation"] = json!(e.to_string());
+            }
         }
+    }
+    let mut title_concept = None;
+    if matches!(lookup, Lookup::Allocation)
+        && w["publication"] == "public"
+        && w["doi"].is_null()
+        && w["concept_doi"].is_null()
+        && empty_index
+        && !title.trim().is_empty()
+    {
+        let (doi, concept) = zenodo_title_hint(title, report, fetch)?;
+        title_concept = Some(concept);
+        candidates.push(doi);
     }
     let mut seen = BTreeSet::new();
     let mut rows = Vec::new();
@@ -283,7 +359,9 @@ fn resolve(
                     record["id"].as_u64().map(|n| n.to_string()).as_deref() == Some(id),
                     "registry record identity differs",
                 )?;
-                let expected_concept = hint.filter(|_| hinted.contains(&doi.to_ascii_lowercase()));
+                let expected_concept = title_concept
+                    .as_deref()
+                    .or_else(|| hint.filter(|_| hinted.contains(&doi.to_ascii_lowercase())));
                 if let Some(concept) = expected_concept {
                     ensure(
                         record["submitted"] == true
