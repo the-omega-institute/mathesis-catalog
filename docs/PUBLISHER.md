@@ -46,6 +46,14 @@ stop the read. The same URL, file limits and archive checks still apply.
 The publisher preserves the unavailable outcome on failure and never
 publishes a partial prepared inventory.
 
+During accepted archive revalidation, an HTTP 500 on the public Zenodo
+record lookup for the exact version DOI can outlast the three short GET
+attempts. Each report check allows one 20-second pause followed by a fresh
+check of that row. The check starts with live authority and consent, then
+verifies the frozen projection, registry record, files and final authority
+again. Other errors and a failed recheck keep the usual failure handling.
+This recovery performs no deposit or publication writes.
+
 The publication write token is minted **after** staging succeeds. By default it
 requests administration, contents, pull-requests, pages and workflows write;
 metadata read is implicit and issue creation is disabled. Only installations

@@ -1072,8 +1072,8 @@ fn reusing_a_legacy_doi_does_not_grant_ownership_or_create_a_second_concept() {
     assert_eq!(registry.remote.borrow().creates, 1);
     assert_eq!(registry.remote.borrow().newversions, 0);
 }
-#[test]
-fn saved_publication_stage_rechecks_live_archive_authority() {
+
+fn saved_stage() -> (tempfile::TempDir, Value, Source) {
     let (mut registry, source, mut store) = setup();
     let report = reconcile(true, &mut registry, &source, &mut store).unwrap();
     let mut publication = load(RECORD, &source).unwrap();
@@ -1094,6 +1094,12 @@ fn saved_publication_stage_rechecks_live_archive_authority() {
         &json!({"works":[publication.work]}),
     )
     .unwrap();
+    (output, report, source)
+}
+
+#[test]
+fn saved_publication_stage_rechecks_live_archive_authority() {
+    let (output, report, source) = saved_stage();
     guard_report(output.path(), &report, None, &source).unwrap();
     source.detail.borrow_mut()["archive"]["doi"] = json!("10.5281/zenodo.999");
     let error = guard_report(output.path(), &report, None, &source)
@@ -1111,6 +1117,116 @@ fn saved_publication_stage_rechecks_live_archive_authority() {
     source.detail.borrow_mut()["archive"]["doi"] = Value::Null;
     source.detail.borrow_mut()["summary"]["archive_consent"] = json!(false);
     assert!(guard_report(output.path(), &report, Some(RECORD), &source).is_err());
+}
+
+struct RecordOutage<'a> {
+    source: &'a Source,
+    reads: Cell<usize>,
+    failures: usize,
+    status: u16,
+}
+
+impl Fetch for RecordOutage<'_> {
+    fn fetch(&self, url: &str, cap: usize) -> Result<Vec<u8>> {
+        if url == "https://zenodo.org/api/records/51" {
+            assert_eq!(cap, CAP);
+            self.reads.set(self.reads.get() + 1);
+            if self.reads.get() <= self.failures {
+                return Err(Error::Http {
+                    service: "public".into(),
+                    method: "GET".into(),
+                    path: "/api/records/51".into(),
+                    status: self.status,
+                    code: None,
+                    field: None,
+                    diagnostic: String::new(),
+                });
+            }
+        }
+        self.source.fetch(url, cap)
+    }
+}
+
+#[test]
+fn only_the_receipts_public_record_get_qualifies_for_rechecking() {
+    let row = json!({"verified":{"doi":"10.5281/zenodo.51"}});
+    let qualifies = |service: &str, method: &str, path: &str| {
+        record_lookup_outage(
+            &row,
+            &Error::Http {
+                service: service.into(),
+                method: method.into(),
+                path: path.into(),
+                status: 500,
+                code: None,
+                field: None,
+                diagnostic: String::new(),
+            },
+        )
+    };
+    assert!(qualifies("public", "GET", "/api/records/51"));
+    assert!(!qualifies("public", "GET", "/api/records/50"));
+    assert!(!qualifies(
+        "public",
+        "GET",
+        "/api/records/51/files/paper.pdf/content"
+    ));
+    assert!(!qualifies("public", "GET", "/api/v1/papers/WP-2026-0007"));
+    assert!(!qualifies("Zenodo", "GET", "/api/records/51"));
+    assert!(!qualifies("public", "POST", "/api/records/51"));
+}
+
+#[test]
+fn archive_guard_rechecks_the_entire_row_after_one_record_outage() {
+    let (output, report, source) = saved_stage();
+    let fetch = RecordOutage {
+        source: &source,
+        reads: Cell::new(0),
+        failures: 1,
+        status: 500,
+    };
+    let before = source.reads.get();
+    let (checked, failures) = checked_report(output.path(), &report, &fetch, |delay| {
+        assert_eq!(delay, std::time::Duration::from_secs(20));
+    })
+    .unwrap();
+    assert_eq!(failures["failed"], 0);
+    assert_eq!(
+        checked["archive_index"]["entries"],
+        report["archive_index"]["entries"]
+    );
+    assert_eq!(fetch.reads.get(), 2);
+    assert_eq!(source.reads.get() - before, 3);
+
+    fetch.reads.set(0);
+    let (checked, failures) = checked_report(output.path(), &report, &fetch, |_| {
+        source.detail.borrow_mut()["summary"]["archive_consent"] = json!(false);
+    })
+    .unwrap();
+    assert_eq!(fetch.reads.get(), 1);
+    assert_eq!(failures["entries"][0]["kind"], "validation");
+    assert!(arr(&checked["archive_index"]["entries"]).is_empty());
+}
+
+#[test]
+fn archive_guard_stops_on_persistent_outages_and_other_refusals() {
+    let (output, report, source) = saved_stage();
+    for (status, expected_reads) in [(500, 2), (404, 1), (429, 1), (403, 1)] {
+        let fetch = RecordOutage {
+            source: &source,
+            reads: Cell::new(0),
+            failures: usize::MAX,
+            status,
+        };
+        let (checked, failures) = checked_report(output.path(), &report, &fetch, |_| {
+            assert_eq!(status, 500);
+        })
+        .unwrap();
+        assert_eq!(fetch.reads.get(), expected_reads);
+        assert_eq!(failures["failed"], 1);
+        assert_eq!(failures["entries"][0]["http_status"], status);
+        assert!(arr(&checked["archive_index"]["entries"]).is_empty());
+    }
 }
 
 #[test]

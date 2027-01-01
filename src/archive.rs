@@ -1512,7 +1512,7 @@ pub fn naming_evidence(
 /// Rejoin every produced entry with the final frozen projection and live public
 /// authority before index publication. A stale entry is deferred independently.
 pub fn current_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Result<Value> {
-    Ok(checked_report(output, report, fetch)?.0)
+    Ok(checked_report(output, report, fetch, std::thread::sleep)?.0)
 }
 
 // Apply receipts publish their error text. Keep original work identities and
@@ -1579,7 +1579,19 @@ fn guard_failure(row: &Value, error: &Error) -> Value {
     failure
 }
 
-fn checked_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Result<(Value, Value)> {
+fn record_lookup_outage(row: &Value, error: &Error) -> bool {
+    matches!(error, Error::Http { service, method, path, status: 500, .. }
+        if service == "public" && method == "GET"
+            && numeric_doi(s(&row["verified"]["doi"]))
+                .is_ok_and(|id| path == &format!("/api/records/{id}")))
+}
+
+fn checked_report(
+    output: &Path,
+    report: &Value,
+    fetch: &dyn Fetch,
+    wait: impl FnOnce(std::time::Duration),
+) -> Result<(Value, Value)> {
     ensure(
         report["schema"] == "mathesis.accepted-archive-report.v1",
         "invalid accepted archive report schema",
@@ -1589,6 +1601,7 @@ fn checked_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Result<(V
     let mut entries = Vec::new();
     let mut failures = Vec::new();
     let mut failed = 0usize;
+    let mut cooldown = Some(wait);
     for row in arr(&report["entries"]) {
         if row["status"] != "verified" {
             entries.push(row.clone());
@@ -1602,7 +1615,7 @@ fn checked_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Result<(V
                     && work["publication"] == "public"
             })
             .collect();
-        let check = (|| -> Result<()> {
+        let check = || -> Result<()> {
             ensure(
                 matched.len() == 1,
                 "archived accepted record is absent from the current publication snapshot",
@@ -1612,9 +1625,21 @@ fn checked_report(output: &Path, report: &Value, fetch: &dyn Fetch) -> Result<(V
                 naming_evidence(&projection, report, fetch)?.is_some(),
                 "archive receipt has no current publication evidence",
             )
-        })();
+        };
+        // The HTTP reader already spent its short GET retries. Allow one
+        // delayed recheck per report, starting again from live consent.
+        let mut result = check();
+        if result
+            .as_ref()
+            .is_err_and(|err| record_lookup_outage(row, err))
+        {
+            if let Some(wait) = cooldown.take() {
+                wait(std::time::Duration::from_secs(20));
+                result = check();
+            }
+        }
         let mut verified = row.clone();
-        if let Err(error) = check {
+        if let Err(error) = result {
             failed += 1;
             if failures.len() < 4 {
                 failures.push(guard_failure(row, &error));
@@ -1651,7 +1676,7 @@ pub fn guard_report(
         .filter(|row| row["status"] == "verified" && work.is_none_or(|work| row["work"] == work))
         .cloned()
         .collect();
-    let (checked, failures) = checked_report(output, &selected, fetch)?;
+    let (checked, failures) = checked_report(output, &selected, fetch, std::thread::sleep)?;
     ensure(
         arr(&checked["entries"])
             .iter()
