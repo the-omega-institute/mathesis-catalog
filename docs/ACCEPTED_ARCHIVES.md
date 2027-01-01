@@ -25,60 +25,162 @@ The operator should wait for that citation before delivering the next version.
 
 ### Community resolution notes
 
-The participant's agent publishes `paper/{paper.pdf,source.zip,paper.json}`
-at a fixed commit of a personal public fork of `lean4human/<problem>`. The ZIP
-contains only a self-contained `note.tex`. The submission issue here must be
-opened by the fork owner with title `[lean4human-paper] <problem>` and first
-line `CC-BY-4.0 + Zenodo: <40-character commit>`. This is a public publication
-and permanent archive request. Do not send samples or private permissions.
+These rules apply to **new** Lean4Human first editions. Keep uncertain
+authorship or consent in a private draft. Proof submission is independent.
+The user chose the specific Lean4Human problem and solved it. Credit the
+user first after confirming their contribution and approval of the edition.
+Disclose only the assistance actually used. Record automated selection
+separately only when a tool actually chose the problem. A request, login
+or ORCID alone cannot qualify an author. Joint authorship is the initial
+proposal and requires substantive team work and independent approval for this
+edition. An individual submission requires an explicit choice. Never switch
+tracks when an approval or a citation is missing.
 
-The manifest carries `problem`, `proof_sha`, `merge_sha`, `target_sha256`,
-`title`, `abstract`, ordered `authors` with names and optional `affiliation` and
-`orcid` fields. Prefer each author's confirmed name or use their authorized
-GitHub handle if no name is available. Include a personal ORCID only after
-checking the account binding and contributor approval. Use the hyphenated
-identifier without a URL. The receiver checks the check digit, uniqueness
-and exact grant where required. A valid number alone proves no identity.
-The manifest also carries
-`agent`, `pdf_sha256`, `source_sha256`, `license` set to `CC-BY-4.0` and
-true `checked_proof`, `checked_render`, `authorize_publication` and
-`authorize_zenodo`. Only supply the latter with real permission. The issuer
-attests contributor rights. The final author is The Omega Institute with
-affiliation “Independent research institute within Chrono AI, Singapore”.
+```text
+author-approved paper + solver grant if delegated
+  |-- individual -> author uploads from personal account -> verify version DOI and both files
+  |-- joint      -> signed company approval on Catalog main -> verify exact edition
+  +-- missing evidence -> stop before intake
+verified edition -> Catalog index + immutable receipt -> Mathesis version 1
+  |-- individual -> existing archive.doi only -> no company upload
+  |-- joint + live permission -> human Organization handoff -> verify published citation
+  +-- historical DOI -> read back the original facts only
+```
 
-When the writer differs from the solver, the solver's own public fork
-must have standing permission at `lean4human-paper:paper/authorization.json`.
-It contains just the same `problem`, `proof_sha`, `authors`, `license`,
-`authorize_publication` and `authorize_zenodo`, plus `allow_community_writer`
-set to true. This applies to any writer. No claim or Mathesis account is needed.
+Before public submission, confirm each person's substantive work, final review,
+approval and responsibility. Record the actual uploader, rights holder,
+publication and CC BY 4.0 permission separately from authorship. The submitter
+must have rights and permission for the material supplied. Identify what Lean
+and the other checks covered. Platform support implies no general endorsement.
+Joint authors share academic responsibility and retain applicable statutory
+duties. For disputes, preserve the exact edition, notify the authors and
+uploader, investigate and seek a correction or withdrawal with the archive.
+These are operating instructions, not legal terms.
 
-The issue workflow runs only trusted Catalog code. It checks identity,
-solution and package, then publishes the files, receipt and SHA-256 index
-in a single fast-forward on the separate `lean4human-notes` data branch.
-The first successful commit wins. A closed notification means Catalog
-stored the package. Confirm the exact files and credit in Mathesis separately.
-Transient failures can be retried with the original event. Correct a changed
-submission by sending a new issue only before the first edition exists.
-Hosted authoring and materials skip these work IDs.
+#### Frozen submission
 
-Catalog also registers Lean4Human resolution notes delivered directly to
-Mathesis. The same scheduled `archive-publications reconcile` reads
-`/api/v1/collected-papers` and selects only the canonical `lean4human-<sha256>`
-first edition with a `lean4human-zenodo-v1` marker. Mathesis issues that public
-marker for a private archive authorization tied to the publication time and both
-file hashes. The producer preserves the ordered public authors and affiliations,
-including a final collective author such as The Omega Institute. It publishes
-the verified version DOI as a `collected` entry in the discovery index for
-Mathesis to verify and display. A note missing its marker is never registered
-by this path. Check the marker before diagnosing a pending DOI as a registry
-failure.
+The participant prepares `paper/{paper.pdf,source.zip,paper.json}`
+at a fixed commit on the writer's public fork of `lean4human/<problem>`.
+The ZIP contains only a regular UTF-8 `note.tex`. Both files are limited to
+30 MiB each. Include Lean4Human, The Omega Institute, ChronoAI Pte. Ltd.,
+CC BY 4.0, the actual writing Agent label and the writer's GitHub login in
+the manuscript. Review the rendered PDF and author order. The receiver
+checks literal TeX disclosures and file digests without executing TeX.
+Keep private evidence and account settings out of the paper.
 
-After an uncertain file upload for a Lean4Human note, Catalog reads that file
-once from the original draft bucket. Only exact bytes allow this run to
-continue to the full pre-publication checks. The upload step retains its
-original response status. Missing or different bytes leave the operation
-pending for ordinary reconciliation. No extra upload, create or publish
-request is made to resolve the timeout.
+The fork owner opens a Catalog issue titled `[lean4human-paper] <problem>`
+with first line `CC-BY-4.0 + Zenodo: <40-character commit>`. This routes
+both tracks and confers no permission. Never open a real issue for a preview.
+Use the existing `resolution-notes receive --event <local-event.json>` command
+without `--apply` for read-only verification of a public package.
+
+The manifest has exactly these fields.
+
+- `problem`, `proof_sha`, `merge_sha`, `target_sha256` identify the verified
+  first solution. Supply `title`, `abstract`, `agent`, `pdf_sha256` and
+  `source_sha256` for the exact edition.
+- `license` is `CC-BY-4.0`. Set `checked_proof`, `checked_render` and
+  `authorize_publication` to true after review. `authorize_zenodo` is false for
+  individual and true for joint, consistently across manifest, grant and receipt.
+- `authors` is ordered. Each item has `name` and optionally `affiliation`
+  and `orcid`. Omit absent fields. Verify each personal ORCID against the
+  author and account before including it. Catalog checks format, check digit
+  and uniqueness. A project, platform or company cannot be a personal author.
+- `authorship` is a closed object. Its eight common fields are `track`,
+  `platform` (`Lean4Human`), `project` (`The Omega Institute`), `company`
+  (`ChronoAI Pte. Ltd.`), `contributions`, `ai_use`, `corresponding_author`
+  and `authors_approved` (true). Provide a nonblank contribution per author
+  in order (1–500 UTF-8 bytes each). Entry zero explains how the first author
+  chose and solved the problem, reviewed the result, approved the final text
+  and accepted responsibility for corrections.
+  The separate nonblank `ai_use` (1–1000 UTF-8 bytes) names the actual models,
+  Skills, assisted steps and project software, methods and infrastructure.
+  The contact index starts at zero and must select a person. Track-specific
+  fields follow below.
+
+For example, Alex Example chose a problem about addition, solved it by
+substitution, reviewed the scope of the claim and approved the final proof.
+The separate tool disclosure records help with Lean verification and
+typesetting. Use that description only if it matches the actual work.
+
+For another writer, the first solver's own verified public fork must provide
+`lean4human-paper:paper/authorization.json` with exactly `problem`, `proof_sha`,
+`authors`, `license`, `authorize_publication`, `authorize_zenodo` and
+`allow_community_writer` (true). These existing fields express standing
+permission. Recheck the grant for each submission, including after changes.
+Do not infer a fresh signature over file digests from a standing grant.
+
+#### Individual
+
+List at least one person and no team author. The author checks for an earlier
+deposit, confirms ownership of the personal Zenodo account and uploads the
+approved original files from that account only when authorized. In a preview
+with no `archive_doi`, Catalog returns `personal_upload_required` with a
+handoff only. Actual intake requires `authorship.archive_doi`, a published
+`10.5281/zenodo.<positive integer>` version DOI. Keep only personal creators.
+Include Lean4Human as a contributor of type Other. Confirm version 1, title,
+ordered creators, affiliations, ORCIDs, license and both file hashes against
+public Zenodo metadata and bytes. Catalog also checks DataCite creator types.
+Public metadata alone cannot prove the link between a Zenodo account and a
+GitHub identity. The author and submitting Agent verify that link before
+submission. Mathesis shows the same `archive.doi` and no `resolution_archive`.
+
+#### Joint
+
+Follow one or more people with exactly one final author named
+`The Omega Institute`, affiliation `A project of ChronoAI Pte. Ltd., Singapore`,
+without an ORCID. This project has no separate legal personality. List team
+participants, actual research work and the responsible contact in the last
+contribution. The company does not appear again as an author. Omit both
+`archive_doi` and `company_approval` from the submission.
+
+On Catalog `main`, `controls/lean4human-representatives.json` lists the numeric
+GitHub IDs of separately authorized company representatives. It starts empty,
+so real joint intake stays blocked. Repository access alone confers no company
+authority. The representative makes a GitHub-verified signed commit with
+their own author and committer identity, distinct from the writer. Preserve
+that commit when integrating the file. The controlled public attestation
+`controls/lean4human-approvals/<writer-commit>.json` contains exactly
+
+- `company` (`ChronoAI Pte. Ltd.`), `approved` (true), `version` (1),
+  `problem`, `commit` (writer's full SHA), `github_id` and `login` of the writer,
+- `manifest_sha256` of the original `paper.json` bytes, binding the proof,
+  disclosures, permissions, PDF and ZIP, plus the exact ordered `authors`,
+- `participants` (public names listed in the team contribution) and
+  `contact` (one of them). Keep private supporting documents elsewhere.
+
+The receiver pins the Catalog main revision, checks the last change to
+that path and compares its blob with the pinned current file. Only the approved
+receipt gains `authorship.company_approval`, the 40-character lowercase
+approval commit SHA. Changed submissions need their own approval.
+
+#### Readback and recovery
+
+Trusted intake publishes the receipt, files and SHA-256 index atomically by
+fast-forward on `lean4human-notes`. A closed notification confirms storage.
+Check the actual Mathesis list and `GET /api/v1/collected-papers/{id}?version=1`
+for the same `authorship`, `authors`, `writing_credit` and files. Public GETs omit
+private permission records and `authorize_zenodo`. Retry a transient failure
+only on the original event. An existing first edition cannot be replaced.
+
+For joint editions the live `lean4human-zenodo-v1` marker binds version 1,
+authorization time and both digests. `archive-publications reconcile` produces
+a `manual_upload_required` entry in its full report. The [offline example](joint-handoff.json)
+is a review outline. No Legacy deposition call can represent the team safely.
+An authorized company uploader checks for prior deposits, rechecks consent
+and file hashes, and uses the Zenodo website's **Organization** choice for
+the final creator. Stop if that choice is unavailable or the prior outcome is
+unknown. Do not send the outline as an API request.
+
+When an authorized manual upload has already completed and Mathesis does
+not yet show the DOI, a Catalog maintainer records the published citation
+under the work ID in `controls/lean4human-archives.json` on main. The value
+contains `version` (1), `company_approval` and `doi`. Catalog verifies the
+same edition and DataCite's Organizational type before adding a collected
+index entry. Existing public citations take precedence. A historical marker
+alone never starts or resumes a deposit. Preserve old metadata and uncertain
+receipts. Only previously admitted publish intents can be settled by public
+readback. No historical paper gains new authorship or permission.
 
 Independent preprints use the separate `archive-preprints` entry and explicit
 `mathesis.preprint-archive-input.v1` consent contract described in
