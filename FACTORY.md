@@ -2,7 +2,7 @@
 
 Checked current public archive projections; Pages deployment is checked separately. No new review or proof credit.
 
-Snapshot: `2027-01-01T11:44:48.452773898Z`.
+Snapshot: `2027-01-01T14:56:13.465682954Z`.
 
 | Paper | Version | DOI | Reading | Slides / videos / visuals | Formalization |
 |---|---:|---|---|---|---|
@@ -590,7 +590,7 @@ Snapshot: `2027-01-01T11:44:48.452773898Z`.
 | [Saturation of the partial-transpose rank bound at Schmidt rank two: resolving Wang and Chen's open problem](https://github.com/mathesis-papers/10.5281-zenodo.25452731-saturation-of-the-partial-transpose-rank-bound-at-schmidt-rank-two) | 1 | [DOI](https://doi.org/10.5281/zenodo.25452732) | en, zh | 0 / 0 / 0 | 3 no target yet |
 | [Counterexamples to Wang's Conjectures 3.26 and 5.3 on semigroup algebras](https://github.com/mathesis-papers/10.5281-zenodo.23884900-counterexamples-to-wang-s-conjectures-3-26-and-5-3-on-semigroup-algebras) | [2](https://github.com/mathesis-papers/10.5281-zenodo.23884900-counterexamples-to-wang-s-conjectures-3-26-and-5-3-on-semigroup-algebras/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.23884901) | en, zh | 0 / 0 / 0 | 5 no target yet |
 | [Extending Newton's tricyclic theorem to prove the second Zagreb spectral radius conjecture of Wang, Newton and Wang](https://github.com/mathesis-papers/10.5281-zenodo.25431478-extending-newton-s-tricyclic-theorem-to-prove-the-second-zagreb-spectral) | 2 | [DOI](https://doi.org/10.5281/zenodo.25431479) | en, zh | 0 / 0 / 0 | 3 no target yet |
-| [A matching criterion for well-hued graphs solving Problem 1 of Boyer, Kuenzel, Lyle and Pellico](https://github.com/mathesis-papers/10.5281-zenodo.25865595-a-matching-criterion-for-well-hued-graphs-solving-problem-1-of-boyer) | 2 | Awaiting DOI |  | 0 / 0 / 0 | 2 no target yet |
+| [A matching criterion for well-hued graphs solving Problem 1 of Boyer, Kuenzel, Lyle and Pellico](https://github.com/mathesis-papers/10.5281-zenodo.25865595-a-matching-criterion-for-well-hued-graphs-solving-problem-1-of-boyer) | 2 | [DOI](https://doi.org/10.5281/zenodo.25865596) | en, zh | 0 / 0 / 0 | 2 no target yet |
 | [Rotation colorings for the four-term assertion of Wesley's Conjecture 1 on Fibonacci gaps, extending Host, Kra and Maass with Zhuravleva's estimate](https://github.com/mathesis-papers/10.5281-zenodo.25655668-rotation-colorings-for-the-four-term-assertion-of-wesley-s-conjecture-1-on) | 1 | [DOI](https://doi.org/10.5281/zenodo.25655669) | en, zh | 0 / 0 / 0 | 3 no target yet |
 | [Strictness and sibling corrections for OEIS A344611, FORMULA, with an alternative derivation of Manyama's (2026) convolution](https://github.com/mathesis-papers/10.5281-zenodo.24209473-strictness-and-sibling-corrections-for-oeis-a344611-formula-with-an) | [2](https://github.com/mathesis-papers/10.5281-zenodo.24209473-strictness-and-sibling-corrections-for-oeis-a344611-formula-with-an/tree/main/versions/v2/publication/) | [DOI](https://doi.org/10.5281/zenodo.24209474) |  | 0 / 0 / 0 | 8 no target yet |
 | [Loopless counterexamples to the Wang–Qin–Xia stability conjecture via the Wang–Gao construction](https://github.com/mathesis-papers/10.5281-zenodo.25424915-loopless-counterexamples-to-the-wang-qin-xia-stability-conjecture-via-the) | 3 | [DOI](https://doi.org/10.5281/zenodo.25424916) | en, zh | 0 / 0 / 0 | 2 no target yet |
