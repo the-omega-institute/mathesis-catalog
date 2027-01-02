@@ -196,7 +196,8 @@ pub fn revise(parent: &Value, store: &mut dyn Checkpoints) -> Result<Value> {
             provider::ORIGIN,
         )
     };
-    if super::super::onprem::ours(parent) {
+    let onprem = super::super::onprem::ours(parent);
+    if onprem {
         if let Some(guided) = revised_plan.with_correction_guidance() {
             if store.get(&revised_plan.key)?.is_none() && check(&guided).is_ok() {
                 revised_plan = guided;
@@ -216,25 +217,28 @@ pub fn revise(parent: &Value, store: &mut dyn Checkpoints) -> Result<Value> {
             planned[field] = value.clone();
         }
     }
-    let child = if let Some(saved) = store.get(s(&planned["key"]))? {
+    let key = s(&planned["key"]);
+    let mut updated = parent.clone();
+    updated["preparation_revision"] = json!({"schema":"mathesis.whole-paper-revision-link.v1",
+        "key":key,"plan_sha256":sha(&packed(&planned["plan"]))});
+    if let Some(saved) = store.get(key)? {
         // A crash may have created the child before linking the parent. That
         // unactivated original must be recovered, never replaced or executed.
         ensure(
             saved == planned,
             "unlinked preparation revision has changed; recover its original checkpoint",
         )?;
-        saved
+    } else if onprem {
+        // The ledger commits both paths under the held parent fence. No
+        // second ref update can leave a new correction without its link.
+        // Preserve refuses different child bytes even if another writer won.
+        store.preserve(&updated, &format!("jobs/{key}.json"), &packed(&planned))?;
+        return Ok(planned);
     } else {
         store.create(&planned)?;
-        planned
-    };
-    let mut updated = parent.clone();
-    updated["preparation_revision"] = json!({"schema":"mathesis.whole-paper-revision-link.v1",
-        "key":child["key"],"plan_sha256":sha(&packed(&child["plan"]))});
-    // Ledger's held-value fence refuses a racing parent update. An unlinked
-    // loser is harmless: gate() prevents its provider admission.
+    }
     store.save(&updated)?;
-    Ok(child)
+    Ok(planned)
 }
 
 pub(super) fn gate(run: &Value, store: &mut dyn Checkpoints) -> Result<()> {
