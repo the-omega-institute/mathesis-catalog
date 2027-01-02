@@ -1316,7 +1316,12 @@ This command does not run material authoring, curation or external review.
 
 Before taking another source, an applying tick follows that local parent's
 existing correction link or selects the bounded source-first correction
-described above. The original operation must have completed and its exact
+described above. For a verified on-prem source the private Git ledger saves
+a new correction and its parent link in one conditional commit. A rejected
+update cannot leave just the new correction behind. An unlinked correction
+from an earlier run must match the rebuilt plan exactly before the controller
+can restore its link. Activation and model admission remain separate.
+The original operation must have completed and its exact
 rejection must replay. A second mechanical rejection stops. Only an independent
 revise audit can justify the separate audit correction. The native ledger
 checks every parent link and activates the selected revision before execution.

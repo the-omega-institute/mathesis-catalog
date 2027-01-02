@@ -232,11 +232,8 @@ fn incomplete_unknown_or_advanced_parent_cannot_be_revised() {
     assert_eq!(parent["handoff"], *handoff);
 }
 
-#[test]
-fn local_revision_requires_original_completed_events_and_cli_selection_is_model_free() {
-    let temp = tempfile::tempdir().unwrap();
-    let root = temp.path().join("checkpoints");
-    let (plan, mut parent, mut store, provider) = rejected(&root);
+fn local_rejection(root: &Path) -> (Plan, Value, Rehearsal, Replay) {
+    let (plan, mut parent, mut store, provider) = rejected(root);
     parent["execution_backend"] = json!("local-codex");
     parent["execution_workspace"] = json!("local");
     let proposal = store
@@ -281,6 +278,77 @@ fn local_revision_requires_original_completed_events_and_cli_selection_is_model_
         store.save(&local).unwrap();
     }
     store.save(&parent).unwrap();
+    (plan, parent, store, provider)
+}
+
+fn onprem_rejection() -> (Value, Git) {
+    let temp = tempfile::tempdir().unwrap();
+    let (plan, mut parent, mut store, provider) = local_rejection(temp.path());
+    parent["published_source"] = json!({"work":"fixture","version":1});
+    parent["onprem"] = json!({"schema":"mathesis.onprem-verified.v1",
+        "plan":plan.key,"source":parent["published_source"]});
+    store.save(&parent).unwrap();
+    let mut files = original_files(&plan, &mut store);
+    for stage in [Stage::Proposal, Stage::Audit] {
+        let key = source::operation_key(&plan, stage);
+        for name in ["events.jsonl", "stderr.log"] {
+            let path = format!("paper-sources/{key}/{name}");
+            files.insert(path.clone(), store.bytes(&path).unwrap().unwrap());
+        }
+    }
+    assert_eq!(provider.creates.len(), 2);
+    (parent, Git::new(&files))
+}
+
+#[test]
+fn onprem_link_survives_a_lost_ref_reply_without_an_unlinked_child() {
+    let (parent, mut git) = onprem_rejection();
+    git.lose_ref_response = true;
+    let mut ledger = Ledger::local_sources(&mut git, "production-state").unwrap();
+    assert!(matches!(
+        revise(&parent, &mut ledger),
+        Err(Error::Uncertain(_))
+    ));
+    let saved = ledger.get(s(&parent["key"])).unwrap().unwrap();
+    let link = &saved["preparation_revision"];
+    assert!(
+        link.is_object(),
+        "the first accepted ref must include the link"
+    );
+    let child = ledger.get(s(&link["key"])).unwrap().unwrap();
+    assert!(child["revision_activated"].is_null());
+    assert_eq!(revise(&saved, &mut ledger).unwrap(), child);
+    assert_eq!(ledger.jobs().unwrap().len(), 4);
+}
+
+#[test]
+fn onprem_revision_keeps_the_parent_fence_and_never_overwrites_a_racing_job() {
+    let (parent, mut git) = onprem_rejection();
+    git.wire_ref_errors = true;
+    let mut peer = git.peer();
+    let key = s(&parent["key"]).to_owned();
+    git.at("PATCH", "/refs/heads/main", move || {
+        let mut other = Ledger::new(&mut peer, "production-state").unwrap();
+        let mut updated = other.get(&key).unwrap().unwrap();
+        updated["opaque_receipt"] = json!("concurrent change");
+        other.save(&updated).unwrap();
+    });
+    let mut ledger = Ledger::local_sources(&mut git, "production-state").unwrap();
+    assert!(matches!(
+        revise(&parent, &mut ledger),
+        Err(Error::Conflict(_))
+    ));
+    let saved = ledger.get(s(&parent["key"])).unwrap().unwrap();
+    assert_eq!(saved["opaque_receipt"], "concurrent change");
+    assert!(saved["preparation_revision"].is_null());
+    assert_eq!(ledger.jobs().unwrap().len(), 3);
+}
+
+#[test]
+fn local_revision_requires_original_completed_events_and_cli_selection_is_model_free() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("checkpoints");
+    let (plan, parent, mut store, provider) = local_rejection(&root);
     let audit_key = source::operation_key(&plan, Stage::Audit);
     let original = store.get(&audit_key).unwrap().unwrap();
     let mut unknown = original.clone();
